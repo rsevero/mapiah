@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
@@ -12,6 +13,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import 'th_test_aux.dart';
 
@@ -139,17 +141,25 @@ void main() {
       WidgetTester tester,
     ) async {
       final BuildContext context = await pumpAndGetContext(tester);
+
+      /// An absolute path in the platform's own format: the fake file goes
+      /// through a file: URI, which turns '/tmp/…' into '\tmp\…' on Windows.
+      final String pickedPath = p.join(
+        Directory.systemTemp.path,
+        'picked',
+        'thconfig',
+      );
       String? launchedContextPath;
 
       await MPDialogAux.pickProjectFileAndRunTherion(
         context,
-        pickFile: () async => _FakePlatformFile('/tmp/picked/thconfig'),
+        pickFile: () async => _FakePlatformFile(pickedPath),
         launch: (BuildContext launchContext, String thConfigFilePath) async {
           launchedContextPath = thConfigFilePath;
         },
       );
 
-      expect(launchedContextPath, '/tmp/picked/thconfig');
+      expect(launchedContextPath, pickedPath);
     });
 
     testWidgets('does not call launch when the picker returns null', (

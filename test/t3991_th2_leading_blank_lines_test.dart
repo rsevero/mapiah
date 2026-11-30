@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -174,6 +175,12 @@ endscrap
 
     expect(isSuccessful, isTrue, reason: errors.join('\n'));
     expect(file.childrenMPIDs, isEmpty);
-    expect(asSaved(file), 'encoding UTF-8\n');
+
+    /// The line ending comes from the first non-blank line. With none, the
+    /// file gets the platform's default: CRLF on Windows.
+    expect(
+      asSaved(file),
+      'encoding UTF-8${MPDirectoryAux.getDefaultLineEnding()}',
+    );
   });
 }

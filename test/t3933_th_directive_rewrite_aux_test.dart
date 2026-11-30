@@ -13,6 +13,11 @@ import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+
+/// [path] as the project controller would canonicalize it: unchanged on
+/// Linux and macOS, with '\' separators on Windows.
+String _canonical(String path) => THProjectPathResolver.canonicalize(path);
 
 void main() {
   group('THDirectiveRewriteAux own-outgoing (config)', () {
@@ -127,8 +132,8 @@ void main() {
       final int count = THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
         dependentConfigFile: dependentConfigFile,
         dependentAbsolutePath: '/project/root.thconfig',
-        oldTargetCanonicalPath: '/project/cave.thconfig',
-        newTargetCanonicalPath: '/project/moved/cave.thconfig',
+        oldTargetCanonicalPath: _canonical('/project/cave.thconfig'),
+        newTargetCanonicalPath: _canonical('/project/moved/cave.thconfig'),
       );
 
       expect(count, 2);
@@ -161,13 +166,13 @@ void main() {
       THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
         dependentConfigFile: dependentConfigFile,
         dependentAbsolutePath: '/project/root.thconfig',
-        oldTargetCanonicalPath: '/project/cave.thconfig',
-        newTargetCanonicalPath: '/project/moved/cave.thconfig',
+        oldTargetCanonicalPath: _canonical('/project/cave.thconfig'),
+        newTargetCanonicalPath: _canonical('/project/moved/cave.thconfig'),
       );
 
       expect(
         (dependentConfigFile.elements[0] as THConfigInput).filePath,
-        '/project/moved/cave.thconfig',
+        _canonical('/project/moved/cave.thconfig'),
       );
     });
   });
@@ -226,8 +231,8 @@ void main() {
       final int count = THDirectiveRewriteAux.rewriteIncomingDataDirectives(
         dependentDataFile: dependentDataFile,
         dependentAbsolutePath: '/project/root.th',
-        oldTargetCanonicalPath: '/project/annex.th',
-        newTargetCanonicalPath: '/project/moved/annex.th',
+        oldTargetCanonicalPath: _canonical('/project/annex.th'),
+        newTargetCanonicalPath: _canonical('/project/moved/annex.th'),
       );
 
       expect(count, 1);
@@ -249,8 +254,8 @@ void main() {
       THDirectiveRewriteAux.rewriteIncomingDataDirectives(
         dependentDataFile: dependentDataFile,
         dependentAbsolutePath: '/project/root.th',
-        oldTargetCanonicalPath: '/project/annex.th',
-        newTargetCanonicalPath: '/project/moved/annex.th',
+        oldTargetCanonicalPath: _canonical('/project/annex.th'),
+        newTargetCanonicalPath: _canonical('/project/moved/annex.th'),
       );
 
       final String serialized = THFileWriter().serialize(dependentDataFile);

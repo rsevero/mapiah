@@ -365,7 +365,8 @@ void main() {
             find.descendant(of: warningFinder, matching: find.byType(Text)),
           )
           .map((Text text) => text.data ?? '')
-          .where((String text) => text.startsWith('/'))
+          /// The file paths: '/…' on Linux and macOS, 'C:\…' on Windows.
+          .where((String text) => p.isAbsolute(text))
           .toList();
     }
 

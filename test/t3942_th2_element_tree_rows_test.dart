@@ -89,7 +89,10 @@ void main() {
     tempDir.deleteSync(recursive: true);
   });
 
-  String pathOf(String name) => p.join(tempDir.path, name);
+  /// [name] uses '/' separators; the result uses the platform's, so it can be
+  /// compared with canonical paths on Windows too.
+  String pathOf(String name) =>
+      p.joinAll(<String>[tempDir.path, ...name.split('/')]);
 
   /// Loads [contents] and, unless [expandScraps] is false, expands its
   /// scraps, which start collapsed.

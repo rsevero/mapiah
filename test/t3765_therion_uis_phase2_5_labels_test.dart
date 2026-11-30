@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -534,6 +535,10 @@ void main() {
         find.byType(MPSymbolGoldenHarness),
         matchesGoldenFile('goldens/therion_uis_phase2_5_labels.png'),
       );
-    });
+    },
+      /// The golden was made on Linux, and text renders slightly differently
+      /// on other operating systems (fonts, anti-aliasing).
+      skip: !Platform.isLinux,
+    );
   });
 }

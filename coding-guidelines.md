@@ -75,4 +75,8 @@ All code (app, scripts, tests) must follow these rules.
 
 ## Test-Specific Rules
 
-Follow all General Guidelines (no additional rules beyond those).
+Follow all General Guidelines, plus these, so tests also pass on Windows (checked by `.github/workflows/windows-tests.yml`):
+
+* Build paths with `package:path` (`p.join`, `p.joinAll`, `Directory.systemTemp`), not hardcoded `/tmp/...` strings. When comparing with a canonical path, canonicalize the expected one too (`THProjectPathResolver.canonicalize`). Find file paths among widget texts with `p.isAbsolute`, not `startsWith('/')`.
+* A file with no line ending to keep (new, empty, only blank lines, one unterminated line) is saved with the platform's default: build the expected text with `MPDirectoryAux.getDefaultLineEnding()`, not a literal `\n`. Fixtures are checked out with LF everywhere (`.gitattributes`), so their expected output keeps `\n`.
+* Golden tests whose image includes text only match on the platform that made them (Linux): skip them elsewhere with `skip: !Platform.isLinux`.

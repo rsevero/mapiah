@@ -1,0 +1,12 @@
+# Check text files out with LF line endings on every operating system, even
+# where git is set to convert them to CRLF (core.autocrlf=true, the default of
+# Git for Windows). Mapiah keeps a file's own line endings when saving, so
+# test fixtures checked out with CRLF made the tests expecting LF output fail
+# on Windows.
+* text=auto eol=lf
+
+# Committed with CRLF line endings on purpose: keep them byte for byte.
+auxiliary/images/icons/magnet.svg -text
+test/auxiliary/2025-06-20-point_date_quoted_value.th2 -text
+test/auxiliary/unused/FrozenDeep.th2 -text
+test/auxiliary/unused/th2parser/th_file_parser-00074-point_ending_in_quoted_string_with_windows_line_endings.th2 -text

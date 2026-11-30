@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
@@ -601,9 +602,12 @@ endscrap
 
       addImage(controller);
 
-      const String expected =
-          'encoding UTF-8\n'
-          '##XTHERION## xth_me_image_insert {-0 1 1} 0 "./jpg/2025-10-07-001.jpg" 0 {}\n';
+      /// The file has no line ending to keep, so it gets the platform's
+      /// default: CRLF on Windows.
+      final String eol = MPDirectoryAux.getDefaultLineEnding();
+      final String expected =
+          'encoding UTF-8$eol'
+          '##XTHERION## xth_me_image_insert {-0 1 1} 0 "./jpg/2025-10-07-001.jpg" 0 {}$eol';
       final (String text, TH2TextLineMap lineMap) =
           TH2TextLineMapTestAux.asSavedWithLineMap(controller.th2File);
 

@@ -168,6 +168,7 @@ Full rules in coding-guidelines.md. Critical rules:
 * URLs → MPURLTextWidget
 * Formatting handled automatically on commit: never run "dart format".
 * Each feature/bugfix gets its own branch and worktree (see Parallel Work).
+* Tests must also pass on Windows: see "Test-Specific Rules" in coding-guidelines.md.
 
 ### For every prompt:
 

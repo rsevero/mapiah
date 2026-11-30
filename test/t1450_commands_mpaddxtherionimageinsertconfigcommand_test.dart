@@ -161,7 +161,11 @@ void main() {
             .toList();
 
         expect(images, hasLength(1));
-        expect(images.first.filename, p.absolute(imagePath));
+        /// TH2 files store image paths with '/' separators, Windows included.
+        expect(
+          images.first.filename,
+          p.absolute(imagePath).replaceAll(r'\', '/'),
+        );
       },
     );
   });
