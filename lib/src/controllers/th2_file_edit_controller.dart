@@ -3168,10 +3168,11 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     final String filename = _th2File.isNewFile ? '' : originalFilename;
     final MPGeneralController mpGeneralController =
         mpLocator.mpGeneralController;
-    final String? initialDirectory =
-        mpGeneralController.lastAccessedDirectory.isEmpty
-        ? (filename.isEmpty ? null : p.dirname(filename))
-        : mpGeneralController.lastAccessedDirectory;
+    final String? initialDirectory = MPDirectoryAux.pickerInitialDirectory(
+      mpGeneralController.lastAccessedDirectory.isEmpty
+          ? (filename.isEmpty ? null : p.dirname(filename))
+          : mpGeneralController.lastAccessedDirectory,
+    );
     final String initialFileName = filename.isEmpty
         ? 'untitled.th2'
         : p.basename(filename);

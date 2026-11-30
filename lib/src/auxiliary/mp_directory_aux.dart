@@ -50,6 +50,28 @@ class MPDirectoryAux {
     return projectsDirectory;
   }
 
+  /// Returns [candidate] as an absolute, normalized path to an existing
+  /// directory, fit to be a file picker's `initialDirectory`, or null.
+  ///
+  /// On Windows the native picker hands `initialDirectory` to
+  /// `SHCreateItemFromParsingName`, which only accepts absolute paths with
+  /// backslash separators to existing items: anything else (a relative path
+  /// like `./`, a directory since removed) throws before the dialog shows.
+  /// Null lets the picker open in the operating system's default directory.
+  static String? pickerInitialDirectory(String? candidate) {
+    if ((candidate == null) || candidate.trim().isEmpty) {
+      return null;
+    }
+
+    final String normalized = p.normalize(p.absolute(candidate.trim()));
+
+    if (!Directory(normalized).existsSync()) {
+      return null;
+    }
+
+    return normalized;
+  }
+
   static String getDefaultLineEnding() {
     if (Platform.isWindows) {
       return '\r\n';

@@ -9,6 +9,7 @@ import 'dart:ui' show TextRange;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart' show FocusNode, visibleForTesting;
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -571,10 +572,11 @@ abstract class THTextEditorControllerBase
               is THDataFileNode)
         : (p.extension(canonicalPath).toLowerCase() == '.th');
 
-    final String? initialDirectory =
-        mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
-        ? (canonicalPath.isEmpty ? null : p.dirname(canonicalPath))
-        : mpLocator.mpGeneralController.lastAccessedDirectory;
+    final String? initialDirectory = MPDirectoryAux.pickerInitialDirectory(
+      mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
+          ? (canonicalPath.isEmpty ? null : p.dirname(canonicalPath))
+          : mpLocator.mpGeneralController.lastAccessedDirectory,
+    );
     final String initialFileName = canonicalPath.isEmpty
         ? 'untitled'
         : p.basename(canonicalPath);

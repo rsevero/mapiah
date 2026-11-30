@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
@@ -39,6 +40,20 @@ class MPDialogAux {
   static final Map<MPFilePickerType, bool> _isFilePickerOpen = {
     for (var type in MPFilePickerType.values) type: false,
   };
+
+  /// The directory file pickers open in: the last accessed one, or the debug
+  /// test files in debug builds, when it still exists; otherwise null, so the
+  /// picker opens in the operating system's default directory.
+  static String? _pickerInitialDirectory() {
+    final String lastAccessedDirectory =
+        mpLocator.mpGeneralController.lastAccessedDirectory;
+
+    return MPDirectoryAux.pickerInitialDirectory(
+      lastAccessedDirectory.isEmpty
+          ? (kDebugMode ? thDebugPath : null)
+          : lastAccessedDirectory,
+    );
+  }
 
   /// Picks an image or XVI file.
   /// Returns:
@@ -82,10 +97,7 @@ class MPDialogAux {
           allowedExtensions: allowedExtensions,
           linuxOptions: const LinuxOptions(lockParentWindow: true),
           windowsOptions: const WindowsOptions(lockParentWindow: true),
-          initialDirectory:
-              mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
-              ? (kDebugMode ? thDebugPath : './')
-              : mpLocator.mpGeneralController.lastAccessedDirectory,
+          initialDirectory: _pickerInitialDirectory(),
         );
       } catch (e) {
         mpLocator.mpLog.e(
@@ -1132,10 +1144,7 @@ class MPDialogAux {
         type: FileType.any,
         linuxOptions: const LinuxOptions(lockParentWindow: true),
         windowsOptions: const WindowsOptions(lockParentWindow: true),
-        initialDirectory:
-            mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
-            ? (kDebugMode ? thDebugPath : './')
-            : mpLocator.mpGeneralController.lastAccessedDirectory,
+        initialDirectory: _pickerInitialDirectory(),
       );
 
       if (picked == null) {
@@ -1335,10 +1344,7 @@ class MPDialogAux {
         type: FileType.any,
         linuxOptions: const LinuxOptions(lockParentWindow: true),
         windowsOptions: const WindowsOptions(lockParentWindow: true),
-        initialDirectory:
-            mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
-            ? (kDebugMode ? thDebugPath : './')
-            : mpLocator.mpGeneralController.lastAccessedDirectory,
+        initialDirectory: _pickerInitialDirectory(),
       );
 
       if (picked == null) {

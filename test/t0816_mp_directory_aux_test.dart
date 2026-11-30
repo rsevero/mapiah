@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:path/path.dart' as p;
@@ -119,6 +121,46 @@ void main() {
       );
 
       expect(resolvedPath, r'C:\Caves\Maps\Orig\Scans\Plan.PNG');
+    });
+  });
+  group('MPDirectoryAux.pickerInitialDirectory', () {
+    test('returns null for null, empty and blank candidates', () {
+      expect(MPDirectoryAux.pickerInitialDirectory(null), isNull);
+      expect(MPDirectoryAux.pickerInitialDirectory(''), isNull);
+      expect(MPDirectoryAux.pickerInitialDirectory('   '), isNull);
+    });
+
+    test('turns a relative directory into an absolute one (issue #48)', () {
+      final String? initialDirectory = MPDirectoryAux.pickerInitialDirectory(
+        './',
+      );
+
+      expect(initialDirectory, p.normalize(Directory.current.absolute.path));
+      expect(p.isAbsolute(initialDirectory!), isTrue);
+    });
+
+    test('normalizes an existing directory with a trailing separator', () {
+      final Directory tempDirectory = Directory.systemTemp.createTempSync(
+        'mp_picker_initial_directory_',
+      );
+
+      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+
+      expect(
+        MPDirectoryAux.pickerInitialDirectory('${tempDirectory.path}/'),
+        p.normalize(tempDirectory.path),
+      );
+    });
+
+    test('returns null for a directory that no longer exists', () {
+      final Directory tempDirectory = Directory.systemTemp.createTempSync(
+        'mp_picker_initial_directory_',
+      );
+      final String removedPath = tempDirectory.path;
+
+      tempDirectory.deleteSync();
+
+      expect(MPDirectoryAux.pickerInitialDirectory(removedPath), isNull);
     });
   });
 }
