@@ -499,7 +499,7 @@ abstract class MPGeneralControllerBase with Store {
   @action
   TH2FileEditController getTH2FileEditController({
     required String filename,
-    final Uint8List? fileBytes,
+    Uint8List? fileBytes,
     bool forceNewController = false,
   }) {
     final String normalizedFilename = _normalizeFilename(filename);

@@ -183,7 +183,7 @@ abstract class TH2FileEditSelectionControllerBase with Store {
 
     return _mpSelectableElements!.values
         .where(
-          (final MPSelectable e) =>
+          (MPSelectable e) =>
               (e is MPSelectablePoint) || (e is MPSelectableLine),
         )
         .length;

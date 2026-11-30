@@ -712,7 +712,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
     }
 
     for (final List<_CrossingData> crossings in result.values) {
-      crossings.sort((final _CrossingData a, final _CrossingData b) {
+      crossings.sort((_CrossingData a, _CrossingData b) {
         final int segCmp = a.geoSegIdx.compareTo(b.geoSegIdx);
 
         if (segCmp != 0) {
@@ -725,7 +725,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
       final List<_CrossingData> deduped = [];
 
       for (final _CrossingData crossing in crossings) {
-        final bool isDuplicate = deduped.any((final _CrossingData existing) {
+        final bool isDuplicate = deduped.any((_CrossingData existing) {
           return (existing.geoSegIdx == crossing.geoSegIdx) &&
               ((existing.tOnSeg - crossing.tOnSeg).abs() <=
                   mpDoubleComparisonEpsilon);
@@ -1341,7 +1341,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
         .mpSelectedElementsLogical
         .values
         .whereType<MPSelectedLine>()
-        .map((final MPSelectedLine sel) => _th2File.lineByMPID(sel.mpID))
+        .map((MPSelectedLine sel) => _th2File.lineByMPID(sel.mpID))
         .toList();
 
     if (selectedLines.length < 2) {
@@ -1364,7 +1364,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
 
     final List<int> sortedLineMPIDs = crossingsPerLine.keys.toList()
       ..sort(
-        (final int a, final int b) => parentScrap
+        (int a, int b) => parentScrap
             .getChildPosition(_th2File.lineByMPID(a))
             .compareTo(parentScrap.getChildPosition(_th2File.lineByMPID(b))),
       );
@@ -1406,7 +1406,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
     );
 
     final List<THLine> newSubLines = newSubLineMPIDs
-        .map((final int mpID) => _th2File.lineByMPID(mpID))
+        .map((int mpID) => _th2File.lineByMPID(mpID))
         .toList();
 
     _th2FileEditController.selectionController.setSelectedElements(
@@ -1958,7 +1958,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
     }
 
     final List<THArea> selectedAreas = areaMPIDs
-        .map((final int mpID) => _th2File.areaByMPID(mpID))
+        .map((int mpID) => _th2File.areaByMPID(mpID))
         .toList();
 
     final List<THLine> allLTSAs = _collectLTSAs(selectedAreas);
@@ -2533,7 +2533,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
         endPoint: THPositionPart(coordinates: pinEnd),
       ),
       ...chosenPath.map(
-        (final _OrientedSeg orientedSeg) => _copySegmentForBoundary(
+        (_OrientedSeg orientedSeg) => _copySegmentForBoundary(
           orientedSeg: orientedSeg,
           allSegs: allSegs,
           segStarts: segStarts,
@@ -2577,7 +2577,7 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
     required List<Offset> segStarts,
   }) {
     final Set<int> pathIndices = chosenPath
-        .map((final _OrientedSeg orientedSeg) => orientedSeg.idx)
+        .map((_OrientedSeg orientedSeg) => orientedSeg.idx)
         .toSet();
 
     for (int i = 0; i < allSegs.length; i++) {

@@ -91,7 +91,7 @@ void main() {
         expect(scrapsInBAfter.length, 2);
 
         final List<String> scrapTHIDs = scrapsInBAfter
-            .map((final THScrap s) => s.thID)
+            .map((THScrap s) => s.thID)
             .toList();
         expect(scrapTHIDs, containsAll(['${mpScrapTHIDPrefix}1', 'test']));
       },

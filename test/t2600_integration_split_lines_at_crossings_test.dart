@@ -220,13 +220,13 @@ void main() {
         final TH2File snapshotOriginal = TH2File.fromMap(th2File.toMap());
         final List<THLine> originalLines = th2File.getLines().toList();
         final THLine originalBezierLine = originalLines.firstWhere(
-          (final THLine line) => line
+          (THLine line) => line
               .getLineSegments(th2File)
               .whereType<THBezierCurveLineSegment>()
               .isNotEmpty,
         );
         final THLine originalStraightLine = originalLines.firstWhere(
-          (final THLine line) => line
+          (THLine line) => line
               .getLineSegments(th2File)
               .whereType<THBezierCurveLineSegment>()
               .isEmpty,
@@ -285,7 +285,7 @@ void main() {
         expect(splitLines.length, 6);
 
         final Iterable<THLine> linesWithBezierSegments = splitLines.where(
-          (final THLine line) => line
+          (THLine line) => line
               .getLineSegments(th2File)
               .whereType<THBezierCurveLineSegment>()
               .isNotEmpty,
@@ -293,7 +293,7 @@ void main() {
         final List<THBezierCurveLineSegment> actualBezierSegments =
             linesWithBezierSegments
                 .map(
-                  (final THLine line) => line
+                  (THLine line) => line
                       .getLineSegments(th2File)
                       .whereType<THBezierCurveLineSegment>()
                       .single,

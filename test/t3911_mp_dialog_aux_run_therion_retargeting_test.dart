@@ -75,6 +75,8 @@ void main() {
   setUp(() {
     mpLocator.appLocalizations = AppLocalizationsEn();
     mpLocator.thProjectController.closeProject();
+    // Don't depend on a Therion executable being found on this machine.
+    mpLocator.mpSettingsController.setTherionAvailableForTesting(true);
   });
 
   tearDown(() {

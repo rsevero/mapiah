@@ -1416,7 +1416,7 @@ class MPTextToUser {
     return text;
   }
 
-  static int compareStringsNoDiacritics(final String a, final String b) {
+  static int compareStringsNoDiacritics(String a, String b) {
     if (a == b) {
       return 0;
     }
@@ -1445,7 +1445,7 @@ class MPTextToUser {
     return aNoDiacritic.compareTo(bNoDiacritic);
   }
 
-  static int compareStringsUsingLocale(final String a, final String b) {
+  static int compareStringsUsingLocale(String a, String b) {
     switch (_locale.toLanguageTag()) {
       default:
         return compareStringsNoDiacritics(a, b);

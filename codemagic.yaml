@@ -2,7 +2,7 @@ workflows:
   build-macos:
     name: Build MacOS
     environment:
-      flutter: 3.47.9
+      flutter: 3.50.1
       xcode: latest
       cocoapods: default
       groups:

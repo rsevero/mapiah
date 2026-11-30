@@ -510,7 +510,7 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
   bool get hasSelectedLines => selectionController
       .mpSelectedElementsLogical
       .values
-      .any((final MPSelectedElement e) => e is MPSelectedLine);
+      .any((MPSelectedElement e) => e is MPSelectedLine);
 
   @computed
   bool get hasAtLeastTwoSelectedLines {

@@ -178,8 +178,8 @@ class MPGeometryAux {
     // Sort by t (travel order along Bézier curve)
     results.sort(
       (
-        final BezierStraightIntersection a,
-        final BezierStraightIntersection b,
+        BezierStraightIntersection a,
+        BezierStraightIntersection b,
       ) => a.tBezier.compareTo(b.tBezier),
     );
 
@@ -227,7 +227,7 @@ class MPGeometryAux {
 
     for (final BezierBezierIntersection r in raw) {
       final bool isDuplicate = deduped.any(
-        (final BezierBezierIntersection e) =>
+        (BezierBezierIntersection e) =>
             ((r.tA - e.tA).abs() < mpBezierBezierDeduplicationEpsilon) &&
             ((r.tB - e.tB).abs() < mpBezierBezierDeduplicationEpsilon),
       );
@@ -239,7 +239,7 @@ class MPGeometryAux {
 
     // Remove endpoint-only touches (both parameters must be interior).
     deduped.removeWhere(
-      (final BezierBezierIntersection r) =>
+      (BezierBezierIntersection r) =>
           (r.tA <= epsilon) ||
           (r.tA >= 1.0 - epsilon) ||
           (r.tB <= epsilon) ||
@@ -247,7 +247,7 @@ class MPGeometryAux {
     );
 
     deduped.sort(
-      (final BezierBezierIntersection a, final BezierBezierIntersection b) =>
+      (BezierBezierIntersection a, BezierBezierIntersection b) =>
           a.tA.compareTo(b.tA),
     );
 

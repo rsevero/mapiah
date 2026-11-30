@@ -2,6 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.0.3 - not yet released
+* Infrastructure maintenance:
+  * Upgraded to Flutter 3.50.1 (Dart 3.14) everywhere: the Linux AppImage and Windows workflows, Codemagic and the locally built Flatpak now use it. `window_manager` goes to 0.7.1 and `screen_retriever` to 0.4.1, which bring `nativeapi` 0.6.2; `nativeapi` 0.5, used until now, doesn't compile with Dart 3.14, which also broke every test. The Dart SDK constraint is now `^3.14.0`, and `final` was removed from the closure and pattern parameters where Dart 3.14 no longer allows it. `t3911_mp_dialog_aux_run_therion_retargeting_test.dart` now sets Therion as available instead of depending on finding a Therion executable.
+
 ## 1.0.2 - 2026-11-09 - The [Ledena Jama](https://sl.wikipedia.org/wiki/Velika_ledena_jama_v_Paradani) release
 * Highlights:
   * A `.th2` file can now be edited as Therion source in text mode, with the _Text_ button or `F2` (#38). The text editor has syntax highlighting, folding, find and replace, and problem markers, keeps the selection in step with the canvas, applies the text as one undo step and never applies or saves text with problems. Broken files can be fixed there with _Edit as text_.

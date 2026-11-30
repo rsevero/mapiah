@@ -10,7 +10,7 @@ const MethodChannel _windowSizeMethodChannel = MethodChannel(
 const String _setWindowTitleMethod = 'setWindowTitle';
 
 /// Updates the desktop window title when the plugin is available.
-Future<void> mpSetWindowTitleIfAvailable(final String title) async {
+Future<void> mpSetWindowTitleIfAvailable(String title) async {
   try {
     await _windowSizeMethodChannel.invokeMethod<void>(
       _setWindowTitleMethod,
