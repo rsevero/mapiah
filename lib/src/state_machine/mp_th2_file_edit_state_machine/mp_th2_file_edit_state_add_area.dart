@@ -121,7 +121,8 @@ class MPTH2FileEditStateAddArea extends MPTH2FileEditState
     final MPCommand addAreaCommand = MPAddAreaCommand.forCWJM(
       newArea: area,
       areaChildren: areaChildren,
-      areaPositionInParent: mpAddChildAtStartOfParentChildrenList,
+      areaPositionInParent: elementEditController
+          .newElementPositionInActiveScrap(),
       posCommand: posCommand,
     );
     final List<MPCommand> commands = [
@@ -137,6 +138,7 @@ class MPTH2FileEditStateAddArea extends MPTH2FileEditState
         );
 
     th2FileEditController.execute(addAreaWithLineCommand);
+    elementEditController.setInsertionAnchor(area.mpID);
     th2FileEditController.triggerAllElementsRedraw();
 
     return Future.value();

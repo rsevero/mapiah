@@ -246,7 +246,8 @@ void main() {
       expect(scrap('s1').childrenMPIDs, before);
     });
 
-    test('a duplicated area goes to the start with its border line', () {
+    test('a duplicated area goes on top of the original with its border line',
+        () {
       controller.setActiveScrap(id('s1'));
       controller.selectionController.setSelectedElements(<THElement>[
         th2File().elementByMPID(id('a1')),
@@ -256,16 +257,17 @@ void main() {
           .duplicateSelectedElements();
       final List<int> children = scrap('s1').childrenMPIDs;
 
+      /// Duplicates go right before the selected element, which is the
+      /// insertion anchor (docs/plans/2026-11-30-xtherion-insertion-position.md).
       expect(pastedMPIDs.length, 2);
-      expect(th2File().elementByMPID(children[0]), isA<THLine>());
-      expect(th2File().elementByMPID(children[1]), isA<THArea>());
-      expect(children.take(2).toList(), pastedMPIDs);
-      expect(childrenOf('s1').sublist(2), <String>[
-        'p1',
-        'b1',
-        'a1',
-        'p3',
-        'endscrap',
+      expect(children.sublist(2, 4), pastedMPIDs);
+      expect(th2File().elementByMPID(pastedMPIDs[0]), isA<THLine>());
+      expect(th2File().elementByMPID(pastedMPIDs[1]), isA<THArea>());
+      expect(children.take(2).toList(), <int>[id('p1'), id('b1')]);
+      expect(children.sublist(4), <int>[
+        id('a1'),
+        id('p3'),
+        children.last,
       ]);
     });
 

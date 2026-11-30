@@ -200,6 +200,8 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
       copyResult: clipboard,
       th2File: _th2File,
       activeScrapMPID: activeScrapMPID,
+      elementStartPosition: _th2FileEditController.elementEditController
+          .newElementPositionInActiveScrap(),
     );
     final List<MPCommand> topLevelCommands = pasteAux
         .materializeAndBuildCommands();

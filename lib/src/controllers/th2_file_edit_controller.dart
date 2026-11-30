@@ -1187,6 +1187,16 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
       }),
     );
 
+    /// The insertion anchor follows the selection: see
+    /// TH2FileEditElementEditController.updateInsertionAnchorFromSelection.
+    _disposers.add(
+      reaction(
+        (_) => selectionController.mpSelectedElementsLogical.keys.toList(),
+        (List<int> selectedMPIDs) => elementEditController
+            .updateInsertionAnchorFromSelection(selectedMPIDs),
+      ),
+    );
+
     _disposers.add(
       reaction(
         (_) => canSave,
@@ -1323,6 +1333,7 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     }
 
     _activeScrapID = scrapMPID;
+    elementEditController.setInsertionAnchor(null);
     _updateCurrentScrapName();
     selectionController.resetSelectableElements();
     final bool stateChanged = stateController.setState(

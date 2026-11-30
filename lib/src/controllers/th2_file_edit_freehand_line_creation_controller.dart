@@ -147,9 +147,14 @@ abstract class TH2FileEditFreehandLineCreationControllerBase with Store {
             typeSubtype: typeSubtype,
             lineChildren: lineChildren,
             th2FileEditController: _th2FileEditController,
+            linePositionInParent: _th2FileEditController.elementEditController
+                .newElementPositionInActiveScrap(),
           );
 
       _th2FileEditController.execute(addLineCommand);
+      _th2FileEditController.elementEditController.setInsertionAnchor(
+        newLine.mpID,
+      );
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
         'TH2FileEditFreehandLineCreationController.finishStroke() failed '

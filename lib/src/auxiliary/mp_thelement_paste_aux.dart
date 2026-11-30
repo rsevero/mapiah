@@ -42,10 +42,15 @@ class MPTHElementPasteAux {
 
   List<int> get topLevelPastedMPIDs => List.unmodifiable(_topLevelPastedMPIDs);
 
+  /// Position in the active scrap's children list of the first pasted point,
+  /// line or area: right before the insertion anchor.
+  final int elementStartPosition;
+
   MPTHElementPasteAux({
     required this.copyResult,
     required this.th2File,
     required this.activeScrapMPID,
+    this.elementStartPosition = mpAddChildAtStartOfParentChildrenList,
   });
 
   /// Materialize and build commands in a single recursive pass.
@@ -56,13 +61,12 @@ class MPTHElementPasteAux {
 
     _topLevelPastedMPIDs.clear();
 
-    /// Therion draws the first element of a scrap on top of the following
-    /// ones, so pasted points, lines and areas go to the start of the active
-    /// scrap, on top. Pasted scraps go right after the active scrap, as new
-    /// scraps do. Each group keeps its clipboard order: the commands run in
-    /// sequence, so the n-th one of each kind is inserted n positions after
-    /// the first one.
-    int nextElementPosition = mpAddChildAtStartOfParentChildrenList;
+    /// Pasted points, lines and areas go right before the insertion anchor of
+    /// the active scrap (elementStartPosition), as new elements do. Pasted
+    /// scraps go right after the active scrap, as new scraps do. Each group
+    /// keeps its clipboard order: the commands run in sequence, so the n-th
+    /// one of each kind is inserted n positions after the first one.
+    int nextElementPosition = elementStartPosition;
     int nextScrapPosition = TH2HierarchyAux.newScrapPositionInFile(
       th2File,
       activeScrapMPID,

@@ -74,6 +74,10 @@ Each factory gets an optional position parameter, and the caller passes `newElem
 - Automatic map-connection lines: `MPCommandFactory.addLineFromStartEnd` (`th2_file_edit_area_line_creation_controller.dart:~158`). They go before the anchor in the order they are created, but don't move it, because the user didn't draw them.
 - Paste and duplicate (rule 4): in `MPTHElementPasteAux.materializeAndBuildCommands`, `nextElementPosition` starts at `newElementPositionInActiveScrap()` instead of `mpAddChildAtStartOfParentChildrenList`, and still advances by one per top-level entry, which keeps clipboard order and keeps an area with its border lines. `MPTHElementPasteAux` gets the start position from `TH2FileEditCopyPasteController.pasteElements`.
 
+### 4.3.1 Add area tool bug found while implementing
+
+The Add area tool adds the new area to its scrap in `TH2FileEditAreaLineCreationController._createNewArea`, with the default end-minus-one position, before `MPAddAreaCommand` runs. `THIsParentMixin.addElementToParent` keeps an element that is already a child where it is, so the command's position was ignored, and new areas always ended up at the end of the scrap, also after #33. `executeAddArea` now takes the area out of its scrap first when it is already there, so it goes to the command's position.
+
 ### 4.4 Out of scope
 
 - Merge and split keep the original element's position.

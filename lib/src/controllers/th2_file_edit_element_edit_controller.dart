@@ -89,6 +89,20 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   final Set<int> _mpIDsOutdatedNonLineSegmentClones = {};
   final Set<int> _mpIDsOutdatedLineSegmentClones = {};
 
+  /// Insertion anchor: new, pasted and duplicated points, lines and areas go
+  /// right before it, as XTherion inserts them right before its selected
+  /// item. It follows the selection and the last element created, and
+  /// survives the selection being cleared by the drawing tools. See
+  /// docs/plans/2026-11-30-xtherion-insertion-position.md.
+  int? _insertionAnchorMPID;
+
+  /// Scrap the insertion anchor belongs to.
+  int? _insertionAnchorScrapMPID;
+
+  /// Last known index of the insertion anchor in its scrap's children, used
+  /// when the anchor is no longer there.
+  int _insertionAnchorLastIndex = 0;
+
   bool _allImagesVisibility = true;
 
   final ObservableList<MPPLATypeSubtype> _lastUsedAreaTypes =
@@ -824,14 +838,16 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     required String pointTypeString,
     required String pointSubtypeString,
   }) {
-    final MPCommand command = MPCommandFactory.addPoint(
+    final MPAddPointCommand command = MPCommandFactory.addPoint(
       screenPosition: newPointScreenPosition,
       pointTypeString: pointTypeString,
       pointSubtypeString: pointSubtypeString,
       th2FileEditController: _th2FileEditController,
+      pointPositionInParent: newElementPositionInActiveScrap(),
     );
 
     _th2FileEditController.execute(command);
+    setInsertionAnchor(command.newPoint.mpID);
     setUsedPointType(
       pointType: pointTypeString,
       pointSubtype: pointSubtypeString,
@@ -1521,6 +1537,122 @@ abstract class TH2FileEditElementEditControllerBase with Store {
       _executeDrawingOrderAction(MPDrawingOrderAction.bringToFront, elementMPIDs);
   MPMoveElementsResult sendToBack({required List<int> elementMPIDs}) =>
       _executeDrawingOrderAction(MPDrawingOrderAction.sendToBack, elementMPIDs);
+
+  /// Sets the insertion anchor to the point, line or area [elementMPID], or
+  /// clears it when [elementMPID] is null or isn't a point, line or area of a
+  /// scrap.
+  void setInsertionAnchor(int? elementMPID) {
+    final THElement? element = (elementMPID == null)
+        ? null
+        : _th2File.tryElementByMPID(elementMPID);
+
+    if ((element == null) || !_isPointLineOrArea(element)) {
+      _clearInsertionAnchor();
+
+      return;
+    }
+
+    final THElement? parent = _th2File.tryElementByMPID(element.parentMPID);
+
+    if (parent is! THScrap) {
+      _clearInsertionAnchor();
+
+      return;
+    }
+
+    _insertionAnchorMPID = element.mpID;
+    _insertionAnchorScrapMPID = parent.mpID;
+    _insertionAnchorLastIndex = parent.childrenMPIDs.indexOf(element.mpID);
+  }
+
+  static bool _isPointLineOrArea(THElement element) =>
+      (element is THPoint) || (element is THLine) || (element is THArea);
+
+  void _clearInsertionAnchor() {
+    _insertionAnchorMPID = null;
+    _insertionAnchorScrapMPID = null;
+    _insertionAnchorLastIndex = 0;
+  }
+
+  /// MPID of the insertion anchor, if any.
+  int? get insertionAnchorMPID => _insertionAnchorMPID;
+
+  /// Sets the insertion anchor from the selection: the selected point, line
+  /// or area of the active scrap that comes first in the file. Does nothing
+  /// when the selection is empty or has anything else, so the anchor
+  /// survives the selection being cleared.
+  void updateInsertionAnchorFromSelection(Iterable<int> selectedMPIDs) {
+    final int activeScrapMPID = _th2FileEditController.activeScrapID;
+    final THElement? activeScrap = _th2File.tryElementByMPID(activeScrapMPID);
+
+    if (selectedMPIDs.isEmpty || (activeScrap is! THScrap)) {
+      return;
+    }
+
+    final List<int> children = activeScrap.childrenMPIDs;
+    int? firstIndex;
+
+    for (final int mpID in selectedMPIDs) {
+      final THElement? element = _th2File.tryElementByMPID(mpID);
+
+      if ((element == null) ||
+          !_isPointLineOrArea(element) ||
+          (element.parentMPID != activeScrapMPID)) {
+        return;
+      }
+
+      final int index = children.indexOf(mpID);
+
+      if ((index >= 0) && ((firstIndex == null) || (index < firstIndex))) {
+        firstIndex = index;
+      }
+    }
+
+    if (firstIndex != null) {
+      setInsertionAnchor(children[firstIndex]);
+    }
+  }
+
+  /// Position in the active scrap's children list for a new, pasted or
+  /// duplicated point, line or area:
+  /// - right before the insertion anchor;
+  /// - where the anchor was, when it was removed or moved to another scrap,
+  ///   at most right before the scrap's endscrap;
+  /// - the start of the scrap when there is no anchor for the active scrap.
+  int newElementPositionInActiveScrap() {
+    final int activeScrapMPID = _th2FileEditController.activeScrapID;
+    final THElement? activeScrap = _th2File.tryElementByMPID(activeScrapMPID);
+
+    if ((activeScrap is! THScrap) ||
+        (_insertionAnchorScrapMPID != activeScrapMPID)) {
+      return mpAddChildAtStartOfParentChildrenList;
+    }
+
+    final List<int> children = activeScrap.childrenMPIDs;
+    final int anchorIndex = (_insertionAnchorMPID == null)
+        ? -1
+        : children.indexOf(_insertionAnchorMPID!);
+
+    if (anchorIndex >= 0) {
+      _insertionAnchorLastIndex = anchorIndex;
+
+      return anchorIndex;
+    }
+
+    int endscrapIndex = children.length;
+
+    for (int i = 0; i < children.length; i++) {
+      if (_th2File.elementByMPID(children[i]).elementType ==
+          THElementType.endscrap) {
+        endscrapIndex = i;
+        break;
+      }
+    }
+
+    return (_insertionAnchorLastIndex < endscrapIndex)
+        ? _insertionAnchorLastIndex
+        : endscrapIndex;
+  }
 
   List<int> _movableSiblingsOf(THIsParentMixin parent) =>
       parent.childrenMPIDs.where((int id) =>

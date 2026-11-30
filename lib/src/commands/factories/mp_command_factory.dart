@@ -330,6 +330,7 @@ class MPCommandFactory {
     required TH2FileEditController th2FileEditController,
     List<MPCommand>? posCommands,
     bool setUsedLinetype = true,
+    int linePositionInParent = mpAddChildAtStartOfParentChildrenList,
   }) {
     final int newLineMPID = line.mpID;
     final List<THElement> lineChildren = [];
@@ -379,6 +380,7 @@ class MPCommandFactory {
           );
     final MPAddLineCommand addLineCommand = MPAddLineCommand(
       newLine: line,
+      linePositionInParent: linePositionInParent,
       lineChildren: lineChildren,
       preCommand: null,
       posCommand: posCommand,
@@ -408,6 +410,7 @@ class MPCommandFactory {
     Offset? lineStartScreenPosition,
     bool applyDefaultOptions = true,
     bool setUsedLinetype = true,
+    int linePositionInParent = mpAddChildAtStartOfParentChildrenList,
   }) {
     final TH2File th2File = th2FileEditController.th2File;
     final List<MPCommand> posCommands = [];
@@ -463,6 +466,7 @@ class MPCommandFactory {
 
     final MPAddLineCommand addLineCommand = MPAddLineCommand(
       newLine: line,
+      linePositionInParent: linePositionInParent,
       lineChildren: lineChildren,
       lineStartScreenPosition: lineStartScreenPosition,
       preCommand: null,
@@ -645,11 +649,12 @@ class MPCommandFactory {
     );
   }
 
-  static MPCommand addPoint({
+  static MPAddPointCommand addPoint({
     required Offset screenPosition,
     required String pointTypeString,
     required String pointSubtypeString,
     required TH2FileEditController th2FileEditController,
+    int pointPositionInParent = mpAddChildAtStartOfParentChildrenList,
   }) {
     final THPoint newPoint = THPoint.pointTypeFromString(
       parentMPID: th2FileEditController.activeScrapID,
@@ -728,6 +733,7 @@ class MPCommandFactory {
 
     return MPAddPointCommand(
       newPoint: newPoint,
+      pointPositionInParent: pointPositionInParent,
       posCommand: posCommand,
       descriptionType: MPCommandDescriptionType.addPoint,
     );

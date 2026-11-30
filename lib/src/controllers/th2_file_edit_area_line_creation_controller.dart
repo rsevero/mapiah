@@ -129,6 +129,11 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
 
     final List<MPCommand> addLineCommands = [];
 
+    /// The lines go right before the insertion anchor, in the order they are
+    /// created, and don't move it: the user didn't draw them.
+    int linePositionInParent = _th2FileEditController.elementEditController
+        .newElementPositionInActiveScrap();
+
     for (final sectionPointToConnect in sectionPointsToConnect.entries) {
       final THPoint sectionPoint = sectionPointToConnect.key;
       final MPStationPointNameRecord stationPointNameRecord =
@@ -163,6 +168,7 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
             subtype: '',
             posCommands: [addLineTHIDCommand],
             th2FileEditController: _th2FileEditController,
+            linePositionInParent: linePositionInParent++,
           );
 
       addLineCommands.add(addLinecommand);
@@ -828,9 +834,15 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
               lineChildren: lineChildren,
               th2FileEditController: _th2FileEditController,
               lineStartScreenPosition: _lineStartScreenPosition,
+              linePositionInParent: _th2FileEditController
+                  .elementEditController
+                  .newElementPositionInActiveScrap(),
             );
 
         _th2FileEditController.execute(addLineCommand);
+        _th2FileEditController.elementEditController.setInsertionAnchor(
+          newLineMPID,
+        );
       }
     } else {
       final int lineMPID = getNewLine().mpID;
@@ -1017,9 +1029,30 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
     /// The childrenMPIDs list of the area will be the one resultant of
     /// areaChildren.
     newArea.childrenMPIDs.clear();
+
+    /// The Add area tool puts the area in its scrap (_createNewArea) before
+    /// MPAddAreaCommand runs, and adding an element that is already a child
+    /// keeps it where it is. Take it out first, so it goes to
+    /// areaPositionInParent.
+    int positionInParent = areaPositionInParent;
+    final THElement? parent = _th2File.tryElementByMPID(newArea.parentMPID);
+
+    if ((positionInParent >= 0) && (parent is THScrap)) {
+      final int currentIndex = parent.childrenMPIDs.indexOf(newArea.mpID);
+
+      if (currentIndex >= 0) {
+        parent.childrenMPIDs.removeAt(currentIndex);
+        parent.invalidateDrawableChildrenCache();
+
+        if (currentIndex < positionInParent) {
+          positionInParent--;
+        }
+      }
+    }
+
     _th2FileEditController.elementEditController.executeAddElement(
       newElement: newArea,
-      childPositionInParent: areaPositionInParent,
+      childPositionInParent: positionInParent,
     );
     for (final THElement child in areaChildren) {
       _th2FileEditController.elementEditController.executeAddElement(
