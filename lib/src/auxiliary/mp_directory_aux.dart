@@ -58,18 +58,30 @@ class MPDirectoryAux {
   /// backslash separators to existing items: anything else (a relative path
   /// like `./`, a directory since removed) throws before the dialog shows.
   /// Null lets the picker open in the operating system's default directory.
-  static String? pickerInitialDirectory(String? candidate) {
+  ///
+  /// The existence check runs asynchronously, so a directory on an
+  /// unreachable network share doesn't freeze the UI. If it takes longer
+  /// than [timeout], the result is null: the check itself may keep running
+  /// in the background, but nothing waits for it.
+  static Future<String?> pickerInitialDirectory(
+    String? candidate, {
+    Duration timeout = mpPickerInitialDirectoryCheckTimeout,
+  }) async {
     if ((candidate == null) || candidate.trim().isEmpty) {
       return null;
     }
 
     final String normalized = p.normalize(p.absolute(candidate.trim()));
 
-    if (!Directory(normalized).existsSync()) {
+    try {
+      final bool exists = await Directory(
+        normalized,
+      ).exists().timeout(timeout, onTimeout: () => false);
+
+      return exists ? normalized : null;
+    } on FileSystemException {
       return null;
     }
-
-    return normalized;
   }
 
   static String getDefaultLineEnding() {

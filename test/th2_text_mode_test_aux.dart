@@ -52,6 +52,22 @@ class TH2TextModeFakeFilePicker extends FilePickerPlatform {
 
     return answer;
   }
+
+  /// Waits, in real time, until [saveFile] has been called [count] times, or
+  /// gives up after [timeout]. Save As checks the picker's initial directory
+  /// with real file system I/O before opening the picker, so pumping the
+  /// event queue isn't enough to get there. In a widget test, call it inside
+  /// `tester.runAsync`.
+  Future<void> waitForSaveFileCalls(
+    int count, {
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
+    final Stopwatch stopwatch = Stopwatch()..start();
+
+    while ((saveFileCalls < count) && (stopwatch.elapsed < timeout)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
 }
 
 /// Shared setup of the TH2 text mode tests (t3976–t3990).

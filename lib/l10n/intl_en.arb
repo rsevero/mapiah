@@ -4416,6 +4416,19 @@
     "description": "Title for the update check failure dialog. Used on: lib/src/auxiliary/mp_dialog_aux.dart",
     "type": "text"
   },
+  "filePickerErrorBody": "The file dialog could not be opened.\n\n{error}",
+  "@filePickerErrorBody": {
+    "description": "Body of the dialog shown when the operating system file dialog fails to open; error is the technical error text. Used on: MPDialogAux.showFilePickerErrorDialog",
+    "type": "text",
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "filePickerErrorTitle": "File dialog error",
+  "@filePickerErrorTitle": {
+    "description": "Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog",
+    "type": "text"
+  },
   "projectTreeCloseProjectTooltip": "Close project",
   "@projectTreeCloseProjectTooltip": {
     "description": "Tooltip for the button that closes the currently loaded project. Used on: THProjectTreeWidget._buildHeader",

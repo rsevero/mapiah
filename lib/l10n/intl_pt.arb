@@ -908,6 +908,8 @@
   "updateCheckFailedParsingBody": "Não foi possível ler a versão mais recente no servidor de atualizações.",
   "updateCheckFailedParsingWithTagBody": "Não foi possível interpretar a tag da versão mais recente: {tagName}",
   "updateCheckFailedTitle": "Falha ao verificar atualização",
+  "filePickerErrorBody": "Não foi possível abrir a janela de arquivos.\n\n{error}",
+  "filePickerErrorTitle": "Erro na janela de arquivos",
   "projectTreeCloseProjectTooltip": "Fechar projeto",
   "projectTreeCollapseSidebarTooltip": "Recolher árvore do projeto",
   "projectTreeEmptyState": "Nenhum projeto aberto",

@@ -5314,6 +5314,18 @@ abstract class AppLocalizations {
   /// **'Update check failed'**
   String get updateCheckFailedTitle;
 
+  /// Body of the dialog shown when the operating system file dialog fails to open; error is the technical error text. Used on: MPDialogAux.showFilePickerErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'The file dialog could not be opened.\n\n{error}'**
+  String filePickerErrorBody(Object error);
+
+  /// Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'File dialog error'**
+  String get filePickerErrorTitle;
+
   /// Tooltip for the button that closes the currently loaded project. Used on: THProjectTreeWidget._buildHeader
   ///
   /// In en, this message translates to:

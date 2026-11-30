@@ -44,7 +44,7 @@ class MPDialogAux {
   /// The directory file pickers open in: the last accessed one, or the debug
   /// test files in debug builds, when it still exists; otherwise null, so the
   /// picker opens in the operating system's default directory.
-  static String? _pickerInitialDirectory() {
+  static Future<String?> pickerInitialDirectory() {
     final String lastAccessedDirectory =
         mpLocator.mpGeneralController.lastAccessedDirectory;
 
@@ -52,6 +52,37 @@ class MPDialogAux {
       lastAccessedDirectory.isEmpty
           ? (kDebugMode ? thDebugPath : null)
           : lastAccessedDirectory,
+    );
+  }
+
+  /// Logs [error], raised while opening a file picker, and tells the user
+  /// about it: otherwise the command that asked for the picker would seem to
+  /// do nothing (#48).
+  static Future<void> showFilePickerErrorDialog(
+    String logMessage,
+    Object error,
+    StackTrace stackTrace,
+  ) async {
+    mpLocator.mpLog.e(logMessage, error: error, stackTrace: stackTrace);
+
+    final BuildContext? context = mpLocator.mpNavigatorKey.currentContext;
+
+    if ((context == null) || !context.mounted) {
+      return;
+    }
+
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+
+    await showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: true,
+      builder: (BuildContext dialogContext) => MPErrorDialog(
+        title: appLocalizations.filePickerErrorTitle,
+        errorMessages: <String>[
+          appLocalizations.filePickerErrorBody(error.toString()),
+        ],
+      ),
     );
   }
 
@@ -97,13 +128,11 @@ class MPDialogAux {
           allowedExtensions: allowedExtensions,
           linuxOptions: const LinuxOptions(lockParentWindow: true),
           windowsOptions: const WindowsOptions(lockParentWindow: true),
-          initialDirectory: _pickerInitialDirectory(),
+          initialDirectory: await pickerInitialDirectory(),
         );
-      } catch (e) {
-        mpLocator.mpLog.e(
-          'Error picking image/XVI file',
-          error: e,
-          stackTrace: StackTrace.current,
+      } catch (e, st) {
+        unawaited(
+          showFilePickerErrorDialog('Error picking image/XVI file', e, st),
         );
 
         return PickImageFileReturn(type: PickImageFileReturnType.empty);
@@ -1144,7 +1173,7 @@ class MPDialogAux {
         type: FileType.any,
         linuxOptions: const LinuxOptions(lockParentWindow: true),
         windowsOptions: const WindowsOptions(lockParentWindow: true),
-        initialDirectory: _pickerInitialDirectory(),
+        initialDirectory: await pickerInitialDirectory(),
       );
 
       if (picked == null) {
@@ -1164,8 +1193,8 @@ class MPDialogAux {
       );
 
       return picked;
-    } catch (e) {
-      mpLocator.mpLog.e('Error picking project file', error: e);
+    } catch (e, st) {
+      unawaited(showFilePickerErrorDialog('Error picking project file', e, st));
 
       return null;
     } finally {
@@ -1344,7 +1373,7 @@ class MPDialogAux {
         type: FileType.any,
         linuxOptions: const LinuxOptions(lockParentWindow: true),
         windowsOptions: const WindowsOptions(lockParentWindow: true),
-        initialDirectory: _pickerInitialDirectory(),
+        initialDirectory: await pickerInitialDirectory(),
       );
 
       if (picked == null) {
@@ -1364,8 +1393,10 @@ class MPDialogAux {
       );
 
       return pickedFilePath;
-    } catch (e) {
-      mpLocator.mpLog.e('Error picking executable file', error: e);
+    } catch (e, st) {
+      unawaited(
+        showFilePickerErrorDialog('Error picking executable file', e, st),
+      );
 
       return null;
     } finally {

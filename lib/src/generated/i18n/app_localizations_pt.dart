@@ -2875,6 +2875,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get updateCheckFailedTitle => 'Falha ao verificar atualização';
 
   @override
+  String filePickerErrorBody(Object error) {
+    return 'Não foi possível abrir a janela de arquivos.\n\n$error';
+  }
+
+  @override
+  String get filePickerErrorTitle => 'Erro na janela de arquivos';
+
+  @override
   String get projectTreeCloseProjectTooltip => 'Fechar projeto';
 
   @override

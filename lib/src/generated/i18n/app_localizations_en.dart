@@ -2849,6 +2849,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateCheckFailedTitle => 'Update check failed';
 
   @override
+  String filePickerErrorBody(Object error) {
+    return 'The file dialog could not be opened.\n\n$error';
+  }
+
+  @override
+  String get filePickerErrorTitle => 'File dialog error';
+
+  @override
   String get projectTreeCloseProjectTooltip => 'Close project';
 
   @override

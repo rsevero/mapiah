@@ -386,6 +386,11 @@ final Duration mpTherionLogOlderLimitDuration = Duration(
   milliseconds: mpTherionLogOlderLimitInMilliseconds,
 );
 
+/// How long a file picker waits to learn whether its initial directory exists
+/// before opening in the operating system's default directory instead. A
+/// directory on an unreachable network share can take much longer to answer.
+const Duration mpPickerInitialDirectoryCheckTimeout = Duration(seconds: 2);
+
 const Color mpTherionRunStatusBackgroundRunningColor = Colors.yellow;
 const Color mpTherionRunStatusBackgroundOkColor = Colors.green;
 const Color mpTherionRunStatusBackgroundWarningColor = Colors.orange;

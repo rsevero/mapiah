@@ -572,7 +572,7 @@ abstract class THTextEditorControllerBase
               is THDataFileNode)
         : (p.extension(canonicalPath).toLowerCase() == '.th');
 
-    final String? initialDirectory = MPDirectoryAux.pickerInitialDirectory(
+    final String? initialDirectory = await MPDirectoryAux.pickerInitialDirectory(
       mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
           ? (canonicalPath.isEmpty ? null : p.dirname(canonicalPath))
           : mpLocator.mpGeneralController.lastAccessedDirectory,

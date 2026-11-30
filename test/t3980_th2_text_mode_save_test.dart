@@ -239,7 +239,7 @@ void main() {
 
       final Future<TH2FileSaveStatus> saving = controller.saveAsTH2File();
 
-      await pumpEventQueue();
+      await picker.waitForSaveFileCalls(1);
       expect(picker.saveFileCalls, 1);
       expect(session.isReadOnly, isTrue);
       expect(session.setContent(_invalid), isFalse);
@@ -643,7 +643,19 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+
+      /// Save As checks the picker's initial directory with real file system
+      /// I/O, whose result reaches the test's zone only when it is pumped.
+      for (
+        int attempt = 0;
+        (attempt < 200) && (picker.saveFileCalls == 0);
+        attempt++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
       await tester.pumpAndSettle();
       expect(picker.saveFileCalls, 1);
     });

@@ -124,22 +124,24 @@ void main() {
     });
   });
   group('MPDirectoryAux.pickerInitialDirectory', () {
-    test('returns null for null, empty and blank candidates', () {
-      expect(MPDirectoryAux.pickerInitialDirectory(null), isNull);
-      expect(MPDirectoryAux.pickerInitialDirectory(''), isNull);
-      expect(MPDirectoryAux.pickerInitialDirectory('   '), isNull);
+    test('returns null for null, empty and blank candidates', () async {
+      expect(await MPDirectoryAux.pickerInitialDirectory(null), isNull);
+      expect(await MPDirectoryAux.pickerInitialDirectory(''), isNull);
+      expect(await MPDirectoryAux.pickerInitialDirectory('   '), isNull);
     });
 
-    test('turns a relative directory into an absolute one (issue #48)', () {
-      final String? initialDirectory = MPDirectoryAux.pickerInitialDirectory(
-        './',
-      );
+    test(
+      'turns a relative directory into an absolute one (issue #48)',
+      () async {
+        final String? initialDirectory =
+            await MPDirectoryAux.pickerInitialDirectory('./');
 
-      expect(initialDirectory, p.normalize(Directory.current.absolute.path));
-      expect(p.isAbsolute(initialDirectory!), isTrue);
-    });
+        expect(initialDirectory, p.normalize(Directory.current.absolute.path));
+        expect(p.isAbsolute(initialDirectory!), isTrue);
+      },
+    );
 
-    test('normalizes an existing directory with a trailing separator', () {
+    test('normalizes an existing directory with a trailing separator', () async {
       final Directory tempDirectory = Directory.systemTemp.createTempSync(
         'mp_picker_initial_directory_',
       );
@@ -147,12 +149,12 @@ void main() {
       addTearDown(() => tempDirectory.deleteSync(recursive: true));
 
       expect(
-        MPDirectoryAux.pickerInitialDirectory('${tempDirectory.path}/'),
+        await MPDirectoryAux.pickerInitialDirectory('${tempDirectory.path}/'),
         p.normalize(tempDirectory.path),
       );
     });
 
-    test('returns null for a directory that no longer exists', () {
+    test('returns null for a directory that no longer exists', () async {
       final Directory tempDirectory = Directory.systemTemp.createTempSync(
         'mp_picker_initial_directory_',
       );
@@ -160,7 +162,7 @@ void main() {
 
       tempDirectory.deleteSync();
 
-      expect(MPDirectoryAux.pickerInitialDirectory(removedPath), isNull);
+      expect(await MPDirectoryAux.pickerInitialDirectory(removedPath), isNull);
     });
   });
 }
