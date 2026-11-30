@@ -74,19 +74,20 @@ void main() {
     expandTH2TreeScraps(project.pathOf('a.th2'));
     await tester.pump();
     expect(movableOrder(), <String>['p1', 'l1', 'p3']);
-    await tester.tap(row('p1'), buttons: kSecondaryButton);
+    await tester.tap(row('p3'), buttons: kSecondaryButton);
     await tester.pump();
     await tester.pump();
     expect(locator.mpGeneralController.openFileOrder, isEmpty);
     expect(controller.selectionController.mpSelectedElementsLogical.keys,
-      contains(controller.th2File.mpIDByTHID('p1')));
+      contains(controller.th2File.mpIDByTHID('p3')));
     final String rowId = th2ElementTreeRowId(
       th2FilePath: project.pathOf('a.th2'),
-      elementMPID: controller.th2File.mpIDByTHID('p1')!);
+      elementMPID: controller.th2File.mpIDByTHID('p3')!);
     await tester.tap(find.byKey(ValueKey(
       'THProjectTreeRowContextMenuBringForward|$rowId')));
     await tester.pump();
-    expect(movableOrder(), <String>['l1', 'p1', 'p3']);
+    // Bring forward moves the row up: Therion draws the first element on top.
+    expect(movableOrder(), <String>['p1', 'p3', 'l1']);
     expect(locator.mpGeneralController.openFileOrder,
       contains(project.pathOf('a.th2')));
     controller.undo();

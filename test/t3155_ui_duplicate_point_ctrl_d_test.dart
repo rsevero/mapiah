@@ -100,10 +100,8 @@ void main() {
           .first
           .childrenMPIDs;
 
-      expect(
-        scrapChildrenMPIDs.indexOf(duplicatedPoint.mpID),
-        scrapChildrenMPIDs.length - 2,
-      );
+      /// Duplicates go to the start of the scrap, on top in Therion (#47).
+      expect(scrapChildrenMPIDs.indexOf(duplicatedPoint.mpID), 0);
 
       expect(duplicatedPoint.mpID == originalPoint.mpID, isFalse);
       expect(duplicatedPoint.position, originalPoint.position);

@@ -53,11 +53,11 @@ void main() {
         controller.elementEditController;
     final List<int> selection = <int>[id('d'), id('b')];
     final MPMoveElementsPreview preview = edit.previewDrawingOrderAction(
-      MPDrawingOrderAction.bringForward, elementMPIDs: selection);
+      MPDrawingOrderAction.sendBackward, elementMPIDs: selection);
     expect(preview.rejection, isNull);
     expect(preview.noOp, isFalse);
     expect(order(), <String>['a', 'b', 'c', 'd', 'e']);
-    expect(edit.bringForward(elementMPIDs: selection).executed, isTrue);
+    expect(edit.sendBackward(elementMPIDs: selection).executed, isTrue);
     expect(order(), <String>['a', 'c', 'b', 'e', 'd']);
     controller.undo();
     expect(order(), <String>['a', 'b', 'c', 'd', 'e']);
@@ -66,13 +66,13 @@ void main() {
   test('last selected run stays and remains an anchor', () {
     final TH2FileEditElementEditController edit =
         controller.elementEditController;
-    expect(edit.bringForward(elementMPIDs: <int>[id('b'), id('e')]).executed,
+    expect(edit.sendBackward(elementMPIDs: <int>[id('b'), id('e')]).executed,
       isTrue);
     expect(order(), <String>['a', 'c', 'b', 'd', 'e']);
   });
 
-  test('backward runs keep their gap', () {
-    expect(controller.elementEditController.sendBackward(
+  test('forward runs keep their gap', () {
+    expect(controller.elementEditController.bringForward(
       elementMPIDs: <int>[id('b'), id('d')]).executed, isTrue);
     expect(order(), <String>['b', 'a', 'd', 'c', 'e']);
   });

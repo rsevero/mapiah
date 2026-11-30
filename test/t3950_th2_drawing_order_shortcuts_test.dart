@@ -75,7 +75,7 @@ void main() {
     await tester.pump();
     locator.mpGeneralController.addFileTab(project.pathOf('a.th2'));
     await tester.pump();
-    await tester.tap(row('p1'));
+    await tester.tap(row('p3'));
     await tester.pump();
     controller.th2FileFocusNode.requestFocus();
     await tester.pump();
@@ -84,7 +84,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
-    expect(movableOrder(), <String>['l1', 'p1', 'p3']);
+    // Bring forward moves toward the start: Therion draws it on top.
+    expect(movableOrder(), <String>['p1', 'p3', 'l1']);
     controller.undo();
     expect(movableOrder(), <String>['p1', 'l1', 'p3']);
   });
@@ -114,10 +115,10 @@ void main() {
     final int second = controller.th2File.mpIDByTHID('s2')!;
     final int activeBefore = controller.activeScrapID;
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.tap(row('s1'));
+    await tester.tap(row('s2'));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
-    expect(controller.selectionController.selectedScrapMPIDs, contains(first));
+    expect(controller.selectionController.selectedScrapMPIDs, contains(second));
     controller.th2FileFocusNode.requestFocus();
     await tester.pump();
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -128,7 +129,7 @@ void main() {
       controller.th2File.elementByMPID(id) is THScrap).toList();
     expect(scraps, <int>[second, first]);
     expect(controller.activeScrapID, activeBefore);
-    expect(controller.selectionController.selectedScrapMPIDs, contains(first));
+    expect(controller.selectionController.selectedScrapMPIDs, contains(second));
   });
 
 }

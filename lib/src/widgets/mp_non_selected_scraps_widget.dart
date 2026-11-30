@@ -67,8 +67,13 @@ class MPNonSelectedScrapsWidget extends StatelessWidget
     required bool isFromActiveScrap,
     THScrapPaint? parentScrapPaint,
   }) {
+    /// Therion draws the first element of a scrap last, on top of the
+    /// following ones (and, with scrap-sort off, the first scrap on top of
+    /// the following scraps), so children are painted from the last one to
+    /// the first one.
     final Iterable<int> drawableChildrenMPIDs = parent
-        .getDrawableChildrenMPIDs();
+        .getDrawableChildrenMPIDs()
+        .reversed;
 
     for (final int drawableChildMPID in drawableChildrenMPIDs) {
       if (isFromActiveScrap &&

@@ -710,8 +710,8 @@ class _TH2ElementRow extends StatelessWidget {
         onPressed: isTextMode || preview.noOp || preview.rejection != null
             ? null : () => _executeOrder(action),
         leadingIcon: Icon(switch (action) {
-          MPDrawingOrderAction.bringForward => Icons.arrow_downward,
-          MPDrawingOrderAction.sendBackward => Icons.arrow_upward,
+          MPDrawingOrderAction.bringForward => Icons.arrow_upward,
+          MPDrawingOrderAction.sendBackward => Icons.arrow_downward,
           MPDrawingOrderAction.bringToFront => Icons.flip_to_front,
           MPDrawingOrderAction.sendToBack => Icons.flip_to_back,
         }),

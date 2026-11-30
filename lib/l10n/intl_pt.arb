@@ -991,7 +991,7 @@
   "th2ElementTreeMoreProblems": "{count, plural, one {…e mais 1} other {…e mais {count}}}",
   "th2ElementTreeReload": "Recarregar",
   "th2ElementTreeScrapContainsSelection": "Contém elementos selecionados",
-  "th2ElementTreeDrawingOrderTooltip": "As linhas seguem a ordem do arquivo: a primeira é desenhada primeiro (embaixo) e a última é desenhada por último (em cima).",
+  "th2ElementTreeDrawingOrderTooltip": "As linhas seguem a ordem do arquivo: como no Therion, a primeira é desenhada por último (em cima) e a última é desenhada primeiro (embaixo).",
   "th2ElementTreeOutsideProjectHeader": "Arquivos abertos fora do projeto",
   "th2ElementTreeCopy": "Copiar",
   "th2ElementTreeCut": "Recortar",

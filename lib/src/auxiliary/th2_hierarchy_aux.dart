@@ -179,6 +179,25 @@ class TH2HierarchyAux {
         ? const <MPElementMove>[] : moves;
   }
 
+  /// Position in [th2File]'s children list for a new scrap: right after the
+  /// scrap [activeScrapMPID], as XTherion does. Without an active scrap, the
+  /// new scrap goes right after the file's last scrap, or at the end of the
+  /// file when it has no scrap.
+  static int newScrapPositionInFile(TH2File th2File, int activeScrapMPID) {
+    final List<int> children = th2File.childrenMPIDs;
+    final int activeScrapIndex = children.indexOf(activeScrapMPID);
+
+    if (activeScrapIndex >= 0) {
+      return activeScrapIndex + 1;
+    }
+
+    final int lastScrapIndex = children.lastIndexWhere(
+      (int id) => th2File.elementByMPID(id) is THScrap,
+    );
+
+    return (lastScrapIndex >= 0) ? lastScrapIndex + 1 : children.length;
+  }
+
   static int _endPosition(TH2File th2File, int parentMPID, List<int> target) {
     if (parentMPID == th2File.mpID) {
       int lastScrap = -1;

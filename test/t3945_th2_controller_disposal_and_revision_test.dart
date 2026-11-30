@@ -192,7 +192,7 @@ void main() {
         project.th2Path,
       );
 
-      controller.elementEditController.bringForward(
+      controller.elementEditController.sendBackward(
         elementMPIDs: <int>[id(controller, 'p1')],
       );
       expect(controller.enableSaveButton, isTrue);
@@ -401,7 +401,7 @@ void main() {
         _th2Contents,
       );
 
-      controller.elementEditController.bringForward(
+      controller.elementEditController.sendBackward(
         elementMPIDs: <int>[id(controller, 'p1')],
       );
       expect(controller.structureRevision, 2);

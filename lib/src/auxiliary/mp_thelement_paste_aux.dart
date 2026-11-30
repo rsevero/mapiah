@@ -4,9 +4,11 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_copy_element_result.dart';
 import 'package:mapiah/src/auxiliary/mp_copy_template.dart';
+import 'package:mapiah/src/auxiliary/th2_hierarchy_aux.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/mixins/th_is_parent_mixin.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -54,14 +56,32 @@ class MPTHElementPasteAux {
 
     _topLevelPastedMPIDs.clear();
 
+    /// Therion draws the first element of a scrap on top of the following
+    /// ones, so pasted points, lines and areas go to the start of the active
+    /// scrap, on top. Pasted scraps go right after the active scrap, as new
+    /// scraps do. Each group keeps its clipboard order: the commands run in
+    /// sequence, so the n-th one of each kind is inserted n positions after
+    /// the first one.
+    int nextElementPosition = mpAddChildAtStartOfParentChildrenList;
+    int nextScrapPosition = TH2HierarchyAux.newScrapPositionInFile(
+      th2File,
+      activeScrapMPID,
+    );
+
     for (final entry in copyResult) {
       /// Determine parent MPID for this top-level element.
       final THElement topElement = THElement.fromMap(entry.template.elementMap);
-      final int parentMPID = topElement is THScrap
-          ? th2File.mpID
-          : activeScrapMPID;
+      final bool isScrap = topElement is THScrap;
+      final int parentMPID = isScrap ? th2File.mpID : activeScrapMPID;
+      final int positionInParent = isScrap
+          ? nextScrapPosition++
+          : nextElementPosition++;
 
-      final MPCommand command = _processMaterializeAndBuild(entry, parentMPID);
+      final MPCommand command = _processMaterializeAndBuild(
+        entry,
+        parentMPID,
+        positionInParent: positionInParent,
+      );
 
       topLevelCommands.add(command);
       _topLevelPastedMPIDs.add(
@@ -76,10 +96,14 @@ class MPTHElementPasteAux {
   ///
   /// Materializes the element and builds its add command with children as posCommand.
   /// Returns the add command for this element.
+  ///
+  /// [positionInParent], when given, replaces the entry's own position: it is
+  /// used for the top-level entries.
   MPCommand _processMaterializeAndBuild(
     MPCopyElementWithChildren entry,
-    int parentMPID,
-  ) {
+    int parentMPID, {
+    int? positionInParent,
+  }) {
     /// Step 1: Allocate new MPID.
     final int newMPID = mpLocator.mpGeneralController.nextMPIDForElements();
 
@@ -201,7 +225,7 @@ class MPTHElementPasteAux {
           )
         : null;
 
-    final int elementPosition = entry.positionAtParent;
+    final int elementPosition = positionInParent ?? entry.positionAtParent;
     final MPCommand cmd;
 
     switch (element) {

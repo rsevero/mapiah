@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -123,8 +124,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other:
           'Estes $count arquivos carregados do projeto estão com problemas no disco. O Therion pode falhar:',
-      one:
-          'Este arquivo carregado do projeto está com problemas no disco. O Therion pode falhar:',
+      one: 'Este arquivo carregado do projeto está com problemas no disco. O Therion pode falhar:',
     );
     return '$_temp0';
   }
@@ -3226,8 +3226,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other:
           '$count arquivos com substituições não salvas foram deixados abertos em abas de editor',
-      one:
-          '1 arquivo com substituições não salvas foi deixado aberto em uma aba de editor',
+      one: '1 arquivo com substituições não salvas foi deixado aberto em uma aba de editor',
     );
     return '$_temp0 para recuperação.';
   }
@@ -3282,7 +3281,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2ElementTreeDrawingOrderTooltip =>
-      'As linhas seguem a ordem do arquivo: a primeira é desenhada primeiro (embaixo) e a última é desenhada por último (em cima).';
+      'As linhas seguem a ordem do arquivo: como no Therion, a primeira é desenhada por último (em cima) e a última é desenhada primeiro (embaixo).';
 
   @override
   String get th2ElementTreeOutsideProjectHeader =>

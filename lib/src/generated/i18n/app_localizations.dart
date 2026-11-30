@@ -5815,7 +5815,7 @@ abstract class AppLocalizations {
   /// Tooltip of the project tree header explaining the drawing order of .th2 element rows. Used on: THProjectTreeWidget._buildHeader
   ///
   /// In en, this message translates to:
-  /// **'Rows are in file order: the top row is drawn first (bottom of the stack) and the last row is drawn last (on top).'**
+  /// **'Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).'**
   String get th2ElementTreeDrawingOrderTooltip;
 
   /// Used on: THProjectTreeWidget._buildRow

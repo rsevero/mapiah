@@ -491,8 +491,8 @@ void main() {
   });
 
   group('bring forward, send backward, front and back', () {
-    test('bring forward steps over a whole line block', () {
-      edit().bringForward(elementMPIDs: <int>[id('p1')]);
+    test('send backward steps over a whole line block', () {
+      edit().sendBackward(elementMPIDs: <int>[id('p1')]);
 
       expect(childrenOf('s1'), <String>[
         'comment',
@@ -512,8 +512,8 @@ void main() {
       );
     });
 
-    test('send backward steps over a whole area block', () {
-      edit().sendBackward(elementMPIDs: <int>[id('p3')]);
+    test('bring forward steps over a whole area block', () {
+      edit().bringForward(elementMPIDs: <int>[id('p3')]);
 
       final String text = written();
 
@@ -524,14 +524,14 @@ void main() {
       expect(childrenOf('s1').indexOf('p3'), childrenOf('s1').indexOf('a1') - 1);
     });
 
-    test('send backward steps over a hidden comment', () {
-      edit().sendBackward(elementMPIDs: <int>[id('l1')]);
+    test('bring forward steps over a hidden comment', () {
+      edit().bringForward(elementMPIDs: <int>[id('l1')]);
 
       expect(childrenOf('s1').take(3).toList(), <String>['l1', 'p1', 'comment']);
     });
 
-    test('bring forward of the next-to-last element moves it last', () {
-      final MPMoveElementsResult result = edit().bringForward(
+    test('send backward of the next-to-last element moves it last', () {
+      final MPMoveElementsResult result = edit().sendBackward(
         elementMPIDs: <int>[id('a1')],
       );
 
@@ -539,21 +539,21 @@ void main() {
       expect(childrenOf('s1').sublist(4), <String>['p3', 'a1', 'endscrap']);
     });
 
-    test('bring to front moves to the end, send to back to the start', () {
-      edit().bringToFront(elementMPIDs: <int>[id('p1')]);
+    test('send to back moves to the end, bring to front to the start', () {
+      edit().sendToBack(elementMPIDs: <int>[id('p1')]);
 
       expect(childrenOf('s1').sublist(5), <String>['p1', 'endscrap']);
 
-      edit().sendToBack(elementMPIDs: <int>[id('p3')]);
+      edit().bringToFront(elementMPIDs: <int>[id('p3')]);
 
       expect(childrenOf('s1').take(2).toList(), <String>['comment', 'p3']);
     });
 
     test('boundaries are no-ops', () {
-      expect(edit().sendBackward(elementMPIDs: <int>[id('p1')]).noOp, isTrue);
-      expect(edit().sendToBack(elementMPIDs: <int>[id('p1')]).noOp, isTrue);
-      expect(edit().bringForward(elementMPIDs: <int>[id('p3')]).noOp, isTrue);
-      expect(edit().bringToFront(elementMPIDs: <int>[id('p3')]).noOp, isTrue);
+      expect(edit().bringForward(elementMPIDs: <int>[id('p1')]).noOp, isTrue);
+      expect(edit().bringToFront(elementMPIDs: <int>[id('p1')]).noOp, isTrue);
+      expect(edit().sendBackward(elementMPIDs: <int>[id('p3')]).noOp, isTrue);
+      expect(edit().sendToBack(elementMPIDs: <int>[id('p3')]).noOp, isTrue);
     });
   });
 

@@ -4915,7 +4915,7 @@
     "description": "Tooltip and semantics label of the dot on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionDot",
     "type": "text"
   },
-  "th2ElementTreeDrawingOrderTooltip": "Rows are in file order: the top row is drawn first (bottom of the stack) and the last row is drawn last (on top).",
+  "th2ElementTreeDrawingOrderTooltip": "Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).",
   "@th2ElementTreeDrawingOrderTooltip": {
     "description": "Tooltip of the project tree header explaining the drawing order of .th2 element rows. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"

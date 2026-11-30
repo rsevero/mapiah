@@ -790,6 +790,10 @@ abstract class TH2FileEditElementEditControllerBase with Store {
       th2File: _th2File,
       scrapChildren: scrapChildren,
       scrapOptions: scrapOptions,
+      scrapPositionInParent: TH2HierarchyAux.newScrapPositionInFile(
+        _th2File,
+        _th2FileEditController.activeScrapID,
+      ),
     );
 
     _th2FileEditController.execute(addScrapCommand);
@@ -1555,15 +1559,19 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     }));
     final Set<int> selected = elementMPIDs.toSet();
     final List<int> siblings = _movableSiblingsOf(parent);
+
+    /// Therion draws the first element of a scrap last, on top of the
+    /// following ones, so the front of the stack is the start of the parent
+    /// and the back is its end.
     if (action == MPDrawingOrderAction.bringToFront ||
         action == MPDrawingOrderAction.sendToBack) {
       final bool front = action == MPDrawingOrderAction.bringToFront;
       final List<int> staying = siblings.where((int id) =>
         !selected.contains(id)).toList();
-      if (!front && staying.isEmpty) {
+      if (front && staying.isEmpty) {
         return const MPMoveElementsPreview.noOp();
       }
-      final int? before = front ? null : staying.first;
+      final int? before = front ? staying.first : null;
       final MPHierarchyMoveCheck check = checkMoveElements(
         elementMPIDs: elementMPIDs, newParentMPID: parentMPID,
         beforeSiblingMPID: before);
@@ -1582,12 +1590,12 @@ abstract class TH2FileEditElementEditControllerBase with Store {
       if (!selected.contains(siblings[i])) { i++; continue; }
       final int start = i;
       while (i < siblings.length && selected.contains(siblings[i])) { i++; }
-      final int anchorIndex = forward ? i : start - 1;
+      final int anchorIndex = forward ? start - 1 : i;
       if (anchorIndex < 0 || anchorIndex >= siblings.length) continue;
       groups.add(MPMoveGroup(
         elementMPIDs: siblings.sublist(start, i),
-        placement: forward ? MPMoveGroupPlacement.afterSibling
-            : MPMoveGroupPlacement.beforeSibling,
+        placement: forward ? MPMoveGroupPlacement.beforeSibling
+            : MPMoveGroupPlacement.afterSibling,
         siblingMPID: siblings[anchorIndex]));
     }
     if (groups.isEmpty) return const MPMoveElementsPreview.noOp();

@@ -76,8 +76,13 @@ class MPNonSelectedElementsWidget extends StatelessWidget
     required bool isFromActiveScrap,
     required bool showDirectionTicks,
   }) {
+    /// Therion draws the first element of a scrap last, on top of the
+    /// following ones (and, with scrap-sort off, the first scrap on top of
+    /// the following scraps), so children are painted from the last one to
+    /// the first one.
     final Iterable<int> drawableChildrenMPIDs = parent
-        .getDrawableChildrenMPIDs();
+        .getDrawableChildrenMPIDs()
+        .reversed;
     final int? newLineMPID =
         th2FileEditController.areaLineCreationController.newLine?.mpID;
 

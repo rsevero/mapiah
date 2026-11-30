@@ -765,6 +765,7 @@ class MPCommandFactory {
     required TH2File th2File,
     List<THElement>? scrapChildren,
     List<THCommandOption>? scrapOptions,
+    int scrapPositionInParent = mpAddChildAtEndMinusOneOfParentChildrenList,
   }) {
     final THScrap newScrap = THScrap(parentMPID: th2File.mpID, thID: thID);
     final int newScrapMPID = newScrap.mpID;
@@ -795,6 +796,7 @@ class MPCommandFactory {
 
     final MPCommand addScrapCommandForNewScrap = MPAddScrapCommand(
       newScrap: newScrap,
+      scrapPositionInParent: scrapPositionInParent,
       scrapChildren: scrapChildren,
       th2File: th2File,
       posCommand: null,

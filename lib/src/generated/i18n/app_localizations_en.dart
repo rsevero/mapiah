@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -122,8 +123,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other:
           'These $count loaded files of the project are broken on disk. Therion may fail:',
-      one:
-          'This loaded file of the project is broken on disk. Therion may fail:',
+      one: 'This loaded file of the project is broken on disk. Therion may fail:',
     );
     return '$_temp0';
   }
@@ -3246,7 +3246,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2ElementTreeDrawingOrderTooltip =>
-      'Rows are in file order: the top row is drawn first (bottom of the stack) and the last row is drawn last (on top).';
+      'Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).';
 
   @override
   String get th2ElementTreeOutsideProjectHeader =>

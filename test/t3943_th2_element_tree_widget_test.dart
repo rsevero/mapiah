@@ -1346,7 +1346,7 @@ void main() {
 
       expect(yOf('p1'), lessThan(yOf('l1')));
 
-      controller.elementEditController.bringForward(
+      controller.elementEditController.sendBackward(
         elementMPIDs: <int>[controller.th2File.mpIDByTHID('p1')!],
       );
       await tester.pump();
@@ -1402,7 +1402,7 @@ void main() {
       final String s2RowId = rowIdOf(path, 's2');
 
       ui().toggleTH2ScrapCollapsed(s2RowId);
-      controller.elementEditController.bringForward(
+      controller.elementEditController.sendBackward(
         elementMPIDs: <int>[controller.th2File.mpIDByTHID('p1')!],
       );
       controller.undo();
@@ -1477,7 +1477,7 @@ void main() {
 
       mpLocator.mpGeneralController.addFileTab(path);
       await settleTH2Tree(tester, maxAttempts: 3);
-      dirty.elementEditController.bringForward(
+      dirty.elementEditController.sendBackward(
         elementMPIDs: <int>[dirty.th2File.mpIDByTHID('p1')!],
       );
       dirty.close();
