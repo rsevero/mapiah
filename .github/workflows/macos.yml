@@ -1,0 +1,202 @@
+name: Mapiah macOS release
+
+# Builds the universal (Apple silicon + Intel) app, packs it in a DMG, checks
+# the DMG with scripts/verify_dmg.sh and takes a screenshot of the running
+# app. The DMG, the screenshot and the logs are kept as workflow artifacts on
+# every run, so the macOS build can be tested without a Mac: start the
+# workflow by hand (Actions > Mapiah macOS release > Run workflow) and
+# download the "mapiah-macos" artifact. Only runs triggered by a vX.Y.Z tag
+# publish the DMG to the GitHub release.
+#
+# The app is only ad-hoc signed: macOS Gatekeeper warns about it on first
+# launch until it is signed with a Developer ID certificate and notarized.
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      test_tag:
+        description: 'Simulated tag for testing'
+        required: false
+        default: 'v1.0.0-test'
+
+permissions:
+  contents: write
+
+jobs:
+  main:
+    runs-on: macos-latest
+    steps:
+      - name: Validate tag (automatic runs only)
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid tag format: $TAG (must match vX.Y.Z)"
+            exit 1
+          fi
+          echo "Validated tag: $TAG"
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || '' }}
+
+      - name: Set tag and installer path
+        shell: bash
+        run: |
+          set -e
+          TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "INSTALLER=build/macos/Mapiah-$TAG-macOS-universal.dmg" >> "$GITHUB_ENV"
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+
+      - name: Show Flutter and Xcode versions
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Get dependencies
+        run: |
+          flutter config --enable-macos-desktop
+          flutter pub get
+
+      - name: Build macOS release
+        run: flutter build macos --release
+
+      - name: Create DMG
+        shell: bash
+        run: |
+          set -e
+
+          APP_PATH="build/macos/Build/Products/Release/mapiah.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::Expected app not found at $APP_PATH"
+            ls -la build/macos/Build/Products/Release || true
+            exit 1
+          fi
+
+          echo "== Architectures =="
+          lipo -archs "$APP_PATH/Contents/MacOS/mapiah"
+
+          # appdmg expects an .icns for the DMG/volume icon (PNG won't work reliably in Finder).
+          ICONSET_DIR="build/dmg_icon.iconset"
+          ICNS_PATH="build/dmg_icon.icns"
+          ICON_SRC="macos/Runner/Assets.xcassets/AppIcon.appiconset"
+          rm -rf "$ICONSET_DIR" "$ICNS_PATH"
+          mkdir -p "$ICONSET_DIR"
+
+          cp "$ICON_SRC/m-16x16.png" "$ICONSET_DIR/icon_16x16.png"
+          cp "$ICON_SRC/m-32x32.png" "$ICONSET_DIR/icon_16x16@2x.png"
+          cp "$ICON_SRC/m-32x32.png" "$ICONSET_DIR/icon_32x32.png"
+          cp "$ICON_SRC/m-64x64.png" "$ICONSET_DIR/icon_32x32@2x.png"
+          cp "$ICON_SRC/m-128x128.png" "$ICONSET_DIR/icon_128x128.png"
+          cp "$ICON_SRC/m-256x256.png" "$ICONSET_DIR/icon_128x128@2x.png"
+          cp "$ICON_SRC/m-256x256.png" "$ICONSET_DIR/icon_256x256.png"
+          cp "$ICON_SRC/m-512x512.png" "$ICONSET_DIR/icon_256x256@2x.png"
+          cp "$ICON_SRC/m-512x512.png" "$ICONSET_DIR/icon_512x512.png"
+          sips -z 1024 1024 "$ICON_SRC/m-512x512.png" --out "$ICONSET_DIR/icon_512x512@2x.png" >/dev/null
+
+          iconutil -c icns "$ICONSET_DIR" -o "$ICNS_PATH"
+
+          # Ensure the app bundle has a concrete icon file (some environments miss Assets.car in release builds).
+          mkdir -p "$APP_PATH/Contents/Resources"
+          cp "$ICNS_PATH" "$APP_PATH/Contents/Resources/AppIcon.icns"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile AppIcon" "$APP_PATH/Contents/Info.plist" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$APP_PATH/Contents/Info.plist"
+
+          # Changing Info.plist and Resources broke the ad-hoc signature Xcode made: sign the
+          # app bundle again, keeping its sandbox entitlements. The embedded frameworks didn't
+          # change and keep their own signatures.
+          codesign --force --sign - --preserve-metadata=entitlements,flags,runtime "$APP_PATH"
+          codesign --display --entitlements - "$APP_PATH"
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+
+          npm install -g appdmg
+          appdmg appdmg.json "$INSTALLER"
+
+      - name: Verify DMG (mount + checks + smoke)
+        shell: bash
+        run: |
+          set -e
+          chmod +x scripts/verify_dmg.sh
+          scripts/verify_dmg.sh "$INSTALLER"
+
+      - name: Screenshot the running app
+        shell: bash
+        run: |
+          set -e
+          mkdir -p build/macos/test-logs
+          APP_PATH="build/macos/Build/Products/Release/mapiah.app"
+          "$APP_PATH/Contents/MacOS/mapiah" > build/macos/test-logs/app-run.log 2>&1 &
+          APP_PID=$!
+          sleep 20
+          screencapture -x build/macos/test-logs/screenshot.png || echo "::warning::screencapture failed"
+          if kill -0 "$APP_PID" 2>/dev/null; then
+            echo "Mapiah is still running after 20 seconds."
+            kill "$APP_PID" || true
+          else
+            echo "::error::Mapiah exited before the screenshot was taken."
+            cat build/macos/test-logs/app-run.log || true
+            exit 1
+          fi
+
+      - name: Collect macOS unified logs and crash reports
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p build/macos/test-logs
+          log show --last 10m --style compact \
+            --predicate 'process == "mapiah" OR process == "Mapiah"' \
+            > build/macos/test-logs/unified.log || true
+          cp ~/Library/Logs/DiagnosticReports/mapiah* build/macos/test-logs/ 2>/dev/null || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapiah-macos
+          path: |
+            build/macos/Mapiah-*-macOS-universal.dmg
+            build/macos/test-logs/
+          if-no-files-found: warn
+
+      - name: Publish Release
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -e
+          TITLE="Mapiah $TAG"
+
+          # Store token in a different variable and unset GITHUB_TOKEN
+          GH_TOKEN=$GITHUB_TOKEN
+          unset GITHUB_TOKEN
+
+          gh auth login --with-token <<< "$GH_TOKEN"
+
+          if ! gh release view "$TAG" 2>/dev/null; then
+            echo "Creating new release..."
+            if ! gh release create "$TAG" \
+              --title "$TITLE" \
+              --notes "Release $TAG" \
+              "$INSTALLER"; then
+              echo "Release creation failed (likely created meanwhile by another workflow); continuing to upload."
+            fi
+          fi
+
+          gh release upload "$TAG" --clobber "$INSTALLER"

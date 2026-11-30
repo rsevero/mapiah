@@ -5,7 +5,7 @@
 Mapiah is released on:
 - Linux (AppImage)
 - Linux (Flatpak — built by GitHub Action)
-- macOS
+- macOS (DMG — built by GitHub Action)
 - Windows
 
 **Not supported**: web, Linux/Flathub

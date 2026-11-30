@@ -10,12 +10,14 @@ workflows:
       vars:
         MAPIAH_TAG_PARAM: "v0.2.31-test4"
 
-    triggering:
-      events:
-        - tag
-      tag_patterns:
-      - pattern: 'v+([0-9]).+([0-9]).+([0-9])'
-        include: true
+    # Disabled: the macOS release is built by .github/workflows/macos.yml.
+    # Without a triggering section, Codemagic only builds when started by hand.
+    # triggering:
+    #   events:
+    #     - tag
+    #   tag_patterns:
+    #   - pattern: 'v+([0-9]).+([0-9]).+([0-9])'
+    #     include: true
 
     scripts:
       - name: Set MAPIAH_TAG variable
