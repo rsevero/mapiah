@@ -5,6 +5,7 @@
 ## 1.0.3 - not yet released
 * Infrastructure maintenance:
   * Upgraded to Flutter 3.50.1 (Dart 3.14) everywhere: the Linux AppImage and Windows workflows, Codemagic and the locally built Flatpak now use it. `window_manager` goes to 0.7.1 and `screen_retriever` to 0.4.1, which bring `nativeapi` 0.6.2; `nativeapi` 0.5, used until now, doesn't compile with Dart 3.14, which also broke every test. The Dart SDK constraint is now `^3.14.0`, and `final` was removed from the closure and pattern parameters where Dart 3.14 no longer allows it. `t3911_mp_dialog_aux_run_therion_retargeting_test.dart` now sets Therion as available instead of depending on finding a Therion executable.
+  * Added an implementation plan (`docs/plans/2026-11-30-drawing-order-direction.md`) for issue #47. Therion draws the first element of a scrap on top, but Mapiah's help, project-tree tooltip, canvas and _Bring forward_/_Send backward_ actions treat it as the bottom of the stack. The plan documents how Therion stacks elements and scraps (`-place`/`-clip` groups, `scrap-sort` by station height) and how XTherion places new scraps and elements. It reverses the canvas paint order and the drawing-order actions, puts pasted and duplicated elements, areas included, at the start of their scrap and new scraps right after the active scrap, and corrects the EN/PT help and tooltip.
 
 ## 1.0.2 - 2026-11-09 - The [Ledena Jama](https://sl.wikipedia.org/wiki/Velika_ledena_jama_v_Paradani) release
 * Highlights:
