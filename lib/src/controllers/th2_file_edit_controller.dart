@@ -3180,8 +3180,6 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
       dialogTitle: mpLocator.appLocalizations.th2FileEditPageSaveAsDialogTitle,
       fileName: initialFileName,
       initialDirectory: initialDirectory,
-      type: FileType.custom,
-      allowedExtensions: <String>['th2'],
       bytes: Uint8List(0),
     );
     final String? pickedPath = savedFileUri?.toFilePath();

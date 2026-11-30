@@ -84,12 +84,12 @@ abstract class THTextEditorControllerBase
     required FileType type,
     List<String>? allowedExtensions,
   }) {
+    /// type and allowedExtensions are not passed on: file_picker deprecated
+    /// them in saveFile(), which never used them.
     return FilePicker.saveFile(
       dialogTitle: dialogTitle,
       fileName: fileName,
       initialDirectory: initialDirectory,
-      type: type,
-      allowedExtensions: allowedExtensions,
       bytes: Uint8List(0),
     );
   }

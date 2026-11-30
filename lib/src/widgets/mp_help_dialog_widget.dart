@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
+// markdown_widget still builds links with package:flutter/material.dart's
+// InkWell, which needs a Material ancestor from that same library.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy
     show Material, MaterialType;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
