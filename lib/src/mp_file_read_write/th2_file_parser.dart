@@ -3126,7 +3126,9 @@ class TH2FileParser {
     return (encoding == null) ? mpDefaultEncoding : encoding[1]!.toUpperCase();
   }
 
-  @useResult
+  /// Not annotated with @useResult: since Dart 3.14 the analyzer reports
+  /// unused_result for a @useResult call used as an operand of && or ||,
+  /// which is how this is used.
   static bool _isLeadingBlankByte(int byte) {
     return (byte == mpSpaceByte) ||
         (byte == mpTabByte) ||
