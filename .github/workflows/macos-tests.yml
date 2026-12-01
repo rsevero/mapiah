@@ -6,7 +6,8 @@ name: Mapiah macOS tests
 #
 # Runs only by hand: GitHub-hosted macOS runners are often unavailable, so on
 # every push and pull request the job was often cancelled without running,
-# marking the commit as failed.
+# marking the commit as failed. The test-macos workflow in codemagic.yaml runs
+# the tests on version tags.
 
 on:
   workflow_dispatch:

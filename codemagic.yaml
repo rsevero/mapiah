@@ -1,4 +1,42 @@
 workflows:
+  test-macos:
+    name: Test MacOS
+    # Runs the test suite on macOS, where it is easy to miss failures when
+    # developing on Linux: a case-insensitive file system by default, /var and
+    # /tmp behind the /private symlink, and different rendering. Runs on
+    # vX.Y.Z tags, alongside the release build, and when started by hand.
+    # GitHub-hosted macOS runners are often unavailable, so
+    # .github/workflows/macos-tests.yml only runs by hand.
+    max_build_duration: 60
+    environment:
+      flutter: 3.50.1
+      xcode: latest
+
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+      - pattern: 'v+([0-9]).+([0-9]).+([0-9])'
+        include: true
+
+    scripts:
+      - name: Get ´flutter pub´ dependencies
+        script: |
+          set -e
+          flutter pub get
+
+      - name: Run tests
+        script: |
+          set -e
+          mkdir -p test-results
+          flutter test --machine > test-results/flutter.json
+        test_report: test-results/flutter.json
+
+    artifacts:
+      - test-results/flutter.json
+      # Images of failed goldens.
+      - test/failures/*.png
+
   build-macos:
     name: Build MacOS
     environment:
