@@ -3,8 +3,8 @@
 # Mapiah release
 
 1. Update Mapiah version in `pubspec.yaml`.
-2. Update `CHANGELOG.md` with the new version and changes.
-3. Fill `Highlights` section in `CHANGELOG.md` with the most important changes of the release.
+2. Fill `Highlights` section in `CHANGELOG.md` with the most important changes of the release.
+3. Update `CHANGELOG.md` with the new version and changes.
 4. Update `TODO.md` with changes.
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart run ./scripts/update_flutter_and_mapiah_version.dart

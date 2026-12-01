@@ -2,7 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.0.3 - not yet released
+## 1.0.3 - 2026-12-01 - The [Tower of Hanoi](https://en.wikipedia.org/wiki/Tower_of_Hanoi) release
+* Highlights:
+  * Drawing order now follows Therion: the first element of a scrap is drawn on top of the following ones, and the first scrap on top of the following scraps (#47). A newly drawn element no longer appears under older ones (#33). _Bring forward_/_Bring to front_ now move elements toward the start of the file, and _Send backward_/_Send to back_ toward its end.
+  * New, pasted and duplicated points, lines and areas go where XTherion would put them: right above the selected element or, when nothing is selected, above the last element drawn or pasted. New, pasted and duplicated scraps go right after the active scrap.
+  * On Windows, _Open project_ works again before any file has been opened (#48). All file dialogs start in the last folder used if it still exists, and an error message now appears if a file dialog fails to open.
 * Changes:
   * New, pasted and duplicated points, lines and areas now go where XTherion would put them: right above the selected element or, when nothing is selected, the last element drawn or pasted, so each one goes on top of the previous one. Select an element before choosing a drawing tool to choose where new elements go; with several elements selected, they go above the one that comes first in the file. If that element was deleted, they go where it was; right after opening a file or activating a scrap, they go to the start of the scrap. Before, they always went to the start of the active scrap. Automatic map-connection lines also go above the selected section point. The EN/PT help describes the rule. Added `t4002_insertion_anchor_test.dart` and updated `t4001`, where a duplicated area now goes on top of the original.
 * Fixes:

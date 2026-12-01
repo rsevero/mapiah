@@ -10,9 +10,9 @@ import 'package:material_ui/material_ui.dart';
 
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'Ledena Jama';
+const String mpReleaseName = 'Tower of Hanoi';
 const String mpReleaseURL =
-    'https://sl.wikipedia.org/wiki/Velika_ledena_jama_v_Paradani';
+    'https://en.wikipedia.org/wiki/Tower_of_Hanoi';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';
