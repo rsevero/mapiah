@@ -134,7 +134,7 @@ workflows:
           cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-256x256.png "$ICONSET_DIR/icon_256x256.png"
           cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-512x512.png "$ICONSET_DIR/icon_256x256@2x.png"
           cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-512x512.png "$ICONSET_DIR/icon_512x512.png"
-          sips -z 1024 1024 macos/Runner/Assets.xcassets/AppIcon.appiconset/m-512x512.png --out "$ICONSET_DIR/icon_512x512@2x.png" >/dev/null
+          cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-1024x1024.png "$ICONSET_DIR/icon_512x512@2x.png"
 
           iconutil -c icns "$ICONSET_DIR" -o "$ICNS_PATH"
 

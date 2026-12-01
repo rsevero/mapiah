@@ -3,6 +3,8 @@
 # Changelog
 
 ## 1.0.4 - not yet released
+* Changes:
+  * The macOS app icon follows Apple's icon layout: the purple "M" now sits on a white rounded square inset on the canvas, so macOS 26 no longer puts it inside a grey rounded square. The icon set gains a 1024×1024 image for Retina screens, which the Codemagic and `macos.yml` builds also use for the DMG icon instead of scaling up the 512×512 one. The 16, 32 and 64 px images use a larger "M" so it stays legible in small sizes.
 * Fixes:
   * The macOS app now has its icon built in. Its icon set listed files named `app_icon_*.png` that don't exist instead of its `m-*.png` images, so Xcode built the app without an icon. The Codemagic and `macos.yml` release builds made up for it by adding an icon to the app after Xcode had signed it, which broke the app's signature; Codemagic didn't sign it again. The icon set now lists the right files, and both builds leave the app as Xcode signed it and fail if its icon is missing.
 * Infrastructure maintenance:
