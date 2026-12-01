@@ -114,17 +114,16 @@ jobs:
 
           iconutil -c icns "$ICONSET_DIR" -o "$ICNS_PATH"
 
-          # Ensure the app bundle has a concrete icon file (some environments miss Assets.car in release builds).
-          mkdir -p "$APP_PATH/Contents/Resources"
-          cp "$ICNS_PATH" "$APP_PATH/Contents/Resources/AppIcon.icns"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile AppIcon" "$APP_PATH/Contents/Info.plist" 2>/dev/null \
-            || /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$APP_PATH/Contents/Info.plist"
-
-          # Changing Info.plist and Resources broke the ad-hoc signature Xcode made: sign the
-          # app bundle again, keeping its sandbox entitlements. The embedded frameworks didn't
-          # change and keep their own signatures.
-          codesign --force --sign - --preserve-metadata=entitlements,flags,runtime "$APP_PATH"
-          codesign --display --entitlements - "$APP_PATH"
+          # Xcode builds the app icon from macos/Runner/Assets.xcassets into Assets.car.
+          # Don't change the app here: anything added to it after Xcode signed it breaks
+          # its signature.
+          RESOURCES="$APP_PATH/Contents/Resources"
+          if ! assetutil --info "$RESOURCES/Assets.car" | grep -Eq '"Name" *: *"AppIcon"'; then
+            echo "ERROR: The app icon is missing from $RESOURCES/Assets.car"
+            exit 1
+          fi
+          echo "CFBundleIconFile=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP_PATH/Contents/Info.plist" 2>&1)"
+          echo "CFBundleIconName=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$APP_PATH/Contents/Info.plist" 2>&1)"
           codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 
           npm install -g appdmg
