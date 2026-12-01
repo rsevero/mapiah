@@ -3,12 +3,12 @@ name: Mapiah macOS tests
 # Runs the test suite on macOS, where it is easy to miss failures when
 # developing on Linux: a case-insensitive file system by default, /var and
 # /tmp behind the /private symlink, and different font rendering.
+#
+# Runs only by hand: GitHub-hosted macOS runners are often unavailable, so on
+# every push and pull request the job was often cancelled without running,
+# marking the commit as failed.
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
   workflow_dispatch:
 
 permissions:

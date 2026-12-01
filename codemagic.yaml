@@ -10,14 +10,15 @@ workflows:
       vars:
         MAPIAH_TAG_PARAM: "v0.2.31-test4"
 
-    # Disabled: the macOS release is built by .github/workflows/macos.yml.
-    # Without a triggering section, Codemagic only builds when started by hand.
-    # triggering:
-    #   events:
-    #     - tag
-    #   tag_patterns:
-    #   - pattern: 'v+([0-9]).+([0-9]).+([0-9])'
-    #     include: true
+    # Builds the macOS release on vX.Y.Z tags. GitHub-hosted macOS runners are
+    # often unavailable (the v1.0.3 job never got one), so the release is built
+    # here; .github/workflows/macos.yml only runs by hand, to test the build.
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+      - pattern: 'v+([0-9]).+([0-9]).+([0-9])'
+        include: true
 
     scripts:
       - name: Set MAPIAH_TAG variable

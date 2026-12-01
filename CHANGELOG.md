@@ -5,6 +5,7 @@
 ## 1.0.4 - not yet released
 * Infrastructure maintenance:
   * The Linux AppImage workflow no longer generates the English and Portuguese user guide PDFs. The release script, `scripts/update_flutter_and_mapiah_version.dart`, already generates them and they are committed in the release commit, so the workflow built them a second time and attached copies that were not byte for byte the ones in the repository. It now attaches the PDFs committed at the tag and no longer sets up Chrome.
+  * The macOS DMG is built by Codemagic again. GitHub-hosted macOS runners are often unavailable: the 1.0.3 release job was cancelled without ever getting one, so 1.0.3 got no DMG from GitHub Actions. `codemagic.yaml` builds on `vX.Y.Z` tags again, and the `macos.yml` workflow, which no longer runs on tags, can still be started by hand to test the macOS build and get a screenshot without a Mac. The `macos-tests.yml` workflow also runs only by hand now, because on every push and pull request its job was often cancelled for lack of a runner, marking the commit as failed.
 
 ## 1.0.3 - 2026-12-01 - The [Tower of Hanoi](https://en.wikipedia.org/wiki/Tower_of_Hanoi) release
 * Highlights:

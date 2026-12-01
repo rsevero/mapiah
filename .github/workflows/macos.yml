@@ -5,16 +5,18 @@ name: Mapiah macOS release
 # app. The DMG, the screenshot and the logs are kept as workflow artifacts on
 # every run, so the macOS build can be tested without a Mac: start the
 # workflow by hand (Actions > Mapiah macOS release > Run workflow) and
-# download the "mapiah-macos" artifact. Only runs triggered by a vX.Y.Z tag
-# publish the DMG to the GitHub release.
+# download the "mapiah-macos" artifact.
+#
+# The macOS release is built by Codemagic (codemagic.yaml), not here:
+# GitHub-hosted macOS runners are often unavailable, and the v1.0.3 job was
+# cancelled without ever getting one. This workflow therefore runs only by
+# hand. The tag validation and publishing steps, which run only on tag
+# pushes, are kept so the tag trigger can be restored.
 #
 # The app is only ad-hoc signed: macOS Gatekeeper warns about it on first
 # launch until it is signed with a Developer ID certificate and notarized.
 
 on:
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
     inputs:
       test_tag:
