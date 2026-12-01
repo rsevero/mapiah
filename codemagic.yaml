@@ -45,12 +45,15 @@ workflows:
       cocoapods: default
       groups:
         - mapiah_github_token
-      vars:
-        MAPIAH_TAG_PARAM: "v0.2.31-test4"
 
     # Builds the macOS release on vX.Y.Z tags. GitHub-hosted macOS runners are
     # often unavailable (the v1.0.3 job never got one), so the release is built
     # here; .github/workflows/macos.yml only runs by hand, to test the build.
+    #
+    # A build started by hand from a branch builds that branch and attaches the
+    # DMG to the release of the newest vX.Y.Z tag, creating the release if it
+    # doesn't exist. To attach it to another release, set MAPIAH_TAG_PARAM to
+    # its tag when starting the build.
     triggering:
       events:
         - tag
@@ -63,12 +66,23 @@ workflows:
         script: |
           set -e
           if [ -n "$CM_TAG" ]; then
-            export MAPIAH_TAG="$CM_TAG"
+            MAPIAH_TAG="$CM_TAG"
+          elif [ -n "$MAPIAH_TAG_PARAM" ]; then
+            MAPIAH_TAG="$MAPIAH_TAG_PARAM"
           else
-            export MAPIAH_TAG="$MAPIAH_TAG_PARAM"
+            # Not built from a tag: use the newest vX.Y.Z tag. The clone may
+            # not have every tag, so fetch them first.
+            git fetch --tags --force --quiet
+            MAPIAH_TAG="$(git tag --list 'v*' --sort=-v:refname \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+            if [ -z "$MAPIAH_TAG" ]; then
+              echo "ERROR: No vX.Y.Z tag found"
+              exit 1
+            fi
           fi
           echo "MAPIAH_TAG=$MAPIAH_TAG" >> $CM_ENV
           echo "MAPIAH_TAG is: $MAPIAH_TAG"
+          echo "CM_TAG is: $CM_TAG"
           echo "MAPIAH_TAG_PARAM is: $MAPIAH_TAG_PARAM"
 
       - name: Set INSTALLER path
