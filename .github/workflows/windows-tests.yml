@@ -3,12 +3,13 @@ name: Mapiah Windows tests
 # Runs the test suite on Windows, where it is easy to miss failures when
 # developing on Linux: paths with '\' separators and drive letters, and CRLF
 # line endings as the platform default.
+#
+# Runs on vX.Y.Z tags, alongside the Windows release, and by hand.
 
 on:
   push:
-    branches:
-      - main
-  pull_request:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
 
 permissions:
