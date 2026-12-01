@@ -9,12 +9,12 @@
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart run ./scripts/update_flutter_and_mapiah_version.dart
    2. This also regenerates the English and Portuguese user guide PDFs in the repository root. Google Chrome is required (or set `CHROME_BIN` to its executable). Include both PDFs in the release commit.
-6. Commit the previous changes with a comment like 'v0.3.0'
+6. Commit the previous changes with a comment like 'v1.0.4'
 7. Push the previous changes
 8. Create a new tag with the new version:
    ```bash
-   git tag -a v0.3.0 -m "v0.3.0"
-   git push origin v0.3.0
+   git tag -a v1.0.4 -m "v1.0.4"
+   git push origin v1.0.4
    ```
 9.  After the new release has been created in GitHub:
    1. update the release title to include the version number and the name of the release;
