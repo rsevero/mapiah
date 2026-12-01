@@ -11,6 +11,9 @@
    OutputBaseFilename=Mapiah-v{#AppVersion}-windows-x64
    Compression=lzma
    SolidCompression=yes
+   ; Relative to this file's folder: packaging\windows\ here, build\windows-installer\
+   ; in the windows.yml workflow, both two levels below the repository root.
+   SetupIconFile=..\..\windows\runner\resources\app_icon.ico
 
    [Files]
    Source: "C:\mapiah\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
