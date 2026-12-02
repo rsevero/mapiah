@@ -14,6 +14,9 @@ import 'dart:io';
 
 final List<String> targetFiles = [
   '.github/workflows/linux-appimage.yml',
+  '.github/workflows/macos-tests.yml',
+  '.github/workflows/macos.yml',
+  '.github/workflows/windows-tests.yml',
   '.github/workflows/windows.yml',
   'codemagic.yaml',
 ];
