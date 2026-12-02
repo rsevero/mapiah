@@ -1,5 +1,8 @@
 name: Mapiah Windows release
 
+# Runs the tests, as windows-tests.yml does, then builds the Windows
+# installer and publishes it to the release. Failing tests stop the release.
+
 on:
   push:
     tags:
@@ -59,6 +62,9 @@ jobs:
 
       - name: Get dependencies
         run: flutter pub get
+
+      - name: Run tests
+        run: flutter test
 
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
