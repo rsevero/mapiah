@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show TextRange;
@@ -10,6 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart' show FocusNode, visibleForTesting;
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -704,7 +704,7 @@ abstract class THTextEditorControllerBase
     try {
       await File(
         destination,
-      ).writeAsBytes(Uint8List.fromList(utf8.encode(content)));
+      ).writeAsBytes(MPEncodingAux.encode(content, mpDefaultEncoding));
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
         '[THTextEditorController] saveAs untracked write failed for $destination',

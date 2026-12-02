@@ -373,7 +373,7 @@ void main() {
     });
 
     test(
-      'loads a file with invalid UTF-8 bytes leniently with a warning',
+      'loads a file with invalid UTF-8 bytes, keeping them, with a warning',
       () async {
         final Directory tempDirectory = await Directory.systemTemp.createTemp(
           'mapiah_invalid_utf8_',
@@ -413,7 +413,7 @@ void main() {
         expect(surveyNode.children.single, isA<TH2FileNode>());
         expect(
           THProjectParser.readFileContent(dataPath).content,
-          contains('\uFFFD'),
+          contains('\uF7CF\uF7E5'),
         );
       },
     );

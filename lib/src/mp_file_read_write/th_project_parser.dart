@@ -163,8 +163,8 @@ class THProjectParser {
   /// its parent now assigns it during a splice, if any.
   String? _shapeConflictPath;
 
-  /// Absolute paths whose bytes were not valid in their declared (or default
-  /// UTF-8) encoding and were decoded leniently instead.
+  /// Absolute paths whose bytes were not valid UTF-8 (declared or default)
+  /// and were decoded keeping each invalid byte as an escape character.
   final Set<String> _malformedEncodingPaths = <String>{};
 
   String _projectRootCanonical = '';
@@ -456,9 +456,9 @@ class THProjectParser {
       _addErrorToNode(
         node,
         message:
-            'File is not valid ${node.encoding} text; invalid characters '
-            'were replaced. Add an "encoding" line declaring its actual '
-            'encoding.',
+            'File is not valid ${node.encoding} text. Its invalid bytes are '
+            'shown as placeholder characters and saved unchanged. Add an '
+            '"encoding" line declaring its actual encoding.',
         severity: THProjectParseErrorSeverity.warning,
         filePath: canonicalPath,
         lineNumber: 0,
@@ -925,7 +925,8 @@ class THProjectParser {
   /// Decodes [bytes] with [encoding]. Files commonly carry stray bytes in
   /// another encoding (e.g. cp1251 comments in a file with no `encoding`
   /// line, which Therion reads as UTF-8). Therion tolerates them, so instead
-  /// of failing the whole project load, such files are decoded leniently and
+  /// of failing the whole project load, each invalid byte is kept as an
+  /// escape character that [MPEncodingAux.encode] writes back unchanged, and
   /// [absolutePath] is recorded so a warning can be attached to its node.
   String _decodeBytes(List<int> bytes, String encoding, String absolutePath) {
     try {
@@ -933,7 +934,7 @@ class THProjectParser {
     } on FormatException {
       _malformedEncodingPaths.add(absolutePath);
 
-      return MPEncodingAux.decode(bytes, encoding, allowMalformed: true);
+      return MPEncodingAux.decode(bytes, encoding, escapeInvalidBytes: true);
     }
   }
 
