@@ -449,11 +449,12 @@ class THGrammar extends GrammarDefinition {
           .flatten()
           .map((dynamic value) => (value as String).trim());
 
-  /// Optional trailing inline comment (`# ...`).
+  /// Optional trailing whitespace and inline comment (`# ...`). Trailing
+  /// whitespace is consumed even when no comment follows, so commands without
+  /// a free-form argument tail (e.g. `input file.th   `) still match.
   Parser trailingComment() =>
-      (GrammarUtils.thWhitespaceOptional() &
-              char('#') &
-              any().starLazy(char('\n') | char('\r') | endOfInput()))
+      GrammarUtils.thWhitespaceOptional() &
+      (char('#') & any().starLazy(char('\n') | char('\r') | endOfInput()))
           .optional();
 
   /// End of line (CR/LF) or end of input.

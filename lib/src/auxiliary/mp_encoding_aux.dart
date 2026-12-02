@@ -40,9 +40,18 @@ class MPEncodingAux {
   }
 
   /// Decodes [bytes] with [encodingName], or as UTF-8 when the name is
-  /// unknown.
-  static String decode(List<int> bytes, String encodingName) {
+  /// unknown. With [allowMalformed], invalid UTF-8 sequences become U+FFFD
+  /// instead of throwing a [FormatException].
+  static String decode(
+    List<int> bytes,
+    String encodingName, {
+    bool allowMalformed = false,
+  }) {
     final Encoding encoding = encodingByTherionName(encodingName) ?? utf8;
+
+    if (allowMalformed && (encoding == utf8)) {
+      return const Utf8Decoder(allowMalformed: true).convert(bytes);
+    }
 
     return encoding.decode(bytes);
   }

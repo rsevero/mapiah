@@ -322,5 +322,100 @@ void main() {
           result.rootNode.children.single as THDataFileNode;
       expect(dataNode.absolutePath, canonicalPath(dataPath));
     });
+
+    test('loads inputs and sources followed by trailing whitespace', () async {
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_trailing_whitespace_input_',
+      );
+      addTearDown(() => tempDirectory.delete(recursive: true));
+
+      final String configPath = p.join(tempDirectory.path, 'thconfig');
+      final String planPath = p.join(tempDirectory.path, 'plan.th');
+      final String dataPath = p.join(tempDirectory.path, 't1.th');
+      final String th2Path = p.join(tempDirectory.path, 't1.th2');
+
+      File(configPath).writeAsStringSync(
+        'encoding utf-8\r\nsource plan.th   \r\n',
+      );
+      File(planPath).writeAsStringSync(
+        'encoding utf-8\r\n'
+        'survey cave\r\n'
+        '   input t1.th    \r\n'
+        '   input t1.th2   \r\n'
+        'endsurvey   \r\n',
+      );
+      File(dataPath).writeAsStringSync('survey t1\nendsurvey\n');
+      File(th2Path).writeAsStringSync('encoding utf-8\n');
+
+      final THProjectLoadResult result = THProjectParser.loadProject(
+        configPath,
+      );
+
+      expect(result.projectErrors, isEmpty);
+
+      final THDataFileNode planNode =
+          result.rootNode.children.single as THDataFileNode;
+      expect(planNode.absolutePath, canonicalPath(planPath));
+
+      final THSurveyNode surveyNode =
+          planNode.children.single as THSurveyNode;
+      expect(surveyNode.children, hasLength(2));
+      expect(surveyNode.children[0], isA<THDataFileNode>());
+      expect(
+        (surveyNode.children[0] as THDataFileNode).absolutePath,
+        canonicalPath(dataPath),
+      );
+      expect(surveyNode.children[1], isA<TH2FileNode>());
+      expect(
+        (surveyNode.children[1] as TH2FileNode).absolutePath,
+        canonicalPath(th2Path),
+      );
+    });
+
+    test(
+      'loads a file with invalid UTF-8 bytes leniently with a warning',
+      () async {
+        final Directory tempDirectory = await Directory.systemTemp.createTemp(
+          'mapiah_invalid_utf8_',
+        );
+        addTearDown(() => tempDirectory.delete(recursive: true));
+
+        final String configPath = p.join(tempDirectory.path, 'thconfig');
+        final String dataPath = p.join(tempDirectory.path, 'cave.th');
+        final String th2Path = p.join(tempDirectory.path, 'cave.th2');
+
+        File(configPath).writeAsStringSync('source cave.th\n');
+        // No encoding line (so UTF-8), but a cp1251 comment: 0xCF 0xE5 is
+        // not valid UTF-8.
+        File(dataPath).writeAsBytesSync(<int>[
+          ...ascii.encode('survey cave\n# '),
+          0xCF,
+          0xE5,
+          ...ascii.encode('\ninput cave.th2\nendsurvey\n'),
+        ]);
+        File(th2Path).writeAsStringSync('encoding utf-8\n');
+
+        final THProjectLoadResult result = THProjectParser.loadProject(
+          configPath,
+        );
+
+        final THDataFileNode dataNode =
+            result.rootNode.children.single as THDataFileNode;
+        expect(dataNode.parseErrors, hasLength(1));
+        expect(
+          dataNode.parseErrors.single.severity,
+          THProjectParseErrorSeverity.warning,
+        );
+        expect(result.projectErrors, hasLength(1));
+
+        final THSurveyNode surveyNode =
+            dataNode.children.single as THSurveyNode;
+        expect(surveyNode.children.single, isA<TH2FileNode>());
+        expect(
+          THProjectParser.readFileContent(dataPath).content,
+          contains('\uFFFD'),
+        );
+      },
+    );
   });
 }

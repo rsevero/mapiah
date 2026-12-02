@@ -163,6 +163,10 @@ class THProjectParser {
   /// its parent now assigns it during a splice, if any.
   String? _shapeConflictPath;
 
+  /// Absolute paths whose bytes were not valid in their declared (or default
+  /// UTF-8) encoding and were decoded leniently instead.
+  final Set<String> _malformedEncodingPaths = <String>{};
+
   String _projectRootCanonical = '';
 
   String _projectRootDirectory = '';
@@ -447,6 +451,19 @@ class THProjectParser {
 
     _visited[canonicalPath] = node;
     _forwardDependencies[canonicalPath] = <String>{};
+
+    if ((override == null) && _malformedEncodingPaths.contains(absolutePath)) {
+      _addErrorToNode(
+        node,
+        message:
+            'File is not valid ${node.encoding} text; invalid characters '
+            'were replaced. Add an "encoding" line declaring its actual '
+            'encoding.',
+        severity: THProjectParseErrorSeverity.warning,
+        filePath: canonicalPath,
+        lineNumber: 0,
+      );
+    }
 
     final List<String> parseErrors = isConfigShape
         ? (node as THConfigFileNode).configFile.parseErrors
@@ -853,7 +870,10 @@ class THProjectParser {
     final List<int> bytes = File(absolutePath).readAsBytesSync();
     final String encoding = _encodingNameFromBytes(bytes);
 
-    return (content: _decodeBytes(bytes, encoding), encoding: encoding);
+    return (
+      content: _decodeBytes(bytes, encoding, absolutePath),
+      encoding: encoding,
+    );
   }
 
   /// Detects the declared Therion `encoding` directive from already-decoded
@@ -902,8 +922,19 @@ class THProjectParser {
     return mpDefaultEncoding;
   }
 
-  String _decodeBytes(List<int> bytes, String encoding) {
-    return MPEncodingAux.decode(bytes, encoding);
+  /// Decodes [bytes] with [encoding]. Files commonly carry stray bytes in
+  /// another encoding (e.g. cp1251 comments in a file with no `encoding`
+  /// line, which Therion reads as UTF-8). Therion tolerates them, so instead
+  /// of failing the whole project load, such files are decoded leniently and
+  /// [absolutePath] is recorded so a warning can be attached to its node.
+  String _decodeBytes(List<int> bytes, String encoding, String absolutePath) {
+    try {
+      return MPEncodingAux.decode(bytes, encoding);
+    } on FormatException {
+      _malformedEncodingPaths.add(absolutePath);
+
+      return MPEncodingAux.decode(bytes, encoding, allowMalformed: true);
+    }
   }
 
   void _attachParseErrors(
