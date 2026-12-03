@@ -46,6 +46,26 @@ export model -o mammoth.lox
       expect(serialized, original);
     });
 
+    test('keeps commands continued with a backslash on their lines', () {
+      for (final String lineEnding in <String>['\n', '\r\n']) {
+        final String original = <String>[
+          'source \\',
+          '  cave.th',
+          'layout \\',
+          '  print',
+          '  scale 1 500',
+          'endlayout',
+          'export map \\',
+          '  -o cave.pdf',
+          '',
+        ].join(lineEnding);
+
+        final THConfigFile parsed = parser.parseString(original);
+
+        expect(writer.serialize(parsed), original);
+      }
+    });
+
     test('correctly serializes newly added elements', () {
       final THConfigFile configFile = THConfigFile(lineEnding: '\n');
 

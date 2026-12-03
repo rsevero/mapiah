@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
+import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_input.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
@@ -9,6 +10,7 @@ import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/mp_file_read_write/th_directive_line_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
 
@@ -34,6 +36,14 @@ import 'package:path/path.dart' as p;
 /// mutating a field; every other element (comments, blanks, unrelated
 /// directives) is left byte-for-byte untouched because its `originalLine`
 /// is never cleared.
+///
+/// A rewritten element keeps the original line with only the path in it
+/// replaced, quoted when Therion needs it (see
+/// [THDirectiveLineAux.replaceFirstArgument]), so its indentation, options,
+/// trailing comment and line continuations survive. As that line is up to
+/// date, the element is not marked modified. Only when the path can't be
+/// found in the line is the element left modified, with no original line,
+/// so the writer builds the line anew.
 ///
 /// Multi-line `source ... endsource` blocks are not rewritten: their
 /// per-line paths live in `THConfigSource.inlineCommands` as raw strings,
@@ -74,6 +84,7 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepConfigOriginalLine(configFile.elements[i], element.originalLine);
         rewrittenCount++;
       } else if (element is THConfigInput &&
           element.filePath.isNotEmpty &&
@@ -92,6 +103,7 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepConfigOriginalLine(configFile.elements[i], element.originalLine);
         rewrittenCount++;
       }
     }
@@ -136,6 +148,7 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepConfigOriginalLine(dependentConfigFile.elements[i], element.originalLine);
         rewrittenCount++;
       } else if (element is THConfigInput && element.filePath.isNotEmpty) {
         final String target = THProjectPathResolver.resolve(
@@ -156,6 +169,7 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepConfigOriginalLine(dependentConfigFile.elements[i], element.originalLine);
         rewrittenCount++;
       }
     }
@@ -213,6 +227,7 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepDataOriginalLine(elements[i], element.originalLine);
         rewrittenCount++;
       } else if (element is THImport &&
           element.filePath.isNotEmpty &&
@@ -233,6 +248,7 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepDataOriginalLine(elements[i], element.originalLine);
         rewrittenCount++;
       }
     }
@@ -296,6 +312,7 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepDataOriginalLine(elements[i], element.originalLine);
         rewrittenCount++;
       } else if (element is THImport && element.filePath.isNotEmpty) {
         final String target = THProjectPathResolver.resolve(
@@ -318,11 +335,84 @@ class THDirectiveRewriteAux {
           lineNumber: element.lineNumber,
           isModified: true,
         );
+        _keepDataOriginalLine(elements[i], element.originalLine);
         rewrittenCount++;
       }
     }
 
     return rewrittenCount;
+  }
+
+  /// Gives [rewritten], a `source` or `input` directive that replaces one
+  /// whose original line was [originalLine], that line with only the path
+  /// replaced by its new one, and marks it unmodified. Leaves [rewritten]
+  /// as it is when the path can't be found in the line.
+  static void _keepConfigOriginalLine(
+    THConfigElement rewritten,
+    String originalLine,
+  ) {
+    final String? line = switch (rewritten) {
+      THConfigSource() => _replacedPathLine(
+        originalLine,
+        'source',
+        rewritten.filePath,
+      ),
+      THConfigInput() => _replacedPathLine(
+        originalLine,
+        'input',
+        rewritten.filePath,
+      ),
+      _ => null,
+    };
+
+    if (line != null) {
+      rewritten
+        ..originalLine = line
+        ..isModified = false;
+    }
+  }
+
+  /// Like [_keepConfigOriginalLine], for an `input` or `import` directive of
+  /// a data file.
+  static void _keepDataOriginalLine(
+    THDataElement rewritten,
+    String originalLine,
+  ) {
+    final String? line = switch (rewritten) {
+      THDataInput() => _replacedPathLine(
+        originalLine,
+        'input',
+        rewritten.rawPath,
+      ),
+      THImport() => _replacedPathLine(
+        originalLine,
+        'import',
+        rewritten.filePath,
+      ),
+      _ => null,
+    };
+
+    if (line != null) {
+      rewritten
+        ..originalLine = line
+        ..isModified = false;
+    }
+  }
+
+  static String? _replacedPathLine(
+    String originalLine,
+    String keyword,
+    String newPath,
+  ) {
+    if (originalLine.isEmpty) {
+      return null;
+    }
+
+    return THDirectiveLineAux.replaceFirstArgument(
+      line: originalLine,
+      keyword: keyword,
+      newPath: newPath,
+    );
   }
 
   /// An absolute directive stays absolute (canonicalized); a relative one

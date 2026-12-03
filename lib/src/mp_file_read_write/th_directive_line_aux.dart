@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/constants/mp_constants.dart';
+
+/// Writes file paths into Therion directive lines (`source`, `input`,
+/// `import`) the way Therion reads them back.
+class THDirectiveLineAux {
+  const THDirectiveLineAux._();
+
+  /// [path] written as a Therion command argument.
+  ///
+  /// Therion splits arguments at every character up to the space, a word
+  /// that starts with `#` starts a comment, and one that starts with `"` or
+  /// `[` is quoted. Paths that would be read differently, and paths holding
+  /// a `"` (where Mapiah's grammar ends an unquoted word), are quoted, with
+  /// each `"` written as `""`.
+  static String argument(String path) {
+    final bool needsQuotes =
+        path.isEmpty ||
+        path.startsWith(mpCommentChar) ||
+        path.startsWith('[') ||
+        path.contains(mpDoubleQuote) ||
+        path.codeUnits.any(
+          (int codeUnit) => codeUnit <= mpMaxTherionWhitespaceCharCode,
+        );
+
+    if (!needsQuotes) {
+      return path;
+    }
+
+    return '$mpDoubleQuote'
+        '${path.replaceAll(mpDoubleQuote, mpDoubleQuotePair)}'
+        '$mpDoubleQuote';
+  }
+
+  /// [line] with the first argument of its [keyword] command replaced by
+  /// [newPath], written with [argument].
+  ///
+  /// Everything else in [line] is kept: indentation, spacing, further
+  /// arguments, a trailing comment and line continuations. Returns null when
+  /// [line] isn't [keyword] followed by an argument.
+  static String? replaceFirstArgument({
+    required String line,
+    required String keyword,
+    required String newPath,
+  }) {
+    int index = _skipSeparators(line, 0);
+
+    if (((index + keyword.length) > line.length) ||
+        (line.substring(index, index + keyword.length).toLowerCase() !=
+            keyword.toLowerCase())) {
+      return null;
+    }
+
+    index += keyword.length;
+
+    final int argumentStart = _skipSeparators(line, index);
+
+    if ((argumentStart == index) || (argumentStart >= line.length)) {
+      return null;
+    }
+
+    final int? argumentEnd = _argumentEnd(line, argumentStart);
+
+    if (argumentEnd == null) {
+      return null;
+    }
+
+    return line.replaceRange(argumentStart, argumentEnd, argument(newPath));
+  }
+
+  /// The index of the first character at or after [start] that is neither
+  /// whitespace nor part of a line continuation (a backslash, optional
+  /// whitespace and a line break).
+  static int _skipSeparators(String line, int start) {
+    int index = start;
+
+    while (index < line.length) {
+      final int codeUnit = line.codeUnitAt(index);
+
+      if (_isWhitespace(codeUnit)) {
+        index++;
+        continue;
+      }
+
+      if (codeUnit == mpBackslashCharCode) {
+        final int? afterContinuation = _continuationEnd(line, index + 1);
+
+        if (afterContinuation != null) {
+          index = afterContinuation;
+          continue;
+        }
+      }
+
+      break;
+    }
+
+    return index;
+  }
+
+  /// The index after the line feed ending a continuation whose backslash is
+  /// right before [start], or null when no line feed follows it.
+  static int? _continuationEnd(String line, int start) {
+    int index = start;
+
+    while ((index < line.length) && _isWhitespace(line.codeUnitAt(index))) {
+      index++;
+    }
+
+    if ((index < line.length) && (line.codeUnitAt(index) == mpLineFeedByte)) {
+      return index + 1;
+    }
+
+    return null;
+  }
+
+  /// The index after the argument starting at [start], read as Mapiah's
+  /// grammar reads it, or null when a bracketed argument isn't closed.
+  static int? _argumentEnd(String line, int start) {
+    final int firstCodeUnit = line.codeUnitAt(start);
+
+    if (firstCodeUnit == mpDoubleQuoteCharCode) {
+      int index = start + 1;
+
+      while (index < line.length) {
+        final int codeUnit = line.codeUnitAt(index);
+
+        if (codeUnit == mpDoubleQuoteCharCode) {
+          if (((index + 1) < line.length) &&
+              (line.codeUnitAt(index + 1) == mpDoubleQuoteCharCode)) {
+            index += 2;
+            continue;
+          }
+
+          return index + 1;
+        }
+
+        // As in Therion, a quoted string left open runs to the end of the
+        // line.
+        if ((codeUnit == mpLineFeedByte) ||
+            (codeUnit == mpCarriageReturnByte)) {
+          return index;
+        }
+
+        index++;
+      }
+
+      return index;
+    }
+
+    if (firstCodeUnit == mpOpenBracketCharCode) {
+      final int closeIndex = line.indexOf(']', start + 1);
+
+      return (closeIndex == -1) ? null : closeIndex + 1;
+    }
+
+    int index = start;
+
+    while ((index < line.length) &&
+        (line.codeUnitAt(index) > mpMaxTherionWhitespaceCharCode) &&
+        (line.codeUnitAt(index) != mpDoubleQuoteCharCode)) {
+      index++;
+    }
+
+    return index;
+  }
+
+  static bool _isWhitespace(int codeUnit) =>
+      (codeUnit <= mpMaxTherionWhitespaceCharCode) &&
+      (codeUnit != mpLineFeedByte);
+}

@@ -74,7 +74,11 @@ class THFileParser {
             '${currentLine.trimRight().substring(0, currentLine.trimRight().length - 1)} ${lines[lineIndex]}';
       }
 
-      final String originalFullLine = currentLine;
+      // The physical lines as read, so a command continued with a trailing
+      // backslash is written back on its lines when the file is saved.
+      final String originalFullLine = lines
+          .sublist(startLineNumber - 1, lineIndex + 1)
+          .join(lineEnding);
       final String trimmed = currentLine.trim();
 
       if (trimmed.isEmpty) {
@@ -105,7 +109,7 @@ class THFileParser {
       if (RegExp(r'^\s*cent(?:re|er)line\b', caseSensitive: false).hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
         final List<THCentrelineShot> shots = <THCentrelineShot>[];
-        final int blockStart = lineIndex;
+        final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {
@@ -162,7 +166,7 @@ class THFileParser {
         final String mapId = mapMatch.group(1)!;
         final List<String> blockLines = <String>[];
         final List<String> items = <String>[];
-        final int blockStart = lineIndex;
+        final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {
@@ -206,7 +210,7 @@ class THFileParser {
       if (scrapMatch != null) {
         final String scrapId = scrapMatch.group(1)!;
         final List<String> blockLines = <String>[];
-        final int blockStart = lineIndex;
+        final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {
@@ -240,7 +244,7 @@ class THFileParser {
       // Check if starting surface block
       if (RegExp(r'^\s*surface\b', caseSensitive: false).hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
-        final int blockStart = lineIndex;
+        final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {
@@ -320,8 +324,10 @@ class THFileParser {
           _addElement(dataFile, surveyStack, join);
         } else if (type == 'import') {
           final String path = data['filePath'] as String? ?? '';
+          final String rawOpts = data['rawOptions'] as String? ?? '';
           final THImport imp = THImport(
             filePath: path,
+            rawOptions: rawOpts.isEmpty ? null : rawOpts.split(RegExp(r'\s+')),
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );

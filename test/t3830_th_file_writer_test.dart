@@ -47,6 +47,27 @@ endsurvey
       expect(serialized, original);
     });
 
+    test('keeps commands continued with a backslash on their lines', () {
+      for (final String lineEnding in <String>['\n', '\r\n']) {
+        final String original = <String>[
+          'survey cave \\',
+          '    -title "Cave"',
+          '  input \\',
+          '    passage.th',
+          '  centreline \\',
+          '      -id main',
+          '    1 2 3.0 0 0',
+          '  endcentreline',
+          'endsurvey',
+          '',
+        ].join(lineEnding);
+
+        final THDataFile parsed = parser.parseString(original);
+
+        expect(writer.serialize(parsed), original);
+      }
+    });
+
     test('correctly serializes programmatically created nested surveys', () {
       final THDataFile dataFile = THDataFile(lineEnding: '\n');
 

@@ -15,6 +15,7 @@ import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/mp_file_read_write/th_directive_line_aux.dart';
 
 /// Serializer for Therion survey data (`.th`) files.
 class THFileWriter {
@@ -120,7 +121,7 @@ class THFileWriter {
     }
 
     if (element is THDataInput) {
-      return '${indent}input ${element.rawPath}';
+      return '${indent}input ${THDirectiveLineAux.argument(element.rawPath)}';
     }
 
     if (element is THDataGeneral) {
@@ -142,7 +143,9 @@ class THFileWriter {
     }
 
     if (element is THImport) {
-      final StringBuffer sb = StringBuffer('${indent}import ${element.filePath}');
+      final StringBuffer sb = StringBuffer(
+        '${indent}import ${THDirectiveLineAux.argument(element.filePath)}',
+      );
       if (element.rawOptions.isNotEmpty) {
         sb.write(' ${element.rawOptions.join(' ')}');
       }

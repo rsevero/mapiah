@@ -6,12 +6,15 @@ import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_input.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
 import 'package:mapiah/src/elements/th_data/th_data_comment.dart';
+import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
+import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 
@@ -260,6 +263,112 @@ void main() {
 
       final String serialized = THFileWriter().serialize(dependentDataFile);
       expect(serialized, 'input ./moved/annex.th\n# unrelated');
+    });
+  });
+
+  group('THDirectiveRewriteAux keeps the rest of a rewritten line', () {
+    test('in a config file moved to a folder with a space in its name', () {
+      final THConfigFile configFile = THConfigFileParser().parseString(
+        '# header\n'
+        '  source   "sub dir/cave.th"   # main cave\n'
+        'input \\\n'
+        '    shared.thconfig  # layouts\n'
+        'source [annex.th]\n',
+      );
+
+      final int count = THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/cave.thconfig',
+        newAbsolutePath: '/project/new folder/cave.thconfig',
+      );
+
+      expect(count, 3);
+      expect(
+        THConfigFileWriter().serialize(configFile),
+        '# header\n'
+        '  source   "../sub dir/cave.th"   # main cave\n'
+        'input \\\n'
+        '    ../shared.thconfig  # layouts\n'
+        'source ../annex.th\n',
+      );
+    });
+
+    test('in a data file, for nested inputs and imports with options', () {
+      final THDataFile dataFile = THFileParser().parseString(
+        'survey cave\n'
+        '\tinput  passage.th   # the main passage\n'
+        '\timport  plan.th2  -surveys  use  # plan\n'
+        'endsurvey\n',
+      );
+
+      final int count = THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+        dataFile: dataFile,
+        oldAbsolutePath: '/project/cave.th',
+        newAbsolutePath: '/project/moved/cave.th',
+      );
+
+      expect(count, 2);
+      expect(
+        THFileWriter().serialize(dataFile),
+        'survey cave\n'
+        '\tinput  ../passage.th   # the main passage\n'
+        '\timport  ../plan.th2  -surveys  use  # plan\n'
+        'endsurvey\n',
+      );
+    });
+
+    test('quotes a path that gains a space when its target moves', () {
+      final THDataFile dependentDataFile = THFileParser().parseString(
+        'input annex.th # annex\n',
+      );
+
+      THDirectiveRewriteAux.rewriteIncomingDataDirectives(
+        dependentDataFile: dependentDataFile,
+        dependentAbsolutePath: '/project/root.th',
+        oldTargetCanonicalPath: _canonical('/project/annex.th'),
+        newTargetCanonicalPath: _canonical('/project/new folder/annex.th'),
+      );
+
+      expect(
+        THFileWriter().serialize(dependentDataFile),
+        'input "./new folder/annex.th" # annex\n',
+      );
+    });
+
+    test('builds a line it cannot find the path in, quoting the path', () {
+      final THDataFile dataFile = THDataFile(
+        lineEnding: '\n',
+        elements: <THDataElement>[
+          THImport(
+            filePath: 'plan.th2',
+            rawOptions: <String>['-surveys', 'use'],
+          ),
+        ],
+      );
+
+      THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+        dataFile: dataFile,
+        oldAbsolutePath: '/project/cave.th',
+        newAbsolutePath: '/project/new folder/sub/cave.th',
+      );
+
+      expect(dataFile.elements.single.isModified, isTrue);
+      expect(
+        THFileWriter().serialize(dataFile),
+        'import ../../plan.th2 -surveys use',
+      );
+
+      THDirectiveRewriteAux.rewriteIncomingDataDirectives(
+        dependentDataFile: dataFile,
+        dependentAbsolutePath: '/project/new folder/sub/cave.th',
+        oldTargetCanonicalPath: _canonical('/project/plan.th2'),
+        newTargetCanonicalPath: _canonical('/project/new folder/my plan.th2'),
+      );
+
+      expect(
+        THFileWriter().serialize(dataFile),
+        'import "../my plan.th2" -surveys use',
+      );
     });
   });
 }

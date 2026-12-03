@@ -11,6 +11,7 @@ import 'package:mapiah/src/elements/th_config/th_config_layout.dart';
 import 'package:mapiah/src/elements/th_config/th_config_select.dart';
 import 'package:mapiah/src/elements/th_config/th_config_setting.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
+import 'package:mapiah/src/mp_file_read_write/th_directive_line_aux.dart';
 
 /// Serializer for Therion configuration (`thconfig`) files.
 class THConfigFileWriter {
@@ -73,11 +74,11 @@ class THConfigFileWriter {
         sb.write('endsource');
         return sb.toString();
       }
-      return 'source ${element.filePath}';
+      return 'source ${THDirectiveLineAux.argument(element.filePath)}';
     }
 
     if (element is THConfigInput) {
-      return 'input ${element.filePath}';
+      return 'input ${THDirectiveLineAux.argument(element.filePath)}';
     }
 
     if (element is THConfigLayout) {

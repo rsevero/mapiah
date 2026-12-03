@@ -69,7 +69,11 @@ class THConfigFileParser {
             '${currentLine.trimRight().substring(0, currentLine.trimRight().length - 1)} ${lines[lineIndex]}';
       }
 
-      final String originalFullLine = currentLine;
+      // The physical lines as read, so a command continued with a trailing
+      // backslash is written back on its lines when the file is saved.
+      final String originalFullLine = lines
+          .sublist(startLineNumber - 1, lineIndex + 1)
+          .join(lineEnding);
       final String trimmed = currentLine.trim();
 
       if (trimmed.isEmpty) {
@@ -102,7 +106,7 @@ class THConfigFileParser {
       // followed by a comment.
       if (RegExp(r'^\s*source\s*(#.*)?$', caseSensitive: false).hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
-        final int blockStart = lineIndex;
+        final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {
@@ -144,7 +148,7 @@ class THConfigFileParser {
       if (layoutMatch != null) {
         final String layoutId = layoutMatch.group(1)!;
         final List<String> blockLines = <String>[];
-        final int blockStart = lineIndex;
+        final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {

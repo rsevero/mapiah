@@ -101,6 +101,11 @@ const int mpCommentCharCode = 0x23;
 const int mpDoubleQuoteCharCode = 0x22;
 const int mpOpenBracketCharCode = 0x5B;
 const int mpCloseBracketCharCode = 0x5D;
+const int mpBackslashCharCode = 0x5C;
+
+/// The highest character code Therion treats as whitespace (the space): it
+/// splits words at every byte up to it. See [mpWhitespaceChars].
+const int mpMaxTherionWhitespaceCharCode = 0x20;
 const String mpDoubleQuote = '"';
 const String mpDoubleQuotePair = r'""';
 
