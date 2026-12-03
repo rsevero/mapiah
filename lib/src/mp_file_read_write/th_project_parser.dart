@@ -631,7 +631,8 @@ class THProjectParser {
   /// Adds the contents of a multi-line `source ... endsource` block of a
   /// configuration file to [node]. As in Therion, the block's lines are .th
   /// data written inline, so they are parsed as a .th file whose `input`
-  /// paths are relative to the configuration file.
+  /// paths are relative to the configuration file. Their parse errors are
+  /// reported on the configuration file, at their lines in it.
   void _buildInlineSourceChildren(
     THConfigFileNode node,
     THConfigSource source,
@@ -651,6 +652,7 @@ class THProjectParser {
       filename: canonicalPath,
     );
 
+    _attachParseErrors(node, blockDataFile.parseErrors, canonicalPath);
     _buildDataElements(
       elements: blockDataFile.elements,
       parent: node,

@@ -373,6 +373,48 @@ void main() {
       });
     }
 
+    test(
+      'reports a parse error in a multi-line source block on the configuration file',
+      () async {
+        final Directory tempDirectory = await Directory.systemTemp.createTemp(
+          'mapiah_multi_line_source_error_',
+        );
+        addTearDown(() => tempDirectory.delete(recursive: true));
+
+        final String configPath = p.join(tempDirectory.path, 'thconfig');
+        final String dataPath = p.join(tempDirectory.path, 'cave.th');
+
+        File(configPath).writeAsStringSync(
+          'encoding utf-8\n'
+          'source\n'
+          '  input cave.th\n'
+          '  "unclosed\n'
+          'endsource\n',
+        );
+        File(dataPath).writeAsStringSync('survey cave\nendsurvey\n');
+
+        final THProjectLoadResult result = THProjectParser.loadProject(
+          configPath,
+        );
+
+        final THConfigFileNode configNode =
+            result.rootNode as THConfigFileNode;
+        expect(configNode.parseErrors, hasLength(1));
+
+        final THProjectParseError error = configNode.parseErrors.single;
+        expect(error.severity, THProjectParseErrorSeverity.error);
+        expect(error.filePath, canonicalPath(configPath));
+        expect(error.lineNumber, 4);
+        expect(result.projectErrors, <THProjectParseError>[error]);
+
+        // The rest of the block still loads.
+        final THDataFileNode dataNode =
+            configNode.children.single as THDataFileNode;
+        expect(dataNode.absolutePath, canonicalPath(dataPath));
+        expect(dataNode.parseErrors, isEmpty);
+      },
+    );
+
     test('loads inputs and sources followed by trailing whitespace', () async {
       final Directory tempDirectory = await Directory.systemTemp.createTemp(
         'mapiah_trailing_whitespace_input_',

@@ -45,6 +45,8 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 2. Parse errors inside multi-line `source` blocks are dropped
 
+**Status:** Fixed. `_buildInlineSourceChildren` attaches the block's parse errors to the configuration file's node. Test in `t3850_th_project_parser_test.dart`.
+
 **Where:** `THProjectParser._buildInlineSourceChildren` (`lib/src/mp_file_read_write/th_project_parser.dart`).
 
 **Problem:** The block's lines are parsed with `THFileParser.parseString`, but the resulting `THDataFile.parseErrors` are ignored. An error in a block gets no marker in the tree or the text editor. A configuration file's own parse never looks inside the block either.
