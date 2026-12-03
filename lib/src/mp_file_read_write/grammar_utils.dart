@@ -40,7 +40,7 @@ class GrammarUtils {
     final Parser unclosed =
         (char(mpDoubleQuote) & content & (char('\n') | endOfInput()).and())
             .map(
-              (dynamic value) => _trimRightTherionWhitespace(
+              (dynamic value) => trimRightTherion(
                 (value as List<dynamic>)[1] as String,
               ),
             );
@@ -131,8 +131,54 @@ class GrammarUtils {
     return (result is Success) ? result.value as String : word;
   }
 
+  /// A regular expression character class matching the characters Therion
+  /// counts as whitespace in a line, the [mpWhitespaceChars]: every
+  /// character up to the space but the line feed.
+  static const String whitespaceRegExpClass = r'[\x00-\x09\x0B-\x20]';
+
+  /// The class of the characters [whitespaceRegExpClass] doesn't match.
+  static const String nonWhitespaceRegExpClass = r'[^\x00-\x09\x0B-\x20]';
+
+  /// A regular expression matching a line whose command word, the first
+  /// word as Therion's `thsplit_word` finds it, is [keywordPattern], case
+  /// ignored, followed by [restPattern].
+  static RegExp commandRegExp(String keywordPattern, [String restPattern = '']) {
+    return RegExp(
+      '^$whitespaceRegExpClass*(?:$keywordPattern)'
+      '(?=$whitespaceRegExpClass|\$)$restPattern',
+      caseSensitive: false,
+    );
+  }
+
+  /// [text] without the characters Therion counts as whitespace at either
+  /// end.
+  static String trimTherion(String text) {
+    int start = 0;
+
+    while ((start < text.length) &&
+        (text.codeUnitAt(start) <= mpMaxTherionWhitespaceCharCode)) {
+      start++;
+    }
+
+    return trimRightTherion(text.substring(start));
+  }
+
+  /// [text] with the line continued on [nextLine] as Therion's
+  /// `thinput::read_line` joins them: the trailing whitespace and backslash
+  /// dropped, and nothing put in between.
+  static String joinContinuedLine(String text, String nextLine) {
+    final String trimmedText = trimRightTherion(text);
+
+    return '${trimmedText.substring(0, trimmedText.length - 1)}$nextLine';
+  }
+
+  /// Whether [text], once its trailing whitespace is dropped as Therion
+  /// does, ends with the backslash that continues it on the next line.
+  static bool isContinuedLine(String text) =>
+      trimRightTherion(text).endsWith(r'\');
+
   /// [text] without the characters Therion counts as whitespace at its end.
-  static String _trimRightTherionWhitespace(String text) {
+  static String trimRightTherion(String text) {
     int end = text.length;
 
     while ((end > 0) &&

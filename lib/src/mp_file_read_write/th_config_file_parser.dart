@@ -63,11 +63,13 @@ class THConfigFileParser {
       String currentLine = lines[lineIndex];
 
       // Handle line continuations (trailing \)
-      while (currentLine.trimRight().endsWith(r'\') &&
+      while (GrammarUtils.isContinuedLine(currentLine) &&
           ((lineIndex + 1) < lines.length)) {
         lineIndex++;
-        currentLine =
-            '${currentLine.trimRight().substring(0, currentLine.trimRight().length - 1)} ${lines[lineIndex]}';
+        currentLine = GrammarUtils.joinContinuedLine(
+          currentLine,
+          lines[lineIndex],
+        );
       }
 
       // The physical lines as read, so a command continued with a trailing
@@ -75,7 +77,7 @@ class THConfigFileParser {
       final String originalFullLine = lines
           .sublist(startLineNumber - 1, lineIndex + 1)
           .join(lineEnding);
-      final String trimmed = currentLine.trim();
+      final String trimmed = GrammarUtils.trimTherion(currentLine);
 
       if (trimmed.isEmpty) {
         configFile.elements.add(
@@ -105,14 +107,17 @@ class THConfigFileParser {
 
       // Check if starting multi-line source block: a bare `source`, possibly
       // followed by a comment.
-      if (RegExp(r'^\s*source\s*(#.*)?$', caseSensitive: false).hasMatch(trimmed)) {
+      if (GrammarUtils.commandRegExp(
+            'source',
+            '(?:${GrammarUtils.whitespaceRegExpClass}+#.*)?\$',
+          ).hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
         final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {
           final String line = lines[lineIndex];
-          if (RegExp(r'^\s*endsource\b', caseSensitive: false).hasMatch(line)) {
+          if (GrammarUtils.commandRegExp('endsource').hasMatch(line)) {
             break;
           }
           blockLines.add(line);
@@ -141,9 +146,10 @@ class THConfigFileParser {
       }
 
       // Check if starting layout block
-      final RegExpMatch? layoutMatch = RegExp(
-        r'^\s*layout\s+([^\s#]+)',
-        caseSensitive: false,
+      final RegExpMatch? layoutMatch = GrammarUtils.commandRegExp(
+        'layout',
+        '${GrammarUtils.whitespaceRegExpClass}+'
+        '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
       ).firstMatch(trimmed);
 
       if (layoutMatch != null) {
@@ -154,7 +160,7 @@ class THConfigFileParser {
 
         while (lineIndex < lines.length) {
           final String line = lines[lineIndex];
-          if (RegExp(r'^\s*endlayout\b', caseSensitive: false).hasMatch(line)) {
+          if (GrammarUtils.commandRegExp('endlayout').hasMatch(line)) {
             break;
           }
           blockLines.add(line);

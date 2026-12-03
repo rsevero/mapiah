@@ -98,6 +98,12 @@ void main() {
       );
     });
 
+    test('returns null when a continuation splits the path', () {
+      // Therion joins a continued line with nothing in between: the path is
+      // "cave.th", on two lines.
+      expect(replace('input cave\\\n.th', 'input', 'x.th'), isNull);
+    });
+
     test('returns null when the line is not that command with an argument', () {
       expect(replace('input', 'input', 'x.th'), isNull);
       expect(replace('input   ', 'input', 'x.th'), isNull);

@@ -109,6 +109,32 @@ input "shared/common_config.cfg"''';
       expect(result.inputFilePaths, <String>['x"y.cfg']);
     });
 
+    test('scans lines with Therion whitespace', () {
+      const String content =
+          '\x01source\x01\n'
+          '  input cave.th\n'
+          '\x01endsource\x01\n'
+          'layout\x01l1#x\n'
+          'endlayout\n'
+          'source a\\\n'
+          '.th\n'
+          ' source\n';
+
+      final THConfigFile result = parser.parseString(content);
+
+      final THConfigSource block = result.elements[0] as THConfigSource;
+      expect(block.isMultiLine, isTrue);
+      expect(block.inlineCommands, <String>['  input cave.th']);
+      expect((result.elements[1] as THConfigLayout).layoutId, 'l1#x');
+      expect(result.sourceFilePaths, <String>['a.th']);
+      expect(
+        result.elements.whereType<THConfigSource>().where(
+          (THConfigSource source) => source.isMultiLine,
+        ),
+        hasLength(1),
+      );
+    });
+
     test('treats control characters as whitespace, as Therion does', () {
       const String content =
           'source\x0Ccave.th\x0C\n'

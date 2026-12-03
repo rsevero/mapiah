@@ -97,6 +97,10 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 6. Line scanners use different whitespace from the grammars
 
+**Status:** Fixed. Checked in Therion's `thinput::read_line` and `thsplit_word`, which also showed that Therion joins a continued line with nothing in between, where Mapiah put a space, and that a block keyword has to be the whole command word, where Mapiah's `\b` accepted `centreline-x`. Both line scanners now use `GrammarUtils.trimTherion()`, `isContinuedLine()`, `joinContinuedLine()` and `commandRegExp()`, built on the Therion whitespace characters. `THDirectiveLineAux.replaceFirstArgument()` returns null for a path a continuation splits. Tests in `t3800`, `t3820` and `t3831`.
+
+**Left as they are:** Therion matches command words case-sensitively (`thmatch_token`), so `INPUT` or `Centreline` is an unknown command there, but Mapiah's scanners and grammars ignore case. A map's items are its trimmed lines, comment included, where Therion reads each line's words. The lines inside a block aren't joined at a trailing backslash.
+
 **Where:** `THFileParser.parseString` and `THConfigFileParser.parseString`: `currentLine.trim()`, `trimRight()` for continuations, and the block-detection regexes using `\s` (`^\s*cent(?:re|er)line\b`, `^\s*source\s*(#.*)?$`, `^\s*map\s+([^\s#]+)` and others). Also the `split(RegExp(r'\s+'))` of options.
 
 **Problem:** Since `f5ea9f39` the grammars treat U+0000–U+0020 (except the line feed) as whitespace, as Therion does. Dart's `trim()` and `\s` also cover NBSP and other Unicode spaces, but not most control characters. So a line holding only a control character isn't seen as empty by the scanner, and an NBSP before a keyword is ignored by block detection but not by the grammar. These are edge cases, but the two layers can disagree about the same line.

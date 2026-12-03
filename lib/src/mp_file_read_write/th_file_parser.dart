@@ -68,11 +68,13 @@ class THFileParser {
       String currentLine = lines[lineIndex];
 
       // Handle line continuations (trailing \)
-      while (currentLine.trimRight().endsWith(r'\') &&
+      while (GrammarUtils.isContinuedLine(currentLine) &&
           ((lineIndex + 1) < lines.length)) {
         lineIndex++;
-        currentLine =
-            '${currentLine.trimRight().substring(0, currentLine.trimRight().length - 1)} ${lines[lineIndex]}';
+        currentLine = GrammarUtils.joinContinuedLine(
+          currentLine,
+          lines[lineIndex],
+        );
       }
 
       // The physical lines as read, so a command continued with a trailing
@@ -80,7 +82,7 @@ class THFileParser {
       final String originalFullLine = lines
           .sublist(startLineNumber - 1, lineIndex + 1)
           .join(lineEnding);
-      final String trimmed = currentLine.trim();
+      final String trimmed = GrammarUtils.trimTherion(currentLine);
 
       if (trimmed.isEmpty) {
         final THDataComment emptyComment = THDataComment(
@@ -107,7 +109,7 @@ class THFileParser {
       }
 
       // Check if starting centreline block
-      if (RegExp(r'^\s*cent(?:re|er)line\b', caseSensitive: false).hasMatch(trimmed)) {
+      if (GrammarUtils.commandRegExp('cent(?:re|er)line').hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
         final List<THCentrelineShot> shots = <THCentrelineShot>[];
         final int blockStart = startLineNumber - 1;
@@ -115,12 +117,12 @@ class THFileParser {
 
         while (lineIndex < lines.length) {
           final String line = lines[lineIndex];
-          if (RegExp(r'^\s*endcent(?:re|er)line\b', caseSensitive: false).hasMatch(line)) {
+          if (GrammarUtils.commandRegExp('endcent(?:re|er)line').hasMatch(line)) {
             break;
           }
           blockLines.add(line);
 
-          final Result<dynamic> shotResult = _statementParser.parse(line.trim());
+          final Result<dynamic> shotResult = _statementParser.parse(GrammarUtils.trimTherion(line));
           if (shotResult is Success) {
             final Map<String, dynamic> data = shotResult.value as Map<String, dynamic>;
             if (data['type'] == 'shot') {
@@ -158,9 +160,10 @@ class THFileParser {
       }
 
       // Check if starting map block
-      final RegExpMatch? mapMatch = RegExp(
-        r'^\s*map\s+([^\s#]+)',
-        caseSensitive: false,
+      final RegExpMatch? mapMatch = GrammarUtils.commandRegExp(
+        'map',
+        '${GrammarUtils.whitespaceRegExpClass}+'
+        '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
       ).firstMatch(trimmed);
 
       if (mapMatch != null) {
@@ -172,10 +175,10 @@ class THFileParser {
 
         while (lineIndex < lines.length) {
           final String line = lines[lineIndex];
-          if (RegExp(r'^\s*endmap\b', caseSensitive: false).hasMatch(line)) {
+          if (GrammarUtils.commandRegExp('endmap').hasMatch(line)) {
             break;
           }
-          final String itemTrimmed = line.trim();
+          final String itemTrimmed = GrammarUtils.trimTherion(line);
           if (itemTrimmed.isNotEmpty && !itemTrimmed.startsWith('#')) {
             items.add(itemTrimmed);
           }
@@ -203,9 +206,10 @@ class THFileParser {
       }
 
       // Check if starting inline scrap block
-      final RegExpMatch? scrapMatch = RegExp(
-        r'^\s*scrap\s+([^\s#]+)',
-        caseSensitive: false,
+      final RegExpMatch? scrapMatch = GrammarUtils.commandRegExp(
+        'scrap',
+        '${GrammarUtils.whitespaceRegExpClass}+'
+        '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
       ).firstMatch(trimmed);
 
       if (scrapMatch != null) {
@@ -216,7 +220,7 @@ class THFileParser {
 
         while (lineIndex < lines.length) {
           final String line = lines[lineIndex];
-          if (RegExp(r'^\s*endscrap\b', caseSensitive: false).hasMatch(line)) {
+          if (GrammarUtils.commandRegExp('endscrap').hasMatch(line)) {
             break;
           }
           blockLines.add(line);
@@ -243,14 +247,14 @@ class THFileParser {
       }
 
       // Check if starting surface block
-      if (RegExp(r'^\s*surface\b', caseSensitive: false).hasMatch(trimmed)) {
+      if (GrammarUtils.commandRegExp('surface').hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
         final int blockStart = startLineNumber - 1;
         lineIndex++;
 
         while (lineIndex < lines.length) {
           final String line = lines[lineIndex];
-          if (RegExp(r'^\s*endsurface\b', caseSensitive: false).hasMatch(line)) {
+          if (GrammarUtils.commandRegExp('endsurface').hasMatch(line)) {
             break;
           }
           blockLines.add(line);

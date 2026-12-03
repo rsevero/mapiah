@@ -135,10 +135,11 @@ class THDirectiveLineAux {
         }
 
         // As in Therion, a quoted string left open runs to the end of the
-        // line.
+        // line. A line continued with a trailing backslash is joined on
+        // first, so the string goes on there: its end isn't on this line.
         if ((codeUnit == mpLineFeedByte) ||
             (codeUnit == mpCarriageReturnByte)) {
-          return index;
+          return _isContinued(line, index) ? null : index;
         }
 
         index++;
@@ -177,7 +178,26 @@ class THDirectiveLineAux {
       index++;
     }
 
+    // A word ending in the backslash of a continued line goes on at the
+    // start of the next line, as Therion joins them with nothing in between.
+    if ((line.codeUnitAt(index - 1) == mpBackslashCharCode) &&
+        (_continuationEnd(line, index) != null)) {
+      return null;
+    }
+
     return index;
+  }
+
+  /// Whether the line break at [lineBreakIndex] ends a line continued with
+  /// a trailing backslash, once the whitespace before it is dropped.
+  static bool _isContinued(String line, int lineBreakIndex) {
+    int index = lineBreakIndex - 1;
+
+    while ((index >= 0) && _isWhitespace(line.codeUnitAt(index))) {
+      index--;
+    }
+
+    return (index >= 0) && (line.codeUnitAt(index) == mpBackslashCharCode);
   }
 
   static bool _isWhitespace(int codeUnit) =>

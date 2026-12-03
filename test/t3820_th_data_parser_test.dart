@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
+import 'package:mapiah/src/elements/th_data/th_data_comment.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_equate.dart';
@@ -140,6 +141,62 @@ input passage_three.th2
       );
       expect((result.elements[1] as THEquate).stations, <String>['1@a', '2@b']);
       expect(result.parseErrors, isEmpty);
+    });
+
+    // Therion's thinput::read_line and thsplit_word: whitespace is every
+    // character up to the space, a line holding only such characters is
+    // empty, the command word runs to the next whitespace, and a trailing
+    // backslash joins the next line on with nothing in between.
+    test('scans lines with Therion whitespace', () {
+      const String content =
+          '\x01centreline\x01\n'
+          '  1 2 10.0 0 0\n'
+          '\x01endcentreline\x01\n'
+          '\x01\n'
+          'map\x01m1#x\n'
+          'endmap\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(result.elements[0], isA<THCentreline>());
+      expect((result.elements[0] as THCentreline).rawDataLines, <String>[
+        '  1 2 10.0 0 0',
+      ]);
+      expect(result.elements[1], isA<THDataComment>());
+      expect((result.elements[1] as THDataComment).isEmptyLine, isTrue);
+      expect((result.elements[2] as THMap).mapId, 'm1#x');
+    });
+
+    test('takes no NBSP for whitespace and a keyword only as a whole word', () {
+      const String content =
+          ' centreline\n'
+          'centreline-x\n'
+          ' \n';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(result.elements.whereType<THCentreline>(), isEmpty);
+      expect(
+        result.elements.whereType<THDataComment>().where(
+          (THDataComment comment) => comment.isEmptyLine,
+        ),
+        hasLength(1),
+      );
+    });
+
+    test('joins a continued line with nothing in between, as Therion does', () {
+      const String content =
+          'survey long\\\n'
+          'name\n'
+          'input cave\\\x01\n'
+          '.th\n'
+          'endsurvey\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      final THSurvey survey = result.elements.whereType<THSurvey>().single;
+      expect(survey.surveyId, 'longname');
+      expect((survey.children.single as THDataInput).rawPath, 'cave.th');
     });
 
     test('treats control characters as whitespace, as Therion does', () {
