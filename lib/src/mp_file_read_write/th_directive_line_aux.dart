@@ -11,15 +11,14 @@ class THDirectiveLineAux {
   ///
   /// Therion splits arguments at every character up to the space, a word
   /// that starts with `#` starts a comment, and one that starts with `"` or
-  /// `[` is quoted. Paths that would be read differently, and paths holding
-  /// a `"` (where Mapiah's grammar ends an unquoted word), are quoted, with
-  /// each `"` written as `""`.
+  /// `[` is quoted. A `"` inside a word is part of it. Paths that would be
+  /// read differently are quoted, with each `"` written as `""`.
   static String argument(String path) {
     final bool needsQuotes =
         path.isEmpty ||
         path.startsWith(mpCommentChar) ||
         path.startsWith('[') ||
-        path.contains(mpDoubleQuote) ||
+        path.startsWith(mpDoubleQuote) ||
         path.codeUnits.any(
           (int codeUnit) => codeUnit <= mpMaxTherionWhitespaceCharCode,
         );
@@ -149,16 +148,32 @@ class THDirectiveLineAux {
     }
 
     if (firstCodeUnit == mpOpenBracketCharCode) {
-      final int closeIndex = line.indexOf(']', start + 1);
+      // As in Therion, brackets nest.
+      int level = 0;
 
-      return (closeIndex == -1) ? null : closeIndex + 1;
+      for (int index = start; index < line.length; index++) {
+        final int codeUnit = line.codeUnitAt(index);
+
+        if (codeUnit == mpOpenBracketCharCode) {
+          level++;
+        } else if (codeUnit == mpCloseBracketCharCode) {
+          level--;
+
+          if (level == 0) {
+            return index + 1;
+          }
+        } else if (codeUnit == mpLineFeedByte) {
+          break;
+        }
+      }
+
+      return null;
     }
 
     int index = start;
 
     while ((index < line.length) &&
-        (line.codeUnitAt(index) > mpMaxTherionWhitespaceCharCode) &&
-        (line.codeUnitAt(index) != mpDoubleQuoteCharCode)) {
+        (line.codeUnitAt(index) > mpMaxTherionWhitespaceCharCode)) {
       index++;
     }
 

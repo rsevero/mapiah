@@ -78,7 +78,7 @@ class THGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('survey') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
@@ -153,7 +153,7 @@ class THGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('map') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
@@ -197,7 +197,7 @@ class THGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('scrap') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
@@ -290,9 +290,9 @@ class THGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('join') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              GrammarUtils.thWhitespace() &
+              GrammarUtils.thWhitespaceOptional() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
@@ -319,7 +319,7 @@ class THGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('import') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {

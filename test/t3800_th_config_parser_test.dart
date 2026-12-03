@@ -84,6 +84,31 @@ input "shared/common_config.cfg"''';
       expect(result.parseErrors, isEmpty);
     });
 
+    test('keeps a double quote inside a word, as Therion does', () {
+      const String content =
+          'source a"b.th\n'
+          'input layouts"1".cfg\n';
+
+      final THConfigFile result = parser.parseString(content);
+
+      expect(result.sourceFilePaths, <String>['a"b.th']);
+      expect(result.inputFilePaths, <String>['layouts"1".cfg']);
+      expect(result.parseErrors, isEmpty);
+    });
+
+    test('splits quoted and bracketed words as Therion does', () {
+      const String content =
+          'source "open # no comment\n'
+          'source [a [b] c]\n'
+          'input "x""y.cfg"# comment\n'
+          'input #x.cfg\n';
+
+      final THConfigFile result = parser.parseString(content);
+
+      expect(result.sourceFilePaths, <String>['open # no comment', 'a [b] c']);
+      expect(result.inputFilePaths, <String>['x"y.cfg']);
+    });
+
     test('treats control characters as whitespace, as Therion does', () {
       const String content =
           'source\x0Ccave.th\x0C\n'

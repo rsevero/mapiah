@@ -19,8 +19,13 @@ void main() {
       expect(THDirectiveLineAux.argument(''), '""');
     });
 
-    test('quotes a path holding a double quote and doubles it', () {
-      expect(THDirectiveLineAux.argument('say"hi".th'), '"say""hi"".th"');
+    test('leaves a double quote inside a word unquoted, as Therion reads it', () {
+      expect(THDirectiveLineAux.argument('say"hi".th'), 'say"hi".th');
+    });
+
+    test('quotes a path starting with a double quote and doubles it', () {
+      expect(THDirectiveLineAux.argument('"hi".th'), '"""hi"".th"');
+      expect(THDirectiveLineAux.argument('"a b".th'), '"""a b"".th"');
     });
   });
 
@@ -54,6 +59,20 @@ void main() {
       expect(
         replace('input [old dir/cave.th]', 'input', 'new dir/cave.th'),
         'input "new dir/cave.th"',
+      );
+    });
+
+    test('replaces a path with a double quote inside it whole', () {
+      expect(
+        replace('input a"b.th # c', 'input', '../a"b.th'),
+        'input ../a"b.th # c',
+      );
+    });
+
+    test('replaces a nested bracketed path whole', () {
+      expect(
+        replace('input [a [b] c] # c', 'input', 'new.th'),
+        'input new.th # c',
       );
     });
 

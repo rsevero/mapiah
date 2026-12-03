@@ -144,7 +144,7 @@ class THConfigGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('export') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
@@ -169,7 +169,7 @@ class THConfigGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('select') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
@@ -195,7 +195,7 @@ class THConfigGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('unselect') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespace() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {

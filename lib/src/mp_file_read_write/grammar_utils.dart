@@ -20,20 +20,43 @@ class GrammarUtils {
     return anyOf(mpWhitespaceChars).star();
   }
 
-  /// Quoted string parser matching "..." with "" escaping.
+  /// Quoted string parser matching "..." with each "" read as one ".
+  ///
+  /// As in Therion's `thsplit_args`, a quoted string left open runs to the
+  /// end of the line, where Therion keeps its "" as read and, having trimmed
+  /// the line, drops trailing whitespace.
   static Parser quotedString() {
-    return (char(mpDoubleQuote) &
-            (char(mpDoubleQuote).skip(before: char(mpDoubleQuote)) |
-                    noneOf(mpDoubleQuote))
-                .star()
-                .flatten() &
-            char(mpDoubleQuote))
-        .pick(1);
+    final Parser content =
+        (string('$mpDoubleQuote$mpDoubleQuote') | noneOf('$mpDoubleQuote\n'))
+            .star()
+            .flatten();
+    final Parser closed = (char(mpDoubleQuote) & content & char(mpDoubleQuote))
+        .map(
+          (dynamic value) => ((value as List<dynamic>)[1] as String).replaceAll(
+            mpDoubleQuotePair,
+            mpDoubleQuote,
+          ),
+        );
+    final Parser unclosed =
+        (char(mpDoubleQuote) & content & (char('\n') | endOfInput()).and())
+            .map(
+              (dynamic value) => _trimRightTherionWhitespace(
+                (value as List<dynamic>)[1] as String,
+              ),
+            );
+
+    return closed | unclosed;
   }
 
-  /// Unquoted string parser matching non-whitespace, non-double-quote characters.
+  /// Unquoted string parser matching a word of non-whitespace characters.
+  ///
+  /// As in Therion's `thsplit_args`, a word starting with a double quote or
+  /// a bracket is quoted, and one starting with `#` starts a comment, but
+  /// any of them inside a word is part of it.
   static Parser unquotedString() {
-    return noneOf('$mpWhitespaceChars$mpDoubleQuote').plus().flatten();
+    return (noneOf('$mpWhitespaceChars$mpDoubleQuote[$mpCommentChar') &
+            noneOf(mpWhitespaceChars).star())
+        .flatten();
   }
 
   /// Bracket string parser with template content.
@@ -41,12 +64,31 @@ class GrammarUtils {
     return (char('[') & content & char(']')).pick(1);
   }
 
-  /// General bracket string parser matching [...].
+  /// General bracket string parser matching [...]. As in Therion's
+  /// `thsplit_args`, brackets nest: `[a [b] c]` is `a [b] c`.
   static Parser bracketStringGeneral() {
-    return bracketStringTemplate(noneOf('[]').star().flatten());
+    final SettableParser nested = undefined();
+
+    nested.set(char('[') & (noneOf('[]\n') | nested).star() & char(']'));
+
+    return bracketStringTemplate((noneOf('[]\n') | nested).star().flatten());
   }
 
-  /// Any string parser matching quoted, bracketed, or unquoted strings.
+  /// [text] without the characters Therion counts as whitespace at its end.
+  static String _trimRightTherionWhitespace(String text) {
+    int end = text.length;
+
+    while ((end > 0) &&
+        (text.codeUnitAt(end - 1) <= mpMaxTherionWhitespaceCharCode)) {
+      end--;
+    }
+
+    return text.substring(0, end);
+  }
+
+  /// Any string parser matching quoted, bracketed, or unquoted strings. As
+  /// in Therion, a quoted or bracketed one can be followed by the next word
+  /// without whitespace: follow it with [thWhitespaceOptional].
   static Parser anyString() {
     return quotedString() |
         bracketStringGeneral() |

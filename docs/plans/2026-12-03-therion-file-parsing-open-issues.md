@@ -71,6 +71,10 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 4. A `"` inside a word ends Mapiah's unquoted word, unlike Therion
 
+**Status:** Fixed. Checking `thsplit_args` turned up more differences in how a word is split, fixed along with it in `GrammarUtils` and `THDirectiveLineAux`: `""` in a quoted word wasn't read as `"`, a quoted word left open wasn't read to the end of the line, brackets didn't nest, a word couldn't follow a closing quote or bracket without whitespace, and an unquoted word could start with `#`. Tests in `t3800`, `t3820` and `t3831`.
+
+**Left as they are:** Therion keeps the `""` of a quoted word left open as read, and Mapiah does the same. For a bracket left open, `thsplit_args` adds an empty argument after the text, so the command never has the single argument `input` needs; Mapiah doesn't read such a word either. A command with the wrong number of arguments, like `input a b` or `input "a"b`, is an error in Therion, but Mapiah takes it for an unknown command with no error. The `.th2` grammar has its own word parsers and wasn't changed.
+
 **Where:** `GrammarUtils.unquotedString()` (`lib/src/mp_file_read_write/grammar_utils.dart`), used by the `.th` and configuration grammars: `noneOf('$mpWhitespaceChars$mpDoubleQuote')`.
 
 **Problem:** Therion (`thsplit_args`) opens a quoted string only at the start of a word. A `"` inside a word is part of it. Mapiah ends the word there, so `input a"b.th` gives the path `a` and leaves `"b.th` over. The `.th2` grammar already follows Therion (its `unquotedString()` takes `"` after the first character). `THDirectiveLineAux.argument()` quotes paths that hold a `"`, so Mapiah's own writes are safe meanwhile.

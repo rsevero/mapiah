@@ -5,6 +5,7 @@ import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_equate.dart';
+import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
@@ -66,6 +67,64 @@ input passage_three.th2
       expect(result.inputs[2].rawPath, 'passage_three.th2');
       expect(result.inputs[2].resolvedPath, 'passage_three.th2');
       expect(result.parseErrors, isEmpty);
+    });
+
+    test('keeps a double quote inside a word, as Therion does', () {
+      const String content =
+          'input a"b.th\n'
+          'import plan"1".th2 -surveys use\n'
+          'input "c""d.th"\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(result.inputs.length, 2);
+      expect(result.inputs[0].rawPath, 'a"b.th');
+      expect(result.inputs[1].rawPath, 'c"d.th');
+      expect((result.elements[1] as THImport).filePath, 'plan"1".th2');
+      expect(
+        (result.elements[1] as THImport).rawOptions,
+        <String>['-surveys', 'use'],
+      );
+      expect(result.parseErrors, isEmpty);
+    });
+
+    // Therion's thsplit_args: a quoted word left open runs to the end of
+    // the line, with its "" kept as read; a word can follow a closing quote
+    // or bracket right away; brackets nest; a word starting with # starts a
+    // comment.
+    test('splits quoted and bracketed words as Therion does', () {
+      const String content =
+          'input "open # no comment\n'
+          'input "un""closed\n'
+          'input [a [b] c]\n'
+          'import "plan.th2"-surveys use\n'
+          'input "x.th"# comment\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(
+        result.inputs.map((THDataInput input) => input.rawPath),
+        <String>['open # no comment', 'un""closed', 'a [b] c', 'x.th'],
+      );
+      expect((result.elements[3] as THImport).filePath, 'plan.th2');
+      expect(
+        (result.elements[3] as THImport).rawOptions,
+        <String>['-surveys', 'use'],
+      );
+      expect(result.parseErrors, isEmpty);
+    });
+
+    test('takes no path from a comment or an unclosed bracket', () {
+      const String content =
+          'survey s\n'
+          'input #x.th\n'
+          'input [x.th\n'
+          'endsurvey #s\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(result.inputs, isEmpty);
+      expect(result.elements.whereType<THSurvey>().single.surveyId, 's');
     });
 
     test('treats control characters as whitespace, as Therion does', () {
