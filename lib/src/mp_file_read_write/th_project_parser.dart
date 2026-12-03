@@ -577,6 +577,11 @@ class THProjectParser {
   void _buildConfigChildren(THConfigFileNode node, String canonicalPath) {
     for (final THConfigSource source in node.configFile.elements
         .whereType<THConfigSource>()) {
+      if (source.isMultiLine) {
+        _buildInlineSourceChildren(node, source, canonicalPath);
+        continue;
+      }
+
       if (source.filePath.isEmpty) {
         continue;
       }
@@ -621,6 +626,38 @@ class THProjectParser {
       node.addChild(childNode);
       _addDependency(canonicalPath, THProjectPathResolver.canonicalize(resolvedPath));
     }
+  }
+
+  /// Adds the contents of a multi-line `source ... endsource` block of a
+  /// configuration file to [node]. As in Therion, the block's lines are .th
+  /// data written inline, so they are parsed as a .th file whose `input`
+  /// paths are relative to the configuration file.
+  void _buildInlineSourceChildren(
+    THConfigFileNode node,
+    THConfigSource source,
+    String canonicalPath,
+  ) {
+    if (source.inlineCommands.isEmpty) {
+      return;
+    }
+
+    // The block's first line follows the `source` line: leading empty lines
+    // make the parsed elements carry their line numbers in the configuration
+    // file.
+    final String content =
+        '${'\n' * source.lineNumber}${source.inlineCommands.join('\n')}';
+    final THDataFile blockDataFile = _fileParser.parseString(
+      content,
+      filename: canonicalPath,
+    );
+
+    _buildDataElements(
+      elements: blockDataFile.elements,
+      parent: node,
+      canonicalPath: canonicalPath,
+      surveyIds: <String>[],
+      mapsById: _collectMaps(blockDataFile.elements),
+    );
   }
 
   void _buildDataChildren(THDataFileNode node, String canonicalPath) {

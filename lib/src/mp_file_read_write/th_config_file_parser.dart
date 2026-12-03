@@ -98,8 +98,9 @@ class THConfigFileParser {
         continue;
       }
 
-      // Check if starting multi-line source block
-      if (RegExp(r'^\s*source\s*$', caseSensitive: false).hasMatch(trimmed)) {
+      // Check if starting multi-line source block: a bare `source`, possibly
+      // followed by a comment.
+      if (RegExp(r'^\s*source\s*(#.*)?$', caseSensitive: false).hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
         final int blockStart = lineIndex;
         lineIndex++;

@@ -323,6 +323,56 @@ void main() {
       expect(dataNode.absolutePath, canonicalPath(dataPath));
     });
 
+    for (final String sourceLine in <String>['source', 'source # inline data']) {
+      test('loads the contents of a multi-line "$sourceLine" block', () async {
+        final Directory tempDirectory = await Directory.systemTemp.createTemp(
+          'mapiah_multi_line_source_',
+        );
+        addTearDown(() => tempDirectory.delete(recursive: true));
+
+        final String configPath = p.join(tempDirectory.path, 'thconfig');
+        final String dataPath = p.join(tempDirectory.path, 'cave.th');
+        final String th2Path = p.join(tempDirectory.path, 'cave.th2');
+
+        File(configPath).writeAsStringSync(
+          'encoding utf-8\n'
+          '$sourceLine\n'
+          '  input cave.th\n'
+          '  survey inline\n'
+          '    input cave.th2\n'
+          '  endsurvey\n'
+          'endsource\n',
+        );
+        File(dataPath).writeAsStringSync('survey cave\nendsurvey\n');
+        File(th2Path).writeAsStringSync('encoding utf-8\n');
+
+        final THProjectLoadResult result = THProjectParser.loadProject(
+          configPath,
+        );
+
+        expect(result.projectErrors, isEmpty);
+
+        final THConfigFileNode configNode =
+            result.rootNode as THConfigFileNode;
+        expect(configNode.children, hasLength(2));
+
+        final THDataFileNode dataNode =
+            configNode.children[0] as THDataFileNode;
+        expect(dataNode.absolutePath, canonicalPath(dataPath));
+        expect(dataNode.lineNumber, 3);
+
+        final THSurveyNode surveyNode =
+            configNode.children[1] as THSurveyNode;
+        expect(surveyNode.label, 'inline');
+        expect(surveyNode.sourceFilePath, canonicalPath(configPath));
+        expect(surveyNode.lineNumber, 4);
+
+        final TH2FileNode th2Node = surveyNode.children.single as TH2FileNode;
+        expect(th2Node.absolutePath, canonicalPath(th2Path));
+        expect(th2Node.lineNumber, 5);
+      });
+    }
+
     test('loads inputs and sources followed by trailing whitespace', () async {
       final Directory tempDirectory = await Directory.systemTemp.createTemp(
         'mapiah_trailing_whitespace_input_',

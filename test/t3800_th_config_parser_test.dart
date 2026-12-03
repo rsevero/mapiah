@@ -56,6 +56,21 @@ endsource''';
       expect(result.parseErrors, isEmpty);
     });
 
+    test('parses a multi-line source block whose first line has a comment', () {
+      const String content = '''source # inline data
+  input cave.th
+endsource''';
+
+      final THConfigFile result = parser.parseString(content);
+
+      expect(result.elements.length, 1);
+      final THConfigSource multiSource = result.elements.single as THConfigSource;
+      expect(multiSource.isMultiLine, isTrue);
+      expect(multiSource.inlineCommands, <String>['  input cave.th']);
+      expect(result.inputFilePaths, isEmpty);
+      expect(result.parseErrors, isEmpty);
+    });
+
     test('parses input directives', () {
       const String content = '''input layouts.cfg
 input "shared/common_config.cfg"''';
