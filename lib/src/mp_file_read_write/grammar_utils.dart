@@ -131,6 +131,41 @@ class GrammarUtils {
     return (result is Success) ? result.value as String : word;
   }
 
+  /// Optional trailing whitespace and inline comment (`# ...`), as text:
+  /// the whitespace and comment as written, empty when there is neither.
+  /// Trailing whitespace is consumed even when no comment follows, so
+  /// commands without a free-form argument tail (e.g. `input file.th   `)
+  /// still match.
+  static Parser trailingComment() {
+    return (thWhitespaceOptional() &
+            (char(mpCommentChar) &
+                    any().starLazy(char('\n') | char('\r') | endOfInput()))
+                .optional())
+        .flatten();
+  }
+
+  /// The trailing comment in [trailingCommentText], a [trailingComment]
+  /// result, with the whitespace before it, or empty when it holds no
+  /// comment.
+  static String commentWithSpacing(String trailingCommentText) {
+    return trailingCommentText.contains(mpCommentChar)
+        ? trailingCommentText
+        : '';
+  }
+
+  /// The whitespace, as Therion counts it, at the start of [line].
+  static String leadingWhitespace(String line) {
+    int end = 0;
+
+    while ((end < line.length) &&
+        (line.codeUnitAt(end) <= mpMaxTherionWhitespaceCharCode) &&
+        (line.codeUnitAt(end) != mpLineFeedByte)) {
+      end++;
+    }
+
+    return line.substring(0, end);
+  }
+
   /// A regular expression character class matching the characters Therion
   /// counts as whitespace in a line, the [mpWhitespaceChars]: every
   /// character up to the space but the line feed.

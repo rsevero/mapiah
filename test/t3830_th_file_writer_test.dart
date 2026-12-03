@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
+import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
@@ -97,6 +98,28 @@ endsurvey
 endsurvey''';
 
       expect(serialized, expected);
+    });
+
+    test('keeps the indentation and trailing comment of a rebuilt line', () {
+      final THDataFile parsed = parser.parseString(
+        'survey s\n'
+        '      input cave.th   # main cave\n'
+        '\timport plan.th2 -surveys use # plan\n'
+        'endsurvey\n',
+      );
+
+      for (final THDataElement element
+          in (parsed.elements.first as THSurvey).children) {
+        element.isModified = true;
+      }
+
+      expect(
+        writer.serialize(parsed),
+        'survey s\n'
+        '      input cave.th   # main cave\n'
+        '\timport plan.th2 -surveys use # plan\n'
+        'endsurvey\n',
+      );
     });
 
     test('preserves CRLF line endings when requested', () {

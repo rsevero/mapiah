@@ -95,6 +95,8 @@ class THDirectiveRewriteAux {
         configFile.elements[i] = THConfigSource(
           filePath: newRawPath,
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepConfigOriginalLine(configFile.elements[i], element.originalLine);
@@ -114,6 +116,8 @@ class THDirectiveRewriteAux {
         configFile.elements[i] = THConfigInput(
           filePath: newRawPath,
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepConfigOriginalLine(configFile.elements[i], element.originalLine);
@@ -169,6 +173,8 @@ class THDirectiveRewriteAux {
             newTargetCanonicalPath: newTargetCanonicalPath,
           ),
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepConfigOriginalLine(dependentConfigFile.elements[i], element.originalLine);
@@ -190,6 +196,8 @@ class THDirectiveRewriteAux {
             newTargetCanonicalPath: newTargetCanonicalPath,
           ),
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepConfigOriginalLine(dependentConfigFile.elements[i], element.originalLine);
@@ -248,6 +256,8 @@ class THDirectiveRewriteAux {
         elements[i] = THDataInput(
           rawPath: newRawPath,
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepDataOriginalLine(elements[i], element.originalLine);
@@ -269,6 +279,8 @@ class THDirectiveRewriteAux {
           rawOptions: element.rawOptions,
           parsedOptions: element.parsedOptions,
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepDataOriginalLine(elements[i], element.originalLine);
@@ -333,6 +345,8 @@ class THDirectiveRewriteAux {
             newTargetCanonicalPath: newTargetCanonicalPath,
           ),
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepDataOriginalLine(elements[i], element.originalLine);
@@ -356,6 +370,8 @@ class THDirectiveRewriteAux {
           rawOptions: element.rawOptions,
           parsedOptions: element.parsedOptions,
           lineNumber: element.lineNumber,
+          trailingComment: element.trailingComment,
+          indentation: element.indentation,
           isModified: true,
         );
         _keepDataOriginalLine(elements[i], element.originalLine);

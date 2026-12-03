@@ -240,6 +240,8 @@ class THConfigFileParser {
         return THConfigSource(
           filePath: data['filePath'] as String? ?? '',
           isMultiLine: data['isMultiLine'] as bool? ?? false,
+          trailingComment: data['comment'] as String? ?? '',
+          indentation: GrammarUtils.leadingWhitespace(originalLine),
           lineNumber: lineNumber,
           originalLine: originalLine,
         );
@@ -247,6 +249,8 @@ class THConfigFileParser {
       case 'input':
         return THConfigInput(
           filePath: data['filePath'] as String? ?? '',
+          trailingComment: data['comment'] as String? ?? '',
+          indentation: GrammarUtils.leadingWhitespace(originalLine),
           lineNumber: lineNumber,
           originalLine: originalLine,
         );

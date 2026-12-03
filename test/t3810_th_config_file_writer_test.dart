@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_export.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
@@ -107,6 +108,23 @@ source cave2_renamed.th
 export map -o output.pdf''';
 
       expect(serialized, expected);
+    });
+
+    test('keeps the indentation and trailing comment of a rebuilt line', () {
+      final THConfigFile parsed = parser.parseString(
+        '  source cave.th # main cave\n'
+        '\tinput shared.thconfig  # common\n',
+      );
+
+      for (final THConfigElement element in parsed.elements) {
+        element.isModified = true;
+      }
+
+      expect(
+        writer.serialize(parsed),
+        '  source cave.th # main cave\n'
+        '\tinput shared.thconfig  # common\n',
+      );
     });
 
     test('preserves CRLF line endings when requested', () {

@@ -121,7 +121,9 @@ class THFileWriter {
     }
 
     if (element is THDataInput) {
-      return '${indent}input ${THDirectiveLineAux.argument(element.rawPath)}';
+      return '${element.indentation ?? indent}input '
+          '${THDirectiveLineAux.argument(element.rawPath)}'
+          '${element.trailingComment}';
     }
 
     if (element is THDataGeneral) {
@@ -144,11 +146,13 @@ class THFileWriter {
 
     if (element is THImport) {
       final StringBuffer sb = StringBuffer(
-        '${indent}import ${THDirectiveLineAux.argument(element.filePath)}',
+        '${element.indentation ?? indent}import '
+        '${THDirectiveLineAux.argument(element.filePath)}',
       );
       if (element.rawOptions.isNotEmpty) {
         sb.write(' ${element.rawOptions.join(' ')}');
       }
+      sb.write(element.trailingComment);
       return sb.toString();
     }
 

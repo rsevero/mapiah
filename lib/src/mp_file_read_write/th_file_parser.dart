@@ -304,6 +304,8 @@ class THFileParser {
           final String path = data['filePath'] as String? ?? '';
           final THDataInput input = THDataInput(
             rawPath: path,
+            trailingComment: data['comment'] as String? ?? '',
+            indentation: GrammarUtils.leadingWhitespace(originalFullLine),
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
@@ -335,6 +337,8 @@ class THFileParser {
             rawOptions: rawOpts.isEmpty
                 ? null
                 : GrammarUtils.splitArguments(rawOpts),
+            trailingComment: data['comment'] as String? ?? '',
+            indentation: GrammarUtils.leadingWhitespace(originalFullLine),
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );

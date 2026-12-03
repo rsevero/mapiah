@@ -111,6 +111,10 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 7. Lines rebuilt by the writers lose their trailing comment
 
+**Status:** Fixed. Checked first: only `THDirectiveRewriteAux` makes the writers rebuild a line, when `THDirectiveLineAux.replaceFirstArgument()` can't find the path in it, which since issue 6 happens when a continuation splits the keyword or the path. `THConfigSource`, `THConfigInput`, `THDataInput` and `THImport` now keep their trailing comment, with the whitespace before it, and their indentation, from the shared `GrammarUtils.trailingComment()`; the writers use them when rebuilding a line, and `THDirectiveRewriteAux` carries them over. Tests in `t3810`, `t3830` and `t3933`.
+
+**Left as they are:** settings and other elements aren't rebuilt by any path, so they keep neither. A multi-line `source` block rebuilt from its lines, which happens only for a block built in code, writes a bare `source` and `endsource`.
+
 **Where:** `THConfigFileWriter._serializeElement` and `THFileWriter._serializeElement`.
 
 **Problem:** When an element has no original line or is marked modified, its line is built from its fields, and no element keeps its trailing comment. Since `ba25f5e7`, Save As builds a line this way only when it can't find the path in the original line, so this should be rare. The same applies to indentation in configuration files. `forceReformat` is never set to `true` in `lib/`, so it doesn't trigger this today.

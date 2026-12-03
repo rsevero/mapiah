@@ -74,11 +74,15 @@ class THConfigFileWriter {
         sb.write('endsource');
         return sb.toString();
       }
-      return 'source ${THDirectiveLineAux.argument(element.filePath)}';
+      return '${element.indentation ?? ''}source '
+          '${THDirectiveLineAux.argument(element.filePath)}'
+          '${element.trailingComment}';
     }
 
     if (element is THConfigInput) {
-      return 'input ${THDirectiveLineAux.argument(element.filePath)}';
+      return '${element.indentation ?? ''}input '
+          '${THDirectiveLineAux.argument(element.filePath)}'
+          '${element.trailingComment}';
     }
 
     if (element is THConfigLayout) {

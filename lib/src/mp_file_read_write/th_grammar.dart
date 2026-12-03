@@ -69,6 +69,7 @@ class THGrammar extends GrammarDefinition {
             return <String, dynamic>{
               'type': 'input',
               'filePath': path,
+              'comment': GrammarUtils.commentWithSpacing(list[4] as String),
             };
           });
 
@@ -336,6 +337,7 @@ class THGrammar extends GrammarDefinition {
               'type': 'import',
               'filePath': path,
               'rawOptions': rawOpts,
+              'comment': GrammarUtils.commentWithSpacing(list[5] as String),
             };
           });
 
@@ -442,13 +444,8 @@ class THGrammar extends GrammarDefinition {
   /// [GrammarUtils.rawArguments]).
   Parser rawArguments() => GrammarUtils.rawArguments();
 
-  /// Optional trailing whitespace and inline comment (`# ...`). Trailing
-  /// whitespace is consumed even when no comment follows, so commands without
-  /// a free-form argument tail (e.g. `input file.th   `) still match.
-  Parser trailingComment() =>
-      GrammarUtils.thWhitespaceOptional() &
-      (char('#') & any().starLazy(char('\n') | char('\r') | endOfInput()))
-          .optional();
+  /// See [GrammarUtils.trailingComment].
+  Parser trailingComment() => GrammarUtils.trailingComment();
 
   /// End of line (CR/LF) or end of input.
   Parser endOfLineOrInput() =>

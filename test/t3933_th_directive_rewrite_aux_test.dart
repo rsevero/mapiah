@@ -472,6 +472,29 @@ void main() {
       );
     });
 
+    test('keeps the indentation and comment of a line it builds anew', () {
+      // A continuation splits the path, so it can't be replaced in place.
+      final THDataFile dataFile = THFileParser().parseString(
+        'survey s\n'
+        '\tinput pass\\\n'
+        'age.th   # main passage\n'
+        'endsurvey\n',
+      );
+
+      THDirectiveRewriteAux.rewriteOwnOutgoingDataDirectives(
+        dataFile: dataFile,
+        oldAbsolutePath: '/project/cave.th',
+        newAbsolutePath: '/project/sub/cave.th',
+      );
+
+      expect(
+        THFileWriter().serialize(dataFile),
+        'survey s\n'
+        '\tinput ../passage.th   # main passage\n'
+        'endsurvey\n',
+      );
+    });
+
     test('builds a line it cannot find the path in, quoting the path', () {
       final THDataFile dataFile = THDataFile(
         lineEnding: '\n',
