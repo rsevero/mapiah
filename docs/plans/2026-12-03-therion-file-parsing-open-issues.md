@@ -131,6 +131,23 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 **Fix idea:** Add a warning on the include site when a path ends in a non-ASCII whitespace character, saying Therion's result depends on the platform.
 
+## 9. `.th2` parsing doesn't follow Therion's word and line rules everywhere
+
+**Where:** `TH2Grammar` (`lib/src/mp_file_read_write/th2_grammar.dart`) and `TH2FileParser` (`lib/src/mp_file_read_write/th2_file_parser.dart`).
+
+**Problem:** Therion reads `.th2` files with the same code as `.th` files (`thdatareader` sets the suffixes `.th:.th2`), so `thinput::read_line`, `thsplit_word` and `thsplit_args` apply to them too. Issues 4, 5 and 6 fixed Mapiah's `.th` and configuration parsing to follow them, but the `.th2` grammar and parser are separate code and weren't changed. Already like Therion: a `"` inside a word is part of it, a quoted word left open runs to the end of the line, and brackets nest, an unclosed one running to the end of the line. Not checked yet:
+
+- A word right after a closing quote or bracket without whitespace, like `"a"-x`.
+- A `#` inside option words, like `-text "a # b"` or `-text a#b`, which matters more here, since point and line options carry text.
+- How a line continued with a trailing `\` is joined (`th2_file_parser.dart`, around line 3597): Therion drops the backslash and puts nothing in between.
+- Therion whitespace (every character up to the space, and nothing else) in the line handling, trims and block detection.
+
+**Needs a decision:** in a quoted word, the `.th2` grammar keeps each `""` as two quotes on purpose (its `quotedString()` comment: the user sees `""`), where Therion reads one `"`. Following Therion means separating the text shown and edited from the value read.
+
+**Fix idea:** As for issues 4 to 6: compare each rule with Therion's code, write the failing test first, and fix one rule per commit, reusing the `GrammarUtils` helpers where the `.th2` grammar can.
+
+**Tests:** `.th2` parser tests for each rule above, and round trips through the `.th2` writer for the lines whose parsing changes.
+
 ## Not Mapiah: Therion's signed `char` in `read_line()`
 
 `thinput::read_line()` (`thinput.cxx`) strips trailing characters with `while ((lnlen > 0) && (*idxptr < 33))`, where `idxptr` is a plain `char *`. On platforms where `char` is signed, every byte from 0x80 up counts as negative and is stripped, which drops a trailing UTF-8 character. `thsplit_word()` and `thsplit_args()` cast to `unsigned char` and don't have this problem. The loop further down in `read_line()` that skips leading whitespace before checking for a `#` comment has the same issue, so a line starting with a non-ASCII character could be misread there too. Fixing it means comparing as `unsigned char` in both loops. This could be reported upstream.
