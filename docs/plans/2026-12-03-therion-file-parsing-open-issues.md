@@ -31,6 +31,8 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 1. Save As doesn't update paths inside multi-line `source` blocks
 
+**Status:** Fixed. `THDirectiveRewriteAux` now parses the block's lines as `.th` data, rewrites them as a data file's directives and puts each rewritten line back in `inlineCommands` and the block's original line. Tests in `t3933_th_directive_rewrite_aux_test.dart`.
+
 **Where:** `THDirectiveRewriteAux` (`lib/src/mp_file_read_write/th_directive_rewrite_aux.dart`). Its class comment documents this limitation, and every rewrite skips `THConfigSource` elements with `isMultiLine`.
 
 **Problem:** Since `1491ff49`, the project tree reads a `source ... endsource` block's lines as `.th` data, so the `input` lines in it show up in the tree. When Save As moves the configuration file, or a file such a line points to, those paths aren't rewritten. Relative ones then point to the wrong place, and the tree shows them as missing files.

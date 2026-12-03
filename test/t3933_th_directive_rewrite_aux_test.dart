@@ -73,16 +73,11 @@ void main() {
       );
     });
 
-    test('does not rewrite a multi-line source block', () {
-      final THConfigFile configFile = THConfigFile(
-        lineEnding: '\n',
-        elements: [
-          THConfigSource(
-            isMultiLine: true,
-            inlineCommands: ['input mammoth.th'],
-            originalLine: 'source',
-          ),
-        ],
+    test('leaves an absolute path in a multi-line source block untouched', () {
+      final THConfigFile configFile = THConfigFileParser().parseString(
+        'source\n'
+        '  input /elsewhere/mammoth.th\n'
+        'endsource\n',
       );
 
       final int count = THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
@@ -93,6 +88,12 @@ void main() {
 
       expect(count, 0);
       expect(configFile.elements[0].isModified, isFalse);
+      expect(
+        THConfigFileWriter().serialize(configFile),
+        'source\n'
+        '  input /elsewhere/mammoth.th\n'
+        'endsource\n',
+      );
     });
 
     test('reserializes with only the rewritten line changed', () {
@@ -116,6 +117,135 @@ void main() {
       expect(
         serialized,
         '# header\nsource ../mammoth.th\n\ninput ../shared.thconfig',
+      );
+    });
+  });
+
+  group('THDirectiveRewriteAux multi-line source blocks', () {
+    test('rewrites the relative paths in a block when the file moves', () {
+      final THConfigFile configFile = THConfigFileParser().parseString(
+        '# header\n'
+        'source # inline data\n'
+        '  input cave.th # main cave\n'
+        '  survey deep\n'
+        '    input "deep/one.th"\n'
+        '    input \\\n'
+        '      deep/two.th\n'
+        '  endsurvey\n'
+        '  import plan.th2 -surveys use\n'
+        '  input /elsewhere/fixed.th\n'
+        'endsource\n'
+        'input other.thconfig\n',
+      );
+
+      final int count = THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/thconfig',
+        newAbsolutePath: '/project/sub/thconfig',
+      );
+
+      expect(count, 5);
+
+      final THConfigSource block = configFile.elements[1] as THConfigSource;
+
+      expect(block.isMultiLine, isTrue);
+      expect(block.isModified, isFalse);
+      expect(block.inlineCommands, <String>[
+        '  input ../cave.th # main cave',
+        '  survey deep',
+        '    input ../deep/one.th',
+        '    input \\',
+        '      ../deep/two.th',
+        '  endsurvey',
+        '  import ../plan.th2 -surveys use',
+        '  input /elsewhere/fixed.th',
+      ]);
+      expect(
+        THConfigFileWriter().serialize(configFile),
+        '# header\n'
+        'source # inline data\n'
+        '  input ../cave.th # main cave\n'
+        '  survey deep\n'
+        '    input ../deep/one.th\n'
+        '    input \\\n'
+        '      ../deep/two.th\n'
+        '  endsurvey\n'
+        '  import ../plan.th2 -surveys use\n'
+        '  input /elsewhere/fixed.th\n'
+        'endsource\n'
+        'input ../other.thconfig\n',
+      );
+    });
+
+    test('rewrites a block path that points at a moved file', () {
+      final THConfigFile configFile = THConfigFileParser().parseString(
+        'source\r\n'
+        '\tinput cave.th\r\n'
+        '\tinput other.th\r\n'
+        'endsource\r\n',
+      );
+
+      final int count = THDirectiveRewriteAux.rewriteIncomingConfigDirectives(
+        dependentConfigFile: configFile,
+        dependentAbsolutePath: '/project/thconfig',
+        oldTargetCanonicalPath: _canonical('/project/cave.th'),
+        newTargetCanonicalPath: _canonical('/project/new folder/cave.th'),
+      );
+
+      expect(count, 1);
+      expect(configFile.elements[0].isModified, isFalse);
+      expect(
+        THConfigFileWriter().serialize(configFile),
+        'source\r\n'
+        '\tinput "./new folder/cave.th"\r\n'
+        '\tinput other.th\r\n'
+        'endsource\r\n',
+      );
+    });
+
+    test('rewrites a block without endsource', () {
+      final THConfigFile configFile = THConfigFileParser().parseString(
+        'source\n'
+        'input cave.th',
+      );
+
+      final int count = THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/thconfig',
+        newAbsolutePath: '/project/sub/thconfig',
+      );
+
+      expect(count, 1);
+      expect(
+        THConfigFileWriter().serialize(configFile),
+        'source\n'
+        'input ../cave.th',
+      );
+    });
+
+    test('rewrites a block built without an original line', () {
+      final THConfigFile configFile = THConfigFile(
+        lineEnding: '\n',
+        elements: [
+          THConfigSource(
+            isMultiLine: true,
+            inlineCommands: <String>['  input cave.th'],
+          ),
+        ],
+      );
+
+      final int count = THDirectiveRewriteAux.rewriteOwnOutgoingConfigDirectives(
+        configFile: configFile,
+        oldAbsolutePath: '/project/thconfig',
+        newAbsolutePath: '/project/sub/thconfig',
+      );
+
+      expect(count, 1);
+      expect(
+        THConfigFileWriter().serialize(configFile),
+        'source\n'
+        '  input ../cave.th\n'
+        'endsource',
       );
     });
   });
