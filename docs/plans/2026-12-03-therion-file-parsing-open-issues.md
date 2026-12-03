@@ -1,0 +1,114 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Therion File Parsing: Open Issues
+
+**Date:** 2026-12-03
+**Status:** Open. None of these is fixed or reproduced in a test. Each entry describes the issue as read from the code at `ba25f5e7`. Recheck the code it names before fixing it.
+
+**Context:** These issues came up while fixing the trailing-spaces problem of issue [#49](https://github.com/rsevero/mapiah/issues/49) and the follow-up work on `main`:
+
+- `b82760b3`: trailing spaces after `input` and similar commands.
+- `f5ea9f39`: control characters count as whitespace.
+- `1491ff49`: the contents of multi-line `source` blocks appear in the project tree.
+- `ba25f5e7`: Save As rewrites only the path, and continued lines are kept.
+
+Therion's behaviour cited below is from its source at `~/devel/therion-rsevero` (`3158dbaf`), in `src/therion-core/thinput.cxx` and `thparse.cxx`.
+
+Suggested order: 1 first, since `1491ff49` made it more visible; then 3, if projects are shared between platforms; the rest when convenient.
+
+## Needs checking before fixing
+
+All entries come from reading the code, and none has a failing test yet. Write the test first in every case. For these, it is also open whether the issue exists, or matters, as described:
+
+- **3 (backslashes on Windows):** whether Therion on Windows accepts `\` in paths, and whether `/` works on every platform. This decides whether there is anything to fix.
+- **5 (`#` in quoted options):** which features actually read the options it cuts short. The project tree uses only ids, so check whether anything shown to the user depends on `_parseExportOptions` or `THConfigExport.rawOptions` before deciding how urgent it is.
+- **6 (line scanner whitespace):** whether a real file can make the line scanners and the grammars disagree in a way the user notices, beyond the edge cases described.
+- **7 (rebuilt lines lose comments):** whether any path still rebuilds a line in practice, now that Save As keeps the original line.
+- **8 (warning on trailing non-ASCII whitespace):** a decision, not a check: whether the warning is wanted at all.
+- **Therion's signed `char`:** the effect of the second loop (leading whitespace before a `#` comment) is inferred from the code and not tried. It only runs when `cmd_sensitivity` is off. Confirm it before reporting upstream.
+
+Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
+
+## 1. Save As doesn't update paths inside multi-line `source` blocks
+
+**Where:** `THDirectiveRewriteAux` (`lib/src/mp_file_read_write/th_directive_rewrite_aux.dart`). Its class comment documents this limitation, and every rewrite skips `THConfigSource` elements with `isMultiLine`.
+
+**Problem:** Since `1491ff49`, the project tree reads a `source ... endsource` block's lines as `.th` data, so the `input` lines in it show up in the tree. When Save As moves the configuration file, or a file such a line points to, those paths aren't rewritten. Relative ones then point to the wrong place, and the tree shows them as missing files.
+
+**Example:** `/project/thconfig` holds `source` / `  input cave.th` / `endsource`. After Save As to `/project/sub/thconfig`, the block still says `input cave.th`, which now resolves to `/project/sub/cave.th`.
+
+**Fix idea:** The block's lines are kept raw in `THConfigSource.inlineCommands`. For each line, parse it with the `.th` statement parser (as `THProjectParser._buildInlineSourceChildren` does for the whole block). When it is an `input`, or an `import` inside the block, replace its path with `THDirectiveLineAux.replaceFirstArgument()`. Then set the block's `originalLine` from the updated lines, keeping the `source` and `endsource` lines as they were. Inputs nested in a `survey` inside the block need the same treatment.
+
+**Tests:** `t3933_th_directive_rewrite_aux_test.dart`: own-outgoing and incoming rewrites of `input` lines in a block, including one nested in a survey and one with a trailing comment, and the serialized output.
+
+## 2. Parse errors inside multi-line `source` blocks are dropped
+
+**Where:** `THProjectParser._buildInlineSourceChildren` (`lib/src/mp_file_read_write/th_project_parser.dart`).
+
+**Problem:** The block's lines are parsed with `THFileParser.parseString`, but the resulting `THDataFile.parseErrors` are ignored. An error in a block gets no marker in the tree or the text editor. A configuration file's own parse never looks inside the block either.
+
+**Fix idea:** Attach the block's parse errors to the configuration file's node, the way `_attachParseErrors` does for a file. The line numbers already match the configuration file, because the parsed content is padded with empty lines up to the block.
+
+**Tests:** `t3850_th_project_parser_test.dart`: a block with a malformed line reports an error on the configuration file's node, at that line.
+
+## 3. Rewritten absolute paths use backslashes on Windows
+
+**Where:** `THDirectiveRewriteAux._rebasedRawPath`, which returns `THProjectPathResolver.canonicalize(newTargetCanonicalPath)` for an absolute path.
+
+**Problem:** On Windows the canonical form uses `\`, so Save As writes an absolute path like `C:\caves\cave.th` into the file. Not checked yet: whether Therion on Windows accepts that, and whether it matters for projects opened on several platforms. A path written with `/` in the original becomes `\` after a rewrite.
+
+**Fix idea:** Check Therion's path handling first (`thinput::open_file` and its callers). If `/` works everywhere, write absolute paths with `/` (for example `p.posix` separators after canonicalizing), or keep the separator style the original path used.
+
+**Tests:** A rewrite test that runs on Windows (see "Test-Specific Rules" in `coding-guidelines.md`) checking the separator written.
+
+## 4. A `"` inside a word ends Mapiah's unquoted word, unlike Therion
+
+**Where:** `GrammarUtils.unquotedString()` (`lib/src/mp_file_read_write/grammar_utils.dart`), used by the `.th` and configuration grammars: `noneOf('$mpWhitespaceChars$mpDoubleQuote')`.
+
+**Problem:** Therion (`thsplit_args`) opens a quoted string only at the start of a word. A `"` inside a word is part of it. Mapiah ends the word there, so `input a"b.th` gives the path `a` and leaves `"b.th` over. The `.th2` grammar already follows Therion (its `unquotedString()` takes `"` after the first character). `THDirectiveLineAux.argument()` quotes paths that hold a `"`, so Mapiah's own writes are safe meanwhile.
+
+**Fix idea:** Make `GrammarUtils.unquotedString()` match the `.th2` grammar: a first character that is neither whitespace nor `"`, then any non-whitespace characters. Then `THDirectiveLineAux.argument()` no longer needs to quote paths for an inner `"`, and its `_argumentEnd` should stop treating `"` as the end of an unquoted word.
+
+**Tests:** `t3820_th_data_parser_test.dart` and `t3800_th_config_parser_test.dart`: `input a"b.th` gives the path `a"b.th`.
+
+## 5. `#` inside quoted options cuts them short
+
+**Where:** `THGrammar.rawArguments()` and `THConfigGrammar.rawArguments()`: `any().starLazy((thWhitespaceOptional() & char('#')) | ...)`.
+
+**Problem:** The arguments end at whitespace followed by `#` even inside a quoted string. `survey s -title "Cave #2"` gets the raw options `-title "Cave`. Nothing is lost when saving, because unchanged elements are written from their original line, and the project tree only uses ids. It matters to anything that reads the options: `THConfigFileParser._parseExportOptions` extracts `-output`, `-layout` and `-projection` from an export's options, and `THConfigExport.rawOptions` comes from them.
+
+**Fix idea:** Make `rawArguments()` aware of quoted and bracketed strings, as Therion's `thsplit_args` is: a `#` starts a comment only at the start of a word outside quotes and brackets.
+
+**Tests:** `survey s -title "Cave #2" # comment` keeps `-title "Cave #2"` as its options, and `export map -o "a #1.pdf"` gives the output `a #1.pdf`.
+
+## 6. Line scanners use different whitespace from the grammars
+
+**Where:** `THFileParser.parseString` and `THConfigFileParser.parseString`: `currentLine.trim()`, `trimRight()` for continuations, and the block-detection regexes using `\s` (`^\s*cent(?:re|er)line\b`, `^\s*source\s*(#.*)?$`, `^\s*map\s+([^\s#]+)` and others). Also the `split(RegExp(r'\s+'))` of options.
+
+**Problem:** Since `f5ea9f39` the grammars treat U+0000–U+0020 (except the line feed) as whitespace, as Therion does. Dart's `trim()` and `\s` also cover NBSP and other Unicode spaces, but not most control characters. So a line holding only a control character isn't seen as empty by the scanner, and an NBSP before a keyword is ignored by block detection but not by the grammar. These are edge cases, but the two layers can disagree about the same line.
+
+**Fix idea:** Add a helper (for example in `GrammarUtils`) that trims and splits on the same characters as `mpWhitespaceChars`, and use it, plus regexes built from that character set, in both line scanners.
+
+**Tests:** A form feed before `centreline` still starts a block. An NBSP before `centreline` doesn't, matching the grammar.
+
+## 7. Lines rebuilt by the writers lose their trailing comment
+
+**Where:** `THConfigFileWriter._serializeElement` and `THFileWriter._serializeElement`.
+
+**Problem:** When an element has no original line or is marked modified, its line is built from its fields, and no element keeps its trailing comment. Since `ba25f5e7`, Save As builds a line this way only when it can't find the path in the original line, so this should be rare. The same applies to indentation in configuration files. `forceReformat` is never set to `true` in `lib/`, so it doesn't trigger this today.
+
+**Fix idea:** Keep the trailing comment on the elements that can be rebuilt (`source`, `input`, `import`, settings), and have the writers append it when they rebuild a line.
+
+**Tests:** The writer tests (`t3810`, `t3830`): a modified element parsed with a trailing comment keeps it.
+
+## 8. Optional: warn about a path ending in non-ASCII whitespace
+
+**Where:** `THProjectParser`, where `input` and `source` paths are resolved.
+
+**Problem:** At the end of a line, Therion's `thinput::read_line()` compares bytes as signed `char`. Where `char` is signed (x86-64 Linux, Windows, macOS), a trailing NBSP (`C2 A0`) is stripped, as is any trailing non-ASCII character, such as the `á` of `endsurvey caverná`. On ARM Linux, where `char` is unsigned, the NBSP stays part of the path. Mapiah keeps it everywhere, which matches Therion except in that signed-`char` case. The difference comes from a Therion bug (see the next section), so Mapiah shouldn't copy it.
+
+**Fix idea:** Add a warning on the include site when a path ends in a non-ASCII whitespace character, saying Therion's result depends on the platform.
+
+## Not Mapiah: Therion's signed `char` in `read_line()`
+
+`thinput::read_line()` (`thinput.cxx`) strips trailing characters with `while ((lnlen > 0) && (*idxptr < 33))`, where `idxptr` is a plain `char *`. On platforms where `char` is signed, every byte from 0x80 up counts as negative and is stripped, which drops a trailing UTF-8 character. `thsplit_word()` and `thsplit_args()` cast to `unsigned char` and don't have this problem. The loop further down in `read_line()` that skips leading whitespace before checking for a `#` comment has the same issue, so a line starting with a non-ASCII character could be misread there too. Fixing it means comparing as `unsigned char` in both loops. This could be reported upstream.
