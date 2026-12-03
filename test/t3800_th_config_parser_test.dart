@@ -69,6 +69,19 @@ input "shared/common_config.cfg"''';
       expect(result.parseErrors, isEmpty);
     });
 
+    test('treats control characters as whitespace, as Therion does', () {
+      const String content =
+          'source\x0Ccave.th\x0C\n'
+          'source survey.th\r\r\n'
+          'input layouts.cfg\x0B\n';
+
+      final THConfigFile result = parser.parseString(content);
+
+      expect(result.sourceFilePaths, <String>['cave.th', 'survey.th']);
+      expect(result.inputFilePaths, <String>['layouts.cfg']);
+      expect(result.parseErrors, isEmpty);
+    });
+
     test('parses layout blocks', () {
       const String content = '''layout my_layout
   scale 1 500

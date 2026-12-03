@@ -68,6 +68,31 @@ input passage_three.th2
       expect(result.parseErrors, isEmpty);
     });
 
+    test('treats control characters as whitespace, as Therion does', () {
+      // A form feed, a vertical tab and a stray carriage return (from a
+      // "\r\r\n" line ending) after the file name, and a form feed between
+      // words.
+      const String content =
+          'survey\x0Ccave\n'
+          'input one.th\x0C\n'
+          'input two.th\x0B\x09 \n'
+          'input three.th\r\r\n'
+          'endsurvey\x0Ccave\x0C\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      final THSurvey survey = result.surveys.single;
+      expect(survey.surveyId, 'cave');
+      expect(
+        survey.children
+            .whereType<THDataInput>()
+            .map((THDataInput input) => input.rawPath)
+            .toList(),
+        <String>['one.th', 'two.th', 'three.th'],
+      );
+      expect(result.parseErrors, isEmpty);
+    });
+
     test('parses centreline blocks and shot readings', () {
       const String content = '''
 centreline
