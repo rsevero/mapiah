@@ -169,4 +169,73 @@ void main() {
       expect(pointText(file.getPoints().single), 'first second');
     });
   });
+
+  /// Therion's `thinput::read_line` drops every character up to the space
+  /// at the end of a line, control characters included, and a line with
+  /// only such characters is empty.
+  group('whitespace', () {
+    Future<TH2File> parseFile(String contents) async {
+      mpLocator.mpGeneralController.reset();
+
+      final (
+        TH2File file,
+        bool isSuccessful,
+        List<String> errors,
+      ) = await TH2FileParser().parse(
+        '/tmp/t3995.th2',
+        fileBytes: utf8.encode(contents),
+      );
+
+      expect(isSuccessful, isTrue, reason: errors.join('\n'));
+
+      return file;
+    }
+
+    test('a line with only a control character is empty', () async {
+      final TH2File file = await parseScrap(
+        '  point 1 1 station\n'
+        '\u0001\n'
+        '  point 2 2 station\n',
+      );
+
+      expect(file.getPoints(), hasLength(2));
+    });
+
+    test('a DOS end-of-file character after the last line is empty', () async {
+      final TH2File file = await parseFile(
+        'encoding UTF-8\n'
+        'scrap s1\n'
+        '  point 1 1 station\n'
+        'endscrap\n'
+        '\u001A',
+      );
+
+      expect(file.getPoints(), hasLength(1));
+    });
+
+    test('a control character ends a line as whitespace', () async {
+      final TH2File file = await parseScrap(
+        '  point 1 1 station\u0001\n'
+        '  line wall\u001F\n'
+        '    1 1\n'
+        '    2 2\n'
+        '  endline\u0001\n',
+      );
+
+      expect(file.getPoints(), hasLength(1));
+      expect(file.getLines(), hasLength(1));
+    });
+
+    test(
+      'a control character after a trailing backslash continues the line',
+      () async {
+        final TH2File file = await parseScrap(
+          '  point 1 1 label \\\u0001\n'
+          '-text abc\n',
+        );
+
+        expect(pointText(file.getPoints().single), 'abc');
+      },
+    );
+  });
 }

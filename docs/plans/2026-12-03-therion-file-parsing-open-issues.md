@@ -146,6 +146,10 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 **Needs a decision:** in a quoted word, the `.th2` grammar keeps each `""` as two quotes on purpose (its `quotedString()` comment: the user sees `""`), where Therion reads one `"`. Following Therion means separating the text shown and edited from the value read.
 
+**Progress:**
+
+- Fixed: lines are scanned with Therion's whitespace at their end. A trailing control character, like a DOS end-of-file character, no longer makes a line fail to parse, a line holding only such characters is empty, and a `\` before them continues the line, in the parser and the text editor's highlighting. Left as it is: a control character other than a form feed at the start of a line still fails, where Therion's `thsplit_word` skips it. Therion's `read_line` keeps a line's leading whitespace, which lines in `comment ... endcomment` blocks need, so the fix belongs in the grammar's trims.
+
 **Fix idea:** As for issues 4 to 6: compare each rule with Therion's code, write the failing test first, and fix one rule per commit, reusing the `GrammarUtils` helpers where the `.th2` grammar can.
 
 **Tests:** `.th2` parser tests for each rule above, and round trips through the `.th2` writer for the lines whose parsing changes.

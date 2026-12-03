@@ -563,6 +563,12 @@ void main() {
       expect(_lex('scrap'), <(String, THTextEditorTokenType)>[('scrap', _k)]);
       expect(_lex(''), isEmpty);
     });
+
+    test('a control character after a trailing \\ is whitespace', () {
+      expect(_lex('point 1 2 x # a \\\u0001\nb'), containsAllInOrder(
+        <(String, THTextEditorTokenType)>[('# a \\', _c), ('b', _c)],
+      ));
+    });
   });
 
   group('TH2 folds', () {

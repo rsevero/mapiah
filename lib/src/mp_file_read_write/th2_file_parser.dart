@@ -22,6 +22,7 @@ import 'package:mapiah/src/errors/th_options_list_wrong_length_error.dart';
 import 'package:mapiah/src/exceptions/th_create_object_from_empty_list_exception.dart';
 import 'package:mapiah/src/exceptions/th_create_object_from_null_value_exception.dart';
 import 'package:mapiah/src/exceptions/th_custom_exception.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_grammar.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_normalization.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_problem.dart';
@@ -248,7 +249,7 @@ class TH2FileParser {
       _currentOriginalLine = currentMPParseableLine.originalContent;
       _currentParseableLine = currentMPParseableLine.toParse;
 
-      if (_currentParseableLine.trim().isEmpty) {
+      if (GrammarUtils.trimTherion(_currentParseableLine).isEmpty) {
         /// Blank lines before the file's first command are discarded, so the
         /// encoding line, when there is one, is always the file's first child.
         if (_parsedTH2File.childrenMPIDs.isNotEmpty) {
@@ -3589,7 +3590,9 @@ class TH2FileParser {
         final int nextOffset = (lineBreakIndex == -1)
             ? contents.length
             : lineBreakIndex + lineBreakLength;
-        final String physicalLine = contents.substring(offset, lineEnd).trimRight();
+        final String physicalLine = GrammarUtils.trimRightTherion(
+          contents.substring(offset, lineEnd),
+        );
 
         original += contents.substring(offset, nextOffset);
         offset = nextOffset;

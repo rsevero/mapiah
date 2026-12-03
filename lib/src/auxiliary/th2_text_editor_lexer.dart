@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 
 /// The tokens and fold regions of a TH2 text.
 class TH2TextEditorLexResult {
@@ -168,9 +169,9 @@ class _TH2TextEditorLexer {
       while (true) {
         final int lineBreakIndex = _text.indexOf(mpUnixLineBreak, offset);
         final int lineEnd = (lineBreakIndex == -1) ? textLength : lineBreakIndex;
-        final String physicalText = _text
-            .substring(offset, lineEnd)
-            .trimRight();
+        final String physicalText = GrammarUtils.trimRightTherion(
+          _text.substring(offset, lineEnd),
+        );
         final bool continues = physicalText.endsWith(r'\');
         final String part = continues
             ? physicalText.substring(0, physicalText.length - 1)
