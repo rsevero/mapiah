@@ -85,6 +85,8 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 5. `#` inside quoted options cuts them short
 
+**Status:** Fixed. Checked first: nothing shown to the user reads the options today. The export's output, layout and projection and the select options are stored but only written back when a line is rebuilt, `import` options are used only when its line is rebuilt, and survey, map and scrap options are dropped by `THFileParser`. The new `GrammarUtils.rawArguments()`, used by both grammars, follows `thsplit_args`, and `GrammarUtils.splitArguments()` replaces the whitespace `split` of options. `_parseExportOptions` follows Therion's option tables (`thexport.h`, `thexpmap.h`): case-sensitive, `-layout` and `-proj`/`-projection` only for `map` and `atlas`, the last occurrence winning; it accepted `-l`, which isn't a Therion option. Tests in `t3800` and `t3820`.
+
 **Where:** `THGrammar.rawArguments()` and `THConfigGrammar.rawArguments()`: `any().starLazy((thWhitespaceOptional() & char('#')) | ...)`.
 
 **Problem:** The arguments end at whitespace followed by `#` even inside a quoted string. `survey s -title "Cave #2"` gets the raw options `-title "Cave`. Nothing is lost when saving, because unchanged elements are written from their original line, and the project tree only uses ids. It matters to anything that reads the options: `THConfigFileParser._parseExportOptions` extracts `-output`, `-layout` and `-projection` from an export's options, and `THConfigExport.rawOptions` comes from them.

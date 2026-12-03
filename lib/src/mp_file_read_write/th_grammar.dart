@@ -275,8 +275,9 @@ class THGrammar extends GrammarDefinition {
           .map((dynamic value) {
             final List<dynamic> list = value as List<dynamic>;
             final String args = list[3] as String;
-            final List<String> stations =
-                args.isNotEmpty ? args.split(RegExp(r'\s+')) : <String>[];
+            final List<String> stations = GrammarUtils.splitArguments(
+              args,
+            ).map(GrammarUtils.argumentValue).toList();
 
             return <String, dynamic>{
               'type': 'equate',
@@ -437,17 +438,9 @@ class THGrammar extends GrammarDefinition {
             };
           });
 
-  /// Rest of line arguments up to comment or end of line.
-  Parser rawArguments() =>
-      any()
-          .starLazy(
-            (GrammarUtils.thWhitespaceOptional() & char('#')) |
-                char('\n') |
-                char('\r') |
-                endOfInput(),
-          )
-          .flatten()
-          .map((dynamic value) => (value as String).trim());
+  /// Rest of line arguments up to comment or end of line (see
+  /// [GrammarUtils.rawArguments]).
+  Parser rawArguments() => GrammarUtils.rawArguments();
 
   /// Optional trailing whitespace and inline comment (`# ...`). Trailing
   /// whitespace is consumed even when no comment follows, so commands without

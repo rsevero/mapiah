@@ -15,6 +15,7 @@ import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_grammar.dart';
 import 'package:petitparser/petitparser.dart';
 
@@ -327,7 +328,9 @@ class THFileParser {
           final String rawOpts = data['rawOptions'] as String? ?? '';
           final THImport imp = THImport(
             filePath: path,
-            rawOptions: rawOpts.isEmpty ? null : rawOpts.split(RegExp(r'\s+')),
+            rawOptions: rawOpts.isEmpty
+                ? null
+                : GrammarUtils.splitArguments(rawOpts),
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
@@ -336,7 +339,11 @@ class THFileParser {
           final String keyword = data['keyword'] as String? ?? '';
           final String rawArgs = data['rawArguments'] as String? ?? '';
           if (keyword.toLowerCase() == 'encoding') {
-            dataFile.encoding = rawArgs.split(RegExp(r'\s+')).first;
+            final List<String> words = GrammarUtils.splitArguments(rawArgs);
+
+            dataFile.encoding = words.isEmpty
+                ? ''
+                : GrammarUtils.argumentValue(words.first);
           }
           final THDataGeneral setting = THDataGeneral(
             keyword: keyword,

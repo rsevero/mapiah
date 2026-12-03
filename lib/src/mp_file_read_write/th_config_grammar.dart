@@ -276,17 +276,9 @@ class THConfigGrammar extends GrammarDefinition {
             };
           });
 
-  /// Rest of line arguments up to comment or end of line.
-  Parser rawArguments() =>
-      any()
-          .starLazy(
-            (GrammarUtils.thWhitespaceOptional() & char('#')) |
-                char('\n') |
-                char('\r') |
-                endOfInput(),
-          )
-          .flatten()
-          .map((dynamic value) => (value as String).trim());
+  /// Rest of line arguments up to comment or end of line (see
+  /// [GrammarUtils.rawArguments]).
+  Parser rawArguments() => GrammarUtils.rawArguments();
 
   /// Optional trailing whitespace and inline comment (`# ...`). Trailing
   /// whitespace is consumed even when no comment follows, so commands without

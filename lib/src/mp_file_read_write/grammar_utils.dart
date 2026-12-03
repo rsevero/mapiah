@@ -74,6 +74,63 @@ class GrammarUtils {
     return bracketStringTemplate((noneOf('[]\n') | nested).star().flatten());
   }
 
+  /// One argument word as written, with its quotes or brackets: quoted,
+  /// bracketed or unquoted. As in Therion's `thsplit_args`, a bracket left
+  /// open runs to the end of the line, and a word starting with `#` starts a
+  /// comment, so it isn't a word.
+  static Parser rawArgumentWord() {
+    return (quotedString() |
+            bracketStringGeneral() |
+            (char('[') & noneOf('\n').star()) |
+            unquotedString())
+        .flatten();
+  }
+
+  /// The arguments of a command as written, up to a comment or the end of
+  /// the line, without surrounding whitespace; empty when there are none.
+  /// As in Therion's `thsplit_args`, a `#` starts a comment only at the
+  /// start of a word, outside quotes and brackets.
+  static Parser rawArguments() {
+    return (rawArgumentWord() &
+            (thWhitespaceOptional() & rawArgumentWord()).star())
+        .optional()
+        .flatten();
+  }
+
+  static final Parser _rawArgumentWordsParser =
+      (thWhitespaceOptional() & rawArgumentWord())
+          .pick(1)
+          .star()
+          .skip(after: thWhitespaceOptional())
+          .end();
+
+  static final Parser _argumentValueParser =
+      (quotedString() |
+              bracketStringGeneral() |
+              (char('[') & noneOf('\n').star().flatten()).pick(1) |
+              any().star().flatten())
+          .end();
+
+  /// The words of [arguments], as [rawArguments] gives them, each as written
+  /// with its quotes or brackets.
+  static List<String> splitArguments(String arguments) {
+    final Result<dynamic> result = _rawArgumentWordsParser.parse(arguments);
+
+    if (result is! Success) {
+      return arguments.isEmpty ? <String>[] : <String>[arguments];
+    }
+
+    return (result.value as List<dynamic>).cast<String>();
+  }
+
+  /// The value of [word], one of the words [splitArguments] gives: without
+  /// its quotes, with each `""` read as `"`, or without its brackets.
+  static String argumentValue(String word) {
+    final Result<dynamic> result = _argumentValueParser.parse(word);
+
+    return (result is Success) ? result.value as String : word;
+  }
+
   /// [text] without the characters Therion counts as whitespace at its end.
   static String _trimRightTherionWhitespace(String text) {
     int end = text.length;

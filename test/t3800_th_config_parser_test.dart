@@ -167,6 +167,54 @@ export atlas -projection plan -layout atlas_layout''';
       expect(result.parseErrors, isEmpty);
     });
 
+    // As Therion's thsplit_args, a # starts a comment only at the start of a
+    // word outside quotes and brackets.
+    test('keeps a # inside quoted, bracketed or plain option words', () {
+      const String content =
+          'export map -o "a #1.pdf" -layout [my #layout] # comment\n'
+          'select s -map "a #b" x#y # comment\n'
+          'text en "a # b"#comment\n';
+
+      final THConfigFile result = parser.parseString(content);
+
+      final THConfigExport export = result.exports.single;
+      expect(export.outputFilePath, 'a #1.pdf');
+      expect(export.layoutId, 'my #layout');
+      expect(
+        export.rawOptions,
+        <String>['-o', '"a #1.pdf"', '-layout', '[my #layout]'],
+      );
+      expect(
+        result.selects.single.rawOptions,
+        <String>['-map', '"a #b"', 'x#y'],
+      );
+      expect(
+        result.elements.whereType<THConfigSetting>().single.arguments,
+        <String>['en', '"a # b"'],
+      );
+      expect(result.parseErrors, isEmpty);
+    });
+
+    // Therion's thexport and thexpmap option tables: -o/-output for every
+    // export, -layout and -proj/-projection for maps and atlases, matched
+    // case-sensitively and read in order, so the last one wins.
+    test('reads export options as Therion does', () {
+      const String content =
+          'export model -o first.lox -output second.lox -layout l\n'
+          'export map -l lay -O out.pdf -PROJ plan\n'
+          'export atlas -proj elevation -projection plan -o "x y.pdf"\n';
+
+      final THConfigFile result = parser.parseString(content);
+
+      expect(result.exports[0].outputFilePath, 'second.lox');
+      expect(result.exports[0].layoutId, isNull);
+      expect(result.exports[1].layoutId, isNull);
+      expect(result.exports[1].outputFilePath, isNull);
+      expect(result.exports[1].projection, isNull);
+      expect(result.exports[2].projection, 'plan');
+      expect(result.exports[2].outputFilePath, 'x y.pdf');
+    });
+
     test('parses select and unselect directives', () {
       const String content = '''select cave_system@main -recursive on
 unselect passage_b''';

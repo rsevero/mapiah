@@ -11,6 +11,7 @@ import 'package:mapiah/src/elements/th_config/th_config_layout.dart';
 import 'package:mapiah/src/elements/th_config/th_config_select.dart';
 import 'package:mapiah/src/elements/th_config/th_config_setting.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_grammar.dart';
 import 'package:petitparser/petitparser.dart';
 
@@ -248,14 +249,16 @@ class THConfigFileParser {
         final String exportType = data['exportType'] as String? ?? 'map';
         final String rawOpts = data['rawOptions'] as String? ?? '';
         final ({String? output, String? layout, String? projection}) parsed =
-            _parseExportOptions(rawOpts);
+            _parseExportOptions(exportType, rawOpts);
 
         return THConfigExport(
           exportType: exportType,
           outputFilePath: parsed.output,
           layoutId: parsed.layout,
           projection: parsed.projection,
-          rawOptions: rawOpts.isNotEmpty ? rawOpts.split(RegExp(r'\s+')) : null,
+          rawOptions: rawOpts.isNotEmpty
+              ? GrammarUtils.splitArguments(rawOpts)
+              : null,
           lineNumber: lineNumber,
           originalLine: originalLine,
         );
@@ -268,7 +271,9 @@ class THConfigFileParser {
         return THConfigSelect(
           isSelect: isSelect,
           targetObjectId: targetId,
-          rawOptions: rawOpts.isNotEmpty ? rawOpts.split(RegExp(r'\s+')) : null,
+          rawOptions: rawOpts.isNotEmpty
+              ? GrammarUtils.splitArguments(rawOpts)
+              : null,
           lineNumber: lineNumber,
           originalLine: originalLine,
         );
@@ -277,7 +282,7 @@ class THConfigFileParser {
         final String keyword = data['keyword'] as String? ?? '';
         final String rawArgs = data['rawArguments'] as String? ?? '';
         final List<String> args =
-            rawArgs.isNotEmpty ? rawArgs.split(RegExp(r'\s+')) : <String>[];
+            GrammarUtils.splitArguments(rawArgs);
 
         return THConfigSetting(
           keyword: keyword,
@@ -290,7 +295,7 @@ class THConfigFileParser {
         final String keyword = data['keyword'] as String? ?? '';
         final String rawArgs = data['rawArguments'] as String? ?? '';
         final List<String> args =
-            rawArgs.isNotEmpty ? rawArgs.split(RegExp(r'\s+')) : <String>[];
+            GrammarUtils.splitArguments(rawArgs);
 
         return THConfigSetting(
           keyword: keyword,
@@ -301,49 +306,43 @@ class THConfigFileParser {
     }
   }
 
+  /// The output file, layout and projection an `export` command of
+  /// [exportType] with [rawOptions] sets, read as Therion reads them: its
+  /// option tables (`thexport.h`, `thexpmap.h`) give `-o`/`-output` to every
+  /// export and `-layout` and `-proj`/`-projection` to `map` and `atlas`
+  /// exports, matched case-sensitively; options are read in order, each with
+  /// the word after it as its value, so a later one wins.
   ({String? output, String? layout, String? projection}) _parseExportOptions(
+    String exportType,
     String rawOptions,
   ) {
+    final List<String> words = GrammarUtils.splitArguments(rawOptions);
+    final bool isMapExport =
+        (exportType == 'map') || (exportType == 'atlas');
     String? output;
     String? layout;
     String? projection;
 
-    final RegExp outputRegex = RegExp(
-      r'(?:-output|-o)\s+([^\s]+)',
-      caseSensitive: false,
-    );
-    final RegExp layoutRegex = RegExp(
-      r'(?:-layout|-l)\s+([^\s]+)',
-      caseSensitive: false,
-    );
-    final RegExp projRegex = RegExp(
-      r'(?:-projection|-proj)\s+([^\s]+)',
-      caseSensitive: false,
-    );
+    for (int i = 0; i < (words.length - 1); i++) {
+      final String option = words[i];
+      final String value = GrammarUtils.argumentValue(words[i + 1]);
 
-    final RegExpMatch? outMatch = outputRegex.firstMatch(rawOptions);
-    if (outMatch != null) {
-      output = _cleanQuotes(outMatch.group(1)!);
-    }
+      switch (option) {
+        case '-o':
+        case '-output':
+          output = value;
+        case '-layout' when isMapExport:
+          layout = value;
+        case '-proj' when isMapExport:
+        case '-projection' when isMapExport:
+          projection = value;
+        default:
+          continue;
+      }
 
-    final RegExpMatch? layMatch = layoutRegex.firstMatch(rawOptions);
-    if (layMatch != null) {
-      layout = _cleanQuotes(layMatch.group(1)!);
-    }
-
-    final RegExpMatch? prMatch = projRegex.firstMatch(rawOptions);
-    if (prMatch != null) {
-      projection = _cleanQuotes(prMatch.group(1)!);
+      i++;
     }
 
     return (output: output, layout: layout, projection: projection);
-  }
-
-  String _cleanQuotes(String s) {
-    if ((s.startsWith('"') && s.endsWith('"')) ||
-        (s.startsWith('[') && s.endsWith(']'))) {
-      return s.substring(1, s.length - 1);
-    }
-    return s;
   }
 }

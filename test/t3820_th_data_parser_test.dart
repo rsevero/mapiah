@@ -127,6 +127,21 @@ input passage_three.th2
       expect(result.elements.whereType<THSurvey>().single.surveyId, 's');
     });
 
+    test('keeps a # inside quoted, bracketed or plain option words', () {
+      const String content =
+          'import plan.th2 -title "Cave #2" -x a#b [c #d] # comment\n'
+          'equate 1@a "2@b"#comment\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(
+        (result.elements[0] as THImport).rawOptions,
+        <String>['-title', '"Cave #2"', '-x', 'a#b', '[c #d]'],
+      );
+      expect((result.elements[1] as THEquate).stations, <String>['1@a', '2@b']);
+      expect(result.parseErrors, isEmpty);
+    });
+
     test('treats control characters as whitespace, as Therion does', () {
       // A form feed, a vertical tab and a stray carriage return (from a
       // "\r\r\n" line ending) after the file name, and a form feed between
