@@ -41,6 +41,16 @@ void main() {
       expect(rebasedPath, '../croqui.jpg');
     });
 
+    test('keeps a backslash in a POSIX file name', () {
+      expect(
+        MPDirectoryAux.forwardSlashPath(
+          r'/caves/odd\name.th',
+          pathContext: p.Context(style: p.Style.posix, current: '/'),
+        ),
+        r'/caves/odd\name.th',
+      );
+    });
+
     test('rebases malformed relative paths created before first SaveAs', () {
       final String rebasedPath = MPDirectoryAux.relativePathFromReferencePath(
         referencePath: '/home/rodrigo/temp/project/croqui.th2',
@@ -56,6 +66,37 @@ void main() {
       style: p.Style.windows,
       current: r'C:\Users\Caver',
     );
+
+    test('writes a Windows path with forward slashes', () {
+      expect(
+        MPDirectoryAux.forwardSlashPath(
+          r'C:\Caves\New Folder\cave.th',
+          pathContext: windowsContext,
+        ),
+        'C:/Caves/New Folder/cave.th',
+      );
+      expect(
+        MPDirectoryAux.forwardSlashPath(
+          r'\\server\share\cave.th',
+          pathContext: windowsContext,
+        ),
+        '//server/share/cave.th',
+      );
+    });
+
+    test('rebases a path to another drive with forward slashes', () {
+      expect(
+        MPDirectoryAux.forwardSlashPath(
+          MPDirectoryAux.relativePathFromReferencePath(
+            targetPath: r'D:\Caves\cave.th',
+            referencePath: r'C:\Projects\thconfig',
+            pathContext: windowsContext,
+          ),
+          pathContext: windowsContext,
+        ),
+        'D:/Caves/cave.th',
+      );
+    });
 
     test('preserves absolute asset paths verbatim, including letter case', () {
       const String filename = r'D:\Scans\Plan View.PNG';

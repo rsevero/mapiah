@@ -303,9 +303,16 @@ void main() {
         newTargetCanonicalPath: _canonical('/project/moved/cave.thconfig'),
       );
 
+      // Written with '/' on every platform: Therion finds the directory of
+      // an included file, against which its own relative paths resolve,
+      // only up to the last '/'.
       expect(
         (dependentConfigFile.elements[0] as THConfigInput).filePath,
-        _canonical('/project/moved/cave.thconfig'),
+        '/project/moved/cave.thconfig',
+      );
+      expect(
+        THConfigFileWriter().serialize(dependentConfigFile),
+        'input /project/moved/cave.thconfig',
       );
     });
   });

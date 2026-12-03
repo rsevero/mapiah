@@ -87,7 +87,7 @@ class THDirectiveRewriteAux {
           includingFileAbsolutePath: oldAbsolutePath,
           defaultExtension: '.th',
         );
-        final String newRawPath = MPDirectoryAux.relativePathFromReferencePath(
+        final String newRawPath = _relativeRawPath(
           targetPath: target,
           referencePath: newAbsolutePath,
         );
@@ -106,7 +106,7 @@ class THDirectiveRewriteAux {
           rawPath: element.filePath,
           includingFileAbsolutePath: oldAbsolutePath,
         );
-        final String newRawPath = MPDirectoryAux.relativePathFromReferencePath(
+        final String newRawPath = _relativeRawPath(
           targetPath: target,
           referencePath: newAbsolutePath,
         );
@@ -240,7 +240,7 @@ class THDirectiveRewriteAux {
           includingFileAbsolutePath: oldAbsolutePath,
           defaultExtension: '.th',
         );
-        final String newRawPath = MPDirectoryAux.relativePathFromReferencePath(
+        final String newRawPath = _relativeRawPath(
           targetPath: target,
           referencePath: newAbsolutePath,
         );
@@ -259,7 +259,7 @@ class THDirectiveRewriteAux {
           rawPath: element.filePath,
           includingFileAbsolutePath: oldAbsolutePath,
         );
-        final String newRawPath = MPDirectoryAux.relativePathFromReferencePath(
+        final String newRawPath = _relativeRawPath(
           targetPath: target,
           referencePath: newAbsolutePath,
         );
@@ -584,19 +584,37 @@ class THDirectiveRewriteAux {
   }
 
   /// An absolute directive stays absolute (canonicalized); a relative one
-  /// is recomputed relative to the unmoved referencing file.
+  /// is recomputed relative to the unmoved referencing file. Either is
+  /// written with `/` separators (see [MPDirectoryAux.forwardSlashPath]).
   static String _rebasedRawPath({
     required String oldRawPath,
     required String dependentAbsolutePath,
     required String newTargetCanonicalPath,
   }) {
     if (p.isAbsolute(oldRawPath)) {
-      return THProjectPathResolver.canonicalize(newTargetCanonicalPath);
+      return MPDirectoryAux.forwardSlashPath(
+        THProjectPathResolver.canonicalize(newTargetCanonicalPath),
+      );
     }
 
-    return MPDirectoryAux.relativePathFromReferencePath(
+    return _relativeRawPath(
       targetPath: newTargetCanonicalPath,
       referencePath: dependentAbsolutePath,
+    );
+  }
+
+  /// [targetPath] relative to the directory of [referencePath], or
+  /// [targetPath] itself on another Windows drive, written with `/`
+  /// separators.
+  static String _relativeRawPath({
+    required String targetPath,
+    required String referencePath,
+  }) {
+    return MPDirectoryAux.forwardSlashPath(
+      MPDirectoryAux.relativePathFromReferencePath(
+        targetPath: targetPath,
+        referencePath: referencePath,
+      ),
     );
   }
 }

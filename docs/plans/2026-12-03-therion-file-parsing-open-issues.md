@@ -57,6 +57,10 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 3. Rewritten absolute paths use backslashes on Windows
 
+**Status:** Fixed. Checked in Therion: `thinput::open_file` opens a config `source` path as given, so `\` opens on Windows, but `thsplit_fpath` takes an included file's directory only up to its last `/`, so the relative `input` paths inside a file named with `\` resolve against the wrong folder. `/` works on every platform. `THDirectiveRewriteAux` now writes absolute paths, and paths to another drive, through the new `MPDirectoryAux.forwardSlashPath()`. Tests in `t0816_mp_directory_aux_test.dart` and `t3933_th_directive_rewrite_aux_test.dart`.
+
+**Found while checking:** `open_file` prefixes every `input` path with the including file's directory, absolute or not, so an absolute `input` in a file opened with a directory part doesn't work in Therion: `/project//abs/cave.th` is `/project/abs/cave.th`. Mapiah resolves it as absolute. Not changed here.
+
 **Where:** `THDirectiveRewriteAux._rebasedRawPath`, which returns `THProjectPathResolver.canonicalize(newTargetCanonicalPath)` for an absolute path.
 
 **Problem:** On Windows the canonical form uses `\`, so Save As writes an absolute path like `C:\caves\cave.th` into the file. Not checked yet: whether Therion on Windows accepts that, and whether it matters for projects opened on several platforms. A path written with `/` in the original becomes `\` after a rewrite.

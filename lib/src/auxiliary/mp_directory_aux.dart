@@ -156,6 +156,23 @@ class MPDirectoryAux {
     );
   }
 
+  /// [path] with `/` separators where the path context, by default the
+  /// platform's, is Windows, which accepts both `\` and `/`. Elsewhere `\`
+  /// is an ordinary file name character and [path] is returned unchanged.
+  ///
+  /// Therion takes the directory of an included file, against which the
+  /// file's own relative paths resolve, only up to its last `/`, so paths
+  /// written into Therion files use `/` on every platform.
+  static String forwardSlashPath(String path, {p.Context? pathContext}) {
+    final p.Context context = pathContext ?? p.context;
+
+    if (context.style != p.Style.windows) {
+      return path;
+    }
+
+    return path.replaceAll('\\', '/');
+  }
+
   /// Returns [targetPath] relative to the directory of [referencePath], with
   /// `/` separators and a leading `./` or `../`.
   ///
