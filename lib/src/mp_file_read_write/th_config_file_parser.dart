@@ -11,6 +11,7 @@ import 'package:mapiah/src/elements/th_config/th_config_layout.dart';
 import 'package:mapiah/src/elements/th_config/th_config_select.dart';
 import 'package:mapiah/src/elements/th_config/th_config_setting.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
+import 'package:mapiah/src/elements/th_file_parse_error.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_grammar.dart';
 import 'package:petitparser/petitparser.dart';
@@ -32,7 +33,13 @@ class THConfigFileParser {
     if (!await file.exists()) {
       return THConfigFile(
         filename: filePath,
-        parseErrors: <String>['File not found: $filePath'],
+        parseErrors: <THFileParseError>[
+          THFileParseError(
+            kind: THFileParseErrorKind.fileNotFound,
+            lineNumber: 0,
+            detail: filePath,
+          ),
+        ],
       );
     }
 
@@ -210,7 +217,11 @@ class THConfigFileParser {
         configFile.elements.add(element);
       } else {
         configFile.parseErrors.add(
-          'Syntax error at line $startLineNumber: ${parseResult.message}',
+          THFileParseError(
+            kind: THFileParseErrorKind.syntaxError,
+            lineNumber: startLineNumber,
+            detail: parseResult.message,
+          ),
         );
 
         configFile.elements.add(

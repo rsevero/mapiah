@@ -4637,6 +4637,69 @@
       "error": {}
     }
   },
+  "thProjectParseCycleDetected": "Cycle detected: \"{fileName}\" is already loaded.",
+  "@thProjectParseCycleDetected": {
+    "description": "Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseFileNotFound": "File not found: {path}",
+  "@thProjectParseFileNotFound": {
+    "description": "Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseImportFileNotFound": "Import file not found: {path}",
+  "@thProjectParseImportFileNotFound": {
+    "description": "Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseInvalidEncoding": "File is not valid {encoding} text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.",
+  "@thProjectParseInvalidEncoding": {
+    "description": "Project tree warning on a file with bytes that aren't valid in its encoding. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParsePathEndsInNonAscii": "Path \"{path}\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.",
+  "@thProjectParsePathEndsInNonAscii": {
+    "description": "Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseSyntaxError": "Syntax error at line {line}: {detail}",
+  "@thProjectParseSyntaxError": {
+    "description": "Project tree error on a line of a .th or configuration file that can't be parsed. The detail is the parser's own text, in English. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "projectSearchTitle": "Search in files",
   "@projectSearchTitle": {
     "description": "Title of the multi-file search sidebar view. Used on: THProjectSearchWidget",

@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The information diagnostic color, distinct from the error and warning
@@ -49,7 +50,10 @@ class THTextEditorDiagnosticMarkerWidget extends StatelessWidget {
 
     return Tooltip(
       message: diagnostics
-          .map((THTextEditorDiagnostic diagnostic) => diagnostic.message)
+          .map(
+            (THTextEditorDiagnostic diagnostic) =>
+                diagnostic.userMessage(() => AppLocalizations.of(context)),
+          )
           .join(mpUnixLineBreak),
       child: Container(
         height: height,
@@ -102,7 +106,7 @@ class THTextEditorLinelessDiagnosticsWidget extends StatelessWidget {
                 const SizedBox(width: mpTextEditorLineNumberGutterPadding),
                 Expanded(
                   child: Text(
-                    diagnostic.message,
+                    diagnostic.userMessage(() => AppLocalizations.of(context)),
                     style: TextStyle(
                       color: thTextEditorDiagnosticColor(
                         diagnostic.severity,

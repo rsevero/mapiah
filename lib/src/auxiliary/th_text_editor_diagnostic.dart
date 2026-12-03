@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_project_parse_error_text_aux.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 
 /// Ordered from most to least severe.
 enum THTextEditorDiagnosticSeverity { error, warning, information }
@@ -20,12 +22,17 @@ class THTextEditorDiagnostic {
 
   final int? _lineNumber;
 
+  /// The project error this diagnostic was made from, whose text
+  /// [userMessage] gives in the app's language.
+  final THProjectParseError? projectError;
+
   const THTextEditorDiagnostic({
     required this.line,
     required this.message,
     required this.severity,
     this.filePath,
     int? lineNumber,
+    this.projectError,
   }) : _lineNumber = lineNumber;
 
   /// A project error with `lineNumber <= 0` has no line.
@@ -43,7 +50,19 @@ class THTextEditorDiagnostic {
       },
       filePath: error.filePath,
       lineNumber: error.lineNumber,
+      projectError: error,
     );
+  }
+
+  /// The text to show for this diagnostic: in the language of
+  /// [appLocalizations], asked for only when it was made from a project
+  /// error, else its [message].
+  String userMessage(AppLocalizations Function() appLocalizations) {
+    final THProjectParseError? error = projectError;
+
+    return (error == null)
+        ? message
+        : THProjectParseErrorTextAux.userMessage(error, appLocalizations());
   }
 
   /// 1-based line, as project errors report it; the original value for an

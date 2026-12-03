@@ -5542,6 +5542,42 @@ abstract class AppLocalizations {
   /// **'Failed to save {path} as {destination}: {error}'**
   String thProjectSaveAsFailed(Object path, Object destination, Object error);
 
+  /// Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle detected: \"{fileName}\" is already loaded.'**
+  String thProjectParseCycleDetected(String fileName);
+
+  /// Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'File not found: {path}'**
+  String thProjectParseFileNotFound(String path);
+
+  /// Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Import file not found: {path}'**
+  String thProjectParseImportFileNotFound(String path);
+
+  /// Project tree warning on a file with bytes that aren't valid in its encoding. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'File is not valid {encoding} text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.'**
+  String thProjectParseInvalidEncoding(String encoding);
+
+  /// Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Path \"{path}\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.'**
+  String thProjectParsePathEndsInNonAscii(String path);
+
+  /// Project tree error on a line of a .th or configuration file that can't be parsed. The detail is the parser's own text, in English. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Syntax error at line {line}: {detail}'**
+  String thProjectParseSyntaxError(String line, String detail);
+
   /// Title of the multi-file search sidebar view. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:

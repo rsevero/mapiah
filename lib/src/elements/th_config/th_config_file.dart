@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/th_config/th_config_layout.dart';
 import 'package:mapiah/src/elements/th_config/th_config_select.dart';
 import 'package:mapiah/src/elements/th_config/th_config_setting.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
+import 'package:mapiah/src/elements/th_file_parse_error.dart';
 
 /// Root model representing a parsed Therion configuration (thconfig) file.
 class THConfigFile {
@@ -20,14 +21,14 @@ class THConfigFile {
 
   final List<THConfigElement> elements = <THConfigElement>[];
 
-  final List<String> parseErrors = <String>[];
+  final List<THFileParseError> parseErrors = <THFileParseError>[];
 
   THConfigFile({
     this.filename = '',
     this.encoding = mpDefaultEncoding,
     String? lineEnding,
     List<THConfigElement>? elements,
-    List<String>? parseErrors,
+    List<THFileParseError>? parseErrors,
   }) {
     if (lineEnding != null) {
       this.lineEnding = lineEnding;

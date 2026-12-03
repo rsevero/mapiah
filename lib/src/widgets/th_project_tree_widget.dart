@@ -6,6 +6,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_element_tree_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_parse_error_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_flatten_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -515,7 +516,15 @@ class _THProjectTreeErrorSummaryState
                   ),
                   child: SingleChildScrollView(
                     child: Text(
-                      widget.errors.map((error) => error.message).join('\n'),
+                      widget.errors
+                          .map(
+                            (THProjectParseError error) =>
+                                THProjectParseErrorTextAux.userMessage(
+                                  error,
+                                  widget.appLocalizations,
+                                ),
+                          )
+                          .join('\n'),
                       style: TextStyle(color: colorScheme.onErrorContainer),
                     ),
                   ),

@@ -10,6 +10,7 @@ import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -17,6 +18,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/widgets/th_project_tree_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -36,11 +38,14 @@ void main() {
     return THProjectParser.loadProject(fixturePath(relativePath));
   }
 
-  Widget buildTestApp() {
+  Widget buildTestApp({Locale locale = const Locale('en')}) {
     return MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('en'),
+      locale: locale,
       home: const Scaffold(body: THProjectTreeWidget()),
     );
   }
@@ -229,6 +234,33 @@ void main() {
       find.byKey(ValueKey('THProjectTreeNodeDirtyDot|${root.id}')),
       findsNothing,
     );
+  });
+
+  testWidgets('shows project errors in the app language', (
+    WidgetTester tester,
+  ) async {
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
+
+    mpLocator.thProjectController.projectRootNode = root;
+    mpLocator.thProjectController.projectErrors =
+        ObservableList<THProjectParseError>.of(<THProjectParseError>[
+          THProjectParseError.ofKind(
+            kind: THProjectParseErrorKind.fileNotFound,
+            arguments: <String>['missing.th'],
+            severity: THProjectParseErrorSeverity.error,
+            filePath: root.absolutePath,
+            lineNumber: 1,
+          ),
+        ]);
+
+    await tester.pumpWidget(buildTestApp(locale: const Locale('pt')));
+    await tester.pump();
+    await tester.tap(find.text('Erros do projeto: 1'));
+    await tester.pump();
+
+    expect(find.text('Arquivo não encontrado: missing.th'), findsOneWidget);
+    expect(find.text('File not found: missing.th'), findsNothing);
   });
 
   testWidgets('search narrows the tree and auto-expands ancestor chains', (

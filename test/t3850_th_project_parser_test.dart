@@ -403,6 +403,8 @@ void main() {
 
         final THProjectParseError error = configNode.parseErrors.single;
         expect(error.severity, THProjectParseErrorSeverity.error);
+        expect(error.kind, THProjectParseErrorKind.syntaxError);
+        expect(error.arguments.first, '4');
         expect(error.filePath, canonicalPath(configPath));
         expect(error.lineNumber, 4);
         expect(result.projectErrors, <THProjectParseError>[error]);
@@ -521,9 +523,20 @@ void main() {
         );
         expect(
           warnings.every(
-            (THProjectParseError error) => error.message.contains('quote'),
+            (THProjectParseError error) =>
+                (error.kind == THProjectParseErrorKind.pathEndsInNonAscii) &&
+                error.message.contains('quote'),
           ),
           isTrue,
+        );
+        expect(
+          result.projectErrors
+              .where(
+                (THProjectParseError error) =>
+                    error.kind == THProjectParseErrorKind.fileNotFound,
+              )
+              .map((THProjectParseError error) => error.arguments.single),
+          contains('other.thconfigá'),
         );
       },
     );

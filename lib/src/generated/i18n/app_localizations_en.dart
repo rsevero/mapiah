@@ -2981,6 +2981,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String thProjectParseCycleDetected(String fileName) {
+    return 'Cycle detected: \"$fileName\" is already loaded.';
+  }
+
+  @override
+  String thProjectParseFileNotFound(String path) {
+    return 'File not found: $path';
+  }
+
+  @override
+  String thProjectParseImportFileNotFound(String path) {
+    return 'Import file not found: $path';
+  }
+
+  @override
+  String thProjectParseInvalidEncoding(String encoding) {
+    return 'File is not valid $encoding text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.';
+  }
+
+  @override
+  String thProjectParsePathEndsInNonAscii(String path) {
+    return 'Path \"$path\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.';
+  }
+
+  @override
+  String thProjectParseSyntaxError(String line, String detail) {
+    return 'Syntax error at line $line: $detail';
+  }
+
+  @override
   String get projectSearchTitle => 'Search in files';
 
   @override

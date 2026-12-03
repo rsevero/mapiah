@@ -3009,6 +3009,36 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String thProjectParseCycleDetected(String fileName) {
+    return 'Ciclo detectado: \"$fileName\" já está carregado.';
+  }
+
+  @override
+  String thProjectParseFileNotFound(String path) {
+    return 'Arquivo não encontrado: $path';
+  }
+
+  @override
+  String thProjectParseImportFileNotFound(String path) {
+    return 'Arquivo de importação não encontrado: $path';
+  }
+
+  @override
+  String thProjectParseInvalidEncoding(String encoding) {
+    return 'O arquivo não é um texto $encoding válido. Seus bytes inválidos aparecem como caracteres substitutos e são salvos sem alteração. Adicione uma linha \"encoding\" com a codificação real do arquivo.';
+  }
+
+  @override
+  String thProjectParsePathEndsInNonAscii(String path) {
+    return 'O caminho \"$path\" termina a linha com um caractere não ASCII. O Therion o descarta no Linux x86-64, no Windows e no macOS, mas o mantém no Linux ARM, então o caminho indica um arquivo diferente conforme onde o Therion roda. Coloque o caminho entre aspas, ou um comentário depois dele.';
+  }
+
+  @override
+  String thProjectParseSyntaxError(String line, String detail) {
+    return 'Erro de sintaxe na linha $line: $detail';
+  }
+
+  @override
   String get projectSearchTitle => 'Pesquisar nos arquivos';
 
   @override

@@ -15,6 +15,7 @@ import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/elements/th_file_parse_error.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_grammar.dart';
 import 'package:petitparser/petitparser.dart';
@@ -36,7 +37,13 @@ class THFileParser {
     if (!await file.exists()) {
       return THDataFile(
         filename: filePath,
-        parseErrors: <String>['File not found: $filePath'],
+        parseErrors: <THFileParseError>[
+          THFileParseError(
+            kind: THFileParseErrorKind.fileNotFound,
+            lineNumber: 0,
+            detail: filePath,
+          ),
+        ],
       );
     }
 
@@ -373,7 +380,11 @@ class THFileParser {
         }
       } else {
         dataFile.parseErrors.add(
-          'Syntax error at line $startLineNumber: ${parseResult.message}',
+          THFileParseError(
+            kind: THFileParseErrorKind.syntaxError,
+            lineNumber: startLineNumber,
+            detail: parseResult.message,
+          ),
         );
       }
 

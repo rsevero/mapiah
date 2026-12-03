@@ -15,6 +15,7 @@ import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/elements/th_file_parse_error.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
@@ -182,11 +183,6 @@ class THProjectParser {
     caseSensitive: false,
   );
 
-  final RegExp _parseErrorLineRegex = RegExp(
-    r'line\s+(\d+)',
-    caseSensitive: false,
-  );
-
   THProjectParser._();
 
   /// Loads a project starting from [rootFilePath].
@@ -290,7 +286,7 @@ class THProjectParser {
             sourceFilePath: sourceFilePath,
           );
 
-    final List<String> parseErrors = shape == THProjectShape.config
+    final List<THFileParseError> parseErrors = shape == THProjectShape.config
         ? (node as THConfigFileNode).configFile.parseErrors
         : (node as THDataFileNode).dataFile.parseErrors;
     parser._attachParseErrors(node, parseErrors, canonicalPath);
@@ -378,8 +374,8 @@ class THProjectParser {
     final THProjectFileNode? existingNode = _visited[canonicalPath];
     if (existingNode != null) {
       _addProjectError(
-        message:
-            'Cycle detected: "${p.basename(canonicalPath)}" is already loaded.',
+        kind: THProjectParseErrorKind.cycleDetected,
+        arguments: <String>[p.basename(canonicalPath)],
         severity: THProjectParseErrorSeverity.warning,
         filePath: includeSite?.filePath ?? canonicalPath,
         lineNumber: includeSite?.lineNumber ?? 0,
@@ -403,7 +399,8 @@ class THProjectParser {
 
       _addErrorToNode(
         missingNode,
-        message: 'File not found: $displayPath',
+        kind: THProjectParseErrorKind.fileNotFound,
+        arguments: <String>[displayPath],
         severity: THProjectParseErrorSeverity.error,
         filePath: errorFilePath,
         lineNumber: errorLineNumber,
@@ -456,17 +453,15 @@ class THProjectParser {
     if ((override == null) && _malformedEncodingPaths.contains(absolutePath)) {
       _addErrorToNode(
         node,
-        message:
-            'File is not valid ${node.encoding} text. Its invalid bytes are '
-            'shown as placeholder characters and saved unchanged. Add an '
-            '"encoding" line declaring its actual encoding.',
+        kind: THProjectParseErrorKind.invalidEncoding,
+        arguments: <String>[node.encoding],
         severity: THProjectParseErrorSeverity.warning,
         filePath: canonicalPath,
         lineNumber: 0,
       );
     }
 
-    final List<String> parseErrors = isConfigShape
+    final List<THFileParseError> parseErrors = isConfigShape
         ? (node as THConfigFileNode).configFile.parseErrors
         : (node as THDataFileNode).dataFile.parseErrors;
     _attachParseErrors(node, parseErrors, canonicalPath);
@@ -915,7 +910,8 @@ class THProjectParser {
     if (!File(resolvedPath).existsSync()) {
       _addErrorToNode(
         parent,
-        message: 'Import file not found: ${imp.filePath}',
+        kind: THProjectParseErrorKind.importFileNotFound,
+        arguments: <String>[imp.filePath],
         severity: THProjectParseErrorSeverity.error,
         filePath: canonicalPath,
         lineNumber: imp.lineNumber,
@@ -949,11 +945,8 @@ class THProjectParser {
 
     _addErrorToNode(
       node,
-      message:
-          'Path "$rawPath" ends its line in a non-ASCII character. Therion '
-          'drops it on x86-64 Linux, Windows and macOS but keeps it on ARM '
-          'Linux, so the path names a different file depending on where '
-          'Therion runs. Put the path in quotes, or a comment after it.',
+      kind: THProjectParseErrorKind.pathEndsInNonAscii,
+      arguments: <String>[rawPath],
       severity: THProjectParseErrorSeverity.warning,
       filePath: filePath,
       lineNumber: lineNumber,
@@ -1053,37 +1046,46 @@ class THProjectParser {
 
   void _attachParseErrors(
     THProjectFileNode node,
-    List<String> parseErrors,
+    List<THFileParseError> parseErrors,
     String canonicalPath,
   ) {
-    for (final String message in parseErrors) {
-      final int lineNumber = _lineNumberFromParseError(message);
+    for (final THFileParseError parseError in parseErrors) {
+      final (
+        THProjectParseErrorKind kind,
+        List<String> arguments,
+      ) = switch (parseError.kind) {
+        THFileParseErrorKind.fileNotFound => (
+          THProjectParseErrorKind.fileNotFound,
+          <String>[parseError.detail],
+        ),
+        THFileParseErrorKind.syntaxError => (
+          THProjectParseErrorKind.syntaxError,
+          <String>['${parseError.lineNumber}', parseError.detail],
+        ),
+      };
 
       _addErrorToNode(
         node,
-        message: message,
+        kind: kind,
+        arguments: arguments,
         severity: THProjectParseErrorSeverity.error,
         filePath: canonicalPath,
-        lineNumber: lineNumber,
+        lineNumber: parseError.lineNumber,
       );
     }
   }
 
-  int _lineNumberFromParseError(String message) {
-    final RegExpMatch? match = _parseErrorLineRegex.firstMatch(message);
-
-    return match == null ? 0 : int.parse(match.group(1)!);
-  }
-
   void _addErrorToNode(
     THProjectNode node, {
-    required String message,
+    required THProjectParseErrorKind kind,
+    required List<String> arguments,
     required THProjectParseErrorSeverity severity,
     required String filePath,
     required int lineNumber,
   }) {
-    final THProjectParseError error = THProjectParseError(
-      message: message,
+    final THProjectParseError error = THProjectParseError.ofKind(
+      kind: kind,
+      arguments: arguments,
       severity: severity,
       filePath: filePath,
       lineNumber: lineNumber,
@@ -1094,19 +1096,21 @@ class THProjectParser {
   }
 
   void _addProjectError({
-    required String message,
+    required THProjectParseErrorKind kind,
+    required List<String> arguments,
     required THProjectParseErrorSeverity severity,
     required String filePath,
     required int lineNumber,
   }) {
-    final THProjectParseError error = THProjectParseError(
-      message: message,
-      severity: severity,
-      filePath: filePath,
-      lineNumber: lineNumber,
+    _projectErrors.add(
+      THProjectParseError.ofKind(
+        kind: kind,
+        arguments: arguments,
+        severity: severity,
+        filePath: filePath,
+        lineNumber: lineNumber,
+      ),
     );
-
-    _projectErrors.add(error);
   }
 }
 

@@ -12,6 +12,7 @@ import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/elements/th_file_parse_error.dart';
 
 /// Root model representing a parsed Therion survey data (.th) file.
 class THDataFile {
@@ -23,14 +24,14 @@ class THDataFile {
 
   final List<THDataElement> elements = <THDataElement>[];
 
-  final List<String> parseErrors = <String>[];
+  final List<THFileParseError> parseErrors = <THFileParseError>[];
 
   THDataFile({
     this.filename = '',
     this.encoding = mpDefaultEncoding,
     String? lineEnding,
     List<THDataElement>? elements,
-    List<String>? parseErrors,
+    List<THFileParseError>? parseErrors,
   }) {
     if (lineEnding != null) {
       this.lineEnding = lineEnding;
