@@ -125,6 +125,8 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 ## 8. Optional: warn about a path ending in non-ASCII whitespace
 
+**Status:** Done. The warning was wanted. As Therion drops any non-ASCII character ending a line, not only whitespace, `THProjectParser` warns on the include site of a `source`, `input` or `import` path that ends its line in any non-ASCII character, as in `input caverná`, suggesting quotes or a comment after it. Test in `t3850_th_project_parser_test.dart`.
+
 **Where:** `THProjectParser`, where `input` and `source` paths are resolved.
 
 **Problem:** At the end of a line, Therion's `thinput::read_line()` compares bytes as signed `char`. Where `char` is signed (x86-64 Linux, Windows, macOS), a trailing NBSP (`C2 A0`) is stripped, as is any trailing non-ASCII character, such as the `á` of `endsurvey caverná`. On ARM Linux, where `char` is unsigned, the NBSP stays part of the path. Mapiah keeps it everywhere, which matches Therion except in that signed-`char` case. The difference comes from a Therion bug (see the next section), so Mapiah shouldn't copy it.

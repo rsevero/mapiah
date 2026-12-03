@@ -26,6 +26,7 @@ import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
@@ -586,6 +587,15 @@ class THProjectParser {
         continue;
       }
 
+      _warnIfLineEndDropsPathEnd(
+        node: node,
+        rawPath: source.filePath,
+        originalLine: source.originalLine,
+        trailingComment: source.trailingComment,
+        filePath: canonicalPath,
+        lineNumber: source.lineNumber,
+      );
+
       final String resolvedPath = THProjectPathResolver.resolve(
         rawPath: source.filePath,
         includingFileAbsolutePath: canonicalPath,
@@ -608,6 +618,15 @@ class THProjectParser {
 
     for (final THConfigInput input in node.configFile.elements
         .whereType<THConfigInput>()) {
+      _warnIfLineEndDropsPathEnd(
+        node: node,
+        rawPath: input.filePath,
+        originalLine: input.originalLine,
+        trailingComment: input.trailingComment,
+        filePath: canonicalPath,
+        lineNumber: input.lineNumber,
+      );
+
       final String resolvedPath = THProjectPathResolver.resolve(
         rawPath: input.filePath,
         includingFileAbsolutePath: canonicalPath,
@@ -818,6 +837,15 @@ class THProjectParser {
       lineNumber: input.lineNumber,
     );
 
+    _warnIfLineEndDropsPathEnd(
+      node: parent,
+      rawPath: input.rawPath,
+      originalLine: input.originalLine,
+      trailingComment: input.trailingComment,
+      filePath: canonicalPath,
+      lineNumber: input.lineNumber,
+    );
+
     final THProjectFileNode childNode;
     if (_isTH2Path(resolvedPath)) {
       final String th2CanonicalPath = THProjectPathResolver.canonicalize(
@@ -875,6 +903,15 @@ class THProjectParser {
       includingFileAbsolutePath: canonicalPath,
     );
 
+    _warnIfLineEndDropsPathEnd(
+      node: parent,
+      rawPath: imp.filePath,
+      originalLine: imp.originalLine,
+      trailingComment: imp.trailingComment,
+      filePath: canonicalPath,
+      lineNumber: imp.lineNumber,
+    );
+
     if (!File(resolvedPath).existsSync()) {
       _addErrorToNode(
         parent,
@@ -884,6 +921,43 @@ class THProjectParser {
         lineNumber: imp.lineNumber,
       );
     }
+  }
+
+  /// Warns on [node] when [rawPath], the path of a `source`, `input` or
+  /// `import` line, is the end of its [originalLine] and ends in a non-ASCII
+  /// character. Therion's `thinput::read_line` strips the characters below
+  /// 33 at the end of a line comparing them as `char`, which is signed on
+  /// x86-64 Linux, Windows and macOS, where it then also drops any non-ASCII
+  /// character there, and unsigned on ARM Linux, where it doesn't. Such a
+  /// path names a different file depending on the platform. Mapiah keeps
+  /// the character, as Therion does where `char` is unsigned. A quoted path,
+  /// or a comment or option after it, isn't at the end of the line.
+  void _warnIfLineEndDropsPathEnd({
+    required THProjectNode node,
+    required String rawPath,
+    required String originalLine,
+    required String trailingComment,
+    required String filePath,
+    required int lineNumber,
+  }) {
+    if (rawPath.isEmpty ||
+        trailingComment.isNotEmpty ||
+        (rawPath.codeUnitAt(rawPath.length - 1) <= mpMaxAsciiCharCode) ||
+        !GrammarUtils.trimRightTherion(originalLine).endsWith(rawPath)) {
+      return;
+    }
+
+    _addErrorToNode(
+      node,
+      message:
+          'Path "$rawPath" ends its line in a non-ASCII character. Therion '
+          'drops it on x86-64 Linux, Windows and macOS but keeps it on ARM '
+          'Linux, so the path names a different file depending on where '
+          'Therion runs. Put the path in quotes, or a comment after it.',
+      severity: THProjectParseErrorSeverity.warning,
+      filePath: filePath,
+      lineNumber: lineNumber,
+    );
   }
 
   void _addDependency(String includingFilePath, String includedFilePath) {

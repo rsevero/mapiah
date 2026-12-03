@@ -464,6 +464,70 @@ void main() {
       );
     });
 
+    // Therion's thinput::read_line strips trailing bytes below 33 compared
+    // as signed char, so where char is signed (x86-64 Linux, Windows, macOS)
+    // it drops any non-ASCII character ending a line, and where it isn't
+    // (ARM Linux) it keeps it. A path ending the line with one opens a
+    // different file depending on the platform.
+    test(
+      'warns about a path ending its line in a non-ASCII character',
+      () async {
+        final Directory tempDirectory = await Directory.systemTemp.createTemp(
+          'mapiah_path_trailing_non_ascii_',
+        );
+        addTearDown(() => tempDirectory.delete(recursive: true));
+
+        final String configPath = p.join(tempDirectory.path, 'thconfig');
+        final String dataPath = p.join(tempDirectory.path, 'data.th');
+
+        File(configPath).writeAsStringSync(
+          'source cave \n'
+          'source "quoted "\n'
+          'source cavá # comment\n'
+          'input other.thconfigá\n'
+          'source data.th\n',
+        );
+        File(dataPath).writeAsStringSync(
+          'survey s\n'
+          '  input passá\n'
+          '  import plans/planá\n'
+          '  import planá.th2\n'
+          '  import plan.th2 -title á\n'
+          'endsurvey\n',
+        );
+
+        final THProjectLoadResult result = THProjectParser.loadProject(
+          configPath,
+        );
+
+        final List<THProjectParseError> warnings = result.projectErrors
+            .where(
+              (THProjectParseError error) =>
+                  error.severity == THProjectParseErrorSeverity.warning,
+            )
+            .toList();
+
+        expect(
+          warnings.map(
+            (THProjectParseError error) =>
+                '${p.basename(error.filePath)}:${error.lineNumber}',
+          ),
+          unorderedEquals(<String>[
+            'thconfig:1',
+            'thconfig:4',
+            'data.th:2',
+            'data.th:3',
+          ]),
+        );
+        expect(
+          warnings.every(
+            (THProjectParseError error) => error.message.contains('quote'),
+          ),
+          isTrue,
+        );
+      },
+    );
+
     test(
       'loads a file with invalid UTF-8 bytes, keeping them, with a warning',
       () async {

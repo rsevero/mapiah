@@ -106,6 +106,10 @@ const int mpBackslashCharCode = 0x5C;
 /// The highest character code Therion treats as whitespace (the space): it
 /// splits words at every byte up to it. See [mpWhitespaceChars].
 const int mpMaxTherionWhitespaceCharCode = 0x20;
+
+/// The largest ASCII character code.
+const int mpMaxAsciiCharCode = 0x7F;
+
 const String mpDoubleQuote = '"';
 const String mpDoubleQuotePair = r'""';
 

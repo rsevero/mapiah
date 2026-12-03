@@ -4,6 +4,7 @@
 
 ## 1.0.4 - not yet released
 * Changes:
+  * The project tree warns about a `source`, `input` or `import` path that ends its line in a non-ASCII character, as in `input caverná` or a path ending in a non-breaking space. Therion drops such a character at the end of a line on x86-64 Linux, Windows and macOS, where it compares bytes as signed `char`, but keeps it on ARM Linux, so the line names a different file depending on where Therion runs: `cavern.th` or `caverná.th`. Mapiah keeps the character. Putting the path in quotes, or a comment after it, avoids the problem. Added a test to `t3850_th_project_parser_test.dart`.
   * The macOS app icon follows Apple's icon layout: the purple "M" now sits on a white rounded square inset on the canvas, so macOS 26 no longer puts it inside a grey rounded square. The icon set gains a 1024×1024 image for Retina screens, which the Codemagic and `macos.yml` builds also use for the DMG icon instead of scaling up the 512×512 one. The 16, 32 and 64 px images use a larger "M" so it stays legible in small sizes.
   * The Windows app icon now holds 16, 20, 24, 32, 40, 48, 64 and 256 px images instead of only a 256 px one, so Windows no longer shrinks the 256 px image for the title bar, taskbar, Explorer and Start, where it looked blurry. The Windows installer now shows the Mapiah icon instead of Inno Setup's default one.
 * Fixes:
