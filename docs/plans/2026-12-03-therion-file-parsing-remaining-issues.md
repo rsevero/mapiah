@@ -28,7 +28,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 11 | ~~`flutter pub upgrade --major-versions`~~ (done) | Dependencies | Maintenance | No |
 | 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
 | 13 | ~~`.th2` files with warnings should open in text mode~~ (done, as a setting) | `.th2` | Change of behaviour | No |
-| 14 | Therion's search path for included files | `.th`, config | Mapiah stricter | No |
+| 14 | Therion's search path for included files (documented, not to be done for now) | `.th`, config | Mapiah stricter | No |
 | 15 | The configuration file argument in the Flatpak | Therion run | To check | No |
 | 16 | Setting for the mouse button that pans the drawing | `.th2` | Change of behaviour | No |
 
@@ -227,7 +227,20 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 
 ## 14. Therion's search path for included files
 
-**To do.** When Therion doesn't find a file named by `input` (or a `source` file) next to the including file, it tries each folder of its search path (`thinput::open_file`): `~/.therion`, then the system configuration folder (`/etc/therion` or the like on Linux, the installation folder on Windows; `thconfig.cxx`), then, for each single-line `source` of the configuration file, the configuration file's folder as Therion was given it. Empty entries are dropped (`thsplit_paths`). Mapiah resolves the path only next to the including file, so it can show as missing a file Therion finds in one of these folders.
+**Documented on 2026-12-04; not to be done for now** (decided that day). Checked against Therion's `master` at `1d7093be`. Mapiah resolves an included path only next to the including file, so it can show as missing a file Therion finds through its search path.
+
+**How Therion finds a file.** `thinput::open_file` (`thinput.cxx`) first tries the path next to the including file (the directory part of its name, as Therion knows it, see item 7), as written and then with each suffix (`.th`, `.th2` for data files). If that fails, it tries each folder of the search path in order, again as written and with each suffix. For a root file (a `source` file) there is no including file, so the path is tried as written, relative to the working directory, before the search path.
+
+**What the search path holds** (`thconfig.cxx`, `thconfig::thconfig` and `thconfig::load`):
+
+* By default: `$HOME/.therion`, then the system folders: `/usr/share/therion` and `/usr/local/share/therion` on Linux and macOS; on Windows, `%HOME%` (or `%HOMEDRIVE%%HOMEPATH%`) `\.therion`, then the installation folder. Without `HOME`, only the system folders.
+* Each single-line `source <file>` of a configuration file appends that configuration file's folder, as Therion knows it (`cfg_file.get_cif_path()`). For the root configuration file, given by name from its own folder, that is empty, and empty entries are dropped (`thsplit_paths`); for a configuration file named by an `input` with a folder, it is that folder.
+* `source-path` in `therion.ini` (`thinit.cxx`, `TTIC_PATH_SOURCE`) and the `-p` command-line option (`thcmdline.cxx`) replace the whole default list. Mapiah won't follow `-p`, a Therion run option.
+* Entries are separated by `:` (`;` on Windows).
+
+**Where it applies.** `therion-main.cxx` reads every source file only after the whole configuration is loaded (`thdbreader.read(..., thcfg.get_search_path(), ...)`), so all the folders appended by `source` lines apply to every source file and to every `input` inside them, at any depth (`sp_scan_on` in `thdatareader.cxx`). The configuration file's own `input` lines don't use the search path (`cfg_file.sp_scan_off()`).
+
+**If it's done later:** resolve a `.th` or `.th2` include that is missing next to the including file against the same folders, in the same order; read `source-path` from `therion.ini` (found through Therion's initialization path) to replace the default list; and leave the configuration file's own `input` lines as they are.
 
 ## 15. The configuration file argument in the Flatpak
 
