@@ -223,18 +223,17 @@ class THProjectTreeNodeWidget extends StatelessWidget {
   }
 
   /// The count of the lines of [controller]'s file that Therion reads
-  /// differently, or nothing when there are none. Recomputed when the file's
-  /// structure changes or it is saved or first changed, not on every edit.
+  /// differently, or nothing when there are none. Recomputed after every
+  /// change of the model.
   Widget _buildTH2WarningBadge(
     ColorScheme colorScheme,
     AppLocalizations appLocalizations,
     TH2FileEditController controller,
   ) {
-    // Read for MobX: the warnings follow the model.
+    // Read for MobX: the warnings follow the model, which every command
+    // changes and a load or a return from text mode replaces.
     controller.structureRevision;
-    mpLocator.thProjectController.dirtyFilePaths.contains(
-      controller.th2File.filename,
-    );
+    controller.modelRevision;
 
     final List<TH2FileWarning> warnings = TH2FileWarningAux.warningsOf(
       controller.th2File,

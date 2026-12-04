@@ -129,7 +129,7 @@ Unknown point, line or area types alone are still accepted; unknown options are 
 
 Some lines aren't problems for Mapiah but are read differently by Therion, which usually reports an error on them: a comment Therion reads elsewhere than Mapiah, as in `point 1 2 station#x` (no comment for Therion, because a `#` inside a word is part of it) or `-text #b` (a comment for Therion, so `-text` has no value), and a non-breaking space, or another non-ASCII space, inside a word, as in `point 1 2 station -id p1` with a non-breaking space after `-id` (one word for Therion, which counts only the characters up to the space as whitespace), and a double quote in a station name or scrap reference, as in `-name "c""d"`, which Therion rejects. They don't make the file broken; Mapiah warns about them instead:
 
-* **In the project tree**: the file row shows a warning badge with the number of such lines. Hover over it to see the first ones, each with what Therion reads differently. The badge is updated when the file's structure changes or the file is saved, not on every edit.
+* **In the project tree**: the file row shows a warning badge with the number of such lines. Hover over it to see the first ones, each with what Therion reads differently. The badge is updated after every edit, undo and redo.
 * **In text mode**: such lines carry warning markers, from the moment text mode opens and as you edit.
 
 ## Text mode

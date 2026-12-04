@@ -176,6 +176,13 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
   @readonly
   int _structureRevision = 0;
 
+  /// Advances on every executed command, undo and redo included, so on every
+  /// change of the model, unlike [structureRevision], which follows only the
+  /// changes the element tree shows. Cheaper to watch than the redraw
+  /// triggers, which change on every frame of a drag.
+  @readonly
+  int _modelRevision = 0;
+
   @readonly
   bool _isFileLoaded = false;
 
@@ -1738,6 +1745,11 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     _pendingZoomToFitType = null;
 
     return pendingType;
+  }
+
+  @action
+  void bumpModelRevision() {
+    _modelRevision++;
   }
 
   @action

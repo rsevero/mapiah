@@ -443,6 +443,51 @@ void main() {
       );
     });
 
+    testWidgets('an option edit of a dirty file updates the warning badge', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = await openAndExpandA(
+        tester,
+        aContents: warnedContents,
+      );
+      final String path = project.pathOf('a.th2');
+      final TH2FileNode aNode = th2NodeOf(project, 'a.th2');
+      final TH2FileEditController controller = controllerOf(path)!;
+      final List<THPoint> points = controller.th2File.getPoints().toList();
+
+      expect(warningBadge(aNode), findsOneWidget);
+
+      controller.execute(
+        MPSetOptionToElementCommand(
+          toOption: THClipCommandOption(
+            parentMPID: points.first.mpID,
+            choice: THOptionChoicesOnOffType.off,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(mpLocator.thProjectController.dirtyFilePaths, contains(path));
+      expect(warningBadge(aNode), findsOneWidget);
+
+      final int structureRevision = controller.structureRevision;
+
+      // Setting an option writes the point's line anew, without the `#x`
+      // Therion reads as part of the word.
+      controller.execute(
+        MPSetOptionToElementCommand(
+          toOption: THClipCommandOption(
+            parentMPID: points.last.mpID,
+            choice: THOptionChoicesOnOffType.off,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(controller.structureRevision, structureRevision);
+      expect(warningBadge(aNode), findsNothing);
+    });
+
     testWidgets('a file without them shows no warning badge', (
       WidgetTester tester,
     ) async {

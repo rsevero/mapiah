@@ -22,7 +22,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 5 | Map items keep their trailing comment | `.th` | Mapiah reads differently | No |
 | 6 | Lines inside blocks aren't joined at a trailing `\` | `.th` | Mapiah reads differently | No |
 | 7 | Absolute `input` paths in included files | `.th`, config | Mapiah accepts what Therion breaks | Yes |
-| 8 | The `.th2` warning badge refreshes only on some edits | `.th2` | Limitation of `274284bf` | No |
+| 8 | ~~The `.th2` warning badge refreshes only on some edits~~ (fixed) | `.th2` | Limitation of `274284bf` | No |
 | 9 | Rebuilt lines: settings, and code-built `source` blocks | config | Limitation of issue 7 of the earlier list | No |
 | 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
 | 11 | `flutter pub upgrade --major-versions` | Dependencies | Maintenance | No |
@@ -36,7 +36,7 @@ Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe 
 
 **Must be fixed before the next release:**
 
-* **8. The `.th2` warning badge refreshes only on some edits.** The badge is new in 1.0.4 (`274284bf`), so this would ship a new feature that shows a warning an edit just removed, or misses one it added. Fix it, or leave the badge out of the release.
+* ~~**8. The `.th2` warning badge refreshes only on some edits.**~~ Fixed. The badge is new in 1.0.4 (`274284bf`), so this would ship a new feature that shows a warning an edit just removed, or misses one it added. Fix it, or leave the badge out of the release.
 * **12. The Flatpak release's dependencies.** Checking them is a release step: the Flatpak is built by a GitHub Action from a manifest that pins its versions, so it isn't updated by anything else.
 
 **Can wait:**
@@ -139,6 +139,8 @@ endmap
 **Tests:** In `t3850_th_project_parser_test.dart`: a `.th` file included from another, with `input /abs/cave.th`, gives the chosen result; the same line in the root file is read as absolute, with no warning.
 
 ## 8. The `.th2` warning badge refreshes only on some edits
+
+**Status:** Fixed: `TH2FileEditController.modelRevision` advances on every executed command (`MPCommand.execute`), undo and redo included, and the badge watches it with `structureRevision`.
 
 **Where:** `THProjectTreeNodeWidget._buildTH2WarningBadge()` (`th_project_tree_node_widget.dart`), which recomputes `TH2FileWarningAux.warningsOf()` when the file's `structureRevision` changes or the file's dirty state does.
 

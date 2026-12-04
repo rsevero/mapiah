@@ -37,11 +37,12 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
 
   @override
   double get selectionWindowBorderPaintDashIntervalOnCanvas =>
-      (_$selectionWindowBorderPaintDashIntervalOnCanvasComputed ??= Computed<double>(
-        () => super.selectionWindowBorderPaintDashIntervalOnCanvas,
-        name:
-            'TH2FileEditControllerBase.selectionWindowBorderPaintDashIntervalOnCanvas',
-      )).value;
+      (_$selectionWindowBorderPaintDashIntervalOnCanvasComputed ??=
+              Computed<double>(
+                () => super.selectionWindowBorderPaintDashIntervalOnCanvas,
+                name: 'TH2FileEditControllerBase.selectionWindowBorderPaintDashIntervalOnCanvas',
+              ))
+          .value;
   Computed<Paint>? _$selectionHandlePaintComputed;
 
   @override
@@ -85,11 +86,12 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
 
   @override
   bool get showMultipleEndControlPointsClickedHighlight =>
-      (_$showMultipleEndControlPointsClickedHighlightComputed ??= Computed<bool>(
-        () => super.showMultipleEndControlPointsClickedHighlight,
-        name:
-            'TH2FileEditControllerBase.showMultipleEndControlPointsClickedHighlight',
-      )).value;
+      (_$showMultipleEndControlPointsClickedHighlightComputed ??=
+              Computed<bool>(
+                () => super.showMultipleEndControlPointsClickedHighlight,
+                name: 'TH2FileEditControllerBase.showMultipleEndControlPointsClickedHighlight',
+              ))
+          .value;
   Computed<bool>? _$showRemoveButtonComputed;
 
   @override
@@ -532,6 +534,26 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   set _structureRevision(int value) {
     _$_structureRevisionAtom.reportWrite(value, super._structureRevision, () {
       super._structureRevision = value;
+    });
+  }
+
+  late final _$_modelRevisionAtom = Atom(
+    name: 'TH2FileEditControllerBase._modelRevision',
+    context: context,
+  );
+
+  int get modelRevision {
+    _$_modelRevisionAtom.reportRead();
+    return super._modelRevision;
+  }
+
+  @override
+  int get _modelRevision => modelRevision;
+
+  @override
+  set _modelRevision(int value) {
+    _$_modelRevisionAtom.reportWrite(value, super._modelRevision, () {
+      super._modelRevision = value;
     });
   }
 
@@ -2119,6 +2141,17 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         .startAction(name: 'TH2FileEditControllerBase.zoomToSelectionWindow');
     try {
       return super.zoomToSelectionWindow(selectionWindow);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void bumpModelRevision() {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.bumpModelRevision');
+    try {
+      return super.bumpModelRevision();
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

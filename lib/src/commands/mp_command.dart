@@ -116,6 +116,7 @@ abstract class MPCommand {
     _execPrePrepareUndoRedoInfo(th2FileEditController);
     _prepareUndoRedoInfo(th2FileEditController);
     _actualExecute(th2FileEditController);
+    th2FileEditController.bumpModelRevision();
 
     if ((_undoRedoCommand == null) &&
         _needsUndoRedoInfo &&
