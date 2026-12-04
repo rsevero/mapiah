@@ -3019,6 +3019,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String thProjectTreeMissingFileMessage(
+    String path,
+    String includingFile,
+    int line,
+  ) {
+    return '$path não existe. Ele é mencionado na linha $line do arquivo $includingFile.';
+  }
+
+  @override
+  String thProjectTreeMissingRootMessage(String path) {
+    return '$path não existe.';
+  }
+
+  @override
+  String get thProjectTreeMissingFileShowLine => 'Mostrar linha';
+
+  @override
   String thProjectParseImportFileNotFound(String path) {
     return 'Arquivo de importação não encontrado: $path';
   }

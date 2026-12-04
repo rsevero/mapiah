@@ -4657,6 +4657,37 @@
       }
     }
   },
+  "thProjectTreeMissingFileMessage": "{path} doesn't exist. {includingFile} names it on line {line}.",
+  "@thProjectTreeMissingFileMessage": {
+    "description": "Message shown when the user clicks a project tree row of a file that doesn't exist, named by a source or input line of another file. Used on: THProjectTreeNodeWidget._showMissingFileMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "includingFile": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "thProjectTreeMissingRootMessage": "{path} doesn't exist.",
+  "@thProjectTreeMissingRootMessage": {
+    "description": "Message shown when the user clicks the project tree row of a project root file that doesn't exist. Used on: THProjectTreeNodeWidget._showMissingFileMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectTreeMissingFileShowLine": "Show line",
+  "@thProjectTreeMissingFileShowLine": {
+    "description": "Action of the message about a missing file in the project tree: opens the file naming it at its source or input line. Used on: THProjectTreeNodeWidget._showMissingFileMessage",
+    "type": "text"
+  },
   "thProjectParseImportFileNotFound": "Import file not found: {path}",
   "@thProjectParseImportFileNotFound": {
     "description": "Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",
