@@ -3052,6 +3052,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String thProjectParseWrongArgumentCount(String command) {
+    return '\"$command\" isn\'t followed by the one file name Therion expects, so Therion stops with an error on this line.';
+  }
+
+  @override
   String get projectSearchTitle => 'Search in files';
 
   @override

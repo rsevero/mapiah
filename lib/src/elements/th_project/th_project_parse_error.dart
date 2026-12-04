@@ -18,6 +18,7 @@ enum THProjectParseErrorSeverity { warning, error }
 /// - [pathEndsInNonAscii]: the path as written.
 /// - [syntaxError]: the line number and the parser's own description, in
 ///   English.
+/// - [wrongArgumentCount]: the command, as written.
 enum THProjectParseErrorKind {
   cycleDetected,
   fileNotFound,
@@ -25,6 +26,7 @@ enum THProjectParseErrorKind {
   invalidEncoding,
   pathEndsInNonAscii,
   syntaxError,
+  wrongArgumentCount,
 }
 
 /// Diagnostic produced while assembling a Therion project tree.

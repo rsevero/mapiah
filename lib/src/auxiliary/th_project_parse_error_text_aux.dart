@@ -43,6 +43,8 @@ class THProjectParseErrorTextAux {
         appLocalizations.thProjectParsePathEndsInNonAscii(argument(0)),
       THProjectParseErrorKind.syntaxError =>
         appLocalizations.thProjectParseSyntaxError(argument(0), argument(1)),
+      THProjectParseErrorKind.wrongArgumentCount =>
+        appLocalizations.thProjectParseWrongArgumentCount(argument(0)),
     };
   }
 }

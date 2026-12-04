@@ -17,7 +17,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 |---|---|---|---|---|
 | 1 | ~~A control character at the start of a line fails~~ (fixed) | `.th2` | Mapiah rejects what Therion reads | No |
 | 2 | A non-ASCII space between point coordinates breaks the file | `.th2` | Mapiah stricter in a different way | Yes |
-| 3 | Commands with the wrong number of arguments get no error | `.th`, config | Mapiah silent where Therion fails | Yes |
+| 3 | ~~Commands with the wrong number of arguments get no error~~ (`input`, `source`, `import` warned about) | `.th`, config | Mapiah silent where Therion fails | Yes |
 | 4 | Command words are read case-insensitively | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
 | 5 | ~~Map items keep their trailing comment~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 6 | ~~Lines inside blocks aren't joined at a trailing `\`~~ (fixed) | `.th` | Mapiah reads differently | No |
@@ -75,6 +75,8 @@ Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe 
 **Tests:** If changed: a point with a non-breaking space between its coordinates parses, and `TH2FileWarningAux.warningsOf()` gives one `nonAsciiSpace` warning, in `t4003_th2_file_warning_aux_test.dart`.
 
 ## 3. Commands with the wrong number of arguments get no error
+
+**Status:** Done for the commands that name files, as a warning (decided on 2026-12-04): `THProjectParser` adds a `THProjectParseErrorKind.wrongArgumentCount` warning for an `input` or `import` line of a `.th` file, or an `input` or `source` line of a configuration file, kept as an unknown command (`THDataGeneral`, `THConfigSetting`), and for an `import` whose first word after the file name isn't an option. Counts from Therion: `input` exactly one (`thinput.cxx`), `source` none (a block) or one (`thconfig.cxx`), `import` one, then options (`thimport::get_cmd_nargs`). Tests in `t3850_th_project_parser_test.dart` and `t3851`. Other commands (`survey`, `equate`, ...) are left for later.
 
 **Where:** `THGrammar` and `THConfigGrammar` (`th_grammar.dart`, `th_config_grammar.dart`), and `THFileParser.parseString` / `THConfigFileParser`, which keep a line no specific rule matches as a `THDataGeneral` (`.th`) or `THConfigSetting` (configuration) without any error.
 

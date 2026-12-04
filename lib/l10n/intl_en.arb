@@ -4759,6 +4759,16 @@
       }
     }
   },
+  "thProjectParseWrongArgumentCount": "\"{command}\" isn't followed by the one file name Therion expects, so Therion stops with an error on this line.",
+  "@thProjectParseWrongArgumentCount": {
+    "description": "Project tree warning on an input, source or import line without exactly the one file name Therion expects, as in \"input a b\" or \"input\" alone. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "projectSearchTitle": "Search in files",
   "@projectSearchTitle": {
     "description": "Title of the multi-file search sidebar view. Used on: THProjectSearchWidget",

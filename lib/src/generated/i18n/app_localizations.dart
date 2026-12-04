@@ -5612,6 +5612,12 @@ abstract class AppLocalizations {
   /// **'Syntax error at line {line}: {detail}'**
   String thProjectParseSyntaxError(String line, String detail);
 
+  /// Project tree warning on an input, source or import line without exactly the one file name Therion expects, as in "input a b" or "input" alone. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'\"{command}\" isn\'t followed by the one file name Therion expects, so Therion stops with an error on this line.'**
+  String thProjectParseWrongArgumentCount(String command);
+
   /// Title of the multi-file search sidebar view. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:

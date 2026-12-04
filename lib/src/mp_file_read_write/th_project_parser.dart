@@ -6,10 +6,12 @@ import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_input.dart';
+import 'package:mapiah/src/elements/th_config/th_config_setting.dart';
 import 'package:mapiah/src/elements/th_config/th_config_source.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
+import 'package:mapiah/src/elements/th_data/th_data_general.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
@@ -662,6 +664,19 @@ class THProjectParser {
       node.addChild(childNode);
       _addDependency(canonicalPath, THProjectPathResolver.canonicalize(resolvedPath));
     }
+
+    // Lines no `source` or `input` rule matched, as `input a b` or `input`
+    // alone, are kept as settings.
+    for (final THConfigSetting setting in node.configFile.elements
+        .whereType<THConfigSetting>()) {
+      _warnIfFileCommandWithoutFileName(
+        node: node,
+        command: setting.keyword,
+        commands: const <String>{'input', 'source'},
+        filePath: canonicalPath,
+        lineNumber: setting.lineNumber,
+      );
+    }
   }
 
   /// Adds the contents of a multi-line `source ... endsource` block of a
@@ -785,7 +800,28 @@ class THProjectParser {
           canonicalPath: canonicalPath,
         );
       } else if (element is THImport) {
+        // Therion reads one file name, then options: a word after the file
+        // name that isn't an option is a second file name.
+        if (element.rawOptions.isNotEmpty &&
+            !element.rawOptions.first.startsWith('-')) {
+          _addWrongArgumentCountWarning(
+            node: parent,
+            command: 'import',
+            filePath: canonicalPath,
+            lineNumber: element.lineNumber,
+          );
+        }
         _diagnoseImport(element, parent, canonicalPath);
+      } else if (element is THDataGeneral) {
+        // Lines no `input` or `import` rule matched, as `input a b` or
+        // `input` alone, are kept as general statements.
+        _warnIfFileCommandWithoutFileName(
+          node: parent,
+          command: element.keyword,
+          commands: const <String>{'input', 'import'},
+          filePath: canonicalPath,
+          lineNumber: element.lineNumber,
+        );
       }
     }
   }
@@ -978,6 +1014,46 @@ class THProjectParser {
       node,
       kind: THProjectParseErrorKind.pathEndsInNonAscii,
       arguments: <String>[rawPath],
+      severity: THProjectParseErrorSeverity.warning,
+      filePath: filePath,
+      lineNumber: lineNumber,
+    );
+  }
+
+  /// Warns on [node] when [command], the command of a line Mapiah kept as
+  /// an unknown one, is one of [commands]: a line of a command that takes a
+  /// file name, without exactly the one Therion expects, as `input a b` or
+  /// `input` alone. Therion stops with an error on it, while Mapiah only
+  /// leaves the file out of the tree.
+  void _warnIfFileCommandWithoutFileName({
+    required THProjectNode node,
+    required String command,
+    required Set<String> commands,
+    required String filePath,
+    required int lineNumber,
+  }) {
+    if (!commands.contains(command.toLowerCase())) {
+      return;
+    }
+
+    _addWrongArgumentCountWarning(
+      node: node,
+      command: command,
+      filePath: filePath,
+      lineNumber: lineNumber,
+    );
+  }
+
+  void _addWrongArgumentCountWarning({
+    required THProjectNode node,
+    required String command,
+    required String filePath,
+    required int lineNumber,
+  }) {
+    _addErrorToNode(
+      node,
+      kind: THProjectParseErrorKind.wrongArgumentCount,
+      arguments: <String>[command],
       severity: THProjectParseErrorSeverity.warning,
       filePath: filePath,
       lineNumber: lineNumber,

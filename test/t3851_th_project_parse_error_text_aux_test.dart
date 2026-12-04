@@ -48,6 +48,9 @@ void main() {
         '4',
         '"]" expected',
       ]): 'Erro de sintaxe na linha 4: "]" expected',
+      errorOf(THProjectParseErrorKind.wrongArgumentCount, <String>['input']):
+          '"input" não é seguido do único nome de arquivo que o Therion '
+          'espera, então o Therion para com um erro nesta linha.',
     };
 
     test('gives each kind of message in Portuguese', () {

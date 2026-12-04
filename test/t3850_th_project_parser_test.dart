@@ -515,6 +515,81 @@ void main() {
       );
     });
 
+    // Therion expects exactly one file name after `input` (thinput.cxx) and
+    // `import` (thimport::get_cmd_nargs, then options), and at most one
+    // after `source` (thconfig.cxx; none opens a block).
+    test(
+      'warns about input, source and import lines without one file name',
+      () async {
+        final Directory tempDirectory = await Directory.systemTemp.createTemp(
+          'mapiah_wrong_argument_count_',
+        );
+        addTearDown(() => tempDirectory.delete(recursive: true));
+
+        final String configPath = p.join(tempDirectory.path, 'thconfig');
+        final String dataPath = p.join(tempDirectory.path, 'data.th');
+
+        File(configPath).writeAsStringSync(
+          'source data.th\n'
+          'source a b\n'
+          'source "a"b\n'
+          'input\n'
+          'input a b # comment\n'
+          'source\n'
+          '  input c d\n'
+          'endsource\n',
+        );
+        File(dataPath).writeAsStringSync(
+          'survey s\n'
+          '  input\n'
+          '  input a b\n'
+          '  input "a b"\n'
+          '  import\n'
+          '  import plan.th2 extra -surveys use\n'
+          '  import plan.th2 -surveys use\n'
+          'endsurvey\n',
+        );
+
+        final THProjectLoadResult result = THProjectParser.loadProject(
+          configPath,
+        );
+
+        final List<THProjectParseError> warnings = result.projectErrors
+            .where(
+              (THProjectParseError error) =>
+                  error.kind == THProjectParseErrorKind.wrongArgumentCount,
+            )
+            .toList();
+
+        expect(
+          warnings.map(
+            (THProjectParseError error) =>
+                '${p.basename(error.filePath)}:${error.lineNumber}:'
+                '${error.arguments.single}',
+          ),
+          unorderedEquals(<String>[
+            'thconfig:2:source',
+            'thconfig:3:source',
+            'thconfig:4:input',
+            'thconfig:5:input',
+            'thconfig:7:input',
+            'data.th:2:input',
+            'data.th:3:input',
+            'data.th:5:import',
+            'data.th:6:import',
+          ]),
+        );
+        expect(
+          warnings.every(
+            (THProjectParseError error) =>
+                (error.severity == THProjectParseErrorSeverity.warning) &&
+                error.message.contains('one file name'),
+          ),
+          isTrue,
+        );
+      },
+    );
+
     // Therion's thinput::read_line strips trailing bytes below 33 compared
     // as signed char, so where char is signed (x86-64 Linux, Windows, macOS)
     // it drops any non-ASCII character ending a line, and where it isn't
