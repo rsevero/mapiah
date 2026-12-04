@@ -2986,6 +2986,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String thProjectParseExtraArguments(String command, String argument) {
+    return '\"$argument\" is one argument too many for \"$command\", so Therion stops with an error on this line, reading it as an unknown option.';
+  }
+
+  @override
   String thProjectParseFileNotFound(String path) {
     return 'File not found: $path';
   }

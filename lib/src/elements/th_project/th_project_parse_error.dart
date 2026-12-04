@@ -12,6 +12,8 @@ enum THProjectParseErrorSeverity { warning, error }
 /// text can be shown in the app's language. Its [THProjectParseError.arguments]:
 ///
 /// - [cycleDetected]: the file's name.
+/// - [extraArguments]: the command, as written, and its first extra
+///   argument, as written.
 /// - [fileNotFound]: the path as written.
 /// - [importFileNotFound]: the path as written.
 /// - [invalidEncoding]: the file's encoding.
@@ -23,6 +25,7 @@ enum THProjectParseErrorSeverity { warning, error }
 /// - [wrongArgumentCount]: the command, as written.
 enum THProjectParseErrorKind {
   cycleDetected,
+  extraArguments,
   fileNotFound,
   importFileNotFound,
   invalidEncoding,

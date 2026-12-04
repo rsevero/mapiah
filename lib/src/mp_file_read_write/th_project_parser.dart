@@ -17,6 +17,7 @@ import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
+import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/elements/th_file_parse_error.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
@@ -35,6 +36,7 @@ import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
+import 'package:petitparser/petitparser.dart';
 
 /// Where the exact text used to build a writable file node came from during a
 /// project load / full re-parse.
@@ -734,6 +736,12 @@ class THProjectParser {
     required Map<String, THMap> mapsById,
   }) {
     for (final THDataElement element in elements) {
+      _warnIfExtraArguments(
+        element: element,
+        node: parent,
+        filePath: canonicalPath,
+      );
+
       if (element is THSurvey) {
         final List<String> currentSurveyIds = <String>[
           ...surveyIds,
@@ -1098,6 +1106,77 @@ class THProjectParser {
       severity: THProjectParseErrorSeverity.warning,
       filePath: filePath,
       lineNumber: lineNumber,
+    );
+  }
+
+  /// A command line: its words as written, without the surrounding
+  /// whitespace and the trailing comment.
+  static final Parser _commandLineWordsParser =
+      (GrammarUtils.thWhitespaceOptional() & GrammarUtils.rawArguments())
+          .pick(1);
+
+  /// Warns on [node] when [element] is a `survey`, `map`, `scrap`,
+  /// `surface` or `centreline` whose command line has a word that isn't an
+  /// option after the arguments Therion takes (the id, or none). Therion's
+  /// `thdatareader` passes such a word to the command as one more argument,
+  /// and these commands reject it as an unknown option. Only the words
+  /// before the first option are checked, as an option's values can be any
+  /// word.
+  void _warnIfExtraArguments({
+    required THDataElement element,
+    required THProjectNode node,
+    required String filePath,
+  }) {
+    final int? argumentCount = switch (element) {
+      THSurvey() || THMap() || THInlineScrap() => 1,
+      THSurface() || THCentreline() => 0,
+      _ => null,
+    };
+
+    if (argumentCount == null) {
+      return;
+    }
+
+    final List<String> words = _commandLineWords(element.originalLine);
+
+    if (words.isEmpty) {
+      return;
+    }
+
+    final List<String> arguments = words
+        .skip(1)
+        .takeWhile((String word) => !word.startsWith('-'))
+        .toList();
+
+    if (arguments.length <= argumentCount) {
+      return;
+    }
+
+    _addErrorToNode(
+      node,
+      kind: THProjectParseErrorKind.extraArguments,
+      arguments: <String>[words.first, arguments[argumentCount]],
+      severity: THProjectParseErrorSeverity.warning,
+      filePath: filePath,
+      lineNumber: element.lineNumber,
+    );
+  }
+
+  /// The words of the command line [originalLine] starts with, joined with
+  /// its continuation lines, as [GrammarUtils.splitArguments] gives them.
+  List<String> _commandLineWords(String originalLine) {
+    final List<String> lines = originalLine.split(RegExp(r'\r?\n'));
+    String line = lines.first;
+    int lineIndex = 0;
+
+    while (GrammarUtils.isContinuedLine(line) &&
+        ((lineIndex + 1) < lines.length)) {
+      lineIndex++;
+      line = GrammarUtils.joinContinuedLine(line, lines[lineIndex]);
+    }
+
+    return GrammarUtils.splitArguments(
+      _commandLineWordsParser.parse(line).value as String,
     );
   }
 

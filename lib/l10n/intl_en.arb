@@ -4647,6 +4647,19 @@
       }
     }
   },
+  "thProjectParseExtraArguments": "\"{argument}\" is one argument too many for \"{command}\", so Therion stops with an error on this line, reading it as an unknown option.",
+  "@thProjectParseExtraArguments": {
+    "description": "Project tree warning on a survey, map, scrap, surface or centreline line with a word after its arguments that is not an option, as \"survey s extra\". Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "argument": {
+        "type": "String"
+      }
+    }
+  },
   "thProjectParseFileNotFound": "File not found: {path}",
   "@thProjectParseFileNotFound": {
     "description": "Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",

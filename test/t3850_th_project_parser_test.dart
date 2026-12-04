@@ -658,6 +658,78 @@ void main() {
       );
     });
 
+    // Therion passes a word after a data command's positional arguments that
+    // isn't an option to the command as one more argument
+    // (thdatareader.cxx), which `survey`, `map`, `scrap`, `surface` and
+    // `centreline` reject as an unknown option.
+    test('warns about survey, map, scrap, surface and centreline lines with '
+        'extra arguments', () async {
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_extra_arguments_',
+      );
+      addTearDown(() => tempDirectory.delete(recursive: true));
+
+      final String configPath = p.join(tempDirectory.path, 'thconfig');
+      final String dataPath = p.join(tempDirectory.path, 'data.th');
+
+      File(configPath).writeAsStringSync('source data.th\n');
+      File(dataPath).writeAsStringSync(
+        'survey s extra -title "A b"\n'
+        '  map m1 -projection plan\n'
+        '    s1\n'
+        '  endmap\n'
+        '  map m2 extra\n'
+        '    s1\n'
+        '  endmap\n'
+        '  scrap s1 \\\n'
+        '    extra # comment\n'
+        '  endscrap\n'
+        '  scrap s2 -projection plan\n'
+        '  endscrap\n'
+        '  surface extra\n'
+        '  endsurface\n'
+        '  centreline\n'
+        '  endcentreline\n'
+        '  centreline extra\n'
+        '  endcentreline\n'
+        'endsurvey\n',
+      );
+
+      final THProjectLoadResult result = THProjectParser.loadProject(
+        configPath,
+      );
+
+      final List<THProjectParseError> warnings = result.projectErrors
+          .where(
+            (THProjectParseError error) =>
+                error.kind == THProjectParseErrorKind.extraArguments,
+          )
+          .toList();
+
+      expect(
+        warnings.map(
+          (THProjectParseError error) =>
+              '${error.lineNumber}:${error.arguments.join(',')}',
+        ),
+        unorderedEquals(<String>[
+          '1:survey,extra',
+          '5:map,extra',
+          '8:scrap,extra',
+          '13:surface,extra',
+          '17:centreline,extra',
+        ]),
+      );
+      expect(
+        warnings.every(
+          (THProjectParseError error) =>
+              (error.severity == THProjectParseErrorSeverity.warning) &&
+              (p.basename(error.filePath) == 'data.th') &&
+              error.message.contains('unknown option'),
+        ),
+        isTrue,
+      );
+    });
+
     // Therion's thinput::read_line strips trailing bytes below 33 compared
     // as signed char, so where char is signed (x86-64 Linux, Windows, macOS)
     // it drops any non-ASCII character ending a line, and where it isn't

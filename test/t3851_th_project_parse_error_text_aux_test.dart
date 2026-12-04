@@ -29,6 +29,12 @@ void main() {
     portuguese = <THProjectParseError, String>{
       errorOf(THProjectParseErrorKind.cycleDetected, <String>['cave.th']):
           'Ciclo detectado: "cave.th" já está carregado.',
+      errorOf(THProjectParseErrorKind.extraArguments, <String>[
+        'survey',
+        'extra',
+      ]): '"extra" é um argumento a mais para "survey", então o Therion '
+          'para com um erro nesta linha, lendo-o como uma opção '
+          'desconhecida.',
       errorOf(THProjectParseErrorKind.fileNotFound, <String>['cave.th']):
           'Arquivo não encontrado: cave.th',
       errorOf(THProjectParseErrorKind.importFileNotFound, <String>['plan.th2']):

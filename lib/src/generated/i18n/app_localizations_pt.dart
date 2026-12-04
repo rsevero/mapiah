@@ -3014,6 +3014,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String thProjectParseExtraArguments(String command, String argument) {
+    return '\"$argument\" é um argumento a mais para \"$command\", então o Therion para com um erro nesta linha, lendo-o como uma opção desconhecida.';
+  }
+
+  @override
   String thProjectParseFileNotFound(String path) {
     return 'Arquivo não encontrado: $path';
   }

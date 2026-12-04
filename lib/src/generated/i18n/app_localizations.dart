@@ -5548,6 +5548,12 @@ abstract class AppLocalizations {
   /// **'Cycle detected: \"{fileName}\" is already loaded.'**
   String thProjectParseCycleDetected(String fileName);
 
+  /// Project tree warning on a survey, map, scrap, surface or centreline line with a word after its arguments that is not an option, as "survey s extra". Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'\"{argument}\" is one argument too many for \"{command}\", so Therion stops with an error on this line, reading it as an unknown option.'**
+  String thProjectParseExtraArguments(String command, String argument);
+
   /// Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
   ///
   /// In en, this message translates to:
