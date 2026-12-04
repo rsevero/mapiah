@@ -16,7 +16,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | # | Issue | Files | Kind | Needs a decision |
 |---|---|---|---|---|
 | 1 | ~~A control character at the start of a line fails~~ (fixed) | `.th2` | Mapiah rejects what Therion reads | No |
-| 2 | A non-ASCII space between point coordinates breaks the file | `.th2` | Mapiah stricter in a different way | Yes |
+| 2 | ~~A non-ASCII space between point coordinates breaks the file~~ (left as is, decided) | `.th2` | Mapiah stricter in a different way | Yes |
 | 3 | Commands with the wrong number of arguments get no error (partly done: see its **Left**) | `.th`, config | Mapiah silent where Therion fails | Yes |
 | 4 | ~~Command words are read case-insensitively~~ (warned about; option values left) | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
 | 5 | ~~Map items keep their trailing comment~~ (fixed) | `.th` | Mapiah reads differently | No |
@@ -66,6 +66,8 @@ Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe 
 **Tests:** In `t3995_th2_line_splitting_like_therion_test.dart`, `whitespace` group: `\u0001  point 1 1 station` and `\u001F  point 2 2 station` give two points. This test was written and dropped from `e906f473`. Also check that a comment block line starting with a control character keeps it.
 
 ## 2. A non-ASCII space between `.th2` point coordinates breaks the file
+
+**Status:** Decided on 2026-12-04: left as is. Mapiah and Therion both reject the line, and Mapiah's broken-file page and text mode show it.
 
 **Where:** `TH2Grammar.pointData()`, which splits the coordinates with `anyOf('$mpWhitespaceChars$mpDoubleQuote')`, and the other number lists built the same way.
 
