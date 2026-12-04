@@ -205,8 +205,7 @@ mixin _$TH2FileEditElementEditController
   ) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.executeReplaceLineLineSegments',
+          name: 'TH2FileEditElementEditControllerBase.executeReplaceLineLineSegments',
         );
     try {
       return super.executeReplaceLineLineSegments(lineMPID, newLineSegments);
@@ -242,8 +241,7 @@ mixin _$TH2FileEditElementEditController
   void executeReplaceTH2FileContents(Map<String, dynamic> snapshot) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.executeReplaceTH2FileContents',
+          name: 'TH2FileEditElementEditControllerBase.executeReplaceTH2FileContents',
         );
     try {
       return super.executeReplaceTH2FileContents(snapshot);
@@ -415,8 +413,7 @@ mixin _$TH2FileEditElementEditController
   }) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.executeRemoveOptionFromElement',
+          name: 'TH2FileEditElementEditControllerBase.executeRemoveOptionFromElement',
         );
     try {
       return super.executeRemoveOptionFromElement(
@@ -439,8 +436,7 @@ mixin _$TH2FileEditElementEditController
   }) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.executeRemoveAttrOptionFromElement',
+          name: 'TH2FileEditElementEditControllerBase.executeRemoveAttrOptionFromElement',
         );
     try {
       return super.executeRemoveAttrOptionFromElement(
@@ -459,8 +455,7 @@ mixin _$TH2FileEditElementEditController
   void applyRemoveSelectedLineSegments() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.applyRemoveSelectedLineSegments',
+          name: 'TH2FileEditElementEditControllerBase.applyRemoveSelectedLineSegments',
         );
     try {
       return super.applyRemoveSelectedLineSegments();
@@ -475,8 +470,7 @@ mixin _$TH2FileEditElementEditController
   void updateControllersAfterElementEditPartial() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.updateControllersAfterElementEditPartial',
+          name: 'TH2FileEditElementEditControllerBase.updateControllersAfterElementEditPartial',
         );
     try {
       return super.updateControllersAfterElementEditPartial();
@@ -491,8 +485,7 @@ mixin _$TH2FileEditElementEditController
   void updateControllersAfterElementEditFinal() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.updateControllersAfterElementEditFinal',
+          name: 'TH2FileEditElementEditControllerBase.updateControllersAfterElementEditFinal',
         );
     try {
       return super.updateControllersAfterElementEditFinal();
@@ -507,8 +500,7 @@ mixin _$TH2FileEditElementEditController
   void applyAddLineSegmentsBetweenSelectedLineSegments() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.applyAddLineSegmentsBetweenSelectedLineSegments',
+          name: 'TH2FileEditElementEditControllerBase.applyAddLineSegmentsBetweenSelectedLineSegments',
         );
     try {
       return super.applyAddLineSegmentsBetweenSelectedLineSegments();
@@ -594,8 +586,7 @@ mixin _$TH2FileEditElementEditController
   void toggleSelectedLinesReverseOption() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.toggleSelectedLinesReverseOption',
+          name: 'TH2FileEditElementEditControllerBase.toggleSelectedLinesReverseOption',
         );
     try {
       return super.toggleSelectedLinesReverseOption();
@@ -610,8 +601,7 @@ mixin _$TH2FileEditElementEditController
   void toggleSelectedLinesBorderOption() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.toggleSelectedLinesBorderOption',
+          name: 'TH2FileEditElementEditControllerBase.toggleSelectedLinesBorderOption',
         );
     try {
       return super.toggleSelectedLinesBorderOption();
@@ -626,8 +616,7 @@ mixin _$TH2FileEditElementEditController
   void toggleSelectedElementsVisibilityOption() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.toggleSelectedElementsVisibilityOption',
+          name: 'TH2FileEditElementEditControllerBase.toggleSelectedElementsVisibilityOption',
         );
     try {
       return super.toggleSelectedElementsVisibilityOption();
@@ -642,8 +631,7 @@ mixin _$TH2FileEditElementEditController
   void toggleSelectedLinesSmoothOption() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.toggleSelectedLinesSmoothOption',
+          name: 'TH2FileEditElementEditControllerBase.toggleSelectedLinesSmoothOption',
         );
     try {
       return super.toggleSelectedLinesSmoothOption();
@@ -704,8 +692,7 @@ mixin _$TH2FileEditElementEditController
   void toggleSelectedLinePointsSmoothOption() {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.toggleSelectedLinePointsSmoothOption',
+          name: 'TH2FileEditElementEditControllerBase.toggleSelectedLinePointsSmoothOption',
         );
     try {
       return super.toggleSelectedLinePointsSmoothOption();
@@ -723,8 +710,7 @@ mixin _$TH2FileEditElementEditController
   ) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.getToggleSelectedLinePointsSmoothOptionCommand',
+          name: 'TH2FileEditElementEditControllerBase.getToggleSelectedLinePointsSmoothOptionCommand',
         );
     try {
       return super.getToggleSelectedLinePointsSmoothOptionCommand(
@@ -760,8 +746,7 @@ mixin _$TH2FileEditElementEditController
   }) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.applySetLinePointOrientationLSize',
+          name: 'TH2FileEditElementEditControllerBase.applySetLinePointOrientationLSize',
         );
     try {
       return super.applySetLinePointOrientationLSize(
@@ -779,8 +764,7 @@ mixin _$TH2FileEditElementEditController
   void setLinePointOrientationValue(double? orientation) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.setLinePointOrientationValue',
+          name: 'TH2FileEditElementEditControllerBase.setLinePointOrientationValue',
         );
     try {
       return super.setLinePointOrientationValue(orientation);
@@ -813,8 +797,7 @@ mixin _$TH2FileEditElementEditController
   }) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditElementEditControllerBase.setLinePointLSizeAndOrientation',
+          name: 'TH2FileEditElementEditControllerBase.setLinePointLSizeAndOrientation',
         );
     try {
       return super.setLinePointLSizeAndOrientation(

@@ -64,8 +64,7 @@ mixin _$TH2FileEditSplitMergeController
   void prepareJoinLinesAtCoincidingExtremities() {
     final _$actionInfo = _$TH2FileEditSplitMergeControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSplitMergeControllerBase.prepareJoinLinesAtCoincidingExtremities',
+          name: 'TH2FileEditSplitMergeControllerBase.prepareJoinLinesAtCoincidingExtremities',
         );
     try {
       return super.prepareJoinLinesAtCoincidingExtremities();
@@ -80,8 +79,7 @@ mixin _$TH2FileEditSplitMergeController
   void prepareSplitLineAtSelectedEndPoints() {
     final _$actionInfo = _$TH2FileEditSplitMergeControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSplitMergeControllerBase.prepareSplitLineAtSelectedEndPoints',
+          name: 'TH2FileEditSplitMergeControllerBase.prepareSplitLineAtSelectedEndPoints',
         );
     try {
       return super.prepareSplitLineAtSelectedEndPoints();
@@ -96,8 +94,7 @@ mixin _$TH2FileEditSplitMergeController
   void prepareSplitLinesAtCrossings() {
     final _$actionInfo = _$TH2FileEditSplitMergeControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSplitMergeControllerBase.prepareSplitLinesAtCrossings',
+          name: 'TH2FileEditSplitMergeControllerBase.prepareSplitLinesAtCrossings',
         );
     try {
       return super.prepareSplitLinesAtCrossings();

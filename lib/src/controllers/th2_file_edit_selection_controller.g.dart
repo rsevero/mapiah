@@ -125,8 +125,7 @@ mixin _$TH2FileEditSelectionController
   }
 
   late final _$_multipleEndControlPointsClickedChoiceAtom = Atom(
-    name:
-        'TH2FileEditSelectionControllerBase._multipleEndControlPointsClickedChoice',
+    name: 'TH2FileEditSelectionControllerBase._multipleEndControlPointsClickedChoice',
     context: context,
   );
 
@@ -155,8 +154,7 @@ mixin _$TH2FileEditSelectionController
   }
 
   late final _$_multipleEndControlPointsClickedHighlightedChoiceAtom = Atom(
-    name:
-        'TH2FileEditSelectionControllerBase._multipleEndControlPointsClickedHighlightedChoice',
+    name: 'TH2FileEditSelectionControllerBase._multipleEndControlPointsClickedHighlightedChoice',
     context: context,
   );
 
@@ -209,8 +207,7 @@ mixin _$TH2FileEditSelectionController
   }
 
   late final _$_multipleElementsClickedHighlightedMPIDAtom = Atom(
-    name:
-        'TH2FileEditSelectionControllerBase._multipleElementsClickedHighlightedMPID',
+    name: 'TH2FileEditSelectionControllerBase._multipleElementsClickedHighlightedMPID',
     context: context,
   );
 
@@ -363,8 +360,7 @@ mixin _$TH2FileEditSelectionController
   void substituteSelectedElementsByClickedElements() {
     final _$actionInfo = _$TH2FileEditSelectionControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSelectionControllerBase.substituteSelectedElementsByClickedElements',
+          name: 'TH2FileEditSelectionControllerBase.substituteSelectedElementsByClickedElements',
         );
     try {
       return super.substituteSelectedElementsByClickedElements();
@@ -379,8 +375,7 @@ mixin _$TH2FileEditSelectionController
   Rect getSelectedElementsBoundingBoxOnCanvas() {
     final _$actionInfo = _$TH2FileEditSelectionControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSelectionControllerBase.getSelectedElementsBoundingBoxOnCanvas',
+          name: 'TH2FileEditSelectionControllerBase.getSelectedElementsBoundingBoxOnCanvas',
         );
     try {
       return super.getSelectedElementsBoundingBoxOnCanvas();
@@ -543,8 +538,7 @@ mixin _$TH2FileEditSelectionController
   }) {
     final _$actionInfo = _$TH2FileEditSelectionControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSelectionControllerBase.removeElementFromSelectedLogical',
+          name: 'TH2FileEditSelectionControllerBase.removeElementFromSelectedLogical',
         );
     try {
       return super.removeElementFromSelectedLogical(
@@ -562,8 +556,7 @@ mixin _$TH2FileEditSelectionController
   void removeSelectedElementsByMPIDs(List<int> elementMPIDs) {
     final _$actionInfo = _$TH2FileEditSelectionControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSelectionControllerBase.removeSelectedElementsByMPIDs',
+          name: 'TH2FileEditSelectionControllerBase.removeSelectedElementsByMPIDs',
         );
     try {
       return super.removeSelectedElementsByMPIDs(elementMPIDs);
@@ -627,8 +620,7 @@ mixin _$TH2FileEditSelectionController
   void setMultipleElementsClickedHighlightedMPIDs(int? mpID) {
     final _$actionInfo = _$TH2FileEditSelectionControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSelectionControllerBase.setMultipleElementsClickedHighlightedMPIDs',
+          name: 'TH2FileEditSelectionControllerBase.setMultipleElementsClickedHighlightedMPIDs',
         );
     try {
       return super.setMultipleElementsClickedHighlightedMPIDs(mpID);
@@ -645,8 +637,7 @@ mixin _$TH2FileEditSelectionController
   ) {
     final _$actionInfo = _$TH2FileEditSelectionControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditSelectionControllerBase.setMultipleEndControlPointsClickedHighlightedChoice',
+          name: 'TH2FileEditSelectionControllerBase.setMultipleEndControlPointsClickedHighlightedChoice',
         );
     try {
       return super.setMultipleEndControlPointsClickedHighlightedChoice(choice);

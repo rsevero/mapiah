@@ -198,8 +198,7 @@ mixin _$TH2FileHideElementController
   void performHideSelectedOrClearHidden() {
     final _$actionInfo = _$TH2FileHideElementControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileHideElementControllerBase.performHideSelectedOrClearHidden',
+          name: 'TH2FileHideElementControllerBase.performHideSelectedOrClearHidden',
         );
     try {
       return super.performHideSelectedOrClearHidden();

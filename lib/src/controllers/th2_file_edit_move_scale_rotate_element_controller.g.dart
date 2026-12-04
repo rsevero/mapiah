@@ -23,8 +23,7 @@ mixin _$TH2FileEditMoveScaleRotateElementController
     final _$actionInfo =
         _$TH2FileEditMoveScaleRotateElementControllerBaseActionController
             .startAction(
-              name:
-                  'TH2FileEditMoveScaleRotateElementControllerBase.moveSelectedElementsToCanvasCoordinates',
+              name: 'TH2FileEditMoveScaleRotateElementControllerBase.moveSelectedElementsToCanvasCoordinates',
             );
     try {
       return super.moveSelectedElementsToCanvasCoordinates(
@@ -43,8 +42,7 @@ mixin _$TH2FileEditMoveScaleRotateElementController
     final _$actionInfo =
         _$TH2FileEditMoveScaleRotateElementControllerBaseActionController
             .startAction(
-              name:
-                  'TH2FileEditMoveScaleRotateElementControllerBase.moveSelectedEndControlPointsToCanvasCoordinates',
+              name: 'TH2FileEditMoveScaleRotateElementControllerBase.moveSelectedEndControlPointsToCanvasCoordinates',
             );
     try {
       return super.moveSelectedEndControlPointsToCanvasCoordinates(
@@ -63,8 +61,7 @@ mixin _$TH2FileEditMoveScaleRotateElementController
     final _$actionInfo =
         _$TH2FileEditMoveScaleRotateElementControllerBaseActionController
             .startAction(
-              name:
-                  'TH2FileEditMoveScaleRotateElementControllerBase.moveSelectedControlPointToCanvasCoordinates',
+              name: 'TH2FileEditMoveScaleRotateElementControllerBase.moveSelectedControlPointToCanvasCoordinates',
             );
     try {
       return super.moveSelectedControlPointToCanvasCoordinates(

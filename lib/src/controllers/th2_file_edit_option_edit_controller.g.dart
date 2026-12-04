@@ -201,8 +201,7 @@ mixin _$TH2FileEditOptionEditController
   }) {
     final _$actionInfo = _$TH2FileEditOptionEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditOptionEditControllerBase.performToggleOptionShownStatus',
+          name: 'TH2FileEditOptionEditControllerBase.performToggleOptionShownStatus',
         );
     try {
       return super.performToggleOptionShownStatus(
@@ -250,8 +249,7 @@ mixin _$TH2FileEditOptionEditController
   void setDefaultOptionsElementType(THElementType elementType) {
     final _$actionInfo = _$TH2FileEditOptionEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditOptionEditControllerBase.setDefaultOptionsElementType',
+          name: 'TH2FileEditOptionEditControllerBase.setDefaultOptionsElementType',
         );
     try {
       return super.setDefaultOptionsElementType(elementType);
@@ -266,8 +264,7 @@ mixin _$TH2FileEditOptionEditController
   void updateDefaultOptionsStateMap() {
     final _$actionInfo = _$TH2FileEditOptionEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditOptionEditControllerBase.updateDefaultOptionsStateMap',
+          name: 'TH2FileEditOptionEditControllerBase.updateDefaultOptionsStateMap',
         );
     try {
       return super.updateDefaultOptionsStateMap();
@@ -282,8 +279,7 @@ mixin _$TH2FileEditOptionEditController
   void showDefaultOptionsOverlayWindow() {
     final _$actionInfo = _$TH2FileEditOptionEditControllerBaseActionController
         .startAction(
-          name:
-              'TH2FileEditOptionEditControllerBase.showDefaultOptionsOverlayWindow',
+          name: 'TH2FileEditOptionEditControllerBase.showDefaultOptionsOverlayWindow',
         );
     try {
       return super.showDefaultOptionsOverlayWindow();

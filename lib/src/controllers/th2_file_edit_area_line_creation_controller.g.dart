@@ -158,8 +158,7 @@ mixin _$TH2FileEditAreaLineCreationController
   void createMapConnectionLines() {
     final _$actionInfo =
         _$TH2FileEditAreaLineCreationControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditAreaLineCreationControllerBase.createMapConnectionLines',
+          name: 'TH2FileEditAreaLineCreationControllerBase.createMapConnectionLines',
         );
     try {
       return super.createMapConnectionLines();
@@ -174,8 +173,7 @@ mixin _$TH2FileEditAreaLineCreationController
   void setNewLineStartScreenPosition(Offset lineStartScreenPosition) {
     final _$actionInfo =
         _$TH2FileEditAreaLineCreationControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditAreaLineCreationControllerBase.setNewLineStartScreenPosition',
+          name: 'TH2FileEditAreaLineCreationControllerBase.setNewLineStartScreenPosition',
         );
     try {
       return super.setNewLineStartScreenPosition(lineStartScreenPosition);
@@ -235,8 +233,7 @@ mixin _$TH2FileEditAreaLineCreationController
   void updateBezierLineSegment(Offset mousePositionScreenCoordinates) {
     final _$actionInfo =
         _$TH2FileEditAreaLineCreationControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditAreaLineCreationControllerBase.updateBezierLineSegment',
+          name: 'TH2FileEditAreaLineCreationControllerBase.updateBezierLineSegment',
         );
     try {
       return super.updateBezierLineSegment(mousePositionScreenCoordinates);
@@ -360,8 +357,7 @@ mixin _$TH2FileEditAreaLineCreationController
   void finalizeNewLineCreation() {
     final _$actionInfo =
         _$TH2FileEditAreaLineCreationControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditAreaLineCreationControllerBase.finalizeNewLineCreation',
+          name: 'TH2FileEditAreaLineCreationControllerBase.finalizeNewLineCreation',
         );
     try {
       return super.finalizeNewLineCreation();
@@ -376,8 +372,7 @@ mixin _$TH2FileEditAreaLineCreationController
   void finalizeNewAreaCreation() {
     final _$actionInfo =
         _$TH2FileEditAreaLineCreationControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditAreaLineCreationControllerBase.finalizeNewAreaCreation',
+          name: 'TH2FileEditAreaLineCreationControllerBase.finalizeNewAreaCreation',
         );
     try {
       return super.finalizeNewAreaCreation();

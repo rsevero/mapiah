@@ -104,8 +104,7 @@ mixin _$TH2FileEditFreehandLineCreationController
   }
 
   late final _$_activeSampleSpacingOnScreenAtom = Atom(
-    name:
-        'TH2FileEditFreehandLineCreationControllerBase._activeSampleSpacingOnScreen',
+    name: 'TH2FileEditFreehandLineCreationControllerBase._activeSampleSpacingOnScreen',
     context: context,
   );
 
@@ -153,10 +152,10 @@ mixin _$TH2FileEditFreehandLineCreationController
   @override
   void appendStrokeSample(Offset screenPosition) {
     final _$actionInfo =
-        _$TH2FileEditFreehandLineCreationControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditFreehandLineCreationControllerBase.appendStrokeSample',
-        );
+        _$TH2FileEditFreehandLineCreationControllerBaseActionController
+            .startAction(
+              name: 'TH2FileEditFreehandLineCreationControllerBase.appendStrokeSample',
+            );
     try {
       return super.appendStrokeSample(screenPosition);
     } finally {

@@ -85,8 +85,7 @@ mixin _$TH2FileEditUserInteractionController
   }) {
     final _$actionInfo =
         _$TH2FileEditUserInteractionControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditUserInteractionControllerBase.prepareSetMultipleOptionChoice',
+          name: 'TH2FileEditUserInteractionControllerBase.prepareSetMultipleOptionChoice',
         );
     try {
       return super.prepareSetMultipleOptionChoice(
@@ -106,8 +105,7 @@ mixin _$TH2FileEditUserInteractionController
   }) {
     final _$actionInfo =
         _$TH2FileEditUserInteractionControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditUserInteractionControllerBase.prepareSetLineSegmentType',
+          name: 'TH2FileEditUserInteractionControllerBase.prepareSetLineSegmentType',
         );
     try {
       return super.prepareSetLineSegmentType(
@@ -145,8 +143,7 @@ mixin _$TH2FileEditUserInteractionController
   void prepareRemoveAreaBorderTHID(int areaBorderTHIDMPID) {
     final _$actionInfo =
         _$TH2FileEditUserInteractionControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditUserInteractionControllerBase.prepareRemoveAreaBorderTHID',
+          name: 'TH2FileEditUserInteractionControllerBase.prepareRemoveAreaBorderTHID',
         );
     try {
       return super.prepareRemoveAreaBorderTHID(areaBorderTHIDMPID);
@@ -161,8 +158,7 @@ mixin _$TH2FileEditUserInteractionController
   void prepareAddAreaBorderTHID() {
     final _$actionInfo =
         _$TH2FileEditUserInteractionControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditUserInteractionControllerBase.prepareAddAreaBorderTHID',
+          name: 'TH2FileEditUserInteractionControllerBase.prepareAddAreaBorderTHID',
         );
     try {
       return super.prepareAddAreaBorderTHID();

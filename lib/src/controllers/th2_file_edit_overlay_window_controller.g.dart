@@ -16,8 +16,7 @@ mixin _$TH2FileEditOverlayWindowController
   bool get showChangeImageOverlayWindow =>
       (_$showChangeImageOverlayWindowComputed ??= Computed<bool>(
         () => super.showChangeImageOverlayWindow,
-        name:
-            'TH2FileEditOverlayWindowControllerBase.showChangeImageOverlayWindow',
+        name: 'TH2FileEditOverlayWindowControllerBase.showChangeImageOverlayWindow',
       )).value;
   Computed<bool>? _$showDefaultOptionsOverlayWindowComputed;
 
@@ -25,8 +24,7 @@ mixin _$TH2FileEditOverlayWindowController
   bool get showDefaultOptionsOverlayWindow =>
       (_$showDefaultOptionsOverlayWindowComputed ??= Computed<bool>(
         () => super.showDefaultOptionsOverlayWindow,
-        name:
-            'TH2FileEditOverlayWindowControllerBase.showDefaultOptionsOverlayWindow',
+        name: 'TH2FileEditOverlayWindowControllerBase.showDefaultOptionsOverlayWindow',
       )).value;
 
   late final _$_th2FileAtom = Atom(
@@ -167,8 +165,7 @@ mixin _$TH2FileEditOverlayWindowController
   }
 
   late final _$_secondLevelOptionOpenedOverlayWindowAtom = Atom(
-    name:
-        'TH2FileEditOverlayWindowControllerBase._secondLevelOptionOpenedOverlayWindow',
+    name: 'TH2FileEditOverlayWindowControllerBase._secondLevelOptionOpenedOverlayWindow',
     context: context,
   );
 
@@ -277,8 +274,7 @@ mixin _$TH2FileEditOverlayWindowController
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditOverlayWindowControllerBase.showOptionChoicesOverlayWindow',
+          name: 'TH2FileEditOverlayWindowControllerBase.showOptionChoicesOverlayWindow',
         );
     try {
       return super.showOptionChoicesOverlayWindow(
@@ -321,8 +317,7 @@ mixin _$TH2FileEditOverlayWindowController
   void closeAutoDismissOverlayWindows() {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditOverlayWindowControllerBase.closeAutoDismissOverlayWindows',
+          name: 'TH2FileEditOverlayWindowControllerBase.closeAutoDismissOverlayWindows',
         );
     try {
       return super.closeAutoDismissOverlayWindows();
@@ -356,8 +351,7 @@ mixin _$TH2FileEditOverlayWindowController
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
-          name:
-              'TH2FileEditOverlayWindowControllerBase.performToggleShowPLATypeOverlayWindow',
+          name: 'TH2FileEditOverlayWindowControllerBase.performToggleShowPLATypeOverlayWindow',
         );
     try {
       return super.performToggleShowPLATypeOverlayWindow(
