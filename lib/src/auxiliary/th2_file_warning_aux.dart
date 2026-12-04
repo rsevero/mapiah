@@ -13,6 +13,12 @@ enum TH2FileWarningKind {
   /// a comment only at a `#` that begins a word, outside quotes and
   /// brackets, so it reads no comment in `station#x` and one in `-text #b`.
   commentStart,
+
+  /// A word outside quotes and brackets holds a non-ASCII space, like a
+  /// non-breaking space: Therion counts only the characters up to the space
+  /// as whitespace, so it reads one word where Mapiah reads two, as the
+  /// unknown command `point<NBSP>1` in `point<NBSP>1 2 station`.
+  nonAsciiSpace,
 }
 
 /// A line of a `.th2` file that Mapiah accepts but Therion reads
@@ -42,13 +48,23 @@ class TH2FileWarningAux {
   const TH2FileWarningAux._();
 
   /// After the command word, as Therion's `thsplit_args` reads it: the
-  /// arguments, then the comment's text, or null when there is none.
-  static final Parser<String?> _therionCommentParser =
+  /// arguments as written, then the comment's text, or null when there is
+  /// none.
+  static final Parser<(String, String?)> _therionArgumentsParser =
       (GrammarUtils.thWhitespaceOptional() &
               GrammarUtils.rawArguments() &
               GrammarUtils.thWhitespaceOptional() &
               (char(mpCommentChar) & any().star().flatten()).pick(1).optional())
-          .map((List<dynamic> values) => values[3] as String?);
+          .map(
+            (List<dynamic> values) =>
+                (values[1] as String, values[3] as String?),
+          );
+
+  /// The whitespace characters Mapiah's grammar separates words at but
+  /// Therion doesn't: every Unicode space above the ASCII range.
+  static final RegExp _nonAsciiSpaceRegExp = RegExp(
+    r'[\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]',
+  );
 
   /// The parsers of [TH2Grammar] a line of a `.th2` file can be read with,
   /// as `TH2FileParser` reads it in each context.
@@ -102,6 +118,16 @@ class TH2FileWarningAux {
       );
     }
 
+    if (_hasNonAsciiSpaceInWord(line)) {
+      warnings.add(
+        TH2FileWarning(
+          kind: TH2FileWarningKind.nonAsciiSpace,
+          mpID: element.mpID,
+          sourceLine: line,
+        ),
+      );
+    }
+
     return warnings;
   }
 
@@ -131,7 +157,15 @@ class TH2FileWarningAux {
 
   /// The text of [line]'s comment as Therion reads it, without the `#` and
   /// the whitespace around it, or null when it has none.
-  static String? therionComment(String line) {
+  static String? therionComment(String line) => therionWords(line).comment;
+
+  /// [line] as Therion's `thsplit_word` and `thsplit_args` read it: its
+  /// command word, its argument words as written, with their quotes or
+  /// brackets, and its comment's text, without the `#` and the whitespace
+  /// around it, or null when it has none. A line starting with `#` is all
+  /// comment.
+  static ({String command, List<String> arguments, String? comment})
+  therionWords(String line) {
     final String trimmed = GrammarUtils.trimTherion(line);
     int commandEnd = 0;
 
@@ -143,15 +177,46 @@ class TH2FileWarningAux {
     final String command = trimmed.substring(0, commandEnd);
 
     if (command.startsWith(mpCommentChar)) {
-      return GrammarUtils.trimTherion(trimmed.substring(1));
+      return (
+        command: '',
+        arguments: const <String>[],
+        comment: GrammarUtils.trimTherion(trimmed.substring(1)),
+      );
     }
 
-    final Result<String?> result = _therionCommentParser.parse(
+    final Result<(String, String?)> result = _therionArgumentsParser.parse(
       trimmed.substring(commandEnd),
     );
-    final String? comment = (result is Success<String?>) ? result.value : null;
 
-    return (comment == null) ? null : GrammarUtils.trimTherion(comment);
+    if (result is! Success<(String, String?)>) {
+      return (command: command, arguments: const <String>[], comment: null);
+    }
+
+    final (String arguments, String? comment) = result.value;
+
+    return (
+      command: command,
+      arguments: GrammarUtils.splitArguments(arguments),
+      comment: (comment == null) ? null : GrammarUtils.trimTherion(comment),
+    );
+  }
+
+  /// Whether a word of [line] outside quotes and brackets, as Therion splits
+  /// it, holds a non-ASCII space.
+  static bool _hasNonAsciiSpaceInWord(String line) {
+    if (!_nonAsciiSpaceRegExp.hasMatch(line) || _isTherionCommentLine(line)) {
+      return false;
+    }
+
+    final ({String command, List<String> arguments, String? comment}) words =
+        therionWords(line);
+
+    return <String>[words.command, ...words.arguments].any(
+      (String word) =>
+          !word.startsWith(mpDoubleQuote) &&
+          !word.startsWith('[') &&
+          _nonAsciiSpaceRegExp.hasMatch(word),
+    );
   }
 
   /// Whether Mapiah reads [line]'s comment differently from Therion. A line

@@ -3320,6 +3320,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.';
 
   @override
+  String get th2FileWarningNonAsciiSpace =>
+      'O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.';
+
+  @override
   String th2ElementTreeMoreProblems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

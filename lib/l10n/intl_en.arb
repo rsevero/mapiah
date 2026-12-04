@@ -4989,6 +4989,8 @@
     }
   },
   "th2FileWarningCommentStart": "Therion reads this line's comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.",
+  "th2FileWarningNonAsciiSpace": "Therion doesn't count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line's words differently.",
+  "@th2FileWarningNonAsciiSpace": {"description": "Warning on a .th2 line with a non-ASCII space, like a non-breaking space, inside a word outside quotes and brackets, as in 'point<NBSP>1 2 station'. Used on: TH2FileWarningTextAux.userMessage"},
   "@th2FileWarningCommentStart": {"description": "Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage"},
   "th2ElementTreeMoreProblems": "{count, plural, one {…and 1 more} other {…and {count} more}}",
   "@th2ElementTreeMoreProblems": {

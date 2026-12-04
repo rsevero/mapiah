@@ -129,6 +129,38 @@ void main() {
     });
   });
 
+  group('non-ASCII space', () {
+    test('a non-breaking space inside the command word is warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  point\u00A01 2 station\n',
+      );
+
+      expect(warnings, hasLength(1));
+      expect(warnings.single.kind, TH2FileWarningKind.nonAsciiSpace);
+      expect(warnings.single.sourceLine, 'point\u00A01 2 station');
+    });
+
+    test('another non-ASCII space between words is warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  point 1 2 station -id\u2003p1\n',
+      );
+
+      expect(warnings, hasLength(1));
+      expect(warnings.single.kind, TH2FileWarningKind.nonAsciiSpace);
+    });
+
+    test('a non-ASCII space in a quoted value or a comment is no warning', () async {
+      expect(
+        await warningsOf(
+          '  point 1 2 label -text "a\u00A0b"\n'
+          '  point 3 4 label -text [a\u00A0b]\n'
+          '  point 5 6 station # a\u00A0note\n',
+        ),
+        isEmpty,
+      );
+    });
+  });
+
   group('text editor', () {
     test('text validation marks a line Therion reads differently', () async {
       mpLocator.mpGeneralController.reset();
