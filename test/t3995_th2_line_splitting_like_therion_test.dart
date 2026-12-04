@@ -201,6 +201,53 @@ void main() {
       expect(file.getPoints(), hasLength(2));
     });
 
+    test('a control character before the command is whitespace', () async {
+      final TH2File file = await parseScrap(
+        '\u0001  point 1 1 station\n'
+        '\u001F  point 2 2 station\n',
+      );
+
+      expect(file.getPoints(), hasLength(2));
+    });
+
+    test(
+      'a control character before the first command is whitespace',
+      () async {
+        final TH2File file = await parseFile(
+          '\u0001scrap s1\n'
+          '  point 1 1 station\n'
+          '\u0001endscrap\n',
+        );
+
+        expect(file.getPoints(), hasLength(1));
+      },
+    );
+
+    test('a control character before a line point is whitespace', () async {
+      final TH2File file = await parseScrap(
+        '  line wall\n'
+        '\u0001    1 1\n'
+        '\u001F    2 2\n'
+        '\u0001  endline\n',
+      );
+
+      expect(file.getLines(), hasLength(1));
+    });
+
+    test('a comment block line keeps its leading control character', () async {
+      final TH2File file = await parseScrap(
+        '  comment\n'
+        '\u0001  some text\n'
+        '  endcomment\n',
+      );
+
+      final THMultilineCommentContent content = file.elements.values
+          .whereType<THMultilineCommentContent>()
+          .single;
+
+      expect(content.content, '\u0001  some text');
+    });
+
     test('a DOS end-of-file character after the last line is empty', () async {
       final TH2File file = await parseFile(
         'encoding UTF-8\n'

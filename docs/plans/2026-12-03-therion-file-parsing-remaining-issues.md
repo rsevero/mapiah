@@ -15,7 +15,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 
 | # | Issue | Files | Kind | Needs a decision |
 |---|---|---|---|---|
-| 1 | A control character at the start of a line fails | `.th2` | Mapiah rejects what Therion reads | No |
+| 1 | ~~A control character at the start of a line fails~~ (fixed) | `.th2` | Mapiah rejects what Therion reads | No |
 | 2 | A non-ASCII space between point coordinates breaks the file | `.th2` | Mapiah stricter in a different way | Yes |
 | 3 | Commands with the wrong number of arguments get no error | `.th`, config | Mapiah silent where Therion fails | Yes |
 | 4 | Command words are read case-insensitively | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
@@ -29,6 +29,8 @@ Mapiah can tell the user about a difference without changing how it reads the li
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
 
 ## 1. A control character at the start of a `.th2` line fails to parse
+
+**Status:** Fixed: the TH2 grammar's entry rules skip `mpWhitespaceChars` before the line's first word, and `TH2FileParser._commandName()` skips the same characters.
 
 **Where:** `TH2Grammar` (`lib/src/mp_file_read_write/th2_grammar.dart`): the `.trim()` of `commandTemplate()` and of the other entry rules, and `TH2FileParser._commandName()` (`th2_file_parser.dart`), which finds the command with `^\s*(\S+)`.
 

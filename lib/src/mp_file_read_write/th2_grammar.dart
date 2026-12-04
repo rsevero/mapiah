@@ -14,23 +14,27 @@ class TH2Grammar extends GrammarDefinition {
   Parser start() => th2FileStart().star();
 
   // .th file
-  Parser th2FileStart() => th2Structure().end();
+  Parser th2FileStart() => th2Structure().skip(before: leadingWhitespace()).end();
 
   // scrap contents
-  Parser scrapStart() => scrapStructure().end();
+  Parser scrapStart() =>
+      scrapStructure().skip(before: leadingWhitespace()).end();
 
   // line contents
-  Parser lineStart() => lineStructure().end();
+  Parser lineStart() =>
+      lineStructure().skip(before: leadingWhitespace()).end();
 
   // area contents
-  Parser areaStart() => areaStructure().end();
+  Parser areaStart() =>
+      areaStructure().skip(before: leadingWhitespace()).end();
 
   // multiline commment
   Parser multiLineCommentStart() =>
       endMultiLineComment() | multiLineCommentLine();
 
   /// TH2 Structure
-  Parser th2FileFirstLineStart() => (encoding() | th2Structure()).end();
+  Parser th2FileFirstLineStart() =>
+      (encoding() | th2Structure()).skip(before: leadingWhitespace()).end();
   Parser th2Structure() =>
       xtherionConfig() | mapiahConfig() | th2Command() | fullLineComment();
   Parser th2Command() => multiLineComment() | scrap();
@@ -57,6 +61,13 @@ class TH2Grammar extends GrammarDefinition {
 
   /// Whitespace
   Parser thWhitespace() => anyOf(mpWhitespaceChars).plus();
+
+  /// The whitespace before a line's first word. As Therion's `thsplit_word`
+  /// does, it skips every character up to the space, the control characters
+  /// included, which PetitParser's `trim()` doesn't all skip. The lines of a
+  /// `comment ... endcomment` block don't go through it: their text is kept
+  /// as it is.
+  Parser leadingWhitespace() => anyOf(mpWhitespaceChars).star();
 
   /// Quoted string
   ///

@@ -2803,7 +2803,10 @@ class TH2FileParser {
   }
 
   String _commandName(String line) {
-    final RegExpMatch? match = RegExp(r'^\s*(\S+)').firstMatch(line);
+    final RegExpMatch? match = RegExp(
+      '^${GrammarUtils.whitespaceRegExpClass}*'
+      '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
+    ).firstMatch(line);
     return match?.group(1)?.toLowerCase() ?? '';
   }
 
