@@ -26,7 +26,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 9 | Rebuilt lines: settings, and code-built `source` blocks | config | Limitation of issue 7 of the earlier list | No |
 | 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
 | 11 | `flutter pub upgrade --major-versions` | Dependencies | Maintenance | No |
-| 12 | Check whether the Flatpak release's dependencies need updating | Flatpak release | Maintenance | No |
+| 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
 
@@ -37,7 +37,7 @@ Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe 
 **Must be fixed before the next release:**
 
 * ~~**8. The `.th2` warning badge refreshes only on some edits.**~~ Fixed. The badge is new in 1.0.4 (`274284bf`), so this would ship a new feature that shows a warning an edit just removed, or misses one it added. Fix it, or leave the badge out of the release.
-* **12. The Flatpak release's dependencies.** Checking them is a release step: the Flatpak is built by a GitHub Action from a manifest that pins its versions, so it isn't updated by anything else.
+* ~~**12. The Flatpak release's dependencies.**~~ Checked on 2026-12-04: nothing needs updating. Checking them is a release step: the Flatpak is built by a GitHub Action from a manifest that pins its versions, so it isn't updated by anything else.
 
 **Can wait:**
 
@@ -180,4 +180,11 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 
 **Where:** the Flatpak manifest (`packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml`) and the GitHub Action that builds it (`.github/workflows/linux.yml`).
 
-**To do:** check whether the versions the Flatpak release depends on need updating, and update them if so. Not analysed yet.
+**Status:** Checked on 2026-12-04; nothing needs updating for the next release.
+
+- **Flutter** `3.50.1` (the manifest's `tag:` and `flutter-version` in the AppImage job): the latest stable release.
+- **Runtime** `org.freedesktop.Platform` / `Sdk` `25.08`: still supported (until about August 2027). `26.08` is out, but moving to it also needs:
+  - a newer LLVM extension: `llvm20` isn't built for `26.08`, which has `llvm22` and `llvm23`;
+  - a newer CI container: `ghcr.io/andyholmes/flatter/freedesktop` has no `26.08` tag yet (latest `25.08`).
+
+**To do later:** move to `26.08` and `llvm22` or newer once the flatter container offers `26.08`, early in a cycle. Recheck before each release.
