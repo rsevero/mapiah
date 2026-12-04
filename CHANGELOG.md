@@ -3,6 +3,8 @@
 # Changelog
 
 ## 1.0.5 - not yet released
+* Fixes:
+  * A `.th2` file with the value of a multiple-choice option not in lowercase, as in `-align TOP`, `-visibility OFF` or `direction BEGIN` inside a line, failed to load. Mapiah now reads such a value as in lowercase. Therion still rejects it. Added `t4008_th2_option_value_case_test.dart`.
 * Changes:
   * Mapiah warns about a `.th2` line whose command word or option name isn't in lowercase, as in `POINT 1 2 station`, `-Text "A"` or, inside a line, `Smooth off`. Therion knows them only in lowercase and stops with an error on such a line, while Mapiah reads them in any case. The warning shows in the project tree's badge and in text mode, as the others; in text mode, the marker for a line option written on its own line goes on the line of the point it belongs to. The TH2 file edit help (EN/PT) describes it. Added tests to `t4003_th2_file_warning_aux_test.dart`.
   * The project tree warns about a `.th` or configuration file line whose command word isn't in lowercase, as in `INPUT cave.th` or `EndMap`. Therion knows commands only in lowercase and stops with an error on such a line, while Mapiah reads it as the lowercase command. Lines inside `map`, `scrap`, `layout` and `comment` blocks aren't checked, other than the line closing the block. The warning, in the app's language, shows in the tree's error list and the text editor's markers. The home help (EN/PT) describes it. Added `t4007_th_command_case_aux_test.dart` and tests to `t3850_th_project_parser_test.dart` and `t3851_th_project_parse_error_text_aux_test.dart`.

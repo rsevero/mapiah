@@ -103,7 +103,7 @@ An `endsurvey` with more than an id gets the same warning; Mapiah keeps such a l
 
 **Left:** option values Mapiah reads in any case but Therion only in lowercase (`on`/`off`, `top`, `plan`, units, ...); option names in `.th` and configuration files.
 
-**Bug found:** `-align TOP` in a `.th2` file makes Mapiah fail to read the file: the grammar accepts the value in any case, but `THAlignCommandOption._setChoiceFromString` looks it up with `EnumByName.byName`, which throws on `TOP`. Other multiple-choice options may do the same. Fix it with a failing test first.
+**Bug found, fixed on 2026-12-04:** `TH2FileParser._injectMultipleChoiceCommandOption()` and `_injectMultipleChoiceWithPointChoiceCommandOption()` now lowercase the value before building the option; test in `t4008_th2_option_value_case_test.dart`. It was: `-align TOP` in a `.th2` file makes Mapiah fail to read the file: the grammar accepts the value in any case, but `THAlignCommandOption._setChoiceFromString` looks it up with `EnumByName.byName`, which throws on `TOP`. Other multiple-choice options may do the same. Fix it with a failing test first.
 
 **Where:** `GrammarUtils.stringIgnoreCase()` and `GrammarUtils.commandRegExp()` (`caseSensitive: false`), used by the `.th` and configuration grammars and line scanners; `TH2Grammar.stringIgnoreCase()` and `optionName()` in `.th2` files.
 

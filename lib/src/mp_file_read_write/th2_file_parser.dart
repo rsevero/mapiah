@@ -1745,6 +1745,10 @@ class TH2FileParser {
       );
     }
 
+    // The grammar accepts the value in any case, as `-direction BEGIN`, but
+    // the options look their values up in lowercase.
+    _currentSpec[0] = (_currentSpec[0] as String).toLowerCase();
+
     if (_currentSpec[0] == 'point') {
       _optionParentAsTHLineSegment();
     } else {
@@ -1797,6 +1801,10 @@ class TH2FileParser {
         "One string parameter required to create a '$type' option for a '${_currentHasOptions.elementType}'",
       );
     }
+
+    // The grammar accepts the value in any case, as `-align TOP`, but the
+    // options look their values up in lowercase.
+    _currentSpec[0] = (_currentSpec[0] as String).toLowerCase();
 
     switch (type) {
       case 'adjust':
