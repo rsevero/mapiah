@@ -25,8 +25,28 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 8 | The `.th2` warning badge refreshes only on some edits | `.th2` | Limitation of `274284bf` | No |
 | 9 | Rebuilt lines: settings, and code-built `source` blocks | config | Limitation of issue 7 of the earlier list | No |
 | 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
+| 11 | `flutter pub upgrade --major-versions` | Dependencies | Maintenance | No |
+| 12 | Check whether the Flatpak release's dependencies need updating | Flatpak release | Maintenance | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
+
+## Before the next release
+
+Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe behaviour Mapiah already had in 1.0.3, except 8, which is about a feature new in 1.0.4.
+
+**Must be fixed before the next release:**
+
+* **8. The `.th2` warning badge refreshes only on some edits.** The badge is new in 1.0.4 (`274284bf`), so this would ship a new feature that shows a warning an edit just removed, or misses one it added. Fix it, or leave the badge out of the release.
+* **12. The Flatpak release's dependencies.** Checking them is a release step: the Flatpak is built by a GitHub Action from a manifest that pins its versions, so it isn't updated by anything else.
+
+**Can wait:**
+
+* **2.** Mapiah and Therion both reject the line; only how they report it differs.
+* **3, 4 and 7.** They hide errors Therion reports, but Therion still reports them when it compiles the project, and Mapiah has always behaved this way. Each needs a decision first. Do them early in the next cycle, in the order the summary suggests.
+* **5 and 6.** Map blocks with trailing comments or continued lines are rare. 5 is a plain, small fix that can go into the release if there is time, and 6 goes well with it.
+* **9.** No code path rebuilds these lines today.
+* **10.** Upstream Therion bug; Mapiah already warns about it.
+* **11.** Major version upgrades can bring breaking changes. Do them at the start of a cycle, not just before a release, so there is time to find regressions.
 
 ## 1. A control character at the start of a `.th2` line fails to parse
 
@@ -145,3 +165,17 @@ endmap
 The loop further down in `read_line()` that skips leading whitespace before checking for a `#` comment has the same issue, but only runs when `cmd_sensitivity` is off; its effect is inferred from the code and not tried. Confirm it before reporting.
 
 **To do:** report it upstream, with the fix: compare as `unsigned char` in both loops.
+
+## 11. `flutter pub upgrade --major-versions`
+
+**Where:** `pubspec.yaml` and `pubspec.lock`.
+
+**Problem:** Several dependencies have newer versions than `pubspec.yaml` allows. On 2026-12-04, `flutter pub outdated` showed `xml` held at 7.0.1 (7.2.0 available), and among the dev dependencies `build_runner` 2.16.2 (2.17.1), `mobx_codegen` 2.7.8 (2.8.0) and `cross_file` 0.3.5+5 (0.4.0). Others only need a plain `flutter pub upgrade`: `material_ui`, `petitparser`, `screen_retriever` and `window_manager`.
+
+**To do:** run `flutter pub upgrade --major-versions` in a task worktree, read each package's changelog for breaking changes, regenerate the MobX code if `mobx_codegen` or `build_runner` changed, and run `flutter analyze` and `flutter test`. The macOS and Windows builds check their platforms.
+
+## 12. Check whether the Flatpak release's dependencies need updating
+
+**Where:** the Flatpak manifest (`packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml`) and the GitHub Action that builds it (`.github/workflows/linux-flatter.yml`).
+
+**To do:** check whether the versions the Flatpak release depends on need updating, and update them if so. Not analysed yet.
