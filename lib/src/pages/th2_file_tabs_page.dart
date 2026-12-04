@@ -26,6 +26,7 @@ import 'package:mapiah/src/widgets/mp_responsive_app_bar.dart';
 import 'package:mapiah/src/widgets/mp_telemetry_consent_dialog.dart';
 import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
 import 'package:mapiah/src/widgets/th2_file_edit_body_widget.dart';
+import 'package:mapiah/src/widgets/th_missing_file_view_widget.dart';
 import 'package:mapiah/src/widgets/th_project_search_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_resize_divider_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_widget.dart';
@@ -585,7 +586,15 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                         },
                       ),
                     ),
-                  Expanded(child: workspace),
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        workspace,
+                        const THMissingFileViewWidget(),
+                      ],
+                    ),
+                  ),
                 ],
               );
             },

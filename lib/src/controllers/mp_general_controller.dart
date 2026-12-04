@@ -298,6 +298,10 @@ abstract class MPGeneralControllerBase with Store {
   /// fallback. A no-op when [filename] has no corresponding tree node (e.g.
   /// a `.th2` file opened directly, unrelated to any loaded project).
   void _syncProjectTreeSelectionToActiveTab(String filename) {
+    /// The tab is what the drawing area shows now, even when its file isn't
+    /// in the project and the tree selection stays on a missing file.
+    MPLocator().thProjectTreeUIController.dismissMissingFileNotice();
+
     final THProjectFileNode? node = MPLocator().thProjectController
         .nodeByCanonicalPath(filename);
 

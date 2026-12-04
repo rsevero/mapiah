@@ -161,10 +161,54 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
     });
   }
 
+  late final _$missingFileNoticeAtom = Atom(
+    name: 'THProjectTreeUIControllerBase.missingFileNotice',
+    context: context,
+  );
+
+  @override
+  THMissingFileNode? get missingFileNotice {
+    _$missingFileNoticeAtom.reportRead();
+    return super.missingFileNotice;
+  }
+
+  @override
+  set missingFileNotice(THMissingFileNode? value) {
+    _$missingFileNoticeAtom.reportWrite(value, super.missingFileNotice, () {
+      super.missingFileNotice = value;
+    });
+  }
+
   late final _$THProjectTreeUIControllerBaseActionController = ActionController(
     name: 'THProjectTreeUIControllerBase',
     context: context,
   );
+
+  @override
+  void showMissingFileNotice(THMissingFileNode node) {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(
+          name: 'THProjectTreeUIControllerBase.showMissingFileNotice',
+        );
+    try {
+      return super.showMissingFileNotice(node);
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void dismissMissingFileNotice() {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(
+          name: 'THProjectTreeUIControllerBase.dismissMissingFileNotice',
+        );
+    try {
+      return super.dismissMissingFileNotice();
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
 
   @override
   void toggleExpanded(String nodeId) {
@@ -343,7 +387,8 @@ filterText: ${filterText},
 isSidebarCollapsed: ${isSidebarCollapsed},
 sidebarMode: ${sidebarMode},
 projectSearchFocusRequestGeneration: ${projectSearchFocusRequestGeneration},
-sidebarWidth: ${sidebarWidth}
+sidebarWidth: ${sidebarWidth},
+missingFileNotice: ${missingFileNotice}
     ''';
   }
 }

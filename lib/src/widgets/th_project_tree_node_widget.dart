@@ -31,7 +31,6 @@ import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 
 /// One visible project-tree row.
 class THProjectTreeNodeWidget extends StatelessWidget {
@@ -67,7 +66,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       key: ValueKey('THProjectTreeNodeWidget|${node.id}'),
       color: isSelected ? colorScheme.secondaryContainer : Colors.transparent,
       child: InkWell(
-        onTap: () => _onTap(context),
+        onTap: _onTap,
         child: SizedBox(
           height: mpProjectTreeRowHeight,
           child: Row(
@@ -356,7 +355,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     );
   }
 
-  void _onTap(BuildContext context) {
+  void _onTap() {
     mpLocator.thProjectController.selectNode(node.id);
 
     final THProjectNode tappedNode = node;
@@ -378,55 +377,9 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         lineNumber: tappedNode.lineNumber,
       );
     } else if (tappedNode is THMissingFileNode) {
-      _showMissingFileMessage(context, tappedNode);
+      mpLocator.thProjectTreeUIController.showMissingFileNotice(tappedNode);
     }
     // THScrapNode.isFromTH2File (always false today): no-op.
-  }
-
-  /// Tells that [missingNode]'s file doesn't exist and, unless it is the
-  /// project root, which file names it and on which line, with an action
-  /// opening that line.
-  void _showMissingFileMessage(
-    BuildContext context,
-    THMissingFileNode missingNode,
-  ) {
-    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
-      context,
-    );
-
-    if (messenger == null) {
-      return;
-    }
-
-    final AppLocalizations appLocalizations = AppLocalizations.of(context);
-    final bool isRoot = missingNode.parent == null;
-    final String message = isRoot
-        ? appLocalizations.thProjectTreeMissingRootMessage(
-            missingNode.absolutePath,
-          )
-        : appLocalizations.thProjectTreeMissingFileMessage(
-            missingNode.absolutePath,
-            p.basename(missingNode.sourceFilePath),
-            missingNode.lineNumber,
-          );
-
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          key: ValueKey('THProjectTreeMissingFileMessage|${missingNode.id}'),
-          content: Text(message),
-          action: isRoot
-              ? null
-              : SnackBarAction(
-                  label: appLocalizations.thProjectTreeMissingFileShowLine,
-                  onPressed: () => _openTextEditorTab(
-                    missingNode.sourceFilePath,
-                    lineNumber: missingNode.lineNumber,
-                  ),
-                ),
-        ),
-      );
   }
 
   /// Compiler diagnostics are attached only at text-editor file nodes

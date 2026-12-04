@@ -950,7 +950,6 @@
   "thProjectParseFileNotFound": "Arquivo não encontrado: {path}",
   "thProjectTreeMissingFileMessage": "{path} não existe. Ele é mencionado na linha {line} do arquivo {includingFile}.",
   "thProjectTreeMissingRootMessage": "{path} não existe.",
-  "thProjectTreeMissingFileShowLine": "Mostrar linha",
   "thProjectParseImportFileNotFound": "Arquivo de importação não encontrado: {path}",
   "thProjectParseInvalidEncoding": "O arquivo não é um texto {encoding} válido. Seus bytes inválidos aparecem como caracteres substitutos e são salvos sem alteração. Adicione uma linha \"encoding\" com a codificação real do arquivo.",
   "thProjectParsePathEndsInNonAscii": "O caminho \"{path}\" termina a linha com um caractere não ASCII. O Therion o descarta no Linux x86-64, no Windows e no macOS, mas o mantém no Linux ARM, então o caminho indica um arquivo diferente conforme onde o Therion roda. Coloque o caminho entre aspas, ou um comentário depois dele.",

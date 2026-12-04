@@ -5554,7 +5554,7 @@ abstract class AppLocalizations {
   /// **'File not found: {path}'**
   String thProjectParseFileNotFound(String path);
 
-  /// Message shown when the user clicks a project tree row of a file that doesn't exist, named by a source or input line of another file. Used on: THProjectTreeNodeWidget._showMissingFileMessage
+  /// Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView
   ///
   /// In en, this message translates to:
   /// **'{path} doesn\'t exist. {includingFile} names it on line {line}.'**
@@ -5564,17 +5564,11 @@ abstract class AppLocalizations {
     int line,
   );
 
-  /// Message shown when the user clicks the project tree row of a project root file that doesn't exist. Used on: THProjectTreeNodeWidget._showMissingFileMessage
+  /// Drawing area content while the project tree row of a project root file that doesn't exist is selected. Used on: THMissingFileViewWidget._buildView
   ///
   /// In en, this message translates to:
   /// **'{path} doesn\'t exist.'**
   String thProjectTreeMissingRootMessage(String path);
-
-  /// Action of the message about a missing file in the project tree: opens the file naming it at its source or input line. Used on: THProjectTreeNodeWidget._showMissingFileMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Show line'**
-  String get thProjectTreeMissingFileShowLine;
 
   /// Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
   ///

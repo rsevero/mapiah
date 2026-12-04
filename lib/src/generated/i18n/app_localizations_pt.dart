@@ -3033,9 +3033,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get thProjectTreeMissingFileShowLine => 'Mostrar linha';
-
-  @override
   String thProjectParseImportFileNotFound(String path) {
     return 'Arquivo de importação não encontrado: $path';
   }

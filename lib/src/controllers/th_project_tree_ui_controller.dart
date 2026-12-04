@@ -9,6 +9,7 @@ import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mobx/mobx.dart';
@@ -62,6 +63,11 @@ abstract class THProjectTreeUIControllerBase with Store {
   @observable
   double sidebarWidth = mpProjectTreeSidebarDefaultWidth;
 
+  /// The missing file whose notice the drawing area shows, set when its tree
+  /// row is clicked. The notice shows only while that row stays selected.
+  @observable
+  THMissingFileNode? missingFileNotice;
+
   late final THProjectController _projectController;
 
   late final MPSettingsController _settingsController;
@@ -106,6 +112,30 @@ abstract class THProjectTreeUIControllerBase with Store {
     _projectRootReaction();
     _sidebarWidthPersistTimer?.cancel();
     _sidebarCollapsedPersistTimer?.cancel();
+  }
+
+  /// Shows, in the drawing area, that [node]'s file doesn't exist.
+  @action
+  void showMissingFileNotice(THMissingFileNode node) {
+    missingFileNotice = node;
+  }
+
+  @action
+  void dismissMissingFileNotice() {
+    missingFileNotice = null;
+  }
+
+  /// The missing file whose notice the drawing area shows now: the one of
+  /// [missingFileNotice] while its row is still the selected one.
+  THMissingFileNode? get visibleMissingFileNotice {
+    final THMissingFileNode? notice = missingFileNotice;
+
+    if ((notice == null) ||
+        (_projectController.activeSelectedNodeId != notice.id)) {
+      return null;
+    }
+
+    return notice;
   }
 
   @action
@@ -332,6 +362,8 @@ abstract class THProjectTreeUIControllerBase with Store {
 
   @action
   void _handleProjectRootChanged(THProjectFileNode? root) {
+    dismissMissingFileNotice();
+
     if (root == null) {
       expandedNodeIds.clear();
       final MPGeneralController general = MPLocator().mpGeneralController;

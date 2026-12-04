@@ -72,6 +72,7 @@ void main() {
     uiController.setFilterText('');
     uiController.expandedNodeIds.clear();
     uiController.setSidebarCollapsed(false);
+    uiController.dismissMissingFileNotice();
   });
 
   testWidgets('tapping a THDataFileNode opens a text-editor tab with no '
@@ -103,9 +104,9 @@ void main() {
   });
 
   testWidgets(
-    'tapping THMissingFileNode opens no tab and explains the file is missing',
+    'tapping THMissingFileNode opens no tab and shows its notice in the '
+    'drawing area instead of a message at the bottom',
     (WidgetTester tester) async {
-      final String thconfigPath = fixturePath('missing-file/thconfig');
       final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
@@ -126,84 +127,10 @@ void main() {
         missingNode.id,
       );
       expect(
-        find.text(
-          AppLocalizationsEn().thProjectTreeMissingFileMessage(
-            missingNode.absolutePath,
-            p.basename(thconfigPath),
-            2,
-          ),
-        ),
-        findsOneWidget,
+        mpLocator.thProjectTreeUIController.missingFileNotice,
+        same(missingNode),
       );
-    },
-  );
-
-  testWidgets(
-    "the missing file message's action opens the line naming the file",
-    (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
-
-      mpLocator.thProjectController.projectRootNode = root;
-
-      final THMissingFileNode missingNode = firstWhere<THMissingFileNode>(root);
-
-      await tester.pumpWidget(buildTestApp());
-      await tester.pump();
-
-      await tester.tap(
-        find.byKey(ValueKey('THProjectTreeNodeWidget|${missingNode.id}')),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(
-        find.text(AppLocalizationsEn().thProjectTreeMissingFileShowLine),
-      );
-      await tester.pump();
-
-      expect(
-        mpLocator.mpGeneralController.openFileOrder,
-        contains(missingNode.sourceFilePath),
-      );
-
-      final THTextEditorController? controller = mpLocator.mpGeneralController
-          .getTextEditorControllerIfExists(missingNode.sourceFilePath);
-
-      expect(controller, isNotNull);
-      expect(controller!.pendingScrollToLine, missingNode.lineNumber - 1);
-    },
-  );
-
-  testWidgets(
-    'tapping a missing project root explains it is missing, with no action',
-    (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture(
-        'missing-file/no-such.thconfig',
-      ).rootNode;
-
-      expect(root, isA<THMissingFileNode>());
-
-      mpLocator.thProjectController.projectRootNode = root;
-
-      await tester.pumpWidget(buildTestApp());
-      await tester.pump();
-
-      await tester.tap(
-        find.byKey(ValueKey('THProjectTreeNodeWidget|${root.id}')),
-      );
-      await tester.pump();
-
-      expect(
-        find.text(
-          AppLocalizationsEn().thProjectTreeMissingRootMessage(
-            root.absolutePath,
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(AppLocalizationsEn().thProjectTreeMissingFileShowLine),
-        findsNothing,
-      );
+      expect(find.byType(SnackBar), findsNothing);
     },
   );
 

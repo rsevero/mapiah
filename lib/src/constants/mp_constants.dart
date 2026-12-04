@@ -870,6 +870,10 @@ const double mpProjectTreeDragAutoScrollVelocityScalar = 20.0;
 const double mpProjectTreeRowHeight = 28.0;
 const int mpTreeCanvasOverlayMaxWaitFrames = 3;
 const double mpProjectTreeIndent = 16.0;
+
+// Drawing area content shown while a missing file's tree row is selected.
+const double mpMissingFileViewPadding = 16.0;
+const double mpMissingFileViewIconSize = 48.0;
 const double mpProjectTreeStatusDotSize = 8.0;
 
 /// How many problems the broken badge tooltip of a `.th2` file row lists
