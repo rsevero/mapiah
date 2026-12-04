@@ -2046,6 +2046,16 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     }
 
     _installTextSessionOnEntry(baseline);
+
+    final List<TH2TextDiagnostic> warnings = TH2TextDiagnostic.warningsOf(
+      _th2File,
+      lineMap,
+    );
+
+    if (warnings.isNotEmpty) {
+      _textEditController?.showDiagnostics(warnings, content: content);
+    }
+
     _focusActiveNodeAfterFrame(TH2EditMode.text);
   }
 

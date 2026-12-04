@@ -153,6 +153,8 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 - Fixed: an `-attr` value holding a double quote is written with it doubled when its element's line is written anew. Before, `-attr k "c""d"`, read right as `c"d`, was written as `"c"d"`.
 - Not needed: the decision on `""` above. The parser already reads `""` in a quoted value as `"`, as Therion does, for `-text`, `-title`, `-attr`, `-copyright` and `-sketch`, and writes it back doubled. The grammar's `quotedString()` comment, which said otherwise, now says so.
 
+- Warned about: lines Mapiah accepts but Therion reads differently, usually reporting an error, get a warning instead of being read Therion's way, so Mapiah can still open and repair them. A comment Therion reads elsewhere, as in `station#x` (none for Therion) or `-text #b` (one for Therion), is warned about in the project tree, on the `.th2` file's row, and in text mode. Still to warn about: a non-breaking space inside a command word, as in `point<NBSP>1 2 station`, which Therion reads as an unknown command, and a `"` in a station or scrap name, which Therion rejects.
+
 **Fix idea:** As for issues 4 to 6: compare each rule with Therion's code, write the failing test first, and fix one rule per commit, reusing the `GrammarUtils` helpers where the `.th2` grammar can.
 
 **Tests:** `.th2` parser tests for each rule above, and round trips through the `.th2` writer for the lines whose parsing changes.

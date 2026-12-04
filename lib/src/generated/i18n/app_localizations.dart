@@ -5842,6 +5842,24 @@ abstract class AppLocalizations {
   /// **'Line {lineNumber}: {detail}'**
   String th2ElementTreeProblemLine(int lineNumber, String detail);
 
+  /// First line of the tooltip of the warning badge on a .th2 file row of the project tree: how many lines of the file Mapiah accepts but Therion reads differently, usually reporting an error. Used on: THProjectTreeNodeWidget._warningBadgeTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 line Therion reads differently} other {{count} lines Therion reads differently}}'**
+  String th2ElementTreeWarningBadgeTooltip(int count);
+
+  /// One warning in the tooltip of the warning badge on a .th2 file row of the project tree: the line Therion reads differently, then why. Used on: THProjectTreeNodeWidget._warningBadgeTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{sourceLine}: {detail}'**
+  String th2ElementTreeWarningLine(String sourceLine, String detail);
+
+  /// Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.'**
+  String get th2FileWarningCommentStart;
+
   /// Last line of the broken badge tooltip when not every problem is listed. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip
   ///
   /// In en, this message translates to:

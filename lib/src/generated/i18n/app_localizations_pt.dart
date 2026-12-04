@@ -3300,6 +3300,26 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String th2ElementTreeWarningBadgeTooltip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas que o Therion lê de outro modo',
+      one: '1 linha que o Therion lê de outro modo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String th2ElementTreeWarningLine(String sourceLine, String detail) {
+    return '$sourceLine: $detail';
+  }
+
+  @override
+  String get th2FileWarningCommentStart =>
+      'O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.';
+
+  @override
   String th2ElementTreeMoreProblems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

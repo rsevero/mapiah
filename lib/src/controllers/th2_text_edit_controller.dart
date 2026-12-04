@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart'
     show FocusNode, WidgetsBinding, visibleForTesting;
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_tracker.dart';
@@ -555,13 +556,24 @@ THTextEditorDiagnostic thTextEditorDiagnosticFromTH2(
       appLocalizations.th2TextDiagnosticAddedLine(diagnostic.detail ?? ''),
     TH2TextDiagnosticKind.addedEnding =>
       appLocalizations.th2TextDiagnosticAddedEnding,
+    TH2TextDiagnosticKind.therionWarning =>
+      (diagnostic.warningKind == null)
+          ? ''
+          : TH2FileWarningTextAux.userMessage(
+              diagnostic.warningKind!,
+              appLocalizations,
+            ),
   };
 
   return THTextEditorDiagnostic(
     line: diagnostic.line,
     message: message,
-    severity: diagnostic.isError
-        ? THTextEditorDiagnosticSeverity.error
-        : THTextEditorDiagnosticSeverity.information,
+    severity: switch (diagnostic.severity) {
+      TH2TextDiagnosticSeverity.error => THTextEditorDiagnosticSeverity.error,
+      TH2TextDiagnosticSeverity.warning =>
+        THTextEditorDiagnosticSeverity.warning,
+      TH2TextDiagnosticSeverity.information =>
+        THTextEditorDiagnosticSeverity.information,
+    },
   );
 }

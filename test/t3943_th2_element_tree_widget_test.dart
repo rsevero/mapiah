@@ -8,6 +8,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/th2_element_tree_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
+import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -404,6 +405,75 @@ void main() {
 
       expect(controllerOf(aPath)!.isFileLoaded, isTrue);
       expect(controllerOf(project.pathOf('b.th2')), isNull);
+    });
+  });
+
+  group('lines Therion reads differently', () {
+    const String warnedContents =
+        'encoding utf-8\n'
+        'scrap s1 -projection plan\n'
+        '  point 1 1 station -id p1 -name 1\n'
+        '  point 2 2 station#x\n'
+        'endscrap\n';
+
+    Finder warningBadge(TH2FileNode node) =>
+        find.byKey(ValueKey('THProjectTreeNodeWarningBadge|${node.id}'));
+
+    testWidgets('a file with such lines shows the warning badge', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = await openAndExpandA(
+        tester,
+        aContents: warnedContents,
+      );
+      final TH2FileNode aNode = th2NodeOf(project, 'a.th2');
+
+      expect(warningBadge(aNode), findsOneWidget);
+      expect(
+        find.descendant(of: warningBadge(aNode), matching: find.text('1')),
+        findsOneWidget,
+      );
+
+      final Tooltip tooltip = tester.widget<Tooltip>(warningBadge(aNode));
+
+      expect(tooltip.message, contains('point 2 2 station#x'));
+      expect(
+        tooltip.message,
+        contains(AppLocalizationsEn().th2FileWarningCommentStart),
+      );
+    });
+
+    testWidgets('a file without them shows no warning badge', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = await openAndExpandA(tester);
+
+      expect(warningBadge(th2NodeOf(project, 'a.th2')), findsNothing);
+    });
+
+    testWidgets('text mode marks such a line on entry', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = await openAndExpandA(
+        tester,
+        aContents: warnedContents,
+      );
+      final String path = project.pathOf('a.th2');
+      final TH2FileEditController controller = controllerOf(path)!;
+
+      mpLocator.mpGeneralController.addFileTab(path);
+      await tester.runAsync(controller.enterTextMode);
+
+      final List<THTextEditorDiagnostic> diagnostics =
+          controller.textEditController!.diagnostics;
+
+      expect(diagnostics, hasLength(1));
+      expect(diagnostics.single.severity, THTextEditorDiagnosticSeverity.warning);
+      expect(
+        controller.textEditController!.content
+            .split('\n')[diagnostics.single.line!],
+        contains('station#x'),
+      );
     });
   });
 

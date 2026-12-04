@@ -3,6 +3,9 @@
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
@@ -25,6 +28,7 @@ import 'package:mapiah/src/widgets/th_project_tree_row_context_menu_widget.dart'
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
+import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One visible project-tree row.
@@ -156,9 +160,10 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     ];
   }
 
-  /// The broken badge (problem count) or load-error mark of a `.th2` file
-  /// row. It observes the file's controller on its own, so it also updates
-  /// while the row is collapsed.
+  /// The broken badge (problem count), load-error mark or warning badge
+  /// (count of lines Therion reads differently) of a `.th2` file row. It
+  /// observes the file's controller on its own, so it also updates while the
+  /// row is collapsed.
   Widget _buildTH2StatusBadge(BuildContext context, TH2FileNode th2Node) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
@@ -185,8 +190,12 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           );
         }
 
-        if (!controller.isFileLoaded || !controller.isBroken) {
+        if (!controller.isFileLoaded) {
           return const SizedBox.shrink();
+        }
+
+        if (!controller.isBroken) {
+          return _buildTH2WarningBadge(colorScheme, appLocalizations, controller);
         }
 
         final List<TH2FileProblem> problems = controller.problems;
@@ -208,6 +217,84 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// The count of the lines of [controller]'s file that Therion reads
+  /// differently, or nothing when there are none. Recomputed when the file's
+  /// structure changes or it is saved or first changed, not on every edit.
+  Widget _buildTH2WarningBadge(
+    ColorScheme colorScheme,
+    AppLocalizations appLocalizations,
+    TH2FileEditController controller,
+  ) {
+    // Read for MobX: the warnings follow the model.
+    controller.structureRevision;
+    mpLocator.thProjectController.dirtyFilePaths.contains(
+      controller.th2File.filename,
+    );
+
+    final List<TH2FileWarning> warnings = TH2FileWarningAux.warningsOf(
+      controller.th2File,
+    );
+
+    if (warnings.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final Color badgeColor = thTextEditorDiagnosticColor(
+      THTextEditorDiagnosticSeverity.warning,
+      colorScheme,
+    );
+
+    return Tooltip(
+      key: ValueKey('THProjectTreeNodeWarningBadge|${node.id}'),
+      message: _warningBadgeTooltip(appLocalizations, warnings),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: badgeColor,
+          borderRadius: BorderRadius.circular(mpProjectTreeRowHeight),
+        ),
+        child: Text(
+          '${warnings.length}',
+          style: TextStyle(color: colorScheme.onTertiary),
+        ),
+      ),
+    );
+  }
+
+  /// The warning count, then the first warnings, each with its line, then
+  /// how many were left out.
+  String _warningBadgeTooltip(
+    AppLocalizations appLocalizations,
+    List<TH2FileWarning> warnings,
+  ) {
+    final List<String> lines = <String>[
+      appLocalizations.th2ElementTreeWarningBadgeTooltip(warnings.length),
+    ];
+    final int shownCount =
+        (warnings.length < mpTH2ElementTreeBadgeTooltipMaxProblems)
+        ? warnings.length
+        : mpTH2ElementTreeBadgeTooltipMaxProblems;
+
+    for (final TH2FileWarning warning in warnings.take(shownCount)) {
+      lines.add(
+        appLocalizations.th2ElementTreeWarningLine(
+          warning.sourceLine,
+          TH2FileWarningTextAux.userMessage(warning.kind, appLocalizations),
+        ),
+      );
+    }
+
+    if (warnings.length > shownCount) {
+      lines.add(
+        appLocalizations.th2ElementTreeMoreProblems(
+          warnings.length - shownCount,
+        ),
+      );
+    }
+
+    return lines.join('\n');
   }
 
   /// The problem count, then the first problems, then how many were left

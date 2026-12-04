@@ -4971,6 +4971,25 @@
       }
     }
   },
+  "th2ElementTreeWarningBadgeTooltip": "{count, plural, one {1 line Therion reads differently} other {{count} lines Therion reads differently}}",
+  "@th2ElementTreeWarningBadgeTooltip": {
+    "description": "First line of the tooltip of the warning badge on a .th2 file row of the project tree: how many lines of the file Mapiah accepts but Therion reads differently, usually reporting an error. Used on: THProjectTreeNodeWidget._warningBadgeTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
+  "@th2ElementTreeWarningLine": {
+    "description": "One warning in the tooltip of the warning badge on a .th2 file row of the project tree: the line Therion reads differently, then why. Used on: THProjectTreeNodeWidget._warningBadgeTooltip",
+    "type": "text",
+    "placeholders": {
+      "sourceLine": {"type": "String"},
+      "detail": {"type": "String"}
+    }
+  },
+  "th2FileWarningCommentStart": "Therion reads this line's comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.",
+  "@th2FileWarningCommentStart": {"description": "Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage"},
   "th2ElementTreeMoreProblems": "{count, plural, one {…and 1 more} other {…and {count} more}}",
   "@th2ElementTreeMoreProblems": {
     "description": "Last line of the broken badge tooltip when not every problem is listed. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip",

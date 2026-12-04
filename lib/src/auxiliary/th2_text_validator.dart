@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_normalization_analyzer.dart';
@@ -15,7 +16,7 @@ import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_problem.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 
-enum TH2TextDiagnosticSeverity { error, information }
+enum TH2TextDiagnosticSeverity { error, warning, information }
 
 enum TH2TextDiagnosticKind {
   /// Errors.
@@ -23,6 +24,10 @@ enum TH2TextDiagnosticKind {
   unencodableCharacter,
   unreadableText,
   parseProblem,
+
+  /// Warnings: a line Mapiah accepts but Therion reads differently; its
+  /// [TH2TextDiagnostic.warningKind] says how.
+  therionWarning,
 
   /// Information markers.
   removedDuplicateLinePoint,
@@ -48,6 +53,9 @@ class TH2TextDiagnostic {
   /// 0-based line a moved setting was written to.
   final int? destinationLine;
 
+  /// What a [TH2TextDiagnosticKind.therionWarning] is about.
+  final TH2FileWarningKind? warningKind;
+
   const TH2TextDiagnostic({
     required this.line,
     required this.severity,
@@ -55,6 +63,7 @@ class TH2TextDiagnostic {
     this.detail,
     this.problem,
     this.destinationLine,
+    this.warningKind,
   });
 
   const TH2TextDiagnostic.error({
@@ -63,7 +72,35 @@ class TH2TextDiagnostic {
     this.detail,
     this.problem,
   }) : severity = TH2TextDiagnosticSeverity.error,
+       destinationLine = null,
+       warningKind = null;
+
+  /// A line Mapiah accepts but Therion reads differently, as [warningKind]
+  /// says.
+  const TH2TextDiagnostic.warning({
+    required this.line,
+    required TH2FileWarningKind this.warningKind,
+  }) : severity = TH2TextDiagnosticSeverity.warning,
+       kind = TH2TextDiagnosticKind.therionWarning,
+       detail = null,
+       problem = null,
        destinationLine = null;
+
+  /// The warnings of [th2File], a valid parse, on the lines [lineMap] gives
+  /// its elements; an element owning no line gets a line-less warning.
+  static List<TH2TextDiagnostic> warningsOf(
+    TH2File th2File,
+    TH2TextLineMap lineMap,
+  ) {
+    return TH2FileWarningAux.warningsOf(th2File)
+        .map(
+          (TH2FileWarning warning) => TH2TextDiagnostic.warning(
+            line: lineMap.firstOwnLineOf(warning.mpID),
+            warningKind: warning.kind,
+          ),
+        )
+        .toList();
+  }
 
   const TH2TextDiagnostic.information({
     required this.line,
@@ -71,7 +108,8 @@ class TH2TextDiagnostic {
     this.detail,
     this.destinationLine,
   }) : severity = TH2TextDiagnosticSeverity.information,
-       problem = null;
+       problem = null,
+       warningKind = null;
 
   bool get isError => severity == TH2TextDiagnosticSeverity.error;
 
@@ -336,6 +374,7 @@ class TH2TextValidator {
           );
 
       diagnostics.addAll(analysis.markers);
+      diagnostics.addAll(TH2TextDiagnostic.warningsOf(detachedFile, parserMap));
 
       return TH2TextValidationResult.valid(
         content: content,
