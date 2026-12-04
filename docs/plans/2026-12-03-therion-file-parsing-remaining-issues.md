@@ -25,7 +25,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 8 | ~~The `.th2` warning badge refreshes only on some edits~~ (fixed) | `.th2` | Limitation of `274284bf` | No |
 | 9 | Rebuilt lines: settings, and code-built `source` blocks | config | Limitation of issue 7 of the earlier list | No |
 | 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
-| 11 | `flutter pub upgrade --major-versions` | Dependencies | Maintenance | No |
+| 11 | ~~`flutter pub upgrade --major-versions`~~ (done) | Dependencies | Maintenance | No |
 | 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
 | 13 | `.th2` files with warnings should open in text mode | `.th2` | Change of behaviour | No |
 
@@ -196,6 +196,8 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 **To do:** report it upstream, with the fix: compare as `unsigned char` in both loops. The report is ready to paste in [Therion bug report: signed `char` in `thinput::read_line()`](2026-12-04-therion-signed-char-bug-report.md).
 
 ## 11. `flutter pub upgrade --major-versions`
+
+**Status:** Done on 2026-12-04.
 
 **Where:** `pubspec.yaml` and `pubspec.lock`.
 
