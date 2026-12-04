@@ -28,6 +28,9 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 11 | ~~`flutter pub upgrade --major-versions`~~ (done) | Dependencies | Maintenance | No |
 | 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
 | 13 | ~~`.th2` files with warnings should open in text mode~~ (done, as a setting) | `.th2` | Change of behaviour | No |
+| 14 | Therion's search path for included files | `.th`, config | Mapiah stricter | No |
+| 15 | The configuration file argument in the Flatpak | Therion run | To check | No |
+| 16 | Setting for the mouse button that pans the drawing | `.th2` | Change of behaviour | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
 
@@ -229,3 +232,7 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 ## 15. The configuration file argument in the Flatpak
 
 **To check.** Since item 7, Mapiah runs Therion with the configuration file's name, from its folder, so that Therion reads the configuration file's absolute `input` paths as written. The Flatpak runner still passes the whole path (`MPTherionRunner.therionFileArgument`): the host's working directory goes through `flatpak-spawn --directory` with the portal path, and whether the name alone works there wasn't checked.
+
+## 16. Setting for the mouse button that pans the drawing
+
+**Decided on 2026-12-04, to do later.** Today both the right and the middle mouse buttons pan the drawing (`MPListenerWidget`, `kSecondaryButton` and `kTertiaryButton`). Add a TH2 edit setting choosing which one pans, the right button by default; the other button then doesn't pan.
