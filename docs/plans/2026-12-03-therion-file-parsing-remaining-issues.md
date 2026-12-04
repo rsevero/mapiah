@@ -193,7 +193,7 @@ endmap
 
 The loop further down in `read_line()` that skips leading whitespace before checking for a `#` comment has the same issue, but only runs when `cmd_sensitivity` is off; its effect is inferred from the code and not tried. Confirm it before reporting.
 
-**To do:** report it upstream, with the fix: compare as `unsigned char` in both loops.
+**To do:** report it upstream, with the fix: compare as `unsigned char` in both loops. The report is ready to paste in [Therion bug report: signed `char` in `thinput::read_line()`](2026-12-04-therion-signed-char-bug-report.md).
 
 ## 11. `flutter pub upgrade --major-versions`
 
