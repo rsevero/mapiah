@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:collection/collection.dart' show mergeSort;
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_parse_error_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -468,6 +470,55 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     );
   }
 
+  /// How many errors and warnings [nodeErrors] holds, then the first ones
+  /// by line, each with its line and message in the app's language, and how
+  /// many more there are. A line-less one, as a file's own encoding warning,
+  /// comes first, with no line.
+  String _errorDotTooltip(
+    AppLocalizations appLocalizations,
+    List<THProjectParseError> nodeErrors,
+  ) {
+    final List<THProjectParseError> sortedErrors =
+        List<THProjectParseError>.of(nodeErrors);
+
+    mergeSort(
+      sortedErrors,
+      compare: (THProjectParseError a, THProjectParseError b) =>
+          a.lineNumber.compareTo(b.lineNumber),
+    );
+
+    final List<String> lines = <String>[
+      appLocalizations.thProjectTreeErrorDotTooltip(sortedErrors.length),
+    ];
+
+    for (final THProjectParseError error in sortedErrors.take(
+      mpProjectTreeErrorDotTooltipMaxErrors,
+    )) {
+      final String detail = THProjectParseErrorTextAux.userMessage(
+        error,
+        appLocalizations,
+      );
+
+      lines.add(
+        (error.lineNumber > 0)
+            ? appLocalizations.thProjectTreeErrorDotLine(
+                error.lineNumber,
+                detail,
+              )
+            : detail,
+      );
+    }
+
+    final int moreCount =
+        sortedErrors.length - mpProjectTreeErrorDotTooltipMaxErrors;
+
+    if (moreCount > 0) {
+      lines.add(appLocalizations.thProjectTreeErrorDotMore(moreCount));
+    }
+
+    return lines.join(mpUnixLineBreak);
+  }
+
   Widget _buildErrorDot(
     BuildContext context,
     List<THProjectParseError> nodeErrors,
@@ -476,7 +527,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       key: ValueKey('THProjectTreeNodeErrorDot|${node.id}'),
       onTap: () => _onErrorDotTap(nodeErrors),
       child: Tooltip(
-        message: '${nodeErrors.length}',
+        message: _errorDotTooltip(AppLocalizations.of(context), nodeErrors),
         child: Container(
           width: mpProjectTreeStatusDotSize,
           height: mpProjectTreeStatusDotSize,

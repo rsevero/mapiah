@@ -3019,6 +3019,33 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String thProjectTreeErrorDotTooltip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problemas',
+      one: '1 problema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thProjectTreeErrorDotLine(int lineNumber, String detail) {
+    return 'Linha $lineNumber: $detail';
+  }
+
+  @override
+  String thProjectTreeErrorDotMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '…e mais $count',
+      one: '…e mais 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String thProjectTreeMissingFileMessage(
     String path,
     String includingFile,

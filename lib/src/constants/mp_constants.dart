@@ -879,6 +879,7 @@ const double mpProjectTreeStatusDotSize = 8.0;
 /// How many problems the broken badge tooltip of a `.th2` file row lists
 /// before summarizing the rest.
 const int mpTH2ElementTreeBadgeTooltipMaxProblems = 5;
+const int mpProjectTreeErrorDotTooltipMaxErrors = 5;
 
 /// Spacing between the broken-file body's buttons, also between their rows.
 const double mpTH2BrokenFileBodyButtonSpacing = 8;

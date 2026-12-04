@@ -5554,6 +5554,24 @@ abstract class AppLocalizations {
   /// **'File not found: {path}'**
   String thProjectParseFileNotFound(String path);
 
+  /// First line of the tooltip of the error dot on a project tree file row: how many errors and warnings the file has. Used on: THProjectTreeNodeWidget._errorDotTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 problem} other {{count} problems}}'**
+  String thProjectTreeErrorDotTooltip(int count);
+
+  /// One error or warning in the tooltip of the error dot on a project tree file row: its line in the file and its message. Used on: THProjectTreeNodeWidget._errorDotTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Line {lineNumber}: {detail}'**
+  String thProjectTreeErrorDotLine(int lineNumber, String detail);
+
+  /// Last line of the tooltip of the error dot on a project tree file row when not every error is listed. Used on: THProjectTreeNodeWidget._errorDotTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {…and 1 more} other {…and {count} more}}'**
+  String thProjectTreeErrorDotMore(int count);
+
   /// Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView
   ///
   /// In en, this message translates to:

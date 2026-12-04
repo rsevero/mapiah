@@ -4657,6 +4657,39 @@
       }
     }
   },
+  "thProjectTreeErrorDotTooltip": "{count, plural, one {1 problem} other {{count} problems}}",
+  "@thProjectTreeErrorDotTooltip": {
+    "description": "First line of the tooltip of the error dot on a project tree file row: how many errors and warnings the file has. Used on: THProjectTreeNodeWidget._errorDotTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thProjectTreeErrorDotLine": "Line {lineNumber}: {detail}",
+  "@thProjectTreeErrorDotLine": {
+    "description": "One error or warning in the tooltip of the error dot on a project tree file row: its line in the file and its message. Used on: THProjectTreeNodeWidget._errorDotTooltip",
+    "type": "text",
+    "placeholders": {
+      "lineNumber": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectTreeErrorDotMore": "{count, plural, one {…and 1 more} other {…and {count} more}}",
+  "@thProjectTreeErrorDotMore": {
+    "description": "Last line of the tooltip of the error dot on a project tree file row when not every error is listed. Used on: THProjectTreeNodeWidget._errorDotTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "thProjectTreeMissingFileMessage": "{path} doesn't exist. {includingFile} names it on line {line}.",
   "@thProjectTreeMissingFileMessage": {
     "description": "Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView",

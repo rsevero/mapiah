@@ -81,7 +81,7 @@ void main() {
 
   testWidgets(
     'a compiler diagnostic on a THDataFileNode shows the error dot with '
-    'the combined (parse + compiler) count',
+    'the combined (parse + compiler) count and messages',
     (WidgetTester tester) async {
       final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
 
@@ -125,7 +125,77 @@ void main() {
         find.descendant(of: dotFinder, matching: find.byType(Tooltip)),
       );
 
-      expect(tooltip.message, '2');
+      expect(
+        tooltip.message,
+        '2 problems\n'
+        'Line 1: compiler error 1\n'
+        'Line 2: compiler error 2',
+      );
+    },
+  );
+
+  String errorDotTooltip(WidgetTester tester, THProjectNode node) {
+    return tester
+        .widget<Tooltip>(
+          find.descendant(
+            of: find.byKey(ValueKey('THProjectTreeNodeErrorDot|${node.id}')),
+            matching: find.byType(Tooltip),
+          ),
+        )
+        .message!;
+  }
+
+  testWidgets(
+    "the error dot lists a parse error's message in the app's language, at "
+    'its line',
+    (WidgetTester tester) async {
+      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+
+      mpLocator.thProjectController.projectRootNode = root;
+
+      await tester.pumpWidget(buildTestApp());
+      await tester.pump();
+
+      expect(
+        errorDotTooltip(tester, root),
+        '1 problem\nLine 2: File not found: missing.th',
+      );
+    },
+  );
+
+  testWidgets(
+    'the error dot lists the errors by line, a line-less one with no line, '
+    'and tells how many more there are past the first five',
+    (WidgetTester tester) async {
+      final THProjectFileNode root = loadFixture('two-level/thconfig').rootNode;
+
+      mpLocator.thProjectController.projectRootNode = root;
+
+      mpLocator.thProjectController.applyTherionRunDiagnostics(
+        <THProjectParseError>[
+          for (final int line in <int>[7, 3, 0, 5, 1, 6, 2])
+            THProjectParseError(
+              message: 'error $line',
+              severity: THProjectParseErrorSeverity.error,
+              filePath: root.absolutePath,
+              lineNumber: line,
+            ),
+        ],
+      );
+
+      await tester.pumpWidget(buildTestApp());
+      await tester.pump();
+
+      expect(
+        errorDotTooltip(tester, root),
+        '7 problems\n'
+        'error 0\n'
+        'Line 1: error 1\n'
+        'Line 2: error 2\n'
+        'Line 3: error 3\n'
+        'Line 5: error 5\n'
+        '…and 2 more',
+      );
     },
   );
 
