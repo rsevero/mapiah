@@ -1,7 +1,10 @@
 name: Mapiah Linux
 
-# Builds and publishes the AppImage first; the Flatpak is built after it, even
-# when the AppImage failed, and its repository is then deployed to GitHub Pages.
+# Builds and publishes the AppImage first; the Flatpak is built after it, and
+# its repository is then deployed to GitHub Pages. The Flatpak is built only
+# when the AppImage job got through its Flutter build of Mapiah: a failure up to
+# and including that build skips it, while a failure in the AppImage packaging
+# or upload after it doesn't.
 
 on:
   push:
@@ -27,6 +30,11 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: write
+    outputs:
+      # success only when every step up to and including the Flutter build of
+      # Mapiah succeeded: failure when the build failed, skipped when an
+      # earlier step failed. Read by the flatpak job.
+      flutter_build: ${{ steps.flutter_build.outcome }}
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
@@ -66,6 +74,7 @@ jobs:
       run: flutter pub get
 
     - name: Build Flutter Linux app
+      id: flutter_build
       run: |
         set -e
         set -x
@@ -141,10 +150,12 @@ jobs:
   flatpak:
     name: Build Flatpak With Flatter
     runs-on: ubuntu-24.04
-    # Runs after the AppImage job, even when it failed, so a broken AppImage
-    # doesn't hold back the Flatpak. A cancelled run still stops here.
+    # Runs after the AppImage job, even when it failed, as long as its steps up
+    # to and including the Flutter build of Mapiah succeeded. A failure in
+    # packaging or uploading the AppImage doesn't hold back the Flatpak. A
+    # cancelled run still stops here.
     needs: appimage
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.appimage.outputs.flutter_build == 'success' }}
     container:
       image: ghcr.io/andyholmes/flatter/freedesktop:25.08
       options: --privileged
