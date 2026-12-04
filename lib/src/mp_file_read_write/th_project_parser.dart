@@ -848,6 +848,11 @@ class THProjectParser {
           filePath: canonicalPath,
           lineNumber: element.lineNumber,
         );
+        _warnIfEndsurveyWithExtraArguments(
+          element: element,
+          node: parent,
+          filePath: canonicalPath,
+        );
       }
     }
   }
@@ -1156,6 +1161,38 @@ class THProjectParser {
       node,
       kind: THProjectParseErrorKind.extraArguments,
       arguments: <String>[words.first, arguments[argumentCount]],
+      severity: THProjectParseErrorSeverity.warning,
+      filePath: filePath,
+      lineNumber: element.lineNumber,
+    );
+  }
+
+  /// Warns on [node] when [element], a line Mapiah kept as an unknown
+  /// command, is an `endsurvey` with more than an id. Therion's
+  /// `thendsurvey` takes an optional id and rejects a further word as an
+  /// unknown option. Mapiah keeps such a line as an unknown command, so the
+  /// survey it was meant to close stays open.
+  void _warnIfEndsurveyWithExtraArguments({
+    required THDataGeneral element,
+    required THProjectNode node,
+    required String filePath,
+  }) {
+    if (element.keyword.toLowerCase() != 'endsurvey') {
+      return;
+    }
+
+    final List<String> arguments = GrammarUtils.splitArguments(
+      element.rawArguments,
+    );
+
+    if (arguments.length <= 1) {
+      return;
+    }
+
+    _addErrorToNode(
+      node,
+      kind: THProjectParseErrorKind.extraArguments,
+      arguments: <String>[element.keyword, arguments[1]],
       severity: THProjectParseErrorSeverity.warning,
       filePath: filePath,
       lineNumber: element.lineNumber,

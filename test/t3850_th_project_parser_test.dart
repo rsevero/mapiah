@@ -730,6 +730,49 @@ void main() {
       );
     });
 
+    // `endsurvey` takes an optional id (thendsurvey::set); Therion rejects
+    // a further word as an unknown option. Mapiah keeps such a line as an
+    // unknown command, so the survey stays open.
+    test('warns about an endsurvey line with more than an id', () async {
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_endsurvey_extra_arguments_',
+      );
+      addTearDown(() => tempDirectory.delete(recursive: true));
+
+      final String configPath = p.join(tempDirectory.path, 'thconfig');
+      final String dataPath = p.join(tempDirectory.path, 'data.th');
+
+      File(configPath).writeAsStringSync('source data.th\n');
+      File(dataPath).writeAsStringSync(
+        'survey a\n'
+        'endsurvey a\n'
+        'survey b\n'
+        'endsurvey\n'
+        'survey c\n'
+        'endsurvey c extra # comment\n',
+      );
+
+      final THProjectLoadResult result = THProjectParser.loadProject(
+        configPath,
+      );
+
+      final List<THProjectParseError> warnings = result.projectErrors
+          .where(
+            (THProjectParseError error) =>
+                error.kind == THProjectParseErrorKind.extraArguments,
+          )
+          .toList();
+
+      expect(
+        warnings.map(
+          (THProjectParseError error) =>
+              '${p.basename(error.filePath)}:${error.lineNumber}:'
+              '${error.arguments.join(',')}',
+        ),
+        <String>['data.th:6:endsurvey,extra'],
+      );
+    });
+
     // Therion's thinput::read_line strips trailing bytes below 33 compared
     // as signed char, so where char is signed (x86-64 Linux, Windows, macOS)
     // it drops any non-ASCII character ending a line, and where it isn't

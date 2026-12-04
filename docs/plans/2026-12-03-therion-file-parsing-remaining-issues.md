@@ -80,7 +80,9 @@ Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe 
 
 Extra arguments of `survey`, `map` and `scrap` (after the id) and of `surface` and `centreline` (any) get a `THProjectParseErrorKind.extraArguments` warning since 2026-12-04, checking only the words before the first option; tests in `t3850` and `t3851`. `join` accepts more items, so it isn't checked.
 
-**Left:** `endsurvey` with more than an id (Mapiah doesn't keep the line number of the `endsurvey` line), words after an option's values (`survey s -title x extra`), and extra arguments of the other commands. Therion passes the words after a data command's positional arguments to each class's `set()`, which treats them differently: `join` takes more items (`thjoin::set`, `parse_item`), `endsurvey` takes an optional id, and the others read a word that isn't an option as an invalid one. Check each class before warning about them. Configuration file settings (`select`, `layout`, `export`, ...) are not checked either.
+An `endsurvey` with more than an id gets the same warning; Mapiah keeps such a line as an unknown command, so the survey stays open (unchanged).
+
+**Left:** words after an option's values (`survey s -title x extra`), and extra arguments of the other commands. Therion passes the words after a data command's positional arguments to each class's `set()`, which treats them differently: `join` takes more items (`thjoin::set`, `parse_item`), `endsurvey` takes an optional id, and the others read a word that isn't an option as an invalid one. Check each class before warning about them. Configuration file settings (`select`, `layout`, `export`, ...) are not checked either.
 
 **Where:** `THGrammar` and `THConfigGrammar` (`th_grammar.dart`, `th_config_grammar.dart`), and `THFileParser.parseString` / `THConfigFileParser`, which keep a line no specific rule matches as a `THDataGeneral` (`.th`) or `THConfigSetting` (configuration) without any error.
 
