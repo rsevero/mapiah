@@ -5,7 +5,7 @@
 ## Background
 
 Mapiah's self-hosted Flatpak repository is built by the GitHub Actions workflow
-`.github/workflows/linux-flatter.yml` (using the [flatter](https://github.com/andyholmes/flatter)
+`.github/workflows/linux.yml` (using the [flatter](https://github.com/andyholmes/flatter)
 action) and deployed to GitHub Pages. The app-id for this build is `org.mapiah.mapiah`.
 
 Note: there is also a legacy Flathub build (`io.github.rsevero.mapiah`) that is no longer
@@ -80,7 +80,7 @@ flatpak.mapiah.org.  CNAME  rsevero.github.io.
 
 ### 3. Workflow — change `DEFAULT_PAGES_URL`
 
-In `.github/workflows/linux-flatter.yml`, change line 57 from:
+In `.github/workflows/linux.yml`, change line 57 from:
 
 ```yaml
 DEFAULT_PAGES_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
@@ -106,7 +106,7 @@ Trigger a normal release (push a `vX.Y.Z` tag). The workflow will:
 3. Write `CNAME` containing `flatpak.mapiah.org` into the Pages artifact.
 4. Deploy to GitHub Pages, which will then serve the content under `flatpak.mapiah.org`.
 
-You can also trigger it manually via **Actions → Mapiah Linux Flatter → Run workflow**,
+You can also trigger it manually via **Actions → Mapiah Linux → Run workflow**,
 optionally overriding the `pages_url` input for testing.
 
 ---

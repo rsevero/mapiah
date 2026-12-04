@@ -13,7 +13,7 @@ import 'dart:io';
 /// below.
 
 final List<String> targetFiles = [
-  '.github/workflows/linux-appimage.yml',
+  '.github/workflows/linux.yml',
   '.github/workflows/macos-tests.yml',
   '.github/workflows/macos.yml',
   '.github/workflows/windows-tests.yml',

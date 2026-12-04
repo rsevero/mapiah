@@ -2,6 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.0.5 - not yet released
+* Infrastructure maintenance:
+  * The Linux AppImage and Flatpak workflows are now one workflow, `linux.yml` ("Mapiah Linux"), whose jobs run in order: the AppImage is built and attached to the release first, then the Flatpak is built, and then its repository is deployed to GitHub Pages. The Flatpak is built and deployed even when the AppImage job fails. Before, `linux-appimage.yml` and `linux-flatter.yml` ran side by side on each tag. Started by hand, it takes both the `test_tag` and `pages_url` inputs. `scripts/update_flutter_and_mapiah_version.dart` updates the Flutter version in `linux.yml`.
+
 ## 1.0.4 - 2026-12-04 - The [Mojibake](https://en.wikipedia.org/wiki/Mojibake) release
 * Highlights:
   * Projects load more completely: files named by an `input` line ending in spaces and `.th` or configuration files with bytes not valid in their encoding no longer go missing or stop the project from loading (#49). Configuration files' multi-line `source ... endsource` blocks now show in the project tree. `.th` and configuration files are now read as Therion reads them: words, quotes, brackets, comments, whitespace and line continuations.

@@ -178,6 +178,6 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 
 ## 12. Check whether the Flatpak release's dependencies need updating
 
-**Where:** the Flatpak manifest (`packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml`) and the GitHub Action that builds it (`.github/workflows/linux-flatter.yml`).
+**Where:** the Flatpak manifest (`packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml`) and the GitHub Action that builds it (`.github/workflows/linux.yml`).
 
 **To do:** check whether the versions the Flatpak release depends on need updating, and update them if so. Not analysed yet.
