@@ -7,7 +7,9 @@ import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
+import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
+import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 
@@ -268,6 +270,58 @@ endmap
       expect(map.items[0], 'scrap_1@passage_a');
       expect(map.items[1], 'scrap_2@passage_a');
       expect(map.items[2], 'sub_map_b');
+      expect(result.parseErrors, isEmpty);
+    });
+
+    test('lines inside blocks are joined at a trailing backslash', () {
+      const String content =
+          'map m1\n'
+          '  cave_\\\n'
+          'plan # main plan\n'
+          'end\\\n'
+          'map\n'
+          'scrap s1\n'
+          '  point 1 1 station\n'
+          'end\\\n'
+          'scrap\n'
+          'surface\n'
+          'end\\\n'
+          'surface\n'
+          'centreline\n'
+          '  1 2 \\\n'
+          '  10.5\n'
+          'endcentreline\n'
+          'survey after\n'
+          'endsurvey\n';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(result.maps.length, 1);
+      expect(result.maps.first.items, <String>['cave_plan']);
+      expect(
+        result.maps.first.originalLine,
+        'map m1\n  cave_\\\nplan # main plan\nend\\\nmap',
+      );
+
+      final List<THInlineScrap> scraps = result.elements
+          .whereType<THInlineScrap>()
+          .toList();
+      expect(scraps.length, 1);
+      expect(scraps.first.rawLines, <String>['  point 1 1 station']);
+
+      expect(result.elements.whereType<THSurface>().length, 1);
+
+      final List<THCentreline> centrelines = result.elements
+          .whereType<THCentreline>()
+          .toList();
+      expect(centrelines.length, 1);
+      expect(centrelines.first.shots.length, 1);
+      expect(centrelines.first.shots.first.toStation, '2');
+      expect(centrelines.first.shots.first.length, 10.5);
+
+      expect(result.surveys.map((THSurvey survey) => survey.surveyId), <String>[
+        'after',
+      ]);
       expect(result.parseErrors, isEmpty);
     });
 

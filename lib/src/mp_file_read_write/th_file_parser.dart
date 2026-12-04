@@ -58,6 +58,31 @@ class THFileParser {
     return parseString(content, filename: filePath);
   }
 
+  /// The line starting at [lineIndex] of [lines], joined with the next ones
+  /// while it ends in a backslash, as Therion's `read_line` does.
+  String _readContinuedLine(List<String> lines, int lineIndex) {
+    String line = lines[lineIndex];
+
+    while (GrammarUtils.isContinuedLine(line) &&
+        ((lineIndex + 1) < lines.length)) {
+      lineIndex++;
+      line = GrammarUtils.joinContinuedLine(line, lines[lineIndex]);
+    }
+
+    return line;
+  }
+
+  /// The index of the last physical line of the line [_readContinuedLine]
+  /// reads from [lineIndex].
+  int _continuedLineEnd(List<String> lines, int lineIndex) {
+    while (GrammarUtils.isContinuedLine(lines[lineIndex]) &&
+        ((lineIndex + 1) < lines.length)) {
+      lineIndex++;
+    }
+
+    return lineIndex;
+  }
+
   /// Parses .th file content from a raw string.
   THDataFile parseString(String content, {String filename = ''}) {
     final String lineEnding = content.contains('\r\n')
@@ -129,11 +154,17 @@ class THFileParser {
         lineIndex++;
 
         while (lineIndex < lines.length) {
-          final String line = lines[lineIndex];
-          if (GrammarUtils.commandRegExp('endcent(?:re|er)line').hasMatch(line)) {
+          final int lineStart = lineIndex;
+          final String line = _readContinuedLine(lines, lineIndex);
+          lineIndex = _continuedLineEnd(lines, lineIndex);
+          if (GrammarUtils.commandRegExp('endcent(?:re|er)line')
+              .hasMatch(line)) {
             break;
           }
-          blockLines.add(line);
+          final String physicalLines = lines
+              .sublist(lineStart, lineIndex + 1)
+              .join(lineEnding);
+          blockLines.addAll(lines.sublist(lineStart, lineIndex + 1));
 
           final Result<dynamic> shotResult = _statementParser.parse(GrammarUtils.trimTherion(line));
           if (shotResult is Success) {
@@ -144,7 +175,7 @@ class THFileParser {
                   fromStation: data['from'] as String? ?? '',
                   toStation: data['to'] as String? ?? '',
                   length: data['length'] as double? ?? 0.0,
-                  originalLine: line,
+                  originalLine: physicalLines,
                 ),
               );
             }
@@ -187,7 +218,9 @@ class THFileParser {
         lineIndex++;
 
         while (lineIndex < lines.length) {
-          final String line = lines[lineIndex];
+          final int lineStart = lineIndex;
+          final String line = _readContinuedLine(lines, lineIndex);
+          lineIndex = _continuedLineEnd(lines, lineIndex);
           if (GrammarUtils.commandRegExp('endmap').hasMatch(line)) {
             break;
           }
@@ -200,7 +233,7 @@ class THFileParser {
           if (itemWords.isNotEmpty) {
             items.add(GrammarUtils.argumentValue(itemWords.first));
           }
-          blockLines.add(line);
+          blockLines.addAll(lines.sublist(lineStart, lineIndex + 1));
           lineIndex++;
         }
 
@@ -237,11 +270,13 @@ class THFileParser {
         lineIndex++;
 
         while (lineIndex < lines.length) {
-          final String line = lines[lineIndex];
+          final int lineStart = lineIndex;
+          final String line = _readContinuedLine(lines, lineIndex);
+          lineIndex = _continuedLineEnd(lines, lineIndex);
           if (GrammarUtils.commandRegExp('endscrap').hasMatch(line)) {
             break;
           }
-          blockLines.add(line);
+          blockLines.addAll(lines.sublist(lineStart, lineIndex + 1));
           lineIndex++;
         }
 
@@ -271,11 +306,13 @@ class THFileParser {
         lineIndex++;
 
         while (lineIndex < lines.length) {
-          final String line = lines[lineIndex];
+          final int lineStart = lineIndex;
+          final String line = _readContinuedLine(lines, lineIndex);
+          lineIndex = _continuedLineEnd(lines, lineIndex);
           if (GrammarUtils.commandRegExp('endsurface').hasMatch(line)) {
             break;
           }
-          blockLines.add(line);
+          blockLines.addAll(lines.sublist(lineStart, lineIndex + 1));
           lineIndex++;
         }
 
@@ -330,7 +367,8 @@ class THFileParser {
           _addElement(dataFile, surveyStack, input);
         } else if (type == 'equate') {
           final List<String> stations =
-              (data['stations'] as List<dynamic>?)?.cast<String>() ?? <String>[];
+              (data['stations'] as List<dynamic>?)?.cast<String>() ??
+              <String>[];
           final THEquate equate = THEquate(
             stations: stations,
             lineNumber: startLineNumber,

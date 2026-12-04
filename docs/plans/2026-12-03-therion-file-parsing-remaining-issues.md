@@ -20,7 +20,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 3 | Commands with the wrong number of arguments get no error | `.th`, config | Mapiah silent where Therion fails | Yes |
 | 4 | Command words are read case-insensitively | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
 | 5 | ~~Map items keep their trailing comment~~ (fixed) | `.th` | Mapiah reads differently | No |
-| 6 | Lines inside blocks aren't joined at a trailing `\` | `.th` | Mapiah reads differently | No |
+| 6 | ~~Lines inside blocks aren't joined at a trailing `\`~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 7 | Absolute `input` paths in included files | `.th`, config | Mapiah accepts what Therion breaks | Yes |
 | 8 | ~~The `.th2` warning badge refreshes only on some edits~~ (fixed) | `.th2` | Limitation of `274284bf` | No |
 | 9 | Rebuilt lines: settings, and code-built `source` blocks | config | Limitation of issue 7 of the earlier list | No |
@@ -119,6 +119,8 @@ endmap
 **Tests:** In `t3820_th_data_parser_test.dart`: the map above has the single item `cave_plan`; `# only a comment` inside a map adds none; a quoted item with spaces is one item.
 
 ## 6. Lines inside `.th` blocks aren't joined at a trailing `\`
+
+**Status:** Fixed: the block loops of `THFileParser.parseString` read each line with `_readContinuedLine()`, joined at a trailing backslash, and keep the physical lines in the block's raw lines and original text. Test in `t3820_th_data_parser_test.dart`.
 
 **Where:** `THFileParser.parseString` (`th_file_parser.dart`): the loops that collect the lines of `centreline`, `map`, `scrap` and `surface` blocks read physical lines. Top-level lines are joined with `GrammarUtils.isContinuedLine()` / `joinContinuedLine()` since issue 6 of the earlier list.
 
