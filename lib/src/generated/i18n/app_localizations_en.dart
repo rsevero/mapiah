@@ -1086,6 +1086,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsSettingTH2EditNudgeFactor => 'Nudge factor';
 
   @override
+  String get mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode =>
+      'Open files with warnings in text mode';
+
+  @override
   String get mpSettingsSettingTH2EditPointRadius => 'Point radius';
 
   @override

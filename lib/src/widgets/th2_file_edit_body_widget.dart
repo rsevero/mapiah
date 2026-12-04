@@ -47,6 +47,12 @@ class _TH2FileEditBodyWidgetState extends State<TH2FileEditBodyWidget> {
 
     th2FileEditController = widget.th2FileEditController;
     appLocalizations = mpLocator.appLocalizations;
+    widget.loadFuture.then<void>(
+      (_) => th2FileEditController.enterTextModeIfOpenedWithWarnings(),
+      onError: (Object error, StackTrace stackTrace) {
+        // The failed load is handled by the FutureBuilder.
+      },
+    );
   }
 
   @override

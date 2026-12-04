@@ -1098,6 +1098,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpSettingsSettingTH2EditNudgeFactor => 'Fator de ajuste';
 
   @override
+  String get mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode =>
+      'Abrir arquivos com avisos no modo texto';
+
+  @override
   String get mpSettingsSettingTH2EditPointRadius => 'Raio do ponto';
 
   @override

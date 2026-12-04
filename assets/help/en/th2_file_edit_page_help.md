@@ -130,7 +130,7 @@ Unknown point, line or area types alone are still accepted; unknown options are 
 Some lines aren't problems for Mapiah but are read differently by Therion, which usually reports an error on them: a comment Therion reads elsewhere than Mapiah, as in `point 1 2 station#x` (no comment for Therion, because a `#` inside a word is part of it) or `-text #b` (a comment for Therion, so `-text` has no value), and a non-breaking space, or another non-ASCII space, inside a word, as in `point 1 2 station -id p1` with a non-breaking space after `-id` (one word for Therion, which counts only the characters up to the space as whitespace), and a double quote in a station name or scrap reference, as in `-name "c""d"`, which Therion rejects, and a command word or option name not in lowercase, as in `POINT 1 2 station`, `-Text` or `Smooth off` inside a line, which Therion knows only in lowercase, as it does the values of options like `-align`, `-clip` or `smooth`, as in `-align TOP`. They don't make the file broken; Mapiah warns about them instead:
 
 * **In the project tree**: the file row shows a warning badge with the number of such lines. Hover over it to see the first ones, each with what Therion reads differently. The badge is updated after every edit, undo and redo.
-* **In text mode**: such lines carry warning markers, from the moment text mode opens and as you edit.
+* **In text mode**: such lines carry warning markers, from the moment text mode opens and as you edit. With the _Open files with warnings in text mode_ setting enabled, a file with warnings opens straight in text mode.
 
 ## Text mode
 

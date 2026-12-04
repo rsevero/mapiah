@@ -2075,6 +2075,12 @@ abstract class AppLocalizations {
   /// **'Nudge factor'**
   String get mpSettingsSettingTH2EditNudgeFactor;
 
+  /// Label for the TH2 edit setting that opens a .th2 file with warnings in text mode instead of as a drawing. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Open files with warnings in text mode'**
+  String get mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode;
+
   /// Label for TH2 point radius setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

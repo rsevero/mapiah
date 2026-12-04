@@ -347,6 +347,7 @@
   "mpSettingsSettingTH2EditNewLineCreationMethod": "Método de criação de nova linha",
   "mpSettingsSettingTH2EditVisualizationMethod": "Método de visualização",
   "mpSettingsSettingTH2EditNudgeFactor": "Fator de ajuste",
+  "mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode": "Abrir arquivos com avisos no modo texto",
   "mpSettingsSettingTH2EditPointRadius": "Raio do ponto",
   "mpSettingsSettingTH2EditSelectionTolerance": "Tolerância de seleção",
   "mpSettingsSettingTH2EditShowDirectionTicksOnNonSelectedLines": "Mostrar marcas de direção em linhas não selecionadas",

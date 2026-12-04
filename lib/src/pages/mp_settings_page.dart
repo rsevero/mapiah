@@ -721,6 +721,9 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditNewLineCreationMethod;
       case MPSettingID.TH2Edit_NudgeFactor:
         return appLocalizations.mpSettingsSettingTH2EditNudgeFactor;
+      case MPSettingID.TH2Edit_OpenFilesWithWarningsInTextMode:
+        return appLocalizations
+            .mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode;
       case MPSettingID.TH2Edit_PointRadius:
         return appLocalizations.mpSettingsSettingTH2EditPointRadius;
       case MPSettingID.TH2Edit_SelectionTolerance:

@@ -32,6 +32,7 @@ enum MPSettingID {
   TH2Edit_LineThickness,
   TH2Edit_NewLineCreationMethod,
   TH2Edit_NudgeFactor,
+  TH2Edit_OpenFilesWithWarningsInTextMode,
   TH2Edit_PointRadius,
   TH2Edit_SelectionTolerance,
   TH2Edit_ShowDirectionTicksOnNonSelectedLines,
@@ -74,6 +75,7 @@ enum MPSettingID {
     MPSettingID.TH2Edit_LineThickness: MPSettingType.double,
     MPSettingID.TH2Edit_NewLineCreationMethod: MPSettingType.enumeration,
     MPSettingID.TH2Edit_NudgeFactor: MPSettingType.double,
+    MPSettingID.TH2Edit_OpenFilesWithWarningsInTextMode: MPSettingType.bool,
     MPSettingID.TH2Edit_PointRadius: MPSettingType.double,
     MPSettingID.TH2Edit_SelectionTolerance: MPSettingType.double,
     MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines:

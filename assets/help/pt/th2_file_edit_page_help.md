@@ -130,7 +130,7 @@ Tipos desconhecidos de ponto, linha ou área, sozinhos, continuam aceitos; opç�
 Algumas linhas não são problema para o Mapiah, mas o Therion as lê de outro modo e em geral acusa um erro nelas: um comentário que o Therion lê em outro lugar que o Mapiah, como em `point 1 2 station#x` (sem comentário para o Therion, pois um `#` dentro de uma palavra faz parte dela) ou `-text #b` (um comentário para o Therion, então `-text` fica sem valor), e um espaço não separável, ou outro espaço não ASCII, dentro de uma palavra, como em `point 1 2 station -id p1` com um espaço não separável depois de `-id` (uma só palavra para o Therion, que só conta como espaço em branco os caracteres até o espaço), e aspas duplas no nome de uma estação ou na referência a um croqui, como em `-name "c""d"`, que o Therion rejeita, e um comando ou nome de opção fora de minúsculas, como em `POINT 1 2 station`, `-Text` ou `Smooth off` dentro de uma linha, que o Therion só conhece em minúsculas, assim como os valores de opções como `-align`, `-clip` ou `smooth`, como em `-align TOP`. Elas não deixam o arquivo com problemas; o Mapiah avisa sobre elas:
 
 * **Na árvore do projeto**: a linha do arquivo mostra um indicador de aviso com o número dessas linhas. Passe o mouse sobre ele para ver as primeiras, cada uma com o que o Therion lê de outro modo. O indicador é atualizado a cada edição, desfazer e refazer.
-* **No modo texto**: essas linhas têm marcadores de aviso, desde que o modo texto abre e enquanto você edita.
+* **No modo texto**: essas linhas têm marcadores de aviso, desde que o modo texto abre e enquanto você edita. Com a configuração _Abrir arquivos com avisos no modo texto_ ativada, um arquivo com avisos já abre no modo texto.
 
 ## Modo texto
 

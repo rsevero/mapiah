@@ -27,7 +27,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
 | 11 | ~~`flutter pub upgrade --major-versions`~~ (done) | Dependencies | Maintenance | No |
 | 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
-| 13 | `.th2` files with warnings should open in text mode | `.th2` | Change of behaviour | No |
+| 13 | ~~`.th2` files with warnings should open in text mode~~ (done, as a setting) | `.th2` | Change of behaviour | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
 
@@ -220,9 +220,7 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 
 ## 13. `.th2` files with warnings should open in text mode
 
-**Decided on 2026-12-04, to do later.** Today a `.th2` file with warnings (`TH2FileWarningAux`) isn't broken: it opens as a drawing, with the warning badge in the project tree and markers in text mode. Only broken files open in text mode. The user decided that a file with warnings should open in text mode too, where the warning markers show the lines Therion reads differently.
-
-**Check first:** how broken files are sent to text mode on opening, and whether the drawing should stay reachable from there for a file with only warnings.
+**Status:** Done on 2026-12-04, as a setting. Checking showed that broken files don't open in text mode either: they open on the broken-file page, with an _Edit as text_ button. The user decided on a new setting, `TH2Edit_OpenFilesWithWarningsInTextMode` (_Open files with warnings in text mode_), disabled by default. When it's on, the tab enters text mode once per load if the file has warnings (`TH2FileEditController.enterTextModeIfOpenedWithWarnings`, called by `TH2FileEditBodyWidget` once the load completes); the drawing stays reachable by leaving text mode. Tests in `t4009_th2_open_with_warnings_in_text_mode_test.dart`.
 
 ## 14. Therion's search path for included files
 

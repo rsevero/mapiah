@@ -10,6 +10,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/th2_text_element_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_text_identity_matcher.dart';
@@ -188,6 +189,9 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
 
   @readonly
   bool _isBroken = false;
+
+  /// Whether [enterTextModeIfOpenedWithWarnings] already ran for this load.
+  bool _isOpenedWithWarningsChecked = false;
 
   /// Always replaced by a new unmodifiable list, never mutated in place.
   @readonly
@@ -2245,6 +2249,29 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
   }
 
   /// Leaves text mode, applying the buffer, as a gated operation.
+  /// Enters text mode, once per load, when the loaded file has warnings and
+  /// the TH2Edit_OpenFilesWithWarningsInTextMode setting is on, so that the
+  /// warning markers show the lines Therion reads differently. Called when
+  /// the file's tab shows it.
+  Future<void> enterTextModeIfOpenedWithWarnings() async {
+    if (_isOpenedWithWarningsChecked || !_isFileLoaded) {
+      return;
+    }
+
+    _isOpenedWithWarningsChecked = true;
+
+    if (_isBroken ||
+        _th2File.isNewFile ||
+        !mpLocator.mpSettingsController.getBoolWithDefault(
+          MPSettingID.TH2Edit_OpenFilesWithWarningsInTextMode,
+        ) ||
+        TH2FileWarningAux.warningsOf(_th2File).isEmpty) {
+      return;
+    }
+
+    await enterTextMode();
+  }
+
   Future<void> leaveTextMode() async {
     await _operationGate.run<void>(_leaveTextModeGated);
   }

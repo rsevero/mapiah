@@ -14,6 +14,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 - [Seção Editor de texto](#seção-editor-de-texto)
   - [Tamanho da fonte](#tamanho-da-fonte)
 - [Seção Edição TH2](#seção-edição-th2)
+  - [Abrir arquivos com avisos no modo texto](#abrir-arquivos-com-avisos-no-modo-texto)
   - [Ângulo preferencial](#ângulo-preferencial)
   - [Ativar borda especial para ID definido](#ativar-borda-especial-para-id-definido)
   - [Ativar borda especial para linha slope sem l-size](#ativar-borda-especial-para-linha-slope-sem-l-size)
@@ -56,6 +57,9 @@ Seleciona o idioma usado em toda a interface do aplicativo. A opção padrão se
 Controla o tamanho da fonte (em pixels) dos editores de texto usados para arquivos `.th`, `thconfig` e `.th2`, e de seus números de linha. O padrão é `13`. Os valores ficam limitados ao intervalo de `6` a `48`. A alteração tem efeito nos editores abertos assim que é aplicada.
 
 ## Seção Edição TH2
+
+### Abrir arquivos com avisos no modo texto
+Quando ativado, um arquivo TH2 com avisos (linhas que o Therion lê de forma diferente do Mapiah; veja a ajuda da edição de arquivo TH2) abre no modo texto, onde marcadores de aviso mostram essas linhas, em vez de abrir como desenho. Isso acontece uma vez a cada carregamento do arquivo: sair do modo texto mostra o desenho normalmente. O padrão é desativado (`false`).
 
 ### Ângulo preferencial
 Controla o incremento angular (em graus) usado no ajuste da rotação da imagem e nas restrições ao desenhar novas linhas. Ao rotacionar uma imagem, mantenha _Ctrl_ pressionado para ajustar o ângulo a múltiplos deste valor. Ao desenhar uma linha, mantenha _Shift_ pressionado para restringir um novo nó ou um ponto de controle arrastado a múltiplos deste valor. Defina como `0` para desativar o ajuste mesmo com a tecla modificadora pressionada.
