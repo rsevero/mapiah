@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
+import 'package:mapiah/src/auxiliary/th_command_case_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_input.dart';
@@ -295,6 +296,7 @@ class THProjectParser {
         ? (node as THConfigFileNode).configFile.parseErrors
         : (node as THDataFileNode).dataFile.parseErrors;
     parser._attachParseErrors(node, parseErrors, canonicalPath);
+    parser._warnAboutCommandCase(node, content, canonicalPath);
 
     return node;
   }
@@ -457,6 +459,7 @@ class THProjectParser {
         ? (node as THConfigFileNode).configFile.parseErrors
         : (node as THDataFileNode).dataFile.parseErrors;
     _attachParseErrors(node, parseErrors, canonicalPath);
+    _warnAboutCommandCase(node, readContent.content, canonicalPath);
 
     if (isConfigShape) {
       _buildConfigChildren(node as THConfigFileNode, canonicalPath);
@@ -1231,6 +1234,28 @@ class THProjectParser {
       filePath: filePath,
       lineNumber: lineNumber,
     );
+  }
+
+  /// Warns on [node] about each line of [content], the text of the `.th` or
+  /// configuration file at [filePath], whose command word Therion won't
+  /// know because it isn't in lowercase (see [THCommandCaseAux]).
+  void _warnAboutCommandCase(
+    THProjectNode node,
+    String content,
+    String filePath,
+  ) {
+    for (final THCommandCaseFinding finding in THCommandCaseAux.find(
+      content,
+    )) {
+      _addErrorToNode(
+        node,
+        kind: THProjectParseErrorKind.commandCase,
+        arguments: <String>[finding.command, finding.command.toLowerCase()],
+        severity: THProjectParseErrorSeverity.warning,
+        filePath: filePath,
+        lineNumber: finding.lineNumber,
+      );
+    }
   }
 
   void _addDependency(String includingFilePath, String includedFilePath) {

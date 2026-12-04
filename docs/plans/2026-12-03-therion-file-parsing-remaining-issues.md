@@ -17,8 +17,8 @@ Mapiah can tell the user about a difference without changing how it reads the li
 |---|---|---|---|---|
 | 1 | ~~A control character at the start of a line fails~~ (fixed) | `.th2` | Mapiah rejects what Therion reads | No |
 | 2 | A non-ASCII space between point coordinates breaks the file | `.th2` | Mapiah stricter in a different way | Yes |
-| 3 | ~~Commands with the wrong number of arguments get no error~~ (`input`, `source`, `import` warned about) | `.th`, config | Mapiah silent where Therion fails | Yes |
-| 4 | Command words are read case-insensitively | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
+| 3 | Commands with the wrong number of arguments get no error (partly done: see its **Left**) | `.th`, config | Mapiah silent where Therion fails | Yes |
+| 4 | Command words are read case-insensitively (`.th` and config done) | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
 | 5 | ~~Map items keep their trailing comment~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 6 | ~~Lines inside blocks aren't joined at a trailing `\`~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 7 | Absolute `input` paths in included files | `.th`, config | Mapiah accepts what Therion breaks | Yes |
@@ -76,7 +76,7 @@ Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe 
 
 ## 3. Commands with the wrong number of arguments get no error
 
-**Status:** Done for the commands that name files, as a warning (decided on 2026-12-04): `THProjectParser` adds a `THProjectParseErrorKind.wrongArgumentCount` warning for an `input` or `import` line of a `.th` file, or an `input` or `source` line of a configuration file, kept as an unknown command (`THDataGeneral`, `THConfigSetting`), and for an `import` whose first word after the file name isn't an option. Counts from Therion: `input` exactly one (`thinput.cxx`), `source` none (a block) or one (`thconfig.cxx`), `import` one, then options (`thimport::get_cmd_nargs`). Tests in `t3850_th_project_parser_test.dart` and `t3851`. Missing arguments of `survey`, `map` and `scrap` (an id) and of `equate` and `join` (at least two) get a `THProjectParseErrorKind.missingArguments` warning since 2026-12-04, tests in `t3850` and `t3851`.
+**Status:** Partly done, as warnings (decided on 2026-12-04); what is left is under **Left** below. Commands that name files: `THProjectParser` adds a `THProjectParseErrorKind.wrongArgumentCount` warning for an `input` or `import` line of a `.th` file, or an `input` or `source` line of a configuration file, kept as an unknown command (`THDataGeneral`, `THConfigSetting`), and for an `import` whose first word after the file name isn't an option. Counts from Therion: `input` exactly one (`thinput.cxx`), `source` none (a block) or one (`thconfig.cxx`), `import` one, then options (`thimport::get_cmd_nargs`). Tests in `t3850_th_project_parser_test.dart` and `t3851`. Missing arguments of `survey`, `map` and `scrap` (an id) and of `equate` and `join` (at least two) get a `THProjectParseErrorKind.missingArguments` warning since 2026-12-04, tests in `t3850` and `t3851`.
 
 Extra arguments of `survey`, `map` and `scrap` (after the id) and of `surface` and `centreline` (any) get a `THProjectParseErrorKind.extraArguments` warning since 2026-12-04, checking only the words before the first option; tests in `t3850` and `t3851`. `join` accepts more items, so it isn't checked.
 
@@ -95,6 +95,10 @@ An `endsurvey` with more than an id gets the same warning; Mapiah keeps such a l
 **Tests:** In `t3820_th_data_parser_test.dart` and `t3800_th_config_parser_test.dart`: `input a b` and `input` give the new diagnostic on their line; `input "a b"` doesn't. In `t3850_th_project_parser_test.dart`: the diagnostic reaches the project errors.
 
 ## 4. Command words are read case-insensitively
+
+**Status:** Partly done, as a warning (decided on 2026-12-04). Therion matches every command word and option name case-sensitively (`thmatch_token`); only coordinate system names are matched without regard to case (`thcasematch_token` in `thcs.cxx`). `THCommandCaseAux` finds the `.th` and configuration lines whose command word is one Mapiah matches in any case but isn't in lowercase, and `THProjectParser` adds a `THProjectParseErrorKind.commandCase` warning for each. Lines inside `map`, `scrap`, `layout` and `comment` blocks aren't checked, other than the closing line. Tests in `t4007_th_command_case_aux_test.dart`, `t3850` and `t3851`.
+
+**Left:** `.th2` command words and option names (`TH2Grammar.stringIgnoreCase()`, `optionName()`), as a `TH2FileWarning`; option names in `.th` and configuration files.
 
 **Where:** `GrammarUtils.stringIgnoreCase()` and `GrammarUtils.commandRegExp()` (`caseSensitive: false`), used by the `.th` and configuration grammars and line scanners; `TH2Grammar.stringIgnoreCase()` and `optionName()` in `.th2` files.
 

@@ -5542,6 +5542,12 @@ abstract class AppLocalizations {
   /// **'Failed to save {path} as {destination}: {error}'**
   String thProjectSaveAsFailed(Object path, Object destination, Object error);
 
+  /// Project tree warning on a .th or configuration file line whose command word is not in lowercase, as "INPUT cave.th". Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion knows commands only in lowercase, so it doesn\'t know \"{command}\" and stops with an error on this line. Mapiah reads it as \"{lowercase}\".'**
+  String thProjectParseCommandCase(String command, String lowercase);
+
   /// Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage
   ///
   /// In en, this message translates to:

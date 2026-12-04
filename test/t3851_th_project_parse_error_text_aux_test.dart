@@ -27,6 +27,12 @@ void main() {
   group('THProjectParseErrorTextAux.userMessage', () {
     final Map<THProjectParseError, String>
     portuguese = <THProjectParseError, String>{
+      errorOf(THProjectParseErrorKind.commandCase, <String>[
+        'INPUT',
+        'input',
+      ]): 'O Therion só conhece os comandos em minúsculas, então não '
+          'conhece "INPUT" e para com um erro nesta linha. O Mapiah o lê '
+          'como "input".',
       errorOf(THProjectParseErrorKind.cycleDetected, <String>['cave.th']):
           'Ciclo detectado: "cave.th" já está carregado.',
       errorOf(THProjectParseErrorKind.extraArguments, <String>[

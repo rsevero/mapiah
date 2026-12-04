@@ -946,6 +946,7 @@
   "thProjectReloadFailed": "Falha ao recarregar o projeto: {error}",
   "thProjectSaveFailed": "Falha ao salvar {path}: {error}",
   "thProjectSaveAsFailed": "Falha ao salvar {path} como {destination}: {error}",
+  "thProjectParseCommandCase": "O Therion só conhece os comandos em minúsculas, então não conhece \"{command}\" e para com um erro nesta linha. O Mapiah o lê como \"{lowercase}\".",
   "thProjectParseCycleDetected": "Ciclo detectado: \"{fileName}\" já está carregado.",
   "thProjectParseExtraArguments": "\"{argument}\" é um argumento a mais para \"{command}\", então o Therion para com um erro nesta linha, lendo-o como uma opção desconhecida.",
   "thProjectParseFileNotFound": "Arquivo não encontrado: {path}",

@@ -3009,6 +3009,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String thProjectParseCommandCase(String command, String lowercase) {
+    return 'O Therion só conhece os comandos em minúsculas, então não conhece \"$command\" e para com um erro nesta linha. O Mapiah o lê como \"$lowercase\".';
+  }
+
+  @override
   String thProjectParseCycleDetected(String fileName) {
     return 'Ciclo detectado: \"$fileName\" já está carregado.';
   }

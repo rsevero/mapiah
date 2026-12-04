@@ -11,6 +11,7 @@ enum THProjectParseErrorSeverity { warning, error }
 /// What a [THProjectParseError] found by Mapiah's parser is about, so its
 /// text can be shown in the app's language. Its [THProjectParseError.arguments]:
 ///
+/// - [commandCase]: the command word, as written, and in lowercase.
 /// - [cycleDetected]: the file's name.
 /// - [extraArguments]: the command, as written, and its first extra
 ///   argument, as written.
@@ -24,6 +25,7 @@ enum THProjectParseErrorSeverity { warning, error }
 ///   English.
 /// - [wrongArgumentCount]: the command, as written.
 enum THProjectParseErrorKind {
+  commandCase,
   cycleDetected,
   extraArguments,
   fileNotFound,

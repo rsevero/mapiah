@@ -4637,6 +4637,19 @@
       "error": {}
     }
   },
+  "thProjectParseCommandCase": "Therion knows commands only in lowercase, so it doesn't know \"{command}\" and stops with an error on this line. Mapiah reads it as \"{lowercase}\".",
+  "@thProjectParseCommandCase": {
+    "description": "Project tree warning on a .th or configuration file line whose command word is not in lowercase, as \"INPUT cave.th\". Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "lowercase": {
+        "type": "String"
+      }
+    }
+  },
   "thProjectParseCycleDetected": "Cycle detected: \"{fileName}\" is already loaded.",
   "@thProjectParseCycleDetected": {
     "description": "Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage",

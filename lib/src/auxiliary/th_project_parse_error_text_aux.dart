@@ -31,6 +31,8 @@ class THProjectParseErrorTextAux {
         (index < arguments.length) ? arguments[index] : '';
 
     return switch (kind) {
+      THProjectParseErrorKind.commandCase =>
+        appLocalizations.thProjectParseCommandCase(argument(0), argument(1)),
       THProjectParseErrorKind.cycleDetected =>
         appLocalizations.thProjectParseCycleDetected(argument(0)),
       THProjectParseErrorKind.extraArguments =>

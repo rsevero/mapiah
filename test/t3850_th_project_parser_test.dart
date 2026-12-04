@@ -773,6 +773,79 @@ void main() {
       );
     });
 
+    // Therion matches command words with thmatch_token, which is
+    // case-sensitive; Mapiah reads them in any case.
+    test('warns about command words not in lowercase', () async {
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_command_case_',
+      );
+      addTearDown(() => tempDirectory.delete(recursive: true));
+
+      final String configPath = p.join(tempDirectory.path, 'thconfig');
+      final String dataPath = p.join(tempDirectory.path, 'data.th');
+
+      File(configPath).writeAsStringSync(
+        'SOURCE data.th\n'
+        'source\n'
+        '  Survey inline\n'
+        '  endsurvey\n'
+        'endsource\n'
+        'layout l\n'
+        '  Maps on\n'
+        'ENDLAYOUT\n'
+        '# INPUT x\n'
+        'Unknown x\n',
+      );
+      File(dataPath).writeAsStringSync(
+        'survey s\n'
+        '  Map m\n'
+        '    Scrap_1\n'
+        '  EndMap\n'
+        '  comment\n'
+        '    INPUT x\n'
+        '  endcomment\n'
+        '  Centre\\\n'
+        'line\n'
+        '  endcentreline\n'
+        'endsurvey\n',
+      );
+
+      final THProjectLoadResult result = THProjectParser.loadProject(
+        configPath,
+      );
+
+      final List<THProjectParseError> warnings = result.projectErrors
+          .where(
+            (THProjectParseError error) =>
+                error.kind == THProjectParseErrorKind.commandCase,
+          )
+          .toList();
+
+      expect(
+        warnings.map(
+          (THProjectParseError error) =>
+              '${p.basename(error.filePath)}:${error.lineNumber}:'
+              '${error.arguments.join(',')}',
+        ),
+        unorderedEquals(<String>[
+          'thconfig:1:SOURCE,source',
+          'thconfig:3:Survey,survey',
+          'thconfig:8:ENDLAYOUT,endlayout',
+          'data.th:2:Map,map',
+          'data.th:4:EndMap,endmap',
+          'data.th:8:Centreline,centreline',
+        ]),
+      );
+      expect(
+        warnings.every(
+          (THProjectParseError error) =>
+              (error.severity == THProjectParseErrorSeverity.warning) &&
+              error.message.contains('lowercase'),
+        ),
+        isTrue,
+      );
+    });
+
     // Therion's thinput::read_line strips trailing bytes below 33 compared
     // as signed char, so where char is signed (x86-64 Linux, Windows, macOS)
     // it drops any non-ASCII character ending a line, and where it isn't
