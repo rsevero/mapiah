@@ -3354,6 +3354,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.';
 
   @override
+  String get th2FileWarningValueCase =>
+      'Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.';
+
+  @override
   String get th2FileWarningQuoteInName =>
       'Therion doesn\'t accept a double quote in a station name or scrap reference.';
 

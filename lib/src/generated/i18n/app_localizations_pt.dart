@@ -3389,6 +3389,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.';
 
   @override
+  String get th2FileWarningValueCase =>
+      'O Therion só conhece em minúsculas os valores de opções como -align, -clip ou smooth, então rejeita um desta linha, que o Mapiah lê de qualquer forma.';
+
+  @override
   String get th2FileWarningQuoteInName =>
       'O Therion não aceita aspas duplas no nome de uma estação ou na referência a um croqui.';
 

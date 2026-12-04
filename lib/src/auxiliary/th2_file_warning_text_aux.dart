@@ -17,6 +17,7 @@ class TH2FileWarningTextAux {
       TH2FileWarningKind.nameCase => appLocalizations.th2FileWarningNameCase,
       TH2FileWarningKind.nonAsciiSpace =>
         appLocalizations.th2FileWarningNonAsciiSpace,
+      TH2FileWarningKind.valueCase => appLocalizations.th2FileWarningValueCase,
       TH2FileWarningKind.quoteInName =>
         appLocalizations.th2FileWarningQuoteInName,
     };

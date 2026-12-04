@@ -5930,6 +5930,12 @@ abstract class AppLocalizations {
   /// **'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.'**
   String get th2FileWarningNonAsciiSpace;
 
+  /// Warning on a .th2 line whose multiple-choice option value is not in lowercase, as in '-align TOP' or 'smooth OFF'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.'**
+  String get th2FileWarningValueCase;
+
   /// Warning on a .th2 point whose -name, -station or -scrap value holds a double quote, as in '-name "c""d"'. Used on: TH2FileWarningTextAux.userMessage
   ///
   /// In en, this message translates to:

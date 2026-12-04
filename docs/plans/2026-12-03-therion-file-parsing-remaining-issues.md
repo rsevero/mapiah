@@ -101,7 +101,9 @@ An `endsurvey` with more than an id gets the same warning; Mapiah keeps such a l
 
 `.th2` command words and option names, including line options written on their own lines inside a `line` block, get a `TH2FileWarningKind.nameCase` warning since 2026-12-04 (`TH2FileWarningAux`); tests in `t4003_th2_file_warning_aux_test.dart`. In text mode, the marker of a line option written on its own line goes on the first line its point owns (`TH2TextLineMap.firstOwnLineOf`), since the line map doesn't tell which of a point's lines is the option's.
 
-**Left:** option values Mapiah reads in any case but Therion only in lowercase (`on`/`off`, `top`, `plan`, units, ...); option names in `.th` and configuration files.
+The values of the multiple-choice options (`-align`, `-clip`, `smooth`, ...; 17 options) get a `TH2FileWarningKind.valueCase` warning since 2026-12-04; tests in `t4003`.
+
+**Left:** other values Mapiah reads in any case but Therion only in lowercase (`-projection plan`, units, `-scrap` and `-walls` keywords not in the list, ...); option names in `.th` and configuration files.
 
 **Bug found, fixed on 2026-12-04:** `TH2FileParser._injectMultipleChoiceCommandOption()` and `_injectMultipleChoiceWithPointChoiceCommandOption()` now lowercase the value before building the option; test in `t4008_th2_option_value_case_test.dart`. It was: `-align TOP` in a `.th2` file makes Mapiah fail to read the file: the grammar accepts the value in any case, but `THAlignCommandOption._setChoiceFromString` looks it up with `EnumByName.byName`, which throws on `TOP`. Other multiple-choice options may do the same. Fix it with a failing test first.
 

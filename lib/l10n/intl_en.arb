@@ -5101,6 +5101,8 @@
   "@th2FileWarningNameCase": {"description": "Warning on a .th2 line whose command word or option name is not in lowercase, as in 'POINT 1 2 station' or '-Text'. Used on: TH2FileWarningTextAux.userMessage"},
   "th2FileWarningNonAsciiSpace": "Therion doesn't count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line's words differently.",
   "@th2FileWarningNonAsciiSpace": {"description": "Warning on a .th2 line with a non-ASCII space, like a non-breaking space, inside a word outside quotes and brackets, as in 'point<NBSP>1 2 station'. Used on: TH2FileWarningTextAux.userMessage"},
+  "th2FileWarningValueCase": "Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.",
+  "@th2FileWarningValueCase": {"description": "Warning on a .th2 line whose multiple-choice option value is not in lowercase, as in '-align TOP' or 'smooth OFF'. Used on: TH2FileWarningTextAux.userMessage"},
   "th2FileWarningQuoteInName": "Therion doesn't accept a double quote in a station name or scrap reference.",
   "@th2FileWarningQuoteInName": {"description": "Warning on a .th2 point whose -name, -station or -scrap value holds a double quote, as in '-name \"c\"\"d\"'. Used on: TH2FileWarningTextAux.userMessage"},
   "@th2FileWarningCommentStart": {"description": "Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage"},

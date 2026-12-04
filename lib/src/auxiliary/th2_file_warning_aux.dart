@@ -27,6 +27,11 @@ enum TH2FileWarningKind {
   /// unknown command `point<NBSP>1` in `point<NBSP>1 2 station`.
   nonAsciiSpace,
 
+  /// The value of a multiple-choice option isn't in lowercase, as
+  /// `-align TOP` or `smooth OFF`: Therion matches it case-sensitively
+  /// (`thmatch_token`), so it rejects it, while Mapiah reads it in any case.
+  valueCase,
+
   /// A station name (`-name`, `-station`) or scrap reference (`-scrap`)
   /// holds a double quote, which Therion rejects in a name. Mapiah keeps it,
   /// so the warning stays after Mapiah writes the line anew.
@@ -162,6 +167,16 @@ class TH2FileWarningAux {
       );
     }
 
+    if (_hasChoiceValueNotInLowercase(line)) {
+      warnings.add(
+        TH2FileWarning(
+          kind: TH2FileWarningKind.valueCase,
+          mpID: element.mpID,
+          sourceLine: line,
+        ),
+      );
+    }
+
     // A line segment's options written on their own lines, as `smooth off`,
     // keep those lines in the options.
     if (element is THHasOptionsMixin) {
@@ -172,10 +187,24 @@ class TH2FileWarningAux {
 
         final String optionLine = therionLine(option.originalLineInTH2File);
 
-        if ((optionLine != line) && _hasNameNotInLowercase(optionLine)) {
+        if (optionLine == line) {
+          continue;
+        }
+
+        if (_hasNameNotInLowercase(optionLine)) {
           warnings.add(
             TH2FileWarning(
               kind: TH2FileWarningKind.nameCase,
+              mpID: element.mpID,
+              sourceLine: optionLine,
+            ),
+          );
+        }
+
+        if (_hasChoiceValueNotInLowercase(optionLine)) {
+          warnings.add(
+            TH2FileWarning(
+              kind: TH2FileWarningKind.valueCase,
               mpID: element.mpID,
               sourceLine: optionLine,
             ),
@@ -390,6 +419,64 @@ class TH2FileWarningAux {
 
       return (name != lowercaseName) && _optionNames.contains(lowercaseName);
     });
+  }
+
+  /// The multiple-choice options, whose values are keywords Mapiah reads in
+  /// any case (`TH2FileParser._injectMultipleChoiceCommandOption()` and
+  /// `_injectMultipleChoiceWithPointChoiceCommandOption()`).
+  static const Set<String> _choiceOptionNames = <String>{
+    'adjust',
+    'align',
+    'anchors',
+    'border',
+    'clip',
+    'close',
+    'direction',
+    'flip',
+    'gradient',
+    'head',
+    'outline',
+    'place',
+    'rebelays',
+    'reverse',
+    'smooth',
+    'visibility',
+    'walls',
+  };
+
+  /// Whether the value of a multiple-choice option of [line], written after
+  /// `-<name>` or, for a line option on its own line, after its name, isn't
+  /// in lowercase.
+  static bool _hasChoiceValueNotInLowercase(String line) {
+    if (_isTherionCommentLine(line)) {
+      return false;
+    }
+
+    final ({String command, List<String> arguments, String? comment}) words =
+        therionWords(line);
+
+    bool isNotInLowercase(String value) =>
+        !value.startsWith(mpDoubleQuote) &&
+        !value.startsWith('[') &&
+        (value != value.toLowerCase());
+
+    if (_choiceOptionNames.contains(words.command.toLowerCase()) &&
+        words.arguments.isNotEmpty &&
+        isNotInLowercase(words.arguments.first)) {
+      return true;
+    }
+
+    for (int index = 0; index < words.arguments.length - 1; index++) {
+      final String word = words.arguments[index];
+
+      if (word.startsWith('-') &&
+          _choiceOptionNames.contains(word.substring(1).toLowerCase()) &&
+          isNotInLowercase(words.arguments[index + 1])) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   /// Whether a word of [line] outside quotes and brackets, as Therion splits

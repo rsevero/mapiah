@@ -1009,6 +1009,7 @@
   "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
   "th2FileWarningNameCase": "O Therion só conhece comandos e nomes de opções em minúsculas, então não conhece um desta linha, que o Mapiah lê de qualquer forma.",
   "th2FileWarningNonAsciiSpace": "O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.",
+  "th2FileWarningValueCase": "O Therion só conhece em minúsculas os valores de opções como -align, -clip ou smooth, então rejeita um desta linha, que o Mapiah lê de qualquer forma.",
   "th2FileWarningQuoteInName": "O Therion não aceita aspas duplas no nome de uma estação ou na referência a um croqui.",
   "th2FileWarningCommentStart": "O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.",
   "th2ElementTreeMoreProblems": "{count, plural, one {…e mais 1} other {…e mais {count}}}",

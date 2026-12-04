@@ -133,6 +133,61 @@ void main() {
 
   // Therion matches command words and option names with thmatch_token,
   // which is case-sensitive; Mapiah reads them in any case.
+  // Therion matches the values of multiple-choice options with
+  // thmatch_token too; Mapiah reads them in any case.
+  group('value case', () {
+    test('a choice value not in lowercase is warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  point 1 2 label -text "a" -align TOP\n',
+      );
+
+      expect(warnings, hasLength(1));
+      expect(warnings.single.kind, TH2FileWarningKind.valueCase);
+    });
+
+    test('a line option value on its own line is warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  line wall -close ON\n'
+        '    1 1\n'
+        '    smooth OFF\n'
+        '    2 2\n'
+        '  endline\n',
+      );
+
+      expect(
+        warnings.map((TH2FileWarning warning) => warning.sourceLine),
+        unorderedEquals(<String>['line wall -close ON', 'smooth OFF']),
+      );
+      expect(
+        warnings.every(
+          (TH2FileWarning warning) =>
+              warning.kind == TH2FileWarningKind.valueCase,
+        ),
+        isTrue,
+      );
+    });
+
+    test('lowercase values and other options are no warning', () async {
+      expect(
+        await warningsOf(
+          '  point 1 2 label -text "TOP" -align top -id P1\n'
+          '  point 3 4 station -name A1 -visibility off\n',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('has a localized message', () {
+      expect(
+        TH2FileWarningTextAux.userMessage(
+          TH2FileWarningKind.valueCase,
+          AppLocalizationsEn(),
+        ),
+        AppLocalizationsEn().th2FileWarningValueCase,
+      );
+    });
+  });
+
   group('name case', () {
     test('a command word not in lowercase is warned about', () async {
       final List<TH2FileWarning> warnings = await warningsOf(
