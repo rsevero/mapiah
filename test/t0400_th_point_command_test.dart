@@ -287,6 +287,26 @@ endscrap
         expect(asFile, success['asFile']);
       });
     }
+
+    test('a double quote in a value is written doubled', () async {
+      mpLocator.mpGeneralController.reset();
+
+      final (TH2File file, bool isSuccessful, _) = await TH2FileParser().parse(
+        '/tmp/t0400_attr_quote.th2',
+        contents:
+            'encoding UTF-8\n'
+            'scrap s1\n'
+            '  point 1 2 label -attr k "c""d"\n'
+            'endscrap\n',
+      );
+
+      expect(isSuccessful, isTrue);
+
+      final THPoint point = file.getPoints().single;
+
+      expect(point.getAttrOptionValue('k'), 'c"d');
+      expect(point.optionsAsString(), '-attr k "c""d"');
+    });
   });
 
   group('point -clip', () {

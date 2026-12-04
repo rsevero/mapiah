@@ -117,7 +117,10 @@ mixin THHasOptionsMixin on THElement, MPTH2FileReferenceMixin {
 
     for (THAttrCommandOption attrOption in _attrOptionsMap.values) {
       final String name = attrOption.name.content;
-      final String value = attrOption.value.content;
+      final String value = attrOption.value.content.replaceAll(
+        mpDoubleQuote,
+        mpDoubleQuotePair,
+      );
 
       optionsList.add("-attr $name \"$value\"");
     }

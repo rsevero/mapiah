@@ -150,6 +150,9 @@ Items 1, 2 and 4 are clear from the code. They need only a reproducing test.
 
 - Fixed: lines are scanned with Therion's whitespace at their end. A trailing control character, like a DOS end-of-file character, no longer makes a line fail to parse, a line holding only such characters is empty, and a `\` before them continues the line, in the parser and the text editor's highlighting. Left as it is: a control character other than a form feed at the start of a line still fails, where Therion's `thsplit_word` skips it. Therion's `read_line` keeps a line's leading whitespace, which lines in `comment ... endcomment` blocks need, so the fix belongs in the grammar's trims.
 
+- Fixed: an `-attr` value holding a double quote is written with it doubled when its element's line is written anew. Before, `-attr k "c""d"`, read right as `c"d`, was written as `"c"d"`.
+- Not needed: the decision on `""` above. The parser already reads `""` in a quoted value as `"`, as Therion does, for `-text`, `-title`, `-attr`, `-copyright` and `-sketch`, and writes it back doubled. The grammar's `quotedString()` comment, which said otherwise, now says so.
+
 **Fix idea:** As for issues 4 to 6: compare each rule with Therion's code, write the failing test first, and fix one rule per commit, reusing the `GrammarUtils` helpers where the `.th2` grammar can.
 
 **Tests:** `.th2` parser tests for each rule above, and round trips through the `.th2` writer for the lines whose parsing changes.

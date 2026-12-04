@@ -60,8 +60,9 @@ class TH2Grammar extends GrammarDefinition {
 
   /// Quoted string
   ///
-  /// No convertion of two double quotes in one being done, i.e., the user will
-  /// see each double quote (") being represented by a pair of double quotes ("").
+  /// Each pair of double quotes ("") inside it is kept as it is here; the
+  /// parser reads it as one double quote, as Therion does, where it takes the
+  /// value (see `TH2FileParser._parseTHString()`).
   ///
   /// As in Therion, a quoted string left open runs to the end of the line.
   Parser quotedString() =>
