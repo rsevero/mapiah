@@ -133,7 +133,7 @@ void main() {
     'a compiler diagnostic on a THConfigFileNode with no static parse '
     'errors still shows the dot',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+      final THProjectFileNode root = loadFixture('two-level/thconfig').rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 

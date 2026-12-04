@@ -389,24 +389,11 @@ class THProjectParser {
     final int errorLineNumber = includeSite?.lineNumber ?? 0;
 
     if (!File(absolutePath).existsSync()) {
-      final THMissingFileNode missingNode = _createMissingFileNode(
+      return _loadMissingFileNode(
         absolutePath: absolutePath,
-        canonicalPath: canonicalPath,
         requestedPath: displayPath,
-        sourceFilePath: errorFilePath,
-        lineNumber: errorLineNumber,
+        includeSite: includeSite,
       );
-
-      _addErrorToNode(
-        missingNode,
-        kind: THProjectParseErrorKind.fileNotFound,
-        arguments: <String>[displayPath],
-        severity: THProjectParseErrorSeverity.error,
-        filePath: errorFilePath,
-        lineNumber: errorLineNumber,
-      );
-
-      return missingNode;
     }
 
     final THProjectContentOverride? override = _contentOverrides[canonicalPath];
@@ -549,6 +536,41 @@ class THProjectParser {
       encoding: dataFile.encoding,
       isLoaded: true,
     );
+  }
+
+  /// The node of [absolutePath], a file that does not exist, named as
+  /// [requestedPath] at [includeSite]. Its "file not found" error belongs to
+  /// the file holding the `source` or `input` line, where it can be
+  /// fixed, so it goes on that file's node; only a missing project root,
+  /// which has no such file, carries its own error.
+  THMissingFileNode _loadMissingFileNode({
+    required String absolutePath,
+    required String requestedPath,
+    required _THIncludeSite? includeSite,
+  }) {
+    final String canonicalPath = THProjectPathResolver.canonicalize(absolutePath);
+    final String errorFilePath = includeSite?.filePath ?? canonicalPath;
+    final int errorLineNumber = includeSite?.lineNumber ?? 0;
+    final THMissingFileNode missingNode = _createMissingFileNode(
+      absolutePath: absolutePath,
+      canonicalPath: canonicalPath,
+      requestedPath: requestedPath,
+      sourceFilePath: errorFilePath,
+      lineNumber: errorLineNumber,
+    );
+    final THProjectNode errorNode =
+        (includeSite == null) ? missingNode : (_visited[errorFilePath] ?? missingNode);
+
+    _addErrorToNode(
+      errorNode,
+      kind: THProjectParseErrorKind.fileNotFound,
+      arguments: <String>[requestedPath],
+      severity: THProjectParseErrorSeverity.error,
+      filePath: errorFilePath,
+      lineNumber: errorLineNumber,
+    );
+
+    return missingNode;
   }
 
   THMissingFileNode _createMissingFileNode({
@@ -848,11 +870,20 @@ class THProjectParser {
       );
       final THProjectFileNode? reusedTH2Node = _reuseCache[th2CanonicalPath];
 
-      childNode = reusedTH2Node ??
-          _createTH2FileNode(
-            resolvedPath: resolvedPath,
-            includeSite: includeSite,
-          );
+      if (reusedTH2Node != null) {
+        childNode = reusedTH2Node;
+      } else if (File(resolvedPath).existsSync()) {
+        childNode = _createTH2FileNode(
+          resolvedPath: resolvedPath,
+          includeSite: includeSite,
+        );
+      } else {
+        childNode = _loadMissingFileNode(
+          absolutePath: p.absolute(resolvedPath),
+          requestedPath: input.rawPath,
+          includeSite: includeSite,
+        );
+      }
     } else {
       childNode = _loadFileNode(
         resolvedPath,
@@ -884,7 +915,7 @@ class THProjectParser {
       absolutePath: canonicalPath,
       relativePathToProjectRoot: _relativePathToProjectRoot(resolvedPath),
       encoding: mpDefaultEncoding,
-      isLoaded: File(resolvedPath).existsSync(),
+      isLoaded: true,
     );
   }
 

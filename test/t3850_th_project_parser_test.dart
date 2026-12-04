@@ -139,7 +139,7 @@ void main() {
 
       expect(missingNode.requestedPath, 'missing.th');
       expect(missingNode.lineNumber, 2);
-      expect(missingNode.hasErrors, isTrue);
+      expect(missingNode.hasErrors, isFalse);
 
       final THProjectParseError missingError = result.projectErrors.singleWhere(
         (THProjectParseError error) =>
@@ -147,12 +147,61 @@ void main() {
       );
       expect(missingError.filePath, canonicalPath(thconfigPath));
       expect(missingError.lineNumber, 2);
+      expect(result.rootNode.parseErrors, contains(missingError));
 
       expect(
         result.rootNode.children.whereType<THDataFileNode>(),
         hasLength(1),
       );
     });
+
+    test(
+      'reports a missing .th2 input on the file naming it, not on the .th2',
+      () async {
+        final Directory tempDirectory = await Directory.systemTemp.createTemp(
+          'mapiah_missing_th2_',
+        );
+        addTearDown(() => tempDirectory.delete(recursive: true));
+
+        final String dataPath = p.join(tempDirectory.path, 'cave.th');
+        final String th2Path = p.join(tempDirectory.path, 'present.th2');
+
+        File(dataPath).writeAsStringSync(
+          'survey cave\n'
+          '  input "present.th2"\n'
+          '  input "absent.th2"\n'
+          'endsurvey\n',
+        );
+        File(th2Path).writeAsStringSync('encoding utf-8\n');
+
+        final THProjectLoadResult result = THProjectParser.loadProject(
+          dataPath,
+        );
+
+        expect(
+          nodesOfType<TH2FileNode>(result.rootNode).map(
+            (TH2FileNode node) => node.label,
+          ),
+          <String>['present.th2'],
+        );
+
+        final THMissingFileNode missingNode = nodesOfType<THMissingFileNode>(
+          result.rootNode,
+        ).single;
+        expect(missingNode.requestedPath, 'absent.th2');
+        expect(missingNode.hasErrors, isFalse);
+
+        final THProjectParseError missingError = result.projectErrors
+            .singleWhere(
+              (THProjectParseError error) =>
+                  error.kind == THProjectParseErrorKind.fileNotFound,
+            );
+        expect(missingError.filePath, canonicalPath(dataPath));
+        expect(missingError.lineNumber, 3);
+        expect(missingError.arguments, <String>['absent.th2']);
+        expect(result.rootNode.parseErrors, contains(missingError));
+      },
+    );
 
     test('detects a circular include without infinite recursion', () {
       final THProjectLoadResult result = THProjectParser.loadProject(
