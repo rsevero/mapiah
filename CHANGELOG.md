@@ -2,7 +2,15 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.0.4 - not yet released
+## 1.0.4 - 2026-12-04 - The [Mojibake](https://en.wikipedia.org/wiki/Mojibake) release
+* Highlights:
+  * Projects load more completely: files named by an `input` line ending in spaces and `.th` or configuration files with bytes not valid in their encoding no longer go missing or stop the project from loading (#49). Configuration files' multi-line `source ... endsource` blocks now show in the project tree. `.th` and configuration files are now read as Therion reads them: words, quotes, brackets, comments, whitespace and line continuations.
+  * The project tree tells you more about problems: hovering a file's error dot lists its errors and warnings line by line, a missing file is reported on the line that names it, clicking a missing file says which file names it, and the messages are in the app's language.
+  * Mapiah warns about `.th2` lines it accepts but Therion reads differently, such as a `#` that isn't a comment for Therion or a non-breaking space inside a word. The warnings show as a badge in the project tree and as markers in text mode.
+  * _Save as_ now changes only the path in `source`, `input` and `import` lines, keeping their indentation, comments and options, quotes paths with spaces, updates paths inside `source ... endsource` blocks and writes paths with `/` on Windows.
+  * Hovering a line's dot or number in the text editor's gutter now shows its error and warning messages, which were never shown before.
+  * The TH2 file view can now be panned by dragging with the middle mouse button (#50).
+  * The macOS app now has its icon and keeps a valid signature, and the macOS and Windows icons look sharp at every size.
 * Changes:
   * Hovering the error dot of a file in the project tree now lists its errors and warnings, by line, each with its line and message in the app's language, as in "Line 6: File not found: JD001-xs-6.th2", after their count. Past the first five, it tells how many more there are. Before, it showed only their count. The home help (EN/PT) describes it. Added tests to `t3915_th_project_tree_node_widget_compiler_error_dot_test.dart`.
   * Clicking a missing file in the project tree now shows, in the drawing area, that it doesn't exist and on which line of which file it is named, as in "JD001-xs-6.th2 doesn't exist. JD001.th names it on line 6.". For a missing project root, it only tells that it doesn't exist. Selecting another row or a file tab shows the drawing area's tabs again. Before, clicking a missing file did nothing. The home help (EN/PT) describes it. Added `t4004_th_missing_file_view_widget_test.dart` and a test to `t3908_th_project_tree_node_widget_open_tab_test.dart`.
