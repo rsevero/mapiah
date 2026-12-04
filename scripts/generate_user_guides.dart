@@ -64,7 +64,18 @@ Future<void> main() async {
 
   final String version = versionMatch.group(1)!;
 
-  final String browser = Platform.environment['CHROME_BIN'] ?? 'google-chrome';
+  final String? browser = resolveGuideBrowser(
+    Platform.environment,
+    isExecutableOnPath,
+  );
+
+  if (browser == null) {
+    throw StateError(
+      'No Chrome or Chromium executable found (tried '
+      '${guideBrowserCandidates.join(', ')}). '
+      'Set CHROME_BIN to the browser executable.',
+    );
+  }
 
   final Directory temporary = await Directory.systemTemp.createTemp('mapiah-guide-');
 
@@ -114,6 +125,59 @@ Future<void> main() async {
   } finally {
     await temporary.delete(recursive: true);
   }
+}
+
+/// Browser executables tried, in order, when CHROME_BIN isn't set.
+const List<String> guideBrowserCandidates = <String>[
+  'google-chrome',
+  'google-chrome-stable',
+  'chromium',
+  'chromium-browser',
+];
+
+/// Returns the browser that prints the guides: CHROME_BIN when set,
+/// otherwise the first of [guideBrowserCandidates] that [isOnPath] finds,
+/// or null when none is found.
+String? resolveGuideBrowser(
+  Map<String, String> environment,
+  bool Function(String name) isOnPath,
+) {
+  final String? configured = environment['CHROME_BIN'];
+
+  if ((configured != null) && configured.isNotEmpty) {
+    return configured;
+  }
+
+  for (final String candidate in guideBrowserCandidates) {
+    if (isOnPath(candidate)) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+/// Whether an executable named [name] is in one of the PATH directories.
+bool isExecutableOnPath(String name) {
+  final String path = Platform.environment['PATH'] ?? '';
+  final String separator = Platform.isWindows ? ';' : ':';
+  final List<String> extensions =
+      Platform.isWindows ? <String>['.exe', '.bat', '.cmd'] : <String>[''];
+
+  for (final String directory in path.split(separator)) {
+    if (directory.isEmpty) {
+      continue;
+    }
+
+    for (final String extension in extensions) {
+      if (File('$directory${Platform.pathSeparator}$name$extension')
+          .existsSync()) {
+        return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 /// Converts all Markdown help assets in one language into a printable guide.
