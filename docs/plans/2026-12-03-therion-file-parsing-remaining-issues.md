@@ -1,0 +1,145 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Therion File Parsing: Remaining Issues
+
+**Date:** 2026-12-03
+**Status:** Open. These are the differences from Therion left after the work in [Therion File Parsing: Open Issues](2026-12-03-therion-file-parsing-open-issues.md), which are all fixed or warned about now. Each entry describes the code at `45f6e494`. Recheck the code it names before fixing it.
+
+Therion's behaviour cited below is from its source at `~/devel/therion-rsevero` (`3158dbaf`), mostly `src/therion-core/thinput.cxx` (`read_line`, `open_file`) and `thparse.cxx` (`thsplit_word`, `thsplit_args`, `thmatch_token`).
+
+**How to work on them:** one at a time, in its own branch and worktree. Write the failing test first, then the fix. Where an entry says **Decision**, settle it before writing code.
+
+Mapiah can tell the user about a difference without changing how it reads the line. The `.th2` files have warnings since `274284bf` (`TH2FileWarningAux`: a badge on the file's row in the project tree, and markers in text mode). `.th` and configuration files have warnings as `THProjectParseError`s of severity warning, with localized text since `2a3aa82b` (`THProjectParseErrorKind`, `THProjectParseErrorTextAux`).
+
+## Summary
+
+| # | Issue | Files | Kind | Needs a decision |
+|---|---|---|---|---|
+| 1 | A control character at the start of a line fails | `.th2` | Mapiah rejects what Therion reads | No |
+| 2 | A non-ASCII space between point coordinates breaks the file | `.th2` | Mapiah stricter in a different way | Yes |
+| 3 | Commands with the wrong number of arguments get no error | `.th`, config | Mapiah silent where Therion fails | Yes |
+| 4 | Command words are read case-insensitively | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
+| 5 | Map items keep their trailing comment | `.th` | Mapiah reads differently | No |
+| 6 | Lines inside blocks aren't joined at a trailing `\` | `.th` | Mapiah reads differently | No |
+| 7 | Absolute `input` paths in included files | `.th`, config | Mapiah accepts what Therion breaks | Yes |
+| 8 | The `.th2` warning badge refreshes only on some edits | `.th2` | Limitation of `274284bf` | No |
+| 9 | Rebuilt lines: settings, and code-built `source` blocks | config | Limitation of issue 7 of the earlier list | No |
+| 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
+
+Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
+
+## 1. A control character at the start of a `.th2` line fails to parse
+
+**Where:** `TH2Grammar` (`lib/src/mp_file_read_write/th2_grammar.dart`): the `.trim()` of `commandTemplate()` and of the other entry rules, and `TH2FileParser._commandName()` (`th2_file_parser.dart`), which finds the command with `^\s*(\S+)`.
+
+**Problem:** Therion's `thsplit_word` skips every character up to the space before the command word, so a line starting with, say, `\x01` is read like any other. Mapiah's grammar trims with PetitParser's whitespace, which covers the form feed and the Unicode spaces but not most control characters, so such a line fails and the file is broken. Leading control characters other than the form feed are rare, but Mapiah rejects a file Therion reads.
+
+**Constraint:** don't strip the leading whitespace of the line before parsing it. Therion's `read_line` keeps it, and the lines inside `comment ... endcomment` blocks need it: their text is kept as it is. The change belongs in the grammar's trims, or in a skip of Therion whitespace before each entry rule.
+
+**Example:** `\x01  point 1 1 station` inside a scrap.
+
+**Fix idea:** Before the entry rules (`th2Structure`, `scrapStructure`, `lineStructure`, `areaStructure` and the first-line rule), skip `anyOf(mpWhitespaceChars).star()`; leave `multiLineCommentLine()` as it is. Make `_commandName()` skip the same characters (`GrammarUtils.whitespaceRegExpClass`).
+
+**Tests:** In `t3995_th2_line_splitting_like_therion_test.dart`, `whitespace` group: `\u0001  point 1 1 station` and `\u001F  point 2 2 station` give two points. This test was written and dropped from `e906f473`. Also check that a comment block line starting with a control character keeps it.
+
+## 2. A non-ASCII space between `.th2` point coordinates breaks the file
+
+**Where:** `TH2Grammar.pointData()`, which splits the coordinates with `anyOf('$mpWhitespaceChars$mpDoubleQuote')`, and the other number lists built the same way.
+
+**Problem:** `point 1<EM SPACE>2 station` makes the file broken in Mapiah. Therion reads `1<EM SPACE>2` as one word, which isn't a number, so it reports an error too. Both reject the line, but elsewhere Mapiah accepts a non-ASCII space between words and warns about it (`TH2FileWarningKind.nonAsciiSpace`, `26d49446`).
+
+**Decision:** leave it (both reject it, and Mapiah's broken-file page shows the line), or accept the space between coordinates and warn, as for the other words.
+
+**Tests:** If changed: a point with a non-breaking space between its coordinates parses, and `TH2FileWarningAux.warningsOf()` gives one `nonAsciiSpace` warning, in `t4003_th2_file_warning_aux_test.dart`.
+
+## 3. Commands with the wrong number of arguments get no error
+
+**Where:** `THGrammar` and `THConfigGrammar` (`th_grammar.dart`, `th_config_grammar.dart`), and `THFileParser.parseString` / `THConfigFileParser`, which keep a line no specific rule matches as a `THDataGeneral` (`.th`) or `THConfigSetting` (configuration) without any error.
+
+**Problem:** Therion checks the number of arguments of each command and stops with an error: `input a b`, `input "a"b` (two arguments since issue 4) or `input` alone. Mapiah takes such a line for an unknown command and says nothing, so the file it was meant to include is missing from the project tree with no explanation. The same goes for other commands Mapiah reads (`source`, `import`, `survey`, `equate`, ...).
+
+**Decision:** report it as an error, as Therion does, or as a warning. A warning keeps the project loading as today.
+
+**Fix idea:** Have the rules for the commands Mapiah knows accept any number of arguments, check the count, and add a `THProjectParseErrorKind` (for example `wrongArgumentCount`, with the command and the expected count) instead of falling through to the generic line. Read the expected counts from Therion's command tables (`thinput.cxx` for `input`, the `th*` classes for the rest).
+
+**Tests:** In `t3820_th_data_parser_test.dart` and `t3800_th_config_parser_test.dart`: `input a b` and `input` give the new diagnostic on their line; `input "a b"` doesn't. In `t3850_th_project_parser_test.dart`: the diagnostic reaches the project errors.
+
+## 4. Command words are read case-insensitively
+
+**Where:** `GrammarUtils.stringIgnoreCase()` and `GrammarUtils.commandRegExp()` (`caseSensitive: false`), used by the `.th` and configuration grammars and line scanners; `TH2Grammar.stringIgnoreCase()` and `optionName()` in `.th2` files.
+
+**Problem:** Therion matches command words and option names with `thmatch_token`, which is case-sensitive: `INPUT cave.th`, `Centreline` or `-Text` are unknown, and Therion reports an error. Mapiah reads them as if they were lowercase.
+
+**Decision:** match case-sensitively as Therion does, which makes Mapiah show such lines as unknown or broken, or keep reading them and warn. A warning keeps files Mapiah reads today working, and points at the line Therion will reject.
+
+**Check first:** whether Therion has any case-insensitive tokens (for example in `thmatch_token` tables for values like `on`/`off`), so that the change covers only command words and option names.
+
+**Tests:** For a warning: `INPUT cave.th` in a `.th` file gives a warning on its line (`t3850`), and `POINT 1 2 station` in a `.th2` file gives a `TH2FileWarning` (`t4003`). For case-sensitive matching: both are unknown commands.
+
+## 5. Map items keep their trailing comment
+
+**Where:** `THFileParser.parseString` (`th_file_parser.dart`), in the `map ... endmap` block: each item is the whole line, trimmed (`items.add(itemTrimmed)`).
+
+**Problem:** Therion reads each line of a map block as words, so `cave_plan # main plan` is the item `cave_plan` with a comment. Mapiah keeps `cave_plan # main plan` as the item, which no scrap or map has as its id.
+
+**Example:**
+
+```
+map m1
+  cave_plan # main plan
+endmap
+```
+
+**Fix idea:** Read each item line with Therion's word splitting (`GrammarUtils.splitArguments()` after `GrammarUtils.rawArguments()`), taking the words before the comment; a line with only a comment adds no item. Check what Therion does with more than one word on an item line (`thmap.cxx`) before deciding how to keep them.
+
+**Tests:** In `t3820_th_data_parser_test.dart`: the map above has the single item `cave_plan`; `# only a comment` inside a map adds none; a quoted item with spaces is one item.
+
+## 6. Lines inside `.th` blocks aren't joined at a trailing `\`
+
+**Where:** `THFileParser.parseString` (`th_file_parser.dart`): the loops that collect the lines of `centreline`, `map`, `scrap` and `surface` blocks read physical lines. Top-level lines are joined with `GrammarUtils.isContinuedLine()` / `joinContinuedLine()` since issue 6 of the earlier list.
+
+**Problem:** Therion's `read_line` joins every line ending in a backslash with the next, inside blocks too. In Mapiah a continued line inside a block is read as two lines. This matters most for `map` items (see 5) and for a block's closing line, like `end\` followed by `map`, which Mapiah doesn't see as `endmap`.
+
+**Fix idea:** Join continued lines once, before the block loops, as the top-level scan does, keeping the original physical lines for the elements that keep their text.
+
+**Tests:** In `t3820_th_data_parser_test.dart`: a map item split by a continuation is one item; `end\` + `map` closes the map block.
+
+## 7. Absolute `input` paths in included files
+
+**Where:** `THProjectParser` (`th_project_parser.dart`), where `input` and `source` paths are resolved; `MPDirectoryAux`.
+
+**Problem:** Therion's `open_file` puts the including file's directory in front of every `input` path, absolute ones too. So in `/project/cave.th`, included by another file, `input /abs/x.th` opens `/project//abs/x.th`, that is `/project/abs/x.th`, not `/abs/x.th`. An absolute `input` works in Therion only in the file Therion starts from, whose directory part is empty. Mapiah resolves the path as absolute, so its project tree shows a file Therion won't open.
+
+**Check first:** whether `source` lines of configuration files go through the same prefixing as `input`, and how it behaves on Windows (drive letters), in `thinput.cxx`.
+
+**Decision:** follow Therion (resolve against the including file's directory) or keep the absolute path and warn that Therion will look elsewhere. A warning seems kinder: following Therion would make the tree show a missing file for a line the user wrote on purpose.
+
+**Tests:** In `t3850_th_project_parser_test.dart`: a `.th` file included from another, with `input /abs/cave.th`, gives the chosen result; the same line in the root file is read as absolute, with no warning.
+
+## 8. The `.th2` warning badge refreshes only on some edits
+
+**Where:** `THProjectTreeNodeWidget._buildTH2WarningBadge()` (`th_project_tree_node_widget.dart`), which recomputes `TH2FileWarningAux.warningsOf()` when the file's `structureRevision` changes or the file's dirty state does.
+
+**Problem:** An option edit that doesn't change the structure, made while the file already has unsaved changes, doesn't refresh the badge until the next structural edit or save. So the badge can show a warning that an edit just removed, or miss one it added. Text mode isn't affected: it computes the warnings on entry and on each validation.
+
+**Fix idea:** Refresh on a cheap signal that every model edit changes, such as a revision counter bumped by `TH2FileEditElementEditController` for each executed command, instead of the redraw triggers, which change on every drag frame. Or compute the warnings in a MobX `@computed` on the controller, tied to such a counter.
+
+**Tests:** In `t3943_th2_element_tree_widget_test.dart`: after an option edit removes the only warning, with the file already dirty, the badge is gone.
+
+## 9. Rebuilt lines: settings, and code-built `source` blocks
+
+**Where:** `THConfigFileWriter._serializeElement` (`th_config_file_writer.dart`).
+
+**Problem:** Since issue 7 of the earlier list, `source`, `input` and `import` lines keep their indentation and trailing comment when the writers build them anew. Settings don't keep either, and a multi-line `source` block rebuilt from its lines writes a bare `source` and `endsource`. No path rebuilds these today: settings are never rebuilt, and a block is rebuilt only when it was built in code. This entry matters only if a feature starts rebuilding them.
+
+**Fix idea:** When that happens, keep the trailing comment and indentation on the elements involved, as `THConfigSource` does, and have the writer use them.
+
+**Tests:** In `t3810_th_config_file_writer_test.dart`: a modified setting parsed with a trailing comment keeps it.
+
+## 10. Not Mapiah: Therion's signed `char` in `read_line()`
+
+`thinput::read_line()` (`thinput.cxx`) strips trailing characters with `while ((lnlen > 0) && (*idxptr < 33))`, where `idxptr` is a plain `char *`. Where `char` is signed (x86-64 Linux, Windows, macOS), every byte from 0x80 up is negative and gets stripped, which drops a trailing UTF-8 character, like the `á` of `input caverná`. Where it is unsigned (ARM Linux), nothing is stripped. `thsplit_word()` and `thsplit_args()` cast to `unsigned char` and don't have the problem. Mapiah warns about a path ending its line in a non-ASCII character since `0453b348`.
+
+The loop further down in `read_line()` that skips leading whitespace before checking for a `#` comment has the same issue, but only runs when `cmd_sensitivity` is off; its effect is inferred from the code and not tried. Confirm it before reporting.
+
+**To do:** report it upstream, with the fix: compare as `unsigned char` in both loops.

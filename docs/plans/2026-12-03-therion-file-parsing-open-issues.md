@@ -3,7 +3,7 @@
 # Therion File Parsing: Open Issues
 
 **Date:** 2026-12-03
-**Status:** Open. None of these is fixed or reproduced in a test. Each entry describes the issue as read from the code at `ba25f5e7`. Recheck the code it names before fixing it.
+**Status:** Done. Every issue below is fixed, or warned about, with tests; each entry's **Status** or **Progress** says how. What is left is listed in [Therion File Parsing: Remaining Issues](2026-12-03-therion-file-parsing-remaining-issues.md). The entries describe the issues as read from the code at `ba25f5e7`, before the fixes.
 
 **Context:** These issues came up while fixing the trailing-spaces problem of issue [#49](https://github.com/rsevero/mapiah/issues/49) and the follow-up work on `main`:
 
