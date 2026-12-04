@@ -22,9 +22,23 @@ Color thTextEditorDiagnosticColor(
   };
 }
 
+/// The messages of [diagnostics], one per line, in their order.
+String thTextEditorDiagnosticMessages(
+  List<THTextEditorDiagnostic> diagnostics,
+  AppLocalizations Function() appLocalizations,
+) {
+  return diagnostics
+      .map(
+        (THTextEditorDiagnostic diagnostic) =>
+            diagnostic.userMessage(appLocalizations),
+      )
+      .join(mpUnixLineBreak);
+}
+
 /// Renders the diagnostics of one line as a full-width line marker inside
-/// [THTextEditorWidget]'s text area, in the color of the most severe one,
-/// with every message shown on hover, most severe first.
+/// [THTextEditorWidget]'s text area, in the color of the most severe one.
+/// It lies under the text field, which takes the pointer, so the line's
+/// messages are shown on hover by the line number gutter instead.
 ///
 /// A column-range squiggle under the affected token is not implemented since
 /// diagnostics don't carry column information; the whole line gets the
@@ -48,19 +62,11 @@ class THTextEditorDiagnosticMarkerWidget extends StatelessWidget {
       Theme.of(context).colorScheme,
     );
 
-    return Tooltip(
-      message: diagnostics
-          .map(
-            (THTextEditorDiagnostic diagnostic) =>
-                diagnostic.userMessage(() => AppLocalizations.of(context)),
-          )
-          .join(mpUnixLineBreak),
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: markerColor.withValues(alpha: 0.12),
-          border: Border(bottom: BorderSide(color: markerColor, width: 1.5)),
-        ),
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: markerColor.withValues(alpha: 0.12),
+        border: Border(bottom: BorderSide(color: markerColor, width: 1.5)),
       ),
     );
   }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -9,6 +10,7 @@ import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -110,6 +112,53 @@ void main() {
       expect(find.byType(Tooltip), findsWidgets);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      "hovering a diagnostic line's number shows the line's message",
+      (WidgetTester tester) async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp('missing-file');
+
+        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+
+        await tester.runAsync(
+          () => mpLocator.thProjectController.openProject(thconfigPath),
+        );
+
+        final THTextEditorController controller = THTextEditorController(
+          projectController: mpLocator.thProjectController,
+        );
+
+        activeController = controller;
+
+        await controller.loadFile(thconfigPath);
+        await tester.pumpWidget(buildTestApp(controller));
+        await tester.pump();
+
+        final String message = AppLocalizationsEn().thProjectParseFileNotFound(
+          'missing.th',
+        );
+        final Finder lineNumber = find.descendant(
+          of: find.byType(THTextEditorLineNumberGutterWidget),
+          matching: find.text('2'),
+        );
+
+        expect(lineNumber, findsOneWidget);
+
+        final TestGesture gesture = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+
+        addTearDown(gesture.removePointer);
+        await gesture.addPointer(location: Offset.zero);
+        await gesture.moveTo(tester.getCenter(lineNumber));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.text(message), findsOneWidget);
+
+        await gesture.moveTo(Offset.zero);
+        await tester.pumpAndSettle();
+      },
+    );
 
     test('diagnostics clear after a successful re-parse fixes the error', () async {
       tempDir = THProjectControllerTestAux.copyFixtureToTemp('missing-file');

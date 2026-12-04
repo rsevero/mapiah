@@ -851,6 +851,11 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 lineCount: lineCount,
                 currentLine: _buffer.cursorLine,
                 diagnosticLines: thTextEditorDiagnosticLines(diagnostics),
+                diagnosticsByLine: <int, List<THTextEditorDiagnostic>>{
+                  for (final THTextEditorDiagnosticGroup group
+                      in thTextEditorDiagnosticGroupsByLine(diagnostics))
+                    group.line!: group.diagnostics,
+                },
                 scrollController: _gutterScrollController,
                 lineHeight: _lineHeight,
                 fontSize: _fontSize,

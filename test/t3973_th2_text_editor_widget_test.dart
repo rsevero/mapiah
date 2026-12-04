@@ -739,7 +739,7 @@ void main() {
   });
 
   group('diagnostics', () {
-    testWidgets('a line marker shows all messages, most severe first', (
+    testWidgets('a line marker takes the most severe color', (
       WidgetTester tester,
     ) async {
       final List<THTextEditorDiagnostic> diagnostics =
@@ -777,8 +777,6 @@ void main() {
         ),
       );
 
-      expect(find.byTooltip('error\nwarning\ninfo a\ninfo b'), findsOneWidget);
-
       final BuildContext context = tester.element(
         find.byType(THTextEditorDiagnosticMarkerWidget),
       );
@@ -800,6 +798,55 @@ void main() {
         Theme.of(context).colorScheme.error,
       );
     });
+
+    testWidgets(
+      "a line's gutter row shows all its messages, most severe first",
+      (WidgetTester tester) async {
+        final List<THTextEditorDiagnostic> diagnostics =
+            thTextEditorDiagnosticsBySeverity(const <THTextEditorDiagnostic>[
+              THTextEditorDiagnostic(
+                line: 1,
+                message: 'info a',
+                severity: THTextEditorDiagnosticSeverity.information,
+              ),
+              THTextEditorDiagnostic(
+                line: 1,
+                message: 'error',
+                severity: THTextEditorDiagnosticSeverity.error,
+              ),
+              THTextEditorDiagnostic(
+                line: 1,
+                message: 'warning',
+                severity: THTextEditorDiagnosticSeverity.warning,
+              ),
+            ]);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: THTextEditorLineNumberGutterWidget(
+                lineCount: 3,
+                currentLine: 0,
+                diagnosticLines: thTextEditorDiagnosticLines(diagnostics),
+                diagnosticsByLine: <int, List<THTextEditorDiagnostic>>{
+                  1: diagnostics,
+                },
+                scrollController: ScrollController(),
+              ),
+            ),
+          ),
+        );
+
+        expect(find.byTooltip('error\nwarning\ninfo a'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('THTextEditorLineNumberGutterTooltip|1')),
+          findsOneWidget,
+        );
+        expect(find.byType(Tooltip), findsOneWidget);
+      },
+    );
 
     testWidgets('the gutter dot follows the most severe diagnostic', (
       WidgetTester tester,
