@@ -189,6 +189,15 @@ class THProjectParser {
     caseSensitive: false,
   );
 
+  /// The files whose name, as Therion knows it, has a directory part, by
+  /// canonical path. Therion's `thinput::open_file` puts that directory part
+  /// in front of every `input` path of the file, absolute ones too. The
+  /// configuration file is given to Therion by name (see
+  /// `MPTherionRunner.therionFileArgument`), a `source` file by its path as
+  /// written, and an included file by the including file's directory part
+  /// followed by its path as written.
+  final Set<String> _namesWithDirectory = <String>{};
+
   THProjectParser._();
 
   /// Loads a project starting from [rootFilePath].
@@ -627,6 +636,10 @@ class THProjectParser {
         defaultExtension: '.th',
       );
 
+      if (source.filePath.contains('/')) {
+        _namesWithDirectory.add(THProjectPathResolver.canonicalize(resolvedPath));
+      }
+
       final THProjectFileNode childNode = _loadFileNode(
         resolvedPath,
         rawPath: source.filePath,
@@ -652,9 +665,9 @@ class THProjectParser {
         lineNumber: input.lineNumber,
       );
 
-      final String resolvedPath = THProjectPathResolver.resolve(
+      final String resolvedPath = _resolveInputPath(
         rawPath: input.filePath,
-        includingFileAbsolutePath: canonicalPath,
+        includingFilePath: canonicalPath,
       );
 
       final THProjectFileNode childNode = _loadFileNode(
@@ -913,9 +926,9 @@ class THProjectParser {
     required THProjectNode parent,
     required String canonicalPath,
   }) {
-    final String resolvedPath = THProjectPathResolver.resolve(
+    final String resolvedPath = _resolveInputPath(
       rawPath: input.rawPath,
-      includingFileAbsolutePath: canonicalPath,
+      includingFilePath: canonicalPath,
       defaultExtension: '.th',
     );
 
@@ -1256,6 +1269,40 @@ class THProjectParser {
         lineNumber: finding.lineNumber,
       );
     }
+  }
+
+  /// The path an `input` line with [rawPath] of the file at
+  /// [includingFilePath] names, as Therion opens it: next to the including
+  /// file, and, when the including file's name has a directory part (see
+  /// [_namesWithDirectory]), an absolute [rawPath] too, as Therion puts that
+  /// directory part in front of it. Records whether the included file's name
+  /// has a directory part.
+  String _resolveInputPath({
+    required String rawPath,
+    required String includingFilePath,
+    String? defaultExtension,
+  }) {
+    final bool includingNameHasDirectory = _namesWithDirectory.contains(
+      includingFilePath,
+    );
+    final String resolvedPath =
+        (includingNameHasDirectory && p.isAbsolute(rawPath))
+        ? THProjectPathResolver.resolve(
+            rawPath: '.${p.separator}$rawPath',
+            includingFileAbsolutePath: includingFilePath,
+            defaultExtension: defaultExtension,
+          )
+        : THProjectPathResolver.resolve(
+            rawPath: rawPath,
+            includingFileAbsolutePath: includingFilePath,
+            defaultExtension: defaultExtension,
+          );
+
+    if (includingNameHasDirectory || rawPath.contains('/')) {
+      _namesWithDirectory.add(THProjectPathResolver.canonicalize(resolvedPath));
+    }
+
+    return resolvedPath;
   }
 
   void _addDependency(String includingFilePath, String includedFilePath) {

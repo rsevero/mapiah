@@ -35,6 +35,21 @@ class MPTherionIssue {
 }
 
 class MPTherionRunner {
+  /// The configuration file as given to Therion, which runs in its
+  /// directory: its name. Therion puts the directory of the file it was
+  /// given in front of every `input` path of it, absolute ones too, so
+  /// `therion thconfig` run in the project's directory, the usual way, reads
+  /// an absolute `input` of the configuration file as written, and the whole
+  /// path wouldn't. In a Flatpak the whole path is kept: the host's working
+  /// directory goes through `flatpak-spawn --directory`, which still has to
+  /// be checked with the name alone.
+  static String therionFileArgument({
+    required String thConfigFilePath,
+    required bool isFlatpak,
+  }) {
+    return isFlatpak ? thConfigFilePath : p.basename(thConfigFilePath);
+  }
+
   static void clearSearchedTherionExecutablePathCache() {
     MPTherionCache.clearSearchedTherionExecutablePathCache();
   }
@@ -210,7 +225,10 @@ class MPTherionRunner {
       final MPTherionExecutionResult executionResult = await platformRunner
           .runCompile(
             therionOptions: mpEmptyString,
-            therionFileName: thConfigFilePath,
+            therionFileName: therionFileArgument(
+              thConfigFilePath: thConfigFilePath,
+              isFlatpak: mpIsFlatpak,
+            ),
             workingDirectory: workingDirectory,
           );
 

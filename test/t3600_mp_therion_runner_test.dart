@@ -13,6 +13,31 @@ void main() {
     await MPLocator().mpSettingsController.initialized;
   });
 
+  // Therion puts the directory of the file it was given in front of every
+  // `input` path of it, absolute ones too, so the configuration file is
+  // passed by name, from its directory, as `therion thconfig` is run there.
+  group('Therion file argument', () {
+    test('is the configuration file name outside a Flatpak', () {
+      expect(
+        MPTherionRunner.therionFileArgument(
+          thConfigFilePath: '/home/user/cave/thconfig',
+          isFlatpak: false,
+        ),
+        'thconfig',
+      );
+    });
+
+    test('is the whole configuration file path in a Flatpak', () {
+      expect(
+        MPTherionRunner.therionFileArgument(
+          thConfigFilePath: '/home/user/cave/thconfig',
+          isFlatpak: true,
+        ),
+        '/home/user/cave/thconfig',
+      );
+    });
+  });
+
   group('Dart command resolver', () {
     test('uses resolved executable when it already points to dart', () {
       final String resolvedExecutablePath = r'C:\tools\dart-sdk\bin\dart.exe';

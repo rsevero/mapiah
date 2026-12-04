@@ -21,7 +21,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 4 | ~~Command words are read case-insensitively~~ (warned about; option values left) | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
 | 5 | ~~Map items keep their trailing comment~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 6 | ~~Lines inside blocks aren't joined at a trailing `\`~~ (fixed) | `.th` | Mapiah reads differently | No |
-| 7 | Absolute `input` paths in included files | `.th`, config | Mapiah accepts what Therion breaks | Yes |
+| 7 | ~~Absolute `input` paths in included files~~ (fixed, as Therion) | `.th`, config | Mapiah accepts what Therion breaks | Yes |
 | 8 | ~~The `.th2` warning badge refreshes only on some edits~~ (fixed) | `.th2` | Limitation of `274284bf` | No |
 | 9 | Rebuilt lines: settings, and code-built `source` blocks | config | Limitation of issue 7 of the earlier list | No |
 | 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
@@ -151,6 +151,8 @@ endmap
 
 ## 7. Absolute `input` paths in included files
 
+**Status:** Fixed on 2026-12-04, following Therion (decided that day). `THProjectParser` records which files' names, as Therion knows them, have a directory part (`_namesWithDirectory`): the configuration file is given to Therion by name, a `source` file by its path as written, an included file by the including file's directory part followed by its path. An absolute `input` path of a file whose name has a directory part is resolved under that file's folder (`_resolveInputPath`). `source` lines aren't affected: Therion opens each source file as a root, by its path as written. Mapiah now runs Therion with the configuration file's name (`MPTherionRunner.therionFileArgument`), except in the Flatpak (item 15). Files reloaded on their own during an incremental re-parse are taken as named without a directory part. Tests in `t3850_th_project_parser_test.dart` and `t3600_mp_therion_runner_test.dart`.
+
 **Where:** `THProjectParser` (`th_project_parser.dart`), where `input` and `source` paths are resolved; `MPDirectoryAux`.
 
 **Problem:** Therion's `open_file` puts the including file's directory in front of every `input` path, absolute ones too. So in `/project/cave.th`, included by another file, `input /abs/x.th` opens `/project//abs/x.th`, that is `/project/abs/x.th`, not `/abs/x.th`. An absolute `input` works in Therion only in the file Therion starts from, whose directory part is empty. Mapiah resolves the path as absolute, so its project tree shows a file Therion won't open.
@@ -217,3 +219,11 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 **Decided on 2026-12-04, to do later.** Today a `.th2` file with warnings (`TH2FileWarningAux`) isn't broken: it opens as a drawing, with the warning badge in the project tree and markers in text mode. Only broken files open in text mode. The user decided that a file with warnings should open in text mode too, where the warning markers show the lines Therion reads differently.
 
 **Check first:** how broken files are sent to text mode on opening, and whether the drawing should stay reachable from there for a file with only warnings.
+
+## 14. Therion's search path for included files
+
+**To do.** When Therion doesn't find a file named by `input` (or a `source` file) next to the including file, it tries each folder of its search path (`thinput::open_file`): `~/.therion`, then the system configuration folder (`/etc/therion` or the like on Linux, the installation folder on Windows; `thconfig.cxx`), then, for each single-line `source` of the configuration file, the configuration file's folder as Therion was given it. Empty entries are dropped (`thsplit_paths`). Mapiah resolves the path only next to the including file, so it can show as missing a file Therion finds in one of these folders.
+
+## 15. The configuration file argument in the Flatpak
+
+**To check.** Since item 7, Mapiah runs Therion with the configuration file's name, from its folder, so that Therion reads the configuration file's absolute `input` paths as written. The Flatpak runner still passes the whole path (`MPTherionRunner.therionFileArgument`): the host's working directory goes through `flatpak-spawn --directory` with the portal path, and whether the name alone works there wasn't checked.

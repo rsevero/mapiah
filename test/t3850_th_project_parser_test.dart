@@ -773,6 +773,63 @@ void main() {
       );
     });
 
+    // Therion's thinput::open_file puts the directory part of the including
+    // file's name, as Therion knows it, in front of every input path,
+    // absolute ones too. The configuration file is given by name, and a
+    // source file by its path as written, so an absolute input works only in
+    // files whose name has no directory part, all the way from the root.
+    test('resolves absolute input paths as Therion does', () async {
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_absolute_input_',
+      );
+      addTearDown(() => tempDirectory.delete(recursive: true));
+
+      final String root = tempDirectory.path;
+      final String absoluteData = p.join(root, 'abs', 'a.th');
+      final String absoluteConfig = p.join(root, 'abs', 'other.thconfig');
+
+      Directory(p.join(root, 'abs')).createSync();
+      Directory(p.join(root, 'sub')).createSync();
+      Directory(p.join(root, 'dir')).createSync();
+      File(absoluteData).writeAsStringSync('');
+      File(absoluteConfig).writeAsStringSync('');
+      File(p.join(root, 'thconfig')).writeAsStringSync(
+        'input $absoluteConfig\n'
+        'source data.th\n'
+        'source sub/other.th\n',
+      );
+      File(p.join(root, 'data.th')).writeAsStringSync(
+        'input $absoluteData\n'
+        'input inc.th\n'
+        'input dir/inc2.th\n',
+      );
+      File(p.join(root, 'inc.th')).writeAsStringSync('input $absoluteData\n');
+      File(
+        p.join(root, 'dir', 'inc2.th'),
+      ).writeAsStringSync('input $absoluteData\n');
+      File(
+        p.join(root, 'sub', 'other.th'),
+      ).writeAsStringSync('input $absoluteData\n');
+
+      final THProjectLoadResult result = THProjectParser.loadProject(
+        p.join(root, 'thconfig'),
+      );
+
+      expect(
+        result.projectErrors
+            .where(
+              (THProjectParseError error) =>
+                  error.kind == THProjectParseErrorKind.fileNotFound,
+            )
+            .map(
+              (THProjectParseError error) =>
+                  '${p.relative(error.filePath, from: root)}:'
+                  '${error.lineNumber}',
+            ),
+        unorderedEquals(<String>['dir/inc2.th:1', 'sub/other.th:1']),
+      );
+    });
+
     // Therion matches command words with thmatch_token, which is
     // case-sensitive; Mapiah reads them in any case.
     test('warns about command words not in lowercase', () async {
