@@ -5866,6 +5866,12 @@ abstract class AppLocalizations {
   /// **'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.'**
   String get th2FileWarningNonAsciiSpace;
 
+  /// Warning on a .th2 point whose -name, -station or -scrap value holds a double quote, as in '-name "c""d"'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept a double quote in a station name or scrap reference.'**
+  String get th2FileWarningQuoteInName;
+
   /// Last line of the broken badge tooltip when not every problem is listed. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip
   ///
   /// In en, this message translates to:

@@ -16,6 +16,8 @@ class TH2FileWarningTextAux {
         appLocalizations.th2FileWarningCommentStart,
       TH2FileWarningKind.nonAsciiSpace =>
         appLocalizations.th2FileWarningNonAsciiSpace,
+      TH2FileWarningKind.quoteInName =>
+        appLocalizations.th2FileWarningQuoteInName,
     };
   }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
@@ -19,6 +20,11 @@ enum TH2FileWarningKind {
   /// as whitespace, so it reads one word where Mapiah reads two, as the
   /// unknown command `point<NBSP>1` in `point<NBSP>1 2 station`.
   nonAsciiSpace,
+
+  /// A station name (`-name`, `-station`) or scrap reference (`-scrap`)
+  /// holds a double quote, which Therion rejects in a name. Mapiah keeps it,
+  /// so the warning stays after Mapiah writes the line anew.
+  quoteInName,
 }
 
 /// A line of a `.th2` file that Mapiah accepts but Therion reads
@@ -30,7 +36,9 @@ class TH2FileWarning {
   final int mpID;
 
   /// The element's line as Therion reads it: continued lines joined, without
-  /// the whitespace around it.
+  /// the whitespace around it. For an element Mapiah wrote anew, which has
+  /// no line yet, the part of the line the warning is about, as Mapiah
+  /// writes it.
   final String sourceLine;
 
   const TH2FileWarning({
@@ -100,13 +108,33 @@ class TH2FileWarningAux {
         (element is THEmptyLine) ||
         (element is THMultilineCommentContent) ||
         (element is THXTherionConfig) ||
-        (element is THXTherionImageInsertConfig) ||
-        element.originalLineInTH2File.isEmpty) {
+        (element is THXTherionImageInsertConfig)) {
       return const <TH2FileWarning>[];
     }
 
-    final String line = therionLine(element.originalLineInTH2File);
     final List<TH2FileWarning> warnings = <TH2FileWarning>[];
+    final bool hasLine = element.originalLineInTH2File.isNotEmpty;
+    final String line = hasLine
+        ? therionLine(element.originalLineInTH2File)
+        : '';
+    final THCommandOption? quotedNameOption = _quotedNameOption(element);
+
+    if (quotedNameOption != null) {
+      warnings.add(
+        TH2FileWarning(
+          kind: TH2FileWarningKind.quoteInName,
+          mpID: element.mpID,
+          sourceLine: hasLine
+              ? line
+              : '-${quotedNameOption.typeToFile()} '
+                    '${quotedNameOption.specToFile()}',
+        ),
+      );
+    }
+
+    if (!hasLine) {
+      return warnings;
+    }
 
     if (_readsCommentDifferently(line)) {
       warnings.add(
@@ -129,6 +157,34 @@ class TH2FileWarningAux {
     }
 
     return warnings;
+  }
+
+  /// [element]'s station name or scrap reference option, when its value
+  /// holds a double quote.
+  static THCommandOption? _quotedNameOption(THElement element) {
+    if (element is! THHasOptionsMixin) {
+      return null;
+    }
+
+    final THCommandOption? station = element.getOption(
+      THCommandOptionType.station,
+    );
+
+    if ((station is THStationNameCommandOption) &&
+        station.name.contains(mpDoubleQuote)) {
+      return station;
+    }
+
+    final THCommandOption? scrap = element.getOption(
+      THCommandOptionType.scrap,
+    );
+
+    if ((scrap is THScrapCommandOption) &&
+        scrap.reference.contains(mpDoubleQuote)) {
+      return scrap;
+    }
+
+    return null;
   }
 
   /// [originalLine], one or more physical lines, as Therion's

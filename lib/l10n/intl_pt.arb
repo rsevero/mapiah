@@ -999,6 +999,7 @@
   "th2ElementTreeWarningBadgeTooltip": "{count, plural, one {1 linha que o Therion lê de outro modo} other {{count} linhas que o Therion lê de outro modo}}",
   "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
   "th2FileWarningNonAsciiSpace": "O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.",
+  "th2FileWarningQuoteInName": "O Therion não aceita aspas duplas no nome de uma estação ou na referência a um croqui.",
   "th2FileWarningCommentStart": "O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.",
   "th2ElementTreeMoreProblems": "{count, plural, one {…e mais 1} other {…e mais {count}}}",
   "th2ElementTreeReload": "Recarregar",

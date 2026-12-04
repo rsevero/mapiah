@@ -3289,6 +3289,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.';
 
   @override
+  String get th2FileWarningQuoteInName =>
+      'Therion doesn\'t accept a double quote in a station name or scrap reference.';
+
+  @override
   String th2ElementTreeMoreProblems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -3324,6 +3324,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.';
 
   @override
+  String get th2FileWarningQuoteInName =>
+      'O Therion não aceita aspas duplas no nome de uma estação ou na referência a um croqui.';
+
+  @override
   String th2ElementTreeMoreProblems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

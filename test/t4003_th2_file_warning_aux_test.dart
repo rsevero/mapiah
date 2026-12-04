@@ -10,6 +10,7 @@ import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 
@@ -157,6 +158,56 @@ void main() {
           '  point 5 6 station # a\u00A0note\n',
         ),
         isEmpty,
+      );
+    });
+  });
+
+  group('double quote in a name', () {
+    test('a station name with a double quote is warned about', () async {
+      final TH2File file = await parseScrap(
+        '  point 1 2 station -name "c""d"\n',
+      );
+      final List<TH2FileWarning> warnings = TH2FileWarningAux.warningsOf(
+        file,
+      );
+
+      expect(warnings, hasLength(1));
+      expect(warnings.single.kind, TH2FileWarningKind.quoteInName);
+      expect(warnings.single.mpID, file.getPoints().single.mpID);
+    });
+
+    test('a scrap reference with a double quote is warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  point 1 2 section -scrap "c""d"\n',
+      );
+
+      expect(warnings, hasLength(1));
+      expect(warnings.single.kind, TH2FileWarningKind.quoteInName);
+    });
+
+    test('names without a double quote are no warning', () async {
+      expect(
+        await warningsOf(
+          '  point 1 2 station -name "A1"\n'
+          '  point 3 4 station -name A2@cave\n'
+          '  point 5 6 section -scrap s2\n',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a name Mapiah writes anew is warned about too', () async {
+      final TH2File file = await parseScrap(
+        '  point 1 2 station -name "c""d"\n',
+      );
+      final THPoint point = file.getPoints().single;
+      final THPoint rewritten = point.copyWith(originalLineInTH2File: '');
+
+      expect(
+        TH2FileWarningAux.warningsOfElement(rewritten).map(
+          (TH2FileWarning warning) => warning.kind,
+        ),
+        <TH2FileWarningKind>[TH2FileWarningKind.quoteInName],
       );
     });
   });
