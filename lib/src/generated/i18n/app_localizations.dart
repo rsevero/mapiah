@@ -5918,6 +5918,12 @@ abstract class AppLocalizations {
   /// **'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.'**
   String get th2FileWarningCommentStart;
 
+  /// Warning on a .th2 line whose command word or option name is not in lowercase, as in 'POINT 1 2 station' or '-Text'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion knows commands and option names only in lowercase, so it doesn\'t know one on this line, which Mapiah reads in any case.'**
+  String get th2FileWarningNameCase;
+
   /// Warning on a .th2 line with a non-ASCII space, like a non-breaking space, inside a word outside quotes and brackets, as in 'point<NBSP>1 2 station'. Used on: TH2FileWarningTextAux.userMessage
   ///
   /// In en, this message translates to:

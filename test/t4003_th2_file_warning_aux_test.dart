@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -127,6 +128,71 @@ void main() {
 
       expect(warnings, hasLength(1));
       expect(warnings.single.kind, TH2FileWarningKind.commentStart);
+    });
+  });
+
+  // Therion matches command words and option names with thmatch_token,
+  // which is case-sensitive; Mapiah reads them in any case.
+  group('name case', () {
+    test('a command word not in lowercase is warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  POINT 1 2 station\n',
+      );
+
+      expect(warnings, hasLength(1));
+      expect(warnings.single.kind, TH2FileWarningKind.nameCase);
+      expect(warnings.single.sourceLine, 'POINT 1 2 station');
+    });
+
+    test('an option name not in lowercase is warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  point 1 2 label -Text "A b"\n',
+      );
+
+      expect(warnings, hasLength(1));
+      expect(warnings.single.kind, TH2FileWarningKind.nameCase);
+    });
+
+    test('line options and block ends not in lowercase are warned about', () async {
+      final List<TH2FileWarning> warnings = await warningsOf(
+        '  line wall\n'
+        '    1 1\n'
+        '    Smooth off\n'
+        '    2 2\n'
+        '  ENDLINE\n',
+      );
+
+      expect(
+        warnings.map((TH2FileWarning warning) => warning.sourceLine),
+        <String>['Smooth off', 'ENDLINE'],
+      );
+      expect(
+        warnings.every(
+          (TH2FileWarning warning) =>
+              warning.kind == TH2FileWarningKind.nameCase,
+        ),
+        isTrue,
+      );
+    });
+
+    test('lowercase names, values and quoted text are no warning', () async {
+      expect(
+        await warningsOf(
+          '  point 1 2 label -text "POINT -Text" -align top\n'
+          '  point 3 4 station -name A1\n',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('has a localized message', () {
+      expect(
+        TH2FileWarningTextAux.userMessage(
+          TH2FileWarningKind.nameCase,
+          AppLocalizationsEn(),
+        ),
+        AppLocalizationsEn().th2FileWarningNameCase,
+      );
     });
   });
 

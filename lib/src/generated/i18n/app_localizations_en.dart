@@ -3346,6 +3346,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.';
 
   @override
+  String get th2FileWarningNameCase =>
+      'Therion knows commands and option names only in lowercase, so it doesn\'t know one on this line, which Mapiah reads in any case.';
+
+  @override
   String get th2FileWarningNonAsciiSpace =>
       'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.';
 

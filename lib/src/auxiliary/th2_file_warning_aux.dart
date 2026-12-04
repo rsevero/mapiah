@@ -15,6 +15,12 @@ enum TH2FileWarningKind {
   /// brackets, so it reads no comment in `station#x` and one in `-text #b`.
   commentStart,
 
+  /// A command word or option name isn't in lowercase, as `POINT`,
+  /// `-Text` or `Smooth`: Therion matches them case-sensitively
+  /// (`thmatch_token`), so it doesn't know it, while Mapiah reads it in any
+  /// case.
+  nameCase,
+
   /// A word outside quotes and brackets holds a non-ASCII space, like a
   /// non-breaking space: Therion counts only the characters up to the space
   /// as whitespace, so it reads one word where Mapiah reads two, as the
@@ -146,6 +152,38 @@ class TH2FileWarningAux {
       );
     }
 
+    if (_hasNameNotInLowercase(line)) {
+      warnings.add(
+        TH2FileWarning(
+          kind: TH2FileWarningKind.nameCase,
+          mpID: element.mpID,
+          sourceLine: line,
+        ),
+      );
+    }
+
+    // A line segment's options written on their own lines, as `smooth off`,
+    // keep those lines in the options.
+    if (element is THHasOptionsMixin) {
+      for (final THCommandOption option in element.optionsMap.values) {
+        if (option.originalLineInTH2File.isEmpty) {
+          continue;
+        }
+
+        final String optionLine = therionLine(option.originalLineInTH2File);
+
+        if ((optionLine != line) && _hasNameNotInLowercase(optionLine)) {
+          warnings.add(
+            TH2FileWarning(
+              kind: TH2FileWarningKind.nameCase,
+              mpID: element.mpID,
+              sourceLine: optionLine,
+            ),
+          );
+        }
+      }
+    }
+
     if (_hasNonAsciiSpaceInWord(line)) {
       warnings.add(
         TH2FileWarning(
@@ -255,6 +293,103 @@ class TH2FileWarningAux {
       arguments: GrammarUtils.splitArguments(arguments),
       comment: (comment == null) ? null : GrammarUtils.trimTherion(comment),
     );
+  }
+
+  /// The command words Mapiah's `.th2` grammar matches without regard to
+  /// case.
+  static const Set<String> _commandWords = <String>{
+    'area',
+    'comment',
+    'encoding',
+    'endarea',
+    'endcomment',
+    'endline',
+    'endscrap',
+    'line',
+    'point',
+    'scrap',
+  };
+
+  /// The option names Mapiah's `.th2` grammar matches without regard to
+  /// case (`TH2Grammar.optionName()`). Inside a `line` block they also start
+  /// a line, without the `-`, as in `smooth off`.
+  static const Set<String> _optionNames = <String>{
+    'adjust',
+    'align',
+    'altitude',
+    'anchors',
+    'attr',
+    'author',
+    'border',
+    'clip',
+    'close',
+    'context',
+    'copyright',
+    'cs',
+    'direction',
+    'dist',
+    'explored',
+    'flip',
+    'from',
+    'gradient',
+    'head',
+    'height',
+    'id',
+    'l-size',
+    'mark',
+    'name',
+    'orient',
+    'orientation',
+    'outline',
+    'place',
+    'projection',
+    'rebelays',
+    'reverse',
+    'scale',
+    'scrap',
+    'size',
+    'sketch',
+    'smooth',
+    'station',
+    'station-names',
+    'stations',
+    'subtype',
+    'text',
+    'title',
+    'value',
+    'visibility',
+    'walls',
+  };
+
+  /// Whether [line]'s command word, or one of its option names outside
+  /// quotes and brackets, is one Mapiah reads in any case but isn't in
+  /// lowercase.
+  static bool _hasNameNotInLowercase(String line) {
+    if (_isTherionCommentLine(line)) {
+      return false;
+    }
+
+    final ({String command, List<String> arguments, String? comment}) words =
+        therionWords(line);
+    final String command = words.command;
+    final String lowercaseCommand = command.toLowerCase();
+
+    if ((command != lowercaseCommand) &&
+        (_commandWords.contains(lowercaseCommand) ||
+            _optionNames.contains(lowercaseCommand))) {
+      return true;
+    }
+
+    return words.arguments.any((String word) {
+      if (!word.startsWith('-') || (word.length < 2)) {
+        return false;
+      }
+
+      final String name = word.substring(1);
+      final String lowercaseName = name.toLowerCase();
+
+      return (name != lowercaseName) && _optionNames.contains(lowercaseName);
+    });
   }
 
   /// Whether a word of [line] outside quotes and brackets, as Therion splits

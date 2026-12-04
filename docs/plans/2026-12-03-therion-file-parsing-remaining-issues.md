@@ -18,7 +18,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 1 | ~~A control character at the start of a line fails~~ (fixed) | `.th2` | Mapiah rejects what Therion reads | No |
 | 2 | A non-ASCII space between point coordinates breaks the file | `.th2` | Mapiah stricter in a different way | Yes |
 | 3 | Commands with the wrong number of arguments get no error (partly done: see its **Left**) | `.th`, config | Mapiah silent where Therion fails | Yes |
-| 4 | Command words are read case-insensitively (`.th` and config done) | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
+| 4 | ~~Command words are read case-insensitively~~ (warned about; option values left) | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
 | 5 | ~~Map items keep their trailing comment~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 6 | ~~Lines inside blocks aren't joined at a trailing `\`~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 7 | Absolute `input` paths in included files | `.th`, config | Mapiah accepts what Therion breaks | Yes |
@@ -27,6 +27,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 10 | Therion's signed `char` in `read_line()` | Therion | Upstream bug | — |
 | 11 | `flutter pub upgrade --major-versions` | Dependencies | Maintenance | No |
 | 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
+| 13 | `.th2` files with warnings should open in text mode | `.th2` | Change of behaviour | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
 
@@ -98,7 +99,11 @@ An `endsurvey` with more than an id gets the same warning; Mapiah keeps such a l
 
 **Status:** Partly done, as a warning (decided on 2026-12-04). Therion matches every command word and option name case-sensitively (`thmatch_token`); only coordinate system names are matched without regard to case (`thcasematch_token` in `thcs.cxx`). `THCommandCaseAux` finds the `.th` and configuration lines whose command word is one Mapiah matches in any case but isn't in lowercase, and `THProjectParser` adds a `THProjectParseErrorKind.commandCase` warning for each. Lines inside `map`, `scrap`, `layout` and `comment` blocks aren't checked, other than the closing line. Tests in `t4007_th_command_case_aux_test.dart`, `t3850` and `t3851`.
 
-**Left:** `.th2` command words and option names (`TH2Grammar.stringIgnoreCase()`, `optionName()`), as a `TH2FileWarning`; option names in `.th` and configuration files.
+`.th2` command words and option names, including line options written on their own lines inside a `line` block, get a `TH2FileWarningKind.nameCase` warning since 2026-12-04 (`TH2FileWarningAux`); tests in `t4003_th2_file_warning_aux_test.dart`. In text mode, the marker of a line option written on its own line goes on the first line its point owns (`TH2TextLineMap.firstOwnLineOf`), since the line map doesn't tell which of a point's lines is the option's.
+
+**Left:** option values Mapiah reads in any case but Therion only in lowercase (`on`/`off`, `top`, `plan`, units, ...); option names in `.th` and configuration files.
+
+**Bug found:** `-align TOP` in a `.th2` file makes Mapiah fail to read the file: the grammar accepts the value in any case, but `THAlignCommandOption._setChoiceFromString` looks it up with `EnumByName.byName`, which throws on `TOP`. Other multiple-choice options may do the same. Fix it with a failing test first.
 
 **Where:** `GrammarUtils.stringIgnoreCase()` and `GrammarUtils.commandRegExp()` (`caseSensitive: false`), used by the `.th` and configuration grammars and line scanners; `TH2Grammar.stringIgnoreCase()` and `optionName()` in `.th2` files.
 
@@ -204,3 +209,9 @@ The loop further down in `read_line()` that skips leading whitespace before chec
   - a newer CI container: `ghcr.io/andyholmes/flatter/freedesktop` has no `26.08` tag yet (latest `25.08`).
 
 **To do later:** move to `26.08` and `llvm22` or newer once the flatter container offers `26.08`, early in a cycle. Recheck before each release.
+
+## 13. `.th2` files with warnings should open in text mode
+
+**Decided on 2026-12-04, to do later.** Today a `.th2` file with warnings (`TH2FileWarningAux`) isn't broken: it opens as a drawing, with the warning badge in the project tree and markers in text mode. Only broken files open in text mode. The user decided that a file with warnings should open in text mode too, where the warning markers show the lines Therion reads differently.
+
+**Check first:** how broken files are sent to text mode on opening, and whether the drawing should stay reachable from there for a file with only warnings.

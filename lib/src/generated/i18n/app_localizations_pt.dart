@@ -3381,6 +3381,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.';
 
   @override
+  String get th2FileWarningNameCase =>
+      'O Therion só conhece comandos e nomes de opções em minúsculas, então não conhece um desta linha, que o Mapiah lê de qualquer forma.';
+
+  @override
   String get th2FileWarningNonAsciiSpace =>
       'O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.';
 
