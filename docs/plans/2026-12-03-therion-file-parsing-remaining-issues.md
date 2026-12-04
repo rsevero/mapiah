@@ -19,7 +19,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 2 | A non-ASCII space between point coordinates breaks the file | `.th2` | Mapiah stricter in a different way | Yes |
 | 3 | Commands with the wrong number of arguments get no error | `.th`, config | Mapiah silent where Therion fails | Yes |
 | 4 | Command words are read case-insensitively | `.th`, config, `.th2` | Mapiah accepts what Therion rejects | Yes |
-| 5 | Map items keep their trailing comment | `.th` | Mapiah reads differently | No |
+| 5 | ~~Map items keep their trailing comment~~ (fixed) | `.th` | Mapiah reads differently | No |
 | 6 | Lines inside blocks aren't joined at a trailing `\` | `.th` | Mapiah reads differently | No |
 | 7 | Absolute `input` paths in included files | `.th`, config | Mapiah accepts what Therion breaks | Yes |
 | 8 | ~~The `.th2` warning badge refreshes only on some edits~~ (fixed) | `.th2` | Limitation of `274284bf` | No |
@@ -99,6 +99,8 @@ Classified on 2026-12-04, with 1.0.4 not yet released. Entries 1 to 10 describe 
 **Tests:** For a warning: `INPUT cave.th` in a `.th` file gives a warning on its line (`t3850`), and `POINT 1 2 station` in a `.th2` file gives a `TH2FileWarning` (`t4003`). For case-sensitive matching: both are unknown commands.
 
 ## 5. Map items keep their trailing comment
+
+**Status:** Fixed: `THFileParser.parseString` reads each item line with `GrammarUtils.rawArguments()` and `splitArguments()`, and takes the value of the first word, as Therion's `thmap::parse_item` does (an item line has one word, or three: the item, an offset and `above`/`below`/`none`). Test in `t3820_th_data_parser_test.dart`.
 
 **Where:** `THFileParser.parseString` (`th_file_parser.dart`), in the `map ... endmap` block: each item is the whole line, trimmed (`items.add(itemTrimmed)`).
 

@@ -24,6 +24,12 @@ import 'package:petitparser/petitparser.dart';
 class THFileParser {
   final THGrammar _grammar = THGrammar();
 
+  /// A line of a `map ... endmap` block: its words as written, without the
+  /// surrounding whitespace and the trailing comment.
+  static final Parser _mapItemArgumentsParser =
+      (GrammarUtils.thWhitespaceOptional() & GrammarUtils.rawArguments())
+          .pick(1);
+
   late final Parser _statementParser;
 
   THFileParser() {
@@ -185,9 +191,14 @@ class THFileParser {
           if (GrammarUtils.commandRegExp('endmap').hasMatch(line)) {
             break;
           }
-          final String itemTrimmed = GrammarUtils.trimTherion(line);
-          if (itemTrimmed.isNotEmpty && !itemTrimmed.startsWith('#')) {
-            items.add(itemTrimmed);
+          // As in Therion's `thmap::parse_item`, an item line is read as
+          // words, up to a comment: the item is the first word, optionally
+          // followed by an offset and `above`/`below`/`none`.
+          final List<String> itemWords = GrammarUtils.splitArguments(
+            _mapItemArgumentsParser.parse(line).value as String,
+          );
+          if (itemWords.isNotEmpty) {
+            items.add(GrammarUtils.argumentValue(itemWords.first));
           }
           blockLines.add(line);
           lineIndex++;

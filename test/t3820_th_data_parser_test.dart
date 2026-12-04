@@ -271,6 +271,27 @@ endmap
       expect(result.parseErrors, isEmpty);
     });
 
+    test('map items are read as words, as Therion does', () {
+      const String content = '''
+map m1
+  cave_plan # main plan
+  # only a comment
+  "quoted_item"
+  scrap_2 [10 20 m] below
+endmap
+''';
+
+      final THDataFile result = parser.parseString(content);
+
+      expect(result.maps.length, 1);
+      expect(result.maps.first.items, <String>[
+        'cave_plan',
+        'quoted_item',
+        'scrap_2',
+      ]);
+      expect(result.parseErrors, isEmpty);
+    });
+
     test('parses equate and join directives', () {
       const String content = '''
 equate 1@cave 2@passage 3@chamber

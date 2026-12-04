@@ -3,6 +3,8 @@
 # Changelog
 
 ## 1.0.5 - not yet released
+* Changes:
+  * The items of a `.th` file's `map ... endmap` block are now read as Therion reads them: as words, up to a comment, the item being the first word. Before, Mapiah took the whole line, so `cave_plan # main plan` was the item `cave_plan # main plan`, `"cave_plan"` kept its quotes, and an item followed by an offset and `above`/`below` was read with them. The block's text is kept as written. Added a test to `t3820_th_data_parser_test.dart`.
 * Infrastructure maintenance:
   * The Linux AppImage and Flatpak workflows are now one workflow, `linux.yml` ("Mapiah Linux"), whose jobs run in order: the AppImage is built and attached to the release first, then the Flatpak is built, and then its repository is deployed to GitHub Pages. The Flatpak is built only when the AppImage job gets through its Flutter build of Mapiah: a failure in the checkout, tag check, Flutter setup, dependency installation, `flutter pub get` or the Flutter build skips it, while a failure in packaging or uploading the AppImage doesn't. Before, `linux-appimage.yml` and `linux-flatter.yml` ran side by side on each tag. Started by hand, it takes both the `test_tag` and `pages_url` inputs. `scripts/update_flutter_and_mapiah_version.dart` updates the Flutter version in `linux.yml`.
 
