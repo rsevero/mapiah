@@ -9,6 +9,12 @@ mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
     th2FileEditController.onPointerMoveUpdateMoveCanvasMode(event);
   }
 
+  /// Moves the canvas
+  @override
+  void onTertiaryButtonDragUpdate(PointerMoveEvent event) {
+    th2FileEditController.onPointerMoveUpdateMoveCanvasMode(event);
+  }
+
   @override
   void onTertiaryButtonScroll(PointerScrollEvent event) {
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
