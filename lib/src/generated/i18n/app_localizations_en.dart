@@ -3042,6 +3042,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String thProjectParseMissingArguments(String command, String count) {
+    return '\"$command\" doesn\'t have the arguments Therion requires (at least $count), so Therion stops with an error on this line.';
+  }
+
+  @override
   String thProjectParsePathEndsInNonAscii(String path) {
     return 'Path \"$path\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.';
   }

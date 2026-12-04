@@ -5600,6 +5600,12 @@ abstract class AppLocalizations {
   /// **'File is not valid {encoding} text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.'**
   String thProjectParseInvalidEncoding(String encoding);
 
+  /// Project tree warning on a survey, map, scrap, equate or join line without the arguments Therion requires, as in "survey" alone or "equate 1". Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'\"{command}\" doesn\'t have the arguments Therion requires (at least {count}), so Therion stops with an error on this line.'**
+  String thProjectParseMissingArguments(String command, String count);
+
   /// Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage
   ///
   /// In en, this message translates to:

@@ -4736,6 +4736,19 @@
       }
     }
   },
+  "thProjectParseMissingArguments": "\"{command}\" doesn't have the arguments Therion requires (at least {count}), so Therion stops with an error on this line.",
+  "@thProjectParseMissingArguments": {
+    "description": "Project tree warning on a survey, map, scrap, equate or join line without the arguments Therion requires, as in \"survey\" alone or \"equate 1\". Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "thProjectParsePathEndsInNonAscii": "Path \"{path}\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.",
   "@thProjectParsePathEndsInNonAscii": {
     "description": "Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage",

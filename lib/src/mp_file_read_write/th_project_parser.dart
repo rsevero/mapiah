@@ -13,6 +13,7 @@ import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_general.dart';
 import 'package:mapiah/src/elements/th_data/th_data_input.dart';
+import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
@@ -812,13 +813,30 @@ class THProjectParser {
           );
         }
         _diagnoseImport(element, parent, canonicalPath);
+      } else if (element is THEquate) {
+        _warnIfMissingArguments(
+          node: parent,
+          command: 'equate',
+          argumentCount: element.stations.length,
+          filePath: canonicalPath,
+          lineNumber: element.lineNumber,
+        );
       } else if (element is THDataGeneral) {
-        // Lines no `input` or `import` rule matched, as `input a b` or
-        // `input` alone, are kept as general statements.
+        // Lines no specific rule matched, as `input a b`, `input` or
+        // `survey` alone, are kept as general statements.
         _warnIfFileCommandWithoutFileName(
           node: parent,
           command: element.keyword,
           commands: const <String>{'input', 'import'},
+          filePath: canonicalPath,
+          lineNumber: element.lineNumber,
+        );
+        _warnIfMissingArguments(
+          node: parent,
+          command: element.keyword,
+          argumentCount: GrammarUtils.splitArguments(
+            element.rawArguments,
+          ).length,
           filePath: canonicalPath,
           lineNumber: element.lineNumber,
         );
@@ -1039,6 +1057,45 @@ class THProjectParser {
     _addWrongArgumentCountWarning(
       node: node,
       command: command,
+      filePath: filePath,
+      lineNumber: lineNumber,
+    );
+  }
+
+  /// The least number of arguments Therion requires after each command
+  /// Mapiah reads from `.th` files whose lines may lack them: the id of
+  /// `survey`, `map` and `scrap` (their `get_cmd_nargs`), and the stations
+  /// or items of `equate` and `join`.
+  static const Map<String, int> _minimumArgumentCounts = <String, int>{
+    'equate': 2,
+    'join': 2,
+    'map': 1,
+    'scrap': 1,
+    'survey': 1,
+  };
+
+  /// Warns on [node] when [command], with [argumentCount] arguments, has
+  /// fewer than Therion requires (see [_minimumArgumentCounts]). Therion
+  /// stops with an error on such a line, while Mapiah keeps it as an unknown
+  /// command or, for `equate`, as an equate of one station.
+  void _warnIfMissingArguments({
+    required THProjectNode node,
+    required String command,
+    required int argumentCount,
+    required String filePath,
+    required int lineNumber,
+  }) {
+    final int? minimum = _minimumArgumentCounts[command.toLowerCase()];
+
+    if ((minimum == null) || (argumentCount >= minimum)) {
+      return;
+    }
+
+    _addErrorToNode(
+      node,
+      kind: THProjectParseErrorKind.missingArguments,
+      arguments: <String>[command, minimum.toString()],
+      severity: THProjectParseErrorSeverity.warning,
       filePath: filePath,
       lineNumber: lineNumber,
     );

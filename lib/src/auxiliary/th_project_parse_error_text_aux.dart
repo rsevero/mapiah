@@ -39,6 +39,11 @@ class THProjectParseErrorTextAux {
         appLocalizations.thProjectParseImportFileNotFound(argument(0)),
       THProjectParseErrorKind.invalidEncoding =>
         appLocalizations.thProjectParseInvalidEncoding(argument(0)),
+      THProjectParseErrorKind.missingArguments =>
+        appLocalizations.thProjectParseMissingArguments(
+          argument(0),
+          argument(1),
+        ),
       THProjectParseErrorKind.pathEndsInNonAscii =>
         appLocalizations.thProjectParsePathEndsInNonAscii(argument(0)),
       THProjectParseErrorKind.syntaxError =>

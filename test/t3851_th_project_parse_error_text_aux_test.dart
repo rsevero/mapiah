@@ -38,6 +38,11 @@ void main() {
           'aparecem como caracteres substitutos e são salvos sem '
           'alteração. Adicione uma linha "encoding" com a codificação '
           'real do arquivo.',
+      errorOf(THProjectParseErrorKind.missingArguments, <String>[
+        'equate',
+        '2',
+      ]): '"equate" não tem os argumentos que o Therion exige (pelo menos '
+          '2), então o Therion para com um erro nesta linha.',
       errorOf(THProjectParseErrorKind.pathEndsInNonAscii, <String>['caverná']):
           'O caminho "caverná" termina a linha com um caractere não '
           'ASCII. O Therion o descarta no Linux x86-64, no Windows e no '

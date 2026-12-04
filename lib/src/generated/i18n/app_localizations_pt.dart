@@ -3070,6 +3070,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String thProjectParseMissingArguments(String command, String count) {
+    return '\"$command\" não tem os argumentos que o Therion exige (pelo menos $count), então o Therion para com um erro nesta linha.';
+  }
+
+  @override
   String thProjectParsePathEndsInNonAscii(String path) {
     return 'O caminho \"$path\" termina a linha com um caractere não ASCII. O Therion o descarta no Linux x86-64, no Windows e no macOS, mas o mantém no Linux ARM, então o caminho indica um arquivo diferente conforme onde o Therion roda. Coloque o caminho entre aspas, ou um comentário depois dele.';
   }

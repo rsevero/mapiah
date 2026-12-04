@@ -15,6 +15,8 @@ enum THProjectParseErrorSeverity { warning, error }
 /// - [fileNotFound]: the path as written.
 /// - [importFileNotFound]: the path as written.
 /// - [invalidEncoding]: the file's encoding.
+/// - [missingArguments]: the command, as written, and the least number of
+///   arguments Therion requires.
 /// - [pathEndsInNonAscii]: the path as written.
 /// - [syntaxError]: the line number and the parser's own description, in
 ///   English.
@@ -24,6 +26,7 @@ enum THProjectParseErrorKind {
   fileNotFound,
   importFileNotFound,
   invalidEncoding,
+  missingArguments,
   pathEndsInNonAscii,
   syntaxError,
   wrongArgumentCount,

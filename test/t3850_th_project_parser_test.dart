@@ -590,6 +590,74 @@ void main() {
       },
     );
 
+    // Therion requires an id after `survey`, `map` and `scrap`
+    // (get_cmd_nargs), and at least two stations or items after `equate`
+    // and `join`.
+    test('warns about survey, map, scrap, equate and join lines missing '
+        'arguments', () async {
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_missing_arguments_',
+      );
+      addTearDown(() => tempDirectory.delete(recursive: true));
+
+      final String configPath = p.join(tempDirectory.path, 'thconfig');
+      final String dataPath = p.join(tempDirectory.path, 'data.th');
+
+      File(configPath).writeAsStringSync('source data.th\n');
+      File(dataPath).writeAsStringSync(
+        'survey\n'
+        'endsurvey\n'
+        'survey s\n'
+        '  equate\n'
+        '  equate 1\n'
+        '  equate 1 2\n'
+        '  join\n'
+        '  join l1\n'
+        '  join l1 l2\n'
+        '  map\n'
+        '  endmap\n'
+        '  scrap\n'
+        '  endscrap\n'
+        'endsurvey\n',
+      );
+
+      final THProjectLoadResult result = THProjectParser.loadProject(
+        configPath,
+      );
+
+      final List<THProjectParseError> warnings = result.projectErrors
+          .where(
+            (THProjectParseError error) =>
+                error.kind == THProjectParseErrorKind.missingArguments,
+          )
+          .toList();
+
+      expect(
+        warnings.map(
+          (THProjectParseError error) =>
+              '${error.lineNumber}:${error.arguments.join(',')}',
+        ),
+        unorderedEquals(<String>[
+          '1:survey,1',
+          '4:equate,2',
+          '5:equate,2',
+          '7:join,2',
+          '8:join,2',
+          '10:map,1',
+          '12:scrap,1',
+        ]),
+      );
+      expect(
+        warnings.every(
+          (THProjectParseError error) =>
+              (error.severity == THProjectParseErrorSeverity.warning) &&
+              (p.basename(error.filePath) == 'data.th') &&
+              error.message.contains('at least'),
+        ),
+        isTrue,
+      );
+    });
+
     // Therion's thinput::read_line strips trailing bytes below 33 compared
     // as signed char, so where char is signed (x86-64 Linux, Windows, macOS)
     // it drops any non-ASCII character ending a line, and where it isn't
