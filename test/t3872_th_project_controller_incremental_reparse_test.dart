@@ -381,4 +381,75 @@ void main() {
       expect(identical(newTH2, originalTH2), isTrue);
     });
   });
+
+  // Therion's search path holds the folder of each configuration file named
+  // with a folder that has a single-line source line, for every data file.
+  group('THProjectController re-parse and the search path', () {
+    Directory buildSearchPathProject({required String partContent}) {
+      final Directory dir = Directory.systemTemp.createTempSync(
+        'mapiah_th_project_search_path_test_',
+      );
+
+      Directory(p.join(dir.path, 'sub')).createSync();
+      File(
+        p.join(dir.path, 'thconfig'),
+      ).writeAsStringSync('source data.th\ninput sub/part.thconfig\n');
+      File(
+        p.join(dir.path, 'sub', 'part.thconfig'),
+      ).writeAsStringSync(partContent);
+      File(p.join(dir.path, 'sub', 'other.th')).writeAsStringSync('');
+      File(p.join(dir.path, 'sub', 'common.th')).writeAsStringSync('');
+
+      return dir;
+    }
+
+    test('an incremental re-parse finds a new input in its folders', () async {
+      tempDir = buildSearchPathProject(partContent: 'source other.th\n');
+      final String dataCanonical = canonicalPath(
+        p.join(tempDir!.path, 'data.th'),
+      );
+      File(dataCanonical).writeAsStringSync('');
+
+      await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+      await THProjectControllerTestAux.editAndFlush(
+        controller,
+        filePath: dataCanonical,
+        content: 'input common\n',
+      );
+
+      expect(
+        controller.nodeByCanonicalPath(
+          canonicalPath(p.join(tempDir!.path, 'sub', 'common.th')),
+        ),
+        isA<THDataFileNode>(),
+      );
+    });
+
+    test('editing a source line of a configuration file re-parses all', () async {
+      tempDir = buildSearchPathProject(partContent: '');
+      final String dataCanonical = canonicalPath(
+        p.join(tempDir!.path, 'data.th'),
+      );
+      final String commonCanonical = canonicalPath(
+        p.join(tempDir!.path, 'sub', 'common.th'),
+      );
+      File(dataCanonical).writeAsStringSync('input common\n');
+
+      await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+      expect(controller.nodeByCanonicalPath(commonCanonical), isNull);
+
+      await THProjectControllerTestAux.editAndFlush(
+        controller,
+        filePath: canonicalPath(
+          p.join(tempDir!.path, 'sub', 'part.thconfig'),
+        ),
+        content: 'source other.th\n',
+      );
+
+      expect(
+        controller.nodeByCanonicalPath(commonCanonical),
+        isA<THDataFileNode>(),
+      );
+    });
+  });
 }

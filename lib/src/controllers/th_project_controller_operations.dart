@@ -41,6 +41,7 @@ typedef THProjectSpliceOperation =
       required String canonicalPath,
       required String projectRootDirectory,
       Map<String, THProjectFileNode> reuseByCanonicalPath,
+      List<String> searchFolders,
     });
 
 /// Synchronous encoding-aware read of a file's decoded content. Mirrors
@@ -127,12 +128,14 @@ class THProjectControllerOperations {
             required String projectRootDirectory,
             Map<String, THProjectFileNode> reuseByCanonicalPath =
                 const <String, THProjectFileNode>{},
+            List<String> searchFolders = const <String>[],
           }) => Future<THProjectSpliceResult>(
             () => THProjectParser.spliceFileNodeChildren(
               targetNode: targetNode,
               canonicalPath: canonicalPath,
               projectRootDirectory: projectRootDirectory,
               reuseByCanonicalPath: reuseByCanonicalPath,
+              searchFolders: searchFolders,
             ),
           ),
       readFileContent: THProjectParser.readFileContent,

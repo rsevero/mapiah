@@ -28,7 +28,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 11 | ~~`flutter pub upgrade --major-versions`~~ (done) | Dependencies | Maintenance | No |
 | 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
 | 13 | ~~`.th2` files with warnings should open in text mode~~ (done, as a setting) | `.th2` | Change of behaviour | No |
-| 14 | Therion's search path for included files (documented, not to be done for now) | `.th`, config | Mapiah stricter | No |
+| 14 | ~~Therion's search path for included files~~ (done, without `therion.ini`) | `.th`, config | Mapiah stricter | No |
 | 15 | The configuration file argument in the Flatpak | Therion run | To check | No |
 | 16 | Setting for the mouse button that pans the drawing | `.th2` | Change of behaviour | No |
 
@@ -227,7 +227,11 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 
 ## 14. Therion's search path for included files
 
-**Documented on 2026-12-04; not to be done for now** (decided that day). Checked against Therion's `master` at `1d7093be`. Mapiah resolves an included path only next to the including file, so it can show as missing a file Therion finds through its search path.
+**Status:** Done on 2026-12-05, without `therion.ini` (decided that day: `source-path` isn't read). `THProjectSearchPath.defaultFolders()` gives Therion's default folders (on Windows, the installation folder from the registry, `MPWindowsTherionRunner.probeForTherionInstallDirectory()`). Before building a root configuration file's children, `THProjectParser._collectConfigSearchFolders()` walks it and the configuration files it includes, in line order, and adds the folder of each one whose name has a directory part and that has a single-line `source` line. A data file's `input` (`_resolveInputPath(useSearchPath: true)`) and a `source` line look in those folders when the file isn't where they name it; a `source` line now names its file from the root configuration file's folder, as Therion does, instead of the folder of the configuration file holding it. A file found in a folder has a directory part in its name (item 7). The load result gives the folders (`THProjectLoadResult.searchFolders`), and `THProjectController` passes them to incremental splices; an edit of a non-root configuration file now takes a full re-parse, since its `source` lines change the folders. Tests in `t4011_th_project_search_path_test.dart` and `t3872_th_project_controller_incremental_reparse_test.dart`.
+
+In the Flatpak, `/usr/share/therion` and `/usr/local/share/therion` are the sandbox's, not the host's where Therion runs; not handled.
+
+**Documented on 2026-12-04; not to be done for now** (decided that day; changed on 2026-12-05). Checked against Therion's `master` at `1d7093be`. Mapiah resolves an included path only next to the including file, so it can show as missing a file Therion finds through its search path.
 
 **How Therion finds a file.** `thinput::open_file` (`thinput.cxx`) first tries the path next to the including file (the directory part of its name, as Therion knows it, see item 7), as written and then with each suffix (`.th`, `.th2` for data files). If that fails, it tries each folder of the search path in order, again as written and with each suffix. For a root file (a `source` file) there is no including file, so the path is tried as written, relative to the working directory, before the search path.
 

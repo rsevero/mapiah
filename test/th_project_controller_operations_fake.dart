@@ -131,6 +131,7 @@ class FakeProjectOperations {
             required String projectRootDirectory,
             Map<String, THProjectFileNode> reuseByCanonicalPath =
                 const <String, THProjectFileNode>{},
+            List<String> searchFolders = const <String>[],
           }) async {
             spliceCount++;
 
@@ -145,6 +146,7 @@ class FakeProjectOperations {
               canonicalPath: canonicalPath,
               projectRootDirectory: projectRootDirectory,
               reuseByCanonicalPath: reuseByCanonicalPath,
+              searchFolders: searchFolders,
             );
           },
       readFileContent: (String absolutePath) {

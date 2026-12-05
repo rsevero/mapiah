@@ -126,6 +126,10 @@ abstract class THProjectControllerBase with Store {
   final Map<String, Set<String>> _reverseDependencies =
       <String, Set<String>>{};
 
+  /// Therion's search path for the project, from its last full load
+  /// ([THProjectLoadResult.searchFolders]), for incremental re-parses.
+  List<String> _searchFolders = const <String>[];
+
   final Map<String, THProjectFileNode> _nodesByCanonicalPath =
       <String, THProjectFileNode>{};
 
@@ -305,6 +309,7 @@ abstract class THProjectControllerBase with Store {
     dirtyFilePaths = ObservableSet<String>();
     _fileDependencies.clear();
     _reverseDependencies.clear();
+    _searchFolders = const <String>[];
     _nodesByCanonicalPath.clear();
     _nodesById.clear();
     _looseProjectErrors.clear();
@@ -603,10 +608,13 @@ abstract class THProjectControllerBase with Store {
         );
       }
 
+      // A configuration file's `source` lines change Therion's search path,
+      // which only a full re-parse rebuilds.
       final bool mustFullReparse =
           (projectRootNode == null) ||
           (path == rootConfigPath) ||
           (existingNode == null) ||
+          (existingNode is THConfigFileNode) ||
           (existingNode.parent == null);
 
       if (!mustFullReparse) {
@@ -700,6 +708,7 @@ abstract class THProjectControllerBase with Store {
           canonicalPath: path,
           projectRootDirectory: projectRootDirectory,
           reuseByCanonicalPath: reuseCache,
+          searchFolders: _searchFolders,
         );
 
     if (!_isCurrent(epoch, rootConfigPath)) {
@@ -1771,6 +1780,7 @@ abstract class THProjectControllerBase with Store {
   /// `0`.
   void _applyFreshLoadResult(THProjectLoadResult result) {
     projectRootNode = result.rootNode;
+    _searchFolders = result.searchFolders;
     _fileDependencies
       ..clear()
       ..addAll(result.fileDependencies);
@@ -1851,6 +1861,7 @@ abstract class THProjectControllerBase with Store {
         const <String, THProjectContentOverride>{},
   }) {
     projectRootNode = result.rootNode;
+    _searchFolders = result.searchFolders;
     _fileDependencies
       ..clear()
       ..addAll(result.fileDependencies);

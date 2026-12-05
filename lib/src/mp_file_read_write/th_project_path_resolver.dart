@@ -12,13 +12,27 @@ class THProjectPathResolver {
     required String includingFileAbsolutePath,
     String? defaultExtension,
   }) {
+    return resolveInDirectory(
+      rawPath: rawPath,
+      directory: p.dirname(includingFileAbsolutePath),
+      defaultExtension: defaultExtension,
+    );
+  }
+
+  /// Resolves [rawPath] against [directory], applying [defaultExtension]
+  /// when the raw path has no extension. An absolute [rawPath] is kept.
+  static String resolveInDirectory({
+    required String rawPath,
+    required String directory,
+    String? defaultExtension,
+  }) {
     if (rawPath.isEmpty) {
-      return p.normalize(p.dirname(includingFileAbsolutePath));
+      return p.normalize(directory);
     }
 
     final String joinedPath = p.isAbsolute(rawPath)
         ? rawPath
-        : p.join(p.dirname(includingFileAbsolutePath), rawPath);
+        : p.join(directory, rawPath);
 
     final String normalizedPath = p.normalize(joinedPath);
 

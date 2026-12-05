@@ -370,6 +370,15 @@ const String mpTherionLogFileName = 'therion.log';
 const String mpTherionWindowsExecutableName =
     '$mpTherionExecutableName$mpWindowsExecutableExtension';
 const String mpTherionDefaultExecutableCommand = mpTherionExecutableName;
+const String mpEnvironmentHome = 'HOME';
+const String mpEnvironmentHomeDrive = 'HOMEDRIVE';
+const String mpEnvironmentHomePath = 'HOMEPATH';
+const String mpTherionHomeFolderName = '.therion';
+const String mpTherionWindowsDefaultSearchFolder = 'C:/Program files/Therion';
+const List<String> mpTherionUnixDefaultSearchFolders = <String>[
+  '/usr/share/therion',
+  '/usr/local/share/therion',
+];
 const String mpTherionPrintEncodingsArgument = '--print-encodings';
 const String mpFlatpakSpawnExecutableName = 'flatpak-spawn';
 const String mpFlatpakSpawnHostArgument = '--host';

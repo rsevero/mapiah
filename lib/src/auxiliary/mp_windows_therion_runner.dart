@@ -548,28 +548,26 @@ class MPWindowsTherionRunner extends MPPlatformTherionRunner {
   /// entry is found. Does NOT validate that the executable actually runs — that
   /// is the caller's responsibility.
   static String probeForTherionExecutablePath() {
-    const MPDefaultWindowsRegistryReader defaultReader =
-        MPDefaultWindowsRegistryReader();
+    final String? installDirectory = probeForTherionInstallDirectory();
 
-    final String? machineInstallDirectory = _readInstallDirectory(
-      mpWindowsRegistryTherionMachinePath,
-      reader: defaultReader,
-    );
-
-    if (machineInstallDirectory != null) {
-      return _staticBuildExecutablePath(machineInstallDirectory);
-    }
-
-    final String? userInstallDirectory = _readInstallDirectory(
-      mpWindowsRegistryTherionUserPath,
-      reader: defaultReader,
-    );
-
-    if (userInstallDirectory != null) {
-      return _staticBuildExecutablePath(userInstallDirectory);
+    if (installDirectory != null) {
+      return _staticBuildExecutablePath(installDirectory);
     }
 
     return mpTherionWindowsExecutableName;
+  }
+
+  /// Therion's installation folder, from the `InstallDir` value of the
+  /// Windows registry (machine-wide install first, then per-user install), as
+  /// Therion reads it in `thconfig::thconfig`; `null` when there is none.
+  static String? probeForTherionInstallDirectory({
+    MPWindowsRegistryReader reader = const MPDefaultWindowsRegistryReader(),
+  }) {
+    return _readInstallDirectory(
+          mpWindowsRegistryTherionMachinePath,
+          reader: reader,
+        ) ??
+        _readInstallDirectory(mpWindowsRegistryTherionUserPath, reader: reader);
   }
 
   static String _staticBuildExecutablePath(String installDirectory) {
