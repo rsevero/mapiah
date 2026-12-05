@@ -9,35 +9,28 @@ The pre-commit hook (`auxiliary/git-hooks/pre-commit`) automatically processes D
 
 ## Installation
 
-### Automatic Installation
-
-The hook is already configured in the repository. Git should automatically detect and use it.
-
-### Manual Installation (if needed)
-
-Run the following commands from a **bash shell** (Git Bash on Windows, any terminal on Linux/macOS):
+Git doesn't run hooks stored in the repository by itself: each clone must be
+told where they are, once. From the repository root, run:
 
 ```bash
-# Navigate to the repository root
-cd /path/to/mapiah
-
-# Copy the hook to Git's hooks directory
-cp auxiliary/git-hooks/pre-commit .git/hooks/pre-commit
-
-# Make it executable (Linux/macOS only — Git Bash on Windows handles this automatically)
-chmod +x .git/hooks/pre-commit
+git config core.hooksPath auxiliary/git-hooks
 ```
 
-> **Windows note**: run the commands above from **Git Bash**, not PowerShell or cmd.exe.
+Git then runs the hook straight from `auxiliary/git-hooks/`, so changes to it
+apply at once, with no copy to update. The setting also covers every worktree
+of the clone.
+
+> **Windows note**: Git runs the hook with the bash that comes with Git for
+> Windows, so commits from PowerShell or cmd.exe also run it.
 
 ### Verify Installation
 
 ```bash
-# Check if the hook is installed
-ls -l .git/hooks/pre-commit
-
-# Should show: -rwxr--r-- ... pre-commit
+git config core.hooksPath
+# Should show: auxiliary/git-hooks
 ```
+
+Every commit then prints `Running pre-commit hook...`.
 
 ## What It Does
 
@@ -108,6 +101,7 @@ git commit -m "Fix: something"
 The hook runs automatically. You'll see output like:
 
 ```
+Running pre-commit hook...
 Added SPDX headers to: lib/src/new_file.dart
 ```
 
@@ -125,13 +119,10 @@ The hook uses `set -e`, which means it **stops and fails** if any step errors:
 - **Solution**: Fix the formatting issues that `dart format` reports and try again
 
 **Issue**: Permission denied on hook
-- **Solution**: Make it executable: `chmod +x .git/hooks/pre-commit` (Linux/macOS; not needed on Windows with Git Bash)
+- **Solution**: Make it executable: `chmod +x auxiliary/git-hooks/pre-commit` (Linux/macOS)
 
-**Issue**: Hook not running
-- **Solution**: Verify installation with `ls -l .git/hooks/pre-commit`
-
-**Issue**: Hook fails on Windows with `sed` errors
-- **Solution**: Ensure the hook uses `sed -i''` (no space between `-i` and `''`). Re-copy the hook from `auxiliary/git-hooks/pre-commit`.
+**Issue**: Hook not running (no `Running pre-commit hook...` line on commit)
+- **Solution**: Install it: `git config core.hooksPath auxiliary/git-hooks` (see Installation)
 
 ## Disabling the Hook (Not Recommended)
 
