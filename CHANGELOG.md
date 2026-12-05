@@ -2,6 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.0.6 - not yet released
+* Infrastructure maintenance:
+  * `scripts/update_flutter_and_mapiah_version.dart` is now run with `dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart`, and runs `scripts/generate_releases_brief.dart` the same way. `scripts/no_packages.json` is a package config with no packages, so `dart` doesn't build the native build hooks of the app's dependencies first, as `dart run` does: compiling cnativeapi's C++ library took about 50 seconds whenever their cache was invalid, which happens whenever `PATH` or `HOME` differ from the last run, as between two shells. Neither script uses any package. It runs `scripts/generate_user_guides.dart`, which uses `package:markdown`, with `.dart_tool/package_config_without_hooks.json`, a copy of the app's package config it writes without the packages that have a `hook/build.dart` or `hook/link.dart`, today cnativeapi and objective_c. The release instructions in `packaging/README.md`, `auxiliary/linux-release.md` and `README.md` give the new command. Added tests to `t3770_update_flutter_and_mapiah_version_test.dart`.
+
 ## 1.0.5 - 2026-12-05 - The [All caps](https://en.wikipedia.org/wiki/All_caps) release
 * Highlights:
   * More `.th2` files load: numbers written as `.5`, `5.` or `1e3`, multiple-choice option values not in lowercase, as `-align TOP`, and `-explored` lengths written as `10m` (#51) or as `-`, `.` or `nan` no longer stop a file from loading.

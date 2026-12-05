@@ -1,4 +1,5 @@
 #!/usr/bin/env dart
+
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
@@ -6,7 +7,16 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Script: update_flutter_and_mapiah_version.dart
-/// Usage: dart run scripts/update_flutter_and_mapiah_version.dart
+/// Usage, from the repository root:
+///   dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
+///
+/// `--packages=scripts/no_packages.json` runs it without the app's packages,
+/// which it doesn't use: `dart run` would first build the native build hooks
+/// of the app's dependencies, as cnativeapi's C++ library, which takes about
+/// a minute whenever their cache is invalid, as after a change of `PATH`.
+/// For the same reason, it runs the scripts it calls without them too: the
+/// user guide generator, which uses `package:markdown`, with a copy of the
+/// app's package config without the packages that have build hooks.
 ///
 /// Detects the installed Flutter SDK framework version and replaces
 /// Flutter SDK version pins in the workflow, CI, and Flatpak files listed
@@ -19,6 +29,32 @@ final List<String> targetFiles = [
   '.github/workflows/windows-tests.yml',
   '.github/workflows/windows.yml',
   'codemagic.yaml',
+];
+
+/// A package config with no packages: `dart` given it runs a script that
+/// imports only `dart:` libraries without building any native build hook.
+const String noPackagesConfigPath = 'scripts/no_packages.json';
+
+/// The `dart` arguments that run the release brief generator without the
+/// app's packages.
+const List<String> releaseBriefGeneratorArguments = <String>[
+  '--packages=$noPackagesConfigPath',
+  'scripts/generate_releases_brief.dart',
+];
+
+/// The app's package config, written by `flutter pub get`.
+const String appPackageConfigPath = '.dart_tool/package_config.json';
+
+/// The app's package config without the packages that have build hooks,
+/// written next to it so that its relative `rootUri`s stay valid.
+const String packageConfigWithoutHooksPath =
+    '.dart_tool/package_config_without_hooks.json';
+
+/// The `dart` arguments that run the user guide generator without the
+/// packages that have build hooks.
+const List<String> userGuideGeneratorArguments = <String>[
+  '--packages=$packageConfigWithoutHooksPath',
+  'scripts/generate_user_guides.dart',
 ];
 
 const String flatpakManifestPath =
@@ -216,10 +252,10 @@ Future<String?> readFileIfExists(String path) async {
 /// Runs the release brief generator and returns its exit code.
 Future<int> runReleaseBriefGenerator() async {
   try {
-    final ProcessResult genResult = await Process.run('dart', [
-      'run',
-      'scripts/generate_releases_brief.dart',
-    ]);
+    final ProcessResult genResult = await Process.run(
+      'dart',
+      releaseBriefGeneratorArguments,
+    );
 
     final String output = genResult.stdout.toString().trim();
 
@@ -245,13 +281,63 @@ Future<int> runReleaseBriefGenerator() async {
   }
 }
 
+/// Returns [content], a package config, without the packages for which
+/// [hasHooks] is true. [hasHooks] is given each package's root, resolved
+/// against [configUri], the package config's location.
+String packageConfigWithoutHookPackages(
+  String content,
+  Uri configUri,
+  bool Function(Uri packageRoot) hasHooks,
+) {
+  final Map<String, dynamic> config =
+      jsonDecode(content) as Map<String, dynamic>;
+  final List<dynamic> packages = config['packages'] as List<dynamic>;
+
+  config['packages'] = packages.where((dynamic package) {
+    final String rootUri =
+        (package as Map<String, dynamic>)['rootUri'] as String;
+    final Uri root = configUri.resolve(
+      rootUri.endsWith('/') ? rootUri : '$rootUri/',
+    );
+
+    return !hasHooks(root);
+  }).toList();
+
+  return '${const JsonEncoder.withIndent('  ').convert(config)}\n';
+}
+
+/// Whether the package at [packageRoot] has a build or link hook, which
+/// `dart run` builds before running a script whose package config lists it.
+bool packageHasHooks(Uri packageRoot) {
+  final Uri hookDirectory = packageRoot.resolve('hook/');
+
+  return File.fromUri(hookDirectory.resolve('build.dart')).existsSync() ||
+      File.fromUri(hookDirectory.resolve('link.dart')).existsSync();
+}
+
+/// Writes [packageConfigWithoutHooksPath] from [appPackageConfigPath].
+Future<void> writePackageConfigWithoutHooks() async {
+  final File appConfig = File(appPackageConfigPath);
+  final String content = await appConfig.readAsString();
+
+  await File(packageConfigWithoutHooksPath).writeAsString(
+    packageConfigWithoutHookPackages(
+      content,
+      appConfig.absolute.uri,
+      packageHasHooks,
+    ),
+  );
+}
+
 /// Runs the PDF generator as part of release preparation.
 Future<int> runUserGuideGenerator() async {
   try {
-    final ProcessResult result = await Process.run('dart', <String>[
-      'run',
-      'scripts/generate_user_guides.dart',
-    ]);
+    await writePackageConfigWithoutHooks();
+
+    final ProcessResult result = await Process.run(
+      'dart',
+      userGuideGeneratorArguments,
+    );
 
     if (result.exitCode != 0) {
       stderr.writeln('User guide generation failed:\n${result.stderr}');
@@ -315,9 +401,8 @@ Future<String?> getFlutterVersion() async {
           .toString()
           .split('\n')
           .firstWhere((_) => true, orElse: () => '');
-      final RegExpMatch? match = RegExp(
-        r"""Flutter\s+([0-9]+(?:\.[0-9]+)+)""",
-      ).firstMatch(firstLine);
+      final RegExpMatch? match = RegExp(r"""Flutter\s+([0-9]+(?:\.[0-9]+)+)""")
+          .firstMatch(firstLine);
 
       if (match != null) {
         return match.group(1);
@@ -361,9 +446,8 @@ Future<({String name, String url})?> getChangelogReleaseInfo() async {
     return (name: nameUrlMatch.group(1)!, url: nameUrlMatch.group(2)!);
   }
 
-  final RegExpMatch? nameOnlyMatch = RegExp(
-    r'\[([^\]]+)\]',
-  ).firstMatch(firstLine);
+  final RegExpMatch? nameOnlyMatch = RegExp(r'\[([^\]]+)\]')
+      .firstMatch(firstLine);
 
   if (nameOnlyMatch != null) {
     return (name: nameOnlyMatch.group(1)!, url: '');

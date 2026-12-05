@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 // The script is outside lib and therefore has no package import URI.
@@ -50,4 +53,136 @@ flutter: "3.44.6"
         dest: flutter
 ''');
   });
+
+  test('runs the release brief generator without the app packages', () {
+    expect(releaseBriefGeneratorArguments, <String>[
+      '--packages=scripts/no_packages.json',
+      'scripts/generate_releases_brief.dart',
+    ]);
+    expect(noPackagesConfigPath, 'scripts/no_packages.json');
+  });
+
+  test('the no-packages config lists no packages', () {
+    final Map<String, dynamic> config = jsonDecode(
+      File(noPackagesConfigPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
+
+    expect(config['configVersion'], 2);
+    expect(config['packages'], isEmpty);
+  });
+
+  test('the scripts run without packages import only dart: libraries', () {
+    final RegExp importLine = RegExp(
+      r'''^\s*(?:import|export|part)\s+['"]([^'"]+)['"]''',
+      multiLine: true,
+    );
+
+    for (final String path in <String>[
+      'scripts/update_flutter_and_mapiah_version.dart',
+      'scripts/generate_releases_brief.dart',
+    ]) {
+      final Iterable<String> uris = importLine
+          .allMatches(File(path).readAsStringSync())
+          .map((Match match) => match.group(1)!);
+
+      expect(uris, isNotEmpty, reason: path);
+      for (final String uri in uris) {
+        expect(uri, startsWith('dart:'), reason: '$path imports $uri');
+      }
+    }
+  });
+
+  test('runs the user guide generator without packages with hooks', () {
+    expect(userGuideGeneratorArguments, <String>[
+      '--packages=.dart_tool/package_config_without_hooks.json',
+      'scripts/generate_user_guides.dart',
+    ]);
+    expect(
+      packageConfigWithoutHooksPath,
+      '.dart_tool/package_config_without_hooks.json',
+    );
+  });
+
+  test('leaves the packages with build hooks out of the package config', () {
+    const String content = '''
+{
+  "configVersion": 2,
+  "packages": [
+    {"name": "markdown", "rootUri": "file:///cache/markdown-7.3.1", "packageUri": "lib/", "languageVersion": "3.0"},
+    {"name": "cnativeapi", "rootUri": "file:///cache/cnativeapi-0.6.3", "packageUri": "lib/", "languageVersion": "3.0"},
+    {"name": "mapiah", "rootUri": "../", "packageUri": "lib/", "languageVersion": "3.14"}
+  ],
+  "generator": "pub"
+}
+''';
+    final List<Uri> askedRoots = <Uri>[];
+
+    final String filtered = packageConfigWithoutHookPackages(
+      content,
+      Uri.parse('file:///project/.dart_tool/package_config.json'),
+      (Uri root) {
+        askedRoots.add(root);
+
+        return root.path.contains('cnativeapi');
+      },
+    );
+    final Map<String, dynamic> config =
+        jsonDecode(filtered) as Map<String, dynamic>;
+
+    expect(askedRoots, <Uri>[
+      Uri.parse('file:///cache/markdown-7.3.1/'),
+      Uri.parse('file:///cache/cnativeapi-0.6.3/'),
+      Uri.parse('file:///project/'),
+    ]);
+    expect(config['configVersion'], 2);
+    expect(config['generator'], 'pub');
+    expect(
+      (config['packages'] as List<dynamic>).map(
+        (dynamic package) => (package as Map<String, dynamic>)['name'],
+      ),
+      <String>['markdown', 'mapiah'],
+    );
+    expect(
+      ((config['packages'] as List<dynamic>).last
+          as Map<String, dynamic>)['rootUri'],
+      '../',
+    );
+  });
+
+  test(
+    'a package has build hooks when it has hook/build.dart or hook/link.dart',
+    () {
+      final Directory temp = Directory.systemTemp.createTempSync('t3770_');
+
+      addTearDown(() => temp.deleteSync(recursive: true));
+
+      Uri packageWith(String name, List<String> files) {
+        final Directory root = Directory('${temp.path}/$name')..createSync();
+
+        for (final String file in files) {
+          File('${root.path}/$file').createSync(recursive: true);
+        }
+
+        return root.uri;
+      }
+
+      expect(
+        packageHasHooks(packageWith('build', <String>['hook/build.dart'])),
+        isTrue,
+      );
+      expect(
+        packageHasHooks(packageWith('link', <String>['hook/link.dart'])),
+        isTrue,
+      );
+      expect(
+        packageHasHooks(packageWith('none', <String>['lib/a.dart'])),
+        isFalse,
+      );
+      expect(
+        packageHasHooks(packageWith('other', <String>['hook/other.dart'])),
+        isFalse,
+      );
+      expect(packageHasHooks(Uri.directory('${temp.path}/missing')), isFalse);
+    },
+  );
 }

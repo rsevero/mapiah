@@ -35,7 +35,7 @@ Linux AppImage and Flatpak/Flathub and Windows versions are being used regularly
 
 The installation instructions, complete help pages, and keyboard shortcut sheets are available as PDFs in the repository root: [View the English user guide](https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-User-Guide-en.pdf) and [view the Portuguese user guide](https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-Guia_do_usuario-pt.pdf). Each release also includes both PDFs as downloadable assets.
 
-Release maintainers regenerate them before tagging by running `dart run scripts/update_flutter_and_mapiah_version.dart` as described in `packaging/README.md` (requires Google Chrome); the AppImage release workflow regenerates and uploads them to the GitHub release.
+Release maintainers regenerate them before tagging by running `dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart` as described in `packaging/README.md` (requires Google Chrome); the AppImage release workflow regenerates and uploads them to the GitHub release.
 
 ## Installation
 
