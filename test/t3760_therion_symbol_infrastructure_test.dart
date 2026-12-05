@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 
 import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/main.dart';
@@ -124,6 +125,68 @@ void main() {
       );
     });
 
+    test('derives the area symbol unit from its own TH2Edit_AreaSymbolUnit '
+        'setting', () async {
+      addTearDown(() {
+        mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TH2Edit_AreaSymbolUnit,
+        );
+        mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TH2Edit_SymbolUnit,
+        );
+      });
+
+      await mpLocator.mpSettingsController.initialized;
+      mpLocator.mpSettingsController.resetDouble(
+        MPSettingID.TH2Edit_AreaSymbolUnit,
+      );
+      mpLocator.mpSettingsController.resetDouble(
+        MPSettingID.TH2Edit_SymbolUnit,
+      );
+
+      const MPSymbolUnit unitAtZoom = MPSymbolUnit(
+        canvasScale: 4,
+        devicePixelRatio: 2,
+        scrapLengthUnitsPerPoint: 1,
+        scrapLengthUnitType: THLengthUnitType.meter,
+      );
+
+      expect(
+        unitAtZoom.areaCanvasValue,
+        mpDefaultAreaSymbolUnitOnScreen / (4 * 2),
+      );
+      expect(
+        mpDefaultAreaSymbolUnitOnScreen,
+        lessThan(mpDefaultSymbolUnitOnScreen),
+      );
+
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TH2Edit_SymbolUnit,
+        80,
+      );
+
+      expect(
+        unitAtZoom.areaCanvasValue,
+        mpDefaultAreaSymbolUnitOnScreen / (4 * 2),
+        reason: 'the area unit does not follow the point and line unit',
+      );
+
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TH2Edit_AreaSymbolUnit,
+        24,
+      );
+
+      expect(unitAtZoom.areaCanvasValue, 3);
+      expect(
+        const MPSymbolUnit.preview(
+          canvasValue: 8,
+          oneMeterInLocalUnits: 1,
+        ).areaCanvasValue,
+        8,
+        reason: 'previews use their fixed unit for areas too',
+      );
+    });
+
     test(
       'derives the base symbol unit from the TH2Edit_SymbolUnit setting',
       () async {
@@ -156,10 +219,7 @@ void main() {
 
         expect(unitAtOneToOne.canvasValue, expectedAtOneToOne);
         expect(unitAtZoom.canvasValue, expectedAtZoom);
-        expect(
-          unitAtZoom.canvasValue * 4 * 2,
-          mpDefaultSymbolUnitOnScreen,
-        );
+        expect(unitAtZoom.canvasValue * 4 * 2, mpDefaultSymbolUnitOnScreen);
 
         mpLocator.mpSettingsController.setDouble(
           MPSettingID.TH2Edit_SymbolUnit,
@@ -206,8 +266,14 @@ void main() {
         visit: reversed.add,
       );
 
-      expect(forward.map((MPPathMetricSample sample) => sample.distance), <double>[0, 5, 10]);
-      expect(reversed.map((MPPathMetricSample sample) => sample.distance), <double>[10, 5, 0]);
+      expect(
+        forward.map((MPPathMetricSample sample) => sample.distance),
+        <double>[0, 5, 10],
+      );
+      expect(
+        reversed.map((MPPathMetricSample sample) => sample.distance),
+        <double>[10, 5, 0],
+      );
       expect(forward.first.direction.dx, 1);
       expect(reversed.first.direction.dx, -1);
     });

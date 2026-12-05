@@ -1639,6 +1639,11 @@
     "description": "Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditAreaSymbolUnit": "Area symbol unit",
+  "@mpSettingsSettingTH2EditAreaSymbolUnit": {
+    "description": "Label for the TH2 Therion area symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTH2EditEnableElementTransforms": "Enable element transforms",
   "@mpSettingsSettingTH2EditEnableElementTransforms": {
     "description": "The label for the TH2 edit setting that enables scale, rotate and mirror actions for selected elements. Used on: lib/src/pages/mp_settings_page.dart"

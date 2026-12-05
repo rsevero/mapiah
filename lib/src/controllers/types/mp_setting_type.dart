@@ -27,6 +27,7 @@ enum MPSettingID {
   Main_TelemetryConsent,
   ProjectTree_SidebarCollapsed,
   ProjectTree_SidebarWidth,
+  TH2Edit_AreaSymbolUnit,
   TH2Edit_EnableElementTransforms,
   TH2Edit_EnableSpecialBorderForIDSet,
   TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize,
@@ -71,6 +72,7 @@ enum MPSettingID {
     MPSettingID.Main_TelemetryConsent: MPSettingType.bool,
     MPSettingID.ProjectTree_SidebarCollapsed: MPSettingType.bool,
     MPSettingID.ProjectTree_SidebarWidth: MPSettingType.double,
+    MPSettingID.TH2Edit_AreaSymbolUnit: MPSettingType.double,
     MPSettingID.TH2Edit_EnableElementTransforms: MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForIDSet: MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize:

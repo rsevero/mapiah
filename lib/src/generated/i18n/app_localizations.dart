@@ -2062,6 +2062,12 @@ abstract class AppLocalizations {
   /// **'Project tree sidebar width'**
   String get mpSettingsSettingProjectTreeSidebarWidth;
 
+  /// Label for the TH2 Therion area symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Area symbol unit'**
+  String get mpSettingsSettingTH2EditAreaSymbolUnit;
+
   /// The label for the TH2 edit setting that enables scale, rotate and mirror actions for selected elements. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

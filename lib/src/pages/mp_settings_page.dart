@@ -138,9 +138,9 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
 
     switch (type.type()) {
       case MPSettingType.bool:
-        final TextStyle? switchLabelStyle = Theme.of(
-          context,
-        ).inputDecorationTheme.labelStyle;
+        final TextStyle? switchLabelStyle = Theme.of(context)
+            .inputDecorationTheme
+            .labelStyle;
 
         return _buildSettingFieldWithReset(
           appLocalizations: appLocalizations,
@@ -694,8 +694,7 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       case MPSettingID.Main_TelemetryConsent:
         return appLocalizations.telemetrySettingsToggleLabel;
       case MPSettingID.ProjectTree_SidebarCollapsed:
-        return appLocalizations
-            .mpSettingsSettingProjectTreeSidebarCollapsed;
+        return appLocalizations.mpSettingsSettingProjectTreeSidebarCollapsed;
       case MPSettingID.ProjectTree_SidebarWidth:
         return appLocalizations.mpSettingsSettingProjectTreeSidebarWidth;
       case MPSettingID.Therion_DebugLog1:
@@ -704,6 +703,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingMainTherionExecutablePath;
       case MPSettingID.Therion_RunParameters:
         return appLocalizations.mpSettingsSettingMainTherionRunParameters;
+      case MPSettingID.TH2Edit_AreaSymbolUnit:
+        return appLocalizations.mpSettingsSettingTH2EditAreaSymbolUnit;
       case MPSettingID.TH2Edit_EnableElementTransforms:
         return appLocalizations.mpSettingsSettingTH2EditEnableElementTransforms;
       case MPSettingID.TH2Edit_EnableSpecialBorderForIDSet:

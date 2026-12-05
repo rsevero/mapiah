@@ -14,8 +14,8 @@ import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 abstract class MPTherionAreaPainter {
   const MPTherionAreaPainter();
 
-  /// Paints the area inside [path], in canvas coordinates (Y up), at symbol
-  /// unit [symbolUnit]. Replaces the area's plain or pattern fill; Mapiah's
+  /// Paints the area inside [path], in canvas coordinates (Y up), at
+  /// [symbolUnit]'s area unit, [MPSymbolUnit.areaCanvasValue]. Replaces the area's plain or pattern fill; Mapiah's
   /// own outline stroke is still drawn on top.
   void paint({
     required Canvas canvas,

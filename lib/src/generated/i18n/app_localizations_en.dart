@@ -1079,6 +1079,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Project tree sidebar width';
 
   @override
+  String get mpSettingsSettingTH2EditAreaSymbolUnit => 'Area symbol unit';
+
+  @override
   String get mpSettingsSettingTH2EditEnableElementTransforms =>
       'Enable element transforms';
 

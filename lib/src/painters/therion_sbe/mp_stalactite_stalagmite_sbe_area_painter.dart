@@ -64,7 +64,7 @@ class MPStalactiteStalagmiteSBEAreaPainter extends MPTherionAreaPainter {
         mpSBELinePen(
           Paint()..color = THPaint.thColorTherionSBEOrange,
           mpTherionPenA,
-          symbolUnit.canvasValue,
+          symbolUnit.areaCanvasValue,
         ),
       );
   }

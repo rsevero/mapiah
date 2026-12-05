@@ -68,6 +68,23 @@ class MPSymbolUnit {
     return symbolUnitOnScreen / (canvasScale * devicePixelRatio);
   }
 
+  /// The symbol unit of Therion's area patterns and area painters, in
+  /// canvas coordinates: the `TH2Edit_AreaSymbolUnit` setting at the canvas
+  /// zoom, smaller by default than [canvasValue]. A [MPSymbolUnit.preview]
+  /// unit uses its fixed [canvasValue] for areas too.
+  double get areaCanvasValue {
+    final double? fixedCanvasValue = _fixedCanvasValue;
+
+    if (fixedCanvasValue != null) {
+      return fixedCanvasValue;
+    }
+
+    final double areaSymbolUnitOnScreen = mpLocator.mpSettingsController
+        .getDoubleWithDefault(MPSettingID.TH2Edit_AreaSymbolUnit);
+
+    return areaSymbolUnitOnScreen / (canvasScale * devicePixelRatio);
+  }
+
   /// The drawing-coordinate length of one real-world meter at the active
   /// scrap's declared scale — `p_handrail_SKBB`'s `tmph` (`1/Scale*72/2.54`,
   /// its own comment reads "1 m height"), re-derived from Mapiah's
@@ -82,10 +99,11 @@ class MPSymbolUnit {
       return fixedOneMeterInLocalUnits;
     }
 
-    final double oneMeterInScrapUnits = (scrapLengthUnitType ==
-            THLengthUnitType.meter)
+    final double oneMeterInScrapUnits =
+        (scrapLengthUnitType == THLengthUnitType.meter)
         ? 1.0
-        : lengthConversionFactors[THLengthUnitType.meter]![scrapLengthUnitType]!;
+        : lengthConversionFactors[THLengthUnitType
+              .meter]![scrapLengthUnitType]!;
 
     return oneMeterInScrapUnits / scrapLengthUnitsPerPoint;
   }

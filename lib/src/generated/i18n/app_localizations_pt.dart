@@ -1091,6 +1091,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Largura da árvore do projeto';
 
   @override
+  String get mpSettingsSettingTH2EditAreaSymbolUnit =>
+      'Unidade de símbolo de área';
+
+  @override
   String get mpSettingsSettingTH2EditEnableElementTransforms =>
       'Ativar transformações de elementos';
 

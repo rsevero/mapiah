@@ -28,6 +28,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Mostrar pontos das linhas](#mostrar-pontos-das-linhas)
   - [Raio do ponto](#raio-do-ponto)
   - [Tolerância de seleção](#tolerância-de-seleção)
+  - [Unidade de símbolo de área](#unidade-de-símbolo-de-área)
   - [Unidade do símbolo](#unidade-do-símbolo)
 - [Seção Therion](#seção-therion)
   - [Caminho do executável do Therion](#caminho-do-executável-do-therion)
@@ -105,8 +106,11 @@ Controla o raio visual (em pixels) dos pontos desenhados no canvas. Esta é uma 
 ### Tolerância de seleção
 Controla o quão próximo o cursor do mouse deve estar de um elemento (em pixels) para que ele seja considerado clicado e selecionado. Aumentar este valor torna os elementos mais fáceis de clicar.
 
+### Unidade de símbolo de área
+Controla o tamanho (em pixels) de `u` nos padrões e preenchimentos de áreas do Therion, como a água do UIS, a argila do SKBB e o mudcrack e o pilar do SBE. É separada da **Unidade do símbolo**, que dimensiona os símbolos de pontos e linhas, para que os preenchimentos de áreas fiquem finos enquanto pontos e linhas continuam legíveis. Só afeta o canvas quando um método de visualização do Therion está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 16 pixels.
+
 ### Unidade do símbolo
-Controla o tamanho base (em pixels) da renderização dos conjuntos de símbolos do Therion, ou seja, a unidade `u` usada em toda a definição de símbolos do Therion. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
+Controla o tamanho base (em pixels) da renderização dos conjuntos de símbolos do Therion, ou seja, a unidade `u` usada na definição dos símbolos de pontos e linhas do Therion; os preenchimentos de áreas usam a **Unidade de símbolo de área**. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 40 pixels.
 
 ## Seção Therion
 

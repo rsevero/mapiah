@@ -1386,7 +1386,8 @@ abstract class MPVisualControllerBase with Store {
           scrapLengthUnitType: _th2FileEditController.scrapLengthUnitType,
         );
     final double scale =
-        effectiveSymbolUnit.canvasValue / mpTherionAreaPatternTileUnitPixels;
+        effectiveSymbolUnit.areaCanvasValue /
+        mpTherionAreaPatternTileUnitPixels;
 
     return Paint()
       ..shader = ui.ImageShader(

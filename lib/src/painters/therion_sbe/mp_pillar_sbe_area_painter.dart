@@ -28,7 +28,7 @@ class MPPillarSBEAreaPainter extends MPTherionAreaPainter {
     required Path path,
     required MPSymbolUnit symbolUnit,
   }) {
-    final double u = symbolUnit.canvasValue;
+    final double u = symbolUnit.areaCanvasValue;
     final Paint orange = Paint()..color = THPaint.thColorTherionSBEOrange;
 
     canvas

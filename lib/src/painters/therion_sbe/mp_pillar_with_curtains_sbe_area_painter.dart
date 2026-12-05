@@ -43,7 +43,7 @@ class MPPillarWithCurtainsSBEAreaPainter extends MPPillarSBEAreaPainter {
   }) {
     super.paint(canvas: canvas, path: path, symbolUnit: symbolUnit);
 
-    final double u = symbolUnit.canvasValue;
+    final double u = symbolUnit.areaCanvasValue;
     final Path curtains = Path();
 
     for (final MPSBELineWalker forward in MPSBELineWalker.walkersFor(

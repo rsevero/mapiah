@@ -99,15 +99,15 @@ abstract class MPSettingsControllerBase with Store {
   /// [mpTextEditorMinFontSize]..[mpTextEditorMaxFontSize] so a stored value
   /// that is too small or too large can't make the editor unusable.
   double get textEditorFontSize {
-    return getDoubleWithDefault(
-      MPSettingID.TextEditor_FontSize,
-    ).clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
+    return getDoubleWithDefault(MPSettingID.TextEditor_FontSize)
+        .clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
   }
 
   /// The default default value for doubles is mpDefaultDefaultDoubleSetting.
   /// Only settings that differ from that should be included here.
   static const Map<MPSettingID, double> _doubleDefaultSettings = {
     MPSettingID.ProjectTree_SidebarWidth: mpProjectTreeSidebarDefaultWidth,
+    MPSettingID.TH2Edit_AreaSymbolUnit: mpDefaultAreaSymbolUnitOnScreen,
     MPSettingID.TH2Edit_LineThickness: mpDefaultLineThickness,
     MPSettingID.TH2Edit_NudgeFactor: mpDefaultNudgeFactor,
     MPSettingID.TH2Edit_PointRadius: mpDefaultPointRadius,
