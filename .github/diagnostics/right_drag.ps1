@@ -83,6 +83,13 @@ $script:cy = [int](($r.Top + $r.Bottom) / 2)
 Log "window rect $($r.Left),$($r.Top),$($r.Right),$($r.Bottom) center $cx,$cy"
 Shot '00-start'
 
+# Dismiss the first-start "Help improve Mapiah" dialog: "No thanks".
+[Win]::SetCursorPos(664, 502) | Out-Null
+Start-Sleep -Milliseconds 300
+[Win]::mouse_event($LEFTDOWN, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 80
+[Win]::mouse_event($LEFTUP, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 1500
+Shot '00b-after-consent'
+
 # Focus the canvas with a left click on an empty spot first.
 Center-Cursor
 [Win]::mouse_event($LEFTDOWN, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 80
