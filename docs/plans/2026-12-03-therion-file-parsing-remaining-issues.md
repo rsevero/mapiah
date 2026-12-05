@@ -29,7 +29,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 12 | ~~Check whether the Flatpak release's dependencies need updating~~ (checked) | Flatpak release | Maintenance | No |
 | 13 | ~~`.th2` files with warnings should open in text mode~~ (done, as a setting) | `.th2` | Change of behaviour | No |
 | 14 | ~~Therion's search path for included files~~ (done, without `therion.ini`) | `.th`, config | Mapiah stricter | No |
-| 15 | The configuration file argument in the Flatpak | Therion run | To check | No |
+| 15 | ~~The configuration file argument in the Flatpak~~ (checked, fixed) | Therion run | To check | No |
 | 16 | Setting for the mouse button that pans the drawing | `.th2` | Change of behaviour | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
@@ -156,7 +156,7 @@ endmap
 
 ## 7. Absolute `input` paths in included files
 
-**Status:** Fixed on 2026-12-04, following Therion (decided that day). `THProjectParser` records which files' names, as Therion knows them, have a directory part (`_namesWithDirectory`): the configuration file is given to Therion by name, a `source` file by its path as written, an included file by the including file's directory part followed by its path. An absolute `input` path of a file whose name has a directory part is resolved under that file's folder (`_resolveInputPath`). `source` lines aren't affected: Therion opens each source file as a root, by its path as written. Mapiah now runs Therion with the configuration file's name (`MPTherionRunner.therionFileArgument`), except in the Flatpak (item 15). Files reloaded on their own during an incremental re-parse are taken as named without a directory part. Tests in `t3850_th_project_parser_test.dart` and `t3600_mp_therion_runner_test.dart`.
+**Status:** Fixed on 2026-12-04, following Therion (decided that day). `THProjectParser` records which files' names, as Therion knows them, have a directory part (`_namesWithDirectory`): the configuration file is given to Therion by name, a `source` file by its path as written, an included file by the including file's directory part followed by its path. An absolute `input` path of a file whose name has a directory part is resolved under that file's folder (`_resolveInputPath`). `source` lines aren't affected: Therion opens each source file as a root, by its path as written. Mapiah now runs Therion with the configuration file's name (`MPTherionRunner.therionFileArgument`), in the Flatpak too since item 15. Files reloaded on their own during an incremental re-parse are taken as named without a directory part. Tests in `t3850_th_project_parser_test.dart` and `t3600_mp_therion_runner_test.dart`.
 
 **Where:** `THProjectParser` (`th_project_parser.dart`), where `input` and `source` paths are resolved; `MPDirectoryAux`.
 
@@ -248,7 +248,9 @@ In the Flatpak, `/usr/share/therion` and `/usr/local/share/therion` are the sand
 
 ## 15. The configuration file argument in the Flatpak
 
-**To check.** Since item 7, Mapiah runs Therion with the configuration file's name, from its folder, so that Therion reads the configuration file's absolute `input` paths as written. The Flatpak runner still passes the whole path (`MPTherionRunner.therionFileArgument`): the host's working directory goes through `flatpak-spawn --directory` with the portal path, and whether the name alone works there wasn't checked.
+**Status:** Checked and fixed on 2026-12-05. From inside the release Flatpak (`org.mapiah.mapiah` from `flatpak.mapiah.org`, the 1.0.4 build), `flatpak-spawn --host --directory=<folder>` runs the host command in that folder, where a relative file name opens, and a folder that doesn't exist makes the call fail with an error instead of running elsewhere. The runner already passes the configuration file's folder as `--directory`, so `MPTherionRunner.therionFileArgument` now gives the name alone in the Flatpak too. Run through that Flatpak's `flatpak-spawn` (the Therion installed on the host, called as `therion`, Mapiah's default), a configuration file with an absolute `input` compiled with the name alone and failed with the whole path (`can't open file for input`, as item 7 describes). Test in `t3600_mp_therion_runner_test.dart`. Not tried with a project opened through the document portal (`/run/user/<uid>/doc/...`, which is also mounted on the host), since the Flatpak has `--filesystem=home`.
+
+**Was: to check.** Since item 7, Mapiah runs Therion with the configuration file's name, from its folder, so that Therion reads the configuration file's absolute `input` paths as written. The Flatpak runner still passes the whole path (`MPTherionRunner.therionFileArgument`): the host's working directory goes through `flatpak-spawn --directory` with the portal path, and whether the name alone works there wasn't checked.
 
 ## 16. Setting for the mouse button that pans the drawing
 

@@ -17,23 +17,14 @@ void main() {
   // `input` path of it, absolute ones too, so the configuration file is
   // passed by name, from its directory, as `therion thconfig` is run there.
   group('Therion file argument', () {
-    test('is the configuration file name outside a Flatpak', () {
+    // In a Flatpak too: flatpak-spawn --directory runs Therion on the host
+    // in the configuration file's directory.
+    test('is the configuration file name', () {
       expect(
         MPTherionRunner.therionFileArgument(
           thConfigFilePath: '/home/user/cave/thconfig',
-          isFlatpak: false,
         ),
         'thconfig',
-      );
-    });
-
-    test('is the whole configuration file path in a Flatpak', () {
-      expect(
-        MPTherionRunner.therionFileArgument(
-          thConfigFilePath: '/home/user/cave/thconfig',
-          isFlatpak: true,
-        ),
-        '/home/user/cave/thconfig',
       );
     });
   });
