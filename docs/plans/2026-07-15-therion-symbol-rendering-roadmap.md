@@ -1,7 +1,27 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
 # Therion Symbol Rendering Roadmap
 
 **Created**: 2026-07-15
 **Approach**: C — Phased manual Dart/Flutter port, UIS symbol set first
+
+---
+
+## Status (2026-12-05)
+
+| Phase | Status |
+| --- | --- |
+| 0 — Infrastructure | Done |
+| 1 — Simple UIS symbols | Done |
+| 2 — Medium UIS symbols | Done |
+| 2.5 — Text/label points | Done, except `station-name` (no text option in Mapiah's data model) |
+| 3 — Complex UIS symbols | Done, plus the UIS point types this inventory missed (`curtains`, `helictites`, the `disc-*` family, `*-with-curtains`, `stalactite-stalagmite`, `stalactites-stalagmites`, `debris`) |
+| 4 — Additional symbol sets | In progress: registries (4A), SKBB (4B) and AUT (4C) done; SBE (4D) and BCRA, NSS, NZSS, ASF (4E) not started. See [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md) |
+| 5 — Symbol set selection | Partly done: `thTrans.mp` default dispatch and the `therionDefault` method are in (see [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)); the setting lists only the implemented sets; the help pages describe only Therion (default), Therion UIS and Mapiah placeholder, not SKBB or AUT |
+
+[The coverage table](2026-07-28-therion-symbol-type-coverage.md) lists, type by
+type, what each visualization method draws today and which types still show
+the Mapiah placeholder.
 
 ---
 
@@ -156,7 +176,7 @@ MetaPost def p_stalactite_UIS(pos, theta, sc, al)
 
 **Complexity counts**: simple 5 · complex 1
 
-**Known gap**: `THAreaType.blocks` has no entry in this inventory and is not wired to any pattern in `_getTherionUISAreaPatternPaint` — it still renders as Mapiah's plain solid/semi-transparent placeholder fill under every Therion visualization method. In real Therion, `blocks` areas use `a_blocks_SKBB` (jittered, randomly-rotated, "punked"-distorted squares with a background erase under each), aliased as the universal default for every symbol set including UIS via `thTrans.mp`'s `let a_blocks = a_blocks_SKBB;` — so, unlike the rest of this table, it was never a UIS-specific macro to begin with. Left unimplemented for now; a future phase should port it as a new repeating tile, following the same `MPPatternCache`/`ImageShader` approach as the other 6 patterns.
+**Known gap (resolved in Phase 4B)**: `THAreaType.blocks` has no entry in this inventory and was not wired to any pattern in `_getTherionUISAreaPatternPaint` — it rendered as Mapiah's plain solid/semi-transparent placeholder fill under every Therion visualization method. Phase 4B ported `a_blocks_SKBB`, and the `thTrans.mp` default dispatch now draws it under every Therion visualization method. In real Therion, `blocks` areas use `a_blocks_SKBB` (jittered, randomly-rotated, "punked"-distorted squares with a background erase under each), aliased as the universal default for every symbol set including UIS via `thTrans.mp`'s `let a_blocks = a_blocks_SKBB;` — so, unlike the rest of this table, it was never a UIS-specific macro to begin with. It was left unimplemented here, to be ported as a new repeating tile following the same `MPPatternCache`/`ImageShader` approach as the other 6 patterns.
 
 ---
 
@@ -225,7 +245,7 @@ Before drawing any symbols, establish the shared foundations:
 - [x] Prototype `thclean` erase behavior: evaluate `BlendMode.clear` (requires a `saveLayer`/`restoreLayer` pair so clearing only affects the current layer, not the canvas background) vs. `canvas.clipPath` (clips subsequent draws to the shape boundary). Determine which approach matches Therion's hole-punching semantics and document the decision for use in Phase 1+
 - [x] Establish visual test harness: a debug page or golden test that renders all symbols side-by-side for comparison against Therion output
 
-### Phase 1 — Simple UIS Symbols
+### Phase 1 — Simple UIS Symbols ✅
 
 **Goal**: All "simple" symbols rendered correctly. No loops, no randomness.
 
@@ -250,7 +270,7 @@ Before drawing any symbols, establish the shared foundations:
 
 **Deliverable**: A file with only simple element types renders identically to Therion SVG output.
 
-### Phase 2 — Medium Complexity UIS Symbols
+### Phase 2 — Medium Complexity UIS Symbols ✅
 
 **Goal**: Symbols with curves, bezier paths, and moderate geometry.
 
@@ -266,7 +286,7 @@ Before drawing any symbols, establish the shared foundations:
 
 **Deliverable**: All medium-complexity symbols match Therion. Phase 1+2 together cover the symbols used in the majority of real-world `.th2` files.
 
-### Phase 2.5 — Text / Label Point Symbols
+### Phase 2.5 — Text / Label Point Symbols ✅
 
 **Goal**: Render all point types whose primary output is text rather than a drawn shape, matching Therion's label placement, alignment, background fill, and decorated containers.
 
@@ -313,8 +333,8 @@ All text-based point types are currently drawn as abstract geometric shapes (e.g
 | `height`           | `THPointType.height`        | `height`                 | Single numeric value          |
 | `passage-height`   | `THPointType.passageHeight` | `posneg` / `pos` / `neg` | Split or single box           |
 | `dimensions`       | `THPointType.dimensions`    | `label`                  | Formatted dimension string    |
-| `station-name`     | `THPointType.stationName`   | `station`                | Station ID string             |
-| `station`          | `THPointType.station`       | `station`                | Station dot + name label      |
+| `station-name`     | `THPointType.stationName`   | `station`                | Station ID string (not wired: no text option in Mapiah's data model) |
+| `station`          | `THPointType.station`       | `station`                | Station dot + name label (not wired: Phase 4 draws the station mark as a set symbol instead) |
 
 #### Flutter Implementation Plan
 
@@ -407,7 +427,9 @@ These containers are drawn with `canvas.drawPath()` before the text.
 
 - The outputs generated by all phases in this doc should be used when `tH2EditVisualizationMethod != MPTH2EditVisualizationMethod.mapiahPlaceholder` (any Therion mode), not an equality check against `therionUIS`. If a therionXXX mode does not have a specific symbol set, fall back to the generic `therionUIS` set. Check that this fallback behavior is consistent across all Therion modes for previous phases and keep it true for future phases.
 
-### Phase 4 — Additional Symbol Sets
+### Phase 4 — Additional Symbol Sets (in progress)
+
+Planned in detail in [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md). SKBB and AUT are done; SBE, BCRA, NSS, NZSS and ASF are not started; SM is out of scope, since it defines only map furniture.
 
 Implement the remaining 8 symbol sets, prioritized by community usage:
 
@@ -422,12 +444,14 @@ Implement the remaining 8 symbol sets, prioritized by community usage:
 
 Each set follows the same three-phase pattern (simple → medium → complex) within that set.
 
-### Phase 5 — Symbol Set Selection UI
+### Phase 5 — Symbol Set Selection UI (partly done)
 
-- Add symbol set selector to settings (UIS / AUT / SBE / SKBB / …)
-- Persist selection via `MPSettingsController`
-- Hot-swap symbol renderers without restart
-- Document in help pages (EN + PT)
+- [x] Add symbol set selector to settings (UIS / AUT / SBE / SKBB / …): the `TH2Edit_VisualizationMethod` setting, which lists only the sets already implemented
+- [x] Persist selection via `MPSettingsController`
+- [x] Hot-swap symbol renderers without restart
+- [ ] Document in help pages (EN + PT): only Therion (default), Therion UIS and Mapiah placeholder are described; Therion SKBB and Therion AUT are not
+
+The `thTrans.mp` default dispatch and the `therionDefault` method, which also belong to Phase 5, are covered by [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md).
 
 ---
 

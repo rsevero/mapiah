@@ -1,4 +1,8 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
 # Phase 2.5 — Text/Label Point Symbols
+
+**Status:** Implemented. `station-name` was left out, as decided below, and still shows its placeholder; `station` is drawn by the Phase 4 set symbols rather than as a label.
 
 ## Context
 

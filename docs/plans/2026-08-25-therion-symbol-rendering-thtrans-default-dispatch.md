@@ -3,7 +3,12 @@
 # Therion Symbol Rendering: `thTrans.mp` Default Dispatch and `TherionDefault` — Design Doc
 
 **Date:** 2026-08-26
-**Status:** Proposed
+**Status:** Implemented (2026-12-05 check). Phase 5a (the `therionDefault`
+method, the `thTrans.mp` tables and the nullable-set registries) and Phase 5b
+(test and doc-comment updates) are done. Phase 5c's audit is
+[the coverage table](2026-07-28-therion-symbol-type-coverage.md), whose last
+section lists the types still drawn as placeholders because their
+`thTrans.mp` default set isn't ported.
 
 ---
 

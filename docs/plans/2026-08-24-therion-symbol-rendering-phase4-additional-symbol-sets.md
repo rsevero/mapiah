@@ -3,7 +3,13 @@
 # Therion Symbol Rendering Phase 4: Additional Symbol Sets — Implementation Plan
 
 **Date:** 2026-08-24
-**Status:** Proposed
+**Status:** In progress (2026-12-05). Phase 4A (registries), 4B (SKBB) and 4C
+(AUT) are implemented; 4D (SBE) and 4E (BCRA, NSS, NZSS, ASF) are not started.
+The fallback chain implemented is the `thTrans.mp` one from
+[the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
+not the plain UIS fallback some sections below still describe.
+[The coverage table](2026-07-28-therion-symbol-type-coverage.md) lists what is
+still missing type by type.
 
 ---
 
@@ -454,7 +460,11 @@ batches rather than forcing a strict simple→medium→complex cycle per set. Ea
 batch still completes simple symbols before complex ones and is independently
 mergeable.
 
-### 6.1 Phase 4A — Registry infrastructure + enum enablement
+### 6.1 Phase 4A — Registry infrastructure + enum enablement ✅
+
+Implemented. The seven enum values were later hidden again in the settings
+until their set is implemented: today the setting lists Mapiah placeholder,
+Therion (default), Therion UIS, Therion SKBB and Therion AUT.
 
 **Deliverable:** the seven enum values are visible in settings, and selecting
 any of them currently produces the UIS renderings through the new fallback
@@ -483,7 +493,10 @@ Acceptance:
   `MPTH2EditVisualizationMethod` value and asserts that known UIS-only symbols
   still resolve (fallback works) before any set-specific implementation exists.
 
-### 6.2 Phase 4B — SKBB
+### 6.2 Phase 4B — SKBB ✅
+
+Implemented, except the `border -subtype visible` and `section` lines, which
+still show the Mapiah placeholder.
 
 **Rationale:** SKBB is the most widely used additional set in European surveys
 and already participates in UIS behavior (`l_chimney_UIS` delegates to
@@ -527,7 +540,11 @@ Notes:
 forms under `therionSKBB`, and falls back to `thTrans.mp`'s default for every
 type SKBB does not define.
 
-### 6.3 Phase 4C — AUT
+### 6.3 Phase 4C — AUT ✅
+
+Implemented, with the approximations listed in the CHANGELOG (no side-view
+branch for `stalactite`/`stalagmite`/`pillar`, a single gradient for
+`p_entrance_AUT`, fixed layouts for the randomized wall marks and area tiles).
 
 **Source file:** `src/therion-mpost/uAUT.mp`.
 
@@ -558,7 +575,7 @@ Notes:
 **Deliverable:** AUT symbols render under `therionAUT`; non-AUT types fall back
 to UIS.
 
-### 6.4 Phase 4D — SBE
+### 6.4 Phase 4D — SBE (not started)
 
 **Source file:** `src/therion-mpost/uSBE.mp` (1308 lines).
 
@@ -592,7 +609,13 @@ Notes:
 **Deliverable:** SBE symbols render under `therionSBE`; any deferred
 picture-based symbols are listed explicitly in the PR/CHANGELOG as fallback.
 
-### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF
+### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (not started)
+
+ASF's `p_station_fixed_ASF` is already ported, as
+`MPTherionPointSymbol.stationFixedASF`, because AUT aliases two of its station
+subtypes to it. Registering an ASF point lookup would let the `thTrans.mp`
+default reach it too, so `station:fixed` stops showing the placeholder under
+Therion (default) and Therion UIS.
 
 These four sets are small enough to batch in a final sub-phase, but each gets
 its own commit where practical.
@@ -722,19 +745,25 @@ Before each sub-phase is merged:
 
 ## 9. Verification Checklist
 
-- [ ] `MPTH2EditVisualizationMethod` contains UIS plus the seven additional sets;
+Status on 2026-12-05:
+
+- [x] `MPTH2EditVisualizationMethod` contains UIS plus the seven additional sets;
       `therionSM` remains commented out.
-- [ ] `MPSettingID.TH2Edit_VisualizationMethod` labels all enum values in EN/PT.
-- [ ] The three rendering entry points call set-aware registries and contain no
+- [x] `MPSettingID.TH2Edit_VisualizationMethod` labels all enum values in EN/PT.
+- [x] The three rendering entry points call set-aware registries and contain no
       set-specific `switch` bodies.
-- [ ] UIS goldens and dispatch tests pass unchanged.
-- [ ] SKBB point/line/area symbols render and fall back correctly.
-- [ ] AUT point/line/area symbols render and fall back correctly.
+- [x] UIS goldens and dispatch tests pass (updated on purpose by the
+      default-dispatch phase).
+- [x] SKBB point/line/area symbols render and fall back correctly
+      (`border:visible` and `section` lines not ported).
+- [x] AUT point/line/area symbols render and fall back correctly.
 - [ ] SBE point/line/area symbols render and fall back correctly; deferred
       picture symbols are documented.
 - [ ] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly.
-- [ ] `therionSM` remains commented out and has no registry or UI wiring.
-- [ ] `MPPatternCache` uses a set-aware key without changing UIS tiles.
-- [ ] New goldens exist for each implemented set.
-- [ ] `flutter analyze` reports no new warnings.
-- [ ] `CHANGELOG.md` notes Phase 4 and any deferred symbols.
+- [x] `therionSM` remains commented out and has no registry or UI wiring.
+- [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.
+- [ ] New goldens exist for each implemented set: SKBB and AUT have dispatch
+      and crash-free rendering tests (`t3768`, `t3778`) but no symbol goldens;
+      only the element type icons have SKBB goldens.
+- [x] `flutter analyze` reports no new warnings.
+- [x] `CHANGELOG.md` notes Phase 4 and any deferred symbols (4A–4C).
