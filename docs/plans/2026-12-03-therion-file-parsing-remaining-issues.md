@@ -249,3 +249,9 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 ## 16. Setting for the mouse button that pans the drawing
 
 **Decided on 2026-12-04, to do later.** Today both the right and the middle mouse buttons pan the drawing (`MPListenerWidget`, `kSecondaryButton` and `kTertiaryButton`). Add a TH2 edit setting choosing which one pans, the right button by default; the other button then doesn't pan.
+
+## 17. The `.th` text editor doesn't colour `.5` or `5.` as numbers
+
+**To do later** (found on 2026-12-05, while making Mapiah read numbers in every form Therion's strtod reads). Mapiah now reads `.5`, `5.`, `1e3` and `1.5E-2` in `.th` and `.th2` files, through `GrammarUtils.number()` and `GrammarUtils.numberRegExpSource`, and the TH2 text editor colours them as numbers. The `.th` text editor's syntax highlighter (`_thTextEditorNumberRegExp` in `th_text_editor_syntax_highlighter.dart`) still knows only `-?\d+(\.\d+)?([eE][+-]?\d+)?`: it colours `1e3`, but not `.5`, `5.` or a leading `+`.
+
+**Why it wasn't just switched to the shared pattern.** That highlighter scans characters, not words: it colours the number at the start of the remaining text, wherever that is. Taking `\.\d+` and `\d+\.` as numbers there would also colour pieces of other words, as `.01` and `.02` in a date like `2024.01.02` or the `.5` in a station name like `1.5`. Doing it means matching numbers only as whole words (preceded by the start of the line or whitespace, and followed by whitespace, a comment or the end of the line), as the TH2 lexer does, with tests for dates, station names and `station@survey` references in `t3900_th_text_editor_syntax_highlighter_test.dart`.
