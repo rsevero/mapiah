@@ -30,16 +30,13 @@ class MPListenerWidget extends StatefulWidget {
 
 /// TEMPORARY Windows right-drag diagnostic: when MAPIAH_POINTER_LOG names a
 /// file, every pointer event and click/drag decision is appended to it.
-final IOSink? _diagnosticPointerLog = () {
-  final String? path = Platform.environment['MAPIAH_POINTER_LOG'];
-
-  return (path == null) ? null : File(path).openWrite(mode: FileMode.append);
-}();
+final String? _diagnosticPointerLogPath =
+    Platform.environment['MAPIAH_POINTER_LOG'];
 
 void _logPointer(String what, [PointerEvent? event]) {
-  final IOSink? log = _diagnosticPointerLog;
+  final String? path = _diagnosticPointerLogPath;
 
-  if (log == null) {
+  if (path == null) {
     return;
   }
 
@@ -53,8 +50,11 @@ void _logPointer(String what, [PointerEvent? event]) {
             '${event.delta.dy.toStringAsFixed(1)} '
             'synthesized=${event.synthesized}';
 
-  log.writeln('${DateTime.now().toIso8601String()} $what$details');
-  log.flush();
+  File(path).writeAsStringSync(
+    '${DateTime.now().toIso8601String()} $what$details\n',
+    mode: FileMode.append,
+    flush: true,
+  );
 }
 
 class MPListenerWidgetState extends State<MPListenerWidget> {
