@@ -103,9 +103,6 @@ enum MPTherionPointSymbol {
   stalactiteAUT,
   stalagmiteAUT,
   stationTemporaryAUT,
-  // `p_station_fixed_ASF`, reached via AUT's `let p_station_fixed_AUT =
-  // p_station_painted_AUT = p_station_fixed_ASF` aliases.
-  stationFixedASF,
   waterAUT,
 
   // SBE (Phase 4D)
@@ -132,4 +129,16 @@ enum MPTherionPointSymbol {
   walkwaySBE,
   waterDripSBE,
   wheelchairSBE,
+
+  // ASF (Phase 4E). `stationFixedASF` is also reached from AUT, through its
+  // `let p_station_fixed_AUT = p_station_painted_AUT = p_station_fixed_ASF`
+  // aliases.
+  bedrockASF,
+  rimstoneDamASF,
+  rimstonePoolASF,
+  rootASF,
+  stationFixedASF,
+  stationNaturalASF,
+  stationTemporaryASF,
+  vegetableDebrisASF,
 }

@@ -703,13 +703,18 @@ curtains, end up outside the area; Mapiah's stay inside.
 **Deliverable:** SBE symbols render under `therionSBE`; any deferred
 picture-based symbols are listed explicitly in the PR/CHANGELOG as fallback.
 
-### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (not started)
+### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (ASF done)
 
-ASF's `p_station_fixed_ASF` is already ported, as
-`MPTherionPointSymbol.stationFixedASF`, because AUT aliases two of its station
-subtypes to it. Registering an ASF point lookup would let the `thTrans.mp`
-default reach it too, so `station:fixed` stops showing the placeholder under
-Therion (default) and Therion UIS.
+**ASF: done.** Its 8 point macros, all in `thPoint.mp`, are ported in
+`lib/src/painters/therion_asf/mp_therion_point_symbols_asf.dart`, and
+`p_station_fixed_ASF` moved there from the AUT set, whose aliases still reach
+it. `getTherionASFPointSymbol` maps them, `station:fixed`, `natural` and
+`temporary` included; bare and painted stations keep SKBB, `thTrans.mp`'s
+default for them. The two rimstone arcs use the control points MetaPost
+computes for their Hobby curves. `a_flowstone_ASF` reuses the UIS flowstone
+tile, which is already a port of `pattern_flowstone_ASF`. `t3783` checks the
+dispatch and a golden image of the 8 symbols, which matches MetaPost's own
+rendering of the real macros.
 
 These four sets are small enough to batch in a final sub-phase, but each gets
 its own commit where practical.

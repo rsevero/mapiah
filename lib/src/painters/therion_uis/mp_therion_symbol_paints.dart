@@ -332,9 +332,6 @@ final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
   MPTherionPointSymbol.stationTemporaryAUT: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.stationFixedASF: MPTherionSymbolPaint(
-    border: THPaint.thPaintTherionBorder,
-  ),
   MPTherionPointSymbol.waterAUT: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
     fill: THPaint.thPaintTherionFill,
@@ -409,6 +406,32 @@ final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
     border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.wheelchairSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+
+  // ASF (Phase 4E): every `p_*_ASF` macro draws in Therion's black.
+  MPTherionPointSymbol.bedrockASF: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.rimstoneDamASF: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.rimstonePoolASF: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.rootASF: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.stationFixedASF: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.stationNaturalASF: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.stationTemporaryASF: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.vegetableDebrisASF: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
   ),
 };

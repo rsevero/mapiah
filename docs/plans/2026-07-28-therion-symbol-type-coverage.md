@@ -3,7 +3,7 @@
 # Therion Symbol Type Coverage
 
 **Created:** 2026-07-28
-**Updated:** 2026-12-05 (SBE points, lines and areas; all-sets showcase), generated from the code: each Mapiah cell is what
+**Updated:** 2026-12-05 (SBE points, lines and areas; all-sets showcase; ASF), generated from the code: each Mapiah cell is what
 `getTherionPointSymbol`, `getTherionLineDefinition` and
 `getTherionAreaPatternDefinition` resolve to, not a hand assessment.
 
@@ -51,10 +51,11 @@ Columns:
   every type some set or the built-in label system defines.
 
 The TherionSBE, TherionBCRA, TherionNSS, TherionNZSS and TherionASF methods
-are hidden in the settings. SBE is registered for its points, lines and areas; the other
-four sets aren't registered yet, so they would draw exactly what
-TherionDefault draws. TherionSBE draws the same as TherionDefault in any case,
-since SBE is `thTrans.mp`'s default for every type it defines.
+are hidden in the settings. SBE is registered for its points, lines and
+areas, and ASF for its points and its area; the other three sets aren't
+registered yet, so they would draw exactly what TherionDefault draws.
+TherionSBE and TherionASF draw the same as TherionDefault in any case, since
+each is `thTrans.mp`'s default for every type it defines.
 
 ## Point types
 
@@ -72,7 +73,7 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `archeo-material` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
 | `audio` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `bat` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
-| `bedrock` | ASF | ASF | — | — | — | — | all, asf |
+| `bedrock` | ASF | ASF | ASF | ASF | ASF | ASF | all, asf |
 | `blocks` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
 | `bones` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `borehole` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
@@ -146,9 +147,9 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `raft` | NSS | NSS | — | — | — | — | all, nss |
 | `raft-cone` | NSS | NSS | — | — | — | — | all, nss |
 | `remark` | built-in label system | — | label | label | label | label | all, default, uis |
-| `rimstone-dam` | ASF | ASF | — | — | — | — | all, asf |
-| `rimstone-pool` | ASF | ASF | — | — | — | — | all, asf |
-| `root` | ASF | ASF | — | — | — | — | all, asf |
+| `rimstone-dam` | ASF | ASF | ASF | ASF | ASF | ASF | all, asf |
+| `rimstone-pool` | ASF | ASF | ASF | ASF | ASF | ASF | all, asf |
+| `root` | ASF | ASF | ASF | ASF | ASF | ASF | all, asf |
 | `rope` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
 | `rope-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
 | `sand` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
@@ -167,15 +168,15 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
 | `station` | ASF, SKBB, AUT | SKBB | SKBB | SKBB | SKBB | SKBB | all, asf, aut, skbb |
 | `station-name` | built-in label system[^station-name] | — | — | — | — | — | all |
-| `station:fixed` | AUT, ASF | ASF[^asf-station] | — | — | — | AUT[^aut-station] | all, asf, aut |
-| `station:natural` | ASF | ASF[^asf-station] | — | — | — | — | all, asf |
+| `station:fixed` | AUT, ASF | ASF | ASF | ASF | ASF | AUT[^aut-station] | all, asf, aut |
+| `station:natural` | ASF | ASF | ASF | ASF | ASF | ASF | all, asf |
 | `station:painted` | AUT, SKBB | SKBB | SKBB | SKBB | SKBB | AUT[^aut-station] | all, aut, skbb |
-| `station:temporary` | AUT, SKBB, ASF | ASF[^asf-station] | — | — | SKBB | AUT | all, asf, aut, skbb |
+| `station:temporary` | AUT, SKBB, ASF | ASF | ASF | ASF | SKBB | AUT | all, asf, aut, skbb |
 | `steps` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
 | `traverse` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
 | `tree-trunk` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `u` | universal/custom (`p_u`) | — | — | — | — | — | — |
-| `vegetable-debris` | ASF | ASF | — | — | — | — | all, asf |
+| `vegetable-debris` | ASF | ASF | ASF | ASF | ASF | ASF | all, asf |
 | `via-ferrata` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
 | `volcano` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `walkway` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
@@ -264,7 +265,7 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `blocks` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
 | `clay` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
 | `debris` | UIS, SKBB, AUT | SKBB | SKBB | UIS | SKBB | AUT | all, aut, default, skbb, uis |
-| `flowstone` | ASF, AUT | ASF | UIS | UIS | UIS | AUT | all, asf, aut, default, uis |
+| `flowstone` | ASF, AUT | ASF | ASF | UIS | ASF | AUT | all, asf, aut, default, uis |
 | `ice` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
 | `moonmilk` | SKBB | SKBB | UIS | UIS | UIS | UIS | all, default, skbb, uis |
 | `mudcrack` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
@@ -291,20 +292,14 @@ placeholder where Therion draws a symbol:
 | Default set | Points | Lines | Areas |
 | --- | --- | --- | --- |
 | NSS | 7: `aragonite`, `breakdown-choke`, `flowstone-choke`, `gypsum`, `gypsum-flower`, `raft`, `raft-cone` | — | — |
-| ASF | 8: `bedrock`, `rimstone-dam`, `rimstone-pool`, `root`, `vegetable-debris`, `station:fixed`, `station:natural`, `station:temporary` | — | — |
 | SKBB | — | 2: `border:visible`, `section` | — |
 
 BCRA and NZSS own no `thTrans.mp` default: they only matter as `symbol-set`
 overrides.
 
 [^aut-station]: `uAUT.mp` aliases `p_station_painted_AUT` and
-    `p_station_fixed_AUT` to `p_station_fixed_ASF`, which Mapiah ports as
-    `MPTherionPointSymbol.stationFixedASF` inside the AUT set.
-[^asf-station]: The `p_station_fixed_ASF` drawing exists in Mapiah (see the
-    previous note), but ASF has no registry entry, so the `thTrans.mp` default
-    step can't reach it and these subtypes fall to the placeholder under
-    TherionDefault and TherionUIS. Registering ASF, even with only its station
-    symbols, would fix `station:fixed`.
+    `p_station_fixed_AUT` to `p_station_fixed_ASF`, so Mapiah's AUT point map
+    resolves them to the ASF set's `MPTherionPointSymbol.stationFixedASF`.
 [^station-name]: `THPointType.stationName` has no text-bearing option in
     Mapiah's data model, so `MPLabelTextAux.resolve` doesn't handle it and it
     keeps its placeholder.

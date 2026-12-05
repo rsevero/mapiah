@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 
 import 'package:mapiah/src/elements/types/th_area_type.dart';
+import 'package:mapiah/src/painters/therion_asf/mp_therion_asf_area_map.dart';
 import 'package:mapiah/src/painters/therion_aut/mp_therion_aut_area_map.dart';
 import 'package:mapiah/src/painters/therion_common/mp_therion_area_pattern_definition.dart';
 import 'package:mapiah/src/painters/therion_common/mp_therion_default_symbol_set.dart';
@@ -23,6 +24,7 @@ _setSpecificAreaPatternLookups =
       MPTherionSymbolSet.skbb: getTherionSKBBAreaPatternDefinition,
       MPTherionSymbolSet.aut: getTherionAUTAreaPatternDefinition,
       MPTherionSymbolSet.sbe: getTherionSBEAreaPatternDefinition,
+      MPTherionSymbolSet.asf: getTherionASFAreaPatternDefinition,
     };
 
 /// Resolves the area pattern tile definition for [areaType] under [set],
