@@ -63,6 +63,54 @@ void main() {
     });
   });
 
+  group('claimUpdateCheck', () {
+    late SharedPreferencesWithCache prefs;
+    final DateTime firstCheck = DateTime.utc(2026, 12, 5, 10);
+
+    setUp(() async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      prefs = await SharedPreferencesWithCache.create(
+        cacheOptions: SharedPreferencesWithCacheOptions(
+          allowList: <String>{MPSettingID.Internal_LastUpdateCheckMS.name},
+        ),
+      );
+    });
+
+    Future<bool> claim(DateTime now, {bool ignorePause = false}) {
+      return claimUpdateCheck(prefs: prefs, now: now, ignorePause: ignorePause);
+    }
+
+    test('checks for new versions at most once every hour', () async {
+      final bool first = await claim(firstCheck);
+      final bool aMinuteLater = await claim(
+        firstCheck.add(const Duration(minutes: 1)),
+      );
+      final bool almostAnHourLater = await claim(
+        firstCheck.add(const Duration(minutes: 59, seconds: 59)),
+      );
+      final bool anHourLater = await claim(
+        firstCheck.add(const Duration(hours: 1)),
+      );
+
+      expect(first, isTrue);
+      expect(aMinuteLater, isFalse);
+      expect(almostAnHourLater, isFalse);
+      expect(anHourLater, isTrue);
+    });
+
+    test('ignoring the pause always checks', () async {
+      await claim(firstCheck);
+
+      final bool again = await claim(
+        firstCheck.add(const Duration(minutes: 1)),
+        ignorePause: true,
+      );
+
+      expect(again, isTrue);
+    });
+  });
+
   group('claimNewVersionReport', () {
     late SharedPreferencesWithCache prefs;
     final DateTime firstReport = DateTime.utc(2026, 12, 5, 10);

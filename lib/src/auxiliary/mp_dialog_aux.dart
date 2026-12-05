@@ -338,9 +338,18 @@ class MPDialogAux {
           mpLocator.mpSettingsController.prefs;
       final bool isDebugVersionOverrideActive =
           mpDebugNewVersionInterfaceCurrentVersion.isNotEmpty;
-      // Checked at every start: the releases summary is small (under 1 KB
-      // gzipped). Only the reports to the user are limited, by
-      // claimNewVersionReport() and claimUpdateCheckFailureReport().
+      // Checked, successfully or not, at most once every
+      // mpSecondsPauseBetweenUpdateChecks. The reports to the user are limited
+      // further, by claimNewVersionReport() and
+      // claimUpdateCheckFailureReport().
+      if (!await claimUpdateCheck(
+        prefs: prefs,
+        now: DateTime.now().toUtc(),
+        ignorePause: isDebugVersionOverrideActive || mpDebugAlwaysShowVersions,
+      )) {
+        return;
+      }
+
       final List<dynamic>? tags = await _fetchReleasesSummaryFromWeb();
 
       if (tags == null) {

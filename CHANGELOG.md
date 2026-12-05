@@ -3,6 +3,8 @@
 # Changelog
 
 ## 1.0.6 - not yet released
+* Changes:
+  * Mapiah checks for new versions at most once an hour, instead of at every start, whether the check succeeds or fails. The time of the last check is kept in the new internal setting `Internal_LastUpdateCheckMS`. The reports of a new version or of a failed check are still shown at most once every 24 hours. Added tests to `t3650_mp_version_check_aux_test.dart`.
 * Infrastructure maintenance:
   * `scripts/update_flutter_and_mapiah_version.dart` is now run with `dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart`, and runs `scripts/generate_releases_brief.dart` the same way. `scripts/no_packages.json` is a package config with no packages, so `dart` doesn't build the native build hooks of the app's dependencies first, as `dart run` does: compiling cnativeapi's C++ library took about 50 seconds whenever their cache was invalid, which happens whenever `PATH` or `HOME` differ from the last run, as between two shells. Neither script uses any package. It runs `scripts/generate_user_guides.dart`, which uses `package:markdown`, with `.dart_tool/package_config_without_hooks.json`, a copy of the app's package config it writes without the packages that have a `hook/build.dart` or `hook/link.dart`, today cnativeapi and objective_c. The release instructions in `packaging/README.md`, `auxiliary/linux-release.md` and `README.md` give the new command. Added tests to `t3770_update_flutter_and_mapiah_version_test.dart`.
 

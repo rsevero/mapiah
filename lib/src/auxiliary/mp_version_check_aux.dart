@@ -41,12 +41,29 @@ class MPVersionCheckResult {
       (latestStableTagName != null) && (latestStableVersion != null);
 }
 
+/// Returns whether Mapiah should check for new versions now. A check is
+/// allowed when none, successful or failed, happened in the last
+/// [mpSecondsPauseBetweenUpdateChecks], or when [ignorePause] is set, and its
+/// time is then saved.
+Future<bool> claimUpdateCheck({
+  required SharedPreferencesWithCache prefs,
+  required DateTime now,
+  required bool ignorePause,
+}) {
+  return _claimReport(
+    prefs: prefs,
+    settingID: MPSettingID.Internal_LastUpdateCheckMS,
+    now: now,
+    pauseInSeconds: mpSecondsPauseBetweenUpdateChecks,
+    ignorePause: ignorePause,
+  );
+}
+
 /// Returns whether a newer version should be reported to the user now. A
 /// report is allowed when none happened in the last
 /// [mpSecondsPauseBetweenNewVersionReports], when there are more than
 /// [mpMaxNumberOfNewerVersionsToRespectReportPause] newer versions, or when
-/// [ignorePause] is set, and its time is then saved. Mapiah checks for new
-/// versions at every start: only the report is limited.
+/// [ignorePause] is set, and its time is then saved.
 Future<bool> claimNewVersionReport({
   required SharedPreferencesWithCache prefs,
   required DateTime now,
@@ -67,8 +84,8 @@ Future<bool> claimNewVersionReport({
 /// Returns whether a failed check for new versions should be reported to the
 /// user now. A report is allowed when none happened in the last
 /// [mpSecondsPauseBetweenUpdateCheckFailureReports], or when [ignorePause] is
-/// set, and its time is then saved. Checks themselves aren't limited by this:
-/// a failed check is still retried at the next start.
+/// set, and its time is then saved. Checks themselves are limited separately,
+/// by [claimUpdateCheck].
 Future<bool> claimUpdateCheckFailureReport({
   required SharedPreferencesWithCache prefs,
   required DateTime now,

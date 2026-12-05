@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
+
 import 'package:mapiah/src/elements/parts/th_angle_unit_part.dart';
 import 'package:mapiah/src/elements/parts/types/th_length_unit_type.dart';
 import 'package:mapiah/src/elements/types/th_area_type.dart';
@@ -11,8 +12,7 @@ import 'package:material_ui/material_ui.dart';
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
 const String mpReleaseName = 'All caps';
-const String mpReleaseURL =
-    'https://en.wikipedia.org/wiki/All_caps';
+const String mpReleaseURL = 'https://en.wikipedia.org/wiki/All_caps';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';
@@ -116,6 +116,7 @@ const String mpDoubleQuotePair = r'""';
 /// This char is from the private-use chars.
 // See [https://www.unicode.org/faq/private_use.html]
 const String mpDoubleQuotePairEncoded = '\uE001';
+
 /// Characters the grammars treat as whitespace. As in Therion, which compares
 /// each byte with `< 33` when it splits words and strips line ends, that is
 /// every character from U+0000 to U+0020: space, tab and the other control
@@ -705,7 +706,8 @@ const String mpStationSourceXVI = 'XVI';
 const String mpXTherionImageInsertButtonImagePath =
     'assets/icons/change-image-tool.png';
 const String mpScrapButtonImagePath = 'assets/icons/change-scrap-tool.png';
-const String mpAddPointButtonImagePath = 'assets/icons/add_element-addPoint.png';
+const String mpAddPointButtonImagePath =
+    'assets/icons/add_element-addPoint.png';
 const String mpAddLineButtonImagePath = 'assets/icons/add_element-addLine.png';
 const String mpAddAreaButtonImagePath = 'assets/icons/add_element-addArea.png';
 
@@ -752,6 +754,7 @@ const String mpMapiahGithubHelpPagesURLPrefix =
 const String mpMapiahVersionFlathubURLPrefix =
     'https://flathub.org/apps/details/';
 
+const int mpSecondsPauseBetweenUpdateChecks = 60 * 60; // 1 hour
 const int mpSecondsPauseBetweenNewVersionReports = 24 * 60 * 60; // 24 hours
 const int mpMaxNumberOfNewerVersionsToRespectReportPause = 3;
 const int mpSecondsPauseBetweenUpdateCheckFailureReports =
@@ -948,6 +951,7 @@ const int mpProjectTreeUIPersistDebounceMilliseconds = 250;
 // Therion text editor (thconfig/.th) sizing, debounce, and interaction
 // constants.
 const int mpTextEditorReparseDebounceMilliseconds = 300;
+
 /// Default of the `TextEditor_FontSize` setting.
 const double mpTextEditorFontSize = 13.0;
 const double mpTextEditorMinFontSize = 6.0;
