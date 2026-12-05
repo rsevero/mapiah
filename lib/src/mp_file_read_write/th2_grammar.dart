@@ -219,7 +219,10 @@ class TH2Grammar extends GrammarDefinition {
           .trim();
 
   /// length unit
-  Parser lengthUnit() =>
+  Parser lengthUnit() => lengthUnitWord().trim();
+
+  /// length unit, without the whitespace around it
+  Parser lengthUnitWord() =>
       (
           /// centimeters and meters
           (stringIgnoreCase('centi').optional() &
@@ -237,8 +240,16 @@ class TH2Grammar extends GrammarDefinition {
               /// yard
               (stringIgnoreCase('yard') & stringIgnoreCase('s').optional()) |
               stringIgnoreCase('yd'))
-          .flatten()
-          .trim();
+          .flatten();
+
+  /// A length with its unit attached to the number, as Therion's
+  /// thparse_length reads it: `10m`, `2450cm`. The unit must end the word, so
+  /// `10metros` doesn't match as `10m` followed by `etros`.
+  Parser numberWithAttachedLengthUnit() =>
+      (number() &
+              lengthUnitWord() &
+              (whitespace() | endOfInput()).and())
+          .map((values) => [values[0], values[1]]);
 
   /// angle units
   Parser angleUnit() =>
@@ -624,7 +635,8 @@ class TH2Grammar extends GrammarDefinition {
   /// point -explored
   Parser exploredOption() => optionName('explored') & exploredOptions();
   Parser exploredOptions() =>
-      (number().trim().map((value) => [value]) |
+      (numberWithAttachedLengthUnit().trim() |
+              number().trim().map((value) => [value]) |
               bracketStringTemplate(number() & lengthUnit()))
           .trim();
 

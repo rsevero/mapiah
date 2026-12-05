@@ -498,6 +498,29 @@ scrap test
 endscrap
 ''',
       },
+      {
+        'file':
+            'th_file_parser-02285-point_with_explored_option_with_attached_unit.th2',
+        'length': 4,
+        'encoding': 'UTF-8',
+        'asFile': r'''encoding UTF-8
+scrap test
+  point -4381 -253 continuation -explored [ 2450 cm ]
+endscrap
+''',
+      },
+      {
+        'file':
+            'th_file_parser-02286-point_with_explored_option_with_attached_unit_and_other_options.th2',
+        'length': 4,
+        'encoding': 'UTF-8',
+        'asFile': r'''encoding UTF-8
+scrap test
+  point 317.5 -572.5 continuation -attr Code "narrow rift" -explored [ 10 m ] \
+      -text "Francis: narrow rift explored 10m"
+endscrap
+''',
+      },
     ];
 
     for (var success in successes) {
@@ -522,6 +545,7 @@ endscrap
     const failures = [
       'th_file_parser-02282-point_with_invalid_explored_option_unsupported_unit_failure.th2',
       'th_file_parser-02283-point_with_invalid_explored_option_no_number_failure.th2',
+      'th_file_parser-02287-point_with_invalid_explored_option_attached_unsupported_unit_failure.th2',
       // 'th_file_parser-02284-point_with_invalid_type_for_explored_option_failure.th2',
     ];
 
