@@ -537,6 +537,40 @@ endscrap
         expect(asFile, success['asFile']);
       });
     }
+
+    test('Therion\'s NaN values: -, ., nan, NAN', () async {
+      final (file, isSuccessful, _) = await parser.parse(
+        THTestAux.testPath(
+          'th_file_parser-02288-point_with_nan_explored_option.th2',
+        ),
+      );
+      expect(isSuccessful, true);
+
+      final List<THPoint> points = file.getPoints().toList();
+      expect(points.length, 4);
+
+      for (final THPoint point in points) {
+        final THExploredCommandOption explored =
+            point.getOption(THCommandOptionType.explored)!
+                as THExploredCommandOption;
+
+        expect(explored.isNan, true);
+        expect(
+          THExploredCommandOption.fromMap(explored.toMap()),
+          explored,
+        );
+        expect(explored.copyWith(isNan: false).isNan, false);
+      }
+
+      expect(writer.serialize(file), r'''encoding UTF-8
+scrap test
+  point 10 10 continuation -explored NaN
+  point 20 20 continuation -explored NaN
+  point 30 30 continuation -explored NaN
+  point 40 40 continuation -explored NaN
+endscrap
+''');
+    });
   });
 
   group('point -explored failures', () {
@@ -546,6 +580,7 @@ endscrap
       'th_file_parser-02282-point_with_invalid_explored_option_unsupported_unit_failure.th2',
       'th_file_parser-02283-point_with_invalid_explored_option_no_number_failure.th2',
       'th_file_parser-02287-point_with_invalid_explored_option_attached_unsupported_unit_failure.th2',
+      'th_file_parser-02289-point_with_invalid_explored_option_hyphen_word_failure.th2',
       // 'th_file_parser-02284-point_with_invalid_type_for_explored_option_failure.th2',
     ];
 

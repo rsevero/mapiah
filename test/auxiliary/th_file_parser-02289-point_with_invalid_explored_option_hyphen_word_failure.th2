@@ -1,0 +1,4 @@
+encoding utf-8
+scrap test
+point 10 10 continuation -explored -text "a"
+endscrap

@@ -1,0 +1,7 @@
+encoding utf-8
+scrap test
+point 10 10 continuation -explored -
+point 20 20 continuation -explored .
+point 30 30 continuation -explored nan
+point 40 40 continuation -explored NAN
+endscrap

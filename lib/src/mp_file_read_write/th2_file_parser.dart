@@ -2023,6 +2023,16 @@ class TH2FileParser {
     }
 
     switch (_currentSpec.length) {
+      case 1
+          when hyphenPointRegex.hasMatch(_currentSpec[0]) ||
+              nanRegex.hasMatch(_currentSpec[0]):
+        MPElementEditAux.addOptionToElement(
+          option: THExploredCommandOption.fromNan(
+            parentMPID: _currentHasOptions.mpID,
+            originalLineInTH2File: _currentOriginalLine,
+          ),
+          element: _currentHasOptions,
+        );
       case 1:
         MPElementEditAux.addOptionToElement(
           option: THExploredCommandOption.fromString(

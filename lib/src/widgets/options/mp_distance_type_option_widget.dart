@@ -72,7 +72,9 @@ class _MPDistanceTypeOptionWidgetState extends State<MPDistanceTypeOptionWidget>
             _selectedUnit = currentOption.unit.unit.name;
           case THExploredCommandOption _:
             _distanceController = TextEditingController(
-              text: currentOption.length.value.toString(),
+              text: currentOption.isNan
+                  ? ''
+                  : currentOption.length.value.toString(),
             );
             _selectedChoice = mpNonMultipleChoiceSetID;
             _selectedUnit = currentOption.unit.unit.name;

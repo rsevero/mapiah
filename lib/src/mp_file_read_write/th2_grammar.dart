@@ -135,6 +135,11 @@ class TH2Grammar extends GrammarDefinition {
   /// NaN
   Parser nan() => (pattern('-.') | stringIgnoreCase('NaN'));
 
+  /// NaN as a whole word, as Therion's thparse_length reads it: `-explored -`
+  /// is NaN, while `-explored -text` isn't.
+  Parser wordNan() =>
+      nan().flatten().skip(after: (whitespace() | endOfInput()).and());
+
   /// point data
   Parser pointData() => number()
       .timesSeparated(anyOf('$mpWhitespaceChars$mpDoubleQuote').plus(), 2)
@@ -637,7 +642,8 @@ class TH2Grammar extends GrammarDefinition {
   Parser exploredOptions() =>
       (numberWithAttachedLengthUnit().trim() |
               number().trim().map((value) => [value]) |
-              bracketStringTemplate(number() & lengthUnit()))
+              bracketStringTemplate(number() & lengthUnit()) |
+              wordNan().trim().map((value) => [value]))
           .trim();
 
   /// point/line -id

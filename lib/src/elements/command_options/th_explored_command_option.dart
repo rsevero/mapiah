@@ -4,7 +4,8 @@ part of 'th_command_option.dart';
 
 // explored <length> . if the point type is continuation, you can specify length
 // of passages explored but not surveyed yet. This value is afterwards displayed
-// in survey/cave statistics.
+// in survey/cave statistics. As in Therion, the length can be '-', '.', 'nan',
+// 'NAN' or 'NaN', which means no length, as if the option weren't set.
 class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
   THExploredCommandOption.forCWJM({
     required super.parentMPID,
@@ -12,6 +13,7 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
     required THDoublePart length,
     required THLengthUnitPart unit,
     required bool unitSet,
+    this.isNan = false,
   }) : super.forCWJM() {
     this.length = length;
     this.unit = unit;
@@ -23,9 +25,19 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
     required String distance,
     String? unit,
     super.originalLineInTH2File = '',
-  }) : super() {
+  }) : isNan = false,
+       super() {
     length = THDoublePart.fromString(valueString: distance);
     unitFromString(unit);
+  }
+
+  THExploredCommandOption.fromNan({
+    required super.parentMPID,
+    super.originalLineInTH2File = '',
+  }) : isNan = true,
+       super() {
+    length = THDoublePart.fromString(valueString: '0');
+    unitFromString('');
   }
 
   THExploredCommandOption.fromStringWithParentMPID({
@@ -33,13 +45,20 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
     required String distance,
     String? unit,
     super.originalLineInTH2File = '',
-  }) : super.forCWJM() {
+  }) : isNan = false,
+       super.forCWJM() {
     length = THDoublePart.fromString(valueString: distance);
     unitFromString(unit);
   }
 
+  /// Whether the length is one of Therion's NaN values ('-', '.', 'nan'...).
+  final bool isNan;
+
   @override
   THCommandOptionType get type => THCommandOptionType.explored;
+
+  @override
+  String specToFile() => isNan ? 'NaN' : super.specToFile();
 
   @override
   Map<String, dynamic> toMap() {
@@ -49,6 +68,7 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
       'length': length.toMap(),
       'unit': unit.toMap(),
       'unitSet': unitSet,
+      'isNan': isNan,
     });
 
     return map;
@@ -61,6 +81,7 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
       length: THDoublePart.fromMap(map['length']),
       unit: THLengthUnitPart.fromMap(map['unit']),
       unitSet: map['unitSet'],
+      isNan: map['isNan'] ?? false,
     );
   }
 
@@ -76,6 +97,7 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
     THLengthUnitPart? unit,
     bool makeUnitNull = false,
     bool? unitSet,
+    bool? isNan,
   }) {
     return THExploredCommandOption.forCWJM(
       parentMPID: parentMPID ?? this.parentMPID,
@@ -86,6 +108,7 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
           ? THLengthUnitPart.fromString(unitString: '')
           : unit ?? this.unit,
       unitSet: unitSet ?? this.unitSet,
+      isNan: isNan ?? this.isNan,
     );
   }
 
@@ -97,9 +120,10 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
 
     return other.length == length &&
         other.unit == unit &&
-        other.unitSet == unitSet;
+        other.unitSet == unitSet &&
+        other.isNan == isNan;
   }
 
   @override
-  int get hashCode => super.hashCode ^ Object.hash(length, unit, unitSet);
+  int get hashCode => super.hashCode ^ Object.hash(length, unit, unitSet, isNan);
 }
