@@ -562,7 +562,7 @@ const double mpDefaultSymbolUnitOnScreen = 40.0;
 /// The symbol unit Therion's area patterns and area painters use, in logical
 /// screen pixels at every zoom level: smaller than
 /// [mpDefaultSymbolUnitOnScreen], so area fills stay fine-grained.
-const double mpDefaultAreaSymbolUnitOnScreen = 16.0;
+const double mpDefaultAreaSymbolUnitOnScreen = 20.0;
 const double mpControlLineThicknessFactor = 0.5;
 const double mpControlPointRadiusFactor = 1.5;
 const double mpControlPointSelectionToleranceFactor = 1.5;

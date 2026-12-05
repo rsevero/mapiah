@@ -61,7 +61,7 @@ Controls the font size (in pixels) of the text editors used for `.th`, `thconfig
 ## TH2 edit section
 
 ### Area symbol unit
-Controls the size (in pixels) of `u` in Therion's area patterns and area fills, such as UIS water, SKBB clay and SBE mudcrack and pillar. It's separate from **Symbol unit**, which sizes point and line symbols, so area fills can stay fine-grained while points and lines stay readable. Only affects the canvas when a Therion visualization method is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 16 pixels.
+Controls the size (in pixels) of `u` in Therion's area patterns and area fills, such as UIS water, SKBB clay and SBE mudcrack and pillar. It's separate from **Symbol unit**, which sizes point and line symbols, so area fills can stay fine-grained while points and lines stay readable. Only affects the canvas when a Therion visualization method is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 20 pixels.
 
 ### Enable element transforms
 When enabled, selected elements gain scale, rotate, and mirror actions in selection mode. Selection handles can be dragged to scale, clicking the selected elements enters rotation mode, and _H_ / _V_ mirror the current selection. The default is disabled (`false`).
