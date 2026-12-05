@@ -754,6 +754,8 @@ const String mpMapiahVersionFlathubURLPrefix =
 
 const int mpSecondsCheckPauseBetweenNewVersionChecks = 24 * 60 * 60; // 24 hours
 const int mpMaxNumberOfNewerVersionsToRespectCheckPause = 3;
+const int mpSecondsPauseBetweenUpdateCheckFailureReports =
+    24 * 60 * 60; // 24 hours
 
 const bool mpDefaultDefaultBoolSetting = false;
 const double mpDefaultDefaultDoubleSetting = 0.0;

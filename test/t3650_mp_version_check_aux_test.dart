@@ -79,6 +79,7 @@ void main() {
           allowList: <String>{
             MPSettingID.Internal_LastNewVersionCheckMS.name,
             MPSettingID.Internal_LastCheckNumberOfNewerVersions.name,
+            MPSettingID.Internal_LastUpdateCheckFailureReportMS.name,
           },
         ),
       );
@@ -178,6 +179,60 @@ void main() {
 
       expect(next.status, MPReleasesSummaryFetchStatus.fetched);
       expect(fetchCalls.length, 2);
+    });
+  });
+
+  group('claimUpdateCheckFailureReport', () {
+    late SharedPreferencesWithCache prefs;
+    final DateTime firstFailure = DateTime.utc(2026, 12, 5, 10);
+
+    setUp(() async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      prefs = await SharedPreferencesWithCache.create(
+        cacheOptions: SharedPreferencesWithCacheOptions(
+          allowList: <String>{
+            MPSettingID.Internal_LastUpdateCheckFailureReportMS.name,
+          },
+        ),
+      );
+    });
+
+    Future<bool> claim(DateTime now, {bool ignorePause = false}) {
+      return claimUpdateCheckFailureReport(
+        prefs: prefs,
+        now: now,
+        ignorePause: ignorePause,
+      );
+    }
+
+    test('reports a failure at most once every 24 hours', () async {
+      final bool first = await claim(firstFailure);
+      final bool oneHourLater = await claim(
+        firstFailure.add(const Duration(hours: 1)),
+      );
+      final bool almostADayLater = await claim(
+        firstFailure.add(const Duration(hours: 23, minutes: 59)),
+      );
+      final bool aDayLater = await claim(
+        firstFailure.add(const Duration(hours: 24)),
+      );
+
+      expect(first, isTrue);
+      expect(oneHourLater, isFalse);
+      expect(almostADayLater, isFalse);
+      expect(aDayLater, isTrue);
+    });
+
+    test('ignoring the pause always reports', () async {
+      await claim(firstFailure);
+
+      final bool again = await claim(
+        firstFailure.add(const Duration(hours: 1)),
+        ignorePause: true,
+      );
+
+      expect(again, isTrue);
     });
   });
 }

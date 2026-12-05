@@ -803,20 +803,29 @@ class MPDialogAux {
     );
   }
 
-  static void _showUpdateCheckFailedDialog({
+  /// Shows that a check for new versions failed, at most once every
+  /// [mpSecondsPauseBetweenUpdateCheckFailureReports], so that starting
+  /// Mapiah without internet doesn't show it every time.
+  static Future<void> _showUpdateCheckFailedDialog({
     required MPUpdateCheckFailureType type,
     String? tagName,
     int? httpStatusCode,
-  }) {
-    if (_isUpdateDialogOpen) {
+  }) async {
+    if (_isUpdateDialogOpen ||
+        (mpLocator.mpNavigatorKey.currentContext == null)) {
       return;
     }
 
     _isUpdateDialogOpen = true;
 
+    final bool mayReport = await claimUpdateCheckFailureReport(
+      prefs: mpLocator.mpSettingsController.prefs,
+      now: DateTime.now().toUtc(),
+      ignorePause: mpDebugNewVersionInterfaceCurrentVersion.isNotEmpty,
+    );
     final BuildContext? ctx = mpLocator.mpNavigatorKey.currentContext;
 
-    if (ctx == null) {
+    if (!mayReport || (ctx == null)) {
       _isUpdateDialogOpen = false;
       return;
     }

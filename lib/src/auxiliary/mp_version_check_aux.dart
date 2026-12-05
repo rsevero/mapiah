@@ -106,6 +106,38 @@ class MPVersionCheckResult {
       (latestStableTagName != null) && (latestStableVersion != null);
 }
 
+/// Returns whether a failed check for new versions should be reported to the
+/// user now. A report is allowed when none happened in the last
+/// [mpSecondsPauseBetweenUpdateCheckFailureReports], or when [ignorePause] is
+/// set, and its time is then saved. Checks themselves aren't limited by this:
+/// a failed check is still retried at the next start.
+Future<bool> claimUpdateCheckFailureReport({
+  required SharedPreferencesWithCache prefs,
+  required DateTime now,
+  required bool ignorePause,
+}) async {
+  final int lastReportMS =
+      prefs.getInt(MPSettingID.Internal_LastUpdateCheckFailureReportMS.name) ??
+      0;
+  final DateTime lastReport = DateTime.fromMillisecondsSinceEpoch(
+    lastReportMS,
+    isUtc: true,
+  );
+
+  if (!ignorePause &&
+      (now.difference(lastReport).inSeconds <
+          mpSecondsPauseBetweenUpdateCheckFailureReports)) {
+    return false;
+  }
+
+  await prefs.setInt(
+    MPSettingID.Internal_LastUpdateCheckFailureReportMS.name,
+    now.millisecondsSinceEpoch,
+  );
+
+  return true;
+}
+
 int countNewerVersions({
   required List<dynamic> tags,
   required String currentVersion,
