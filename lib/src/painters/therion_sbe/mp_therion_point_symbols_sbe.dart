@@ -31,7 +31,7 @@ abstract final class MPTherionPointSymbolsSBE {
     MPTherionPointSymbol.masonrySBE: _drawMasonrySBE,
     MPTherionPointSymbol.mudSBE: _drawMudSBE,
     MPTherionPointSymbol.mudcrackSBE: _drawMudcrackSBE,
-    MPTherionPointSymbol.namePlateSBE: _drawNamePlateSBE,
+    MPTherionPointSymbol.nameplateSBE: _drawNameplateSBE,
     MPTherionPointSymbol.noWheelchairSBE: _drawNoWheelchairSBE,
     MPTherionPointSymbol.pendantSBE: _drawPendantSBE,
     MPTherionPointSymbol.photoSBE: _drawPhotoSBE,
@@ -883,14 +883,14 @@ abstract final class MPTherionPointSymbolsSBE {
   ]);
 
   /// `p_nameplate_SBE`.
-  static void _drawNamePlateSBE(
+  static void _drawNameplateSBE(
     Canvas canvas,
     Offset position,
     double u,
     MPTherionSymbolPaint paint,
-  ) => _namePlateSBE.draw(canvas, position, u, paint);
+  ) => _nameplateSBE.draw(canvas, position, u, paint);
 
-  static final MPSBEPicture _namePlateSBE = MPSBEPicture(<MPSBEShape>[
+  static final MPSBEPicture _nameplateSBE = MPSBEPicture(<MPSBEShape>[
     MPSBEShape.stroke(
       width: 0.0531,
       cap: StrokeCap.round,

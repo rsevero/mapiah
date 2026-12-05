@@ -52,7 +52,7 @@ const Map<String, String> sbePointMacros = <String, String>{
   'masonry': 'masonry',
   'mud': 'mud',
   'mudcrack': 'mudcrack',
-  'nameplate': 'namePlate',
+  'nameplate': 'nameplate',
   'nowheelchair': 'noWheelchair',
   'pendant': 'pendant',
   'photo': 'photo',

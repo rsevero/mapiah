@@ -4823,8 +4823,8 @@
     "description": "The label for the mudcrack point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointNamePlate": "Name Plate",
-  "@thPointNamePlate": {
+  "thPointNameplate": "Name Plate",
+  "@thPointNameplate": {
     "description": "The label for the name plate point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },

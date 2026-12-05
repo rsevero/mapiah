@@ -48,7 +48,7 @@ MPTherionSymbolSet? getTherionDefaultPointSet({
     case THPointType.masonry:
     case THPointType.mud:
     case THPointType.mudcrack:
-    case THPointType.namePlate:
+    case THPointType.nameplate:
     case THPointType.noWheelchair:
     case THPointType.pendant:
     case THPointType.photo:

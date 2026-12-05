@@ -3216,7 +3216,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thPointMudcrack => 'Mudcrack';
 
   @override
-  String get thPointNamePlate => 'Name Plate';
+  String get thPointNameplate => 'Name Plate';
 
   @override
   String get thPointNarrowEnd => 'Narrow End';

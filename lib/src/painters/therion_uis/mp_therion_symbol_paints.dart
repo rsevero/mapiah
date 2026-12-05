@@ -381,7 +381,7 @@ final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
   MPTherionPointSymbol.mudcrackSBE: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.namePlateSBE: MPTherionSymbolPaint(
+  MPTherionPointSymbol.nameplateSBE: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.noWheelchairSBE: MPTherionSymbolPaint(

@@ -679,7 +679,7 @@ class MPTextToUser {
     _pointTypeAsString[THPointType.moonmilk] = localizations.thPointMoonmilk;
     _pointTypeAsString[THPointType.mud] = localizations.thPointMud;
     _pointTypeAsString[THPointType.mudcrack] = localizations.thPointMudcrack;
-    _pointTypeAsString[THPointType.namePlate] = localizations.thPointNamePlate;
+    _pointTypeAsString[THPointType.nameplate] = localizations.thPointNameplate;
     _pointTypeAsString[THPointType.narrowEnd] = localizations.thPointNarrowEnd;
     _pointTypeAsString[THPointType.noEquipment] =
         localizations.thPointNoEquipment;

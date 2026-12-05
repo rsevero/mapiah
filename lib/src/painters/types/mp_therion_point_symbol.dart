@@ -122,7 +122,7 @@ enum MPTherionPointSymbol {
   masonrySBE,
   mudSBE,
   mudcrackSBE,
-  namePlateSBE,
+  nameplateSBE,
   noWheelchairSBE,
   pendantSBE,
   photoSBE,

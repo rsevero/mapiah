@@ -128,7 +128,7 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `moonmilk` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `mud` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `mudcrack` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `name-plate` | SBE | SBE | SBE | SBE | SBE | SBE | — |
+| `nameplate` | SBE | SBE | SBE | SBE | SBE | SBE | — |
 | `narrow-end` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `no-equipment` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `no-wheelchair` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |

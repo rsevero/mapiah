@@ -20,5 +20,14 @@ void main() {
       expect(THPointType.hasPointType('pillars'), isTrue);
       expect(pointType.toFileString(), 'pillars');
     });
+
+    test('recognizes and serializes Therion\'s one-word nameplate', () {
+      final THPointType pointType = THPointType.fromString('nameplate');
+
+      expect(pointType, isNot(THPointType.unknown));
+      expect(THPointType.hasPointType('nameplate'), isTrue);
+      expect(pointType.toFileString(), 'nameplate');
+      expect(THPointType.hasPointType('name-plate'), isFalse);
+    });
   });
 }

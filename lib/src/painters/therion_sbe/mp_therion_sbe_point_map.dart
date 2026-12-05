@@ -23,7 +23,7 @@ const Map<THPointType, MPTherionPointSymbol> therionSBEPointSymbols = {
   THPointType.masonry: MPTherionPointSymbol.masonrySBE,
   THPointType.mud: MPTherionPointSymbol.mudSBE,
   THPointType.mudcrack: MPTherionPointSymbol.mudcrackSBE,
-  THPointType.namePlate: MPTherionPointSymbol.namePlateSBE,
+  THPointType.nameplate: MPTherionPointSymbol.nameplateSBE,
   THPointType.noWheelchair: MPTherionPointSymbol.noWheelchairSBE,
   THPointType.pendant: MPTherionPointSymbol.pendantSBE,
   THPointType.photo: MPTherionPointSymbol.photoSBE,

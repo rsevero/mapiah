@@ -3252,7 +3252,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thPointMudcrack => 'Rachadura de lama';
 
   @override
-  String get thPointNamePlate => 'Placa de nome';
+  String get thPointNameplate => 'Placa de nome';
 
   @override
   String get thPointNarrowEnd => 'Extremidade estreita';

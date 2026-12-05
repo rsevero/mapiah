@@ -339,7 +339,7 @@ abstract class MPVisualControllerBase with Store {
       border: THPaint.thPaint1,
       fill: THPaint.thPaint1001,
     ),
-    THPointType.namePlate: THPointPaint(
+    THPointType.nameplate: THPointPaint(
       type: MPPointShapeType.triangle,
       border: THPaint.thPaint10,
       fill: THPaint.thPaint1010,

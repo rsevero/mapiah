@@ -5685,7 +5685,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Name Plate'**
-  String get thPointNamePlate;
+  String get thPointNameplate;
 
   /// The label for the narrow end point type. Used on: MPTextToUser._initializePointTypeAsString
   ///

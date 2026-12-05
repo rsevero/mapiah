@@ -71,7 +71,7 @@ enum THPointType {
   moonmilk,
   mud,
   mudcrack,
-  namePlate,
+  nameplate,
   narrowEnd,
   noEquipment,
   noWheelchair,
