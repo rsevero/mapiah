@@ -20,365 +20,395 @@ class MPTherionSymbolPaint {
 /// [MPTherionSymbolPaint.border] is set whenever the macro `thdraw`s,
 /// [MPTherionSymbolPaint.fill] whenever it `thfill`s (directly or, for
 /// [MPTherionPointSymbol.waterFlowIntermittentUIS], by delegating to
-/// [MPTherionPointSymbol.waterFlowPermanentUIS]). Colors match what each
-/// symbol already rendered with (borrowed from its point type's
-/// placeholder paint before this file existed); this map is now their
-/// sole, independent source, free to diverge from the placeholder's
-/// colors in the future.
+/// [MPTherionPointSymbol.waterFlowPermanentUIS]). Colors are Therion's own:
+/// [THPaint.thPaintTherionBorder] and [THPaint.thPaintTherionFill], black,
+/// never the placeholder palette. Parts a macro gives a color of its own
+/// (red, white, grey, `col_water_bg`) keep it in the draw method.
 final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
   MPTherionPointSymbol.airDraughtUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint9,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.airDraughtWinterUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint9,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.airDraughtSummerUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint9,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.anastomosisUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.archeoMaterialUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint16,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.blocksUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.campUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
-    fill: THPaint.thPaint1010,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.continuationUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint0,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.crystalUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.curtainUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint5,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.curtainsUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint5,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.debrisUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.discPillarUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint11,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.discPillarsUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint11,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.discStalactiteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.discStalactitesUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.discStalagmiteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.discStalagmitesUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.diskUIS: MPTherionSymbolPaint(border: THPaint.thPaint12),
+  MPTherionPointSymbol.diskUIS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.digUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint16,
-    fill: THPaint.thPaint1016,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.entranceUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint2,
-    fill: THPaint.thPaint1002,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.flowstoneUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.fluteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.gradientUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
-    fill: THPaint.thPaint1001,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
-  MPTherionPointSymbol.guanoUIS: MPTherionSymbolPaint(border: THPaint.thPaint8),
+  MPTherionPointSymbol.guanoUIS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.helictiteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint5,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.helictitesUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint5,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.iceUIS: MPTherionSymbolPaint(border: THPaint.thPaint6),
+  MPTherionPointSymbol.iceUIS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.karrenUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.lowEndUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint2,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.moonmilkUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.narrowEndUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint2,
+    border: THPaint.thPaintTherionBorder,
   ),
   // Fill-only: p_paleomaterial_UIS has no thdraw at all.
   MPTherionPointSymbol.paleoMaterialUIS: MPTherionSymbolPaint(
-    fill: THPaint.thPaint1016,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.pebblesUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.pillarUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint11,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.pillarsUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint11,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.pillarWithCurtainsUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint11,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.pillarsWithCurtainsUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint11,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.popcornUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
-    fill: THPaint.thPaint1012,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
-  MPTherionPointSymbol.sandUIS: MPTherionSymbolPaint(border: THPaint.thPaint1),
+  MPTherionPointSymbol.sandUIS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.scallopUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.sodaStrawUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint5,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalactiteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalactitesUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalactiteStalagmiteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalactitesStalagmitesUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalagmiteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalagmitesUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.wallCalciteUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
   // p_waterflow_intermittent_UIS delegates its fill behaviour to
   // p_waterflow_permanent_UIS (thdrawoptions(dashed ...); p_waterflow_
   // permanent_UIS(...)), so it's fill-and-border too, not border-only.
   MPTherionPointSymbol.waterFlowIntermittentUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint14,
-    fill: THPaint.thPaint1014,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.waterFlowPaleoUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint14,
-    fill: THPaint.thPaint1014,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.waterFlowPermanentUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint14,
-    fill: THPaint.thPaint1014,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.waterUIS: MPTherionSymbolPaint(
-    border: THPaint.thPaint3,
-    fill: THPaint.thPaint1003,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
 
-  // SKBB (Phase 4B): border/fill borrowed from each point type's
-  // placeholder paint (mp_visual_controller.dart's pointTypePaints), kept
-  // only where the p_*_SKBB macro actually thdraw/thfill's.
+  // SKBB (Phase 4B): border/fill only where the p_*_SKBB macro actually
+  // thdraw/thfill's.
   MPTherionPointSymbol.anchorSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.boreholeSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint7,
-    fill: THPaint.thPaint1007,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.bridgeSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.campSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.cavePearlSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.claySKBB: MPTherionSymbolPaint(border: THPaint.thPaint1),
+  MPTherionPointSymbol.claySKBB: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.fixedLadderSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.gradientSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.handrailSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.noEquipmentSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint0,
-    fill: THPaint.thPaint1000,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.ropeLadderSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.ropeSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.sinkSKBB: MPTherionSymbolPaint(border: THPaint.thPaint3),
-  MPTherionPointSymbol.snowSKBB: MPTherionSymbolPaint(border: THPaint.thPaint6),
+  MPTherionPointSymbol.sinkSKBB: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.snowSKBB: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.springSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint3,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stationPaintedSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint4,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stepsSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.traverseSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.viaFerrataSKBB: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
 
-  // AUT (Phase 4C) — colors borrowed from each point type's placeholder
-  // paint, same convention as UIS/SKBB above.
+  // AUT (Phase 4C), same convention as UIS/SKBB above.
   MPTherionPointSymbol.airDraughtAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint9,
-    fill: THPaint.thPaint9,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.blocksAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.breakdownChokeAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.clayAUT: MPTherionSymbolPaint(border: THPaint.thPaint1),
+  MPTherionPointSymbol.clayAUT: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.clayChokeAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.clayTreeAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint5,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.crystalAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint12,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.debrisAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.entranceAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint2,
-    fill: THPaint.thPaint1002,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.gradientAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
-    fill: THPaint.thPaint1001,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
-  MPTherionPointSymbol.iceAUT: MPTherionSymbolPaint(border: THPaint.thPaint6),
+  MPTherionPointSymbol.iceAUT: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.icePillarAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint6,
-    fill: THPaint.thPaint1006,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.iceStalactiteAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint6,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.iceStalagmiteAUT: MPTherionSymbolPaint(
-    fill: THPaint.thPaint1006,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.pebblesAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.pillarAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint11,
-    fill: THPaint.thPaint1011,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
-  MPTherionPointSymbol.sandAUT: MPTherionSymbolPaint(border: THPaint.thPaint1),
-  MPTherionPointSymbol.sinkAUT: MPTherionSymbolPaint(border: THPaint.thPaint3),
+  MPTherionPointSymbol.sandAUT: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.sinkAUT: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.springAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint3,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalactiteAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint13,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stalagmiteAUT: MPTherionSymbolPaint(
-    fill: THPaint.thPaint1013,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.stationTemporaryAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint4,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.stationFixedASF: MPTherionSymbolPaint(
-    border: THPaint.thPaint4,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.waterAUT: MPTherionSymbolPaint(
-    border: THPaint.thPaint3,
-    fill: THPaint.thPaint1003,
+    border: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
 
   // SBE (Phase 4D): every `p_*_SBE` macro draws one MetaPost picture whose
-  // black fills and strokes take this border color (see [MPSBEPicture]);
-  // borrowed from each point type's placeholder border paint.
+  // black fills and strokes take this border color (see [MPSBEPicture]).
   MPTherionPointSymbol.altarSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.archeoExcavationSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint16,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.audioSBE: MPTherionSymbolPaint(border: THPaint.thPaint0),
-  MPTherionPointSymbol.batSBE: MPTherionSymbolPaint(border: THPaint.thPaint8),
-  MPTherionPointSymbol.bonesSBE: MPTherionSymbolPaint(border: THPaint.thPaint8),
+  MPTherionPointSymbol.audioSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.batSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.bonesSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.dangerSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint0,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.electricLightSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.exVotoSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.gateSBE: MPTherionSymbolPaint(border: THPaint.thPaint10),
+  MPTherionPointSymbol.gateSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.humanBonesSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint8,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.masonrySBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.mudSBE: MPTherionSymbolPaint(border: THPaint.thPaint1),
+  MPTherionPointSymbol.mudSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.mudcrackSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.namePlateSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.noWheelchairSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint0,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.pendantSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint1,
+    border: THPaint.thPaintTherionBorder,
   ),
-  MPTherionPointSymbol.photoSBE: MPTherionSymbolPaint(border: THPaint.thPaint0),
+  MPTherionPointSymbol.photoSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
   MPTherionPointSymbol.seedGerminationSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint8,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.treeTrunkSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint8,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.volcanoSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint5,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.walkwaySBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint10,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.waterDripSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint3,
+    border: THPaint.thPaintTherionBorder,
   ),
   MPTherionPointSymbol.wheelchairSBE: MPTherionSymbolPaint(
-    border: THPaint.thPaint0,
+    border: THPaint.thPaintTherionBorder,
   ),
 };

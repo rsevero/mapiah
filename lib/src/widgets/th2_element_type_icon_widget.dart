@@ -91,7 +91,10 @@ class TH2ElementTypeIconWidget extends StatelessWidget {
           mpLocator.mpSettingsController.tH2EditVisualizationMethod,
       devicePixelRatio: devicePixelRatio,
       outlineColor: theme.colorScheme.outline,
-      interiorColor: MPPainterAux.canvasInteriorColor(theme.brightness),
+      interiorColor: MPPainterAux.canvasInteriorColor(
+        theme.brightness,
+        mpLocator.mpSettingsController.tH2EditVisualizationMethod,
+      ),
     );
   }
 }

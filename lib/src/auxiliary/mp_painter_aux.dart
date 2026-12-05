@@ -1,14 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
+
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/types/mp_th2_edit_visualization_method.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPPainterAux {
-  /// The interior color of the TH2 canvas for [brightness]: black when
-  /// dark, white otherwise. Element-type previews use it too, so they
-  /// show elements on the same background as the canvas.
-  static Color canvasInteriorColor(Brightness brightness) {
+  /// The interior color of the TH2 canvas: white, like Therion's paper,
+  /// under every Therion visualization method, since their symbols use
+  /// Therion's own colors (mostly black); under
+  /// [MPTH2EditVisualizationMethod.mapiahPlaceholder], black when
+  /// [brightness] is dark. Element-type previews use it too, so they show
+  /// elements on the same background as the canvas.
+  static Color canvasInteriorColor(
+    Brightness brightness,
+    MPTH2EditVisualizationMethod visualizationMethod,
+  ) {
+    if (visualizationMethod != MPTH2EditVisualizationMethod.mapiahPlaceholder) {
+      return Colors.white;
+    }
+
     return (brightness == Brightness.dark) ? Colors.black : Colors.white;
   }
 

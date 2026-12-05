@@ -211,6 +211,28 @@ class THPaint {
     ..strokeCap = StrokeCap.round
     ..style = PaintingStyle.stroke;
 
+  /// Therion's own default color for every symbol: its macros `thdraw` and
+  /// `thfill` in black unless they name another color (only a user's
+  /// layout `symbol-color` commands change it). The Therion visualization
+  /// methods draw with this, never with the numbered `thPaintN` palette,
+  /// which is for Mapiah's placeholders only.
+  static final thPaintTherionBorder = Paint()
+    ..color = Colors.black
+    ..strokeWidth = 4
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
+  static final thPaintTherionFill = Paint.from(thPaintTherionBorder)
+    ..style = PaintingStyle.fill;
+
+  /// `uAUT.mp`'s `col_water_bg`, `(226/255, 244/255, 253/255)`: the light
+  /// blue under the AUT water and sump hatching.
+  static const Color thColorTherionAUTWaterBackground = Color.fromARGB(
+    255,
+    226,
+    244,
+    253,
+  );
+
   /// MetaPost's literal `red` (`(1,0,0)`), used by Therion itself as an
   /// "unimplemented"/error indicator in a handful of macros (e.g. `l_u`,
   /// `l_ropeladder_SKBB`, `l_viaferrata_SKBB`) — distinct from every

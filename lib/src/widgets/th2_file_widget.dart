@@ -38,9 +38,8 @@ class TH2FileWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     mpLocator.mpLog.finer("TH2FileWidget.build()");
-    th2FileEditController.devicePixelRatio = MediaQuery.of(
-      context,
-    ).devicePixelRatio;
+    th2FileEditController.devicePixelRatio = MediaQuery.of(context)
+        .devicePixelRatio;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -88,6 +87,7 @@ class TH2FileWidget extends StatelessWidget {
               child: Container(
                 color: MPPainterAux.canvasInteriorColor(
                   Theme.of(context).brightness,
+                  mpLocator.mpSettingsController.tH2EditVisualizationMethod,
                 ),
                 child: Stack(
                   key: ValueKey("TH2FileWidgetStack|$thFileMPID"),

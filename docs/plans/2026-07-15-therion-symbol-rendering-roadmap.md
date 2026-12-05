@@ -506,5 +506,5 @@ The `thTrans.mp` default dispatch and the `therionDefault` method, which also be
 ## Open Questions
 
 1. **Symbol size calibration**: What is the canonical `u` value in screen pixels at 1:500 scale? This determines how Therion's `0.4u` measurements map to Flutter canvas units.
-2. **Color support**: Therion supports per-symbol color overrides (CMYK/RGB). Should Mapiah support this from Phase 1, or start with fixed UIS colors? Answer: Just use UIS colors.
+2. **Color support**: Therion supports per-symbol color overrides (CMYK/RGB). Should Mapiah support this from Phase 1, or start with fixed UIS colors? Answer: Just use UIS colors. Revised 2026-12-05: every Therion visualization method draws in Therion's own colors, black unless a macro names another color (red, white, grey, `col_water_bg`, SBE's orange); Mapiah's numbered `THPaint` palette is for its placeholders only. Per-symbol overrides (`symbol-color`) are still not supported.
 3. **Symbol set fallback chain**: When a symbol is missing in the selected set, Therion falls back to `thTrans.mp`'s default assignment, not necessarily UIS. Should Mapiah implement this same chain from Phase 4, or require explicit UIS as baseline? Answer: Implement Therion's `thTrans.mp` default plus `symbol-set <set>` override semantics from Phase 4, with UIS as the last-resort implementation fallback only.

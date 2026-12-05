@@ -126,11 +126,11 @@ final Map<THLineType, MPTherionLineDefinition> _skbbLineDefinitions = {
   ),
   THLineType.floorMeander: MPTherionLineDefinition(
     decorator: const MPFloorMeanderSKBBLineDecorator(),
-    color: THPaint.thPaint5,
+    color: THPaint.thPaintTherionBorder,
   ),
   THLineType.overhang: MPTherionLineDefinition(
     decorator: const MPOverhangSKBBLineDecorator(),
-    color: THPaint.thPaint10,
+    color: THPaint.thPaintTherionBorder,
   ),
   THLineType.ropeLadder: MPTherionLineDefinition(
     decorator: const MPRopeLadderSKBBLineDecorator(),
@@ -214,10 +214,7 @@ MPTherionLineDefinition? getTherionSKBBLineDefinition({
       return null;
     }
 
-    return MPTherionLineDefinition(
-      decorator: subtypeDecorator,
-      color: color,
-    );
+    return MPTherionLineDefinition(decorator: subtypeDecorator, color: color);
   }
 
   return _skbbLineDefinitions[lineType];

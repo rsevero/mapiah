@@ -180,6 +180,7 @@ void main() {
       outlineColor: effectiveTheme.colorScheme.outline,
       interiorColor: MPPainterAux.canvasInteriorColor(
         effectiveTheme.brightness,
+        mpLocator.mpSettingsController.tH2EditVisualizationMethod,
       ),
     );
   }
@@ -295,7 +296,9 @@ void main() {
       MPVisualControllerBase.waterFlowPointSubtypesPaints.values.forEach(
         addPointPaint,
       );
-      MPVisualControllerBase.stationSubtypesPaints.values.forEach(addPointPaint);
+      MPVisualControllerBase.stationSubtypesPaints.values.forEach(
+        addPointPaint,
+      );
       MPVisualControllerBase.airDraughtSubtypesPaints.values.forEach(
         addPointPaint,
       );
@@ -325,60 +328,67 @@ void main() {
       ];
     }
 
-    test('preview resolution and rendering leave shared paints unchanged', () async {
-      final List<MPTH2EditVisualizationMethod> methods =
-          <MPTH2EditVisualizationMethod>[
-            MPTH2EditVisualizationMethod.mapiahPlaceholder,
-            ..._therionMethods,
-          ];
+    test(
+      'preview resolution and rendering leave shared paints unchanged',
+      () async {
+        final List<MPTH2EditVisualizationMethod> methods =
+            <MPTH2EditVisualizationMethod>[
+              MPTH2EditVisualizationMethod.mapiahPlaceholder,
+              ..._therionMethods,
+            ];
 
-      controller.setCanvasScale(3.7);
+        controller.setCanvasScale(3.7);
 
-      for (final MPTH2EditVisualizationMethod method in methods) {
-        setMethod(method);
+        for (final MPTH2EditVisualizationMethod method in methods) {
+          setMethod(method);
 
-        final MPVisualController visualController =
-            controller.visualController;
+          final MPVisualController visualController =
+              controller.visualController;
 
-        // The canvas getters widen shared paints to the canvas thickness;
-        // run them first so the snapshot holds the canvas state.
-        for (final THElement canvasElement in controller.th2File.getPoints()) {
-          visualController.getDefaultPointPaint(canvasElement as THPoint);
-        }
-        for (final THLineType lineType in THLineType.values) {
-          if (lineType == THLineType.unknown) {
-            continue;
+          // The canvas getters widen shared paints to the canvas thickness;
+          // run them first so the snapshot holds the canvas state.
+          for (final THElement canvasElement
+              in controller.th2File.getPoints()) {
+            visualController.getDefaultPointPaint(canvasElement as THPoint);
           }
-          visualController.getDefaultLinePaintByTypeSubtype(lineType: lineType);
-        }
-
-        final List<Paint> paints = sharedPaints();
-        final List<(double, Color, PaintingStyle)> before = snapshot(paints);
-        final ui.PictureRecorder recorder = ui.PictureRecorder();
-        final Canvas canvas = Canvas(recorder);
-
-        for (final List<Enum> types in <List<Enum>>[
-          THPointType.values,
-          THLineType.values,
-          THAreaType.values,
-        ]) {
-          for (final Enum type in types) {
-            TH2ElementTypePreviewRecorder.paintPreview(
-              canvas: canvas,
-              key: typeKey(type),
-              visualController: visualController,
+          for (final THLineType lineType in THLineType.values) {
+            if (lineType == THLineType.unknown) {
+              continue;
+            }
+            visualController.getDefaultLinePaintByTypeSubtype(
+              lineType: lineType,
             );
           }
-        }
-        recorder.endRecording().dispose();
 
-        expect(snapshot(paints), before, reason: '$method');
-      }
-    });
+          final List<Paint> paints = sharedPaints();
+          final List<(double, Color, PaintingStyle)> before = snapshot(paints);
+          final ui.PictureRecorder recorder = ui.PictureRecorder();
+          final Canvas canvas = Canvas(recorder);
+
+          for (final List<Enum> types in <List<Enum>>[
+            THPointType.values,
+            THLineType.values,
+            THAreaType.values,
+          ]) {
+            for (final Enum type in types) {
+              TH2ElementTypePreviewRecorder.paintPreview(
+                canvas: canvas,
+                key: typeKey(type),
+                visualController: visualController,
+              );
+            }
+          }
+          recorder.endRecording().dispose();
+
+          expect(snapshot(paints), before, reason: '$method');
+        }
+      },
+    );
 
     test('preview paints share no Paint or list with the defaults', () {
       final MPVisualController visualController = controller.visualController;
-      final THLinePaint shared = MPVisualControllerBase.lineTypePaints.values.first;
+      final THLinePaint shared =
+          MPVisualControllerBase.lineTypePaints.values.first;
       final THLinePaint highlighted = shared.copyWith(
         highlightBorders: <Paint>[Paint()..strokeWidth = 2],
       );
@@ -407,7 +417,9 @@ void main() {
       expect(
         identical(
           pointPaint.border,
-          MPVisualControllerBase.pointTypePaints[THPointType.stalactite]!.border,
+          MPVisualControllerBase
+              .pointTypePaints[THPointType.stalactite]!
+              .border,
         ),
         isFalse,
       );
@@ -428,7 +440,10 @@ void main() {
         ),
         isFalse,
       );
-      expect(areaPaint.primaryPaint!.strokeWidth, mpTH2ElementTypeIconLineThickness);
+      expect(
+        areaPaint.primaryPaint!.strokeWidth,
+        mpTH2ElementTypeIconLineThickness,
+      );
     });
 
     test('label-mode points keep their placeholder shape', () {
@@ -477,11 +492,12 @@ void main() {
       };
     }
 
-    for (final MPTH2EditVisualizationMethod method in <MPTH2EditVisualizationMethod>[
-      MPTH2EditVisualizationMethod.mapiahPlaceholder,
-      MPTH2EditVisualizationMethod.therionUIS,
-      MPTH2EditVisualizationMethod.therionSKBB,
-    ]) {
+    for (final MPTH2EditVisualizationMethod method
+        in <MPTH2EditVisualizationMethod>[
+          MPTH2EditVisualizationMethod.mapiahPlaceholder,
+          MPTH2EditVisualizationMethod.therionUIS,
+          MPTH2EditVisualizationMethod.therionSKBB,
+        ]) {
       test(
         'zoom, symbol unit and active scrap do not change ${method.name} previews',
         () async {
@@ -508,18 +524,18 @@ void main() {
           final Directory otherDir = Directory.systemTemp.createTempSync(
             'mapiah_t3952_other_',
           );
-          final TH2FileEditController other = mpLocator.mpGeneralController
-              .getTH2FileEditController(
-                filename: p.join(otherDir.path, 'other.th2'),
-                fileBytes: Uint8List.fromList(
-                  utf8.encode(
-                    'encoding utf-8\n'
-                    'scrap o1 -projection plan -scale [0 0 96 0 0 0 200 0 inch]\n'
-                    '  point 1 1 stalactite\n'
-                    'endscrap\n',
-                  ),
-                ),
-              );
+          final TH2FileEditController
+          other = mpLocator.mpGeneralController.getTH2FileEditController(
+            filename: p.join(otherDir.path, 'other.th2'),
+            fileBytes: Uint8List.fromList(
+              utf8.encode(
+                'encoding utf-8\n'
+                'scrap o1 -projection plan -scale [0 0 96 0 0 0 200 0 inch]\n'
+                '  point 1 1 stalactite\n'
+                'endscrap\n',
+              ),
+            ),
+          );
 
           await other.load();
           addTearDown(() => otherDir.deleteSync(recursive: true));
@@ -592,7 +608,10 @@ void main() {
 
       // Knots are spread along the curve, not only at its ends.
       for (final Offset knot in sample.vertices) {
-        expect(knot.dx.abs(), lessThanOrEqualTo(mpTH2ElementTypeIconLineHalfWidth));
+        expect(
+          knot.dx.abs(),
+          lessThanOrEqualTo(mpTH2ElementTypeIconLineHalfWidth),
+        );
       }
       expect(sample.vertices.toSet(), hasLength(sample.vertices.length));
 
@@ -619,7 +638,10 @@ void main() {
         ),
         isTrue,
       );
-      expect(TH2ElementTypeLineSample.forDecorator(null).segments, hasLength(2));
+      expect(
+        TH2ElementTypeLineSample.forDecorator(null).segments,
+        hasLength(2),
+      );
       // Full-length ticks fit the frame's inner height around the curve.
       final ui.PathMetric metric = sample.path.computeMetrics().single;
       double curveHalfHeight = 0;
@@ -646,33 +668,38 @@ void main() {
       );
     });
 
-    test('steps preview draws rails instead of the invalid red stroke', () async {
-      setMethod(MPTH2EditVisualizationMethod.therionSKBB);
+    test(
+      'steps preview draws rails instead of the invalid red stroke',
+      () async {
+        setMethod(MPTH2EditVisualizationMethod.therionSKBB);
 
-      final Uint8List bytes = await previewBytes(typeKey(THLineType.steps));
-      final Color red = THPaint.thPaintMetaPostRed.color;
-      int redPixels = 0;
-      int inkPixels = 0;
+        final Uint8List bytes = await previewBytes(typeKey(THLineType.steps));
+        final Color red = THPaint.thPaintMetaPostRed.color;
+        int redPixels = 0;
+        int inkPixels = 0;
 
-      for (int i = 0; i < bytes.length; i += 4) {
-        final Color color = Color.fromARGB(
-          bytes[i + 3],
-          bytes[i],
-          bytes[i + 1],
-          bytes[i + 2],
-        );
+        for (int i = 0; i < bytes.length; i += 4) {
+          final Color color = Color.fromARGB(
+            bytes[i + 3],
+            bytes[i],
+            bytes[i + 1],
+            bytes[i + 2],
+          );
 
-        if (color == red) {
-          redPixels++;
+          if (color == red) {
+            redPixels++;
+          }
+          if ((bytes[i] < 200) ||
+              (bytes[i + 1] < 200) ||
+              (bytes[i + 2] < 200)) {
+            inkPixels++;
+          }
         }
-        if ((bytes[i] < 200) || (bytes[i + 1] < 200) || (bytes[i + 2] < 200)) {
-          inkPixels++;
-        }
-      }
 
-      expect(redPixels, 0);
-      expect(inkPixels, greaterThan(0));
-    });
+        expect(redPixels, 0);
+        expect(inkPixels, greaterThan(0));
+      },
+    );
 
     test('every decorated line type draws within the frame', () async {
       for (final MPTH2EditVisualizationMethod method in _therionMethods) {
@@ -770,28 +797,26 @@ void main() {
       );
     }
 
-    for (final MPTH2EditVisualizationMethod method in <MPTH2EditVisualizationMethod>[
-      MPTH2EditVisualizationMethod.mapiahPlaceholder,
-      MPTH2EditVisualizationMethod.therionUIS,
-      MPTH2EditVisualizationMethod.therionSKBB,
-    ]) {
+    for (final MPTH2EditVisualizationMethod method
+        in <MPTH2EditVisualizationMethod>[
+          MPTH2EditVisualizationMethod.mapiahPlaceholder,
+          MPTH2EditVisualizationMethod.therionUIS,
+          MPTH2EditVisualizationMethod.therionSKBB,
+        ]) {
       for (final (String, ThemeData) theme in <(String, ThemeData)>[
         ('light', lightTheme),
         ('dark', darkTheme),
       ]) {
-        testWidgets(
-          '${method.name} ${theme.$1}',
-          (WidgetTester tester) async {
-            setMethod(method);
-            await pumpGrid(tester, theme.$2);
-            await expectLater(
-              find.byType(RepaintBoundary).first,
-              matchesGoldenFile(
-                'goldens/th2_element_type_icons_${method.name}_${theme.$1}.png',
-              ),
-            );
-          },
-        );
+        testWidgets('${method.name} ${theme.$1}', (WidgetTester tester) async {
+          setMethod(method);
+          await pumpGrid(tester, theme.$2);
+          await expectLater(
+            find.byType(RepaintBoundary).first,
+            matchesGoldenFile(
+              'goldens/th2_element_type_icons_${method.name}_${theme.$1}.png',
+            ),
+          );
+        });
       }
     }
 
@@ -835,10 +860,11 @@ void main() {
     });
 
     test('a label with text renders like a label without text', () async {
-      for (final MPTH2EditVisualizationMethod method in <MPTH2EditVisualizationMethod>[
-        MPTH2EditVisualizationMethod.mapiahPlaceholder,
-        MPTH2EditVisualizationMethod.therionUIS,
-      ]) {
+      for (final MPTH2EditVisualizationMethod method
+          in <MPTH2EditVisualizationMethod>[
+            MPTH2EditVisualizationMethod.mapiahPlaceholder,
+            MPTH2EditVisualizationMethod.therionUIS,
+          ]) {
         setMethod(method);
         expect(
           await previewBytes(keyFor(element(controller, 'lb1'))),
@@ -948,9 +974,9 @@ void main() {
       paintThrough(cache, key, <ui.Picture>[]);
       expect(
         controller.visualController.patternCache.contains(
-          null,
-          THAreaType.water,
-        ) ||
+              null,
+              THAreaType.water,
+            ) ||
             controller.visualController.patternCache.imageFor(
                   null,
                   THAreaType.water,
@@ -1020,7 +1046,10 @@ void main() {
         const Size.square(mpTH2ElementTypeIconSize),
       );
       expect(mpTH2ElementTypeIconSize, mpSmallIconSize);
-      expect(mpTH2ElementTypeIconSize, lessThanOrEqualTo(mpProjectTreeRowHeight));
+      expect(
+        mpTH2ElementTypeIconSize,
+        lessThanOrEqualTo(mpProjectTreeRowHeight),
+      );
     });
 
     testWidgets('follows type and subtype edits, undo and redo', (
@@ -1081,7 +1110,13 @@ void main() {
         MPTH2EditVisualizationMethod.therionUIS,
       );
 
+      // Therion methods keep Therion's white paper in dark mode too.
       await pumpIcon(tester, thID: 'pt1', theme: darkTheme);
+      await tester.pumpAndSettle();
+      expect(paintedKey(tester).interiorColor, Colors.white);
+
+      // The placeholder method follows the dark theme.
+      setMethod(MPTH2EditVisualizationMethod.mapiahPlaceholder);
       await tester.pumpAndSettle();
       expect(paintedKey(tester).interiorColor, Colors.black);
     });

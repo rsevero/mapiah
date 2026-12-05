@@ -458,6 +458,11 @@ abstract final class MPTherionPointSymbolsAUT {
         final Paint? fill = paint.fill;
 
         if (fill != null) {
+          canvas.drawOval(
+            ellipseRect,
+            Paint()..color = THPaint.thColorTherionAUTWaterBackground,
+          );
+
           final Paint hatchPen = Paint()
             ..color = fill.color
             ..style = PaintingStyle.stroke
@@ -514,6 +519,18 @@ abstract final class MPTherionPointSymbolsAUT {
     );
   }
 
+  /// `p_entrance_AUT`'s grey ramp. The slice whose base is at MetaPost
+  /// height `1.5i u` is grey `min(0.95, 0.5 - 1.75i)`, and each later,
+  /// smaller slice covers the one before; so the triangle is black from the
+  /// apex down to `y = -0.4286` (Y down, unit space), turns lighter
+  /// linearly, and stays at grey 0.95 from `y = 0.3857` to the base.
+  static final Paint _entranceGradientFill = Paint()
+    ..shader = Gradient.linear(
+      const Offset(0, -3 / 7),
+      const Offset(0, 0.45 * 6 / 7),
+      const <Color>[Color(0xFF000000), Color.fromARGB(255, 242, 242, 242)],
+    );
+
   /// `p_entrance_AUT`: a `.6u`-wide, `1.5u`-tall triangle (apex at the top,
   /// base at the bottom), filled with ~100 individually shaded MetaPost
   /// slices to approximate a lit cross-section — see the class doc comment
@@ -536,20 +553,8 @@ abstract final class MPTherionPointSymbolsAUT {
       rotation: 0.0,
       scale: u,
       drawUnitSymbol: () {
-        final Paint? fill = paint.fill;
-
-        if (fill != null) {
-          final Paint gradientFill = Paint()
-            ..shader = Gradient.linear(
-              const Offset(0, -0.75),
-              const Offset(0, 0.75),
-              <Color>[
-                fill.color.withValues(alpha: 0.35),
-                fill.color,
-              ],
-            );
-
-          canvas.drawPath(triangle, gradientFill);
+        if (paint.fill != null) {
+          canvas.drawPath(triangle, _entranceGradientFill);
         }
 
         final Paint? border = paint.border;

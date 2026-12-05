@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/constants/mp_paints.dart';
 import 'package:mapiah/src/painters/helpers/mp_seeded_random.dart';
 
 /// Builds the Phase 4C Therion AUT area fill pattern tiles, following the
@@ -24,19 +25,28 @@ abstract final class MPTherionAreaPatternTilesAUT {
   /// .02u; patternxstep(.18u);` then `patterntransform(identity rotated
   /// 90)` — horizontal lines every `.18u`. Repeated a little tighter than
   /// the literal `.18u` so the hatch reads as dense as the reference PDF.
+  /// `a_water_AUT` fills the area with `col_water_bg` first, so the tile
+  /// carries that background under its lines.
   static ui.Image buildWaterTile(ui.Color color) => _hatchTile(
     color: color,
     spacingUnits: 0.14,
     penUnits: 0.025,
     horizontal: true,
+    backgroundColor: THPaint.thColorTherionAUTWaterBackground,
   );
 
   /// `pattern_sump_AUT`: a short vertical and a short horizontal segment
   /// from the origin, each `.25u` — a repeating grid of right-angle
   /// corners, i.e. a `.25u` graph-paper grid. Drawn a little tighter than
   /// the literal `.25u` so the grid reads as dense as the reference PDF.
-  static ui.Image buildSumpTile(ui.Color color) =>
-      _gridTile(color: color, cellUnits: 0.18, penUnits: 0.025);
+  /// `a_sump_AUT` fills the area with `col_water_bg` first, so the tile
+  /// carries that background under its grid.
+  static ui.Image buildSumpTile(ui.Color color) => _gridTile(
+    color: color,
+    cellUnits: 0.18,
+    penUnits: 0.025,
+    backgroundColor: THPaint.thColorTherionAUTWaterBackground,
+  );
 
   /// `pattern_sand_AUT`/`a_sand_AUT`, and `a_clay_AUT` (a bare `let` alias
   /// of `a_sand_AUT`): `for i=0.0u step 0.2u until 2.4u` nested over the
@@ -270,11 +280,14 @@ abstract final class MPTherionAreaPatternTilesAUT {
     required double spacingUnits,
     required double penUnits,
     required bool horizontal,
+    ui.Color? backgroundColor,
   }) {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final ui.Canvas canvas = ui.Canvas(recorder);
     final double side = mpTherionAreaPatternTileUnitPixels * spacingUnits * 4;
     final double step = mpTherionAreaPatternTileUnitPixels * spacingUnits;
+
+    _fillBackground(canvas, side, backgroundColor);
     final ui.Paint paint = ui.Paint()
       ..color = color
       ..style = ui.PaintingStyle.stroke
@@ -297,6 +310,7 @@ abstract final class MPTherionAreaPatternTilesAUT {
     required ui.Color color,
     required double cellUnits,
     required double penUnits,
+    ui.Color? backgroundColor,
   }) {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final ui.Canvas canvas = ui.Canvas(recorder);
@@ -306,12 +320,29 @@ abstract final class MPTherionAreaPatternTilesAUT {
       ..style = ui.PaintingStyle.stroke
       ..strokeWidth = penUnits * mpTherionAreaPatternTileUnitPixels;
 
+    _fillBackground(canvas, side, backgroundColor);
     canvas.drawLine(ui.Offset(0, 0), ui.Offset(side, 0), paint);
     canvas.drawLine(ui.Offset(0, 0), ui.Offset(0, side), paint);
 
     final int size = side.round();
 
     return recorder.endRecording().toImageSync(size, size);
+  }
+
+  /// Fills a [side] square tile with [backgroundColor], when there is one.
+  static void _fillBackground(
+    ui.Canvas canvas,
+    double side,
+    ui.Color? backgroundColor,
+  ) {
+    if (backgroundColor == null) {
+      return;
+    }
+
+    canvas.drawRect(
+      ui.Rect.fromLTWH(0, 0, side, side),
+      ui.Paint()..color = backgroundColor,
+    );
   }
 
   static ui.Image _brickTile({

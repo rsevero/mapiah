@@ -9,9 +9,7 @@ import 'package:mapiah/src/painters/therion_common/mp_therion_area_pattern_defin
 import 'package:mapiah/src/painters/therion_skbb/mp_therion_area_pattern_tiles_skbb.dart';
 
 /// One entry per [THAreaType] with a Phase 4B Therion SKBB pattern tile.
-/// Colors are borrowed from each area type's placeholder paint
-/// (`mp_visual_controller.dart`'s `areaTypePaints`), matching the
-/// convention `mpTherionAreaPatternColors` already uses for UIS.
+/// Colors are Therion's own: every SKBB pattern is drawn in black.
 /// `THAreaType.bedrock` is intentionally absent: `a_bedrock_SKBB` is a bare
 /// `thclean`, i.e. the plain unpatterned fill Mapiah already renders.
 final Map<THAreaType, ui.Image Function(ui.Color)> _tileBuilders = {
@@ -26,14 +24,14 @@ final Map<THAreaType, ui.Image Function(ui.Color)> _tileBuilders = {
 };
 
 final Map<THAreaType, ui.Color> mpTherionSKBBAreaPatternColors = {
-  THAreaType.water: THPaint.thPaint3.color,
-  THAreaType.sump: THPaint.thPaint14.color,
-  THAreaType.clay: THPaint.thPaint10.color,
-  THAreaType.ice: THPaint.thPaint9.color,
-  THAreaType.snow: THPaint.thPaint7.color,
-  THAreaType.blocks: THPaint.thPaint12.color,
-  THAreaType.pebbles: THPaint.thPaint5.color,
-  THAreaType.debris: THPaint.thPaint12.color,
+  THAreaType.water: THPaint.thPaintTherionBorder.color,
+  THAreaType.sump: THPaint.thPaintTherionBorder.color,
+  THAreaType.clay: THPaint.thPaintTherionBorder.color,
+  THAreaType.ice: THPaint.thPaintTherionBorder.color,
+  THAreaType.snow: THPaint.thPaintTherionBorder.color,
+  THAreaType.blocks: THPaint.thPaintTherionBorder.color,
+  THAreaType.pebbles: THPaint.thPaintTherionBorder.color,
+  THAreaType.debris: THPaint.thPaintTherionBorder.color,
 };
 
 /// Resolves the SKBB-specific area pattern tile definition for [areaType].

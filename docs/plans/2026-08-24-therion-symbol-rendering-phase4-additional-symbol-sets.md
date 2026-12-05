@@ -598,8 +598,8 @@ to UIS.
 they aren't ported by hand: `scripts/generate_therion_sbe_point_symbols.dart`
 has `mpost` call each macro, writes the result as SVG and converts it to the
 generated `lib/src/painters/therion_sbe/mp_therion_point_symbols_sbe.dart`,
-drawn by `MPSBEPicture`. MetaPost's black parts take the symbol's color; the
-red, white and brown parts keep theirs. `mpost` is needed only to regenerate
+drawn by `MPSBEPicture`, in MetaPost's own colors: black, red, white and
+brown. `mpost` is needed only to regenerate
 that file, not to build or run Mapiah. `t3779` checks the dispatch and
 compares a golden image of all 23 symbols, which matches MetaPost's own
 rendering. The `therionSBE` method stays hidden in the settings: it would draw
@@ -808,8 +808,12 @@ Before each sub-phase is merged:
 ### 8.2 Decisions already made
 
 - Fallback chain is set-specific → UIS → placeholder (roadmap Open Question #3).
-- Fixed colors follow the same “use the set's/placeholder-derived color” rule
-  as the UIS paints; no per-symbol CMYK/RGB overrides yet (Open Question #2).
+- Colors are Therion's own, for every set: black (`THPaint.thPaintTherionBorder`
+  and `thPaintTherionFill`) unless a macro names another color, which is kept
+  as written (red, white, grey, `col_water_bg`, SBE's orange). Mapiah's
+  placeholder palette is never used under a Therion visualization method. No
+  per-symbol CMYK/RGB overrides yet (roadmap Open Question #2). Until
+  2026-12-05 the Therion paints borrowed each type's placeholder color.
 - Line decorators stay additive overlays unless `buildBasePath` is required,
   consistent with Phase 3.
 - SM is not implemented at all: no enum member, no `MPTherionSymbolSet` member,
@@ -817,9 +821,8 @@ Before each sub-phase is merged:
 
 ### 8.3 Open items
 
-- Exact AUT/SBE/SKBB color values should be extracted during implementation
-  from the corresponding MetaPost macros and compared with Mapiah's existing
-  `THPaint` palette before hard-coding. The plan does not guess them now.
+- Exact AUT/SBE/SKBB color values come from the MetaPost macros themselves
+  (see 8.2): black by default, the macro's own color where it names one.
 - Whether the Phase 4A enum should be fully enabled in the user-facing setting
   dropdown immediately, or kept behind an internal flag until Phase 5, should
   be confirmed with the user before merging 4A. This document assumes enablement

@@ -7,13 +7,10 @@ import 'package:material_ui/material_ui.dart';
 /// One entry per [THLineType] with a Therion UIS line decorator
 /// (`MPVisualControllerBase.getLineDecorator`) — independent of the
 /// `THLinePaint` used by Mapiah's unrelated placeholder line renderer.
-/// `pit`/`pitch`/`floorStep` share one decorator class but keep their own
-/// distinct colors, as they always have; `survey`'s `cave`/no-subtype and
-/// `waterFlow`'s `permanent`/no-subtype variants already resolved to the
-/// same color as each other, so keying by bare [THLineType] (no subtype)
-/// loses nothing. Colors match what each decorator already rendered with
-/// (borrowed from its line type's placeholder paint before this file
-/// existed); this map is now their sole, independent source.
+/// Colors are Therion's own: [THPaint.thPaintTherionBorder], black, never
+/// the placeholder palette, except the lines whose macros draw
+/// `withcolor red`. Keyed by bare [THLineType] (no subtype): no subtype
+/// draws in a color of its own.
 ///
 /// [THLineType.wall] has no UIS decorator of its own (wall subtypes stay
 /// on the placeholder `THLinePaint` under UIS) — its entry here is used
@@ -45,28 +42,28 @@ import 'package:material_ui/material_ui.dart';
 /// whenever that gets its own decorator, since `l_border_visible_SKBB`
 /// doesn't call `withcolor` either.
 final Map<THLineType, Paint> mpTherionLineColors = {
-  THLineType.arrow: THPaint.thPaint0,
-  THLineType.border: THPaint.thPaint0,
-  THLineType.ceilingMeander: THPaint.thPaint5,
-  THLineType.ceilingStep: THPaint.thPaint5,
-  THLineType.chimney: THPaint.thPaint13,
-  THLineType.contour: THPaint.thPaint6,
-  THLineType.fixedLadder: THPaint.thPaint0,
-  THLineType.floorStep: THPaint.thPaint5,
-  THLineType.handrail: THPaint.thPaint0,
-  THLineType.mapConnection: THPaint.thPaint0,
-  THLineType.pit: THPaint.thPaint13,
-  THLineType.pitch: THPaint.thPaint12,
-  THLineType.flowstone: THPaint.thPaint10,
-  THLineType.gradient: THPaint.thPaint12,
-  THLineType.moonmilk: THPaint.thPaint10,
-  THLineType.rockEdge: THPaint.thPaint8,
-  THLineType.rope: THPaint.thPaint0,
+  THLineType.arrow: THPaint.thPaintTherionBorder,
+  THLineType.border: THPaint.thPaintTherionBorder,
+  THLineType.ceilingMeander: THPaint.thPaintTherionBorder,
+  THLineType.ceilingStep: THPaint.thPaintTherionBorder,
+  THLineType.chimney: THPaint.thPaintTherionBorder,
+  THLineType.contour: THPaint.thPaintTherionBorder,
+  THLineType.fixedLadder: THPaint.thPaintTherionBorder,
+  THLineType.floorStep: THPaint.thPaintTherionBorder,
+  THLineType.handrail: THPaint.thPaintTherionBorder,
+  THLineType.mapConnection: THPaint.thPaintTherionBorder,
+  THLineType.pit: THPaint.thPaintTherionBorder,
+  THLineType.pitch: THPaint.thPaintTherionBorder,
+  THLineType.flowstone: THPaint.thPaintTherionBorder,
+  THLineType.gradient: THPaint.thPaintTherionBorder,
+  THLineType.moonmilk: THPaint.thPaintTherionBorder,
+  THLineType.rockEdge: THPaint.thPaintTherionBorder,
+  THLineType.rope: THPaint.thPaintTherionBorder,
   THLineType.ropeLadder: THPaint.thPaintMetaPostRed,
-  THLineType.slope: THPaint.thPaint0,
-  THLineType.steps: THPaint.thPaint0,
-  THLineType.survey: THPaint.thPaint14,
+  THLineType.slope: THPaint.thPaintTherionBorder,
+  THLineType.steps: THPaint.thPaintTherionBorder,
+  THLineType.survey: THPaint.thPaintTherionBorder,
   THLineType.viaFerrata: THPaint.thPaintMetaPostRed,
-  THLineType.waterFlow: THPaint.thPaint3,
-  THLineType.wall: THPaint.thPaint0,
+  THLineType.waterFlow: THPaint.thPaintTherionBorder,
+  THLineType.wall: THPaint.thPaintTherionBorder,
 };
