@@ -125,6 +125,66 @@ void main() {
       );
     });
 
+    test('derives the point symbol unit from its own TH2Edit_PointSymbolUnit '
+        'setting', () async {
+      addTearDown(() {
+        mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TH2Edit_PointSymbolUnit,
+        );
+        mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TH2Edit_LineSymbolUnit,
+        );
+      });
+
+      await mpLocator.mpSettingsController.initialized;
+      mpLocator.mpSettingsController.resetDouble(
+        MPSettingID.TH2Edit_PointSymbolUnit,
+      );
+      mpLocator.mpSettingsController.resetDouble(
+        MPSettingID.TH2Edit_LineSymbolUnit,
+      );
+
+      const MPSymbolUnit unitAtZoom = MPSymbolUnit(
+        canvasScale: 4,
+        devicePixelRatio: 2,
+        scrapLengthUnitsPerPoint: 1,
+        scrapLengthUnitType: THLengthUnitType.meter,
+      );
+
+      expect(mpDefaultPointSymbolUnitOnScreen, 25);
+      expect(
+        unitAtZoom.pointCanvasValue,
+        mpDefaultPointSymbolUnitOnScreen / (4 * 2),
+      );
+
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TH2Edit_LineSymbolUnit,
+        80,
+      );
+
+      expect(
+        unitAtZoom.pointCanvasValue,
+        mpDefaultPointSymbolUnitOnScreen / (4 * 2),
+        reason: 'the point unit does not follow the line unit',
+      );
+
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TH2Edit_PointSymbolUnit,
+        48,
+      );
+
+      expect(unitAtZoom.pointCanvasValue, 6);
+      expect(unitAtZoom.canvasValue, 10, reason: 'lines keep their own unit');
+      expect(
+        const MPSymbolUnit.preview(
+          canvasValue: 8,
+          oneMeterInLocalUnits: 1,
+        ).pointCanvasValue,
+        8,
+        reason: 'previews use their fixed unit for points too',
+      );
+    });
+
     test('derives the area symbol unit from its own TH2Edit_AreaSymbolUnit '
         'setting', () async {
       addTearDown(() {
@@ -132,7 +192,7 @@ void main() {
           MPSettingID.TH2Edit_AreaSymbolUnit,
         );
         mpLocator.mpSettingsController.resetDouble(
-          MPSettingID.TH2Edit_SymbolUnit,
+          MPSettingID.TH2Edit_LineSymbolUnit,
         );
       });
 
@@ -141,7 +201,7 @@ void main() {
         MPSettingID.TH2Edit_AreaSymbolUnit,
       );
       mpLocator.mpSettingsController.resetDouble(
-        MPSettingID.TH2Edit_SymbolUnit,
+        MPSettingID.TH2Edit_LineSymbolUnit,
       );
 
       const MPSymbolUnit unitAtZoom = MPSymbolUnit(
@@ -157,18 +217,18 @@ void main() {
       );
       expect(
         mpDefaultAreaSymbolUnitOnScreen,
-        lessThan(mpDefaultSymbolUnitOnScreen),
+        lessThan(mpDefaultLineSymbolUnitOnScreen),
       );
 
       mpLocator.mpSettingsController.setDouble(
-        MPSettingID.TH2Edit_SymbolUnit,
+        MPSettingID.TH2Edit_LineSymbolUnit,
         80,
       );
 
       expect(
         unitAtZoom.areaCanvasValue,
         mpDefaultAreaSymbolUnitOnScreen / (4 * 2),
-        reason: 'the area unit does not follow the point and line unit',
+        reason: 'the area unit does not follow the line unit',
       );
 
       mpLocator.mpSettingsController.setDouble(
@@ -188,17 +248,17 @@ void main() {
     });
 
     test(
-      'derives the base symbol unit from the TH2Edit_SymbolUnit setting',
+      'derives the base symbol unit from the TH2Edit_LineSymbolUnit setting',
       () async {
         addTearDown(
           () => mpLocator.mpSettingsController.resetDouble(
-            MPSettingID.TH2Edit_SymbolUnit,
+            MPSettingID.TH2Edit_LineSymbolUnit,
           ),
         );
 
         await mpLocator.mpSettingsController.initialized;
         mpLocator.mpSettingsController.resetDouble(
-          MPSettingID.TH2Edit_SymbolUnit,
+          MPSettingID.TH2Edit_LineSymbolUnit,
         );
 
         const MPSymbolUnit unitAtOneToOne = MPSymbolUnit(
@@ -214,15 +274,15 @@ void main() {
           scrapLengthUnitType: THLengthUnitType.meter,
         );
 
-        final double expectedAtOneToOne = mpDefaultSymbolUnitOnScreen / 2;
-        final double expectedAtZoom = mpDefaultSymbolUnitOnScreen / (4 * 2);
+        final double expectedAtOneToOne = mpDefaultLineSymbolUnitOnScreen / 2;
+        final double expectedAtZoom = mpDefaultLineSymbolUnitOnScreen / (4 * 2);
 
         expect(unitAtOneToOne.canvasValue, expectedAtOneToOne);
         expect(unitAtZoom.canvasValue, expectedAtZoom);
-        expect(unitAtZoom.canvasValue * 4 * 2, mpDefaultSymbolUnitOnScreen);
+        expect(unitAtZoom.canvasValue * 4 * 2, mpDefaultLineSymbolUnitOnScreen);
 
         mpLocator.mpSettingsController.setDouble(
-          MPSettingID.TH2Edit_SymbolUnit,
+          MPSettingID.TH2Edit_LineSymbolUnit,
           20,
         );
 

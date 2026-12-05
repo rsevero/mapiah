@@ -157,7 +157,7 @@ abstract final class MPLabelPainter {
   }
 
   static double _resolveFontSize(THLabelSize size, MPSymbolUnit symbolUnit) {
-    final double fontSize = symbolUnit.canvasValue * size.multiplier;
+    final double fontSize = symbolUnit.pointCanvasValue * size.multiplier;
     final double minFontSize =
         _minFontSizePixels /
         (symbolUnit.canvasScale * symbolUnit.devicePixelRatio);
@@ -475,7 +475,7 @@ abstract final class MPLabelPainter {
     MPSymbolUnit symbolUnit,
   ) {
     return Paint.from(labelPaint.divider)
-      ..strokeWidth = mpTherionPenD * symbolUnit.canvasValue;
+      ..strokeWidth = mpTherionPenD * symbolUnit.pointCanvasValue;
   }
 
   /// Returns the top-left corner of a box of [boxSize] such that the corner

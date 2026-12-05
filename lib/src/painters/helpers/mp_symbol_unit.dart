@@ -37,7 +37,7 @@ class MPSymbolUnit {
        assert(scrapLengthUnitsPerPoint > 0);
 
   /// A unit with fixed effective values, independent of the
-  /// `TH2Edit_SymbolUnit` setting, canvas zoom and the active scrap, for
+  /// `TH2Edit_LineSymbolUnit` setting, canvas zoom and the active scrap, for
   /// the element-type previews of the element tree.
   ///
   /// Not for label drawing: [canvasScale] and [devicePixelRatio], which
@@ -54,7 +54,9 @@ class MPSymbolUnit {
        assert(canvasValue > 0),
        assert(oneMeterInLocalUnits > 0);
 
-  /// One Therion-compatible symbol unit expressed in canvas coordinates.
+  /// The symbol unit of Therion's line symbols, in canvas coordinates: the
+  /// `TH2Edit_LineSymbolUnit` setting at the canvas zoom. Points use
+  /// [pointCanvasValue] and areas [areaCanvasValue].
   double get canvasValue {
     final double? fixedCanvasValue = _fixedCanvasValue;
 
@@ -63,9 +65,26 @@ class MPSymbolUnit {
     }
 
     final double symbolUnitOnScreen = mpLocator.mpSettingsController
-        .getDoubleWithDefault(MPSettingID.TH2Edit_SymbolUnit);
+        .getDoubleWithDefault(MPSettingID.TH2Edit_LineSymbolUnit);
 
     return symbolUnitOnScreen / (canvasScale * devicePixelRatio);
+  }
+
+  /// The symbol unit of Therion's point symbols and labels, in canvas
+  /// coordinates: the `TH2Edit_PointSymbolUnit` setting at the canvas zoom.
+  /// A [MPSymbolUnit.preview] unit uses its fixed [canvasValue] for points
+  /// too.
+  double get pointCanvasValue {
+    final double? fixedCanvasValue = _fixedCanvasValue;
+
+    if (fixedCanvasValue != null) {
+      return fixedCanvasValue;
+    }
+
+    final double pointSymbolUnitOnScreen = mpLocator.mpSettingsController
+        .getDoubleWithDefault(MPSettingID.TH2Edit_PointSymbolUnit);
+
+    return pointSymbolUnitOnScreen / (canvasScale * devicePixelRatio);
   }
 
   /// The symbol unit of Therion's area patterns and area painters, in

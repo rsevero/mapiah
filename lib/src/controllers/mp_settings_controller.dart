@@ -108,12 +108,13 @@ abstract class MPSettingsControllerBase with Store {
   static const Map<MPSettingID, double> _doubleDefaultSettings = {
     MPSettingID.ProjectTree_SidebarWidth: mpProjectTreeSidebarDefaultWidth,
     MPSettingID.TH2Edit_AreaSymbolUnit: mpDefaultAreaSymbolUnitOnScreen,
+    MPSettingID.TH2Edit_LineSymbolUnit: mpDefaultLineSymbolUnitOnScreen,
     MPSettingID.TH2Edit_LineThickness: mpDefaultLineThickness,
     MPSettingID.TH2Edit_NudgeFactor: mpDefaultNudgeFactor,
     MPSettingID.TH2Edit_PointRadius: mpDefaultPointRadius,
+    MPSettingID.TH2Edit_PointSymbolUnit: mpDefaultPointSymbolUnitOnScreen,
     MPSettingID.TH2Edit_SelectionTolerance: mpDefaultSelectionTolerance,
     MPSettingID.TH2Edit_SnapAngle: mpDefaultSnapAngle,
-    MPSettingID.TH2Edit_SymbolUnit: mpDefaultSymbolUnitOnScreen,
     MPSettingID.TextEditor_FontSize: mpTextEditorFontSize,
   };
 
@@ -147,6 +148,7 @@ abstract class MPSettingsControllerBase with Store {
     MPSettingID.Internal_LastNewVersionReportMS: <String>[
       'Internal_LastNewVersionCheckMS',
     ],
+    MPSettingID.TH2Edit_LineSymbolUnit: <String>['TH2Edit_SymbolUnit'],
     MPSettingID.Therion_ExecutablePath: <String>['Main_TherionExecutablePath'],
     MPSettingID.Therion_RunParameters: <String>['Main_TherionRunParameters'],
   };

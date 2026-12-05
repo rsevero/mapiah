@@ -29,7 +29,8 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Raio do ponto](#raio-do-ponto)
   - [Tolerância de seleção](#tolerância-de-seleção)
   - [Unidade de símbolo de área](#unidade-de-símbolo-de-área)
-  - [Unidade do símbolo](#unidade-do-símbolo)
+  - [Unidade de símbolo de linha](#unidade-de-símbolo-de-linha)
+  - [Unidade de símbolo de ponto](#unidade-de-símbolo-de-ponto)
 - [Seção Therion](#seção-therion)
   - [Caminho do executável do Therion](#caminho-do-executável-do-therion)
   - [Debug log 1](#debug-log-1)
@@ -107,10 +108,13 @@ Controla o raio visual (em pixels) dos pontos desenhados no canvas. Esta é uma 
 Controla o quão próximo o cursor do mouse deve estar de um elemento (em pixels) para que ele seja considerado clicado e selecionado. Aumentar este valor torna os elementos mais fáceis de clicar.
 
 ### Unidade de símbolo de área
-Controla o tamanho (em pixels) de `u` nos padrões e preenchimentos de áreas do Therion, como a água do UIS, a argila do SKBB e o mudcrack e o pilar do SBE. É separada da **Unidade do símbolo**, que dimensiona os símbolos de pontos e linhas, para que os preenchimentos de áreas fiquem finos enquanto pontos e linhas continuam legíveis. Só afeta o canvas quando um método de visualização do Therion está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 20 pixels.
+Controla o tamanho (em pixels) de `u` nos padrões e preenchimentos de áreas do Therion, como a água do UIS, a argila do SKBB e o mudcrack e o pilar do SBE. É separada da **Unidade de símbolo de ponto** e da **Unidade de símbolo de linha**, para que os preenchimentos de áreas fiquem finos enquanto pontos e linhas continuam legíveis. Só afeta o canvas quando um método de visualização do Therion está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 20 pixels.
 
-### Unidade do símbolo
-Controla o tamanho base (em pixels) da renderização dos conjuntos de símbolos do Therion, ou seja, a unidade `u` usada na definição dos símbolos de pontos e linhas do Therion; os preenchimentos de áreas usam a **Unidade de símbolo de área**. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 40 pixels.
+### Unidade de símbolo de linha
+Controla o tamanho (em pixels) de `u` nos símbolos de linhas do Therion, como as marcas de abismos e paredes e o walkway do SBE. Os pontos usam a **Unidade de símbolo de ponto** e os preenchimentos de áreas a **Unidade de símbolo de área**, para que cada um possa ser dimensionado separadamente. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 40 pixels.
+
+### Unidade de símbolo de ponto
+Controla o tamanho (em pixels) de `u` nos símbolos de pontos do Therion e no texto dos rótulos do Therion. As linhas usam a **Unidade de símbolo de linha** e os preenchimentos de áreas a **Unidade de símbolo de área**, para que cada um possa ser dimensionado separadamente. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 25 pixels.
 
 ## Seção Therion
 

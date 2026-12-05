@@ -361,6 +361,28 @@ void main() {
       },
     );
 
+    test('reads the legacy symbol unit key as the line symbol unit', () async {
+      final Map<String, Object> initialValues = <String, Object>{
+        'TH2Edit_SymbolUnit': 33.0,
+      };
+
+      SharedPreferences.setMockInitialValues(initialValues);
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData(initialValues);
+
+      final MPSettingsController ctrl = await freshController();
+
+      expect(
+        ctrl.getDoubleWithDefault(MPSettingID.TH2Edit_LineSymbolUnit),
+        33.0,
+      );
+      expect(
+        ctrl.getDoubleWithDefault(MPSettingID.TH2Edit_PointSymbolUnit),
+        mpDefaultPointSymbolUnitOnScreen,
+        reason: 'the point unit is new, so it starts at its default',
+      );
+    });
+
     test('reads legacy executable-path key into renamed setting', () async {
       final Map<String, Object> initialValues = <String, Object>{
         'Main_TherionExecutablePath': '/legacy/therion',

@@ -729,6 +729,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditPanMouseButton;
       case MPSettingID.TH2Edit_PointRadius:
         return appLocalizations.mpSettingsSettingTH2EditPointRadius;
+      case MPSettingID.TH2Edit_PointSymbolUnit:
+        return appLocalizations.mpSettingsSettingTH2EditPointSymbolUnit;
       case MPSettingID.TH2Edit_SelectionTolerance:
         return appLocalizations.mpSettingsSettingTH2EditSelectionTolerance;
       case MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines:
@@ -741,8 +743,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditShowLinePoints;
       case MPSettingID.TH2Edit_SnapAngle:
         return appLocalizations.mpSettingsSettingTH2EditSnapAngle;
-      case MPSettingID.TH2Edit_SymbolUnit:
-        return appLocalizations.mpSettingsSettingTH2EditSymbolUnit;
+      case MPSettingID.TH2Edit_LineSymbolUnit:
+        return appLocalizations.mpSettingsSettingTH2EditLineSymbolUnit;
       case MPSettingID.TH2Edit_VisualizationMethod:
         return appLocalizations.mpSettingsSettingTH2EditVisualizationMethod;
       case MPSettingID.TextEditor_FontSize:

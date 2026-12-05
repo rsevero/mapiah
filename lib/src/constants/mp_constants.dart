@@ -556,12 +556,17 @@ const double mpLinePointRadiusToLineThicknessFactor = 0.75;
 const double mpTherionLabelAnchorRadiusToLinePointRadiusFactor = 2.0;
 const double mpDefaultSnapAngle = 15.0;
 
-/// Therion's base symbol unit in logical screen pixels at every zoom level.
-const double mpDefaultSymbolUnitOnScreen = 40.0;
+/// The symbol unit Therion's point symbols and labels use, in logical screen
+/// pixels at every zoom level.
+const double mpDefaultPointSymbolUnitOnScreen = 25.0;
+
+/// The symbol unit Therion's line symbols use, in logical screen pixels at
+/// every zoom level.
+const double mpDefaultLineSymbolUnitOnScreen = 40.0;
 
 /// The symbol unit Therion's area patterns and area painters use, in logical
 /// screen pixels at every zoom level: smaller than
-/// [mpDefaultSymbolUnitOnScreen], so area fills stay fine-grained.
+/// [mpDefaultLineSymbolUnitOnScreen], so area fills stay fine-grained.
 const double mpDefaultAreaSymbolUnitOnScreen = 20.0;
 const double mpControlLineThicknessFactor = 0.5;
 const double mpControlPointRadiusFactor = 1.5;

@@ -263,12 +263,12 @@ void main() {
       const double goldenSymbolUnitOnScreen = 10;
 
       mpLocator.mpSettingsController.setDouble(
-        MPSettingID.TH2Edit_SymbolUnit,
+        MPSettingID.TH2Edit_LineSymbolUnit,
         goldenSymbolUnitOnScreen,
       );
       addTearDown(
         () => mpLocator.mpSettingsController.resetDouble(
-          MPSettingID.TH2Edit_SymbolUnit,
+          MPSettingID.TH2Edit_LineSymbolUnit,
         ),
       );
 

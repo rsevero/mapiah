@@ -19,16 +19,17 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Enable special border for ID set](#enable-special-border-for-id-set)
   - [Enable special border for slope line without l-size](#enable-special-border-for-slope-line-without-l-size)
   - [Enable special border for visibility off](#enable-special-border-for-visibility-off)
+  - [Line symbol unit](#line-symbol-unit)
   - [Line thickness](#line-thickness)
   - [Mouse button that pans the drawing](#mouse-button-that-pans-the-drawing)
   - [New line creation method](#new-line-creation-method)
   - [Open files with warnings in text mode](#open-files-with-warnings-in-text-mode)
   - [Point radius](#point-radius)
+  - [Point symbol unit](#point-symbol-unit)
   - [Selection tolerance](#selection-tolerance)
   - [Show direction ticks on non-selected lines](#show-direction-ticks-on-non-selected-lines)
   - [Show line points](#show-line-points)
   - [Snap angle](#snap-angle)
-  - [Symbol unit](#symbol-unit)
   - [Visualization method](#visualization-method)
 - [Therion section](#therion-section)
   - [Debug log 1](#debug-log-1)
@@ -61,7 +62,7 @@ Controls the font size (in pixels) of the text editors used for `.th`, `thconfig
 ## TH2 edit section
 
 ### Area symbol unit
-Controls the size (in pixels) of `u` in Therion's area patterns and area fills, such as UIS water, SKBB clay and SBE mudcrack and pillar. It's separate from **Symbol unit**, which sizes point and line symbols, so area fills can stay fine-grained while points and lines stay readable. Only affects the canvas when a Therion visualization method is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 20 pixels.
+Controls the size (in pixels) of `u` in Therion's area patterns and area fills, such as UIS water, SKBB clay and SBE mudcrack and pillar. It's separate from **Point symbol unit** and **Line symbol unit**, so area fills can stay fine-grained while points and lines stay readable. Only affects the canvas when a Therion visualization method is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 20 pixels.
 
 ### Enable element transforms
 When enabled, selected elements gain scale, rotate, and mirror actions in selection mode. Selection handles can be dragged to scale, clicking the selected elements enters rotation mode, and _H_ / _V_ mirror the current selection. The default is disabled (`false`).
@@ -74,6 +75,9 @@ When enabled (default), slope lines whose line segments do not define any `l-siz
 
 ### Enable special border for visibility off
 When enabled (default), elements with `visibility off` are painted with a dedicated special border on the canvas. Disable this if you prefer invisible elements not to receive extra visual emphasis while editing.
+
+### Line symbol unit
+Controls the size (in pixels) of `u` in Therion's line symbols, such as the ticks of pits and walls and SBE's walkway. Points use **Point symbol unit** and area fills **Area symbol unit**, so each can be sized on its own. Only affects the canvas when a Therion visualization method (not **Mapiah placeholder**) is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 40 pixels.
 
 ### Line thickness
 Controls the visual thickness (in pixels) of lines drawn on the canvas. This is a display-only setting and does not affect the data stored in the TH2 file.
@@ -94,6 +98,9 @@ When enabled, a TH2 file with warnings (lines Therion reads differently than Map
 ### Point radius
 Controls the visual radius (in pixels) of points drawn on the canvas. This is a display-only setting and does not affect the data stored in the TH2 file.
 
+### Point symbol unit
+Controls the size (in pixels) of `u` in Therion's point symbols and in the text of Therion labels. Lines use **Line symbol unit** and area fills **Area symbol unit**, so each can be sized on its own. Only affects the canvas when a Therion visualization method (not **Mapiah placeholder**) is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 25 pixels.
+
 ### Selection tolerance
 Controls how close the mouse cursor must be to an element (in pixels) for it to be considered clicked and selected. Increasing this value makes elements easier to click.
 
@@ -105,9 +112,6 @@ When enabled (default), every line point is drawn as a black circle whose diamet
 
 ### Snap angle
 Controls the angular increment (in degrees) used when snapping image rotation and new-line drawing constraints. While rotating an image, hold _Ctrl_ to snap the angle to multiples of this value. While drawing a line, hold _Shift_ to constrain a new node or a dragged control point to multiples of this value. Set it to `0` to disable snapping even while the modifier is held.
-
-### Symbol unit
-Controls the base size (in pixels) of Therion symbol-set renderings, i.e. the `u` unit used throughout Therion's point and line symbol definitions; area fills use **Area symbol unit** instead. Only affects the canvas when a Therion visualization method (not **Mapiah placeholder**) is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 40 pixels.
 
 ### Visualization method
 Selects how TH2 point, line, and area symbols are drawn. **Therion (default)** renders exactly what a real Therion run without a `symbol-set` layout option produces (Therion's own `thTrans.mp` default translation table) and is the default for new installs and setting resets. **Therion UIS** is Mapiah's equivalent of Therion's `symbol-set UIS` layout option: it overrides the default to UIS wherever a UIS symbol exists, leaving `thTrans.mp`'s default in force everywhere else. **Mapiah placeholder** preserves the existing geometric rendering instead of any Therion symbol set.

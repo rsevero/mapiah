@@ -1099,6 +1099,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable special border for visibility off';
 
   @override
+  String get mpSettingsSettingTH2EditLineSymbolUnit => 'Line symbol unit';
+
+  @override
   String get mpSettingsSettingTH2EditLineThickness => 'Line thickness';
 
   @override
@@ -1120,6 +1123,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsSettingTH2EditPointRadius => 'Point radius';
 
   @override
+  String get mpSettingsSettingTH2EditPointSymbolUnit => 'Point symbol unit';
+
+  @override
   String get mpSettingsSettingTH2EditSelectionTolerance =>
       'Selection tolerance';
 
@@ -1136,9 +1142,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSettingsSettingTH2EditSnapAngle => 'Snap angle';
-
-  @override
-  String get mpSettingsSettingTH2EditSymbolUnit => 'Symbol unit';
 
   @override
   String get mpSettingsSettingTH2EditVisualizationMethod =>

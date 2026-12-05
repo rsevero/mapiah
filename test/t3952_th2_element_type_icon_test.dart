@@ -128,7 +128,9 @@ void main() {
     mpLocator.mpSettingsController.resetEnum(
       MPSettingID.TH2Edit_VisualizationMethod,
     );
-    mpLocator.mpSettingsController.resetDouble(MPSettingID.TH2Edit_SymbolUnit);
+    mpLocator.mpSettingsController.resetDouble(
+      MPSettingID.TH2Edit_LineSymbolUnit,
+    );
     mpLocator.mpGeneralController.reset();
     tempDir.deleteSync(recursive: true);
   });
@@ -510,8 +512,8 @@ void main() {
 
           controller.setCanvasScale(8);
           mpLocator.mpSettingsController.setDouble(
-            MPSettingID.TH2Edit_SymbolUnit,
-            mpDefaultSymbolUnitOnScreen * 3,
+            MPSettingID.TH2Edit_LineSymbolUnit,
+            mpDefaultLineSymbolUnitOnScreen * 3,
           );
           expect(await renderAll(), reference);
 

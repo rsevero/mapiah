@@ -2093,6 +2093,12 @@ abstract class AppLocalizations {
   /// **'Enable special border for visibility off'**
   String get mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff;
 
+  /// Label for the TH2 Therion line symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Line symbol unit'**
+  String get mpSettingsSettingTH2EditLineSymbolUnit;
+
   /// Label for TH2 line thickness setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -2129,6 +2135,12 @@ abstract class AppLocalizations {
   /// **'Point radius'**
   String get mpSettingsSettingTH2EditPointRadius;
 
+  /// Label for the TH2 Therion point symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Point symbol unit'**
+  String get mpSettingsSettingTH2EditPointSymbolUnit;
+
   /// Label for TH2 selection tolerance setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -2158,12 +2170,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Snap angle'**
   String get mpSettingsSettingTH2EditSnapAngle;
-
-  /// Label for the TH2 Therion symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Symbol unit'**
-  String get mpSettingsSettingTH2EditSymbolUnit;
 
   /// Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart
   ///

@@ -1112,6 +1112,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ativar borda especial para visibility off';
 
   @override
+  String get mpSettingsSettingTH2EditLineSymbolUnit =>
+      'Unidade de símbolo de linha';
+
+  @override
   String get mpSettingsSettingTH2EditLineThickness => 'Espessura da linha';
 
   @override
@@ -1133,6 +1137,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpSettingsSettingTH2EditPointRadius => 'Raio do ponto';
 
   @override
+  String get mpSettingsSettingTH2EditPointSymbolUnit =>
+      'Unidade de símbolo de ponto';
+
+  @override
   String get mpSettingsSettingTH2EditSelectionTolerance =>
       'Tolerância de seleção';
 
@@ -1150,9 +1158,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mpSettingsSettingTH2EditSnapAngle => 'Ângulo preferencial';
-
-  @override
-  String get mpSettingsSettingTH2EditSymbolUnit => 'Unidade do símbolo';
 
   @override
   String get mpSettingsSettingTH2EditVisualizationMethod =>

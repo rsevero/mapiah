@@ -1663,6 +1663,11 @@
     "description": "Label for enabling the special border used when an element has visibility off. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditLineSymbolUnit": "Line symbol unit",
+  "@mpSettingsSettingTH2EditLineSymbolUnit": {
+    "description": "Label for the TH2 Therion line symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTH2EditLineThickness": "Line thickness",
   "@mpSettingsSettingTH2EditLineThickness": {
     "description": "Label for TH2 line thickness setting. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1692,6 +1697,11 @@
     "description": "Label for TH2 point radius setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditPointSymbolUnit": "Point symbol unit",
+  "@mpSettingsSettingTH2EditPointSymbolUnit": {
+    "description": "Label for the TH2 Therion point symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTH2EditSelectionTolerance": "Selection tolerance",
   "@mpSettingsSettingTH2EditSelectionTolerance": {
     "description": "Label for TH2 selection tolerance setting. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1715,11 +1725,6 @@
   "mpSettingsSettingTH2EditSnapAngle": "Snap angle",
   "@mpSettingsSettingTH2EditSnapAngle": {
     "description": "Label for TH2 snap angle setting. Used on: lib/src/pages/mp_settings_page.dart",
-    "type": "text"
-  },
-  "mpSettingsSettingTH2EditSymbolUnit": "Symbol unit",
-  "@mpSettingsSettingTH2EditSymbolUnit": {
-    "description": "Label for the TH2 Therion symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSettingTH2EditVisualizationMethod": "Visualization method",

@@ -309,7 +309,7 @@ class MPInteractionAux {
 
     final MPTherionSymbolPaint symbolPaint =
         mpTherionSymbolPaints[therionSymbol]!;
-    final double u = symbolUnit.canvasValue;
+    final double u = symbolUnit.pointCanvasValue;
     final MPTherionScaleAwarePointDrawMethod? scaleAwareDrawMethod =
         getTherionScaleAwarePointDrawMethod(therionSymbol);
 
