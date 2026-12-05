@@ -994,6 +994,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cúbico suave do xTherion';
 
   @override
+  String get mpSettingsEnumPanMouseButtonMiddle => 'Botão do meio';
+
+  @override
+  String get mpSettingsEnumPanMouseButtonRight => 'Botão direito';
+
+  @override
   String get mpSettingsEnumVisualizationMethodMapiahPlaceholder =>
       'Marcador do Mapiah';
 
@@ -1100,6 +1106,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode =>
       'Abrir arquivos com avisos no modo texto';
+
+  @override
+  String get mpSettingsSettingTH2EditPanMouseButton =>
+      'Botão do mouse que move o desenho';
 
   @override
   String get mpSettingsSettingTH2EditPointRadius => 'Raio do ponto';

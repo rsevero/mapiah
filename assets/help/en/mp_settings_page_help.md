@@ -19,6 +19,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Enable special border for slope line without l-size](#enable-special-border-for-slope-line-without-l-size)
   - [Enable special border for visibility off](#enable-special-border-for-visibility-off)
   - [Line thickness](#line-thickness)
+  - [Mouse button that pans the drawing](#mouse-button-that-pans-the-drawing)
   - [New line creation method](#new-line-creation-method)
   - [Open files with warnings in text mode](#open-files-with-warnings-in-text-mode)
   - [Point radius](#point-radius)
@@ -72,6 +73,9 @@ When enabled (default), elements with `visibility off` are painted with a dedica
 
 ### Line thickness
 Controls the visual thickness (in pixels) of lines drawn on the canvas. This is a display-only setting and does not affect the data stored in the TH2 file.
+
+### Mouse button that pans the drawing
+Chooses which mouse button pans the drawing when dragged: **Right button** (default) or **Middle button**. The other button then doesn't pan. A right click without dragging works as before, whichever button pans.
 
 ### New line creation method
 Controls the behavior when creating a new line segment by clicking and dragging:

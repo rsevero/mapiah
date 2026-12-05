@@ -30,7 +30,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 13 | ~~`.th2` files with warnings should open in text mode~~ (done, as a setting) | `.th2` | Change of behaviour | No |
 | 14 | ~~Therion's search path for included files~~ (done, without `therion.ini`) | `.th`, config | Mapiah stricter | No |
 | 15 | ~~The configuration file argument in the Flatpak~~ (checked, fixed) | Therion run | To check | No |
-| 16 | Setting for the mouse button that pans the drawing | `.th2` | Change of behaviour | No |
+| 16 | ~~Setting for the mouse button that pans the drawing~~ (done) | `.th2` | Change of behaviour | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
 
@@ -254,7 +254,9 @@ In the Flatpak, `/usr/share/therion` and `/usr/local/share/therion` are the sand
 
 ## 16. Setting for the mouse button that pans the drawing
 
-**Decided on 2026-12-04, to do later.** Today both the right and the middle mouse buttons pan the drawing (`MPListenerWidget`, `kSecondaryButton` and `kTertiaryButton`). Add a TH2 edit setting choosing which one pans, the right button by default; the other button then doesn't pan.
+**Status:** Done on 2026-12-05. New enum setting `TH2Edit_PanMouseButton` (_Mouse button that pans the drawing_, `MPPanMouseButton`: `right`, the default, or `middle`). `MPTH2FileEditStateMoveCanvasMixin` pans on a right-button drag only when it is `right`, and on a middle-button drag only when it is `middle`; clicks are unchanged, so a right click still opens the options window. Tests in `t4012_th2_pan_mouse_button_setting_test.dart`.
+
+**Decided on 2026-12-04, to do later.** Before, both the right and the middle mouse buttons pan the drawing (`MPListenerWidget`, `kSecondaryButton` and `kTertiaryButton`). Add a TH2 edit setting choosing which one pans, the right button by default; the other button then doesn't pan.
 
 ## 17. The `.th` text editor doesn't colour `.5` or `5.` as numbers
 

@@ -1888,6 +1888,18 @@ abstract class AppLocalizations {
   /// **'xTherion cubic smooth'**
   String get mpSettingsEnumNewLineCreationMethodXTherionCubicSmooth;
 
+  /// Label for the middle mouse button as the button that pans the TH2 drawing. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Middle button'**
+  String get mpSettingsEnumPanMouseButtonMiddle;
+
+  /// Label for the right mouse button as the button that pans the TH2 drawing. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Right button'**
+  String get mpSettingsEnumPanMouseButtonRight;
+
   /// No description provided for @mpSettingsEnumVisualizationMethodMapiahPlaceholder.
   ///
   /// In en, this message translates to:
@@ -2080,6 +2092,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open files with warnings in text mode'**
   String get mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode;
+
+  /// Label for the TH2 edit setting choosing which mouse button pans the drawing when dragged. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse button that pans the drawing'**
+  String get mpSettingsSettingTH2EditPanMouseButton;
 
   /// Label for TH2 point radius setting. Used on: lib/src/pages/mp_settings_page.dart
   ///

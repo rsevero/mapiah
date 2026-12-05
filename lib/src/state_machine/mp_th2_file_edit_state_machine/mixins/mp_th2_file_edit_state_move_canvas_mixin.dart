@@ -3,16 +3,29 @@
 part of '../mp_th2_file_edit_state.dart';
 
 mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
-  /// Moves the canvas
+  /// Moves the canvas when the right button is the one that pans
+  /// (TH2Edit_PanMouseButton).
   @override
   void onSecondaryButtonDragUpdate(PointerMoveEvent event) {
-    th2FileEditController.onPointerMoveUpdateMoveCanvasMode(event);
+    if (_panMouseButton() == MPPanMouseButton.right) {
+      th2FileEditController.onPointerMoveUpdateMoveCanvasMode(event);
+    }
   }
 
-  /// Moves the canvas
+  /// Moves the canvas when the middle button is the one that pans
+  /// (TH2Edit_PanMouseButton).
   @override
   void onTertiaryButtonDragUpdate(PointerMoveEvent event) {
-    th2FileEditController.onPointerMoveUpdateMoveCanvasMode(event);
+    if (_panMouseButton() == MPPanMouseButton.middle) {
+      th2FileEditController.onPointerMoveUpdateMoveCanvasMode(event);
+    }
+  }
+
+  MPPanMouseButton _panMouseButton() {
+    return mpLocator.mpSettingsController.getEnumWithDefault(
+          MPSettingID.TH2Edit_PanMouseButton,
+        )
+        as MPPanMouseButton;
   }
 
   @override

@@ -1531,6 +1531,16 @@
     "description": "Label for the xTherion cubic smooth new line creation method. Used on: enum-backed settings UI",
     "type": "text"
   },
+  "mpSettingsEnumPanMouseButtonMiddle": "Middle button",
+  "@mpSettingsEnumPanMouseButtonMiddle": {
+    "description": "Label for the middle mouse button as the button that pans the TH2 drawing. Used on: enum-backed settings UI",
+    "type": "text"
+  },
+  "mpSettingsEnumPanMouseButtonRight": "Right button",
+  "@mpSettingsEnumPanMouseButtonRight": {
+    "description": "Label for the right mouse button as the button that pans the TH2 drawing. Used on: enum-backed settings UI",
+    "type": "text"
+  },
   "mpSettingsEnumVisualizationMethodMapiahPlaceholder": "Mapiah placeholder",
   "mpSettingsEnumVisualizationMethodTherionDefault": "Therion (default)",
   "mpSettingsEnumVisualizationMethodTherionUIS": "Therion UIS",
@@ -1644,6 +1654,11 @@
   "mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode": "Open files with warnings in text mode",
   "@mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode": {
     "description": "Label for the TH2 edit setting that opens a .th2 file with warnings in text mode instead of as a drawing. Used on: lib/src/pages/mp_settings_page.dart"
+  },
+  "mpSettingsSettingTH2EditPanMouseButton": "Mouse button that pans the drawing",
+  "@mpSettingsSettingTH2EditPanMouseButton": {
+    "description": "Label for the TH2 edit setting choosing which mouse button pans the drawing when dragged. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
   },
   "mpSettingsSettingTH2EditPointRadius": "Point radius",
   "@mpSettingsSettingTH2EditPointRadius": {

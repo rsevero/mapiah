@@ -591,5 +591,5 @@ There are several snap options available that can be controled on the window pre
 
 ## Zoom and panning
 The TH2 file view can be zoomed in and out using the zoom buttons or the mouse wheel.
-The view can also be panned by dragging the mouse with the middle button (mouse wheel) or the right button pressed.
+The view can also be panned by dragging the mouse with the right button pressed, or the middle button (mouse wheel), as chosen by the setting _Mouse button that pans the drawing_ (the right button by default).
 _Ctrl+mouse wheel_ pans vertically, _Shift+mouse wheel_ pans horizontally.

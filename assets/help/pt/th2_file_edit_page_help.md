@@ -591,5 +591,5 @@ Há várias opções de snap disponíveis que podem ser controladas na janela ap
 
 ## Zoom e pan
 A visualização do arquivo TH2 pode ser aproximada e afastada usando os botões de zoom ou a roda do mouse.
-A visualização também pode ser movida (pan) arrastando o mouse com o botão do meio (roda do mouse) ou o botão direito pressionado.
+A visualização também pode ser movida (pan) arrastando o mouse com o botão direito pressionado, ou com o botão do meio (roda do mouse), conforme a configuração _Botão do mouse que move o desenho_ (o botão direito por padrão).
 _Ctrl+roda do mouse_ move verticalmente, _Shift+roda do mouse_ move horizontalmente.

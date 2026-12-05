@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_pan_mouse_button.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
@@ -31,6 +33,11 @@ void main() {
       mpLocator.appLocalizations = AppLocalizationsEn();
       MPTextToUser.initialize();
       mpLocator.mpGeneralController.reset();
+      addTearDown(
+        () => mpLocator.mpSettingsController.resetEnum(
+          MPSettingID.TH2Edit_PanMouseButton,
+        ),
+      );
     });
 
     Future<TH2FileEditController> pumpCanvas(WidgetTester tester) async {
@@ -117,7 +124,14 @@ void main() {
       );
     }
 
-    testWidgets('middle button drag pans the canvas', (tester) async {
+    testWidgets('middle button drag pans the canvas when set to pan', (
+      tester,
+    ) async {
+      mpLocator.mpSettingsController.setEnum(
+        MPSettingID.TH2Edit_PanMouseButton,
+        MPPanMouseButton.middle,
+      );
+
       final TH2FileEditController th2Controller = await pumpCanvas(tester);
       final Offset before = th2Controller.offsetScreenToCanvas(Offset.zero);
 
@@ -125,6 +139,17 @@ void main() {
 
       expectPannedRight(th2Controller, before);
       expect(optionsWindowFinder(), findsNothing);
+    });
+
+    testWidgets('middle button drag does not pan the canvas by default', (
+      tester,
+    ) async {
+      final TH2FileEditController th2Controller = await pumpCanvas(tester);
+      final Offset before = th2Controller.offsetScreenToCanvas(Offset.zero);
+
+      await drag(tester, th2Controller, kMiddleMouseButton);
+
+      expect(th2Controller.offsetScreenToCanvas(Offset.zero), before);
     });
 
     testWidgets(

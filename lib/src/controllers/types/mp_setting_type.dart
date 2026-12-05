@@ -3,6 +3,7 @@
 // ignore_for_file: constant_identifier_names
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_new_line_creation_method.dart';
+import 'package:mapiah/src/controllers/types/mp_pan_mouse_button.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_enum_definition.dart';
 import 'package:mapiah/src/controllers/types/mp_th2_edit_visualization_method.dart';
 
@@ -33,6 +34,7 @@ enum MPSettingID {
   TH2Edit_NewLineCreationMethod,
   TH2Edit_NudgeFactor,
   TH2Edit_OpenFilesWithWarningsInTextMode,
+  TH2Edit_PanMouseButton,
   TH2Edit_PointRadius,
   TH2Edit_SelectionTolerance,
   TH2Edit_ShowDirectionTicksOnNonSelectedLines,
@@ -76,6 +78,7 @@ enum MPSettingID {
     MPSettingID.TH2Edit_NewLineCreationMethod: MPSettingType.enumeration,
     MPSettingID.TH2Edit_NudgeFactor: MPSettingType.double,
     MPSettingID.TH2Edit_OpenFilesWithWarningsInTextMode: MPSettingType.bool,
+    MPSettingID.TH2Edit_PanMouseButton: MPSettingType.enumeration,
     MPSettingID.TH2Edit_PointRadius: MPSettingType.double,
     MPSettingID.TH2Edit_SelectionTolerance: MPSettingType.double,
     MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines:
@@ -119,6 +122,26 @@ enum MPSettingID {
                         .mpSettingsEnumNewLineCreationMethodXTherionCubicSmooth;
                 }
               },
+        ),
+    MPSettingID.TH2Edit_PanMouseButton:
+        MPSettingEnumDefinitionImpl<MPPanMouseButton>(
+          enumValues: MPPanMouseButton.values,
+          explicitDefaultValue: MPPanMouseButton.right,
+          parser: (String storedValue) {
+            try {
+              return MPPanMouseButton.values.byName(storedValue);
+            } on ArgumentError {
+              return null;
+            }
+          },
+          localizedLabelBuilder: (appLocalizations, MPPanMouseButton value) {
+            switch (value) {
+              case MPPanMouseButton.right:
+                return appLocalizations.mpSettingsEnumPanMouseButtonRight;
+              case MPPanMouseButton.middle:
+                return appLocalizations.mpSettingsEnumPanMouseButtonMiddle;
+            }
+          },
         ),
     MPSettingID.TH2Edit_VisualizationMethod:
         MPSettingEnumDefinitionImpl<MPTH2EditVisualizationMethod>(

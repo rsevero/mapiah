@@ -982,6 +982,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'xTherion cubic smooth';
 
   @override
+  String get mpSettingsEnumPanMouseButtonMiddle => 'Middle button';
+
+  @override
+  String get mpSettingsEnumPanMouseButtonRight => 'Right button';
+
+  @override
   String get mpSettingsEnumVisualizationMethodMapiahPlaceholder =>
       'Mapiah placeholder';
 
@@ -1088,6 +1094,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode =>
       'Open files with warnings in text mode';
+
+  @override
+  String get mpSettingsSettingTH2EditPanMouseButton =>
+      'Mouse button that pans the drawing';
 
   @override
   String get mpSettingsSettingTH2EditPointRadius => 'Point radius';

@@ -20,6 +20,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Ativar borda especial para linha slope sem l-size](#ativar-borda-especial-para-linha-slope-sem-l-size)
   - [Ativar borda especial para visibility off](#ativar-borda-especial-para-visibility-off)
   - [Ativar transformações de elementos](#ativar-transformações-de-elementos)
+  - [Botão do mouse que move o desenho](#botão-do-mouse-que-move-o-desenho)
   - [Espessura da linha](#espessura-da-linha)
   - [Método de criação de nova linha](#método-de-criação-de-nova-linha)
   - [Método de visualização](#método-de-visualização)
@@ -75,6 +76,9 @@ Quando ativado (padrão), elementos com `visibility off` são pintados com uma b
 
 ### Ativar transformações de elementos
 Quando ativado, elementos selecionados ganham ações de redimensionar, rotacionar e espelhar no modo de seleção. As alças da seleção podem ser arrastadas para redimensionar, clicar nos elementos selecionados entra no modo de rotação e _H_ / _V_ espelham a seleção atual. O padrão é desativado (`false`).
+
+### Botão do mouse que move o desenho
+Escolhe qual botão do mouse move o desenho (pan) quando arrastado: **Botão direito** (padrão) ou **Botão do meio**. O outro botão então não move o desenho. Um clique com o botão direito sem arrastar funciona como antes, qualquer que seja o botão que move o desenho.
 
 ### Espessura da linha
 Controla a espessura visual (em pixels) das linhas desenhadas no canvas. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.

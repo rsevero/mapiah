@@ -724,6 +724,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       case MPSettingID.TH2Edit_OpenFilesWithWarningsInTextMode:
         return appLocalizations
             .mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode;
+      case MPSettingID.TH2Edit_PanMouseButton:
+        return appLocalizations.mpSettingsSettingTH2EditPanMouseButton;
       case MPSettingID.TH2Edit_PointRadius:
         return appLocalizations.mpSettingsSettingTH2EditPointRadius;
       case MPSettingID.TH2Edit_SelectionTolerance:
