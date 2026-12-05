@@ -31,6 +31,7 @@ Mapiah can tell the user about a difference without changing how it reads the li
 | 14 | ~~Therion's search path for included files~~ (done, without `therion.ini`) | `.th`, config | Mapiah stricter | No |
 | 15 | ~~The configuration file argument in the Flatpak~~ (checked, fixed) | Therion run | To check | No |
 | 16 | ~~Setting for the mouse button that pans the drawing~~ (done) | `.th2` | Change of behaviour | No |
+| 17 | ~~The `.th` text editor doesn't colour `.5` or `5.` as numbers~~ (fixed) | `.th` | Limitation of the highlighter | No |
 
 Suggested order: 1 and 5, which are plain fixes; then 3, 4 and 7, after their decisions, since they hide errors Therion reports; the rest when convenient.
 
@@ -260,6 +261,8 @@ In the Flatpak, `/usr/share/therion` and `/usr/local/share/therion` are the sand
 
 ## 17. The `.th` text editor doesn't colour `.5` or `5.` as numbers
 
-**To do later** (found on 2026-12-05, while making Mapiah read numbers in every form Therion's strtod reads). Mapiah now reads `.5`, `5.`, `1e3` and `1.5E-2` in `.th` and `.th2` files, through `GrammarUtils.number()` and `GrammarUtils.numberRegExpSource`, and the TH2 text editor colours them as numbers. The `.th` text editor's syntax highlighter (`_thTextEditorNumberRegExp` in `th_text_editor_syntax_highlighter.dart`) still knows only `-?\d+(\.\d+)?([eE][+-]?\d+)?`: it colours `1e3`, but not `.5`, `5.` or a leading `+`.
+**Status:** Fixed on 2026-12-05. `_thTextEditorNumberRegExp` now uses `GrammarUtils.numberRegExpSource`, and the highlighter takes a number only as a whole word: it starts the line or follows whitespace or a `[`, and is followed by whitespace, a `]`, a `#` or the end of the line. A word that starts like a number but isn't one (`2024.01.02`, `5m`, `1.2.3`) is one plain token, and inside a word (`x-1`) nothing is a number. Station references are still matched first, so `1.5@cave` stays whole. Tests in `t3900_th_text_editor_syntax_highlighter_test.dart`.
+
+**Found on 2026-12-05, while making Mapiah read numbers in every form Therion's strtod reads). Mapiah now reads `.5`, `5.`, `1e3` and `1.5E-2` in `.th` and `.th2` files, through `GrammarUtils.number()` and `GrammarUtils.numberRegExpSource`, and the TH2 text editor colours them as numbers. The `.th` text editor's syntax highlighter (`_thTextEditorNumberRegExp` in `th_text_editor_syntax_highlighter.dart`) still knows only `-?\d+(\.\d+)?([eE][+-]?\d+)?`: it colours `1e3`, but not `.5`, `5.` or a leading `+`.
 
 **Why it wasn't just switched to the shared pattern.** That highlighter scans characters, not words: it colours the number at the start of the remaining text, wherever that is. Taking `\.\d+` and `\d+\.` as numbers there would also colour pieces of other words, as `.01` and `.02` in a date like `2024.01.02` or the `.5` in a station name like `1.5`. Doing it means matching numbers only as whole words (preceded by the start of the line or whitespace, and followed by whitespace, a comment or the end of the line), as the TH2 lexer does, with tests for dates, station names and `station@survey` references in `t3900_th_text_editor_syntax_highlighter_test.dart`.

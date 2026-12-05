@@ -53,6 +53,71 @@ void main() {
       expect(textAt(source, numbers[2]), '6.02e23');
     });
 
+    test('classifies every number form Therion reads', () {
+      const String source = '.5 5. +2 -.25 1e3 1.5E-2 +3.e+1';
+      final List<THTextEditorToken> numbers = tokensOfType(
+        source,
+        THTextEditorTokenType.number,
+      );
+
+      expect(numbers.map((THTextEditorToken t) => textAt(source, t)), <String>[
+        '.5',
+        '5.',
+        '+2',
+        '-.25',
+        '1e3',
+        '1.5E-2',
+        '+3.e+1',
+      ]);
+    });
+
+    test('classifies numbers inside brackets and before comments', () {
+      const String source = '-length [10 .5] 3.#note';
+      final List<THTextEditorToken> numbers = tokensOfType(
+        source,
+        THTextEditorTokenType.number,
+      );
+
+      expect(numbers.map((THTextEditorToken t) => textAt(source, t)), <String>[
+        '10',
+        '.5',
+        '3.',
+      ]);
+    });
+
+    test('does not colour pieces of words as numbers', () {
+      const String source = '-date 2024.01.02 a.5 x-1 5m 1.2.3 1..2';
+      final List<THTextEditorToken> numbers = tokensOfType(
+        source,
+        THTextEditorTokenType.number,
+      );
+
+      expect(numbers, isEmpty);
+    });
+
+    test('reads a word that is not a number as one plain token', () {
+      const String source = '2024.01.02';
+      final List<THTextEditorToken> tokens = tokenizeTherionText(source);
+
+      expect(tokens, hasLength(1));
+      expect(tokens.single.type, THTextEditorTokenType.plain);
+      expect(textAt(source, tokens.single), source);
+    });
+
+    test('keeps station@survey references whole', () {
+      const String source = 'equate 1.5@cave .5@cave 2024.01@a.b';
+      final List<THTextEditorToken> stationReferences = tokensOfType(
+        source,
+        THTextEditorTokenType.stationReference,
+      );
+
+      expect(
+        stationReferences.map((THTextEditorToken t) => textAt(source, t)),
+        <String>['1.5@cave', '.5@cave', '2024.01@a.b'],
+      );
+      expect(tokensOfType(source, THTextEditorTokenType.number), isEmpty);
+    });
+
     test('classifies station@survey references', () {
       const String source = 'equate station1@cave.passage station2@cave';
       final List<THTextEditorToken> stationReferences = tokensOfType(

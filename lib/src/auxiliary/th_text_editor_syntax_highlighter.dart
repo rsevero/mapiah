@@ -3,6 +3,7 @@
 import 'package:flutter/painting.dart';
 import 'package:mapiah/src/auxiliary/th2_text_editor_lexer.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 
 export 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
 
@@ -28,9 +29,18 @@ const Set<String> _thTextEditorKeywords = <String>{
   'encoding',
 };
 
+/// A number, in the forms Therion's strtod reads, that ends its word: the
+/// next character is whitespace, a `]`, a `#` or the end of the line.
 final RegExp _thTextEditorNumberRegExp = RegExp(
-  r'^-?\d+(\.\d+)?([eE][+-]?\d+)?',
+  '^${GrammarUtils.numberRegExpSource}(?=\$|[\\s\\]#])',
 );
+
+/// The start of a word that looks like a number: a digit, with an optional
+/// sign and decimal separator before it.
+final RegExp _thTextEditorNumberStartRegExp = RegExp(r'^[+-]?\.?\d');
+
+/// The rest of a word, up to whitespace, a bracket or a `#`.
+final RegExp _thTextEditorWordRegExp = RegExp(r'^[^\s\[\]#]+');
 
 final RegExp _thTextEditorStationReferenceRegExp = RegExp(
   r'^[A-Za-z0-9_.]+@[A-Za-z0-9_.]+',
@@ -139,18 +149,26 @@ List<THTextEditorToken> _tokenizeLine(String line, int lineStartOffset) {
       continue;
     }
 
-    final RegExpMatch? numberMatch = _thTextEditorNumberRegExp.firstMatch(
-      remaining,
-    );
-
-    if (numberMatch != null && numberMatch.end > 0) {
-      final int matchLength = numberMatch.end;
+    /// Numbers are whole words, so the pieces of a date (`2024.01.02`) or
+    /// of `x-1` aren't coloured. A word that starts like a number but isn't
+    /// one is read whole, as plain text.
+    if (_isWordStart(line, index) &&
+        _thTextEditorNumberStartRegExp.hasMatch(remaining)) {
+      final RegExpMatch? numberMatch = _thTextEditorNumberRegExp.firstMatch(
+        remaining,
+      );
+      final bool isNumber = numberMatch != null;
+      final int matchLength = isNumber
+          ? numberMatch.end
+          : _thTextEditorWordRegExp.firstMatch(remaining)!.end;
 
       tokens.add(
         THTextEditorToken(
           start: lineStartOffset + index,
           end: lineStartOffset + index + matchLength,
-          type: THTextEditorTokenType.number,
+          type: isNumber
+              ? THTextEditorTokenType.number
+              : THTextEditorTokenType.plain,
         ),
       );
       index += matchLength;
@@ -223,6 +241,18 @@ List<THTextEditorToken> _tokenizeLine(String line, int lineStartOffset) {
   }
 
   return tokens;
+}
+
+/// Whether `line[index]` starts a word: it is the line's first character or
+/// follows whitespace or a `[`.
+bool _isWordStart(String line, int index) {
+  if (index == 0) {
+    return true;
+  }
+
+  final String previous = line[index - 1];
+
+  return (previous == ' ') || (previous == '\t') || (previous == '[');
 }
 
 /// Returns the exclusive end index of a quoted string starting at
