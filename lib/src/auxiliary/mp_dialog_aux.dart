@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -335,56 +336,34 @@ class MPDialogAux {
     try {
       final SharedPreferencesWithCache prefs =
           mpLocator.mpSettingsController.prefs;
-      final int lastNewVersionCheckMS =
-          prefs.getInt(MPSettingID.Internal_LastNewVersionCheckMS.name) ?? 0;
-      final int lastCheckNumberOfNewerVersions =
-          prefs.getInt(
-            MPSettingID.Internal_LastCheckNumberOfNewerVersions.name,
-          ) ??
-          0;
-      final DateTime lastNewVersionCheck = DateTime.fromMillisecondsSinceEpoch(
-        lastNewVersionCheckMS,
-        isUtc: true,
-      );
-      final DateTime now = DateTime.now().toUtc();
-      final Duration timeSinceLastCheck = now.difference(lastNewVersionCheck);
       final bool isDebugVersionOverrideActive =
           mpDebugNewVersionInterfaceCurrentVersion.isNotEmpty;
+      final MPReleasesSummaryFetch fetch =
+          await fetchReleasesSummaryRespectingCheckPause(
+            prefs: prefs,
+            now: DateTime.now().toUtc(),
+            ignoreCheckPause: isDebugVersionOverrideActive,
+            fetchReleasesSummary: _fetchReleasesSummaryFromWeb,
+          );
 
-      if (!isDebugVersionOverrideActive &&
-          (timeSinceLastCheck.inSeconds <
-              mpSecondsCheckPauseBetweenNewVersionChecks) &&
-          (lastCheckNumberOfNewerVersions <=
-              mpMaxNumberOfNewerVersionsToRespectCheckPause)) {
-        return;
+      switch (fetch.status) {
+        case MPReleasesSummaryFetchStatus.skipped:
+          return;
+        case MPReleasesSummaryFetchStatus.noAnswer:
+          _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.noAnswer);
+          return;
+        case MPReleasesSummaryFetchStatus.emptySummary:
+          _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.parsing);
+          return;
+        case MPReleasesSummaryFetchStatus.fetched:
+          break;
       }
 
-      prefs.setInt(
-        MPSettingID.Internal_LastNewVersionCheckMS.name,
-        now.millisecondsSinceEpoch,
-      );
-
+      final List<dynamic> tags = fetch.summary!;
       final PackageInfo info = await PackageInfo.fromPlatform();
       final String currentVersion = isDebugVersionOverrideActive
           ? mpDebugNewVersionInterfaceCurrentVersion
           : info.version;
-
-      // Fetch the releases summary JSON from the project's raw GitHub
-      // content URL and use it as the source of past versions info.
-      final List<dynamic>? fetchedSummary =
-          await _fetchReleasesSummaryFromWeb();
-
-      if (fetchedSummary == null) {
-        _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.noAnswer);
-        return;
-      }
-
-      final List<dynamic> tags = fetchedSummary;
-
-      if (tags.isEmpty) {
-        _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.parsing);
-        return;
-      }
 
       final MPVersionCheckResult? versionCheckResult = summarizeNewerVersions(
         tags: tags,
@@ -1278,8 +1257,7 @@ class MPDialogAux {
   /// `.th2`/text tabs opened standalone, unrelated to this project, are left
   /// untouched.
   static void closeOpenProject(BuildContext context) {
-    final THProjectController projectController =
-        mpLocator.thProjectController;
+    final THProjectController projectController = mpLocator.thProjectController;
 
     if (projectController.rootConfigPath.isEmpty) {
       return;
@@ -1428,25 +1406,30 @@ enum MPFilePickerType { image, th2, executable, project }
 
 typedef MPProjectFilePicker = Future<PlatformFile?> Function();
 
-typedef MPPickProjectAndRunTherion =
-    Future<void> Function(BuildContext context);
+typedef MPPickProjectAndRunTherion = Future<void> Function(
+  BuildContext context,
+);
 
-typedef MPRerunTherionForOpenProject =
-    Future<void> Function(BuildContext context);
+typedef MPRerunTherionForOpenProject = Future<void> Function(
+  BuildContext context,
+);
 
 typedef MPTherionAvailabilityChecker = bool Function();
 
-typedef MPProjectLauncher =
-    Future<void> Function(BuildContext context, String thConfigFilePath);
+typedef MPProjectLauncher = Future<void> Function(
+  BuildContext context,
+  String thConfigFilePath,
+);
 
-typedef MPProjectLoader =
-    Future<void> Function(String configFilePath, {bool forceConfigShape});
+typedef MPProjectLoader = Future<void> Function(
+  String configFilePath, {
+  bool forceConfigShape,
+});
 
-typedef MPRunTherionStarter =
-    Future<void> Function(
-      BuildContext context, {
-      required String thConfigFilePath,
-    });
+typedef MPRunTherionStarter = Future<void> Function(
+  BuildContext context, {
+  required String thConfigFilePath,
+});
 
 enum MPUpdateCheckFailureType { httpStatus, noAnswer, parsing }
 

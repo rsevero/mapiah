@@ -1,6 +1,73 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum MPReleasesSummaryFetchStatus { skipped, noAnswer, emptySummary, fetched }
+
+class MPReleasesSummaryFetch {
+  final MPReleasesSummaryFetchStatus status;
+  final List<dynamic>? summary;
+
+  const MPReleasesSummaryFetch({required this.status, this.summary});
+}
+
+/// Fetches the releases summary unless a successful check happened less than
+/// [mpSecondsCheckPauseBetweenNewVersionChecks] ago and it found few newer
+/// versions. Only a check that gets a usable summary starts a new pause, so a
+/// failed check doesn't prevent new attempts.
+Future<MPReleasesSummaryFetch> fetchReleasesSummaryRespectingCheckPause({
+  required SharedPreferencesWithCache prefs,
+  required DateTime now,
+  required bool ignoreCheckPause,
+  required Future<List<dynamic>?> Function() fetchReleasesSummary,
+}) async {
+  final int lastNewVersionCheckMS =
+      prefs.getInt(MPSettingID.Internal_LastNewVersionCheckMS.name) ?? 0;
+  final int lastCheckNumberOfNewerVersions =
+      prefs.getInt(MPSettingID.Internal_LastCheckNumberOfNewerVersions.name) ??
+      0;
+  final DateTime lastNewVersionCheck = DateTime.fromMillisecondsSinceEpoch(
+    lastNewVersionCheckMS,
+    isUtc: true,
+  );
+  final Duration timeSinceLastCheck = now.difference(lastNewVersionCheck);
+
+  if (!ignoreCheckPause &&
+      (timeSinceLastCheck.inSeconds <
+          mpSecondsCheckPauseBetweenNewVersionChecks) &&
+      (lastCheckNumberOfNewerVersions <=
+          mpMaxNumberOfNewerVersionsToRespectCheckPause)) {
+    return const MPReleasesSummaryFetch(
+      status: MPReleasesSummaryFetchStatus.skipped,
+    );
+  }
+
+  final List<dynamic>? summary = await fetchReleasesSummary();
+
+  if (summary == null) {
+    return const MPReleasesSummaryFetch(
+      status: MPReleasesSummaryFetchStatus.noAnswer,
+    );
+  }
+
+  if (summary.isEmpty) {
+    return const MPReleasesSummaryFetch(
+      status: MPReleasesSummaryFetchStatus.emptySummary,
+    );
+  }
+
+  await prefs.setInt(
+    MPSettingID.Internal_LastNewVersionCheckMS.name,
+    now.millisecondsSinceEpoch,
+  );
+
+  return MPReleasesSummaryFetch(
+    status: MPReleasesSummaryFetchStatus.fetched,
+    summary: summary,
+  );
+}
 
 class MPTaggedVersionInfo {
   final String tagName;
