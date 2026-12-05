@@ -2,7 +2,9 @@
 // Copyright (C) 2023- Mapiah Ltda
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+
 import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mapiah/main.dart';
@@ -54,14 +56,12 @@ void main() {
 
       expect(
         tile.width,
-        (mpTherionUISMoonmilkCellXUnits *
-                mpTherionAreaPatternTileUnitPixels)
+        (mpTherionUISMoonmilkCellXUnits * mpTherionAreaPatternTileUnitPixels)
             .round(),
       );
       expect(
         tile.height,
-        (mpTherionUISMoonmilkCellYUnits *
-                mpTherionAreaPatternTileUnitPixels)
+        (mpTherionUISMoonmilkCellYUnits * mpTherionAreaPatternTileUnitPixels)
             .round(),
       );
       expect(mpTherionUISMoonmilkScallopXUnits, hasLength(4));
@@ -149,126 +149,113 @@ void main() {
       },
     );
 
-    test(
-      'mpTherionSymbolPaints only declares a fill for the 10 symbols whose '
-      'macro actually thfills something',
-      () {
-        // p_popcorn_UIS, p_water_UIS, p_paleomaterial_UIS, p_entrance_UIS,
-        // p_waterflow_paleo_UIS, p_gradient_UIS, p_waterflow_permanent_UIS,
-        // p_camp_UIS, and p_dig_UIS all thfill directly;
-        // p_waterflow_intermittent_UIS has no literal thfill but delegates
-        // to p_waterflow_permanent_UIS's fill. Every other p_*_UIS macro
-        // only thdraws, so mpTherionSymbolPaints leaves its fill null for
-        // them — MPTherionPointSymbolsUIS's draw methods rely on that to
-        // know a fill pass never happens for them, with no runtime guard.
-        const Set<MPTherionPointSymbol> fillUsingSymbols =
-            <MPTherionPointSymbol>{
-              MPTherionPointSymbol.campUIS,
-              MPTherionPointSymbol.digUIS,
-              MPTherionPointSymbol.entranceUIS,
-              MPTherionPointSymbol.gradientUIS,
-              MPTherionPointSymbol.paleoMaterialUIS,
-              MPTherionPointSymbol.popcornUIS,
-              MPTherionPointSymbol.waterFlowIntermittentUIS,
-              MPTherionPointSymbol.waterFlowPaleoUIS,
-              MPTherionPointSymbol.waterFlowPermanentUIS,
-              MPTherionPointSymbol.waterUIS,
-              // Phase 4B SKBB: p_borehole_SKBB thfill's its inner circle,
-              // p_noequipment_SKBB thfill's its warning triangle.
-              MPTherionPointSymbol.boreholeSKBB,
-              MPTherionPointSymbol.noEquipmentSKBB,
-              // Phase 4C AUT: p_airdraught_AUT/p_gradient_AUT thfill their
-              // arrowhead triangle, p_entrance_AUT thfills its shaded
-              // triangle, p_stalagmite_AUT/p_icestalagmite_AUT/
-              // p_pillar_AUT/p_icepillar_AUT thfill a circle, and
-              // p_water_AUT thfills its pattern hatch (same as
-              // p_water_UIS).
-              MPTherionPointSymbol.airDraughtAUT,
-              MPTherionPointSymbol.entranceAUT,
-              MPTherionPointSymbol.gradientAUT,
-              MPTherionPointSymbol.icePillarAUT,
-              MPTherionPointSymbol.iceStalagmiteAUT,
-              MPTherionPointSymbol.pillarAUT,
-              MPTherionPointSymbol.stalagmiteAUT,
-              MPTherionPointSymbol.waterAUT,
-            };
+    test('mpTherionSymbolPaints only declares a fill for the 10 symbols whose '
+        'macro actually thfills something', () {
+      // p_popcorn_UIS, p_water_UIS, p_paleomaterial_UIS, p_entrance_UIS,
+      // p_waterflow_paleo_UIS, p_gradient_UIS, p_waterflow_permanent_UIS,
+      // p_camp_UIS, and p_dig_UIS all thfill directly;
+      // p_waterflow_intermittent_UIS has no literal thfill but delegates
+      // to p_waterflow_permanent_UIS's fill. Every other p_*_UIS macro
+      // only thdraws, so mpTherionSymbolPaints leaves its fill null for
+      // them — MPTherionPointSymbolsUIS's draw methods rely on that to
+      // know a fill pass never happens for them, with no runtime guard.
+      const Set<MPTherionPointSymbol> fillUsingSymbols = <MPTherionPointSymbol>{
+        MPTherionPointSymbol.campUIS,
+        MPTherionPointSymbol.digUIS,
+        MPTherionPointSymbol.entranceUIS,
+        MPTherionPointSymbol.gradientUIS,
+        MPTherionPointSymbol.paleoMaterialUIS,
+        MPTherionPointSymbol.popcornUIS,
+        MPTherionPointSymbol.waterFlowIntermittentUIS,
+        MPTherionPointSymbol.waterFlowPaleoUIS,
+        MPTherionPointSymbol.waterFlowPermanentUIS,
+        MPTherionPointSymbol.waterUIS,
+        // Phase 4B SKBB: p_borehole_SKBB thfill's its inner circle,
+        // p_noequipment_SKBB thfill's its warning triangle.
+        MPTherionPointSymbol.boreholeSKBB,
+        MPTherionPointSymbol.noEquipmentSKBB,
+        // Phase 4C AUT: p_airdraught_AUT/p_gradient_AUT thfill their
+        // arrowhead triangle, p_entrance_AUT thfills its shaded
+        // triangle, p_stalagmite_AUT/p_icestalagmite_AUT/
+        // p_pillar_AUT/p_icepillar_AUT thfill a circle, and
+        // p_water_AUT thfills its pattern hatch (same as
+        // p_water_UIS).
+        MPTherionPointSymbol.airDraughtAUT,
+        MPTherionPointSymbol.entranceAUT,
+        MPTherionPointSymbol.gradientAUT,
+        MPTherionPointSymbol.icePillarAUT,
+        MPTherionPointSymbol.iceStalagmiteAUT,
+        MPTherionPointSymbol.pillarAUT,
+        MPTherionPointSymbol.stalagmiteAUT,
+        MPTherionPointSymbol.waterAUT,
+      };
 
-        for (final MPTherionPointSymbol symbol
-            in MPTherionPointSymbol.values) {
-          final bool hasFill = mpTherionSymbolPaints[symbol]!.fill != null;
+      for (final MPTherionPointSymbol symbol in MPTherionPointSymbol.values) {
+        final bool hasFill = mpTherionSymbolPaints[symbol]!.fill != null;
 
-          expect(
-            hasFill,
-            fillUsingSymbols.contains(symbol),
-            reason: '$symbol',
-          );
-        }
+        expect(hasFill, fillUsingSymbols.contains(symbol), reason: '$symbol');
+      }
 
-        // paleoMaterial is the one fill-only symbol (p_paleomaterial_UIS
-        // has no thdraw at all).
-        expect(
-          mpTherionSymbolPaints[MPTherionPointSymbol.paleoMaterialUIS]!
-              .border,
-          isNull,
-        );
-        expect(
-          mpTherionSymbolPaints[MPTherionPointSymbol.pillarUIS]!.fill,
-          isNull,
-        );
-        expect(
-          mpTherionSymbolPaints[MPTherionPointSymbol.pillarUIS]!.border,
-          isNotNull,
-        );
-      },
-    );
+      // paleoMaterial is the one fill-only symbol (p_paleomaterial_UIS
+      // has no thdraw at all).
+      expect(
+        mpTherionSymbolPaints[MPTherionPointSymbol.paleoMaterialUIS]!.border,
+        isNull,
+      );
+      expect(
+        mpTherionSymbolPaints[MPTherionPointSymbol.pillarUIS]!.fill,
+        isNull,
+      );
+      expect(
+        mpTherionSymbolPaints[MPTherionPointSymbol.pillarUIS]!.border,
+        isNotNull,
+      );
+    });
 
-    test(
-      'mpTherionLineColors has exactly one entry per decorator-covered '
-      'THLineType (UIS or SKBB-only)',
-      () {
-        // Mirrors MPVisualControllerBase.getLineDecorator's switch: every
-        // THLineType a line decorator exists for, and no others.
-        const Set<THLineType> uisDecoratedLineTypes = <THLineType>{
-          THLineType.ceilingMeander,
-          THLineType.ceilingStep,
-          THLineType.chimney,
-          THLineType.contour,
-          THLineType.floorStep,
-          THLineType.pit,
-          THLineType.pitch,
-          THLineType.flowstone,
-          THLineType.gradient,
-          THLineType.moonmilk,
-          THLineType.rockEdge,
-          THLineType.survey,
-          THLineType.waterFlow,
-        };
-        // These have no UIS decorator/macro of their own (Therion aliases
-        // their set-neutral macro straight to the SKBB definition, or —
-        // for `wall` — the placeholder covers UIS while SKBB subtypes get
-        // real decorators), so their color entry is used only by the
-        // SKBB-specific decorators sharing this same map; see
-        // mpTherionLineColors' own doc comment.
-        const Set<THLineType> skbbOnlyDecoratedLineTypes = <THLineType>{
-          THLineType.arrow,
-          THLineType.border,
-          THLineType.fixedLadder,
-          THLineType.handrail,
-          THLineType.mapConnection,
-          THLineType.rope,
-          THLineType.ropeLadder,
-          THLineType.slope,
-          THLineType.steps,
-          THLineType.viaFerrata,
-          THLineType.wall,
-        };
+    test('mpTherionLineColors has exactly one entry per decorator-covered '
+        'THLineType (UIS or SKBB-only)', () {
+      // Mirrors MPVisualControllerBase.getLineDecorator's switch: every
+      // THLineType a line decorator exists for, and no others.
+      const Set<THLineType> uisDecoratedLineTypes = <THLineType>{
+        THLineType.ceilingMeander,
+        THLineType.ceilingStep,
+        THLineType.chimney,
+        THLineType.contour,
+        THLineType.floorStep,
+        THLineType.pit,
+        THLineType.pitch,
+        THLineType.flowstone,
+        THLineType.gradient,
+        THLineType.moonmilk,
+        THLineType.rockEdge,
+        THLineType.survey,
+        THLineType.waterFlow,
+      };
+      // These have no UIS decorator/macro of their own (Therion aliases
+      // their set-neutral macro straight to the SKBB definition, or —
+      // for `wall` — the placeholder covers UIS while SKBB subtypes get
+      // real decorators), so their color entry is used only by the
+      // SKBB-specific decorators sharing this same map; see
+      // mpTherionLineColors' own doc comment.
+      const Set<THLineType> skbbOnlyDecoratedLineTypes = <THLineType>{
+        THLineType.arrow,
+        THLineType.border,
+        THLineType.fixedLadder,
+        THLineType.handrail,
+        THLineType.mapConnection,
+        THLineType.rope,
+        THLineType.ropeLadder,
+        THLineType.slope,
+        THLineType.steps,
+        THLineType.viaFerrata,
+        THLineType.wall,
+      };
 
-        expect(
-          mpTherionLineColors.keys.toSet(),
-          uisDecoratedLineTypes.union(skbbOnlyDecoratedLineTypes),
-        );
-      },
-    );
+      expect(
+        mpTherionLineColors.keys.toSet(),
+        uisDecoratedLineTypes.union(skbbOnlyDecoratedLineTypes),
+      );
+    });
 
     testWidgets('renders the continuous gradient line and arrowhead', (
       WidgetTester tester,

@@ -250,7 +250,11 @@ abstract final class MPLabelPainter {
     );
   }
 
-  static Rect _circleBox(MPLabelPaint labelPaint, double fontSize, String text) {
+  static Rect _circleBox(
+    MPLabelPaint labelPaint,
+    double fontSize,
+    String text,
+  ) {
     final _TextBlock block = _TextBlock.layOut(
       lines: [text],
       fontSize: fontSize,
@@ -393,7 +397,10 @@ abstract final class MPLabelPainter {
   /// Two passage-height numbers (ceiling above, floor below) share a
   /// capsule (a stadium: straight sides, semicircular top and bottom caps),
   /// split by a horizontal divider.
-  static Rect _passageHeightPosNegBox(MPLabelPaint labelPaint, double fontSize) {
+  static Rect _passageHeightPosNegBox(
+    MPLabelPaint labelPaint,
+    double fontSize,
+  ) {
     final _TextBlock plusBlock = _TextBlock.layOut(
       lines: [labelPaint.data.plusText ?? ''],
       fontSize: fontSize,

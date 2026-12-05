@@ -96,39 +96,35 @@ void main() {
       },
     );
 
-    test(
-      'setting a bool to its implicit default (false) marks it as explicitly set',
-      () async {
-        final MPSettingsController ctrl = await freshController();
+    test('setting a bool to its implicit default (false) marks it as explicitly set', () async {
+      final MPSettingsController ctrl = await freshController();
 
-        expect(
-          ctrl.isBoolSet(MPSettingID.Main_TelemetryConsent),
-          isFalse,
-          reason: 'should be unset before any explicit write',
-        );
+      expect(
+        ctrl.isBoolSet(MPSettingID.Main_TelemetryConsent),
+        isFalse,
+        reason: 'should be unset before any explicit write',
+      );
 
-        final bool isChanged = ctrl.setBool(
-          MPSettingID.Main_TelemetryConsent,
-          mpDefaultDefaultBoolSetting,
-        );
+      final bool isChanged = ctrl.setBool(
+        MPSettingID.Main_TelemetryConsent,
+        mpDefaultDefaultBoolSetting,
+      );
 
-        expect(
-          ctrl.isBoolSet(MPSettingID.Main_TelemetryConsent),
-          isTrue,
-          reason:
-              'explicit write must be stored even when value equals default',
-        );
-        expect(
-          ctrl.getBoolIfSet(MPSettingID.Main_TelemetryConsent),
-          mpDefaultDefaultBoolSetting,
-        );
-        expect(
-          isChanged,
-          isFalse,
-          reason: 'value did not change, so observers should not fire',
-        );
-      },
-    );
+      expect(
+        ctrl.isBoolSet(MPSettingID.Main_TelemetryConsent),
+        isTrue,
+        reason: 'explicit write must be stored even when value equals default',
+      );
+      expect(
+        ctrl.getBoolIfSet(MPSettingID.Main_TelemetryConsent),
+        mpDefaultDefaultBoolSetting,
+      );
+      expect(
+        isChanged,
+        isFalse,
+        reason: 'value did not change, so observers should not fire',
+      );
+    });
 
     test(
       'setting a bool to a non-default value is changed and stored',
@@ -162,31 +158,26 @@ void main() {
       },
     );
 
-    test(
-      'setting special border bool to false updates an explicit true-default setting',
-      () async {
-        final MPSettingsController ctrl = await freshController();
+    test('setting special border bool to false updates an explicit true-default setting', () async {
+      final MPSettingsController ctrl = await freshController();
 
-        final bool isChanged = ctrl.setBool(
+      final bool isChanged = ctrl.setBool(
+        MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff,
+        false,
+      );
+
+      expect(
+        ctrl.isBoolSet(MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff),
+        isTrue,
+      );
+      expect(
+        ctrl.getBoolIfSet(
           MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff,
-          false,
-        );
-
-        expect(
-          ctrl.isBoolSet(
-            MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff,
-          ),
-          isTrue,
-        );
-        expect(
-          ctrl.getBoolIfSet(
-            MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff,
-          ),
-          isFalse,
-        );
-        expect(isChanged, isTrue);
-      },
-    );
+        ),
+        isFalse,
+      );
+      expect(isChanged, isTrue);
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -350,22 +341,25 @@ void main() {
   });
 
   group('MPSettingsController — legacy Therion setting names', () {
-    test('reads the legacy last-check key as the last new-version report', () async {
-      final Map<String, Object> initialValues = <String, Object>{
-        'Internal_LastNewVersionCheckMS': 1764928800000,
-      };
+    test(
+      'reads the legacy last-check key as the last new-version report',
+      () async {
+        final Map<String, Object> initialValues = <String, Object>{
+          'Internal_LastNewVersionCheckMS': 1764928800000,
+        };
 
-      SharedPreferences.setMockInitialValues(initialValues);
-      SharedPreferencesAsyncPlatform.instance =
-          InMemorySharedPreferencesAsync.withData(initialValues);
+        SharedPreferences.setMockInitialValues(initialValues);
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.withData(initialValues);
 
-      final MPSettingsController ctrl = await freshController();
+        final MPSettingsController ctrl = await freshController();
 
-      expect(
-        ctrl.prefs.getInt(MPSettingID.Internal_LastNewVersionReportMS.name),
-        1764928800000,
-      );
-    });
+        expect(
+          ctrl.prefs.getInt(MPSettingID.Internal_LastNewVersionReportMS.name),
+          1764928800000,
+        );
+      },
+    );
 
     test('reads legacy executable-path key into renamed setting', () async {
       final Map<String, Object> initialValues = <String, Object>{
