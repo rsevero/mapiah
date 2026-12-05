@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -24,6 +26,35 @@ class MPListenerWidget extends StatefulWidget {
 
   @override
   State<MPListenerWidget> createState() => MPListenerWidgetState();
+}
+
+/// TEMPORARY Windows right-drag diagnostic: when MAPIAH_POINTER_LOG names a
+/// file, every pointer event and click/drag decision is appended to it.
+final IOSink? _diagnosticPointerLog = () {
+  final String? path = Platform.environment['MAPIAH_POINTER_LOG'];
+
+  return (path == null) ? null : File(path).openWrite(mode: FileMode.append);
+}();
+
+void _logPointer(String what, [PointerEvent? event]) {
+  final IOSink? log = _diagnosticPointerLog;
+
+  if (log == null) {
+    return;
+  }
+
+  final String details = (event == null)
+      ? ''
+      : ' pointer=${event.pointer} device=${event.device} '
+            'kind=${event.kind.name} buttons=${event.buttons} '
+            'pos=${event.localPosition.dx.toStringAsFixed(1)},'
+            '${event.localPosition.dy.toStringAsFixed(1)} '
+            'delta=${event.delta.dx.toStringAsFixed(1)},'
+            '${event.delta.dy.toStringAsFixed(1)} '
+            'synthesized=${event.synthesized}';
+
+  log.writeln('${DateTime.now().toIso8601String()} $what$details');
+  log.flush();
 }
 
 class MPListenerWidgetState extends State<MPListenerWidget> {
@@ -53,6 +84,11 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
   Widget build(BuildContext context) {
     return Listener(
       onPointerDown: (PointerDownEvent event) {
+        _logPointer(
+          'DOWN currentPressed=$currentPressedMouseButton '
+          'secondaryDragging=$isSecondaryButtonDragging',
+          event,
+        );
         switch (event.buttons) {
           case kPrimaryButton:
             currentPressedMouseButton = kPrimaryButton;
@@ -72,6 +108,7 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
         }
       },
       onPointerMove: (PointerMoveEvent event) {
+        _logPointer('MOVE secondaryDragging=$isSecondaryButtonDragging', event);
         switch (event.buttons) {
           case kPrimaryButton:
             if (isPrimaryButtonDragging) {
@@ -97,6 +134,7 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
                       .distanceSquared;
 
               if (distanceSquared > mpClickDragThresholdSquared) {
+                _logPointer('SECONDARY DRAG START');
                 isSecondaryButtonDragging = true;
                 widget.actuator.onSecondaryButtonDragUpdate(event);
               }
@@ -118,6 +156,11 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
         }
       },
       onPointerUp: (PointerUpEvent event) async {
+        _logPointer(
+          'UP currentPressed=$currentPressedMouseButton '
+          'secondaryDragging=$isSecondaryButtonDragging',
+          event,
+        );
         final bool wasDragging =
             isPrimaryButtonDragging ||
             isSecondaryButtonDragging ||
@@ -161,9 +204,11 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
           case kSecondaryButton:
             currentPressedMouseButton = 0;
             if (isSecondaryButtonDragging) {
+              _logPointer('SECONDARY DRAG END');
               widget.actuator.onSecondaryButtonDragEnd(event);
               isSecondaryButtonDragging = false;
             } else {
+              _logPointer('SECONDARY CLICK (opens the options menu)');
               widget.actuator.onSecondaryButtonClick(event);
             }
           case kTertiaryButton:
@@ -182,6 +227,7 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
         }
       },
       onPointerCancel: (PointerCancelEvent event) {
+        _logPointer('CANCEL currentPressed=$currentPressedMouseButton', event);
         switch (currentPressedMouseButton) {
           case kPrimaryButton:
             currentPressedMouseButton = 0;

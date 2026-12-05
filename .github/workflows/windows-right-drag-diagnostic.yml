@@ -1,0 +1,49 @@
+name: Windows right-drag diagnostic
+
+# TEMPORARY: builds Mapiah for Windows, drives a real right-button pan with
+# SendInput on the runner's desktop and uploads Mapiah's pointer log and
+# screenshots. Runs only on pushes to its own diagnostic branch.
+
+on:
+  push:
+    branches:
+      - test_windows_right_drag_diagnostic
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+
+      - name: Build Mapiah for Windows
+        run: |
+          flutter pub get
+          flutter build windows --release
+
+      - name: Drive a right-button pan with the real mouse
+        shell: pwsh
+        env:
+          MAPIAH_POINTER_LOG: ${{ github.workspace }}\diagnostic-out\pointer.log
+        run: |
+          New-Item -ItemType Directory -Force -Path diagnostic-out | Out-Null
+          ./.github/diagnostics/right_drag.ps1 `
+            -Exe "build\windows\x64\runner\Release\mapiah.exe" `
+            -Th2 "$PWD\test\auxiliary\2025-05-24-point_narrow-end.th2" `
+            -OutDir "$PWD\diagnostic-out"
+
+      - name: Upload pointer log and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-right-drag-diagnostic
+          path: diagnostic-out/
