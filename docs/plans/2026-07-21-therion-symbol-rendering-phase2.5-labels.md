@@ -4,6 +4,22 @@
 
 **Status:** Implemented. `station-name` was left out, as decided below, and still shows its placeholder; `station` is drawn by the Phase 4 set symbols rather than as a label.
 
+> **Keep these documents current.** Any work that adds, changes or removes a
+> Therion symbol, decorator, area pattern, label or dispatch rule (code under
+> `lib/src/painters/therion_*/` or the Therion branches of
+> `MPVisualController`) updates, in the same commit:
+> - [the coverage table](2026-07-28-therion-symbol-type-coverage.md): the cells
+>   of every affected type, as `getTherionPointSymbol`,
+>   `getTherionLineDefinition` and `getTherionAreaPatternDefinition` resolve
+>   them, its "Updated" date, and its list of types still drawn as
+>   placeholders;
+> - [the roadmap](2026-07-15-therion-symbol-rendering-roadmap.md): its status
+>   table and its known follow-ups;
+> - the plan of the phase the work belongs to: its status line, sub-phase
+>   headings and checklist ([Phase 2.5](2026-07-21-therion-symbol-rendering-phase2.5-labels.md),
+>   [Phase 4](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md),
+>   [default dispatch](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)).
+
 ## Context
 
 `docs/plans/2026-07-15-therion-symbol-rendering-roadmap.md` (lines 267–372) defines Phase 2.5 of the Therion-faithful rendering roadmap: render the point types whose Therion output is text (label, remark, date, altitude, height, passage-height, dimensions, station-name, station) as actual text with alignment, a white background, font sizing, and — for passage-height — a decorated container, instead of today's abstract placeholder shapes (diamond, inverted-T, etc.). Phases 0–2 (infrastructure, simple symbols, medium symbols) are already implemented; this phase only activates for point types whose primary content is text, and whenever `TH2Edit_VisualizationMethod` is any Therion mode (i.e. `!= MapiahPlaceholder`) — see the dispatch note below.

@@ -5,6 +5,22 @@
 **Created**: 2026-07-15
 **Approach**: C — Phased manual Dart/Flutter port, UIS symbol set first
 
+> **Keep these documents current.** Any work that adds, changes or removes a
+> Therion symbol, decorator, area pattern, label or dispatch rule (code under
+> `lib/src/painters/therion_*/` or the Therion branches of
+> `MPVisualController`) updates, in the same commit:
+> - [the coverage table](2026-07-28-therion-symbol-type-coverage.md): the cells
+>   of every affected type, as `getTherionPointSymbol`,
+>   `getTherionLineDefinition` and `getTherionAreaPatternDefinition` resolve
+>   them, its "Updated" date, and its list of types still drawn as
+>   placeholders;
+> - [the roadmap](2026-07-15-therion-symbol-rendering-roadmap.md): its status
+>   table and its known follow-ups;
+> - the plan of the phase the work belongs to: its status line, sub-phase
+>   headings and checklist ([Phase 2.5](2026-07-21-therion-symbol-rendering-phase2.5-labels.md),
+>   [Phase 4](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md),
+>   [default dispatch](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)).
+
 ---
 
 ## Status (2026-12-05)
@@ -22,6 +38,29 @@
 [The coverage table](2026-07-28-therion-symbol-type-coverage.md) lists, type by
 type, what each visualization method draws today and which types still show
 the Mapiah placeholder.
+
+### Known follow-ups
+
+Found while checking the plans against the code on 2026-12-05; none is fixed
+yet:
+
+1. **ASF station symbols unreachable by default.** `p_station_fixed_ASF` is
+   already ported, as `MPTherionPointSymbol.stationFixedASF`, because AUT
+   aliases its `station:painted` and `station:fixed` to it. But ASF has no
+   point lookup in `mp_therion_symbol_registry.dart`, so `thTrans.mp`'s ASF
+   default can't reach it: `station:fixed` shows the Mapiah placeholder under
+   Therion (default), Therion UIS and Therion SKBB. Registering an ASF lookup,
+   even with only this symbol, fixes it; `station:natural` and
+   `station:temporary` also need their own ASF drawings ported.
+2. **No symbol goldens for SKBB and AUT.** UIS has golden images for its
+   symbols (`t3763`–`t3766`), while SKBB (`t3768`) and AUT (`t3778`) only test
+   dispatch and crash-free rendering, so a change that alters how one of their
+   symbols looks goes unnoticed. Only the element type icons have SKBB goldens.
+3. **Help pages miss Therion SKBB and Therion AUT.** The "Visualization
+   method" section of `assets/help/en/mp_settings_page_help.md` and
+   `assets/help/pt/mp_settings_page_help.md` describes only Therion (default),
+   Therion UIS and Mapiah placeholder, though the setting also offers Therion
+   SKBB and Therion AUT.
 
 ---
 

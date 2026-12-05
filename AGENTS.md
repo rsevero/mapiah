@@ -169,6 +169,7 @@ Full rules in coding-guidelines.md. Critical rules:
 * Formatting handled automatically on commit: never run "dart format". The pre-commit hook does it; install it once per clone with `git config core.hooksPath auxiliary/git-hooks` (see auxiliary/git-hooks/PRE-COMMIT-HOOK.md).
 * Each feature/bugfix gets its own branch and worktree (see Parallel Work).
 * Tests must also pass on Windows: see "Test-Specific Rules" in coding-guidelines.md.
+* Therion symbol work (`lib/src/painters/therion_*/` or the Therion dispatch in `MPVisualController`): update the Therion symbol docs in `docs/plans/` in the same commit, as each of them says in its "Keep these documents current" note.
 
 ### For every prompt:
 

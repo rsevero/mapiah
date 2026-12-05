@@ -10,6 +10,22 @@ method, the `thTrans.mp` tables and the nullable-set registries) and Phase 5b
 section lists the types still drawn as placeholders because their
 `thTrans.mp` default set isn't ported.
 
+> **Keep these documents current.** Any work that adds, changes or removes a
+> Therion symbol, decorator, area pattern, label or dispatch rule (code under
+> `lib/src/painters/therion_*/` or the Therion branches of
+> `MPVisualController`) updates, in the same commit:
+> - [the coverage table](2026-07-28-therion-symbol-type-coverage.md): the cells
+>   of every affected type, as `getTherionPointSymbol`,
+>   `getTherionLineDefinition` and `getTherionAreaPatternDefinition` resolve
+>   them, its "Updated" date, and its list of types still drawn as
+>   placeholders;
+> - [the roadmap](2026-07-15-therion-symbol-rendering-roadmap.md): its status
+>   table and its known follow-ups;
+> - the plan of the phase the work belongs to: its status line, sub-phase
+>   headings and checklist ([Phase 2.5](2026-07-21-therion-symbol-rendering-phase2.5-labels.md),
+>   [Phase 4](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md),
+>   [default dispatch](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)).
+
 ---
 
 ## 1. Overview & Motivation
