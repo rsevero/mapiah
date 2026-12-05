@@ -826,7 +826,10 @@ void main() {
                   '${p.relative(error.filePath, from: root)}:'
                   '${error.lineNumber}',
             ),
-        unorderedEquals(<String>['dir/inc2.th:1', 'sub/other.th:1']),
+        unorderedEquals(<String>[
+          '${p.join('dir', 'inc2.th')}:1',
+          '${p.join('sub', 'other.th')}:1',
+        ]),
       );
     });
 
