@@ -15,6 +15,15 @@ definitions:
         flutter test --machine > test-results/flutter.json
       test_report: test-results/flutter.json
 
+  # Emails about failed builds only, sent from each workflow's publishing
+  # section.
+  failure_email: &failure_email
+    recipients:
+      - rsev@pm.me
+    notify:
+      success: false
+      failure: true
+
   artifacts:
     - &test_results_artifact test-results/flutter.json
     # Images of failed goldens.
@@ -43,6 +52,9 @@ workflows:
     artifacts:
       - *test_results_artifact
       - *golden_failures_artifact
+
+    publishing:
+      email: *failure_email
 
   build-macos:
     name: Build MacOS
@@ -199,6 +211,7 @@ workflows:
       - *golden_failures_artifact
 
     publishing:
+      email: *failure_email
       scripts:
       - name: Create GitHub Release with GH CLI
         script: |

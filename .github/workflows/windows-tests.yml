@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: read
+  # For the test report check run.
+  checks: write
 
 jobs:
   test:
@@ -34,4 +36,29 @@ jobs:
         run: flutter pub get
 
       - name: Run tests
-        run: flutter test
+        id: tests
+        # The JSON file is for the report and the artifact below; the
+        # console output stays in the log.
+        run: flutter test --file-reporter=json:test-results/flutter.json
+
+      # A check run listing each test, with the failures annotated on the run
+      # page.
+      - name: Test report
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        uses: dorny/test-reporter@v2
+        with:
+          name: Flutter tests (Windows)
+          path: test-results/flutter.json
+          reporter: flutter-json
+
+      # Kept only when tests fail: the JSON results and the images of failed
+      # goldens, which Flutter writes to test/failures/.
+      - name: Upload test failure details
+        if: ${{ failure() && steps.tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-failures
+          path: |
+            test-results/
+            test/failures/
+          if-no-files-found: warn
