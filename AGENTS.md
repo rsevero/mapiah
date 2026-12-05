@@ -178,6 +178,18 @@ Full rules in coding-guidelines.md. Critical rules:
 
 **Doc-only changes** skip `flutter analyze` and `flutter test`, since neither reads them. A change is doc-only when every changed file is a Markdown file outside `assets/`: `AGENTS.md`, `CHANGELOG.md`, `coding-guidelines.md`, `docs/**`, and so on. The help pages and keyboard shortcut pages in `assets/help/` are not doc-only: the app bundles them and tests check their contents, so changes to them still run both.
 
+### Versioning
+
+Release tags are `vX.Y.Z` (`MAJOR.MINOR.PATCH`), the same number as `version:` in `pubspec.yaml` and the `CHANGELOG.md` heading. Mapiah follows semantic versioning, where "compatibility" means what users and their files rely on:
+* **MAJOR (X)**: breaks something users rely on. Examples: `.th2` or other files are written in a way older Therion versions or earlier Mapiah behavior can't read the same way, saved settings or data are not carried over, a workflow is removed or changed so much that users must relearn it, support for an operating system is dropped. Rare; may also mark a deliberate milestone, as 1.0.0 did. Resets MINOR and PATCH to 0.
+* **MINOR (Y)**: new things that break nothing. Examples: new tools, commands, panels or settings, newly supported Therion syntax, new symbols or visualization methods, new languages, visible behavior improvements. Resets PATCH to 0.
+* **PATCH (Z)**: fixes only. Examples: bug and crash fixes, translation fixes, build and packaging fixes, dependency and Flutter upgrades with no visible change. Users should be able to take a patch release without thinking about it.
+* Pre-releases add `-rcN`, e.g. `v1.1.0-rc1` before `v1.1.0`.
+
+The version is decided by the most significant change since the last release: one feature among many fixes makes it a MINOR release.
+
+**AI models must check the version**: at release time, when creating the `Highlights` section of the release in `CHANGELOG.md` (step 2 of the release steps in `packaging/README.md`), and also whenever you add a `CHANGELOG.md` entry or prepare or discuss a release, compare the unreleased version in `CHANGELOG.md` (and `pubspec.yaml` and the tag, when they are being set) with the changes since the last release, using the rules above. If the version is wrong for them (e.g. a PATCH bump for a release that adds a feature, or a MINOR bump for one that breaks compatibility), tell the user and suggest the right version. Don't change it without the user's agreement.
+
 ### Release Targets
 
 See release-targets.md — Linux (AppImage/Flatpak), macOS, Windows (no web/Flathub).
