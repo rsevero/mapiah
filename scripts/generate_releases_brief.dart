@@ -5,6 +5,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+/// Mapiah needs the releases back to the installed version to show how far
+/// behind it is; an older installation still learns of the new version.
+const int maxReleasesInSummary = 50;
+
 /// Generates `releases/releases_summary.json` and its asset copy from local
 /// git tags.
 ///
@@ -12,10 +16,15 @@ import 'dart:io';
 /// - Uses the tagger date for annotated tags, otherwise the commit date.
 /// - Counts commits between consecutive releases. For the oldest release
 ///   the count is the number of commits up to that tag.
+/// - Keeps only the [maxReleasesInSummary] newest releases, so the file Mapiah
+///   downloads at every start doesn't grow forever. Their commit counts are
+///   computed before the older releases are left out, so they stay right.
 
 Future<int> main(List<String> args) async {
   try {
-    final List<Release> releases = await _collectReleases();
+    final List<Release> releases = keepLatestReleases(
+      await _collectReleases(),
+    );
     final List<Map<String, dynamic>> out = <Map<String, dynamic>>[];
 
     for (final Release r in releases) {
@@ -55,6 +64,19 @@ Future<int> main(List<String> args) async {
     stderr.writeln(st);
     return 2;
   }
+}
+
+/// Returns the [maxReleases] newest of [releases], which must be sorted newest
+/// first.
+List<Release> keepLatestReleases(
+  List<Release> releases, {
+  int maxReleases = maxReleasesInSummary,
+}) {
+  if (releases.length <= maxReleases) {
+    return releases;
+  }
+
+  return releases.sublist(0, maxReleases);
 }
 
 class Release {

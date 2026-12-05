@@ -4,71 +4,6 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum MPReleasesSummaryFetchStatus { skipped, noAnswer, emptySummary, fetched }
-
-class MPReleasesSummaryFetch {
-  final MPReleasesSummaryFetchStatus status;
-  final List<dynamic>? summary;
-
-  const MPReleasesSummaryFetch({required this.status, this.summary});
-}
-
-/// Fetches the releases summary unless a successful check happened less than
-/// [mpSecondsCheckPauseBetweenNewVersionChecks] ago and it found few newer
-/// versions. Only a check that gets a usable summary starts a new pause, so a
-/// failed check doesn't prevent new attempts.
-Future<MPReleasesSummaryFetch> fetchReleasesSummaryRespectingCheckPause({
-  required SharedPreferencesWithCache prefs,
-  required DateTime now,
-  required bool ignoreCheckPause,
-  required Future<List<dynamic>?> Function() fetchReleasesSummary,
-}) async {
-  final int lastNewVersionCheckMS =
-      prefs.getInt(MPSettingID.Internal_LastNewVersionCheckMS.name) ?? 0;
-  final int lastCheckNumberOfNewerVersions =
-      prefs.getInt(MPSettingID.Internal_LastCheckNumberOfNewerVersions.name) ??
-      0;
-  final DateTime lastNewVersionCheck = DateTime.fromMillisecondsSinceEpoch(
-    lastNewVersionCheckMS,
-    isUtc: true,
-  );
-  final Duration timeSinceLastCheck = now.difference(lastNewVersionCheck);
-
-  if (!ignoreCheckPause &&
-      (timeSinceLastCheck.inSeconds <
-          mpSecondsCheckPauseBetweenNewVersionChecks) &&
-      (lastCheckNumberOfNewerVersions <=
-          mpMaxNumberOfNewerVersionsToRespectCheckPause)) {
-    return const MPReleasesSummaryFetch(
-      status: MPReleasesSummaryFetchStatus.skipped,
-    );
-  }
-
-  final List<dynamic>? summary = await fetchReleasesSummary();
-
-  if (summary == null) {
-    return const MPReleasesSummaryFetch(
-      status: MPReleasesSummaryFetchStatus.noAnswer,
-    );
-  }
-
-  if (summary.isEmpty) {
-    return const MPReleasesSummaryFetch(
-      status: MPReleasesSummaryFetchStatus.emptySummary,
-    );
-  }
-
-  await prefs.setInt(
-    MPSettingID.Internal_LastNewVersionCheckMS.name,
-    now.millisecondsSinceEpoch,
-  );
-
-  return MPReleasesSummaryFetch(
-    status: MPReleasesSummaryFetchStatus.fetched,
-    summary: summary,
-  );
-}
-
 class MPTaggedVersionInfo {
   final String tagName;
   final String commitSha;
@@ -106,6 +41,29 @@ class MPVersionCheckResult {
       (latestStableTagName != null) && (latestStableVersion != null);
 }
 
+/// Returns whether a newer version should be reported to the user now. A
+/// report is allowed when none happened in the last
+/// [mpSecondsPauseBetweenNewVersionReports], when there are more than
+/// [mpMaxNumberOfNewerVersionsToRespectReportPause] newer versions, or when
+/// [ignorePause] is set, and its time is then saved. Mapiah checks for new
+/// versions at every start: only the report is limited.
+Future<bool> claimNewVersionReport({
+  required SharedPreferencesWithCache prefs,
+  required DateTime now,
+  required int newerVersionCount,
+  required bool ignorePause,
+}) {
+  return _claimReport(
+    prefs: prefs,
+    settingID: MPSettingID.Internal_LastNewVersionReportMS,
+    now: now,
+    pauseInSeconds: mpSecondsPauseBetweenNewVersionReports,
+    ignorePause:
+        ignorePause ||
+        (newerVersionCount > mpMaxNumberOfNewerVersionsToRespectReportPause),
+  );
+}
+
 /// Returns whether a failed check for new versions should be reported to the
 /// user now. A report is allowed when none happened in the last
 /// [mpSecondsPauseBetweenUpdateCheckFailureReports], or when [ignorePause] is
@@ -115,25 +73,34 @@ Future<bool> claimUpdateCheckFailureReport({
   required SharedPreferencesWithCache prefs,
   required DateTime now,
   required bool ignorePause,
+}) {
+  return _claimReport(
+    prefs: prefs,
+    settingID: MPSettingID.Internal_LastUpdateCheckFailureReportMS,
+    now: now,
+    pauseInSeconds: mpSecondsPauseBetweenUpdateCheckFailureReports,
+    ignorePause: ignorePause,
+  );
+}
+
+Future<bool> _claimReport({
+  required SharedPreferencesWithCache prefs,
+  required MPSettingID settingID,
+  required DateTime now,
+  required int pauseInSeconds,
+  required bool ignorePause,
 }) async {
-  final int lastReportMS =
-      prefs.getInt(MPSettingID.Internal_LastUpdateCheckFailureReportMS.name) ??
-      0;
+  final int lastReportMS = prefs.getInt(settingID.name) ?? 0;
   final DateTime lastReport = DateTime.fromMillisecondsSinceEpoch(
     lastReportMS,
     isUtc: true,
   );
 
-  if (!ignorePause &&
-      (now.difference(lastReport).inSeconds <
-          mpSecondsPauseBetweenUpdateCheckFailureReports)) {
+  if (!ignorePause && (now.difference(lastReport).inSeconds < pauseInSeconds)) {
     return false;
   }
 
-  await prefs.setInt(
-    MPSettingID.Internal_LastUpdateCheckFailureReportMS.name,
-    now.millisecondsSinceEpoch,
-  );
+  await prefs.setInt(settingID.name, now.millisecondsSinceEpoch);
 
   return true;
 }

@@ -350,6 +350,23 @@ void main() {
   });
 
   group('MPSettingsController — legacy Therion setting names', () {
+    test('reads the legacy last-check key as the last new-version report', () async {
+      final Map<String, Object> initialValues = <String, Object>{
+        'Internal_LastNewVersionCheckMS': 1764928800000,
+      };
+
+      SharedPreferences.setMockInitialValues(initialValues);
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData(initialValues);
+
+      final MPSettingsController ctrl = await freshController();
+
+      expect(
+        ctrl.prefs.getInt(MPSettingID.Internal_LastNewVersionReportMS.name),
+        1764928800000,
+      );
+    });
+
     test('reads legacy executable-path key into renamed setting', () async {
       final Map<String, Object> initialValues = <String, Object>{
         'Main_TherionExecutablePath': '/legacy/therion',

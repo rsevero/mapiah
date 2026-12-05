@@ -338,28 +338,21 @@ class MPDialogAux {
           mpLocator.mpSettingsController.prefs;
       final bool isDebugVersionOverrideActive =
           mpDebugNewVersionInterfaceCurrentVersion.isNotEmpty;
-      final MPReleasesSummaryFetch fetch =
-          await fetchReleasesSummaryRespectingCheckPause(
-            prefs: prefs,
-            now: DateTime.now().toUtc(),
-            ignoreCheckPause: isDebugVersionOverrideActive,
-            fetchReleasesSummary: _fetchReleasesSummaryFromWeb,
-          );
+      // Checked at every start: the releases summary is small (under 1 KB
+      // gzipped). Only the reports to the user are limited, by
+      // claimNewVersionReport() and claimUpdateCheckFailureReport().
+      final List<dynamic>? tags = await _fetchReleasesSummaryFromWeb();
 
-      switch (fetch.status) {
-        case MPReleasesSummaryFetchStatus.skipped:
-          return;
-        case MPReleasesSummaryFetchStatus.noAnswer:
-          _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.noAnswer);
-          return;
-        case MPReleasesSummaryFetchStatus.emptySummary:
-          _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.parsing);
-          return;
-        case MPReleasesSummaryFetchStatus.fetched:
-          break;
+      if (tags == null) {
+        _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.noAnswer);
+        return;
       }
 
-      final List<dynamic> tags = fetch.summary!;
+      if (tags.isEmpty) {
+        _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.parsing);
+        return;
+      }
+
       final PackageInfo info = await PackageInfo.fromPlatform();
       final String currentVersion = isDebugVersionOverrideActive
           ? mpDebugNewVersionInterfaceCurrentVersion
@@ -377,12 +370,19 @@ class MPDialogAux {
 
       final int newerVersionCount = versionCheckResult.newerVersionCount;
 
-      prefs.setInt(
-        MPSettingID.Internal_LastCheckNumberOfNewerVersions.name,
-        newerVersionCount,
-      );
-
       if (!mpDebugAlwaysShowVersions && !versionCheckResult.hasNewerVersion) {
+        return;
+      }
+
+      if (_isUpdateDialogOpen ||
+          (mpLocator.mpNavigatorKey.currentContext == null) ||
+          !await claimNewVersionReport(
+            prefs: prefs,
+            now: DateTime.now().toUtc(),
+            newerVersionCount: newerVersionCount,
+            ignorePause:
+                isDebugVersionOverrideActive || mpDebugAlwaysShowVersions,
+          )) {
         return;
       }
 

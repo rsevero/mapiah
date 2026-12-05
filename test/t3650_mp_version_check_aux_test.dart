@@ -63,122 +63,66 @@ void main() {
     });
   });
 
-  group('fetchReleasesSummaryRespectingCheckPause', () {
+  group('claimNewVersionReport', () {
     late SharedPreferencesWithCache prefs;
-    final DateTime firstAttempt = DateTime.utc(2026, 12, 5, 10);
-    final DateTime oneHourLater = firstAttempt.add(const Duration(hours: 1));
-    final List<dynamic> summary = <dynamic>[
-      <String, dynamic>{'name': 'v0.2.42'},
-    ];
+    final DateTime firstReport = DateTime.utc(2026, 12, 5, 10);
+    final DateTime oneHourLater = firstReport.add(const Duration(hours: 1));
 
     setUp(() async {
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.empty();
       prefs = await SharedPreferencesWithCache.create(
         cacheOptions: SharedPreferencesWithCacheOptions(
-          allowList: <String>{
-            MPSettingID.Internal_LastNewVersionCheckMS.name,
-            MPSettingID.Internal_LastCheckNumberOfNewerVersions.name,
-            MPSettingID.Internal_LastUpdateCheckFailureReportMS.name,
-          },
+          allowList: <String>{MPSettingID.Internal_LastNewVersionReportMS.name},
         ),
       );
     });
 
-    Future<MPReleasesSummaryFetch> attempt({
-      required DateTime now,
-      required List<dynamic>? answer,
-      required List<int> fetchCalls,
+    Future<bool> claim(
+      DateTime now, {
+      int newerVersionCount = 1,
+      bool ignorePause = false,
     }) {
-      return fetchReleasesSummaryRespectingCheckPause(
+      return claimNewVersionReport(
         prefs: prefs,
         now: now,
-        ignoreCheckPause: false,
-        fetchReleasesSummary: () async {
-          fetchCalls.add(1);
-          return answer;
-        },
+        newerVersionCount: newerVersionCount,
+        ignorePause: ignorePause,
       );
     }
 
-    test('a check without answer does not pause the next check', () async {
-      final List<int> fetchCalls = <int>[];
-
-      final MPReleasesSummaryFetch failed = await attempt(
-        now: firstAttempt,
-        answer: null,
-        fetchCalls: fetchCalls,
+    test('reports a new version at most once every 24 hours', () async {
+      final bool first = await claim(firstReport);
+      final bool hourLater = await claim(oneHourLater);
+      final bool almostADayLater = await claim(
+        firstReport.add(const Duration(hours: 23, minutes: 59)),
       );
-      final MPReleasesSummaryFetch retried = await attempt(
-        now: oneHourLater,
-        answer: summary,
-        fetchCalls: fetchCalls,
+      final bool aDayLater = await claim(
+        firstReport.add(const Duration(hours: 24)),
       );
 
-      expect(failed.status, MPReleasesSummaryFetchStatus.noAnswer);
-      expect(retried.status, MPReleasesSummaryFetchStatus.fetched);
-      expect(retried.summary, summary);
-      expect(fetchCalls.length, 2);
+      expect(first, isTrue);
+      expect(hourLater, isFalse);
+      expect(almostADayLater, isFalse);
+      expect(aDayLater, isTrue);
     });
 
-    test(
-      'a check with an empty summary does not pause the next check',
-      () async {
-        final List<int> fetchCalls = <int>[];
+    test('three newer versions still respect the pause', () async {
+      await claim(firstReport);
 
-        final MPReleasesSummaryFetch failed = await attempt(
-          now: firstAttempt,
-          answer: <dynamic>[],
-          fetchCalls: fetchCalls,
-        );
-        final MPReleasesSummaryFetch retried = await attempt(
-          now: oneHourLater,
-          answer: summary,
-          fetchCalls: fetchCalls,
-        );
-
-        expect(failed.status, MPReleasesSummaryFetchStatus.emptySummary);
-        expect(retried.status, MPReleasesSummaryFetchStatus.fetched);
-        expect(fetchCalls.length, 2);
-      },
-    );
-
-    test('a successful check pauses checks for 24 hours', () async {
-      final List<int> fetchCalls = <int>[];
-
-      await attempt(now: firstAttempt, answer: summary, fetchCalls: fetchCalls);
-      final MPReleasesSummaryFetch paused = await attempt(
-        now: oneHourLater,
-        answer: summary,
-        fetchCalls: fetchCalls,
-      );
-      final MPReleasesSummaryFetch afterPause = await attempt(
-        now: firstAttempt.add(const Duration(hours: 25)),
-        answer: summary,
-        fetchCalls: fetchCalls,
-      );
-
-      expect(paused.status, MPReleasesSummaryFetchStatus.skipped);
-      expect(afterPause.status, MPReleasesSummaryFetchStatus.fetched);
-      expect(fetchCalls.length, 2);
+      expect(await claim(oneHourLater, newerVersionCount: 3), isFalse);
     });
 
-    test('many newer versions ignore the pause', () async {
-      final List<int> fetchCalls = <int>[];
+    test('more than three newer versions are reported every time', () async {
+      await claim(firstReport);
 
-      await attempt(now: firstAttempt, answer: summary, fetchCalls: fetchCalls);
-      await prefs.setInt(
-        MPSettingID.Internal_LastCheckNumberOfNewerVersions.name,
-        4,
-      );
-      final MPReleasesSummaryFetch next = await attempt(
-        now: oneHourLater,
-        answer: summary,
-        fetchCalls: fetchCalls,
-      );
+      expect(await claim(oneHourLater, newerVersionCount: 4), isTrue);
+    });
 
-      expect(next.status, MPReleasesSummaryFetchStatus.fetched);
-      expect(fetchCalls.length, 2);
+    test('ignoring the pause always reports', () async {
+      await claim(firstReport);
+
+      expect(await claim(oneHourLater, ignorePause: true), isTrue);
     });
   });
 

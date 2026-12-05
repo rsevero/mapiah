@@ -144,6 +144,9 @@ abstract class MPSettingsControllerBase with Store {
 
   static const Map<MPSettingID, List<String>>
   _legacyStorageKeys = <MPSettingID, List<String>>{
+    MPSettingID.Internal_LastNewVersionReportMS: <String>[
+      'Internal_LastNewVersionCheckMS',
+    ],
     MPSettingID.Therion_ExecutablePath: <String>['Main_TherionExecutablePath'],
     MPSettingID.Therion_RunParameters: <String>['Main_TherionRunParameters'],
   };
