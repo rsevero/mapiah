@@ -45,6 +45,7 @@ import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_water_flow_permanent_line_decorator.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
+
 import 'th_test_aux.dart';
 
 void main() {
@@ -89,71 +90,61 @@ void main() {
       );
     });
 
-    test(
-      'handrail resolves to handrailSKBB, drawn via the scale-aware '
-      'dispatch instead of the plain draw-method map',
-      () {
+    test('handrail resolves to handrailSKBB, drawn via the scale-aware '
+        'dispatch instead of the plain draw-method map', () {
+      expect(
+        therionSKBBPointSymbols[THPointType.handrail],
+        MPTherionPointSymbol.handrailSKBB,
+      );
+      expect(
+        getTherionPointDrawMethod(MPTherionPointSymbol.handrailSKBB),
+        isNull,
+      );
+      expect(
+        getTherionScaleAwarePointDrawMethod(MPTherionPointSymbol.handrailSKBB),
+        isNotNull,
+      );
+
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      final Canvas canvas = Canvas(recorder);
+
+      getTherionScaleAwarePointDrawMethod(MPTherionPointSymbol.handrailSKBB)!(
+        canvas,
+        const Offset(0, 0),
+        30,
+        24.6,
+        mpTherionSymbolPaints[MPTherionPointSymbol.handrailSKBB]!,
+      );
+      recorder.endRecording().dispose();
+    });
+
+    test('station/station:temporary/station:painted resolve to the same '
+        'plain-circle symbol under SKBB (mapsymbol overrides '
+        'p_station_temporary to p_station_painted_SKBB), while '
+        'station:fixed/station:natural fall back', () {
+      for (final String subtype in ['undefined', 'temporary', 'painted']) {
         expect(
-          therionSKBBPointSymbols[THPointType.handrail],
-          MPTherionPointSymbol.handrailSKBB,
-        );
-        expect(
-          getTherionPointDrawMethod(MPTherionPointSymbol.handrailSKBB),
-          isNull,
-        );
-        expect(
-          getTherionScaleAwarePointDrawMethod(
-            MPTherionPointSymbol.handrailSKBB,
+          getTherionPointSymbol(
+            set: MPTherionSymbolSet.skbb,
+            pointType: THPointType.station,
+            subtype: subtype,
           ),
-          isNotNull,
+          MPTherionPointSymbol.stationPaintedSKBB,
+          reason: 'station:$subtype should resolve to the SKBB circle',
         );
+      }
 
-        final ui.PictureRecorder recorder = ui.PictureRecorder();
-        final Canvas canvas = Canvas(recorder);
-
-        getTherionScaleAwarePointDrawMethod(
-          MPTherionPointSymbol.handrailSKBB,
-        )!(
-          canvas,
-          const Offset(0, 0),
-          30,
-          24.6,
-          mpTherionSymbolPaints[MPTherionPointSymbol.handrailSKBB]!,
+      for (final String subtype in ['fixed', 'natural']) {
+        expect(
+          getTherionSKBBPointSymbol(
+            pointType: THPointType.station,
+            subtype: subtype,
+          ),
+          isNull,
+          reason: 'station:$subtype has no SKBB-specific override',
         );
-        recorder.endRecording().dispose();
-      },
-    );
-
-    test(
-      'station/station:temporary/station:painted resolve to the same '
-      'plain-circle symbol under SKBB (mapsymbol overrides '
-      'p_station_temporary to p_station_painted_SKBB), while '
-      'station:fixed/station:natural fall back',
-      () {
-        for (final String subtype in ['undefined', 'temporary', 'painted']) {
-          expect(
-            getTherionPointSymbol(
-              set: MPTherionSymbolSet.skbb,
-              pointType: THPointType.station,
-              subtype: subtype,
-            ),
-            MPTherionPointSymbol.stationPaintedSKBB,
-            reason: 'station:$subtype should resolve to the SKBB circle',
-          );
-        }
-
-        for (final String subtype in ['fixed', 'natural']) {
-          expect(
-            getTherionSKBBPointSymbol(
-              pointType: THPointType.station,
-              subtype: subtype,
-            ),
-            isNull,
-            reason: 'station:$subtype has no SKBB-specific override',
-          );
-        }
-      },
-    );
+      }
+    });
 
     test('every SKBB point symbol has a draw method and a paint entry', () {
       final ui.PictureRecorder recorder = ui.PictureRecorder();
@@ -181,58 +172,52 @@ void main() {
       recorder.endRecording().dispose();
     });
 
-    test(
-      'chimney gets its own SKBB decorator (a distinct macro from UIS) '
-      'while contour reuses the UIS decorator under SKBB',
-      () {
-        final chimney = getTherionLineDefinition(
-          set: MPTherionSymbolSet.skbb,
-          lineType: THLineType.chimney,
-        );
-        final contour = getTherionLineDefinition(
-          set: MPTherionSymbolSet.skbb,
-          lineType: THLineType.contour,
-        );
+    test('chimney gets its own SKBB decorator (a distinct macro from UIS) '
+        'while contour reuses the UIS decorator under SKBB', () {
+      final chimney = getTherionLineDefinition(
+        set: MPTherionSymbolSet.skbb,
+        lineType: THLineType.chimney,
+      );
+      final contour = getTherionLineDefinition(
+        set: MPTherionSymbolSet.skbb,
+        lineType: THLineType.contour,
+      );
 
-        expect(chimney?.decorator, isA<MPChimneySKBBLineDecorator>());
-        expect(contour?.decorator, isA<MPContourLineDecorator>());
-      },
-    );
+      expect(chimney?.decorator, isA<MPChimneySKBBLineDecorator>());
+      expect(contour?.decorator, isA<MPContourLineDecorator>());
+    });
 
-    test(
-      'ceilingStep/ceilingMeander/floorMeander/overhang get SKBB-specific '
-      'decorators',
-      () {
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.ceilingStep,
-          )?.decorator,
-          isA<MPCeilingStepSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.ceilingMeander,
-          )?.decorator,
-          isA<MPCeilingMeanderSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.floorMeander,
-          )?.decorator,
-          isA<MPFloorMeanderSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.overhang,
-          )?.decorator,
-          isA<MPOverhangSKBBLineDecorator>(),
-        );
-      },
-    );
+    test('ceilingStep/ceilingMeander/floorMeander/overhang get SKBB-specific '
+        'decorators', () {
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.ceilingStep,
+        )?.decorator,
+        isA<MPCeilingStepSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.ceilingMeander,
+        )?.decorator,
+        isA<MPCeilingMeanderSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.floorMeander,
+        )?.decorator,
+        isA<MPFloorMeanderSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.overhang,
+        )?.decorator,
+        isA<MPOverhangSKBBLineDecorator>(),
+      );
+    });
 
     test('slope gets the SKBB-specific decorator (l_slope_SKBB)', () {
       final definition = getTherionLineDefinition(
@@ -271,187 +256,171 @@ void main() {
       );
     });
 
-    test(
-      'survey -subtype cave/no-subtype and -subtype surface get their '
-      'SKBB decorators',
-      () {
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.survey,
-          )?.decorator,
-          isA<MPSurveyCaveSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.survey,
-            subtype: 'cave',
-          )?.decorator,
-          isA<MPSurveyCaveSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.survey,
-            subtype: 'surface',
-          )?.decorator,
-          isA<MPSurveySurfaceSKBBLineDecorator>(),
-        );
-      },
-    );
+    test('survey -subtype cave/no-subtype and -subtype surface get their '
+        'SKBB decorators', () {
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.survey,
+        )?.decorator,
+        isA<MPSurveyCaveSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.survey,
+          subtype: 'cave',
+        )?.decorator,
+        isA<MPSurveyCaveSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.survey,
+          subtype: 'surface',
+        )?.decorator,
+        isA<MPSurveySurfaceSKBBLineDecorator>(),
+      );
+    });
 
-    test(
-      'survey cave (SKBB) leaves a bare gap in the middle of long '
-      'segments and draws short segments whole',
-      () {
-        const MPSurveyCaveSKBBLineDecorator decorator =
-            MPSurveyCaveSKBBLineDecorator();
-        const MPSymbolUnit unit = MPSymbolUnit(
-          canvasScale: 1,
-          devicePixelRatio: 1,
-          scrapLengthUnitsPerPoint: 1,
-          scrapLengthUnitType: THLengthUnitType.meter,
-        );
-        final Path longSegmentPath = decorator.buildBasePath(
-          path: Path(),
-          vertices: const <Offset>[Offset(0, 0), Offset(1000, 0)],
-          symbolUnit: unit,
-        );
-        final List<ui.PathMetric> longSegmentMetrics = longSegmentPath
-            .computeMetrics()
-            .toList();
+    test('survey cave (SKBB) leaves a bare gap in the middle of long '
+        'segments and draws short segments whole', () {
+      const MPSurveyCaveSKBBLineDecorator decorator =
+          MPSurveyCaveSKBBLineDecorator();
+      const MPSymbolUnit unit = MPSymbolUnit(
+        canvasScale: 1,
+        devicePixelRatio: 1,
+        scrapLengthUnitsPerPoint: 1,
+        scrapLengthUnitType: THLengthUnitType.meter,
+      );
+      final Path longSegmentPath = decorator.buildBasePath(
+        path: Path(),
+        vertices: const <Offset>[Offset(0, 0), Offset(1000, 0)],
+        symbolUnit: unit,
+      );
+      final List<ui.PathMetric> longSegmentMetrics = longSegmentPath
+          .computeMetrics()
+          .toList();
 
-        expect(longSegmentMetrics.length, 2);
+      expect(longSegmentMetrics.length, 2);
 
-        final Path shortSegmentPath = decorator.buildBasePath(
-          path: Path(),
-          vertices: const <Offset>[Offset(0, 0), Offset(10, 0)],
-          symbolUnit: unit,
-        );
-        final List<ui.PathMetric> shortSegmentMetrics = shortSegmentPath
-            .computeMetrics()
-            .toList();
+      final Path shortSegmentPath = decorator.buildBasePath(
+        path: Path(),
+        vertices: const <Offset>[Offset(0, 0), Offset(10, 0)],
+        symbolUnit: unit,
+      );
+      final List<ui.PathMetric> shortSegmentMetrics = shortSegmentPath
+          .computeMetrics()
+          .toList();
 
-        expect(shortSegmentMetrics.length, 1);
-        expect(shortSegmentMetrics.single.length, closeTo(10, 0.001));
-      },
-    );
+      expect(shortSegmentMetrics.length, 1);
+      expect(shortSegmentMetrics.single.length, closeTo(10, 0.001));
+    });
 
-    test(
-      'waterFlow -subtype conjectural/intermittent get their SKBB '
-      'decorators, permanent/no-subtype keep the shared UIS decorator',
-      () {
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.waterFlow,
-            subtype: 'conjectural',
-          )?.decorator,
-          isA<MPWaterFlowConjecturalSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.waterFlow,
-            subtype: 'intermittent',
-          )?.decorator,
-          isA<MPWaterFlowIntermittentSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.waterFlow,
-          )?.decorator,
-          isA<MPWaterFlowPermanentLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.waterFlow,
-            subtype: 'permanent',
-          )?.decorator,
-          isA<MPWaterFlowPermanentLineDecorator>(),
-        );
-      },
-    );
+    test('waterFlow -subtype conjectural/intermittent get their SKBB '
+        'decorators, permanent/no-subtype keep the shared UIS decorator', () {
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.waterFlow,
+          subtype: 'conjectural',
+        )?.decorator,
+        isA<MPWaterFlowConjecturalSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.waterFlow,
+          subtype: 'intermittent',
+        )?.decorator,
+        isA<MPWaterFlowIntermittentSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.waterFlow,
+        )?.decorator,
+        isA<MPWaterFlowPermanentLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.waterFlow,
+          subtype: 'permanent',
+        )?.decorator,
+        isA<MPWaterFlowPermanentLineDecorator>(),
+      );
+    });
 
-    test(
-      'wall -subtype sand/pebbles/clay/debris/blocks/ice/unsurveyed get '
-      'their SKBB decorators, other wall subtypes fall back to the '
-      'placeholder (no decorator)',
-      () {
-        const Map<String, Type> expectedDecorators = {
-          'sand': MPWallSandSKBBLineDecorator,
-          'pebbles': MPWallPebblesSKBBLineDecorator,
-          'clay': MPWallClaySKBBLineDecorator,
-          'debris': MPWallDebrisSKBBLineDecorator,
-          'blocks': MPWallBlocksSKBBLineDecorator,
-          'ice': MPWallIceSKBBLineDecorator,
-          'unsurveyed': MPWallUnsurveyedSKBBLineDecorator,
-        };
+    test('wall -subtype sand/pebbles/clay/debris/blocks/ice/unsurveyed get '
+        'their SKBB decorators, other wall subtypes fall back to the '
+        'placeholder (no decorator)', () {
+      const Map<String, Type> expectedDecorators = {
+        'sand': MPWallSandSKBBLineDecorator,
+        'pebbles': MPWallPebblesSKBBLineDecorator,
+        'clay': MPWallClaySKBBLineDecorator,
+        'debris': MPWallDebrisSKBBLineDecorator,
+        'blocks': MPWallBlocksSKBBLineDecorator,
+        'ice': MPWallIceSKBBLineDecorator,
+        'unsurveyed': MPWallUnsurveyedSKBBLineDecorator,
+      };
 
-        for (final MapEntry<String, Type> entry
-            in expectedDecorators.entries) {
-          expect(
-            getTherionLineDefinition(
-              set: MPTherionSymbolSet.skbb,
-              lineType: THLineType.wall,
-              subtype: entry.key,
-            )?.decorator.runtimeType,
-            entry.value,
-            reason: 'wall -subtype ${entry.key}',
-          );
-        }
-
+      for (final MapEntry<String, Type> entry in expectedDecorators.entries) {
         expect(
           getTherionLineDefinition(
             set: MPTherionSymbolSet.skbb,
             lineType: THLineType.wall,
-            subtype: 'bedrock',
-          ),
-          isNull,
+            subtype: entry.key,
+          )?.decorator.runtimeType,
+          entry.value,
+          reason: 'wall -subtype ${entry.key}',
         );
-      },
-    );
+      }
 
-    test(
-      'arrow and border -subtype temporary/presumed get their SKBB '
-      'decorators, while border -subtype visible still falls back',
-      () {
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.arrow,
-          )?.decorator,
-          isA<MPArrowSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.border,
-            subtype: 'temporary',
-          )?.decorator,
-          isA<MPBorderTemporarySKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.border,
-            subtype: 'presumed',
-          )?.decorator,
-          isA<MPBorderPresumedSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.skbb,
-            lineType: THLineType.border,
-            subtype: 'visible',
-          ),
-          isNull,
-        );
-      },
-    );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.wall,
+          subtype: 'bedrock',
+        ),
+        isNull,
+      );
+    });
+
+    test('arrow and border -subtype temporary/presumed get their SKBB '
+        'decorators, while border -subtype visible still falls back', () {
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.arrow,
+        )?.decorator,
+        isA<MPArrowSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.border,
+          subtype: 'temporary',
+        )?.decorator,
+        isA<MPBorderTemporarySKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.border,
+          subtype: 'presumed',
+        )?.decorator,
+        isA<MPBorderPresumedSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.skbb,
+          lineType: THLineType.border,
+          subtype: 'visible',
+        ),
+        isNull,
+      );
+    });
 
     test(
       'MPCommandOptionAux.getArrowHead reads line -head and defaults to end',
@@ -459,16 +428,14 @@ void main() {
         final TH2FileParser parser = TH2FileParser();
 
         final (headFile, headParsed, _) = await parser.parse(
-          THTestAux.testPath(
-            'th_file_parser-03030-line_with_head_option.th2',
-          ),
+          THTestAux.testPath('th_file_parser-03030-line_with_head_option.th2'),
         );
 
         expect(headParsed, isTrue);
 
-        final headLine = headFile
-            .getLines()
-            .singleWhere((line) => line.lineType == THLineType.arrow);
+        final headLine = headFile.getLines().singleWhere(
+          (line) => line.lineType == THLineType.arrow,
+        );
 
         expect(
           MPCommandOptionAux.getArrowHead(headLine),
@@ -483,9 +450,9 @@ void main() {
 
         expect(defaultParsed, isTrue);
 
-        final defaultLine = defaultFile
-            .getLines()
-            .singleWhere((line) => line.lineType == THLineType.arrow);
+        final defaultLine = defaultFile.getLines().singleWhere(
+          (line) => line.lineType == THLineType.arrow,
+        );
 
         expect(
           MPCommandOptionAux.getArrowHead(defaultLine),
@@ -516,18 +483,12 @@ void main() {
           recorder.endRecording().dispose();
         }
 
-        expect(
-          const MPBorderTemporarySKBBLineDecorator().dashScaleFactor,
-          1.0,
-        );
+        expect(const MPBorderTemporarySKBBLineDecorator().dashScaleFactor, 1.0);
         expect(
           const MPBorderTemporarySKBBLineDecorator().dashGapScaleFactor,
           1.0,
         );
-        expect(
-          const MPBorderPresumedSKBBLineDecorator().dashScaleFactor,
-          0.25,
-        );
+        expect(const MPBorderPresumedSKBBLineDecorator().dashScaleFactor, 0.25);
         expect(
           const MPBorderPresumedSKBBLineDecorator().dashGapScaleFactor,
           3.0,
@@ -587,73 +548,62 @@ void main() {
       }
     });
 
-    test(
-      'MPLineSlopeSKBBLineDecorator only strokes the path when showBorder '
-      'is set',
-      () {
-        final List<THLinePainterLineSegment> lineSegments = [
-          THLinePainterStraightLineSegment(x: 0, y: 0, lSize: 20),
-          THLinePainterStraightLineSegment(x: 60, y: 0),
-          THLinePainterStraightLineSegment(x: 120, y: 40),
-          THLinePainterStraightLineSegment(x: 180, y: 40),
-        ];
+    test('MPLineSlopeSKBBLineDecorator only strokes the path when showBorder '
+        'is set', () {
+      final List<THLinePainterLineSegment> lineSegments = [
+        THLinePainterStraightLineSegment(x: 0, y: 0, lSize: 20),
+        THLinePainterStraightLineSegment(x: 60, y: 0),
+        THLinePainterStraightLineSegment(x: 120, y: 40),
+        THLinePainterStraightLineSegment(x: 180, y: 40),
+      ];
 
-        for (final bool showBorder in [false, true]) {
-          final ui.PictureRecorder recorder = ui.PictureRecorder();
-          final Canvas canvas = Canvas(recorder);
+      for (final bool showBorder in [false, true]) {
+        final ui.PictureRecorder recorder = ui.PictureRecorder();
+        final Canvas canvas = Canvas(recorder);
 
-          const MPLineSlopeSKBBLineDecorator().decorate(
-            canvas: canvas,
-            path: diagonalTestPath(),
-            color: Paint(),
-            symbolUnit: symbolUnit,
-            isReversed: false,
-            lineSegments: lineSegments,
-            showBorder: showBorder,
-          );
-          recorder.endRecording().dispose();
-        }
-      },
-    );
+        const MPLineSlopeSKBBLineDecorator().decorate(
+          canvas: canvas,
+          path: diagonalTestPath(),
+          color: Paint(),
+          symbolUnit: symbolUnit,
+          isReversed: false,
+          lineSegments: lineSegments,
+          showBorder: showBorder,
+        );
+        recorder.endRecording().dispose();
+      }
+    });
 
-    test(
-      'MPLineSlopeSKBBLineDecorator draws its ticks without crashing, '
-      'both with and without an explicit l-size/orientation',
-      () {
-        final List<THLinePainterLineSegment> lineSegmentsWithLSize = [
-          THLinePainterStraightLineSegment(x: 0, y: 0, lSize: 20),
-          THLinePainterStraightLineSegment(x: 60, y: 0),
-          THLinePainterStraightLineSegment(
-            x: 120,
-            y: 40,
-            orientation: 45,
-          ),
-          THLinePainterStraightLineSegment(x: 180, y: 40),
-        ];
+    test('MPLineSlopeSKBBLineDecorator draws its ticks without crashing, '
+        'both with and without an explicit l-size/orientation', () {
+      final List<THLinePainterLineSegment> lineSegmentsWithLSize = [
+        THLinePainterStraightLineSegment(x: 0, y: 0, lSize: 20),
+        THLinePainterStraightLineSegment(x: 60, y: 0),
+        THLinePainterStraightLineSegment(x: 120, y: 40, orientation: 45),
+        THLinePainterStraightLineSegment(x: 180, y: 40),
+      ];
 
-        for (final List<THLinePainterLineSegment> lineSegments in [
-          lineSegmentsWithLSize,
-          [
-            for (final THLinePainterLineSegment segment
-                in lineSegmentsWithLSize)
-              THLinePainterStraightLineSegment(x: segment.x, y: segment.y),
-          ],
-        ]) {
-          final ui.PictureRecorder recorder = ui.PictureRecorder();
-          final Canvas canvas = Canvas(recorder);
+      for (final List<THLinePainterLineSegment> lineSegments in [
+        lineSegmentsWithLSize,
+        [
+          for (final THLinePainterLineSegment segment in lineSegmentsWithLSize)
+            THLinePainterStraightLineSegment(x: segment.x, y: segment.y),
+        ],
+      ]) {
+        final ui.PictureRecorder recorder = ui.PictureRecorder();
+        final Canvas canvas = Canvas(recorder);
 
-          const MPLineSlopeSKBBLineDecorator().decorate(
-            canvas: canvas,
-            path: diagonalTestPath(),
-            color: Paint(),
-            symbolUnit: symbolUnit,
-            isReversed: false,
-            lineSegments: lineSegments,
-          );
-          recorder.endRecording().dispose();
-        }
-      },
-    );
+        const MPLineSlopeSKBBLineDecorator().decorate(
+          canvas: canvas,
+          path: diagonalTestPath(),
+          color: Paint(),
+          symbolUnit: symbolUnit,
+          isReversed: false,
+          lineSegments: lineSegments,
+        );
+        recorder.endRecording().dispose();
+      }
+    });
 
     test('every SKBB area pattern tile resolves and builds without '
         'crashing', () {

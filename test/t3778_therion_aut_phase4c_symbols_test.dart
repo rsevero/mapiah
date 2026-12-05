@@ -72,44 +72,41 @@ void main() {
       }
     });
 
-    test(
-      'station/station:temporary resolve to the AUT circle, '
-      'station:painted/fixed to the ASF centre-dotted triangle '
-      '(both let-aliased to p_station_fixed_ASF), while station:natural '
-      'falls through',
-      () {
-        for (final String subtype in [mpNoSubtypeID, 'temporary']) {
-          expect(
-            getTherionAUTPointSymbol(
-              pointType: THPointType.station,
-              subtype: subtype,
-            ),
-            MPTherionPointSymbol.stationTemporaryAUT,
-            reason: 'station:$subtype should resolve to the AUT circle',
-          );
-        }
-
-        for (final String subtype in ['painted', 'fixed']) {
-          expect(
-            getTherionAUTPointSymbol(
-              pointType: THPointType.station,
-              subtype: subtype,
-            ),
-            MPTherionPointSymbol.stationFixedASF,
-            reason: 'station:$subtype should resolve to p_station_fixed_ASF',
-          );
-        }
-
+    test('station/station:temporary resolve to the AUT circle, '
+        'station:painted/fixed to the ASF centre-dotted triangle '
+        '(both let-aliased to p_station_fixed_ASF), while station:natural '
+        'falls through', () {
+      for (final String subtype in [mpNoSubtypeID, 'temporary']) {
         expect(
           getTherionAUTPointSymbol(
             pointType: THPointType.station,
-            subtype: 'natural',
+            subtype: subtype,
           ),
-          isNull,
-          reason: 'station:natural has no AUT-specific override',
+          MPTherionPointSymbol.stationTemporaryAUT,
+          reason: 'station:$subtype should resolve to the AUT circle',
         );
-      },
-    );
+      }
+
+      for (final String subtype in ['painted', 'fixed']) {
+        expect(
+          getTherionAUTPointSymbol(
+            pointType: THPointType.station,
+            subtype: subtype,
+          ),
+          MPTherionPointSymbol.stationFixedASF,
+          reason: 'station:$subtype should resolve to p_station_fixed_ASF',
+        );
+      }
+
+      expect(
+        getTherionAUTPointSymbol(
+          pointType: THPointType.station,
+          subtype: 'natural',
+        ),
+        isNull,
+        reason: 'station:natural has no AUT-specific override',
+      );
+    });
 
     test('every AUT point symbol has a draw method and a paint entry', () {
       final ui.PictureRecorder recorder = ui.PictureRecorder();
@@ -130,138 +127,131 @@ void main() {
       recorder.endRecording().dispose();
     });
 
-    test(
-      'pit and overhang share the same AUT decorator (l_overhang_AUT is '
-      'let-aliased to l_pit_AUT)',
-      () {
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.aut,
-            lineType: THLineType.pit,
-          )?.decorator,
-          isA<MPPitAUTLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.aut,
-            lineType: THLineType.overhang,
-          )?.decorator,
-          isA<MPPitAUTLineDecorator>(),
-        );
-      },
-    );
+    test('pit and overhang share the same AUT decorator (l_overhang_AUT is '
+        'let-aliased to l_pit_AUT)', () {
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.aut,
+          lineType: THLineType.pit,
+        )?.decorator,
+        isA<MPPitAUTLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          set: MPTherionSymbolSet.aut,
+          lineType: THLineType.overhang,
+        )?.decorator,
+        isA<MPPitAUTLineDecorator>(),
+      );
+    });
 
-    test(
-      'floorStep/contour/ceilingStep/ceilingMeander reuse the already-'
-      'ported UIS/SKBB decorators under AUT (uAUT.mp let-aliases them)',
-      () {
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.aut,
-            lineType: THLineType.floorStep,
-          )?.decorator,
-          isA<MPPitFloorStepLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.aut,
-            lineType: THLineType.contour,
-          )?.decorator,
-          isA<MPContourLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.aut,
-            lineType: THLineType.ceilingStep,
-          )?.decorator,
-          isA<MPCeilingStepLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            set: MPTherionSymbolSet.aut,
-            lineType: THLineType.ceilingMeander,
-          )?.decorator,
-          isA<MPCeilingMeanderLineDecorator>(),
-        );
-      },
-    );
-
-    test('flowstone (standalone) and survey -subtype cave get AUT decorators', () {
+    test('floorStep/contour/ceilingStep/ceilingMeander reuse the already-'
+        'ported UIS/SKBB decorators under AUT (uAUT.mp let-aliases them)', () {
       expect(
         getTherionLineDefinition(
           set: MPTherionSymbolSet.aut,
-          lineType: THLineType.flowstone,
+          lineType: THLineType.floorStep,
         )?.decorator,
-        isA<MPFlowstoneAUTLineDecorator>(),
+        isA<MPPitFloorStepLineDecorator>(),
       );
       expect(
         getTherionLineDefinition(
           set: MPTherionSymbolSet.aut,
-          lineType: THLineType.survey,
+          lineType: THLineType.contour,
         )?.decorator,
-        isA<MPSurveyCaveAUTLineDecorator>(),
+        isA<MPContourLineDecorator>(),
       );
       expect(
         getTherionLineDefinition(
           set: MPTherionSymbolSet.aut,
-          lineType: THLineType.survey,
-          subtype: 'cave',
+          lineType: THLineType.ceilingStep,
         )?.decorator,
-        isA<MPSurveyCaveAUTLineDecorator>(),
+        isA<MPCeilingStepLineDecorator>(),
       );
-      // `survey -subtype surface` has no AUT macro at all, so it falls
-      // through to thTrans.mp's own SKBB default.
       expect(
         getTherionLineDefinition(
           set: MPTherionSymbolSet.aut,
-          lineType: THLineType.survey,
-          subtype: 'surface',
+          lineType: THLineType.ceilingMeander,
         )?.decorator,
-        isNot(isA<MPSurveyCaveAUTLineDecorator>()),
+        isA<MPCeilingMeanderLineDecorator>(),
       );
     });
 
     test(
-      'wall -subtype pit/sand/clay/pebbles/debris/blocks/ice/underlying/'
-      'overlying/moonmilk/flowstone get their AUT decorators, other wall '
-      'subtypes fall back through thTrans.mp default/UIS/placeholder',
+      'flowstone (standalone) and survey -subtype cave get AUT decorators',
       () {
-        const Map<String, Type> expectedDecorators = {
-          'pit': MPWallPitAUTLineDecorator,
-          'sand': MPWallSandAUTLineDecorator,
-          'clay': MPWallSandAUTLineDecorator,
-          'pebbles': MPWallPebblesAUTLineDecorator,
-          'debris': MPWallDebrisAUTLineDecorator,
-          'blocks': MPWallBlocksAUTLineDecorator,
-          'ice': MPWallIceAUTLineDecorator,
-          'underlying': MPWallUnderlyingAUTLineDecorator,
-          'overlying': MPWallOverlyingAUTLineDecorator,
-          'moonmilk': MPWallMoonmilkAUTLineDecorator,
-          'flowstone': MPWallFlowstoneAUTLineDecorator,
-        };
-
-        for (final MapEntry<String, Type> entry
-            in expectedDecorators.entries) {
-          expect(
-            getTherionLineDefinition(
-              set: MPTherionSymbolSet.aut,
-              lineType: THLineType.wall,
-              subtype: entry.key,
-            )?.decorator.runtimeType,
-            entry.value,
-            reason: 'wall -subtype ${entry.key}',
-          );
-        }
-
         expect(
-          getTherionAUTLineDefinition(
-            lineType: THLineType.wall,
-            subtype: 'bedrock',
-          ),
-          isNull,
+          getTherionLineDefinition(
+            set: MPTherionSymbolSet.aut,
+            lineType: THLineType.flowstone,
+          )?.decorator,
+          isA<MPFlowstoneAUTLineDecorator>(),
+        );
+        expect(
+          getTherionLineDefinition(
+            set: MPTherionSymbolSet.aut,
+            lineType: THLineType.survey,
+          )?.decorator,
+          isA<MPSurveyCaveAUTLineDecorator>(),
+        );
+        expect(
+          getTherionLineDefinition(
+            set: MPTherionSymbolSet.aut,
+            lineType: THLineType.survey,
+            subtype: 'cave',
+          )?.decorator,
+          isA<MPSurveyCaveAUTLineDecorator>(),
+        );
+        // `survey -subtype surface` has no AUT macro at all, so it falls
+        // through to thTrans.mp's own SKBB default.
+        expect(
+          getTherionLineDefinition(
+            set: MPTherionSymbolSet.aut,
+            lineType: THLineType.survey,
+            subtype: 'surface',
+          )?.decorator,
+          isNot(isA<MPSurveyCaveAUTLineDecorator>()),
         );
       },
     );
+
+    test('wall -subtype pit/sand/clay/pebbles/debris/blocks/ice/underlying/'
+        'overlying/moonmilk/flowstone get their AUT decorators, other wall '
+        'subtypes fall back through thTrans.mp default/UIS/placeholder', () {
+      const Map<String, Type> expectedDecorators = {
+        'pit': MPWallPitAUTLineDecorator,
+        'sand': MPWallSandAUTLineDecorator,
+        'clay': MPWallSandAUTLineDecorator,
+        'pebbles': MPWallPebblesAUTLineDecorator,
+        'debris': MPWallDebrisAUTLineDecorator,
+        'blocks': MPWallBlocksAUTLineDecorator,
+        'ice': MPWallIceAUTLineDecorator,
+        'underlying': MPWallUnderlyingAUTLineDecorator,
+        'overlying': MPWallOverlyingAUTLineDecorator,
+        'moonmilk': MPWallMoonmilkAUTLineDecorator,
+        'flowstone': MPWallFlowstoneAUTLineDecorator,
+      };
+
+      for (final MapEntry<String, Type> entry in expectedDecorators.entries) {
+        expect(
+          getTherionLineDefinition(
+            set: MPTherionSymbolSet.aut,
+            lineType: THLineType.wall,
+            subtype: entry.key,
+          )?.decorator.runtimeType,
+          entry.value,
+          reason: 'wall -subtype ${entry.key}',
+        );
+      }
+
+      expect(
+        getTherionAUTLineDefinition(
+          lineType: THLineType.wall,
+          subtype: 'bedrock',
+        ),
+        isNull,
+      );
+    });
 
     test('every new AUT line decorator draws without crashing', () {
       for (final decorator in [
