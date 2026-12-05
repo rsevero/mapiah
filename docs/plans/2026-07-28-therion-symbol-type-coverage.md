@@ -3,7 +3,7 @@
 # Therion Symbol Type Coverage
 
 **Created:** 2026-07-28
-**Updated:** 2026-12-05 (SBE points), generated from the code: each Mapiah cell is what
+**Updated:** 2026-12-05 (SBE points and lines), generated from the code: each Mapiah cell is what
 `getTherionPointSymbol`, `getTherionLineDefinition` and
 `getTherionAreaPatternDefinition` resolve to, not a hand assessment.
 
@@ -50,7 +50,7 @@ Columns:
   files that use the type.
 
 The TherionSBE, TherionBCRA, TherionNSS, TherionNZSS and TherionASF methods
-are hidden in the settings. SBE is registered for its points only; the other
+are hidden in the settings. SBE is registered for its points and lines; the other
 four sets aren't registered yet, so they would draw exactly what
 TherionDefault draws. TherionSBE draws the same as TherionDefault in any case,
 since SBE is `thTrans.mp`'s default for every type it defines.
@@ -191,7 +191,7 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 
 | Therion type | Sets defining it | `thTrans.mp` default | TherionDefault | TherionUIS | TherionSKBB | TherionAUT | Showcases |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `abyss-entrance` | SBE | SBE | — | — | — | — | sbe |
+| `abyss-entrance` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `arrow` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `border` | SKBB | — | — | — | — | — | asf, aut, default, sbe, skbb, uis |
 | `border:invisible` | none | — | — | — | — | — | — |
@@ -202,25 +202,25 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `ceiling-step` | SKBB, UIS, NZSS, AUT | SKBB | SKBB | UIS | SKBB | UIS | aut, default, nzss, skbb, uis |
 | `chimney` | SKBB, UIS, NZSS | UIS | UIS | UIS | SKBB | UIS | default, nzss, skbb, uis |
 | `contour` | UIS, SKBB, AUT | SKBB | UIS | UIS | UIS | UIS | aut, default, skbb, uis |
-| `dripline` | SBE | SBE | — | — | — | — | sbe |
-| `fault` | SBE | SBE | — | — | — | — | sbe |
+| `dripline` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `fault` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `fixed-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `floor-meander` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `floor-step` | UIS, AUT | UIS | UIS | UIS | UIS | UIS | aut, default, uis |
 | `flowstone` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
 | `gradient` | UIS, BCRA | UIS | UIS | UIS | UIS | UIS | bcra, default, uis |
 | `handrail` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `joint` | SBE | SBE | — | — | — | — | sbe |
+| `joint` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `label` | built-in label system | — | — | — | — | — | — |
-| `low-ceiling` | SBE | SBE | — | — | — | — | sbe |
+| `low-ceiling` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `map-connection` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `moonmilk` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `overhang` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
 | `pit` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `pit-chimney` | SBE | SBE | — | — | — | — | sbe |
+| `pit-chimney` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `pitch` | UIS (alias of `pit`) | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `rimstone-dam` | SBE | SBE | — | — | — | — | sbe |
-| `rimstone-pool` | SBE | SBE | — | — | — | — | sbe |
+| `rimstone-dam` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `rimstone-pool` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `rock-border` | UIS | UIS | base stroke | base stroke | base stroke | base stroke | default, uis |
 | `rock-edge` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `rope` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
@@ -233,7 +233,7 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `survey:surface` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `u` | universal/custom (`l_u`) | — | — | — | — | — | — |
 | `via-ferrata` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `walkway` | SBE | SBE | — | — | — | — | sbe |
+| `walkway` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `wall` | UIS, SKBB, NZSS, AUT | — | base stroke | base stroke | base stroke | base stroke | asf, aut, bcra, default, nss, nzss, sbe, skbb, sm, uis |
 | `wall:bedrock` | UIS | UIS | base stroke | base stroke | base stroke | base stroke | default, uis |
 | `wall:blocks` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
@@ -289,7 +289,7 @@ placeholder where Therion draws a symbol:
 
 | Default set | Points | Lines | Areas |
 | --- | --- | --- | --- |
-| SBE | — | 9: `abyss-entrance`, `dripline`, `fault`, `joint`, `low-ceiling`, `pit-chimney`, `rimstone-dam`, `rimstone-pool`, `walkway` | 6: `mudcrack`, `pillar`, `pillar-with-curtains`, `stalactite`, `stalactite-stalagmite`, `stalagmite` |
+| SBE | — | — | 6: `mudcrack`, `pillar`, `pillar-with-curtains`, `stalactite`, `stalactite-stalagmite`, `stalagmite` |
 | NSS | 7: `aragonite`, `breakdown-choke`, `flowstone-choke`, `gypsum`, `gypsum-flower`, `raft`, `raft-cone` | — | — |
 | ASF | 8: `bedrock`, `rimstone-dam`, `rimstone-pool`, `root`, `vegetable-debris`, `station:fixed`, `station:natural`, `station:temporary` | — | — |
 | SKBB | — | 2: `border:visible`, `section` | — |

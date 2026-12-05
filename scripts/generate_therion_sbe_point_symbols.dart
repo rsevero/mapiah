@@ -119,7 +119,7 @@ class SbePathCommand {
 
 Future<int> main(List<String> args) async {
   try {
-    final String sbePath = _sbePathFromArgs(args);
+    final String sbePath = sbePathFromArgs(args);
     final String sbeSource = await File(sbePath).readAsString();
 
     checkMacros(sbeSource);
@@ -182,7 +182,9 @@ Future<int> main(List<String> args) async {
   }
 }
 
-String _sbePathFromArgs(List<String> args) {
+/// The `uSBE.mp` path: `--sbe <path>` in [args], or Therion's source in
+/// `~/devel/therion-rsevero` by default.
+String sbePathFromArgs(List<String> args) {
   final int index = args.indexOf('--sbe');
 
   if (index >= 0) {
@@ -443,7 +445,7 @@ String _renderShape(SbeShape shape) {
   } else {
     buffer
       ..writeln('      MPSBEShape.stroke(')
-      ..writeln('        width: ${_number(shape.width)},');
+      ..writeln('        width: ${formatNumber(shape.width)},');
 
     if (shape.cap != 'butt') {
       buffer.writeln('        cap: StrokeCap.${shape.cap},');
@@ -454,7 +456,7 @@ String _renderShape(SbeShape shape) {
     }
 
     if (shape.miterLimit != 10) {
-      buffer.writeln('        miterLimit: ${_number(shape.miterLimit)},');
+      buffer.writeln('        miterLimit: ${formatNumber(shape.miterLimit)},');
     }
   }
 
@@ -468,7 +470,7 @@ String _renderShape(SbeShape shape) {
   buffer.writeln('        path: Path()');
 
   for (final SbePathCommand command in shape.commands) {
-    final String coordinates = command.coordinates.map(_number).join(', ');
+    final String coordinates = command.coordinates.map(formatNumber).join(', ');
 
     buffer.writeln(switch (command.command) {
       'M' => '          ..moveTo($coordinates)',
@@ -485,7 +487,8 @@ String _renderShape(SbeShape shape) {
   return buffer.toString();
 }
 
-String _number(double value) {
+/// [value] with [fractionDigits] decimal places, without trailing zeros.
+String formatNumber(double value) {
   String text = value.toStringAsFixed(fractionDigits);
 
   if (text.contains('.')) {

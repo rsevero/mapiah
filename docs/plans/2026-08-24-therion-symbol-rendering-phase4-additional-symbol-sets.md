@@ -4,7 +4,7 @@
 
 **Date:** 2026-08-24
 **Status:** In progress (2026-12-05). Phase 4A (registries), 4B (SKBB) and 4C
-(AUT) are implemented; 4D (SBE) has its points, not yet its lines and areas;
+(AUT) are implemented; 4D (SBE) has its points and lines, not yet its areas;
 4E (BCRA, NSS, NZSS, ASF) is not started.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
@@ -592,7 +592,7 @@ Notes:
 **Deliverable:** AUT symbols render under `therionAUT`; non-AUT types fall back
 to UIS.
 
-### 6.4 Phase 4D — SBE (points done)
+### 6.4 Phase 4D — SBE (points and lines done)
 
 **Points: done.** All 23 `p_*_SBE` macros are fixed MetaPost pictures, so
 they aren't ported by hand: `scripts/generate_therion_sbe_point_symbols.dart`
@@ -606,8 +606,20 @@ rendering. The `therionSBE` method stays hidden in the settings: it would draw
 exactly what `therionDefault` draws, since SBE is `thTrans.mp`'s default for
 every type it defines.
 
-**Lines and areas: not started.** The plan below comes from reading each
-macro in `uSBE.mp`. Lines come first, then areas, each on its own branch.
+**Lines: done.** Each `l_*_SBE` macro is an `MPSBELineDecorator` in
+`lib/src/painters/therion_sbe/`, registered in `mp_therion_sbe_line_map.dart`.
+`MPSBELineWalker` walks each contour as the macros walk `P`, with Therion's
+`adjust_step` (`floor`, not `round`, and two elements for a short line), and
+reads it from the end for `-reverse on`. The rimstone curves come from the new
+`scripts/generate_therion_sbe_line_curves.dart`, which has `mpost` draw
+`l_rimstonedam_SBE` and `l_rimstonepool_SBE` on a line one element long and
+writes the generated `mp_therion_sbe_line_curves.dart`. `t3781` checks the
+dispatch, `adjust_step`, the walk and tick sides, and compares a golden image
+of the 9 lines, which matches MetaPost's own rendering of the real macros on
+the same curve.
+
+**Areas: not started.** The plan below comes from reading each macro in
+`uSBE.mp`.
 
 **Source file:** `src/therion-mpost/uSBE.mp` (1308 lines).
 
@@ -622,37 +634,29 @@ All 9 `l_*_SBE` macros are procedural: they walk the line and draw a
 repeating element along it. Each becomes an `MPLineDecorator`, like the
 UIS, SKBB and AUT decorators. A decorator draws the whole line, so no base
 line is drawn under it, which these macros need: most of them draw only
-pieces of the line. Every macro spaces its elements with `adjust_step`,
-which `MPLineTickAux` already ports.
+pieces of the line. Every macro spaces its elements with `adjust_step`.
 
 | Line | Element (`adjust_step` length) | What the macro draws (PenD unless noted) |
 |------|--------------------------------|-------------------------------------------|
-| `abyss-entrance` | `0.5u` | The line from 2/8 to 6/8 of each element; a `0.2u` tick across the line at 1/8 and 7/8; a `0.1u` tick at 4/8 on one side. |
+| `abyss-entrance` | `0.5u` | The line from 2/8 to 6/8 of each element; a `0.2u` tick across the line at 1/8 and 7/8; a `0.1u` tick at 4/8 on the line's left. |
 | `dripline` | `0.5u` | As `abyss-entrance`, without the middle tick. |
-| `fault` | `0.5u` | The whole line in PenA. With PenC, a straight segment `0.2u` to its right from 1/8 of one element to 5/8 of the next (none in the first element), and a `0.1u` dot `0.2u` to the left at 7/8. |
+| `fault` | `0.5u` | The whole line in PenA. With PenC and `0.2u` to the line's left: a straight segment from 1/8 to 5/8 of each element but the first, and a `0.1u` dash along the line at 7/8. |
 | `joint` | `1u` | Dashes of the line, PenC: from 3/22 to 10/22 and from 16/22 to 19/22 of each element. |
-| `low-ceiling` | `0.5u` | The line from 1/7 to 6/7 of each element; `0.1u` ticks on one side at 3/7 and 4/7. |
-| `pit-chimney` | `0.5u` | The line from 1/6 to 5/6 of each element; ticks on one side at 2/6 (`0.1u`), 3/6 (`0.175u`) and 4/6 (`0.1u`). |
+| `low-ceiling` | `0.5u` | The line from 1/7 to 6/7 of each element; `0.1u` ticks on the line's left at 3/7 and 4/7. |
+| `pit-chimney` | `0.5u` | The line from 1/6 to 5/6 of each element; ticks on the line's left at 2/6 (`0.1u`), 3/6 (`0.175u`) and 4/6 (`0.1u`). |
 | `rimstone-dam` | `0.9u` | At each element's middle, a fixed wave, rotated to the line and scaled 0.7, PenC. |
 | `rimstone-pool` | `0.9u` | The same kind of wave, a little deeper, plus a fill between the wave and a straight line at `0.15u`, PenC. |
 | `walkway` | `0.2u` | Two parallel dashes, `0.1u` to each side of the line, from 1/5 to 4/5 of each element. |
 
-- **Rimstone waves:** they're the only curved parts. MetaPost builds them with
-  Hobby curves through 4 points with fixed directions, which Flutter has no
-  equivalent for. Their shape doesn't depend on the line, so the plan is to
-  extend `scripts/generate_therion_sbe_point_symbols.dart` (or add a sibling
-  script) to have `mpost` compute them once: the `rimstone-dam` wave, and for
-  `rimstone-pool` both the wave and the closed fill
-  (`buildcycle(p, (.5u,.15u)--(-.5u,.15u))`). The decorators then place
-  the generated paths along the line.
-- **The rest** is straight segments, ticks and dots along the line: direct
-  ports, like the existing SKBB decorators.
-- **Tick sides:** MetaPost's `rotated (180 + angle(thdir))` and `rotated 90`
-  set which side of the line each tick and offset goes to. Port them with
-  Mapiah's existing tangent and normal helpers and check the sides against a
-  Therion render; `isReversed` must flip them like the other decorators do.
-- **Tests:** a golden image with one line of each type, checked against the
-  `therion_sbe_showcase.thconfig` PDF.
+- **Rimstone waves:** the only curved parts. MetaPost builds them with Hobby
+  curves through 4 points with fixed directions, which Flutter has no
+  equivalent for, so `mpost` computes them once (see above), the
+  `rimstone-pool` fill (`buildcycle(p, (.5u,.15u)--(-.5u,.15u))`) included.
+- **The rest** is straight segments, ticks and dashes along the line.
+- **Sides:** MetaPost's `rotated 90` and `rotated (180 + angle(thdir))`
+  put every side tick and offset on the line's left. Line paths use Therion's
+  Y-up coordinates, so left is `(-dy, dx)`; with `-reverse on` the walker reads
+  the line from its end, which puts them on the other side, as Therion does.
 
 #### Areas
 

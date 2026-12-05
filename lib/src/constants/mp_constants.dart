@@ -274,6 +274,43 @@ const double mpRandomMinimumNonZeroValue = 1e-12;
 
 /// Therion MetaPost pen widths, expressed as a fraction of one symbol unit
 /// (`u`). See `PenA`..`PenX` in therion-mpost/therion.mp.
+// Therion SBE lines (`uSBE.mp`'s `l_*_SBE` macros), in units of `u`.
+
+/// `adjust_step` length of `l_abyssentrance_SBE`, `l_dripline_SBE`,
+/// `l_fault_SBE`, `l_lowceiling_SBE` and `l_pitchimney_SBE`.
+const double mpTherionSBEShortElementUnits = 0.5;
+
+/// `adjust_step` length of `l_joint_SBE`.
+const double mpTherionSBEJointElementUnits = 1.0;
+
+/// `adjust_step` length of `l_rimstonedam_SBE` and `l_rimstonepool_SBE`.
+const double mpTherionSBERimstoneElementUnits = 0.9;
+
+/// `adjust_step` length of `l_walkway_SBE`.
+const double mpTherionSBEWalkwayElementUnits = 0.2;
+
+/// Half the length of `SBE_Tick`, `(0,0.1u) -- (0,-0.1u)`, across the line.
+const double mpTherionSBECrossTickHalfUnits = 0.1;
+
+/// Length of `SBE_T`/`SBE_Tsmall`, `(0,0) -- (0,-0.1u)`, on the line's left.
+const double mpTherionSBESideTickUnits = 0.1;
+
+/// Length of `l_pitchimney_SBE`'s `SBE_Tlarge`, `(0,0) -- (0,-0.175u)`.
+const double mpTherionSBEPitChimneyLongTickUnits = 0.175;
+
+/// `l_fault_SBE`'s `distance`: how far left of the line its marks are.
+const double mpTherionSBEFaultOffsetUnits = 0.2;
+
+/// Half the length of `l_fault_SBE`'s `SBE_Dot`, `(0,-0.05u) -- (0,0.05u)`.
+const double mpTherionSBEFaultDotHalfUnits = 0.05;
+
+/// `l_walkway_SBE`'s `distance`: how far each dash is from the line.
+const double mpTherionSBEWalkwayOffsetUnits = 0.1;
+
+/// A cap on the elements drawn along one SBE line, so a huge line at a tiny
+/// symbol unit can't stall a repaint.
+const int mpTherionSBEMaximumLineElements = 20000;
+
 const double mpTherionPenA = 0.1;
 const double mpTherionPenB = 0.07;
 const double mpTherionPenC = 0.05;
