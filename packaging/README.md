@@ -9,12 +9,21 @@
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
    2. This also regenerates the English and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include both PDFs in the release commit.
-6. Commit the previous changes with a comment like 'v1.0.6'
-7. Push the previous changes
-8. Create a new tag with the new version:
+6. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
    ```bash
-   git tag -a v1.0.6 -m "v1.0.6"
-   git push origin v1.0.6
+   TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"
+   git commit -m "$TAG"
+   ```
+   In fish, set the variable with:
+   ```fish
+   set TAG v(sed -n 's/^version: *//p' pubspec.yaml)
+   git commit -m "$TAG"
+   ```
+7. Push the previous changes
+8. Create a new tag with the new version (in the same shell, so `TAG` is still set):
+   ```bash
+   git tag -a "$TAG" -m "$TAG"
+   git push origin "$TAG"
    ```
 9.  After the new release has been created in GitHub:
    1. update the release title to include the version number and the name of the release;
@@ -26,12 +35,21 @@
 2. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
    2. This also regenerates both user guide PDFs and requires Google Chrome or Chromium (or `CHROME_BIN`).
-3. Commit the previous changes with a comment like 'v0.3.0'
-4. Push the previous changes
-5. Create a new lightweight tag with the new version:
+3. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`:
    ```bash
-   git tag v0.3.0
-   git push origin v0.3.0
+   TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"
+   git commit -m "$TAG"
+   ```
+   In fish, set the variable with:
+   ```fish
+   set TAG v(sed -n 's/^version: *//p' pubspec.yaml)
+   git commit -m "$TAG"
+   ```
+4. Push the previous changes
+5. Create a new lightweight tag with the new version (in the same shell, so `TAG` is still set):
+   ```bash
+   git tag "$TAG"
+   git push origin "$TAG"
    ```
 6. At the _~/devel/io.github.rsevero.mapiah_ repo pull any changes from the remote main branch and create new branch:
       ```bash
