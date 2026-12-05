@@ -2,7 +2,14 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.0.5 - not yet released
+## 1.0.5 - 2026-12-05 - The [All caps](https://en.wikipedia.org/wiki/All_caps) release
+* Highlights:
+  * More `.th2` files load: numbers written as `.5`, `5.` or `1e3`, multiple-choice option values not in lowercase, as `-align TOP`, and `-explored` lengths written as `10m` (#51) or as `-`, `.` or `nan` no longer stop a file from loading.
+  * Mapiah warns about more lines Therion stops with an error on: command words, option names and option values not in lowercase in `.th2` files, command words not in lowercase in `.th` and configuration files, and `survey`, `map`, `scrap`, `equate`, `join`, `input`, `source` and `import` lines with a missing or extra word.
+  * The project tree finds files as Therion does: in Therion's search path (`~/.therion`, its system folders and the folders of included configuration files), absolute `input` paths resolved as Therion resolves them, and `source` paths from the folder of the configuration file Therion is run with. Map items and lines continued with `\` inside blocks of `.th` files are read as Therion reads them.
+  * New setting _Open files with warnings in text mode_, to open a TH2 file with warnings in text mode, where the warning markers show the lines Therion reads differently.
+  * New setting _Mouse button that pans the drawing_, to choose whether the right (default) or the middle mouse button pans the drawing.
+  * Mapiah checks for new versions at every start, and a failed check no longer keeps it from checking again for 24 hours but only warns the user once every 24h.
 * Fixes:
   * A `.th2` file with the value of a multiple-choice option not in lowercase, as in `-align TOP`, `-visibility OFF` or `direction BEGIN` inside a line, failed to load. Mapiah now reads such a value as in lowercase. Therion still rejects it. Added `t4008_th2_option_value_case_test.dart`.
   * Numbers are now read in every form Therion reads them: without a digit before or after the decimal separator, as `.5` or `5.`, and with an exponent, as `1e3` or `1.5E-2`. Before, a `.th2` file with such a number in a coordinate, an option or a line point option failed to load, and a `.th` centreline leg with such a length wasn't read as a leg. When Mapiah rewrites a `.th2` line, it writes such numbers without the exponent and with the decimals they need, as `0.5`, `5`, `1000` and `0.015`. In the TH2 text editor such numbers now show as numbers. Infinite values and hexadecimal numbers are still rejected: Therion rejects `inf` itself. Added `t4010_th2_number_forms_test.dart` and tests to `t0200_th_parts_test.dart`, `t3820_th_data_parser_test.dart` and `t3972_th2_text_editor_syntax_highlighter_test.dart`.
