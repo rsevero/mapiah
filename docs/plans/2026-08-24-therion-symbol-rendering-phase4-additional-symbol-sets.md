@@ -606,36 +606,90 @@ rendering. The `therionSBE` method stays hidden in the settings: it would draw
 exactly what `therionDefault` draws, since SBE is `thTrans.mp`'s default for
 every type it defines.
 
-**Lines and areas: not started.**
+**Lines and areas: not started.** The plan below comes from reading each
+macro in `uSBE.mp`. Lines come first, then areas, each on its own branch.
 
 **Source file:** `src/therion-mpost/uSBE.mp` (1308 lines).
 
-**Rationale:** SBE is large and contains several picture/image-based symbols
-that require special handling, so it is scheduled after the smaller,
-macro-only sets.
+**Scope — points (done):** altar, archeo-excavation, audio, bat, bones,
+danger, electric-light, ex-voto, gate, human-bones, masonry, mud, mudcrack,
+nameplate, no-wheelchair, pendant, photo, seed-germination, tree-trunk,
+volcano, walkway, water-drip, and wheelchair.
 
-**Scope — points:** altar, archeo-excavation, audio, bat, bones, danger,
-electric-light, ex-voto, gate, human-bones, masonry, mud, mudcrack, nameplate,
-no-wheelchair, pendant, photo, seed-germination, tree-trunk, volcano, walkway,
-water-drip, and wheelchair.
+#### Lines
 
-**Scope — lines:** abyss-entrance, dripline, fault, joint, low-ceiling,
-pit-chimney, rimstone-dam, rimstone-pool, and walkway.
+All 9 `l_*_SBE` macros are procedural: they walk the line and draw a
+repeating element along it. Each becomes an `MPLineDecorator`, like the
+UIS, SKBB and AUT decorators. A decorator draws the whole line, so no base
+line is drawn under it, which these macros need: most of them draw only
+pieces of the line. Every macro spaces its elements with `adjust_step`,
+which `MPLineTickAux` already ports.
 
-**Scope — areas:** mudcrack, pillar, pillar-with-curtains, stalactite,
-stalactite-stalagmite, and stalagmite.
+| Line | Element (`adjust_step` length) | What the macro draws (PenD unless noted) |
+|------|--------------------------------|-------------------------------------------|
+| `abyss-entrance` | `0.5u` | The line from 2/8 to 6/8 of each element; a `0.2u` tick across the line at 1/8 and 7/8; a `0.1u` tick at 4/8 on one side. |
+| `dripline` | `0.5u` | As `abyss-entrance`, without the middle tick. |
+| `fault` | `0.5u` | The whole line in PenA. With PenC, a straight segment `0.2u` to its right from 1/8 of one element to 5/8 of the next (none in the first element), and a `0.1u` dot `0.2u` to the left at 7/8. |
+| `joint` | `1u` | Dashes of the line, PenC: from 3/22 to 10/22 and from 16/22 to 19/22 of each element. |
+| `low-ceiling` | `0.5u` | The line from 1/7 to 6/7 of each element; `0.1u` ticks on one side at 3/7 and 4/7. |
+| `pit-chimney` | `0.5u` | The line from 1/6 to 5/6 of each element; ticks on one side at 2/6 (`0.1u`), 3/6 (`0.175u`) and 4/6 (`0.1u`). |
+| `rimstone-dam` | `0.9u` | At each element's middle, a fixed wave, rotated to the line and scaled 0.7, PenC. |
+| `rimstone-pool` | `0.9u` | The same kind of wave, a little deeper, plus a fill between the wave and a straight line at `0.15u`, PenC. |
+| `walkway` | `0.2u` | Two parallel dashes, `0.1u` to each side of the line, from 1/5 to 4/5 of each element. |
 
-Notes:
+- **Rimstone waves:** they're the only curved parts. MetaPost builds them with
+  Hobby curves through 4 points with fixed directions, which Flutter has no
+  equivalent for. Their shape doesn't depend on the line, so the plan is to
+  extend `scripts/generate_therion_sbe_point_symbols.dart` (or add a sibling
+  script) to have `mpost` compute them once: the `rimstone-dam` wave, and for
+  `rimstone-pool` both the wave and the closed fill
+  (`buildcycle(p, (.5u,.15u)--(-.5u,.15u))`). The decorators then place
+  the generated paths along the line.
+- **The rest** is straight segments, ticks and dots along the line: direct
+  ports, like the existing SKBB decorators.
+- **Tick sides:** MetaPost's `rotated (180 + angle(thdir))` and `rotated 90`
+  set which side of the line each tick and offset goes to. Port them with
+  Mapiah's existing tangent and normal helpers and check the sides against a
+  Therion render; `isReversed` must flip them like the other decorators do.
+- **Tests:** a golden image with one line of each type, checked against the
+  `therion_sbe_showcase.thconfig` PDF.
 
-- SBE `uSBE.mp` uses image/`btex`/picture construction more heavily than the
-  other sets. These are ported as `Path`/`PictureRecorder` constructions where
-  possible; any genuinely raster/picture-based symbol that cannot be expressed
-  as paths is documented as a partial symbol and falls back to the
-  `thTrans.mp` default/UIS fallback until a follow-up.
-- The `pillar_main_SBE` helper is shared by `a_pillar_SBE`,
-  `a_pillarwithcurtains_SBE`, `a_stalactite_SBE`,
-  `a_stalactitestalagmite_SBE`, and `a_stalagmite_SBE`; port it once and
-  reuse it, mirroring the `.mp` structure.
+#### Areas
+
+| Area | What Therion draws | Port |
+|------|--------------------|------|
+| `stalagmite` | Solid fill, orange `(1, 0.6, 0)`. | Fill the area's path. |
+| `stalactite` | Fill light orange `(1, 0.9, 0.67)`, outline orange, PenA. | Fill and stroke the path. |
+| `stalactite-stalagmite` | `thclean`, then the area split along the diagonal of its bounding box from the upper-left corner to the lower-right one: orange fill and outline in the lower-left triangle, light orange fill with orange outline in the upper-right one. | Two fills clipped to the two triangles. |
+| `mudcrack` | `thclean`, then a pattern tile: a fixed crack picture, `1.5u` across. | Tile, like the UIS/SKBB/AUT patterns; its paths come from `mpost`, like the points. |
+| `pillar` | Orange fill; then every `0.01u` along the outline a white tick `0.3u` long, at right angles to the outline, on its left; then the orange outline, PenA. | See the open decision below. |
+| `pillar-with-curtains` | `pillar`, plus a small orange curtain mark every `0.5u` along the outline, PenD. | `pillar` plus the marks; the curtain curve is a fixed Hobby curve, so `mpost` computes it once. |
+
+- **The colors are Therion's own**, written in the macros: orange, light
+  orange and white. They're drawn as they are, not from Mapiah's placeholder
+  palette.
+- **New area hook:** Mapiah's area registry only knows repeating tiles today
+  (`MPTherionAreaPatternDefinition`: a tile builder, a color and
+  `cleanBeforeFill`). Only `mudcrack` fits it. The other five are painted
+  from the area's own outline, so the registry needs a new kind of entry: an
+  area painter that gets the area's path and the symbol unit and draws it.
+  The decorator-style `isReversed` matters here too, for `pillar`'s ticks.
+- **`pillar_main_SBE`** is shared only by `a_pillar_SBE` and
+  `a_pillarwithcurtains_SBE`: port it once and use it in both.
+
+**Open decision — `pillar`'s white band:** Therion draws thousands of
+`0.01u`-spaced ticks, which in practice look like a white band `0.3u` wide
+along the edge. Two options:
+
+1. **Simplified:** stroke the outline in white, `0.6u` wide, clipped to the
+   inside of the area. One stroke instead of thousands of ticks, and it looks
+   the same. The band is always inside.
+2. **Faithful:** put the band on the left of the outline's direction, as
+   Therion does. When an area's outline runs the other way, Therion's band
+   ends up outside the area, and so would Mapiah's.
+
+**Tests:** a golden image with one area of each type, checked against the
+same showcase PDF, and dispatch tests like `t3779`'s.
 
 **Deliverable:** SBE symbols render under `therionSBE`; any deferred
 picture-based symbols are listed explicitly in the PR/CHANGELOG as fallback.
@@ -741,9 +795,9 @@ Before each sub-phase is merged:
 - **Enum/paint-map growth.** Extending one enum for all sets makes the
   `mpTherionSymbolPaints` map larger. This is intentional and mirrors Therion's
   own macro namespace; the global paint invariant test keeps it honest.
-- **SBE picture-based symbols.** Some SBE symbols may be expensive or awkward
-  as pure `Path` drawings. The plan permits explicit fallback for those cases
-  rather than blocking the entire set.
+- **SBE picture-based symbols.** Resolved for the points: `mpost` turns the
+  pictures into paths (see 6.4). The `mudcrack` area tile and the fixed curves
+  in the rimstone lines and the curtain marks use the same approach.
 - **`MPPatternCache` key migration.** If the composite key change is done
   carelessly it can cause UIS area goldens to change. The Phase 4A migration
   must keep UIS cache behavior byte-for-byte identical.
