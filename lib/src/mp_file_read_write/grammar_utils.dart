@@ -233,28 +233,40 @@ class GrammarUtils {
         unquotedString();
   }
 
-  /// General number parser matching signed/unsigned integers and floating-point numbers.
+  /// A number without its sign, in the forms Therion's strtod reads: digits
+  /// with an optional decimal separator and digits after it (`5`, `5.`,
+  /// `5.25`) or a decimal separator and digits (`.25`), then an optional
+  /// exponent (`1e3`, `1.5E-2`). As a regular expression source, for the
+  /// parsers that read numbers with regular expressions.
+  static const String unsignedNumberRegExpSource =
+      r'(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?';
+
+  /// [unsignedNumberRegExpSource] with an optional sign.
+  static const String numberRegExpSource =
+      '[+-]?$unsignedNumberRegExpSource';
+
+  /// A number without its sign, as [unsignedNumberRegExpSource] describes.
+  static Parser unsignedNumber() {
+    return (((digit().plus() & (char('.') & digit().star()).optional()) |
+                (char('.') & digit().plus())) &
+            (pattern('eE') & pattern('-+').optional() & digit().plus())
+                .optional())
+        .flatten();
+  }
+
+  /// A number with an optional sign, in the forms Therion's strtod reads.
   static Parser number() {
-    return (pattern('-+').optional() &
-            digit().plus() &
-            (char('.') & digit().plus()).optional())
-        .flatten();
+    return (pattern('-+').optional() & unsignedNumber()).flatten();
   }
 
-  /// Positive number parser matching +123 or +123.45 with explicit plus.
+  /// A number with an explicit plus sign, as `+123` or `+.5`.
   static Parser plusNumber() {
-    return (char('+') &
-            digit().plus() &
-            (char('.') & digit().plus()).optional())
-        .flatten();
+    return (char('+') & unsignedNumber()).flatten();
   }
 
-  /// Negative number parser matching -123 or -123.45.
+  /// A number with a minus sign, as `-123` or `-1e2`.
   static Parser minusNumber() {
-    return (char('-') &
-            digit().plus() &
-            (char('.') & digit().plus()).optional())
-        .flatten();
+    return (char('-') & unsignedNumber()).flatten();
   }
 
   /// Comment parser template.

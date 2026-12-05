@@ -89,6 +89,50 @@ void main() {
         'asStringFrom': '312',
         'asStringFromTo': '312',
       },
+      // Forms Therion's strtod reads: no digit before or after the decimal
+      // separator, and exponents.
+      {
+        'value': 0.5,
+        'decimalPositions': 1,
+        'asStringFrom': '.5',
+        'asStringFromTo': '0.5',
+      },
+      {
+        'value': -0.25,
+        'decimalPositions': 2,
+        'asStringFrom': '-.25',
+        'asStringFromTo': '-0.25',
+      },
+      {
+        'value': 5.0,
+        'decimalPositions': 0,
+        'asStringFrom': '5.',
+        'asStringFromTo': '5',
+      },
+      {
+        'value': 1000.0,
+        'decimalPositions': 0,
+        'asStringFrom': '1e3',
+        'asStringFromTo': '1000',
+      },
+      {
+        'value': 0.015,
+        'decimalPositions': 3,
+        'asStringFrom': '1.5E-2',
+        'asStringFromTo': '0.015',
+      },
+      {
+        'value': 12.5,
+        'decimalPositions': 1,
+        'asStringFrom': '1.25e1',
+        'asStringFromTo': '12.5',
+      },
+      {
+        'value': 25.0,
+        'decimalPositions': 0,
+        'asStringFrom': '+2.5e+1',
+        'asStringFromTo': '25',
+      },
     ];
     var id = 1;
     for (var success in successes) {

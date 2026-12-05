@@ -91,7 +91,10 @@ final RegExp _th2SettingRegExp = RegExp(
 );
 
 /// The grammar's `number()`.
-final RegExp _th2NumberRegExp = RegExp(r'^[-+]?\d+(\.\d+)?$');
+/// A whole word that is a number, in the forms Therion's strtod reads.
+final RegExp _th2NumberRegExp = RegExp(
+  '^${GrammarUtils.numberRegExpSource}\$',
+);
 
 final RegExp _th2StationReferenceRegExp = RegExp(
   r'^[A-Za-z0-9_.]+@[A-Za-z0-9_.]+$',

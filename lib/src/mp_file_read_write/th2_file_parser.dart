@@ -112,29 +112,45 @@ class TH2FileParser {
     caseSensitive: false,
   );
   final RegExp fixNumberLengthUnitRegex = RegExp(
-    r'^(?:fix\s*)?([+-]?)(\d+(?:\.\d+)?)(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^(?:fix\s*)?([+-]?)(' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp nanRegex = RegExp(r'^nan$', caseSensitive: false);
   final RegExp hyphenPointRegex = RegExp(r'^\s*[-.]\s*$');
   final RegExp twoNumbersWithOptionalUnitRegex = RegExp(
-    r'^(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^(' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')\s+(' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp signedNumberPresumedUnitRegex = RegExp(
-    r'^([+-]?)(\d+(?:\.\d+)?)(\?)?(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^([+-]?)(' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')(\?)?(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp signedNumberWithOptionalUnitRegex = RegExp(
-    r'^([+-]?)(\d+(?:\.\d+)?)(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^([+-]?)(' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp minusNumberWithOptionalUnitRegex = RegExp(
-    r'^(\-)(\d+(?:\.\d+)?)(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^(\-)(' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp plusMinusNumbersWithOptionalUnitRegex = RegExp(
-    r'^(\+\d+(?:\.\d+)?)\s+(-\d+(?:\.\d+)?)(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^(\+' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')\s+(-' +
+        GrammarUtils.unsignedNumberRegExpSource +
+        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
 

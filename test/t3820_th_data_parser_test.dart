@@ -252,6 +252,27 @@ endcentreline
       expect(result.parseErrors, isEmpty);
     });
 
+    test('reads shot lengths in the forms Therion\'s strtod reads', () {
+      const String content = '''
+centreline
+  data normal from to length bearing gradient
+  1 2 .5 045.0 +02.5
+  2 3 5. 090.0 -05.0
+  3 4 1.25e1 180.0 +00.0
+  4 5 +2E-1 180.0 +00.0
+endcentreline
+''';
+
+      final THDataFile result = parser.parseString(content);
+
+      final THCentreline centreline = result.centrelines.first;
+      expect(
+        centreline.shots.map((THCentrelineShot shot) => shot.length).toList(),
+        <double>[0.5, 5.0, 12.5, 0.2],
+      );
+      expect(result.parseErrors, isEmpty);
+    });
+
     test('parses map blocks with projection and items', () {
       const String content = '''
 map cave_plan_map -projection plan

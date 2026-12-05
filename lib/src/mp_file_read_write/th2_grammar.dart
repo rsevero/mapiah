@@ -127,24 +127,10 @@ class TH2Grammar extends GrammarDefinition {
               (char('[') & ref0(bracketContent) & (char(']') | endOfInput())))
           .star();
 
-  /// Number
-  Parser number() =>
-      (pattern('-+').optional() &
-              digit().plus() &
-              (char('.') & digit().plus()).optional())
-          .flatten();
-  Parser numberWithSuffix(Parser something) =>
-      (pattern('-+').optional() &
-              digit().plus() &
-              (char('.') & digit().plus()).optional() &
-              something)
-          .flatten();
-  Parser plusNumber() =>
-      (char('+') & digit().plus() & (char('.') & digit().plus()).optional())
-          .flatten();
-  Parser minusNumber() =>
-      (char('-') & digit().plus() & (char('.') & digit().plus()).optional())
-          .flatten();
+  /// Number, in the forms Therion's strtod reads: see [GrammarUtils.number].
+  Parser number() => GrammarUtils.number();
+  Parser plusNumber() => GrammarUtils.plusNumber();
+  Parser minusNumber() => GrammarUtils.minusNumber();
 
   /// NaN
   Parser nan() => (pattern('-.') | stringIgnoreCase('NaN'));

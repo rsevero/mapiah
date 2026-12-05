@@ -396,7 +396,22 @@ void main() {
         THTextEditorTokenType
       >[_p]);
       expect(_typesOf('point 1 2 x 3rd', '3rd'), <THTextEditorTokenType>[_p]);
-      expect(_typesOf('point 1 2 x 1e3', '1e3'), <THTextEditorTokenType>[_p]);
+    });
+
+    test('numbers in the forms Therion\'s strtod reads', () {
+      for (final String number in <String>[
+        '.5',
+        '5.',
+        '-.25',
+        '1e3',
+        '+2.5E-1',
+      ]) {
+        expect(_typesOf('point 1 2 x $number', number), <
+          THTextEditorTokenType
+        >[_n], reason: number);
+      }
+      expect(_typesOf('point 1 2 x 1e', '1e'), <THTextEditorTokenType>[_p]);
+      expect(_typesOf('point 1 2 x .', '.'), <THTextEditorTokenType>[_p]);
     });
 
     test('station references and bracket values', () {

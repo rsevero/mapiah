@@ -116,12 +116,27 @@ class THDoublePart extends THPart {
       throw THConvertFromStringException('THDoublePart', valueString);
     }
     _value = doubleValue;
+    decimalPositions = _decimalPositionsOf(valueString);
+  }
 
-    final int dotPosition = valueString.indexOf(mpDecimalSeparator);
+  static final RegExp _numberPartsRegExp = RegExp(
+    r'^[+-]?\d*(?:\.(\d*))?(?:[eE]([+-]?\d+))?$',
+  );
 
-    decimalPositions = (dotPosition > 0)
-        ? valueString.length - (dotPosition + 1)
-        : 0;
+  /// The decimal positions [valueString] needs written without an exponent:
+  /// its digits after the decimal separator, less its exponent, as `1.5e-2`
+  /// is `0.015`. The setter of [decimalPositions] keeps it in range.
+  static int _decimalPositionsOf(String valueString) {
+    final RegExpMatch? match = _numberPartsRegExp.firstMatch(valueString);
+
+    if (match == null) {
+      return 0;
+    }
+
+    final int fractionDigits = match.group(1)?.length ?? 0;
+    final int exponent = int.parse(match.group(2) ?? '0');
+
+    return fractionDigits - exponent;
   }
 
   void fromValue(double value, int decimalPositions) {
