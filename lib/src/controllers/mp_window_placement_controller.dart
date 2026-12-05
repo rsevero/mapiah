@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' show AppExitType;
 
@@ -11,11 +12,19 @@ import 'package:mapiah/src/controllers/types/mp_window_placement.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
-typedef MPWindowErrorHandler =
-    void Function(String message, Object error, StackTrace stackTrace);
+typedef MPWindowErrorHandler = void Function(
+  String message,
+  Object error,
+  StackTrace stackTrace,
+);
 
 /// Platform operations needed to restore and persist the desktop window.
 abstract interface class MPPlatformWindow {
+  /// Whether the application can read and set its window's position. False
+  /// on Wayland, where only the compositor knows where windows are: there
+  /// the position always reads as 0,0 and setting it does nothing.
+  bool get canSetPosition;
+
   Future<void> ensureInitialized();
 
   Future<void> maximize();
@@ -32,6 +41,8 @@ abstract interface class MPPlatformWindow {
 
   Future<void> setBounds(Rect bounds);
 
+  Future<void> setSize(Size size);
+
   Future<void> setPreventClose(bool preventClose);
 
   Future<void> hide();
@@ -47,6 +58,9 @@ class MPWindowManagerPlatform implements MPPlatformWindow {
   final Window? Function() _currentWindowProvider;
   final Future<void> Function() _exitApplication;
 
+  @override
+  final bool canSetPosition;
+
   Window? _window;
   Future<void> Function()? _closeHandler;
   bool _isPreventClose = false;
@@ -59,7 +73,29 @@ class MPWindowManagerPlatform implements MPPlatformWindow {
     Future<void> Function()? exitApplication,
   }) : _currentWindowProvider =
            currentWindowProvider ?? WindowManager.instance.getCurrent,
-       _exitApplication = exitApplication ?? _exitApplicationNow;
+       _exitApplication = exitApplication ?? _exitApplicationNow,
+       canSetPosition =
+           !(Platform.isLinux && isWaylandBackend(Platform.environment));
+
+  /// Whether GTK runs on its Wayland backend with [environment], choosing
+  /// as GTK does: `GDK_BACKEND`'s first entry when set, otherwise Wayland
+  /// whenever `WAYLAND_DISPLAY` names a Wayland display.
+  static bool isWaylandBackend(Map<String, String> environment) {
+    final String firstBackend = (environment['GDK_BACKEND'] ?? '')
+        .split(',')
+        .first
+        .trim();
+
+    if (firstBackend == 'x11') {
+      return false;
+    }
+
+    if (firstBackend == 'wayland') {
+      return true;
+    }
+
+    return (environment['WAYLAND_DISPLAY'] ?? '').isNotEmpty;
+  }
 
   static Future<void> _exitApplicationNow() async {
     await ServicesBinding.instance.exitApplication(AppExitType.required);
@@ -136,6 +172,11 @@ class MPWindowManagerPlatform implements MPPlatformWindow {
   @override
   Future<void> setBounds(Rect bounds) async {
     _currentWindow.bounds = bounds.toNative();
+  }
+
+  @override
+  Future<void> setSize(Size size) async {
+    _currentWindow.setSize(size.toNative(), false);
   }
 
   @override
@@ -218,11 +259,29 @@ class MPWindowPlacementController {
       final Rect savedBounds = placement.bounds!;
       final List<Rect> displayBounds = await platformWindow.getDisplayBounds();
 
-      if (isPlacementCompatibleWithDisplays(savedBounds, displayBounds)) {
-        await platformWindow.unmaximize();
-        await platformWindow.setBounds(savedBounds);
+      if (platformWindow.canSetPosition) {
+        if (isPlacementCompatibleWithDisplays(savedBounds, displayBounds)) {
+          await platformWindow.unmaximize();
+          await platformWindow.setBounds(savedBounds);
+        } else {
+          await platformWindow.maximize();
+        }
       } else {
-        await platformWindow.maximize();
+        // The compositor places the window, so only the size must fit: check
+        // it as if the window sat at the first display's corner.
+        final Rect sizeOnFirstDisplay = displayBounds.isEmpty
+            ? savedBounds
+            : displayBounds.first.topLeft & savedBounds.size;
+
+        if (isPlacementCompatibleWithDisplays(
+          sizeOnFirstDisplay,
+          displayBounds,
+        )) {
+          await platformWindow.unmaximize();
+          await platformWindow.setSize(savedBounds.size);
+        } else {
+          await platformWindow.maximize();
+        }
       }
     }
   }
@@ -288,6 +347,17 @@ class MPWindowPlacementController {
     return false;
   }
 
+  /// [size] at the last saved position, which can only have come from a run
+  /// that could read it, or at the origin when there is none: without
+  /// positioning, the position read from the window is always a made-up
+  /// 0,0, and saving it would move the window to the corner on a later run
+  /// that can position it.
+  Rect _sizeAtLastRealPosition(Size size) {
+    final Rect? savedBounds = settingsController.windowPlacement.bounds;
+
+    return (savedBounds?.topLeft ?? Offset.zero) & size;
+  }
+
   /// Saves the current placement and then allows the native window to close.
   Future<void> saveAndClose() async {
     if (_isClosing) {
@@ -307,7 +377,11 @@ class MPWindowPlacementController {
       } else {
         final Rect bounds = await platformWindow.getBounds();
 
-        placement = MPWindowPlacement.windowed(bounds: bounds);
+        placement = MPWindowPlacement.windowed(
+          bounds: platformWindow.canSetPosition
+              ? bounds
+              : _sizeAtLastRealPosition(bounds.size),
+        );
       }
 
       await settingsController.setWindowPlacement(placement);

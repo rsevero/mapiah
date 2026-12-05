@@ -36,6 +36,12 @@ mapiah --th2 file.th2
 * **Help**: shows this dialog.
 * **About**: shows application information.
 
+## Window size and position
+
+Mapiah reopens its window the way it was when you closed it: maximized, or at the same size and position.
+
+On Linux under Wayland, applications can't read or set their own window's position: only the desktop places windows. There Mapiah restores the window's size, and the desktop chooses where it goes. To have it reopen in the same place, ask the desktop to remember the position. On KDE Plasma: _System Settings → Window Management → Window Rules_, add a rule for Mapiah's window and set _Position_ to _Remember_.
+
 ## Command-line Arguments
 
 Mapiah supports command-line arguments to open files directly when starting.

@@ -17,10 +17,12 @@ class _FakePlatformWindow implements MPPlatformWindow {
   bool maximized = false;
   bool fullScreen = false;
   Rect bounds = const Rect.fromLTWH(10, 20, 800, 600);
-  List<Rect> displayBounds = <Rect>[
-    const Rect.fromLTWH(0, 0, 1920, 1080),
-  ];
+  List<Rect> displayBounds = <Rect>[const Rect.fromLTWH(0, 0, 1920, 1080)];
   Future<void> Function()? closeHandler;
+
+  /// False simulates Wayland, where a client can't place its own window.
+  @override
+  bool canSetPosition = true;
 
   @override
   Future<void> closeApplication() async {
@@ -84,6 +86,12 @@ class _FakePlatformWindow implements MPPlatformWindow {
   }
 
   @override
+  Future<void> setSize(Size size) async {
+    calls.add('setSize');
+    bounds = bounds.topLeft & size;
+  }
+
+  @override
   Future<void> setPreventClose(bool preventClose) async {
     calls.add('setPreventClose:$preventClose');
   }
@@ -136,9 +144,7 @@ void main() {
   test('malformed window placement is rejected', () {
     expect(MPWindowPlacement.tryParse('not-json'), isNull);
     expect(
-      MPWindowPlacement.tryParse(
-        '{"left":0,"top":0,"width":0,"height":720}',
-      ),
+      MPWindowPlacement.tryParse('{"left":0,"top":0,"width":0,"height":720}'),
       isNull,
     );
     expect(
@@ -155,12 +161,11 @@ void main() {
 
     await settingsController.initialized;
 
-    final MPWindowPlacementController controller =
-        MPWindowPlacementController(
-          settingsController: settingsController,
-          platformWindow: platformWindow,
-          onError: (String _, Object _, StackTrace _) {},
-        );
+    final MPWindowPlacementController controller = MPWindowPlacementController(
+      settingsController: settingsController,
+      platformWindow: platformWindow,
+      onError: (String _, Object _, StackTrace _) {},
+    );
 
     await controller.initialize();
 
@@ -185,25 +190,27 @@ void main() {
       MPWindowPlacement.windowed(bounds: savedBounds),
     );
 
-    final MPWindowPlacementController controller =
-        MPWindowPlacementController(
-          settingsController: settingsController,
-          platformWindow: platformWindow,
-          onError: (String _, Object _, StackTrace _) {},
-        );
+    final MPWindowPlacementController controller = MPWindowPlacementController(
+      settingsController: settingsController,
+      platformWindow: platformWindow,
+      onError: (String _, Object _, StackTrace _) {},
+    );
 
     await controller.initialize();
 
     expect(platformWindow.maximized, isFalse);
     expect(platformWindow.bounds, savedBounds);
-    expect(platformWindow.calls, containsAllInOrder(<String>[
-      'ensureInitialized',
-      'setCloseHandler',
-      'setPreventClose:true',
-      'getDisplayBounds',
-      'unmaximize',
-      'setBounds',
-    ]));
+    expect(
+      platformWindow.calls,
+      containsAllInOrder(<String>[
+        'ensureInitialized',
+        'setCloseHandler',
+        'setPreventClose:true',
+        'getDisplayBounds',
+        'unmaximize',
+        'setBounds',
+      ]),
+    );
   });
 
   test(
@@ -229,13 +236,16 @@ void main() {
 
       expect(platformWindow.maximized, isTrue);
       expect(platformWindow.bounds, isNot(savedBounds));
-      expect(platformWindow.calls, containsAllInOrder(<String>[
-        'ensureInitialized',
-        'setCloseHandler',
-        'setPreventClose:true',
-        'getDisplayBounds',
-        'maximize',
-      ]));
+      expect(
+        platformWindow.calls,
+        containsAllInOrder(<String>[
+          'ensureInitialized',
+          'setCloseHandler',
+          'setPreventClose:true',
+          'getDisplayBounds',
+          'maximize',
+        ]),
+      );
       expect(platformWindow.calls, isNot(contains('setBounds')));
     },
   );
@@ -278,12 +288,11 @@ void main() {
 
     await settingsController.initialized;
 
-    final MPWindowPlacementController controller =
-        MPWindowPlacementController(
-          settingsController: settingsController,
-          platformWindow: platformWindow,
-          onError: (String _, Object _, StackTrace _) {},
-        );
+    final MPWindowPlacementController controller = MPWindowPlacementController(
+      settingsController: settingsController,
+      platformWindow: platformWindow,
+      onError: (String _, Object _, StackTrace _) {},
+    );
 
     await controller.saveAndClose();
 
@@ -312,12 +321,11 @@ void main() {
 
     await settingsController.initialized;
 
-    final MPWindowPlacementController controller =
-        MPWindowPlacementController(
-          settingsController: settingsController,
-          platformWindow: platformWindow,
-          onError: (String _, Object _, StackTrace _) {},
-        );
+    final MPWindowPlacementController controller = MPWindowPlacementController(
+      settingsController: settingsController,
+      platformWindow: platformWindow,
+      onError: (String _, Object _, StackTrace _) {},
+    );
 
     await controller.saveAndClose();
 
@@ -391,6 +399,172 @@ void main() {
 
     expect(request.isCancelled, isTrue);
     expect(closeHandlerCount, 1);
+  });
+
+  test(
+    'without positioning, the saved size is restored, not the position',
+    () async {
+      const Rect savedBounds = Rect.fromLTWH(25, 35, 1024, 768);
+      final MPSettingsController settingsController = MPSettingsController();
+      final _FakePlatformWindow platformWindow = _FakePlatformWindow()
+        ..canSetPosition = false
+        ..maximized = true
+        ..bounds = const Rect.fromLTWH(0, 0, 800, 600);
+
+      await settingsController.initialized;
+      await settingsController.setWindowPlacement(
+        MPWindowPlacement.windowed(bounds: savedBounds),
+      );
+
+      final MPWindowPlacementController controller =
+          MPWindowPlacementController(
+            settingsController: settingsController,
+            platformWindow: platformWindow,
+            onError: (String _, Object _, StackTrace _) {},
+          );
+
+      await controller.initialize();
+
+      expect(platformWindow.maximized, isFalse);
+      expect(platformWindow.bounds.size, savedBounds.size);
+      expect(platformWindow.calls, isNot(contains('setBounds')));
+      expect(
+        platformWindow.calls,
+        containsAllInOrder(<String>[
+          'getDisplayBounds',
+          'unmaximize',
+          'setSize',
+        ]),
+      );
+    },
+  );
+
+  test(
+    'without positioning, a saved size that no display fits maximizes',
+    () async {
+      final MPSettingsController settingsController = MPSettingsController();
+      final _FakePlatformWindow platformWindow = _FakePlatformWindow()
+        ..canSetPosition = false;
+
+      await settingsController.initialized;
+      await settingsController.setWindowPlacement(
+        MPWindowPlacement.windowed(
+          bounds: const Rect.fromLTWH(0, 0, 2560, 1440),
+        ),
+      );
+
+      final MPWindowPlacementController controller =
+          MPWindowPlacementController(
+            settingsController: settingsController,
+            platformWindow: platformWindow,
+            onError: (String _, Object _, StackTrace _) {},
+          );
+
+      await controller.initialize();
+
+      expect(platformWindow.maximized, isTrue);
+      expect(platformWindow.calls, isNot(contains('setSize')));
+    },
+  );
+
+  test('without positioning, closing saves the size and keeps the last real '
+      'position', () async {
+    final MPSettingsController settingsController = MPSettingsController();
+    final _FakePlatformWindow platformWindow = _FakePlatformWindow()
+      ..canSetPosition = false
+      // What GTK reports on Wayland: the real size, a made-up position.
+      ..bounds = const Rect.fromLTWH(0, 0, 711, 859);
+
+    await settingsController.initialized;
+    await settingsController.setWindowPlacement(
+      MPWindowPlacement.windowed(
+        bounds: const Rect.fromLTWH(300, 200, 1024, 768),
+      ),
+    );
+
+    final MPWindowPlacementController controller = MPWindowPlacementController(
+      settingsController: settingsController,
+      platformWindow: platformWindow,
+      onError: (String _, Object _, StackTrace _) {},
+    );
+
+    await controller.saveAndClose();
+
+    expect(
+      settingsController.windowPlacement.bounds,
+      const Rect.fromLTWH(300, 200, 711, 859),
+    );
+  });
+
+  test('without positioning and no saved position, closing saves the size at '
+      'the origin', () async {
+    final MPSettingsController settingsController = MPSettingsController();
+    final _FakePlatformWindow platformWindow = _FakePlatformWindow()
+      ..canSetPosition = false
+      ..bounds = const Rect.fromLTWH(0, 0, 711, 859);
+
+    await settingsController.initialized;
+
+    final MPWindowPlacementController controller = MPWindowPlacementController(
+      settingsController: settingsController,
+      platformWindow: platformWindow,
+      onError: (String _, Object _, StackTrace _) {},
+    );
+
+    await controller.saveAndClose();
+
+    expect(
+      settingsController.windowPlacement.bounds,
+      const Rect.fromLTWH(0, 0, 711, 859),
+    );
+  });
+
+  group('MPWindowManagerPlatform.isWaylandBackend', () {
+    test('a Wayland display without GDK_BACKEND is Wayland', () {
+      expect(
+        MPWindowManagerPlatform.isWaylandBackend(<String, String>{
+          'WAYLAND_DISPLAY': 'wayland-1',
+          'DISPLAY': ':0',
+        }),
+        isTrue,
+      );
+    });
+
+    test('GDK_BACKEND=x11 runs under X11 even in a Wayland session', () {
+      expect(
+        MPWindowManagerPlatform.isWaylandBackend(<String, String>{
+          'WAYLAND_DISPLAY': 'wayland-1',
+          'GDK_BACKEND': 'x11',
+        }),
+        isFalse,
+      );
+    });
+
+    test('GDK_BACKEND\'s first choice decides', () {
+      expect(
+        MPWindowManagerPlatform.isWaylandBackend(<String, String>{
+          'WAYLAND_DISPLAY': 'wayland-1',
+          'GDK_BACKEND': 'wayland,x11',
+        }),
+        isTrue,
+      );
+      expect(
+        MPWindowManagerPlatform.isWaylandBackend(<String, String>{
+          'WAYLAND_DISPLAY': 'wayland-1',
+          'GDK_BACKEND': 'x11,wayland',
+        }),
+        isFalse,
+      );
+    });
+
+    test('an X11 session is not Wayland', () {
+      expect(
+        MPWindowManagerPlatform.isWaylandBackend(<String, String>{
+          'DISPLAY': ':0',
+        }),
+        isFalse,
+      );
+    });
   });
 
   test('initialization fails without a native window', () async {

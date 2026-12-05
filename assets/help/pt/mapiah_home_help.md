@@ -36,6 +36,12 @@ mapiah --th2 arquivo.th2
 * **Ajuda**: mostra esta caixa de diálogo.
 * **Sobre**: mostra informações do aplicativo.
 
+## Tamanho e posição da janela
+
+O Mapiah reabre a janela como ela estava quando foi fechada: maximizada, ou com o mesmo tamanho e posição.
+
+No Linux com Wayland, os aplicativos não conseguem ler nem definir a posição da própria janela: só o ambiente gráfico posiciona as janelas. Nesse caso o Mapiah restaura o tamanho da janela, e o ambiente gráfico escolhe onde colocá-la. Para que ela reabra no mesmo lugar, peça ao ambiente gráfico que lembre a posição. No KDE Plasma: _Configurações do Sistema → Gerenciamento de janelas → Regras de janelas_, adicione uma regra para a janela do Mapiah e defina _Posição_ como _Lembrar_.
+
 ## Argumentos de Linha de Comando
 
 Mapiah suporta argumentos de linha de comando para abrir arquivos diretamente ao iniciar.
