@@ -95,8 +95,9 @@ class MPLinePathPainter {
         path;
   }
 
-  /// Draws the fill (cleaning first when [THLinePaint.cleanBeforeFill]) and
-  /// the continuous or dashed stroke. Draws nothing when a decorator is set:
+  /// Draws the fill (cleaning first when [THLinePaint.cleanBeforeFill]), or
+  /// lets [THLinePaint.areaPainter] paint the area, and the continuous or
+  /// dashed stroke. Draws nothing when a decorator is set:
   /// the decorator then draws the whole line.
   ///
   /// Widens each of [THLinePaint.highlightBorders] in place while drawing,
@@ -106,7 +107,13 @@ class MPLinePathPainter {
       return;
     }
 
-    if (linePaint.fillPaint != null) {
+    if (linePaint.areaPainter != null) {
+      linePaint.areaPainter!.paint(
+        canvas: canvas,
+        path: basePath,
+        symbolUnit: symbolUnit,
+      );
+    } else if (linePaint.fillPaint != null) {
       if (linePaint.cleanBeforeFill) {
         MPThClean.drawPath(
           canvas: canvas,

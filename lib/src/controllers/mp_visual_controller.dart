@@ -1160,6 +1160,7 @@ abstract class MPVisualControllerBase with Store {
           primaryPaint: THPaint.thPaint1
             ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
           fillPaint: THPaint.thPaint3001,
+          makeAreaPainterNull: true,
         );
 
     return areaPaint;
@@ -1342,6 +1343,10 @@ abstract class MPVisualControllerBase with Store {
       return areaPaint;
     }
 
+    if (definition.painter != null) {
+      return areaPaint.copyWith(areaPainter: definition.painter);
+    }
+
     return areaPaint.copyWith(
       fillPaint: _getTherionAreaPatternPaint(
         set: set,
@@ -1367,7 +1372,7 @@ abstract class MPVisualControllerBase with Store {
     ui.Image? tile = patternCache.imageFor(set, areaType);
 
     if (tile == null) {
-      tile = definition.tileBuilder(definition.color);
+      tile = definition.tileBuilder!(definition.color);
       patternCache.store(set, areaType, tile);
     }
 
@@ -1429,6 +1434,7 @@ abstract class MPVisualControllerBase with Store {
         fillPaint: (parentScrapPaint == null)
             ? THPaint.thPaint3015
             : parentScrapPaint.fill,
+        makeAreaPainterNull: true,
       );
     }
 

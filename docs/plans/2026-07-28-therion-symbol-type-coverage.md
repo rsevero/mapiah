@@ -3,7 +3,7 @@
 # Therion Symbol Type Coverage
 
 **Created:** 2026-07-28
-**Updated:** 2026-12-05 (SBE points and lines; all-sets showcase), generated from the code: each Mapiah cell is what
+**Updated:** 2026-12-05 (SBE points, lines and areas; all-sets showcase), generated from the code: each Mapiah cell is what
 `getTherionPointSymbol`, `getTherionLineDefinition` and
 `getTherionAreaPatternDefinition` resolve to, not a hand assessment.
 
@@ -51,7 +51,7 @@ Columns:
   every type some set or the built-in label system defines.
 
 The TherionSBE, TherionBCRA, TherionNSS, TherionNZSS and TherionASF methods
-are hidden in the settings. SBE is registered for its points and lines; the other
+are hidden in the settings. SBE is registered for its points, lines and areas; the other
 four sets aren't registered yet, so they would draw exactly what
 TherionDefault draws. TherionSBE draws the same as TherionDefault in any case,
 since SBE is `thTrans.mp`'s default for every type it defines.
@@ -267,17 +267,17 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 | `flowstone` | ASF, AUT | ASF | UIS | UIS | UIS | AUT | all, asf, aut, default, uis |
 | `ice` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
 | `moonmilk` | SKBB | SKBB | UIS | UIS | UIS | UIS | all, default, skbb, uis |
-| `mudcrack` | SBE | SBE | — | — | — | — | all, sbe |
+| `mudcrack` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `pebbles` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
-| `pillar` | SBE | SBE | — | — | — | — | all, sbe |
-| `pillar-with-curtains` | SBE | SBE | — | — | — | — | all, sbe |
+| `pillar` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `pillar-with-curtains` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `pillars`[^mapiah-only-areas] | none | — | — | — | — | — | — |
 | `pillars-with-curtains`[^mapiah-only-areas] | none | — | — | — | — | — | — |
 | `sand` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
 | `snow` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
-| `stalactite` | SBE | SBE | — | — | — | — | all, sbe |
-| `stalactite-stalagmite` | SBE | SBE | — | — | — | — | all, sbe |
-| `stalagmite` | SBE | SBE | — | — | — | — | all, sbe |
+| `stalactite` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `stalactite-stalagmite` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `stalagmite` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `sump` | UIS, SKBB, AUT | UIS | UIS | UIS | SKBB | AUT | all, aut, default, skbb, uis |
 | `u` | universal/custom (`a_u`) | — | — | — | — | — | — |
 | `water` | UIS, SKBB, AUT | UIS | UIS | UIS | SKBB | AUT | all, aut, default, skbb, uis |
@@ -290,7 +290,6 @@ placeholder where Therion draws a symbol:
 
 | Default set | Points | Lines | Areas |
 | --- | --- | --- | --- |
-| SBE | — | — | 6: `mudcrack`, `pillar`, `pillar-with-curtains`, `stalactite`, `stalactite-stalagmite`, `stalagmite` |
 | NSS | 7: `aragonite`, `breakdown-choke`, `flowstone-choke`, `gypsum`, `gypsum-flower`, `raft`, `raft-cone` | — | — |
 | ASF | 8: `bedrock`, `rimstone-dam`, `rimstone-pool`, `root`, `vegetable-debris`, `station:fixed`, `station:natural`, `station:temporary` | — | — |
 | SKBB | — | 2: `border:visible`, `section` | — |

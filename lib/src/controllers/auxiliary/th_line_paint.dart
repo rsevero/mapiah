@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/painters/therion_common/mp_therion_area_painter.dart';
 import 'package:mapiah/src/painters/types/mp_line_paint_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,10 @@ class THLinePaint {
   /// drawn underneath.
   final bool cleanBeforeFill;
 
+  /// Paints a Therion area from its outline in place of [fillPaint], for
+  /// area macros that aren't a repeating pattern.
+  final MPTherionAreaPainter? areaPainter;
+
   THLinePaint({
     this.primaryPaint,
     this.secondaryPaint,
@@ -23,6 +28,7 @@ class THLinePaint {
     this.highlightBorders = const [],
     this.type = MPLinePaintType.continuous,
     this.cleanBeforeFill = false,
+    this.areaPainter,
   });
 
   THLinePaint copyWith({
@@ -35,6 +41,8 @@ class THLinePaint {
     List<Paint>? highlightBorders,
     MPLinePaintType? type,
     bool? cleanBeforeFill,
+    MPTherionAreaPainter? areaPainter,
+    bool makeAreaPainterNull = false,
   }) {
     return THLinePaint(
       primaryPaint: makePrimaryPaintNull
@@ -47,6 +55,9 @@ class THLinePaint {
       highlightBorders: highlightBorders ?? this.highlightBorders,
       type: type ?? this.type,
       cleanBeforeFill: cleanBeforeFill ?? this.cleanBeforeFill,
+      areaPainter: makeAreaPainterNull
+          ? null
+          : (areaPainter ?? this.areaPainter),
     );
   }
 
@@ -66,6 +77,7 @@ class THLinePaint {
       ],
       type: type,
       cleanBeforeFill: cleanBeforeFill,
+      areaPainter: areaPainter,
     );
   }
 }

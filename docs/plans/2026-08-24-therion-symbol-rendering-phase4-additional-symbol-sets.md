@@ -4,7 +4,7 @@
 
 **Date:** 2026-08-24
 **Status:** In progress (2026-12-05). Phase 4A (registries), 4B (SKBB) and 4C
-(AUT) are implemented; 4D (SBE) has its points and lines, not yet its areas;
+(AUT) and 4D (SBE) are implemented;
 4E (BCRA, NSS, NZSS, ASF) is not started.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
@@ -592,7 +592,7 @@ Notes:
 **Deliverable:** AUT symbols render under `therionAUT`; non-AUT types fall back
 to UIS.
 
-### 6.4 Phase 4D — SBE (points and lines done)
+### 6.4 Phase 4D — SBE (done)
 
 **Points: done.** All 23 `p_*_SBE` macros are fixed MetaPost pictures, so
 they aren't ported by hand: `scripts/generate_therion_sbe_point_symbols.dart`
@@ -618,8 +618,19 @@ dispatch, `adjust_step`, the walk and tick sides, and compares a golden image
 of the 9 lines, which matches MetaPost's own rendering of the real macros on
 the same curve.
 
-**Areas: not started.** The plan below comes from reading each macro in
-`uSBE.mp`.
+**Areas: done.** `mudcrack` is a pattern tile like the other sets', built
+by `MPTherionAreaPatternTilesSBE` from the picture and tile size that the new
+`scripts/generate_therion_sbe_area_shapes.dart` has `mpost` draw; it also
+generates the pillar curtain. The other five are `MPTherionAreaPainter`s, a
+new kind of area registry entry (`MPTherionAreaPatternDefinition.painted`):
+`THLinePaint.areaPainter` carries it and `MPLinePathPainter.paintBase` calls
+it in place of the fill, with Mapiah's own outline stroke still on top.
+Selected areas and areas of inactive scraps drop it for their usual fills.
+`t3782` checks the dispatch, the tile size, the outline orientation, the
+hook, and a golden image of the 6 areas, which matches MetaPost's own
+rendering of the real macros on the same outline.
+
+The notes below are from reading each macro in `uSBE.mp` before porting.
 
 **Source file:** `src/therion-mpost/uSBE.mp` (1308 lines).
 
@@ -666,34 +677,28 @@ pieces of the line. Every macro spaces its elements with `adjust_step`.
 | `stalactite` | Fill light orange `(1, 0.9, 0.67)`, outline orange, PenA. | Fill and stroke the path. |
 | `stalactite-stalagmite` | `thclean`, then the area split along the diagonal of its bounding box from the upper-left corner to the lower-right one: orange fill and outline in the lower-left triangle, light orange fill with orange outline in the upper-right one. | Two fills clipped to the two triangles. |
 | `mudcrack` | `thclean`, then a pattern tile: a fixed crack picture, `1.5u` across. | Tile, like the UIS/SKBB/AUT patterns; its paths come from `mpost`, like the points. |
-| `pillar` | Orange fill; then every `0.01u` along the outline a white tick `0.3u` long, at right angles to the outline, on its left; then the orange outline, PenA. | See the open decision below. |
-| `pillar-with-curtains` | `pillar`, plus a small orange curtain mark every `0.5u` along the outline, PenD. | `pillar` plus the marks; the curtain curve is a fixed Hobby curve, so `mpost` computes it once. |
+| `pillar` | Orange fill; then every `0.01u` along the outline a white tick `0.3u` long, at right angles to the outline, on its left; then the orange outline, PenA. | Simplified band, see the decision below. |
+| `pillar-with-curtains` | `pillar`, plus a small orange curtain hanging to the outline's left every `0.5u`, PenD. | `pillar` plus the curtains, always inside like the band: a clockwise outline is walked from its end. The curtain is a fixed Hobby curve, so `mpost` computes it once. |
 
 - **The colors are Therion's own**, written in the macros: orange, light
   orange and white. They're drawn as they are, not from Mapiah's placeholder
   palette.
-- **New area hook:** Mapiah's area registry only knows repeating tiles today
+- **New area hook:** Mapiah's area registry only knew repeating tiles
   (`MPTherionAreaPatternDefinition`: a tile builder, a color and
   `cleanBeforeFill`). Only `mudcrack` fits it. The other five are painted
-  from the area's own outline, so the registry needs a new kind of entry: an
-  area painter that gets the area's path and the symbol unit and draws it.
-  The decorator-style `isReversed` matters here too, for `pillar`'s ticks.
+  from the area's own outline by an `MPTherionAreaPainter`, which gets one
+  border line's path and the symbol unit, since Mapiah paints an area one
+  border line at a time.
 - **`pillar_main_SBE`** is shared only by `a_pillar_SBE` and
   `a_pillarwithcurtains_SBE`: port it once and use it in both.
 
-**Open decision — `pillar`'s white band:** Therion draws thousands of
-`0.01u`-spaced ticks, which in practice look like a white band `0.3u` wide
-along the edge. Two options:
-
-1. **Simplified:** stroke the outline in white, `0.6u` wide, clipped to the
-   inside of the area. One stroke instead of thousands of ticks, and it looks
-   the same. The band is always inside.
-2. **Faithful:** put the band on the left of the outline's direction, as
-   Therion does. When an area's outline runs the other way, Therion's band
-   ends up outside the area, and so would Mapiah's.
-
-**Tests:** a golden image with one area of each type, checked against the
-same showcase PDF, and dispatch tests like `t3779`'s.
+**Decision (2026-12-05) — `pillar`'s white band, simplified:** Therion
+draws thousands of `0.01u`-spaced ticks, which look like a white band `0.3u`
+wide along the edge, on the outline's left. Mapiah strokes the outline once
+in white, as wide as the ticks reach on each side (`0.3u` plus `PenA`'s round
+end), clipped to the inside of the area. It looks the same, and the band is
+always inside. Where an outline runs clockwise, Therion's band, and its
+curtains, end up outside the area; Mapiah's stay inside.
 
 **Deliverable:** SBE symbols render under `therionSBE`; any deferred
 picture-based symbols are listed explicitly in the PR/CHANGELOG as fallback.

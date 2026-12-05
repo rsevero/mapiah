@@ -424,7 +424,7 @@ String renderDartFile({
       ..writeln('    <MPSBEShape>[');
 
     for (final SbeShape shape in shapesByStem[stem]!) {
-      buffer.write(_renderShape(shape));
+      buffer.write(renderShape(shape));
     }
 
     buffer
@@ -437,7 +437,9 @@ String renderDartFile({
   return buffer.toString();
 }
 
-String _renderShape(SbeShape shape) {
+/// [shape] as an `MPSBEShape` constructor call, indented for a list of
+/// shapes.
+String renderShape(SbeShape shape) {
   final StringBuffer buffer = StringBuffer();
 
   if (shape.kind == SbeShapeKind.fill) {

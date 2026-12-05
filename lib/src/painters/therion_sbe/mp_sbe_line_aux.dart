@@ -94,6 +94,42 @@ class MPSBELineWalker {
     return 2;
   }
 
+  /// Whether this contour, closed by a straight segment from its end back to
+  /// its start, runs counterclockwise in Mapiah's Y-up canvas coordinates:
+  /// then its left, where the macros draw, is its inside. Ignores
+  /// [isReversed].
+  bool get isCounterclockwise {
+    double doubleArea = 0;
+    Offset? previous;
+
+    for (int index = 0; index <= mpTherionSBEOrientationSamples; index++) {
+      final Tangent? tangent = metric.getTangentForOffset(
+        length * index / mpTherionSBEOrientationSamples,
+      );
+
+      if (tangent == null) {
+        continue;
+      }
+
+      if (previous != null) {
+        doubleArea +=
+            (previous.dx * tangent.position.dy) -
+            (tangent.position.dx * previous.dy);
+      }
+
+      previous = tangent.position;
+    }
+
+    final Tangent? start = metric.getTangentForOffset(0);
+
+    if ((previous != null) && (start != null)) {
+      doubleArea +=
+          (previous.dx * start.position.dy) - (start.position.dx * previous.dy);
+    }
+
+    return doubleArea >= 0;
+  }
+
   /// One walker per contour of [path].
   static List<MPSBELineWalker> walkersFor(
     Path path, {

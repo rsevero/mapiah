@@ -624,7 +624,7 @@ void main() {
 
         expect(definition, isNotNull, reason: '$areaType');
 
-        final ui.Image tile = definition!.tileBuilder(definition.color);
+        final ui.Image tile = definition!.tileBuilder!(definition.color);
 
         expect(tile.width, greaterThan(0));
         tile.dispose();

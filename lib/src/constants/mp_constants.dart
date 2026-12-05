@@ -309,6 +309,17 @@ const double mpTherionSBEWalkwayOffsetUnits = 0.1;
 
 /// A cap on the elements drawn along one SBE line, so a huge line at a tiny
 /// symbol unit can't stall a repaint.
+/// `pillar_main_SBE`'s `borderWidth`: how far into the area its white band
+/// reaches, in units of `u`.
+const double mpTherionSBEPillarBandUnits = 0.3;
+
+/// `a_pillarwithcurtains_SBE`'s curtain spacing (`adjust_step` length), in
+/// units of `u`.
+const double mpTherionSBECurtainElementUnits = 0.5;
+
+/// Points sampled along a border line to tell which side is its inside.
+const int mpTherionSBEOrientationSamples = 64;
+
 const int mpTherionSBEMaximumLineElements = 20000;
 
 const double mpTherionPenA = 0.1;

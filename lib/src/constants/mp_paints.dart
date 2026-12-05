@@ -233,6 +233,18 @@ class THPaint {
     253,
   );
 
+  /// `uSBE.mp`'s orange, `(1, 0.6, 0)`: stalagmites, pillars, curtains and
+  /// the outline of every SBE speleothem area.
+  static const Color thColorTherionSBEOrange = Color.fromARGB(255, 255, 153, 0);
+
+  /// `uSBE.mp`'s light orange, `(1, 0.9, 0.67)`: the stalactite fill.
+  static const Color thColorTherionSBELightOrange = Color.fromARGB(
+    255,
+    255,
+    230,
+    171,
+  );
+
   /// MetaPost's literal `red` (`(1,0,0)`), used by Therion itself as an
   /// "unimplemented"/error indicator in a handful of macros (e.g. `l_u`,
   /// `l_ropeladder_SKBB`, `l_viaferrata_SKBB`) — distinct from every
