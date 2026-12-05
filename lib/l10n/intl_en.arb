@@ -65,6 +65,19 @@
     "description": "The title for the file edit window. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
+  "filePickerErrorBody": "The file dialog could not be opened.\n\n{error}",
+  "@filePickerErrorBody": {
+    "description": "Body of the dialog shown when the operating system file dialog fails to open; error is the technical error text. Used on: MPDialogAux.showFilePickerErrorDialog",
+    "type": "text",
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "filePickerErrorTitle": "File dialog error",
+  "@filePickerErrorTitle": {
+    "description": "Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog",
+    "type": "text"
+  },
   "helpDialogFailureToLoad": "Failed to load help content",
   "@helpDialogFailureToLoad": {
     "description": "The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build",
@@ -88,14 +101,14 @@
       "language": {}
     }
   },
+  "mapiahCloseProjectButtonTooltip": "Close project",
+  "@mapiahCloseProjectButtonTooltip": {
+    "description": "The label for the overflow-menu entry that closes the currently loaded project. Used on: TH2FileTabsPage, _TH2FileEditPageState.build",
+    "type": "text"
+  },
   "mapiahHomeAboutMapiahDialog": "About Mapiah",
   "@mapiahHomeAboutMapiahDialog": {
     "description": "The label for the about Mapiah dialog. Used on: TH2FileTabsPage.build",
-    "type": "text"
-  },
-  "mpMoreActionsTooltip": "More actions",
-  "@mpMoreActionsTooltip": {
-    "description": "Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build",
     "type": "text"
   },
   "mapiahKeyboardShortcutsTitle": "Keyboard Shortcuts",
@@ -108,11 +121,6 @@
     "description": "The tooltip for the keyboard shortcuts help button. Used on: TH2FileTabsPage, _TH2FileEditPageState.build",
     "type": "text"
   },
-  "mapiahCloseProjectButtonTooltip": "Close project",
-  "@mapiahCloseProjectButtonTooltip": {
-    "description": "The label for the overflow-menu entry that closes the currently loaded project. Used on: TH2FileTabsPage, _TH2FileEditPageState.build",
-    "type": "text"
-  },
   "mapiahRunTherionButtonLabel": "Rerun Therion",
   "@mapiahRunTherionButtonLabel": {
     "description": "Label for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build",
@@ -123,15 +131,34 @@
     "description": "The tooltip for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build, TH2FileTabsPage, _TH2FileEditPageState.build",
     "type": "text"
   },
+  "mapiahRunTherionHelpDialogTitle": "Run Therion dialog",
+  "@mapiahRunTherionHelpDialogTitle": {
+    "description": "Title for the Run Therion help dialog. Used on: _MPRunTherionDialogWidgetState.build",
+    "type": "text"
+  },
   "mapiahStationHoverTooltipTitle": "Station point name(s)",
   "@mapiahStationHoverTooltipTitle": {
     "description": "Title shown in the canvas hover tooltip listing station point names. Used on: MPStationHoverTooltipWidget.build",
     "type": "text"
   },
-  "mapiahRunTherionHelpDialogTitle": "Run Therion dialog",
-  "@mapiahRunTherionHelpDialogTitle": {
-    "description": "Title for the Run Therion help dialog. Used on: _MPRunTherionDialogWidgetState.build",
-    "type": "text"
+  "mapiahTherionRunBrokenFileUnsavedFix": "{path} (fix not saved)",
+  "@mapiahTherionRunBrokenFileUnsavedFix": {
+    "description": "Entry of the Run Therion dialog's broken files warning for a file whose fix was applied in Mapiah but not saved, so the file on disk is still broken. Used on: MPRunTherionDialogWidget._buildBrokenFilesWarning",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "mapiahTherionRunBrokenFilesWarning": "{count, plural, one {This loaded file of the project is broken on disk. Therion may fail:} other {These {count} loaded files of the project are broken on disk. Therion may fail:}}",
+  "@mapiahTherionRunBrokenFilesWarning": {
+    "description": "Warning above the output of the Run Therion dialog, followed by the paths of the loaded .th2 files of the project being run that are broken on disk. A listed file may hold a fix applied in Mapiah but not saved. Used on: MPRunTherionDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "mapiahTherionRunCloseButtonTooltip": "Close (Esc)",
   "@mapiahTherionRunCloseButtonTooltip": {
@@ -164,16 +191,6 @@
     "description": "Message shown when no acceptable therion.log can be appended. Used on: lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
   },
-  "mapiahTherionRunBrokenFilesWarning": "{count, plural, one {This loaded file of the project is broken on disk. Therion may fail:} other {These {count} loaded files of the project are broken on disk. Therion may fail:}}",
-  "@mapiahTherionRunBrokenFilesWarning": {
-    "description": "Warning above the output of the Run Therion dialog, followed by the paths of the loaded .th2 files of the project being run that are broken on disk. A listed file may hold a fix applied in Mapiah but not saved. Used on: MPRunTherionDialogWidget",
-    "type": "text",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "mapiahTherionRunOutputLabel": "Output:",
   "@mapiahTherionRunOutputLabel": {
     "description": "Label for Therion output area. Used on: _MPRunTherionDialogWidgetState.build",
@@ -183,14 +200,6 @@
   "@mapiahTherionRunParametersLabel": {
     "description": "Label for the run parameters field in the Therion run dialog. Used on: lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
-  },
-  "mapiahTherionRunTHConfigFileLabel": "THConfig file: {fileName}",
-  "@mapiahTherionRunTHConfigFileLabel": {
-    "description": "Label showing the THConfig file being processed in the Therion run dialog. Used on: _MPRunTherionDialogWidgetState.build",
-    "type": "text",
-    "placeholders": {
-      "fileName": {}
-    }
   },
   "mapiahTherionRunStartTime": "Start: {time}",
   "@mapiahTherionRunStartTime": {
@@ -224,6 +233,14 @@
   "@mapiahTherionRunStatusWarning": {
     "description": "Status shown when Therion output has warnings. Used on: _MPRunTherionDialogWidgetState.build, lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
+  },
+  "mapiahTherionRunTHConfigFileLabel": "THConfig file: {fileName}",
+  "@mapiahTherionRunTHConfigFileLabel": {
+    "description": "Label showing the THConfig file being processed in the Therion run dialog. Used on: _MPRunTherionDialogWidgetState.build",
+    "type": "text",
+    "placeholders": {
+      "fileName": {}
+    }
   },
   "mapiahTherionRunTherionLogBegin": "Begin therion.log",
   "@mapiahTherionRunTherionLogBegin": {
@@ -1033,6 +1050,11 @@
     "description": "The label for the mark text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
     "type": "text"
   },
+  "mpMoreActionsTooltip": "More actions",
+  "@mpMoreActionsTooltip": {
+    "description": "Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build",
+    "type": "text"
+  },
   "mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": "Moving {pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s)",
   "@mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": {
     "description": "The label for points, lines, and areas moving status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart",
@@ -1542,16 +1564,16 @@
     "type": "text"
   },
   "mpSettingsEnumVisualizationMethodMapiahPlaceholder": "Mapiah placeholder",
-  "mpSettingsEnumVisualizationMethodTherionDefault": "Therion (default)",
-  "mpSettingsEnumVisualizationMethodTherionUIS": "Therion UIS",
+  "mpSettingsEnumVisualizationMethodTherionASF": "Therion ASF",
   "mpSettingsEnumVisualizationMethodTherionAUT": "Therion AUT",
-  "mpSettingsEnumVisualizationMethodTherionSBE": "Therion SBE",
-  "mpSettingsEnumVisualizationMethodTherionSKBB": "Therion SKBB",
   "mpSettingsEnumVisualizationMethodTherionBCRA": "Therion BCRA",
+  "mpSettingsEnumVisualizationMethodTherionDefault": "Therion (default)",
   "mpSettingsEnumVisualizationMethodTherionNSS": "Therion NSS",
   "mpSettingsEnumVisualizationMethodTherionNZSS": "Therion NZSS",
-  "mpSettingsEnumVisualizationMethodTherionASF": "Therion ASF",
+  "mpSettingsEnumVisualizationMethodTherionSBE": "Therion SBE",
+  "mpSettingsEnumVisualizationMethodTherionSKBB": "Therion SKBB",
   "mpSettingsEnumVisualizationMethodTherionSM": "Therion SM",
+  "mpSettingsEnumVisualizationMethodTherionUIS": "Therion UIS",
   "mpSettingsInvalidInteger": "Invalid integer",
   "@mpSettingsInvalidInteger": {
     "description": "Validation message for invalid integer values in settings. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1587,11 +1609,6 @@
     "description": "Section title for text editor settings. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
-  "mpSettingsSettingTextEditorFontSize": "Font size",
-  "@mpSettingsSettingTextEditorFontSize": {
-    "description": "Label for the text editor font size setting. Used on: lib/src/pages/mp_settings_page.dart",
-    "type": "text"
-  },
   "mpSettingsSectionTherion": "Therion",
   "@mpSettingsSectionTherion": {
     "description": "Section title for Therion settings. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1610,6 +1627,16 @@
   "mpSettingsSettingMainTherionRunParameters": "Therion run parameters",
   "@mpSettingsSettingMainTherionRunParameters": {
     "description": "Label for Therion run parameters setting. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_run_therion_dialog_widget.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingProjectTreeSidebarCollapsed": "Project tree collapsed",
+  "@mpSettingsSettingProjectTreeSidebarCollapsed": {
+    "description": "Label for the persisted project tree sidebar collapsed setting. Used on: MPSettingsPage._localizedSettingName",
+    "type": "text"
+  },
+  "mpSettingsSettingProjectTreeSidebarWidth": "Project tree sidebar width",
+  "@mpSettingsSettingProjectTreeSidebarWidth": {
+    "description": "Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName",
     "type": "text"
   },
   "mpSettingsSettingTH2EditEnableElementTransforms": "Enable element transforms",
@@ -1641,11 +1668,6 @@
     "description": "Label for the TH2 new line creation method setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
-  "mpSettingsSettingTH2EditVisualizationMethod": "Visualization method",
-  "@mpSettingsSettingTH2EditVisualizationMethod": {
-    "description": "Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart",
-    "type": "text"
-  },
   "mpSettingsSettingTH2EditNudgeFactor": "Nudge factor",
   "@mpSettingsSettingTH2EditNudgeFactor": {
     "description": "Label for TH2 edit nudge factor setting. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1675,14 +1697,14 @@
     "description": "Label for TH2 show direction ticks on non-selected lines setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
-  "mpSettingsSettingTH2EditShowLinePoints": "Show line points",
-  "@mpSettingsSettingTH2EditShowLinePoints": {
-    "description": "Label for the setting that shows line points on the canvas. Used on: lib/src/pages/mp_settings_page.dart",
-    "type": "text"
-  },
   "mpSettingsSettingTH2EditShowLastUsedPLATypeButtons": "Show last used PLA type buttons",
   "@mpSettingsSettingTH2EditShowLastUsedPLATypeButtons": {
     "description": "Label for TH2 show last used PLA type buttons setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingTH2EditShowLinePoints": "Show line points",
+  "@mpSettingsSettingTH2EditShowLinePoints": {
+    "description": "Label for the setting that shows line points on the canvas. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSettingTH2EditSnapAngle": "Snap angle",
@@ -1695,14 +1717,20 @@
     "description": "Label for the TH2 Therion symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditVisualizationMethod": "Visualization method",
+  "@mpSettingsSettingTH2EditVisualizationMethod": {
+    "description": "Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingTextEditorFontSize": "Font size",
+  "@mpSettingsSettingTextEditorFontSize": {
+    "description": "Label for the text editor font size setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTherionDebugLog1": "Debug log 1",
   "@mpSettingsSettingTherionDebugLog1": {
     "description": "Label for the Therion debug log 1 setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
-  },
-  "mpSketchRemoveButtonLabel": "Remove sketch",
-  "@mpSketchRemoveButtonLabel": {
-    "description": "Button to remove a background sketch from a scrap. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart"
   },
   "mpSketchAddFromFileButtonLabel": "Add from file…",
   "@mpSketchAddFromFileButtonLabel": {
@@ -1721,6 +1749,10 @@
   "@mpSketchFilenameLabel": {
     "description": "The label for the filename type. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart",
     "type": "text"
+  },
+  "mpSketchRemoveButtonLabel": "Remove sketch",
+  "@mpSketchRemoveButtonLabel": {
+    "description": "Button to remove a background sketch from a scrap. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart"
   },
   "mpSketchTransformedImageWarning": "This image is scaled or rotated in Mapiah. Therion doesn't scale or rotate sketches, so it will use the image at its original size, from its current lower left corner.",
   "@mpSketchTransformedImageWarning": {
@@ -1745,11 +1777,6 @@
   "mpSnapPointTargetsLabel": "Point snap",
   "@mpSnapPointTargetsLabel": {
     "description": "The label for the point snap. Used on: _MPSnapTargetsWidgetState._buildPointTargetGroup",
-    "type": "text"
-  },
-  "mpSnapToInactiveScraps": "Snap to inactive scraps",
-  "@mpSnapToInactiveScraps": {
-    "description": "The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox",
     "type": "text"
   },
   "mpSnapTargetLinePoint": "Line points",
@@ -1800,6 +1827,11 @@
   "mpSnapTargetXVIFileStation": "Stations",
   "@mpSnapTargetXVIFileStation": {
     "description": "The label for the station snap target option. Used on: MPTextToUser._initializeSnapXVIFileTargetAsString",
+    "type": "text"
+  },
+  "mpSnapToInactiveScraps": "Snap to inactive scraps",
+  "@mpSnapToInactiveScraps": {
+    "description": "The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox",
     "type": "text"
   },
   "mpSnapXVIFileTargetsLabel": "XVI file snap",
@@ -2035,6 +2067,336 @@
     "description": "The label for the non-blocking parsing warnings dialog shown when a file opens despite some content being skipped. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
+  "projectSearchBackToTreeTooltip": "Back to project tree",
+  "@projectSearchBackToTreeTooltip": {
+    "description": "Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchCaseSensitiveTooltip": "Match case",
+  "@projectSearchCaseSensitiveTooltip": {
+    "description": "Tooltip for the multi-file search case-sensitivity toggle. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchEmptyQuery": "Enter text to search across files.",
+  "@projectSearchEmptyQuery": {
+    "description": "Empty state shown when the multi-file search query is empty. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchFileMatchCount": "{count, plural, one {1 match} other {{count} matches}}",
+  "@projectSearchFileMatchCount": {
+    "description": "Per-file match count shown on a result group header. Used on: THProjectSearchResultWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchMatchLocation": "Line {line}, column {column}",
+  "@projectSearchMatchLocation": {
+    "description": "One-based line/column label for a match row. Used on: THProjectSearchResultWidget",
+    "type": "text",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchNoMatches": "No matches found.",
+  "@projectSearchNoMatches": {
+    "description": "Empty state shown when a multi-file search finds nothing. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchNoOpenTabs": "No open text tabs to search.",
+  "@projectSearchNoOpenTabs": {
+    "description": "Empty state shown for open-tabs scope when no text tabs are open. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchNoProject": "Open a project to search its files.",
+  "@projectSearchNoProject": {
+    "description": "Empty state shown for project scope when no project is loaded. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchOpenTooltip": "Search in files (Ctrl/Cmd+Shift+F)",
+  "@projectSearchOpenTooltip": {
+    "description": "Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
+  "projectSearchQueryHint": "Search",
+  "@projectSearchQueryHint": {
+    "description": "Hint text for the multi-file search query field. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReadFailures": "{count, plural, one {1 file could not be read} other {{count} files could not be read}}.",
+  "@projectSearchReadFailures": {
+    "description": "Warning shown when some files could not be read during search. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchRefreshTooltip": "Refresh search",
+  "@projectSearchRefreshTooltip": {
+    "description": "Tooltip for the multi-file search refresh/re-run action. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceAborted": "Replace All was cancelled because the search results or project changed. Nothing was modified.",
+  "@projectSearchReplaceAborted": {
+    "description": "Message shown when Replace All aborts before mutation due to a stale snapshot. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceAllButton": "Replace All",
+  "@projectSearchReplaceAllButton": {
+    "description": "Label for the multi-file Replace All button. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceCancelButton": "Cancel",
+  "@projectSearchReplaceCancelButton": {
+    "description": "Cancel button of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceCompleteCloseButton": "Close",
+  "@projectSearchReplaceCompleteCloseButton": {
+    "description": "Close button of the Replace All completion dialog. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceCompleteFailed": "{count, plural, one {1 file could not be saved} other {{count} files could not be saved}}.",
+  "@projectSearchReplaceCompleteFailed": {
+    "description": "Failed-file line in the Replace All completion dialog. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchReplaceCompleteIncomplete": "{count, plural, one {1 file was not fully saved} other {{count} files were not fully saved}} because newer edits or a project change intervened.",
+  "@projectSearchReplaceCompleteIncomplete": {
+    "description": "Incomplete-file line in the Replace All completion dialog. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchReplaceCompleteMaterialized": "{count, plural, one {1 file with unsaved replacements was left open in an editor tab} other {{count} files with unsaved replacements were left open in editor tabs}} for recovery.",
+  "@projectSearchReplaceCompleteMaterialized": {
+    "description": "Recovery-tab line in the Replace All completion dialog, including the standalone/no-current-writer case. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchReplaceCompleteSkipped": "{count, plural, one {1 file was skipped} other {{count} files were skipped}} because its content or project membership changed.",
+  "@projectSearchReplaceCompleteSkipped": {
+    "description": "Skipped-file line in the Replace All completion dialog. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchReplaceCompleteSummary": "Saved {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}.",
+  "@projectSearchReplaceCompleteSummary": {
+    "description": "Success summary in the Replace All completion dialog. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "matchCount": {
+        "type": "int"
+      },
+      "fileCount": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchReplaceCompleteTitle": "Replace All complete",
+  "@projectSearchReplaceCompleteTitle": {
+    "description": "Title of the Replace All completion dialog. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.",
+  "@projectSearchReplaceConfirmBody": {
+    "description": "Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "matchCount": {
+        "type": "int"
+      },
+      "fileCount": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchReplaceConfirmButton": "Replace All",
+  "@projectSearchReplaceConfirmButton": {
+    "description": "Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceConfirmExcluded": "{matchCount, plural, one {1 search-only match} other {{matchCount} search-only matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}} will not be changed.",
+  "@projectSearchReplaceConfirmExcluded": {
+    "description": "Extra line in the Replace All confirmation dialog when search-only matches are excluded. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "matchCount": {
+        "type": "int"
+      },
+      "fileCount": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchReplaceConfirmTitle": "Replace All",
+  "@projectSearchReplaceConfirmTitle": {
+    "description": "Title of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplaceOnlyStandalone": "All matches are in search-only files, so Replace All is unavailable.",
+  "@projectSearchReplaceOnlyStandalone": {
+    "description": "Explanation shown when Replace All is disabled because every match is search-only. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplacePreflightFailed": "Replace All could not start because one or more files failed pre-checks. Nothing was modified.",
+  "@projectSearchReplacePreflightFailed": {
+    "description": "Message shown when Replace All preflight checks fail. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplacementHint": "Replace",
+  "@projectSearchReplacementHint": {
+    "description": "Hint text for the multi-file search replacement field. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchReplacing": "Replacing…",
+  "@projectSearchReplacing": {
+    "description": "Progress label shown while a multi-file Replace All runs. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchScopeLabel": "Scope",
+  "@projectSearchScopeLabel": {
+    "description": "Label for the multi-file search scope selector. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchScopeOpenTabs": "Open text tabs",
+  "@projectSearchScopeOpenTabs": {
+    "description": "Multi-file search scope: all open thconfig/.th text tabs. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchScopeProjectFiles": "Project files",
+  "@projectSearchScopeProjectFiles": {
+    "description": "Multi-file search scope: all writable files in the loaded project. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchSearching": "Searching…",
+  "@projectSearchSearching": {
+    "description": "Progress label shown while a multi-file search runs. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchStandaloneIndicator": "Search only",
+  "@projectSearchStandaloneIndicator": {
+    "description": "Badge on a result group for a file outside the loaded project. Used on: THProjectSearchResultWidget",
+    "type": "text"
+  },
+  "projectSearchStandaloneTooltip": "This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.",
+  "@projectSearchStandaloneTooltip": {
+    "description": "Tooltip explaining the search-only indicator. Used on: THProjectSearchResultWidget",
+    "type": "text"
+  },
+  "projectSearchSummary": "{matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}",
+  "@projectSearchSummary": {
+    "description": "Compact result summary for multi-file search. Used on: THProjectSearchWidget",
+    "type": "text",
+    "placeholders": {
+      "matchCount": {
+        "type": "int"
+      },
+      "fileCount": {
+        "type": "int"
+      }
+    }
+  },
+  "projectSearchTitle": "Search in files",
+  "@projectSearchTitle": {
+    "description": "Title of the multi-file search sidebar view. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectSearchToggleReplaceTooltip": "Toggle replace",
+  "@projectSearchToggleReplaceTooltip": {
+    "description": "Tooltip for the multi-file search replace-row expand/collapse control. Used on: THProjectSearchWidget",
+    "type": "text"
+  },
+  "projectTreeCloseProjectTooltip": "Close project",
+  "@projectTreeCloseProjectTooltip": {
+    "description": "Tooltip for the button that closes the currently loaded project. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
+  "projectTreeCollapseSidebarTooltip": "Collapse project tree",
+  "@projectTreeCollapseSidebarTooltip": {
+    "description": "Tooltip for the button that collapses the project tree sidebar. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
+  "projectTreeEmptyState": "No project open",
+  "@projectTreeEmptyState": {
+    "description": "Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState",
+    "type": "text"
+  },
+  "projectTreeErrorSummary": "Project errors: {count}",
+  "@projectTreeErrorSummary": {
+    "description": "Summary text for project parse errors. Used on: _THProjectTreeErrorSummaryState.build",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectTreeExpandSidebarTooltip": "Expand project tree",
+  "@projectTreeExpandSidebarTooltip": {
+    "description": "Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body",
+    "type": "text"
+  },
+  "projectTreeNewProjectButton": "New project",
+  "@projectTreeNewProjectButton": {
+    "description": "Label for the stub button that will create a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
+    "type": "text"
+  },
+  "projectTreeNewProjectNotImplemented": "New project isn't implemented yet.",
+  "@projectTreeNewProjectNotImplemented": {
+    "description": "Snack bar message shown when the New project stub button is pressed. Used on: THProjectTreeWidget._buildEmptyState",
+    "type": "text"
+  },
+  "projectTreeOpenProjectButton": "Open project",
+  "@projectTreeOpenProjectButton": {
+    "description": "Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
+    "type": "text"
+  },
+  "projectTreeRunTherionButton": "Run Therion",
+  "@projectTreeRunTherionButton": {
+    "description": "Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
+    "type": "text"
+  },
+  "projectTreeSearchHint": "Search project",
+  "@projectTreeSearchHint": {
+    "description": "Hint text for the project tree search field. Used on: _THProjectTreeSearchFieldState.build",
+    "type": "text"
+  },
+  "projectTreeSelectProjectDialogTitle": "Select Therion project",
+  "@projectTreeSelectProjectDialogTitle": {
+    "description": "Dialog title for selecting a thconfig or .th project file. Used on: MPDialogAux.pickProjectFile",
+    "type": "text"
+  },
+  "projectTreeTitle": "Project",
+  "@projectTreeTitle": {
+    "description": "Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
   "telemetryConsentDialogAccept": "Yes, participate",
   "@telemetryConsentDialogAccept": {
     "description": "Accept button label in the telemetry consent dialog. Used on: lib/src/widgets/mp_telemetry_consent_dialog.dart",
@@ -2074,6 +2436,320 @@
   "@telemetrySettingsToggleLabel": {
     "description": "Label for the telemetry consent toggle on the settings page. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
+  },
+  "textEditorEmptyHint": "Empty file",
+  "@textEditorEmptyHint": {
+    "description": "Hint text shown in the text editor when the file has no content. Used on: THTextEditorWidget.build",
+    "type": "text"
+  },
+  "textEditorFindCaseSensitiveTooltip": "Match case",
+  "@textEditorFindCaseSensitiveTooltip": {
+    "description": "Tooltip for the text editor find bar's case-sensitivity toggle. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorFindCloseTooltip": "Close find bar",
+  "@textEditorFindCloseTooltip": {
+    "description": "Tooltip for the text editor find bar's close button. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorFindHint": "Find",
+  "@textEditorFindHint": {
+    "description": "Hint text for the text editor find bar's search field. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorFindMatchCount": "{current}/{total}",
+  "@textEditorFindMatchCount": {
+    "description": "Match position indicator in the text editor find bar, e.g. \"3/12\". Used on: THTextEditorWidget._buildFindBar",
+    "type": "text",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "textEditorFindNextTooltip": "Next match",
+  "@textEditorFindNextTooltip": {
+    "description": "Tooltip for the text editor find bar's next-match button. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorFindPreviousTooltip": "Previous match",
+  "@textEditorFindPreviousTooltip": {
+    "description": "Tooltip for the text editor find bar's previous-match button. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorFindToggleReplaceTooltip": "Toggle replace",
+  "@textEditorFindToggleReplaceTooltip": {
+    "description": "Tooltip for the text editor find bar's expand/collapse-replace-row button. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorFindTooltip": "Find",
+  "@textEditorFindTooltip": {
+    "description": "Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
+  },
+  "textEditorReplaceAllButton": "Replace All",
+  "@textEditorReplaceAllButton": {
+    "description": "Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorReplaceButton": "Replace",
+  "@textEditorReplaceButton": {
+    "description": "Label for the text editor find bar's replace-one button. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorReplaceHint": "Replace",
+  "@textEditorReplaceHint": {
+    "description": "Hint text for the text editor find bar's replacement field. Used on: THTextEditorWidget._buildFindBar",
+    "type": "text"
+  },
+  "textEditorRevertTooltip": "Revert unsaved changes",
+  "@textEditorRevertTooltip": {
+    "description": "Tooltip for the text editor's revert button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
+  },
+  "textEditorSaveTooltip": "Save file",
+  "@textEditorSaveTooltip": {
+    "description": "Tooltip for the text editor's save button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
+  },
+  "textEditorTabLoadFailedMessage": "Failed to load file",
+  "@textEditorTabLoadFailedMessage": {
+    "description": "Shown in a text-editor tab when its file fails to load (e.g. deleted after the project tree loaded). Used on: THTextEditorTabBodyWidget",
+    "type": "text"
+  },
+  "textEditorTabSaveAs": "Save as (Shift+Ctrl+S)",
+  "@textEditorTabSaveAs": {
+    "description": "The label for the save as button/menu entry on a thconfig/.th text-editor tab. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "textEditorTabSaveAsDestinationCollision": "This path is already open or already part of the project.",
+  "@textEditorTabSaveAsDestinationCollision": {
+    "description": "Error shown when a text-editor Save As destination is already a project node or an open tab. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "textEditorTabSaveAsDialogTitle": "Save file as",
+  "@textEditorTabSaveAsDialogTitle": {
+    "description": "The title for the save as file picker dialog on a thconfig/.th text-editor tab. Used on: THTextEditorControllerBase.saveAs",
+    "type": "text"
+  },
+  "th2ActiveScrapCantBeHiddenTooltip": "The active scrap can't be hidden",
+  "@th2ActiveScrapCantBeHiddenTooltip": {
+    "description": "Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget"
+  },
+  "th2BrokenFileCopyPath": "Copy path",
+  "@th2BrokenFileCopyPath": {
+    "description": "Button and tooltip that copy the broken .th2 file path to the clipboard. Used on: TH2BrokenFileBodyWidget._buildPath"
+  },
+  "th2BrokenFileDetails": "Details",
+  "@th2BrokenFileDetails": {
+    "description": "Disclosure that reveals the original parser diagnostic of one problem of a broken .th2 file. Used on: TH2BrokenFileBodyWidget._buildProblem"
+  },
+  "th2BrokenFileEditAsText": "Edit as text",
+  "@th2BrokenFileEditAsText": {
+    "description": "Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
+  },
+  "th2BrokenFileEditAsTextTooltip": "Edit as text (F2)",
+  "@th2BrokenFileEditAsTextTooltip": {
+    "description": "Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
+  },
+  "th2BrokenFileExplanation": "This file has structural or parsing errors, so Mapiah can't show it on the canvas. Fix it with Edit as text, or in another text editor and reload.",
+  "@th2BrokenFileExplanation": {
+    "description": "Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build"
+  },
+  "th2BrokenFileTextInvalidEncodingMessage": "{filename} isn't valid {encoding} text, so it can't be edited here. Convert it to {encoding}, or add or fix its encoding line so it names the encoding the file uses, in another editor, then reload.",
+  "@th2BrokenFileTextInvalidEncodingMessage": {
+    "description": "Message shown when Edit as text can't decode a broken .th2 file in the known encoding it declares (or UTF-8, with no encoding line). Used on: TH2FileEditController._brokenFileSourceFailureMessage",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "th2BrokenFileTextUnknownEncodingMessage": "Mapiah doesn't know the encoding {encoding} of {filename}, and the file isn't valid UTF-8 text, so it can't be edited here. Set its encoding line to the encoding it uses, in another editor, then reload.",
+  "@th2BrokenFileTextUnknownEncodingMessage": {
+    "description": "Message shown when Edit as text can't decode a broken .th2 file whose encoding line names an encoding Mapiah doesn't know, so it was read as UTF-8. Used on: TH2FileEditController._brokenFileSourceFailureMessage",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "th2BrokenFileTextUnreadableMessage": "Mapiah can't read {filename} as text.",
+  "@th2BrokenFileTextUnreadableMessage": {
+    "description": "Message shown when Edit as text can't read a broken .th2 file anymore. Used on: TH2FileEditController._brokenFileSourceFailureMessage",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "th2EditModeCanvasTooltip": "Canvas (F2)",
+  "@th2EditModeCanvasTooltip": {
+    "description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"
+  },
+  "th2EditModeTextTooltip": "Text (F2)",
+  "@th2EditModeTextTooltip": {
+    "description": "Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget"
+  },
+  "th2ElementTreeAddScrap": "Add scrap",
+  "@th2ElementTreeAddScrap": {
+    "description": "Used on: THProjectTreeNodeWidget._menuChildren"
+  },
+  "th2ElementTreeBringForward": "Bring forward",
+  "@th2ElementTreeBringForward": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeBringToFront": "Bring to front",
+  "@th2ElementTreeBringToFront": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeBrokenBadgeTooltip": "{count, plural, one {1 problem} other {{count} problems}}",
+  "@th2ElementTreeBrokenBadgeTooltip": {
+    "description": "First line of the tooltip of the broken badge on a .th2 file row. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "th2ElementTreeBrokenFile": "Broken file: fix it with Edit as text, or outside Mapiah and reload",
+  "@th2ElementTreeBrokenFile": {
+    "description": "Status row shown below a broken .th2 file in the project tree. Used on: TH2ElementTreeRowWidget._statusText",
+    "type": "text"
+  },
+  "th2ElementTreeCopy": "Copy",
+  "@th2ElementTreeCopy": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeCut": "Cut",
+  "@th2ElementTreeCut": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeDelete": "Delete",
+  "@th2ElementTreeDelete": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeDragCount": "{count, plural, one {1 element} other {{count} elements}}",
+  "@th2ElementTreeDragCount": {
+    "description": "Used on: TH2ElementTreeRowWidget.build",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "th2ElementTreeDrawingOrderTooltip": "Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).",
+  "@th2ElementTreeDrawingOrderTooltip": {
+    "description": "Tooltip of the project tree header explaining the drawing order of .th2 element rows. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
+  "th2ElementTreeDuplicate": "Duplicate",
+  "@th2ElementTreeDuplicate": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeHide": "Hide",
+  "@th2ElementTreeHide": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeLoadError": "Could not load this file",
+  "@th2ElementTreeLoadError": {
+    "description": "Status row shown below a .th2 file in the project tree when loading it failed unexpectedly. Used on: TH2ElementTreeRowWidget._statusText",
+    "type": "text"
+  },
+  "th2ElementTreeLoading": "Loading…",
+  "@th2ElementTreeLoading": {
+    "description": "Status row shown below a .th2 file in the project tree while it loads. Used on: TH2ElementTreeRowWidget._statusText",
+    "type": "text"
+  },
+  "th2ElementTreeMoreProblems": "{count, plural, one {…and 1 more} other {…and {count} more}}",
+  "@th2ElementTreeMoreProblems": {
+    "description": "Last line of the broken badge tooltip when not every problem is listed. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "th2ElementTreeMoveToScrap": "Move to scrap",
+  "@th2ElementTreeMoveToScrap": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeOutsideProjectHeader": "Open files outside the project",
+  "@th2ElementTreeOutsideProjectHeader": {
+    "description": "Used on: THProjectTreeWidget._buildRow"
+  },
+  "th2ElementTreeProblemLine": "Line {lineNumber}: {detail}",
+  "@th2ElementTreeProblemLine": {
+    "description": "One problem line of a broken .th2 file: its line number and localized problem category (detail holds the category text, not the parser diagnostic). Used on: THProjectTreeNodeWidget._brokenBadgeTooltip, TH2BrokenFileBodyWidget._buildProblem",
+    "type": "text",
+    "placeholders": {
+      "lineNumber": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "th2ElementTreeReload": "Reload",
+  "@th2ElementTreeReload": {
+    "description": "Context menu entry and broken-file body button that reload a broken or failed .th2 file from disk, also offered on the project tree after a broken file's fix was applied but not saved. Used on: THProjectTreeRowContextMenuWidget.reloadMenuItem, THProjectTreeNodeWidget._menuChildren, TH2BrokenFileBodyWidget.build",
+    "type": "text"
+  },
+  "th2ElementTreeScrapContainsSelection": "Contains selected elements",
+  "@th2ElementTreeScrapContainsSelection": {
+    "description": "Tooltip and semantics label of the dot on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionDot",
+    "type": "text"
+  },
+  "th2ElementTreeScrapOptions": "Options…",
+  "@th2ElementTreeScrapOptions": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeSendBackward": "Send backward",
+  "@th2ElementTreeSendBackward": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeSendToBack": "Send to back",
+  "@th2ElementTreeSendToBack": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeShow": "Show",
+  "@th2ElementTreeShow": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeWarningBadgeTooltip": "{count, plural, one {1 line Therion reads differently} other {{count} lines Therion reads differently}}",
+  "@th2ElementTreeWarningBadgeTooltip": {
+    "description": "First line of the tooltip of the warning badge on a .th2 file row of the project tree: how many lines of the file Mapiah accepts but Therion reads differently, usually reporting an error. Used on: THProjectTreeNodeWidget._warningBadgeTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
+  "@th2ElementTreeWarningLine": {
+    "description": "One warning in the tooltip of the warning badge on a .th2 file row of the project tree: the line Therion reads differently, then why. Used on: THProjectTreeNodeWidget._warningBadgeTooltip",
+    "type": "text",
+    "placeholders": {
+      "sourceLine": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
   },
   "th2FileEditPageAddArea": "Add area (A)",
   "@th2FileEditPageAddArea": {
@@ -2239,26 +2915,6 @@
     "description": "Tooltip for enabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageMirrorElementsHorizontally": "Mirror elements horizontally (Alt+M)",
-  "@th2FileEditPageMirrorElementsHorizontally": {
-    "description": "Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
-    "type": "text"
-  },
-  "th2FileEditPageMirrorElementsVertically": "Mirror elements vertically (Ctrl+M)",
-  "@th2FileEditPageMirrorElementsVertically": {
-    "description": "Tooltip for the mirror elements vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
-    "type": "text"
-  },
-  "th2FileEditPageMirrorImageHorizontally": "Mirror image horizontally (Alt+M)",
-  "@th2FileEditPageMirrorImageHorizontally": {
-    "description": "Tooltip for the mirror image horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
-    "type": "text"
-  },
-  "th2FileEditPageMirrorImageVertically": "Mirror image vertically (Ctrl+M)",
-  "@th2FileEditPageMirrorImageVertically": {
-    "description": "Tooltip for the mirror image vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
-    "type": "text"
-  },
   "th2FileEditPageHelpDialogTitle": "TH2 File Edit Help",
   "@th2FileEditPageHelpDialogTitle": {
     "description": "The title for the TH2 File Edit help dialog. Used on: _TH2FileEditPageState.build",
@@ -2405,6 +3061,26 @@
   "th2FileEditPageMergeAreas": "Merge areas (Ctrl+M)",
   "@th2FileEditPageMergeAreas": {
     "description": "Tooltip for the merge areas FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
+    "type": "text"
+  },
+  "th2FileEditPageMirrorElementsHorizontally": "Mirror elements horizontally (Alt+M)",
+  "@th2FileEditPageMirrorElementsHorizontally": {
+    "description": "Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
+    "type": "text"
+  },
+  "th2FileEditPageMirrorElementsVertically": "Mirror elements vertically (Ctrl+M)",
+  "@th2FileEditPageMirrorElementsVertically": {
+    "description": "Tooltip for the mirror elements vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
+    "type": "text"
+  },
+  "th2FileEditPageMirrorImageHorizontally": "Mirror image horizontally (Alt+M)",
+  "@th2FileEditPageMirrorImageHorizontally": {
+    "description": "Tooltip for the mirror image horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
+    "type": "text"
+  },
+  "th2FileEditPageMirrorImageVertically": "Mirror image vertically (Ctrl+M)",
+  "@th2FileEditPageMirrorImageVertically": {
+    "description": "Tooltip for the mirror image vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
   "th2FileEditPageNoRedoAvailable": "No redo available",
@@ -2775,6 +3451,38 @@
     "description": "The label for the image file selection dialog. Used on: lib/src/auxiliary/mp_dialog_aux.dart",
     "type": "text"
   },
+  "th2FileProblemInvalidBorderReference": "Area border does not refer to a valid line",
+  "@th2FileProblemInvalidBorderReference": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemMissingEndarea": "Area missing endarea",
+  "@th2FileProblemMissingEndarea": {
+    "description": "Problem category of a broken .th2 file. 'endarea' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemMissingEndline": "Line missing endline",
+  "@th2FileProblemMissingEndline": {
+    "description": "Problem category of a broken .th2 file. 'endline' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemMissingEndscrap": "Scrap missing endscrap",
+  "@th2FileProblemMissingEndscrap": {
+    "description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemParseError": "Unrecognized or invalid TH2 content",
+  "@th2FileProblemParseError": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemPlaOutsideScrap": "Point, line or area outside a scrap",
+  "@th2FileProblemPlaOutsideScrap": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemScrapInsideScrap": "Scrap inside another scrap",
+  "@th2FileProblemScrapInsideScrap": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemStrayEndscrap": "endscrap without an open scrap",
+  "@th2FileProblemStrayEndscrap": {
+    "description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
   "th2FilePropertiesPageClose": "Close",
   "@th2FilePropertiesPageClose": {
     "description": "Label for the Close button on the file properties page. Used on: TH2FilePropertiesPage",
@@ -2804,6 +3512,201 @@
   "@th2FileTabsPagePropertiesTabTooltip": {
     "description": "Tooltip for the file properties button on a file tab. Used on: MPFileTabWidget properties button",
     "type": "text"
+  },
+  "th2FileWarningCommentStart": "Therion reads this line's comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.",
+  "@th2FileWarningCommentStart": {
+    "description": "Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage"
+  },
+  "th2FileWarningNameCase": "Therion knows commands and option names only in lowercase, so it doesn't know one on this line, which Mapiah reads in any case.",
+  "@th2FileWarningNameCase": {
+    "description": "Warning on a .th2 line whose command word or option name is not in lowercase, as in 'POINT 1 2 station' or '-Text'. Used on: TH2FileWarningTextAux.userMessage"
+  },
+  "th2FileWarningNonAsciiSpace": "Therion doesn't count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line's words differently.",
+  "@th2FileWarningNonAsciiSpace": {
+    "description": "Warning on a .th2 line with a non-ASCII space, like a non-breaking space, inside a word outside quotes and brackets, as in 'point<NBSP>1 2 station'. Used on: TH2FileWarningTextAux.userMessage"
+  },
+  "th2FileWarningQuoteInName": "Therion doesn't accept a double quote in a station name or scrap reference.",
+  "@th2FileWarningQuoteInName": {
+    "description": "Warning on a .th2 point whose -name, -station or -scrap value holds a double quote, as in '-name \"c\"\"d\"'. Used on: TH2FileWarningTextAux.userMessage"
+  },
+  "th2FileWarningValueCase": "Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.",
+  "@th2FileWarningValueCase": {
+    "description": "Warning on a .th2 line whose multiple-choice option value is not in lowercase, as in '-align TOP' or 'smooth OFF'. Used on: TH2FileWarningTextAux.userMessage"
+  },
+  "th2MoveRejectedAreaBorderNotLine": "{area} has a border reference that is not a line",
+  "@th2MoveRejectedAreaBorderNotLine": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedAreaBorderShared": "Border {line} also borders {area}; move every area using this border together",
+  "@th2MoveRejectedAreaBorderShared": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedAreaBorderWrongScrap": "Border {line} is in another scrap",
+  "@th2MoveRejectedAreaBorderWrongScrap": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedCrossFile": "Elements can only be moved within their own file",
+  "@th2MoveRejectedCrossFile": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedDrawablePlacement": "Points, lines and areas must be inside a scrap",
+  "@th2MoveRejectedDrawablePlacement": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedGeneric": "Cannot be placed here",
+  "@th2MoveRejectedGeneric": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedLineBorderShared": "{line} borders {area}; move every area using this border together",
+  "@th2MoveRejectedLineBorderShared": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedMixedScrapsAndDrawables": "Scraps cannot be moved together with points, lines or areas",
+  "@th2MoveRejectedMixedScrapsAndDrawables": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedScrapPlacement": "Scraps can only be placed among scraps",
+  "@th2MoveRejectedScrapPlacement": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2SaveAsTargetOpenEmptiedMessage": "{filename} is open in another tab, so it wasn't overwritten, but the file dialog emptied it and Mapiah couldn't restore it.",
+  "@th2SaveAsTargetOpenEmptiedMessage": {
+    "description": "Message shown when Save As targets a file open in another tab that the file dialog emptied and Mapiah couldn't restore. Used on: TH2FileEditController.saveAsTH2File",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "th2SaveAsTargetOpenMessage": "{filename} is open in another tab, so it wasn't overwritten.",
+  "@th2SaveAsTargetOpenMessage": {
+    "description": "Message shown when Save As targets a file open in another tab. Used on: TH2FileEditController.saveAsTH2File",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "th2TextCantApplyBanner": "The text has problems and can't be applied. Fix the marked lines, or discard the text changes.",
+  "@th2TextCantApplyBanner": {
+    "description": "Banner shown when the TH2 text can't be applied. Used on: TH2TextEditBodyWidget"
+  },
+  "th2TextDiagnosticAddedEnding": "A line break will be added at the end of this line",
+  "@th2TextDiagnosticAddedEnding": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticAddedLine": "Text will be added near this line:\n{text}",
+  "@th2TextDiagnosticAddedLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "th2TextDiagnosticGenericRewrite": "This text will be written differently",
+  "@th2TextDiagnosticGenericRewrite": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticMovedSetting": "This setting will be moved to line {line}",
+  "@th2TextDiagnosticMovedSetting": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "th2TextDiagnosticRemovedBorderOfShortLine": "This area border refers to a removed line and will be removed",
+  "@th2TextDiagnosticRemovedBorderOfShortLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRemovedDuplicateLinePoint": "This duplicate line point will be removed",
+  "@th2TextDiagnosticRemovedDuplicateLinePoint": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRemovedEmptyArea": "This area has no border and will be removed",
+  "@th2TextDiagnosticRemovedEmptyArea": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRemovedShortLine": "This line has fewer than two points and will be removed",
+  "@th2TextDiagnosticRemovedShortLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRewrittenLine": "This line will be rewritten",
+  "@th2TextDiagnosticRewrittenLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticUnencodableCharacter": "Character not representable in the {encoding} encoding",
+  "@th2TextDiagnosticUnencodableCharacter": {
+    "description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics",
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "th2TextDiagnosticUnreadableText": "The text could not be read",
+  "@th2TextDiagnosticUnreadableText": {
+    "description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticUnsupportedLineEnding": "Unsupported line ending: a carriage return without a line feed",
+  "@th2TextDiagnosticUnsupportedLineEnding": {
+    "description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticValidationFailed": "The text could not be checked",
+  "@th2TextDiagnosticValidationFailed": {
+    "description": "TH2 text diagnostic shown when validation fails unexpectedly. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiscardChangesButton": "Discard text changes",
+  "@th2TextDiscardChangesButton": {
+    "description": "Button of the TH2 text can't-apply banner that discards the text edits. Used on: TH2TextEditBodyWidget"
+  },
+  "th2TextEditorDiscardTooltip": "Discard text changes",
+  "@th2TextEditorDiscardTooltip": {
+    "description": "Tooltip of the Revert button of a TH2 text editor. Used on: TH2TextEditController.revertTooltip"
+  },
+  "th2TextEditorReopenFailedMessage": "The text editor couldn't be reopened, so Mapiah returned to the canvas. Nothing was lost; press F2 to edit the text again.",
+  "@th2TextEditorReopenFailedMessage": {
+    "description": "Message shown when the TH2 text editor can't be reopened after a save or a canvas undo/redo. Used on: TH2FileEditController"
+  },
+  "th2TextKeepEditingButton": "Keep editing",
+  "@th2TextKeepEditingButton": {
+    "description": "Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget"
+  },
+  "th2TextLeaveBrokenFileTooltip": "Leave text mode (F2)",
+  "@th2TextLeaveBrokenFileTooltip": {
+    "description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"
+  },
+  "th2TextUnsupportedLineEndingMessage": "This file contains a carriage return without a line feed, which the text editor doesn't support.",
+  "@th2TextUnsupportedLineEndingMessage": {
+    "description": "Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController"
   },
   "thAreaBedrock": "Bedrock",
   "@thAreaBedrock": {
@@ -3970,14 +4873,14 @@
     "description": "The label for the pillar point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
-  "thPointPillars": "Pillars",
-  "@thPointPillars": {
-    "description": "The label for the pillars point type. Used on: MPTextToUser._initializePointTypeAsString",
-    "type": "text"
-  },
   "thPointPillarWithCurtains": "Pillar With Curtains",
   "@thPointPillarWithCurtains": {
     "description": "The label for the pillar with curtains point type. Used on: MPTextToUser._initializePointTypeAsString",
+    "type": "text"
+  },
+  "thPointPillars": "Pillars",
+  "@thPointPillars": {
+    "description": "The label for the pillars point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
   },
   "thPointPillarsWithCurtains": "Pillars With Curtains",
@@ -4179,6 +5082,212 @@
   "@thPointWheelchair": {
     "description": "The label for the wheelchair point type. Used on: MPTextToUser._initializePointTypeAsString",
     "type": "text"
+  },
+  "thProjectOpenFailed": "Failed to open project: {error}",
+  "@thProjectOpenFailed": {
+    "description": "Diagnostic shown when a project cannot be opened. Used on: THProjectController.openProject",
+    "type": "text",
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "thProjectParseCommandCase": "Therion knows commands only in lowercase, so it doesn't know \"{command}\" and stops with an error on this line. Mapiah reads it as \"{lowercase}\".",
+  "@thProjectParseCommandCase": {
+    "description": "Project tree warning on a .th or configuration file line whose command word is not in lowercase, as \"INPUT cave.th\". Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "lowercase": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseCycleDetected": "Cycle detected: \"{fileName}\" is already loaded.",
+  "@thProjectParseCycleDetected": {
+    "description": "Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseExtraArguments": "\"{argument}\" is one argument too many for \"{command}\", so Therion stops with an error on this line, reading it as an unknown option.",
+  "@thProjectParseExtraArguments": {
+    "description": "Project tree warning on a survey, map, scrap, surface or centreline line with a word after its arguments that is not an option, as \"survey s extra\". Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "argument": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseFileNotFound": "File not found: {path}",
+  "@thProjectParseFileNotFound": {
+    "description": "Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseImportFileNotFound": "Import file not found: {path}",
+  "@thProjectParseImportFileNotFound": {
+    "description": "Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseInvalidEncoding": "File is not valid {encoding} text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.",
+  "@thProjectParseInvalidEncoding": {
+    "description": "Project tree warning on a file with bytes that aren't valid in its encoding. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseMissingArguments": "\"{command}\" doesn't have the arguments Therion requires (at least {count}), so Therion stops with an error on this line.",
+  "@thProjectParseMissingArguments": {
+    "description": "Project tree warning on a survey, map, scrap, equate or join line without the arguments Therion requires, as in \"survey\" alone or \"equate 1\". Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParsePathEndsInNonAscii": "Path \"{path}\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.",
+  "@thProjectParsePathEndsInNonAscii": {
+    "description": "Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseSyntaxError": "Syntax error at line {line}: {detail}",
+  "@thProjectParseSyntaxError": {
+    "description": "Project tree error on a line of a .th or configuration file that can't be parsed. The detail is the parser's own text, in English. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectParseWrongArgumentCount": "\"{command}\" isn't followed by the one file name Therion expects, so Therion stops with an error on this line.",
+  "@thProjectParseWrongArgumentCount": {
+    "description": "Project tree warning on an input, source or import line without exactly the one file name Therion expects, as in \"input a b\" or \"input\" alone. Used on: THProjectParseErrorTextAux.userMessage",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectReloadFailed": "Failed to reload project: {error}",
+  "@thProjectReloadFailed": {
+    "description": "Diagnostic shown when a project cannot be reloaded. Used on: THProjectController.reloadProject",
+    "type": "text",
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "thProjectSaveAsFailed": "Failed to save {path} as {destination}: {error}",
+  "@thProjectSaveAsFailed": {
+    "description": "Diagnostic shown when Save As cannot write the destination file or rebuild the project around it. Used on: THProjectController.saveTextProjectFileAs",
+    "type": "text",
+    "placeholders": {
+      "path": {},
+      "destination": {},
+      "error": {}
+    }
+  },
+  "thProjectSaveFailed": "Failed to save {path}: {error}",
+  "@thProjectSaveFailed": {
+    "description": "Diagnostic shown when a project file cannot be saved. Used on: THProjectController.saveProjectFile",
+    "type": "text",
+    "placeholders": {
+      "path": {},
+      "error": {}
+    }
+  },
+  "thProjectTreeErrorDotLine": "Line {lineNumber}: {detail}",
+  "@thProjectTreeErrorDotLine": {
+    "description": "One error or warning in the tooltip of the error dot on a project tree file row: its line in the file and its message. Used on: THProjectTreeNodeWidget._errorDotTooltip",
+    "type": "text",
+    "placeholders": {
+      "lineNumber": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "thProjectTreeErrorDotMore": "{count, plural, one {…and 1 more} other {…and {count} more}}",
+  "@thProjectTreeErrorDotMore": {
+    "description": "Last line of the tooltip of the error dot on a project tree file row when not every error is listed. Used on: THProjectTreeNodeWidget._errorDotTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thProjectTreeErrorDotTooltip": "{count, plural, one {1 problem} other {{count} problems}}",
+  "@thProjectTreeErrorDotTooltip": {
+    "description": "First line of the tooltip of the error dot on a project tree file row: how many errors and warnings the file has. Used on: THProjectTreeNodeWidget._errorDotTooltip",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thProjectTreeMissingFileMessage": "{path} doesn't exist. {includingFile} names it on line {line}.",
+  "@thProjectTreeMissingFileMessage": {
+    "description": "Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "includingFile": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "thProjectTreeMissingRootMessage": "{path} doesn't exist.",
+  "@thProjectTreeMissingRootMessage": {
+    "description": "Drawing area content while the project tree row of a project root file that doesn't exist is selected. Used on: THMissingFileViewWidget._buildView",
+    "type": "text",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
   },
   "thProjection": "Projection",
   "@thProjection": {
@@ -4434,852 +5543,5 @@
   "@updateCheckFailedTitle": {
     "description": "Title for the update check failure dialog. Used on: lib/src/auxiliary/mp_dialog_aux.dart",
     "type": "text"
-  },
-  "filePickerErrorBody": "The file dialog could not be opened.\n\n{error}",
-  "@filePickerErrorBody": {
-    "description": "Body of the dialog shown when the operating system file dialog fails to open; error is the technical error text. Used on: MPDialogAux.showFilePickerErrorDialog",
-    "type": "text",
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "filePickerErrorTitle": "File dialog error",
-  "@filePickerErrorTitle": {
-    "description": "Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog",
-    "type": "text"
-  },
-  "projectTreeCloseProjectTooltip": "Close project",
-  "@projectTreeCloseProjectTooltip": {
-    "description": "Tooltip for the button that closes the currently loaded project. Used on: THProjectTreeWidget._buildHeader",
-    "type": "text"
-  },
-  "projectTreeCollapseSidebarTooltip": "Collapse project tree",
-  "@projectTreeCollapseSidebarTooltip": {
-    "description": "Tooltip for the button that collapses the project tree sidebar. Used on: THProjectTreeWidget._buildHeader",
-    "type": "text"
-  },
-  "projectTreeEmptyState": "No project open",
-  "@projectTreeEmptyState": {
-    "description": "Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState",
-    "type": "text"
-  },
-  "projectTreeErrorSummary": "Project errors: {count}",
-  "@projectTreeErrorSummary": {
-    "description": "Summary text for project parse errors. Used on: _THProjectTreeErrorSummaryState.build",
-    "type": "text",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "projectTreeExpandSidebarTooltip": "Expand project tree",
-  "@projectTreeExpandSidebarTooltip": {
-    "description": "Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body",
-    "type": "text"
-  },
-  "projectTreeOpenProjectButton": "Open project",
-  "@projectTreeOpenProjectButton": {
-    "description": "Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
-    "type": "text"
-  },
-  "projectTreeNewProjectButton": "New project",
-  "@projectTreeNewProjectButton": {
-    "description": "Label for the stub button that will create a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
-    "type": "text"
-  },
-  "projectTreeNewProjectNotImplemented": "New project isn't implemented yet.",
-  "@projectTreeNewProjectNotImplemented": {
-    "description": "Snack bar message shown when the New project stub button is pressed. Used on: THProjectTreeWidget._buildEmptyState",
-    "type": "text"
-  },
-  "projectTreeRunTherionButton": "Run Therion",
-  "@projectTreeRunTherionButton": {
-    "description": "Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
-    "type": "text"
-  },
-  "projectTreeSearchHint": "Search project",
-  "@projectTreeSearchHint": {
-    "description": "Hint text for the project tree search field. Used on: _THProjectTreeSearchFieldState.build",
-    "type": "text"
-  },
-  "projectTreeSelectProjectDialogTitle": "Select Therion project",
-  "@projectTreeSelectProjectDialogTitle": {
-    "description": "Dialog title for selecting a thconfig or .th project file. Used on: MPDialogAux.pickProjectFile",
-    "type": "text"
-  },
-  "projectTreeTitle": "Project",
-  "@projectTreeTitle": {
-    "description": "Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader",
-    "type": "text"
-  },
-  "mpSettingsSettingProjectTreeSidebarCollapsed": "Project tree collapsed",
-  "@mpSettingsSettingProjectTreeSidebarCollapsed": {
-    "description": "Label for the persisted project tree sidebar collapsed setting. Used on: MPSettingsPage._localizedSettingName",
-    "type": "text"
-  },
-  "mpSettingsSettingProjectTreeSidebarWidth": "Project tree sidebar width",
-  "@mpSettingsSettingProjectTreeSidebarWidth": {
-    "description": "Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName",
-    "type": "text"
-  },
-  "textEditorEmptyHint": "Empty file",
-  "@textEditorEmptyHint": {
-    "description": "Hint text shown in the text editor when the file has no content. Used on: THTextEditorWidget.build",
-    "type": "text"
-  },
-  "textEditorSaveTooltip": "Save file",
-  "@textEditorSaveTooltip": {
-    "description": "Tooltip for the text editor's save button. Used on: THTextEditorWidget._buildToolbar",
-    "type": "text"
-  },
-  "textEditorRevertTooltip": "Revert unsaved changes",
-  "@textEditorRevertTooltip": {
-    "description": "Tooltip for the text editor's revert button. Used on: THTextEditorWidget._buildToolbar",
-    "type": "text"
-  },
-  "textEditorFindTooltip": "Find",
-  "@textEditorFindTooltip": {
-    "description": "Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar",
-    "type": "text"
-  },
-  "textEditorFindHint": "Find",
-  "@textEditorFindHint": {
-    "description": "Hint text for the text editor find bar's search field. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorReplaceHint": "Replace",
-  "@textEditorReplaceHint": {
-    "description": "Hint text for the text editor find bar's replacement field. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorFindCaseSensitiveTooltip": "Match case",
-  "@textEditorFindCaseSensitiveTooltip": {
-    "description": "Tooltip for the text editor find bar's case-sensitivity toggle. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorFindPreviousTooltip": "Previous match",
-  "@textEditorFindPreviousTooltip": {
-    "description": "Tooltip for the text editor find bar's previous-match button. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorFindNextTooltip": "Next match",
-  "@textEditorFindNextTooltip": {
-    "description": "Tooltip for the text editor find bar's next-match button. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorFindCloseTooltip": "Close find bar",
-  "@textEditorFindCloseTooltip": {
-    "description": "Tooltip for the text editor find bar's close button. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorFindToggleReplaceTooltip": "Toggle replace",
-  "@textEditorFindToggleReplaceTooltip": {
-    "description": "Tooltip for the text editor find bar's expand/collapse-replace-row button. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorReplaceButton": "Replace",
-  "@textEditorReplaceButton": {
-    "description": "Label for the text editor find bar's replace-one button. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorReplaceAllButton": "Replace All",
-  "@textEditorReplaceAllButton": {
-    "description": "Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorFindMatchCount": "{current}/{total}",
-  "@textEditorFindMatchCount": {
-    "description": "Match position indicator in the text editor find bar, e.g. \"3/12\". Used on: THTextEditorWidget._buildFindBar",
-    "type": "text",
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "textEditorTabLoadFailedMessage": "Failed to load file",
-  "@textEditorTabLoadFailedMessage": {
-    "description": "Shown in a text-editor tab when its file fails to load (e.g. deleted after the project tree loaded). Used on: THTextEditorTabBodyWidget",
-    "type": "text"
-  },
-  "textEditorTabSaveAs": "Save as (Shift+Ctrl+S)",
-  "@textEditorTabSaveAs": {
-    "description": "The label for the save as button/menu entry on a thconfig/.th text-editor tab. Used on: TH2FileTabsPage",
-    "type": "text"
-  },
-  "textEditorTabSaveAsDialogTitle": "Save file as",
-  "@textEditorTabSaveAsDialogTitle": {
-    "description": "The title for the save as file picker dialog on a thconfig/.th text-editor tab. Used on: THTextEditorControllerBase.saveAs",
-    "type": "text"
-  },
-  "textEditorTabSaveAsDestinationCollision": "This path is already open or already part of the project.",
-  "@textEditorTabSaveAsDestinationCollision": {
-    "description": "Error shown when a text-editor Save As destination is already a project node or an open tab. Used on: TH2FileTabsPage",
-    "type": "text"
-  },
-  "thProjectOpenFailed": "Failed to open project: {error}",
-  "@thProjectOpenFailed": {
-    "description": "Diagnostic shown when a project cannot be opened. Used on: THProjectController.openProject",
-    "type": "text",
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "thProjectReloadFailed": "Failed to reload project: {error}",
-  "@thProjectReloadFailed": {
-    "description": "Diagnostic shown when a project cannot be reloaded. Used on: THProjectController.reloadProject",
-    "type": "text",
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "thProjectSaveFailed": "Failed to save {path}: {error}",
-  "@thProjectSaveFailed": {
-    "description": "Diagnostic shown when a project file cannot be saved. Used on: THProjectController.saveProjectFile",
-    "type": "text",
-    "placeholders": {
-      "path": {},
-      "error": {}
-    }
-  },
-  "thProjectSaveAsFailed": "Failed to save {path} as {destination}: {error}",
-  "@thProjectSaveAsFailed": {
-    "description": "Diagnostic shown when Save As cannot write the destination file or rebuild the project around it. Used on: THProjectController.saveTextProjectFileAs",
-    "type": "text",
-    "placeholders": {
-      "path": {},
-      "destination": {},
-      "error": {}
-    }
-  },
-  "thProjectParseCommandCase": "Therion knows commands only in lowercase, so it doesn't know \"{command}\" and stops with an error on this line. Mapiah reads it as \"{lowercase}\".",
-  "@thProjectParseCommandCase": {
-    "description": "Project tree warning on a .th or configuration file line whose command word is not in lowercase, as \"INPUT cave.th\". Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "command": {
-        "type": "String"
-      },
-      "lowercase": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseCycleDetected": "Cycle detected: \"{fileName}\" is already loaded.",
-  "@thProjectParseCycleDetected": {
-    "description": "Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "fileName": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseExtraArguments": "\"{argument}\" is one argument too many for \"{command}\", so Therion stops with an error on this line, reading it as an unknown option.",
-  "@thProjectParseExtraArguments": {
-    "description": "Project tree warning on a survey, map, scrap, surface or centreline line with a word after its arguments that is not an option, as \"survey s extra\". Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "command": {
-        "type": "String"
-      },
-      "argument": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseFileNotFound": "File not found: {path}",
-  "@thProjectParseFileNotFound": {
-    "description": "Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectTreeErrorDotTooltip": "{count, plural, one {1 problem} other {{count} problems}}",
-  "@thProjectTreeErrorDotTooltip": {
-    "description": "First line of the tooltip of the error dot on a project tree file row: how many errors and warnings the file has. Used on: THProjectTreeNodeWidget._errorDotTooltip",
-    "type": "text",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "thProjectTreeErrorDotLine": "Line {lineNumber}: {detail}",
-  "@thProjectTreeErrorDotLine": {
-    "description": "One error or warning in the tooltip of the error dot on a project tree file row: its line in the file and its message. Used on: THProjectTreeNodeWidget._errorDotTooltip",
-    "type": "text",
-    "placeholders": {
-      "lineNumber": {
-        "type": "int"
-      },
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectTreeErrorDotMore": "{count, plural, one {…and 1 more} other {…and {count} more}}",
-  "@thProjectTreeErrorDotMore": {
-    "description": "Last line of the tooltip of the error dot on a project tree file row when not every error is listed. Used on: THProjectTreeNodeWidget._errorDotTooltip",
-    "type": "text",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "thProjectTreeMissingFileMessage": "{path} doesn't exist. {includingFile} names it on line {line}.",
-  "@thProjectTreeMissingFileMessage": {
-    "description": "Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView",
-    "type": "text",
-    "placeholders": {
-      "path": {
-        "type": "String"
-      },
-      "includingFile": {
-        "type": "String"
-      },
-      "line": {
-        "type": "int"
-      }
-    }
-  },
-  "thProjectTreeMissingRootMessage": "{path} doesn't exist.",
-  "@thProjectTreeMissingRootMessage": {
-    "description": "Drawing area content while the project tree row of a project root file that doesn't exist is selected. Used on: THMissingFileViewWidget._buildView",
-    "type": "text",
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseImportFileNotFound": "Import file not found: {path}",
-  "@thProjectParseImportFileNotFound": {
-    "description": "Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseInvalidEncoding": "File is not valid {encoding} text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.",
-  "@thProjectParseInvalidEncoding": {
-    "description": "Project tree warning on a file with bytes that aren't valid in its encoding. Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "encoding": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseMissingArguments": "\"{command}\" doesn't have the arguments Therion requires (at least {count}), so Therion stops with an error on this line.",
-  "@thProjectParseMissingArguments": {
-    "description": "Project tree warning on a survey, map, scrap, equate or join line without the arguments Therion requires, as in \"survey\" alone or \"equate 1\". Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "command": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParsePathEndsInNonAscii": "Path \"{path}\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.",
-  "@thProjectParsePathEndsInNonAscii": {
-    "description": "Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseSyntaxError": "Syntax error at line {line}: {detail}",
-  "@thProjectParseSyntaxError": {
-    "description": "Project tree error on a line of a .th or configuration file that can't be parsed. The detail is the parser's own text, in English. Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "line": {
-        "type": "String"
-      },
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "thProjectParseWrongArgumentCount": "\"{command}\" isn't followed by the one file name Therion expects, so Therion stops with an error on this line.",
-  "@thProjectParseWrongArgumentCount": {
-    "description": "Project tree warning on an input, source or import line without exactly the one file name Therion expects, as in \"input a b\" or \"input\" alone. Used on: THProjectParseErrorTextAux.userMessage",
-    "type": "text",
-    "placeholders": {
-      "command": {
-        "type": "String"
-      }
-    }
-  },
-  "projectSearchTitle": "Search in files",
-  "@projectSearchTitle": {
-    "description": "Title of the multi-file search sidebar view. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchOpenTooltip": "Search in files (Ctrl/Cmd+Shift+F)",
-  "@projectSearchOpenTooltip": {
-    "description": "Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader",
-    "type": "text"
-  },
-  "projectSearchBackToTreeTooltip": "Back to project tree",
-  "@projectSearchBackToTreeTooltip": {
-    "description": "Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchQueryHint": "Search",
-  "@projectSearchQueryHint": {
-    "description": "Hint text for the multi-file search query field. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplacementHint": "Replace",
-  "@projectSearchReplacementHint": {
-    "description": "Hint text for the multi-file search replacement field. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchCaseSensitiveTooltip": "Match case",
-  "@projectSearchCaseSensitiveTooltip": {
-    "description": "Tooltip for the multi-file search case-sensitivity toggle. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchToggleReplaceTooltip": "Toggle replace",
-  "@projectSearchToggleReplaceTooltip": {
-    "description": "Tooltip for the multi-file search replace-row expand/collapse control. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchRefreshTooltip": "Refresh search",
-  "@projectSearchRefreshTooltip": {
-    "description": "Tooltip for the multi-file search refresh/re-run action. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchScopeLabel": "Scope",
-  "@projectSearchScopeLabel": {
-    "description": "Label for the multi-file search scope selector. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchScopeOpenTabs": "Open text tabs",
-  "@projectSearchScopeOpenTabs": {
-    "description": "Multi-file search scope: all open thconfig/.th text tabs. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchScopeProjectFiles": "Project files",
-  "@projectSearchScopeProjectFiles": {
-    "description": "Multi-file search scope: all writable files in the loaded project. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceAllButton": "Replace All",
-  "@projectSearchReplaceAllButton": {
-    "description": "Label for the multi-file Replace All button. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchSummary": "{matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}",
-  "@projectSearchSummary": {
-    "description": "Compact result summary for multi-file search. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "matchCount": { "type": "int" },
-      "fileCount": { "type": "int" }
-    }
-  },
-  "projectSearchSearching": "Searching…",
-  "@projectSearchSearching": {
-    "description": "Progress label shown while a multi-file search runs. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplacing": "Replacing…",
-  "@projectSearchReplacing": {
-    "description": "Progress label shown while a multi-file Replace All runs. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchEmptyQuery": "Enter text to search across files.",
-  "@projectSearchEmptyQuery": {
-    "description": "Empty state shown when the multi-file search query is empty. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchNoOpenTabs": "No open text tabs to search.",
-  "@projectSearchNoOpenTabs": {
-    "description": "Empty state shown for open-tabs scope when no text tabs are open. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchNoProject": "Open a project to search its files.",
-  "@projectSearchNoProject": {
-    "description": "Empty state shown for project scope when no project is loaded. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchNoMatches": "No matches found.",
-  "@projectSearchNoMatches": {
-    "description": "Empty state shown when a multi-file search finds nothing. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReadFailures": "{count, plural, one {1 file could not be read} other {{count} files could not be read}}.",
-  "@projectSearchReadFailures": {
-    "description": "Warning shown when some files could not be read during search. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "projectSearchMatchLocation": "Line {line}, column {column}",
-  "@projectSearchMatchLocation": {
-    "description": "One-based line/column label for a match row. Used on: THProjectSearchResultWidget",
-    "type": "text",
-    "placeholders": {
-      "line": { "type": "int" },
-      "column": { "type": "int" }
-    }
-  },
-  "projectSearchFileMatchCount": "{count, plural, one {1 match} other {{count} matches}}",
-  "@projectSearchFileMatchCount": {
-    "description": "Per-file match count shown on a result group header. Used on: THProjectSearchResultWidget",
-    "type": "text",
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "projectSearchStandaloneIndicator": "Search only",
-  "@projectSearchStandaloneIndicator": {
-    "description": "Badge on a result group for a file outside the loaded project. Used on: THProjectSearchResultWidget",
-    "type": "text"
-  },
-  "projectSearchStandaloneTooltip": "This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.",
-  "@projectSearchStandaloneTooltip": {
-    "description": "Tooltip explaining the search-only indicator. Used on: THProjectSearchResultWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceConfirmTitle": "Replace All",
-  "@projectSearchReplaceConfirmTitle": {
-    "description": "Title of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.",
-  "@projectSearchReplaceConfirmBody": {
-    "description": "Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "matchCount": { "type": "int" },
-      "fileCount": { "type": "int" }
-    }
-  },
-  "projectSearchReplaceConfirmExcluded": "{matchCount, plural, one {1 search-only match} other {{matchCount} search-only matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}} will not be changed.",
-  "@projectSearchReplaceConfirmExcluded": {
-    "description": "Extra line in the Replace All confirmation dialog when search-only matches are excluded. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "matchCount": { "type": "int" },
-      "fileCount": { "type": "int" }
-    }
-  },
-  "projectSearchReplaceConfirmButton": "Replace All",
-  "@projectSearchReplaceConfirmButton": {
-    "description": "Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceCancelButton": "Cancel",
-  "@projectSearchReplaceCancelButton": {
-    "description": "Cancel button of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceOnlyStandalone": "All matches are in search-only files, so Replace All is unavailable.",
-  "@projectSearchReplaceOnlyStandalone": {
-    "description": "Explanation shown when Replace All is disabled because every match is search-only. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceAborted": "Replace All was cancelled because the search results or project changed. Nothing was modified.",
-  "@projectSearchReplaceAborted": {
-    "description": "Message shown when Replace All aborts before mutation due to a stale snapshot. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplacePreflightFailed": "Replace All could not start because one or more files failed pre-checks. Nothing was modified.",
-  "@projectSearchReplacePreflightFailed": {
-    "description": "Message shown when Replace All preflight checks fail. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceCompleteTitle": "Replace All complete",
-  "@projectSearchReplaceCompleteTitle": {
-    "description": "Title of the Replace All completion dialog. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "projectSearchReplaceCompleteSummary": "Saved {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}.",
-  "@projectSearchReplaceCompleteSummary": {
-    "description": "Success summary in the Replace All completion dialog. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "matchCount": { "type": "int" },
-      "fileCount": { "type": "int" }
-    }
-  },
-  "projectSearchReplaceCompleteIncomplete": "{count, plural, one {1 file was not fully saved} other {{count} files were not fully saved}} because newer edits or a project change intervened.",
-  "@projectSearchReplaceCompleteIncomplete": {
-    "description": "Incomplete-file line in the Replace All completion dialog. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "projectSearchReplaceCompleteSkipped": "{count, plural, one {1 file was skipped} other {{count} files were skipped}} because its content or project membership changed.",
-  "@projectSearchReplaceCompleteSkipped": {
-    "description": "Skipped-file line in the Replace All completion dialog. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "projectSearchReplaceCompleteFailed": "{count, plural, one {1 file could not be saved} other {{count} files could not be saved}}.",
-  "@projectSearchReplaceCompleteFailed": {
-    "description": "Failed-file line in the Replace All completion dialog. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "projectSearchReplaceCompleteMaterialized": "{count, plural, one {1 file with unsaved replacements was left open in an editor tab} other {{count} files with unsaved replacements were left open in editor tabs}} for recovery.",
-  "@projectSearchReplaceCompleteMaterialized": {
-    "description": "Recovery-tab line in the Replace All completion dialog, including the standalone/no-current-writer case. Used on: THProjectSearchWidget",
-    "type": "text",
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "projectSearchReplaceCompleteCloseButton": "Close",
-  "@projectSearchReplaceCompleteCloseButton": {
-    "description": "Close button of the Replace All completion dialog. Used on: THProjectSearchWidget",
-    "type": "text"
-  },
-  "th2ElementTreeLoading": "Loading…",
-  "@th2ElementTreeLoading": {
-    "description": "Status row shown below a .th2 file in the project tree while it loads. Used on: TH2ElementTreeRowWidget._statusText",
-    "type": "text"
-  },
-  "th2ElementTreeLoadError": "Could not load this file",
-  "@th2ElementTreeLoadError": {
-    "description": "Status row shown below a .th2 file in the project tree when loading it failed unexpectedly. Used on: TH2ElementTreeRowWidget._statusText",
-    "type": "text"
-  },
-  "th2ElementTreeBrokenFile": "Broken file: fix it with Edit as text, or outside Mapiah and reload",
-  "@th2ElementTreeBrokenFile": {
-    "description": "Status row shown below a broken .th2 file in the project tree. Used on: TH2ElementTreeRowWidget._statusText",
-    "type": "text"
-  },
-  "th2ElementTreeBrokenBadgeTooltip": "{count, plural, one {1 problem} other {{count} problems}}",
-  "@th2ElementTreeBrokenBadgeTooltip": {
-    "description": "First line of the tooltip of the broken badge on a .th2 file row. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip",
-    "type": "text",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "th2ElementTreeProblemLine": "Line {lineNumber}: {detail}",
-  "@th2ElementTreeProblemLine": {
-    "description": "One problem line of a broken .th2 file: its line number and localized problem category (detail holds the category text, not the parser diagnostic). Used on: THProjectTreeNodeWidget._brokenBadgeTooltip, TH2BrokenFileBodyWidget._buildProblem",
-    "type": "text",
-    "placeholders": {
-      "lineNumber": {
-        "type": "int"
-      },
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "th2ElementTreeWarningBadgeTooltip": "{count, plural, one {1 line Therion reads differently} other {{count} lines Therion reads differently}}",
-  "@th2ElementTreeWarningBadgeTooltip": {
-    "description": "First line of the tooltip of the warning badge on a .th2 file row of the project tree: how many lines of the file Mapiah accepts but Therion reads differently, usually reporting an error. Used on: THProjectTreeNodeWidget._warningBadgeTooltip",
-    "type": "text",
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
-  "@th2ElementTreeWarningLine": {
-    "description": "One warning in the tooltip of the warning badge on a .th2 file row of the project tree: the line Therion reads differently, then why. Used on: THProjectTreeNodeWidget._warningBadgeTooltip",
-    "type": "text",
-    "placeholders": {
-      "sourceLine": {"type": "String"},
-      "detail": {"type": "String"}
-    }
-  },
-  "th2FileWarningCommentStart": "Therion reads this line's comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.",
-  "th2FileWarningNameCase": "Therion knows commands and option names only in lowercase, so it doesn't know one on this line, which Mapiah reads in any case.",
-  "@th2FileWarningNameCase": {"description": "Warning on a .th2 line whose command word or option name is not in lowercase, as in 'POINT 1 2 station' or '-Text'. Used on: TH2FileWarningTextAux.userMessage"},
-  "th2FileWarningNonAsciiSpace": "Therion doesn't count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line's words differently.",
-  "@th2FileWarningNonAsciiSpace": {"description": "Warning on a .th2 line with a non-ASCII space, like a non-breaking space, inside a word outside quotes and brackets, as in 'point<NBSP>1 2 station'. Used on: TH2FileWarningTextAux.userMessage"},
-  "th2FileWarningValueCase": "Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.",
-  "@th2FileWarningValueCase": {"description": "Warning on a .th2 line whose multiple-choice option value is not in lowercase, as in '-align TOP' or 'smooth OFF'. Used on: TH2FileWarningTextAux.userMessage"},
-  "th2FileWarningQuoteInName": "Therion doesn't accept a double quote in a station name or scrap reference.",
-  "@th2FileWarningQuoteInName": {"description": "Warning on a .th2 point whose -name, -station or -scrap value holds a double quote, as in '-name \"c\"\"d\"'. Used on: TH2FileWarningTextAux.userMessage"},
-  "@th2FileWarningCommentStart": {"description": "Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage"},
-  "th2ElementTreeMoreProblems": "{count, plural, one {…and 1 more} other {…and {count} more}}",
-  "@th2ElementTreeMoreProblems": {
-    "description": "Last line of the broken badge tooltip when not every problem is listed. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip",
-    "type": "text",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "th2ElementTreeReload": "Reload",
-  "@th2ElementTreeReload": {
-    "description": "Context menu entry and broken-file body button that reload a broken or failed .th2 file from disk, also offered on the project tree after a broken file's fix was applied but not saved. Used on: THProjectTreeRowContextMenuWidget.reloadMenuItem, THProjectTreeNodeWidget._menuChildren, TH2BrokenFileBodyWidget.build",
-    "type": "text"
-  },
-  "th2ElementTreeScrapContainsSelection": "Contains selected elements",
-  "@th2ElementTreeScrapContainsSelection": {
-    "description": "Tooltip and semantics label of the dot on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionDot",
-    "type": "text"
-  },
-  "th2ElementTreeDrawingOrderTooltip": "Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).",
-  "@th2ElementTreeDrawingOrderTooltip": {
-    "description": "Tooltip of the project tree header explaining the drawing order of .th2 element rows. Used on: THProjectTreeWidget._buildHeader",
-    "type": "text"
-  },
-  "th2ElementTreeOutsideProjectHeader": "Open files outside the project",
-  "@th2ElementTreeOutsideProjectHeader": {"description": "Used on: THProjectTreeWidget._buildRow"},
-  "th2ElementTreeCopy": "Copy",
-  "@th2ElementTreeCopy": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeCut": "Cut",
-  "@th2ElementTreeCut": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeDuplicate": "Duplicate",
-  "@th2ElementTreeDuplicate": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeDelete": "Delete",
-  "@th2ElementTreeDelete": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeHide": "Hide",
-  "@th2ElementTreeHide": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeShow": "Show",
-  "@th2ElementTreeShow": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeScrapOptions": "Options…",
-  "@th2ElementTreeScrapOptions": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeAddScrap": "Add scrap",
-  "@th2ElementTreeAddScrap": {"description": "Used on: THProjectTreeNodeWidget._menuChildren"},
-  "th2ElementTreeBringForward": "Bring forward",
-  "@th2ElementTreeBringForward": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeSendBackward": "Send backward",
-  "@th2ElementTreeSendBackward": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeBringToFront": "Bring to front",
-  "@th2ElementTreeBringToFront": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeSendToBack": "Send to back",
-  "@th2ElementTreeSendToBack": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeMoveToScrap": "Move to scrap",
-  "@th2ElementTreeMoveToScrap": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2MoveRejectedGeneric": "Cannot be placed here",
-  "@th2MoveRejectedGeneric": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedCrossFile": "Elements can only be moved within their own file",
-  "@th2MoveRejectedCrossFile": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedScrapPlacement": "Scraps can only be placed among scraps",
-  "@th2MoveRejectedScrapPlacement": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedDrawablePlacement": "Points, lines and areas must be inside a scrap",
-  "@th2MoveRejectedDrawablePlacement": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedMixedScrapsAndDrawables": "Scraps cannot be moved together with points, lines or areas",
-  "@th2MoveRejectedMixedScrapsAndDrawables": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedLineBorderShared": "{line} borders {area}; move every area using this border together",
-  "@th2MoveRejectedLineBorderShared": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"line": {"type": "String"}, "area": {"type": "String"}}},
-  "th2MoveRejectedAreaBorderShared": "Border {line} also borders {area}; move every area using this border together",
-  "@th2MoveRejectedAreaBorderShared": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"line": {"type": "String"}, "area": {"type": "String"}}},
-  "th2MoveRejectedAreaBorderWrongScrap": "Border {line} is in another scrap",
-  "@th2MoveRejectedAreaBorderWrongScrap": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"line": {"type": "String"}}},
-  "th2MoveRejectedAreaBorderNotLine": "{area} has a border reference that is not a line",
-  "@th2MoveRejectedAreaBorderNotLine": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"area": {"type": "String"}}},
-  "th2ElementTreeDragCount": "{count, plural, one {1 element} other {{count} elements}}",
-  "@th2ElementTreeDragCount": {"description": "Used on: TH2ElementTreeRowWidget.build", "placeholders": {"count": {"type": "int"}}},
-  "th2BrokenFileExplanation": "This file has structural or parsing errors, so Mapiah can't show it on the canvas. Fix it with Edit as text, or in another text editor and reload.",
-  "@th2BrokenFileExplanation": {"description": "Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build"},
-  "th2BrokenFileCopyPath": "Copy path",
-  "@th2BrokenFileCopyPath": {"description": "Button and tooltip that copy the broken .th2 file path to the clipboard. Used on: TH2BrokenFileBodyWidget._buildPath"},
-  "th2BrokenFileDetails": "Details",
-  "@th2BrokenFileDetails": {"description": "Disclosure that reveals the original parser diagnostic of one problem of a broken .th2 file. Used on: TH2BrokenFileBodyWidget._buildProblem"},
-  "th2FileProblemPlaOutsideScrap": "Point, line or area outside a scrap",
-  "@th2FileProblemPlaOutsideScrap": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemScrapInsideScrap": "Scrap inside another scrap",
-  "@th2FileProblemScrapInsideScrap": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemStrayEndscrap": "endscrap without an open scrap",
-  "@th2FileProblemStrayEndscrap": {"description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemMissingEndline": "Line missing endline",
-  "@th2FileProblemMissingEndline": {"description": "Problem category of a broken .th2 file. 'endline' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemMissingEndarea": "Area missing endarea",
-  "@th2FileProblemMissingEndarea": {"description": "Problem category of a broken .th2 file. 'endarea' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemMissingEndscrap": "Scrap missing endscrap",
-  "@th2FileProblemMissingEndscrap": {"description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemInvalidBorderReference": "Area border does not refer to a valid line",
-  "@th2FileProblemInvalidBorderReference": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemParseError": "Unrecognized or invalid TH2 content",
-  "@th2FileProblemParseError": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2TextEditorDiscardTooltip": "Discard text changes",
-  "@th2TextEditorDiscardTooltip": {"description": "Tooltip of the Revert button of a TH2 text editor. Used on: TH2TextEditController.revertTooltip"},
-  "th2TextDiagnosticUnsupportedLineEnding": "Unsupported line ending: a carriage return without a line feed",
-  "@th2TextDiagnosticUnsupportedLineEnding": {"description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticUnencodableCharacter": "Character not representable in the {encoding} encoding",
-  "@th2TextDiagnosticUnencodableCharacter": {"description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics", "placeholders": {"encoding": {"type": "String"}}},
-  "th2TextDiagnosticUnreadableText": "The text could not be read",
-  "@th2TextDiagnosticUnreadableText": {"description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticValidationFailed": "The text could not be checked",
-  "@th2TextDiagnosticValidationFailed": {"description": "TH2 text diagnostic shown when validation fails unexpectedly. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedDuplicateLinePoint": "This duplicate line point will be removed",
-  "@th2TextDiagnosticRemovedDuplicateLinePoint": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedShortLine": "This line has fewer than two points and will be removed",
-  "@th2TextDiagnosticRemovedShortLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedBorderOfShortLine": "This area border refers to a removed line and will be removed",
-  "@th2TextDiagnosticRemovedBorderOfShortLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedEmptyArea": "This area has no border and will be removed",
-  "@th2TextDiagnosticRemovedEmptyArea": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRewrittenLine": "This line will be rewritten",
-  "@th2TextDiagnosticRewrittenLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticGenericRewrite": "This text will be written differently",
-  "@th2TextDiagnosticGenericRewrite": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticMovedSetting": "This setting will be moved to line {line}",
-  "@th2TextDiagnosticMovedSetting": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics", "placeholders": {"line": {"type": "int"}}},
-  "th2TextDiagnosticAddedLine": "Text will be added near this line:\n{text}",
-  "@th2TextDiagnosticAddedLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics", "placeholders": {"text": {"type": "String"}}},
-  "th2TextDiagnosticAddedEnding": "A line break will be added at the end of this line",
-  "@th2TextDiagnosticAddedEnding": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2EditModeTextTooltip": "Text (F2)",
-  "@th2EditModeTextTooltip": {"description": "Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget"},
-  "th2EditModeCanvasTooltip": "Canvas (F2)",
-  "@th2EditModeCanvasTooltip": {"description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"},
-  "th2TextCantApplyBanner": "The text has problems and can't be applied. Fix the marked lines, or discard the text changes.",
-  "@th2TextCantApplyBanner": {"description": "Banner shown when the TH2 text can't be applied. Used on: TH2TextEditBodyWidget"},
-  "th2TextKeepEditingButton": "Keep editing",
-  "@th2TextKeepEditingButton": {"description": "Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget"},
-  "th2TextDiscardChangesButton": "Discard text changes",
-  "@th2TextDiscardChangesButton": {"description": "Button of the TH2 text can't-apply banner that discards the text edits. Used on: TH2TextEditBodyWidget"},
-  "th2TextUnsupportedLineEndingMessage": "This file contains a carriage return without a line feed, which the text editor doesn't support.",
-  "@th2TextUnsupportedLineEndingMessage": {"description": "Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController"},
-  "th2TextEditorReopenFailedMessage": "The text editor couldn't be reopened, so Mapiah returned to the canvas. Nothing was lost; press F2 to edit the text again.",
-  "@th2TextEditorReopenFailedMessage": {"description": "Message shown when the TH2 text editor can't be reopened after a save or a canvas undo/redo. Used on: TH2FileEditController"},
-  "th2SaveAsTargetOpenMessage": "{filename} is open in another tab, so it wasn't overwritten.",
-  "@th2SaveAsTargetOpenMessage": {"description": "Message shown when Save As targets a file open in another tab. Used on: TH2FileEditController.saveAsTH2File", "placeholders": {"filename": {"type": "String"}}},
-  "th2SaveAsTargetOpenEmptiedMessage": "{filename} is open in another tab, so it wasn't overwritten, but the file dialog emptied it and Mapiah couldn't restore it.",
-  "@th2SaveAsTargetOpenEmptiedMessage": {"description": "Message shown when Save As targets a file open in another tab that the file dialog emptied and Mapiah couldn't restore. Used on: TH2FileEditController.saveAsTH2File", "placeholders": {"filename": {"type": "String"}}},
-  "th2ActiveScrapCantBeHiddenTooltip": "The active scrap can't be hidden",
-  "@th2ActiveScrapCantBeHiddenTooltip": {"description": "Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget"},
-  "th2BrokenFileEditAsText": "Edit as text",
-  "@th2BrokenFileEditAsText": {"description": "Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"},
-  "th2BrokenFileEditAsTextTooltip": "Edit as text (F2)",
-  "@th2BrokenFileEditAsTextTooltip": {"description": "Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"},
-  "th2BrokenFileTextUnreadableMessage": "Mapiah can't read {filename} as text.",
-  "@th2BrokenFileTextUnreadableMessage": {"description": "Message shown when Edit as text can't read a broken .th2 file anymore. Used on: TH2FileEditController._brokenFileSourceFailureMessage", "placeholders": {"filename": {"type": "String"}}},
-  "th2BrokenFileTextInvalidEncodingMessage": "{filename} isn't valid {encoding} text, so it can't be edited here. Convert it to {encoding}, or add or fix its encoding line so it names the encoding the file uses, in another editor, then reload.",
-  "@th2BrokenFileTextInvalidEncodingMessage": {"description": "Message shown when Edit as text can't decode a broken .th2 file in the known encoding it declares (or UTF-8, with no encoding line). Used on: TH2FileEditController._brokenFileSourceFailureMessage", "placeholders": {"filename": {"type": "String"}, "encoding": {"type": "String"}}},
-  "th2BrokenFileTextUnknownEncodingMessage": "Mapiah doesn't know the encoding {encoding} of {filename}, and the file isn't valid UTF-8 text, so it can't be edited here. Set its encoding line to the encoding it uses, in another editor, then reload.",
-  "@th2BrokenFileTextUnknownEncodingMessage": {"description": "Message shown when Edit as text can't decode a broken .th2 file whose encoding line names an encoding Mapiah doesn't know, so it was read as UTF-8. Used on: TH2FileEditController._brokenFileSourceFailureMessage", "placeholders": {"filename": {"type": "String"}, "encoding": {"type": "String"}}},
-  "th2TextLeaveBrokenFileTooltip": "Leave text mode (F2)",
-  "@th2TextLeaveBrokenFileTooltip": {"description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"},
-  "mapiahTherionRunBrokenFileUnsavedFix": "{path} (fix not saved)",
-  "@mapiahTherionRunBrokenFileUnsavedFix": {"description": "Entry of the Run Therion dialog's broken files warning for a file whose fix was applied in Mapiah but not saved, so the file on disk is still broken. Used on: MPRunTherionDialogWidget._buildBrokenFilesWarning", "placeholders": {"path": {"type": "String"}}}
+  }
 }

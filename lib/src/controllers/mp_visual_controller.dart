@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_label_text_aux.dart';
@@ -1048,9 +1049,8 @@ abstract class MPVisualControllerBase with Store {
   }
 
   THPointPaint getSelectedPointPaint(THPoint point) {
-    THPointPaint pointPaint = getDefaultPointPaint(
-      point,
-    ).copyWith(radius: _th2FileEditController.pointRadiusOnCanvas);
+    THPointPaint pointPaint = getDefaultPointPaint(point)
+        .copyWith(radius: _th2FileEditController.pointRadiusOnCanvas);
 
     if (pointPaint.border != null) {
       pointPaint = pointPaint.copyWith(
@@ -1243,9 +1243,8 @@ abstract class MPVisualControllerBase with Store {
     required bool isFromActiveScrap,
     THScrapPaint? parentScrapPaint,
   }) {
-    THPointPaint pointPaint = getDefaultPointPaint(
-      point,
-    ).copyWith(radius: _th2FileEditController.pointRadiusOnCanvas);
+    THPointPaint pointPaint = getDefaultPointPaint(point)
+        .copyWith(radius: _th2FileEditController.pointRadiusOnCanvas);
 
     if (isFromActiveScrap) {
       final bool pointIsTHInvisible = !MPCommandOptionAux.isTHVisible(point);
@@ -1300,9 +1299,8 @@ abstract class MPVisualControllerBase with Store {
     required MPSymbolUnit symbolUnit,
     required double lineThickness,
   }) {
-    final THLinePaint basePaint = _baseAreaPaint(
-      areaType,
-    ).copyWithCopiedPaints();
+    final THLinePaint basePaint = _baseAreaPaint(areaType)
+        .copyWithCopiedPaints();
     final THLinePaint areaPaint = _resolveAreaPaint(
       areaPaint: basePaint,
       areaType: areaType,
@@ -1586,9 +1584,9 @@ abstract class MPVisualControllerBase with Store {
 
   THLinePaint getDefaultLinePaint(THLine line) {
     final THLineType lineType = line.lineType;
-    final String? lineSubtype =
-        (line.getOption(THCommandOptionType.subtype) as THSubtypeCommandOption?)
-            ?.subtype;
+    final String? lineSubtype = (line.getOption(
+      THCommandOptionType.subtype,
+    ) as THSubtypeCommandOption?)?.subtype;
 
     return getDefaultLinePaintByTypeSubtype(
       lineType: lineType,

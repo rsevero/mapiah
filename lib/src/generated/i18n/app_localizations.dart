@@ -164,6 +164,18 @@ abstract class AppLocalizations {
   /// **'File edit'**
   String get fileEditWindowWindowTitle;
 
+  /// Body of the dialog shown when the operating system file dialog fails to open; error is the technical error text. Used on: MPDialogAux.showFilePickerErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'The file dialog could not be opened.\n\n{error}'**
+  String filePickerErrorBody(Object error);
+
+  /// Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'File dialog error'**
+  String get filePickerErrorTitle;
+
   /// The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build
   ///
   /// In en, this message translates to:
@@ -188,17 +200,17 @@ abstract class AppLocalizations {
   /// **'{language, select, sys {System} en {English} pt {Português} other {Unknown}}'**
   String languageName(String language);
 
+  /// The label for the overflow-menu entry that closes the currently loaded project. Used on: TH2FileTabsPage, _TH2FileEditPageState.build
+  ///
+  /// In en, this message translates to:
+  /// **'Close project'**
+  String get mapiahCloseProjectButtonTooltip;
+
   /// The label for the about Mapiah dialog. Used on: TH2FileTabsPage.build
   ///
   /// In en, this message translates to:
   /// **'About Mapiah'**
   String get mapiahHomeAboutMapiahDialog;
-
-  /// Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build
-  ///
-  /// In en, this message translates to:
-  /// **'More actions'**
-  String get mpMoreActionsTooltip;
 
   /// The title for the keyboard shortcuts help dialog. Used on: TH2FileTabsPage, _TH2FileEditPageState.build, lib/src/state_machine/mp_th2_file_edit_state_machine/mixins/mp_th2_file_edit_state_move_canvas_mixin.dart, on._withShortcuts
   ///
@@ -212,12 +224,6 @@ abstract class AppLocalizations {
   /// **'Keyboard Shortcuts (Ctrl+K)'**
   String get mapiahKeyboardShortcutsTooltip;
 
-  /// The label for the overflow-menu entry that closes the currently loaded project. Used on: TH2FileTabsPage, _TH2FileEditPageState.build
-  ///
-  /// In en, this message translates to:
-  /// **'Close project'**
-  String get mapiahCloseProjectButtonTooltip;
-
   /// Label for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build
   ///
   /// In en, this message translates to:
@@ -230,17 +236,29 @@ abstract class AppLocalizations {
   /// **'Run Therion (T)'**
   String get mapiahRunTherionButtonTooltip;
 
+  /// Title for the Run Therion help dialog. Used on: _MPRunTherionDialogWidgetState.build
+  ///
+  /// In en, this message translates to:
+  /// **'Run Therion dialog'**
+  String get mapiahRunTherionHelpDialogTitle;
+
   /// Title shown in the canvas hover tooltip listing station point names. Used on: MPStationHoverTooltipWidget.build
   ///
   /// In en, this message translates to:
   /// **'Station point name(s)'**
   String get mapiahStationHoverTooltipTitle;
 
-  /// Title for the Run Therion help dialog. Used on: _MPRunTherionDialogWidgetState.build
+  /// Entry of the Run Therion dialog's broken files warning for a file whose fix was applied in Mapiah but not saved, so the file on disk is still broken. Used on: MPRunTherionDialogWidget._buildBrokenFilesWarning
   ///
   /// In en, this message translates to:
-  /// **'Run Therion dialog'**
-  String get mapiahRunTherionHelpDialogTitle;
+  /// **'{path} (fix not saved)'**
+  String mapiahTherionRunBrokenFileUnsavedFix(String path);
+
+  /// Warning above the output of the Run Therion dialog, followed by the paths of the loaded .th2 files of the project being run that are broken on disk. A listed file may hold a fix applied in Mapiah but not saved. Used on: MPRunTherionDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {This loaded file of the project is broken on disk. Therion may fail:} other {These {count} loaded files of the project are broken on disk. Therion may fail:}}'**
+  String mapiahTherionRunBrokenFilesWarning(int count);
 
   /// Tooltip for the Close button in the Run Therion dialog, indicating the Escape keyboard shortcut. Used on: _MPRunTherionDialogWidgetState.build
   ///
@@ -272,12 +290,6 @@ abstract class AppLocalizations {
   /// **'No Therion output found'**
   String get mapiahTherionRunNoTherionOutputFound;
 
-  /// Warning above the output of the Run Therion dialog, followed by the paths of the loaded .th2 files of the project being run that are broken on disk. A listed file may hold a fix applied in Mapiah but not saved. Used on: MPRunTherionDialogWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {This loaded file of the project is broken on disk. Therion may fail:} other {These {count} loaded files of the project are broken on disk. Therion may fail:}}'**
-  String mapiahTherionRunBrokenFilesWarning(int count);
-
   /// Label for Therion output area. Used on: _MPRunTherionDialogWidgetState.build
   ///
   /// In en, this message translates to:
@@ -289,12 +301,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Run parameters:'**
   String get mapiahTherionRunParametersLabel;
-
-  /// Label showing the THConfig file being processed in the Therion run dialog. Used on: _MPRunTherionDialogWidgetState.build
-  ///
-  /// In en, this message translates to:
-  /// **'THConfig file: {fileName}'**
-  String mapiahTherionRunTHConfigFileLabel(Object fileName);
 
   /// Line that shows the Therion run start time before the Therion output section. Used on: _MPRunTherionDialogWidgetState._onTherionRunFinished
   ///
@@ -331,6 +337,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'warning'**
   String get mapiahTherionRunStatusWarning;
+
+  /// Label showing the THConfig file being processed in the Therion run dialog. Used on: _MPRunTherionDialogWidgetState.build
+  ///
+  /// In en, this message translates to:
+  /// **'THConfig file: {fileName}'**
+  String mapiahTherionRunTHConfigFileLabel(Object fileName);
 
   /// Header line marking the beginning of therion.log section. Used on: _MPRunTherionDialogWidgetState._onTherionRunFinished
   ///
@@ -1298,6 +1310,12 @@ abstract class AppLocalizations {
   /// **'Mark'**
   String get mpMarkTextLabel;
 
+  /// Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get mpMoreActionsTooltip;
+
   /// The label for points, lines, and areas moving status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart
   ///
   /// In en, this message translates to:
@@ -1906,17 +1924,11 @@ abstract class AppLocalizations {
   /// **'Mapiah placeholder'**
   String get mpSettingsEnumVisualizationMethodMapiahPlaceholder;
 
-  /// No description provided for @mpSettingsEnumVisualizationMethodTherionDefault.
+  /// No description provided for @mpSettingsEnumVisualizationMethodTherionASF.
   ///
   /// In en, this message translates to:
-  /// **'Therion (default)'**
-  String get mpSettingsEnumVisualizationMethodTherionDefault;
-
-  /// No description provided for @mpSettingsEnumVisualizationMethodTherionUIS.
-  ///
-  /// In en, this message translates to:
-  /// **'Therion UIS'**
-  String get mpSettingsEnumVisualizationMethodTherionUIS;
+  /// **'Therion ASF'**
+  String get mpSettingsEnumVisualizationMethodTherionASF;
 
   /// No description provided for @mpSettingsEnumVisualizationMethodTherionAUT.
   ///
@@ -1924,23 +1936,17 @@ abstract class AppLocalizations {
   /// **'Therion AUT'**
   String get mpSettingsEnumVisualizationMethodTherionAUT;
 
-  /// No description provided for @mpSettingsEnumVisualizationMethodTherionSBE.
-  ///
-  /// In en, this message translates to:
-  /// **'Therion SBE'**
-  String get mpSettingsEnumVisualizationMethodTherionSBE;
-
-  /// No description provided for @mpSettingsEnumVisualizationMethodTherionSKBB.
-  ///
-  /// In en, this message translates to:
-  /// **'Therion SKBB'**
-  String get mpSettingsEnumVisualizationMethodTherionSKBB;
-
   /// No description provided for @mpSettingsEnumVisualizationMethodTherionBCRA.
   ///
   /// In en, this message translates to:
   /// **'Therion BCRA'**
   String get mpSettingsEnumVisualizationMethodTherionBCRA;
+
+  /// No description provided for @mpSettingsEnumVisualizationMethodTherionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Therion (default)'**
+  String get mpSettingsEnumVisualizationMethodTherionDefault;
 
   /// No description provided for @mpSettingsEnumVisualizationMethodTherionNSS.
   ///
@@ -1954,17 +1960,29 @@ abstract class AppLocalizations {
   /// **'Therion NZSS'**
   String get mpSettingsEnumVisualizationMethodTherionNZSS;
 
-  /// No description provided for @mpSettingsEnumVisualizationMethodTherionASF.
+  /// No description provided for @mpSettingsEnumVisualizationMethodTherionSBE.
   ///
   /// In en, this message translates to:
-  /// **'Therion ASF'**
-  String get mpSettingsEnumVisualizationMethodTherionASF;
+  /// **'Therion SBE'**
+  String get mpSettingsEnumVisualizationMethodTherionSBE;
+
+  /// No description provided for @mpSettingsEnumVisualizationMethodTherionSKBB.
+  ///
+  /// In en, this message translates to:
+  /// **'Therion SKBB'**
+  String get mpSettingsEnumVisualizationMethodTherionSKBB;
 
   /// No description provided for @mpSettingsEnumVisualizationMethodTherionSM.
   ///
   /// In en, this message translates to:
   /// **'Therion SM'**
   String get mpSettingsEnumVisualizationMethodTherionSM;
+
+  /// No description provided for @mpSettingsEnumVisualizationMethodTherionUIS.
+  ///
+  /// In en, this message translates to:
+  /// **'Therion UIS'**
+  String get mpSettingsEnumVisualizationMethodTherionUIS;
 
   /// Validation message for invalid integer values in settings. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -2008,12 +2026,6 @@ abstract class AppLocalizations {
   /// **'Text editor'**
   String get mpSettingsSectionTextEditor;
 
-  /// Label for the text editor font size setting. Used on: lib/src/pages/mp_settings_page.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Font size'**
-  String get mpSettingsSettingTextEditorFontSize;
-
   /// Section title for Therion settings. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -2037,6 +2049,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Therion run parameters'**
   String get mpSettingsSettingMainTherionRunParameters;
+
+  /// Label for the persisted project tree sidebar collapsed setting. Used on: MPSettingsPage._localizedSettingName
+  ///
+  /// In en, this message translates to:
+  /// **'Project tree collapsed'**
+  String get mpSettingsSettingProjectTreeSidebarCollapsed;
+
+  /// Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName
+  ///
+  /// In en, this message translates to:
+  /// **'Project tree sidebar width'**
+  String get mpSettingsSettingProjectTreeSidebarWidth;
 
   /// The label for the TH2 edit setting that enables scale, rotate and mirror actions for selected elements. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -2075,12 +2099,6 @@ abstract class AppLocalizations {
   /// **'New line creation method'**
   String get mpSettingsSettingTH2EditNewLineCreationMethod;
 
-  /// Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Visualization method'**
-  String get mpSettingsSettingTH2EditVisualizationMethod;
-
   /// Label for TH2 edit nudge factor setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -2117,17 +2135,17 @@ abstract class AppLocalizations {
   /// **'Show direction ticks on non-selected lines'**
   String get mpSettingsSettingTH2EditShowDirectionTicksOnNonSelectedLines;
 
-  /// Label for the setting that shows line points on the canvas. Used on: lib/src/pages/mp_settings_page.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Show line points'**
-  String get mpSettingsSettingTH2EditShowLinePoints;
-
   /// Label for TH2 show last used PLA type buttons setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
   /// **'Show last used PLA type buttons'**
   String get mpSettingsSettingTH2EditShowLastUsedPLATypeButtons;
+
+  /// Label for the setting that shows line points on the canvas. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Show line points'**
+  String get mpSettingsSettingTH2EditShowLinePoints;
 
   /// Label for TH2 snap angle setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -2141,17 +2159,23 @@ abstract class AppLocalizations {
   /// **'Symbol unit'**
   String get mpSettingsSettingTH2EditSymbolUnit;
 
+  /// Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Visualization method'**
+  String get mpSettingsSettingTH2EditVisualizationMethod;
+
+  /// Label for the text editor font size setting. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get mpSettingsSettingTextEditorFontSize;
+
   /// Label for the Therion debug log 1 setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
   /// **'Debug log 1'**
   String get mpSettingsSettingTherionDebugLog1;
-
-  /// Button to remove a background sketch from a scrap. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Remove sketch'**
-  String get mpSketchRemoveButtonLabel;
 
   /// Button that adds a background sketch to a scrap from an image file chosen on disk. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart
   ///
@@ -2176,6 +2200,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filename'**
   String get mpSketchFilenameLabel;
+
+  /// Button to remove a background sketch from a scrap. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sketch'**
+  String get mpSketchRemoveButtonLabel;
 
   /// Warning shown when the loaded image picked as a scrap sketch is scaled or rotated. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart
   ///
@@ -2206,12 +2236,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Point snap'**
   String get mpSnapPointTargetsLabel;
-
-  /// The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox
-  ///
-  /// In en, this message translates to:
-  /// **'Snap to inactive scraps'**
-  String get mpSnapToInactiveScraps;
 
   /// The label for the line point snap target option. Used on: MPTextToUser._initializeSnapLinePointTargetAsString
   ///
@@ -2272,6 +2296,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stations'**
   String get mpSnapTargetXVIFileStation;
+
+  /// The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox
+  ///
+  /// In en, this message translates to:
+  /// **'Snap to inactive scraps'**
+  String get mpSnapToInactiveScraps;
 
   /// The label for the XVI file snap. Used on: _MPSnapTargetsWidgetState._buildXVIFileTargetGroup
   ///
@@ -2513,6 +2543,312 @@ abstract class AppLocalizations {
   /// **'Parsing warnings'**
   String get parsingWarnings;
 
+  /// Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Back to project tree'**
+  String get projectSearchBackToTreeTooltip;
+
+  /// Tooltip for the multi-file search case-sensitivity toggle. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Match case'**
+  String get projectSearchCaseSensitiveTooltip;
+
+  /// Empty state shown when the multi-file search query is empty. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Enter text to search across files.'**
+  String get projectSearchEmptyQuery;
+
+  /// Per-file match count shown on a result group header. Used on: THProjectSearchResultWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 match} other {{count} matches}}'**
+  String projectSearchFileMatchCount(int count);
+
+  /// One-based line/column label for a match row. Used on: THProjectSearchResultWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}, column {column}'**
+  String projectSearchMatchLocation(int line, int column);
+
+  /// Empty state shown when a multi-file search finds nothing. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No matches found.'**
+  String get projectSearchNoMatches;
+
+  /// Empty state shown for open-tabs scope when no text tabs are open. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No open text tabs to search.'**
+  String get projectSearchNoOpenTabs;
+
+  /// Empty state shown for project scope when no project is loaded. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Open a project to search its files.'**
+  String get projectSearchNoProject;
+
+  /// Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Search in files (Ctrl/Cmd+Shift+F)'**
+  String get projectSearchOpenTooltip;
+
+  /// Hint text for the multi-file search query field. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get projectSearchQueryHint;
+
+  /// Warning shown when some files could not be read during search. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 file could not be read} other {{count} files could not be read}}.'**
+  String projectSearchReadFailures(int count);
+
+  /// Tooltip for the multi-file search refresh/re-run action. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh search'**
+  String get projectSearchRefreshTooltip;
+
+  /// Message shown when Replace All aborts before mutation due to a stale snapshot. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All was cancelled because the search results or project changed. Nothing was modified.'**
+  String get projectSearchReplaceAborted;
+
+  /// Label for the multi-file Replace All button. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All'**
+  String get projectSearchReplaceAllButton;
+
+  /// Cancel button of the Replace All confirmation dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get projectSearchReplaceCancelButton;
+
+  /// Close button of the Replace All completion dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get projectSearchReplaceCompleteCloseButton;
+
+  /// Failed-file line in the Replace All completion dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 file could not be saved} other {{count} files could not be saved}}.'**
+  String projectSearchReplaceCompleteFailed(int count);
+
+  /// Incomplete-file line in the Replace All completion dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 file was not fully saved} other {{count} files were not fully saved}} because newer edits or a project change intervened.'**
+  String projectSearchReplaceCompleteIncomplete(int count);
+
+  /// Recovery-tab line in the Replace All completion dialog, including the standalone/no-current-writer case. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 file with unsaved replacements was left open in an editor tab} other {{count} files with unsaved replacements were left open in editor tabs}} for recovery.'**
+  String projectSearchReplaceCompleteMaterialized(int count);
+
+  /// Skipped-file line in the Replace All completion dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 file was skipped} other {{count} files were skipped}} because its content or project membership changed.'**
+  String projectSearchReplaceCompleteSkipped(int count);
+
+  /// Success summary in the Replace All completion dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}.'**
+  String projectSearchReplaceCompleteSummary(int matchCount, int fileCount);
+
+  /// Title of the Replace All completion dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All complete'**
+  String get projectSearchReplaceCompleteTitle;
+
+  /// Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.'**
+  String projectSearchReplaceConfirmBody(int matchCount, int fileCount);
+
+  /// Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All'**
+  String get projectSearchReplaceConfirmButton;
+
+  /// Extra line in the Replace All confirmation dialog when search-only matches are excluded. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{matchCount, plural, one {1 search-only match} other {{matchCount} search-only matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}} will not be changed.'**
+  String projectSearchReplaceConfirmExcluded(int matchCount, int fileCount);
+
+  /// Title of the Replace All confirmation dialog. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All'**
+  String get projectSearchReplaceConfirmTitle;
+
+  /// Explanation shown when Replace All is disabled because every match is search-only. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'All matches are in search-only files, so Replace All is unavailable.'**
+  String get projectSearchReplaceOnlyStandalone;
+
+  /// Message shown when Replace All preflight checks fail. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All could not start because one or more files failed pre-checks. Nothing was modified.'**
+  String get projectSearchReplacePreflightFailed;
+
+  /// Hint text for the multi-file search replacement field. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get projectSearchReplacementHint;
+
+  /// Progress label shown while a multi-file Replace All runs. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Replacing…'**
+  String get projectSearchReplacing;
+
+  /// Label for the multi-file search scope selector. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get projectSearchScopeLabel;
+
+  /// Multi-file search scope: all open thconfig/.th text tabs. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Open text tabs'**
+  String get projectSearchScopeOpenTabs;
+
+  /// Multi-file search scope: all writable files in the loaded project. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Project files'**
+  String get projectSearchScopeProjectFiles;
+
+  /// Progress label shown while a multi-file search runs. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get projectSearchSearching;
+
+  /// Badge on a result group for a file outside the loaded project. Used on: THProjectSearchResultWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Search only'**
+  String get projectSearchStandaloneIndicator;
+
+  /// Tooltip explaining the search-only indicator. Used on: THProjectSearchResultWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.'**
+  String get projectSearchStandaloneTooltip;
+
+  /// Compact result summary for multi-file search. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}'**
+  String projectSearchSummary(int matchCount, int fileCount);
+
+  /// Title of the multi-file search sidebar view. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Search in files'**
+  String get projectSearchTitle;
+
+  /// Tooltip for the multi-file search replace-row expand/collapse control. Used on: THProjectSearchWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle replace'**
+  String get projectSearchToggleReplaceTooltip;
+
+  /// Tooltip for the button that closes the currently loaded project. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Close project'**
+  String get projectTreeCloseProjectTooltip;
+
+  /// Tooltip for the button that collapses the project tree sidebar. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse project tree'**
+  String get projectTreeCollapseSidebarTooltip;
+
+  /// Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState
+  ///
+  /// In en, this message translates to:
+  /// **'No project open'**
+  String get projectTreeEmptyState;
+
+  /// Summary text for project parse errors. Used on: _THProjectTreeErrorSummaryState.build
+  ///
+  /// In en, this message translates to:
+  /// **'Project errors: {count}'**
+  String projectTreeErrorSummary(int count);
+
+  /// Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body
+  ///
+  /// In en, this message translates to:
+  /// **'Expand project tree'**
+  String get projectTreeExpandSidebarTooltip;
+
+  /// Label for the stub button that will create a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
+  ///
+  /// In en, this message translates to:
+  /// **'New project'**
+  String get projectTreeNewProjectButton;
+
+  /// Snack bar message shown when the New project stub button is pressed. Used on: THProjectTreeWidget._buildEmptyState
+  ///
+  /// In en, this message translates to:
+  /// **'New project isn\'t implemented yet.'**
+  String get projectTreeNewProjectNotImplemented;
+
+  /// Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
+  ///
+  /// In en, this message translates to:
+  /// **'Open project'**
+  String get projectTreeOpenProjectButton;
+
+  /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
+  ///
+  /// In en, this message translates to:
+  /// **'Run Therion'**
+  String get projectTreeRunTherionButton;
+
+  /// Hint text for the project tree search field. Used on: _THProjectTreeSearchFieldState.build
+  ///
+  /// In en, this message translates to:
+  /// **'Search project'**
+  String get projectTreeSearchHint;
+
+  /// Dialog title for selecting a thconfig or .th project file. Used on: MPDialogAux.pickProjectFile
+  ///
+  /// In en, this message translates to:
+  /// **'Select Therion project'**
+  String get projectTreeSelectProjectDialogTitle;
+
+  /// Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get projectTreeTitle;
+
   /// Accept button label in the telemetry consent dialog. Used on: lib/src/widgets/mp_telemetry_consent_dialog.dart
   ///
   /// In en, this message translates to:
@@ -2560,6 +2896,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share anonymous usage data'**
   String get telemetrySettingsToggleLabel;
+
+  /// Hint text shown in the text editor when the file has no content. Used on: THTextEditorWidget.build
+  ///
+  /// In en, this message translates to:
+  /// **'Empty file'**
+  String get textEditorEmptyHint;
+
+  /// Tooltip for the text editor find bar's case-sensitivity toggle. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Match case'**
+  String get textEditorFindCaseSensitiveTooltip;
+
+  /// Tooltip for the text editor find bar's close button. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Close find bar'**
+  String get textEditorFindCloseTooltip;
+
+  /// Hint text for the text editor find bar's search field. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get textEditorFindHint;
+
+  /// Match position indicator in the text editor find bar, e.g. "3/12". Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'{current}/{total}'**
+  String textEditorFindMatchCount(int current, int total);
+
+  /// Tooltip for the text editor find bar's next-match button. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get textEditorFindNextTooltip;
+
+  /// Tooltip for the text editor find bar's previous-match button. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get textEditorFindPreviousTooltip;
+
+  /// Tooltip for the text editor find bar's expand/collapse-replace-row button. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle replace'**
+  String get textEditorFindToggleReplaceTooltip;
+
+  /// Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get textEditorFindTooltip;
+
+  /// Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Replace All'**
+  String get textEditorReplaceAllButton;
+
+  /// Label for the text editor find bar's replace-one button. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get textEditorReplaceButton;
+
+  /// Hint text for the text editor find bar's replacement field. Used on: THTextEditorWidget._buildFindBar
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get textEditorReplaceHint;
+
+  /// Tooltip for the text editor's revert button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Revert unsaved changes'**
+  String get textEditorRevertTooltip;
+
+  /// Tooltip for the text editor's save button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Save file'**
+  String get textEditorSaveTooltip;
+
+  /// Shown in a text-editor tab when its file fails to load (e.g. deleted after the project tree loaded). Used on: THTextEditorTabBodyWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load file'**
+  String get textEditorTabLoadFailedMessage;
+
+  /// The label for the save as button/menu entry on a thconfig/.th text-editor tab. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Save as (Shift+Ctrl+S)'**
+  String get textEditorTabSaveAs;
+
+  /// Error shown when a text-editor Save As destination is already a project node or an open tab. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'This path is already open or already part of the project.'**
+  String get textEditorTabSaveAsDestinationCollision;
+
+  /// The title for the save as file picker dialog on a thconfig/.th text-editor tab. Used on: THTextEditorControllerBase.saveAs
+  ///
+  /// In en, this message translates to:
+  /// **'Save file as'**
+  String get textEditorTabSaveAsDialogTitle;
+
+  /// Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The active scrap can\'t be hidden'**
+  String get th2ActiveScrapCantBeHiddenTooltip;
+
+  /// Button and tooltip that copy the broken .th2 file path to the clipboard. Used on: TH2BrokenFileBodyWidget._buildPath
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get th2BrokenFileCopyPath;
+
+  /// Disclosure that reveals the original parser diagnostic of one problem of a broken .th2 file. Used on: TH2BrokenFileBodyWidget._buildProblem
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get th2BrokenFileDetails;
+
+  /// Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton
+  ///
+  /// In en, this message translates to:
+  /// **'Edit as text'**
+  String get th2BrokenFileEditAsText;
+
+  /// Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton
+  ///
+  /// In en, this message translates to:
+  /// **'Edit as text (F2)'**
+  String get th2BrokenFileEditAsTextTooltip;
+
+  /// Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build
+  ///
+  /// In en, this message translates to:
+  /// **'This file has structural or parsing errors, so Mapiah can\'t show it on the canvas. Fix it with Edit as text, or in another text editor and reload.'**
+  String get th2BrokenFileExplanation;
+
+  /// Message shown when Edit as text can't decode a broken .th2 file in the known encoding it declares (or UTF-8, with no encoding line). Used on: TH2FileEditController._brokenFileSourceFailureMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{filename} isn\'t valid {encoding} text, so it can\'t be edited here. Convert it to {encoding}, or add or fix its encoding line so it names the encoding the file uses, in another editor, then reload.'**
+  String th2BrokenFileTextInvalidEncodingMessage(
+    String filename,
+    String encoding,
+  );
+
+  /// Message shown when Edit as text can't decode a broken .th2 file whose encoding line names an encoding Mapiah doesn't know, so it was read as UTF-8. Used on: TH2FileEditController._brokenFileSourceFailureMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah doesn\'t know the encoding {encoding} of {filename}, and the file isn\'t valid UTF-8 text, so it can\'t be edited here. Set its encoding line to the encoding it uses, in another editor, then reload.'**
+  String th2BrokenFileTextUnknownEncodingMessage(
+    String filename,
+    String encoding,
+  );
+
+  /// Message shown when Edit as text can't read a broken .th2 file anymore. Used on: TH2FileEditController._brokenFileSourceFailureMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah can\'t read {filename} as text.'**
+  String th2BrokenFileTextUnreadableMessage(String filename);
+
+  /// Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas (F2)'**
+  String get th2EditModeCanvasTooltip;
+
+  /// Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Text (F2)'**
+  String get th2EditModeTextTooltip;
+
+  /// Used on: THProjectTreeNodeWidget._menuChildren
+  ///
+  /// In en, this message translates to:
+  /// **'Add scrap'**
+  String get th2ElementTreeAddScrap;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Bring forward'**
+  String get th2ElementTreeBringForward;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Bring to front'**
+  String get th2ElementTreeBringToFront;
+
+  /// First line of the tooltip of the broken badge on a .th2 file row. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 problem} other {{count} problems}}'**
+  String th2ElementTreeBrokenBadgeTooltip(int count);
+
+  /// Status row shown below a broken .th2 file in the project tree. Used on: TH2ElementTreeRowWidget._statusText
+  ///
+  /// In en, this message translates to:
+  /// **'Broken file: fix it with Edit as text, or outside Mapiah and reload'**
+  String get th2ElementTreeBrokenFile;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get th2ElementTreeCopy;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get th2ElementTreeCut;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get th2ElementTreeDelete;
+
+  /// Used on: TH2ElementTreeRowWidget.build
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 element} other {{count} elements}}'**
+  String th2ElementTreeDragCount(int count);
+
+  /// Tooltip of the project tree header explaining the drawing order of .th2 element rows. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).'**
+  String get th2ElementTreeDrawingOrderTooltip;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get th2ElementTreeDuplicate;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get th2ElementTreeHide;
+
+  /// Status row shown below a .th2 file in the project tree when loading it failed unexpectedly. Used on: TH2ElementTreeRowWidget._statusText
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this file'**
+  String get th2ElementTreeLoadError;
+
+  /// Status row shown below a .th2 file in the project tree while it loads. Used on: TH2ElementTreeRowWidget._statusText
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get th2ElementTreeLoading;
+
+  /// Last line of the broken badge tooltip when not every problem is listed. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {…and 1 more} other {…and {count} more}}'**
+  String th2ElementTreeMoreProblems(int count);
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Move to scrap'**
+  String get th2ElementTreeMoveToScrap;
+
+  /// Used on: THProjectTreeWidget._buildRow
+  ///
+  /// In en, this message translates to:
+  /// **'Open files outside the project'**
+  String get th2ElementTreeOutsideProjectHeader;
+
+  /// One problem line of a broken .th2 file: its line number and localized problem category (detail holds the category text, not the parser diagnostic). Used on: THProjectTreeNodeWidget._brokenBadgeTooltip, TH2BrokenFileBodyWidget._buildProblem
+  ///
+  /// In en, this message translates to:
+  /// **'Line {lineNumber}: {detail}'**
+  String th2ElementTreeProblemLine(int lineNumber, String detail);
+
+  /// Context menu entry and broken-file body button that reload a broken or failed .th2 file from disk, also offered on the project tree after a broken file's fix was applied but not saved. Used on: THProjectTreeRowContextMenuWidget.reloadMenuItem, THProjectTreeNodeWidget._menuChildren, TH2BrokenFileBodyWidget.build
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get th2ElementTreeReload;
+
+  /// Tooltip and semantics label of the dot on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionDot
+  ///
+  /// In en, this message translates to:
+  /// **'Contains selected elements'**
+  String get th2ElementTreeScrapContainsSelection;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Options…'**
+  String get th2ElementTreeScrapOptions;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Send backward'**
+  String get th2ElementTreeSendBackward;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Send to back'**
+  String get th2ElementTreeSendToBack;
+
+  /// Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get th2ElementTreeShow;
+
+  /// First line of the tooltip of the warning badge on a .th2 file row of the project tree: how many lines of the file Mapiah accepts but Therion reads differently, usually reporting an error. Used on: THProjectTreeNodeWidget._warningBadgeTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 line Therion reads differently} other {{count} lines Therion reads differently}}'**
+  String th2ElementTreeWarningBadgeTooltip(int count);
+
+  /// One warning in the tooltip of the warning badge on a .th2 file row of the project tree: the line Therion reads differently, then why. Used on: THProjectTreeNodeWidget._warningBadgeTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{sourceLine}: {detail}'**
+  String th2ElementTreeWarningLine(String sourceLine, String detail);
 
   /// The label for the add area button. Used on: lib/src/pages/th2_file_edit_page.dart
   ///
@@ -2741,30 +3413,6 @@ abstract class AppLocalizations {
   /// **'Edit image'**
   String get th2FileEditPageEnableImageEditModeButton;
 
-  /// Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Mirror elements horizontally (Alt+M)'**
-  String get th2FileEditPageMirrorElementsHorizontally;
-
-  /// Tooltip for the mirror elements vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Mirror elements vertically (Ctrl+M)'**
-  String get th2FileEditPageMirrorElementsVertically;
-
-  /// Tooltip for the mirror image horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Mirror image horizontally (Alt+M)'**
-  String get th2FileEditPageMirrorImageHorizontally;
-
-  /// Tooltip for the mirror image vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Mirror image vertically (Ctrl+M)'**
-  String get th2FileEditPageMirrorImageVertically;
-
   /// The title for the TH2 File Edit help dialog. Used on: _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
@@ -2938,6 +3586,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Merge areas (Ctrl+M)'**
   String get th2FileEditPageMergeAreas;
+
+  /// Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror elements horizontally (Alt+M)'**
+  String get th2FileEditPageMirrorElementsHorizontally;
+
+  /// Tooltip for the mirror elements vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror elements vertically (Ctrl+M)'**
+  String get th2FileEditPageMirrorElementsVertically;
+
+  /// Tooltip for the mirror image horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror image horizontally (Alt+M)'**
+  String get th2FileEditPageMirrorImageHorizontally;
+
+  /// Tooltip for the mirror image vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror image vertically (Ctrl+M)'**
+  String get th2FileEditPageMirrorImageVertically;
 
   /// The label for the no redo available message. Used on: _TH2FileEditPageState._stateActionButtons
   ///
@@ -3371,6 +4043,54 @@ abstract class AppLocalizations {
   /// **'Select an image file'**
   String get th2FilePickSelectImageFile;
 
+  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Area border does not refer to a valid line'**
+  String get th2FileProblemInvalidBorderReference;
+
+  /// Problem category of a broken .th2 file. 'endarea' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Area missing endarea'**
+  String get th2FileProblemMissingEndarea;
+
+  /// Problem category of a broken .th2 file. 'endline' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Line missing endline'**
+  String get th2FileProblemMissingEndline;
+
+  /// Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Scrap missing endscrap'**
+  String get th2FileProblemMissingEndscrap;
+
+  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognized or invalid TH2 content'**
+  String get th2FileProblemParseError;
+
+  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Point, line or area outside a scrap'**
+  String get th2FileProblemPlaOutsideScrap;
+
+  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Scrap inside another scrap'**
+  String get th2FileProblemScrapInsideScrap;
+
+  /// Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'endscrap without an open scrap'**
+  String get th2FileProblemStrayEndscrap;
+
   /// Label for the Close button on the file properties page. Used on: TH2FilePropertiesPage
   ///
   /// In en, this message translates to:
@@ -3406,6 +4126,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File properties'**
   String get th2FileTabsPagePropertiesTabTooltip;
+
+  /// Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.'**
+  String get th2FileWarningCommentStart;
+
+  /// Warning on a .th2 line whose command word or option name is not in lowercase, as in 'POINT 1 2 station' or '-Text'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion knows commands and option names only in lowercase, so it doesn\'t know one on this line, which Mapiah reads in any case.'**
+  String get th2FileWarningNameCase;
+
+  /// Warning on a .th2 line with a non-ASCII space, like a non-breaking space, inside a word outside quotes and brackets, as in 'point<NBSP>1 2 station'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.'**
+  String get th2FileWarningNonAsciiSpace;
+
+  /// Warning on a .th2 point whose -name, -station or -scrap value holds a double quote, as in '-name "c""d"'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept a double quote in a station name or scrap reference.'**
+  String get th2FileWarningQuoteInName;
+
+  /// Warning on a .th2 line whose multiple-choice option value is not in lowercase, as in '-align TOP' or 'smooth OFF'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.'**
+  String get th2FileWarningValueCase;
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{area} has a border reference that is not a line'**
+  String th2MoveRejectedAreaBorderNotLine(String area);
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Border {line} also borders {area}; move every area using this border together'**
+  String th2MoveRejectedAreaBorderShared(String line, String area);
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Border {line} is in another scrap'**
+  String th2MoveRejectedAreaBorderWrongScrap(String line);
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Elements can only be moved within their own file'**
+  String get th2MoveRejectedCrossFile;
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Points, lines and areas must be inside a scrap'**
+  String get th2MoveRejectedDrawablePlacement;
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be placed here'**
+  String get th2MoveRejectedGeneric;
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{line} borders {area}; move every area using this border together'**
+  String th2MoveRejectedLineBorderShared(String line, String area);
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Scraps cannot be moved together with points, lines or areas'**
+  String get th2MoveRejectedMixedScrapsAndDrawables;
+
+  /// Used on: TH2ElementTreeAux.moveRejectionMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Scraps can only be placed among scraps'**
+  String get th2MoveRejectedScrapPlacement;
+
+  /// Message shown when Save As targets a file open in another tab that the file dialog emptied and Mapiah couldn't restore. Used on: TH2FileEditController.saveAsTH2File
+  ///
+  /// In en, this message translates to:
+  /// **'{filename} is open in another tab, so it wasn\'t overwritten, but the file dialog emptied it and Mapiah couldn\'t restore it.'**
+  String th2SaveAsTargetOpenEmptiedMessage(String filename);
+
+  /// Message shown when Save As targets a file open in another tab. Used on: TH2FileEditController.saveAsTH2File
+  ///
+  /// In en, this message translates to:
+  /// **'{filename} is open in another tab, so it wasn\'t overwritten.'**
+  String th2SaveAsTargetOpenMessage(String filename);
+
+  /// Banner shown when the TH2 text can't be applied. Used on: TH2TextEditBodyWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The text has problems and can\'t be applied. Fix the marked lines, or discard the text changes.'**
+  String get th2TextCantApplyBanner;
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'A line break will be added at the end of this line'**
+  String get th2TextDiagnosticAddedEnding;
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'Text will be added near this line:\n{text}'**
+  String th2TextDiagnosticAddedLine(String text);
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'This text will be written differently'**
+  String get th2TextDiagnosticGenericRewrite;
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'This setting will be moved to line {line}'**
+  String th2TextDiagnosticMovedSetting(int line);
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'This area border refers to a removed line and will be removed'**
+  String get th2TextDiagnosticRemovedBorderOfShortLine;
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'This duplicate line point will be removed'**
+  String get th2TextDiagnosticRemovedDuplicateLinePoint;
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'This area has no border and will be removed'**
+  String get th2TextDiagnosticRemovedEmptyArea;
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'This line has fewer than two points and will be removed'**
+  String get th2TextDiagnosticRemovedShortLine;
+
+  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'This line will be rewritten'**
+  String get th2TextDiagnosticRewrittenLine;
+
+  /// TH2 text diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'Character not representable in the {encoding} encoding'**
+  String th2TextDiagnosticUnencodableCharacter(String encoding);
+
+  /// TH2 text diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'The text could not be read'**
+  String get th2TextDiagnosticUnreadableText;
+
+  /// TH2 text diagnostic. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported line ending: a carriage return without a line feed'**
+  String get th2TextDiagnosticUnsupportedLineEnding;
+
+  /// TH2 text diagnostic shown when validation fails unexpectedly. Used on: TH2TextEditController diagnostics
+  ///
+  /// In en, this message translates to:
+  /// **'The text could not be checked'**
+  String get th2TextDiagnosticValidationFailed;
+
+  /// Button of the TH2 text can't-apply banner that discards the text edits. Used on: TH2TextEditBodyWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Discard text changes'**
+  String get th2TextDiscardChangesButton;
+
+  /// Tooltip of the Revert button of a TH2 text editor. Used on: TH2TextEditController.revertTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Discard text changes'**
+  String get th2TextEditorDiscardTooltip;
+
+  /// Message shown when the TH2 text editor can't be reopened after a save or a canvas undo/redo. Used on: TH2FileEditController
+  ///
+  /// In en, this message translates to:
+  /// **'The text editor couldn\'t be reopened, so Mapiah returned to the canvas. Nothing was lost; press F2 to edit the text again.'**
+  String get th2TextEditorReopenFailedMessage;
+
+  /// Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get th2TextKeepEditingButton;
+
+  /// Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build
+  ///
+  /// In en, this message translates to:
+  /// **'Leave text mode (F2)'**
+  String get th2TextLeaveBrokenFileTooltip;
+
+  /// Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains a carriage return without a line feed, which the text editor doesn\'t support.'**
+  String get th2TextUnsupportedLineEndingMessage;
 
   /// The label for the bedrock area type. Used on: MPTextToUser._initializeAreaTypeAsString
   ///
@@ -4805,17 +5741,17 @@ abstract class AppLocalizations {
   /// **'Pillar'**
   String get thPointPillar;
 
-  /// The label for the pillars point type. Used on: MPTextToUser._initializePointTypeAsString
-  ///
-  /// In en, this message translates to:
-  /// **'Pillars'**
-  String get thPointPillars;
-
   /// The label for the pillar with curtains point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
   /// **'Pillar With Curtains'**
   String get thPointPillarWithCurtains;
+
+  /// The label for the pillars point type. Used on: MPTextToUser._initializePointTypeAsString
+  ///
+  /// In en, this message translates to:
+  /// **'Pillars'**
+  String get thPointPillars;
 
   /// The label for the pillars with curtains point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
@@ -5056,6 +5992,124 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wheelchair'**
   String get thPointWheelchair;
+
+  /// Diagnostic shown when a project cannot be opened. Used on: THProjectController.openProject
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open project: {error}'**
+  String thProjectOpenFailed(Object error);
+
+  /// Project tree warning on a .th or configuration file line whose command word is not in lowercase, as "INPUT cave.th". Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion knows commands only in lowercase, so it doesn\'t know \"{command}\" and stops with an error on this line. Mapiah reads it as \"{lowercase}\".'**
+  String thProjectParseCommandCase(String command, String lowercase);
+
+  /// Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle detected: \"{fileName}\" is already loaded.'**
+  String thProjectParseCycleDetected(String fileName);
+
+  /// Project tree warning on a survey, map, scrap, surface or centreline line with a word after its arguments that is not an option, as "survey s extra". Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'\"{argument}\" is one argument too many for \"{command}\", so Therion stops with an error on this line, reading it as an unknown option.'**
+  String thProjectParseExtraArguments(String command, String argument);
+
+  /// Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'File not found: {path}'**
+  String thProjectParseFileNotFound(String path);
+
+  /// Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Import file not found: {path}'**
+  String thProjectParseImportFileNotFound(String path);
+
+  /// Project tree warning on a file with bytes that aren't valid in its encoding. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'File is not valid {encoding} text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.'**
+  String thProjectParseInvalidEncoding(String encoding);
+
+  /// Project tree warning on a survey, map, scrap, equate or join line without the arguments Therion requires, as in "survey" alone or "equate 1". Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'\"{command}\" doesn\'t have the arguments Therion requires (at least {count}), so Therion stops with an error on this line.'**
+  String thProjectParseMissingArguments(String command, String count);
+
+  /// Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Path \"{path}\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.'**
+  String thProjectParsePathEndsInNonAscii(String path);
+
+  /// Project tree error on a line of a .th or configuration file that can't be parsed. The detail is the parser's own text, in English. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Syntax error at line {line}: {detail}'**
+  String thProjectParseSyntaxError(String line, String detail);
+
+  /// Project tree warning on an input, source or import line without exactly the one file name Therion expects, as in "input a b" or "input" alone. Used on: THProjectParseErrorTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'\"{command}\" isn\'t followed by the one file name Therion expects, so Therion stops with an error on this line.'**
+  String thProjectParseWrongArgumentCount(String command);
+
+  /// Diagnostic shown when a project cannot be reloaded. Used on: THProjectController.reloadProject
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reload project: {error}'**
+  String thProjectReloadFailed(Object error);
+
+  /// Diagnostic shown when Save As cannot write the destination file or rebuild the project around it. Used on: THProjectController.saveTextProjectFileAs
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save {path} as {destination}: {error}'**
+  String thProjectSaveAsFailed(Object path, Object destination, Object error);
+
+  /// Diagnostic shown when a project file cannot be saved. Used on: THProjectController.saveProjectFile
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save {path}: {error}'**
+  String thProjectSaveFailed(Object path, Object error);
+
+  /// One error or warning in the tooltip of the error dot on a project tree file row: its line in the file and its message. Used on: THProjectTreeNodeWidget._errorDotTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Line {lineNumber}: {detail}'**
+  String thProjectTreeErrorDotLine(int lineNumber, String detail);
+
+  /// Last line of the tooltip of the error dot on a project tree file row when not every error is listed. Used on: THProjectTreeNodeWidget._errorDotTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {…and 1 more} other {…and {count} more}}'**
+  String thProjectTreeErrorDotMore(int count);
+
+  /// First line of the tooltip of the error dot on a project tree file row: how many errors and warnings the file has. Used on: THProjectTreeNodeWidget._errorDotTooltip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {1 problem} other {{count} problems}}'**
+  String thProjectTreeErrorDotTooltip(int count);
+
+  /// Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView
+  ///
+  /// In en, this message translates to:
+  /// **'{path} doesn\'t exist. {includingFile} names it on line {line}.'**
+  String thProjectTreeMissingFileMessage(
+    String path,
+    String includingFile,
+    int line,
+  );
+
+  /// Drawing area content while the project tree row of a project root file that doesn't exist is selected. Used on: THMissingFileViewWidget._buildView
+  ///
+  /// In en, this message translates to:
+  /// **'{path} doesn\'t exist.'**
+  String thProjectTreeMissingRootMessage(String path);
 
   /// The label for the projection line type. Used on: _MPAddScrapDialogWidgetState.build, lib/src/widgets/options/mp_projection_option_overlay_window_widget.dart
   ///
@@ -5337,1060 +6391,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update check failed'**
   String get updateCheckFailedTitle;
-
-  /// Body of the dialog shown when the operating system file dialog fails to open; error is the technical error text. Used on: MPDialogAux.showFilePickerErrorDialog
-  ///
-  /// In en, this message translates to:
-  /// **'The file dialog could not be opened.\n\n{error}'**
-  String filePickerErrorBody(Object error);
-
-  /// Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog
-  ///
-  /// In en, this message translates to:
-  /// **'File dialog error'**
-  String get filePickerErrorTitle;
-
-  /// Tooltip for the button that closes the currently loaded project. Used on: THProjectTreeWidget._buildHeader
-  ///
-  /// In en, this message translates to:
-  /// **'Close project'**
-  String get projectTreeCloseProjectTooltip;
-
-  /// Tooltip for the button that collapses the project tree sidebar. Used on: THProjectTreeWidget._buildHeader
-  ///
-  /// In en, this message translates to:
-  /// **'Collapse project tree'**
-  String get projectTreeCollapseSidebarTooltip;
-
-  /// Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState
-  ///
-  /// In en, this message translates to:
-  /// **'No project open'**
-  String get projectTreeEmptyState;
-
-  /// Summary text for project parse errors. Used on: _THProjectTreeErrorSummaryState.build
-  ///
-  /// In en, this message translates to:
-  /// **'Project errors: {count}'**
-  String projectTreeErrorSummary(int count);
-
-  /// Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body
-  ///
-  /// In en, this message translates to:
-  /// **'Expand project tree'**
-  String get projectTreeExpandSidebarTooltip;
-
-  /// Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
-  ///
-  /// In en, this message translates to:
-  /// **'Open project'**
-  String get projectTreeOpenProjectButton;
-
-  /// Label for the stub button that will create a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
-  ///
-  /// In en, this message translates to:
-  /// **'New project'**
-  String get projectTreeNewProjectButton;
-
-  /// Snack bar message shown when the New project stub button is pressed. Used on: THProjectTreeWidget._buildEmptyState
-  ///
-  /// In en, this message translates to:
-  /// **'New project isn\'t implemented yet.'**
-  String get projectTreeNewProjectNotImplemented;
-
-  /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
-  ///
-  /// In en, this message translates to:
-  /// **'Run Therion'**
-  String get projectTreeRunTherionButton;
-
-  /// Hint text for the project tree search field. Used on: _THProjectTreeSearchFieldState.build
-  ///
-  /// In en, this message translates to:
-  /// **'Search project'**
-  String get projectTreeSearchHint;
-
-  /// Dialog title for selecting a thconfig or .th project file. Used on: MPDialogAux.pickProjectFile
-  ///
-  /// In en, this message translates to:
-  /// **'Select Therion project'**
-  String get projectTreeSelectProjectDialogTitle;
-
-  /// Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader
-  ///
-  /// In en, this message translates to:
-  /// **'Project'**
-  String get projectTreeTitle;
-
-  /// Label for the persisted project tree sidebar collapsed setting. Used on: MPSettingsPage._localizedSettingName
-  ///
-  /// In en, this message translates to:
-  /// **'Project tree collapsed'**
-  String get mpSettingsSettingProjectTreeSidebarCollapsed;
-
-  /// Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName
-  ///
-  /// In en, this message translates to:
-  /// **'Project tree sidebar width'**
-  String get mpSettingsSettingProjectTreeSidebarWidth;
-
-  /// Hint text shown in the text editor when the file has no content. Used on: THTextEditorWidget.build
-  ///
-  /// In en, this message translates to:
-  /// **'Empty file'**
-  String get textEditorEmptyHint;
-
-  /// Tooltip for the text editor's save button. Used on: THTextEditorWidget._buildToolbar
-  ///
-  /// In en, this message translates to:
-  /// **'Save file'**
-  String get textEditorSaveTooltip;
-
-  /// Tooltip for the text editor's revert button. Used on: THTextEditorWidget._buildToolbar
-  ///
-  /// In en, this message translates to:
-  /// **'Revert unsaved changes'**
-  String get textEditorRevertTooltip;
-
-  /// Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar
-  ///
-  /// In en, this message translates to:
-  /// **'Find'**
-  String get textEditorFindTooltip;
-
-  /// Hint text for the text editor find bar's search field. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Find'**
-  String get textEditorFindHint;
-
-  /// Hint text for the text editor find bar's replacement field. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get textEditorReplaceHint;
-
-  /// Tooltip for the text editor find bar's case-sensitivity toggle. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Match case'**
-  String get textEditorFindCaseSensitiveTooltip;
-
-  /// Tooltip for the text editor find bar's previous-match button. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Previous match'**
-  String get textEditorFindPreviousTooltip;
-
-  /// Tooltip for the text editor find bar's next-match button. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Next match'**
-  String get textEditorFindNextTooltip;
-
-  /// Tooltip for the text editor find bar's close button. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Close find bar'**
-  String get textEditorFindCloseTooltip;
-
-  /// Tooltip for the text editor find bar's expand/collapse-replace-row button. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Toggle replace'**
-  String get textEditorFindToggleReplaceTooltip;
-
-  /// Label for the text editor find bar's replace-one button. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get textEditorReplaceButton;
-
-  /// Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'Replace All'**
-  String get textEditorReplaceAllButton;
-
-  /// Match position indicator in the text editor find bar, e.g. "3/12". Used on: THTextEditorWidget._buildFindBar
-  ///
-  /// In en, this message translates to:
-  /// **'{current}/{total}'**
-  String textEditorFindMatchCount(int current, int total);
-
-  /// Shown in a text-editor tab when its file fails to load (e.g. deleted after the project tree loaded). Used on: THTextEditorTabBodyWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load file'**
-  String get textEditorTabLoadFailedMessage;
-
-  /// The label for the save as button/menu entry on a thconfig/.th text-editor tab. Used on: TH2FileTabsPage
-  ///
-  /// In en, this message translates to:
-  /// **'Save as (Shift+Ctrl+S)'**
-  String get textEditorTabSaveAs;
-
-  /// The title for the save as file picker dialog on a thconfig/.th text-editor tab. Used on: THTextEditorControllerBase.saveAs
-  ///
-  /// In en, this message translates to:
-  /// **'Save file as'**
-  String get textEditorTabSaveAsDialogTitle;
-
-  /// Error shown when a text-editor Save As destination is already a project node or an open tab. Used on: TH2FileTabsPage
-  ///
-  /// In en, this message translates to:
-  /// **'This path is already open or already part of the project.'**
-  String get textEditorTabSaveAsDestinationCollision;
-
-  /// Diagnostic shown when a project cannot be opened. Used on: THProjectController.openProject
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to open project: {error}'**
-  String thProjectOpenFailed(Object error);
-
-  /// Diagnostic shown when a project cannot be reloaded. Used on: THProjectController.reloadProject
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to reload project: {error}'**
-  String thProjectReloadFailed(Object error);
-
-  /// Diagnostic shown when a project file cannot be saved. Used on: THProjectController.saveProjectFile
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to save {path}: {error}'**
-  String thProjectSaveFailed(Object path, Object error);
-
-  /// Diagnostic shown when Save As cannot write the destination file or rebuild the project around it. Used on: THProjectController.saveTextProjectFileAs
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to save {path} as {destination}: {error}'**
-  String thProjectSaveAsFailed(Object path, Object destination, Object error);
-
-  /// Project tree warning on a .th or configuration file line whose command word is not in lowercase, as "INPUT cave.th". Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Therion knows commands only in lowercase, so it doesn\'t know \"{command}\" and stops with an error on this line. Mapiah reads it as \"{lowercase}\".'**
-  String thProjectParseCommandCase(String command, String lowercase);
-
-  /// Project tree warning on a file included again while it is already being loaded. Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Cycle detected: \"{fileName}\" is already loaded.'**
-  String thProjectParseCycleDetected(String fileName);
-
-  /// Project tree warning on a survey, map, scrap, surface or centreline line with a word after its arguments that is not an option, as "survey s extra". Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'\"{argument}\" is one argument too many for \"{command}\", so Therion stops with an error on this line, reading it as an unknown option.'**
-  String thProjectParseExtraArguments(String command, String argument);
-
-  /// Project tree error on a source or input line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'File not found: {path}'**
-  String thProjectParseFileNotFound(String path);
-
-  /// First line of the tooltip of the error dot on a project tree file row: how many errors and warnings the file has. Used on: THProjectTreeNodeWidget._errorDotTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 problem} other {{count} problems}}'**
-  String thProjectTreeErrorDotTooltip(int count);
-
-  /// One error or warning in the tooltip of the error dot on a project tree file row: its line in the file and its message. Used on: THProjectTreeNodeWidget._errorDotTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'Line {lineNumber}: {detail}'**
-  String thProjectTreeErrorDotLine(int lineNumber, String detail);
-
-  /// Last line of the tooltip of the error dot on a project tree file row when not every error is listed. Used on: THProjectTreeNodeWidget._errorDotTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {…and 1 more} other {…and {count} more}}'**
-  String thProjectTreeErrorDotMore(int count);
-
-  /// Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView
-  ///
-  /// In en, this message translates to:
-  /// **'{path} doesn\'t exist. {includingFile} names it on line {line}.'**
-  String thProjectTreeMissingFileMessage(
-    String path,
-    String includingFile,
-    int line,
-  );
-
-  /// Drawing area content while the project tree row of a project root file that doesn't exist is selected. Used on: THMissingFileViewWidget._buildView
-  ///
-  /// In en, this message translates to:
-  /// **'{path} doesn\'t exist.'**
-  String thProjectTreeMissingRootMessage(String path);
-
-  /// Project tree error on an import line whose file doesn't exist. Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Import file not found: {path}'**
-  String thProjectParseImportFileNotFound(String path);
-
-  /// Project tree warning on a file with bytes that aren't valid in its encoding. Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'File is not valid {encoding} text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.'**
-  String thProjectParseInvalidEncoding(String encoding);
-
-  /// Project tree warning on a survey, map, scrap, equate or join line without the arguments Therion requires, as in "survey" alone or "equate 1". Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'\"{command}\" doesn\'t have the arguments Therion requires (at least {count}), so Therion stops with an error on this line.'**
-  String thProjectParseMissingArguments(String command, String count);
-
-  /// Project tree warning on a source, input or import path that ends its line in a non-ASCII character. Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Path \"{path}\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.'**
-  String thProjectParsePathEndsInNonAscii(String path);
-
-  /// Project tree error on a line of a .th or configuration file that can't be parsed. The detail is the parser's own text, in English. Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Syntax error at line {line}: {detail}'**
-  String thProjectParseSyntaxError(String line, String detail);
-
-  /// Project tree warning on an input, source or import line without exactly the one file name Therion expects, as in "input a b" or "input" alone. Used on: THProjectParseErrorTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'\"{command}\" isn\'t followed by the one file name Therion expects, so Therion stops with an error on this line.'**
-  String thProjectParseWrongArgumentCount(String command);
-
-  /// Title of the multi-file search sidebar view. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Search in files'**
-  String get projectSearchTitle;
-
-  /// Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader
-  ///
-  /// In en, this message translates to:
-  /// **'Search in files (Ctrl/Cmd+Shift+F)'**
-  String get projectSearchOpenTooltip;
-
-  /// Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Back to project tree'**
-  String get projectSearchBackToTreeTooltip;
-
-  /// Hint text for the multi-file search query field. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get projectSearchQueryHint;
-
-  /// Hint text for the multi-file search replacement field. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get projectSearchReplacementHint;
-
-  /// Tooltip for the multi-file search case-sensitivity toggle. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Match case'**
-  String get projectSearchCaseSensitiveTooltip;
-
-  /// Tooltip for the multi-file search replace-row expand/collapse control. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Toggle replace'**
-  String get projectSearchToggleReplaceTooltip;
-
-  /// Tooltip for the multi-file search refresh/re-run action. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Refresh search'**
-  String get projectSearchRefreshTooltip;
-
-  /// Label for the multi-file search scope selector. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Scope'**
-  String get projectSearchScopeLabel;
-
-  /// Multi-file search scope: all open thconfig/.th text tabs. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Open text tabs'**
-  String get projectSearchScopeOpenTabs;
-
-  /// Multi-file search scope: all writable files in the loaded project. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Project files'**
-  String get projectSearchScopeProjectFiles;
-
-  /// Label for the multi-file Replace All button. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace All'**
-  String get projectSearchReplaceAllButton;
-
-  /// Compact result summary for multi-file search. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}'**
-  String projectSearchSummary(int matchCount, int fileCount);
-
-  /// Progress label shown while a multi-file search runs. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Searching…'**
-  String get projectSearchSearching;
-
-  /// Progress label shown while a multi-file Replace All runs. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replacing…'**
-  String get projectSearchReplacing;
-
-  /// Empty state shown when the multi-file search query is empty. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Enter text to search across files.'**
-  String get projectSearchEmptyQuery;
-
-  /// Empty state shown for open-tabs scope when no text tabs are open. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'No open text tabs to search.'**
-  String get projectSearchNoOpenTabs;
-
-  /// Empty state shown for project scope when no project is loaded. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Open a project to search its files.'**
-  String get projectSearchNoProject;
-
-  /// Empty state shown when a multi-file search finds nothing. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'No matches found.'**
-  String get projectSearchNoMatches;
-
-  /// Warning shown when some files could not be read during search. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 file could not be read} other {{count} files could not be read}}.'**
-  String projectSearchReadFailures(int count);
-
-  /// One-based line/column label for a match row. Used on: THProjectSearchResultWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Line {line}, column {column}'**
-  String projectSearchMatchLocation(int line, int column);
-
-  /// Per-file match count shown on a result group header. Used on: THProjectSearchResultWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 match} other {{count} matches}}'**
-  String projectSearchFileMatchCount(int count);
-
-  /// Badge on a result group for a file outside the loaded project. Used on: THProjectSearchResultWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Search only'**
-  String get projectSearchStandaloneIndicator;
-
-  /// Tooltip explaining the search-only indicator. Used on: THProjectSearchResultWidget
-  ///
-  /// In en, this message translates to:
-  /// **'This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.'**
-  String get projectSearchStandaloneTooltip;
-
-  /// Title of the Replace All confirmation dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace All'**
-  String get projectSearchReplaceConfirmTitle;
-
-  /// Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.'**
-  String projectSearchReplaceConfirmBody(int matchCount, int fileCount);
-
-  /// Extra line in the Replace All confirmation dialog when search-only matches are excluded. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{matchCount, plural, one {1 search-only match} other {{matchCount} search-only matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}} will not be changed.'**
-  String projectSearchReplaceConfirmExcluded(int matchCount, int fileCount);
-
-  /// Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace All'**
-  String get projectSearchReplaceConfirmButton;
-
-  /// Cancel button of the Replace All confirmation dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get projectSearchReplaceCancelButton;
-
-  /// Explanation shown when Replace All is disabled because every match is search-only. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'All matches are in search-only files, so Replace All is unavailable.'**
-  String get projectSearchReplaceOnlyStandalone;
-
-  /// Message shown when Replace All aborts before mutation due to a stale snapshot. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace All was cancelled because the search results or project changed. Nothing was modified.'**
-  String get projectSearchReplaceAborted;
-
-  /// Message shown when Replace All preflight checks fail. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace All could not start because one or more files failed pre-checks. Nothing was modified.'**
-  String get projectSearchReplacePreflightFailed;
-
-  /// Title of the Replace All completion dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Replace All complete'**
-  String get projectSearchReplaceCompleteTitle;
-
-  /// Success summary in the Replace All completion dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Saved {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}.'**
-  String projectSearchReplaceCompleteSummary(int matchCount, int fileCount);
-
-  /// Incomplete-file line in the Replace All completion dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 file was not fully saved} other {{count} files were not fully saved}} because newer edits or a project change intervened.'**
-  String projectSearchReplaceCompleteIncomplete(int count);
-
-  /// Skipped-file line in the Replace All completion dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 file was skipped} other {{count} files were skipped}} because its content or project membership changed.'**
-  String projectSearchReplaceCompleteSkipped(int count);
-
-  /// Failed-file line in the Replace All completion dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 file could not be saved} other {{count} files could not be saved}}.'**
-  String projectSearchReplaceCompleteFailed(int count);
-
-  /// Recovery-tab line in the Replace All completion dialog, including the standalone/no-current-writer case. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 file with unsaved replacements was left open in an editor tab} other {{count} files with unsaved replacements were left open in editor tabs}} for recovery.'**
-  String projectSearchReplaceCompleteMaterialized(int count);
-
-  /// Close button of the Replace All completion dialog. Used on: THProjectSearchWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get projectSearchReplaceCompleteCloseButton;
-
-  /// Status row shown below a .th2 file in the project tree while it loads. Used on: TH2ElementTreeRowWidget._statusText
-  ///
-  /// In en, this message translates to:
-  /// **'Loading…'**
-  String get th2ElementTreeLoading;
-
-  /// Status row shown below a .th2 file in the project tree when loading it failed unexpectedly. Used on: TH2ElementTreeRowWidget._statusText
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load this file'**
-  String get th2ElementTreeLoadError;
-
-  /// Status row shown below a broken .th2 file in the project tree. Used on: TH2ElementTreeRowWidget._statusText
-  ///
-  /// In en, this message translates to:
-  /// **'Broken file: fix it with Edit as text, or outside Mapiah and reload'**
-  String get th2ElementTreeBrokenFile;
-
-  /// First line of the tooltip of the broken badge on a .th2 file row. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 problem} other {{count} problems}}'**
-  String th2ElementTreeBrokenBadgeTooltip(int count);
-
-  /// One problem line of a broken .th2 file: its line number and localized problem category (detail holds the category text, not the parser diagnostic). Used on: THProjectTreeNodeWidget._brokenBadgeTooltip, TH2BrokenFileBodyWidget._buildProblem
-  ///
-  /// In en, this message translates to:
-  /// **'Line {lineNumber}: {detail}'**
-  String th2ElementTreeProblemLine(int lineNumber, String detail);
-
-  /// First line of the tooltip of the warning badge on a .th2 file row of the project tree: how many lines of the file Mapiah accepts but Therion reads differently, usually reporting an error. Used on: THProjectTreeNodeWidget._warningBadgeTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 line Therion reads differently} other {{count} lines Therion reads differently}}'**
-  String th2ElementTreeWarningBadgeTooltip(int count);
-
-  /// One warning in the tooltip of the warning badge on a .th2 file row of the project tree: the line Therion reads differently, then why. Used on: THProjectTreeNodeWidget._warningBadgeTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'{sourceLine}: {detail}'**
-  String th2ElementTreeWarningLine(String sourceLine, String detail);
-
-  /// Warning on a .th2 line Mapiah reads a comment in differently from Therion, as in 'station#x' (no comment in Therion) or '-text #b' (a comment in Therion). Used on: TH2FileWarningTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.'**
-  String get th2FileWarningCommentStart;
-
-  /// Warning on a .th2 line whose command word or option name is not in lowercase, as in 'POINT 1 2 station' or '-Text'. Used on: TH2FileWarningTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Therion knows commands and option names only in lowercase, so it doesn\'t know one on this line, which Mapiah reads in any case.'**
-  String get th2FileWarningNameCase;
-
-  /// Warning on a .th2 line with a non-ASCII space, like a non-breaking space, inside a word outside quotes and brackets, as in 'point<NBSP>1 2 station'. Used on: TH2FileWarningTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.'**
-  String get th2FileWarningNonAsciiSpace;
-
-  /// Warning on a .th2 line whose multiple-choice option value is not in lowercase, as in '-align TOP' or 'smooth OFF'. Used on: TH2FileWarningTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.'**
-  String get th2FileWarningValueCase;
-
-  /// Warning on a .th2 point whose -name, -station or -scrap value holds a double quote, as in '-name "c""d"'. Used on: TH2FileWarningTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Therion doesn\'t accept a double quote in a station name or scrap reference.'**
-  String get th2FileWarningQuoteInName;
-
-  /// Last line of the broken badge tooltip when not every problem is listed. Used on: THProjectTreeNodeWidget._brokenBadgeTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {…and 1 more} other {…and {count} more}}'**
-  String th2ElementTreeMoreProblems(int count);
-
-  /// Context menu entry and broken-file body button that reload a broken or failed .th2 file from disk, also offered on the project tree after a broken file's fix was applied but not saved. Used on: THProjectTreeRowContextMenuWidget.reloadMenuItem, THProjectTreeNodeWidget._menuChildren, TH2BrokenFileBodyWidget.build
-  ///
-  /// In en, this message translates to:
-  /// **'Reload'**
-  String get th2ElementTreeReload;
-
-  /// Tooltip and semantics label of the dot on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionDot
-  ///
-  /// In en, this message translates to:
-  /// **'Contains selected elements'**
-  String get th2ElementTreeScrapContainsSelection;
-
-  /// Tooltip of the project tree header explaining the drawing order of .th2 element rows. Used on: THProjectTreeWidget._buildHeader
-  ///
-  /// In en, this message translates to:
-  /// **'Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).'**
-  String get th2ElementTreeDrawingOrderTooltip;
-
-  /// Used on: THProjectTreeWidget._buildRow
-  ///
-  /// In en, this message translates to:
-  /// **'Open files outside the project'**
-  String get th2ElementTreeOutsideProjectHeader;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get th2ElementTreeCopy;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Cut'**
-  String get th2ElementTreeCut;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Duplicate'**
-  String get th2ElementTreeDuplicate;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get th2ElementTreeDelete;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Hide'**
-  String get th2ElementTreeHide;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Show'**
-  String get th2ElementTreeShow;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Options…'**
-  String get th2ElementTreeScrapOptions;
-
-  /// Used on: THProjectTreeNodeWidget._menuChildren
-  ///
-  /// In en, this message translates to:
-  /// **'Add scrap'**
-  String get th2ElementTreeAddScrap;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Bring forward'**
-  String get th2ElementTreeBringForward;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Send backward'**
-  String get th2ElementTreeSendBackward;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Bring to front'**
-  String get th2ElementTreeBringToFront;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Send to back'**
-  String get th2ElementTreeSendToBack;
-
-  /// Used on: TH2ElementTreeRowWidget._menuItems
-  ///
-  /// In en, this message translates to:
-  /// **'Move to scrap'**
-  String get th2ElementTreeMoveToScrap;
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot be placed here'**
-  String get th2MoveRejectedGeneric;
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Elements can only be moved within their own file'**
-  String get th2MoveRejectedCrossFile;
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Scraps can only be placed among scraps'**
-  String get th2MoveRejectedScrapPlacement;
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Points, lines and areas must be inside a scrap'**
-  String get th2MoveRejectedDrawablePlacement;
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Scraps cannot be moved together with points, lines or areas'**
-  String get th2MoveRejectedMixedScrapsAndDrawables;
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'{line} borders {area}; move every area using this border together'**
-  String th2MoveRejectedLineBorderShared(String line, String area);
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Border {line} also borders {area}; move every area using this border together'**
-  String th2MoveRejectedAreaBorderShared(String line, String area);
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Border {line} is in another scrap'**
-  String th2MoveRejectedAreaBorderWrongScrap(String line);
-
-  /// Used on: TH2ElementTreeAux.moveRejectionMessage
-  ///
-  /// In en, this message translates to:
-  /// **'{area} has a border reference that is not a line'**
-  String th2MoveRejectedAreaBorderNotLine(String area);
-
-  /// Used on: TH2ElementTreeRowWidget.build
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {1 element} other {{count} elements}}'**
-  String th2ElementTreeDragCount(int count);
-
-  /// Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build
-  ///
-  /// In en, this message translates to:
-  /// **'This file has structural or parsing errors, so Mapiah can\'t show it on the canvas. Fix it with Edit as text, or in another text editor and reload.'**
-  String get th2BrokenFileExplanation;
-
-  /// Button and tooltip that copy the broken .th2 file path to the clipboard. Used on: TH2BrokenFileBodyWidget._buildPath
-  ///
-  /// In en, this message translates to:
-  /// **'Copy path'**
-  String get th2BrokenFileCopyPath;
-
-  /// Disclosure that reveals the original parser diagnostic of one problem of a broken .th2 file. Used on: TH2BrokenFileBodyWidget._buildProblem
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get th2BrokenFileDetails;
-
-  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Point, line or area outside a scrap'**
-  String get th2FileProblemPlaOutsideScrap;
-
-  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Scrap inside another scrap'**
-  String get th2FileProblemScrapInsideScrap;
-
-  /// Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'endscrap without an open scrap'**
-  String get th2FileProblemStrayEndscrap;
-
-  /// Problem category of a broken .th2 file. 'endline' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Line missing endline'**
-  String get th2FileProblemMissingEndline;
-
-  /// Problem category of a broken .th2 file. 'endarea' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Area missing endarea'**
-  String get th2FileProblemMissingEndarea;
-
-  /// Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Scrap missing endscrap'**
-  String get th2FileProblemMissingEndscrap;
-
-  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Area border does not refer to a valid line'**
-  String get th2FileProblemInvalidBorderReference;
-
-  /// Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Unrecognized or invalid TH2 content'**
-  String get th2FileProblemParseError;
-
-  /// Tooltip of the Revert button of a TH2 text editor. Used on: TH2TextEditController.revertTooltip
-  ///
-  /// In en, this message translates to:
-  /// **'Discard text changes'**
-  String get th2TextEditorDiscardTooltip;
-
-  /// TH2 text diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'Unsupported line ending: a carriage return without a line feed'**
-  String get th2TextDiagnosticUnsupportedLineEnding;
-
-  /// TH2 text diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'Character not representable in the {encoding} encoding'**
-  String th2TextDiagnosticUnencodableCharacter(String encoding);
-
-  /// TH2 text diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'The text could not be read'**
-  String get th2TextDiagnosticUnreadableText;
-
-  /// TH2 text diagnostic shown when validation fails unexpectedly. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'The text could not be checked'**
-  String get th2TextDiagnosticValidationFailed;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This duplicate line point will be removed'**
-  String get th2TextDiagnosticRemovedDuplicateLinePoint;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This line has fewer than two points and will be removed'**
-  String get th2TextDiagnosticRemovedShortLine;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This area border refers to a removed line and will be removed'**
-  String get th2TextDiagnosticRemovedBorderOfShortLine;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This area has no border and will be removed'**
-  String get th2TextDiagnosticRemovedEmptyArea;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This line will be rewritten'**
-  String get th2TextDiagnosticRewrittenLine;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This text will be written differently'**
-  String get th2TextDiagnosticGenericRewrite;
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'This setting will be moved to line {line}'**
-  String th2TextDiagnosticMovedSetting(int line);
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'Text will be added near this line:\n{text}'**
-  String th2TextDiagnosticAddedLine(String text);
-
-  /// TH2 text information diagnostic. Used on: TH2TextEditController diagnostics
-  ///
-  /// In en, this message translates to:
-  /// **'A line break will be added at the end of this line'**
-  String get th2TextDiagnosticAddedEnding;
-
-  /// Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Text (F2)'**
-  String get th2EditModeTextTooltip;
-
-  /// Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Canvas (F2)'**
-  String get th2EditModeCanvasTooltip;
-
-  /// Banner shown when the TH2 text can't be applied. Used on: TH2TextEditBodyWidget
-  ///
-  /// In en, this message translates to:
-  /// **'The text has problems and can\'t be applied. Fix the marked lines, or discard the text changes.'**
-  String get th2TextCantApplyBanner;
-
-  /// Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Keep editing'**
-  String get th2TextKeepEditingButton;
-
-  /// Button of the TH2 text can't-apply banner that discards the text edits. Used on: TH2TextEditBodyWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Discard text changes'**
-  String get th2TextDiscardChangesButton;
-
-  /// Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController
-  ///
-  /// In en, this message translates to:
-  /// **'This file contains a carriage return without a line feed, which the text editor doesn\'t support.'**
-  String get th2TextUnsupportedLineEndingMessage;
-
-  /// Message shown when the TH2 text editor can't be reopened after a save or a canvas undo/redo. Used on: TH2FileEditController
-  ///
-  /// In en, this message translates to:
-  /// **'The text editor couldn\'t be reopened, so Mapiah returned to the canvas. Nothing was lost; press F2 to edit the text again.'**
-  String get th2TextEditorReopenFailedMessage;
-
-  /// Message shown when Save As targets a file open in another tab. Used on: TH2FileEditController.saveAsTH2File
-  ///
-  /// In en, this message translates to:
-  /// **'{filename} is open in another tab, so it wasn\'t overwritten.'**
-  String th2SaveAsTargetOpenMessage(String filename);
-
-  /// Message shown when Save As targets a file open in another tab that the file dialog emptied and Mapiah couldn't restore. Used on: TH2FileEditController.saveAsTH2File
-  ///
-  /// In en, this message translates to:
-  /// **'{filename} is open in another tab, so it wasn\'t overwritten, but the file dialog emptied it and Mapiah couldn\'t restore it.'**
-  String th2SaveAsTargetOpenEmptiedMessage(String filename);
-
-  /// Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget
-  ///
-  /// In en, this message translates to:
-  /// **'The active scrap can\'t be hidden'**
-  String get th2ActiveScrapCantBeHiddenTooltip;
-
-  /// Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton
-  ///
-  /// In en, this message translates to:
-  /// **'Edit as text'**
-  String get th2BrokenFileEditAsText;
-
-  /// Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton
-  ///
-  /// In en, this message translates to:
-  /// **'Edit as text (F2)'**
-  String get th2BrokenFileEditAsTextTooltip;
-
-  /// Message shown when Edit as text can't read a broken .th2 file anymore. Used on: TH2FileEditController._brokenFileSourceFailureMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Mapiah can\'t read {filename} as text.'**
-  String th2BrokenFileTextUnreadableMessage(String filename);
-
-  /// Message shown when Edit as text can't decode a broken .th2 file in the known encoding it declares (or UTF-8, with no encoding line). Used on: TH2FileEditController._brokenFileSourceFailureMessage
-  ///
-  /// In en, this message translates to:
-  /// **'{filename} isn\'t valid {encoding} text, so it can\'t be edited here. Convert it to {encoding}, or add or fix its encoding line so it names the encoding the file uses, in another editor, then reload.'**
-  String th2BrokenFileTextInvalidEncodingMessage(
-    String filename,
-    String encoding,
-  );
-
-  /// Message shown when Edit as text can't decode a broken .th2 file whose encoding line names an encoding Mapiah doesn't know, so it was read as UTF-8. Used on: TH2FileEditController._brokenFileSourceFailureMessage
-  ///
-  /// In en, this message translates to:
-  /// **'Mapiah doesn\'t know the encoding {encoding} of {filename}, and the file isn\'t valid UTF-8 text, so it can\'t be edited here. Set its encoding line to the encoding it uses, in another editor, then reload.'**
-  String th2BrokenFileTextUnknownEncodingMessage(
-    String filename,
-    String encoding,
-  );
-
-  /// Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build
-  ///
-  /// In en, this message translates to:
-  /// **'Leave text mode (F2)'**
-  String get th2TextLeaveBrokenFileTooltip;
-
-  /// Entry of the Run Therion dialog's broken files warning for a file whose fix was applied in Mapiah but not saved, so the file on disk is still broken. Used on: MPRunTherionDialogWidget._buildBrokenFilesWarning
-  ///
-  /// In en, this message translates to:
-  /// **'{path} (fix not saved)'**
-  String mapiahTherionRunBrokenFileUnsavedFix(String path);
 }
 
 class _AppLocalizationsDelegate

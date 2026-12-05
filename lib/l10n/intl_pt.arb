@@ -30,34 +30,44 @@
   "buttonClose": "Fechar",
   "cannotSplitAreaBorderLine": "Não é possível dividir uma linha que faz parte da borda de uma área",
   "fileEditWindowWindowTitle": "Edição de arquivo",
+  "filePickerErrorBody": "Não foi possível abrir a janela de arquivos.\n\n{error}",
+  "filePickerErrorTitle": "Erro na janela de arquivos",
   "helpDialogFailureToLoad": "Falha ao carregar o conteúdo de ajuda",
   "helpDialogTooltip": "Ajuda (F1)",
   "initialPagePresentation": "Mapiah: uma interface gráfica amigável para mapeamento de cavernas com Therion",
   "languageName": "{language, select, sys {Sistema} en {English} pt {Português} other {Desconhecido}}",
+  "mapiahCloseProjectButtonTooltip": "Fechar projeto",
   "mapiahHomeAboutMapiahDialog": "Sobre o Mapiah",
-  "mpMoreActionsTooltip": "Mais ações",
   "mapiahKeyboardShortcutsTitle": "Atalhos de teclado",
   "mapiahKeyboardShortcutsTooltip": "Atalhos de teclado (Ctrl+K)",
-  "mapiahCloseProjectButtonTooltip": "Fechar projeto",
   "mapiahRunTherionButtonLabel": "Reexecutar Therion",
   "mapiahRunTherionButtonTooltip": "Executar Therion (T)",
-  "mapiahStationHoverTooltipTitle": "Nome(s) da(s) base(s)",
   "mapiahRunTherionHelpDialogTitle": "Diálogo executar Therion",
+  "mapiahStationHoverTooltipTitle": "Nome(s) da(s) base(s)",
+  "mapiahTherionRunBrokenFileUnsavedFix": "{path} (correção não salva)",
+  "@mapiahTherionRunBrokenFileUnsavedFix": {
+    "description": "Entry of the Run Therion dialog's broken files warning for a file whose fix was applied in Mapiah but not saved, so the file on disk is still broken. Used on: MPRunTherionDialogWidget._buildBrokenFilesWarning",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "mapiahTherionRunBrokenFilesWarning": "{count, plural, one {Este arquivo carregado do projeto está com problemas no disco. O Therion pode falhar:} other {Estes {count} arquivos carregados do projeto estão com problemas no disco. O Therion pode falhar:}}",
   "mapiahTherionRunCloseButtonTooltip": "Fechar (Esc)",
   "mapiahTherionRunDialogTitle": "Saída do Therion",
   "mapiahTherionRunElapsedLabel": "Tempo decorrido: {elapsed} s",
   "mapiahTherionRunEndTime": "Fim: {time}",
   "mapiahTherionRunNoTherionOutputFound": "Saída do Therion não encontrada",
-  "mapiahTherionRunBrokenFilesWarning": "{count, plural, one {Este arquivo carregado do projeto está com problemas no disco. O Therion pode falhar:} other {Estes {count} arquivos carregados do projeto estão com problemas no disco. O Therion pode falhar:}}",
   "mapiahTherionRunOutputLabel": "Saída:",
   "mapiahTherionRunParametersLabel": "Parâmetros de execução:",
-  "mapiahTherionRunTHConfigFileLabel": "Arquivo THConfig: {fileName}",
   "mapiahTherionRunStartTime": "Início: {time}",
   "mapiahTherionRunStatusError": "erro",
   "mapiahTherionRunStatusLabel": "Situação:",
   "mapiahTherionRunStatusOk": "ok",
   "mapiahTherionRunStatusRunning": "rodando",
   "mapiahTherionRunStatusWarning": "aviso",
+  "mapiahTherionRunTHConfigFileLabel": "Arquivo THConfig: {fileName}",
   "mapiahTherionRunTherionLogBegin": "Início de therion.log",
   "mapiahTherionRunTherionLogEnd": "Fim de therion.log",
   "mapiahTherionRunTherionOutputBegin": "Início da saída do Therion",
@@ -219,6 +229,7 @@
   "mpLineHeightInvalidValueErrorMessage": "Altura inválida",
   "mpLineSegmentTypeTypesTitle": "Tipo de segmento de linha",
   "mpMarkTextLabel": "Identificador",
+  "mpMoreActionsTooltip": "Mais ações",
   "mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": "Movendo {pointsAmount} ponto(s), {linesAmount} linha(s), e {areaAmount} área(s)",
   "mpMovingEndControlPointsStateBarMessage": "Movendo {endPointsAmount} pontos de controle",
   "mpMovingSingleControlPointStateBarMessage": "Movendo ponto de controle",
@@ -319,16 +330,16 @@
   "mpSettingsEnumPanMouseButtonMiddle": "Botão do meio",
   "mpSettingsEnumPanMouseButtonRight": "Botão direito",
   "mpSettingsEnumVisualizationMethodMapiahPlaceholder": "Marcador do Mapiah",
-  "mpSettingsEnumVisualizationMethodTherionDefault": "Therion (padrão)",
-  "mpSettingsEnumVisualizationMethodTherionUIS": "Therion UIS",
+  "mpSettingsEnumVisualizationMethodTherionASF": "Therion ASF",
   "mpSettingsEnumVisualizationMethodTherionAUT": "Therion AUT",
-  "mpSettingsEnumVisualizationMethodTherionSBE": "Therion SBE",
-  "mpSettingsEnumVisualizationMethodTherionSKBB": "Therion SKBB",
   "mpSettingsEnumVisualizationMethodTherionBCRA": "Therion BCRA",
+  "mpSettingsEnumVisualizationMethodTherionDefault": "Therion (padrão)",
   "mpSettingsEnumVisualizationMethodTherionNSS": "Therion NSS",
   "mpSettingsEnumVisualizationMethodTherionNZSS": "Therion NZSS",
-  "mpSettingsEnumVisualizationMethodTherionASF": "Therion ASF",
+  "mpSettingsEnumVisualizationMethodTherionSBE": "Therion SBE",
+  "mpSettingsEnumVisualizationMethodTherionSKBB": "Therion SKBB",
   "mpSettingsEnumVisualizationMethodTherionSM": "Therion SM",
+  "mpSettingsEnumVisualizationMethodTherionUIS": "Therion UIS",
   "mpSettingsInvalidInteger": "Inteiro inválido",
   "mpSettingsInvalidNumber": "Número inválido",
   "mpSettingsPageHelpDialogTitle": "Ajuda para Configurações",
@@ -336,40 +347,41 @@
   "mpSettingsSectionMain": "Principal",
   "mpSettingsSectionTH2Edit": "Edição TH2",
   "mpSettingsSectionTextEditor": "Editor de texto",
-  "mpSettingsSettingTextEditorFontSize": "Tamanho da fonte",
   "mpSettingsSectionTherion": "Therion",
   "mpSettingsSettingMainLocaleID": "Idioma",
   "mpSettingsSettingMainTherionExecutablePath": "Caminho do executável do Therion",
   "mpSettingsSettingMainTherionRunParameters": "Parâmetros de execução do Therion",
+  "mpSettingsSettingProjectTreeSidebarCollapsed": "Árvore do projeto recolhida",
+  "mpSettingsSettingProjectTreeSidebarWidth": "Largura da árvore do projeto",
   "mpSettingsSettingTH2EditEnableElementTransforms": "Ativar transformações de elementos",
   "mpSettingsSettingTH2EditEnableSpecialBorderForIDSet": "Ativar borda especial para ID definido",
   "mpSettingsSettingTH2EditEnableSpecialBorderForSlopeLineWithoutLSize": "Ativar borda especial para linha slope sem l-size",
   "mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff": "Ativar borda especial para visibility off",
   "mpSettingsSettingTH2EditLineThickness": "Espessura da linha",
   "mpSettingsSettingTH2EditNewLineCreationMethod": "Método de criação de nova linha",
-  "mpSettingsSettingTH2EditVisualizationMethod": "Método de visualização",
   "mpSettingsSettingTH2EditNudgeFactor": "Fator de ajuste",
   "mpSettingsSettingTH2EditOpenFilesWithWarningsInTextMode": "Abrir arquivos com avisos no modo texto",
   "mpSettingsSettingTH2EditPanMouseButton": "Botão do mouse que move o desenho",
   "mpSettingsSettingTH2EditPointRadius": "Raio do ponto",
   "mpSettingsSettingTH2EditSelectionTolerance": "Tolerância de seleção",
   "mpSettingsSettingTH2EditShowDirectionTicksOnNonSelectedLines": "Mostrar marcas de direção em linhas não selecionadas",
-  "mpSettingsSettingTH2EditShowLinePoints": "Mostrar pontos das linhas",
   "mpSettingsSettingTH2EditShowLastUsedPLATypeButtons": "Mostrar botões dos últimos tipos PLA usados",
+  "mpSettingsSettingTH2EditShowLinePoints": "Mostrar pontos das linhas",
   "mpSettingsSettingTH2EditSnapAngle": "Ângulo preferencial",
   "mpSettingsSettingTH2EditSymbolUnit": "Unidade do símbolo",
+  "mpSettingsSettingTH2EditVisualizationMethod": "Método de visualização",
+  "mpSettingsSettingTextEditorFontSize": "Tamanho da fonte",
   "mpSettingsSettingTherionDebugLog1": "Debug log 1",
   "mpSketchAddFromFileButtonLabel": "Adicionar de arquivo…",
   "mpSketchAddLoadedImageButtonLabel": "Adicionar imagem carregada",
-  "mpSketchRemoveButtonLabel": "Remover esboço",
   "mpSketchCoordinateInvalid": "Coordenada inválida",
   "mpSketchFilenameLabel": "Arquivo",
+  "mpSketchRemoveButtonLabel": "Remover esboço",
   "mpSketchTransformedImageWarning": "Esta imagem está redimensionada ou rotacionada no Mapiah. O Therion não redimensiona nem rotaciona esboços, então usará a imagem no seu tamanho original, a partir do seu canto inferior esquerdo atual.",
   "mpSketchXLabel": "X",
   "mpSketchYLabel": "Y",
   "mpSnapLinePointTargetsLabel": "Ajuste a pontos de linha",
   "mpSnapPointTargetsLabel": "Ajuste a pontos",
-  "mpSnapToInactiveScraps": "Ajustar a scraps inativos",
   "mpSnapTargetLinePoint": "Pontos de linha",
   "mpSnapTargetLinePointByType": "Pontos de linha por tipo de linha",
   "mpSnapTargetNone": "Nenhum",
@@ -380,6 +392,7 @@
   "mpSnapTargetXVIFileShot": "Medidas",
   "mpSnapTargetXVIFileSketchLine": "Linhas do croqui",
   "mpSnapTargetXVIFileStation": "Bases",
+  "mpSnapToInactiveScraps": "Ajustar a scraps inativos",
   "mpSnapXVIFileTargetsLabel": "Ajuste a arquivo XVI",
   "mpStationNamesPrefixLabel": "Prefixo",
   "mpStationNamesPrefixMessageEmpty": "Prefixo vazio",
@@ -418,6 +431,57 @@
   "noLinesAtCrossingsFound": "Nenhum cruzamento encontrado entre as linhas selecionadas",
   "parsingErrors": "Erros na interpretação do arquivo",
   "parsingWarnings": "Avisos na interpretação do arquivo",
+  "projectSearchBackToTreeTooltip": "Voltar à árvore do projeto",
+  "projectSearchCaseSensitiveTooltip": "Diferenciar maiúsculas de minúsculas",
+  "projectSearchEmptyQuery": "Digite um texto para pesquisar em vários arquivos.",
+  "projectSearchFileMatchCount": "{count, plural, one {1 ocorrência} other {{count} ocorrências}}",
+  "projectSearchMatchLocation": "Linha {line}, coluna {column}",
+  "projectSearchNoMatches": "Nenhuma ocorrência encontrada.",
+  "projectSearchNoOpenTabs": "Nenhuma aba de texto aberta para pesquisar.",
+  "projectSearchNoProject": "Abra um projeto para pesquisar seus arquivos.",
+  "projectSearchOpenTooltip": "Pesquisar nos arquivos (Ctrl/Cmd+Shift+F)",
+  "projectSearchQueryHint": "Pesquisar",
+  "projectSearchReadFailures": "{count, plural, one {1 arquivo não pôde ser lido} other {{count} arquivos não puderam ser lidos}}.",
+  "projectSearchRefreshTooltip": "Atualizar pesquisa",
+  "projectSearchReplaceAborted": "A substituição em massa foi cancelada porque os resultados da pesquisa ou o projeto mudaram. Nada foi modificado.",
+  "projectSearchReplaceAllButton": "Substituir todas",
+  "projectSearchReplaceCancelButton": "Cancelar",
+  "projectSearchReplaceCompleteCloseButton": "Fechar",
+  "projectSearchReplaceCompleteFailed": "{count, plural, one {1 arquivo não pôde ser salvo} other {{count} arquivos não puderam ser salvos}}.",
+  "projectSearchReplaceCompleteIncomplete": "{count, plural, one {1 arquivo não foi totalmente salvo} other {{count} arquivos não foram totalmente salvos}} porque edições mais recentes ou uma mudança de projeto interferiram.",
+  "projectSearchReplaceCompleteMaterialized": "{count, plural, one {1 arquivo com substituições não salvas foi deixado aberto em uma aba de editor} other {{count} arquivos com substituições não salvas foram deixados abertos em abas de editor}} para recuperação.",
+  "projectSearchReplaceCompleteSkipped": "{count, plural, one {1 arquivo foi ignorado} other {{count} arquivos foram ignorados}} porque seu conteúdo ou vínculo com o projeto mudou.",
+  "projectSearchReplaceCompleteSummary": "Salvas {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}.",
+  "projectSearchReplaceCompleteTitle": "Substituição em massa concluída",
+  "projectSearchReplaceConfirmBody": "Substituir {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}? Os arquivos do projeto afetados serão salvos. Isso não pode ser desfeito como uma única ação.",
+  "projectSearchReplaceConfirmButton": "Substituir todas",
+  "projectSearchReplaceConfirmExcluded": "{matchCount, plural, one {1 ocorrência somente de pesquisa} other {{matchCount} ocorrências somente de pesquisa}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}} não serão alteradas.",
+  "projectSearchReplaceConfirmTitle": "Substituir todas",
+  "projectSearchReplaceOnlyStandalone": "Todas as ocorrências estão em arquivos somente de pesquisa, portanto a substituição em massa não está disponível.",
+  "projectSearchReplacePreflightFailed": "A substituição em massa não pôde iniciar porque um ou mais arquivos falharam nas verificações prévias. Nada foi modificado.",
+  "projectSearchReplacementHint": "Substituir",
+  "projectSearchReplacing": "Substituindo…",
+  "projectSearchScopeLabel": "Escopo",
+  "projectSearchScopeOpenTabs": "Abas de texto abertas",
+  "projectSearchScopeProjectFiles": "Arquivos do projeto",
+  "projectSearchSearching": "Pesquisando…",
+  "projectSearchStandaloneIndicator": "Somente pesquisa",
+  "projectSearchStandaloneTooltip": "Este arquivo não faz parte do projeto carregado. Você pode abri-lo e navegar até as ocorrências, mas a substituição em massa não o modificará nem o salvará.",
+  "projectSearchSummary": "{matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}",
+  "projectSearchTitle": "Pesquisar nos arquivos",
+  "projectSearchToggleReplaceTooltip": "Alternar substituição",
+  "projectTreeCloseProjectTooltip": "Fechar projeto",
+  "projectTreeCollapseSidebarTooltip": "Recolher árvore do projeto",
+  "projectTreeEmptyState": "Nenhum projeto aberto",
+  "projectTreeErrorSummary": "Erros do projeto: {count}",
+  "projectTreeExpandSidebarTooltip": "Expandir árvore do projeto",
+  "projectTreeNewProjectButton": "Novo projeto",
+  "projectTreeNewProjectNotImplemented": "Novo projeto ainda não está implementado.",
+  "projectTreeOpenProjectButton": "Abrir projeto",
+  "projectTreeRunTherionButton": "Executar Therion",
+  "projectTreeSearchHint": "Pesquisar projeto",
+  "projectTreeSelectProjectDialogTitle": "Selecionar projeto Therion",
+  "projectTreeTitle": "Projeto",
   "telemetryConsentDialogAccept": "Sim, participar",
   "telemetryConsentDialogBody": "O Mapiah pode coletar dados de uso anônimos e agregados para ajudar a melhorar o aplicativo. Nenhuma informação pessoal, conteúdo de arquivos ou dados identificadores é coletado ou transmitido. Você pode alterar esta configuração a qualquer momento em Configurações.",
   "telemetryConsentDialogDecline": "Não, obrigado",
@@ -426,6 +490,138 @@
   "telemetrySettingsReviewLink": "Revisar detalhes de telemetria e consentimento",
   "telemetrySettingsSectionTitle": "Telemetria",
   "telemetrySettingsToggleLabel": "Compartilhar dados de uso anônimos",
+  "textEditorEmptyHint": "Arquivo vazio",
+  "textEditorFindCaseSensitiveTooltip": "Diferenciar maiúsculas de minúsculas",
+  "textEditorFindCloseTooltip": "Fechar barra de localização",
+  "textEditorFindHint": "Localizar",
+  "textEditorFindMatchCount": "{current}/{total}",
+  "textEditorFindNextTooltip": "Próxima ocorrência",
+  "textEditorFindPreviousTooltip": "Ocorrência anterior",
+  "textEditorFindToggleReplaceTooltip": "Alternar substituição",
+  "textEditorFindTooltip": "Localizar",
+  "textEditorReplaceAllButton": "Substituir todas",
+  "textEditorReplaceButton": "Substituir",
+  "textEditorReplaceHint": "Substituir",
+  "textEditorRevertTooltip": "Reverter alterações não salvas",
+  "textEditorSaveTooltip": "Salvar arquivo",
+  "textEditorTabLoadFailedMessage": "Falha ao carregar o arquivo",
+  "textEditorTabSaveAs": "Salvar como (Shift+Ctrl+S)",
+  "textEditorTabSaveAsDestinationCollision": "Este caminho já está aberto ou já faz parte do projeto.",
+  "textEditorTabSaveAsDialogTitle": "Salvar arquivo como",
+  "th2ActiveScrapCantBeHiddenTooltip": "O croqui ativo não pode ser ocultado",
+  "@th2ActiveScrapCantBeHiddenTooltip": {
+    "description": "Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget"
+  },
+  "th2BrokenFileCopyPath": "Copiar caminho",
+  "@th2BrokenFileCopyPath": {
+    "description": "Button and tooltip that copy the broken .th2 file path to the clipboard. Used on: TH2BrokenFileBodyWidget._buildPath"
+  },
+  "th2BrokenFileDetails": "Detalhes",
+  "@th2BrokenFileDetails": {
+    "description": "Disclosure that reveals the original parser diagnostic of one problem of a broken .th2 file. Used on: TH2BrokenFileBodyWidget._buildProblem"
+  },
+  "th2BrokenFileEditAsText": "Editar como texto",
+  "@th2BrokenFileEditAsText": {
+    "description": "Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
+  },
+  "th2BrokenFileEditAsTextTooltip": "Editar como texto (F2)",
+  "@th2BrokenFileEditAsTextTooltip": {
+    "description": "Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
+  },
+  "th2BrokenFileExplanation": "Este arquivo tem erros de estrutura ou de leitura, então o Mapiah não pode exibi-lo no canvas. Corrija-o com Editar como texto, ou em outro editor de texto e recarregue.",
+  "@th2BrokenFileExplanation": {
+    "description": "Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build"
+  },
+  "th2BrokenFileTextInvalidEncodingMessage": "{filename} não é um texto {encoding} válido, então não pode ser editado aqui. Converta-o para {encoding}, ou adicione ou corrija a linha encoding para indicar a codificação que ele usa, em outro editor de texto e recarregue.",
+  "@th2BrokenFileTextInvalidEncodingMessage": {
+    "description": "Message shown when Edit as text can't decode a broken .th2 file in the known encoding it declares (or UTF-8, with no encoding line). Used on: TH2FileEditController._brokenFileSourceFailureMessage",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "th2BrokenFileTextUnknownEncodingMessage": "O Mapiah não conhece a codificação {encoding} de {filename}, e o arquivo não é um texto UTF-8 válido, então não pode ser editado aqui. Ajuste a linha encoding para a codificação que ele usa, em outro editor de texto e recarregue.",
+  "@th2BrokenFileTextUnknownEncodingMessage": {
+    "description": "Message shown when Edit as text can't decode a broken .th2 file whose encoding line names an encoding Mapiah doesn't know, so it was read as UTF-8. Used on: TH2FileEditController._brokenFileSourceFailureMessage",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "th2BrokenFileTextUnreadableMessage": "O Mapiah não consegue ler {filename} como texto.",
+  "@th2BrokenFileTextUnreadableMessage": {
+    "description": "Message shown when Edit as text can't read a broken .th2 file anymore. Used on: TH2FileEditController._brokenFileSourceFailureMessage",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "th2EditModeCanvasTooltip": "Canvas (F2)",
+  "@th2EditModeCanvasTooltip": {
+    "description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"
+  },
+  "th2EditModeTextTooltip": "Texto (F2)",
+  "@th2EditModeTextTooltip": {
+    "description": "Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget"
+  },
+  "th2ElementTreeAddScrap": "Adicionar croqui",
+  "th2ElementTreeBringForward": "Avançar",
+  "@th2ElementTreeBringForward": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeBringToFront": "Trazer para a frente",
+  "@th2ElementTreeBringToFront": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeBrokenBadgeTooltip": "{count, plural, one {1 problema} other {{count} problemas}}",
+  "th2ElementTreeBrokenFile": "Arquivo com problemas: corrija-o com Editar como texto, ou fora do Mapiah e recarregue",
+  "th2ElementTreeCopy": "Copiar",
+  "th2ElementTreeCut": "Recortar",
+  "th2ElementTreeDelete": "Excluir",
+  "th2ElementTreeDragCount": "{count, plural, one {1 elemento} other {{count} elementos}}",
+  "@th2ElementTreeDragCount": {
+    "description": "Used on: TH2ElementTreeRowWidget.build",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "th2ElementTreeDrawingOrderTooltip": "As linhas seguem a ordem do arquivo: como no Therion, a primeira é desenhada por último (em cima) e a última é desenhada primeiro (embaixo).",
+  "th2ElementTreeDuplicate": "Duplicar",
+  "th2ElementTreeHide": "Ocultar",
+  "th2ElementTreeLoadError": "Não foi possível carregar este arquivo",
+  "th2ElementTreeLoading": "Carregando…",
+  "th2ElementTreeMoreProblems": "{count, plural, one {…e mais 1} other {…e mais {count}}}",
+  "th2ElementTreeMoveToScrap": "Mover para o scrap",
+  "@th2ElementTreeMoveToScrap": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeOutsideProjectHeader": "Arquivos abertos fora do projeto",
+  "th2ElementTreeProblemLine": "Linha {lineNumber}: {detail}",
+  "th2ElementTreeReload": "Recarregar",
+  "th2ElementTreeScrapContainsSelection": "Contém elementos selecionados",
+  "th2ElementTreeScrapOptions": "Opções…",
+  "th2ElementTreeSendBackward": "Recuar",
+  "@th2ElementTreeSendBackward": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeSendToBack": "Enviar para trás",
+  "@th2ElementTreeSendToBack": {
+    "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeShow": "Mostrar",
+  "th2ElementTreeWarningBadgeTooltip": "{count, plural, one {1 linha que o Therion lê de outro modo} other {{count} linhas que o Therion lê de outro modo}}",
+  "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
   "th2FileEditPageAddArea": "Criar área (A)",
   "th2FileEditPageAddAreaStatusBarMessage": "Selecione uma linha para ser incluída como borda da nova área do tipo {type}",
   "th2FileEditPageAddElementOptions": "Criar elemento",
@@ -456,10 +652,6 @@
   "th2FileEditPageElementRotateStatusBarMessage": "Modo de girar elementos",
   "th2FileEditPageEmptySelectionStatusBarMessage": "Nenhum elemento selecionado",
   "th2FileEditPageEnableImageEditModeButton": "Editar imagem",
-  "th2FileEditPageMirrorElementsHorizontally": "Espelhar elementos horizontalmente (Alt+M)",
-  "th2FileEditPageMirrorElementsVertically": "Espelhar elementos verticalmente (Ctrl+M)",
-  "th2FileEditPageMirrorImageHorizontally": "Espelhar imagem horizontalmente (Alt+M)",
-  "th2FileEditPageMirrorImageVertically": "Espelhar imagem verticalmente (Ctrl+M)",
   "th2FileEditPageHelpDialogTitle": "Ajuda para edição de arquivo TH2",
   "th2FileEditPageImageGridVisibilityTooltip": "Alternar visibilidade da grade",
   "th2FileEditPageImageMoveOverlayLabel": "Mover",
@@ -489,6 +681,10 @@
   "th2FileEditPageLoadImageButton": "Carregar imagem",
   "th2FileEditPageLoadingFile": "Lendo arquivo {filename} ...",
   "th2FileEditPageMergeAreas": "Mesclar áreas (Ctrl+M)",
+  "th2FileEditPageMirrorElementsHorizontally": "Espelhar elementos horizontalmente (Alt+M)",
+  "th2FileEditPageMirrorElementsVertically": "Espelhar elementos verticalmente (Ctrl+M)",
+  "th2FileEditPageMirrorImageHorizontally": "Espelhar imagem horizontalmente (Alt+M)",
+  "th2FileEditPageMirrorImageVertically": "Espelhar imagem verticalmente (Ctrl+M)",
   "th2FileEditPageNoRedoAvailable": "Nenhuma ação para refazer",
   "th2FileEditPageNoUndoAvailable": "Nenhuma ação para desfazer",
   "th2FileEditPageNodeEditTool": "Editar nó/linha (N)",
@@ -561,6 +757,38 @@
   "th2FilePickSVGWidthHeightLabel": "width/height",
   "th2FilePickSVGWidthLabel": "Largura",
   "th2FilePickSelectImageFile": "Selecione um arquivo de imagem",
+  "th2FileProblemInvalidBorderReference": "Borda de área não aponta para uma linha válida",
+  "@th2FileProblemInvalidBorderReference": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemMissingEndarea": "Área sem endarea",
+  "@th2FileProblemMissingEndarea": {
+    "description": "Problem category of a broken .th2 file. 'endarea' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemMissingEndline": "Linha sem endline",
+  "@th2FileProblemMissingEndline": {
+    "description": "Problem category of a broken .th2 file. 'endline' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemMissingEndscrap": "Croqui sem endscrap",
+  "@th2FileProblemMissingEndscrap": {
+    "description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemParseError": "Conteúdo TH2 não reconhecido ou inválido",
+  "@th2FileProblemParseError": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemPlaOutsideScrap": "Ponto, linha ou área fora de um croqui",
+  "@th2FileProblemPlaOutsideScrap": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemScrapInsideScrap": "Croqui dentro de outro croqui",
+  "@th2FileProblemScrapInsideScrap": {
+    "description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"
+  },
+  "th2FileProblemStrayEndscrap": "endscrap sem um croqui aberto",
+  "@th2FileProblemStrayEndscrap": {
+    "description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"
+  },
   "th2FilePropertiesPageClose": "Fechar",
   "@th2FilePropertiesPageClose": {
     "description": "Rótulo do botão de fechar na página de propriedades do arquivo.",
@@ -590,6 +818,186 @@
   "@th2FileTabsPagePropertiesTabTooltip": {
     "description": "Dica de ferramenta para o botão de propriedades em uma aba de arquivo no editor multi-arquivo.",
     "type": "text"
+  },
+  "th2FileWarningCommentStart": "O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.",
+  "th2FileWarningNameCase": "O Therion só conhece comandos e nomes de opções em minúsculas, então não conhece um desta linha, que o Mapiah lê de qualquer forma.",
+  "th2FileWarningNonAsciiSpace": "O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.",
+  "th2FileWarningQuoteInName": "O Therion não aceita aspas duplas no nome de uma estação ou na referência a um croqui.",
+  "th2FileWarningValueCase": "O Therion só conhece em minúsculas os valores de opções como -align, -clip ou smooth, então rejeita um desta linha, que o Mapiah lê de qualquer forma.",
+  "th2MoveRejectedAreaBorderNotLine": "{area} tem uma referência de borda que não é uma linha",
+  "@th2MoveRejectedAreaBorderNotLine": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedAreaBorderShared": "A borda {line} também pertence a {area}; mova juntas todas as áreas que usam essa borda",
+  "@th2MoveRejectedAreaBorderShared": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedAreaBorderWrongScrap": "A borda {line} está em outro scrap",
+  "@th2MoveRejectedAreaBorderWrongScrap": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedCrossFile": "Elementos só podem ser movidos dentro do próprio arquivo",
+  "@th2MoveRejectedCrossFile": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedDrawablePlacement": "Pontos, linhas e áreas devem ficar dentro de um scrap",
+  "@th2MoveRejectedDrawablePlacement": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedGeneric": "Não pode ser colocado aqui",
+  "@th2MoveRejectedGeneric": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedLineBorderShared": "{line} é borda de {area}; mova juntas todas as áreas que usam essa borda",
+  "@th2MoveRejectedLineBorderShared": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "th2MoveRejectedMixedScrapsAndDrawables": "Scraps não podem ser movidos junto com pontos, linhas ou áreas",
+  "@th2MoveRejectedMixedScrapsAndDrawables": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2MoveRejectedScrapPlacement": "Scraps só podem ser colocados entre scraps",
+  "@th2MoveRejectedScrapPlacement": {
+    "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
+  },
+  "th2SaveAsTargetOpenEmptiedMessage": "{filename} está aberto em outra aba, por isso não foi sobrescrito, mas a janela de arquivos o esvaziou e o Mapiah não conseguiu restaurá-lo.",
+  "@th2SaveAsTargetOpenEmptiedMessage": {
+    "description": "Message shown when Save As targets a file open in another tab that the file dialog emptied and Mapiah couldn't restore. Used on: TH2FileEditController.saveAsTH2File",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "th2SaveAsTargetOpenMessage": "{filename} está aberto em outra aba, por isso não foi sobrescrito.",
+  "@th2SaveAsTargetOpenMessage": {
+    "description": "Message shown when Save As targets a file open in another tab. Used on: TH2FileEditController.saveAsTH2File",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "th2TextCantApplyBanner": "O texto tem problemas e não pode ser aplicado. Corrija as linhas marcadas ou descarte as alterações do texto.",
+  "@th2TextCantApplyBanner": {
+    "description": "Banner shown when the TH2 text can't be applied. Used on: TH2TextEditBodyWidget"
+  },
+  "th2TextDiagnosticAddedEnding": "Uma quebra de linha será adicionada ao final desta linha",
+  "@th2TextDiagnosticAddedEnding": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticAddedLine": "Texto será adicionado perto desta linha:\n{text}",
+  "@th2TextDiagnosticAddedLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "th2TextDiagnosticGenericRewrite": "Este texto será escrito de outra forma",
+  "@th2TextDiagnosticGenericRewrite": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticMovedSetting": "Esta configuração será movida para a linha {line}",
+  "@th2TextDiagnosticMovedSetting": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "th2TextDiagnosticRemovedBorderOfShortLine": "Esta borda de área se refere a uma linha removida e será removida",
+  "@th2TextDiagnosticRemovedBorderOfShortLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRemovedDuplicateLinePoint": "Este ponto de linha duplicado será removido",
+  "@th2TextDiagnosticRemovedDuplicateLinePoint": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRemovedEmptyArea": "Esta área não tem borda e será removida",
+  "@th2TextDiagnosticRemovedEmptyArea": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRemovedShortLine": "Esta linha tem menos de dois pontos e será removida",
+  "@th2TextDiagnosticRemovedShortLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticRewrittenLine": "Esta linha será reescrita",
+  "@th2TextDiagnosticRewrittenLine": {
+    "description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticUnencodableCharacter": "Caractere não representável na codificação {encoding}",
+  "@th2TextDiagnosticUnencodableCharacter": {
+    "description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics",
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      }
+    }
+  },
+  "th2TextDiagnosticUnreadableText": "Não foi possível ler o texto",
+  "@th2TextDiagnosticUnreadableText": {
+    "description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticUnsupportedLineEnding": "Fim de linha não suportado: retorno de carro sem avanço de linha",
+  "@th2TextDiagnosticUnsupportedLineEnding": {
+    "description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiagnosticValidationFailed": "Não foi possível verificar o texto",
+  "@th2TextDiagnosticValidationFailed": {
+    "description": "TH2 text diagnostic shown when validation fails unexpectedly. Used on: TH2TextEditController diagnostics"
+  },
+  "th2TextDiscardChangesButton": "Descartar alterações do texto",
+  "@th2TextDiscardChangesButton": {
+    "description": "Button of the TH2 text can't-apply banner that discards the text edits. Used on: TH2TextEditBodyWidget"
+  },
+  "th2TextEditorDiscardTooltip": "Descartar alterações do texto",
+  "@th2TextEditorDiscardTooltip": {
+    "description": "Tooltip of the Revert button of a TH2 text editor. Used on: TH2TextEditController.revertTooltip"
+  },
+  "th2TextEditorReopenFailedMessage": "Não foi possível reabrir o editor de texto, então o Mapiah voltou ao canvas. Nada foi perdido; pressione F2 para editar o texto novamente.",
+  "@th2TextEditorReopenFailedMessage": {
+    "description": "Message shown when the TH2 text editor can't be reopened after a save or a canvas undo/redo. Used on: TH2FileEditController"
+  },
+  "th2TextKeepEditingButton": "Continuar editando",
+  "@th2TextKeepEditingButton": {
+    "description": "Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget"
+  },
+  "th2TextLeaveBrokenFileTooltip": "Sair do modo texto (F2)",
+  "@th2TextLeaveBrokenFileTooltip": {
+    "description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"
+  },
+  "th2TextUnsupportedLineEndingMessage": "Este arquivo contém um retorno de carro sem avanço de linha, que o editor de texto não suporta.",
+  "@th2TextUnsupportedLineEndingMessage": {
+    "description": "Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController"
   },
   "thAreaBedrock": "Rocha matriz",
   "thAreaBlocks": "Blocos",
@@ -824,8 +1232,8 @@
   "thPointPendant": "Pendente",
   "thPointPhoto": "Foto",
   "thPointPillar": "Pilar",
-  "thPointPillars": "Pilares",
   "thPointPillarWithCurtains": "Pilar com cortinas",
+  "thPointPillars": "Pilares",
   "thPointPillarsWithCurtains": "Pilares com cortinas",
   "thPointPopcorn": "Coralóide",
   "thPointRaft": "Jangada",
@@ -866,6 +1274,25 @@
   "thPointWaterDrip": "Gotejamento de água",
   "thPointWaterFlow": "Fluxo de água",
   "thPointWheelchair": "Cadeira de rodas",
+  "thProjectOpenFailed": "Falha ao abrir o projeto: {error}",
+  "thProjectParseCommandCase": "O Therion só conhece os comandos em minúsculas, então não conhece \"{command}\" e para com um erro nesta linha. O Mapiah o lê como \"{lowercase}\".",
+  "thProjectParseCycleDetected": "Ciclo detectado: \"{fileName}\" já está carregado.",
+  "thProjectParseExtraArguments": "\"{argument}\" é um argumento a mais para \"{command}\", então o Therion para com um erro nesta linha, lendo-o como uma opção desconhecida.",
+  "thProjectParseFileNotFound": "Arquivo não encontrado: {path}",
+  "thProjectParseImportFileNotFound": "Arquivo de importação não encontrado: {path}",
+  "thProjectParseInvalidEncoding": "O arquivo não é um texto {encoding} válido. Seus bytes inválidos aparecem como caracteres substitutos e são salvos sem alteração. Adicione uma linha \"encoding\" com a codificação real do arquivo.",
+  "thProjectParseMissingArguments": "\"{command}\" não tem os argumentos que o Therion exige (pelo menos {count}), então o Therion para com um erro nesta linha.",
+  "thProjectParsePathEndsInNonAscii": "O caminho \"{path}\" termina a linha com um caractere não ASCII. O Therion o descarta no Linux x86-64, no Windows e no macOS, mas o mantém no Linux ARM, então o caminho indica um arquivo diferente conforme onde o Therion roda. Coloque o caminho entre aspas, ou um comentário depois dele.",
+  "thProjectParseSyntaxError": "Erro de sintaxe na linha {line}: {detail}",
+  "thProjectParseWrongArgumentCount": "\"{command}\" não é seguido do único nome de arquivo que o Therion espera, então o Therion para com um erro nesta linha.",
+  "thProjectReloadFailed": "Falha ao recarregar o projeto: {error}",
+  "thProjectSaveAsFailed": "Falha ao salvar {path} como {destination}: {error}",
+  "thProjectSaveFailed": "Falha ao salvar {path}: {error}",
+  "thProjectTreeErrorDotLine": "Linha {lineNumber}: {detail}",
+  "thProjectTreeErrorDotMore": "{count, plural, one {…e mais 1} other {…e mais {count}}}",
+  "thProjectTreeErrorDotTooltip": "{count, plural, one {1 problema} other {{count} problemas}}",
+  "thProjectTreeMissingFileMessage": "{path} não existe. Ele é mencionado na linha {line} do arquivo {includingFile}.",
+  "thProjectTreeMissingRootMessage": "{path} não existe.",
   "thProjection": "Projeção",
   "thSubtypeEmpty": "Subtipo vazio",
   "thSubtypeLabel": "Subtipo",
@@ -911,236 +1338,5 @@
   "updateCheckFailedNoAnswerBody": "Não foi possível verificar atualizações porque o servidor não respondeu. Verifique sua conexão com a internet.",
   "updateCheckFailedParsingBody": "Não foi possível ler a versão mais recente no servidor de atualizações.",
   "updateCheckFailedParsingWithTagBody": "Não foi possível interpretar a tag da versão mais recente: {tagName}",
-  "updateCheckFailedTitle": "Falha ao verificar atualização",
-  "filePickerErrorBody": "Não foi possível abrir a janela de arquivos.\n\n{error}",
-  "filePickerErrorTitle": "Erro na janela de arquivos",
-  "projectTreeCloseProjectTooltip": "Fechar projeto",
-  "projectTreeCollapseSidebarTooltip": "Recolher árvore do projeto",
-  "projectTreeEmptyState": "Nenhum projeto aberto",
-  "projectTreeErrorSummary": "Erros do projeto: {count}",
-  "projectTreeExpandSidebarTooltip": "Expandir árvore do projeto",
-  "projectTreeOpenProjectButton": "Abrir projeto",
-  "projectTreeNewProjectButton": "Novo projeto",
-  "projectTreeNewProjectNotImplemented": "Novo projeto ainda não está implementado.",
-  "projectTreeRunTherionButton": "Executar Therion",
-  "projectTreeSearchHint": "Pesquisar projeto",
-  "projectTreeSelectProjectDialogTitle": "Selecionar projeto Therion",
-  "projectTreeTitle": "Projeto",
-  "mpSettingsSettingProjectTreeSidebarCollapsed": "Árvore do projeto recolhida",
-  "mpSettingsSettingProjectTreeSidebarWidth": "Largura da árvore do projeto",
-  "textEditorEmptyHint": "Arquivo vazio",
-  "textEditorSaveTooltip": "Salvar arquivo",
-  "textEditorRevertTooltip": "Reverter alterações não salvas",
-  "textEditorFindTooltip": "Localizar",
-  "textEditorFindHint": "Localizar",
-  "textEditorReplaceHint": "Substituir",
-  "textEditorFindCaseSensitiveTooltip": "Diferenciar maiúsculas de minúsculas",
-  "textEditorFindPreviousTooltip": "Ocorrência anterior",
-  "textEditorFindNextTooltip": "Próxima ocorrência",
-  "textEditorFindCloseTooltip": "Fechar barra de localização",
-  "textEditorFindToggleReplaceTooltip": "Alternar substituição",
-  "textEditorReplaceButton": "Substituir",
-  "textEditorReplaceAllButton": "Substituir todas",
-  "textEditorFindMatchCount": "{current}/{total}",
-  "textEditorTabLoadFailedMessage": "Falha ao carregar o arquivo",
-  "textEditorTabSaveAs": "Salvar como (Shift+Ctrl+S)",
-  "textEditorTabSaveAsDialogTitle": "Salvar arquivo como",
-  "textEditorTabSaveAsDestinationCollision": "Este caminho já está aberto ou já faz parte do projeto.",
-  "thProjectOpenFailed": "Falha ao abrir o projeto: {error}",
-  "thProjectReloadFailed": "Falha ao recarregar o projeto: {error}",
-  "thProjectSaveFailed": "Falha ao salvar {path}: {error}",
-  "thProjectSaveAsFailed": "Falha ao salvar {path} como {destination}: {error}",
-  "thProjectParseCommandCase": "O Therion só conhece os comandos em minúsculas, então não conhece \"{command}\" e para com um erro nesta linha. O Mapiah o lê como \"{lowercase}\".",
-  "thProjectParseCycleDetected": "Ciclo detectado: \"{fileName}\" já está carregado.",
-  "thProjectParseExtraArguments": "\"{argument}\" é um argumento a mais para \"{command}\", então o Therion para com um erro nesta linha, lendo-o como uma opção desconhecida.",
-  "thProjectParseFileNotFound": "Arquivo não encontrado: {path}",
-  "thProjectTreeErrorDotTooltip": "{count, plural, one {1 problema} other {{count} problemas}}",
-  "thProjectTreeErrorDotLine": "Linha {lineNumber}: {detail}",
-  "thProjectTreeErrorDotMore": "{count, plural, one {…e mais 1} other {…e mais {count}}}",
-  "thProjectTreeMissingFileMessage": "{path} não existe. Ele é mencionado na linha {line} do arquivo {includingFile}.",
-  "thProjectTreeMissingRootMessage": "{path} não existe.",
-  "thProjectParseImportFileNotFound": "Arquivo de importação não encontrado: {path}",
-  "thProjectParseInvalidEncoding": "O arquivo não é um texto {encoding} válido. Seus bytes inválidos aparecem como caracteres substitutos e são salvos sem alteração. Adicione uma linha \"encoding\" com a codificação real do arquivo.",
-  "thProjectParseMissingArguments": "\"{command}\" não tem os argumentos que o Therion exige (pelo menos {count}), então o Therion para com um erro nesta linha.",
-  "thProjectParsePathEndsInNonAscii": "O caminho \"{path}\" termina a linha com um caractere não ASCII. O Therion o descarta no Linux x86-64, no Windows e no macOS, mas o mantém no Linux ARM, então o caminho indica um arquivo diferente conforme onde o Therion roda. Coloque o caminho entre aspas, ou um comentário depois dele.",
-  "thProjectParseSyntaxError": "Erro de sintaxe na linha {line}: {detail}",
-  "thProjectParseWrongArgumentCount": "\"{command}\" não é seguido do único nome de arquivo que o Therion espera, então o Therion para com um erro nesta linha.",
-  "projectSearchTitle": "Pesquisar nos arquivos",
-  "projectSearchOpenTooltip": "Pesquisar nos arquivos (Ctrl/Cmd+Shift+F)",
-  "projectSearchBackToTreeTooltip": "Voltar à árvore do projeto",
-  "projectSearchQueryHint": "Pesquisar",
-  "projectSearchReplacementHint": "Substituir",
-  "projectSearchCaseSensitiveTooltip": "Diferenciar maiúsculas de minúsculas",
-  "projectSearchToggleReplaceTooltip": "Alternar substituição",
-  "projectSearchRefreshTooltip": "Atualizar pesquisa",
-  "projectSearchScopeLabel": "Escopo",
-  "projectSearchScopeOpenTabs": "Abas de texto abertas",
-  "projectSearchScopeProjectFiles": "Arquivos do projeto",
-  "projectSearchReplaceAllButton": "Substituir todas",
-  "projectSearchSummary": "{matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}",
-  "projectSearchSearching": "Pesquisando…",
-  "projectSearchReplacing": "Substituindo…",
-  "projectSearchEmptyQuery": "Digite um texto para pesquisar em vários arquivos.",
-  "projectSearchNoOpenTabs": "Nenhuma aba de texto aberta para pesquisar.",
-  "projectSearchNoProject": "Abra um projeto para pesquisar seus arquivos.",
-  "projectSearchNoMatches": "Nenhuma ocorrência encontrada.",
-  "projectSearchReadFailures": "{count, plural, one {1 arquivo não pôde ser lido} other {{count} arquivos não puderam ser lidos}}.",
-  "projectSearchMatchLocation": "Linha {line}, coluna {column}",
-  "projectSearchFileMatchCount": "{count, plural, one {1 ocorrência} other {{count} ocorrências}}",
-  "projectSearchStandaloneIndicator": "Somente pesquisa",
-  "projectSearchStandaloneTooltip": "Este arquivo não faz parte do projeto carregado. Você pode abri-lo e navegar até as ocorrências, mas a substituição em massa não o modificará nem o salvará.",
-  "projectSearchReplaceConfirmTitle": "Substituir todas",
-  "projectSearchReplaceConfirmBody": "Substituir {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}? Os arquivos do projeto afetados serão salvos. Isso não pode ser desfeito como uma única ação.",
-  "projectSearchReplaceConfirmExcluded": "{matchCount, plural, one {1 ocorrência somente de pesquisa} other {{matchCount} ocorrências somente de pesquisa}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}} não serão alteradas.",
-  "projectSearchReplaceConfirmButton": "Substituir todas",
-  "projectSearchReplaceCancelButton": "Cancelar",
-  "projectSearchReplaceOnlyStandalone": "Todas as ocorrências estão em arquivos somente de pesquisa, portanto a substituição em massa não está disponível.",
-  "projectSearchReplaceAborted": "A substituição em massa foi cancelada porque os resultados da pesquisa ou o projeto mudaram. Nada foi modificado.",
-  "projectSearchReplacePreflightFailed": "A substituição em massa não pôde iniciar porque um ou mais arquivos falharam nas verificações prévias. Nada foi modificado.",
-  "projectSearchReplaceCompleteTitle": "Substituição em massa concluída",
-  "projectSearchReplaceCompleteSummary": "Salvas {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}.",
-  "projectSearchReplaceCompleteIncomplete": "{count, plural, one {1 arquivo não foi totalmente salvo} other {{count} arquivos não foram totalmente salvos}} porque edições mais recentes ou uma mudança de projeto interferiram.",
-  "projectSearchReplaceCompleteSkipped": "{count, plural, one {1 arquivo foi ignorado} other {{count} arquivos foram ignorados}} porque seu conteúdo ou vínculo com o projeto mudou.",
-  "projectSearchReplaceCompleteFailed": "{count, plural, one {1 arquivo não pôde ser salvo} other {{count} arquivos não puderam ser salvos}}.",
-  "projectSearchReplaceCompleteMaterialized": "{count, plural, one {1 arquivo com substituições não salvas foi deixado aberto em uma aba de editor} other {{count} arquivos com substituições não salvas foram deixados abertos em abas de editor}} para recuperação.",
-  "projectSearchReplaceCompleteCloseButton": "Fechar",
-  "th2ElementTreeLoading": "Carregando…",
-  "th2ElementTreeLoadError": "Não foi possível carregar este arquivo",
-  "th2ElementTreeBrokenFile": "Arquivo com problemas: corrija-o com Editar como texto, ou fora do Mapiah e recarregue",
-  "th2ElementTreeBrokenBadgeTooltip": "{count, plural, one {1 problema} other {{count} problemas}}",
-  "th2ElementTreeProblemLine": "Linha {lineNumber}: {detail}",
-  "th2ElementTreeWarningBadgeTooltip": "{count, plural, one {1 linha que o Therion lê de outro modo} other {{count} linhas que o Therion lê de outro modo}}",
-  "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
-  "th2FileWarningNameCase": "O Therion só conhece comandos e nomes de opções em minúsculas, então não conhece um desta linha, que o Mapiah lê de qualquer forma.",
-  "th2FileWarningNonAsciiSpace": "O Therion não conta um espaço não separável, ou outro espaço não ASCII, como espaço em branco: ele o lê como parte de uma palavra, então lê as palavras desta linha de outro modo.",
-  "th2FileWarningValueCase": "O Therion só conhece em minúsculas os valores de opções como -align, -clip ou smooth, então rejeita um desta linha, que o Mapiah lê de qualquer forma.",
-  "th2FileWarningQuoteInName": "O Therion não aceita aspas duplas no nome de uma estação ou na referência a um croqui.",
-  "th2FileWarningCommentStart": "O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.",
-  "th2ElementTreeMoreProblems": "{count, plural, one {…e mais 1} other {…e mais {count}}}",
-  "th2ElementTreeReload": "Recarregar",
-  "th2ElementTreeScrapContainsSelection": "Contém elementos selecionados",
-  "th2ElementTreeDrawingOrderTooltip": "As linhas seguem a ordem do arquivo: como no Therion, a primeira é desenhada por último (em cima) e a última é desenhada primeiro (embaixo).",
-  "th2ElementTreeOutsideProjectHeader": "Arquivos abertos fora do projeto",
-  "th2ElementTreeCopy": "Copiar",
-  "th2ElementTreeCut": "Recortar",
-  "th2ElementTreeDuplicate": "Duplicar",
-  "th2ElementTreeDelete": "Excluir",
-  "th2ElementTreeHide": "Ocultar",
-  "th2ElementTreeShow": "Mostrar",
-  "th2ElementTreeScrapOptions": "Opções…",
-  "th2ElementTreeAddScrap": "Adicionar croqui",
-  "th2ElementTreeBringForward": "Avançar",
-  "@th2ElementTreeBringForward": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeSendBackward": "Recuar",
-  "@th2ElementTreeSendBackward": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeBringToFront": "Trazer para a frente",
-  "@th2ElementTreeBringToFront": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeSendToBack": "Enviar para trás",
-  "@th2ElementTreeSendToBack": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2ElementTreeMoveToScrap": "Mover para o scrap",
-  "@th2ElementTreeMoveToScrap": {"description": "Used on: TH2ElementTreeRowWidget._menuItems"},
-  "th2MoveRejectedGeneric": "Não pode ser colocado aqui",
-  "@th2MoveRejectedGeneric": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedCrossFile": "Elementos só podem ser movidos dentro do próprio arquivo",
-  "@th2MoveRejectedCrossFile": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedScrapPlacement": "Scraps só podem ser colocados entre scraps",
-  "@th2MoveRejectedScrapPlacement": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedDrawablePlacement": "Pontos, linhas e áreas devem ficar dentro de um scrap",
-  "@th2MoveRejectedDrawablePlacement": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedMixedScrapsAndDrawables": "Scraps não podem ser movidos junto com pontos, linhas ou áreas",
-  "@th2MoveRejectedMixedScrapsAndDrawables": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage"},
-  "th2MoveRejectedLineBorderShared": "{line} é borda de {area}; mova juntas todas as áreas que usam essa borda",
-  "@th2MoveRejectedLineBorderShared": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"line": {"type": "String"}, "area": {"type": "String"}}},
-  "th2MoveRejectedAreaBorderShared": "A borda {line} também pertence a {area}; mova juntas todas as áreas que usam essa borda",
-  "@th2MoveRejectedAreaBorderShared": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"line": {"type": "String"}, "area": {"type": "String"}}},
-  "th2MoveRejectedAreaBorderWrongScrap": "A borda {line} está em outro scrap",
-  "@th2MoveRejectedAreaBorderWrongScrap": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"line": {"type": "String"}}},
-  "th2MoveRejectedAreaBorderNotLine": "{area} tem uma referência de borda que não é uma linha",
-  "@th2MoveRejectedAreaBorderNotLine": {"description": "Used on: TH2ElementTreeAux.moveRejectionMessage", "placeholders": {"area": {"type": "String"}}},
-  "th2ElementTreeDragCount": "{count, plural, one {1 elemento} other {{count} elementos}}",
-  "@th2ElementTreeDragCount": {"description": "Used on: TH2ElementTreeRowWidget.build", "placeholders": {"count": {"type": "int"}}},
-  "th2BrokenFileExplanation": "Este arquivo tem erros de estrutura ou de leitura, então o Mapiah não pode exibi-lo no canvas. Corrija-o com Editar como texto, ou em outro editor de texto e recarregue.",
-  "@th2BrokenFileExplanation": {"description": "Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build"},
-  "th2BrokenFileCopyPath": "Copiar caminho",
-  "@th2BrokenFileCopyPath": {"description": "Button and tooltip that copy the broken .th2 file path to the clipboard. Used on: TH2BrokenFileBodyWidget._buildPath"},
-  "th2BrokenFileDetails": "Detalhes",
-  "@th2BrokenFileDetails": {"description": "Disclosure that reveals the original parser diagnostic of one problem of a broken .th2 file. Used on: TH2BrokenFileBodyWidget._buildProblem"},
-  "th2FileProblemPlaOutsideScrap": "Ponto, linha ou área fora de um croqui",
-  "@th2FileProblemPlaOutsideScrap": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemScrapInsideScrap": "Croqui dentro de outro croqui",
-  "@th2FileProblemScrapInsideScrap": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemStrayEndscrap": "endscrap sem um croqui aberto",
-  "@th2FileProblemStrayEndscrap": {"description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemMissingEndline": "Linha sem endline",
-  "@th2FileProblemMissingEndline": {"description": "Problem category of a broken .th2 file. 'endline' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemMissingEndarea": "Área sem endarea",
-  "@th2FileProblemMissingEndarea": {"description": "Problem category of a broken .th2 file. 'endarea' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemMissingEndscrap": "Croqui sem endscrap",
-  "@th2FileProblemMissingEndscrap": {"description": "Problem category of a broken .th2 file. 'endscrap' is a Therion command and is not translated. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemInvalidBorderReference": "Borda de área não aponta para uma linha válida",
-  "@th2FileProblemInvalidBorderReference": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2FileProblemParseError": "Conteúdo TH2 não reconhecido ou inválido",
-  "@th2FileProblemParseError": {"description": "Problem category of a broken .th2 file. Used on: TH2FileProblemTextAux.userMessage"},
-  "th2TextEditorDiscardTooltip": "Descartar alterações do texto",
-  "@th2TextEditorDiscardTooltip": {"description": "Tooltip of the Revert button of a TH2 text editor. Used on: TH2TextEditController.revertTooltip"},
-  "th2TextDiagnosticUnsupportedLineEnding": "Fim de linha não suportado: retorno de carro sem avanço de linha",
-  "@th2TextDiagnosticUnsupportedLineEnding": {"description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticUnencodableCharacter": "Caractere não representável na codificação {encoding}",
-  "@th2TextDiagnosticUnencodableCharacter": {"description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics", "placeholders": {"encoding": {"type": "String"}}},
-  "th2TextDiagnosticUnreadableText": "Não foi possível ler o texto",
-  "@th2TextDiagnosticUnreadableText": {"description": "TH2 text diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticValidationFailed": "Não foi possível verificar o texto",
-  "@th2TextDiagnosticValidationFailed": {"description": "TH2 text diagnostic shown when validation fails unexpectedly. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedDuplicateLinePoint": "Este ponto de linha duplicado será removido",
-  "@th2TextDiagnosticRemovedDuplicateLinePoint": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedShortLine": "Esta linha tem menos de dois pontos e será removida",
-  "@th2TextDiagnosticRemovedShortLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedBorderOfShortLine": "Esta borda de área se refere a uma linha removida e será removida",
-  "@th2TextDiagnosticRemovedBorderOfShortLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRemovedEmptyArea": "Esta área não tem borda e será removida",
-  "@th2TextDiagnosticRemovedEmptyArea": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticRewrittenLine": "Esta linha será reescrita",
-  "@th2TextDiagnosticRewrittenLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticGenericRewrite": "Este texto será escrito de outra forma",
-  "@th2TextDiagnosticGenericRewrite": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2TextDiagnosticMovedSetting": "Esta configuração será movida para a linha {line}",
-  "@th2TextDiagnosticMovedSetting": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics", "placeholders": {"line": {"type": "int"}}},
-  "th2TextDiagnosticAddedLine": "Texto será adicionado perto desta linha:\n{text}",
-  "@th2TextDiagnosticAddedLine": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics", "placeholders": {"text": {"type": "String"}}},
-  "th2TextDiagnosticAddedEnding": "Uma quebra de linha será adicionada ao final desta linha",
-  "@th2TextDiagnosticAddedEnding": {"description": "TH2 text information diagnostic. Used on: TH2TextEditController diagnostics"},
-  "th2EditModeTextTooltip": "Texto (F2)",
-  "@th2EditModeTextTooltip": {"description": "Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget"},
-  "th2EditModeCanvasTooltip": "Canvas (F2)",
-  "@th2EditModeCanvasTooltip": {"description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"},
-  "th2TextCantApplyBanner": "O texto tem problemas e não pode ser aplicado. Corrija as linhas marcadas ou descarte as alterações do texto.",
-  "@th2TextCantApplyBanner": {"description": "Banner shown when the TH2 text can't be applied. Used on: TH2TextEditBodyWidget"},
-  "th2TextKeepEditingButton": "Continuar editando",
-  "@th2TextKeepEditingButton": {"description": "Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget"},
-  "th2TextDiscardChangesButton": "Descartar alterações do texto",
-  "@th2TextDiscardChangesButton": {"description": "Button of the TH2 text can't-apply banner that discards the text edits. Used on: TH2TextEditBodyWidget"},
-  "th2TextUnsupportedLineEndingMessage": "Este arquivo contém um retorno de carro sem avanço de linha, que o editor de texto não suporta.",
-  "@th2TextUnsupportedLineEndingMessage": {"description": "Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController"},
-  "th2TextEditorReopenFailedMessage": "Não foi possível reabrir o editor de texto, então o Mapiah voltou ao canvas. Nada foi perdido; pressione F2 para editar o texto novamente.",
-  "@th2TextEditorReopenFailedMessage": {"description": "Message shown when the TH2 text editor can't be reopened after a save or a canvas undo/redo. Used on: TH2FileEditController"},
-  "th2SaveAsTargetOpenMessage": "{filename} está aberto em outra aba, por isso não foi sobrescrito.",
-  "@th2SaveAsTargetOpenMessage": {"description": "Message shown when Save As targets a file open in another tab. Used on: TH2FileEditController.saveAsTH2File", "placeholders": {"filename": {"type": "String"}}},
-  "th2SaveAsTargetOpenEmptiedMessage": "{filename} está aberto em outra aba, por isso não foi sobrescrito, mas a janela de arquivos o esvaziou e o Mapiah não conseguiu restaurá-lo.",
-  "@th2SaveAsTargetOpenEmptiedMessage": {"description": "Message shown when Save As targets a file open in another tab that the file dialog emptied and Mapiah couldn't restore. Used on: TH2FileEditController.saveAsTH2File", "placeholders": {"filename": {"type": "String"}}},
-  "th2ActiveScrapCantBeHiddenTooltip": "O croqui ativo não pode ser ocultado",
-  "@th2ActiveScrapCantBeHiddenTooltip": {"description": "Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget"},
-  "th2BrokenFileEditAsText": "Editar como texto",
-  "@th2BrokenFileEditAsText": {"description": "Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"},
-  "th2BrokenFileEditAsTextTooltip": "Editar como texto (F2)",
-  "@th2BrokenFileEditAsTextTooltip": {"description": "Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"},
-  "th2BrokenFileTextUnreadableMessage": "O Mapiah não consegue ler {filename} como texto.",
-  "@th2BrokenFileTextUnreadableMessage": {"description": "Message shown when Edit as text can't read a broken .th2 file anymore. Used on: TH2FileEditController._brokenFileSourceFailureMessage", "placeholders": {"filename": {"type": "String"}}},
-  "th2BrokenFileTextInvalidEncodingMessage": "{filename} não é um texto {encoding} válido, então não pode ser editado aqui. Converta-o para {encoding}, ou adicione ou corrija a linha encoding para indicar a codificação que ele usa, em outro editor de texto e recarregue.",
-  "@th2BrokenFileTextInvalidEncodingMessage": {"description": "Message shown when Edit as text can't decode a broken .th2 file in the known encoding it declares (or UTF-8, with no encoding line). Used on: TH2FileEditController._brokenFileSourceFailureMessage", "placeholders": {"filename": {"type": "String"}, "encoding": {"type": "String"}}},
-  "th2BrokenFileTextUnknownEncodingMessage": "O Mapiah não conhece a codificação {encoding} de {filename}, e o arquivo não é um texto UTF-8 válido, então não pode ser editado aqui. Ajuste a linha encoding para a codificação que ele usa, em outro editor de texto e recarregue.",
-  "@th2BrokenFileTextUnknownEncodingMessage": {"description": "Message shown when Edit as text can't decode a broken .th2 file whose encoding line names an encoding Mapiah doesn't know, so it was read as UTF-8. Used on: TH2FileEditController._brokenFileSourceFailureMessage", "placeholders": {"filename": {"type": "String"}, "encoding": {"type": "String"}}},
-  "th2TextLeaveBrokenFileTooltip": "Sair do modo texto (F2)",
-  "@th2TextLeaveBrokenFileTooltip": {"description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"},
-  "mapiahTherionRunBrokenFileUnsavedFix": "{path} (correção não salva)",
-  "@mapiahTherionRunBrokenFileUnsavedFix": {"description": "Entry of the Run Therion dialog's broken files warning for a file whose fix was applied in Mapiah but not saved, so the file on disk is still broken. Used on: MPRunTherionDialogWidget._buildBrokenFilesWarning", "placeholders": {"path": {"type": "String"}}}
+  "updateCheckFailedTitle": "Falha ao verificar atualização"
 }

@@ -50,6 +50,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileEditWindowWindowTitle => 'File edit';
 
   @override
+  String filePickerErrorBody(Object error) {
+    return 'The file dialog could not be opened.\n\n$error';
+  }
+
+  @override
+  String get filePickerErrorTitle => 'File dialog error';
+
+  @override
   String get helpDialogFailureToLoad => 'Failed to load help content';
 
   @override
@@ -71,10 +79,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mapiahHomeAboutMapiahDialog => 'About Mapiah';
+  String get mapiahCloseProjectButtonTooltip => 'Close project';
 
   @override
-  String get mpMoreActionsTooltip => 'More actions';
+  String get mapiahHomeAboutMapiahDialog => 'About Mapiah';
 
   @override
   String get mapiahKeyboardShortcutsTitle => 'Keyboard Shortcuts';
@@ -83,19 +91,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapiahKeyboardShortcutsTooltip => 'Keyboard Shortcuts (Ctrl+K)';
 
   @override
-  String get mapiahCloseProjectButtonTooltip => 'Close project';
-
-  @override
   String get mapiahRunTherionButtonLabel => 'Rerun Therion';
 
   @override
   String get mapiahRunTherionButtonTooltip => 'Run Therion (T)';
 
   @override
+  String get mapiahRunTherionHelpDialogTitle => 'Run Therion dialog';
+
+  @override
   String get mapiahStationHoverTooltipTitle => 'Station point name(s)';
 
   @override
-  String get mapiahRunTherionHelpDialogTitle => 'Run Therion dialog';
+  String mapiahTherionRunBrokenFileUnsavedFix(String path) {
+    return '$path (fix not saved)';
+  }
+
+  @override
+  String mapiahTherionRunBrokenFilesWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'These $count loaded files of the project are broken on disk. Therion may fail:',
+      one: 'This loaded file of the project is broken on disk. Therion may fail:',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get mapiahTherionRunCloseButtonTooltip => 'Close (Esc)';
@@ -117,27 +139,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapiahTherionRunNoTherionOutputFound => 'No Therion output found';
 
   @override
-  String mapiahTherionRunBrokenFilesWarning(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'These $count loaded files of the project are broken on disk. Therion may fail:',
-      one: 'This loaded file of the project is broken on disk. Therion may fail:',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get mapiahTherionRunOutputLabel => 'Output:';
 
   @override
   String get mapiahTherionRunParametersLabel => 'Run parameters:';
-
-  @override
-  String mapiahTherionRunTHConfigFileLabel(Object fileName) {
-    return 'THConfig file: $fileName';
-  }
 
   @override
   String mapiahTherionRunStartTime(Object time) {
@@ -158,6 +163,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapiahTherionRunStatusWarning => 'warning';
+
+  @override
+  String mapiahTherionRunTHConfigFileLabel(Object fileName) {
+    return 'THConfig file: $fileName';
+  }
 
   @override
   String get mapiahTherionRunTherionLogBegin => 'Begin therion.log';
@@ -664,6 +674,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpMarkTextLabel => 'Mark';
 
   @override
+  String get mpMoreActionsTooltip => 'More actions';
+
+  @override
   String mpMovingElementsStateAreasLinesAndPointsStatusBarMessage(
     Object pointsAmount,
     Object linesAmount,
@@ -992,23 +1005,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mapiah placeholder';
 
   @override
-  String get mpSettingsEnumVisualizationMethodTherionDefault =>
-      'Therion (default)';
-
-  @override
-  String get mpSettingsEnumVisualizationMethodTherionUIS => 'Therion UIS';
+  String get mpSettingsEnumVisualizationMethodTherionASF => 'Therion ASF';
 
   @override
   String get mpSettingsEnumVisualizationMethodTherionAUT => 'Therion AUT';
 
   @override
-  String get mpSettingsEnumVisualizationMethodTherionSBE => 'Therion SBE';
-
-  @override
-  String get mpSettingsEnumVisualizationMethodTherionSKBB => 'Therion SKBB';
-
-  @override
   String get mpSettingsEnumVisualizationMethodTherionBCRA => 'Therion BCRA';
+
+  @override
+  String get mpSettingsEnumVisualizationMethodTherionDefault =>
+      'Therion (default)';
 
   @override
   String get mpSettingsEnumVisualizationMethodTherionNSS => 'Therion NSS';
@@ -1017,10 +1024,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsEnumVisualizationMethodTherionNZSS => 'Therion NZSS';
 
   @override
-  String get mpSettingsEnumVisualizationMethodTherionASF => 'Therion ASF';
+  String get mpSettingsEnumVisualizationMethodTherionSBE => 'Therion SBE';
+
+  @override
+  String get mpSettingsEnumVisualizationMethodTherionSKBB => 'Therion SKBB';
 
   @override
   String get mpSettingsEnumVisualizationMethodTherionSM => 'Therion SM';
+
+  @override
+  String get mpSettingsEnumVisualizationMethodTherionUIS => 'Therion UIS';
 
   @override
   String get mpSettingsInvalidInteger => 'Invalid integer';
@@ -1044,9 +1057,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsSectionTextEditor => 'Text editor';
 
   @override
-  String get mpSettingsSettingTextEditorFontSize => 'Font size';
-
-  @override
   String get mpSettingsSectionTherion => 'Therion';
 
   @override
@@ -1059,6 +1069,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mpSettingsSettingMainTherionRunParameters =>
       'Therion run parameters';
+
+  @override
+  String get mpSettingsSettingProjectTreeSidebarCollapsed =>
+      'Project tree collapsed';
+
+  @override
+  String get mpSettingsSettingProjectTreeSidebarWidth =>
+      'Project tree sidebar width';
 
   @override
   String get mpSettingsSettingTH2EditEnableElementTransforms =>
@@ -1085,10 +1103,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'New line creation method';
 
   @override
-  String get mpSettingsSettingTH2EditVisualizationMethod =>
-      'Visualization method';
-
-  @override
   String get mpSettingsSettingTH2EditNudgeFactor => 'Nudge factor';
 
   @override
@@ -1111,11 +1125,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show direction ticks on non-selected lines';
 
   @override
-  String get mpSettingsSettingTH2EditShowLinePoints => 'Show line points';
-
-  @override
   String get mpSettingsSettingTH2EditShowLastUsedPLATypeButtons =>
       'Show last used PLA type buttons';
+
+  @override
+  String get mpSettingsSettingTH2EditShowLinePoints => 'Show line points';
 
   @override
   String get mpSettingsSettingTH2EditSnapAngle => 'Snap angle';
@@ -1124,10 +1138,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsSettingTH2EditSymbolUnit => 'Symbol unit';
 
   @override
-  String get mpSettingsSettingTherionDebugLog1 => 'Debug log 1';
+  String get mpSettingsSettingTH2EditVisualizationMethod =>
+      'Visualization method';
 
   @override
-  String get mpSketchRemoveButtonLabel => 'Remove sketch';
+  String get mpSettingsSettingTextEditorFontSize => 'Font size';
+
+  @override
+  String get mpSettingsSettingTherionDebugLog1 => 'Debug log 1';
 
   @override
   String get mpSketchAddFromFileButtonLabel => 'Add from file…';
@@ -1140,6 +1158,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSketchFilenameLabel => 'Filename';
+
+  @override
+  String get mpSketchRemoveButtonLabel => 'Remove sketch';
 
   @override
   String get mpSketchTransformedImageWarning =>
@@ -1156,9 +1177,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSnapPointTargetsLabel => 'Point snap';
-
-  @override
-  String get mpSnapToInactiveScraps => 'Snap to inactive scraps';
 
   @override
   String get mpSnapTargetLinePoint => 'Line points';
@@ -1190,6 +1208,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSnapTargetXVIFileStation => 'Stations';
+
+  @override
+  String get mpSnapToInactiveScraps => 'Snap to inactive scraps';
 
   @override
   String get mpSnapXVIFileTargetsLabel => 'XVI file snap';
@@ -1350,6 +1371,273 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parsingWarnings => 'Parsing warnings';
 
   @override
+  String get projectSearchBackToTreeTooltip => 'Back to project tree';
+
+  @override
+  String get projectSearchCaseSensitiveTooltip => 'Match case';
+
+  @override
+  String get projectSearchEmptyQuery => 'Enter text to search across files.';
+
+  @override
+  String projectSearchFileMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches',
+      one: '1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String projectSearchMatchLocation(int line, int column) {
+    return 'Line $line, column $column';
+  }
+
+  @override
+  String get projectSearchNoMatches => 'No matches found.';
+
+  @override
+  String get projectSearchNoOpenTabs => 'No open text tabs to search.';
+
+  @override
+  String get projectSearchNoProject => 'Open a project to search its files.';
+
+  @override
+  String get projectSearchOpenTooltip => 'Search in files (Ctrl/Cmd+Shift+F)';
+
+  @override
+  String get projectSearchQueryHint => 'Search';
+
+  @override
+  String projectSearchReadFailures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files could not be read',
+      one: '1 file could not be read',
+    );
+    return '$_temp0.';
+  }
+
+  @override
+  String get projectSearchRefreshTooltip => 'Refresh search';
+
+  @override
+  String get projectSearchReplaceAborted =>
+      'Replace All was cancelled because the search results or project changed. Nothing was modified.';
+
+  @override
+  String get projectSearchReplaceAllButton => 'Replace All';
+
+  @override
+  String get projectSearchReplaceCancelButton => 'Cancel';
+
+  @override
+  String get projectSearchReplaceCompleteCloseButton => 'Close';
+
+  @override
+  String projectSearchReplaceCompleteFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files could not be saved',
+      one: '1 file could not be saved',
+    );
+    return '$_temp0.';
+  }
+
+  @override
+  String projectSearchReplaceCompleteIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files were not fully saved',
+      one: '1 file was not fully saved',
+    );
+    return '$_temp0 because newer edits or a project change intervened.';
+  }
+
+  @override
+  String projectSearchReplaceCompleteMaterialized(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count files with unsaved replacements were left open in editor tabs',
+      one: '1 file with unsaved replacements was left open in an editor tab',
+    );
+    return '$_temp0 for recovery.';
+  }
+
+  @override
+  String projectSearchReplaceCompleteSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files were skipped',
+      one: '1 file was skipped',
+    );
+    return '$_temp0 because its content or project membership changed.';
+  }
+
+  @override
+  String projectSearchReplaceCompleteSummary(int matchCount, int fileCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matchCount,
+      locale: localeName,
+      other: '$matchCount matches',
+      one: '1 match',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      fileCount,
+      locale: localeName,
+      other: '$fileCount files',
+      one: '1 file',
+    );
+    return 'Saved $_temp0 in $_temp1.';
+  }
+
+  @override
+  String get projectSearchReplaceCompleteTitle => 'Replace All complete';
+
+  @override
+  String projectSearchReplaceConfirmBody(int matchCount, int fileCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matchCount,
+      locale: localeName,
+      other: '$matchCount matches',
+      one: '1 match',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      fileCount,
+      locale: localeName,
+      other: '$fileCount files',
+      one: '1 file',
+    );
+    return 'Replace $_temp0 in $_temp1? The affected project files will be saved. This cannot be undone as a single action.';
+  }
+
+  @override
+  String get projectSearchReplaceConfirmButton => 'Replace All';
+
+  @override
+  String projectSearchReplaceConfirmExcluded(int matchCount, int fileCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matchCount,
+      locale: localeName,
+      other: '$matchCount search-only matches',
+      one: '1 search-only match',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      fileCount,
+      locale: localeName,
+      other: '$fileCount files',
+      one: '1 file',
+    );
+    return '$_temp0 in $_temp1 will not be changed.';
+  }
+
+  @override
+  String get projectSearchReplaceConfirmTitle => 'Replace All';
+
+  @override
+  String get projectSearchReplaceOnlyStandalone =>
+      'All matches are in search-only files, so Replace All is unavailable.';
+
+  @override
+  String get projectSearchReplacePreflightFailed =>
+      'Replace All could not start because one or more files failed pre-checks. Nothing was modified.';
+
+  @override
+  String get projectSearchReplacementHint => 'Replace';
+
+  @override
+  String get projectSearchReplacing => 'Replacing…';
+
+  @override
+  String get projectSearchScopeLabel => 'Scope';
+
+  @override
+  String get projectSearchScopeOpenTabs => 'Open text tabs';
+
+  @override
+  String get projectSearchScopeProjectFiles => 'Project files';
+
+  @override
+  String get projectSearchSearching => 'Searching…';
+
+  @override
+  String get projectSearchStandaloneIndicator => 'Search only';
+
+  @override
+  String get projectSearchStandaloneTooltip =>
+      'This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.';
+
+  @override
+  String projectSearchSummary(int matchCount, int fileCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matchCount,
+      locale: localeName,
+      other: '$matchCount matches',
+      one: '1 match',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      fileCount,
+      locale: localeName,
+      other: '$fileCount files',
+      one: '1 file',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String get projectSearchTitle => 'Search in files';
+
+  @override
+  String get projectSearchToggleReplaceTooltip => 'Toggle replace';
+
+  @override
+  String get projectTreeCloseProjectTooltip => 'Close project';
+
+  @override
+  String get projectTreeCollapseSidebarTooltip => 'Collapse project tree';
+
+  @override
+  String get projectTreeEmptyState => 'No project open';
+
+  @override
+  String projectTreeErrorSummary(int count) {
+    return 'Project errors: $count';
+  }
+
+  @override
+  String get projectTreeExpandSidebarTooltip => 'Expand project tree';
+
+  @override
+  String get projectTreeNewProjectButton => 'New project';
+
+  @override
+  String get projectTreeNewProjectNotImplemented =>
+      'New project isn\'t implemented yet.';
+
+  @override
+  String get projectTreeOpenProjectButton => 'Open project';
+
+  @override
+  String get projectTreeRunTherionButton => 'Run Therion';
+
+  @override
+  String get projectTreeSearchHint => 'Search project';
+
+  @override
+  String get projectTreeSelectProjectDialogTitle => 'Select Therion project';
+
+  @override
+  String get projectTreeTitle => 'Project';
+
+  @override
   String get telemetryConsentDialogAccept => 'Yes, participate';
 
   @override
@@ -1375,6 +1663,228 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telemetrySettingsToggleLabel => 'Share anonymous usage data';
+
+  @override
+  String get textEditorEmptyHint => 'Empty file';
+
+  @override
+  String get textEditorFindCaseSensitiveTooltip => 'Match case';
+
+  @override
+  String get textEditorFindCloseTooltip => 'Close find bar';
+
+  @override
+  String get textEditorFindHint => 'Find';
+
+  @override
+  String textEditorFindMatchCount(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get textEditorFindNextTooltip => 'Next match';
+
+  @override
+  String get textEditorFindPreviousTooltip => 'Previous match';
+
+  @override
+  String get textEditorFindToggleReplaceTooltip => 'Toggle replace';
+
+  @override
+  String get textEditorFindTooltip => 'Find';
+
+  @override
+  String get textEditorReplaceAllButton => 'Replace All';
+
+  @override
+  String get textEditorReplaceButton => 'Replace';
+
+  @override
+  String get textEditorReplaceHint => 'Replace';
+
+  @override
+  String get textEditorRevertTooltip => 'Revert unsaved changes';
+
+  @override
+  String get textEditorSaveTooltip => 'Save file';
+
+  @override
+  String get textEditorTabLoadFailedMessage => 'Failed to load file';
+
+  @override
+  String get textEditorTabSaveAs => 'Save as (Shift+Ctrl+S)';
+
+  @override
+  String get textEditorTabSaveAsDestinationCollision =>
+      'This path is already open or already part of the project.';
+
+  @override
+  String get textEditorTabSaveAsDialogTitle => 'Save file as';
+
+  @override
+  String get th2ActiveScrapCantBeHiddenTooltip =>
+      'The active scrap can\'t be hidden';
+
+  @override
+  String get th2BrokenFileCopyPath => 'Copy path';
+
+  @override
+  String get th2BrokenFileDetails => 'Details';
+
+  @override
+  String get th2BrokenFileEditAsText => 'Edit as text';
+
+  @override
+  String get th2BrokenFileEditAsTextTooltip => 'Edit as text (F2)';
+
+  @override
+  String get th2BrokenFileExplanation =>
+      'This file has structural or parsing errors, so Mapiah can\'t show it on the canvas. Fix it with Edit as text, or in another text editor and reload.';
+
+  @override
+  String th2BrokenFileTextInvalidEncodingMessage(
+    String filename,
+    String encoding,
+  ) {
+    return '$filename isn\'t valid $encoding text, so it can\'t be edited here. Convert it to $encoding, or add or fix its encoding line so it names the encoding the file uses, in another editor, then reload.';
+  }
+
+  @override
+  String th2BrokenFileTextUnknownEncodingMessage(
+    String filename,
+    String encoding,
+  ) {
+    return 'Mapiah doesn\'t know the encoding $encoding of $filename, and the file isn\'t valid UTF-8 text, so it can\'t be edited here. Set its encoding line to the encoding it uses, in another editor, then reload.';
+  }
+
+  @override
+  String th2BrokenFileTextUnreadableMessage(String filename) {
+    return 'Mapiah can\'t read $filename as text.';
+  }
+
+  @override
+  String get th2EditModeCanvasTooltip => 'Canvas (F2)';
+
+  @override
+  String get th2EditModeTextTooltip => 'Text (F2)';
+
+  @override
+  String get th2ElementTreeAddScrap => 'Add scrap';
+
+  @override
+  String get th2ElementTreeBringForward => 'Bring forward';
+
+  @override
+  String get th2ElementTreeBringToFront => 'Bring to front';
+
+  @override
+  String th2ElementTreeBrokenBadgeTooltip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get th2ElementTreeBrokenFile =>
+      'Broken file: fix it with Edit as text, or outside Mapiah and reload';
+
+  @override
+  String get th2ElementTreeCopy => 'Copy';
+
+  @override
+  String get th2ElementTreeCut => 'Cut';
+
+  @override
+  String get th2ElementTreeDelete => 'Delete';
+
+  @override
+  String th2ElementTreeDragCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elements',
+      one: '1 element',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get th2ElementTreeDrawingOrderTooltip =>
+      'Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).';
+
+  @override
+  String get th2ElementTreeDuplicate => 'Duplicate';
+
+  @override
+  String get th2ElementTreeHide => 'Hide';
+
+  @override
+  String get th2ElementTreeLoadError => 'Could not load this file';
+
+  @override
+  String get th2ElementTreeLoading => 'Loading…';
+
+  @override
+  String th2ElementTreeMoreProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '…and $count more',
+      one: '…and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get th2ElementTreeMoveToScrap => 'Move to scrap';
+
+  @override
+  String get th2ElementTreeOutsideProjectHeader =>
+      'Open files outside the project';
+
+  @override
+  String th2ElementTreeProblemLine(int lineNumber, String detail) {
+    return 'Line $lineNumber: $detail';
+  }
+
+  @override
+  String get th2ElementTreeReload => 'Reload';
+
+  @override
+  String get th2ElementTreeScrapContainsSelection =>
+      'Contains selected elements';
+
+  @override
+  String get th2ElementTreeScrapOptions => 'Options…';
+
+  @override
+  String get th2ElementTreeSendBackward => 'Send backward';
+
+  @override
+  String get th2ElementTreeSendToBack => 'Send to back';
+
+  @override
+  String get th2ElementTreeShow => 'Show';
+
+  @override
+  String th2ElementTreeWarningBadgeTooltip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines Therion reads differently',
+      one: '1 line Therion reads differently',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String th2ElementTreeWarningLine(String sourceLine, String detail) {
+    return '$sourceLine: $detail';
+  }
 
   @override
   String get th2FileEditPageAddArea => 'Add area (A)';
@@ -1485,22 +1995,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageEnableImageEditModeButton => 'Edit image';
 
   @override
-  String get th2FileEditPageMirrorElementsHorizontally =>
-      'Mirror elements horizontally (Alt+M)';
-
-  @override
-  String get th2FileEditPageMirrorElementsVertically =>
-      'Mirror elements vertically (Ctrl+M)';
-
-  @override
-  String get th2FileEditPageMirrorImageHorizontally =>
-      'Mirror image horizontally (Alt+M)';
-
-  @override
-  String get th2FileEditPageMirrorImageVertically =>
-      'Mirror image vertically (Ctrl+M)';
-
-  @override
   String get th2FileEditPageHelpDialogTitle => 'TH2 File Edit Help';
 
   @override
@@ -1603,6 +2097,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileEditPageMergeAreas => 'Merge areas (Ctrl+M)';
+
+  @override
+  String get th2FileEditPageMirrorElementsHorizontally =>
+      'Mirror elements horizontally (Alt+M)';
+
+  @override
+  String get th2FileEditPageMirrorElementsVertically =>
+      'Mirror elements vertically (Ctrl+M)';
+
+  @override
+  String get th2FileEditPageMirrorImageHorizontally =>
+      'Mirror image horizontally (Alt+M)';
+
+  @override
+  String get th2FileEditPageMirrorImageVertically =>
+      'Mirror image vertically (Ctrl+M)';
 
   @override
   String get th2FileEditPageNoRedoAvailable => 'No redo available';
@@ -1846,6 +2356,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FilePickSelectImageFile => 'Select an image file';
 
   @override
+  String get th2FileProblemInvalidBorderReference =>
+      'Area border does not refer to a valid line';
+
+  @override
+  String get th2FileProblemMissingEndarea => 'Area missing endarea';
+
+  @override
+  String get th2FileProblemMissingEndline => 'Line missing endline';
+
+  @override
+  String get th2FileProblemMissingEndscrap => 'Scrap missing endscrap';
+
+  @override
+  String get th2FileProblemParseError => 'Unrecognized or invalid TH2 content';
+
+  @override
+  String get th2FileProblemPlaOutsideScrap =>
+      'Point, line or area outside a scrap';
+
+  @override
+  String get th2FileProblemScrapInsideScrap => 'Scrap inside another scrap';
+
+  @override
+  String get th2FileProblemStrayEndscrap => 'endscrap without an open scrap';
+
+  @override
   String get th2FilePropertiesPageClose => 'Close';
 
   @override
@@ -1863,6 +2399,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileTabsPagePropertiesTabTooltip => 'File properties';
+
+  @override
+  String get th2FileWarningCommentStart =>
+      'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.';
+
+  @override
+  String get th2FileWarningNameCase =>
+      'Therion knows commands and option names only in lowercase, so it doesn\'t know one on this line, which Mapiah reads in any case.';
+
+  @override
+  String get th2FileWarningNonAsciiSpace =>
+      'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.';
+
+  @override
+  String get th2FileWarningQuoteInName =>
+      'Therion doesn\'t accept a double quote in a station name or scrap reference.';
+
+  @override
+  String get th2FileWarningValueCase =>
+      'Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.';
+
+  @override
+  String th2MoveRejectedAreaBorderNotLine(String area) {
+    return '$area has a border reference that is not a line';
+  }
+
+  @override
+  String th2MoveRejectedAreaBorderShared(String line, String area) {
+    return 'Border $line also borders $area; move every area using this border together';
+  }
+
+  @override
+  String th2MoveRejectedAreaBorderWrongScrap(String line) {
+    return 'Border $line is in another scrap';
+  }
+
+  @override
+  String get th2MoveRejectedCrossFile =>
+      'Elements can only be moved within their own file';
+
+  @override
+  String get th2MoveRejectedDrawablePlacement =>
+      'Points, lines and areas must be inside a scrap';
+
+  @override
+  String get th2MoveRejectedGeneric => 'Cannot be placed here';
+
+  @override
+  String th2MoveRejectedLineBorderShared(String line, String area) {
+    return '$line borders $area; move every area using this border together';
+  }
+
+  @override
+  String get th2MoveRejectedMixedScrapsAndDrawables =>
+      'Scraps cannot be moved together with points, lines or areas';
+
+  @override
+  String get th2MoveRejectedScrapPlacement =>
+      'Scraps can only be placed among scraps';
+
+  @override
+  String th2SaveAsTargetOpenEmptiedMessage(String filename) {
+    return '$filename is open in another tab, so it wasn\'t overwritten, but the file dialog emptied it and Mapiah couldn\'t restore it.';
+  }
+
+  @override
+  String th2SaveAsTargetOpenMessage(String filename) {
+    return '$filename is open in another tab, so it wasn\'t overwritten.';
+  }
+
+  @override
+  String get th2TextCantApplyBanner =>
+      'The text has problems and can\'t be applied. Fix the marked lines, or discard the text changes.';
+
+  @override
+  String get th2TextDiagnosticAddedEnding =>
+      'A line break will be added at the end of this line';
+
+  @override
+  String th2TextDiagnosticAddedLine(String text) {
+    return 'Text will be added near this line:\n$text';
+  }
+
+  @override
+  String get th2TextDiagnosticGenericRewrite =>
+      'This text will be written differently';
+
+  @override
+  String th2TextDiagnosticMovedSetting(int line) {
+    return 'This setting will be moved to line $line';
+  }
+
+  @override
+  String get th2TextDiagnosticRemovedBorderOfShortLine =>
+      'This area border refers to a removed line and will be removed';
+
+  @override
+  String get th2TextDiagnosticRemovedDuplicateLinePoint =>
+      'This duplicate line point will be removed';
+
+  @override
+  String get th2TextDiagnosticRemovedEmptyArea =>
+      'This area has no border and will be removed';
+
+  @override
+  String get th2TextDiagnosticRemovedShortLine =>
+      'This line has fewer than two points and will be removed';
+
+  @override
+  String get th2TextDiagnosticRewrittenLine => 'This line will be rewritten';
+
+  @override
+  String th2TextDiagnosticUnencodableCharacter(String encoding) {
+    return 'Character not representable in the $encoding encoding';
+  }
+
+  @override
+  String get th2TextDiagnosticUnreadableText => 'The text could not be read';
+
+  @override
+  String get th2TextDiagnosticUnsupportedLineEnding =>
+      'Unsupported line ending: a carriage return without a line feed';
+
+  @override
+  String get th2TextDiagnosticValidationFailed =>
+      'The text could not be checked';
+
+  @override
+  String get th2TextDiscardChangesButton => 'Discard text changes';
+
+  @override
+  String get th2TextEditorDiscardTooltip => 'Discard text changes';
+
+  @override
+  String get th2TextEditorReopenFailedMessage =>
+      'The text editor couldn\'t be reopened, so Mapiah returned to the canvas. Nothing was lost; press F2 to edit the text again.';
+
+  @override
+  String get th2TextKeepEditingButton => 'Keep editing';
+
+  @override
+  String get th2TextLeaveBrokenFileTooltip => 'Leave text mode (F2)';
+
+  @override
+  String get th2TextUnsupportedLineEndingMessage =>
+      'This file contains a carriage return without a line feed, which the text editor doesn\'t support.';
 
   @override
   String get thAreaBedrock => 'Bedrock';
@@ -2564,10 +3246,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thPointPillar => 'Pillar';
 
   @override
-  String get thPointPillars => 'Pillars';
+  String get thPointPillarWithCurtains => 'Pillar With Curtains';
 
   @override
-  String get thPointPillarWithCurtains => 'Pillar With Curtains';
+  String get thPointPillars => 'Pillars';
 
   @override
   String get thPointPillarsWithCurtains => 'Pillars With Curtains';
@@ -2688,6 +3370,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thPointWheelchair => 'Wheelchair';
+
+  @override
+  String thProjectOpenFailed(Object error) {
+    return 'Failed to open project: $error';
+  }
+
+  @override
+  String thProjectParseCommandCase(String command, String lowercase) {
+    return 'Therion knows commands only in lowercase, so it doesn\'t know \"$command\" and stops with an error on this line. Mapiah reads it as \"$lowercase\".';
+  }
+
+  @override
+  String thProjectParseCycleDetected(String fileName) {
+    return 'Cycle detected: \"$fileName\" is already loaded.';
+  }
+
+  @override
+  String thProjectParseExtraArguments(String command, String argument) {
+    return '\"$argument\" is one argument too many for \"$command\", so Therion stops with an error on this line, reading it as an unknown option.';
+  }
+
+  @override
+  String thProjectParseFileNotFound(String path) {
+    return 'File not found: $path';
+  }
+
+  @override
+  String thProjectParseImportFileNotFound(String path) {
+    return 'Import file not found: $path';
+  }
+
+  @override
+  String thProjectParseInvalidEncoding(String encoding) {
+    return 'File is not valid $encoding text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.';
+  }
+
+  @override
+  String thProjectParseMissingArguments(String command, String count) {
+    return '\"$command\" doesn\'t have the arguments Therion requires (at least $count), so Therion stops with an error on this line.';
+  }
+
+  @override
+  String thProjectParsePathEndsInNonAscii(String path) {
+    return 'Path \"$path\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.';
+  }
+
+  @override
+  String thProjectParseSyntaxError(String line, String detail) {
+    return 'Syntax error at line $line: $detail';
+  }
+
+  @override
+  String thProjectParseWrongArgumentCount(String command) {
+    return '\"$command\" isn\'t followed by the one file name Therion expects, so Therion stops with an error on this line.';
+  }
+
+  @override
+  String thProjectReloadFailed(Object error) {
+    return 'Failed to reload project: $error';
+  }
+
+  @override
+  String thProjectSaveAsFailed(Object path, Object destination, Object error) {
+    return 'Failed to save $path as $destination: $error';
+  }
+
+  @override
+  String thProjectSaveFailed(Object path, Object error) {
+    return 'Failed to save $path: $error';
+  }
+
+  @override
+  String thProjectTreeErrorDotLine(int lineNumber, String detail) {
+    return 'Line $lineNumber: $detail';
+  }
+
+  @override
+  String thProjectTreeErrorDotMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '…and $count more',
+      one: '…and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thProjectTreeErrorDotTooltip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thProjectTreeMissingFileMessage(
+    String path,
+    String includingFile,
+    int line,
+  ) {
+    return '$path doesn\'t exist. $includingFile names it on line $line.';
+  }
+
+  @override
+  String thProjectTreeMissingRootMessage(String path) {
+    return '$path doesn\'t exist.';
+  }
 
   @override
   String get thProjection => 'Projection';
@@ -2861,797 +3654,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateCheckFailedTitle => 'Update check failed';
-
-  @override
-  String filePickerErrorBody(Object error) {
-    return 'The file dialog could not be opened.\n\n$error';
-  }
-
-  @override
-  String get filePickerErrorTitle => 'File dialog error';
-
-  @override
-  String get projectTreeCloseProjectTooltip => 'Close project';
-
-  @override
-  String get projectTreeCollapseSidebarTooltip => 'Collapse project tree';
-
-  @override
-  String get projectTreeEmptyState => 'No project open';
-
-  @override
-  String projectTreeErrorSummary(int count) {
-    return 'Project errors: $count';
-  }
-
-  @override
-  String get projectTreeExpandSidebarTooltip => 'Expand project tree';
-
-  @override
-  String get projectTreeOpenProjectButton => 'Open project';
-
-  @override
-  String get projectTreeNewProjectButton => 'New project';
-
-  @override
-  String get projectTreeNewProjectNotImplemented =>
-      'New project isn\'t implemented yet.';
-
-  @override
-  String get projectTreeRunTherionButton => 'Run Therion';
-
-  @override
-  String get projectTreeSearchHint => 'Search project';
-
-  @override
-  String get projectTreeSelectProjectDialogTitle => 'Select Therion project';
-
-  @override
-  String get projectTreeTitle => 'Project';
-
-  @override
-  String get mpSettingsSettingProjectTreeSidebarCollapsed =>
-      'Project tree collapsed';
-
-  @override
-  String get mpSettingsSettingProjectTreeSidebarWidth =>
-      'Project tree sidebar width';
-
-  @override
-  String get textEditorEmptyHint => 'Empty file';
-
-  @override
-  String get textEditorSaveTooltip => 'Save file';
-
-  @override
-  String get textEditorRevertTooltip => 'Revert unsaved changes';
-
-  @override
-  String get textEditorFindTooltip => 'Find';
-
-  @override
-  String get textEditorFindHint => 'Find';
-
-  @override
-  String get textEditorReplaceHint => 'Replace';
-
-  @override
-  String get textEditorFindCaseSensitiveTooltip => 'Match case';
-
-  @override
-  String get textEditorFindPreviousTooltip => 'Previous match';
-
-  @override
-  String get textEditorFindNextTooltip => 'Next match';
-
-  @override
-  String get textEditorFindCloseTooltip => 'Close find bar';
-
-  @override
-  String get textEditorFindToggleReplaceTooltip => 'Toggle replace';
-
-  @override
-  String get textEditorReplaceButton => 'Replace';
-
-  @override
-  String get textEditorReplaceAllButton => 'Replace All';
-
-  @override
-  String textEditorFindMatchCount(int current, int total) {
-    return '$current/$total';
-  }
-
-  @override
-  String get textEditorTabLoadFailedMessage => 'Failed to load file';
-
-  @override
-  String get textEditorTabSaveAs => 'Save as (Shift+Ctrl+S)';
-
-  @override
-  String get textEditorTabSaveAsDialogTitle => 'Save file as';
-
-  @override
-  String get textEditorTabSaveAsDestinationCollision =>
-      'This path is already open or already part of the project.';
-
-  @override
-  String thProjectOpenFailed(Object error) {
-    return 'Failed to open project: $error';
-  }
-
-  @override
-  String thProjectReloadFailed(Object error) {
-    return 'Failed to reload project: $error';
-  }
-
-  @override
-  String thProjectSaveFailed(Object path, Object error) {
-    return 'Failed to save $path: $error';
-  }
-
-  @override
-  String thProjectSaveAsFailed(Object path, Object destination, Object error) {
-    return 'Failed to save $path as $destination: $error';
-  }
-
-  @override
-  String thProjectParseCommandCase(String command, String lowercase) {
-    return 'Therion knows commands only in lowercase, so it doesn\'t know \"$command\" and stops with an error on this line. Mapiah reads it as \"$lowercase\".';
-  }
-
-  @override
-  String thProjectParseCycleDetected(String fileName) {
-    return 'Cycle detected: \"$fileName\" is already loaded.';
-  }
-
-  @override
-  String thProjectParseExtraArguments(String command, String argument) {
-    return '\"$argument\" is one argument too many for \"$command\", so Therion stops with an error on this line, reading it as an unknown option.';
-  }
-
-  @override
-  String thProjectParseFileNotFound(String path) {
-    return 'File not found: $path';
-  }
-
-  @override
-  String thProjectTreeErrorDotTooltip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count problems',
-      one: '1 problem',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String thProjectTreeErrorDotLine(int lineNumber, String detail) {
-    return 'Line $lineNumber: $detail';
-  }
-
-  @override
-  String thProjectTreeErrorDotMore(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '…and $count more',
-      one: '…and 1 more',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String thProjectTreeMissingFileMessage(
-    String path,
-    String includingFile,
-    int line,
-  ) {
-    return '$path doesn\'t exist. $includingFile names it on line $line.';
-  }
-
-  @override
-  String thProjectTreeMissingRootMessage(String path) {
-    return '$path doesn\'t exist.';
-  }
-
-  @override
-  String thProjectParseImportFileNotFound(String path) {
-    return 'Import file not found: $path';
-  }
-
-  @override
-  String thProjectParseInvalidEncoding(String encoding) {
-    return 'File is not valid $encoding text. Its invalid bytes are shown as placeholder characters and saved unchanged. Add an \"encoding\" line declaring its actual encoding.';
-  }
-
-  @override
-  String thProjectParseMissingArguments(String command, String count) {
-    return '\"$command\" doesn\'t have the arguments Therion requires (at least $count), so Therion stops with an error on this line.';
-  }
-
-  @override
-  String thProjectParsePathEndsInNonAscii(String path) {
-    return 'Path \"$path\" ends its line in a non-ASCII character. Therion drops it on x86-64 Linux, Windows and macOS but keeps it on ARM Linux, so the path names a different file depending on where Therion runs. Put the path in quotes, or a comment after it.';
-  }
-
-  @override
-  String thProjectParseSyntaxError(String line, String detail) {
-    return 'Syntax error at line $line: $detail';
-  }
-
-  @override
-  String thProjectParseWrongArgumentCount(String command) {
-    return '\"$command\" isn\'t followed by the one file name Therion expects, so Therion stops with an error on this line.';
-  }
-
-  @override
-  String get projectSearchTitle => 'Search in files';
-
-  @override
-  String get projectSearchOpenTooltip => 'Search in files (Ctrl/Cmd+Shift+F)';
-
-  @override
-  String get projectSearchBackToTreeTooltip => 'Back to project tree';
-
-  @override
-  String get projectSearchQueryHint => 'Search';
-
-  @override
-  String get projectSearchReplacementHint => 'Replace';
-
-  @override
-  String get projectSearchCaseSensitiveTooltip => 'Match case';
-
-  @override
-  String get projectSearchToggleReplaceTooltip => 'Toggle replace';
-
-  @override
-  String get projectSearchRefreshTooltip => 'Refresh search';
-
-  @override
-  String get projectSearchScopeLabel => 'Scope';
-
-  @override
-  String get projectSearchScopeOpenTabs => 'Open text tabs';
-
-  @override
-  String get projectSearchScopeProjectFiles => 'Project files';
-
-  @override
-  String get projectSearchReplaceAllButton => 'Replace All';
-
-  @override
-  String projectSearchSummary(int matchCount, int fileCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      matchCount,
-      locale: localeName,
-      other: '$matchCount matches',
-      one: '1 match',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      fileCount,
-      locale: localeName,
-      other: '$fileCount files',
-      one: '1 file',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String get projectSearchSearching => 'Searching…';
-
-  @override
-  String get projectSearchReplacing => 'Replacing…';
-
-  @override
-  String get projectSearchEmptyQuery => 'Enter text to search across files.';
-
-  @override
-  String get projectSearchNoOpenTabs => 'No open text tabs to search.';
-
-  @override
-  String get projectSearchNoProject => 'Open a project to search its files.';
-
-  @override
-  String get projectSearchNoMatches => 'No matches found.';
-
-  @override
-  String projectSearchReadFailures(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files could not be read',
-      one: '1 file could not be read',
-    );
-    return '$_temp0.';
-  }
-
-  @override
-  String projectSearchMatchLocation(int line, int column) {
-    return 'Line $line, column $column';
-  }
-
-  @override
-  String projectSearchFileMatchCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count matches',
-      one: '1 match',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get projectSearchStandaloneIndicator => 'Search only';
-
-  @override
-  String get projectSearchStandaloneTooltip =>
-      'This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.';
-
-  @override
-  String get projectSearchReplaceConfirmTitle => 'Replace All';
-
-  @override
-  String projectSearchReplaceConfirmBody(int matchCount, int fileCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      matchCount,
-      locale: localeName,
-      other: '$matchCount matches',
-      one: '1 match',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      fileCount,
-      locale: localeName,
-      other: '$fileCount files',
-      one: '1 file',
-    );
-    return 'Replace $_temp0 in $_temp1? The affected project files will be saved. This cannot be undone as a single action.';
-  }
-
-  @override
-  String projectSearchReplaceConfirmExcluded(int matchCount, int fileCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      matchCount,
-      locale: localeName,
-      other: '$matchCount search-only matches',
-      one: '1 search-only match',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      fileCount,
-      locale: localeName,
-      other: '$fileCount files',
-      one: '1 file',
-    );
-    return '$_temp0 in $_temp1 will not be changed.';
-  }
-
-  @override
-  String get projectSearchReplaceConfirmButton => 'Replace All';
-
-  @override
-  String get projectSearchReplaceCancelButton => 'Cancel';
-
-  @override
-  String get projectSearchReplaceOnlyStandalone =>
-      'All matches are in search-only files, so Replace All is unavailable.';
-
-  @override
-  String get projectSearchReplaceAborted =>
-      'Replace All was cancelled because the search results or project changed. Nothing was modified.';
-
-  @override
-  String get projectSearchReplacePreflightFailed =>
-      'Replace All could not start because one or more files failed pre-checks. Nothing was modified.';
-
-  @override
-  String get projectSearchReplaceCompleteTitle => 'Replace All complete';
-
-  @override
-  String projectSearchReplaceCompleteSummary(int matchCount, int fileCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      matchCount,
-      locale: localeName,
-      other: '$matchCount matches',
-      one: '1 match',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      fileCount,
-      locale: localeName,
-      other: '$fileCount files',
-      one: '1 file',
-    );
-    return 'Saved $_temp0 in $_temp1.';
-  }
-
-  @override
-  String projectSearchReplaceCompleteIncomplete(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files were not fully saved',
-      one: '1 file was not fully saved',
-    );
-    return '$_temp0 because newer edits or a project change intervened.';
-  }
-
-  @override
-  String projectSearchReplaceCompleteSkipped(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files were skipped',
-      one: '1 file was skipped',
-    );
-    return '$_temp0 because its content or project membership changed.';
-  }
-
-  @override
-  String projectSearchReplaceCompleteFailed(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files could not be saved',
-      one: '1 file could not be saved',
-    );
-    return '$_temp0.';
-  }
-
-  @override
-  String projectSearchReplaceCompleteMaterialized(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count files with unsaved replacements were left open in editor tabs',
-      one: '1 file with unsaved replacements was left open in an editor tab',
-    );
-    return '$_temp0 for recovery.';
-  }
-
-  @override
-  String get projectSearchReplaceCompleteCloseButton => 'Close';
-
-  @override
-  String get th2ElementTreeLoading => 'Loading…';
-
-  @override
-  String get th2ElementTreeLoadError => 'Could not load this file';
-
-  @override
-  String get th2ElementTreeBrokenFile =>
-      'Broken file: fix it with Edit as text, or outside Mapiah and reload';
-
-  @override
-  String th2ElementTreeBrokenBadgeTooltip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count problems',
-      one: '1 problem',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String th2ElementTreeProblemLine(int lineNumber, String detail) {
-    return 'Line $lineNumber: $detail';
-  }
-
-  @override
-  String th2ElementTreeWarningBadgeTooltip(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lines Therion reads differently',
-      one: '1 line Therion reads differently',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String th2ElementTreeWarningLine(String sourceLine, String detail) {
-    return '$sourceLine: $detail';
-  }
-
-  @override
-  String get th2FileWarningCommentStart =>
-      'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.';
-
-  @override
-  String get th2FileWarningNameCase =>
-      'Therion knows commands and option names only in lowercase, so it doesn\'t know one on this line, which Mapiah reads in any case.';
-
-  @override
-  String get th2FileWarningNonAsciiSpace =>
-      'Therion doesn\'t count a non-breaking space, or another non-ASCII space, as whitespace: it reads it as part of a word, so it reads this line\'s words differently.';
-
-  @override
-  String get th2FileWarningValueCase =>
-      'Therion knows the values of options like -align, -clip or smooth only in lowercase, so it rejects one on this line, which Mapiah reads in any case.';
-
-  @override
-  String get th2FileWarningQuoteInName =>
-      'Therion doesn\'t accept a double quote in a station name or scrap reference.';
-
-  @override
-  String th2ElementTreeMoreProblems(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '…and $count more',
-      one: '…and 1 more',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get th2ElementTreeReload => 'Reload';
-
-  @override
-  String get th2ElementTreeScrapContainsSelection =>
-      'Contains selected elements';
-
-  @override
-  String get th2ElementTreeDrawingOrderTooltip =>
-      'Rows are in file order: as in Therion, the top row is drawn last (on top) and the last row is drawn first (bottom of the stack).';
-
-  @override
-  String get th2ElementTreeOutsideProjectHeader =>
-      'Open files outside the project';
-
-  @override
-  String get th2ElementTreeCopy => 'Copy';
-
-  @override
-  String get th2ElementTreeCut => 'Cut';
-
-  @override
-  String get th2ElementTreeDuplicate => 'Duplicate';
-
-  @override
-  String get th2ElementTreeDelete => 'Delete';
-
-  @override
-  String get th2ElementTreeHide => 'Hide';
-
-  @override
-  String get th2ElementTreeShow => 'Show';
-
-  @override
-  String get th2ElementTreeScrapOptions => 'Options…';
-
-  @override
-  String get th2ElementTreeAddScrap => 'Add scrap';
-
-  @override
-  String get th2ElementTreeBringForward => 'Bring forward';
-
-  @override
-  String get th2ElementTreeSendBackward => 'Send backward';
-
-  @override
-  String get th2ElementTreeBringToFront => 'Bring to front';
-
-  @override
-  String get th2ElementTreeSendToBack => 'Send to back';
-
-  @override
-  String get th2ElementTreeMoveToScrap => 'Move to scrap';
-
-  @override
-  String get th2MoveRejectedGeneric => 'Cannot be placed here';
-
-  @override
-  String get th2MoveRejectedCrossFile =>
-      'Elements can only be moved within their own file';
-
-  @override
-  String get th2MoveRejectedScrapPlacement =>
-      'Scraps can only be placed among scraps';
-
-  @override
-  String get th2MoveRejectedDrawablePlacement =>
-      'Points, lines and areas must be inside a scrap';
-
-  @override
-  String get th2MoveRejectedMixedScrapsAndDrawables =>
-      'Scraps cannot be moved together with points, lines or areas';
-
-  @override
-  String th2MoveRejectedLineBorderShared(String line, String area) {
-    return '$line borders $area; move every area using this border together';
-  }
-
-  @override
-  String th2MoveRejectedAreaBorderShared(String line, String area) {
-    return 'Border $line also borders $area; move every area using this border together';
-  }
-
-  @override
-  String th2MoveRejectedAreaBorderWrongScrap(String line) {
-    return 'Border $line is in another scrap';
-  }
-
-  @override
-  String th2MoveRejectedAreaBorderNotLine(String area) {
-    return '$area has a border reference that is not a line';
-  }
-
-  @override
-  String th2ElementTreeDragCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count elements',
-      one: '1 element',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get th2BrokenFileExplanation =>
-      'This file has structural or parsing errors, so Mapiah can\'t show it on the canvas. Fix it with Edit as text, or in another text editor and reload.';
-
-  @override
-  String get th2BrokenFileCopyPath => 'Copy path';
-
-  @override
-  String get th2BrokenFileDetails => 'Details';
-
-  @override
-  String get th2FileProblemPlaOutsideScrap =>
-      'Point, line or area outside a scrap';
-
-  @override
-  String get th2FileProblemScrapInsideScrap => 'Scrap inside another scrap';
-
-  @override
-  String get th2FileProblemStrayEndscrap => 'endscrap without an open scrap';
-
-  @override
-  String get th2FileProblemMissingEndline => 'Line missing endline';
-
-  @override
-  String get th2FileProblemMissingEndarea => 'Area missing endarea';
-
-  @override
-  String get th2FileProblemMissingEndscrap => 'Scrap missing endscrap';
-
-  @override
-  String get th2FileProblemInvalidBorderReference =>
-      'Area border does not refer to a valid line';
-
-  @override
-  String get th2FileProblemParseError => 'Unrecognized or invalid TH2 content';
-
-  @override
-  String get th2TextEditorDiscardTooltip => 'Discard text changes';
-
-  @override
-  String get th2TextDiagnosticUnsupportedLineEnding =>
-      'Unsupported line ending: a carriage return without a line feed';
-
-  @override
-  String th2TextDiagnosticUnencodableCharacter(String encoding) {
-    return 'Character not representable in the $encoding encoding';
-  }
-
-  @override
-  String get th2TextDiagnosticUnreadableText => 'The text could not be read';
-
-  @override
-  String get th2TextDiagnosticValidationFailed =>
-      'The text could not be checked';
-
-  @override
-  String get th2TextDiagnosticRemovedDuplicateLinePoint =>
-      'This duplicate line point will be removed';
-
-  @override
-  String get th2TextDiagnosticRemovedShortLine =>
-      'This line has fewer than two points and will be removed';
-
-  @override
-  String get th2TextDiagnosticRemovedBorderOfShortLine =>
-      'This area border refers to a removed line and will be removed';
-
-  @override
-  String get th2TextDiagnosticRemovedEmptyArea =>
-      'This area has no border and will be removed';
-
-  @override
-  String get th2TextDiagnosticRewrittenLine => 'This line will be rewritten';
-
-  @override
-  String get th2TextDiagnosticGenericRewrite =>
-      'This text will be written differently';
-
-  @override
-  String th2TextDiagnosticMovedSetting(int line) {
-    return 'This setting will be moved to line $line';
-  }
-
-  @override
-  String th2TextDiagnosticAddedLine(String text) {
-    return 'Text will be added near this line:\n$text';
-  }
-
-  @override
-  String get th2TextDiagnosticAddedEnding =>
-      'A line break will be added at the end of this line';
-
-  @override
-  String get th2EditModeTextTooltip => 'Text (F2)';
-
-  @override
-  String get th2EditModeCanvasTooltip => 'Canvas (F2)';
-
-  @override
-  String get th2TextCantApplyBanner =>
-      'The text has problems and can\'t be applied. Fix the marked lines, or discard the text changes.';
-
-  @override
-  String get th2TextKeepEditingButton => 'Keep editing';
-
-  @override
-  String get th2TextDiscardChangesButton => 'Discard text changes';
-
-  @override
-  String get th2TextUnsupportedLineEndingMessage =>
-      'This file contains a carriage return without a line feed, which the text editor doesn\'t support.';
-
-  @override
-  String get th2TextEditorReopenFailedMessage =>
-      'The text editor couldn\'t be reopened, so Mapiah returned to the canvas. Nothing was lost; press F2 to edit the text again.';
-
-  @override
-  String th2SaveAsTargetOpenMessage(String filename) {
-    return '$filename is open in another tab, so it wasn\'t overwritten.';
-  }
-
-  @override
-  String th2SaveAsTargetOpenEmptiedMessage(String filename) {
-    return '$filename is open in another tab, so it wasn\'t overwritten, but the file dialog emptied it and Mapiah couldn\'t restore it.';
-  }
-
-  @override
-  String get th2ActiveScrapCantBeHiddenTooltip =>
-      'The active scrap can\'t be hidden';
-
-  @override
-  String get th2BrokenFileEditAsText => 'Edit as text';
-
-  @override
-  String get th2BrokenFileEditAsTextTooltip => 'Edit as text (F2)';
-
-  @override
-  String th2BrokenFileTextUnreadableMessage(String filename) {
-    return 'Mapiah can\'t read $filename as text.';
-  }
-
-  @override
-  String th2BrokenFileTextInvalidEncodingMessage(
-    String filename,
-    String encoding,
-  ) {
-    return '$filename isn\'t valid $encoding text, so it can\'t be edited here. Convert it to $encoding, or add or fix its encoding line so it names the encoding the file uses, in another editor, then reload.';
-  }
-
-  @override
-  String th2BrokenFileTextUnknownEncodingMessage(
-    String filename,
-    String encoding,
-  ) {
-    return 'Mapiah doesn\'t know the encoding $encoding of $filename, and the file isn\'t valid UTF-8 text, so it can\'t be edited here. Set its encoding line to the encoding it uses, in another editor, then reload.';
-  }
-
-  @override
-  String get th2TextLeaveBrokenFileTooltip => 'Leave text mode (F2)';
-
-  @override
-  String mapiahTherionRunBrokenFileUnsavedFix(String path) {
-    return '$path (fix not saved)';
-  }
 }
