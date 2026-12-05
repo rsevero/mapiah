@@ -120,7 +120,9 @@ void main() {
     ui().setSidebarCollapsed(false);
     ui().showTree();
     th2ElementTreeTapTracker.reset();
-    th2ElementTreeTapTracker.now = DateTime.now;
+    // A frozen clock: on a slow machine the real time between two taps can
+    // pass the double-tap timeout. Tests that need taps far apart move it.
+    th2ElementTreeTapTracker.now = () => DateTime(2026);
   });
 
   tearDown(() {
