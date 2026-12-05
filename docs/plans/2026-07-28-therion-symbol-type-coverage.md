@@ -3,7 +3,7 @@
 # Therion Symbol Type Coverage
 
 **Created:** 2026-07-28
-**Updated:** 2026-12-05 (SBE points and lines), generated from the code: each Mapiah cell is what
+**Updated:** 2026-12-05 (SBE points and lines; all-sets showcase), generated from the code: each Mapiah cell is what
 `getTherionPointSymbol`, `getTherionLineDefinition` and
 `getTherionAreaPatternDefinition` resolve to, not a hand assessment.
 
@@ -47,7 +47,8 @@ Columns:
   placeholder. TherionDefault follows `thTrans.mp`; the other three try their
   own set first, then `thTrans.mp`'s default, then UIS.
 - **Showcases**: the `auxiliary/therion_showcase/therion_<set>_showcase.th2`
-  files that use the type.
+  files that use the type. `all` is `therion_all_showcase.th2`, which uses
+  every type some set or the built-in label system defines.
 
 The TherionSBE, TherionBCRA, TherionNSS, TherionNZSS and TherionASF methods
 are hidden in the settings. SBE is registered for its points and lines; the other
@@ -59,227 +60,227 @@ since SBE is `thTrans.mp`'s default for every type it defines.
 
 | Therion type | Sets defining it | `thTrans.mp` default | TherionDefault | TherionUIS | TherionSKBB | TherionAUT | Showcases |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `air-draught` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `air-draught:summer` | UIS | UIS | UIS | UIS | UIS | AUT | default, uis |
-| `air-draught:winter` | UIS | UIS | UIS | UIS | UIS | AUT | default, uis |
-| `altar` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `altitude` | built-in label system | — | label | label | label | label | default, uis |
-| `anastomosis` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `anchor` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `aragonite` | NSS | NSS | — | — | — | — | nss |
-| `archeo-excavation` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `archeo-material` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `audio` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `bat` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `bedrock` | ASF | ASF | — | — | — | — | asf |
-| `blocks` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `bones` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `borehole` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `breakdown-choke` | NSS, AUT | NSS | — | — | — | AUT | aut, nss |
-| `bridge` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `camp` | UIS, SKBB | SKBB | SKBB | UIS | SKBB | SKBB | default, skbb, uis |
-| `cave-pearl` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `clay` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `clay-choke` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `clay-tree` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `continuation` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `crystal` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `curtain` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `curtains` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `danger` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `date` | built-in label system | — | label | label | label | label | default, uis |
-| `debris` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `dig` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `dimensions` | built-in label system | — | label | label | label | label | default, uis |
-| `disc-pillar` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `disc-pillars` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `disc-stalactite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `disc-stalactites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `disc-stalagmite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `disc-stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `disk` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `electric-light` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `entrance` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `ex-voto` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `air-draught` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `air-draught:summer` | UIS | UIS | UIS | UIS | UIS | AUT | all, default, uis |
+| `air-draught:winter` | UIS | UIS | UIS | UIS | UIS | AUT | all, default, uis |
+| `altar` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `altitude` | built-in label system | — | label | label | label | label | all, default, uis |
+| `anastomosis` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `anchor` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `aragonite` | NSS | NSS | — | — | — | — | all, nss |
+| `archeo-excavation` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `archeo-material` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `audio` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `bat` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `bedrock` | ASF | ASF | — | — | — | — | all, asf |
+| `blocks` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `bones` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `borehole` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `breakdown-choke` | NSS, AUT | NSS | — | — | — | AUT | all, aut, nss |
+| `bridge` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `camp` | UIS, SKBB | SKBB | SKBB | UIS | SKBB | SKBB | all, default, skbb, uis |
+| `cave-pearl` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `clay` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `clay-choke` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `clay-tree` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `continuation` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `crystal` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `curtain` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `curtains` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `danger` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `date` | built-in label system | — | label | label | label | label | all, default, uis |
+| `debris` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `dig` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `dimensions` | built-in label system | — | label | label | label | label | all, default, uis |
+| `disc-pillar` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `disc-pillars` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `disc-stalactite` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `disc-stalactites` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `disc-stalagmite` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `disc-stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `disk` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `electric-light` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `entrance` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `ex-voto` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `extra` | none (C++-handled) | — | — | — | — | — | — |
-| `fixed-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `flowstone` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `flowstone-choke` | NSS | NSS | — | — | — | — | nss |
-| `flute` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `gate` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `gradient` | UIS, BCRA, NSS, SKBB, AUT | SKBB | SKBB | UIS | SKBB | AUT | aut, bcra, default, nss, skbb, uis |
-| `guano` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `gypsum` | NSS | NSS | — | — | — | — | nss |
-| `gypsum-flower` | NSS | NSS | — | — | — | — | nss |
-| `handrail` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `height` | built-in label system | — | label | label | label | label | default, uis |
-| `helictite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `helictites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `human-bones` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `ice` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `ice-pillar` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `ice-stalactite` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `ice-stalagmite` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `karren` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `label` | built-in label system | — | label | label | label | label | default, uis |
-| `low-end` | UIS, NSS | UIS | UIS | UIS | UIS | UIS | default, nss, uis |
+| `fixed-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `flowstone` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `flowstone-choke` | NSS | NSS | — | — | — | — | all, nss |
+| `flute` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `gate` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `gradient` | UIS, BCRA, NSS, SKBB, AUT | SKBB | SKBB | UIS | SKBB | AUT | all, aut, bcra, default, nss, skbb, uis |
+| `guano` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `gypsum` | NSS | NSS | — | — | — | — | all, nss |
+| `gypsum-flower` | NSS | NSS | — | — | — | — | all, nss |
+| `handrail` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `height` | built-in label system | — | label | label | label | label | all, default, uis |
+| `helictite` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `helictites` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `human-bones` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `ice` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `ice-pillar` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `ice-stalactite` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `ice-stalagmite` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `karren` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `label` | built-in label system | — | label | label | label | label | all, default, uis |
+| `low-end` | UIS, NSS | UIS | UIS | UIS | UIS | UIS | all, default, nss, uis |
 | `map-connection` | none (C++-handled) | — | — | — | — | — | — |
-| `masonry` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `moonmilk` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `mud` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `mudcrack` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `nameplate` | SBE | SBE | SBE | SBE | SBE | SBE | — |
-| `narrow-end` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `no-equipment` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `no-wheelchair` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `paleo-material` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `passage-height` | built-in label system | — | label | label | label | label | default, uis |
-| `pebbles` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `pendant` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `photo` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `pillar` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `pillar-with-curtains` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `pillars` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `pillars-with-curtains` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `popcorn` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `raft` | NSS | NSS | — | — | — | — | nss |
-| `raft-cone` | NSS | NSS | — | — | — | — | nss |
-| `remark` | built-in label system | — | label | label | label | label | default, uis |
-| `rimstone-dam` | ASF | ASF | — | — | — | — | asf |
-| `rimstone-pool` | ASF | ASF | — | — | — | — | asf |
-| `root` | ASF | ASF | — | — | — | — | asf |
-| `rope` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `rope-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `sand` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `scallop` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
+| `masonry` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `moonmilk` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `mud` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `mudcrack` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `nameplate` | SBE | SBE | SBE | SBE | SBE | SBE | all |
+| `narrow-end` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `no-equipment` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `no-wheelchair` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `paleo-material` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `passage-height` | built-in label system | — | label | label | label | label | all, default, uis |
+| `pebbles` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `pendant` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `photo` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `pillar` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `pillar-with-curtains` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `pillars` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `pillars-with-curtains` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `popcorn` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `raft` | NSS | NSS | — | — | — | — | all, nss |
+| `raft-cone` | NSS | NSS | — | — | — | — | all, nss |
+| `remark` | built-in label system | — | label | label | label | label | all, default, uis |
+| `rimstone-dam` | ASF | ASF | — | — | — | — | all, asf |
+| `rimstone-pool` | ASF | ASF | — | — | — | — | all, asf |
+| `root` | ASF | ASF | — | — | — | — | all, asf |
+| `rope` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `rope-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `sand` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `scallop` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
 | `section` | none | — | — | — | — | — | — |
-| `seed-germination` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `sink` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `snow` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `soda-straw` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `spring` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `stalactite` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `stalactite-stalagmite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `stalactites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `stalactites-stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `stalagmite` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `station` | ASF, SKBB, AUT | SKBB | SKBB | SKBB | SKBB | SKBB | asf, aut, skbb |
-| `station-name` | built-in label system[^station-name] | — | — | — | — | — | — |
-| `station:fixed` | AUT, ASF | ASF[^asf-station] | — | — | — | AUT[^aut-station] | asf, aut |
-| `station:natural` | ASF | ASF[^asf-station] | — | — | — | — | asf |
-| `station:painted` | AUT, SKBB | SKBB | SKBB | SKBB | SKBB | AUT[^aut-station] | aut, skbb |
-| `station:temporary` | AUT, SKBB, ASF | ASF[^asf-station] | — | — | SKBB | AUT | asf, aut, skbb |
-| `steps` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `traverse` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `tree-trunk` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `seed-germination` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `sink` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `snow` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `soda-straw` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `spring` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `stalactite` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `stalactite-stalagmite` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `stalactites` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `stalactites-stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `stalagmite` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `station` | ASF, SKBB, AUT | SKBB | SKBB | SKBB | SKBB | SKBB | all, asf, aut, skbb |
+| `station-name` | built-in label system[^station-name] | — | — | — | — | — | all |
+| `station:fixed` | AUT, ASF | ASF[^asf-station] | — | — | — | AUT[^aut-station] | all, asf, aut |
+| `station:natural` | ASF | ASF[^asf-station] | — | — | — | — | all, asf |
+| `station:painted` | AUT, SKBB | SKBB | SKBB | SKBB | SKBB | AUT[^aut-station] | all, aut, skbb |
+| `station:temporary` | AUT, SKBB, ASF | ASF[^asf-station] | — | — | SKBB | AUT | all, asf, aut, skbb |
+| `steps` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `traverse` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `tree-trunk` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 | `u` | universal/custom (`p_u`) | — | — | — | — | — | — |
-| `vegetable-debris` | ASF | ASF | — | — | — | — | asf |
-| `via-ferrata` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `volcano` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `walkway` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `wall-calcite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `water` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `water-drip` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `water-flow` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `water-flow:intermittent` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `water-flow:paleo` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `water-flow:permanent` | UIS | UIS | UIS | UIS | UIS | UIS | — |
-| `wheelchair` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `vegetable-debris` | ASF | ASF | — | — | — | — | all, asf |
+| `via-ferrata` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `volcano` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `walkway` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `wall-calcite` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `water` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `water-drip` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `water-flow` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `water-flow:intermittent` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `water-flow:paleo` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `water-flow:permanent` | UIS | UIS | UIS | UIS | UIS | UIS | all |
+| `wheelchair` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
 
 ## Line types
 
 | Therion type | Sets defining it | `thTrans.mp` default | TherionDefault | TherionUIS | TherionSKBB | TherionAUT | Showcases |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `abyss-entrance` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `arrow` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `border` | SKBB | — | — | — | — | — | asf, aut, default, sbe, skbb, uis |
+| `abyss-entrance` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `arrow` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `border` | SKBB | — | — | — | — | — | all, asf, aut, default, sbe, skbb, uis |
 | `border:invisible` | none | — | — | — | — | — | — |
-| `border:presumed` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `border:temporary` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `border:visible` | SKBB | SKBB[^skbb-unported] | — | — | — | — | skbb |
-| `ceiling-meander` | SKBB, UIS, NZSS, AUT | SKBB | SKBB | UIS | SKBB | UIS | aut, default, nzss, skbb, uis |
-| `ceiling-step` | SKBB, UIS, NZSS, AUT | SKBB | SKBB | UIS | SKBB | UIS | aut, default, nzss, skbb, uis |
-| `chimney` | SKBB, UIS, NZSS | UIS | UIS | UIS | SKBB | UIS | default, nzss, skbb, uis |
-| `contour` | UIS, SKBB, AUT | SKBB | UIS | UIS | UIS | UIS | aut, default, skbb, uis |
-| `dripline` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `fault` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `fixed-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `floor-meander` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `floor-step` | UIS, AUT | UIS | UIS | UIS | UIS | UIS | aut, default, uis |
-| `flowstone` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `gradient` | UIS, BCRA | UIS | UIS | UIS | UIS | UIS | bcra, default, uis |
-| `handrail` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `joint` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `label` | built-in label system | — | — | — | — | — | — |
-| `low-ceiling` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `map-connection` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `moonmilk` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `overhang` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `pit` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `pit-chimney` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `pitch` | UIS (alias of `pit`) | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `rimstone-dam` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `rimstone-pool` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `rock-border` | UIS | UIS | base stroke | base stroke | base stroke | base stroke | default, uis |
-| `rock-edge` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `rope` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `rope-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `section` | SKBB | SKBB[^skbb-unported] | — | — | — | — | skbb |
-| `slope` | SKBB, BCRA | SKBB | SKBB | SKBB | SKBB | SKBB | bcra, skbb |
-| `steps` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `survey` | SKBB, UIS, AUT | SKBB | SKBB | UIS | SKBB | AUT | aut, default, skbb, uis |
-| `survey:cave` | UIS, AUT, SKBB | SKBB | SKBB | UIS | SKBB | AUT | aut, skbb |
-| `survey:surface` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
+| `border:presumed` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `border:temporary` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `border:visible` | SKBB | SKBB[^skbb-unported] | — | — | — | — | all, skbb |
+| `ceiling-meander` | SKBB, UIS, NZSS, AUT | SKBB | SKBB | UIS | SKBB | UIS | all, aut, default, nzss, skbb, uis |
+| `ceiling-step` | SKBB, UIS, NZSS, AUT | SKBB | SKBB | UIS | SKBB | UIS | all, aut, default, nzss, skbb, uis |
+| `chimney` | SKBB, UIS, NZSS | UIS | UIS | UIS | SKBB | UIS | all, default, nzss, skbb, uis |
+| `contour` | UIS, SKBB, AUT | SKBB | UIS | UIS | UIS | UIS | all, aut, default, skbb, uis |
+| `dripline` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `fault` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `fixed-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `floor-meander` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `floor-step` | UIS, AUT | UIS | UIS | UIS | UIS | UIS | all, aut, default, uis |
+| `flowstone` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `gradient` | UIS, BCRA | UIS | UIS | UIS | UIS | UIS | all, bcra, default, uis |
+| `handrail` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `joint` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `label` | built-in label system | — | — | — | — | — | all |
+| `low-ceiling` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `map-connection` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `moonmilk` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `overhang` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `pit` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `pit-chimney` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `pitch` | UIS (alias of `pit`) | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `rimstone-dam` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `rimstone-pool` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `rock-border` | UIS | UIS | base stroke | base stroke | base stroke | base stroke | all, default, uis |
+| `rock-edge` | UIS | UIS | UIS | UIS | UIS | UIS | all, default, uis |
+| `rope` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `rope-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `section` | SKBB | SKBB[^skbb-unported] | — | — | — | — | all, skbb |
+| `slope` | SKBB, BCRA | SKBB | SKBB | SKBB | SKBB | SKBB | all, bcra, skbb |
+| `steps` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `survey` | SKBB, UIS, AUT | SKBB | SKBB | UIS | SKBB | AUT | all, aut, default, skbb, uis |
+| `survey:cave` | UIS, AUT, SKBB | SKBB | SKBB | UIS | SKBB | AUT | all, aut, skbb |
+| `survey:surface` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
 | `u` | universal/custom (`l_u`) | — | — | — | — | — | — |
-| `via-ferrata` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `walkway` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
-| `wall` | UIS, SKBB, NZSS, AUT | — | base stroke | base stroke | base stroke | base stroke | asf, aut, bcra, default, nss, nzss, sbe, skbb, sm, uis |
-| `wall:bedrock` | UIS | UIS | base stroke | base stroke | base stroke | base stroke | default, uis |
-| `wall:blocks` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `wall:clay` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT[^aut-wall-clay] | aut, skbb |
-| `wall:debris` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `wall:flowstone` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `wall:ice` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
+| `via-ferrata` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `walkway` | SBE | SBE | SBE | SBE | SBE | SBE | all, sbe |
+| `wall` | UIS, SKBB, NZSS, AUT | — | base stroke | base stroke | base stroke | base stroke | all, asf, aut, bcra, default, nss, nzss, sbe, skbb, sm, uis |
+| `wall:bedrock` | UIS | UIS | base stroke | base stroke | base stroke | base stroke | all, default, uis |
+| `wall:blocks` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `wall:clay` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT[^aut-wall-clay] | all, aut, skbb |
+| `wall:debris` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `wall:flowstone` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `wall:ice` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
 | `wall:invisible` | universal (`l_invisible`) | — | — | — | — | — | — |
-| `wall:moonmilk` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `wall:overlying` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `wall:pebbles` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `wall:pit` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
-| `wall:presumed` | UIS, NZSS | UIS | base stroke | base stroke | base stroke | base stroke | default, nzss, uis |
-| `wall:sand` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `wall:underlying` | UIS, AUT | UIS | base stroke | base stroke | base stroke | AUT | aut, default, uis |
-| `wall:unsurveyed` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `water-flow` | UIS, SKBB | UIS | UIS | UIS | UIS | UIS | default, skbb, uis |
-| `water-flow:conjectural` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `water-flow:intermittent` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `water-flow:permanent` | UIS | UIS | UIS | UIS | UIS | UIS | — |
+| `wall:moonmilk` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `wall:overlying` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `wall:pebbles` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `wall:pit` | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
+| `wall:presumed` | UIS, NZSS | UIS | base stroke | base stroke | base stroke | base stroke | all, default, nzss, uis |
+| `wall:sand` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `wall:underlying` | UIS, AUT | UIS | base stroke | base stroke | base stroke | AUT | all, aut, default, uis |
+| `wall:unsurveyed` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `water-flow` | UIS, SKBB | UIS | UIS | UIS | UIS | UIS | all, default, skbb, uis |
+| `water-flow:conjectural` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `water-flow:intermittent` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
+| `water-flow:permanent` | UIS | UIS | UIS | UIS | UIS | UIS | all |
 
 ## Area types
 
 | Therion type | Sets defining it | `thTrans.mp` default | TherionDefault | TherionUIS | TherionSKBB | TherionAUT | Showcases |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `bedrock` | SKBB | SKBB[^skbb-bedrock] | — | — | — | — | skbb |
-| `blocks` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `clay` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `debris` | UIS, SKBB, AUT | SKBB | SKBB | UIS | SKBB | AUT | aut, default, skbb, uis |
-| `flowstone` | ASF, AUT | ASF | UIS | UIS | UIS | AUT | asf, aut, default, uis |
-| `ice` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `moonmilk` | SKBB | SKBB | UIS | UIS | UIS | UIS | default, skbb, uis |
-| `mudcrack` | SBE | SBE | — | — | — | — | sbe |
-| `pebbles` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `pillar` | SBE | SBE | — | — | — | — | sbe |
-| `pillar-with-curtains` | SBE | SBE | — | — | — | — | sbe |
+| `bedrock` | SKBB | SKBB[^skbb-bedrock] | — | — | — | — | all, skbb |
+| `blocks` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `clay` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `debris` | UIS, SKBB, AUT | SKBB | SKBB | UIS | SKBB | AUT | all, aut, default, skbb, uis |
+| `flowstone` | ASF, AUT | ASF | UIS | UIS | UIS | AUT | all, asf, aut, default, uis |
+| `ice` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `moonmilk` | SKBB | SKBB | UIS | UIS | UIS | UIS | all, default, skbb, uis |
+| `mudcrack` | SBE | SBE | — | — | — | — | all, sbe |
+| `pebbles` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `pillar` | SBE | SBE | — | — | — | — | all, sbe |
+| `pillar-with-curtains` | SBE | SBE | — | — | — | — | all, sbe |
 | `pillars`[^mapiah-only-areas] | none | — | — | — | — | — | — |
 | `pillars-with-curtains`[^mapiah-only-areas] | none | — | — | — | — | — | — |
-| `sand` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `snow` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
-| `stalactite` | SBE | SBE | — | — | — | — | sbe |
-| `stalactite-stalagmite` | SBE | SBE | — | — | — | — | sbe |
-| `stalagmite` | SBE | SBE | — | — | — | — | sbe |
-| `sump` | UIS, SKBB, AUT | UIS | UIS | UIS | SKBB | AUT | aut, default, skbb, uis |
+| `sand` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | all, aut, default, uis |
+| `snow` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | all, aut, skbb |
+| `stalactite` | SBE | SBE | — | — | — | — | all, sbe |
+| `stalactite-stalagmite` | SBE | SBE | — | — | — | — | all, sbe |
+| `stalagmite` | SBE | SBE | — | — | — | — | all, sbe |
+| `sump` | UIS, SKBB, AUT | UIS | UIS | UIS | SKBB | AUT | all, aut, default, skbb, uis |
 | `u` | universal/custom (`a_u`) | — | — | — | — | — | — |
-| `water` | UIS, SKBB, AUT | UIS | UIS | UIS | SKBB | AUT | aut, default, skbb, uis |
+| `water` | UIS, SKBB, AUT | UIS | UIS | UIS | SKBB | AUT | all, aut, default, skbb, uis |
 
 ## Still drawn as placeholders under TherionDefault
 

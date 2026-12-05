@@ -1,0 +1,18 @@
+encoding UTF-8
+
+# No symbol-set override: each type uses the set Therion's thTrans.mp picks
+# as its default, so every type defined by any set gets a symbol.
+source therion_all_showcase.th
+select therion_all_showcase@therion_all_showcase_SRV
+
+layout showcase
+  scale 1 250
+  language en
+  grid bottom
+  grid-size 10 10 1 m
+  scale-bar 10 m
+  legend on
+  legend-columns 3
+endlayout
+
+export map -projection plan -layout showcase -output therion_all_showcase.pdf

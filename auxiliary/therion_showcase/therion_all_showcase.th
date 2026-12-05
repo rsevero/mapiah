@@ -1,0 +1,5 @@
+encoding utf-8
+
+survey therion_all_showcase_SRV -title "Therion All Symbol Sets Showcase"
+  input therion_all_showcase.th2
+endsurvey

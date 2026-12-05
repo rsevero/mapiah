@@ -24,6 +24,12 @@ passing the configuration for the symbol set to inspect:
 therion therion_uis_showcase.thconfig
 ```
 
+`therion_all_showcase` gathers in one map every point, line and area type
+or subtype that any of these sets defines, plus the types drawn by Therion's
+built-in label system. Its configuration has no `symbol-set` override, so
+each type is drawn with the set Therion's `thTrans.mp` picks as its default.
+Its `.th2` lists the few types it leaves out and why.
+
 Generated PDFs are ignored by Git. The SM configuration demonstrates its
 special grid and scale-bar symbols through layout directives. SKBB's
 `dimensions` area symbol is generated from survey dimensions rather than an
