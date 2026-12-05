@@ -2,8 +2,8 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Mapiah release
 
-1. Update Mapiah version in `pubspec.yaml`. Choose it by the rules in the "Versioning" section of `AGENTS.md`: MAJOR when the release breaks what users or their files rely on, MINOR when it adds features without breaking anything, PATCH when it only fixes things. The most significant change since the last release decides: one feature among many fixes makes it a MINOR release.
-2. Fill `Highlights` section in `CHANGELOG.md` with the most important changes of the release. While doing it, check the version against the same rules: the highlights show what kind of release this is. AI models filling or reviewing this section must do this check and, if the version doesn't fit, tell the user and suggest the right one, changing it only with the user's agreement.
+1. Update Mapiah version in `pubspec.yaml`.
+2. Fill `Highlights` section in `CHANGELOG.md` with the most important changes of the release. While doing it, check the version against the same rules: the highlights show what kind of release this is. AI models filling or reviewing this section muChoose it by the rules in the "Versioning" section of `AGENTS.md`: MAJOR when the release breaks what users or their files rely on, MINOR when it adds features without breaking anything, PATCH when it only fixes things. The most significant change since the last release decides: one feature among many fixes makes it a MINOR release.st do this check and, if the version doesn't fit, tell the user and suggest the right one, changing it only with the user's agreement. The rules are: 
 3. Update `CHANGELOG.md` with the new version and changes.
 4. Update `TODO.md` with changes.
 5. Update Flutter and Mapiah version in the action/workflow files with:
