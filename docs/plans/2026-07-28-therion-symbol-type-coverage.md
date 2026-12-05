@@ -3,7 +3,7 @@
 # Therion Symbol Type Coverage
 
 **Created:** 2026-07-28
-**Updated:** 2026-12-05, generated from the code: each Mapiah cell is what
+**Updated:** 2026-12-05 (SBE points), generated from the code: each Mapiah cell is what
 `getTherionPointSymbol`, `getTherionLineDefinition` and
 `getTherionAreaPatternDefinition` resolve to, not a hand assessment.
 
@@ -50,8 +50,10 @@ Columns:
   files that use the type.
 
 The TherionSBE, TherionBCRA, TherionNSS, TherionNZSS and TherionASF methods
-are hidden in the settings: none of those sets is registered yet, so they
-would draw exactly what TherionDefault draws.
+are hidden in the settings. SBE is registered for its points only; the other
+four sets aren't registered yet, so they would draw exactly what
+TherionDefault draws. TherionSBE draws the same as TherionDefault in any case,
+since SBE is `thTrans.mp`'s default for every type it defines.
 
 ## Point types
 
@@ -60,18 +62,18 @@ would draw exactly what TherionDefault draws.
 | `air-draught` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
 | `air-draught:summer` | UIS | UIS | UIS | UIS | UIS | AUT | default, uis |
 | `air-draught:winter` | UIS | UIS | UIS | UIS | UIS | AUT | default, uis |
-| `altar` | SBE | SBE | — | — | — | — | sbe |
+| `altar` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `altitude` | built-in label system | — | label | label | label | label | default, uis |
 | `anastomosis` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `anchor` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `aragonite` | NSS | NSS | — | — | — | — | nss |
-| `archeo-excavation` | SBE | SBE | — | — | — | — | sbe |
+| `archeo-excavation` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `archeo-material` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `audio` | SBE | SBE | — | — | — | — | sbe |
-| `bat` | SBE | SBE | — | — | — | — | sbe |
+| `audio` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `bat` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `bedrock` | ASF | ASF | — | — | — | — | asf |
 | `blocks` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `bones` | SBE | SBE | — | — | — | — | sbe |
+| `bones` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `borehole` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `breakdown-choke` | NSS, AUT | NSS | — | — | — | AUT | aut, nss |
 | `bridge` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
@@ -84,7 +86,7 @@ would draw exactly what TherionDefault draws.
 | `crystal` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
 | `curtain` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `curtains` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `danger` | SBE | SBE | — | — | — | — | sbe |
+| `danger` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `date` | built-in label system | — | label | label | label | label | default, uis |
 | `debris` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
 | `dig` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
@@ -96,15 +98,15 @@ would draw exactly what TherionDefault draws.
 | `disc-stalagmite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `disc-stalagmites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `disk` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `electric-light` | SBE | SBE | — | — | — | — | sbe |
+| `electric-light` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `entrance` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `ex-voto` | SBE | SBE | — | — | — | — | sbe |
+| `ex-voto` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `extra` | none (C++-handled) | — | — | — | — | — | — |
 | `fixed-ladder` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `flowstone` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `flowstone-choke` | NSS | NSS | — | — | — | — | nss |
 | `flute` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `gate` | SBE | SBE | — | — | — | — | sbe |
+| `gate` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `gradient` | UIS, BCRA, NSS, SKBB, AUT | SKBB | SKBB | UIS | SKBB | AUT | aut, bcra, default, nss, skbb, uis |
 | `guano` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `gypsum` | NSS | NSS | — | — | — | — | nss |
@@ -113,7 +115,7 @@ would draw exactly what TherionDefault draws.
 | `height` | built-in label system | — | label | label | label | label | default, uis |
 | `helictite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `helictites` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `human-bones` | SBE | SBE | — | — | — | — | sbe |
+| `human-bones` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `ice` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
 | `ice-pillar` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
 | `ice-stalactite` | AUT | AUT | AUT | AUT | AUT | AUT | aut |
@@ -122,19 +124,19 @@ would draw exactly what TherionDefault draws.
 | `label` | built-in label system | — | label | label | label | label | default, uis |
 | `low-end` | UIS, NSS | UIS | UIS | UIS | UIS | UIS | default, nss, uis |
 | `map-connection` | none (C++-handled) | — | — | — | — | — | — |
-| `masonry` | SBE | SBE | — | — | — | — | sbe |
+| `masonry` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `moonmilk` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
-| `mud` | SBE | SBE | — | — | — | — | sbe |
-| `mudcrack` | SBE | SBE | — | — | — | — | sbe |
-| `name-plate` | SBE | SBE | — | — | — | — | — |
+| `mud` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `mudcrack` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `name-plate` | SBE | SBE | SBE | SBE | SBE | SBE | — |
 | `narrow-end` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `no-equipment` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `no-wheelchair` | SBE | SBE | — | — | — | — | sbe |
+| `no-wheelchair` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `paleo-material` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `passage-height` | built-in label system | — | label | label | label | label | default, uis |
 | `pebbles` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `pendant` | SBE | SBE | — | — | — | — | sbe |
-| `photo` | SBE | SBE | — | — | — | — | sbe |
+| `pendant` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `photo` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `pillar` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
 | `pillar-with-curtains` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `pillars` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
@@ -151,7 +153,7 @@ would draw exactly what TherionDefault draws.
 | `sand` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
 | `scallop` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `section` | none | — | — | — | — | — | — |
-| `seed-germination` | SBE | SBE | — | — | — | — | sbe |
+| `seed-germination` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `sink` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | aut, skbb |
 | `snow` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `soda-straw` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
@@ -170,20 +172,20 @@ would draw exactly what TherionDefault draws.
 | `station:temporary` | AUT, SKBB, ASF | ASF[^asf-station] | — | — | SKBB | AUT | asf, aut, skbb |
 | `steps` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
 | `traverse` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `tree-trunk` | SBE | SBE | — | — | — | — | sbe |
+| `tree-trunk` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `u` | universal/custom (`p_u`) | — | — | — | — | — | — |
 | `vegetable-debris` | ASF | ASF | — | — | — | — | asf |
 | `via-ferrata` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | skbb |
-| `volcano` | SBE | SBE | — | — | — | — | sbe |
-| `walkway` | SBE | SBE | — | — | — | — | sbe |
+| `volcano` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
+| `walkway` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `wall-calcite` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `water` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | aut, default, uis |
-| `water-drip` | SBE | SBE | — | — | — | — | sbe |
+| `water-drip` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 | `water-flow` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `water-flow:intermittent` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `water-flow:paleo` | UIS | UIS | UIS | UIS | UIS | UIS | default, uis |
 | `water-flow:permanent` | UIS | UIS | UIS | UIS | UIS | UIS | — |
-| `wheelchair` | SBE | SBE | — | — | — | — | sbe |
+| `wheelchair` | SBE | SBE | SBE | SBE | SBE | SBE | sbe |
 
 ## Line types
 
@@ -287,7 +289,7 @@ placeholder where Therion draws a symbol:
 
 | Default set | Points | Lines | Areas |
 | --- | --- | --- | --- |
-| SBE | 23: `altar`, `archeo-excavation`, `audio`, `bat`, `bones`, `danger`, `electric-light`, `ex-voto`, `gate`, `human-bones`, `masonry`, `mud`, `mudcrack`, `name-plate`, `no-wheelchair`, `pendant`, `photo`, `seed-germination`, `tree-trunk`, `volcano`, `walkway`, `water-drip`, `wheelchair` | 9: `abyss-entrance`, `dripline`, `fault`, `joint`, `low-ceiling`, `pit-chimney`, `rimstone-dam`, `rimstone-pool`, `walkway` | 6: `mudcrack`, `pillar`, `pillar-with-curtains`, `stalactite`, `stalactite-stalagmite`, `stalagmite` |
+| SBE | — | 9: `abyss-entrance`, `dripline`, `fault`, `joint`, `low-ceiling`, `pit-chimney`, `rimstone-dam`, `rimstone-pool`, `walkway` | 6: `mudcrack`, `pillar`, `pillar-with-curtains`, `stalactite`, `stalactite-stalagmite`, `stalagmite` |
 | NSS | 7: `aragonite`, `breakdown-choke`, `flowstone-choke`, `gypsum`, `gypsum-flower`, `raft`, `raft-cone` | — | — |
 | ASF | 8: `bedrock`, `rimstone-dam`, `rimstone-pool`, `root`, `vegetable-debris`, `station:fixed`, `station:natural`, `station:temporary` | — | — |
 | SKBB | — | 2: `border:visible`, `section` | — |

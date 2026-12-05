@@ -4,7 +4,8 @@
 
 **Date:** 2026-08-24
 **Status:** In progress (2026-12-05). Phase 4A (registries), 4B (SKBB) and 4C
-(AUT) are implemented; 4D (SBE) and 4E (BCRA, NSS, NZSS, ASF) are not started.
+(AUT) are implemented; 4D (SBE) has its points, not yet its lines and areas;
+4E (BCRA, NSS, NZSS, ASF) is not started.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
 not the plain UIS fallback some sections below still describe.
@@ -591,7 +592,21 @@ Notes:
 **Deliverable:** AUT symbols render under `therionAUT`; non-AUT types fall back
 to UIS.
 
-### 6.4 Phase 4D — SBE (not started)
+### 6.4 Phase 4D — SBE (points done)
+
+**Points: done.** All 23 `p_*_SBE` macros are fixed MetaPost pictures, so
+they aren't ported by hand: `scripts/generate_therion_sbe_point_symbols.dart`
+has `mpost` call each macro, writes the result as SVG and converts it to the
+generated `lib/src/painters/therion_sbe/mp_therion_point_symbols_sbe.dart`,
+drawn by `MPSBEPicture`. MetaPost's black parts take the symbol's color; the
+red, white and brown parts keep theirs. `mpost` is needed only to regenerate
+that file, not to build or run Mapiah. `t3779` checks the dispatch and
+compares a golden image of all 23 symbols, which matches MetaPost's own
+rendering. The `therionSBE` method stays hidden in the settings: it would draw
+exactly what `therionDefault` draws, since SBE is `thTrans.mp`'s default for
+every type it defines.
+
+**Lines and areas: not started.**
 
 **Source file:** `src/therion-mpost/uSBE.mp` (1308 lines).
 
@@ -774,7 +789,7 @@ Status on 2026-12-05:
       (`border:visible` and `section` lines not ported).
 - [x] AUT point/line/area symbols render and fall back correctly.
 - [ ] SBE point/line/area symbols render and fall back correctly; deferred
-      picture symbols are documented.
+      picture symbols are documented. Points done, with a golden.
 - [ ] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly.
 - [x] `therionSM` remains commented out and has no registry or UI wiring.
 - [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.

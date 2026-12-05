@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_paints.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 
@@ -318,5 +319,66 @@ final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
   MPTherionPointSymbol.waterAUT: MPTherionSymbolPaint(
     border: THPaint.thPaint3,
     fill: THPaint.thPaint1003,
+  ),
+
+  // SBE (Phase 4D): every `p_*_SBE` macro draws one MetaPost picture whose
+  // black fills and strokes take this border color (see [MPSBEPicture]);
+  // borrowed from each point type's placeholder border paint.
+  MPTherionPointSymbol.altarSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint10,
+  ),
+  MPTherionPointSymbol.archeoExcavationSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint16,
+  ),
+  MPTherionPointSymbol.audioSBE: MPTherionSymbolPaint(border: THPaint.thPaint0),
+  MPTherionPointSymbol.batSBE: MPTherionSymbolPaint(border: THPaint.thPaint8),
+  MPTherionPointSymbol.bonesSBE: MPTherionSymbolPaint(border: THPaint.thPaint8),
+  MPTherionPointSymbol.dangerSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint0,
+  ),
+  MPTherionPointSymbol.electricLightSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint10,
+  ),
+  MPTherionPointSymbol.exVotoSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint10,
+  ),
+  MPTherionPointSymbol.gateSBE: MPTherionSymbolPaint(border: THPaint.thPaint10),
+  MPTherionPointSymbol.humanBonesSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint8,
+  ),
+  MPTherionPointSymbol.masonrySBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint10,
+  ),
+  MPTherionPointSymbol.mudSBE: MPTherionSymbolPaint(border: THPaint.thPaint1),
+  MPTherionPointSymbol.mudcrackSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint1,
+  ),
+  MPTherionPointSymbol.namePlateSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint10,
+  ),
+  MPTherionPointSymbol.noWheelchairSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint0,
+  ),
+  MPTherionPointSymbol.pendantSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint1,
+  ),
+  MPTherionPointSymbol.photoSBE: MPTherionSymbolPaint(border: THPaint.thPaint0),
+  MPTherionPointSymbol.seedGerminationSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint8,
+  ),
+  MPTherionPointSymbol.treeTrunkSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint8,
+  ),
+  MPTherionPointSymbol.volcanoSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint5,
+  ),
+  MPTherionPointSymbol.walkwaySBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint10,
+  ),
+  MPTherionPointSymbol.waterDripSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint3,
+  ),
+  MPTherionPointSymbol.wheelchairSBE: MPTherionSymbolPaint(
+    border: THPaint.thPaint0,
   ),
 };
