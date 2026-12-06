@@ -6,8 +6,7 @@
 **Status:** In progress (2026-12-06). Phase 4A (registries), 4B (SKBB) and 4C
 (AUT) and 4D (SBE) are implemented;
 4E (BCRA, NSS, NZSS, ASF) is done. What remains of Phase 4 is listed in the
-checklist (§9): the SKBB `border:visible` and `section` lines and the SKBB
-and AUT symbol goldens.
+checklist (§9): the SKBB `border:visible` and `section` lines.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
 not the plain UIS fallback some sections below still describe.
@@ -904,8 +903,9 @@ Status on 2026-12-06:
 - [x] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly.
 - [x] `therionSM` remains commented out and has no registry or UI wiring.
 - [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.
-- [ ] New goldens exist for each implemented set: SKBB and AUT have dispatch
-      and crash-free rendering tests (`t3768`, `t3778`) but no symbol goldens;
-      only the element type icons have SKBB goldens.
+- [x] New goldens exist for each implemented set. SKBB's and AUT's points,
+      lines and area patterns are in `t3788`, compared with MetaPost's own
+      rendering of the real macros; the differences found are the roadmap's
+      known follow-ups.
 - [x] `flutter analyze` reports no new warnings.
 - [x] `CHANGELOG.md` notes Phase 4 and any deferred symbols (4A–4C).

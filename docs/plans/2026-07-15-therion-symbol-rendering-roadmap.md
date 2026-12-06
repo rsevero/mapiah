@@ -41,13 +41,23 @@ the Mapiah placeholder.
 
 ### Known follow-ups
 
-Found while checking the plans against the code on 2026-12-05; none is fixed
-yet:
+Found while comparing the SKBB and AUT goldens (`t3788`) with MetaPost's
+own rendering of the real macros on 2026-12-06; none is fixed yet:
 
-1. **No symbol goldens for SKBB and AUT.** UIS has golden images for its
-   symbols (`t3763`–`t3766`), while SKBB (`t3768`) and AUT (`t3778`) only test
-   dispatch and crash-free rendering, so a change that alters how one of their
-   symbols looks goes unnoticed. Only the element type icons have SKBB goldens.
+1. **AUT `pit` triangles are always filled.** `l_pit_AUT` (and
+   `l_overhang_AUT`, its alias) fills its triangles only when the line's
+   `ATTR__height` is at least 10, and otherwise draws them as outlines,
+   which is what a pit with no height gets. `MPPitAUTLineDecorator` can't
+   read the height, so it always fills.
+2. **SKBB and AUT scatter tiles are denser than Therion's.** For example
+   SKBB snow is every `1.3u` in Mapiah and `1.5u` in Therion, and SKBB
+   blocks every `1.2u` and `2u`. The tiles were tuned by eye. Therion also
+   leaves out every motif that touches the area's outline, which Mapiah's
+   repeating tiles can't do.
+3. **AUT pattern areas have no MetaPost reference yet.** `flowstone`,
+   `ice`, `pebbles`, `sand`, `sump` and `water` fill with MetaPost
+   `withpattern`, which a plain `mpost` run renders as solid black, so
+   their goldens weren't compared with Therion.
 
 ---
 

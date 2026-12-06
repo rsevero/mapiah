@@ -263,7 +263,7 @@ final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
   // AUT (Phase 4C), same convention as UIS/SKBB above.
   MPTherionPointSymbol.airDraughtAUT: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
-    fill: THPaint.thPaintTherionBorder,
+    fill: THPaint.thPaintTherionFill,
   ),
   MPTherionPointSymbol.blocksAUT: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
