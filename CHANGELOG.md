@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.1.0 - not yet released - The [Rosetta Stone](https://en.wikipedia.org/wiki/Rosetta_Stone) release
+## 1.1.0 - 2026-12-06 - The [Rosetta Stone](https://en.wikipedia.org/wiki/Rosetta_Stone) release
 * Highlights:
   * More of Therion's own symbols are drawn instead of Mapiah's placeholders: SBE's 23 points, 9 lines and 6 areas, ASF's points, stations and `flowstone` area, and BCRA's `gradient` and `slope` symbols, under the new _Therion BCRA_ visualization method. The Therion visualization methods draw symbols in Therion's own colors.
   * Symbols are sized by three settings: _Point symbol unit_ (default 25 pixels), _Line symbol unit_ (default 40 instead of 25, so thin line symbols are easier to read) and _Area symbol unit_ (default 20). Installations that already saved a symbol unit keep it for lines.
