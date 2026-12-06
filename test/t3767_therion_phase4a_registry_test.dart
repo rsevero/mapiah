@@ -18,6 +18,7 @@ import 'package:mapiah/src/painters/therion_uis/mp_gradient_line_decorator.dart'
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -54,148 +55,137 @@ void main() {
     test(
       'MPTH2EditVisualizationMethod exposes UIS plus the seven Phase 4 sets',
       () {
-        expect(MPTH2EditVisualizationMethod.values, <
-          MPTH2EditVisualizationMethod
-        >[
-          MPTH2EditVisualizationMethod.mapiahPlaceholder,
-          MPTH2EditVisualizationMethod.therionDefault,
-          MPTH2EditVisualizationMethod.therionUIS,
-          MPTH2EditVisualizationMethod.therionAUT,
-          MPTH2EditVisualizationMethod.therionSBE,
-          MPTH2EditVisualizationMethod.therionSKBB,
-          MPTH2EditVisualizationMethod.therionBCRA,
-          MPTH2EditVisualizationMethod.therionNSS,
-          MPTH2EditVisualizationMethod.therionNZSS,
-          MPTH2EditVisualizationMethod.therionASF,
-        ]);
-      },
-    );
-
-    test(
-      'localizedLabelBuilder resolves a distinct label for every non-'
-      'placeholder MPTH2EditVisualizationMethod value',
-      () {
-        final enumDefinition = MPSettingID.TH2Edit_VisualizationMethod
-            .enumDefinition();
-        final Set<String> seen = <String>{};
-
-        for (final method in MPTH2EditVisualizationMethod.values) {
-          final String label = enumDefinition.localizedLabel(
-            mpLocator.appLocalizations,
-            method,
-          );
-
-          expect(label, isNotEmpty);
-          expect(
-            seen.add(label),
-            isTrue,
-            reason: 'duplicate label for $method: $label',
-          );
-        }
-      },
-    );
-
-    test(
-      'every non-placeholder visualization method falls back to a known '
-      'UIS point symbol before any set-specific implementation exists',
-      () {
-        for (final MPTherionSymbolSet set in MPTherionSymbolSet.values) {
-          final MPTherionPointSymbol? symbol = getTherionPointSymbol(
-            set: set,
-            pointType: THPointType.narrowEnd,
-            subtype: 'undefined',
-          );
-
-          expect(
-            symbol,
-            MPTherionPointSymbol.narrowEndUIS,
-            reason: '$set should fall back to the UIS narrow-end symbol',
-          );
-          expect(getTherionPointDrawMethod(symbol!), isNotNull);
-        }
-      },
-    );
-
-    test(
-      'every non-placeholder visualization method falls back to the UIS '
-      'gradient line decorator before any set-specific implementation '
-      'exists',
-      () {
-        for (final MPTherionSymbolSet set in MPTherionSymbolSet.values) {
-          final definition = getTherionLineDefinition(
-            set: set,
-            lineType: THLineType.gradient,
-          );
-
-          expect(
-            definition?.decorator,
-            isA<MPGradientLineDecorator>(),
-            reason: '$set should fall back to the UIS gradient decorator',
-          );
-        }
-      },
-    );
-
-    test(
-      'every non-placeholder visualization method falls back to the UIS '
-      'water area pattern before any set-specific implementation exists',
-      () {
-        for (final MPTherionSymbolSet set in MPTherionSymbolSet.values) {
-          final definition = getTherionAreaPatternDefinition(
-            set: set,
-            areaType: THAreaType.water,
-          );
-
-          expect(
-            definition,
-            isNotNull,
-            reason: '$set should fall back to the UIS water pattern',
-          );
-        }
-      },
-    );
-
-    test(
-      'selecting each Phase 4 set renders the UIS point symbol/area pattern '
-      'through the visual controller',
-      () async {
-        final TH2FileEditController th2Controller = await loadController(
-          '2025-05-24-point_narrow-end.th2',
+        expect(
+          MPTH2EditVisualizationMethod.values,
+          <MPTH2EditVisualizationMethod>[
+            MPTH2EditVisualizationMethod.mapiahPlaceholder,
+            MPTH2EditVisualizationMethod.therionDefault,
+            MPTH2EditVisualizationMethod.therionUIS,
+            MPTH2EditVisualizationMethod.therionAUT,
+            MPTH2EditVisualizationMethod.therionSBE,
+            MPTH2EditVisualizationMethod.therionSKBB,
+            MPTH2EditVisualizationMethod.therionBCRA,
+            MPTH2EditVisualizationMethod.therionNSS,
+            MPTH2EditVisualizationMethod.therionNZSS,
+            MPTH2EditVisualizationMethod.therionASF,
+          ],
         );
-        final THPoint point = th2Controller.th2File.getPoints().single;
-
-        for (final MPTH2EditVisualizationMethod method
-            in MPTH2EditVisualizationMethod.values) {
-          if (method == MPTH2EditVisualizationMethod.mapiahPlaceholder) {
-            continue;
-          }
-
-          mpLocator.mpSettingsController.setEnum(
-            MPSettingID.TH2Edit_VisualizationMethod,
-            method,
-          );
-
-          final pointPaint = th2Controller.visualController
-              .getUnselectedPointPaint(point: point, isFromActiveScrap: true);
-
-          expect(
-            pointPaint.therionSymbol,
-            MPTherionPointSymbol.narrowEndUIS,
-            reason: '$method should render the UIS narrow-end symbol',
-          );
-
-          final areaPaint = th2Controller.visualController.getDefaultAreaPaint(
-            areaType: THAreaType.water,
-          );
-
-          expect(
-            areaPaint.fillPaint?.shader,
-            isNotNull,
-            reason: '$method should render the UIS water pattern shader',
-          );
-        }
       },
     );
+
+    test('localizedLabelBuilder resolves a distinct label for every non-'
+        'placeholder MPTH2EditVisualizationMethod value', () {
+      final enumDefinition =
+          MPSettingID.TH2Edit_VisualizationMethod.enumDefinition();
+      final Set<String> seen = <String>{};
+
+      for (final method in MPTH2EditVisualizationMethod.values) {
+        final String label = enumDefinition.localizedLabel(
+          mpLocator.appLocalizations,
+          method,
+        );
+
+        expect(label, isNotEmpty);
+        expect(
+          seen.add(label),
+          isTrue,
+          reason: 'duplicate label for $method: $label',
+        );
+      }
+    });
+
+    test('every non-placeholder visualization method falls back to a known '
+        'UIS point symbol before any set-specific implementation exists', () {
+      for (final MPTherionSymbolSet set in MPTherionSymbolSet.values) {
+        final MPTherionPointSymbol? symbol = getTherionPointSymbol(
+          set: set,
+          pointType: THPointType.narrowEnd,
+          subtype: 'undefined',
+        );
+
+        expect(
+          symbol,
+          MPTherionPointSymbol.narrowEndUIS,
+          reason: '$set should fall back to the UIS narrow-end symbol',
+        );
+        expect(getTherionPointDrawMethod(symbol!), isNotNull);
+      }
+    });
+
+    test('every non-placeholder visualization method falls back to the UIS '
+        'gradient line decorator before any set-specific implementation '
+        'exists', () {
+      // BCRA has its own `l_gradient_BCRA`, checked in t3784.
+      for (final MPTherionSymbolSet set in MPTherionSymbolSet.values.where(
+        (MPTherionSymbolSet set) => set != MPTherionSymbolSet.bcra,
+      )) {
+        final definition = getTherionLineDefinition(
+          set: set,
+          lineType: THLineType.gradient,
+        );
+
+        expect(
+          definition?.decorator,
+          isA<MPGradientLineDecorator>(),
+          reason: '$set should fall back to the UIS gradient decorator',
+        );
+      }
+    });
+
+    test('every non-placeholder visualization method falls back to the UIS '
+        'water area pattern before any set-specific implementation exists', () {
+      for (final MPTherionSymbolSet set in MPTherionSymbolSet.values) {
+        final definition = getTherionAreaPatternDefinition(
+          set: set,
+          areaType: THAreaType.water,
+        );
+
+        expect(
+          definition,
+          isNotNull,
+          reason: '$set should fall back to the UIS water pattern',
+        );
+      }
+    });
+
+    test('selecting each Phase 4 set renders the UIS point symbol/area pattern '
+        'through the visual controller', () async {
+      final TH2FileEditController th2Controller = await loadController(
+        '2025-05-24-point_narrow-end.th2',
+      );
+      final THPoint point = th2Controller.th2File.getPoints().single;
+
+      for (final MPTH2EditVisualizationMethod method
+          in MPTH2EditVisualizationMethod.values) {
+        if (method == MPTH2EditVisualizationMethod.mapiahPlaceholder) {
+          continue;
+        }
+
+        mpLocator.mpSettingsController.setEnum(
+          MPSettingID.TH2Edit_VisualizationMethod,
+          method,
+        );
+
+        final pointPaint = th2Controller.visualController
+            .getUnselectedPointPaint(point: point, isFromActiveScrap: true);
+
+        expect(
+          pointPaint.therionSymbol,
+          MPTherionPointSymbol.narrowEndUIS,
+          reason: '$method should render the UIS narrow-end symbol',
+        );
+
+        final areaPaint = th2Controller.visualController.getDefaultAreaPaint(
+          areaType: THAreaType.water,
+        );
+
+        expect(
+          areaPaint.fillPaint?.shader,
+          isNotNull,
+          reason: '$method should render the UIS water pattern shader',
+        );
+      }
+    });
 
     test(
       'the pattern cache keys tiles by symbol set as well as area type',

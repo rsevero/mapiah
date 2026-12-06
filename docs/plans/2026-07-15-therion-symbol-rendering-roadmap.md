@@ -32,7 +32,7 @@
 | 2 — Medium UIS symbols | Done |
 | 2.5 — Text/label points | Done, except `station-name` (no text option in Mapiah's data model) |
 | 3 — Complex UIS symbols | Done, plus the UIS point types this inventory missed (`curtains`, `helictites`, the `disc-*` family, `*-with-curtains`, `stalactite-stalagmite`, `stalactites-stalagmites`, `debris`) |
-| 4 — Additional symbol sets | In progress: registries (4A), SKBB (4B) and AUT (4C) done; SBE (4D) done; ASF (4E) done; BCRA, NSS, NZSS (4E) not started. See [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md) |
+| 4 — Additional symbol sets | In progress: registries (4A), SKBB (4B) and AUT (4C) done; SBE (4D) done; ASF and BCRA (4E) done; NSS, NZSS (4E) not started. See [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md) |
 | 5 — Symbol set selection | Partly done: `thTrans.mp` default dispatch and the `therionDefault` method are in (see [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)); the setting lists only the implemented sets; the help pages describe only Therion (default), Therion UIS and Mapiah placeholder, not SKBB or AUT |
 
 [The coverage table](2026-07-28-therion-symbol-type-coverage.md) lists, type by
@@ -468,7 +468,7 @@ These containers are drawn with `canvas.drawPath()` before the text.
 
 ### Phase 4 — Additional Symbol Sets (in progress)
 
-Planned in detail in [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md). SKBB, AUT, SBE and ASF are done; BCRA, NSS and NZSS are not started; SM is out of scope, since it defines only map furniture.
+Planned in detail in [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md). SKBB, AUT, SBE, ASF and BCRA are done; NSS and NZSS are not started; SM is out of scope, since it defines only map furniture.
 
 Implement the remaining 8 symbol sets, prioritized by community usage:
 

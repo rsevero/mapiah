@@ -5,7 +5,8 @@
 **Date:** 2026-08-24
 **Status:** In progress (2026-12-05). Phase 4A (registries), 4B (SKBB) and 4C
 (AUT) and 4D (SBE) are implemented;
-4E (BCRA, NSS, NZSS, ASF) is not started.
+4E (BCRA, NSS, NZSS, ASF) is in progress: ASF and BCRA are done, NSS and NZSS
+are not started.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
 not the plain UIS fallback some sections below still describe.
@@ -703,7 +704,7 @@ curtains, end up outside the area; Mapiah's stay inside.
 **Deliverable:** SBE symbols render under `therionSBE`; any deferred
 picture-based symbols are listed explicitly in the PR/CHANGELOG as fallback.
 
-### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (ASF done)
+### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (ASF and BCRA done)
 
 **ASF: done.** Its 8 point macros, all in `thPoint.mp`, are ported in
 `lib/src/painters/therion_asf/mp_therion_point_symbols_asf.dart`, and
@@ -723,6 +724,18 @@ its own commit where practical.
 
 - Points: gradient.
 - Lines: gradient, slope.
+
+**Done.** BCRA is `thTrans.mp`'s default for none of its macros, so they are
+drawn only under `therionBCRA`, which the settings now offer; every other type
+falls back as for the other sets. `p_gradient_BCRA` is ported in
+`lib/src/painters/therion_bcra/mp_therion_point_symbols_bcra.dart`,
+`l_gradient_BCRA` in `MPGradientBCRALineDecorator` (one filled arrow per
+segment, along its chord) and `l_slope_BCRA` in `MPSlopeBCRALineDecorator`.
+`l_slope_BCRA` places its marks exactly as `l_slope_SKBB` does, so that
+placement moved out of `MPLineSlopeSKBBLineDecorator` into the shared
+`MPTherionSlopeWalker`; a new SKBB slope golden, recorded before the move,
+shows SKBB's ticks are unchanged. `t3784` checks the dispatch, the fallback,
+the arrow and triangle geometry and a golden image of the three symbols.
 
 #### NSS
 
@@ -861,7 +874,8 @@ Status on 2026-12-05:
 - [x] AUT point/line/area symbols render and fall back correctly.
 - [ ] SBE point/line/area symbols render and fall back correctly; deferred
       picture symbols are documented. Points done, with a golden.
-- [ ] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly.
+- [ ] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly. ASF
+      and BCRA done.
 - [x] `therionSM` remains commented out and has no registry or UI wiring.
 - [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.
 - [ ] New goldens exist for each implemented set: SKBB and AUT have dispatch

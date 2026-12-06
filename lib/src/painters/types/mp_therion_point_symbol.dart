@@ -141,4 +141,7 @@ enum MPTherionPointSymbol {
   stationNaturalASF,
   stationTemporaryASF,
   vegetableDebrisASF,
+
+  // BCRA (Phase 4E)
+  gradientBCRA,
 }

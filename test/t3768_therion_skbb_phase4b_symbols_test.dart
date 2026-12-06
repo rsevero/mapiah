@@ -46,6 +46,7 @@ import 'package:mapiah/src/painters/therion_uis/mp_water_flow_permanent_line_dec
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 
+import 'auxiliary/mp_symbol_golden_harness.dart';
 import 'th_test_aux.dart';
 
 void main() {
@@ -603,6 +604,64 @@ void main() {
         );
         recorder.endRecording().dispose();
       }
+    });
+
+    testWidgets('renders the SKBB slope', (WidgetTester tester) async {
+      const double cellSize = 240;
+      final List<THLinePainterLineSegment> lineSegments = [
+        THLinePainterStraightLineSegment(x: -100, y: -30, lSize: 30),
+        THLinePainterStraightLineSegment(x: -30, y: -30),
+        THLinePainterStraightLineSegment(x: 30, y: 20, orientation: 45),
+        THLinePainterStraightLineSegment(x: 100, y: 20, lSize: 15),
+      ];
+      final Path path = Path()
+        ..moveTo(-100, -30)
+        ..lineTo(-30, -30)
+        ..lineTo(30, 20)
+        ..lineTo(100, 20);
+      final List<MPSymbolGoldenEntry> entries = [
+        for (final bool showBorder in [false, true])
+          MPSymbolGoldenEntry(
+            draw: (Canvas canvas, Offset center) {
+              canvas
+                ..save()
+                ..translate(center.dx, center.dy)
+                // Line paths use Therion's Y-up coordinates.
+                ..scale(1, -1);
+              const MPLineSlopeSKBBLineDecorator().decorate(
+                canvas: canvas,
+                path: path,
+                color: Paint()..color = const Color(0xFF000000),
+                symbolUnit: const MPSymbolUnit.preview(
+                  canvasValue: 24,
+                  oneMeterInLocalUnits: 1,
+                ),
+                isReversed: false,
+                lineSegments: lineSegments,
+                showBorder: showBorder,
+              );
+              canvas.restore();
+            },
+          ),
+      ];
+
+      await tester.binding.setSurfaceSize(
+        Size(cellSize * entries.length, cellSize),
+      );
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: MPSymbolGoldenHarness(entries: entries, cellSize: cellSize),
+          ),
+        ),
+      );
+
+      await expectLater(
+        find.byType(MPSymbolGoldenHarness),
+        matchesGoldenFile('goldens/therion_skbb_phase4b_slope.png'),
+      );
     });
 
     test('every SKBB area pattern tile resolves and builds without '

@@ -7,6 +7,8 @@ import 'package:mapiah/src/elements/types/th_point_type.dart';
 import 'package:mapiah/src/painters/therion_asf/mp_therion_asf_point_map.dart';
 import 'package:mapiah/src/painters/therion_asf/mp_therion_point_symbols_asf.dart';
 import 'package:mapiah/src/painters/therion_aut/mp_therion_aut_point_map.dart';
+import 'package:mapiah/src/painters/therion_bcra/mp_therion_bcra_point_map.dart';
+import 'package:mapiah/src/painters/therion_bcra/mp_therion_point_symbols_bcra.dart';
 import 'package:mapiah/src/painters/therion_aut/mp_therion_point_symbols_aut.dart';
 import 'package:mapiah/src/painters/therion_common/mp_therion_default_symbol_set.dart';
 import 'package:mapiah/src/painters/therion_sbe/mp_therion_point_symbols_sbe.dart';
@@ -34,6 +36,7 @@ _setSpecificPointSymbolLookups =
       MPTherionSymbolSet.skbb: getTherionSKBBPointSymbol,
       MPTherionSymbolSet.aut: getTherionAUTPointSymbol,
       MPTherionSymbolSet.sbe: getTherionSBEPointSymbol,
+      MPTherionSymbolSet.bcra: getTherionBCRAPointSymbol,
       MPTherionSymbolSet.asf: getTherionASFPointSymbol,
     };
 
@@ -105,6 +108,7 @@ _setSpecificDrawMethods =
       ...MPTherionPointSymbolsSKBB.drawMethods,
       ...MPTherionPointSymbolsAUT.drawMethods,
       ...MPTherionPointSymbolsSBE.drawMethods,
+      ...MPTherionPointSymbolsBCRA.drawMethods,
       ...MPTherionPointSymbolsASF.drawMethods,
     };
 

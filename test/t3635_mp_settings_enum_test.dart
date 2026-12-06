@@ -9,6 +9,7 @@ import 'package:mapiah/src/controllers/types/mp_th2_edit_visualization_method.da
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_pt.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'th_test_aux.dart';
 
 void main() {
@@ -194,36 +195,33 @@ void main() {
       );
     });
 
-    test(
-      'only enables visualization methods with set-specific rendering '
-      'implemented',
-      () {
-        final MPSettingEnumDefinition enumDefinition =
-            MPSettingID.TH2Edit_VisualizationMethod.enumDefinition();
+    test('only enables visualization methods with set-specific rendering '
+        'implemented', () {
+      final MPSettingEnumDefinition enumDefinition =
+          MPSettingID.TH2Edit_VisualizationMethod.enumDefinition();
 
-        for (final MPTH2EditVisualizationMethod value
-            in MPTH2EditVisualizationMethod.values) {
-          final bool expectedEnabled = switch (value) {
-            MPTH2EditVisualizationMethod.mapiahPlaceholder ||
-            MPTH2EditVisualizationMethod.therionDefault ||
-            MPTH2EditVisualizationMethod.therionUIS ||
-            MPTH2EditVisualizationMethod.therionSKBB ||
-            MPTH2EditVisualizationMethod.therionAUT => true,
-            MPTH2EditVisualizationMethod.therionSBE ||
-            MPTH2EditVisualizationMethod.therionBCRA ||
-            MPTH2EditVisualizationMethod.therionNSS ||
-            MPTH2EditVisualizationMethod.therionNZSS ||
-            MPTH2EditVisualizationMethod.therionASF => false,
-          };
+      for (final MPTH2EditVisualizationMethod value
+          in MPTH2EditVisualizationMethod.values) {
+        final bool expectedEnabled = switch (value) {
+          MPTH2EditVisualizationMethod.mapiahPlaceholder ||
+          MPTH2EditVisualizationMethod.therionDefault ||
+          MPTH2EditVisualizationMethod.therionUIS ||
+          MPTH2EditVisualizationMethod.therionSKBB ||
+          MPTH2EditVisualizationMethod.therionAUT ||
+          MPTH2EditVisualizationMethod.therionBCRA => true,
+          MPTH2EditVisualizationMethod.therionSBE ||
+          MPTH2EditVisualizationMethod.therionNSS ||
+          MPTH2EditVisualizationMethod.therionNZSS ||
+          MPTH2EditVisualizationMethod.therionASF => false,
+        };
 
-          expect(
-            enumDefinition.isEnabled(value),
-            expectedEnabled,
-            reason: value.name,
-          );
-        }
-      },
-    );
+        expect(
+          enumDefinition.isEnabled(value),
+          expectedEnabled,
+          reason: value.name,
+        );
+      }
+    });
 
     test('other enumeration settings stay enabled by default', () {
       final MPSettingEnumDefinition enumDefinition =

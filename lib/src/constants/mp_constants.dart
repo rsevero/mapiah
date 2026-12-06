@@ -327,6 +327,18 @@ const double mpTherionPenB = 0.07;
 const double mpTherionPenC = 0.05;
 const double mpTherionPenD = 0.035;
 const double mpTherionPenX = 0.12;
+
+/// `l_slope_SKBB`'s alternate ticks are this fraction of the full length.
+const double mpTherionSlopeShortTick = 0.333;
+
+/// `l_slope_BCRA`'s triangles are `mojkrok / 2.5` wide to each side.
+const double mpTherionSlopeBCRABaseDivisor = 2.5;
+
+/// `l_gradient_BCRA`'s arrows start and end `u / 3` inside their segment.
+const double mpTherionGradientBCRAInsetUnits = 1 / 3;
+
+/// `l_gradient_BCRA`'s arrows are `.25u` wide to each side at their base.
+const double mpTherionGradientBCRAHalfWidthUnits = 0.25;
 const double mpTherionAreaPatternTileUnitPixels = 100.0;
 const double mpTherionUISWaterCellUnits = 0.4;
 const double mpTherionUISWaterPenUnits = 0.025;

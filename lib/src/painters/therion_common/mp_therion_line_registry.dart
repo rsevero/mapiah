@@ -3,6 +3,7 @@
 
 import 'package:mapiah/src/elements/types/th_line_type.dart';
 import 'package:mapiah/src/painters/therion_aut/mp_therion_aut_line_map.dart';
+import 'package:mapiah/src/painters/therion_bcra/mp_therion_bcra_line_map.dart';
 import 'package:mapiah/src/painters/therion_common/mp_therion_default_symbol_set.dart';
 import 'package:mapiah/src/painters/therion_common/mp_therion_line_definition.dart';
 import 'package:mapiah/src/painters/therion_sbe/mp_therion_sbe_line_map.dart';
@@ -24,6 +25,7 @@ const Map<MPTherionSymbolSet, MPTherionSetLineLookup> _setSpecificLineLookups =
       MPTherionSymbolSet.skbb: getTherionSKBBLineDefinition,
       MPTherionSymbolSet.aut: getTherionAUTLineDefinition,
       MPTherionSymbolSet.sbe: getTherionSBELineDefinition,
+      MPTherionSymbolSet.bcra: getTherionBCRALineDefinition,
     };
 
 /// Resolves the line decorator/color for [lineType]/[subtype] under

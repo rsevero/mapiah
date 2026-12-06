@@ -434,4 +434,9 @@ final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
   MPTherionPointSymbol.vegetableDebrisASF: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
   ),
+
+  // BCRA (Phase 4E): `p_gradient_BCRA` fills in Therion's black.
+  MPTherionPointSymbol.gradientBCRA: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
 };
