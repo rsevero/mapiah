@@ -178,6 +178,19 @@ Full rules in coding-guidelines.md. Critical rules:
 
 **Doc-only changes** skip `flutter analyze` and `flutter test`, since neither reads them. A change is doc-only when every changed file is a Markdown file outside `assets/`: `AGENTS.md`, `CHANGELOG.md`, `coding-guidelines.md`, `docs/**`, and so on. The help pages and keyboard shortcut pages in `assets/help/` are not doc-only: the app bundles them and tests check their contents, so changes to them still run both.
 
+### Changelog
+
+Every release in `CHANGELOG.md`, from 1.1.0 on, splits its entries into these 3 sections, in this order:
+* `New features`: new things and visible behavior changes and improvements for users, such as new tools, commands, settings, symbols or supported Therion syntax.
+* `Fixes`: bug, crash, translation and wrong-behavior fixes. An entry here doesn't start with "Fixed:", since the section already says so.
+* `Infrastructure maintenance`: what users don't see: build, packaging, CI, scripts, tests, dependency upgrades, and documentation for developers and AI agents (`AGENTS.md`, `docs/`, plans).
+
+Put each new entry in its section while the release is still unreleased. Leave out a section with no entries.
+
+At release time, a 4th section, `Highlights`, is created at the top of the release, above the other 3, with the most important changes of the release in short (step 2 of the release steps in `packaging/README.md`). An unreleased version doesn't have it.
+
+Don't change the sections of releases before 1.1.0: they keep their old layout, such as their `Changes` section.
+
 ### Versioning
 
 Release tags are `vX.Y.Z` (`MAJOR.MINOR.PATCH`), the same number as `version:` in `pubspec.yaml` and the `CHANGELOG.md` heading. Mapiah follows semantic versioning, where "compatibility" means what users and their files rely on:
