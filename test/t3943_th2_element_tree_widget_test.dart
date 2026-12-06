@@ -59,11 +59,8 @@ void main() {
   Finder chevronOf(TH2FileNode node) =>
       find.byKey(ValueKey('THProjectTreeNodeChevron|${node.id}'));
 
-  Finder statusRow(String path, TH2FileStatusTreeRowKind kind) => find.byKey(
-    ValueKey(
-      'TH2FileStatusTreeRow|th2status:$path:${kind.name}',
-    ),
-  );
+  Finder statusRow(String path, TH2FileStatusTreeRowKind kind) =>
+      find.byKey(ValueKey('TH2FileStatusTreeRow|th2status:$path:${kind.name}'));
 
   String rowIdOf(String path, String thID) => th2ElementTreeRowId(
     th2FilePath: path,
@@ -196,7 +193,9 @@ void main() {
       expect(elementRow(path, 'p2'), findsNothing);
       expect(
         find.byKey(
-          ValueKey('THProjectTreeNodeBrokenBadge|${th2NodeOf(project, 'a.th2').id}'),
+          ValueKey(
+            'THProjectTreeNodeBrokenBadge|${th2NodeOf(project, 'a.th2').id}',
+          ),
         ),
         findsNothing,
       );
@@ -515,10 +514,14 @@ void main() {
           controller.textEditController!.diagnostics;
 
       expect(diagnostics, hasLength(1));
-      expect(diagnostics.single.severity, THTextEditorDiagnosticSeverity.warning);
       expect(
-        controller.textEditController!.content
-            .split('\n')[diagnostics.single.line!],
+        diagnostics.single.severity,
+        THTextEditorDiagnosticSeverity.warning,
+      );
+      expect(
+        controller.textEditController!.content.split(
+          '\n',
+        )[diagnostics.single.line!],
         contains('station#x'),
       );
     });
@@ -615,10 +618,7 @@ void main() {
       await tester.tap(reload);
       await tester.pump();
 
-      final TH2FileEditController? reloaded = await settleTH2Load(
-        tester,
-        path,
-      );
+      final TH2FileEditController? reloaded = await settleTH2Load(tester, path);
 
       expect(reloaded, isNot(same(broken)));
       expect(broken.isDisposed, isTrue);
@@ -675,10 +675,7 @@ void main() {
       await tester.tap(reload);
       await tester.pump();
 
-      final TH2FileEditController? reloaded = await settleTH2Load(
-        tester,
-        path,
-      );
+      final TH2FileEditController? reloaded = await settleTH2Load(tester, path);
 
       expect(controller.isDisposed, isTrue);
       expect(reloaded!.isBroken, isTrue);
@@ -729,14 +726,16 @@ void main() {
 
       await tester.tap(
         find.byKey(ValueKey('THProjectTreeNodeWidget|${aNode.id}')),
-        buttons: kSecondaryButton);
+        buttons: kSecondaryButton,
+      );
       await tester.pump();
       await tester.pump();
       expect(find.byType(MenuItemButton), findsWidgets);
 
       await tester.tap(
         find.byKey(ValueKey('THProjectTreeNodeWidget|${aNode.parent!.id}')),
-        buttons: kSecondaryButton);
+        buttons: kSecondaryButton,
+      );
       await tester.pump();
       await tester.pump();
       expect(find.byType(MenuItemButton), findsNothing);
@@ -745,8 +744,10 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byType(MenuItemButton), findsWidgets);
-      expect(controllerOf(path)!.selectionController.mpSelectedElementsLogical,
-          isNotEmpty);
+      expect(
+        controllerOf(path)!.selectionController.mpSelectedElementsLogical,
+        isNotEmpty,
+      );
       expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
     });
 
@@ -856,7 +857,8 @@ void main() {
       await tester.pump();
       await settleTH2Tree(
         tester,
-        until: () => controllerOf(path)?.loadError != null &&
+        until: () =>
+            controllerOf(path)?.loadError != null &&
             !identical(controllerOf(path), failed),
       );
 
@@ -984,7 +986,8 @@ void main() {
       await sidebarReload(tester, project);
       await settleTH2Tree(
         tester,
-        until: () => find.textContaining('Line 4:').evaluate().isNotEmpty &&
+        until: () =>
+            find.textContaining('Line 4:').evaluate().isNotEmpty &&
             find.textContaining('Line 2:').evaluate().isEmpty,
       );
 
@@ -1114,8 +1117,9 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('Ctrl toggles and Shift extends element rows',
-        (WidgetTester tester) async {
+    testWidgets('Ctrl toggles and Shift extends element rows', (
+      WidgetTester tester,
+    ) async {
       final TH2TreeTestProject project = await openAndExpandA(tester);
       final String path = project.pathOf('a.th2');
       final TH2FileEditController controller = controllerOf(path)!;
@@ -1128,20 +1132,26 @@ void main() {
       await tester.tap(elementRow(path, 'p3'));
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pump();
-      expect(controller.selectionController.mpSelectedElementsLogical.keys,
-        containsAll(<int>[p1, p3]));
+      expect(
+        controller.selectionController.mpSelectedElementsLogical.keys,
+        containsAll(<int>[p1, p3]),
+      );
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
       await tester.tap(elementRow(path, 'l1'));
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.pump();
-      expect(controller.selectionController.mpSelectedElementsLogical.keys,
-        containsAll(<int>[p1, l1, p3]));
+      expect(
+        controller.selectionController.mpSelectedElementsLogical.keys,
+        containsAll(<int>[p1, l1, p3]),
+      );
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.tap(elementRow(path, 'p1'));
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pump();
-      expect(controller.selectionController.mpSelectedElementsLogical.keys,
-        isNot(contains(p1)));
+      expect(
+        controller.selectionController.mpSelectedElementsLogical.keys,
+        isNot(contains(p1)),
+      );
     });
 
     testWidgets('a tab-less tap selects without opening a tab', (
@@ -1315,7 +1325,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
-      expect(reloaded.selectionController.mpSelectedElementsLogical, isNotEmpty);
+      expect(
+        reloaded.selectionController.mpSelectedElementsLogical,
+        isNotEmpty,
+      );
     });
 
     testWidgets('a tab-less controller in add-point mode switches to select', (
@@ -1380,7 +1393,7 @@ void main() {
       expect(rowColor(tester, path, 's2'), isNot(Colors.transparent));
     });
 
-    testWidgets('a collapsed scrap shows a contains-selection dot', (
+    testWidgets('a collapsed scrap shows a contains-selection mark', (
       WidgetTester tester,
     ) async {
       final TH2TreeTestProject project = await openAndExpandA(tester);
@@ -1388,7 +1401,7 @@ void main() {
       final TH2FileEditController controller = controllerOf(path)!;
       final String s1RowId = rowIdOf(path, 's1');
       final Finder dot = find.byKey(
-        ValueKey('TH2ElementTreeScrapContainsSelectionDot|$s1RowId'),
+        ValueKey('TH2ElementTreeScrapContainsSelectionMark|$s1RowId'),
       );
 
       await tester.tap(
@@ -1407,6 +1420,24 @@ void main() {
       expect(dot, findsOneWidget);
       expect(ui().isTH2ScrapCollapsed(s1RowId), isTrue);
 
+      // The mark must not look like the round red problem dot.
+      expect(
+        find.descendant(of: dot, matching: find.byIcon(Icons.select_all)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: dot,
+          matching: find.byWidgetPredicate(
+            (Widget w) =>
+                w is Container &&
+                w.decoration is BoxDecoration &&
+                (w.decoration! as BoxDecoration).shape == BoxShape.circle,
+          ),
+        ),
+        findsNothing,
+      );
+
       controller.selectionController.setSelectedElements(<THElement>[
         controller.th2File.elementByTHID('p2'),
       ]);
@@ -1424,7 +1455,9 @@ void main() {
       final int activeScrap = controller.activeScrapID;
 
       expect(
-        find.byKey(ValueKey('TH2ElementTreeScrapChevron|${rowIdOf(path, 'p1')}')),
+        find.byKey(
+          ValueKey('TH2ElementTreeScrapChevron|${rowIdOf(path, 'p1')}'),
+        ),
         findsNothing,
       );
 
@@ -1651,7 +1684,10 @@ void main() {
 
         expect(preview, findsOneWidget);
         expect(
-          find.descendant(of: elementRow(path, thID), matching: find.byType(Image)),
+          find.descendant(
+            of: elementRow(path, thID),
+            matching: find.byType(Image),
+          ),
           findsNothing,
         );
         // Same slot width as the scrap icon, so labels stay aligned.
@@ -1698,7 +1734,9 @@ void main() {
       expect(
         tester
             .widget<Tooltip>(
-              find.byKey(const ValueKey('THProjectTreeHeaderDrawingOrderTooltip')),
+              find.byKey(
+                const ValueKey('THProjectTreeHeaderDrawingOrderTooltip'),
+              ),
             )
             .message,
         startsWith('As linhas seguem a ordem do arquivo'),

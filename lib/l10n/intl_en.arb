@@ -2719,7 +2719,7 @@
   },
   "th2ElementTreeScrapContainsSelection": "Contains selected elements",
   "@th2ElementTreeScrapContainsSelection": {
-    "description": "Tooltip and semantics label of the dot on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionDot",
+    "description": "Tooltip and semantics label of the mark on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionMark",
     "type": "text"
   },
   "th2ElementTreeScrapOptions": "Options…",

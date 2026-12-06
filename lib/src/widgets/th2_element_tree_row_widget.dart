@@ -77,17 +77,23 @@ final TH2ElementTreeTapTracker th2ElementTreeTapTracker =
     TH2ElementTreeTapTracker();
 
 /// Runs a tree overlay action when its canvas has been laid out.
-void whenTreeCanvasReady(TH2FileEditController controller,
-    void Function(BuildContext canvasContext) action,
-    {int remainingFrames = mpTreeCanvasOverlayMaxWaitFrames}) {
-  final BuildContext? canvasContext =
-      controller.getTH2FileWidgetGlobalKey().currentContext;
+void whenTreeCanvasReady(
+  TH2FileEditController controller,
+  void Function(BuildContext canvasContext) action, {
+  int remainingFrames = mpTreeCanvasOverlayMaxWaitFrames,
+}) {
+  final BuildContext? canvasContext = controller
+      .getTH2FileWidgetGlobalKey()
+      .currentContext;
   if (canvasContext != null) {
     action(canvasContext);
   } else if (remainingFrames > 0) {
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      whenTreeCanvasReady(controller, action,
-          remainingFrames: remainingFrames - 1);
+      whenTreeCanvasReady(
+        controller,
+        action,
+        remainingFrames: remainingFrames - 1,
+      );
     });
   }
 }
@@ -98,16 +104,21 @@ class TH2ElementTreeRowWidget extends StatelessWidget {
   final THProjectTreeVisibleRow row;
   final TH2ElementTreeDragController? dragController;
 
-  const TH2ElementTreeRowWidget({super.key, required this.row,
-    this.dragController});
+  const TH2ElementTreeRowWidget({
+    super.key,
+    required this.row,
+    this.dragController,
+  });
 
   @override
   Widget build(BuildContext context) {
     final THProjectTreeVisibleRow currentRow = row;
 
     return switch (currentRow) {
-      TH2ElementTreeRow elementRow => _TH2ElementRow(row: elementRow,
-        dragController: dragController),
+      TH2ElementTreeRow elementRow => _TH2ElementRow(
+        row: elementRow,
+        dragController: dragController,
+      ),
       TH2FileStatusTreeRow statusRow => _TH2FileStatusRow(row: statusRow),
       THProjectTreeNodeRow _ => throw ArgumentError(
         'TH2ElementTreeRowWidget does not render project node rows.',
@@ -156,11 +167,13 @@ class _TH2ElementRow extends StatelessWidget {
           _buildExpandControl(colorScheme),
           ExcludeSemantics(child: _buildIcon()),
           const SizedBox(width: 4),
-          Expanded(child: row.isScrap
-              ? Observer(builder: (_) => _buildLabel(colorScheme))
-              : _buildLabel(colorScheme)),
+          Expanded(
+            child: row.isScrap
+                ? Observer(builder: (_) => _buildLabel(colorScheme))
+                : _buildLabel(colorScheme),
+          ),
           if (row.isScrap && !row.isExpanded)
-            _buildContainsSelectionDot(context),
+            _buildContainsSelectionMark(context),
           if (row.isScrap) _buildScrapVisibilityButton(context),
           const SizedBox(width: 4),
         ],
@@ -196,11 +209,14 @@ class _TH2ElementRow extends StatelessWidget {
         );
         if (dragController == null) return menu;
         final Widget target = TH2ElementTreeDropTarget(
-          controller: dragController!, rowId: row.rowId,
+          controller: dragController!,
+          rowId: row.rowId,
           th2FilePath: row.th2FilePath,
           targetMPID: row.elementMPID,
           collapsedScrap: row.isScrap && !row.isExpanded,
-          expanded: row.isExpanded, child: menu);
+          expanded: row.isExpanded,
+          child: menu,
+        );
         if (mpLocator.thProjectTreeUIController.filterText.isNotEmpty) {
           return target;
         }
@@ -213,61 +229,87 @@ class _TH2ElementRow extends StatelessWidget {
             dragPointerId = event.pointer;
           },
           child: Draggable<TH2ElementTreeDragPayload>(
-          data: payload,
-          dragAnchorStrategy: pointerDragAnchorStrategy,
-          onDragStarted: () => dragController!.start(payload,
-            pointerId: dragPointerId),
-          onDragEnd: (_) => dragController!.end(),
-          onDraggableCanceled: (_, _) => dragController!.end(),
-          onDragCompleted: () => dragController!.end(),
-          feedback: Opacity(opacity: mpDragFeedbackOpacity,
-            child: Material(color: colorScheme.surface,
-              child: Padding(padding: const EdgeInsets.all(8),
-                child: AnimatedBuilder(animation: dragController!,
-                  builder: (BuildContext context, Widget? child) {
-                    final MPHierarchyMoveCheck? check =
-                        dragController!.hoverCheck;
-                    final String? reason = check != null && !check.ok
-                        ? TH2ElementTreeAux.moveRejectionMessage(check,
-                            payload.controller.th2File,
-                            AppLocalizations.of(context)) : null;
-                    return Column(mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(row.label.plainText),
-                        if (payload.elementMPIDs.length > 1)
-                          Text(AppLocalizations.of(context)
-                            .th2ElementTreeDragCount(payload.elementMPIDs.length)),
-                        if (reason != null) Text(reason),
-                      ]);
-                  })))),
-          childWhenDragging: Opacity(opacity: mpDragFeedbackOpacity,
-            child: target),
-          child: target));
-
+            data: payload,
+            dragAnchorStrategy: pointerDragAnchorStrategy,
+            onDragStarted: () =>
+                dragController!.start(payload, pointerId: dragPointerId),
+            onDragEnd: (_) => dragController!.end(),
+            onDraggableCanceled: (_, _) => dragController!.end(),
+            onDragCompleted: () => dragController!.end(),
+            feedback: Opacity(
+              opacity: mpDragFeedbackOpacity,
+              child: Material(
+                color: colorScheme.surface,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: AnimatedBuilder(
+                    animation: dragController!,
+                    builder: (BuildContext context, Widget? child) {
+                      final MPHierarchyMoveCheck? check =
+                          dragController!.hoverCheck;
+                      final String? reason = check != null && !check.ok
+                          ? TH2ElementTreeAux.moveRejectionMessage(
+                              check,
+                              payload.controller.th2File,
+                              AppLocalizations.of(context),
+                            )
+                          : null;
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(row.label.plainText),
+                          if (payload.elementMPIDs.length > 1)
+                            Text(
+                              AppLocalizations.of(context)
+                                  .th2ElementTreeDragCount(
+                                    payload.elementMPIDs.length,
+                                  ),
+                            ),
+                          if (reason != null) Text(reason),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+            childWhenDragging: Opacity(
+              opacity: mpDragFeedbackOpacity,
+              child: target,
+            ),
+            child: target,
+          ),
+        );
       },
     );
   }
 
   TH2ElementTreeDragPayload? _dragPayload() {
     final TH2FileEditController? controller = _validControllerFor(
-      row.th2FilePath);
-    if (controller == null || _isInTextMode(controller) ||
+      row.th2FilePath,
+    );
+    if (controller == null ||
+        _isInTextMode(controller) ||
         controller.th2File.tryElementByMPID(row.elementMPID) == null) {
       return null;
     }
     final List<int> ids;
     if (row.isScrap) {
-      final List<int> selected = controller.selectionController
-          .selectedScrapMPIDsInFileOrder;
-      ids = selected.contains(row.elementMPID) ? selected
+      final List<int> selected =
+          controller.selectionController.selectedScrapMPIDsInFileOrder;
+      ids = selected.contains(row.elementMPID)
+          ? selected
           : <int>[row.elementMPID];
     } else {
       final THElement element = controller.th2File.elementByMPID(
-        row.elementMPID);
-      final THScrap scrap = controller.th2File.scrapByMPID(
-        element.parentMPID);
-      final Set<int> selected = controller.selectionController
-          .mpSelectedElementsLogical.keys.toSet();
+        row.elementMPID,
+      );
+      final THScrap scrap = controller.th2File.scrapByMPID(element.parentMPID);
+      final Set<int> selected = controller
+          .selectionController
+          .mpSelectedElementsLogical
+          .keys
+          .toSet();
       ids = selected.contains(row.elementMPID)
           ? <int>[
               ...controller.th2File.childrenMPIDs.where(selected.contains),
@@ -275,8 +317,12 @@ class _TH2ElementRow extends StatelessWidget {
             ]
           : <int>[row.elementMPID];
     }
-    return TH2ElementTreeDragPayload(th2FilePath: row.th2FilePath,
-      controller: controller, elementMPIDs: ids, isScrap: row.isScrap);
+    return TH2ElementTreeDragPayload(
+      th2FilePath: row.th2FilePath,
+      controller: controller,
+      elementMPIDs: ids,
+      isScrap: row.isScrap,
+    );
   }
 
   /// Selected element rows and the active scrap row are highlighted.
@@ -291,12 +337,14 @@ class _TH2ElementRow extends StatelessWidget {
 
     if (row.isScrap) {
       final Set<int> scraps = controller.selectionController.selectedScrapMPIDs;
-      return scraps.isEmpty ? controller.activeScrapID == row.elementMPID
+      return scraps.isEmpty
+          ? controller.activeScrapID == row.elementMPID
           : scraps.contains(row.elementMPID);
     }
 
-    return controller.selectionController.mpSelectedElementsLogical
-        .containsKey(row.elementMPID);
+    return controller.selectionController.mpSelectedElementsLogical.containsKey(
+      row.elementMPID,
+    );
   }
 
   Widget _buildExpandControl(ColorScheme colorScheme) {
@@ -372,13 +420,20 @@ class _TH2ElementRow extends StatelessWidget {
         ],
       ),
       style: TextStyle(
-        color: row.isScrap &&
-            _validControllerFor(row.th2FilePath)?.hideElementController
-                .isScrapVisible(row.elementMPID) == false
-            ? colorScheme.onSurfaceVariant : null,
-        fontWeight: row.isScrap &&
-            _validControllerFor(row.th2FilePath)?.activeScrapID ==
-                row.elementMPID ? FontWeight.bold : null),
+        color:
+            row.isScrap &&
+                _validControllerFor(row.th2FilePath)?.hideElementController
+                        .isScrapVisible(row.elementMPID) ==
+                    false
+            ? colorScheme.onSurfaceVariant
+            : null,
+        fontWeight:
+            row.isScrap &&
+                _validControllerFor(row.th2FilePath)?.activeScrapID ==
+                    row.elementMPID
+            ? FontWeight.bold
+            : null,
+      ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       semanticsLabel: row.label.plainText,
@@ -401,40 +456,50 @@ class _TH2ElementRow extends StatelessWidget {
 
   Widget _buildScrapVisibilityButton(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Observer(builder: (_) {
-      final TH2FileEditController? controller =
-          _validControllerFor(row.th2FilePath);
-      if (controller == null || controller.th2File.scrapMPIDs.length <= 1) {
-        return const SizedBox.shrink();
-      }
-      final bool visible = controller.hideElementController
-          .isScrapVisible(row.elementMPID);
-      // The active scrap is always visible.
-      final bool isActiveAndVisible =
-          visible && (controller.activeScrapID == row.elementMPID);
-      final bool canToggle = !isActiveAndVisible;
-      return IconButton(
-        key: ValueKey('TH2ElementTreeVisibility|${row.rowId}'),
-        iconSize: mpSmallIconSize,
-        constraints: const BoxConstraints.tightFor(
-          width: mpProjectTreeRowHeight, height: mpProjectTreeRowHeight),
-        padding: EdgeInsets.zero,
-        tooltip: isActiveAndVisible
-            ? l10n.th2ActiveScrapCantBeHiddenTooltip
-            : l10n.th2FileEditPageToggleScrapVisibilityTooltip,
-        icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
-        onPressed: canToggle ? () => controller.hideElementController
-            .toggleScrapVisibility(row.elementMPID) : null,
-      );
-    });
+    return Observer(
+      builder: (_) {
+        final TH2FileEditController? controller = _validControllerFor(
+          row.th2FilePath,
+        );
+        if (controller == null || controller.th2File.scrapMPIDs.length <= 1) {
+          return const SizedBox.shrink();
+        }
+        final bool visible = controller.hideElementController.isScrapVisible(
+          row.elementMPID,
+        );
+        // The active scrap is always visible.
+        final bool isActiveAndVisible =
+            visible && (controller.activeScrapID == row.elementMPID);
+        final bool canToggle = !isActiveAndVisible;
+        return IconButton(
+          key: ValueKey('TH2ElementTreeVisibility|${row.rowId}'),
+          iconSize: mpSmallIconSize,
+          constraints: const BoxConstraints.tightFor(
+            width: mpProjectTreeRowHeight,
+            height: mpProjectTreeRowHeight,
+          ),
+          padding: EdgeInsets.zero,
+          tooltip: isActiveAndVisible
+              ? l10n.th2ActiveScrapCantBeHiddenTooltip
+              : l10n.th2FileEditPageToggleScrapVisibilityTooltip,
+          icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
+          onPressed: canToggle
+              ? () => controller.hideElementController.toggleScrapVisibility(
+                  row.elementMPID,
+                )
+              : null,
+        );
+      },
+    );
   }
 
-  /// The dot a collapsed scrap shows while one of its children is selected.
-  Widget _buildContainsSelectionDot(BuildContext context) {
+  /// The mark a collapsed scrap shows while one of its children is selected.
+  ///
+  /// An icon, not a dot, so it is not mistaken for the red problem dot.
+  Widget _buildContainsSelectionMark(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final String message = AppLocalizations.of(
-      context,
-    ).th2ElementTreeScrapContainsSelection;
+    final String message = AppLocalizations.of(context)
+        .th2ElementTreeScrapContainsSelection;
 
     return Observer(
       builder: (_) {
@@ -443,17 +508,16 @@ class _TH2ElementRow extends StatelessWidget {
         }
 
         return Tooltip(
-          key: ValueKey('TH2ElementTreeScrapContainsSelectionDot|${row.rowId}'),
+          key: ValueKey(
+            'TH2ElementTreeScrapContainsSelectionMark|${row.rowId}',
+          ),
           message: message,
           child: Semantics(
             label: message,
-            child: Container(
-              width: mpProjectTreeStatusDotSize,
-              height: mpProjectTreeStatusDotSize,
-              decoration: BoxDecoration(
-                color: colorScheme.primary,
-                shape: BoxShape.circle,
-              ),
+            child: Icon(
+              Icons.select_all,
+              size: mpSmallIconSize,
+              color: colorScheme.primary,
             ),
           ),
         );
@@ -497,7 +561,8 @@ class _TH2ElementRow extends StatelessWidget {
         controller.selectionController;
     final List<int> strayScraps = selection.mpSelectedElementsLogical.entries
         .where((entry) => entry.value is MPSelectedScrap)
-        .map((entry) => entry.key).toList();
+        .map((entry) => entry.key)
+        .toList();
     if (strayScraps.isNotEmpty) {
       selection.removeSelectedElementsByMPIDs(strayScraps);
     }
@@ -506,7 +571,8 @@ class _TH2ElementRow extends StatelessWidget {
 
   void _onTap(Offset tapPosition) {
     final TH2FileEditController? controller = _validControllerFor(
-      row.th2FilePath);
+      row.th2FilePath,
+    );
     if (controller == null) return;
     if (_isInTextMode(controller)) {
       th2ElementTreeTapTracker.reset();
@@ -514,15 +580,20 @@ class _TH2ElementRow extends StatelessWidget {
       controller.moveTextCursorToElement(row.elementMPID);
       return;
     }
-    final bool ctrl = MPInteractionAux.isCtrlPressed() ||
-        MPInteractionAux.isMetaPressed();
+    final bool ctrl =
+        MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
     final bool shift = MPInteractionAux.isShiftPressed();
     if (row.isScrap) {
       _leaveCreationMode(controller);
       if (ctrl) {
-        if (controller.selectionController.mpSelectedElementsLogical.isNotEmpty) {
+        if (controller
+            .selectionController
+            .mpSelectedElementsLogical
+            .isNotEmpty) {
           controller.selectionController.setSelectedElements(
-            <THElement>[], setState: true);
+            <THElement>[],
+            setState: true,
+          );
         }
         controller.selectionController.toggleSelectedScrap(row.elementMPID);
       } else {
@@ -533,7 +604,8 @@ class _TH2ElementRow extends StatelessWidget {
       return;
     }
     final THElement? element = controller.th2File.tryElementByMPID(
-      row.elementMPID);
+      row.elementMPID,
+    );
     if (element == null) return;
     if (ctrl || shift) {
       bool replaceRangeAnchor = ctrl;
@@ -553,14 +625,21 @@ class _TH2ElementRow extends StatelessWidget {
         }
       } else {
         final String? anchorId = th2ElementTreeTapTracker.rangeAnchorRowId;
-        final THScrap scrap = controller.th2File.scrapByMPID(element.parentMPID);
+        final THScrap scrap = controller.th2File.scrapByMPID(
+          element.parentMPID,
+        );
         final List<int> visible = scrap.childrenMPIDs.where((int id) {
           final THElement child = controller.th2File.elementByMPID(id);
           return child is THPoint || child is THLine || child is THArea;
         }).toList();
-        final int anchorIndex = visible.indexWhere((int id) =>
-          th2ElementTreeRowId(th2FilePath: row.th2FilePath,
-            elementMPID: id) == anchorId);
+        final int anchorIndex = visible.indexWhere(
+          (int id) =>
+              th2ElementTreeRowId(
+                th2FilePath: row.th2FilePath,
+                elementMPID: id,
+              ) ==
+              anchorId,
+        );
         final int end = visible.indexOf(element.mpID);
         if (anchorIndex < 0 || end < 0) {
           replaceRangeAnchor = true;
@@ -572,7 +651,8 @@ class _TH2ElementRow extends StatelessWidget {
             if (!controller.selectionController.mpSelectedElementsLogical
                 .containsKey(id)) {
               controller.selectionController.addSelectedElement(
-                controller.th2File.elementByMPID(id));
+                controller.th2File.elementByMPID(id),
+              );
             }
           }
           controller.selectionController.setSelectionState();
@@ -585,7 +665,9 @@ class _TH2ElementRow extends StatelessWidget {
       return;
     }
     final bool isSecondTap = th2ElementTreeTapTracker.registerTap(
-      rowId: row.rowId, position: tapPosition);
+      rowId: row.rowId,
+      position: tapPosition,
+    );
     th2ElementTreeTapTracker.rangeAnchorRowId = row.rowId;
     if (isSecondTap) {
       _applyDoubleTapExtras(controller);
@@ -601,8 +683,7 @@ class _TH2ElementRow extends StatelessWidget {
     required TH2FileEditController controller,
     required THElement element,
   }) {
-    final MPGeneralController generalController =
-        mpLocator.mpGeneralController;
+    final MPGeneralController generalController = mpLocator.mpGeneralController;
 
     controller.setActiveScrapByChildElement(element);
     controller.selectionController.setSelectedElements(<THElement>[
@@ -616,8 +697,7 @@ class _TH2ElementRow extends StatelessWidget {
 
   /// Opens a tab-less file's tab and zooms to the selection.
   void _applyDoubleTapExtras(TH2FileEditController controller) {
-    final MPGeneralController generalController =
-        mpLocator.mpGeneralController;
+    final MPGeneralController generalController = mpLocator.mpGeneralController;
 
     if (!generalController.openFileOrder.contains(row.th2FilePath)) {
       generalController.addFileTab(row.th2FilePath);
@@ -627,23 +707,27 @@ class _TH2ElementRow extends StatelessWidget {
   }
 
   void _onBeforeOpenMenu() {
-    final TH2FileEditController? controller = _validControllerFor(row.th2FilePath);
+    final TH2FileEditController? controller = _validControllerFor(
+      row.th2FilePath,
+    );
     if (controller == null) return;
     if (_isInTextMode(controller)) {
-      controller.moveTextCursorToElement(row.elementMPID,
-        requestFocus: false);
+      controller.moveTextCursorToElement(row.elementMPID, requestFocus: false);
       return;
     }
     if (!row.isScrap) {
       _leaveCreationMode(controller);
       final THElement? element = controller.th2File.tryElementByMPID(
-        row.elementMPID);
+        row.elementMPID,
+      );
       if (element == null) return;
-      if (!controller.selectionController.mpSelectedElementsLogical
-          .containsKey(row.elementMPID)) {
+      if (!controller.selectionController.mpSelectedElementsLogical.containsKey(
+        row.elementMPID,
+      )) {
         controller.setActiveScrapByChildElement(element);
-        controller.selectionController.setSelectedElements(
-          <THElement>[element], setState: true);
+        controller.selectionController.setSelectedElements(<THElement>[
+          element,
+        ], setState: true);
       }
     }
   }
@@ -652,7 +736,8 @@ class _TH2ElementRow extends StatelessWidget {
   void _onAfterCloseMenu() {
     final TH2FileEditController? controller = mpLocator.mpGeneralController
         .getTH2FileEditControllerIfExists(row.th2FilePath);
-    if (controller == null || controller.isDisposed ||
+    if (controller == null ||
+        controller.isDisposed ||
         !_isInTextMode(controller)) {
       return;
     }
@@ -665,16 +750,21 @@ class _TH2ElementRow extends StatelessWidget {
 
   List<int> _menuSelection(TH2FileEditController controller) {
     if (row.isScrap) {
-      final List<int> selected = controller.selectionController
-          .selectedScrapMPIDsInFileOrder;
-      return selected.contains(row.elementMPID) ? selected
+      final List<int> selected =
+          controller.selectionController.selectedScrapMPIDsInFileOrder;
+      return selected.contains(row.elementMPID)
+          ? selected
           : <int>[row.elementMPID];
     }
     final THElement? element = controller.th2File.tryElementByMPID(
-      row.elementMPID);
+      row.elementMPID,
+    );
     if (element == null) return const <int>[];
-    final Set<int> selected = controller.selectionController
-        .mpSelectedElementsLogical.keys.toSet();
+    final Set<int> selected = controller
+        .selectionController
+        .mpSelectedElementsLogical
+        .keys
+        .toSet();
     if (!selected.contains(row.elementMPID)) return <int>[row.elementMPID];
     final THScrap scrap = controller.th2File.scrapByMPID(element.parentMPID);
     return scrap.childrenMPIDs.where(selected.contains).toList();
@@ -682,9 +772,10 @@ class _TH2ElementRow extends StatelessWidget {
 
   List<Widget> _menuItems(BuildContext context) {
     final TH2FileEditController? controller = _validControllerFor(
-      row.th2FilePath);
-    if (controller == null || controller.th2File.tryElementByMPID(
-        row.elementMPID) == null) {
+      row.th2FilePath,
+    );
+    if (controller == null ||
+        controller.th2File.tryElementByMPID(row.elementMPID) == null) {
       return const <Widget>[];
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -705,27 +796,39 @@ class _TH2ElementRow extends StatelessWidget {
         MPDrawingOrderAction.bringToFront => l10n.th2ElementTreeBringToFront,
         MPDrawingOrderAction.sendToBack => l10n.th2ElementTreeSendToBack,
       };
-      items.add(MenuItemButton(
-        key: ValueKey('THProjectTreeRowContextMenu${action.name[0].toUpperCase()}${action.name.substring(1)}|${row.rowId}'),
-        onPressed: isTextMode || preview.noOp || preview.rejection != null
-            ? null : () => _executeOrder(action),
-        leadingIcon: Icon(switch (action) {
-          MPDrawingOrderAction.bringForward => Icons.arrow_upward,
-          MPDrawingOrderAction.sendBackward => Icons.arrow_downward,
-          MPDrawingOrderAction.bringToFront => Icons.flip_to_front,
-          MPDrawingOrderAction.sendToBack => Icons.flip_to_back,
-        }),
-        child: preview.rejection == null ? Text(title)
-          : Column(crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(title),
-                Text(l10n.th2MoveRejectedGeneric,
-                  style: Theme.of(context).textTheme.bodySmall),
-              ])));
+      items.add(
+        MenuItemButton(
+          key: ValueKey(
+            'THProjectTreeRowContextMenu${action.name[0].toUpperCase()}${action.name.substring(1)}|${row.rowId}',
+          ),
+          onPressed: isTextMode || preview.noOp || preview.rejection != null
+              ? null
+              : () => _executeOrder(action),
+          leadingIcon: Icon(switch (action) {
+            MPDrawingOrderAction.bringForward => Icons.arrow_upward,
+            MPDrawingOrderAction.sendBackward => Icons.arrow_downward,
+            MPDrawingOrderAction.bringToFront => Icons.flip_to_front,
+            MPDrawingOrderAction.sendToBack => Icons.flip_to_back,
+          }),
+          child: preview.rejection == null
+              ? Text(title)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(title),
+                    Text(
+                      l10n.th2MoveRejectedGeneric,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+        ),
+      );
     }
     if (!row.isScrap) {
       final THElement element = controller.th2File.elementByMPID(
-        row.elementMPID);
+        row.elementMPID,
+      );
       final List<Widget> targets = <Widget>[];
       for (final int scrapID in controller.th2File.childrenMPIDs) {
         final THElement target = controller.th2File.elementByMPID(scrapID);
@@ -733,73 +836,122 @@ class _TH2ElementRow extends StatelessWidget {
           continue;
         }
         final MPHierarchyMoveCheck check = controller.elementEditController
-            .checkMoveElements(elementMPIDs: ids,
-              newParentMPID: scrapID);
-        targets.add(MenuItemButton(
-          key: ValueKey('THProjectTreeRowContextMenuMoveToScrap|${row.rowId}|$scrapID'),
-          onPressed: check.ok && !isTextMode
-              ? () => _executeMoveToScrap(scrapID) : null,
-          child: check.ok ? Text(TH2ElementTreeAux.buildLabel(target).plainText)
-            : Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(TH2ElementTreeAux.buildLabel(target).plainText),
-                  Text(TH2ElementTreeAux.moveRejectionMessage(check,
-                    controller.th2File, l10n),
-                    style: Theme.of(context).textTheme.bodySmall),
-                ])));
+            .checkMoveElements(elementMPIDs: ids, newParentMPID: scrapID);
+        targets.add(
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenuMoveToScrap|${row.rowId}|$scrapID',
+            ),
+            onPressed: check.ok && !isTextMode
+                ? () => _executeMoveToScrap(scrapID)
+                : null,
+            child: check.ok
+                ? Text(TH2ElementTreeAux.buildLabel(target).plainText)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(TH2ElementTreeAux.buildLabel(target).plainText),
+                      Text(
+                        TH2ElementTreeAux.moveRejectionMessage(
+                          check,
+                          controller.th2File,
+                          l10n,
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+          ),
+        );
       }
       if (targets.isNotEmpty) {
         items.add(const Divider());
-        items.add(SubmenuButton(
-          key: ValueKey('THProjectTreeRowContextMenuMoveToScrap|${row.rowId}'),
-          menuChildren: isTextMode ? const <Widget>[] : targets,
-          leadingIcon: const Icon(Icons.drive_file_move_outline),
-          child: Text(l10n.th2ElementTreeMoveToScrap)));
+        items.add(
+          SubmenuButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenuMoveToScrap|${row.rowId}',
+            ),
+            menuChildren: isTextMode ? const <Widget>[] : targets,
+            leadingIcon: const Icon(Icons.drive_file_move_outline),
+            child: Text(l10n.th2ElementTreeMoveToScrap),
+          ),
+        );
       }
       if (isTextMode) {
         items.add(const Divider());
-        items.add(MenuItemButton(
-          key: ValueKey('THProjectTreeRowContextMenuCopy|${row.rowId}'),
-          onPressed: _copyFromTree,
-          child: Text(l10n.th2ElementTreeCopy)));
+        items.add(
+          MenuItemButton(
+            key: ValueKey('THProjectTreeRowContextMenuCopy|${row.rowId}'),
+            onPressed: _copyFromTree,
+            child: Text(l10n.th2ElementTreeCopy),
+          ),
+        );
       }
     }
     if (row.isScrap) {
       items.add(const Divider());
       items.addAll(<Widget>[
-        MenuItemButton(onPressed: _copyFromTree,
-          child: Semantics(label: l10n.th2FileEditPageCopyScrapButton,
-            child: Text(l10n.th2ElementTreeCopy))),
+        MenuItemButton(
+          onPressed: _copyFromTree,
+          child: Semantics(
+            label: l10n.th2FileEditPageCopyScrapButton,
+            child: Text(l10n.th2ElementTreeCopy),
+          ),
+        ),
         MenuItemButton(
           onPressed: isTextMode ? null : () => _executeScrapEdit('cut'),
-          child: Semantics(label: l10n.th2FileEditPageCutScrapButton,
-            child: Text(l10n.th2ElementTreeCut))),
+          child: Semantics(
+            label: l10n.th2FileEditPageCutScrapButton,
+            child: Text(l10n.th2ElementTreeCut),
+          ),
+        ),
         MenuItemButton(
           onPressed: isTextMode ? null : () => _executeScrapEdit('duplicate'),
-          child: Semantics(label: l10n.th2FileEditPageDuplicateScrapButton,
-            child: Text(l10n.th2ElementTreeDuplicate))),
+          child: Semantics(
+            label: l10n.th2FileEditPageDuplicateScrapButton,
+            child: Text(l10n.th2ElementTreeDuplicate),
+          ),
+        ),
         MenuItemButton(
           onPressed: isTextMode ? null : () => _executeScrapEdit('delete'),
-          child: Semantics(label: l10n.th2FileEditPageRemoveScrapButton,
-            child: Text(l10n.th2ElementTreeDelete))),
+          child: Semantics(
+            label: l10n.th2FileEditPageRemoveScrapButton,
+            child: Text(l10n.th2ElementTreeDelete),
+          ),
+        ),
         const Divider(),
       ]);
       // The active scrap can't be hidden: Hide only when another of the
       // scraps is visible, otherwise Show for the hidden ones.
       final int activeScrapID = controller.activeScrapID;
-      final bool hide = ids.any((int id) => (id != activeScrapID) &&
-          controller.hideElementController.isScrapVisible(id));
-      final bool show = !hide && ids.any((int id) =>
-          !controller.hideElementController.isScrapVisible(id));
-      items.add(MenuItemButton(
-        onPressed: (controller.th2File.scrapMPIDs.length > 1) && (hide || show)
-            ? () => controller.hideElementController.setScrapsHidden(ids, hide)
-            : null,
-        child: Text(show ? l10n.th2ElementTreeShow : l10n.th2ElementTreeHide)));
-      items.add(MenuItemButton(
-        onPressed: ids.length == 1 && !isTextMode
-            ? () => _showScrapOptions(context, ids.single) : null,
-        child: Text(l10n.th2ElementTreeScrapOptions)));
+      final bool hide = ids.any(
+        (int id) =>
+            (id != activeScrapID) &&
+            controller.hideElementController.isScrapVisible(id),
+      );
+      final bool show =
+          !hide &&
+          ids.any(
+            (int id) => !controller.hideElementController.isScrapVisible(id),
+          );
+      items.add(
+        MenuItemButton(
+          onPressed:
+              (controller.th2File.scrapMPIDs.length > 1) && (hide || show)
+              ? () =>
+                    controller.hideElementController.setScrapsHidden(ids, hide)
+              : null,
+          child: Text(show ? l10n.th2ElementTreeShow : l10n.th2ElementTreeHide),
+        ),
+      );
+      items.add(
+        MenuItemButton(
+          onPressed: ids.length == 1 && !isTextMode
+              ? () => _showScrapOptions(context, ids.single)
+              : null,
+          child: Text(l10n.th2ElementTreeScrapOptions),
+        ),
+      );
     }
     return items;
   }
@@ -818,7 +970,8 @@ class _TH2ElementRow extends StatelessWidget {
     }
     final TH2FileEditController? controller = mpLocator.mpGeneralController
         .prepareTH2FileForTreeRead(row.th2FilePath);
-    if (controller == null || controller.isOperationBusy ||
+    if (controller == null ||
+        controller.isOperationBusy ||
         !_isInTextMode(controller)) {
       return;
     }
@@ -842,10 +995,14 @@ class _TH2ElementRow extends StatelessWidget {
       return;
     }
     switch (action) {
-      case 'copy': controller.copyPasteController.copyScraps(ids);
-      case 'cut': controller.copyPasteController.cutScraps(ids);
-      case 'duplicate': controller.copyPasteController.duplicateScraps(ids);
-      case 'delete': controller.elementEditController.removeScraps(ids);
+      case 'copy':
+        controller.copyPasteController.copyScraps(ids);
+      case 'cut':
+        controller.copyPasteController.cutScraps(ids);
+      case 'duplicate':
+        controller.copyPasteController.duplicateScraps(ids);
+      case 'delete':
+        controller.elementEditController.removeScraps(ids);
     }
   }
 
@@ -860,45 +1017,55 @@ class _TH2ElementRow extends StatelessWidget {
       final Rect? rowRect = rowContext.mounted
           ? MPInteractionAux.getWidgetRectFromContext(
               widgetContext: rowContext,
-              ancestorGlobalKey: controller.getTH2FileWidgetGlobalKey())
+              ancestorGlobalKey: controller.getTH2FileWidgetGlobalKey(),
+            )
           : null;
       final double y = (rowRect?.center.dy ?? canvas.size.height / 2)
-          .clamp(0.0, canvas.size.height).toDouble();
+          .clamp(0.0, canvas.size.height)
+          .toDouble();
       controller.overlayWindowController.performShowScrapOptionsOverlayWindow(
-        scrapMPID: scrapMPID, outerAnchorPosition: Offset(0, y),
-        innerAnchorType: MPWidgetPositionType.centerLeft);
+        scrapMPID: scrapMPID,
+        outerAnchorPosition: Offset(0, y),
+        innerAnchorType: MPWidgetPositionType.centerLeft,
+      );
     });
   }
 
-  void _selectMovedDrawables(TH2FileEditController controller,
-      List<int> ids, int parentMPID) {
+  void _selectMovedDrawables(
+    TH2FileEditController controller,
+    List<int> ids,
+    int parentMPID,
+  ) {
     if (row.isScrap) return;
     controller.setActiveScrap(parentMPID);
     controller.selectionController.setSelectedElements(
-      ids.map(controller.th2File.elementByMPID).toList(), setState: true);
+      ids.map(controller.th2File.elementByMPID).toList(),
+      setState: true,
+    );
   }
 
   void _executeOrder(MPDrawingOrderAction action) {
     final TH2FileEditController? controller = mpLocator.mpGeneralController
         .prepareTH2FileForTreeEdit(row.th2FilePath);
-    if (controller == null || controller.th2File.tryElementByMPID(
-        row.elementMPID) == null) {
+    if (controller == null ||
+        controller.th2File.tryElementByMPID(row.elementMPID) == null) {
       return;
     }
     final List<int> ids = _menuSelection(controller);
     if (ids.isEmpty) return;
     final THElement element = controller.th2File.elementByMPID(ids.first);
-    final int parentMPID = row.isScrap ? controller.th2File.mpID
+    final int parentMPID = row.isScrap
+        ? controller.th2File.mpID
         : element.parentMPID;
     final MPMoveElementsResult result = switch (action) {
-      MPDrawingOrderAction.bringForward => controller.elementEditController
-          .bringForward(elementMPIDs: ids),
-      MPDrawingOrderAction.sendBackward => controller.elementEditController
-          .sendBackward(elementMPIDs: ids),
-      MPDrawingOrderAction.bringToFront => controller.elementEditController
-          .bringToFront(elementMPIDs: ids),
-      MPDrawingOrderAction.sendToBack => controller.elementEditController
-          .sendToBack(elementMPIDs: ids),
+      MPDrawingOrderAction.bringForward =>
+        controller.elementEditController.bringForward(elementMPIDs: ids),
+      MPDrawingOrderAction.sendBackward =>
+        controller.elementEditController.sendBackward(elementMPIDs: ids),
+      MPDrawingOrderAction.bringToFront =>
+        controller.elementEditController.bringToFront(elementMPIDs: ids),
+      MPDrawingOrderAction.sendToBack =>
+        controller.elementEditController.sendToBack(elementMPIDs: ids),
     };
     if (result.executed) {
       _selectMovedDrawables(controller, ids, parentMPID);
@@ -908,8 +1075,8 @@ class _TH2ElementRow extends StatelessWidget {
   void _executeMoveToScrap(int scrapMPID) {
     final TH2FileEditController? controller = mpLocator.mpGeneralController
         .prepareTH2FileForTreeEdit(row.th2FilePath);
-    if (controller == null || controller.th2File.tryElementByMPID(
-        row.elementMPID) == null) {
+    if (controller == null ||
+        controller.th2File.tryElementByMPID(row.elementMPID) == null) {
       return;
     }
     final List<int> ids = _menuSelection(controller);
@@ -920,7 +1087,6 @@ class _TH2ElementRow extends StatelessWidget {
       _selectMovedDrawables(controller, ids, scrapMPID);
     }
   }
-
 }
 
 class _TH2FileStatusRow extends StatelessWidget {
@@ -1009,8 +1175,7 @@ class _TH2FileStatusRow extends StatelessWidget {
   /// Opens the file's tab, whose body shows the broken-file panel or the
   /// load-failure dialog.
   void _openTab() {
-    final MPGeneralController generalController =
-        mpLocator.mpGeneralController;
+    final MPGeneralController generalController = mpLocator.mpGeneralController;
 
     generalController.getTH2FileEditController(filename: row.th2FilePath);
     generalController.addFileTab(row.th2FilePath);
