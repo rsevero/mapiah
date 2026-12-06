@@ -44,23 +44,10 @@ the Mapiah placeholder.
 Found while checking the plans against the code on 2026-12-05; none is fixed
 yet:
 
-1. **ASF station symbols unreachable by default.** `p_station_fixed_ASF` is
-   already ported, as `MPTherionPointSymbol.stationFixedASF`, because AUT
-   aliases its `station:painted` and `station:fixed` to it. But ASF has no
-   point lookup in `mp_therion_symbol_registry.dart`, so `thTrans.mp`'s ASF
-   default can't reach it: `station:fixed` shows the Mapiah placeholder under
-   Therion (default), Therion UIS and Therion SKBB. Registering an ASF lookup,
-   even with only this symbol, fixes it; `station:natural` and
-   `station:temporary` also need their own ASF drawings ported.
-2. **No symbol goldens for SKBB and AUT.** UIS has golden images for its
+1. **No symbol goldens for SKBB and AUT.** UIS has golden images for its
    symbols (`t3763`–`t3766`), while SKBB (`t3768`) and AUT (`t3778`) only test
    dispatch and crash-free rendering, so a change that alters how one of their
    symbols looks goes unnoticed. Only the element type icons have SKBB goldens.
-3. **Help pages miss Therion SKBB, AUT, BCRA and NSS.** The "Visualization
-   method" section of `assets/help/en/mp_settings_page_help.md` and
-   `assets/help/pt/mp_settings_page_help.md` describes only Therion (default),
-   Therion UIS and Mapiah placeholder, though the setting also offers Therion
-   SKBB, Therion AUT, Therion BCRA and Therion NSS.
 
 ---
 
