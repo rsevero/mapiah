@@ -322,6 +322,25 @@ const int mpTherionSBEOrientationSamples = 64;
 
 const int mpTherionSBEMaximumLineElements = 20000;
 
+/// `l_chimney_NZSS` puts a dot every `0.25u`, from the line's start to its end.
+const double mpTherionNZSSChimneyStepUnits = 0.25;
+
+/// `l_chimney_NZSS`'s dot is the segment `(0.20u,-0.20u) -- (0.21u,-0.21u)`
+/// in the line's frame: this far ahead and to the right of the line...
+const double mpTherionNZSSChimneyDotStartUnits = 0.2;
+
+/// ...to this far.
+const double mpTherionNZSSChimneyDotEndUnits = 0.21;
+
+/// `l_wall_presumed_NZSS` repeats one dash and one V every `1.5u`.
+const double mpTherionNZSSWallPresumedStepUnits = 1.5;
+
+/// `l_wall_presumed_NZSS`'s V reaches `0.2u` back and ahead along the line...
+const double mpTherionNZSSWallPresumedVHalfWidthUnits = 0.2;
+
+/// ...and `0.4u` to the line's right, from its apex on the line.
+const double mpTherionNZSSWallPresumedVDepthUnits = 0.4;
+
 const double mpTherionPenA = 0.1;
 const double mpTherionPenB = 0.07;
 const double mpTherionPenC = 0.05;

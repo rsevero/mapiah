@@ -5,8 +5,9 @@
 **Date:** 2026-08-24
 **Status:** In progress (2026-12-06). Phase 4A (registries), 4B (SKBB) and 4C
 (AUT) and 4D (SBE) are implemented;
-4E (BCRA, NSS, NZSS, ASF) is in progress: ASF, BCRA and NSS are done, NZSS
-is not started.
+4E (BCRA, NSS, NZSS, ASF) is done. What remains of Phase 4 is listed in the
+checklist (§9): the SKBB `border:visible` and `section` lines and the SKBB
+and AUT symbol goldens.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
 not the plain UIS fallback some sections below still describe.
@@ -704,7 +705,7 @@ curtains, end up outside the area; Mapiah's stay inside.
 **Deliverable:** SBE symbols render under `therionSBE`; any deferred
 picture-based symbols are listed explicitly in the PR/CHANGELOG as fallback.
 
-### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (ASF, BCRA and NSS done)
+### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (done)
 
 **ASF: done.** Its 8 point macros, all in `thPoint.mp`, are ported in
 `lib/src/painters/therion_asf/mp_therion_point_symbols_asf.dart`, and
@@ -758,6 +759,20 @@ symbols, which matches MetaPost's own rendering of the real macros.
 
 - Lines: ceiling-meander (alias of UIS), ceiling-step (alias of UIS), chimney,
   wall presumed.
+
+**Done.** NZSS is `thTrans.mp`'s default for none of its macros, so they are
+drawn only under `therionNZSS`, which the settings now offer.
+`getTherionNZSSLineDefinition` maps `ceiling-meander` and `ceiling-step` to
+the UIS decorators, since NZSS's macros are `let` aliases of the UIS ones.
+`l_chimney_NZSS` is `MPChimneyNZSSLineDecorator` (a dot every `0.25u`, ends
+included, `0.2u` ahead and to the right of the line, then the line in
+`PenB`) and `l_wall_presumed_NZSS` is `MPWallPresumedNZSSLineDecorator` (a
+`PenA` dash and a `PenC` V every `1.5u`), both in
+`lib/src/painters/therion_nzss/`. They walk the line with the SBE walker,
+which follows Therion's `adjust_step`. `t3786` checks the dispatch, the
+fallback, the mark counts, positions and pens, and a golden image of the two
+new lines, which matches MetaPost's own rendering of the real macros on the
+same curve.
 
 #### ASF
 
@@ -886,8 +901,7 @@ Status on 2026-12-06:
 - [x] AUT point/line/area symbols render and fall back correctly.
 - [ ] SBE point/line/area symbols render and fall back correctly; deferred
       picture symbols are documented. Points done, with a golden.
-- [ ] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly. ASF,
-      BCRA and NSS done.
+- [x] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly.
 - [x] `therionSM` remains commented out and has no registry or UI wiring.
 - [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.
 - [ ] New goldens exist for each implemented set: SKBB and AUT have dispatch

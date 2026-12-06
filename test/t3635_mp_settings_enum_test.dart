@@ -209,9 +209,9 @@ void main() {
           MPTH2EditVisualizationMethod.therionSKBB ||
           MPTH2EditVisualizationMethod.therionAUT ||
           MPTH2EditVisualizationMethod.therionBCRA ||
-          MPTH2EditVisualizationMethod.therionNSS => true,
+          MPTH2EditVisualizationMethod.therionNSS ||
+          MPTH2EditVisualizationMethod.therionNZSS => true,
           MPTH2EditVisualizationMethod.therionSBE ||
-          MPTH2EditVisualizationMethod.therionNZSS ||
           MPTH2EditVisualizationMethod.therionASF => false,
         };
 
