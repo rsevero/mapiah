@@ -2,7 +2,9 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.1.1 - not yet released
+## 1.2.0 - not yet released
+* New features:
+  * Therion's NSS symbols are now drawn: the `aragonite`, `breakdown-choke`, `flowstone-choke`, `gypsum`, `gypsum-flower`, `raft` and `raft-cone` points, for which NSS is `thTrans.mp`'s default, under every Therion visualization method instead of Mapiah's placeholder (the AUT method keeps its own `breakdown-choke`), and NSS's `low-end` and `gradient` points under the "Therion NSS" visualization method, which the settings now offer. Under NSS every other type is drawn with `thTrans.mp`'s default set. Added `t3785_therion_nss_phase4e_test.dart`, with a golden image of the 9 point symbols that matches MetaPost's own rendering.
 * Infrastructure maintenance:
   * The golden image tests accept up to 0.005% differing pixels instead of requiring an exact match. The goldens are made on Linux, and on macOS a few scattered pixels are anti-aliased differently: 6 of the 179,200 pixels of the SBE area golden in `t3782_therion_sbe_phase4d_areas_test.dart`, which failed the v1.1.0 macOS build on Codemagic. The tolerant comparator that `t3952_th2_element_type_icon_test.dart` already used moved to `test/auxiliary/mp_tolerant_golden_file_comparator.dart`, and all 13 golden test files use it.
 

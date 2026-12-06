@@ -439,4 +439,33 @@ final Map<MPTherionPointSymbol, MPTherionSymbolPaint> mpTherionSymbolPaints = {
   MPTherionPointSymbol.gradientBCRA: MPTherionSymbolPaint(
     border: THPaint.thPaintTherionBorder,
   ),
+
+  // NSS (Phase 4E): every `p_*_NSS` macro strokes in Therion's black.
+  MPTherionPointSymbol.aragoniteNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.breakdownChokeNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.flowstoneChokeNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.gradientNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.gypsumFlowerNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.gypsumNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.lowEndNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.raftConeNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
+  MPTherionPointSymbol.raftNSS: MPTherionSymbolPaint(
+    border: THPaint.thPaintTherionBorder,
+  ),
 };

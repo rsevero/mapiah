@@ -3,10 +3,10 @@
 # Therion Symbol Rendering Phase 4: Additional Symbol Sets — Implementation Plan
 
 **Date:** 2026-08-24
-**Status:** In progress (2026-12-05). Phase 4A (registries), 4B (SKBB) and 4C
+**Status:** In progress (2026-12-06). Phase 4A (registries), 4B (SKBB) and 4C
 (AUT) and 4D (SBE) are implemented;
-4E (BCRA, NSS, NZSS, ASF) is in progress: ASF and BCRA are done, NSS and NZSS
-are not started.
+4E (BCRA, NSS, NZSS, ASF) is in progress: ASF, BCRA and NSS are done, NZSS
+is not started.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
 not the plain UIS fallback some sections below still describe.
@@ -704,7 +704,7 @@ curtains, end up outside the area; Mapiah's stay inside.
 **Deliverable:** SBE symbols render under `therionSBE`; any deferred
 picture-based symbols are listed explicitly in the PR/CHANGELOG as fallback.
 
-### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (ASF and BCRA done)
+### 6.5 Phase 4E — BCRA, NSS, NZSS, ASF (ASF, BCRA and NSS done)
 
 **ASF: done.** Its 8 point macros, all in `thPoint.mp`, are ported in
 `lib/src/painters/therion_asf/mp_therion_point_symbols_asf.dart`, and
@@ -741,6 +741,18 @@ the arrow and triangle geometry and a golden image of the three symbols.
 
 - Points: gypsum, aragonite, gypsum-flower, raft, raft-cone, low-end,
   flowstone-choke, breakdown-choke, gradient.
+
+**Done.** The 9 `p_*_NSS` macros, all in `thPoint.mp`, are ported in
+`lib/src/painters/therion_nss/mp_therion_point_symbols_nss.dart` and mapped
+by `getTherionNSSPointSymbol`. NSS is `thTrans.mp`'s default for 7 of them,
+so `aragonite`, `breakdown-choke`, `flowstone-choke`, `gypsum`,
+`gypsum-flower`, `raft` and `raft-cone` are no longer placeholders under any
+Therion method (AUT keeps its own `breakdown-choke`). `low-end` (UIS default)
+and `gradient` (SKBB default) are NSS only under `therionNSS`, which the
+settings now offer. The Hobby curves of `aragonite`, `gypsum-flower`, `raft`
+and `flowstone-choke` use the control points MetaPost computes for them.
+`t3785` checks the dispatch, the fallback and a golden image of the 9
+symbols, which matches MetaPost's own rendering of the real macros.
 
 #### NZSS
 
@@ -860,7 +872,7 @@ Before each sub-phase is merged:
 
 ## 9. Verification Checklist
 
-Status on 2026-12-05:
+Status on 2026-12-06:
 
 - [x] `MPTH2EditVisualizationMethod` contains UIS plus the seven additional sets;
       `therionSM` remains commented out.
@@ -874,8 +886,8 @@ Status on 2026-12-05:
 - [x] AUT point/line/area symbols render and fall back correctly.
 - [ ] SBE point/line/area symbols render and fall back correctly; deferred
       picture symbols are documented. Points done, with a golden.
-- [ ] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly. ASF
-      and BCRA done.
+- [ ] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly. ASF,
+      BCRA and NSS done.
 - [x] `therionSM` remains commented out and has no registry or UI wiring.
 - [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.
 - [ ] New goldens exist for each implemented set: SKBB and AUT have dispatch

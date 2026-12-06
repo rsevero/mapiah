@@ -144,4 +144,15 @@ enum MPTherionPointSymbol {
 
   // BCRA (Phase 4E)
   gradientBCRA,
+
+  // NSS (Phase 4E)
+  aragoniteNSS,
+  breakdownChokeNSS,
+  flowstoneChokeNSS,
+  gradientNSS,
+  gypsumFlowerNSS,
+  gypsumNSS,
+  lowEndNSS,
+  raftConeNSS,
+  raftNSS,
 }
