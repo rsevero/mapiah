@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/auxiliary/mp_copy_element_result.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
@@ -13,12 +15,14 @@ import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mobx/mobx.dart';
@@ -115,8 +119,9 @@ abstract class MPGeneralControllerBase with Store {
       _openFileOrder.contains(_normalizeFilename(filename));
 
   TH2FileEditController? prepareTH2FileForTreeEdit(String th2FilePath) {
-    final TH2FileEditController? controller =
-        prepareTH2FileForTreeOptions(th2FilePath);
+    final TH2FileEditController? controller = prepareTH2FileForTreeOptions(
+      th2FilePath,
+    );
     controller?.stateController.onButtonPressed(MPButtonType.select);
     return controller;
   }
@@ -124,10 +129,13 @@ abstract class MPGeneralControllerBase with Store {
   /// The file's controller with its tab active, for a tree action that
   /// edits it; `null` when it can't be edited, as in text mode.
   TH2FileEditController? prepareTH2FileForTreeOptions(String th2FilePath) {
-    final TH2FileEditController? controller =
-        getTH2FileEditControllerIfExists(th2FilePath);
-    if (controller == null || !controller.isFileLoaded ||
-        controller.isBroken || controller.loadError != null ||
+    final TH2FileEditController? controller = getTH2FileEditControllerIfExists(
+      th2FilePath,
+    );
+    if (controller == null ||
+        !controller.isFileLoaded ||
+        controller.isBroken ||
+        controller.loadError != null ||
         (controller.editMode == TH2EditMode.text)) {
       return null;
     }
@@ -138,10 +146,13 @@ abstract class MPGeneralControllerBase with Store {
   /// The file's controller with its tab active, for a tree action that only
   /// reads it, such as Copy in text mode; `null` when it isn't loaded.
   TH2FileEditController? prepareTH2FileForTreeRead(String th2FilePath) {
-    final TH2FileEditController? controller =
-        getTH2FileEditControllerIfExists(th2FilePath);
-    if (controller == null || !controller.isFileLoaded ||
-        controller.isBroken || controller.loadError != null) {
+    final TH2FileEditController? controller = getTH2FileEditControllerIfExists(
+      th2FilePath,
+    );
+    if (controller == null ||
+        !controller.isFileLoaded ||
+        controller.isBroken ||
+        controller.loadError != null) {
       return null;
     }
     addFileTab(th2FilePath);
@@ -295,26 +306,36 @@ abstract class MPGeneralControllerBase with Store {
   /// Selects and reveals [filename]'s project-tree node, if any, so the
   /// tree stays in sync with whichever tab is active — via tree clicks, tab
   /// clicks, drag reorder, or `removeFileTab`'s "select the next tab"
-  /// fallback. A no-op when [filename] has no corresponding tree node (e.g.
-  /// a `.th2` file opened directly, unrelated to any loaded project).
+  /// fallback. A TH2 file's own row is expanded too, down to the scrap
+  /// level: its scraps keep their own expanded state. A `.th2` file outside
+  /// the project selects and expands its standalone row.
   void _syncProjectTreeSelectionToActiveTab(String filename) {
+    final THProjectTreeUIController uiController =
+        MPLocator().thProjectTreeUIController;
+
     /// The tab is what the drawing area shows now, even when its file isn't
     /// in the project and the tree selection stays on a missing file.
-    MPLocator().thProjectTreeUIController.dismissMissingFileNotice();
+    uiController.dismissMissingFileNotice();
 
     final THProjectFileNode? node = MPLocator().thProjectController
         .nodeByCanonicalPath(filename);
 
     if (node == null) {
       if (isTH2Tab(filename)) {
-        MPLocator().thProjectController.selectNode(
-          standaloneTH2FileRowId(filename));
+        final String standaloneRowId = standaloneTH2FileRowId(filename);
+
+        MPLocator().thProjectController.selectNode(standaloneRowId);
+        uiController.expand(standaloneRowId);
       }
       return;
     }
 
     MPLocator().thProjectController.selectNode(node.id);
-    MPLocator().thProjectTreeUIController.expandAncestorsOf(node);
+    uiController.expandAncestorsOf(node);
+
+    if (node is TH2FileNode) {
+      uiController.expand(node.id);
+    }
   }
 
   @action
@@ -371,8 +392,9 @@ abstract class MPGeneralControllerBase with Store {
   void reset() {
     _nextMPIDForElements = mpFirstMPIDForElements;
     _nextMPIDForTH2Files = mpFirstMPIDForTH2Files;
-    final List<TH2FileEditController> th2Controllers =
-        _t2hFileEditControllers.values.toList();
+    final List<TH2FileEditController> th2Controllers = _t2hFileEditControllers
+        .values
+        .toList();
     _t2hFileEditControllers.clear();
     for (final TH2FileEditController controller in th2Controllers) {
       controller.dispose();
@@ -431,9 +453,7 @@ abstract class MPGeneralControllerBase with Store {
   /// unrelated to the project, are left untouched.
   @action
   void closeProjectFileTabs(Iterable<String> canonicalPaths) {
-    final Set<String> targets = canonicalPaths
-        .map(_normalizeFilename)
-        .toSet();
+    final Set<String> targets = canonicalPaths.map(_normalizeFilename).toSet();
 
     for (final String filename in List<String>.of(_openFileOrder)) {
       if (!targets.contains(filename)) {
@@ -510,8 +530,8 @@ abstract class MPGeneralControllerBase with Store {
 
     if (_t2hFileEditControllers.containsKey(normalizedFilename)) {
       if (forceNewController) {
-        final TH2FileEditController oldController =
-            _t2hFileEditControllers.remove(normalizedFilename)!;
+        final TH2FileEditController oldController = _t2hFileEditControllers
+            .remove(normalizedFilename)!;
         oldController.dispose();
       } else {
         return _t2hFileEditControllers[normalizedFilename]!;
@@ -630,18 +650,23 @@ abstract class MPGeneralControllerBase with Store {
     final String normalizedOldFilename = _normalizeFilename(oldFilename);
     final String normalizedNewFilename = _normalizeFilename(newFilename);
     final THProjectController project = MPLocator().thProjectController;
-    final String? oldProjectId =
-        project.nodeByCanonicalPath(normalizedOldFilename)?.id;
-    final String? newProjectId =
-        project.nodeByCanonicalPath(normalizedNewFilename)?.id;
-    final String oldRowId = oldProjectId ??
-        standaloneTH2FileRowId(normalizedOldFilename);
-    final String newRowId = newProjectId ??
-        standaloneTH2FileRowId(normalizedNewFilename);
+    final String? oldProjectId = project
+        .nodeByCanonicalPath(normalizedOldFilename)
+        ?.id;
+    final String? newProjectId = project
+        .nodeByCanonicalPath(normalizedNewFilename)
+        ?.id;
+    final String oldRowId =
+        oldProjectId ?? standaloneTH2FileRowId(normalizedOldFilename);
+    final String newRowId =
+        newProjectId ?? standaloneTH2FileRowId(normalizedNewFilename);
     if (_t2hFileEditControllers.containsKey(normalizedOldFilename)) {
       MPLocator().thProjectTreeUIController.renameFileRows(
-        normalizedOldFilename, normalizedNewFilename,
-        oldProjectId, newProjectId);
+        normalizedOldFilename,
+        normalizedNewFilename,
+        oldProjectId,
+        newProjectId,
+      );
     }
 
     if (_t2hFileEditControllers.containsKey(normalizedOldFilename)) {
@@ -661,8 +686,9 @@ abstract class MPGeneralControllerBase with Store {
     }
 
     if (_textEditorControllers.containsKey(normalizedOldFilename)) {
-      final THTextEditorController controller = _textEditorControllers
-          .remove(normalizedOldFilename)!;
+      final THTextEditorController controller = _textEditorControllers.remove(
+        normalizedOldFilename,
+      )!;
 
       _textEditorControllers[normalizedNewFilename] = controller;
     }
@@ -682,12 +708,14 @@ abstract class MPGeneralControllerBase with Store {
   void removeFileController({required String filename}) {
     final String normalizedFilename = _normalizeFilename(filename);
 
-    final TH2FileEditController? controller =
-        _t2hFileEditControllers.remove(normalizedFilename);
+    final TH2FileEditController? controller = _t2hFileEditControllers.remove(
+      normalizedFilename,
+    );
     if (controller != null) {
       controller.dispose();
-      MPLocator().thProjectTreeUIController
-          .removeStandaloneFile(normalizedFilename);
+      MPLocator().thProjectTreeUIController.removeStandaloneFile(
+        normalizedFilename,
+      );
       _bumpTH2ControllersRevision();
     }
 
@@ -700,8 +728,9 @@ abstract class MPGeneralControllerBase with Store {
     bool disposedAny = false;
     for (final String path in List<String>.of(_t2hFileEditControllers.keys)) {
       if (!targets.contains(path) || _openFileOrder.contains(path)) continue;
-      final TH2FileEditController? controller =
-          _t2hFileEditControllers.remove(path);
+      final TH2FileEditController? controller = _t2hFileEditControllers.remove(
+        path,
+      );
       controller?.dispose();
       MPLocator().thProjectTreeUIController.removeExpandedScrapsForFile(path);
       disposedAny = true;

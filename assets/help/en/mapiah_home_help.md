@@ -14,7 +14,7 @@ The sidebar contains file nodes and logical nodes. File nodes represent `thconfi
 
 Click a `.th2` file node to open its canvas tab. Click a `thconfig` or `.th` node to open its text tab. Clicking a scrap, survey, map, or centreline selects the corresponding source and navigates to its location when a source line is available.
 
-Expanding a `.th2` file row loads its scrap and element list without opening a tab; only the files you expand are loaded. The list shows the file's drawing order. See the **Drawing order and element tree** and **Broken files** sections of the TH2 file edit help for details.
+Expanding a `.th2` file row loads its scrap and element list without opening a tab; only the files you expand are loaded. Opening a `.th2` file, by clicking its row, switching to its tab or opening it from the File menu, also expands its row, so its scraps are listed; scraps you expanded before stay expanded. The list shows the file's drawing order. See the **Drawing order and element tree** and **Broken files** sections of the TH2 file edit help for details.
 
 Use **Run Therion** to run the loaded project's root configuration. In the empty state, the project-tree Run Therion action opens a project and runs it. With a project loaded, the action reruns that project. Compiler diagnostics replace the previous run's compiler diagnostics after the next run; editing alone does not clear them.
 

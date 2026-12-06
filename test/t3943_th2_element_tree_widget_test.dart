@@ -899,6 +899,9 @@ void main() {
         find.byKey(ValueKey('THProjectTreeNodeWidget|${aNode.id}')),
       );
       await tester.pump();
+      // Opening the tab expands the row; collapse it again.
+      ui().collapse(aNode.id);
+      await tester.pump();
       await settleTH2Load(tester, path);
 
       expect(ui().isExpanded(aNode.id), isFalse);
@@ -1059,6 +1062,9 @@ void main() {
           ValueKey('THProjectTreeNodeWidget|${th2NodeOf(project, 'a.th2').id}'),
         ),
       );
+      await tester.pump();
+      // Opening the tab expands the row; collapse it before the load fails.
+      ui().collapse(th2NodeOf(project, 'a.th2').id);
       await tester.pump();
       await settleTH2Tree(
         tester,
@@ -1577,6 +1583,117 @@ void main() {
     });
   });
 
+  group('opening a file expands its row to the scrap level', () {
+    Finder fileRow(String nodeId) =>
+        find.byKey(ValueKey('THProjectTreeNodeWidget|$nodeId'));
+
+    testWidgets('clicking a file row expands it and keeps it expanded', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = newProject();
+      final String path = project.pathOf('a.th2');
+
+      await pumpApp(tester);
+      await openTH2TreeProject(tester, project);
+
+      final TH2FileNode aNode = th2NodeOf(project, 'a.th2');
+
+      expect(ui().isExpanded(aNode.id), isFalse);
+
+      await tester.tap(fileRow(aNode.id));
+      await tester.pump();
+      await settleTH2Load(tester, path);
+
+      expect(ui().isExpanded(aNode.id), isTrue);
+      expect(elementRow(path, 's1'), findsOneWidget);
+      expect(elementRow(path, 'p1'), findsNothing);
+
+      await tester.tap(fileRow(aNode.id));
+      await tester.pump();
+
+      expect(ui().isExpanded(aNode.id), isTrue);
+      expect(elementRow(path, 's1'), findsOneWidget);
+    });
+
+    testWidgets('scraps expanded before stay expanded', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = await openAndExpandA(tester);
+      final String path = project.pathOf('a.th2');
+      final TH2FileNode aNode = th2NodeOf(project, 'a.th2');
+
+      await tester.tap(chevronOf(aNode));
+      await tester.pump();
+
+      expect(ui().isExpanded(aNode.id), isFalse);
+
+      await tester.tap(fileRow(aNode.id));
+      await tester.pump();
+      await settleTH2Load(tester, path);
+
+      expect(ui().isExpanded(aNode.id), isTrue);
+      expect(elementRow(path, 'p1'), findsOneWidget);
+    });
+
+    testWidgets('switching to a file tab expands its row', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = newProject();
+      final String aPath = project.pathOf('a.th2');
+      final String bPath = project.pathOf('b.th2');
+
+      await pumpApp(tester);
+      await openTH2TreeProject(tester, project);
+
+      final TH2FileNode aNode = th2NodeOf(project, 'a.th2');
+      final TH2FileNode bNode = th2NodeOf(project, 'b.th2');
+
+      mpLocator.mpGeneralController.getTH2FileEditController(filename: aPath);
+      mpLocator.mpGeneralController.addFileTab(aPath);
+      mpLocator.mpGeneralController.getTH2FileEditController(filename: bPath);
+      mpLocator.mpGeneralController.addFileTab(bPath);
+      await settleTH2Load(tester, aPath);
+      await settleTH2Load(tester, bPath);
+
+      expect(ui().isExpanded(bNode.id), isTrue);
+
+      ui().collapse(aNode.id);
+      await tester.pump();
+
+      mpLocator.mpGeneralController.setActiveTab(
+        mpLocator.mpGeneralController.openFileOrder.indexOf(aPath),
+      );
+      await tester.pump();
+
+      expect(ui().isExpanded(aNode.id), isTrue);
+      expect(elementRow(aPath, 's1'), findsOneWidget);
+      expect(elementRow(aPath, 'p1'), findsNothing);
+    });
+
+    testWidgets('opening a file outside the project expands its row', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = newProject();
+
+      project.write('c.th2', th2TreeValidContents);
+
+      final String cPath = project.pathOf('c.th2');
+      final String cRowId = standaloneTH2FileRowId(cPath);
+
+      ui().expandedStandaloneTH2FileIds.clear();
+      await pumpApp(tester);
+      await openTH2TreeProject(tester, project);
+
+      mpLocator.mpGeneralController.getTH2FileEditController(filename: cPath);
+      mpLocator.mpGeneralController.addFileTab(cPath);
+      await settleTH2Load(tester, cPath);
+
+      expect(ui().isExpanded(cRowId), isTrue);
+      expect(elementRow(cPath, 's1'), findsOneWidget);
+      expect(elementRow(cPath, 'p1'), findsNothing);
+    });
+  });
+
   group('closing tabs', () {
     testWidgets('an expanded clean file keeps its controller tab-less', (
       WidgetTester tester,
@@ -1642,10 +1759,11 @@ void main() {
 
       final TH2FileNode aNode = th2NodeOf(project, 'a.th2');
 
-      await tester.tap(chevronOf(aNode));
-      await tester.pump();
+      // Opening the tab expands the row, so collapse it afterwards.
       mpLocator.mpGeneralController.addFileTab(path);
       await settleTH2Tree(tester, maxAttempts: 3);
+      await tester.tap(chevronOf(aNode));
+      await tester.pump();
       reloaded.close();
       await tester.pump();
 
