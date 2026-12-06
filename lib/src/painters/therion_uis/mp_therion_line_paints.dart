@@ -12,10 +12,11 @@ import 'package:material_ui/material_ui.dart';
 /// `withcolor red`. Keyed by bare [THLineType] (no subtype): no subtype
 /// draws in a color of its own.
 ///
-/// [THLineType.wall] has no UIS decorator of its own (wall subtypes stay
-/// on the placeholder `THLinePaint` under UIS) — its entry here is used
-/// only by the SKBB-specific wall decorators, which share this same map
-/// rather than keeping a second, SKBB-only color table.
+/// [THLineType.wall]'s entry is used by the UIS `presumed` and
+/// `underlying` wall decorators and by the other sets' wall decorators,
+/// which share this same map rather than keeping their own color tables.
+/// Bare and `bedrock` walls have no decorator: a plain stroke, like
+/// `l_wall_bedrock_UIS`.
 ///
 /// [THLineType.ropeLadder]/[THLineType.viaFerrata] are the same: Therion
 /// has no separate UIS macro for either (`l_ropeladder`/`l_viaferrata`

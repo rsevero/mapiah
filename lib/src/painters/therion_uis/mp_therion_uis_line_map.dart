@@ -15,6 +15,8 @@ import 'package:mapiah/src/painters/therion_uis/mp_pit_floor_step_line_decorator
 import 'package:mapiah/src/painters/therion_uis/mp_rock_edge_line_decorator.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_survey_cave_line_decorator.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_therion_line_paints.dart';
+import 'package:mapiah/src/painters/therion_uis/mp_wall_presumed_line_decorator.dart';
+import 'package:mapiah/src/painters/therion_uis/mp_wall_underlying_line_decorator.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_water_flow_permanent_line_decorator.dart';
 
 /// Resolves the Therion UIS line decorator/color for a [THLineType] and
@@ -39,6 +41,10 @@ MPTherionLineDefinition? getTherionUISLineDefinition({
     THLineType.rockEdge => const MPRockEdgeLineDecorator(),
     THLineType.survey when (subtype == null) || (subtype == 'cave') =>
       const MPSurveyCaveLineDecorator(),
+    THLineType.wall when subtype == 'presumed' =>
+      const MPWallPresumedLineDecorator(),
+    THLineType.wall when subtype == 'underlying' =>
+      const MPWallUnderlyingLineDecorator(),
     THLineType.waterFlow when (subtype == null) || (subtype == 'permanent') =>
       const MPWaterFlowPermanentLineDecorator(),
     _ => null,

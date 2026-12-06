@@ -22,13 +22,21 @@ import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 /// keeps chimney and border-temporary unchanged; border-presumed can use
 /// a larger gap to read as a spaced row of dots without altering the
 /// other two decorators.
+///
+/// [penUnits] is the MetaPost pen, in units of `u`: `PenC` for the SKBB
+/// macros, `PenA` for UIS's `l_wall_presumed_UIS`
+/// (`MPWallPresumedLineDecorator`, `factor = 2`) and
+/// `l_wall_underlying_UIS` (`MPWallUnderlyingLineDecorator`, `factor = 1`),
+/// which share the same shape.
 abstract class MPEvenlyDashedSKBBLineDecorator extends MPLineDecorator {
   final double dashScaleFactor;
   final double dashGapScaleFactor;
+  final double penUnits;
 
   const MPEvenlyDashedSKBBLineDecorator({
     this.dashScaleFactor = 1.0,
     this.dashGapScaleFactor = 1.0,
+    this.penUnits = mpTherionPenC,
   });
 
   @override
@@ -63,7 +71,7 @@ abstract class MPEvenlyDashedSKBBLineDecorator extends MPLineDecorator {
       dashedPathProperties.path,
       Paint.from(color)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = mpTherionPenC * u
+        ..strokeWidth = penUnits * u
         ..strokeCap = StrokeCap.round,
     );
   }

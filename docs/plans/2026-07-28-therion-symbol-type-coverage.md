@@ -3,7 +3,7 @@
 # Therion Symbol Type Coverage
 
 **Created:** 2026-07-28
-**Updated:** 2026-12-06 (SBE points, lines and areas; all-sets showcase; ASF; BCRA; NSS; NZSS), generated from the code: each Mapiah cell is what
+**Updated:** 2026-12-06 (SBE points, lines and areas; all-sets showcase; ASF; BCRA; NSS; NZSS; UIS wall:presumed and wall:underlying), generated from the code: each Mapiah cell is what
 `getTherionPointSymbol`, `getTherionLineDefinition` and
 `getTherionAreaPatternDefinition` resolve to, not a hand assessment.
 
@@ -247,9 +247,9 @@ each is `thTrans.mp`'s default for every type it defines.
 | `wall:overlying` | AUT | AUT | AUT | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
 | `wall:pebbles` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | SKBB | SKBB | SKBB | all, aut, skbb |
 | `wall:pit` | AUT | AUT | AUT | AUT | AUT | AUT | AUT | AUT | AUT | all, aut |
-| `wall:presumed` | UIS, NZSS | UIS | base stroke | base stroke | base stroke | base stroke | base stroke | base stroke | NZSS | all, default, nzss, uis |
+| `wall:presumed` | UIS, NZSS | UIS | UIS | UIS | UIS | UIS | UIS | UIS | NZSS | all, default, nzss, uis |
 | `wall:sand` | SKBB, AUT | SKBB | SKBB | SKBB | SKBB | AUT | SKBB | SKBB | SKBB | all, aut, skbb |
-| `wall:underlying` | UIS, AUT | UIS | base stroke | base stroke | base stroke | AUT | base stroke | base stroke | base stroke | all, aut, default, uis |
+| `wall:underlying` | UIS, AUT | UIS | UIS | UIS | UIS | AUT | UIS | UIS | UIS | all, aut, default, uis |
 | `wall:unsurveyed` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |
 | `water-flow` | UIS, SKBB | UIS | UIS | UIS | UIS | UIS | UIS | UIS | UIS | all, default, skbb, uis |
 | `water-flow:conjectural` | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | SKBB | all, skbb |

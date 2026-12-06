@@ -283,7 +283,9 @@ Before drawing any symbols, establish the shared foundations:
 
 **Lines (6)**:
 - `wall_bedrock` (solid line — may already be correct)
-- `wall_underlying`, `wall_presumed` (dash patterns — review against Therion)
+- `wall_underlying`, `wall_presumed` (dash patterns — review against Therion): done 2026-12-06 as
+  `MPWallUnderlyingLineDecorator` and `MPWallPresumedLineDecorator`, `PenA` evenly dashed
+  in units of `u`; until then they kept the placeholder's dashed paint
 - `rockborder`, `rockedge` (thin lines)
 - `gradient` (line + arrowhead)
 
