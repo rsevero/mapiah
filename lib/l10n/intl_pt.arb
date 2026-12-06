@@ -510,6 +510,7 @@
   "textEditorTabSaveAs": "Salvar como (Shift+Ctrl+S)",
   "textEditorTabSaveAsDestinationCollision": "Este caminho já está aberto ou já faz parte do projeto.",
   "textEditorTabSaveAsDialogTitle": "Salvar arquivo como",
+  "textEditorToggleComment": "Alternar comentário",
   "th2ActiveScrapCantBeHiddenTooltip": "O croqui ativo não pode ser ocultado",
   "@th2ActiveScrapCantBeHiddenTooltip": {
     "description": "Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget"

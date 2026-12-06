@@ -3014,6 +3014,12 @@ abstract class AppLocalizations {
   /// **'Save file as'**
   String get textEditorTabSaveAsDialogTitle;
 
+  /// Text editor context menu item that adds or removes # at the start of every non-empty line the selection touches; Ctrl+/ does the same. Used on: THTextEditorWidget._buildMainTextField
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle comment'**
+  String get textEditorToggleComment;
+
   /// Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget
   ///
   /// In en, this message translates to:

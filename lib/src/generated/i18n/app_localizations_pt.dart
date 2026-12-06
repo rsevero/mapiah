@@ -1753,6 +1753,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorTabSaveAsDialogTitle => 'Salvar arquivo como';
 
   @override
+  String get textEditorToggleComment => 'Alternar comentário';
+
+  @override
   String get th2ActiveScrapCantBeHiddenTooltip =>
       'O croqui ativo não pode ser ocultado';
 

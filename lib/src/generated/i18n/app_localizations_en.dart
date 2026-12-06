@@ -1728,6 +1728,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textEditorTabSaveAsDialogTitle => 'Save file as';
 
   @override
+  String get textEditorToggleComment => 'Toggle comment';
+
+  @override
   String get th2ActiveScrapCantBeHiddenTooltip =>
       'The active scrap can\'t be hidden';
 

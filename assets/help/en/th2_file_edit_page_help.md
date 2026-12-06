@@ -82,6 +82,8 @@ The currently active file's tab is highlighted, making it easy to see which file
 
 Project `thconfig` and `.th` files open in text tabs. Syntax highlighting and folding make the source easier to read. While you edit, parsing is debounced and the project tree is refreshed after the pause. The tab becomes dirty until you save or revert it. _Ctrl+Z_ undoes and _Ctrl+Shift+Z_ redoes text edits, as on the canvas. Find and replace apply to the active file only; project-wide search is not available.
 
+_Toggle comment_, on the text's right-click menu, or _Ctrl+/_, comments or uncomments the lines the cursor or selection touches, whole lines even when only part of one is selected. A line is commented when its first character is `#`. If every one of these lines is commented, each loses its first `#`; otherwise each gets a `#` at its start, so a line already commented gets a second one. Empty lines, and lines with only spaces or tabs, are never changed and don't count. A selection that ends at the start of a line doesn't include that line. A `#` after spaces, as in `  # note`, doesn't make the line commented. The item isn't offered when the text can't be edited or every one of these lines is empty. One _Ctrl+Z_ undoes it.
+
 Parser diagnostics are produced while loading or re-parsing source and are shown in the editor and project tree. Compiler diagnostics are produced by running Therion. Both kinds can coexist. In the text editor, a line with diagnostics has a dot in the line number gutter; hovering the dot or the line number shows the line's messages. A diagnostic with a known file and line can be selected to navigate to that location; a diagnostic without a source line remains in the run output and cannot target a tree line.
 
 ## Drawing order and element tree
@@ -145,6 +147,7 @@ A `.th2` tab can show its file as Therion source and be edited as text.
 * **Settings section**: comments and empty lines between the settings at the top of the file are kept. Settings found later in the file move up into the settings section, before its trailing empty lines. Ordinary saving from the canvas follows the same rule (see [Original file format](#original-file-format)).
 * **The project tree**: a click or right-click on a row moves the text cursor to that element or scrap, following it through your edits, and doesn't change the canvas selection or the active scrap. Drag and drop, drawing order, _Move to scrap_, _Cut_, _Duplicate_, _Delete_, _Add scrap_, _Options…_ and the tab's _Properties_ are disabled; go back to the canvas to use them. The encoding is changed on the `encoding` line. _Copy_ is also offered on point, line and area rows, and copies TH2 source that can be pasted into the text. IDs are copied as they are, so pasting into the same file gives duplicate IDs that must be fixed. Scrap visibility works as on the canvas. While Mapiah is applying or saving the text, tree clicks are ignored.
 * **Find**: Ctrl+F finds and replaces in the text, as in `thconfig` and `.th` tabs. Multi-file search doesn't include `.th2` files.
+* **Toggle comment**: _Toggle comment_, on the right-click menu, and Ctrl+/ work as in `thconfig` and `.th` tabs (see [Project text editor](#project-text-editor)). `##XTHERION##` lines get no special treatment: uncommenting one turns it into `#XTHERION##…`, which XTherion no longer reads.
 
 ## Edit window
 

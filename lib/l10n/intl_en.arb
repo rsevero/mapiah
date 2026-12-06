@@ -2545,6 +2545,10 @@
     "description": "The title for the save as file picker dialog on a thconfig/.th text-editor tab. Used on: THTextEditorControllerBase.saveAs",
     "type": "text"
   },
+  "textEditorToggleComment": "Toggle comment",
+  "@textEditorToggleComment": {
+    "description": "Text editor context menu item that adds or removes # at the start of every non-empty line the selection touches; Ctrl+/ does the same. Used on: THTextEditorWidget._buildMainTextField"
+  },
   "th2ActiveScrapCantBeHiddenTooltip": "The active scrap can't be hidden",
   "@th2ActiveScrapCantBeHiddenTooltip": {
     "description": "Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget"

@@ -3,7 +3,7 @@
 # Text Editor "Toggle comment" Context Menu Option
 
 **Date:** 2026-12-06
-**Status:** Planned, not started. Decisions confirmed (see [section 6](#6-decisions)).
+**Status:** Implemented on 2026-12-06. Decisions confirmed (see [section 6](#6-decisions)). Unlike [section 4.1](#41-the-line-operation-as-a-pure-function) assumed, `.th2` text can use CRLF line endings: the `\r` stays at the line's end, and a line holding only `\r` counts as empty.
 
 ## 1. Goal
 

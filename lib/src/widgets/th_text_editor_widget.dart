@@ -8,6 +8,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
+import 'package:mapiah/src/auxiliary/th_text_toggle_comment_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mapiah/src/controllers/th_text_editor_find_controller.dart';
@@ -161,9 +162,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _overlayScrollController = ScrollController();
     _findEditingController = TextEditingController(text: _find.findQuery);
     _findEditingController.addListener(_onFindEditingChanged);
-    _replaceEditingController = TextEditingController(
-      text: _find.replaceQuery,
-    );
+    _replaceEditingController = TextEditingController(text: _find.replaceQuery);
     _replaceEditingController.addListener(_onReplaceEditingChanged);
     _findFieldFocusNode = FocusNode();
     _undoHistoryController = UndoHistoryController();
@@ -286,8 +285,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// the text before it on its line.
   String? _computeAutoIndent(String text, int newlineOffset) {
     final int newlineIndex = newlineOffset - 1;
-    final int previousLineStart =
-        text.lastIndexOf('\n', newlineIndex - 1) + 1;
+    final int previousLineStart = text.lastIndexOf('\n', newlineIndex - 1) + 1;
 
     if (previousLineStart > newlineIndex) {
       return null;
@@ -300,7 +298,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// more after a block opener.
   String? _indentAfter(String previousLine) {
     String indent =
-        _thTextEditorLeadingWhitespaceRegExp.firstMatch(previousLine)?.group(0) ??
+        _thTextEditorLeadingWhitespaceRegExp
+            .firstMatch(previousLine)
+            ?.group(0) ??
         '';
     final RegExpMatch? wordMatch =
         (_isTH2
@@ -309,7 +309,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
             .firstMatch(previousLine.trim().toLowerCase());
 
     if (wordMatch != null &&
-        thTextEditorBlockOpeners(_buffer.language).contains(wordMatch.group(1))) {
+        thTextEditorBlockOpeners(_buffer.language)
+            .contains(wordMatch.group(1))) {
       indent += mpIndentation;
     }
 
@@ -346,7 +347,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       precedingText = precedingText.substring(0, precedingText.length - 1);
     }
 
-    final String insertion = _buffer.lineEnding + (_indentAfter(precedingText) ?? '');
+    final String insertion =
+        _buffer.lineEnding + (_indentAfter(precedingText) ?? '');
 
     _textEditingController.value = TextEditingValue(
       text: text.replaceRange(start, end, insertion),
@@ -435,8 +437,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final String text = value.text;
     final TextSelection selection = value.selection;
     final int lineStart =
-        text.lastIndexOf('\n', (selection.start - 1).clamp(0, text.length)) +
-        1;
+        text.lastIndexOf('\n', (selection.start - 1).clamp(0, text.length)) + 1;
     int lineEnd = text.indexOf('\n', selection.end);
 
     if (lineEnd == -1) {
@@ -499,6 +500,49 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         baseOffset: newSelectionStart,
         extentOffset: newSelectionEnd,
       ),
+    );
+  }
+
+  /// Comments or uncomments every non-empty line the selection touches, as
+  /// the context menu's _Toggle comment_ and Ctrl/Cmd+/ do. One undo step.
+  void _handleToggleComment() {
+    final TextEditingValue value = _textEditingController.value;
+
+    if (_buffer.isReadOnly || !THTextToggleCommentAux.canToggle(value)) {
+      return;
+    }
+
+    _textEditingController.value = THTextToggleCommentAux.toggle(value);
+    _buffer.textFieldFocusNode.requestFocus();
+  }
+
+  /// The field's context menu: Flutter's own items, with their own rules
+  /// for when they appear, plus _Toggle comment_ when it can change
+  /// anything.
+  Widget _buildContextMenu(
+    EditableTextState editableTextState,
+    AppLocalizations appLocalizations,
+  ) {
+    final List<ContextMenuButtonItem> items = editableTextState
+        .contextMenuButtonItems
+        .toList();
+
+    if (!_buffer.isReadOnly &&
+        THTextToggleCommentAux.canToggle(editableTextState.textEditingValue)) {
+      items.add(
+        ContextMenuButtonItem(
+          label: appLocalizations.textEditorToggleComment,
+          onPressed: () {
+            editableTextState.hideToolbar();
+            _handleToggleComment();
+          },
+        ),
+      );
+    }
+
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: editableTextState.contextMenuAnchors,
+      buttonItems: items,
     );
   }
 
@@ -667,8 +711,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// history in this build, so nothing touches its scroll controller until
   /// the post-frame callback, when only the new field is attached.
   void _onBaselineChanged() {
-    final double recordedOffset =
-        (_textScrollController.positions.length == 1)
+    final double recordedOffset = (_textScrollController.positions.length == 1)
         ? _textScrollController.offset
         : _buffer.lastScrollOffset;
     final bool hadFocus = _buffer.textFieldFocusNode.hasFocus;
@@ -688,9 +731,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       final bool shouldFocus = hasPendingSelection
           ? _buffer.pendingSelectionRequestsFocus
           : hadFocus;
-      final bool isNavigationApplied = _applyPendingNavigation(
-        mayFocus: false,
-      );
+      final bool isNavigationApplied = _applyPendingNavigation(mayFocus: false);
 
       if (isNavigationApplied) {
         _clearPendingNavigation(hadSelection: hasPendingSelection);
@@ -771,7 +812,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
         final String content = _buffer.content;
         final int baselineRevision = _buffer.baselineRevision;
-        final bool isBaselineChanged = baselineRevision != _lastBaselineRevision;
+        final bool isBaselineChanged =
+            baselineRevision != _lastBaselineRevision;
 
         if (isBaselineChanged) {
           _lastBaselineRevision = baselineRevision;
@@ -832,7 +874,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
             _applyActiveMatch(findMatches, activeMatchIndex);
           }
 
-          final bool hasPendingSelection = _buffer.pendingSelectionRange != null;
+          final bool hasPendingSelection =
+              _buffer.pendingSelectionRange != null;
 
           if (_applyPendingNavigation()) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -903,6 +946,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         if (_isTH2) {
           mainEditor = _wrapWithTH2Shortcuts(mainEditor);
         }
+
+        mainEditor = _wrapWithToggleCommentShortcut(mainEditor);
 
         return Shortcuts(
           shortcuts: <ShortcutActivator, Intent>{
@@ -989,6 +1034,10 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       scrollController: _textScrollController,
       readOnly: isReadOnly,
       onTapOutside: _keepFocusOnTapOutside,
+      contextMenuBuilder: (
+        BuildContext context,
+        EditableTextState editableTextState,
+      ) => _buildContextMenu(editableTextState, appLocalizations),
       strutStyle: _thTextEditorStrutStyle,
       maxLines: null,
       expands: true,
@@ -1037,10 +1086,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     return Shortcuts(
       shortcuts: <ShortcutActivator, Intent>{
-        for (final LogicalKeyboardKey key in enterKeys) ...<
-          ShortcutActivator,
-          Intent
-        >{
+        for (final LogicalKeyboardKey key
+            in enterKeys) ...<ShortcutActivator, Intent>{
           SingleActivator(key): const _THTextEditorEnterIntent(),
           SingleActivator(key, shift: true): const _THTextEditorEnterIntent(),
         },
@@ -1053,11 +1100,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           control: true,
           shift: true,
         ): const _THTextEditorRedoIntent(),
-        const SingleActivator(
-          LogicalKeyboardKey.keyZ,
-          meta: true,
-          shift: true,
-        ): const _THTextEditorRedoIntent(),
+        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true):
+            const _THTextEditorRedoIntent(),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
@@ -1079,6 +1123,46 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
               return null;
             },
           ),
+        },
+        child: child,
+      ),
+    );
+  }
+
+  /// Ctrl/Cmd+/ toggles the comment of the selected lines in the main
+  /// editor (gutter and field), not in the find and replace fields. It is
+  /// matched by the typed character, so layouts where `/` needs Shift work,
+  /// and by the `/` and keypad `/` keys, in case no character is reported
+  /// while Ctrl is held. `Shortcuts` invokes one intent per key event, so a
+  /// press matching several activators toggles once.
+  Widget _wrapWithToggleCommentShortcut(Widget child) {
+    const String slash = '/';
+
+    return Shortcuts(
+      shortcuts: <ShortcutActivator, Intent>{
+        const CharacterActivator(slash, control: true):
+            const _THTextEditorToggleCommentIntent(),
+        const CharacterActivator(slash, meta: true):
+            const _THTextEditorToggleCommentIntent(),
+        const SingleActivator(LogicalKeyboardKey.slash, control: true):
+            const _THTextEditorToggleCommentIntent(),
+        const SingleActivator(LogicalKeyboardKey.slash, meta: true):
+            const _THTextEditorToggleCommentIntent(),
+        const SingleActivator(LogicalKeyboardKey.numpadDivide, control: true):
+            const _THTextEditorToggleCommentIntent(),
+        const SingleActivator(LogicalKeyboardKey.numpadDivide, meta: true):
+            const _THTextEditorToggleCommentIntent(),
+      },
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          _THTextEditorToggleCommentIntent:
+              CallbackAction<_THTextEditorToggleCommentIntent>(
+                onInvoke: (_) {
+                  _handleToggleComment();
+
+                  return null;
+                },
+              ),
         },
         child: child,
       ),
@@ -1148,9 +1232,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                   'THTextEditorWidget|FindToggleReplaceButton',
                 ),
                 icon: Icon(
-                  _isReplaceRowExpanded
-                      ? Icons.expand_less
-                      : Icons.expand_more,
+                  _isReplaceRowExpanded ? Icons.expand_less : Icons.expand_more,
                 ),
                 tooltip: appLocalizations.textEditorFindToggleReplaceTooltip,
                 onPressed: () {
@@ -1324,6 +1406,10 @@ class _THTextEditorFindIntent extends Intent {
 
 class _THTextEditorEnterIntent extends Intent {
   const _THTextEditorEnterIntent();
+}
+
+class _THTextEditorToggleCommentIntent extends Intent {
+  const _THTextEditorToggleCommentIntent();
 }
 
 class _THTextEditorUndoIntent extends Intent {

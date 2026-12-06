@@ -13,11 +13,12 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 
 ### Text editor
 
-These shortcuts apply when a `thconfig` or `.th` text tab is active.
+These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in text mode, is active.
 
 | Function                                 | Shortcut |
 | ---------------------------------------- | -------- |
 | Find and replace in the active text file | Ctrl+F   |
 | Save the active text file                | Ctrl+S   |
+| Toggle comment of the selected lines     | Ctrl+/   |
 
 `Ctrl/Cmd+T` is unavailable for switching projects once a project is loaded.
