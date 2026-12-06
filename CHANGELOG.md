@@ -3,6 +3,13 @@
 # Changelog
 
 ## 1.1.0 - not yet released
+* Highlights:
+  * More of Therion's own symbols are drawn instead of Mapiah's placeholders: SBE's 23 points, 9 lines and 6 areas, ASF's points, stations and `flowstone` area, and BCRA's `gradient` and `slope` symbols, under the new _Therion BCRA_ visualization method. The Therion visualization methods draw symbols in Therion's own colors.
+  * Symbols are sized by three settings: _Point symbol unit_ (default 25 pixels), _Line symbol unit_ (default 40 instead of 25, so thin line symbols are easier to read) and _Area symbol unit_ (default 20). Installations that already saved a symbol unit keep it for lines.
+  * The text editor of `.th`, `thconfig` and `.th2` text tabs has _Toggle comment_ on its right-click menu, and _Ctrl+/_, to comment or uncomment the selected lines.
+  * Opening a `.th2` file, from the project tree, its tab or the File menu, expands its tree row to show its scraps.
+  * On Linux under Wayland, Mapiah no longer saves and restores a wrong window position; it restores only the size there.
+  * Therion's `nameplate` point type is read and written correctly, so it is no longer saved as `name-plate`, which Therion rejects.
 * New features:
   * The text editor of `.th`, `thconfig` and `.th2` text tabs has a _Toggle comment_ item on its right-click menu, and the _Ctrl+/_ (_Cmd+/_) shortcut, that comment or uncomment every line the cursor or selection touches, whole lines even when only part of one is selected. A line is commented when its first character is `#`: if all the lines are commented, each loses its first `#`, otherwise each gets one. Empty and blank lines are never changed and don't count, and a selection ending at the start of a line leaves that line out. The shortcut is matched by the typed `/`, by the `/` key and by the keypad `/`, so it works on layouts where `/` needs Shift. The menu's other items appear as before, and _Toggle comment_ isn't offered when the text is read-only or the touched lines are all empty. One undo step. The help pages and the text editor shortcut table (EN/PT) describe it. Added `t4013_th_text_toggle_comment_aux_test.dart` and `t4014_th_text_editor_toggle_comment_test.dart`.
   * Therion's BCRA symbols are now drawn under the "Therion BCRA" visualization method, which the settings now offer: the `gradient` point (`p_gradient_BCRA`, a filled triangle), the `gradient` line (`l_gradient_BCRA`, one filled arrow per segment) and the `slope` line (`l_slope_BCRA`, a filled triangle at every other mark of the SKBB slope). BCRA is `thTrans.mp`'s default for none of them, so every other visualization method is unchanged, and under BCRA every other type is drawn with `thTrans.mp`'s default set.
