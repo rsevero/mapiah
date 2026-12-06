@@ -180,6 +180,16 @@ Full rules in coding-guidelines.md. Critical rules:
 
 **Doc-only changes** skip `flutter analyze` and `flutter test`, since neither reads them. A change is doc-only when every changed file is a Markdown file outside `assets/`: `AGENTS.md`, `CHANGELOG.md`, `coding-guidelines.md`, `docs/**`, and so on. The help pages and keyboard shortcut pages in `assets/help/` are not doc-only: the app bundles them and tests check their contents, so changes to them still run both.
 
+### Ending a turn (the beep)
+
+The user's Stop hook (`~/.claude/hooks/stop-beep.sh`) beeps whenever a turn ends, so a beep should mean "done" or "your decision is needed":
+* End a turn normally, without the marker, only when the task is finished or the user must decide or answer something.
+* When a turn ends only to wait for background work (tests, builds, `task_finish.sh` merges) or only presents interim text, end the message with this exact line, alone, as its last line:
+
+  `⏳ Waiting for background work.`
+
+  The hook stays silent when the last line of the message is exactly that. Don't add it to a message that reports the finished task or asks the user something.
+
 ### Changelog
 
 Every release in `CHANGELOG.md`, from 1.1.0 on, splits its entries into these 3 sections, in this order:
