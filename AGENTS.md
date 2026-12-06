@@ -25,6 +25,8 @@ flutter analyze                    # Static analysis
 flutter gen-l10n                   # Generate localizations after .arb edits
 ```
 
+**Run in background**: whenever a process can be started in the background (e.g. the `run_in_background` option of the Bash tool), start it that way instead of in the foreground. This includes `flutter test`, `flutter build`, `flutter analyze`, `flutter run`, `task_finish.sh` and any other command or task where running in the background is offered.
+
 ## Architecture Summary
 
 ### State Management: MobX
