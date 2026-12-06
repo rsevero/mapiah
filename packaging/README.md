@@ -3,21 +3,23 @@
 # Mapiah release
 
 1. Update Mapiah version in `pubspec.yaml`.
-2. Create the `Highlights` section of the release in `CHANGELOG.md`, at its top, above `New features`, `Fixes` and `Infrastructure maintenance` (see the "Changelog" section of `AGENTS.md`), with the most important changes of the release. While doing it, check the version: the highlights show what kind of release this is. AI models filling or reviewing this section must do this check and, if the version doesn't fit, tell the user and suggest the right one, changing it only with the user's agreement. The rules, from the "Versioning" section of `AGENTS.md`: MAJOR when the release breaks what users or their files rely on, MINOR when it adds features without breaking anything, PATCH when it only fixes things. The most significant change since the last release decides: one feature among many fixes makes it a MINOR release.
-3. Update `CHANGELOG.md` with the new version and changes.
+2. Create the `Highlights` section of the release in `CHANGELOG.md`, at its top, above `New features`, `Fixes` and `Infrastructure maintenance` (see the "Changelog" section of `AGENTS.md`), with the most important changes of the release. While doing it, check the version: the highlights show what kind of release this is. AI models filling or reviewing this section must do this check and, if the version doesn't fit, tell the user and suggest the right one, changing it only with the user's agreement. The rules, from the "Versioning" section of `AGENTS.md`: MAJOR when the release breaks what users or their files rely on, MINOR when it adds features without breaking anything, PATCH when it only fixes things. The most significant change since the last release decides: one feature among many fixes makes it a MINOR release. This work should not be done on a worktree. Do it on main.
+3. Suggest at least 3 options or name/URLs for this release. This work should also me made on main, not on a worktree.
 4. Update `TODO.md` with changes.
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
-   2. This also regenerates the English and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include both PDFs in the release commit.
+   * Obs: This also regenerates the English and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include both PDFs in the release commit.
 6. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
    ```bash
    TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"
-   git commit -m "$TAG"
+   git status
+   git commit -a -m "$TAG"
    ```
    In fish, set the variable with:
    ```fish
    set TAG v(sed -n 's/^version: *//p' pubspec.yaml)
-   git commit -m "$TAG"
+   git status
+   git commit -a -m "$TAG"
    ```
 7. Push the previous changes
 8. Create a new tag with the new version (in the same shell, so `TAG` is still set):

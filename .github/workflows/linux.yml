@@ -56,7 +56,7 @@ jobs:
       uses: subosito/flutter-action@v2
       with:
         channel: stable
-        flutter-version: 3.50.1
+        flutter-version: 3.50.2
 
     # Before `flutter pub get`: the build hook of nativeapi's
     # cnativeapi compiles C++ against GTK 3, X11 and Xi.

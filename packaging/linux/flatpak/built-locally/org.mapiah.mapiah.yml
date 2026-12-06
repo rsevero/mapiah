@@ -56,5 +56,5 @@ modules:
         path: ../../../..
       - type: git
         url: https://github.com/flutter/flutter.git
-        tag: 3.50.1
+        tag: 3.50.2
         dest: flutter

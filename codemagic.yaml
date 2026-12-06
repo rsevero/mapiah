@@ -42,7 +42,7 @@ workflows:
     # .github/workflows/macos-tests.yml only runs by hand.
     max_build_duration: 60
     environment:
-      flutter: 3.50.1
+      flutter: 3.50.2
       xcode: latest
 
     scripts:
@@ -61,7 +61,7 @@ workflows:
     # Room for the tests as well as the build.
     max_build_duration: 120
     environment:
-      flutter: 3.50.1
+      flutter: 3.50.2
       xcode: latest
       cocoapods: default
       groups:
