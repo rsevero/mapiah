@@ -36,6 +36,7 @@ import 'package:mapiah/src/widgets/th2_element_type_icon_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 import 'th_test_aux.dart';
 
 const String _contents =
@@ -755,20 +756,7 @@ void main() {
     // The goldens were made on Linux. On macOS the anti-aliasing of the
     // curved UIS symbols differs by one pixel, so a few differing pixels are
     // accepted on every platform instead of skipping these goldens there.
-    late GoldenFileComparator previousComparator;
-
-    setUpAll(() {
-      previousComparator = goldenFileComparator;
-      goldenFileComparator = _TolerantGoldenFileComparator(
-        (previousComparator as LocalFileComparator).basedir.resolve(
-          't3952_th2_element_type_icon_test.dart',
-        ),
-      );
-    });
-
-    tearDownAll(() {
-      goldenFileComparator = previousComparator;
-    });
+    useMPTolerantGoldenFileComparator('t3952_th2_element_type_icon_test.dart');
 
     Future<void> pumpGrid(WidgetTester tester, ThemeData theme) async {
       tester.view.devicePixelRatio = 1;
@@ -1217,33 +1205,4 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GridPainter oldDelegate) => true;
-}
-
-/// Accepts images that differ from the golden in at most
-/// [_maxDifferentPixelsRatio] of their pixels: 0.005%, 3 of the 77,760
-/// pixels of the 1080x72 grids.
-class _TolerantGoldenFileComparator extends LocalFileComparator {
-  _TolerantGoldenFileComparator(super.testFile);
-
-  static const double _maxDifferentPixelsRatio = 0.00005;
-
-  @override
-  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
-    final ComparisonResult result = await GoldenFileComparator.compareLists(
-      imageBytes,
-      await getGoldenBytes(golden),
-    );
-
-    if (result.passed || (result.diffPercent <= _maxDifferentPixelsRatio)) {
-      result.dispose();
-
-      return true;
-    }
-
-    final String error = await generateFailureOutput(result, golden, basedir);
-
-    result.dispose();
-
-    throw FlutterError(error);
-  }
 }

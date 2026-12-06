@@ -2,6 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.1.1 - not yet released
+* Infrastructure maintenance:
+  * The golden image tests accept up to 0.005% differing pixels instead of requiring an exact match. The goldens are made on Linux, and on macOS a few scattered pixels are anti-aliased differently: 6 of the 179,200 pixels of the SBE area golden in `t3782_therion_sbe_phase4d_areas_test.dart`, which failed the v1.1.0 macOS build on Codemagic. The tolerant comparator that `t3952_th2_element_type_icon_test.dart` already used moved to `test/auxiliary/mp_tolerant_golden_file_comparator.dart`, and all 13 golden test files use it.
+
 ## 1.1.0 - 2026-12-06 - The [Rosetta Stone](https://en.wikipedia.org/wiki/Rosetta_Stone) release
 * Highlights:
   * More of Therion's own symbols are drawn instead of Mapiah's placeholders: SBE's 23 points, 9 lines and 6 areas, ASF's points, stations and `flowstone` area, and BCRA's `gradient` and `slope` symbols, under the new _Therion BCRA_ visualization method. The Therion visualization methods draw symbols in Therion's own colors.

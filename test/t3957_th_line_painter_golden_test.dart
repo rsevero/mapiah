@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 import 'th_test_aux.dart';
 
 const String _lineContents =
@@ -42,6 +43,10 @@ const double _cellSize = 160;
 /// must leave continuous strokes, dashes, decoration, patterned fills with
 /// `cleanBeforeFill`, direction ticks and their painting order unchanged.
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator('t3957_th_line_painter_golden_test.dart');
+
   if (!THTestAux.ensureTestEnvironment()) {
     throw StateError('The test environment could not be initialized.');
   }
@@ -306,10 +311,9 @@ void main() {
       ),
     ];
 
-    await pumpAndCompare(
-      tester,
-      <MPSymbolGoldenEntry>[...uisEntries, ...skbbEntries],
-      'goldens/th_line_painter_therion.png',
-    );
+    await pumpAndCompare(tester, <MPSymbolGoldenEntry>[
+      ...uisEntries,
+      ...skbbEntries,
+    ], 'goldens/th_line_painter_therion.png');
   });
 }

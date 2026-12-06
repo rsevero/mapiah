@@ -2,7 +2,9 @@
 // Copyright (C) 2023- Mapiah Ltda
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+
 import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mapiah/main.dart';
@@ -36,6 +38,8 @@ import 'package:mapiah/src/painters/therion_uis/mp_therion_uis_point_map.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_water_flow_permanent_line_decorator.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 import 'th_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -46,6 +50,12 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 }
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3766_therion_uis_phase3_symbols_test.dart',
+  );
+
   // MPSymbolUnit.canvasValue reads the symbol-unit setting, so the settings
   // controller (with its async Therion-availability check) must finish
   // initializing before any testWidgets() runs, or its still-pending
@@ -161,25 +171,23 @@ void main() {
     });
 
     test('maps every non-subtyped Phase 3 point type', () {
-      const Map<THPointType, MPTherionPointSymbol> expected =
-          <THPointType, MPTherionPointSymbol>{
-            THPointType.blocks: MPTherionPointSymbol.blocksUIS,
-            THPointType.curtains: MPTherionPointSymbol.curtainsUIS,
-            THPointType.debris: MPTherionPointSymbol.debrisUIS,
-            THPointType.discPillars: MPTherionPointSymbol.discPillarsUIS,
-            THPointType.discStalactites:
-                MPTherionPointSymbol.discStalactitesUIS,
-            THPointType.discStalagmites:
-                MPTherionPointSymbol.discStalagmitesUIS,
-            THPointType.pillars: MPTherionPointSymbol.pillarsUIS,
-            THPointType.pillarsWithCurtains:
-                MPTherionPointSymbol.pillarsWithCurtainsUIS,
-            THPointType.stalactites: MPTherionPointSymbol.stalactitesUIS,
-            THPointType.stalactitesStalagmites:
-                MPTherionPointSymbol.stalactitesStalagmitesUIS,
-            THPointType.stalagmites: MPTherionPointSymbol.stalagmitesUIS,
-            THPointType.water: MPTherionPointSymbol.waterUIS,
-          };
+      const Map<THPointType, MPTherionPointSymbol>
+      expected = <THPointType, MPTherionPointSymbol>{
+        THPointType.blocks: MPTherionPointSymbol.blocksUIS,
+        THPointType.curtains: MPTherionPointSymbol.curtainsUIS,
+        THPointType.debris: MPTherionPointSymbol.debrisUIS,
+        THPointType.discPillars: MPTherionPointSymbol.discPillarsUIS,
+        THPointType.discStalactites: MPTherionPointSymbol.discStalactitesUIS,
+        THPointType.discStalagmites: MPTherionPointSymbol.discStalagmitesUIS,
+        THPointType.pillars: MPTherionPointSymbol.pillarsUIS,
+        THPointType.pillarsWithCurtains:
+            MPTherionPointSymbol.pillarsWithCurtainsUIS,
+        THPointType.stalactites: MPTherionPointSymbol.stalactitesUIS,
+        THPointType.stalactitesStalagmites:
+            MPTherionPointSymbol.stalactitesStalagmitesUIS,
+        THPointType.stalagmites: MPTherionPointSymbol.stalagmitesUIS,
+        THPointType.water: MPTherionPointSymbol.waterUIS,
+      };
 
       for (final MapEntry<THPointType, MPTherionPointSymbol> entry
           in expected.entries) {
@@ -680,101 +688,96 @@ void main() {
       return th2Controller;
     }
 
-    test(
-      'complex line types get their Phase 3 decorators only under the Therion UIS method',
-      () async {
-        PathProviderPlatform.instance = _FakePathProviderPlatform();
+    test('complex line types get their Phase 3 decorators only under the Therion UIS method', () async {
+      PathProviderPlatform.instance = _FakePathProviderPlatform();
 
-        final TH2FileEditController th2Controller = await loadController(
-          '2025-05-24-point_narrow-end.th2',
-        );
+      final TH2FileEditController th2Controller = await loadController(
+        '2025-05-24-point_narrow-end.th2',
+      );
 
-        mpLocator.mpSettingsController.setEnum(
-          MPSettingID.TH2Edit_VisualizationMethod,
-          MPTH2EditVisualizationMethod.mapiahPlaceholder,
-        );
+      mpLocator.mpSettingsController.setEnum(
+        MPSettingID.TH2Edit_VisualizationMethod,
+        MPTH2EditVisualizationMethod.mapiahPlaceholder,
+      );
 
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.pit),
-          isNull,
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.pitch),
-          isNull,
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.rockEdge),
-          isNull,
-        );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.pit),
+        isNull,
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.pitch),
+        isNull,
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.rockEdge),
+        isNull,
+      );
 
-        mpLocator.mpSettingsController.setEnum(
-          MPSettingID.TH2Edit_VisualizationMethod,
-          MPTH2EditVisualizationMethod.therionUIS,
-        );
+      mpLocator.mpSettingsController.setEnum(
+        MPSettingID.TH2Edit_VisualizationMethod,
+        MPTH2EditVisualizationMethod.therionUIS,
+      );
 
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.pit),
-          isA<MPPitFloorStepLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.floorStep),
-          isA<MPPitFloorStepLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.pitch),
-          isA<MPPitFloorStepLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.chimney),
-          isA<MPChimneyLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(
-            THLineType.ceilingStep,
-          ),
-          isA<MPCeilingStepLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(
-            THLineType.ceilingMeander,
-          ),
-          isA<MPCeilingMeanderLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.contour),
-          isA<MPContourLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.rockEdge),
-          isA<MPRockEdgeLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.flowstone),
-          isA<MPFlowstoneLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.moonmilk),
-          isA<MPMoonmilkLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(
-            THLineType.waterFlow,
-            subtype: 'permanent',
-          ),
-          isA<MPWaterFlowPermanentLineDecorator>(),
-        );
-        // UIS has no `l_waterflow_intermittent_UIS` macro at all, so even
-        // under `therionUIS` this falls through to thTrans.mp's real
-        // default (SKBB) rather than staying unrendered.
-        expect(
-          th2Controller.visualController.getLineDecorator(
-            THLineType.waterFlow,
-            subtype: 'intermittent',
-          ),
-          isA<MPWaterFlowIntermittentSKBBLineDecorator>(),
-        );
-      },
-    );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.pit),
+        isA<MPPitFloorStepLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.floorStep),
+        isA<MPPitFloorStepLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.pitch),
+        isA<MPPitFloorStepLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.chimney),
+        isA<MPChimneyLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.ceilingStep),
+        isA<MPCeilingStepLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(
+          THLineType.ceilingMeander,
+        ),
+        isA<MPCeilingMeanderLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.contour),
+        isA<MPContourLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.rockEdge),
+        isA<MPRockEdgeLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.flowstone),
+        isA<MPFlowstoneLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.moonmilk),
+        isA<MPMoonmilkLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(
+          THLineType.waterFlow,
+          subtype: 'permanent',
+        ),
+        isA<MPWaterFlowPermanentLineDecorator>(),
+      );
+      // UIS has no `l_waterflow_intermittent_UIS` macro at all, so even
+      // under `therionUIS` this falls through to thTrans.mp's real
+      // default (SKBB) rather than staying unrendered.
+      expect(
+        th2Controller.visualController.getLineDecorator(
+          THLineType.waterFlow,
+          subtype: 'intermittent',
+        ),
+        isA<MPWaterFlowIntermittentSKBBLineDecorator>(),
+      );
+    });
 
     test(
       'sand area gets a pattern shader fill without a background erase',

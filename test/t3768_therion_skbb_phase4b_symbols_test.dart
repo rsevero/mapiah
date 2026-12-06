@@ -47,9 +47,16 @@ import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 import 'th_test_aux.dart';
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3768_therion_skbb_phase4b_symbols_test.dart',
+  );
+
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await mpLocator.mpSettingsController.initialized;

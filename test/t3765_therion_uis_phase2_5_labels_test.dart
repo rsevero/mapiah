@@ -27,7 +27,9 @@ import 'package:mapiah/src/painters/helpers/mp_label_painter.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/types/th_label_size.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 import 'th_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -38,6 +40,12 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 }
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3765_therion_uis_phase2_5_labels_test.dart',
+  );
+
   TestWidgetsFlutterBinding.ensureInitialized();
   PathProviderPlatform.instance = _FakePathProviderPlatform();
 
@@ -106,21 +114,18 @@ void main() {
       },
     );
 
-    test(
-      'passage-height point resolves to the positive container and drops the unit',
-      () async {
-        final TH2FileEditController th2Controller = await loadController(
-          'th_file_parser-00196-passage_height_point_with_value_option_with_unit_with_plus.th2',
-        );
-        final THPoint point = th2Controller.th2File.getPoints().single;
-        final MPLabelData? data = MPLabelTextAux.resolve(point);
+    test('passage-height point resolves to the positive container and drops the unit', () async {
+      final TH2FileEditController th2Controller = await loadController(
+        'th_file_parser-00196-passage_height_point_with_value_option_with_unit_with_plus.th2',
+      );
+      final THPoint point = th2Controller.th2File.getPoints().single;
+      final MPLabelData? data = MPLabelTextAux.resolve(point);
 
-        expect(data, isNotNull);
-        expect(data!.mode, MPLabelMode.passageHeightPos);
-        expect(data.plusText, '7');
-        expect(data.minusText, isNull);
-      },
-    );
+      expect(data, isNotNull);
+      expect(data!.mode, MPLabelMode.passageHeightPos);
+      expect(data.plusText, '7');
+      expect(data.minusText, isNull);
+    });
 
     test('dimensions point combines above/below and unit', () async {
       final TH2FileEditController th2Controller = await loadController(
@@ -143,15 +148,18 @@ void main() {
       expect(MPLabelTextAux.resolve(point), isNull);
     });
 
-    test('station-name points are left unhandled (placeholder rendering)', () async {
-      final TH2FileEditController th2Controller = await loadController(
-        '2026-07-21-002-point_station-name.th2',
-      );
-      final THPoint point = th2Controller.th2File.getPoints().single;
+    test(
+      'station-name points are left unhandled (placeholder rendering)',
+      () async {
+        final TH2FileEditController th2Controller = await loadController(
+          '2026-07-21-002-point_station-name.th2',
+        );
+        final THPoint point = th2Controller.th2File.getPoints().single;
 
-      expect(point.pointType, THPointType.stationName);
-      expect(MPLabelTextAux.resolve(point), isNull);
-    });
+        expect(point.pointType, THPointType.stationName);
+        expect(MPLabelTextAux.resolve(point), isNull);
+      },
+    );
   });
 
   group('Therion Phase 2.5 point paint dispatch', () {
@@ -346,10 +354,7 @@ void main() {
       expect(pixels.getUint8(centerPixelIndex), (markerColor >> 16) & 0xFF);
       expect(pixels.getUint8(centerPixelIndex + 1), (markerColor >> 8) & 0xFF);
       expect(pixels.getUint8(centerPixelIndex + 2), markerColor & 0xFF);
-      expect(
-        pixels.getUint8(centerPixelIndex + 3),
-        (markerColor >> 24) & 0xFF,
-      );
+      expect(pixels.getUint8(centerPixelIndex + 3), (markerColor >> 24) & 0xFF);
     });
 
     /// The anchor circle must stay below the label text itself: for a
@@ -373,169 +378,170 @@ void main() {
       );
     });
 
-    testWidgets('renders every label mode side by side', (
-      WidgetTester tester,
-    ) async {
-      mpLocator.appLocalizations = AppLocalizationsEn();
+    testWidgets(
+      'renders every label mode side by side',
+      (WidgetTester tester) async {
+        mpLocator.appLocalizations = AppLocalizationsEn();
 
-      const double cellSize = 160;
-      const double markerRadius = 3;
-      const MPSymbolUnit symbolUnit = MPSymbolUnit(
-        canvasScale: 1,
-        devicePixelRatio: 1,
-        scrapLengthUnitsPerPoint: 1,
-        scrapLengthUnitType: THLengthUnitType.meter,
-      );
+        const double cellSize = 160;
+        const double markerRadius = 3;
+        const MPSymbolUnit symbolUnit = MPSymbolUnit(
+          canvasScale: 1,
+          devicePixelRatio: 1,
+          scrapLengthUnitsPerPoint: 1,
+          scrapLengthUnitType: THLengthUnitType.meter,
+        );
 
-      MPLabelPaint paintFor(MPLabelData data) => MPLabelPaint(
-        data: data,
-        align: THOptionChoicesAlignType.center,
-        size: THLabelSize.normal,
-        anchorRadius: markerRadius,
-        anchorFill: mpTherionLabelAnchorPaint,
-        backgroundFill: THPaint.thPaintWhiteBackground,
-        divider: THPaint.thPaintBlackBorder,
-        textColor: Colors.black,
-      );
+        MPLabelPaint paintFor(MPLabelData data) => MPLabelPaint(
+          data: data,
+          align: THOptionChoicesAlignType.center,
+          size: THLabelSize.normal,
+          anchorRadius: markerRadius,
+          anchorFill: mpTherionLabelAnchorPaint,
+          backgroundFill: THPaint.thPaintWhiteBackground,
+          divider: THPaint.thPaintBlackBorder,
+          textColor: Colors.black,
+        );
 
-      /// [TH2FileEditController.transformCanvas] always applies a
-      /// `canvas.scale(1, -1)` Y-flip before any element painter runs.
-      /// Simulate that here (pivoted at the cell center, same as the real
-      /// painter's own coordinate origin) so this golden exercises the same
-      /// double-flip cancellation `MPLabelPainter.drawTherionLabel` relies
-      /// on in the running app, instead of only the unflipped canvas a bare
-      /// `PictureRecorder` would give it.
-      MPSymbolGoldenDraw underAmbientYFlip(MPSymbolGoldenDraw draw) {
-        return (Canvas canvas, Offset center) {
-          canvas.save();
-          canvas.translate(center.dx, center.dy);
-          canvas.scale(1, -1);
-          canvas.translate(-center.dx, -center.dy);
-          draw(canvas, center);
-          canvas.restore();
-        };
-      }
-
-      final List<MPSymbolGoldenEntry> entries = [
-        MPSymbolGoldenEntry(
-          draw: underAmbientYFlip(
-            (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
-              canvas: canvas,
-              labelPaint: paintFor(const MPLabelData.plain(['Station1'])),
-              anchor: center,
-              symbolUnit: symbolUnit,
-            ),
-          ),
-        ),
-        MPSymbolGoldenEntry(
-          draw: underAmbientYFlip(
-            (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
-              canvas: canvas,
-              labelPaint: paintFor(
-                const MPLabelData.plain(['First line', 'Second line']),
-              ),
-              anchor: center,
-              symbolUnit: symbolUnit,
-            ),
-          ),
-        ),
-        MPSymbolGoldenEntry(
-          draw: underAmbientYFlip(
-            (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
-              canvas: canvas,
-              labelPaint: paintFor(
-                const MPLabelData.passageHeight(
-                  mode: MPLabelMode.passageHeightPos,
-                  plusText: '2.5 m',
-                ),
-              ),
-              anchor: center,
-              symbolUnit: symbolUnit,
-            ),
-          ),
-        ),
-        MPSymbolGoldenEntry(
-          draw: underAmbientYFlip(
-            (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
-              canvas: canvas,
-              labelPaint: paintFor(
-                const MPLabelData.passageHeight(
-                  mode: MPLabelMode.passageHeightNeg,
-                  minusText: '-1.2 m',
-                ),
-              ),
-              anchor: center,
-              symbolUnit: symbolUnit,
-            ),
-          ),
-        ),
-        MPSymbolGoldenEntry(
-          draw: underAmbientYFlip(
-            (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
-              canvas: canvas,
-              labelPaint: paintFor(
-                const MPLabelData.passageHeight(
-                  mode: MPLabelMode.passageHeightPosNeg,
-                  plusText: '2.5 m',
-                  minusText: '-1.2 m',
-                ),
-              ),
-              anchor: center,
-              symbolUnit: symbolUnit,
-            ),
-          ),
-        ),
-        // Demonstrates horiz_labels: the red guide line is drawn under an
-        // ambient canvas rotation (as a point's orientation option would
-        // apply to a Therion symbol), but the label itself always stays
-        // horizontal regardless of that ambient rotation.
-        MPSymbolGoldenEntry(
-          draw: underAmbientYFlip((Canvas canvas, Offset center) {
+        /// [TH2FileEditController.transformCanvas] always applies a
+        /// `canvas.scale(1, -1)` Y-flip before any element painter runs.
+        /// Simulate that here (pivoted at the cell center, same as the real
+        /// painter's own coordinate origin) so this golden exercises the same
+        /// double-flip cancellation `MPLabelPainter.drawTherionLabel` relies
+        /// on in the running app, instead of only the unflipped canvas a bare
+        /// `PictureRecorder` would give it.
+        MPSymbolGoldenDraw underAmbientYFlip(MPSymbolGoldenDraw draw) {
+          return (Canvas canvas, Offset center) {
             canvas.save();
             canvas.translate(center.dx, center.dy);
-            canvas.rotate(1.0);
-            canvas.drawLine(
-              Offset.zero,
-              const Offset(50, 0),
-              Paint()
-                ..color = Colors.red
-                ..strokeWidth = 3,
-            );
+            canvas.scale(1, -1);
+            canvas.translate(-center.dx, -center.dy);
+            draw(canvas, center);
             canvas.restore();
+          };
+        }
 
-            MPLabelPainter.drawTherionLabel(
-              canvas: canvas,
-              labelPaint: paintFor(
-                const MPLabelData.plain(['Stays horizontal']),
+        final List<MPSymbolGoldenEntry> entries = [
+          MPSymbolGoldenEntry(
+            draw: underAmbientYFlip(
+              (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
+                canvas: canvas,
+                labelPaint: paintFor(const MPLabelData.plain(['Station1'])),
+                anchor: center,
+                symbolUnit: symbolUnit,
               ),
-              anchor: center,
-              symbolUnit: symbolUnit,
-            );
-          }),
-        ),
-      ];
-
-      await tester.binding.setSurfaceSize(
-        Size(cellSize * entries.length, cellSize),
-      );
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(
-            child: MPSymbolGoldenHarness(
-              entries: entries,
-              cellSize: cellSize,
             ),
           ),
-        ),
-      );
+          MPSymbolGoldenEntry(
+            draw: underAmbientYFlip(
+              (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
+                canvas: canvas,
+                labelPaint: paintFor(
+                  const MPLabelData.plain(['First line', 'Second line']),
+                ),
+                anchor: center,
+                symbolUnit: symbolUnit,
+              ),
+            ),
+          ),
+          MPSymbolGoldenEntry(
+            draw: underAmbientYFlip(
+              (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
+                canvas: canvas,
+                labelPaint: paintFor(
+                  const MPLabelData.passageHeight(
+                    mode: MPLabelMode.passageHeightPos,
+                    plusText: '2.5 m',
+                  ),
+                ),
+                anchor: center,
+                symbolUnit: symbolUnit,
+              ),
+            ),
+          ),
+          MPSymbolGoldenEntry(
+            draw: underAmbientYFlip(
+              (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
+                canvas: canvas,
+                labelPaint: paintFor(
+                  const MPLabelData.passageHeight(
+                    mode: MPLabelMode.passageHeightNeg,
+                    minusText: '-1.2 m',
+                  ),
+                ),
+                anchor: center,
+                symbolUnit: symbolUnit,
+              ),
+            ),
+          ),
+          MPSymbolGoldenEntry(
+            draw: underAmbientYFlip(
+              (Canvas canvas, Offset center) => MPLabelPainter.drawTherionLabel(
+                canvas: canvas,
+                labelPaint: paintFor(
+                  const MPLabelData.passageHeight(
+                    mode: MPLabelMode.passageHeightPosNeg,
+                    plusText: '2.5 m',
+                    minusText: '-1.2 m',
+                  ),
+                ),
+                anchor: center,
+                symbolUnit: symbolUnit,
+              ),
+            ),
+          ),
+          // Demonstrates horiz_labels: the red guide line is drawn under an
+          // ambient canvas rotation (as a point's orientation option would
+          // apply to a Therion symbol), but the label itself always stays
+          // horizontal regardless of that ambient rotation.
+          MPSymbolGoldenEntry(
+            draw: underAmbientYFlip((Canvas canvas, Offset center) {
+              canvas.save();
+              canvas.translate(center.dx, center.dy);
+              canvas.rotate(1.0);
+              canvas.drawLine(
+                Offset.zero,
+                const Offset(50, 0),
+                Paint()
+                  ..color = Colors.red
+                  ..strokeWidth = 3,
+              );
+              canvas.restore();
 
-      await expectLater(
-        find.byType(MPSymbolGoldenHarness),
-        matchesGoldenFile('goldens/therion_uis_phase2_5_labels.png'),
-      );
-    },
+              MPLabelPainter.drawTherionLabel(
+                canvas: canvas,
+                labelPaint: paintFor(
+                  const MPLabelData.plain(['Stays horizontal']),
+                ),
+                anchor: center,
+                symbolUnit: symbolUnit,
+              );
+            }),
+          ),
+        ];
+
+        await tester.binding.setSurfaceSize(
+          Size(cellSize * entries.length, cellSize),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: MPSymbolGoldenHarness(
+                entries: entries,
+                cellSize: cellSize,
+              ),
+            ),
+          ),
+        );
+
+        await expectLater(
+          find.byType(MPSymbolGoldenHarness),
+          matchesGoldenFile('goldens/therion_uis_phase2_5_labels.png'),
+        );
+      },
+
       /// The golden was made on Linux, and text renders slightly differently
       /// on other operating systems (fonts, anti-aliasing).
       skip: !Platform.isLinux,

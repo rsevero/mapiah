@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
 import 'dart:ui' as ui;
 
@@ -22,6 +23,12 @@ import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3763_therion_uis_phase1_symbols_test.dart',
+  );
+
   // MPSymbolUnit.canvasValue reads the symbol-unit setting, so the settings
   // controller (with its async Therion-availability check) must finish
   // initializing before any testWidgets() runs, or its still-pending

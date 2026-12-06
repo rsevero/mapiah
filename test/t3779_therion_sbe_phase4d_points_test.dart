@@ -16,8 +16,15 @@ import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 import '../scripts/generate_therion_sbe_point_symbols.dart';
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3779_therion_sbe_phase4d_points_test.dart',
+  );
+
   group('Therion SBE Phase 4D points', () {
     final List<MPTherionPointSymbol> sbeSymbols = MPTherionPointSymbol.values
         .where((MPTherionPointSymbol symbol) => symbol.name.endsWith('SBE'))

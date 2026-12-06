@@ -28,8 +28,15 @@ import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 import '../scripts/generate_therion_sbe_line_curves.dart';
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3781_therion_sbe_phase4d_lines_test.dart',
+  );
+
   final Map<THLineType, MPLineDecorator> sbeDecorators =
       <THLineType, MPLineDecorator>{
         THLineType.abyssEntrance: const MPAbyssEntranceSBELineDecorator(),

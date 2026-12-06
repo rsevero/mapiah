@@ -30,6 +30,7 @@ import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 import '../scripts/generate_therion_sbe_area_shapes.dart';
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
 /// MetaPost's `(-55,-40)..(50,-45)..(60,35)..(-10,50)..(-60,20)..cycle`, a
 /// counterclockwise outline, with the control points `mpost` computes.
@@ -62,6 +63,13 @@ void main() {
   };
 
   group('Therion SBE Phase 4D areas', () {
+    // The goldens were made on Linux. On macOS 6 scattered pixels of the
+    // mudcrack pattern are anti-aliased differently, which failed the v1.1.0
+    // macOS build, so a few differing pixels are accepted.
+    useMPTolerantGoldenFileComparator(
+      't3782_therion_sbe_phase4d_areas_test.dart',
+    );
+
     test('covers the 6 area types SBE is the thTrans.mp default for', () {
       for (final THAreaType areaType in <THAreaType>[
         ...sbePainters.keys,

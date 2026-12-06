@@ -16,8 +16,15 @@ import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/helpers/mp_thclean.dart';
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3760_therion_symbol_infrastructure_test.dart',
+  );
+
   group('Therion symbol rendering infrastructure', () {
     testWidgets('renders registered symbol prototypes side by side', (
       WidgetTester tester,

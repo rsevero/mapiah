@@ -16,8 +16,13 @@ import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator('t3783_therion_asf_phase4e_test.dart');
+
   group('Therion ASF Phase 4E', () {
     final List<MPTherionPointSymbol> asfSymbols = MPTherionPointSymbol.values
         .where((MPTherionPointSymbol symbol) => symbol.name.endsWith('ASF'))

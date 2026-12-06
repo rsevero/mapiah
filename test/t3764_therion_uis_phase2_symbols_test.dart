@@ -18,9 +18,17 @@ import 'package:mapiah/src/painters/therion_uis/mp_therion_point_symbols_uis.dar
 import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_therion_uis_point_map.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
+
 import 'auxiliary/mp_symbol_golden_harness.dart';
+import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
 void main() {
+  // The goldens are made on Linux; on macOS a few scattered pixels are
+  // anti-aliased differently, so a few differing pixels are accepted.
+  useMPTolerantGoldenFileComparator(
+    't3764_therion_uis_phase2_symbols_test.dart',
+  );
+
   group('Therion UIS Phase 2 symbols', () {
     const List<MPTherionPointSymbol> phase2Symbols = <MPTherionPointSymbol>[
       MPTherionPointSymbol.anastomosisUIS,
@@ -121,10 +129,7 @@ void main() {
         Directionality(
           textDirection: TextDirection.ltr,
           child: Center(
-            child: MPSymbolGoldenHarness(
-              entries: entries,
-              cellSize: cellSize,
-            ),
+            child: MPSymbolGoldenHarness(entries: entries, cellSize: cellSize),
           ),
         ),
       );
@@ -143,10 +148,8 @@ void main() {
             THPointType.camp: MPTherionPointSymbol.campUIS,
             THPointType.curtain: MPTherionPointSymbol.curtainUIS,
             THPointType.discPillar: MPTherionPointSymbol.discPillarUIS,
-            THPointType.discStalactite:
-                MPTherionPointSymbol.discStalactiteUIS,
-            THPointType.discStalagmite:
-                MPTherionPointSymbol.discStalagmiteUIS,
+            THPointType.discStalactite: MPTherionPointSymbol.discStalactiteUIS,
+            THPointType.discStalagmite: MPTherionPointSymbol.discStalagmiteUIS,
             THPointType.disk: MPTherionPointSymbol.diskUIS,
             THPointType.gradient: MPTherionPointSymbol.gradientUIS,
             THPointType.guano: MPTherionPointSymbol.guanoUIS,
@@ -252,8 +255,7 @@ void main() {
     );
 
     test('survey cave replaces curves with knot-to-knot segments', () {
-      const MPSurveyCaveLineDecorator decorator =
-          MPSurveyCaveLineDecorator();
+      const MPSurveyCaveLineDecorator decorator = MPSurveyCaveLineDecorator();
       final Path curvedPath = Path()
         ..moveTo(0, 0)
         ..cubicTo(10, 30, 20, 30, 30, 0);
@@ -292,8 +294,7 @@ void main() {
     testWidgets('renders a continuous placeholder-colored survey line', (
       WidgetTester tester,
     ) async {
-      const MPSurveyCaveLineDecorator decorator =
-          MPSurveyCaveLineDecorator();
+      const MPSurveyCaveLineDecorator decorator = MPSurveyCaveLineDecorator();
       final List<MPSymbolGoldenEntry> entries = <MPSymbolGoldenEntry>[
         MPSymbolGoldenEntry(
           draw: (Canvas canvas, Offset center) {
