@@ -23,7 +23,7 @@
 
 ---
 
-## Status (2026-12-05)
+## Status (2026-12-07)
 
 | Phase | Status |
 | --- | --- |
@@ -32,8 +32,8 @@
 | 2 — Medium UIS symbols | Done |
 | 2.5 — Text/label points | Done, except `station-name` (no text option in Mapiah's data model) |
 | 3 — Complex UIS symbols | Done, plus the UIS point types this inventory missed (`curtains`, `helictites`, the `disc-*` family, `*-with-curtains`, `stalactite-stalagmite`, `stalactites-stalagmites`, `debris`) |
-| 4 — Additional symbol sets | In progress: registries (4A), SKBB (4B) and AUT (4C) done; SBE (4D) done; ASF, BCRA, NSS and NZSS (4E) done. See [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md) |
-| 5 — Symbol set selection | Partly done: `thTrans.mp` default dispatch and the `therionDefault` method are in (see [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)); the setting lists only the implemented sets; the help pages describe only Therion (default), Therion UIS and Mapiah placeholder, not SKBB or AUT |
+| 4 — Additional symbol sets | In progress: registries (4A), SKBB (4B), AUT (4C), SBE (4D) and ASF, BCRA, NSS and NZSS (4E) done; left: SKBB's `border:visible` and `section` lines. UIS, SKBB and AUT were compared with MetaPost on 2026-12-06 (see the known follow-ups). See [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md) |
+| 5 — Symbol set selection | Done: `thTrans.mp` default dispatch and the `therionDefault` method are in (see [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)); the setting lists only the implemented sets, and the help pages (EN/PT) describe each of them |
 
 [The coverage table](2026-07-28-therion-symbol-type-coverage.md) lists, type by
 type, what each visualization method draws today and which types still show
@@ -498,12 +498,12 @@ Implement the remaining 8 symbol sets, prioritized by community usage:
 
 Each set follows the same three-phase pattern (simple → medium → complex) within that set.
 
-### Phase 5 — Symbol Set Selection UI (partly done)
+### Phase 5 — Symbol Set Selection UI (done)
 
 - [x] Add symbol set selector to settings (UIS / AUT / SBE / SKBB / …): the `TH2Edit_VisualizationMethod` setting, which lists only the sets already implemented
 - [x] Persist selection via `MPSettingsController`
 - [x] Hot-swap symbol renderers without restart
-- [ ] Document in help pages (EN + PT): only Therion (default), Therion UIS and Mapiah placeholder are described; Therion SKBB and Therion AUT are not
+- [x] Document in help pages (EN + PT): every offered visualization method is described
 
 The `thTrans.mp` default dispatch and the `therionDefault` method, which also belong to Phase 5, are covered by [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md).
 

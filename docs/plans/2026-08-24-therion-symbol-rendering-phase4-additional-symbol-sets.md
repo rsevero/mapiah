@@ -3,7 +3,7 @@
 # Therion Symbol Rendering Phase 4: Additional Symbol Sets — Implementation Plan
 
 **Date:** 2026-08-24
-**Status:** In progress (2026-12-06). Phase 4A (registries), 4B (SKBB) and 4C
+**Status:** In progress (2026-12-07). Phase 4A (registries), 4B (SKBB) and 4C
 (AUT) and 4D (SBE) are implemented;
 4E (BCRA, NSS, NZSS, ASF) is done. What remains of Phase 4 is listed in the
 checklist (§9): the SKBB `border:visible` and `section` lines.
@@ -898,8 +898,8 @@ Status on 2026-12-06:
 - [x] SKBB point/line/area symbols render and fall back correctly
       (`border:visible` and `section` lines not ported).
 - [x] AUT point/line/area symbols render and fall back correctly.
-- [ ] SBE point/line/area symbols render and fall back correctly; deferred
-      picture symbols are documented. Points done, with a golden.
+- [x] SBE point/line/area symbols render and fall back correctly, each
+      with a golden; no picture symbol was deferred.
 - [x] BCRA, NSS, NZSS, and ASF symbols render and fall back correctly.
 - [x] `therionSM` remains commented out and has no registry or UI wiring.
 - [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.
