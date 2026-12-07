@@ -3,7 +3,7 @@
 # Unsaved-Changes Guard
 
 **Date:** 2026-12-07
-**Status:** Phase 1 implemented on 2026-12-07; phases 2 to 5 to do. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
+**Status:** Phase 1 implemented on 2026-12-07, except its step 4 (the save-failure message, added to phase 1 when messages moved into the phases); phases 2 to 5 to do. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
 
 ## 1. Goal
 
@@ -191,34 +191,46 @@ Each loss path asks first, and the controller-level methods stay unguarded so in
 
 Test first for every step (write the failing test, then the change).
 
+**Each phase adds the messages it shows.** Every user-visible string a phase introduces goes into all `.arb` files in `lib/l10n/` in that phase, followed by `flutter gen-l10n`, and is read through `AppLocalizations`, never hardcoded and never all-caps. The phase also updates the help pages (EN and PT) for what it makes visible, and adds its `CHANGELOG.md` entry. Phase 5 only reviews that nothing was missed.
+
 ### Phase 1: counting and the guard
 
 1. `hasUnsavedChanges` counts new files, and `canSave` is spelled out so its value doesn't change (4.1).
 2. `MPGeneralController.unsavedFiles`, `MPUnsavedChangesGuard` with an injectable prompt (4.2).
 3. Tests: `hasUnsavedChanges` is true for a new file with a drawing and false for an empty new file, while its `canSave` and `enableSaveButton` stay false; a new file in text mode with dirty text counts; a broken file with only a Properties encoding change on its undo stack doesn't count, and a broken file with a dirty text session does; for named files, `canSave` and `hasUnsavedChanges` keep their current values in each state (clean, canvas edit, text edit, after Save), so `dirtyFilePaths` doesn't change; the existing expectations in `t3978` and `t3983` pass unchanged; `unsavedFiles` finds tab-less dirty controllers and dirty text tabs; the guard with several files and each sequence of answers (all _Save_: all saved and `true`; _Save_ then _Don't save_: only the first saved and `true`; _Save all_ at the second of three files: the second and third saved without being asked about, `true`; _Save all_ with a failure at the third: stops, `false`; _Cancel_ at the second file: the first keeps its outcome, the third is never asked about, `false`; a failed save or a cancelled Save As: stops at it, `false`); files are asked about in project tree order (depth-first, ignoring collapsed rows and the filter, a file included twice asked about once), then outside-project files in tab order; before each question the file's tab is active, and a tab-less file gets a tab reusing its controller; tabs opened by the guard stay open after _Cancel_; a file saved meanwhile is skipped; a second call while one runs returns `false`.
+4. **The save-failure message** (not done yet). When a save started by the guard fails, the guard tells the user which file couldn't be saved and that the action was cancelled. Today `saveTH2File()` shows nothing for most failures, and a write error throws out of it, so the guard must also catch exceptions from any save, log them and treat them as a failure. A cancelled Save As is the user's own choice and shows no message; `textHasProblems` already shows the text problem report. New strings: the failure message, with the file's name. Tests: a save that throws stops the action, returns `false`, leaves `isRunning` false and shows the message naming the file; a cancelled Save As shows none.
 
 ### Phase 2: dialog, tab close and Reload
 
 1. `MPUnsavedChangesDialog` (4.3) with its widget test (shows the file's name, _Save all_ only when offered, Enter saves, Escape cancels).
 2. Tab close and both Reload entries (4.4).
 3. Widget tests: closing a dirty tab asks, and each answer does what 3.1 says; closing a clean tab doesn't ask; Reload asks.
+4. Messages: the dialog's title with the file's name, its explanation, and the buttons _Save_, _Save all_, _Don't save_ and _Cancel_.
+5. Help pages: what happens to unsaved changes when closing a tab or reloading a file. `CHANGELOG.md`: a _New features_ entry, as the guard becomes visible here.
 
 ### Phase 3: project actions
 
 1. Open, open and run, close and reload project (4.4).
 2. Tests: each asks about the outgoing project's dirty files only, one at a time with each file's tab active, tab-less project files get a tab, standalone tabs are not listed, _Cancel_ leaves the project and its tabs as they were, and the picker isn't opened after _Cancel_.
+3. Messages: any this phase needs beyond phase 2's dialog (none expected).
+4. Help pages: that opening, closing or reloading a project asks about each of its unsaved files in turn, in project tree order, showing each file's tab, and offers _Save all_. `CHANGELOG.md` entry.
 
 ### Phase 4: quitting
 
 1. `confirmClose` in `MPWindowPlacementController.saveAndClose` (4.4).
 2. Check Cmd+Q and Dock _Quit_ on macOS, and the close paths on Windows, X11 and Wayland; add `AppLifecycleListener(onExitRequested:)` where the window close interception doesn't see them.
 3. Tests: `saveAndClose` with the fake platform window: `confirmClose` returning `false` neither saves the placement nor exits, and a later close works; returning `true` behaves as today. Manual checklist per platform for the quit paths.
+4. Messages: any this phase needs (none expected).
+5. Help pages: that quitting asks about every unsaved file, project and standalone, in turn. `CHANGELOG.md` entry.
 
-### Phase 5: documentation and localization
+### Phase 5: review for missing messages
 
-* Strings (the dialog title with the file name, the explanation, _Save_, _Save all_, _Don't save_, _Cancel_, the save-failure message) in all `.arb` files, then `flutter gen-l10n`. No all-caps.
-* Help pages (EN and PT): what happens to unsaved changes when closing a tab, reloading, switching or closing a project and quitting, and that Mapiah then asks about each file in turn, showing its tab.
-* `CHANGELOG.md`: a _New features_ entry (a MINOR release).
+A review only; it adds no feature. Anything missing that it finds is fixed here.
+
+* Every user-visible string the guard shows (dialog, buttons, failure message, any notice) is in **all** `.arb` files in `lib/l10n/`, read through `AppLocalizations`, never hardcoded, never all-caps, and `flutter gen-l10n` has been run.
+* Every path that can stop the action without the user's choice (a save failure, a write exception, a refused second guarded action) tells the user, or has a stated reason not to.
+* The help pages (EN and PT) describe every guarded action: tab close, Reload, project open, close and reload, and quitting.
+* `CHANGELOG.md` has an entry for every phase.
 
 ## 6. Risks
 
