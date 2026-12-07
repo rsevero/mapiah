@@ -1957,6 +1957,36 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
+  void moveCanvasByScreenDelta(Offset delta) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.moveCanvasByScreenDelta');
+    try {
+      return super.moveCanvasByScreenDelta(delta);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void updateTrackpadPanZoom({
+    required Offset panDelta,
+    required double scale,
+    required Offset zoomCenter,
+  }) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.updateTrackpadPanZoom');
+    try {
+      return super.updateTrackpadPanZoom(
+        panDelta: panDelta,
+        scale: scale,
+        zoomCenter: zoomCenter,
+      );
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void triggerAllElementsRedraw() {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(

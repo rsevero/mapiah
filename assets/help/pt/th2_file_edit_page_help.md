@@ -613,3 +613,5 @@ Há várias opções de snap disponíveis que podem ser controladas na janela ap
 A visualização do arquivo TH2 pode ser aproximada e afastada usando os botões de zoom ou a roda do mouse.
 A visualização também pode ser movida (pan) arrastando o mouse com o botão direito pressionado, ou com o botão do meio (roda do mouse), conforme a configuração _Botão do mouse que move o desenho_ (o botão direito por padrão).
 _Ctrl+roda do mouse_ move verticalmente, _Shift+roda do mouse_ move horizontalmente.
+
+Em um trackpad, arrastar com dois dedos move o desenho, que acompanha os dedos. Afastar os dois dedos aproxima e juntá-los afasta, em torno do ponteiro do mouse, mesmo com elementos selecionados. Um mesmo gesto pode mover e aplicar zoom ao mesmo tempo; o zoom só começa quando a distância entre os dedos muda um pouco, para que arrastar com dois dedos não aplique zoom. No macOS, o desenho continua se movendo por um instante após um movimento rápido.

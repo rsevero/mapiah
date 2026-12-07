@@ -181,6 +181,15 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
           widget.actuator.onTertiaryButtonScroll(event);
         }
       },
+      onPointerPanZoomStart: (PointerPanZoomStartEvent event) {
+        widget.actuator.onTrackpadPanZoomStart(event);
+      },
+      onPointerPanZoomUpdate: (PointerPanZoomUpdateEvent event) {
+        widget.actuator.onTrackpadPanZoomUpdate(event);
+      },
+      onPointerPanZoomEnd: (PointerPanZoomEndEvent event) {
+        widget.actuator.onTrackpadPanZoomEnd(event);
+      },
       onPointerCancel: (PointerCancelEvent event) {
         switch (currentPressedMouseButton) {
           case kPrimaryButton:

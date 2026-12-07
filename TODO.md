@@ -17,7 +17,7 @@
 [X] - Fix: button "New project" not working.
 [X] - Implement = and + (Shift+=) as zoom in.
 [X] - Implement - and _ (Shift+-) as zoom out.
-[ ] - Implement trackpad drag with 2 fingers for zoom in/out.
+[X] - Implement trackpad 2-finger drag to pan and pinch to zoom in/out.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.

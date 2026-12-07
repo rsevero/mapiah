@@ -294,6 +294,21 @@ abstract class TH2FileEditStateControllerBase
   }
 
   @override
+  void onTrackpadPanZoomStart(PointerPanZoomStartEvent event) {
+    _state.onTrackpadPanZoomStart(event);
+  }
+
+  @override
+  void onTrackpadPanZoomUpdate(PointerPanZoomUpdateEvent event) {
+    _state.onTrackpadPanZoomUpdate(event);
+  }
+
+  @override
+  void onTrackpadPanZoomEnd(PointerPanZoomEndEvent event) {
+    _state.onTrackpadPanZoomEnd(event);
+  }
+
+  @override
   void onDeselectAll() {
     _state.onDeselectAll();
   }

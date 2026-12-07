@@ -613,3 +613,5 @@ There are several snap options available that can be controled on the window pre
 The TH2 file view can be zoomed in and out using the zoom buttons or the mouse wheel.
 The view can also be panned by dragging the mouse with the right button pressed, or the middle button (mouse wheel), as chosen by the setting _Mouse button that pans the drawing_ (the right button by default).
 _Ctrl+mouse wheel_ pans vertically, _Shift+mouse wheel_ pans horizontally.
+
+On a trackpad, dragging with two fingers pans the drawing, which follows the fingers. Moving the two fingers apart zooms in and moving them together zooms out, around the mouse pointer, even when elements are selected. One gesture can pan and zoom at the same time; zooming starts only once the distance between the fingers changes a little, so a plain two-finger drag doesn't zoom. On macOS, the drawing keeps moving for a moment after a quick flick.

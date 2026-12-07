@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/main.dart';
@@ -95,24 +96,29 @@ abstract class MPTH2FileEditState {
       th2File = th2FileEditController.th2File;
 
   bool handleDrawingOrderShortcut(KeyDownEvent event, List<int> ids) {
-    if (ids.isEmpty || MPInteractionAux.isAltPressed() ||
+    if (ids.isEmpty ||
+        MPInteractionAux.isAltPressed() ||
         !(MPInteractionAux.isCtrlPressed() ||
-          MPInteractionAux.isMetaPressed())) {
+            MPInteractionAux.isMetaPressed())) {
       return false;
     }
-    final bool right = event.logicalKey == LogicalKeyboardKey.bracketRight ||
+    final bool right =
+        event.logicalKey == LogicalKeyboardKey.bracketRight ||
         event.logicalKey == LogicalKeyboardKey.braceRight;
-    final bool left = event.logicalKey == LogicalKeyboardKey.bracketLeft ||
+    final bool left =
+        event.logicalKey == LogicalKeyboardKey.bracketLeft ||
         event.logicalKey == LogicalKeyboardKey.braceLeft;
     if (!right && !left) {
       return false;
     }
     final bool shift = MPInteractionAux.isShiftPressed();
     final MPDrawingOrderAction action = right
-        ? (shift ? MPDrawingOrderAction.bringToFront
-            : MPDrawingOrderAction.bringForward)
-        : (shift ? MPDrawingOrderAction.sendToBack
-            : MPDrawingOrderAction.sendBackward);
+        ? (shift
+              ? MPDrawingOrderAction.bringToFront
+              : MPDrawingOrderAction.bringForward)
+        : (shift
+              ? MPDrawingOrderAction.sendToBack
+              : MPDrawingOrderAction.sendBackward);
     switch (action) {
       case MPDrawingOrderAction.bringForward:
         elementEditController.bringForward(elementMPIDs: ids);
@@ -274,6 +280,12 @@ abstract class MPTH2FileEditState {
 
   void onTertiaryButtonScroll(PointerScrollEvent event) {}
 
+  void onTrackpadPanZoomStart(PointerPanZoomStartEvent event) {}
+
+  void onTrackpadPanZoomUpdate(PointerPanZoomUpdateEvent event) {}
+
+  void onTrackpadPanZoomEnd(PointerPanZoomEndEvent event) {}
+
   void onDeselectAll() {}
 
   void onKeyDownEvent(KeyDownEvent event) {}
@@ -307,15 +319,16 @@ abstract class MPTH2FileEditState {
         return true;
       case MPButtonType.addImage:
         unawaited(
-          th2FileEditController.elementEditController.addImage().catchError(
-            (Object error, StackTrace stackTrace) {
-              mpLocator.mpLog.e(
-                'Failed to add an image',
-                error: error,
-                stackTrace: stackTrace,
-              );
-            },
-          ),
+          th2FileEditController.elementEditController.addImage().catchError((
+            Object error,
+            StackTrace stackTrace,
+          ) {
+            mpLocator.mpLog.e(
+              'Failed to add an image',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          }),
         );
         return true;
       case MPButtonType.addLine:

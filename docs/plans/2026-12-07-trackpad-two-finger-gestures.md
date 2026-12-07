@@ -3,7 +3,7 @@
 # Trackpad Two-Finger Pan and Pinch Zoom on the Canvas
 
 **Date:** 2026-12-07
-**Status:** Planned. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07.
+**Status:** Implemented on 2026-12-07. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Tests in `t4035_ui_trackpad_pan_zoom_test.dart`; case 8 of [section 6](#6-tests) (a state without the mixin) was left out, since those states need an image or a rotation in progress. The pan direction, threshold and macOS momentum still need checking on real trackpads.
 
 ## 1. Goal
 
@@ -142,10 +142,10 @@ In `mp_constants.dart`:
 /// How much the distance between two fingers on a trackpad must change,
 /// as |log(scale)|, before a two-finger gesture starts zooming. Avoids
 /// zooming during a plain two-finger drag.
-final double mpTrackpadPinchZoomStartThreshold = math.log(1.05);
+const double mpTrackpadPinchZoomStartThreshold = 0.04879016416943205;
 ```
 
-(`const` isn't possible with `math.log`; either a `final` top-level or the literal value `0.04879` with a comment.)
+(`const` isn't possible with `math.log`, so the value of ln(1.05) is written out, with a comment.)
 
 ## 6. Tests
 

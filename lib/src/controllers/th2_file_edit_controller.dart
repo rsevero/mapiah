@@ -170,6 +170,13 @@ abstract class TH2FileEditControllerBase
   @readonly
   Offset _canvasTranslation = Offset.zero;
 
+  /// The finger distance ratio of the previous update of the current
+  /// trackpad two-finger gesture. Plain state: nothing is drawn from it.
+  double _trackpadPreviousScale = 1.0;
+
+  /// Whether the current trackpad two-finger gesture has started zooming.
+  bool _isTrackpadZooming = false;
+
   @readonly
   Rect _canvasBoundingBox = Rect.zero;
 
@@ -1526,9 +1533,82 @@ abstract class TH2FileEditControllerBase
 
   @action
   void onPointerMoveUpdateMoveCanvasMode(PointerMoveEvent event) {
-    _canvasTranslation += (event.delta / _canvasScale);
-    _setCanvasCenterFromCurrent();
+    moveCanvasByScreenDelta(event.delta);
+  }
+
+  /// Moves the drawing by [delta] screen pixels, as dragging it would.
+  @action
+  void moveCanvasByScreenDelta(Offset delta) {
+    if (delta == Offset.zero) {
+      return;
+    }
+
+    _translateCanvasByScreenDelta(delta);
     _changedCanvasTransform();
+  }
+
+  void _translateCanvasByScreenDelta(Offset delta) {
+    _canvasTranslation += (delta / _canvasScale);
+    _setCanvasCenterFromCurrent();
+  }
+
+  /// Starts a trackpad two-finger gesture.
+  void startTrackpadPanZoom() {
+    _trackpadPreviousScale = 1.0;
+    _isTrackpadZooming = false;
+  }
+
+  /// Applies one update of a trackpad two-finger gesture: [panDelta] moves
+  /// the drawing with the fingers; [scale], the ratio between the current
+  /// and the initial finger distance, zooms around [zoomCenter] once it has
+  /// changed by more than [mpTrackpadPinchZoomStartThreshold]. The zoom is
+  /// continuous and ignores the selection.
+  @action
+  void updateTrackpadPanZoom({
+    required Offset panDelta,
+    required double scale,
+    required Offset zoomCenter,
+  }) {
+    bool changed = false;
+
+    if (panDelta != Offset.zero) {
+      _translateCanvasByScreenDelta(panDelta);
+      changed = true;
+    }
+
+    if (scale.isFinite && (scale > 0)) {
+      if (!_isTrackpadZooming) {
+        if (log(scale).abs() > mpTrackpadPinchZoomStartThreshold) {
+          _isTrackpadZooming = true;
+          _trackpadPreviousScale = scale;
+        }
+      } else {
+        final double newScale = _canvasScale * scale / _trackpadPreviousScale;
+
+        _trackpadPreviousScale = scale;
+
+        if (newScale.isFinite && (newScale > 0) && (newScale != _canvasScale)) {
+          final Offset newCenter = _calculateCanvasCenterForZoom(
+            zoomCenterScreen: zoomCenter,
+            newScale: newScale,
+          );
+
+          _setCanvasCenter(newCenter);
+          _canvasScale = newScale;
+          changed = true;
+        }
+      }
+    }
+
+    if (changed) {
+      _changedCanvasTransform();
+    }
+  }
+
+  /// Ends a trackpad two-finger gesture.
+  void endTrackpadPanZoom() {
+    _trackpadPreviousScale = 1.0;
+    _isTrackpadZooming = false;
   }
 
   @action

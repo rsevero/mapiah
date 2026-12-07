@@ -23,13 +23,21 @@ mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
 
   MPPanMouseButton _panMouseButton() {
     return mpLocator.mpSettingsController.getEnumWithDefault(
-          MPSettingID.TH2Edit_PanMouseButton,
-        )
-        as MPPanMouseButton;
+      MPSettingID.TH2Edit_PanMouseButton,
+    ) as MPPanMouseButton;
   }
 
+  /// Trackpads send their scroll events only outside a two-finger gesture,
+  /// such as the momentum after a flick on macOS: they continue moving the
+  /// drawing, as the gesture did, instead of zooming as a mouse wheel does.
   @override
   void onTertiaryButtonScroll(PointerScrollEvent event) {
+    if (event.kind == PointerDeviceKind.trackpad) {
+      th2FileEditController.moveCanvasByScreenDelta(-event.scrollDelta);
+
+      return;
+    }
+
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
     final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
 
@@ -53,5 +61,26 @@ mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
       }
     }
     th2FileEditController.triggerAllElementsRedraw();
+  }
+
+  @override
+  void onTrackpadPanZoomStart(PointerPanZoomStartEvent event) {
+    th2FileEditController.startTrackpadPanZoom();
+  }
+
+  /// Moving two fingers together drags the drawing; changing the distance
+  /// between them zooms around the pointer.
+  @override
+  void onTrackpadPanZoomUpdate(PointerPanZoomUpdateEvent event) {
+    th2FileEditController.updateTrackpadPanZoom(
+      panDelta: event.localPanDelta,
+      scale: event.scale,
+      zoomCenter: event.localPosition,
+    );
+  }
+
+  @override
+  void onTrackpadPanZoomEnd(PointerPanZoomEndEvent event) {
+    th2FileEditController.endTrackpadPanZoom();
   }
 }

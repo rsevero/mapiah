@@ -1,0 +1,295 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+import 'th2_file_tabs_page_test_aux.dart';
+import 'th_test_aux.dart';
+
+class _FakePathProviderPlatform extends PathProviderPlatform {
+  @override
+  Future<String?> getApplicationDocumentsPath() async {
+    return '/tmp';
+  }
+}
+
+const double _tolerance = 1e-6;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  PathProviderPlatform.instance = _FakePathProviderPlatform();
+
+  final MPLocator mpLocator = MPLocator();
+
+  Future<TH2FileEditController> openFile(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final String testFilename = THTestAux.testPath('2025-10-07-002-point.th2');
+    final TH2FileEditController controller = mpLocator.mpGeneralController
+        .getTH2FileEditController(filename: testFilename);
+
+    await tester.runAsync(() async {
+      await controller.load();
+    });
+
+    await tester.pumpWidget(
+      buildTH2FileTabsPageTestApp(th2FileEditController: controller),
+    );
+    await tester.pumpAndSettle();
+
+    controller.zoomOneToOne();
+    await tester.pump();
+
+    return controller;
+  }
+
+  Finder listenerFinder(TH2FileEditController controller) {
+    return find.byKey(ValueKey('MPListenerWidget|${controller.th2FileMPID}'));
+  }
+
+  /// A pointer position on the canvas, in global coordinates.
+  Offset globalPointer(WidgetTester tester, TH2FileEditController controller) {
+    return tester.getTopLeft(listenerFinder(controller)) +
+        const Offset(400, 300);
+  }
+
+  /// [globalPointer] in the listener's local coordinates, the screen
+  /// coordinates of the canvas transform.
+  Offset localPointer(WidgetTester tester, TH2FileEditController controller) {
+    return globalPointer(tester, controller) -
+        tester.getTopLeft(listenerFinder(controller));
+  }
+
+  /// Sends a trackpad pan/zoom gesture made of one update per entry of
+  /// [steps], each with the cumulative pan and scale since the start.
+  Future<void> sendGesture(
+    WidgetTester tester,
+    TH2FileEditController controller,
+    List<({Offset pan, double scale})> steps,
+  ) async {
+    final Offset location = globalPointer(tester, controller);
+    final TestPointer trackpad = TestPointer(1, PointerDeviceKind.trackpad);
+
+    await tester.sendEventToBinding(trackpad.panZoomStart(location));
+    await tester.pump();
+    for (final ({Offset pan, double scale}) step in steps) {
+      await tester.sendEventToBinding(
+        trackpad.panZoomUpdate(location, pan: step.pan, scale: step.scale),
+      );
+      await tester.pump();
+    }
+    await tester.sendEventToBinding(trackpad.panZoomEnd());
+    await tester.pump();
+  }
+
+  void expectOffsetClose(Offset actual, Offset expected) {
+    expect(actual.dx, closeTo(expected.dx, _tolerance));
+    expect(actual.dy, closeTo(expected.dy, _tolerance));
+  }
+
+  group('UI: trackpad two-finger pan and pinch zoom', () {
+    setUp(() {
+      mpLocator.appLocalizations = AppLocalizationsEn();
+      mpLocator.mpGeneralController.reset();
+    });
+
+    testWidgets('a two-finger drag pans the drawing with the fingers', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+      const Offset pan = Offset(40, -25);
+
+      await sendGesture(tester, controller, [
+        (pan: const Offset(20, -10), scale: 1.0),
+        (pan: pan, scale: 1.0),
+      ]);
+
+      expect(controller.canvasScale, initialScale);
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer + pan),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('spreading the fingers zooms in around the pointer', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+
+      await sendGesture(tester, controller, [
+        (pan: Offset.zero, scale: 1.1),
+        (pan: Offset.zero, scale: 2.2),
+      ]);
+
+      expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('bringing the fingers together zooms out around the pointer', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+
+      await sendGesture(tester, controller, [
+        (pan: Offset.zero, scale: 0.9),
+        (pan: Offset.zero, scale: 0.45),
+      ]);
+
+      expect(controller.canvasScale, closeTo(initialScale / 2, _tolerance));
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('small finger distance changes pan without zooming', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+      const Offset pan = Offset(-30, 15);
+
+      await sendGesture(tester, controller, [
+        (pan: const Offset(-10, 5), scale: 1.03),
+        (pan: const Offset(-20, 10), scale: 0.98),
+        (pan: pan, scale: 1.04),
+      ]);
+
+      expect(controller.canvasScale, initialScale);
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer + pan),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('crossing the zoom threshold does not make the zoom jump', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+
+      await sendGesture(tester, controller, [
+        (pan: Offset.zero, scale: 1.04),
+        (pan: Offset.zero, scale: 1.06),
+      ]);
+
+      expect(controller.canvasScale, initialScale);
+
+      await sendGesture(tester, controller, [
+        (pan: Offset.zero, scale: 1.06),
+        (pan: Offset.zero, scale: 1.06 * 1.5),
+      ]);
+
+      expect(controller.canvasScale, closeTo(initialScale * 1.5, _tolerance));
+    });
+
+    testWidgets('with a selection, a pinch still zooms around the pointer', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final THElement point = controller.th2File.getPoints().first;
+
+      controller.selectionController.addSelectedElement(point);
+      controller.stateController.setState(
+        MPTH2FileEditStateType.selectNonEmptySelection,
+      );
+      await tester.pump();
+
+      final double initialScale = controller.canvasScale;
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+
+      await sendGesture(tester, controller, [
+        (pan: Offset.zero, scale: 1.1),
+        (pan: Offset.zero, scale: 3.3),
+      ]);
+
+      expect(controller.canvasScale, closeTo(initialScale * 3, _tolerance));
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('a trackpad scroll event pans instead of zooming', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+      const Offset scrollDelta = Offset(12, 30);
+
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          kind: PointerDeviceKind.trackpad,
+          position: globalPointer(tester, controller),
+          scrollDelta: scrollDelta,
+        ),
+      );
+      await tester.pump();
+
+      expect(controller.canvasScale, initialScale);
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer - scrollDelta),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('a mouse wheel scroll event still zooms', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          kind: PointerDeviceKind.mouse,
+          position: globalPointer(tester, controller),
+          scrollDelta: const Offset(0, -20),
+        ),
+      );
+      await tester.pump();
+
+      expect(controller.canvasScale, greaterThan(initialScale));
+    });
+  });
+}

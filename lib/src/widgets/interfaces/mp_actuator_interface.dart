@@ -47,6 +47,18 @@ abstract interface class MPActuatorInterface {
 
   void onTertiaryButtonScroll(PointerScrollEvent event);
 
+  /// A trackpad two-finger gesture (drag and/or pinch) starts.
+  void onTrackpadPanZoomStart(PointerPanZoomStartEvent event);
+
+  /// A trackpad two-finger gesture moves: [PointerPanZoomUpdateEvent.panDelta]
+  /// is the finger movement since the last update and
+  /// [PointerPanZoomUpdateEvent.scale] the finger distance ratio since the
+  /// start.
+  void onTrackpadPanZoomUpdate(PointerPanZoomUpdateEvent event);
+
+  /// A trackpad two-finger gesture ends.
+  void onTrackpadPanZoomEnd(PointerPanZoomEndEvent event);
+
   void onDeselectAll();
 
   void onKeyDownEvent(KeyDownEvent event);

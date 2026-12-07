@@ -148,6 +148,12 @@ const double mpRegularZoomFactor = math.sqrt2;
 const double mpRoundToFactor = mpRegularZoomFactor - 1;
 const double mpFineZoomFactor = mpRoundToFactor / 2 + 1;
 const double mpCanvasMovementFactor = 0.1;
+
+/// How much the distance between two fingers on a trackpad must change, as
+/// |ln(scale)|, before a two-finger gesture starts zooming: ln(1.05), a 5%
+/// change. Avoids zooming during a plain two-finger drag, whose finger
+/// distance is never exactly constant.
+const double mpTrackpadPinchZoomStartThreshold = 0.04879016416943205;
 const double mpCanvasRoundFactor = 25.0;
 const double mpImageTransformHandleHitBoxSizeOnScreen = 18.0;
 const double mpImageTransformHandleBaseSizeOnScreen = 15.0;
