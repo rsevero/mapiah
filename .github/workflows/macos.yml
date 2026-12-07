@@ -1,11 +1,12 @@
 name: Mapiah macOS release
 
-# Builds the universal (Apple silicon + Intel) app, packs it in a DMG, checks
-# the DMG with scripts/verify_dmg.sh and takes a screenshot of the running
-# app. The DMG, the screenshot and the logs are kept as workflow artifacts on
-# every run, so the macOS build can be tested without a Mac: start the
-# workflow by hand (Actions > Mapiah macOS release > Run workflow) and
-# download the "mapiah-macos" artifact.
+# Runs the tests, as macos-tests.yml does, then builds the universal (Apple
+# silicon + Intel) app, packs it in a DMG, checks the DMG with
+# scripts/verify_dmg.sh and takes a screenshot of the running app. Failing
+# tests stop the build. The DMG, the screenshot and the logs are kept as
+# workflow artifacts on every run, so the macOS build can be tested without a
+# Mac: start the workflow by hand (Actions > Mapiah macOS release > Run
+# workflow) and download the "mapiah-macos" artifact.
 #
 # The macOS release is built by Codemagic (codemagic.yaml), not here:
 # GitHub-hosted macOS runners are often unavailable, and the v1.0.3 job was
@@ -26,6 +27,8 @@ on:
 
 permissions:
   contents: write
+  # For the test report check run.
+  checks: write
 
 jobs:
   main:
@@ -75,6 +78,34 @@ jobs:
         run: |
           flutter config --enable-macos-desktop
           flutter pub get
+
+      - name: Run tests
+        id: tests
+        # The JSON file is for the report and the artifact below; the
+        # console output stays in the log.
+        run: flutter test --file-reporter=json:test-results/flutter.json
+
+      # A check run listing each test, with the failures annotated on the run
+      # page.
+      - name: Test report
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        uses: dorny/test-reporter@v2
+        with:
+          name: Flutter tests (macOS)
+          path: test-results/flutter.json
+          reporter: flutter-json
+
+      # Kept only when tests fail: the JSON results and the images of failed
+      # goldens, which Flutter writes to test/failures/.
+      - name: Upload test failure details
+        if: ${{ failure() && steps.tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-test-failures
+          path: |
+            test-results/
+            test/failures/
+          if-no-files-found: warn
 
       - name: Build macOS release
         run: flutter build macos --release
