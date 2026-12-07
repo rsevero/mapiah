@@ -3,7 +3,11 @@
 # Text Editor Font Choice
 
 **Date:** 2026-12-07
-**Status:** Proposed. Checked against the code on `main` at `48d2288e` (v1.2.0).
+**Status:** Implemented on 2026-12-07. Differences from the steps below:
+- **Row height:** the editor's strut forces every row to 1.4 times the font size, so a taller font doesn't make rows taller (§4.3 expected it would). The gutter keeps the measured row height and stays aligned; `t4023` checks it.
+- **`fc-list`:** the query is `:spacing=mono:lang=en`, which leaves out symbol and emoji fonts that fontconfig also calls monospaced. There is no timeout: the field works with the probed common fonts until `fc-list` returns, and a timeout's timer would be left pending in widget tests. Tests replace the lookup with an empty list (`MPFontAux.platformMonospacedFamiliesLoader`, set in `THTestAux`).
+- **Probe:** a family is compared with a missing one, both falling back to the bundled font, not to the platform's default font. A family is then "found" when it draws differently from what the editor would draw without it, which also leaves out fonts lacking Latin letters.
+- **Tests:** `t4022` (`MPFontAux`), `t4023` (setting and editor), `t4024` (settings page); `t3999` gains a case with a chosen proportional font. Gutter alignment is checked in `t4023` instead of extending `t3998`. The proportional font is the Roboto file of the Flutter SDK; the tests that need it are skipped if it is missing.
 **Related:** the `TextEditor_FontSize` setting (help: Settings, "Text editor section").
 
 ## 1. Goal

@@ -103,6 +103,17 @@ abstract class MPSettingsControllerBase with Store {
         .clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
   }
 
+  /// The font family of the file text in the text editors: the stored
+  /// family name, trimmed, or the bundled [mpMonospaceFontFamily] when none
+  /// was chosen.
+  String get textEditorFontFamily {
+    final String storedValue = getStringWithDefault(
+      MPSettingID.TextEditor_FontFamily,
+    ).trim();
+
+    return storedValue.isEmpty ? mpMonospaceFontFamily : storedValue;
+  }
+
   /// The default default value for doubles is mpDefaultDefaultDoubleSetting.
   /// Only settings that differ from that should be included here.
   static const Map<MPSettingID, double> _doubleDefaultSettings = {

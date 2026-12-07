@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -43,10 +44,10 @@ const Map<THTextEditorTokenType, Color> _thTextEditorTokenColors =
 /// property that changes where a character goes is set here: otherwise the
 /// field's caret, drawn on its transparent text, drifts away from the
 /// visible overlay text (the Material 3 theme spaces letters by 0.5).
-TextStyle _thTextEditorTextStyleFor(double fontSize) {
+TextStyle _thTextEditorTextStyleFor(double fontSize, String fontFamily) {
   return TextStyle(
-    fontFamily: mpMonospaceFontFamily,
-    fontFamilyFallback: mpMonospaceFontFamilyFallback,
+    fontFamily: fontFamily,
+    fontFamilyFallback: MPFontAux.fallbackFor(fontFamily),
     fontSize: fontSize,
     height: mpTextEditorLineHeight,
     fontWeight: FontWeight.normal,
@@ -58,10 +59,10 @@ TextStyle _thTextEditorTextStyleFor(double fontSize) {
 
 /// Forces every row of the main field and of the syntax overlay to one
 /// height, which the gutter, the markers and navigation measure.
-StrutStyle _thTextEditorStrutStyleFor(double fontSize) {
+StrutStyle _thTextEditorStrutStyleFor(double fontSize, String fontFamily) {
   return StrutStyle(
-    fontFamily: mpMonospaceFontFamily,
-    fontFamilyFallback: mpMonospaceFontFamilyFallback,
+    fontFamily: fontFamily,
+    fontFamilyFallback: MPFontAux.fallbackFor(fontFamily),
     fontSize: fontSize,
     height: mpTextEditorLineHeight,
     forceStrutHeight: true,
@@ -134,12 +135,16 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
   double? _measuredFontSize;
 
+  String? _measuredFontFamily;
+
   TextStyle _thTextEditorTextStyle = _thTextEditorTextStyleFor(
     mpTextEditorFontSize,
+    mpMonospaceFontFamily,
   );
 
   StrutStyle _thTextEditorStrutStyle = _thTextEditorStrutStyleFor(
     mpTextEditorFontSize,
+    mpMonospaceFontFamily,
   );
 
   THTextEditorBuffer get _buffer => widget.controller;
@@ -768,17 +773,22 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     });
   }
 
-  /// Measures one row of the main field with [textScaler] and [fontSize],
-  /// once per scaler and font size.
-  void _updateLineHeight(TextScaler textScaler, double fontSize) {
+  /// Measures one row of the main field with [textScaler], [fontSize] and
+  /// [fontFamily], once per scaler, font size and family.
+  void _updateLineHeight(
+    TextScaler textScaler,
+    double fontSize,
+    String fontFamily,
+  ) {
     if ((textScaler == _measuredTextScaler) &&
-        (fontSize == _measuredFontSize)) {
+        (fontSize == _measuredFontSize) &&
+        (fontFamily == _measuredFontFamily)) {
       return;
     }
 
     _fontSize = fontSize;
-    _thTextEditorTextStyle = _thTextEditorTextStyleFor(fontSize);
-    _thTextEditorStrutStyle = _thTextEditorStrutStyleFor(fontSize);
+    _thTextEditorTextStyle = _thTextEditorTextStyleFor(fontSize, fontFamily);
+    _thTextEditorStrutStyle = _thTextEditorStrutStyleFor(fontSize, fontFamily);
 
     final TextPainter painter = TextPainter(
       text: TextSpan(text: ' ', style: _thTextEditorTextStyle),
@@ -791,6 +801,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _textScaler = textScaler;
     _measuredTextScaler = textScaler;
     _measuredFontSize = fontSize;
+    _measuredFontFamily = fontFamily;
     painter.dispose();
   }
 
@@ -805,9 +816,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         mpLocator.mpSettingsController.getTrigger(
           MPSettingID.TextEditor_FontSize,
         );
+        mpLocator.mpSettingsController.getTrigger(
+          MPSettingID.TextEditor_FontFamily,
+        );
         _updateLineHeight(
           textScaler,
           mpLocator.mpSettingsController.textEditorFontSize,
+          mpLocator.mpSettingsController.textEditorFontFamily,
         );
 
         final String content = _buffer.content;

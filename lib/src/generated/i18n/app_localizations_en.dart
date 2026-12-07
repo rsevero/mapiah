@@ -1148,10 +1148,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Visualization method';
 
   @override
+  String get mpSettingsSettingTextEditorFontFamily => 'Font';
+
+  @override
   String get mpSettingsSettingTextEditorFontSize => 'Font size';
 
   @override
   String get mpSettingsSettingTherionDebugLog1 => 'Debug log 1';
+
+  @override
+  String get mpSettingsTextEditorFontBuiltIn => 'Noto Sans Mono (built in)';
+
+  @override
+  String get mpSettingsTextEditorFontNotFound =>
+      'This font wasn\'t found; Noto Sans Mono is used instead.';
+
+  @override
+  String get mpSettingsTextEditorFontNotMonospaced =>
+      'This font isn\'t monospaced; columns and indentation won\'t line up.';
 
   @override
   String get mpSketchAddFromFileButtonLabel => 'Add from file…';

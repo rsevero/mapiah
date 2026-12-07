@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -23,10 +24,29 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
   final Map<MPSettingID, String?> _errors = {};
   final Map<MPSettingID, int> _fieldRebuildCounters = {};
 
+  /// The fonts the text editor font field offers: the installed common
+  /// monospaced fonts at first, all the installed ones found once
+  /// [MPFontAux.availableMonospacedFamilies] completes.
+  List<String> _textEditorFontFamilies = const <String>[mpMonospaceFontFamily];
+
   @override
   void initState() {
     super.initState();
     _reloadDraftFromController();
+    _loadTextEditorFontFamilies();
+  }
+
+  void _loadTextEditorFontFamilies() {
+    _textEditorFontFamilies = MPFontAux.withBundledFamilyFirst(
+      MPFontAux.installedCommonMonospacedFamilies(),
+    );
+    MPFontAux.availableMonospacedFamilies().then((List<String> families) {
+      if (mounted) {
+        setState(() {
+          _textEditorFontFamilies = families;
+        });
+      }
+    });
   }
 
   @override
@@ -228,6 +248,14 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       case MPSettingType.int:
       case MPSettingType.string:
       case MPSettingType.stringList:
+        if (type == MPSettingID.TextEditor_FontFamily) {
+          return _buildTextEditorFontFamilyField(
+            appLocalizations,
+            type,
+            settingLabel,
+          );
+        }
+
         if (type == MPSettingID.Main_LocaleID) {
           final List<String> localeIDs = [
             mpDefaultLocaleID,
@@ -296,6 +324,163 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
           ),
         );
     }
+  }
+
+  /// The text editor font: a text field that suggests the installed
+  /// monospaced fonts, a preview line drawn in the font, and a warning when
+  /// the font isn't installed or isn't monospaced. The built-in font is
+  /// shown by its label and stored as [mpTextEditorBuiltInFontFamilySetting].
+  Widget _buildTextEditorFontFamilyField(
+    AppLocalizations appLocalizations,
+    MPSettingID type,
+    String settingLabel,
+  ) {
+    final String builtInLabel =
+        appLocalizations.mpSettingsTextEditorFontBuiltIn;
+    final String draft =
+        (_draftValues[type] as String?)?.trim() ??
+        mpTextEditorBuiltInFontFamilySetting;
+    final String family = draft.isEmpty ? mpMonospaceFontFamily : draft;
+    final String? warning = _textEditorFontWarning(appLocalizations, family);
+
+    String optionLabel(String option) =>
+        (option == mpMonospaceFontFamily) ? builtInLabel : option;
+
+    return _buildSettingFieldWithReset(
+      appLocalizations: appLocalizations,
+      type: type,
+      field: _constrainedEditableField(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            KeyedSubtree(
+              key: const ValueKey<String>(
+                'MPSettingsPage|TextEditorFontFamily',
+              ),
+              child: Autocomplete<String>(
+                key: ValueKey<int>(_fieldRebuildCounters[type] ?? 0),
+                initialValue: TextEditingValue(
+                  text: draft.isEmpty ? builtInLabel : draft,
+                ),
+                displayStringForOption: optionLabel,
+                optionsBuilder: (TextEditingValue value) {
+                  final String query = value.text.trim().toLowerCase();
+                  final List<String> families = _textEditorFontFamilies;
+
+                  // An empty field, or one showing an option, lists them
+                  // all, so the field's current font doesn't hide the
+                  // others.
+                  if (query.isEmpty ||
+                      families.any(
+                        (String option) =>
+                            optionLabel(option).toLowerCase() == query,
+                      )) {
+                    return families;
+                  }
+
+                  return families.where(
+                    (String option) =>
+                        optionLabel(option).toLowerCase().contains(query),
+                  );
+                },
+                onSelected: (String option) => _setTextEditorFontFamilyDraft(
+                  type,
+                  optionLabel(option),
+                  builtInLabel,
+                ),
+                fieldViewBuilder:
+                    (
+                      BuildContext context,
+                      TextEditingController controller,
+                      FocusNode focusNode,
+                      VoidCallback onFieldSubmitted,
+                    ) {
+                      return TextFormField(
+                        controller: controller,
+                        focusNode: focusNode,
+                        decoration: InputDecoration(labelText: settingLabel),
+                        onChanged: (String value) =>
+                            _setTextEditorFontFamilyDraft(
+                              type,
+                              value,
+                              builtInLabel,
+                            ),
+                        onFieldSubmitted: (_) => onFieldSubmitted(),
+                      );
+                    },
+              ),
+            ),
+            const SizedBox(height: mpSettingsPageFieldSpacing),
+            Text(
+              mpTextEditorFontPreviewText,
+              key: const ValueKey<String>(
+                'MPSettingsPage|TextEditorFontFamilyPreview',
+              ),
+              style: TextStyle(
+                fontFamily: family,
+                fontFamilyFallback: MPFontAux.fallbackFor(family),
+                fontSize: _draftTextEditorFontSize(),
+              ),
+            ),
+            if (warning != null) ...[
+              const SizedBox(height: mpSettingsPageFieldSpacing),
+              Text(
+                warning,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _setTextEditorFontFamilyDraft(
+    MPSettingID type,
+    String text,
+    String builtInLabel,
+  ) {
+    final String trimmed = text.trim();
+
+    setState(() {
+      _draftValues[type] = (trimmed == builtInLabel)
+          ? mpTextEditorBuiltInFontFamilySetting
+          : trimmed;
+    });
+  }
+
+  String? _textEditorFontWarning(
+    AppLocalizations appLocalizations,
+    String family,
+  ) {
+    if (family == mpMonospaceFontFamily) {
+      return null;
+    }
+
+    if (!MPFontAux.isFontFamilyAvailable(family)) {
+      return appLocalizations.mpSettingsTextEditorFontNotFound;
+    }
+
+    if (!MPFontAux.isMonospaced(family)) {
+      return appLocalizations.mpSettingsTextEditorFontNotMonospaced;
+    }
+
+    return null;
+  }
+
+  /// The font size typed in the draft, for the font preview; the saved size
+  /// while the draft isn't a number.
+  double _draftTextEditorFontSize() {
+    final double? draftSize = double.tryParse(
+      (_draftValues[MPSettingID.TextEditor_FontSize] as String?)?.trim() ?? '',
+    );
+
+    if (draftSize == null) {
+      return mpLocator.mpSettingsController.textEditorFontSize;
+    }
+
+    return draftSize.clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
   }
 
   Future<void> _pickExecutableForSetting(MPSettingID type) async {
@@ -747,6 +932,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditLineSymbolUnit;
       case MPSettingID.TH2Edit_VisualizationMethod:
         return appLocalizations.mpSettingsSettingTH2EditVisualizationMethod;
+      case MPSettingID.TextEditor_FontFamily:
+        return appLocalizations.mpSettingsSettingTextEditorFontFamily;
       case MPSettingID.TextEditor_FontSize:
         return appLocalizations.mpSettingsSettingTextEditorFontSize;
       default:

@@ -1732,6 +1732,11 @@
     "description": "Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTextEditorFontFamily": "Font",
+  "@mpSettingsSettingTextEditorFontFamily": {
+    "description": "Label for the setting that chooses the font of the file text in the text editors. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTextEditorFontSize": "Font size",
   "@mpSettingsSettingTextEditorFontSize": {
     "description": "Label for the text editor font size setting. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1740,6 +1745,21 @@
   "mpSettingsSettingTherionDebugLog1": "Debug log 1",
   "@mpSettingsSettingTherionDebugLog1": {
     "description": "Label for the Therion debug log 1 setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsTextEditorFontBuiltIn": "Noto Sans Mono (built in)",
+  "@mpSettingsTextEditorFontBuiltIn": {
+    "description": "Text editor font setting: the option, and the field's text, for the font that comes with Mapiah. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsTextEditorFontNotFound": "This font wasn't found; Noto Sans Mono is used instead.",
+  "@mpSettingsTextEditorFontNotFound": {
+    "description": "Warning under the text editor font setting when the typed font isn't installed. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsTextEditorFontNotMonospaced": "This font isn't monospaced; columns and indentation won't line up.",
+  "@mpSettingsTextEditorFontNotMonospaced": {
+    "description": "Warning under the text editor font setting when the chosen font's letters have different widths. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSketchAddFromFileButtonLabel": "Add from file…",

@@ -12,6 +12,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 - [Seção Principal](#seção-principal)
   - [Idioma](#idioma)
 - [Seção Editor de texto](#seção-editor-de-texto)
+  - [Fonte](#fonte)
   - [Tamanho da fonte](#tamanho-da-fonte)
 - [Seção Edição TH2](#seção-edição-th2)
   - [Abrir arquivos com avisos no modo texto](#abrir-arquivos-com-avisos-no-modo-texto)
@@ -55,6 +56,17 @@ Cada configuração possui um botão de redefinição (↺) à sua direita. Clic
 Seleciona o idioma usado em toda a interface do aplicativo. A opção padrão segue o idioma do sistema. A alteração desta configuração tem efeito após aplicar e reabrir as páginas atualmente abertas.
 
 ## Seção Editor de texto
+
+### Fonte
+Escolhe a fonte do texto dos arquivos nos editores de texto usados para arquivos `.th`, `thconfig` e `.th2`. Os números de linha e o resto do Mapiah continuam com a fonte embutida. O padrão é _Noto Sans Mono (embutida)_, a fonte que vem com o Mapiah.
+
+O campo sugere as fontes monoespaçadas instaladas no computador que o Mapiah consegue encontrar: no Linux, as que o sistema informa, e em todas as plataformas, fontes comuns como _Consolas_, _Menlo_, _DejaVu Sans Mono_ ou _JetBrains Mono_ quando estão instaladas. Também é possível digitar o nome de qualquer fonte instalada. Uma linha abaixo do campo mostra um texto de exemplo na fonte e no tamanho escolhidos.
+
+Um aviso aparece abaixo do campo, sem impedir que a escolha seja aplicada, quando:
+* a fonte não foi encontrada: o editor usa então a _Noto Sans Mono_;
+* a fonte não é monoespaçada: a edição funciona, mas colunas e indentação não ficarão alinhadas.
+
+A alteração tem efeito nos editores abertos assim que é aplicada.
 
 ### Tamanho da fonte
 Controla o tamanho da fonte (em pixels) dos editores de texto usados para arquivos `.th`, `thconfig` e `.th2`, e de seus números de linha. O padrão é `13`. Os valores ficam limitados ao intervalo de `6` a `48`. A alteração tem efeito nos editores abertos assim que é aplicada.

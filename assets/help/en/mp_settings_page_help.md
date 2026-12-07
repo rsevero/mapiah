@@ -12,6 +12,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Main section](#main-section)
   - [Language](#language)
 - [Text editor section](#text-editor-section)
+  - [Font](#font)
   - [Font size](#font-size)
 - [TH2 edit section](#th2-edit-section)
   - [Area symbol unit](#area-symbol-unit)
@@ -55,6 +56,17 @@ Each setting has a reset button (↺) on its right side. Clicking it reverts tha
 Selects the language used throughout the app interface. The default option follows the system locale. Changing this setting takes effect after applying and reopening any currently open pages.
 
 ## Text editor section
+
+### Font
+Chooses the font of the file text in the text editors used for `.th`, `thconfig` and `.th2` files. Line numbers and the rest of Mapiah keep the built-in font. The default is _Noto Sans Mono (built in)_, the font that comes with Mapiah.
+
+The field suggests the monospaced fonts installed on the computer that Mapiah can find: on Linux, the ones the system reports, and on every platform, common ones such as _Consolas_, _Menlo_, _DejaVu Sans Mono_ or _JetBrains Mono_ when they are installed. You can also type the name of any installed font. A line below the field shows sample text in the chosen font and size.
+
+A warning appears below the field, without stopping you from applying the choice, when:
+* the font wasn't found: the editor then uses _Noto Sans Mono_;
+* the font isn't monospaced: editing works, but columns and indentation won't line up.
+
+The change takes effect in open editors as soon as it is applied.
 
 ### Font size
 Controls the font size (in pixels) of the text editors used for `.th`, `thconfig` and `.th2` files, and of their line numbers. The default is `13`. Values are limited to the range from `6` to `48`. The change takes effect in open editors as soon as it is applied.

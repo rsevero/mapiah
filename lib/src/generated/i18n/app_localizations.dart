@@ -2174,6 +2174,12 @@ abstract class AppLocalizations {
   /// **'Visualization method'**
   String get mpSettingsSettingTH2EditVisualizationMethod;
 
+  /// Label for the setting that chooses the font of the file text in the text editors. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get mpSettingsSettingTextEditorFontFamily;
+
   /// Label for the text editor font size setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -2185,6 +2191,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debug log 1'**
   String get mpSettingsSettingTherionDebugLog1;
+
+  /// Text editor font setting: the option, and the field's text, for the font that comes with Mapiah. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Noto Sans Mono (built in)'**
+  String get mpSettingsTextEditorFontBuiltIn;
+
+  /// Warning under the text editor font setting when the typed font isn't installed. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This font wasn\'t found; Noto Sans Mono is used instead.'**
+  String get mpSettingsTextEditorFontNotFound;
+
+  /// Warning under the text editor font setting when the chosen font's letters have different widths. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'This font isn\'t monospaced; columns and indentation won\'t line up.'**
+  String get mpSettingsTextEditorFontNotMonospaced;
 
   /// Button that adds a background sketch to a scrap from an image file chosen on disk. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart
   ///

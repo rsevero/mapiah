@@ -1084,6 +1084,59 @@ const double mpTextEditorMaxFontSize = 48.0;
 const String mpMonospaceFontFamily = 'NotoSansMono';
 const List<String> mpMonospaceFontFamilyFallback = ['monospace'];
 
+/// The `TextEditor_FontFamily` value meaning the bundled
+/// [mpMonospaceFontFamily], so the default can change without touching saved
+/// settings.
+const String mpTextEditorBuiltInFontFamilySetting = '';
+
+/// Sample Therion text the settings page draws in the chosen editor font.
+const String mpTextEditorFontPreviewText = 'point 12.5 -3 station -name 1';
+
+/// Common monospaced families the editor font picker offers when they are
+/// installed. Flutter can't list installed fonts, so each is probed.
+const List<String> mpCommonMonospaceFontFamilies = [
+  'Andale Mono',
+  'Cascadia Code',
+  'Cascadia Mono',
+  'Consolas',
+  'Courier New',
+  'DejaVu Sans Mono',
+  'Fira Code',
+  'Fira Mono',
+  'Hack',
+  'Inconsolata',
+  'JetBrains Mono',
+  'Liberation Mono',
+  'Lucida Console',
+  'Menlo',
+  'Monaco',
+  'Noto Mono',
+  'SF Mono',
+  'Source Code Pro',
+  'Ubuntu Mono',
+];
+
+/// Font probing: texts laid out to tell one font from another, at a size
+/// large enough for small differences to show.
+const List<String> mpFontProbeTexts = ['mmmmmmmmmmlli', 'WwIi0Oo|.,'];
+const String mpFontMonospaceNarrowProbe = 'iiiiiiiiii';
+const String mpFontMonospaceWideProbe = 'WWWWWWWWWW';
+const double mpFontProbeFontSize = 40.0;
+
+/// Width difference, in pixels at [mpFontProbeFontSize], under which the
+/// narrow and wide probes count as equally wide.
+const double mpFontMonospaceTolerance = 0.5;
+
+/// A family name no installed font has.
+const String mpFontProbeMissingFamily = 'MapiahNoSuchFont-7f3a';
+
+/// Lists the installed monospaced families that cover English on Linux.
+const String mpFontconfigListExecutable = 'fc-list';
+const List<String> mpFontconfigListMonospacedArguments = [
+  ':spacing=mono:lang=en',
+  'family',
+];
+
 // Multi-file project search (Ctrl/Cmd+Shift+F) sizing and debounce constants.
 const int mpProjectSearchQueryDebounceMilliseconds = 300;
 const int mpProjectSearchPreviewMaxLength = 200;

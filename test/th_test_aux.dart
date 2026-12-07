@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -20,6 +22,9 @@ class THTestAux {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    // Running fc-list inside a widget test's fake clock leaves a timer
+    // pending, and its fonts aren't loaded in tests anyway.
+    MPFontAux.platformMonospacedFamiliesLoader = () async => const <String>[];
     return true;
   }
 

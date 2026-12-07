@@ -16,6 +16,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_test_font_aux.dart';
 import 'th_test_aux.dart';
 
 const String _line =
@@ -44,16 +45,19 @@ void main() {
       loader.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
     }
     await loader.load();
+    await MPTestFontAux.loadTestProportionalFont();
   });
 
   setUp(() async {
     mpLocator.appLocalizations = AppLocalizationsEn();
     await settings().initialized;
     settings().resetDouble(MPSettingID.TextEditor_FontSize);
+    settings().resetString(MPSettingID.TextEditor_FontFamily);
   });
 
   tearDown(() {
     settings().resetDouble(MPSettingID.TextEditor_FontSize);
+    settings().resetString(MPSettingID.TextEditor_FontFamily);
     for (final THTextEditorController controller in controllers) {
       controller.cancelPendingReparse();
       controller.dispose();
@@ -62,13 +66,26 @@ void main() {
     mpLocator.thProjectController.closeProject();
   });
 
-  for (final double fontSize in <double>[mpTextEditorFontSize, 6, 48]) {
+  final bool hasRoboto = MPTestFontAux.robotoPath() != null;
+
+  for (final (double fontSize, String? fontFamily) in <(double, String?)>[
+    (mpTextEditorFontSize, null),
+    (6, null),
+    (48, null),
+    // A chosen font, proportional to make any drift show.
+    (mpTextEditorFontSize, mpTestProportionalFontFamily),
+  ]) {
     testWidgets('the caret sits where the visible text is, at font size '
-        '$fontSize', (WidgetTester tester) async {
+        '$fontSize${fontFamily == null ? '' : ' in $fontFamily'}', (
+      WidgetTester tester,
+    ) async {
       tester.view.physicalSize = const Size(4000, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       settings().setDouble(MPSettingID.TextEditor_FontSize, fontSize);
+      if (fontFamily != null) {
+        settings().setString(MPSettingID.TextEditor_FontFamily, fontFamily);
+      }
 
       final THTextEditorController controller = THTextEditorController(
         projectController: mpLocator.thProjectController,
@@ -112,6 +129,6 @@ void main() {
           reason: 'offset $offset: caret ${caret.dx}, text ${glyph.dx}',
         );
       }
-    });
+    }, skip: (fontFamily != null) && !hasRoboto);
   }
 }
