@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -563,7 +564,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                   if (!sidebarCollapsed)
                     SizedBox(
                       width: projectTreeUIController.sidebarWidth,
-                      child: projectTreeUIController.sidebarMode ==
+                      child:
+                          projectTreeUIController.sidebarMode ==
                               THProjectSidebarMode.projectSearch
                           ? const THProjectSearchWidget()
                           : THProjectTreeWidget(
@@ -899,11 +901,12 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
     );
   }
 
-  /// Reloads [filename] from disk. The tab-content observer rebuilds the tab
-  /// for the replacement controller, whose body shows any load failure.
+  /// Reloads [filename] from disk, asking first if it has unsaved changes.
+  /// The tab-content observer rebuilds the tab for the replacement
+  /// controller, whose body shows any load failure.
   Future<void> _reloadTH2File(String filename) async {
     try {
-      await mpLocator.mpGeneralController.reloadTH2File(filename);
+      await mpLocator.mpUnsavedChangesGuard.reloadTH2File(filename);
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
         'Reload of $filename failed',
@@ -1014,47 +1017,39 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                 },
                 child: Observer(
                   builder: (_) => MPFileTabWidget(
-                      filename: filename,
-                      propertiesEnabled:
-                          !isTH2Tab(filename) ||
-                          (mpLocator.mpGeneralController
-                                  .getTH2FileEditControllerIfExists(filename)
-                                  ?.editMode !=
-                              TH2EditMode.text),
-                      isActive:
-                          (activeTabIndex < openFileOrder.length) &&
-                          (openFileOrder[activeTabIndex] == filename),
-                      onClose: () {
-                        if (isTH2Tab(filename)) {
-                          mpLocator.mpGeneralController
-                              .getTH2FileEditControllerIfExists(filename)
-                              ?.close();
-                        } else {
-                          mpLocator.mpGeneralController
-                              .getTextEditorControllerIfExists(filename)
-                              ?.close();
-                        }
-                      },
-                      onProperties: isTH2Tab(filename)
-                          ? () {
-                              final TH2FileEditController? controller = mpLocator
-                                  .mpGeneralController
-                                  .getTH2FileEditControllerIfExists(filename);
-
-                              if (controller == null) {
-                                return;
-                              }
-
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => TH2FilePropertiesPage(
-                                    th2FileEditController: controller,
-                                  ),
-                                ),
-                              );
-                            }
-                          : null,
+                    filename: filename,
+                    propertiesEnabled:
+                        !isTH2Tab(filename) ||
+                        (mpLocator.mpGeneralController
+                                .getTH2FileEditControllerIfExists(filename)
+                                ?.editMode !=
+                            TH2EditMode.text),
+                    isActive:
+                        (activeTabIndex < openFileOrder.length) &&
+                        (openFileOrder[activeTabIndex] == filename),
+                    onClose: () => unawaited(
+                      mpLocator.mpUnsavedChangesGuard.closeFileTab(filename),
                     ),
+                    onProperties: isTH2Tab(filename)
+                        ? () {
+                            final TH2FileEditController? controller = mpLocator
+                                .mpGeneralController
+                                .getTH2FileEditControllerIfExists(filename);
+
+                            if (controller == null) {
+                              return;
+                            }
+
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => TH2FilePropertiesPage(
+                                  th2FileEditController: controller,
+                                ),
+                              ),
+                            );
+                          }
+                        : null,
+                  ),
                 ),
               ),
             ],
@@ -1102,12 +1097,14 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
             LogicalKeyboardKey.keyS,
             control: true,
             shift: true,
-          ): () => unawaited(_saveActiveTabAs(generalController)),
+          ): () =>
+              unawaited(_saveActiveTabAs(generalController)),
           const SingleActivator(
             LogicalKeyboardKey.keyS,
             meta: true,
             shift: true,
-          ): () => unawaited(_saveActiveTabAs(generalController)),
+          ): () =>
+              unawaited(_saveActiveTabAs(generalController)),
           // Help
           // Canvas/text mode of the active TH2 tab
           const SingleActivator(LogicalKeyboardKey.f2): () =>
@@ -1131,12 +1128,14 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
             LogicalKeyboardKey.keyF,
             control: true,
             shift: true,
-          ): () => mpLocator.thProjectTreeUIController.showProjectSearch(),
+          ): () =>
+              mpLocator.thProjectTreeUIController.showProjectSearch(),
           const SingleActivator(
             LogicalKeyboardKey.keyF,
             meta: true,
             shift: true,
-          ): () => mpLocator.thProjectTreeUIController.showProjectSearch(),
+          ): () =>
+              mpLocator.thProjectTreeUIController.showProjectSearch(),
           // Run Therion and open project: Ctrl/Cmd+T
           const SingleActivator(LogicalKeyboardKey.keyT, control: true): () =>
               _pickProjectAndRunTherionIfNoProject(),

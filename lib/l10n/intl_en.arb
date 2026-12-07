@@ -5535,6 +5535,29 @@
     "description": "The label for the permanent water flow subtype. Used on: MPTextToUser._initializeSubtypeAsString",
     "type": "text"
   },
+  "unsavedChangesDialogDontSave": "Don't save",
+  "@unsavedChangesDialogDontSave": {
+    "description": "Button of the unsaved-changes question that drops the file's changes and goes on. Used on: MPUnsavedChangesDialog",
+    "type": "text"
+  },
+  "unsavedChangesDialogMessage": "Your changes will be lost if you don't save them.",
+  "@unsavedChangesDialogMessage": {
+    "description": "Explanation under the title of the unsaved-changes question. Used on: MPUnsavedChangesDialog",
+    "type": "text"
+  },
+  "unsavedChangesDialogSaveAll": "Save all",
+  "@unsavedChangesDialogSaveAll": {
+    "description": "Button of the unsaved-changes question that saves this file and every remaining one without asking, then goes on. Shown only when several files are asked about. Used on: MPUnsavedChangesDialog",
+    "type": "text"
+  },
+  "unsavedChangesDialogTitle": "Save changes to \"{fileName}\"?",
+  "@unsavedChangesDialogTitle": {
+    "description": "Title of the question asked before unsaved changes to a file would be dropped, such as when closing its tab or reloading it. Used on: MPUnsavedChangesDialog",
+    "type": "text",
+    "placeholders": {
+      "fileName": {}
+    }
+  },
   "unsavedChangesSaveFailedMessage": "Couldn't save \"{fileName}\". Its changes are kept, and nothing was closed or reloaded.",
   "@unsavedChangesSaveFailedMessage": {
     "description": "Shown when a save started from the unsaved-changes question fails, which stops the action that would have dropped the changes. Used on: MPUnsavedChangesGuard",

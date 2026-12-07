@@ -11,6 +11,7 @@ import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
@@ -653,6 +654,17 @@ void main() {
       expect(controller.isBroken, isFalse);
       expect(controller.hasUnsavedBaseline, isTrue);
 
+      /// Reload asks first about the unsaved fix; this test drops it.
+      final List<String> asked = <String>[];
+
+      mpLocator.mpUnsavedChangesGuard.prompt =
+          (MPUnsavedFile file, {required bool offerSaveAll}) async {
+            asked.add(file.filename);
+
+            return MPUnsavedChangesDecision.discard;
+          };
+      addTearDown(() => mpLocator.mpUnsavedChangesGuard.prompt = null);
+
       Future<void> openMenu() async {
         await tester.tap(node, buttons: kSecondaryButton);
         await tester.pump();
@@ -677,6 +689,7 @@ void main() {
 
       final TH2FileEditController? reloaded = await settleTH2Load(tester, path);
 
+      expect(asked, hasLength(1));
       expect(controller.isDisposed, isTrue);
       expect(reloaded!.isBroken, isTrue);
 

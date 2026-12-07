@@ -75,11 +75,11 @@ class THProjectTreeRowContextMenuWidget extends StatefulWidget {
     );
   }
 
-  /// Reloads [th2FilePath]; a failure is logged and shown by the new
-  /// controller's load-error row.
+  /// Reloads [th2FilePath], asking first if it has unsaved changes; a
+  /// failure is logged and shown by the new controller's load-error row.
   static Future<void> _reloadTH2File(String th2FilePath) async {
     try {
-      await mpLocator.mpGeneralController.reloadTH2File(th2FilePath);
+      await mpLocator.mpUnsavedChangesGuard.reloadTH2File(th2FilePath);
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
         'Reload of $th2FilePath from the project tree failed',

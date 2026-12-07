@@ -6,6 +6,7 @@ import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
+import 'package:mapiah/src/widgets/mp_unsaved_changes_dialog.dart';
 import 'package:path/path.dart' as p;
 
 /// The user's answer about one file with unsaved changes.
@@ -64,8 +65,8 @@ typedef MPUnsavedChangesPrompt = Future<MPUnsavedChangesDecision> Function(
 /// is activated, or opened if the file has none, so the user sees the file
 /// the question is about.
 class MPUnsavedChangesGuard {
-  /// Asks about one file. The app sets it to the unsaved-changes dialog;
-  /// tests set a fake.
+  /// Asks about one file. When null, the unsaved-changes dialog asks
+  /// ([MPUnsavedChangesDialog.prompt]); tests set a fake.
   MPUnsavedChangesPrompt? prompt;
 
   final Future<void> Function() _waitForFrame;
@@ -120,11 +121,8 @@ class MPUnsavedChangesGuard {
       return true;
     }
 
-    final MPUnsavedChangesPrompt? currentPrompt = prompt;
-
-    if (currentPrompt == null) {
-      throw StateError('The unsaved-changes guard has no prompt.');
-    }
+    final MPUnsavedChangesPrompt currentPrompt =
+        prompt ?? MPUnsavedChangesDialog.prompt;
 
     _isRunning = true;
 
@@ -181,6 +179,44 @@ class MPUnsavedChangesGuard {
     } finally {
       _isRunning = false;
     }
+  }
+
+  /// Closes the tab of [filename], asking first if it has unsaved changes.
+  /// Returns whether the tab was closed.
+  ///
+  /// The controller is taken before asking: a new file saved with Save As
+  /// is renamed meanwhile, and its tab must still close.
+  Future<bool> closeFileTab(String filename) async {
+    final MPGeneralController general = _generalController;
+    final TH2FileEditController? th2Controller = isTH2Tab(filename)
+        ? general.getTH2FileEditControllerIfExists(filename)
+        : null;
+    final THTextEditorController? textController = (th2Controller == null)
+        ? general.getTextEditorControllerIfExists(filename)
+        : null;
+
+    if (!await confirmDiscard(<String>[filename])) {
+      return false;
+    }
+
+    if (th2Controller != null) {
+      th2Controller.close();
+    } else {
+      textController?.close();
+    }
+
+    return true;
+  }
+
+  /// Reloads the `.th2` file [filename] from disk, asking first if it has
+  /// unsaved changes. Returns the new controller, or null when the user
+  /// cancelled or the save failed.
+  Future<TH2FileEditController?> reloadTH2File(String filename) async {
+    if (!await confirmDiscard(<String>[filename])) {
+      return null;
+    }
+
+    return _generalController.reloadTH2File(filename);
   }
 
   MPGeneralController get _generalController => MPLocator().mpGeneralController;

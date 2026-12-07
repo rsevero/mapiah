@@ -6402,6 +6402,30 @@ abstract class AppLocalizations {
   /// **'Permanent'**
   String get thSubtypePointWaterFlowPermanent;
 
+  /// Button of the unsaved-changes question that drops the file's changes and goes on. Used on: MPUnsavedChangesDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save'**
+  String get unsavedChangesDialogDontSave;
+
+  /// Explanation under the title of the unsaved-changes question. Used on: MPUnsavedChangesDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes will be lost if you don\'t save them.'**
+  String get unsavedChangesDialogMessage;
+
+  /// Button of the unsaved-changes question that saves this file and every remaining one without asking, then goes on. Shown only when several files are asked about. Used on: MPUnsavedChangesDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save all'**
+  String get unsavedChangesDialogSaveAll;
+
+  /// Title of the question asked before unsaved changes to a file would be dropped, such as when closing its tab or reloading it. Used on: MPUnsavedChangesDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes to \"{fileName}\"?'**
+  String unsavedChangesDialogTitle(Object fileName);
+
   /// Shown when a save started from the unsaved-changes question fails, which stops the action that would have dropped the changes. Used on: MPUnsavedChangesGuard
   ///
   /// In en, this message translates to:

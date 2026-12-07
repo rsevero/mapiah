@@ -3680,6 +3680,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thSubtypePointWaterFlowPermanent => 'Permanente';
 
   @override
+  String get unsavedChangesDialogDontSave => 'Não salvar';
+
+  @override
+  String get unsavedChangesDialogMessage =>
+      'Suas alterações serão perdidas se você não salvá-las.';
+
+  @override
+  String get unsavedChangesDialogSaveAll => 'Salvar todos';
+
+  @override
+  String unsavedChangesDialogTitle(Object fileName) {
+    return 'Salvar as alterações em \"$fileName\"?';
+  }
+
+  @override
   String unsavedChangesSaveFailedMessage(Object fileName) {
     return 'Não foi possível salvar \"$fileName\". As alterações foram mantidas, e nada foi fechado nem recarregado.';
   }
