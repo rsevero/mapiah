@@ -13,6 +13,7 @@ enum MPCommandDescriptionType {
   addPoint,
   addScrap,
   copyElements,
+  createTHIDs,
   cutElements,
   duplicateElements,
   editAreasType,

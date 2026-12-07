@@ -40,6 +40,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Copiar e colar](#copiar-e-colar)
   - [Duplicar](#duplicar)
   - [Recortar](#recortar)
+  - [Criar IDs](#criar-ids)
 - [Simplificar linhas](#simplificar-linhas)
   - [Métodos de simplificação](#métodos-de-simplificação)
   - [Segmentos de linha em curva Bézier](#segmentos-de-linha-em-curva-bézier)
@@ -103,6 +104,7 @@ Cada linha de arquivo `.th2` na árvore do projeto tem uma seta. Expandi-la carr
 * **Arrastar**: arraste linhas selecionadas para movê-las juntas na ordem do arquivo. Na linha de um ponto, linha ou área, a metade superior coloca antes e a inferior depois. Na linha de um croqui, pontos, linhas e áreas vão para o início ou fim desse croqui; croquis vão antes ou depois do croqui inteiro. As metades superior e inferior da linha do arquivo significam o início e o fim da lista de croquis. Um croqui recolhido se expande após uma breve pausa. A árvore rola ao arrastar perto de sua borda. Arrastar fica indisponível durante a pesquisa.
 * **Movimentos recusados**: uma seleção mista de croquis e elementos de desenho e uma mudança entre arquivos são recusadas. Mover uma área para outro croqui leva junto suas linhas de borda; um movimento que deixaria uma linha de borda em um croqui diferente de alguma área que a usa é recusado. A prévia do arraste mostra por que uma soltura é recusada, e destinos indisponíveis de Mover para o scrap mostram o motivo abaixo do nome.
 * **Menu de ordem**: clique com o botão direito na linha de um elemento para Avançar, Recuar, Trazer para a frente ou Enviar para trás. Pontos, linhas e áreas também oferecem Mover para o scrap. O clique direito seleciona um elemento de desenho ainda não selecionado; em uma linha selecionada, mantém a seleção. Essas ações movem elementos inteiros entre seus irmãos, incluindo o conteúdo interno de uma linha ou área.
+* **Criar IDs**: os menus de contexto das linhas de arquivo, croqui e elemento dão ids a pontos, linhas e áreas que não têm um (veja [Criar IDs](#criar-ids)).
 * **Atalhos de ordem**: Ctrl+] avança a seleção, Ctrl+[ a recua, Ctrl+Shift+] a traz para a frente e Ctrl+Shift+[ a envia para trás (Cmd em vez de Ctrl no macOS). Eles agem na aba de desenho ativa sobre os elementos de desenho selecionados, ou sobre os croquis selecionados na árvore, e precisam que o foco do teclado esteja nessa aba. São ignorados enquanto Alt está pressionado.
 * **Desfazer**: cada edição pela árvore abre a aba do arquivo se necessário e pode ser desfeita com Ctrl+Z. As edições pela árvore ficam desabilitadas no modo texto (veja [Modo texto](#modo-texto)).
 * **Pesquisa**: o campo de pesquisa da árvore do projeto também encontra os rótulos completos dos croquis e elementos de arquivos já carregados e válidos, incluindo nomes de estações e textos de `label` e `remark`. As linhas encontradas aparecem junto com seu croqui e arquivo.
@@ -429,6 +431,24 @@ Elementos selecionados podem ser recortados (copiados para a área de transferê
 - Os elementos são copiados para a área de transferência e então removidos do arquivo
 - O conteúdo da área de transferência pode ser colado com _Ctrl+V_ no mesmo arquivo ou em outro arquivo aberto
 - A operação de recortar pode ser desfeita com _Ctrl+Z_, que restaura os elementos nas suas posições originais
+
+### Criar IDs
+Dá um id do Therion (`-id`) a cada ponto, linha e área que ainda não tem um, para que outros comandos do Therion (bordas de área, `join`, conexões de mapa) possam se referir a eles. Elementos que já têm id o mantêm.
+
+**Onde encontrar** (clique com o botão direito na árvore do projeto):
+- Na linha de um arquivo `.th2`: _Criar IDs para todos os elementos_, para todos os croquis do arquivo, inclusive os ocultos
+- Na linha de um croqui: _Criar IDs para os elementos_, para os croquis selecionados, ou só para o croqui clicado se ele não estiver selecionado
+- Na linha de um ponto, linha ou área: _Criar IDs_, para os elementos selecionados, ou só para o elemento clicado se ele não estiver selecionado
+
+**Os ids:**
+- São `<id do croqui>-point<n>`, `<id do croqui>-line<n>` ou `<id do croqui>-area<n>`, por exemplo `caverna-scrap1-line3`
+- Cada tipo é numerado separadamente, na ordem do arquivo, pulando ids que já existem no arquivo
+- O id do croqui no início os mantém únicos entre os arquivos de um levantamento: o Therion resolve ids por levantamento, e os ids de croquis já precisam ser únicos nele
+
+**Observações:**
+- Uma mensagem informa quantos ids foram criados
+- É um único passo, desfeito com _Ctrl+Z_
+- A opção fica desabilitada quando todos os elementos do seu escopo já têm id, no modo texto e para arquivos com problemas
 
 ## Simplificar linhas
 Curvas Bézier e segmentos de linha reta são simplificados de forma diferente. Para simplificar linhas, selecione-as primeiro. É possível ter outros tipos de elementos selecionados (pontos ou áreas) durante a simplificação; eles não serão alterados pelo processo.

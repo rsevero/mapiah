@@ -352,6 +352,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adicionar imagem';
 
   @override
+  String get mpCommandDescriptionCreateTHIDs => 'Criar IDs';
+
+  @override
   String get mpCommandDescriptionCutElements => 'Recortar elementos';
 
   @override
@@ -1811,6 +1814,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String th2CreateTHIDsDoneMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count IDs criados.',
+      one: '1 ID criado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get th2EditModeCanvasTooltip => 'Canvas (F2)';
 
   @override
@@ -1842,6 +1856,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2ElementTreeCopy => 'Copiar';
+
+  @override
+  String get th2ElementTreeCreateAllTHIDs =>
+      'Criar IDs para todos os elementos';
+
+  @override
+  String get th2ElementTreeCreateScrapTHIDs => 'Criar IDs para os elementos';
+
+  @override
+  String get th2ElementTreeCreateTHIDs => 'Criar IDs';
 
   @override
   String get th2ElementTreeCut => 'Recortar';

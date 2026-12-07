@@ -848,6 +848,22 @@ class _TH2ElementRow extends StatelessWidget {
       final THElement element = controller.th2File.elementByMPID(
         row.elementMPID,
       );
+      if ((element is THPoint) || (element is THLine) || (element is THArea)) {
+        items.add(const Divider());
+        items.add(
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenuCreateTHIDs|${row.rowId}',
+            ),
+            onPressed:
+                !isTextMode &&
+                    controller.elementEditController.canCreateTHIDs(mpIDs: ids)
+                ? _executeCreateTHIDs
+                : null,
+            child: Text(l10n.th2ElementTreeCreateTHIDs),
+          ),
+        );
+      }
       final List<Widget> targets = <Widget>[];
       for (final int scrapID in controller.th2File.childrenMPIDs) {
         final THElement target = controller.th2File.elementByMPID(scrapID);
@@ -971,6 +987,17 @@ class _TH2ElementRow extends StatelessWidget {
           child: Text(l10n.th2ElementTreeScrapOptions),
         ),
       );
+      items.add(
+        MenuItemButton(
+          key: ValueKey('THProjectTreeRowContextMenuCreateTHIDs|${row.rowId}'),
+          onPressed:
+              !isTextMode &&
+                  controller.elementEditController.canCreateTHIDs(mpIDs: ids)
+              ? _executeCreateTHIDs
+              : null,
+          child: Text(l10n.th2ElementTreeCreateScrapTHIDs),
+        ),
+      );
     }
     return items;
   }
@@ -1023,6 +1050,23 @@ class _TH2ElementRow extends StatelessWidget {
       case 'delete':
         controller.elementEditController.removeScraps(ids);
     }
+  }
+
+  /// Gives ids to the points, lines and areas without one in the menu's
+  /// selection: the selected scraps' elements on a scrap row, the selected
+  /// elements on an element row.
+  void _executeCreateTHIDs() {
+    final TH2FileEditController? controller = mpLocator.mpGeneralController
+        .prepareTH2FileForTreeEdit(row.th2FilePath);
+    if (controller == null ||
+        controller.th2File.tryElementByMPID(row.elementMPID) == null) {
+      return;
+    }
+    final List<int> ids = _menuSelection(controller);
+    if (ids.isEmpty) {
+      return;
+    }
+    controller.elementEditController.prepareCreateTHIDs(mpIDs: ids);
   }
 
   void _showScrapOptions(BuildContext rowContext, int scrapMPID) {

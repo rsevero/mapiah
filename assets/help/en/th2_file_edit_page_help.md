@@ -22,6 +22,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Copy and paste](#copy-and-paste)
   - [Cut](#cut)
   - [Duplicate](#duplicate)
+  - [Create IDs](#create-ids)
 - [Element options](#element-options)
 - [Default options](#default-options)
 - [Save](#save)
@@ -103,6 +104,7 @@ Each `.th2` file row in the project tree has an arrow. Expanding it loads the fi
 * **Dragging**: drag selected rows to move them together in file order. On a point, line or area row, the upper half places them before it and the lower half after it. On a scrap row, points, lines and areas go to the start or end of that scrap; scraps go before or after the whole scrap. The upper and lower halves of a file row mean the start and end of its scrap list. A collapsed scrap expands after a short hover. The tree scrolls when dragging near its edge. Dragging is unavailable while search is active.
 * **Refused moves**: a mixed selection of scraps and drawing elements and a move between files are refused. Moving an area to another scrap carries its border lines along; a move that would leave a border line in a different scrap from any area that uses it is refused. The drag preview shows why a drop is refused, and unavailable Move to scrap targets show why below their names.
 * **Order menu**: right-click an element row for Bring forward, Send backward, Bring to front or Send to back. Points, lines and areas also have Move to scrap. A right-click selects an unselected drawing element; a selected row keeps the selection. These actions move whole elements among their siblings, including the internal content of a line or area.
+* **Create IDs**: the context menus of file, scrap and element rows give ids to points, lines and areas that have none (see [Create IDs](#create-ids)).
 * **Order shortcuts**: Ctrl+] brings the selection forward, Ctrl+[ sends it backward, Ctrl+Shift+] brings it to the front and Ctrl+Shift+[ sends it to the back (Cmd instead of Ctrl on macOS). They act in the active canvas tab on the selected drawing elements, or on the scraps selected in the tree, and need keyboard focus in that tab. They are ignored while Alt is pressed.
 * **Undo**: every tree edit opens the file's tab if needed and can be undone with Ctrl+Z. Tree edits are disabled in text mode (see [Text mode](#text-mode)).
 * **Search**: the project tree search field also matches the full labels of the scraps and elements of files that are already loaded and valid, including station names and label or remark text. Matching rows are shown together with their scrap and file.
@@ -260,6 +262,24 @@ Selected elements can be quickly duplicated in place.
 - The duplicate operation creates new unique IDs for all duplicated elements
 - Duplicated elements become the new selection
 - The duplicate operation can be undone with _Ctrl+Z_
+
+### Create IDs
+Gives a Therion id (`-id`) to every point, line and area that doesn't have one yet, so other Therion commands (area borders, `join`, map connections) can refer to them. Elements that already have an id keep it.
+
+**Where to find it** (right-click in the project tree):
+- On a `.th2` file row: _Create IDs for all elements_, for every scrap of the file, hidden scraps included
+- On a scrap row: _Create IDs for elements_, for the selected scraps, or only the clicked scrap if it isn't selected
+- On a point, line or area row: _Create IDs_, for the selected elements, or only the clicked element if it isn't selected
+
+**The ids:**
+- They are `<scrap id>-point<n>`, `<scrap id>-line<n>` or `<scrap id>-area<n>`, for example `cave-scrap1-line3`
+- Each kind is numbered on its own, in file order, skipping ids already in the file
+- The scrap's id at the start keeps them unique across the files of a survey: Therion resolves ids per survey, and scrap ids must already be unique there
+
+**Notes:**
+- A message says how many ids were created
+- It is one step, undone with _Ctrl+Z_
+- The entry is disabled when every element in its scope already has an id, in text mode and for broken files
 
 ## Element options
 Right clicking on a selected element presents an overlay window with the options available for the currently selected elements. The element options window can also be opened by using the 'O' keyboard shortcut when there is at least one element selected.

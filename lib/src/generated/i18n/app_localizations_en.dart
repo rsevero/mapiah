@@ -348,6 +348,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpCommandDescriptionAddXTherionImageInsertConfig => 'Add image';
 
   @override
+  String get mpCommandDescriptionCreateTHIDs => 'Create IDs';
+
+  @override
   String get mpCommandDescriptionCutElements => 'Cut elements';
 
   @override
@@ -1786,6 +1789,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String th2CreateTHIDsDoneMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Created $count IDs.',
+      one: 'Created 1 ID.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get th2EditModeCanvasTooltip => 'Canvas (F2)';
 
   @override
@@ -1817,6 +1831,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2ElementTreeCopy => 'Copy';
+
+  @override
+  String get th2ElementTreeCreateAllTHIDs => 'Create IDs for all elements';
+
+  @override
+  String get th2ElementTreeCreateScrapTHIDs => 'Create IDs for elements';
+
+  @override
+  String get th2ElementTreeCreateTHIDs => 'Create IDs';
 
   @override
   String get th2ElementTreeCut => 'Cut';

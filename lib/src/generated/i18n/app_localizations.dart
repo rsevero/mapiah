@@ -689,6 +689,12 @@ abstract class AppLocalizations {
   /// **'Add image'**
   String get mpCommandDescriptionAddXTherionImageInsertConfig;
 
+  /// The description for the create IDs command, which gives an id to points, lines and areas that have none. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
+  ///
+  /// In en, this message translates to:
+  /// **'Create IDs'**
+  String get mpCommandDescriptionCreateTHIDs;
+
   /// The description for the cut elements command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
   ///
   /// In en, this message translates to:
@@ -3104,6 +3110,12 @@ abstract class AppLocalizations {
   /// **'Mapiah can\'t read {filename} as text.'**
   String th2BrokenFileTextUnreadableMessage(String filename);
 
+  /// Message shown after the create IDs commands gave ids to points, lines and areas that had none. Used on: TH2FileEditElementEditController.prepareCreateTHIDs
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Created 1 ID.} other {Created {count} IDs.}}'**
+  String th2CreateTHIDsDoneMessage(int count);
+
   /// Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget
   ///
   /// In en, this message translates to:
@@ -3151,6 +3163,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy'**
   String get th2ElementTreeCopy;
+
+  /// Context menu entry of a .th2 file row in the project tree that gives an id to every point, line and area of the file that has none. Used on: THProjectTreeNodeWidget._menuChildren
+  ///
+  /// In en, this message translates to:
+  /// **'Create IDs for all elements'**
+  String get th2ElementTreeCreateAllTHIDs;
+
+  /// Context menu entry of scrap rows in the project tree that gives an id to every point, line and area of the selected scraps that has none. Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Create IDs for elements'**
+  String get th2ElementTreeCreateScrapTHIDs;
+
+  /// Context menu entry of point, line and area rows in the project tree that gives an id to the selected elements that have none. Used on: TH2ElementTreeRowWidget._menuItems
+  ///
+  /// In en, this message translates to:
+  /// **'Create IDs'**
+  String get th2ElementTreeCreateTHIDs;
 
   /// Used on: TH2ElementTreeRowWidget._menuItems
   ///

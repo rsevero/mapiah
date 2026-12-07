@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_hierarchy_aux.dart';
@@ -38,21 +40,31 @@ class MPCommandFactory {
       beforeSiblingMPID: beforeSiblingMPID,
     );
     if (!check.ok) return null;
-    final List<MPElementMove> moves = TH2HierarchyAux.resolveMoves(th2File,
-      elementMPIDs: elementMPIDs, newParentMPID: newParentMPID,
-      beforeSiblingMPID: beforeSiblingMPID);
+    final List<MPElementMove> moves = TH2HierarchyAux.resolveMoves(
+      th2File,
+      elementMPIDs: elementMPIDs,
+      newParentMPID: newParentMPID,
+      beforeSiblingMPID: beforeSiblingMPID,
+    );
     return moves.isEmpty ? null : MPMoveElementsCommand(moves: moves);
   }
 
   static MPMoveElementsCommand? moveElementGroups({
-    required TH2File th2File, required int parentMPID,
+    required TH2File th2File,
+    required int parentMPID,
     required List<MPMoveGroup> groups,
   }) {
     final MPHierarchyMoveCheck check = TH2HierarchyAux.validateMoveGroups(
-      th2File, parentMPID: parentMPID, groups: groups);
+      th2File,
+      parentMPID: parentMPID,
+      groups: groups,
+    );
     if (!check.ok) return null;
     final List<MPElementMove> moves = TH2HierarchyAux.resolveMoveGroups(
-      th2File, parentMPID: parentMPID, groups: groups);
+      th2File,
+      parentMPID: parentMPID,
+      groups: groups,
+    );
     return moves.isEmpty ? null : MPMoveElementsCommand(moves: moves);
   }
 
@@ -584,6 +596,33 @@ class MPCommandFactory {
     );
 
     return addTHIDCommand;
+  }
+
+  /// The command that gives each element of [planned] its id, as one undo
+  /// step described as "Create IDs"; `null` when [planned] is empty.
+  static MPCommand? createTHIDs({required List<MPPlannedTHID> planned}) {
+    final List<MPCommand> commandsList = planned
+        .map(
+          (MPPlannedTHID item) => MPSetOptionToElementCommand(
+            toOption: THIDCommandOption.forCWJM(
+              parentMPID: item.element.mpID,
+              thID: item.thID,
+              originalLineInTH2File: '',
+            ),
+            descriptionType: MPCommandDescriptionType.createTHIDs,
+          ),
+        )
+        .toList();
+
+    return switch (commandsList.length) {
+      0 => null,
+      1 => commandsList.single,
+      _ => MPMultipleElementsCommand.forCWJM(
+        commandsList: commandsList,
+        completionType: MPMultipleElementsCommandCompletionType.elementsEdited,
+        descriptionType: MPCommandDescriptionType.createTHIDs,
+      ),
+    };
   }
 
   static MPCommand addLineToArea({

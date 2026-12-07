@@ -535,6 +535,11 @@
     "description": "The description for the add XTherion image insert config command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
     "type": "text"
   },
+  "mpCommandDescriptionCreateTHIDs": "Create IDs",
+  "@mpCommandDescriptionCreateTHIDs": {
+    "description": "The description for the create IDs command, which gives an id to points, lines and areas that have none. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
+    "type": "text"
+  },
   "mpCommandDescriptionCutElements": "Cut elements",
   "@mpCommandDescriptionCutElements": {
     "description": "The description for the cut elements command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
@@ -2626,6 +2631,16 @@
       }
     }
   },
+  "th2CreateTHIDsDoneMessage": "{count, plural, one {Created 1 ID.} other {Created {count} IDs.}}",
+  "@th2CreateTHIDsDoneMessage": {
+    "description": "Message shown after the create IDs commands gave ids to points, lines and areas that had none. Used on: TH2FileEditElementEditController.prepareCreateTHIDs",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "th2EditModeCanvasTooltip": "Canvas (F2)",
   "@th2EditModeCanvasTooltip": {
     "description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"
@@ -2664,6 +2679,18 @@
   "th2ElementTreeCopy": "Copy",
   "@th2ElementTreeCopy": {
     "description": "Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeCreateAllTHIDs": "Create IDs for all elements",
+  "@th2ElementTreeCreateAllTHIDs": {
+    "description": "Context menu entry of a .th2 file row in the project tree that gives an id to every point, line and area of the file that has none. Used on: THProjectTreeNodeWidget._menuChildren"
+  },
+  "th2ElementTreeCreateScrapTHIDs": "Create IDs for elements",
+  "@th2ElementTreeCreateScrapTHIDs": {
+    "description": "Context menu entry of scrap rows in the project tree that gives an id to every point, line and area of the selected scraps that has none. Used on: TH2ElementTreeRowWidget._menuItems"
+  },
+  "th2ElementTreeCreateTHIDs": "Create IDs",
+  "@th2ElementTreeCreateTHIDs": {
+    "description": "Context menu entry of point, line and area rows in the project tree that gives an id to the selected elements that have none. Used on: TH2ElementTreeRowWidget._menuItems"
   },
   "th2ElementTreeCut": "Cut",
   "@th2ElementTreeCut": {

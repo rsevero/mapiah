@@ -126,6 +126,7 @@
   "mpCommandDescriptionAddPoint": "Adicionar ponto",
   "mpCommandDescriptionAddScrap": "Adicionar croqui",
   "mpCommandDescriptionAddXTherionImageInsertConfig": "Adicionar imagem",
+  "mpCommandDescriptionCreateTHIDs": "Criar IDs",
   "mpCommandDescriptionCutElements": "Recortar elementos",
   "mpCommandDescriptionDuplicateElements": "Duplicar elementos",
   "mpCommandDescriptionEditAreaType": "Editar tipo de área",
@@ -572,6 +573,7 @@
       }
     }
   },
+  "th2CreateTHIDsDoneMessage": "{count, plural, one {1 ID criado.} other {{count} IDs criados.}}",
   "th2EditModeCanvasTooltip": "Canvas (F2)",
   "@th2EditModeCanvasTooltip": {
     "description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"
@@ -592,6 +594,9 @@
   "th2ElementTreeBrokenBadgeTooltip": "{count, plural, one {1 problema} other {{count} problemas}}",
   "th2ElementTreeBrokenFile": "Arquivo com problemas: corrija-o com Editar como texto, ou fora do Mapiah e recarregue",
   "th2ElementTreeCopy": "Copiar",
+  "th2ElementTreeCreateAllTHIDs": "Criar IDs para todos os elementos",
+  "th2ElementTreeCreateScrapTHIDs": "Criar IDs para os elementos",
+  "th2ElementTreeCreateTHIDs": "Criar IDs",
   "th2ElementTreeCut": "Recortar",
   "th2ElementTreeDelete": "Excluir",
   "th2ElementTreeDragCount": "{count, plural, one {1 elemento} other {{count} elementos}}",

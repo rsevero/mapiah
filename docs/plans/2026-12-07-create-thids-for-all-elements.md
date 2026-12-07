@@ -3,7 +3,12 @@
 # Create IDs for All Elements
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 3](#3-decisions) confirmed on 2026-12-07. Checked against `main` at `bf0031f5`. Closes the `TODO.md` item _Create a "create THIDs for all elements" command_.
+**Status:** Implemented on 2026-12-07. All decisions in [section 3](#3-decisions) confirmed on 2026-12-07. Differences from the steps below:
+- **Command:** `MPCommandFactory.createTHIDs` takes the planned ids (`planned:`) instead of the file and scope, and always uses the "Create IDs" description, also for a single id (`multipleCommandsFromList` would have kept the single command's own description).
+- **Element rows:** the _Create IDs_ entry comes right after the drawing order entries, before _Move to scrap_.
+- **Messages:** `TH2FileEditController.showUserMessage` is the public wrapper of `_showUserMessage`.
+- **Tests:** `t4025` (`MPCreateTHIDsAux`), `t4026` (command, controller, writing, undo and redo), `t4027` (project tree menus).
+- **`TODO.md`:** not changed in this branch, since the main checkout had uncommitted changes to it; its item is to be ticked by hand. Checked against `main` at `bf0031f5`. Closes the `TODO.md` item _Create a "create THIDs for all elements" command_.
 
 ## 1. Goal
 

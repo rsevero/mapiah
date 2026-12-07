@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+
+import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -705,8 +708,10 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     );
 
     _markStationCacheDirtyForAddedElement(newElement);
-    if (newElement is THScrap || newElement is THPoint ||
-        newElement is THLine || newElement is THArea) {
+    if (newElement is THScrap ||
+        newElement is THPoint ||
+        newElement is THLine ||
+        newElement is THArea) {
       _th2FileEditController.bumpStructureRevision();
     }
   }
@@ -714,7 +719,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   @action
   void removeElement(THElement element, {bool setState = false}) {
     _removeElement(element, setState: setState);
-    if (element is THScrap || element is THPoint || element is THLine ||
+    if (element is THScrap ||
+        element is THPoint ||
+        element is THLine ||
         element is THArea) {
       _th2FileEditController.bumpStructureRevision();
     }
@@ -938,10 +945,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
       _th2File.unregisterElementTHIDByMPID(parentMPID);
     }
 
-    final THHasOptionsMixin newParentElement =
-        (parentElement.copyWith(originalLineInTH2File: newOriginalLineInTH2File)
-              as THHasOptionsMixin)
-          ..setTH2File(_th2File);
+    final THHasOptionsMixin newParentElement = (parentElement.copyWith(
+      originalLineInTH2File: newOriginalLineInTH2File,
+    ) as THHasOptionsMixin)..setTH2File(_th2File);
 
     newParentElement.removeOption(optionType);
     _th2File.substituteElement(newParentElement);
@@ -975,9 +981,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     final THHasOptionsMixin parentElement = _th2FileEditController.th2File
         .hasOptionByMPID(parentMPID);
 
-    final THHasOptionsMixin newParentElement =
-        parentElement.copyWith(originalLineInTH2File: newOriginalLineInTH2File)
-            as THHasOptionsMixin;
+    final THHasOptionsMixin newParentElement = parentElement.copyWith(
+      originalLineInTH2File: newOriginalLineInTH2File,
+    ) as THHasOptionsMixin;
 
     newParentElement.removeAttrOption(attrName);
     _th2File.substituteElement(newParentElement);
@@ -1318,6 +1324,44 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     return addLineSegmentsCommand;
   }
 
+  /// Whether the create IDs commands have something to do for [mpIDs]: the
+  /// file is loaded, not broken and on the canvas, and a point, line or area
+  /// in the scope has no id. [mpIDs] mixes scraps (all their elements) and
+  /// elements; `null` means every scrap of the file.
+  bool canCreateTHIDs({Iterable<int>? mpIDs}) {
+    if (!_th2FileEditController.isFileLoaded ||
+        _th2FileEditController.isBroken ||
+        (_th2FileEditController.editMode != TH2EditMode.canvas)) {
+      return false;
+    }
+
+    return MPCreateTHIDsAux.plan(th2File: _th2File, mpIDs: mpIDs).isNotEmpty;
+  }
+
+  /// Gives an id to every point, line and area without one in [mpIDs] (see
+  /// [canCreateTHIDs]), as one undo step, and tells the user how many ids it
+  /// created. Does nothing when [canCreateTHIDs] is false.
+  void prepareCreateTHIDs({Iterable<int>? mpIDs}) {
+    if (!canCreateTHIDs(mpIDs: mpIDs)) {
+      return;
+    }
+
+    final List<MPPlannedTHID> planned = MPCreateTHIDsAux.plan(
+      th2File: _th2File,
+      mpIDs: mpIDs,
+    );
+    final MPCommand? command = MPCommandFactory.createTHIDs(planned: planned);
+
+    if (command == null) {
+      return;
+    }
+
+    _th2FileEditController.execute(command);
+    _th2FileEditController.showUserMessage(
+      mpLocator.appLocalizations.th2CreateTHIDsDoneMessage(planned.length),
+    );
+  }
+
   void addScrap({VoidCallback? onScrapCreated}) {
     final BuildContext? currentContext = _th2FileEditController
         .getTH2FileWidgetGlobalKey()
@@ -1356,8 +1400,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   Future<void> _addImageGated() async {
     final TH2FileEditController controller = _th2FileEditController;
 
-    if (controller.isDisposed ||
-        (controller.editMode != TH2EditMode.canvas)) {
+    if (controller.isDisposed || (controller.editMode != TH2EditMode.canvas)) {
       return;
     }
 
@@ -1490,8 +1533,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     bool changedScrap = false;
     for (final MPElementMove move in moves) {
       final THElement element = _th2File.elementByMPID(move.elementMPID);
-      final int oldParentMPID =
-          element.parentMPID < 0 ? _th2File.mpID : element.parentMPID;
+      final int oldParentMPID = element.parentMPID < 0
+          ? _th2File.mpID
+          : element.parentMPID;
       _th2File.moveElementToParent(
         elementMPID: move.elementMPID,
         newParentMPID: move.newParentMPID,
@@ -1505,9 +1549,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
       if ((move.newParentMPID != activeScrapID) && (element is! THScrap)) {
         selectionController.removeElementFromSelectedLogical(move.elementMPID);
       } else {
-        selectionController.updateSelectedElementLogicalClone(
-          move.elementMPID,
-        );
+        selectionController.updateSelectedElementLogicalClone(move.elementMPID);
       }
     }
     if (changedScrap) {
@@ -1530,11 +1572,20 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   );
 
   MPMoveElementsResult bringForward({required List<int> elementMPIDs}) =>
-      _executeDrawingOrderAction(MPDrawingOrderAction.bringForward, elementMPIDs);
+      _executeDrawingOrderAction(
+        MPDrawingOrderAction.bringForward,
+        elementMPIDs,
+      );
   MPMoveElementsResult sendBackward({required List<int> elementMPIDs}) =>
-      _executeDrawingOrderAction(MPDrawingOrderAction.sendBackward, elementMPIDs);
+      _executeDrawingOrderAction(
+        MPDrawingOrderAction.sendBackward,
+        elementMPIDs,
+      );
   MPMoveElementsResult bringToFront({required List<int> elementMPIDs}) =>
-      _executeDrawingOrderAction(MPDrawingOrderAction.bringToFront, elementMPIDs);
+      _executeDrawingOrderAction(
+        MPDrawingOrderAction.bringToFront,
+        elementMPIDs,
+      );
   MPMoveElementsResult sendToBack({required List<int> elementMPIDs}) =>
       _executeDrawingOrderAction(MPDrawingOrderAction.sendToBack, elementMPIDs);
 
@@ -1654,17 +1705,19 @@ abstract class TH2FileEditElementEditControllerBase with Store {
         : endscrapIndex;
   }
 
-  List<int> _movableSiblingsOf(THIsParentMixin parent) =>
-      parent.childrenMPIDs.where((int id) =>
-        TH2HierarchyAux.isMovable(_th2File.elementByMPID(id))).toList();
+  List<int> _movableSiblingsOf(THIsParentMixin parent) => parent.childrenMPIDs
+      .where((int id) => TH2HierarchyAux.isMovable(_th2File.elementByMPID(id)))
+      .toList();
 
   MPMoveElementsPreview previewDrawingOrderAction(
-    MPDrawingOrderAction action, {required List<int> elementMPIDs}
-  ) {
+    MPDrawingOrderAction action, {
+    required List<int> elementMPIDs,
+  }) {
     if (elementMPIDs.isEmpty) return const MPMoveElementsPreview.noOp();
     if (_th2FileEditController.isBroken) {
       return const MPMoveElementsPreview.rejected(
-        MPHierarchyMoveRejection.brokenFile);
+        MPHierarchyMoveRejection.brokenFile,
+      );
     }
     bool hasScrap = false;
     bool hasDrawable = false;
@@ -1672,23 +1725,28 @@ abstract class TH2FileEditElementEditControllerBase with Store {
       final THElement? element = _th2File.tryElementByMPID(id);
       if (element == null) {
         return const MPMoveElementsPreview.rejected(
-          MPHierarchyMoveRejection.unknownElement);
+          MPHierarchyMoveRejection.unknownElement,
+        );
       }
       hasScrap |= element is THScrap;
-      hasDrawable |= element is THPoint || element is THLine || element is THArea;
+      hasDrawable |=
+          element is THPoint || element is THLine || element is THArea;
     }
     if (hasScrap && hasDrawable) {
       return const MPMoveElementsPreview.rejected(
-        MPHierarchyMoveRejection.mixedScrapsAndDrawables);
+        MPHierarchyMoveRejection.mixedScrapsAndDrawables,
+      );
     }
     final THElement first = _th2File.elementByMPID(elementMPIDs.first);
     final THIsParentMixin parent = first.parent(th2File: _th2File);
     final int parentMPID = parent is TH2File ? _th2File.mpID : parent.mpID;
-    assert(elementMPIDs.every((int id) {
-      final THElement element = _th2File.elementByMPID(id);
-      return (element.parentMPID < 0 ? _th2File.mpID : element.parentMPID)
-          == parentMPID;
-    }));
+    assert(
+      elementMPIDs.every((int id) {
+        final THElement element = _th2File.elementByMPID(id);
+        return (element.parentMPID < 0 ? _th2File.mpID : element.parentMPID) ==
+            parentMPID;
+      }),
+    );
     final Set<int> selected = elementMPIDs.toSet();
     final List<int> siblings = _movableSiblingsOf(parent);
 
@@ -1698,65 +1756,102 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     if (action == MPDrawingOrderAction.bringToFront ||
         action == MPDrawingOrderAction.sendToBack) {
       final bool front = action == MPDrawingOrderAction.bringToFront;
-      final List<int> staying = siblings.where((int id) =>
-        !selected.contains(id)).toList();
+      final List<int> staying = siblings
+          .where((int id) => !selected.contains(id))
+          .toList();
       if (front && staying.isEmpty) {
         return const MPMoveElementsPreview.noOp();
       }
       final int? before = front ? staying.first : null;
       final MPHierarchyMoveCheck check = checkMoveElements(
-        elementMPIDs: elementMPIDs, newParentMPID: parentMPID,
-        beforeSiblingMPID: before);
+        elementMPIDs: elementMPIDs,
+        newParentMPID: parentMPID,
+        beforeSiblingMPID: before,
+      );
       if (!check.ok) return MPMoveElementsPreview.rejected(check.rejection!);
-      final List<MPElementMove> moves = TH2HierarchyAux.resolveMoves(_th2File,
-        elementMPIDs: elementMPIDs, newParentMPID: parentMPID,
-        beforeSiblingMPID: before);
-      return moves.isEmpty ? const MPMoveElementsPreview.noOp()
-          : MPMoveElementsPreview.moves(parentMPID: parentMPID,
-              elementMPIDs: elementMPIDs, beforeSiblingMPID: before,
-              moves: moves);
+      final List<MPElementMove> moves = TH2HierarchyAux.resolveMoves(
+        _th2File,
+        elementMPIDs: elementMPIDs,
+        newParentMPID: parentMPID,
+        beforeSiblingMPID: before,
+      );
+      return moves.isEmpty
+          ? const MPMoveElementsPreview.noOp()
+          : MPMoveElementsPreview.moves(
+              parentMPID: parentMPID,
+              elementMPIDs: elementMPIDs,
+              beforeSiblingMPID: before,
+              moves: moves,
+            );
     }
     final bool forward = action == MPDrawingOrderAction.bringForward;
     final List<MPMoveGroup> groups = <MPMoveGroup>[];
     for (int i = 0; i < siblings.length;) {
-      if (!selected.contains(siblings[i])) { i++; continue; }
+      if (!selected.contains(siblings[i])) {
+        i++;
+        continue;
+      }
       final int start = i;
-      while (i < siblings.length && selected.contains(siblings[i])) { i++; }
+      while (i < siblings.length && selected.contains(siblings[i])) {
+        i++;
+      }
       final int anchorIndex = forward ? start - 1 : i;
       if (anchorIndex < 0 || anchorIndex >= siblings.length) continue;
-      groups.add(MPMoveGroup(
-        elementMPIDs: siblings.sublist(start, i),
-        placement: forward ? MPMoveGroupPlacement.beforeSibling
-            : MPMoveGroupPlacement.afterSibling,
-        siblingMPID: siblings[anchorIndex]));
+      groups.add(
+        MPMoveGroup(
+          elementMPIDs: siblings.sublist(start, i),
+          placement: forward
+              ? MPMoveGroupPlacement.beforeSibling
+              : MPMoveGroupPlacement.afterSibling,
+          siblingMPID: siblings[anchorIndex],
+        ),
+      );
     }
     if (groups.isEmpty) return const MPMoveElementsPreview.noOp();
     final MPHierarchyMoveCheck check = TH2HierarchyAux.validateMoveGroups(
-      _th2File, parentMPID: parentMPID, groups: groups);
+      _th2File,
+      parentMPID: parentMPID,
+      groups: groups,
+    );
     if (!check.ok) return MPMoveElementsPreview.rejected(check.rejection!);
     final List<MPElementMove> moves = TH2HierarchyAux.resolveMoveGroups(
-      _th2File, parentMPID: parentMPID, groups: groups);
-    return moves.isEmpty ? const MPMoveElementsPreview.noOp()
-        : MPMoveElementsPreview.moves(parentMPID: parentMPID,
-            groups: groups, moves: moves);
+      _th2File,
+      parentMPID: parentMPID,
+      groups: groups,
+    );
+    return moves.isEmpty
+        ? const MPMoveElementsPreview.noOp()
+        : MPMoveElementsPreview.moves(
+            parentMPID: parentMPID,
+            groups: groups,
+            moves: moves,
+          );
   }
 
   MPMoveElementsResult _executeDrawingOrderAction(
-    MPDrawingOrderAction action, List<int> elementMPIDs
+    MPDrawingOrderAction action,
+    List<int> elementMPIDs,
   ) {
-    final MPMoveElementsPreview preview = previewDrawingOrderAction(action,
-      elementMPIDs: elementMPIDs);
+    final MPMoveElementsPreview preview = previewDrawingOrderAction(
+      action,
+      elementMPIDs: elementMPIDs,
+    );
     if (preview.rejection != null) {
       return MPMoveElementsResult.rejected(preview.rejection);
     }
     if (preview.noOp) return const MPMoveElementsResult.noOp();
     final MPMoveElementsCommand? command = preview.groups != null
-        ? MPCommandFactory.moveElementGroups(th2File: _th2File,
-            parentMPID: preview.parentMPID!, groups: preview.groups!)
-        : MPCommandFactory.moveElements(th2File: _th2File,
+        ? MPCommandFactory.moveElementGroups(
+            th2File: _th2File,
+            parentMPID: preview.parentMPID!,
+            groups: preview.groups!,
+          )
+        : MPCommandFactory.moveElements(
+            th2File: _th2File,
             elementMPIDs: preview.elementMPIDs!,
             newParentMPID: preview.parentMPID!,
-            beforeSiblingMPID: preview.beforeSiblingMPID);
+            beforeSiblingMPID: preview.beforeSiblingMPID,
+          );
     if (command == null) return const MPMoveElementsResult.noOp();
     _th2FileEditController.execute(command);
     return const MPMoveElementsResult.executed();
@@ -1779,11 +1874,13 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     if (scrapMPIDs.isEmpty) {
       return;
     }
-    _th2FileEditController.execute(MPCommandFactory.removeElements(
-      mpIDs: scrapMPIDs,
-      th2File: _th2File,
-      descriptionType: MPCommandDescriptionType.removeScrap,
-    ));
+    _th2FileEditController.execute(
+      MPCommandFactory.removeElements(
+        mpIDs: scrapMPIDs,
+        th2File: _th2File,
+        descriptionType: MPCommandDescriptionType.removeScrap,
+      ),
+    );
   }
 
   MPCommand? getSmoothLineSegmentsCommand(THLineSegment lineSegment) {
@@ -2918,7 +3015,10 @@ abstract class TH2FileEditElementEditControllerBase with Store {
 }
 
 enum MPDrawingOrderAction {
-  bringForward, sendBackward, bringToFront, sendToBack,
+  bringForward,
+  sendBackward,
+  bringToFront,
+  sendToBack,
 }
 
 class MPMoveElementsPreview {
@@ -2930,16 +3030,28 @@ class MPMoveElementsPreview {
   final int? beforeSiblingMPID;
   final List<MPMoveGroup>? groups;
   const MPMoveElementsPreview.noOp()
-      : rejection = null, noOp = true, moves = const <MPElementMove>[],
-        parentMPID = null, elementMPIDs = null, beforeSiblingMPID = null,
-        groups = null;
+    : rejection = null,
+      noOp = true,
+      moves = const <MPElementMove>[],
+      parentMPID = null,
+      elementMPIDs = null,
+      beforeSiblingMPID = null,
+      groups = null;
   const MPMoveElementsPreview.rejected(this.rejection)
-      : noOp = false, moves = const <MPElementMove>[],
-        parentMPID = null, elementMPIDs = null, beforeSiblingMPID = null,
-        groups = null;
-  const MPMoveElementsPreview.moves({required this.parentMPID,
-    required this.moves, this.elementMPIDs, this.beforeSiblingMPID,
-    this.groups}) : rejection = null, noOp = false;
+    : noOp = false,
+      moves = const <MPElementMove>[],
+      parentMPID = null,
+      elementMPIDs = null,
+      beforeSiblingMPID = null,
+      groups = null;
+  const MPMoveElementsPreview.moves({
+    required this.parentMPID,
+    required this.moves,
+    this.elementMPIDs,
+    this.beforeSiblingMPID,
+    this.groups,
+  }) : rejection = null,
+       noOp = false;
 }
 
 class MPMoveElementsResult {
@@ -2947,11 +3059,16 @@ class MPMoveElementsResult {
   final bool noOp;
   final MPHierarchyMoveRejection? rejection;
   const MPMoveElementsResult.executed()
-      : executed = true, noOp = false, rejection = null;
+    : executed = true,
+      noOp = false,
+      rejection = null;
   const MPMoveElementsResult.noOp()
-      : executed = false, noOp = true, rejection = null;
+    : executed = false,
+      noOp = true,
+      rejection = null;
   const MPMoveElementsResult.rejected(this.rejection)
-      : executed = false, noOp = false;
+    : executed = false,
+      noOp = false;
 }
 
 class MPTypeUsed {

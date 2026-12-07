@@ -784,6 +784,7 @@ const String mpAreaSubtypeIDPrefix = 'area$mpSubtypeIDSeparator';
 
 const String mpAreaTHIDPrefix = 'area';
 const String mpLineTHIDPrefix = 'line';
+const String mpPointTHIDPrefix = 'point';
 const String mpScrapTHIDPrefix = 'scrap';
 
 const String mpNewFilePrefix = 'NEW_TH2_FILE';

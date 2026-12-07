@@ -367,6 +367,8 @@ class MPTextToUser {
     _commandDescriptionTypeAsString[MPCommandDescriptionType
             .duplicateElements] =
         localizations.mpCommandDescriptionDuplicateElements;
+    _commandDescriptionTypeAsString[MPCommandDescriptionType.createTHIDs] =
+        localizations.mpCommandDescriptionCreateTHIDs;
     _commandDescriptionTypeAsString[MPCommandDescriptionType.cutElements] =
         localizations.mpCommandDescriptionCutElements;
     _commandDescriptionTypeAsString[MPCommandDescriptionType.editAreasType] =

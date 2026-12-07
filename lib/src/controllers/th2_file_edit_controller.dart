@@ -3477,6 +3477,8 @@ abstract class TH2FileEditControllerBase
   }
 
   /// Shows [message] in a `SnackBar` through the app's navigator.
+  void showUserMessage(String message) => _showUserMessage(message);
+
   void _showUserMessage(String message) {
     onUserMessageForTesting?.call(message);
 

@@ -58,9 +58,9 @@ class THProjectTreeNodeWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final bool isExpanded = mpLocator
-        .thProjectTreeUIController
-        .isExpanded(node.id);
+    final bool isExpanded = mpLocator.thProjectTreeUIController.isExpanded(
+      node.id,
+    );
     final List<THProjectParseError> nodeErrors = _errorsForNode(node);
 
     final THProjectNode currentNode = node;
@@ -104,25 +104,28 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     final Widget content = THProjectTreeRowContextMenuWidget(
       key: ValueKey('THProjectTreeRowContextMenu|${node.id}'),
       rowId: node.id,
-      menuChildrenBuilder: () => _menuChildren(
-        currentNode, appLocalizations),
+      menuChildrenBuilder: () => _menuChildren(currentNode, appLocalizations),
       child: row,
     );
     if (dragController == null) return content;
     return TH2ElementTreeDropTarget(
-      controller: dragController!, rowId: node.id,
+      controller: dragController!,
+      rowId: node.id,
       th2FilePath: currentNode.absolutePath,
-      targetMPID: null, collapsedScrap: false,
-      expanded: isExpanded, child: content);
-
+      targetMPID: null,
+      collapsedScrap: false,
+      expanded: isExpanded,
+      child: content,
+    );
   }
 
-  List<Widget> _menuChildren(TH2FileNode fileNode,
-      AppLocalizations l10n) {
-    final List<Widget> reload = THProjectTreeRowContextMenuWidget
-        .reloadMenuChildrenIfBrokenOrFailed(
-          rowId: node.id, th2FilePath: fileNode.absolutePath,
-          appLocalizations: l10n);
+  List<Widget> _menuChildren(TH2FileNode fileNode, AppLocalizations l10n) {
+    final List<Widget> reload =
+        THProjectTreeRowContextMenuWidget.reloadMenuChildrenIfBrokenOrFailed(
+          rowId: node.id,
+          th2FilePath: fileNode.absolutePath,
+          appLocalizations: l10n,
+        );
     if (reload.isNotEmpty) {
       return reload;
     }
@@ -135,30 +138,55 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     final bool isTextMode = controller.editMode == TH2EditMode.text;
     return <Widget>[
       MenuItemButton(
-        onPressed: isTextMode ? null : () {
-          final TH2FileEditController? edit = mpLocator.mpGeneralController
-              .prepareTH2FileForTreeEdit(fileNode.absolutePath);
-          if (edit == null) {
-            return;
-          }
-          whenTreeCanvasReady(edit, (BuildContext _) {
-            edit.stateController.onButtonPressed(MPButtonType.addScrap);
-          });
-        },
-        child: Text(l10n.th2ElementTreeAddScrap)),
+        onPressed: isTextMode
+            ? null
+            : () {
+                final TH2FileEditController? edit = mpLocator
+                    .mpGeneralController
+                    .prepareTH2FileForTreeEdit(fileNode.absolutePath);
+                if (edit == null) {
+                  return;
+                }
+                whenTreeCanvasReady(edit, (BuildContext _) {
+                  edit.stateController.onButtonPressed(MPButtonType.addScrap);
+                });
+              },
+        child: Text(l10n.th2ElementTreeAddScrap),
+      ),
       const Divider(),
       MenuItemButton(
         onPressed: controller.th2File.scrapMPIDs.length > 1
-            ? controller.hideElementController.toggleAllScrapsVisibility : null,
-        child: Text(allVisible
-            ? l10n.th2FileEditPageToggleAllScrapsVisibilityHideOthersTooltip
-            : l10n.th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip)),
+            ? controller.hideElementController.toggleAllScrapsVisibility
+            : null,
+        child: Text(
+          allVisible
+              ? l10n.th2FileEditPageToggleAllScrapsVisibilityHideOthersTooltip
+              : l10n.th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip,
+        ),
+      ),
+      const Divider(),
+      MenuItemButton(
+        key: ValueKey('THProjectTreeRowContextMenuCreateAllTHIDs|${node.id}'),
+        onPressed:
+            !isTextMode && controller.elementEditController.canCreateTHIDs()
+            ? () {
+                final TH2FileEditController? edit = mpLocator
+                    .mpGeneralController
+                    .prepareTH2FileForTreeEdit(fileNode.absolutePath);
+                edit?.elementEditController.prepareCreateTHIDs();
+              }
+            : null,
+        child: Text(l10n.th2ElementTreeCreateAllTHIDs),
+      ),
+
       /// The way back to the broken file on disk, until its fix is saved.
       if (controller.hasUnsavedBaseline) ...<Widget>[
         const Divider(),
         THProjectTreeRowContextMenuWidget.reloadMenuItem(
-          rowId: node.id, th2FilePath: fileNode.absolutePath,
-          appLocalizations: l10n),
+          rowId: node.id,
+          th2FilePath: fileNode.absolutePath,
+          appLocalizations: l10n,
+        ),
       ],
     ];
   }
@@ -173,8 +201,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
 
     return Observer(
       builder: (_) {
-        final TH2FileEditController? controller = mpLocator
-            .mpGeneralController
+        final TH2FileEditController? controller = mpLocator.mpGeneralController
             .getTH2FileEditControllerIfExists(th2Node.absolutePath);
 
         if (controller == null) {
@@ -198,7 +225,11 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         }
 
         if (!controller.isBroken) {
-          return _buildTH2WarningBadge(colorScheme, appLocalizations, controller);
+          return _buildTH2WarningBadge(
+            colorScheme,
+            appLocalizations,
+            controller,
+          );
         }
 
         final List<TH2FileProblem> problems = controller.problems;
@@ -388,8 +419,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
   /// [THMissingFileNode] keep showing only their own parse-time
   /// [THProjectNode.parseErrors].
   List<THProjectParseError> _errorsForNode(THProjectNode currentNode) {
-    if ((currentNode is THConfigFileNode) ||
-        (currentNode is THDataFileNode)) {
+    if ((currentNode is THConfigFileNode) || (currentNode is THDataFileNode)) {
       return <THProjectParseError>[
         ...currentNode.parseErrors,
         ...mpLocator.thProjectController.compilerErrorsForPath(
@@ -462,10 +492,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       key: ValueKey('THProjectTreeNodeDirtyDot|${node.id}'),
       width: mpProjectTreeStatusDotSize,
       height: mpProjectTreeStatusDotSize,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 
@@ -477,8 +504,9 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     AppLocalizations appLocalizations,
     List<THProjectParseError> nodeErrors,
   ) {
-    final List<THProjectParseError> sortedErrors =
-        List<THProjectParseError>.of(nodeErrors);
+    final List<THProjectParseError> sortedErrors = List<THProjectParseError>.of(
+      nodeErrors,
+    );
 
     mergeSort(
       sortedErrors,
