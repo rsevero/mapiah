@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Copyright (C) 2023- Mapiah Ltda -->
-# CLAUDE.md
+# AGENTS.md
 
 Project overview, commands, and architecture. See `coding-guidelines.md` for detailed coding rules.
 
