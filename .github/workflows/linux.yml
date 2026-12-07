@@ -242,13 +242,13 @@ jobs:
             CNAME
 
       - name: Upload flatpakref artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mapiah-flatpakref-${{ steps.meta.outputs.tag_number }}
           path: ${{ steps.meta.outputs.flatpakref_file }}
 
       - name: Upload repository artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mapiah-flatpak-repo-${{ steps.meta.outputs.tag_number }}
           path: ${{ steps.flatter.outputs.repository }}
@@ -289,9 +289,9 @@ jobs:
 
       - name: Configure Pages
         if: steps.pages_check.outputs.enabled == 'true'
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Deploy to GitHub Pages
         if: steps.pages_check.outputs.enabled == 'true'
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -89,7 +89,7 @@ jobs:
       # page.
       - name: Test report
         if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
-        uses: dorny/test-reporter@v2
+        uses: dorny/test-reporter@v3
         with:
           name: Flutter tests (macOS)
           path: test-results/flutter.json
@@ -99,7 +99,7 @@ jobs:
       # goldens, which Flutter writes to test/failures/.
       - name: Upload test failure details
         if: ${{ failure() && steps.tests.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-test-failures
           path: |
@@ -198,7 +198,7 @@ jobs:
 
       - name: Upload artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mapiah-macos
           path: |
