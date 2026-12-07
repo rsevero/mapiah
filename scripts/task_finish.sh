@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Finishes a task after its commit: rebases its branch on main, runs
 # flutter analyze and flutter test again when the rebase brought in new
-# commits (unless the branch's changes are doc-only), fast-forwards main
-# and removes the worktree and branch.
+# commits (unless the branch's changes or the new commits' changes are
+# doc-only), fast-forwards main and removes the worktree and branch.
 # See AGENTS.md, "Parallel Work", "Finishing (ccm)".
 #
 # Stops on any rebase conflict, leaving the rebase in progress. Resolve it
@@ -33,8 +33,26 @@ BASE="$(git -C "${WORKTREE}" merge-base HEAD main)"
 # conflict or a failed check.
 NEEDS_CHECKS="$(git -C "${WORKTREE}" rev-parse --path-format=absolute --git-dir)/task_finish_needs_checks"
 
+# Whether every file changed between the two given commits is a Markdown
+# file outside assets/ (see AGENTS.md, "Doc-only changes").
+is_doc_only_range() {
+  local file
+
+  while IFS= read -r file; do
+    if [[ "${file}" != *.md ]] || [[ "${file}" == assets/* ]]; then
+      return 1
+    fi
+  done < <(git -C "${WORKTREE}" diff --name-only "$1...$2")
+
+  return 0
+}
+
 if [[ "${BASE}" != "${MAIN_TIP}" ]]; then
-  touch "${NEEDS_CHECKS}"
+  if is_doc_only_range "${BASE}" "${MAIN_TIP}"; then
+    echo "== The new commits on main are doc-only: flutter analyze and flutter test are not needed for them =="
+  else
+    touch "${NEEDS_CHECKS}"
+  fi
   echo "== Rebase ${BRANCH} on main =="
   if ! git -C "${WORKTREE}" rebase main; then
     echo "Rebase stopped on a conflict. Resolve it (see AGENTS.md), run 'git rebase --continue' in ${WORKTREE} and run this script again." >&2
@@ -42,21 +60,7 @@ if [[ "${BASE}" != "${MAIN_TIP}" ]]; then
   fi
 fi
 
-# Whether every file the branch changes is a Markdown file outside assets/
-# (see AGENTS.md, "Doc-only changes").
-is_doc_only_branch() {
-  local file
-
-  while IFS= read -r file; do
-    if [[ "${file}" != *.md ]] || [[ "${file}" == assets/* ]]; then
-      return 1
-    fi
-  done < <(git -C "${WORKTREE}" diff --name-only main...HEAD)
-
-  return 0
-}
-
-if [[ -e "${NEEDS_CHECKS}" ]] && is_doc_only_branch; then
+if [[ -e "${NEEDS_CHECKS}" ]] && is_doc_only_range main HEAD; then
   echo "== Doc-only changes: skipping flutter analyze and flutter test =="
   rm "${NEEDS_CHECKS}"
 fi
