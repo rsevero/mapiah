@@ -2397,15 +2397,84 @@
     "description": "Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body",
     "type": "text"
   },
-  "projectTreeNewProjectButton": "New project",
-  "@projectTreeNewProjectButton": {
-    "description": "Label for the stub button that will create a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
+  "projectTreeNewProjectBrowse": "Browse...",
+  "@projectTreeNewProjectBrowse": {
+    "description": "Button that opens the folder picker for the new project's location. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
-  "projectTreeNewProjectNotImplemented": "New project isn't implemented yet.",
-  "@projectTreeNewProjectNotImplemented": {
-    "description": "Snack bar message shown when the New project stub button is pressed. Used on: THProjectTreeWidget._buildEmptyState",
+  "projectTreeNewProjectButton": "New project",
+  "@projectTreeNewProjectButton": {
+    "description": "Label for the button that creates a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
     "type": "text"
+  },
+  "projectTreeNewProjectChooseLocationDialogTitle": "Choose where to create the project",
+  "@projectTreeNewProjectChooseLocationDialogTitle": {
+    "description": "Title of the folder picker that chooses the new project's location. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectCreateFailed": "Couldn't create the project: {error}",
+  "@projectTreeNewProjectCreateFailed": {
+    "description": "Shown in the New project dialog when creating the folder or a file failed. Used on: MPNewProjectDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "projectTreeNewProjectFilesToBeCreated": "Files to be created:",
+  "@projectTreeNewProjectFilesToBeCreated": {
+    "description": "Caption above the paths a new project will create. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectFolderIsFile": "A file with this name already exists here.",
+  "@projectTreeNewProjectFolderIsFile": {
+    "description": "Shown when the new project's folder path is an existing file. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectFolderNotEmpty": "A folder with this name already exists here and isn't empty.",
+  "@projectTreeNewProjectFolderNotEmpty": {
+    "description": "Shown when the new project's folder exists and isn't empty. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectFolderWillBeUsed": "The empty folder \"{name}\" will be used.",
+  "@projectTreeNewProjectFolderWillBeUsed": {
+    "description": "Note shown when the new project's folder already exists and is empty. Used on: MPNewProjectDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "projectTreeNewProjectLocationLabel": "Location",
+  "@projectTreeNewProjectLocationLabel": {
+    "description": "Label of the folder where the new project's folder is created. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectNameEmpty": "Enter a name.",
+  "@projectTreeNewProjectNameEmpty": {
+    "description": "Shown when the new project name is empty. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectNameInvalidCharacters": "Use only unaccented letters, digits, \"_\" and \"-\".",
+  "@projectTreeNewProjectNameInvalidCharacters": {
+    "description": "Shown when the new project name has characters a Therion id can't have. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectNameLabel": "Project name",
+  "@projectTreeNewProjectNameLabel": {
+    "description": "Label of the new project name field; the name names the folder and the files. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectNameStartsWithDash": "The name can't start with \"-\".",
+  "@projectTreeNewProjectNameStartsWithDash": {
+    "description": "Shown when the new project name starts with a dash. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectNameTooLong": "At most {max} characters.",
+  "@projectTreeNewProjectNameTooLong": {
+    "description": "Shown when the new project name is too long. Used on: MPNewProjectDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "max": {}
+    }
   },
   "projectTreeOpenProjectButton": "Open project",
   "@projectTreeOpenProjectButton": {

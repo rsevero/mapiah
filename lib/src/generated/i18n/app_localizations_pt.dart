@@ -1661,11 +1661,58 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeExpandSidebarTooltip => 'Expandir árvore do projeto';
 
   @override
+  String get projectTreeNewProjectBrowse => 'Procurar...';
+
+  @override
   String get projectTreeNewProjectButton => 'Novo projeto';
 
   @override
-  String get projectTreeNewProjectNotImplemented =>
-      'Novo projeto ainda não está implementado.';
+  String get projectTreeNewProjectChooseLocationDialogTitle =>
+      'Escolha onde criar o projeto';
+
+  @override
+  String projectTreeNewProjectCreateFailed(Object error) {
+    return 'Não foi possível criar o projeto: $error';
+  }
+
+  @override
+  String get projectTreeNewProjectFilesToBeCreated =>
+      'Arquivos que serão criados:';
+
+  @override
+  String get projectTreeNewProjectFolderIsFile =>
+      'Já existe um arquivo com este nome aqui.';
+
+  @override
+  String get projectTreeNewProjectFolderNotEmpty =>
+      'Já existe uma pasta com este nome aqui e ela não está vazia.';
+
+  @override
+  String projectTreeNewProjectFolderWillBeUsed(Object name) {
+    return 'A pasta vazia \"$name\" será usada.';
+  }
+
+  @override
+  String get projectTreeNewProjectLocationLabel => 'Local';
+
+  @override
+  String get projectTreeNewProjectNameEmpty => 'Digite um nome.';
+
+  @override
+  String get projectTreeNewProjectNameInvalidCharacters =>
+      'Use apenas letras sem acento, dígitos, \"_\" e \"-\".';
+
+  @override
+  String get projectTreeNewProjectNameLabel => 'Nome do projeto';
+
+  @override
+  String get projectTreeNewProjectNameStartsWithDash =>
+      'O nome não pode começar com \"-\".';
+
+  @override
+  String projectTreeNewProjectNameTooLong(Object max) {
+    return 'No máximo $max caracteres.';
+  }
 
   @override
   String get projectTreeOpenProjectButton => 'Abrir projeto';

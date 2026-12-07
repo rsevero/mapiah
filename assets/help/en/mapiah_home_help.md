@@ -10,6 +10,14 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 
 **Open project** is the normal entry point for a Therion project. Select any root configuration filename, including a configuration without the `.thconfig` extension. Mapiah loads that file and recursively follows its `source`, `input`, and related references into the project tree. Opening another project replaces the loaded tree; the usual file-tab lifecycle is preserved.
 
+**New project**, in the project tree when no project is open, creates a small Therion project and opens it. Type the project name and choose the _Location_, the folder where the project's folder goes (_Browse..._ picks it). The name names a new folder in that location, or an existing empty one, and the files in it, so it must be a valid Therion id: only unaccented letters, digits, `_` and `-`, not starting with `-`, at most 64 characters. The dialog lists the files before they are created:
+
+* `<name>.thconfig`: `source <name>.th` and `export map -output <name>.pdf`;
+* `<name>.th`: the survey `<name>`, with `input <name>.th2`;
+* `<name>.th2`: one empty scrap, `<name>-s1`.
+
+Each file starts with `encoding UTF-8`. A folder with other files in it can't be used, and nothing that already exists is overwritten. Click `<name>.th2` in the project tree to start drawing. Run Therion works on the project once the drawing has content.
+
 Before opening another project or closing the loaded one (_Close project_), Mapiah asks about each of the project's files with unsaved changes, one at a time, in project tree order. Each file's tab is shown while it is asked about; a file edited from the tree without a tab gets one. _Save_ saves the file and goes on, _Don't save_ drops its changes and goes on, _Save all_ saves it and every remaining file without asking, and _Cancel_ stops: the project and its tabs stay as they were, and when opening another project the file dialog doesn't open. If a save fails, Mapiah stops as for _Cancel_. Files outside the project aren't asked about, since their tabs stay open.
 
 Quitting Mapiah, by closing its window or, on macOS, with Cmd+Q or _Quit_ from the Dock, asks the same way about every file with unsaved changes, in the project and outside it: the project's files first, in project tree order, then the other files in tab order. _Cancel_ keeps Mapiah open.

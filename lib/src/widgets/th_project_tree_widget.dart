@@ -30,7 +30,13 @@ import 'package:path/path.dart' as p;
 class THProjectTreeWidget extends StatefulWidget {
   final MPPickProjectAndRunTherion? pickProjectAndRunTherion;
 
-  const THProjectTreeWidget({super.key, this.pickProjectAndRunTherion});
+  final MPNewProject? newProject;
+
+  const THProjectTreeWidget({
+    super.key,
+    this.pickProjectAndRunTherion,
+    this.newProject,
+  });
 
   @override
   State<THProjectTreeWidget> createState() => _THProjectTreeWidgetState();
@@ -474,15 +480,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               key: const ValueKey('THProjectTreeNewProjectButton'),
               icon: const Icon(Icons.create_new_folder_outlined),
               label: Text(appLocalizations.projectTreeNewProjectButton),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      appLocalizations.projectTreeNewProjectNotImplemented,
-                    ),
-                  ),
-                );
-              },
+              onPressed: () => unawaited(
+                (widget.newProject ?? MPDialogAux.newProject)(context),
+              ),
             ),
             const SizedBox(height: mpButtonSpace),
             OutlinedButton.icon(

@@ -2846,17 +2846,89 @@ abstract class AppLocalizations {
   /// **'Expand project tree'**
   String get projectTreeExpandSidebarTooltip;
 
-  /// Label for the stub button that will create a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
+  /// Button that opens the folder picker for the new project's location. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Browse...'**
+  String get projectTreeNewProjectBrowse;
+
+  /// Label for the button that creates a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:
   /// **'New project'**
   String get projectTreeNewProjectButton;
 
-  /// Snack bar message shown when the New project stub button is pressed. Used on: THProjectTreeWidget._buildEmptyState
+  /// Title of the folder picker that chooses the new project's location. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'New project isn\'t implemented yet.'**
-  String get projectTreeNewProjectNotImplemented;
+  /// **'Choose where to create the project'**
+  String get projectTreeNewProjectChooseLocationDialogTitle;
+
+  /// Shown in the New project dialog when creating the folder or a file failed. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the project: {error}'**
+  String projectTreeNewProjectCreateFailed(Object error);
+
+  /// Caption above the paths a new project will create. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Files to be created:'**
+  String get projectTreeNewProjectFilesToBeCreated;
+
+  /// Shown when the new project's folder path is an existing file. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'A file with this name already exists here.'**
+  String get projectTreeNewProjectFolderIsFile;
+
+  /// Shown when the new project's folder exists and isn't empty. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'A folder with this name already exists here and isn\'t empty.'**
+  String get projectTreeNewProjectFolderNotEmpty;
+
+  /// Note shown when the new project's folder already exists and is empty. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The empty folder \"{name}\" will be used.'**
+  String projectTreeNewProjectFolderWillBeUsed(Object name);
+
+  /// Label of the folder where the new project's folder is created. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get projectTreeNewProjectLocationLabel;
+
+  /// Shown when the new project name is empty. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get projectTreeNewProjectNameEmpty;
+
+  /// Shown when the new project name has characters a Therion id can't have. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Use only unaccented letters, digits, \"_\" and \"-\".'**
+  String get projectTreeNewProjectNameInvalidCharacters;
+
+  /// Label of the new project name field; the name names the folder and the files. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Project name'**
+  String get projectTreeNewProjectNameLabel;
+
+  /// Shown when the new project name starts with a dash. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The name can\'t start with \"-\".'**
+  String get projectTreeNewProjectNameStartsWithDash;
+
+  /// Shown when the new project name is too long. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} characters.'**
+  String projectTreeNewProjectNameTooLong(Object max);
 
   /// Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///

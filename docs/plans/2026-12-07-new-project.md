@@ -3,7 +3,7 @@
 # New Project
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 3](#3-decisions) confirmed by the user on 2026-12-07; decision 1 was changed so every starter file begins with `encoding UTF-8`, and decision 2 so an existing empty folder is accepted too. Checked against `main` at `718d9d1d`. Closes the `TODO.md` item _Fix: button "New project" not working._
+**Status:** Implemented on 2026-12-07. One change from the confirmed text: names can't contain `.` (decision 5), since Mapiah's Therion keyword rule (`mpKeywordRegex`) doesn't allow it and `a.b` would name a survey nested in another; the `dotsOnly` problem went away with it. All decisions in [section 3](#3-decisions) confirmed by the user on 2026-12-07; decision 1 was changed so every starter file begins with `encoding UTF-8`, and decision 2 so an existing empty folder is accepted too. Checked against `main` at `718d9d1d`. Closes the `TODO.md` item _Fix: button "New project" not working._
 
 ## 1. Goal
 
@@ -55,7 +55,7 @@ The button isn't broken: it is a placeholder that was never implemented. Its `on
 
    The system save dialog isn't used: it is made for files. On Linux it writes an empty file at the chosen path (as `bytes: Uint8List(0)` does today) and offers to replace an existing entry, and on all three systems it can't refuse a name that isn't a valid Therion id. A Mapiah dialog validates while the user types and is the same on Linux, macOS and Windows.
 4. **Then it opens** (confirmed on 2026-12-07): after writing the files, Mapiah sets `lastAccessedDirectory` to the parent folder and calls `openProject(<folder>/<name>.thconfig, forceConfigShape: true)`, as _Open project_ does. No tab is opened: the project tree shows the three files, and clicking `<name>.th2` opens it for drawing, as for any project.
-5. **Valid names** (confirmed on 2026-12-07): the name is used as a file name and as Therion survey and scrap ids, so it must be a valid Therion keyword: ASCII letters, digits and `_`, `-`, `.`, not starting with `-`, not `.` or `..`, at most `mpNewProjectNameMaxLength` (64) characters. Leading and trailing spaces are trimmed. An empty name, other characters (spaces included), or a name whose folder exists in the location and isn't empty is refused with a message under the field. The check is a pure function, `MPNewProjectAux.validateName(String name)`, so it can be tested without widgets.
+5. **Valid names** (confirmed on 2026-12-07): the name is used as a file name and as Therion survey and scrap ids, so it must be a valid Therion keyword: ASCII letters, digits, `_` and `-` (`mpKeywordRegex`), not starting with `-`, at most `mpNewProjectNameMaxLength` (64) characters. Leading and trailing spaces are trimmed. An empty name, other characters (spaces included), or a name whose folder exists in the location and isn't empty is refused with a message under the field. The check is a pure function, `MPNewProjectAux.validateName(String name)`, so it can be tested without widgets.
 6. **Unsaved changes** (confirmed on 2026-12-07): the button is only offered while no project is open, so there is no project to discard. Standalone `.th2` tabs stay open, as they do when opening a project. The guard is still asked first (`confirmDiscardProject`), as in `pickProjectFile`, so the action stays correct if it is ever offered with a project open; with no project it returns `true` at once.
 7. **Failures** (confirmed on 2026-12-07): if creating the folder or writing a file fails (no permission, disk full, a file appeared in the folder meanwhile), Mapiah shows the error in the dialog, which stays open, and removes what it created in this attempt: the files it wrote and, only if this attempt created the folder and it is then empty, the folder. A folder that already existed is never removed. It never overwrites or deletes anything that was there before. Just before writing, the folder is checked again: if it doesn't exist it is created with `Directory.create()` (not `recursive`); if it exists it must still be empty (decision 2). Each file is created exclusively (check that it doesn't exist, then open with `FileMode.writeOnly`), so a file that appeared meanwhile makes the attempt fail instead of being overwritten.
 8. **No keyboard shortcut** (confirmed on 2026-12-07) (Ctrl/Cmd+N was removed with the standalone _New file_ action; see `CHANGELOG.md`). No command-line option.
@@ -67,7 +67,7 @@ The button isn't broken: it is a placeholder that was never implemented. Its `on
 
 New `lib/src/auxiliary/mp_new_project_aux.dart`:
 
-* `static MPNewProjectNameProblem? validateName(String name)`: returns `null` for a valid name, otherwise an enum value (`empty`, `invalidCharacters`, `startsWithDash`, `dotsOnly`, `tooLong`); the dialog maps it to a localized message. (Returning an enum keeps localization out of the pure function.)
+* `static MPNewProjectNameProblem? validateName(String name)`: returns `null` for a valid name, otherwise an enum value (`empty`, `invalidCharacters`, `startsWithDash`, `tooLong`); the dialog maps it to a localized message. (Returning an enum keeps localization out of the pure function.)
 * `static String thconfigContent(String name)`, `thContent(String name)`, `th2Content(String name)`: the texts of decision 1, with `\n` line endings and a final newline.
 * `static List<String> plannedPaths(String location, String name)`: the folder and the three file paths, for the dialog's preview.
 * `static MPNewProjectFolderState folderState(String folderPath)`: `missing`, `empty` or `notEmpty`, ignoring the system entries of decision 2 (`mpNewProjectIgnoredFolderEntries` in `mp_constants.dart`). Used by the dialog while typing and by `createProject`.
@@ -94,7 +94,7 @@ New `lib/src/widgets/mp_new_project_dialog_widget.dart`, `MPNewProjectDialogWidg
 * New `.arb` strings (EN and PT), then `flutter gen-l10n`:
   * dialog title _New project_ / _Novo projeto_ (reuse `projectTreeNewProjectButton` if the wording fits);
   * _Project name_ / _Nome do projeto_; _Location_ / _Local_; _Browse_ / _Procurar_; _Files to be created:_ / _Arquivos que serão criados:_; _Create_ / _Criar_; _Cancel_ (reuse the existing key);
-  * name problems: _Enter a name._ / _Digite um nome._; _Use only letters, digits, "_", "-" and "."._ / _Use apenas letras, dígitos, "_", "-" e "."._; _The name can't start with "-"._ / _O nome não pode começar com "-"._; _Invalid name._ / _Nome inválido._ (for `.` and `..`); _At most {max} characters._ / _No máximo {max} caracteres._; _A folder with this name already exists here and isn't empty._ / _Já existe uma pasta com este nome aqui e ela não está vazia._; _The empty folder "{name}" will be used._ / _A pasta vazia "{name}" será usada._; _A file with this name already exists here._ / _Já existe um arquivo com este nome aqui._ (when `<location>/<name>` is a file);
+  * name problems: _Enter a name._ / _Digite um nome._; _Use only unaccented letters, digits, "_" and "-"._ / _Use apenas letras sem acento, dígitos, "_" e "-"._; _The name can't start with "-"._ / _O nome não pode começar com "-"._; _At most {max} characters._ / _No máximo {max} caracteres._; _A folder with this name already exists here and isn't empty._ / _Já existe uma pasta com este nome aqui e ela não está vazia._; _The empty folder "{name}" will be used._ / _A pasta vazia "{name}" será usada._; _A file with this name already exists here._ / _Já existe um arquivo com este nome aqui._ (when `<location>/<name>` is a file);
   * failure: _Couldn't create the project: {error}_ / _Não foi possível criar o projeto: {error}_;
   * folder picker title _Choose where to create the project_ / _Escolha onde criar o projeto_.
 * Help pages `assets/help/{en,pt}/mapiah_home_help.md`:
@@ -106,7 +106,7 @@ New `lib/src/widgets/mp_new_project_dialog_widget.dart`, `MPNewProjectDialogWidg
 
 Write each test first and see it fail (the button test fails today with the snackbar).
 
-* **`MPNewProjectAux.validateName`**: accepts `cave`, `Cave_2`, `a.b-c`; refuses empty and spaces-only, `my cave`, `caverna-ã`, `-cave`, `.`, `..`, `a/b`, `a\b`, 65 characters; trims surrounding spaces.
+* **`MPNewProjectAux.validateName`**: accepts `cave`, `Cave_2`, `a-b`; refuses empty and spaces-only, `a.b`, `.`, `..`, `my cave`, `caverna-ã`, `-cave`, `.`, `..`, `a/b`, `a\b`, 65 characters; trims surrounding spaces.
 * **Contents**: the three texts for `cave` are exactly those of decision 1: each starts with `encoding UTF-8`, LF endings and a final newline.
 * **`createProject`** (in a temp folder, paths built with `p.join` so it passes on Windows):
   * creates `<tmp>/cave/` with the three files and returns the `.thconfig` path;

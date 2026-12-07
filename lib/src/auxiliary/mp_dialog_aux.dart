@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -22,6 +23,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/xvi_file_parser.dart';
 import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
+import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1208,6 +1210,97 @@ class MPDialogAux {
     }
   }
 
+  /// The project tree's _New project_: asks the unsaved-changes guard, then
+  /// the New project dialog, and opens the project it creates. See
+  /// `docs/plans/2026-12-07-new-project.md`, §4.3.
+  static Future<void> newProject(
+    BuildContext context, {
+    MPNewProjectDialogOpener? openDialog,
+  }) async {
+    if (_isFilePickerOpen[MPFilePickerType.newProject] == true) {
+      return;
+    }
+
+    _isFilePickerOpen[MPFilePickerType.newProject] = true;
+
+    try {
+      if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
+        return;
+      }
+
+      final String initialLocation =
+          await pickerInitialDirectory() ?? _homeDirectory();
+
+      if (!context.mounted) {
+        return;
+      }
+
+      final String? configPath = await (openDialog ?? _openNewProjectDialog)(
+        context,
+        initialLocation,
+      );
+
+      if (configPath == null) {
+        return;
+      }
+
+      mpLocator.mpGeneralController.lastAccessedDirectory = p.dirname(
+        p.dirname(configPath),
+      );
+
+      await mpLocator.thProjectController.openProject(
+        configPath,
+        forceConfigShape: true,
+      );
+    } finally {
+      _isFilePickerOpen[MPFilePickerType.newProject] = false;
+    }
+  }
+
+  static Future<String?> _openNewProjectDialog(
+    BuildContext context,
+    String initialLocation,
+  ) {
+    return MPNewProjectDialogWidget.show(
+      context,
+      initialLocation: initialLocation,
+      pickDirectory: _pickNewProjectLocation,
+    );
+  }
+
+  static Future<String?> _pickNewProjectLocation(
+    String initialDirectory,
+  ) async {
+    try {
+      final Uri? picked = await FilePicker.pickDirectory(
+        dialogTitle: mpLocator
+            .appLocalizations
+            .projectTreeNewProjectChooseLocationDialogTitle,
+        initialDirectory: initialDirectory,
+        linuxOptions: const LinuxOptions(lockParentWindow: true),
+        windowsOptions: const WindowsOptions(lockParentWindow: true),
+      );
+
+      return picked?.toFilePath();
+    } catch (e, st) {
+      unawaited(
+        showFilePickerErrorDialog('Error picking new project location', e, st),
+      );
+
+      return null;
+    }
+  }
+
+  /// The user's home folder, or the current folder when it isn't known.
+  static String _homeDirectory() {
+    final Map<String, String> environment = Platform.environment;
+    final String? home = Platform.isWindows
+        ? environment['USERPROFILE']
+        : environment['HOME'];
+
+    return ((home != null) && home.isNotEmpty) ? home : Directory.current.path;
+  }
+
   static Future<void> runTherion(
     BuildContext context, {
     required String thConfigFilePath,
@@ -1442,9 +1535,16 @@ class MPDialogAux {
   }
 }
 
-enum MPFilePickerType { image, th2, executable, project }
+enum MPFilePickerType { image, th2, executable, project, newProject }
 
 typedef MPProjectFilePicker = Future<PlatformFile?> Function();
+
+typedef MPNewProjectDialogOpener = Future<String?> Function(
+  BuildContext context,
+  String initialLocation,
+);
+
+typedef MPNewProject = Future<void> Function(BuildContext context);
 
 typedef MPPickProjectAndRunTherion = Future<void> Function(
   BuildContext context,

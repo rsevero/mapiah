@@ -14,7 +14,7 @@
 [ ] - Create a "Open recent projects" entry.
 [ ] - Create auto save for backup reasons.
 [X] - Fix: when clicking on an file element of a th2 file not yet drawn, the file is not drawn.
-[ ] - Fix: button "New project" not working.
+[X] - Fix: button "New project" not working.
 [X] - Implement = and + (Shift+=) as zoom in.
 [X] - Implement - and _ (Shift+-) as zoom out.
 [ ] - Implement trackpad drag with 2 fingers for zoom in/out.

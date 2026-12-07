@@ -10,6 +10,14 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 
 **Abrir projeto** é o ponto de entrada normal para um projeto Therion. Selecione qualquer arquivo de configuração raiz, inclusive um arquivo sem a extensão `.thconfig`. O Mapiah carrega esse arquivo e segue recursivamente suas referências `source`, `input` e relacionadas na árvore do projeto. Abrir outro projeto substitui a árvore carregada; o ciclo de vida habitual das abas de arquivo é preservado.
 
+**Novo projeto**, na árvore do projeto quando nenhum projeto está aberto, cria um pequeno projeto Therion e o abre. Digite o nome do projeto e escolha o _Local_, a pasta onde fica a pasta do projeto (_Procurar..._ a escolhe). O nome dá nome a uma nova pasta nesse local, ou a uma pasta vazia que já existe, e aos arquivos dentro dela, por isso precisa ser um id válido do Therion: apenas letras sem acento, dígitos, `_` e `-`, sem começar com `-`, com no máximo 64 caracteres. A caixa de diálogo lista os arquivos antes de criá-los:
+
+* `<nome>.thconfig`: `source <nome>.th` e `export map -output <nome>.pdf`;
+* `<nome>.th`: o levantamento `<nome>`, com `input <nome>.th2`;
+* `<nome>.th2`: um scrap vazio, `<nome>-s1`.
+
+Cada arquivo começa com `encoding UTF-8`. Uma pasta com outros arquivos não pode ser usada, e nada que já existe é sobrescrito. Clique em `<nome>.th2` na árvore do projeto para começar a desenhar. Executar Therion funciona no projeto quando o desenho tiver conteúdo.
+
 Antes de abrir outro projeto ou de fechar o projeto carregado (_Fechar projeto_), o Mapiah pergunta sobre cada arquivo do projeto com alterações não salvas, um de cada vez, na ordem da árvore do projeto. A aba de cada arquivo é mostrada enquanto se pergunta sobre ele; um arquivo editado pela árvore sem aba ganha uma. _Salvar_ salva o arquivo e segue, _Não salvar_ descarta suas alterações e segue, _Salvar todos_ salva esse e todos os arquivos restantes sem perguntar, e _Cancelar_ interrompe: o projeto e suas abas ficam como estavam e, ao abrir outro projeto, o diálogo de arquivo não abre. Se um salvamento falhar, o Mapiah interrompe como em _Cancelar_. Os arquivos fora do projeto não entram na pergunta, pois suas abas continuam abertas.
 
 Sair do Mapiah, fechando sua janela ou, no macOS, com Cmd+Q ou _Encerrar_ no Dock, pergunta da mesma forma sobre todos os arquivos com alterações não salvas, do projeto e de fora dele: primeiro os arquivos do projeto, na ordem da árvore do projeto, depois os outros arquivos na ordem das abas. _Cancelar_ mantém o Mapiah aberto.

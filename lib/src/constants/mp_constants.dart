@@ -932,6 +932,22 @@ const int mpWindowsRegistryQueryMinimumTokens =
 const String mpTherionCompileFlag = '-x';
 const String mpTherionBezierInterpolationFlag = '-b';
 const String mpTherionConfigFileExtension = '.thconfig';
+const String mpTherionDataFileExtension = '.th';
+const String mpTH2FileExtension = '.th2';
+
+// New project (docs/plans/2026-12-07-new-project.md).
+const int mpNewProjectNameMaxLength = 64;
+const String mpNewProjectScrapIDSuffix = '-s1';
+const String mpNewProjectExportExtension = '.pdf';
+const double mpNewProjectDialogWidth = 520;
+
+/// Entries a file manager may leave in a folder; a folder holding only these
+/// still counts as empty for a new project.
+const Set<String> mpNewProjectIgnoredFolderEntries = <String>{
+  '.DS_Store',
+  'Thumbs.db',
+  'desktop.ini',
+};
 
 const String mpCommandSeparatorSpace = ' ';
 const String mpEmptyString = '';
