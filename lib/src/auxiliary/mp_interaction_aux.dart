@@ -10,6 +10,7 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_global_key_widget_type.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/painters/helpers/mp_label_painter.dart';
+import 'package:mapiah/src/painters/helpers/mp_selection_tint.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/therion_common/mp_therion_symbol_registry.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
@@ -229,23 +230,25 @@ class MPInteractionAux {
     final MPLabelPaint? labelPaint = pointPaint.labelPaint;
 
     if ((labelPaint != null) && (symbolUnit != null)) {
-      MPLabelPainter.drawBackground(
-        canvas: canvas,
-        labelPaint: labelPaint,
-        anchor: position,
-        symbolUnit: symbolUnit,
-      );
-      canvas.drawCircle(
-        position,
-        labelPaint.anchorRadius,
-        labelPaint.anchorFill,
-      );
-      MPLabelPainter.drawForeground(
-        canvas: canvas,
-        labelPaint: labelPaint,
-        anchor: position,
-        symbolUnit: symbolUnit,
-      );
+      MPSelectionTint.paint(canvas, pointPaint.selectionColor, () {
+        MPLabelPainter.drawBackground(
+          canvas: canvas,
+          labelPaint: labelPaint,
+          anchor: position,
+          symbolUnit: symbolUnit,
+        );
+        canvas.drawCircle(
+          position,
+          labelPaint.anchorRadius,
+          labelPaint.anchorFill,
+        );
+        MPLabelPainter.drawForeground(
+          canvas: canvas,
+          labelPaint: labelPaint,
+          anchor: position,
+          symbolUnit: symbolUnit,
+        );
+      });
 
       return;
     }
@@ -253,13 +256,15 @@ class MPInteractionAux {
     final MPTherionPointSymbol? therionSymbol = pointPaint.therionSymbol;
 
     if ((therionSymbol != null) && (symbolUnit != null)) {
-      _drawTherionPoint(
-        canvas: canvas,
-        position: position,
-        pointPaint: pointPaint,
-        therionSymbol: therionSymbol,
-        symbolUnit: symbolUnit,
-      );
+      MPSelectionTint.paint(canvas, pointPaint.selectionColor, () {
+        _drawTherionPoint(
+          canvas: canvas,
+          position: position,
+          pointPaint: pointPaint,
+          therionSymbol: therionSymbol,
+          symbolUnit: symbolUnit,
+        );
+      });
 
       return;
     }

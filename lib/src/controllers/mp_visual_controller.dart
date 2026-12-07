@@ -1048,9 +1048,14 @@ abstract class MPVisualControllerBase with Store {
       ..strokeWidth = _th2FileEditController.controlLineThicknessOnCanvas;
   }
 
+  /// The color selected elements are drawn in.
+  Color get selectionColor => THPaint.thPaint1.color;
+
   THPointPaint getSelectedPointPaint(THPoint point) {
-    THPointPaint pointPaint = getDefaultPointPaint(point)
-        .copyWith(radius: _th2FileEditController.pointRadiusOnCanvas);
+    THPointPaint pointPaint = getDefaultPointPaint(point).copyWith(
+      radius: _th2FileEditController.pointRadiusOnCanvas,
+      selectionColor: selectionColor,
+    );
 
     if (pointPaint.border != null) {
       pointPaint = pointPaint.copyWith(

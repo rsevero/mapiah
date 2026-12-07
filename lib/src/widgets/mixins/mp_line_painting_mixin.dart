@@ -180,6 +180,7 @@ mixin MPLinePaintingMixin {
           lineType,
           subtype: subtype,
         ),
+        selectionColor: isLineSelected ? visualController.selectionColor : null,
         th2FileEditController: th2FileEditController,
       );
 
@@ -258,6 +259,9 @@ mixin MPLinePaintingMixin {
               lineType,
               subtype: subtype,
             ),
+            selectionColor: isLineSelected
+                ? visualController.selectionColor
+                : null,
             th2FileEditController: th2FileEditController,
           ),
         );

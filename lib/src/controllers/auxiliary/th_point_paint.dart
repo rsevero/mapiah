@@ -23,6 +23,12 @@ class THPointPaint {
   /// Mutually exclusive with [therionSymbol].
   final MPLabelPaint? labelPaint;
 
+  /// Non-null for a selected point: its Therion symbol or label is drawn
+  /// tinted with this color (see `MPSelectionTint`), whatever colors it
+  /// uses. Placeholder shapes take the selection color from [border] and
+  /// [fill] instead.
+  final Color? selectionColor;
+
   THPointPaint({
     this.radius = mpDefaultPointRadius,
     this.rotation = 0,
@@ -32,6 +38,7 @@ class THPointPaint {
     this.highlightBorders = const [],
     this.therionSymbol,
     this.labelPaint,
+    this.selectionColor,
   }) : assert(radius > 0, "Radius must be greater than 0"),
        assert(
          (border != null) || (fill != null),
@@ -51,6 +58,7 @@ class THPointPaint {
     bool makeTherionSymbolNull = false,
     MPLabelPaint? labelPaint,
     bool makeLabelPaintNull = false,
+    Color? selectionColor,
   }) {
     return THPointPaint(
       radius: radius ?? this.radius,
@@ -63,6 +71,7 @@ class THPointPaint {
           ? null
           : (therionSymbol ?? this.therionSymbol),
       labelPaint: makeLabelPaintNull ? null : (labelPaint ?? this.labelPaint),
+      selectionColor: selectionColor ?? this.selectionColor,
     );
   }
 
@@ -82,6 +91,7 @@ class THPointPaint {
       ],
       therionSymbol: therionSymbol,
       labelPaint: labelPaint,
+      selectionColor: selectionColor,
     );
   }
 }

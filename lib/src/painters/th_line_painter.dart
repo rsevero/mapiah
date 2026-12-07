@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
 import 'dart:ui';
+
 import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -11,6 +12,7 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/auxiliary/mp_line_segment_mark_info.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_path_painter.dart';
+import 'package:mapiah/src/painters/helpers/mp_selection_tint.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 import 'package:mapiah/src/widgets/auxiliary/th_line_painter_line_info.dart';
@@ -23,6 +25,10 @@ class THLinePainter extends CustomPainter {
   final bool showLinePoints;
   final MPLineDecorator? lineDecorator;
   final Paint? lineDecoratorColor;
+
+  /// Non-null for a selected line: its decoration is drawn tinted with this
+  /// color (see [MPSelectionTint]), whatever colors it uses.
+  final Color? selectionColor;
   final TH2FileEditController th2FileEditController;
 
   THLinePainter({
@@ -33,6 +39,7 @@ class THLinePainter extends CustomPainter {
     this.showLinePoints = false,
     this.lineDecorator,
     this.lineDecoratorColor,
+    this.selectionColor,
     required this.th2FileEditController,
   });
 
@@ -229,7 +236,11 @@ class THLinePainter extends CustomPainter {
       );
     }
 
-    pathPainter.paintDecoration(canvas, basePath);
+    MPSelectionTint.paint(
+      canvas,
+      selectionColor,
+      () => pathPainter.paintDecoration(canvas, basePath),
+    );
 
     if (showLinePoints) {
       final double linePointRadius =
