@@ -613,15 +613,22 @@ abstract class TH2FileEditControllerBase
   bool get enableSaveButton =>
       !_isBroken && (_hasUndo || _hasUnsavedBaseline) && !_th2File.isNewFile;
 
-  /// Whether the model or the text buffer has changes that aren't saved.
+  /// Whether the model or the text buffer has changes that closing the file
+  /// would lose, in named and new files alike. A broken file counts only
+  /// through its text session: its undo stack can only hold a Properties
+  /// encoding change, which can't be saved and which the text fix drops.
   @computed
   bool get hasUnsavedChanges =>
-      enableSaveButton || (_textEditController?.isDirty ?? false);
+      (!_isBroken && (_hasUndo || _hasUnsavedBaseline)) ||
+      (_textEditController?.isDirty ?? false);
 
-  /// Whether Save can run: unsaved changes in a file that has a name.
+  /// Whether Save can run: unsaved changes in a file that has a name. Not
+  /// built on [hasUnsavedChanges], which also counts new files.
   @override
   @computed
-  bool get canSave => hasUnsavedChanges && !_th2File.isNewFile;
+  bool get canSave =>
+      enableSaveButton ||
+      ((_textEditController?.isDirty ?? false) && !_th2File.isNewFile);
 
   @readonly
   String _statusBarMessage = '';

@@ -3,7 +3,7 @@
 # Unsaved-Changes Guard
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
+**Status:** Phase 1 implemented on 2026-12-07; phases 2 to 5 to do. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
 
 ## 1. Goal
 

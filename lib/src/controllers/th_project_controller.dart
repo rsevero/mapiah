@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 import 'dart:typed_data';
+
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -101,8 +102,10 @@ abstract class THProjectControllerBase with Store {
       ObservableList<THProjectParseError>();
 
   @computed
-  List<THProjectParseError> get allDiagnostics =>
-      <THProjectParseError>[...projectErrors, ...compilerErrors];
+  List<THProjectParseError> get allDiagnostics => <THProjectParseError>[
+    ...projectErrors,
+    ...compilerErrors,
+  ];
 
   @computed
   bool get hasUnsavedChanges => dirtyFilePaths.isNotEmpty;
@@ -123,8 +126,7 @@ abstract class THProjectControllerBase with Store {
 
   final Map<String, Set<String>> _fileDependencies = <String, Set<String>>{};
 
-  final Map<String, Set<String>> _reverseDependencies =
-      <String, Set<String>>{};
+  final Map<String, Set<String>> _reverseDependencies = <String, Set<String>>{};
 
   /// Therion's search path for the project, from its last full load
   /// ([THProjectLoadResult.searchFolders]), for incremental re-parses.
@@ -167,8 +169,7 @@ abstract class THProjectControllerBase with Store {
   /// Project-level diagnostics that are not attached to any tree node, such
   /// as cycle-detection warnings. Kept separately because [projectErrors] is
   /// otherwise rebuilt from a tree walk after every incremental re-parse.
-  final List<THProjectParseError> _looseProjectErrors =
-      <THProjectParseError>[];
+  final List<THProjectParseError> _looseProjectErrors = <THProjectParseError>[];
 
   // ---------------------------------------------------------------------------
   // Lifecycle
@@ -394,8 +395,7 @@ abstract class THProjectControllerBase with Store {
       p.absolute(canonicalPath),
     );
     final THProjectFileNode? node = _nodesByCanonicalPath[path];
-    final bool tracked =
-        (node is THConfigFileNode) || (node is THDataFileNode);
+    final bool tracked = (node is THConfigFileNode) || (node is THDataFileNode);
 
     if (!tracked) {
       return THTextProjectContentSnapshot.untracked(
@@ -702,8 +702,8 @@ abstract class THProjectControllerBase with Store {
         collectDescendantFileNodes(existingNode);
     final String projectRootDirectory = p.dirname(rootConfigPath);
 
-    final THProjectSpliceResult spliceResult =
-        await _operations.spliceFileNodeChildren(
+    final THProjectSpliceResult spliceResult = await _operations
+        .spliceFileNodeChildren(
           targetNode: freshNode,
           canonicalPath: path,
           projectRootDirectory: projectRootDirectory,
@@ -1464,9 +1464,7 @@ abstract class THProjectControllerBase with Store {
           oldTargetCanonicalPath: oldPath,
           newTargetCanonicalPath: newPath,
         );
-        rewrittenContent = THFileWriter().serialize(
-          dataDependentNode.dataFile,
-        );
+        rewrittenContent = THFileWriter().serialize(dataDependentNode.dataFile);
       }
 
       if (rewrittenCount > 0) {
@@ -1742,6 +1740,34 @@ abstract class THProjectControllerBase with Store {
   THProjectFileNode? nodeByCanonicalPath(String canonicalPath) =>
       _nodesByCanonicalPath[canonicalPath];
 
+  /// Canonical paths of the project's files in the order the project tree
+  /// shows them with every row expanded: a depth-first walk from the root,
+  /// ignoring collapsed rows and the tree's filter. A file the project
+  /// includes more than once appears once, at its first place. Empty when no
+  /// project is open.
+  List<String> get projectFileOrder {
+    final Set<String> order = <String>{};
+    final THProjectFileNode? root = projectRootNode;
+
+    if (root == null) {
+      return const <String>[];
+    }
+
+    void visit(THProjectNode node) {
+      if (node is THProjectFileNode) {
+        order.add(node.absolutePath);
+      }
+
+      for (final THProjectNode child in node.children) {
+        visit(child);
+      }
+    }
+
+    visit(root);
+
+    return order.toList(growable: false);
+  }
+
   /// Whether [canonicalPath] is a file of the loaded project.
   bool isProjectFile(String canonicalPath) =>
       _nodesByCanonicalPath.containsKey(canonicalPath);
@@ -1763,9 +1789,8 @@ abstract class THProjectControllerBase with Store {
   Set<String> dependenciesOf(String canonicalPath) =>
       Set<String>.of(_fileDependencies[canonicalPath] ?? const <String>{});
 
-  Set<String> dependentsOf(String canonicalPath) => Set<String>.of(
-    _reverseDependencies[canonicalPath] ?? const <String>{},
-  );
+  Set<String> dependentsOf(String canonicalPath) =>
+      Set<String>.of(_reverseDependencies[canonicalPath] ?? const <String>{});
 
   bool isFileDirty(String canonicalPath) =>
       dirtyFilePaths.contains(canonicalPath);
@@ -1793,8 +1818,9 @@ abstract class THProjectControllerBase with Store {
       nodesByCanonicalPath: _nodesByCanonicalPath,
       nodesById: _nodesById,
     );
-    mpLocator.thProjectTreeUIController
-        .ensureDefaultExpansionForProject(result.rootNode);
+    mpLocator.thProjectTreeUIController.ensureDefaultExpansionForProject(
+      result.rootNode,
+    );
 
     for (final String tab in mpLocator.mpGeneralController.openFileOrder) {
       if (!isTH2Tab(tab)) {
@@ -1829,9 +1855,9 @@ abstract class THProjectControllerBase with Store {
         ),
       );
 
-    projectErrors = ObservableList<THProjectParseError>.of(<
-      THProjectParseError
-    >[...treeErrors, ..._looseProjectErrors]);
+    projectErrors = ObservableList<THProjectParseError>.of(
+      <THProjectParseError>[...treeErrors, ..._looseProjectErrors],
+    );
 
     fileContentsCache = ObservableMap<String, String>();
     dirtyFilePaths = ObservableSet<String>();
@@ -1888,9 +1914,9 @@ abstract class THProjectControllerBase with Store {
         ),
       );
 
-    projectErrors = ObservableList<THProjectParseError>.of(<
-      THProjectParseError
-    >[...treeErrors, ..._looseProjectErrors]);
+    projectErrors = ObservableList<THProjectParseError>.of(
+      <THProjectParseError>[...treeErrors, ..._looseProjectErrors],
+    );
 
     for (final MapEntry<String, THProjectParsedContentSnapshot> entry
         in result.contentSnapshotsByCanonicalPath.entries) {
@@ -1944,8 +1970,9 @@ abstract class THProjectControllerBase with Store {
       }
 
       try {
-        fileContentsCache[entry.key] =
-            _operations.readFileContent(entry.key).content;
+        fileContentsCache[entry.key] = _operations
+            .readFileContent(entry.key)
+            .content;
         _allocationCounter[entry.key] = 0;
         _currentRevision[entry.key] = 0;
         _parsedRevision[entry.key] = 0;
@@ -1987,9 +2014,9 @@ abstract class THProjectControllerBase with Store {
       }
     }
 
-    projectErrors = ObservableList<THProjectParseError>.of(<
-      THProjectParseError
-    >[...treeErrors, ..._looseProjectErrors]);
+    projectErrors = ObservableList<THProjectParseError>.of(
+      <THProjectParseError>[...treeErrors, ..._looseProjectErrors],
+    );
   }
 
   void _cancelAllReparseTimers() {

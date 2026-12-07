@@ -6,6 +6,7 @@ import 'package:mapiah/src/auxiliary/mp_log.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
+import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_search_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
@@ -24,6 +25,9 @@ class MPLocator {
   final MPGeneralController mpGeneralController = MPGeneralController();
   final MPTelemetryController mpTelemetryController = MPTelemetryController();
   final THProjectController thProjectController = THProjectController();
+
+  /// Asks before unsaved changes are dropped. Its prompt is set by the app.
+  final MPUnsavedChangesGuard mpUnsavedChangesGuard = MPUnsavedChangesGuard();
 
   MPSettingsController? _mpSettingsController;
   THProjectTreeUIController? _thProjectTreeUIController;

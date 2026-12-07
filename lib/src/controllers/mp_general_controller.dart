@@ -13,6 +13,7 @@ import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
@@ -117,6 +118,57 @@ abstract class MPGeneralControllerBase with Store {
   /// Whether [filename] has an open tab.
   bool hasOpenTab(String filename) =>
       _openFileOrder.contains(_normalizeFilename(filename));
+
+  /// The files with unsaved changes, with or without a tab, in the order the
+  /// unsaved-changes guard asks about them: the project's files in project
+  /// tree order (`THProjectController.projectFileOrder`), then the files
+  /// outside the project that have a tab, in tab order, as the tree's
+  /// "Outside project" section lists them, then any others by path. With
+  /// [among], only those files.
+  List<MPUnsavedFile> unsavedFiles({Iterable<String>? among}) {
+    final Set<String>? targets = among?.map(_normalizeFilename).toSet();
+    final Map<String, MPUnsavedFile> found = <String, MPUnsavedFile>{};
+
+    for (final MapEntry<String, TH2FileEditController> entry
+        in _t2hFileEditControllers.entries) {
+      if (entry.value.hasUnsavedChanges) {
+        found[entry.key] = MPUnsavedFile(filename: entry.key, isTH2: true);
+      }
+    }
+
+    for (final MapEntry<String, THTextEditorController> entry
+        in _textEditorControllers.entries) {
+      if (entry.value.isDirty) {
+        found[entry.key] = MPUnsavedFile(filename: entry.key, isTH2: false);
+      }
+    }
+
+    if (targets != null) {
+      found.removeWhere((String filename, _) => !targets.contains(filename));
+    }
+
+    final List<String> projectOrder =
+        MPLocator().thProjectController.projectFileOrder;
+    final Set<String> projectFiles = projectOrder.toSet();
+    final List<String> ordered = <String>[
+      for (final String filename in projectOrder)
+        if (found.containsKey(filename)) filename,
+      for (final String filename in _openFileOrder)
+        if (found.containsKey(filename) && !projectFiles.contains(filename))
+          filename,
+    ];
+    final Set<String> listed = ordered.toSet();
+    final List<String> others =
+        found.keys
+            .where((String filename) => !listed.contains(filename))
+            .toList()
+          ..sort();
+
+    return <MPUnsavedFile>[
+      for (final String filename in <String>[...ordered, ...others])
+        found[filename]!,
+    ];
+  }
 
   TH2FileEditController? prepareTH2FileForTreeEdit(String th2FilePath) {
     final TH2FileEditController? controller = prepareTH2FileForTreeOptions(
