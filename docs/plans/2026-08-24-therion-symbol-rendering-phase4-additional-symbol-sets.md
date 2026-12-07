@@ -3,10 +3,11 @@
 # Therion Symbol Rendering Phase 4: Additional Symbol Sets — Implementation Plan
 
 **Date:** 2026-08-24
-**Status:** In progress (2026-12-07). Phase 4A (registries), 4B (SKBB) and 4C
-(AUT) and 4D (SBE) are implemented;
-4E (BCRA, NSS, NZSS, ASF) is done. What remains of Phase 4 is listed in the
-checklist (§9): the SKBB `border:visible` and `section` lines.
+**Status:** Done (2026-12-07). Phase 4A (registries), 4B (SKBB), 4C (AUT),
+4D (SBE) and 4E (BCRA, NSS, NZSS, ASF) are implemented. The SKBB
+`border:visible` and `section` lines aren't ported: they, and the other items
+in the roadmap's "Left until needed" list, will be done only if a need for
+them arises.
 The fallback chain implemented is the `thTrans.mp` one from
 [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md),
 not the plain UIS fallback some sections below still describe.
@@ -898,7 +899,7 @@ Status on 2026-12-06:
 - [x] UIS goldens and dispatch tests pass (updated on purpose by the
       default-dispatch phase).
 - [x] SKBB point/line/area symbols render and fall back correctly
-      (`border:visible` and `section` lines not ported).
+      (`border:visible` and `section` lines left until needed).
 - [x] AUT point/line/area symbols render and fall back correctly.
 - [x] SBE point/line/area symbols render and fall back correctly, each
       with a golden; no picture symbol was deferred.

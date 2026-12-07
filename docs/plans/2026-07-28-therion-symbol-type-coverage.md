@@ -292,6 +292,9 @@ placeholder where Therion draws a symbol:
 | --- | --- | --- | --- |
 | SKBB | — | 2: `border:visible`, `section` | — |
 
+They are left until needed, as the roadmap's "Left until needed" list
+records.
+
 BCRA and NZSS own no `thTrans.mp` default: they only matter as `symbol-set`
 overrides.
 
@@ -307,7 +310,8 @@ overrides.
 [^aut-wall-clay]: `uAUT.mp` defines `l_wall_clay_AUT` as `l_wall_sand_AUT`, so
     Mapiah draws it with the AUT sand decorator.
 [^skbb-unported]: `thTrans.mp`'s default is SKBB, but the SKBB line map
-    doesn't port `l_border_visible_SKBB` or `l_section_SKBB` yet.
+    doesn't port `l_border_visible_SKBB` or `l_section_SKBB`: they are left
+    until needed.
 [^skbb-bedrock]: `a_bedrock_SKBB` is a bare fill with no pattern, so the SKBB
     area map deliberately leaves it to the plain area fill.
 [^mapiah-only-areas]: Mapiah has `pillars` and `pillars-with-curtains` area
