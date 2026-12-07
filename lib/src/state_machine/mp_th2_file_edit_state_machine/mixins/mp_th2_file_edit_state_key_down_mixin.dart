@@ -244,12 +244,19 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
           th2FileEditController.stateController.setState(
             MPTH2FileEditStateType.selectionWindowZoom,
           );
+
+        /// Shift doesn't block the zoom keys: most layouts need it to type
+        /// '+' and '_'.
         case '=':
         case '+':
-          th2FileEditController.zoomIn(fineZoom: false);
+          if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
+            th2FileEditController.zoomIn(fineZoom: false);
+          }
         case '-':
         case '_':
-          th2FileEditController.zoomOut(fineZoom: false);
+          if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
+            th2FileEditController.zoomOut(fineZoom: false);
+          }
       }
     }
   }

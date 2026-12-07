@@ -136,6 +136,42 @@ void main() {
       });
     }
 
+    final Map<String, LogicalKeyboardKey> blockingModifiers = {
+      'Alt': LogicalKeyboardKey.altLeft,
+      'Right Alt': LogicalKeyboardKey.altRight,
+      'Ctrl': LogicalKeyboardKey.controlLeft,
+      'Meta': LogicalKeyboardKey.metaLeft,
+    };
+
+    final Map<String, (LogicalKeyboardKey, String)> zoomKeys = {
+      '=': (LogicalKeyboardKey.equal, '='),
+      '+': (LogicalKeyboardKey.equal, '+'),
+      '-': (LogicalKeyboardKey.minus, '-'),
+      '_': (LogicalKeyboardKey.minus, '_'),
+    };
+
+    for (final MapEntry<String, LogicalKeyboardKey> modifierEntry
+        in blockingModifiers.entries) {
+      for (final MapEntry<String, (LogicalKeyboardKey, String)> keyEntry
+          in zoomKeys.entries) {
+        testWidgets('${modifierEntry.key}+${keyEntry.key} does not zoom', (
+          WidgetTester tester,
+        ) async {
+          final TH2FileEditController controller = await openFile(tester);
+          final double initialScale = controller.canvasScale;
+
+          await pressKey(
+            tester,
+            keyEntry.value.$1,
+            modifier: modifierEntry.value,
+            character: keyEntry.value.$2,
+          );
+
+          expect(controller.canvasScale, initialScale);
+        });
+      }
+    }
+
     testWidgets('a single = press zooms in only one step', (
       WidgetTester tester,
     ) async {
