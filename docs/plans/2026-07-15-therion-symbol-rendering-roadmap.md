@@ -32,7 +32,7 @@
 | 2 — Medium UIS symbols | Done |
 | 2.5 — Text/label points | Done, except `station-name` (no text option in Mapiah's data model) |
 | 3 — Complex UIS symbols | Done, plus the UIS point types this inventory missed (`curtains`, `helictites`, the `disc-*` family, `*-with-curtains`, `stalactite-stalagmite`, `stalactites-stalagmites`, `debris`) |
-| 4 — Additional symbol sets | In progress: registries (4A), SKBB (4B), AUT (4C), SBE (4D) and ASF, BCRA, NSS and NZSS (4E) done; left: SKBB's `border:visible` and `section` lines. UIS, SKBB and AUT were compared with MetaPost on 2026-12-06 (see the known follow-ups). See [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md) |
+| 4 — Additional symbol sets | In progress: registries (4A), SKBB (4B), AUT (4C), SBE (4D) and ASF, BCRA, NSS and NZSS (4E) done; left: SKBB's `border:visible` and `section` lines. UIS, SKBB and AUT were compared with MetaPost on 2026-12-06 (see the known follow-ups), and BCRA, which matches it, on 2026-12-07. See [the Phase 4 plan](2026-08-24-therion-symbol-rendering-phase4-additional-symbol-sets.md) |
 | 5 — Symbol set selection | Done: `thTrans.mp` default dispatch and the `therionDefault` method are in (see [the default-dispatch design doc](2026-08-25-therion-symbol-rendering-thtrans-default-dispatch.md)); the setting lists only the implemented sets, and the help pages (EN/PT) describe each of them |
 
 [The coverage table](2026-07-28-therion-symbol-type-coverage.md) lists, type by
@@ -45,8 +45,9 @@ On 2026-12-06 every UIS, SKBB and AUT point, line and area was compared
 with MetaPost's own rendering of the real macros, through `therion.mp` at
 Therion's default 1:200 scale (`u` = 12bp), and fixed where they differed
 (see the 1.2.0 CHANGELOG). `scripts/compare_therion_symbols_with_metapost.py`
-redoes the comparison: it has MetaPost draw every symbol of these sets
-cell by cell like the goldens and overlays each figure on its golden,
+redoes the comparison, and BCRA's too: it has MetaPost draw every symbol
+of these sets cell by cell like the goldens and overlays each figure on
+its golden,
 and it prints the exact paths and control points MetaPost computes. The
 goldens in `t3788` and `t3789` match
 MetaPost's rendering, apart from these differences, which are left as

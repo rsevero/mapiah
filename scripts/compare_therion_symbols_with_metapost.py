@@ -15,8 +15,10 @@ Mapiah draws.
 Run it from the repository root:
 
   scripts/compare_therion_symbols_with_metapost.py render
-      Draws the 9 figures (points-uis, points-skbb, points-aut, lines-uis,
-      lines-skbb, lines-aut, areas-uis, areas-skbb, areas-aut) as EPS.
+      Draws the 10 figures (points-uis, points-skbb, points-aut, lines-uis,
+      lines-skbb, lines-aut, areas-uis, areas-skbb, areas-aut, and
+      symbols-bcra, laid out like t3784_therion_bcra_phase4e_test.dart's
+      golden) as EPS.
   scripts/compare_therion_symbols_with_metapost.py compare [--side] FIGURE|all
       Writes FIGURE-overlay.png, and with --side FIGURE-side.png, MetaPost's
       cells above Mapiah's, for figures where marks fall at random.
@@ -75,7 +77,15 @@ GOLDENS = {
     'points-aut': 'therion_aut_phase4c_point_symbols.png',
     'lines-aut': 'therion_aut_phase4c_line_symbols.png',
     'areas-aut': 'therion_aut_phase4c_area_patterns.png',
+    'symbols-bcra': 'therion_bcra_phase4e_symbols.png',
 }
+
+# t3784_therion_bcra_phase4e_test.dart's golden: one row of 160px cells,
+# p_gradient_BCRA at 2.5 times the 24px line u, then l_gradient_BCRA and
+# l_slope_BCRA along this line, whose first and last points have the
+# l-sizes given, in pixels.
+BCRA_VERTICES_PX = ((-65, -40), (0, 10), (65, -20))
+BCRA_L_SIZES_PX = {0: 30, 2: 15}
 
 # Point symbols whose macro name isn't the lowercased Mapiah name.
 POINT_MACROS = {
@@ -216,8 +226,7 @@ def render(args):
             if not defined(macros_text, macro):
                 fail(f'no macro {macro}')
             x, y = cell_centre(index, cell)
-            path = '--'.join(f'({x + vx * scale},{y + vy * scale})'
-                             for vx, vy in LINE_VERTICES_PX)
+            path = line_path(LINE_VERTICES_PX, x, y, scale)
             body += f'{macro}({path}{LINE_ARGUMENTS.get(macro, ")")};\n'
         figures.append((f'lines-{set_name.lower()}', body + bounds(len(lines), cell)))
 
@@ -232,6 +241,8 @@ def render(args):
                      f'(({x - half},{y - half})--({x + half},{y - half})--'
                      f'({x + half},{y + half})--({x - half},{y + half})--cycle);\n')
         figures.append((f'areas-{set_name.lower()}', body + bounds(len(areas), cell)))
+
+    figures.append(('symbols-bcra', bcra_figure()))
 
     source = ['string OutputColormodel; OutputColormodel:="rgb"; Scale:=2;\n',
               'input therion.mp;\n',
@@ -250,6 +261,24 @@ def render(args):
         os.replace(os.path.join(args.out, f'compare-{number}.eps'),
                    os.path.join(args.out, f'{name}.eps'))
         print(os.path.join(args.out, f'{name}.eps'))
+
+
+def bcra_figure():
+    cell = LINE_CELL_PX * U / LINE_U_PX
+    scale = U / LINE_U_PX
+    x, y = cell_centre(0, cell)
+    body = f'p_gradient_BCRA(({x},{y}),0,2.5,(0,0));\n'
+    x, y = cell_centre(1, cell)
+    body += f'l_gradient_BCRA({line_path(BCRA_VERTICES_PX, x, y, scale)});\n'
+    x, y = cell_centre(2, cell)
+    # l_slope_BCRA's text argument: (point, orientation or -1, l-size).
+    sizes = ','.join(f'({i},-1,{size * scale})' for i, size in BCRA_L_SIZES_PX.items())
+    body += f'l_slope_BCRA({line_path(BCRA_VERTICES_PX, x, y, scale)}, 0)({sizes});\n'
+    return body + bounds(3, cell)
+
+
+def line_path(vertices, x, y, scale):
+    return '--'.join(f'({x + vx * scale},{y + vy * scale})' for vx, vy in vertices)
 
 
 def eps_to_png(args, eps, zoom, png):
@@ -298,6 +327,7 @@ def compare_one(args, name):
     golden_path = os.path.join('test', 'goldens', GOLDENS[name])
     u_px, cell_px = {'points': (POINT_U_PX, POINT_CELL_PX),
                      'lines': (LINE_U_PX, LINE_CELL_PX),
+                     'symbols': (LINE_U_PX, LINE_CELL_PX),
                      'areas': (AREA_U_PX, AREA_CELL_PX)}[kind]
     metapost_png = os.path.join(args.out, f'{name}-metapost.png')
     eps_to_png(args, eps, u_px / U, metapost_png)

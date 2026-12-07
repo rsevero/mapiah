@@ -735,7 +735,9 @@ segment, along its chord) and `l_slope_BCRA` in `MPSlopeBCRALineDecorator`.
 placement moved out of `MPLineSlopeSKBBLineDecorator` into the shared
 `MPTherionSlopeWalker`; a new SKBB slope golden, recorded before the move,
 shows SKBB's ticks are unchanged. `t3784` checks the dispatch, the fallback,
-the arrow and triangle geometry and a golden image of the three symbols.
+the arrow and triangle geometry and a golden image of the three symbols,
+which matches MetaPost's own rendering of the real macros pixel for pixel
+(checked on 2026-12-07 with `scripts/compare_therion_symbols_with_metapost.py`).
 
 #### NSS
 
