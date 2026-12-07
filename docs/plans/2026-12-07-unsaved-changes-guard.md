@@ -3,7 +3,7 @@
 # Unsaved-Changes Guard
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `8d6192d4`. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
+**Status:** Proposed. Nothing implemented yet. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
 
 ## 1. Goal
 
@@ -91,8 +91,45 @@ Details:
 
 ### 4.1 Counting unsaved changes correctly
 
-* `TH2FileEditController.hasUnsavedChanges` becomes `(_hasUndo || _hasUnsavedBaseline || (_textEditController?.isDirty ?? false))` for named and new files alike, broken files included, instead of building on `enableSaveButton`. `enableSaveButton` and `canSave` keep their meaning (Save needs a name), so the Save button doesn't change.
-* A new file whose undo history is empty (just created, nothing drawn) has no unsaved changes, so closing it doesn't ask.
+Today (`th2_file_edit_controller.dart:612-624`):
+
+```dart
+bool get enableSaveButton =>
+    !_isBroken && (_hasUndo || _hasUnsavedBaseline) && !_th2File.isNewFile;
+bool get hasUnsavedChanges =>
+    enableSaveButton || (_textEditController?.isDirty ?? false);
+bool get canSave => hasUnsavedChanges && !_th2File.isNewFile;
+```
+
+So a new file's canvas edits never count (`enableSaveButton` is false for new files). But `hasUnsavedChanges` can't simply be widened, because other code reads it:
+
+* **`canSave` is built on it.** It drives the Save button and Save shortcuts, `THProjectController.saveAllModifiedFiles` (`th_project_controller.dart:1583`), and the reaction (`:1216`) that keeps `THProjectController.dirtyFilePaths`, and so the tree's unsaved marks, in step.
+* `shouldKeepTablessTH2Controller` (`mp_general_controller.dart:242`) and the Save As collision restore (`th2_file_edit_controller.dart:3431`, `:3443`) read it. A new file has no path, so it never reaches either; their behavior doesn't change.
+* Tests assert today's values: `t3978_th2_text_mode_undo_steps_test.dart:107` (`hasUnsavedChanges == enableSaveButton` after leaving text mode) and `t3983_th2_text_mode_broken_file_save_test.dart:139` (`false` for a broken file with an unchanged text buffer).
+
+**Broken files** must keep counting only through their text session. While a file is broken, its undo stack can hold a Properties encoding change made on the broken-file body (`_installBrokenFileBaseline`, `:3104`, drops it when the fix is installed). That change can't be saved: Save is disabled for a broken file outside text mode. Counting it would make the guard offer a _Save_ that can't work. Once the text fix is applied, `_isBroken` is false and `_hasUnsavedBaseline` is true, so the file counts through the normal path.
+
+The new definitions:
+
+```dart
+/// Unchanged: Save needs a name and a file that isn't broken.
+bool get enableSaveButton =>
+    !_isBroken && (_hasUndo || _hasUnsavedBaseline) && !_th2File.isNewFile;
+
+/// Unsaved edits that closing would lose, new files included.
+bool get hasUnsavedChanges =>
+    (!_isBroken && (_hasUndo || _hasUnsavedBaseline)) ||
+    (_textEditController?.isDirty ?? false);
+
+/// Unchanged value, now spelled out instead of built on hasUnsavedChanges.
+bool get canSave =>
+    enableSaveButton ||
+    ((_textEditController?.isDirty ?? false) && !_th2File.isNewFile);
+```
+
+* `canSave` has exactly today's value for every file: today it is `(enableSaveButton || textDirty) && !isNewFile`, and `enableSaveButton` already implies `!isNewFile`. So the Save button, the shortcuts, Save All and the dirty marks don't change.
+* For named files `hasUnsavedChanges` doesn't change either: the only difference from today is the dropped `!isNewFile`. Both test expectations above stay as they are.
+* For new files, `hasUnsavedChanges` now counts canvas edits. A new file with an empty undo history (just created, nothing drawn) still has no unsaved changes, so closing it doesn't ask (decision 5).
 * Undoing back to the saved state: `_hasUndo` stays true after undoing everything, so the file still counts as changed. Making "undone to the saved point" count as clean needs a saved-position marker in `MPUndoRedoController`, left out of this plan (see section 7).
 
 ### 4.2 The guard: `MPUnsavedChangesGuard`
@@ -156,9 +193,9 @@ Test first for every step (write the failing test, then the change).
 
 ### Phase 1: counting and the guard
 
-1. `hasUnsavedChanges` counts new files (4.1).
+1. `hasUnsavedChanges` counts new files, and `canSave` is spelled out so its value doesn't change (4.1).
 2. `MPGeneralController.unsavedFiles`, `MPUnsavedChangesGuard` with an injectable prompt (4.2).
-3. Tests: new file with a drawing counts, empty new file doesn't; `unsavedFiles` finds tab-less dirty controllers and dirty text tabs; the guard with several files and each sequence of answers (all _Save_: all saved and `true`; _Save_ then _Don't save_: only the first saved and `true`; _Save all_ at the second of three files: the second and third saved without being asked about, `true`; _Save all_ with a failure at the third: stops, `false`; _Cancel_ at the second file: the first keeps its outcome, the third is never asked about, `false`; a failed save or a cancelled Save As: stops at it, `false`); files are asked about in project tree order (depth-first, ignoring collapsed rows and the filter, a file included twice asked about once), then outside-project files in tab order; before each question the file's tab is active, and a tab-less file gets a tab reusing its controller; tabs opened by the guard stay open after _Cancel_; a file saved meanwhile is skipped; a second call while one runs returns `false`.
+3. Tests: `hasUnsavedChanges` is true for a new file with a drawing and false for an empty new file, while its `canSave` and `enableSaveButton` stay false; a new file in text mode with dirty text counts; a broken file with only a Properties encoding change on its undo stack doesn't count, and a broken file with a dirty text session does; for named files, `canSave` and `hasUnsavedChanges` keep their current values in each state (clean, canvas edit, text edit, after Save), so `dirtyFilePaths` doesn't change; the existing expectations in `t3978` and `t3983` pass unchanged; `unsavedFiles` finds tab-less dirty controllers and dirty text tabs; the guard with several files and each sequence of answers (all _Save_: all saved and `true`; _Save_ then _Don't save_: only the first saved and `true`; _Save all_ at the second of three files: the second and third saved without being asked about, `true`; _Save all_ with a failure at the third: stops, `false`; _Cancel_ at the second file: the first keeps its outcome, the third is never asked about, `false`; a failed save or a cancelled Save As: stops at it, `false`); files are asked about in project tree order (depth-first, ignoring collapsed rows and the filter, a file included twice asked about once), then outside-project files in tab order; before each question the file's tab is active, and a tab-less file gets a tab reusing its controller; tabs opened by the guard stay open after _Cancel_; a file saved meanwhile is skipped; a second call while one runs returns `false`.
 
 ### Phase 2: dialog, tab close and Reload
 
