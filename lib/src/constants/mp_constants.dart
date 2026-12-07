@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'Rosetta Stone';
-const String mpReleaseURL = 'https://en.wikipedia.org/wiki/Rosetta_Stone';
+const String mpReleaseName = 'Full house';
+const String mpReleaseURL = 'https://en.wikipedia.org/wiki/Full_house';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';

@@ -2,7 +2,16 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.2.0 - not yet released
+## 1.2.0 - 2026-12-07 - The [Full house](https://en.wikipedia.org/wiki/Full_house) release
+
+_A full house: with the NSS and NZSS symbol sets, Mapiah now draws all of Therion's symbol sets._
+
+* Highlights:
+  * The canvas and the project tree follow each other's selection. Selecting on the canvas expands the tree just enough to show the selected rows and scrolls to them. Clicking a row in the tree moves the canvas to show that element or scrap, panning only as far as needed and zooming out only when it doesn't fit.
+  * Mapiah now draws all of Therion's symbol sets. The new _Therion NSS_ and _Therion NZSS_ visualization methods draw those sets' own symbols, and NSS's `aragonite`, `breakdown-choke`, `flowstone-choke`, `gypsum`, `gypsum-flower`, `raft` and `raft-cone` points, Therion's default for them, replace Mapiah's placeholders under every Therion method. The settings help pages describe every Therion visualization method.
+  * Therion UIS, SKBB and AUT symbols were compared with Therion's own MetaPost rendering and now match it: the spacing of marks along lines, the shape of curved symbols, dash sizes, and the steps, sizes and density of area patterns.
+  * Selected elements are drawn in green again under the Therion visualization methods, instead of in the symbols' own colors.
+  * Therion `wall:presumed` and `wall:underlying` lines are drawn with Therion's dashes, and the AUT `air-draught` point no longer covers its neighbors with a large black triangle.
 * New features:
   * The canvas and the project tree now follow each other's selection. Selecting on the canvas, or activating another tab, expands only the rows needed to show the selection in the tree (the file row and the selected elements' scrap) and scrolls the tree just enough to show the first selected row. Clicking a point, line, area or scrap row in the tree moves the canvas to show it: the view pans only as far as needed and zooms out only when the selection doesn't fit at the current zoom; it never zooms in. Leaving text mode moves the canvas the same way instead of centering it on the selection. Double-click keeps zooming to fit the selection. The help pages (EN/PT) describe it. Added `t4015` to `t4019`.
   * Therion's NZSS line symbols are now drawn under the "Therion NZSS" visualization method, which the settings now offer: `chimney` (`l_chimney_NZSS`, a row of dots on the line's right beside a thicker line), `wall:presumed` (`l_wall_presumed_NZSS`, thick dashes with a V on the line's right) and `ceiling-meander` and `ceiling-step`, which NZSS defines as the UIS symbols. NZSS is `thTrans.mp`'s default for none of them, so every other visualization method is unchanged, and under NZSS every other type is drawn with `thTrans.mp`'s default set. The settings help pages (EN/PT) list it with the other symbol sets. Added `t3786_therion_nzss_phase4e_test.dart`, with a golden image of the two new lines that matches MetaPost's own rendering.
