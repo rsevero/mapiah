@@ -512,6 +512,16 @@ const String mpSettingsTextEditorSection = 'TextEditor';
 const String mpSettingsInternalSection = 'Internal';
 const String mpSettingsStringListSeparator = ', ';
 
+/// Default, minimum and maximum of the `Main_RecentProjectsCount` setting:
+/// how many projects the recent projects list keeps.
+const int mpRecentProjectsDefaultCount = 5;
+const int mpRecentProjectsMinCount = 1;
+const int mpRecentProjectsMaxCount = 20;
+
+/// The folder shown for a recent project inside the home folder starts with
+/// this, on Linux and macOS.
+const String mpRecentProjectsHomeFolderAbbreviation = '~';
+
 const double mpTherionRunDialogWidth = 900;
 const double mpTherionRunDialogHeight = 600;
 const double mpTherionRunDialogSpacing = 12;

@@ -11,7 +11,7 @@
 [X] - "Add line segments" (/ keyboard shortcut) has no button when editing line segments.
 [X] - Create "unsaved-changes guard".
 [X] - Create a "create THIDs for all elements" command.
-[ ] - Create a "Open recent projects" entry.
+[X] - Create a "Open recent projects" entry.
 [ ] - Create auto save for backup reasons.
 [X] - Fix: when clicking on an file element of a th2 file not yet drawn, the file is not drawn.
 [X] - Fix: button "New project" not working.

@@ -1987,6 +1987,12 @@ abstract class AppLocalizations {
   /// **'Therion UIS'**
   String get mpSettingsEnumVisualizationMethodTherionUIS;
 
+  /// Validation message for an integer setting outside its allowed range. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from {min} to {max}'**
+  String mpSettingsIntegerOutOfRange(int min, int max);
+
   /// Validation message for invalid integer values in settings. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -2040,6 +2046,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get mpSettingsSettingMainLocaleID;
+
+  /// Label for the setting of how many projects the recent projects list keeps. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recent projects'**
+  String get mpSettingsSettingMainRecentProjectsCount;
 
   /// Label for Therion executable path setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -2935,6 +2947,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open project'**
   String get projectTreeOpenProjectButton;
+
+  /// Shown instead of the folder of a recent project whose file doesn't exist. Used on: THProjectTreeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get projectTreeRecentProjectNotFound;
+
+  /// Caption of the recent projects list in the empty project tree. Used on: THProjectTreeWidget._buildEmptyState
+  ///
+  /// In en, this message translates to:
+  /// **'Recent projects'**
+  String get projectTreeRecentProjectsCaption;
+
+  /// Menu item that empties the recent projects list. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Clear list'**
+  String get projectTreeRecentProjectsClear;
+
+  /// Tooltip of the project tree header button that opens the recent projects menu. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Open recent project'**
+  String get projectTreeRecentProjectsTooltip;
 
   /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///

@@ -11,6 +11,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Buttons](#buttons)
 - [Main section](#main-section)
   - [Language](#language)
+  - [Recent projects](#recent-projects)
 - [Text editor section](#text-editor-section)
   - [Font](#font)
   - [Font size](#font-size)
@@ -54,6 +55,9 @@ Each setting has a reset button (↺) on its right side. Clicking it reverts tha
 
 ### Language
 Selects the language used throughout the app interface. The default option follows the system locale. Changing this setting takes effect after applying and reopening any currently open pages.
+
+### Recent projects
+How many projects the recent projects list keeps, from 1 to 20; the default is 5. Lowering it drops the oldest projects from the list when the settings are applied; raising it again doesn't bring them back. See **Recent projects** in the Mapiah home help.
 
 ## Text editor section
 

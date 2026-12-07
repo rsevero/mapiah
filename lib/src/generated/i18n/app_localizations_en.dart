@@ -1039,6 +1039,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsEnumVisualizationMethodTherionUIS => 'Therion UIS';
 
   @override
+  String mpSettingsIntegerOutOfRange(int min, int max) {
+    return 'Enter a whole number from $min to $max';
+  }
+
+  @override
   String get mpSettingsInvalidInteger => 'Invalid integer';
 
   @override
@@ -1064,6 +1069,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSettingsSettingMainLocaleID => 'Language';
+
+  @override
+  String get mpSettingsSettingMainRecentProjectsCount => 'Recent projects';
 
   @override
   String get mpSettingsSettingMainTherionExecutablePath =>
@@ -1693,6 +1701,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeOpenProjectButton => 'Open project';
+
+  @override
+  String get projectTreeRecentProjectNotFound => 'Not found';
+
+  @override
+  String get projectTreeRecentProjectsCaption => 'Recent projects';
+
+  @override
+  String get projectTreeRecentProjectsClear => 'Clear list';
+
+  @override
+  String get projectTreeRecentProjectsTooltip => 'Open recent project';
 
   @override
   String get projectTreeRunTherionButton => 'Run Therion';

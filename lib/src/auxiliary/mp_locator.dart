@@ -4,6 +4,7 @@ import 'package:mapiah/src/painters/helpers/th2_element_type_preview_cache.dart'
 import 'package:mapiah/src/painters/th2_element_type_icon_painter.dart';
 import 'package:mapiah/src/auxiliary/mp_log.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
+import 'package:mapiah/src/controllers/mp_recent_projects_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
 import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
@@ -30,6 +31,7 @@ class MPLocator {
   final MPUnsavedChangesGuard mpUnsavedChangesGuard = MPUnsavedChangesGuard();
 
   MPSettingsController? _mpSettingsController;
+  MPRecentProjectsController? _mpRecentProjectsController;
   THProjectTreeUIController? _thProjectTreeUIController;
   THProjectSearchController? _thProjectSearchController;
   TH2ElementTypePreviewCache<TH2ElementTypePreviewKey>?
@@ -37,6 +39,12 @@ class MPLocator {
 
   MPSettingsController get mpSettingsController =>
       _mpSettingsController ??= MPSettingsController();
+
+  /// The recently opened projects, read from the settings once they load.
+  MPRecentProjectsController get mpRecentProjectsController =>
+      _mpRecentProjectsController ??= MPRecentProjectsController(
+        settingsController: mpSettingsController,
+      );
 
   THProjectTreeUIController get thProjectTreeUIController =>
       _thProjectTreeUIController ??= THProjectTreeUIController();

@@ -1167,6 +1167,25 @@ class MPDialogAux {
     );
   }
 
+  /// Opens [path], a project of the recent projects list, as a `thconfig`
+  /// file, after asking about the open project's unsaved files. The file
+  /// pickers then start in its folder.
+  static Future<void> openRecentProject(
+    BuildContext context,
+    String path,
+  ) async {
+    if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
+      return;
+    }
+
+    mpLocator.mpGeneralController.lastAccessedDirectory = p.dirname(path);
+
+    await mpLocator.thProjectController.openProject(
+      path,
+      forceConfigShape: true,
+    );
+  }
+
   static Future<PlatformFile?> _pickProjectFilePath() async {
     if (_isFilePickerOpen[MPFilePickerType.project] == true) {
       return null;
@@ -1545,6 +1564,11 @@ typedef MPNewProjectDialogOpener = Future<String?> Function(
 );
 
 typedef MPNewProject = Future<void> Function(BuildContext context);
+
+typedef MPOpenRecentProject = Future<void> Function(
+  BuildContext context,
+  String path,
+);
 
 typedef MPPickProjectAndRunTherion = Future<void> Function(
   BuildContext context,

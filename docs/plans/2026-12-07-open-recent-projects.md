@@ -3,7 +3,7 @@
 # Open Recent Projects
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 3](#3-decisions) confirmed on 2026-12-07; decision 1 (how many, the order, no repeats) was changed by the user. Checked against `main` at `97068888`. Closes the `TODO.md` item _Create a "Open recent projects" entry_.
+**Status:** Implemented on 2026-12-07 (tests `t4038` to `t4041`). Differences from the steps below: the settings page had no range check for numeric settings, so a new `MPSettingID.intRanges` map gives the range and the page shows _Enter a whole number from 1 to 20_; the empty state's list and the header menu are in `th_project_tree_recent_projects_widget.dart`, and both take an `openRecentProject` callback that tests replace. Formerly: proposed. All decisions in [section 3](#3-decisions) confirmed on 2026-12-07; decision 1 (how many, the order, no repeats) was changed by the user. Checked against `main` at `97068888`. Closes the `TODO.md` item _Create a "Open recent projects" entry_.
 
 ## 1. Goal
 

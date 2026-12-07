@@ -103,6 +103,13 @@ abstract class MPSettingsControllerBase with Store {
         .clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
   }
 
+  /// How many projects the recent projects list keeps, clamped to
+  /// [mpRecentProjectsMinCount]..[mpRecentProjectsMaxCount].
+  int get recentProjectsCount {
+    return getIntWithDefault(MPSettingID.Main_RecentProjectsCount)
+        .clamp(mpRecentProjectsMinCount, mpRecentProjectsMaxCount);
+  }
+
   /// The font family of the file text in the text editors: the stored
   /// family name, trimmed, or the bundled [mpMonospaceFontFamily] when none
   /// was chosen.
@@ -134,7 +141,9 @@ abstract class MPSettingsControllerBase with Store {
 
   /// The default default value for ints is mpDefaultDefaultIntSetting. Only
   /// settings that differ from that should be included here.
-  static const Map<MPSettingID, int> _intDefaultSettings = {};
+  static const Map<MPSettingID, int> _intDefaultSettings = {
+    MPSettingID.Main_RecentProjectsCount: mpRecentProjectsDefaultCount,
+  };
 
   /// The default default value for strings is mpDefaultDefaultStringSetting.
   /// Only settings that differ from that should be included here.

@@ -11,6 +11,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Botões](#botões)
 - [Seção Principal](#seção-principal)
   - [Idioma](#idioma)
+  - [Projetos recentes](#projetos-recentes)
 - [Seção Editor de texto](#seção-editor-de-texto)
   - [Fonte](#fonte)
   - [Tamanho da fonte](#tamanho-da-fonte)
@@ -54,6 +55,9 @@ Cada configuração possui um botão de redefinição (↺) à sua direita. Clic
 
 ### Idioma
 Seleciona o idioma usado em toda a interface do aplicativo. A opção padrão segue o idioma do sistema. A alteração desta configuração tem efeito após aplicar e reabrir as páginas atualmente abertas.
+
+### Projetos recentes
+Quantos projetos a lista de projetos recentes guarda, de 1 a 20; o padrão é 5. Diminuir o valor tira da lista os projetos mais antigos quando as configurações são aplicadas; aumentá-lo de novo não os traz de volta. Veja **Projetos recentes** na ajuda da página inicial do Mapiah.
 
 ## Seção Editor de texto
 

@@ -22,6 +22,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
+import 'package:mapiah/src/widgets/th_project_tree_recent_projects_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
@@ -32,10 +33,15 @@ class THProjectTreeWidget extends StatefulWidget {
 
   final MPNewProject? newProject;
 
+  /// Opens a project of the recent projects list;
+  /// [MPDialogAux.openRecentProject] by default.
+  final MPOpenRecentProject? openRecentProject;
+
   const THProjectTreeWidget({
     super.key,
     this.pickProjectAndRunTherion,
     this.newProject,
+    this.openRecentProject,
   });
 
   @override
@@ -133,7 +139,20 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
             ),
             if (_hasRowsToFilter(root)) const _THProjectTreeSearchField(),
             if (root == null && visibleRows.isEmpty)
-              Expanded(child: _buildEmptyState(context, appLocalizations))
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: _buildEmptyState(context, appLocalizations),
+                      ),
+                    );
+                  },
+                ),
+              )
             else ...<Widget>[
               if (isParsing) const LinearProgressIndicator(),
               if (allDiagnostics.isNotEmpty)
@@ -441,6 +460,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
             ),
           ),
           const SizedBox(width: 4),
+          THProjectTreeRecentProjectsButton(
+            openRecentProject: widget.openRecentProject,
+          ),
           IconButton(
             key: const ValueKey('THProjectTreeSearchButton'),
             icon: const Icon(Icons.search),
@@ -511,6 +533,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
 
                 openProjectAndRunTherion(context);
               },
+            ),
+            THProjectTreeRecentProjectsList(
+              openRecentProject: widget.openRecentProject,
             ),
           ],
         ),

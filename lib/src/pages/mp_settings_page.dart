@@ -547,9 +547,23 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       case MPSettingType.enumeration:
         return null;
       case MPSettingType.int:
-        return int.tryParse(raw) == null
-            ? appLocalizations.mpSettingsInvalidInteger
-            : null;
+        final int? intValue = int.tryParse(raw);
+
+        if (intValue == null) {
+          return appLocalizations.mpSettingsInvalidInteger;
+        }
+
+        final ({int min, int max})? range = MPSettingID.intRanges[type];
+
+        if ((range != null) &&
+            ((intValue < range.min) || (intValue > range.max))) {
+          return appLocalizations.mpSettingsIntegerOutOfRange(
+            range.min,
+            range.max,
+          );
+        }
+
+        return null;
       case MPSettingType.bool:
       case MPSettingType.string:
       case MPSettingType.stringList:
@@ -807,6 +821,7 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     final bool isApplied = newErrors.isEmpty;
 
     if (isApplied) {
+      mpLocator.mpRecentProjectsController.trimToCount();
       mpLocator.mpGeneralController.triggerAllOpenTH2FilesRedraw();
     }
 
@@ -887,6 +902,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     switch (type) {
       case MPSettingID.Main_LocaleID:
         return appLocalizations.mpSettingsSettingMainLocaleID;
+      case MPSettingID.Main_RecentProjectsCount:
+        return appLocalizations.mpSettingsSettingMainRecentProjectsCount;
       case MPSettingID.Main_TelemetryConsent:
         return appLocalizations.telemetrySettingsToggleLabel;
       case MPSettingID.ProjectTree_SidebarCollapsed:

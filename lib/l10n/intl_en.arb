@@ -1579,6 +1579,19 @@
   "mpSettingsEnumVisualizationMethodTherionSKBB": "Therion SKBB",
   "mpSettingsEnumVisualizationMethodTherionSM": "Therion SM",
   "mpSettingsEnumVisualizationMethodTherionUIS": "Therion UIS",
+  "mpSettingsIntegerOutOfRange": "Enter a whole number from {min} to {max}",
+  "@mpSettingsIntegerOutOfRange": {
+    "description": "Validation message for an integer setting outside its allowed range. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "mpSettingsInvalidInteger": "Invalid integer",
   "@mpSettingsInvalidInteger": {
     "description": "Validation message for invalid integer values in settings. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1622,6 +1635,11 @@
   "mpSettingsSettingMainLocaleID": "Language",
   "@mpSettingsSettingMainLocaleID": {
     "description": "Label for locale setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingMainRecentProjectsCount": "Recent projects",
+  "@mpSettingsSettingMainRecentProjectsCount": {
+    "description": "Label for the setting of how many projects the recent projects list keeps. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSettingMainTherionExecutablePath": "Therion executable path",
@@ -2479,6 +2497,26 @@
   "projectTreeOpenProjectButton": "Open project",
   "@projectTreeOpenProjectButton": {
     "description": "Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
+    "type": "text"
+  },
+  "projectTreeRecentProjectNotFound": "Not found",
+  "@projectTreeRecentProjectNotFound": {
+    "description": "Shown instead of the folder of a recent project whose file doesn't exist. Used on: THProjectTreeWidget",
+    "type": "text"
+  },
+  "projectTreeRecentProjectsCaption": "Recent projects",
+  "@projectTreeRecentProjectsCaption": {
+    "description": "Caption of the recent projects list in the empty project tree. Used on: THProjectTreeWidget._buildEmptyState",
+    "type": "text"
+  },
+  "projectTreeRecentProjectsClear": "Clear list",
+  "@projectTreeRecentProjectsClear": {
+    "description": "Menu item that empties the recent projects list. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
+  "projectTreeRecentProjectsTooltip": "Open recent project",
+  "@projectTreeRecentProjectsTooltip": {
+    "description": "Tooltip of the project tree header button that opens the recent projects menu. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
   },
   "projectTreeRunTherionButton": "Run Therion",

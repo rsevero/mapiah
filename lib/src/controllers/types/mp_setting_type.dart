@@ -14,6 +14,7 @@ enum MPSettingID {
   Internal_LastNewVersionReportMS,
   Internal_LastUpdateCheckMS,
   Internal_LastUpdateCheckFailureReportMS,
+  Internal_RecentProjects,
   Internal_TelemetryCurrentDate,
   Internal_TelemetryCurrentDayTH2Files,
   Internal_TelemetryCurrentDayTH2OpenCount,
@@ -24,6 +25,7 @@ enum MPSettingID {
   Internal_TelemetryPendingRecords,
   Internal_WindowPlacement,
   Main_LocaleID,
+  Main_RecentProjectsCount,
   Main_TelemetryConsent,
   ProjectTree_SidebarCollapsed,
   ProjectTree_SidebarWidth,
@@ -60,6 +62,7 @@ enum MPSettingID {
     MPSettingID.Internal_LastNewVersionReportMS: MPSettingType.int,
     MPSettingID.Internal_LastUpdateCheckMS: MPSettingType.int,
     MPSettingID.Internal_LastUpdateCheckFailureReportMS: MPSettingType.int,
+    MPSettingID.Internal_RecentProjects: MPSettingType.stringList,
     MPSettingID.Internal_TelemetryCurrentDate: MPSettingType.string,
     MPSettingID.Internal_TelemetryCurrentDayTH2Files: MPSettingType.stringList,
     MPSettingID.Internal_TelemetryCurrentDayTH2OpenCount: MPSettingType.int,
@@ -71,6 +74,7 @@ enum MPSettingID {
     MPSettingID.Internal_TelemetryPendingRecords: MPSettingType.stringList,
     MPSettingID.Internal_WindowPlacement: MPSettingType.string,
     MPSettingID.Main_LocaleID: MPSettingType.string,
+    MPSettingID.Main_RecentProjectsCount: MPSettingType.int,
     MPSettingID.Main_TelemetryConsent: MPSettingType.bool,
     MPSettingID.ProjectTree_SidebarCollapsed: MPSettingType.bool,
     MPSettingID.ProjectTree_SidebarWidth: MPSettingType.double,
@@ -105,6 +109,16 @@ enum MPSettingID {
   static const Map<MPSettingID, String> filePickerExecNames =
       <MPSettingID, String>{
         MPSettingID.Therion_ExecutablePath: mpTherionExecutableName,
+      };
+
+  /// The allowed range of int settings that have one: the settings page
+  /// rejects a value outside it.
+  static const Map<MPSettingID, ({int min, int max})> intRanges =
+      <MPSettingID, ({int min, int max})>{
+        MPSettingID.Main_RecentProjectsCount: (
+          min: mpRecentProjectsMinCount,
+          max: mpRecentProjectsMaxCount,
+        ),
       };
 
   static final Map<MPSettingID, MPSettingEnumDefinition>

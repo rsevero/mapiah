@@ -18,6 +18,7 @@ import 'package:mapiah/src/controllers/th_text_project_content_snapshot.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
@@ -203,6 +204,11 @@ abstract class THProjectControllerBase with Store {
 
       _applyFreshLoadResult(result);
       _syncSelectionToActiveTab();
+
+      // A missing root file didn't open a project: don't remember it.
+      if (result.rootNode is! THMissingFileNode) {
+        mpLocator.mpRecentProjectsController.recordOpened(canonicalRootPath);
+      }
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
         '[THProjectController] openProject failed for $canonicalRootPath',
