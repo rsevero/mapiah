@@ -2,7 +2,18 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.3.0 - not yet released
+## 1.3.0 - 2026-12-07 - The [Safety net](https://en.wikipedia.org/wiki/Safety_net) release
+
+_A safety net: Mapiah no longer drops unsaved changes without asking first._
+
+* Highlights:
+  * Mapiah no longer drops unsaved changes without asking. Closing a tab, reloading a file, opening or closing a project and quitting Mapiah now ask first: _Save_, _Don't save_ or _Cancel_. When several files have unsaved changes, Mapiah asks about each one in turn and shows its tab, and offers _Save all_.
+  * The _New project_ button now creates a Therion project: a folder with its `.thconfig`, `.th` and `.th2` files, ready to edit.
+  * Mapiah remembers the projects you opened last. The new _Open recent project_ button reopens them, and the new _Recent projects_ setting says how many to keep.
+  * Trackpad gestures on the canvas: drag with two fingers to pan, and pinch to zoom around the middle of the drawing area or around the selection.
+  * New commands in the project tree give a Therion id to every point, line and area that has none, for a whole file, for the selected scraps or for the selected elements.
+  * The new _Font_ setting chooses the font of the file text in the text editors.
+  * On macOS and Windows the app is now called _Mapiah_ instead of _mapiah_. Settings are kept.
 * New features:
   * The font of the file text in the text editors can be chosen with the new _Font_ setting, in the Text editor section of Settings. The field is a dropdown that lists the installed monospaced fonts Mapiah can find (`fc-list` on Linux, and common fonts such as Consolas, Menlo, DejaVu Sans Mono or JetBrains Mono when installed) and also accepts typing: typing filters the list, and any installed font's name can be entered; a line below it shows sample text in the chosen font. A font that isn't found, or isn't monospaced, gets a warning but can still be chosen; a font that isn't found is drawn as Noto Sans Mono. Line numbers and the rest of Mapiah keep the built-in Noto Sans Mono, which stays the default. The help pages (EN/PT) describe it. Added `t4022` to `t4024`; `t3999` also checks the caret with a chosen font.
   * New commands give a Therion id to every point, line and area that has none, as one undoable step, from the project tree's context menus: _Create IDs for all elements_ on a `.th2` file row, _Create IDs for elements_ on scrap rows (the selected scraps) and _Create IDs_ on point, line and area rows (the selected elements). Ids are `<scrap id>-point<n>`, `<scrap id>-line<n>` or `<scrap id>-area<n>`, numbered in file order; the scrap prefix keeps them unique across the files of a survey. Existing ids are kept, and a message says how many ids were created. The help pages (EN/PT) describe it. Added `t4025` to `t4027`.
