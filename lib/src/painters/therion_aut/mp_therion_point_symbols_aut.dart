@@ -182,7 +182,8 @@ abstract final class MPTherionPointSymbolsAUT {
   ) {
     final Path path = Path()
       ..moveTo(-0.3, -0.1)
-      ..quadraticBezierTo(0, 0.3, 0.3, -0.1);
+      ..cubicTo(-0.24954, 0.0211, -0.13121, 0.1, 0, 0.1)
+      ..cubicTo(0.13121, 0.1, 0.24954, 0.0211, 0.3, -0.1);
 
     _drawSimplePath(canvas, position, u, path, paint.border!);
   }
@@ -197,7 +198,8 @@ abstract final class MPTherionPointSymbolsAUT {
   ) {
     final Path path = Path()
       ..moveTo(-0.3, 0.1)
-      ..quadraticBezierTo(0, -0.3, 0.3, 0.1);
+      ..cubicTo(-0.24954, -0.0211, -0.13121, -0.1, 0, -0.1)
+      ..cubicTo(0.13121, -0.1, 0.24954, -0.0211, 0.3, 0.1);
 
     _drawSimplePath(canvas, position, u, path, paint.border!);
   }

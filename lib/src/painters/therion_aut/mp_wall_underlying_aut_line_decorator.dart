@@ -45,7 +45,7 @@ class MPWallUnderlyingAUTLineDecorator extends MPLineDecorator {
     }
 
     final Path middle = metric.extractPath(inset, length - inset);
-    final double dashLength = 0.15 * u;
+    final double dashLength = mpTherionEvenlyDashUnits * u;
     final MPDashedPathProperties dashedPathProperties = MPDashedPathProperties(
       dashLengths: <double>[dashLength, -dashLength],
     );
@@ -62,7 +62,8 @@ class MPWallUnderlyingAUTLineDecorator extends MPLineDecorator {
       dashedPathProperties.path,
       Paint.from(color)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = mpTherionPenA * u,
+        ..strokeWidth = mpTherionPenA * u
+        ..strokeCap = StrokeCap.round,
     );
   }
 }

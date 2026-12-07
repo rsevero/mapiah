@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-
-import 'dart:math' as math;
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
 import 'package:mapiah/src/painters/helpers/mp_seeded_random.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
+import 'package:mapiah/src/painters/helpers/mp_adjust_step_aux.dart';
 
 /// Ports `l_wall_blocks_SKBB`: every `1.5u`, a "bracket" made of an
 /// outward `0.4u` leg, the wall path's own middle 80% of that step, and
@@ -48,7 +48,7 @@ class MPWallBlocksSKBBLineDecorator extends MPLineDecorator {
     }
 
     final double step = 1.5 * u;
-    final int segments = math.max(1, (length / step).round());
+    final int segments = MPAdjustStepAux.count(length, step);
     final double adjustedStep = length / segments;
     final MPSeededRandom random = MPSeededRandom(mpID: mpID, salt: 1);
     final Paint strokePaint = Paint.from(color)
@@ -58,14 +58,8 @@ class MPWallBlocksSKBBLineDecorator extends MPLineDecorator {
 
     for (int index = 0; index < segments; index++) {
       final double segmentStart = adjustedStep * index;
-      final double d1 = (segmentStart + (adjustedStep * 0.1)).clamp(
-        0,
-        length,
-      );
-      final double d2 = (segmentStart + (adjustedStep * 0.9)).clamp(
-        0,
-        length,
-      );
+      final double d1 = (segmentStart + (adjustedStep * 0.1)).clamp(0, length);
+      final double d2 = (segmentStart + (adjustedStep * 0.9)).clamp(0, length);
 
       if (d2 <= d1) {
         continue;

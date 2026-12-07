@@ -10,6 +10,7 @@ import 'package:mapiah/src/painters/helpers/mp_directional_curve_aux.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
+import 'package:mapiah/src/painters/helpers/mp_adjust_step_aux.dart';
 
 /// Ports `l_wall_moonmilk_AUT`: a `.4u`-wide bump every `.8u` along the
 /// path (each a single directional curve leaving/arriving at 90 degrees
@@ -53,12 +54,6 @@ class MPWallMoonmilkAUTLineDecorator extends MPLineDecorator {
     );
   }
 
-  /// MetaPost's `A{dir d1}..{dir d2}B` with `d1`/`d2` perpendicular to the
-  /// chord traces a near-semicircle; a cubic reproduces that with control
-  /// handles ~0.55 of the chord length rather than the `1/3` default used
-  /// for gentle curls.
-  static const double _semicircleHandleFactor = 0.5523;
-
   /// Shared with [MPWallFlowstoneAUTLineDecorator].
   static List<Path> buildBumps({
     required Path path,
@@ -79,10 +74,9 @@ class MPWallMoonmilkAUTLineDecorator extends MPLineDecorator {
       return const <Path>[];
     }
 
-    const double symSizeFactor = 0.8;
-    const double circleWidthFactor = 0.4;
-    final double symSize = symSizeFactor * u;
-    final double circleWidth = circleWidthFactor * u;
+    // `symsize := adjust_step(laenge, 0.8u)`, `circle_width := symsize/2`.
+    final double symSize = length / MPAdjustStepAux.count(length, 0.8 * u);
+    final double circleWidth = symSize / 2;
     final List<Path> bumps = <Path>[];
 
     for (
@@ -104,14 +98,8 @@ class MPWallMoonmilkAUTLineDecorator extends MPLineDecorator {
         continue;
       }
 
-      final double angle1 = math.atan2(
-        tangent1.vector.dy,
-        tangent1.vector.dx,
-      );
-      final double angle2 = math.atan2(
-        tangent2.vector.dy,
-        tangent2.vector.dx,
-      );
+      final double angle1 = math.atan2(tangent1.vector.dy, tangent1.vector.dx);
+      final double angle2 = math.atan2(tangent2.vector.dy, tangent2.vector.dx);
 
       bumps.add(
         MPDirectionalCurveAux.buildCurvePath(
@@ -119,7 +107,6 @@ class MPWallMoonmilkAUTLineDecorator extends MPLineDecorator {
           end: tangent2.position,
           startDirectionDegrees: (angle1 * 180 / math.pi) + (bulgeSign * 90),
           endDirectionDegrees: (angle2 * 180 / math.pi) - (bulgeSign * 90),
-          handleLengthFactor: _semicircleHandleFactor,
         ),
       );
     }

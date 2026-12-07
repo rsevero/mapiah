@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/painters/helpers/mp_adjust_step_aux.dart';
 
 /// A point of a line with its unit direction, both in the line's own
 /// coordinates (Y up, like MetaPost's).
@@ -83,15 +83,11 @@ class MPSBELineWalker {
   /// How many elements Therion's `adjust_step(len, s)` divides a line of
   /// [length] into: `floor(len / s)` when `s <= len / 2`, otherwise 2.
   static int adjustStepCount(double length, double step) {
-    if ((length <= 0) || (step <= 0)) {
-      return 0;
-    }
-
-    if (step <= length / 2) {
-      return math.min((length / step).floor(), mpTherionSBEMaximumLineElements);
-    }
-
-    return 2;
+    return MPAdjustStepAux.count(
+      length,
+      step,
+      maximum: mpTherionSBEMaximumLineElements,
+    );
   }
 
   /// Whether this contour, closed by a straight segment from its end back to

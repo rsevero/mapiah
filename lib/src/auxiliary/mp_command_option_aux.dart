@@ -388,17 +388,18 @@ class MPCommandOptionAux {
   static bool isSmooth(THElement element) {
     return (element is THHasOptionsMixin) &&
         element.hasOption(THCommandOptionType.smooth) &&
-        (element.getOption(THCommandOptionType.smooth) as THSmoothCommandOption)
-                .choice ==
+        (element.getOption(
+              THCommandOptionType.smooth,
+            ) as THSmoothCommandOption).choice ==
             THOptionChoicesOnOffAutoType.on;
   }
 
   static bool isReversed(THElement element) {
     return (element is THHasOptionsMixin) &&
         element.hasOption(THCommandOptionType.reverse) &&
-        (element.getOption(THCommandOptionType.reverse)
-                    as THReverseCommandOption)
-                .choice ==
+        (element.getOption(
+              THCommandOptionType.reverse,
+            ) as THReverseCommandOption).choice ==
             THOptionChoicesOnOffType.on;
   }
 
@@ -409,9 +410,9 @@ class MPCommandOptionAux {
   static bool isSlopeBorderOn(THElement element) {
     return (element is THHasOptionsMixin) &&
         element.hasOption(THCommandOptionType.border) &&
-        (element.getOption(THCommandOptionType.border)
-                    as THBorderCommandOption)
-                .choice ==
+        (element.getOption(
+              THCommandOptionType.border,
+            ) as THBorderCommandOption).choice ==
             THOptionChoicesOnOffType.on;
   }
 
@@ -421,9 +422,9 @@ class MPCommandOptionAux {
   static THOptionChoicesArrowPositionType getArrowHead(THElement element) {
     if ((element is THHasOptionsMixin) &&
         element.hasOption(THCommandOptionType.head)) {
-      return (element.getOption(THCommandOptionType.head)
-              as THHeadCommandOption)
-          .choice;
+      return (element.getOption(
+        THCommandOptionType.head,
+      ) as THHeadCommandOption).choice;
     }
 
     return THOptionChoicesArrowPositionType.end;
@@ -432,46 +433,45 @@ class MPCommandOptionAux {
   static bool isTHVisible(THElement element) {
     return (element is THHasOptionsMixin) &&
         (!element.hasOption(THCommandOptionType.visibility) ||
-            (element.getOption(THCommandOptionType.visibility)
-                        as THVisibilityCommandOption)
-                    .choice !=
+            (element.getOption(
+                  THCommandOptionType.visibility,
+                ) as THVisibilityCommandOption).choice !=
                 THOptionChoicesOnOffType.off);
   }
 
   static double? getLSize(THElement element) {
     return ((element is THHasOptionsMixin) &&
             element.hasOption(THCommandOptionType.lSize))
-        ? (element.getOption(THCommandOptionType.lSize) as THLSizeCommandOption)
-              .number
-              .value
+        ? (element.getOption(
+            THCommandOptionType.lSize,
+          ) as THLSizeCommandOption).number.value
         : null;
   }
 
   static String? getName(THElement element) {
     return (element is THHasOptionsMixin) &&
             element.hasOption(THCommandOptionType.station)
-        ? (element.getOption(THCommandOptionType.station)
-                  as THStationNameCommandOption)
-              .name
+        ? (element.getOption(
+            THCommandOptionType.station,
+          ) as THStationNameCommandOption).name
         : null;
   }
 
   static THOptionChoicesAlignType? getAlign(THElement element) {
     return ((element is THHasOptionsMixin) &&
             element.hasOption(THCommandOptionType.align))
-        ? (element.getOption(THCommandOptionType.align)
-                  as THAlignCommandOption)
-              .choice
+        ? (element.getOption(
+            THCommandOptionType.align,
+          ) as THAlignCommandOption).choice
         : null;
   }
 
   static double? getOrientation(THElement element) {
     return ((element is THHasOptionsMixin) &&
             element.hasOption(THCommandOptionType.orientation))
-        ? (element.getOption(THCommandOptionType.orientation)
-                  as THOrientationCommandOption)
-              .azimuth
-              .value
+        ? (element.getOption(
+            THCommandOptionType.orientation,
+          ) as THOrientationCommandOption).azimuth.value
         : null;
   }
 
@@ -490,25 +490,37 @@ class MPCommandOptionAux {
   static String? getSubtype(THElement element) {
     return (element is THHasOptionsMixin) &&
             element.hasOption(THCommandOptionType.subtype)
-        ? (element.getOption(THCommandOptionType.subtype)
-                  as THSubtypeCommandOption)
-              .subtype
+        ? (element.getOption(
+            THCommandOptionType.subtype,
+          ) as THSubtypeCommandOption).subtype
+        : null;
+  }
+
+  /// The `-height` option of a `pit` or `wall:pit` line, `null` when it has
+  /// none.
+  static double? getLineHeight(THElement element) {
+    return (element is THHasOptionsMixin) &&
+            element.hasOption(THCommandOptionType.lineHeight)
+        ? (element.getOption(
+            THCommandOptionType.lineHeight,
+          ) as THLineHeightCommandOption).height.value
         : null;
   }
 
   static String? getScrap(THElement element) {
     return (element is THHasOptionsMixin) &&
             element.hasOption(THCommandOptionType.scrap)
-        ? (element.getOption(THCommandOptionType.scrap) as THScrapCommandOption)
-              .reference
+        ? (element.getOption(
+            THCommandOptionType.scrap,
+          ) as THScrapCommandOption).reference
         : null;
   }
 
   static THProjectionModeType getScrapProjectionMode(THScrap scrap) {
     return scrap.hasOption(THCommandOptionType.projection)
-        ? (scrap.getOption(THCommandOptionType.projection)
-                  as THProjectionCommandOption)
-              .mode
+        ? (scrap.getOption(
+            THCommandOptionType.projection,
+          ) as THProjectionCommandOption).mode
         : THProjectionModeType.plan;
   }
 

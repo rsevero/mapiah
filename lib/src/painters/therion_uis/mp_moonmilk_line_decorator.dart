@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_directional_curve_aux.dart';
@@ -33,7 +33,6 @@ class MPMoonmilkLineDecorator extends MPLineDecorator {
       sourcePath: path,
       step: mpTherionUISMoonmilkLineStepUnits * u,
       angleOffsetDegrees: mpTherionUISMoonmilkLineAngleOffsetDegrees,
-      handleLengthFactor: mpTherionUISMoonmilkLineHandleLengthFactor,
       isReversed: isReversed,
     );
 

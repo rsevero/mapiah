@@ -529,17 +529,49 @@ void main() {
 
     test('moonmilk curls use the Therion control amplitude', () {
       const double symbolUnit = 100;
+      // Ten whole steps: on a line a single step long, `adjust_step` would
+      // take two half steps, and the curls would be half as tall.
       final Path sourcePath = Path()
         ..moveTo(0, 0)
-        ..lineTo(mpTherionUISMoonmilkLineStepUnits * symbolUnit, 0);
+        ..lineTo(10 * mpTherionUISMoonmilkLineStepUnits * symbolUnit, 0);
       final Path curls = MPDirectionalCurveAux.buildCurlPath(
         sourcePath: sourcePath,
         step: mpTherionUISMoonmilkLineStepUnits * symbolUnit,
         angleOffsetDegrees: mpTherionUISMoonmilkLineAngleOffsetDegrees,
-        handleLengthFactor: mpTherionUISMoonmilkLineHandleLengthFactor,
       );
 
       expect(curls.getBounds().height, closeTo(16.78, 0.02));
+    });
+
+    test('directional curves use the control points MetaPost computes', () {
+      // MetaPost's `(0,0){dir 50}..{dir -70}(100,0)` has its control points
+      // at (31.80934, 37.90828) and (86.44893, 37.23083); getBounds()
+      // includes control points, so its top is the first one's y and its
+      // right the second one's x.
+      final Path curve = MPDirectionalCurveAux.buildCurvePath(
+        start: Offset.zero,
+        end: const Offset(100, 0),
+        startDirectionDegrees: 50,
+        endDirectionDegrees: -70,
+      );
+      final Rect bounds = curve.getBounds();
+
+      expect(bounds.bottom, closeTo(37.90828, 0.001));
+      expect(bounds.right, closeTo(100, 0.001));
+
+      // `(0,0){dir 120}..{dir 100}(100,-30)`: (-104.48808, 180.97916) and
+      // (123.48164, -163.17265).
+      final Rect wide = MPDirectionalCurveAux.buildCurvePath(
+        start: Offset.zero,
+        end: const Offset(100, -30),
+        startDirectionDegrees: 120,
+        endDirectionDegrees: 100,
+      ).getBounds();
+
+      expect(wide.left, closeTo(-104.48808, 0.001));
+      expect(wide.bottom, closeTo(180.97916, 0.001));
+      expect(wide.right, closeTo(123.48164, 0.001));
+      expect(wide.top, closeTo(-163.17265, 0.001));
     });
 
     testWidgets('renders the more visible moonmilk waves', (
@@ -621,8 +653,15 @@ void main() {
   });
 
   group('Therion UIS Phase 3 sand area pattern', () {
-    test('uses the increased sand dot density', () {
-      expect(mpTherionUISSandCellUnits, 0.7);
+    test('repeats after whole steps of a_sand_UIS\'s u grid', () {
+      final ui.Image tile = MPTherionAreaPatternTilesUIS.buildSandTile(
+        const Color(0xFF000000),
+      );
+
+      expect(
+        tile.width,
+        (mpTherionUISSandGridSize * mpTherionAreaPatternTileUnitPixels).round(),
+      );
     });
 
     testWidgets('renders the sand area pattern tile', (

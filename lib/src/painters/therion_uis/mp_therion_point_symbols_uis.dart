@@ -3,8 +3,10 @@
 
 import 'dart:math' as math;
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/constants/mp_paints.dart';
+import 'package:mapiah/src/painters/helpers/mp_dash_aux.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_transform.dart';
 import 'package:mapiah/src/painters/helpers/mp_thclean.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
@@ -63,8 +65,7 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionPointSymbol.pillarUIS: _drawPillarUIS,
     MPTherionPointSymbol.pillarsUIS: _drawPillarsUIS,
     MPTherionPointSymbol.pillarWithCurtainsUIS: _drawPillarWithCurtainsUIS,
-    MPTherionPointSymbol.pillarsWithCurtainsUIS:
-        _drawPillarsWithCurtainsUIS,
+    MPTherionPointSymbol.pillarsWithCurtainsUIS: _drawPillarsWithCurtainsUIS,
     MPTherionPointSymbol.popcornUIS: _drawPopcornUIS,
     MPTherionPointSymbol.sandUIS: _drawSandUIS,
     MPTherionPointSymbol.scallopUIS: _drawScallopUIS,
@@ -73,8 +74,7 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionPointSymbol.discStalactitesUIS: _drawDiscStalactitesUIS,
     MPTherionPointSymbol.stalactiteUIS: _drawStalactiteUIS,
     MPTherionPointSymbol.stalactitesUIS: _drawStalactitesUIS,
-    MPTherionPointSymbol.stalactiteStalagmiteUIS:
-        _drawStalactiteStalagmiteUIS,
+    MPTherionPointSymbol.stalactiteStalagmiteUIS: _drawStalactiteStalagmiteUIS,
     MPTherionPointSymbol.stalactitesStalagmitesUIS:
         _drawStalactitesStalagmitesUIS,
     MPTherionPointSymbol.discStalagmiteUIS: _drawDiscStalagmiteUIS,
@@ -122,8 +122,8 @@ abstract final class MPTherionPointSymbolsUIS {
       ..lineTo(0.15, -0.4)
       ..moveTo(0, -0.15)
       ..lineTo(0, 0)
-      ..cubicTo(-0.08, 0, -0.15, 0.11, -0.12, 0.11)
-      ..cubicTo(-0.08, 0.11, -0.04, 0.22, 0, 0.22)
+      ..cubicTo(-0.06453, 0, -0.12, 0.04735, -0.12, 0.11)
+      ..cubicTo(-0.12, 0.17265, -0.06453, 0.22, 0, 0.22)
       ..lineTo(0, 0.4);
 
     _drawUnitPath(
@@ -144,15 +144,33 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx - 0.105, dy - 0.28)
         ..lineTo(dx, dy - 0.105)
         ..lineTo(dx + 0.105, dy - 0.28)
         ..moveTo(dx, dy - 0.105)
         ..lineTo(dx, dy)
-        ..cubicTo(dx - 0.056, dy, dx - 0.105, dy + 0.077, dx - 0.084, dy + 0.077)
-        ..cubicTo(dx - 0.056, dy + 0.077, dx - 0.028, dy + 0.154, dx, dy + 0.154)
+        ..cubicTo(
+          dx - 0.04517,
+          dy,
+          dx - 0.084,
+          dy + 0.03314,
+          dx - 0.084,
+          dy + 0.077,
+        )
+        ..cubicTo(
+          dx - 0.084,
+          dy + 0.12085,
+          dx - 0.04517,
+          dy + 0.154,
+          dx,
+          dy + 0.154,
+        )
         ..lineTo(dx, dy + 0.28);
     }, staggered: true);
 
@@ -257,9 +275,9 @@ abstract final class MPTherionPointSymbolsUIS {
   ) {
     final Path path = Path()
       ..moveTo(-0.5, 0.2)
-      ..cubicTo(-0.5, 0.02, -0.28, 0.02, -0.18, 0.105)
-      ..cubicTo(-0.08, -0.08, 0.08, -0.08, 0.18, 0.105)
-      ..cubicTo(0.28, 0.02, 0.5, 0.02, 0.5, 0.2);
+      ..cubicTo(-0.5, 0.01877, -0.26616, -0.04425, -0.18, 0.105)
+      ..cubicTo(-0.14449, -0.09639, 0.14449, -0.09639, 0.18, 0.105)
+      ..cubicTo(0.26616, -0.04425, 0.5, 0.01877, 0.5, 0.2);
 
     _drawUnitPath(
       canvas: canvas,
@@ -279,15 +297,15 @@ abstract final class MPTherionPointSymbolsUIS {
   ) {
     final Path path = Path()
       ..moveTo(-0.5, 0.3)
-      ..cubicTo(-0.49, 0.18, -0.34, 0.18, -0.32, 0.3)
-      ..cubicTo(-0.3, 0.15, -0.3, -0.15, -0.28, -0.3)
-      ..cubicTo(-0.26, -0.18, -0.14, -0.18, -0.12, -0.3)
-      ..cubicTo(-0.1, -0.15, -0.1, 0.15, -0.08, 0.3)
-      ..cubicTo(-0.06, 0.18, 0.06, 0.18, 0.08, 0.3)
-      ..cubicTo(0.1, 0.15, 0.1, -0.15, 0.12, -0.3)
-      ..cubicTo(0.14, -0.18, 0.26, -0.18, 0.28, -0.3)
-      ..cubicTo(0.3, -0.15, 0.3, 0.15, 0.32, 0.3)
-      ..cubicTo(0.34, 0.18, 0.49, 0.18, 0.5, 0.3);
+      ..cubicTo(-0.49039, 0.40996, -0.32962, 0.40996, -0.32, 0.3)
+      ..cubicTo(-0.30254, 0.1003, -0.29747, -0.1003, -0.28, -0.3)
+      ..cubicTo(-0.27145, -0.39775, -0.12854, -0.39775, -0.12, -0.3)
+      ..cubicTo(-0.10252, -0.1003, -0.09747, 0.1003, -0.08, 0.3)
+      ..cubicTo(-0.07146, 0.39775, 0.07146, 0.39775, 0.08, 0.3)
+      ..cubicTo(0.09747, 0.1003, 0.10252, -0.1003, 0.12, -0.3)
+      ..cubicTo(0.12854, -0.39775, 0.27145, -0.39775, 0.28, -0.3)
+      ..cubicTo(0.29747, -0.1003, 0.30254, 0.1003, 0.32, 0.3)
+      ..cubicTo(0.32962, 0.40996, 0.49039, 0.40996, 0.5, 0.3);
 
     _drawUnitPath(
       canvas: canvas,
@@ -307,9 +325,9 @@ abstract final class MPTherionPointSymbolsUIS {
   ) {
     final Path path = Path()
       ..moveTo(0, 0.4)
-      ..cubicTo(-0.15, 0.18, -0.2, 0.02, -0.2, -0.1)
-      ..cubicTo(-0.2, -0.3, 0.2, -0.3, 0.2, -0.1)
-      ..cubicTo(0.2, 0.02, 0.15, 0.18, 0, 0.4);
+      ..cubicTo(-0.10391, 0.25159, -0.15318, 0.07469, -0.2, -0.1)
+      ..cubicTo(-0.2, -0.36667, 0.2, -0.36667, 0.2, -0.1)
+      ..cubicTo(0.15318, 0.07469, 0.10391, 0.25159, 0, 0.4);
 
     _drawUnitPath(
       canvas: canvas,
@@ -415,10 +433,12 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Path path = Path()
-      ..moveTo(-0.5, 0.5)
-      ..lineTo(-0.2828, 0.2828)
-      ..moveTo(-0.5, -0.5)
-      ..lineTo(-0.2828, -0.2828)
+      // `(-.5u,±.5u)--origin cutbefore p`: from the circle in to the
+      // centre.
+      ..moveTo(-0.2828, 0.2828)
+      ..lineTo(0, 0)
+      ..moveTo(-0.2828, -0.2828)
+      ..lineTo(0, 0)
       ..moveTo(0, 0)
       ..lineTo(0.4, 0)
       ..addOval(Rect.fromCircle(center: Offset.zero, radius: 0.4));
@@ -438,32 +458,23 @@ abstract final class MPTherionPointSymbolsUIS {
     double u,
     MPTherionSymbolPaint paint,
   ) {
-    // A bone silhouette: a shaft strip plus two pairs of round knuckles, all
-    // four knuckles the same size and sitting right on top of the shaft's
-    // two ends (so the shaft disappears under them), on one path relying on
-    // the default nonZero fill to merge the overlaps — closer to
-    // p_paleomaterial_UIS's own shape (each end of its node sequence bulges
-    // into two close humps, not one) than either a single smooth knob per
-    // end or Therion's raw node sequence hand-ported as one pinched Bezier
-    // chain.
+    // p_paleomaterial_UIS's bone, with the control points MetaPost
+    // computes for its Hobby curve.
     final Path path = Path()
-      ..moveTo(-0.2276, 0.2336)
-      ..lineTo(-0.3324, 0.1264)
-      ..lineTo(0.1276, -0.3236)
-      ..lineTo(0.2324, -0.2164)
-      ..close()
-      ..addOval(
-        Rect.fromCircle(center: const Offset(-0.2101, 0.2515), radius: 0.105),
-      )
-      ..addOval(
-        Rect.fromCircle(center: const Offset(-0.3499, 0.1085), radius: 0.105),
-      )
-      ..addOval(
-        Rect.fromCircle(center: const Offset(0.2499, -0.1985), radius: 0.105),
-      )
-      ..addOval(
-        Rect.fromCircle(center: const Offset(0.1101, -0.3415), radius: 0.105),
-      );
+      ..moveTo(-0.4, 0.2)
+      ..cubicTo(-0.4605, 0.07504, -0.2436, 0.13672, -0.2, 0.08)
+      ..lineTo(-0.1, -0.05)
+      ..lineTo(0, -0.2)
+      ..cubicTo(0.04266, -0.26399, -0.07823, -0.33632, -0.03, -0.4)
+      ..cubicTo(0.04625, -0.50064, 0.11711, -0.31546, 0.2, -0.3)
+      ..cubicTo(0.2644, -0.28798, 0.36018, -0.31725, 0.35, -0.25)
+      ..cubicTo(0.33888, -0.17654, 0.23697, -0.23697, 0.2, -0.2)
+      ..lineTo(0, 0)
+      ..lineTo(-0.1, 0.17)
+      ..cubicTo(-0.11629, 0.19768, -0.06403, 0.22234, -0.08, 0.25)
+      ..cubicTo(-0.1252, 0.32828, -0.21843, 0.24052, -0.3, 0.23)
+      ..cubicTo(-0.33763, 0.22514, -0.3834, 0.23425, -0.4, 0.2)
+      ..close();
 
     _drawUnitPath(
       canvas: canvas,
@@ -564,11 +575,20 @@ abstract final class MPTherionPointSymbolsUIS {
 
   static Path _waterFlowPath() => Path()
     ..moveTo(0, 0.5)
-    ..cubicTo(-0.02, 0.4, -0.12, 0.3, -0.12, 0.3)
-    ..cubicTo(-0.12, 0.23, 0.15, 0.18, 0.15, 0.15)
-    ..cubicTo(0.15, 0.08, -0.13, 0.04, -0.13, 0)
-    ..cubicTo(-0.13, -0.08, 0.08, -0.14, 0.08, -0.2)
-    ..cubicTo(0.08, -0.32, 0, -0.42, 0, -0.5);
+    ..cubicTo(0, 0.41719, -0.13979, 0.3887, -0.12, 0.3)
+    ..cubicTo(-0.09431, 0.18492, 0.14665, 0.29211, 0.15, 0.15)
+    ..cubicTo(0.15363, -0.00424, -0.09842, 0.11127, -0.13, 0)
+    ..cubicTo(-0.16545, -0.12485, 0.03241, -0.11507, 0.08, -0.2)
+    ..cubicTo(0.13795, -0.30342, 0, -0.39355, 0, -0.5);
+
+  /// `arrowhead p` of [_waterFlowPath] at Therion's default 1:200 scale,
+  /// where its `ahlength` of 2.5pt is 0.2075u: MetaPost bends its sides
+  /// along the curve's end, so it leans to one side.
+  static Path _waterFlowArrowPath() => Path()
+    ..moveTo(0.14835, -0.35484)
+    ..cubicTo(0.10081, -0.40237, 0.02591, -0.43747, 0, -0.5)
+    ..cubicTo(-0.02591, -0.43747, 0.00226, -0.35968, 0.00224, -0.29245)
+    ..close();
 
   static void _drawWaterFlowPermanentUIS(
     Canvas canvas,
@@ -576,11 +596,7 @@ abstract final class MPTherionPointSymbolsUIS {
     double u,
     MPTherionSymbolPaint paint,
   ) {
-    final Path arrow = Path()
-      ..moveTo(-0.09, -0.35)
-      ..lineTo(0, -0.5)
-      ..lineTo(0.09, -0.35)
-      ..close();
+    final Path arrow = _waterFlowArrowPath();
 
     MPSymbolTransform.draw(
       canvas: canvas,
@@ -635,32 +651,18 @@ abstract final class MPTherionPointSymbolsUIS {
       rotation: 0.0,
       scale: u,
       drawUnitSymbol: () {
-        final Path path = _waterFlowPath();
-        final PathMetric metric = path.computeMetrics().first;
-        final Path dashed = Path();
-        const double dash = 0.08;
-        const double gap = 0.06;
-        double distance = 0;
-        while (distance < metric.length) {
-          dashed.addPath(
-            metric.extractPath(
-              distance,
-              math.min(distance + dash, metric.length),
-            ),
-            Offset.zero,
-          );
-          distance += dash + gap;
-        }
-        canvas.drawPath(
-          dashed,
-          _withPenWidth(border, mpTherionPenB)..strokeCap = StrokeCap.butt,
+        // `dashed evenly scaled (.5 * optical_zoom)`: 1.5bp on, 1.5bp off.
+        const double dash = 0.5 * mpTherionEvenlyDashUnits;
+        final Path dashed = MPDashAux.dash(
+          _waterFlowPath(),
+          dash: dash,
+          gap: dash,
         );
-        final Path arrow = Path()
-          ..moveTo(-0.09, -0.35)
-          ..lineTo(0, -0.5)
-          ..lineTo(0.09, -0.35)
-          ..close();
-        canvas.drawPath(arrow, _withPenWidth(border, mpTherionPenB));
+        canvas.drawPath(dashed, _withPenWidth(border, mpTherionPenB));
+        canvas.drawPath(
+          _waterFlowArrowPath(),
+          _withPenWidth(border, mpTherionPenB),
+        );
       },
     );
   }
@@ -1090,7 +1092,7 @@ abstract final class MPTherionPointSymbolsUIS {
 
         final Path groove = Path()
           ..moveTo(-0.3, -0.2)
-          ..quadraticBezierTo(0, 0.15, 0.3, -0.2);
+          ..cubicTo(-0.19806, 0.0801, 0.19806, 0.0801, 0.3, -0.2);
 
         canvas.drawPath(groove, pen);
       },
@@ -1302,8 +1304,8 @@ abstract final class MPTherionPointSymbolsUIS {
       drawUnitSymbol: () {
         final Path curve = Path()
           ..moveTo(-0.1, -0.2)
-          ..quadraticBezierTo(0, -0.35, 0.1, -0.2)
-          ..quadraticBezierTo(0.08, -0.08, 0, 0.05);
+          ..cubicTo(-0.1, -0.33334, 0.1, -0.33334, 0.1, -0.2)
+          ..cubicTo(0.1, -0.10692, 0, -0.04308, 0, 0.05);
 
         canvas.drawPath(curve, pen);
         canvas.drawLine(const Offset(0, 0.2), const Offset(0, 0.2), dotPen);
@@ -1586,11 +1588,7 @@ abstract final class MPTherionPointSymbolsUIS {
     final Path path = Path();
 
     for (final double index in const <double>[-1, 0, 1]) {
-      buildInstance(
-        path,
-        index * 0.3,
-        staggered ? -index.abs() * 0.15 : 0,
-      );
+      buildInstance(path, index * 0.3, staggered ? -index.abs() * 0.15 : 0);
     }
 
     return path;
@@ -1603,7 +1601,11 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx, -0.28)
         ..lineTo(dx, 0.105)
@@ -1634,7 +1636,11 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx - 0.105, dy - 0.28)
         ..lineTo(dx, dy - 0.14)
@@ -1669,7 +1675,11 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx, dy - 0.28)
         ..lineTo(dx, dy + 0.105)
@@ -1703,7 +1713,11 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx, dy + 0.28)
         ..lineTo(dx, dy - 0.105)
@@ -1732,7 +1746,11 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx, 0.28)
         ..lineTo(dx, -0.105)
@@ -1763,7 +1781,11 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx, dy - 0.105)
         ..lineTo(dx, dy + 0.105)
@@ -1795,7 +1817,11 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx, -0.105)
         ..lineTo(dx, 0.105)
@@ -1839,8 +1865,8 @@ abstract final class MPTherionPointSymbolsUIS {
         final Path path = Path()
           ..moveTo(0, -0.25)
           ..lineTo(0, -0.1)
-          ..cubicTo(-0.07, -0.1, -0.13, 0, -0.1, 0)
-          ..cubicTo(-0.13, 0, -0.07, 0.1, 0, 0.1)
+          ..cubicTo(-0.05522, -0.1, -0.1, -0.05522, -0.1, 0)
+          ..cubicTo(-0.1, 0.05522, -0.05522, 0.1, 0, 0.1)
           ..lineTo(0, 0.25)
           ..moveTo(-0.15, 0.5)
           ..lineTo(0, 0.25)
@@ -1861,12 +1887,30 @@ abstract final class MPTherionPointSymbolsUIS {
     MPTherionSymbolPaint paint,
   ) {
     final Paint pen = _withPenWidth(paint.border!, mpTherionPenB);
-    final Path path = _repeatedSubSymbolsPath((Path path, double dx, double dy) {
+    final Path path = _repeatedSubSymbolsPath((
+      Path path,
+      double dx,
+      double dy,
+    ) {
       path
         ..moveTo(dx, dy - 0.175)
         ..lineTo(dx, dy - 0.07)
-        ..cubicTo(dx - 0.049, dy - 0.07, dx - 0.091, dy, dx - 0.07, dy)
-        ..cubicTo(dx - 0.091, dy, dx - 0.049, dy + 0.07, dx, dy + 0.07)
+        ..cubicTo(
+          dx - 0.03865,
+          dy - 0.07,
+          dx - 0.07,
+          dy - 0.03865,
+          dx - 0.07,
+          dy,
+        )
+        ..cubicTo(
+          dx - 0.07,
+          dy + 0.03865,
+          dx - 0.03865,
+          dy + 0.07,
+          dx,
+          dy + 0.07,
+        )
         ..lineTo(dx, dy + 0.175)
         ..moveTo(dx - 0.105, dy + 0.35)
         ..lineTo(dx, dy + 0.175)

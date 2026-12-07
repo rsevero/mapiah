@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -14,7 +15,8 @@ import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 /// Ports `l_wall_overlying_AUT`: the path's middle section (insetting
 /// `.25u` from each end) is first "erased" with a thick (`.35u`) stroke in
 /// the scrap background color, then redrawn with a dash-dot pattern (`on
-/// 2bp off 2bp on .5bp off 2bp on 2bp`, `1bp ≈ .05u`); the two end
+/// 2bp off 2bp on .5bp off 2bp on 2bp`, in Therion's `bp` at its default
+/// scale, [mpTherionBpUnits]); the two end
 /// sections outside the inset are drawn as a plain `PenA` stroke.
 class MPWallOverlyingAUTLineDecorator extends MPLineDecorator {
   const MPWallOverlyingAUTLineDecorator();
@@ -72,29 +74,33 @@ class MPWallOverlyingAUTLineDecorator extends MPLineDecorator {
     canvas.drawPath(metric.extractPath(0, inset), endsPaint);
     canvas.drawPath(metric.extractPath(length - inset, length), endsPaint);
 
-    // Therion's `bp` is an absolute PostScript big point; Mapiah has no
-    // absolute-to-`u` mapping, so `0.1u` is used to keep the dash-dot
-    // pattern visually close to Therion's AUT output at the default scale.
-    final double bp = 0.1 * u;
+    // The pattern ends on a dash, so as it repeats that dash runs into the
+    // next one: a 2bp dash, then `off 2 on .5 off 2 on 4` over and over.
+    final double bp = mpTherionBpUnits * u;
+    final Paint dashPaint = Paint.from(endsPaint)..strokeCap = StrokeCap.round;
     final MPDashedPathProperties dashedPathProperties = MPDashedPathProperties(
-      dashLengths: <double>[
-        2 * bp,
-        -2 * bp,
-        0.5 * bp,
-        -2 * bp,
-        2 * bp,
-        -2 * bp,
-      ],
+      dashLengths: <double>[-2 * bp, 0.5 * bp, -2 * bp, 4 * bp],
     );
 
     for (final PathMetric middleMetric in middle.computeMetrics()) {
-      dashedPathProperties.extractedPathLength = 0.0;
+      final double firstDash = math.min(2 * bp, middleMetric.length);
 
-      while (dashedPathProperties.extractedPathLength < middleMetric.length) {
-        dashedPathProperties.addNext(middleMetric);
+      canvas.drawPath(middleMetric.extractPath(0, firstDash), dashPaint);
+
+      final Path rest = middleMetric.extractPath(
+        firstDash,
+        middleMetric.length,
+      );
+
+      for (final PathMetric restMetric in rest.computeMetrics()) {
+        dashedPathProperties.extractedPathLength = 0.0;
+
+        while (dashedPathProperties.extractedPathLength < restMetric.length) {
+          dashedPathProperties.addNext(restMetric);
+        }
       }
     }
 
-    canvas.drawPath(dashedPathProperties.path, endsPaint);
+    canvas.drawPath(dashedPathProperties.path, dashPaint);
   }
 }

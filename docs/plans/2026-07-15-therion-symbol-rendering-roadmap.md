@@ -41,23 +41,35 @@ the Mapiah placeholder.
 
 ### Known follow-ups
 
-Found while comparing the SKBB and AUT goldens (`t3788`) with MetaPost's
-own rendering of the real macros on 2026-12-06; none is fixed yet:
+On 2026-12-06 every UIS, SKBB and AUT point, line and area was compared
+with MetaPost's own rendering of the real macros, through `therion.mp` at
+Therion's default 1:200 scale (`u` = 12bp), and fixed where they differed
+(see the 1.2.0 CHANGELOG). The goldens in `t3788` and `t3789` match
+MetaPost's rendering, apart from these differences, which are left as
+they are:
 
-1. **AUT `pit` triangles are always filled.** `l_pit_AUT` (and
-   `l_overhang_AUT`, its alias) fills its triangles only when the line's
-   `ATTR__height` is at least 10, and otherwise draws them as outlines,
-   which is what a pit with no height gets. `MPPitAUTLineDecorator` can't
-   read the height, so it always fills.
-2. **SKBB and AUT scatter tiles are denser than Therion's.** For example
-   SKBB snow is every `1.3u` in Mapiah and `1.5u` in Therion, and SKBB
-   blocks every `1.2u` and `2u`. The tiles were tuned by eye. Therion also
-   leaves out every motif that touches the area's outline, which Mapiah's
-   repeating tiles can't do.
-3. **AUT pattern areas have no MetaPost reference yet.** `flowstone`,
-   `ice`, `pebbles`, `sand`, `sump` and `water` fill with MetaPost
-   `withpattern`, which a plain `mpost` run renders as solid black, so
-   their goldens weren't compared with Therion.
+1. **Kept on purpose:** UIS point symbols are stroked with `PenB`
+   instead of `PenC`; the water-flow line arrowheads are larger; SKBB
+   `border:presumed` has a wider gap; SKBB `handrail` is sized in metres;
+   SKBB `map-connection`'s chevron is larger.
+2. **Random symbols** (UIS `water-flow` meanders, the `wall:blocks`,
+   `wall:debris`, `wall:pebbles` and `wall:sand` lines, AUT `blocks`,
+   `debris`, `pebbles` and `sand` points and every scatter area pattern)
+   have Therion's sizes, spacing and spread, but their marks fall
+   elsewhere: the random numbers can't be MetaPost's.
+3. **Area tiles repeat.** Therion leaves out scattered marks that cross
+   an area's outline, and draws the outline of AUT `ice`, `snow`, `water`
+   and `sump` areas itself; a repeating tile can do neither. The last
+   column of `pattern_sand_AUT`, which Therion draws twice at each tile
+   seam, is drawn once.
+4. **Corners.** `thdir` blends the two directions at a line's sharp
+   corner over a short stretch, so marks next to a corner turn about a
+   pixel differently.
+5. **Measuring curves.** Skia measures a path's curves to within half a
+   path unit. `MPDashAux` measures small paths, such as point symbols
+   drawn at `u = 1`, at a large scale, but the line decorators measure
+   lines in canvas units, so a mark's position along a tightly curved
+   line can be off by a little.
 
 ---
 
@@ -114,7 +126,7 @@ MetaPost def p_stalactite_UIS(pos, theta, sc, al)
 | `thdraw path`                      | `canvas.drawPath(path.transform(T), paint)`                                                        |
 | `thfill path`                      | `canvas.drawPath(path, paint)` with `PaintingStyle.fill`                                           |
 | `thclean path`                     | `canvas.drawPath(path, backgroundPaint)` to erase                                                  |
-| `adjust_step(len, step)`           | `(len / step).round()` → evenly spaced ticks                                                       |
+| `adjust_step(len, step)`           | `MPAdjustStepAux.count`: `floor(len / step)` steps, or 2 if `step > len / 2`                       |
 | `arclength P`                      | `pathMetric.length`                                                                                |
 | `arctime t of P`                   | `pathMetric.getTangentForOffset(t)`                                                                |
 | `thdir(P, t)`                      | `tangent.vector` (direction at offset)                                                             |

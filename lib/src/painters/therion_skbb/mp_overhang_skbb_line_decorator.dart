@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-
-import 'dart:math' as math;
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
+import 'package:mapiah/src/painters/helpers/mp_adjust_step_aux.dart';
 
 /// Ports `l_overhang_SKBB`: a strip of `0.3u`-wide filled triangles, each
 /// based on a chord of the path with its apex offset `0.3u` perpendicular
@@ -44,7 +44,7 @@ class MPOverhangSKBBLineDecorator extends MPLineDecorator {
     }
 
     final double step = 0.3 * u;
-    final int segments = math.max(1, (length / step).round());
+    final int segments = MPAdjustStepAux.count(length, step);
     final double adjustedStep = length / segments;
     final Paint fill = Paint.from(color)..style = PaintingStyle.fill;
     final double sideSign = isReversed ? -1.0 : 1.0;

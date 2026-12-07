@@ -53,7 +53,7 @@ abstract class MPEvenlyDashedSKBBLineDecorator extends MPLineDecorator {
         THOptionChoicesArrowPositionType.end,
   }) {
     final double u = symbolUnit.canvasValue;
-    final double dashLength = 0.15 * dashScaleFactor * u;
+    final double dashLength = mpTherionEvenlyDashUnits * dashScaleFactor * u;
     final double dashGapLength = dashLength * dashGapScaleFactor;
     final MPDashedPathProperties dashedPathProperties = MPDashedPathProperties(
       dashLengths: <double>[dashLength, -dashGapLength],

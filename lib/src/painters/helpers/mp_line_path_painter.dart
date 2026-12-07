@@ -133,11 +133,23 @@ class MPLinePathPainter {
   }
 
   /// Draws the decorator's symbols along [basePath], if there is one.
+  ///
+  /// Therion strokes every line symbol with a `pencircle` pen, which
+  /// MetaPost draws with round caps and joins, so the decorator's paint has
+  /// them too.
   void paintDecoration(Canvas canvas, Path basePath) {
-    lineDecorator?.decorate(
+    final MPLineDecorator? decorator = lineDecorator;
+
+    if (decorator == null) {
+      return;
+    }
+
+    decorator.decorate(
       canvas: canvas,
       path: basePath,
-      color: lineDecoratorColor!,
+      color: Paint.from(lineDecoratorColor!)
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
       symbolUnit: symbolUnit,
       isReversed: isReversed,
       mpID: mpID,

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
@@ -35,11 +35,12 @@ class MPSurveySurfaceSKBBLineDecorator extends MPLineDecorator {
   }) {
     final double u = symbolUnit.canvasValue;
     final double dotRadius = 0.5 * mpTherionPenC * u;
-    final double spacing = 0.12 * u;
+    // `dashed withdots scaled (0.2 * optical_zoom)`.
+    final double spacing = 0.2 * mpTherionWithDotsPitchUnits * u;
     final Paint dotPaint = Paint.from(color)..style = PaintingStyle.fill;
 
     for (final PathMetric metric in path.computeMetrics()) {
-      double distance = 0;
+      double distance = spacing / 2;
 
       while (distance <= metric.length) {
         final Tangent? tangent = metric.getTangentForOffset(distance);

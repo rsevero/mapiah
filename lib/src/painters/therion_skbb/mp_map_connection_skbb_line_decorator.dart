@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -18,10 +16,8 @@ import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 /// `PenB`) and then adds an open two-segment chevron mark — plain
 /// (non-dashed) strokes, unaffected by the dotted options — at both ends
 /// (`Q=3` is both odd and `>1`), pointing outward past each endpoint.
-/// `optical_zoom`'s exact default dot pitch isn't derivable without
-/// running MetaPost itself, so the dot spacing/diameter here is an
-/// approximation using this set's own established spacing/pen
-/// conventions rather than a literal port of that constant. The chevron
+/// The dots are `withdots`' at Therion's default scale
+/// ([mpTherionWithDotsPitchUnits]), half as far apart. The chevron
 /// itself is drawn a little larger and with a bolder (`PenB` instead of
 /// the macro's own `PenC`) stroke than a literal port, for legibility.
 class MPMapConnectionSKBBLineDecorator extends MPLineDecorator {
@@ -63,13 +59,15 @@ class MPMapConnectionSKBBLineDecorator extends MPLineDecorator {
 
     final double u = symbolUnit.canvasValue;
     final double dotRadius = 0.5 * mpTherionPenB * u;
-    final double dotStep = 0.3 * u;
+    // `dashed withdots scaled (0.5 * optical_zoom)`.
+    final double dotStep = 0.5 * mpTherionWithDotsPitchUnits * u;
     final Paint dotPaint = Paint.from(color)..style = PaintingStyle.fill;
-    final int dotCount = math.max(1, (length / dotStep).round());
-    final double adjustedDotStep = length / dotCount;
 
-    for (int index = 0; index <= dotCount; index++) {
-      final double distance = (adjustedDotStep * index).clamp(0.0, length);
+    for (
+      double distance = dotStep / 2;
+      distance <= length;
+      distance += dotStep
+    ) {
       final Tangent? tangent = metric.getTangentForOffset(distance);
 
       if (tangent != null) {

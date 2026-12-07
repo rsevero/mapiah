@@ -7,7 +7,6 @@ import 'dart:ui';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/constants/mp_paints.dart';
 import 'package:mapiah/src/painters/helpers/mp_clay_s_motif_aux.dart';
-import 'package:mapiah/src/painters/helpers/mp_directional_curve_aux.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_transform.dart';
 import 'package:mapiah/src/painters/helpers/mp_thclean.dart';
 import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
@@ -117,10 +116,7 @@ abstract final class MPTherionPointSymbolsSKBB {
     double u,
     MPTherionSymbolPaint paint,
   ) {
-    final Path path = MPClaySMotifAux.buildPath(
-      halfWidth: 0.3,
-      mirrored: true,
-    );
+    final Path path = MPClaySMotifAux.buildPath(halfWidth: 0.3, mirrored: true);
 
     MPSymbolTransform.draw(
       canvas: canvas,
@@ -173,7 +169,8 @@ abstract final class MPTherionPointSymbolsSKBB {
   ) {
     final Path path = Path()
       ..moveTo(-0.3, -0.2)
-      ..quadraticBezierTo(0, 0.6, 0.3, -0.2);
+      ..cubicTo(-0.3, 0.00487, -0.18704, 0.2, 0, 0.2)
+      ..cubicTo(0.18704, 0.2, 0.3, 0.00487, 0.3, -0.2);
 
     _drawSimplePath(canvas, position, u, path, paint.border!);
   }
@@ -186,7 +183,8 @@ abstract final class MPTherionPointSymbolsSKBB {
   ) {
     final Path path = Path()
       ..moveTo(-0.3, 0.2)
-      ..quadraticBezierTo(0, -0.6, 0.3, 0.2);
+      ..cubicTo(-0.3, -0.00487, -0.18704, -0.2, 0, -0.2)
+      ..cubicTo(0.18704, -0.2, 0.3, -0.00487, 0.3, 0.2);
 
     _drawSimplePath(canvas, position, u, path, paint.border!);
   }
@@ -264,7 +262,8 @@ abstract final class MPTherionPointSymbolsSKBB {
       drawUnitSymbol: () {
         MPThClean.drawPath(
           canvas: canvas,
-          path: Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 0.125)),
+          path: Path()
+            ..addOval(Rect.fromCircle(center: Offset.zero, radius: 0.125)),
           backgroundColor: THPaint.thPaintWhiteBackground.color,
         );
         canvas.drawOval(
@@ -299,10 +298,13 @@ abstract final class MPTherionPointSymbolsSKBB {
       top,
       Paint.from(border)..strokeWidth = mpTherionPenC * u,
     );
-    canvas.drawPoints(PointMode.points, [top],
-        Paint.from(border)
-          ..strokeWidth = 0.25 * u
-          ..strokeCap = StrokeCap.round);
+    canvas.drawPoints(
+      PointMode.points,
+      [top],
+      Paint.from(border)
+        ..strokeWidth = 0.25 * u
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   static void _drawFixedLadderSKBB(
@@ -344,56 +346,17 @@ abstract final class MPTherionPointSymbolsSKBB {
     MPTherionSymbolPaint paint,
   ) {
     final Paint border = paint.border!;
-    final Path rails =
-        MPDirectionalCurveAux.buildCurvePath(
-          start: const Offset(0.1, 0.4),
-          end: const Offset(0.2, 0.2),
-          startDirectionDegrees: -60,
-          endDirectionDegrees: -60,
-        )
-        ..addPath(
-          MPDirectionalCurveAux.buildCurvePath(
-            start: const Offset(0.2, 0.2),
-            end: const Offset(0.1, -0.2),
-            startDirectionDegrees: -120,
-            endDirectionDegrees: -120,
-          ),
-          Offset.zero,
-        )
-        ..addPath(
-          MPDirectionalCurveAux.buildCurvePath(
-            start: const Offset(0.1, -0.2),
-            end: const Offset(0.2, -0.4),
-            startDirectionDegrees: -60,
-            endDirectionDegrees: -60,
-          ),
-          Offset.zero,
-        );
-    final Path rails2 =
-        MPDirectionalCurveAux.buildCurvePath(
-          start: const Offset(-0.2, 0.4),
-          end: const Offset(-0.1, 0.2),
-          startDirectionDegrees: -60,
-          endDirectionDegrees: -60,
-        )
-        ..addPath(
-          MPDirectionalCurveAux.buildCurvePath(
-            start: const Offset(-0.1, 0.2),
-            end: const Offset(-0.2, -0.2),
-            startDirectionDegrees: -120,
-            endDirectionDegrees: -120,
-          ),
-          Offset.zero,
-        )
-        ..addPath(
-          MPDirectionalCurveAux.buildCurvePath(
-            start: const Offset(-0.2, -0.2),
-            end: const Offset(-0.1, -0.4),
-            startDirectionDegrees: -60,
-            endDirectionDegrees: -60,
-          ),
-          Offset.zero,
-        );
+    // The control points MetaPost computes for the rails' curves.
+    final Path rails = Path()
+      ..moveTo(0.1, 0.4)
+      ..cubicTo(0.1614, 0.3515, 0.19806, 0.27821, 0.2, 0.2)
+      ..cubicTo(0.20346, 0.06007, 0.09654, -0.06007, 0.1, -0.2)
+      ..cubicTo(0.10194, -0.27821, 0.1386, -0.3515, 0.2, -0.4);
+    final Path rails2 = Path()
+      ..moveTo(-0.2, 0.4)
+      ..cubicTo(-0.1386, 0.3515, -0.10194, 0.27821, -0.1, 0.2)
+      ..cubicTo(-0.09654, 0.06007, -0.20346, -0.06007, -0.2, -0.2)
+      ..cubicTo(-0.19806, -0.27821, -0.1614, -0.3515, -0.1, -0.4);
     final Path rungs = Path()
       ..moveTo(-0.2, -0.2)
       ..lineTo(0.1, -0.2)
@@ -529,7 +492,8 @@ abstract final class MPTherionPointSymbolsSKBB {
     final Paint border = paint.border!;
     final Path curve = Path()
       ..moveTo(-0.25, -0.05)
-      ..quadraticBezierTo(0, 0.21, 0.25, -0.05);
+      ..cubicTo(-0.19284, 0.0315, -0.09955, 0.08, 0, 0.08)
+      ..cubicTo(0.09955, 0.08, 0.19284, 0.0315, 0.25, -0.05);
 
     MPSymbolTransform.draw(
       canvas: canvas,
@@ -562,7 +526,8 @@ abstract final class MPTherionPointSymbolsSKBB {
     final Paint border = paint.border!;
     final Path curve = Path()
       ..moveTo(-0.2, -0.2)
-      ..quadraticBezierTo(0.05, 0.15, 0.1, -0.1)
+      ..cubicTo(-0.23253, -0.07857, -0.12143, 0.03253, 0, 0)
+      ..cubicTo(0.04881, -0.01308, 0.08693, -0.0512, 0.1, -0.1)
       ..lineTo(0.1, 0.4);
 
     MPSymbolTransform.draw(

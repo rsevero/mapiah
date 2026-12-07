@@ -5,7 +5,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/painters/therion_skbb/mp_evenly_dashed_skbb_line_decorator.dart';
 
 /// Ports `l_wall_presumed_UIS`: `thdraw P dashed evenly scaled
-/// (2*optical_zoom)` with `PenA`, dashes `0.3u` long and `0.3u` apart.
+/// (2*optical_zoom)` with `PenA`, dashes `0.5u` long and `0.5u` apart.
 class MPWallPresumedLineDecorator extends MPEvenlyDashedSKBBLineDecorator {
   const MPWallPresumedLineDecorator()
     : super(dashScaleFactor: 2.0, penUnits: mpTherionPenA);

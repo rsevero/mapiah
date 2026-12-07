@@ -22,7 +22,7 @@ import 'package:mapiah/src/painters/helpers/mp_directional_curve_aux.dart';
 abstract final class MPClaySMotifAux {
   static Path buildPath({
     required double halfWidth,
-    double handleLengthFactor = 1.1,
+    double? handleLengthFactor,
     bool mirrored = false,
   }) {
     final double sign = mirrored ? -1 : 1;

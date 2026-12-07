@@ -7,14 +7,16 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_tick_aux.dart';
+import 'package:mapiah/src/painters/helpers/mp_polyline.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 
-/// Ports `l_wall_ice_AUT`: a small "L"-shaped mark — a `.3u` segment at
-/// the sample point, plus a perpendicular `.3u` segment shifted `.25u`
-/// along it (Therion's own `p`/`q` symbol, always axis-aligned to the
-/// symbol frame rather than rotated to the path) — offset outward `.25u`,
-/// every `.6u`, followed by the wall itself as a plain `PenC` stroke.
+/// Ports `l_wall_ice_AUT`: every `adjust_step(len, 0.6u)`, at the middle of
+/// each step and `0.25u` to the wall's right, a mark made of a `0.3u`
+/// stroke along the wall and a `0.3u` stroke across it `0.25u` further on,
+/// then the wall itself, all in `PenC`. The first mark is always drawn;
+/// each next one only when its bounding box (pen included) crosses neither
+/// the last mark's nor the wall.
 class MPWallIceAUTLineDecorator extends MPLineDecorator {
   const MPWallIceAUTLineDecorator();
 
@@ -36,6 +38,13 @@ class MPWallIceAUTLineDecorator extends MPLineDecorator {
       ..style = PaintingStyle.stroke
       ..strokeWidth = mpTherionPenC * u;
     final double sideSign = isReversed ? -1.0 : 1.0;
+    final MPPolyline wall = MPPolyline.fromPath(path, 0.03 * u, 0.5 * u);
+    // `bbox symbol` with `bboxmargin` 0: the two strokes and their pen.
+    final double halfPen = mpTherionPenC * u / 2;
+    final double backLength = (0.15 * u) + halfPen;
+    final double forwardLength = (0.25 * u) + halfPen;
+    final double halfHeight = (0.15 * u) + halfPen;
+    MPPolyline? lastBound;
 
     MPLineTickAux.walkSegmentMidpoints(
       path: path,
@@ -48,32 +57,54 @@ class MPWallIceAUTLineDecorator extends MPLineDecorator {
           return;
         }
 
-        final Offset unit = tangent / tangentLength;
-        final Offset outward = Offset(unit.dy, -unit.dx) * sideSign;
-        final Offset along = unit;
+        final Offset along = tangent / tangentLength;
+        final Offset outward = Offset(along.dy, -along.dx) * sideSign;
         final Offset center = position + (outward * (0.25 * u));
+        final MPPolyline bound = MPPolyline.through(<Offset>[
+          center - (along * backLength) - (outward * halfHeight),
+          center + (along * forwardLength) - (outward * halfHeight),
+          center + (along * forwardLength) + (outward * halfHeight),
+          center - (along * backLength) + (outward * halfHeight),
+          center - (along * backLength) - (outward * halfHeight),
+        ], 0.5 * u);
 
-        canvas.drawLine(
-          center - (unit * (0.15 * u)),
-          center + (unit * (0.15 * u)),
+        if (lastBound != null) {
+          final List<Offset> corners = <Offset>[
+            for (final (Offset start, Offset _) in bound.segments) start,
+            bound.segments.first.$1,
+          ];
+
+          if (lastBound!.crosses(corners) || wall.crosses(corners)) {
+            return;
+          }
+        }
+
+        final Offset across = center + (along * (0.25 * u));
+
+        canvas.drawPath(
+          Path()
+            ..moveTo(
+              (center - (along * (0.15 * u))).dx,
+              (center - (along * (0.15 * u))).dy,
+            )
+            ..lineTo(
+              (center + (along * (0.15 * u))).dx,
+              (center + (along * (0.15 * u))).dy,
+            )
+            ..moveTo(
+              (across - (outward * (0.15 * u))).dx,
+              (across - (outward * (0.15 * u))).dy,
+            )
+            ..lineTo(
+              (across + (outward * (0.15 * u))).dx,
+              (across + (outward * (0.15 * u))).dy,
+            ),
           strokePaint,
         );
-
-        final Offset perpCenter = center + (along * (0.25 * u));
-
-        canvas.drawLine(
-          perpCenter - (outward * (0.15 * u)),
-          perpCenter + (outward * (0.15 * u)),
-          strokePaint,
-        );
+        lastBound = bound;
       },
     );
 
-    canvas.drawPath(
-      path,
-      Paint.from(color)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = mpTherionPenC * u,
-    );
+    canvas.drawPath(path, strokePaint);
   }
 }

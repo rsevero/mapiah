@@ -33,7 +33,7 @@ class MPFlowstoneAUTLineDecorator extends MPLineDecorator {
         THOptionChoicesArrowPositionType.end,
   }) {
     final double u = symbolUnit.canvasValue;
-    final double dashLength = 0.15 * u;
+    final double dashLength = mpTherionEvenlyDashUnits * u;
     final MPDashedPathProperties dashedPathProperties = MPDashedPathProperties(
       dashLengths: <double>[dashLength, -dashLength],
     );

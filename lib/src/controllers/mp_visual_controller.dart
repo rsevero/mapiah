@@ -1108,7 +1108,14 @@ abstract class MPVisualControllerBase with Store {
     };
   }
 
-  MPLineDecorator? getLineDecorator(THLineType lineType, {String? subtype}) {
+  /// [lineHeight] is the line's `-height` option, `null` when it has none:
+  /// some Therion line macros depend on it (see
+  /// [MPLineDecorator.forLineHeight]).
+  MPLineDecorator? getLineDecorator(
+    THLineType lineType, {
+    String? subtype,
+    double? lineHeight,
+  }) {
     if (mpLocator.mpSettingsController.tH2EditVisualizationMethod ==
         MPTH2EditVisualizationMethod.mapiahPlaceholder) {
       return null;
@@ -1118,7 +1125,7 @@ abstract class MPVisualControllerBase with Store {
       set: _selectedTherionSymbolSet,
       lineType: lineType,
       subtype: subtype,
-    )?.decorator;
+    )?.decorator.forLineHeight(lineHeight);
   }
 
   /// Color to pair with [getLineDecorator]'s decorator for [lineType]. Set

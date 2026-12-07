@@ -341,6 +341,22 @@ const double mpTherionNZSSWallPresumedVHalfWidthUnits = 0.2;
 /// ...and `0.4u` to the line's right, from its apex on the line.
 const double mpTherionNZSSWallPresumedVDepthUnits = 0.4;
 
+/// One PostScript point (bp) in `u`, at Therion's default `1:200` layout
+/// scale (`thlayout.cxx`'s `scale = 0.005`), where `therion.mp`'s
+/// `initialize` sets `u` to `12bp`. Therion sizes dash patterns and
+/// arrowheads in bp (times `optical_zoom`, `1` at the layout's own scale),
+/// so their size relative to `u` depends on the scale; Mapiah draws them as
+/// Therion does at its default scale.
+const double mpTherionBpUnits = 1 / 12;
+
+/// plain.mp's `evenly` (`dashpattern(on 3 off 3)`): each dash and each gap
+/// is `3bp`.
+const double mpTherionEvenlyDashUnits = 3 * mpTherionBpUnits;
+
+/// plain.mp's `withdots` (`dashpattern(off 2.5 on 0 off 2.5)`): one dot of
+/// the pen's diameter every `5bp`, the first `2.5bp` from the start.
+const double mpTherionWithDotsPitchUnits = 5 * mpTherionBpUnits;
+
 const double mpTherionPenA = 0.1;
 const double mpTherionPenB = 0.07;
 const double mpTherionPenC = 0.05;
@@ -359,12 +375,28 @@ const double mpTherionGradientBCRAInsetUnits = 1 / 3;
 /// `l_gradient_BCRA`'s arrows are `.25u` wide to each side at their base.
 const double mpTherionGradientBCRAHalfWidthUnits = 0.25;
 const double mpTherionAreaPatternTileUnitPixels = 100.0;
-const double mpTherionUISWaterCellUnits = 0.4;
-const double mpTherionUISWaterPenUnits = 0.025;
-const int mpTherionUISSandGridSize = 3;
-const double mpTherionUISSandCellUnits = 0.7;
-const double mpTherionUISSandJitterCellFactor = 0.35;
-const double mpTherionUISSandDotRadiusUnits = 0.025;
+
+/// `pattern_water_UIS`'s lines are `.18u` apart.
+const double mpTherionUISWaterSpacingUnits = 0.18;
+
+/// `pattern_water_UIS` and `pattern_sump_UIS` draw with
+/// `pensquare scaled (0.02u)`.
+const double mpTherionUISWaterPenUnits = 0.02;
+
+/// `pattern_sump_UIS`'s grid lines are `.27u` apart: its step is its
+/// `.25u` picture's bounding box, pen included.
+const double mpTherionUISSumpSpacingUnits = 0.27;
+
+/// SKBB scatter tiles repeat after this many of their macro's steps.
+const int mpTherionSKBBScatterCount = 4;
+
+/// `a_sand_UIS` tiles repeat after this many of its `u` steps.
+const int mpTherionUISSandGridSize = 4;
+
+/// `pattern_debris_SKBB`'s step, its picture's bounding box: 19.27025bp by
+/// 17.84834bp at `u` = 12bp.
+const double mpTherionUISDebrisCellXUnits = 19.27025 / 12;
+const double mpTherionUISDebrisCellYUnits = 17.84834 / 12;
 const double mpTherionUISMoonmilkCellXUnits = 1.0;
 const double mpTherionUISMoonmilkCellYUnits = 0.6;
 const double mpTherionUISMoonmilkStaggerXUnits = 0.5;
@@ -372,7 +404,6 @@ const double mpTherionUISMoonmilkStaggerYUnits = 0.3;
 const double mpTherionUISMoonmilkControlLengthFactor = 2 / 3;
 const double mpTherionUISMoonmilkLineStepUnits = 0.3;
 const double mpTherionUISMoonmilkLineAngleOffsetDegrees = 80;
-const double mpTherionUISMoonmilkLineHandleLengthFactor = 0.568;
 const double mpTherionUISSmallTStepUnits = 0.8;
 const double mpTherionUISSmallTStemLengthUnits = 0.2;
 const double mpTherionUISSmallTCapHalfStepFactor = 0.3;
@@ -384,14 +415,13 @@ const List<double> mpTherionUISMoonmilkScallopXUnits = <double>[
   0.1666,
   0.5,
 ];
+
+/// `pattern_debris_SKBB`'s strokes: angle in degrees and centre in `u`.
 const List<(double, double, double)> mpTherionUISDebrisTicks =
     <(double, double, double)>[
       (-40.0, 0.2, 0.3),
-      (45.0, 0.45, 1.15),
       (70.0, 0.9, 1.5),
-      (-70.0, 1.25, 0.25),
       (20.0, 1.5, 0.8),
-      (-10.0, 1.75, 1.65),
     ];
 const int mpMaximumRandomSeed = 0x3fffffff;
 

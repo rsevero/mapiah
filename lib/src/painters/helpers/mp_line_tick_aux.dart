@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-import 'dart:math' as math;
 import 'dart:ui';
+
+import 'package:mapiah/src/painters/helpers/mp_adjust_step_aux.dart';
 
 /// Shared point sampling for Therion line decorators that stamp periodic
 /// perpendicular ticks (`l_pit_UIS`, `l_ceilingstep_UIS`, `l_ceilingstep_SKBB`,
@@ -17,11 +18,7 @@ abstract final class MPLineTickAux {
     required Path path,
     required double step,
     required bool reverseOrigin,
-    required void Function(
-      Offset position,
-      Offset tangent,
-      double adjustedStep,
-    )
+    required void Function(Offset position, Offset tangent, double adjustedStep)
     visit,
   }) {
     assert(step > 0);
@@ -39,7 +36,7 @@ abstract final class MPLineTickAux {
       return;
     }
 
-    final int segments = math.max(1, (length / step).round());
+    final int segments = MPAdjustStepAux.count(length, step);
     final double adjustedStep = length / segments;
 
     for (int index = 0; index < segments; index++) {

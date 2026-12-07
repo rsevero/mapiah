@@ -4,6 +4,7 @@
 import 'dart:ui';
 
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/painters/helpers/mp_adjust_step_aux.dart';
 
 class MPPathMetricSample {
   final Tangent tangent;
@@ -66,9 +67,10 @@ abstract final class MPPathMetricWalker {
       return;
     }
 
-    final int requestedIntervals = (length / desiredStep).round().clamp(
-      1,
-      mpMaximumPathMetricSamplesPerContour,
+    final int requestedIntervals = MPAdjustStepAux.count(
+      length,
+      desiredStep,
+      maximum: mpMaximumPathMetricSamplesPerContour,
     );
     final double adjustedStep = length / requestedIntervals;
 

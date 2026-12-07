@@ -4,6 +4,7 @@
 import 'auxiliary/mp_symbol_golden_harness.dart';
 import 'auxiliary/mp_tolerant_golden_file_comparator.dart';
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -39,21 +40,23 @@ void main() {
   });
 
   group('Therion UIS Phase 1 symbols', () {
-    test('water hatch uses the increased line spacing', () {
+    test('water hatch repeats Therion\'s .18u line spacing', () {
       final ui.Image tile = MPTherionAreaPatternTilesUIS.buildWaterTile(
         const Color(0xFF0000FF),
       );
-
+      // The tile's diagonal line repeats every side / sqrt(2).
       final int expectedTileSize =
-          (mpTherionUISWaterCellUnits * mpTherionAreaPatternTileUnitPixels)
+          (mpTherionUISWaterSpacingUnits *
+                  math.sqrt2 *
+                  mpTherionAreaPatternTileUnitPixels)
               .round();
 
       expect(tile.width, expectedTileSize);
       expect(tile.height, expectedTileSize);
     });
 
-    test('debris pattern uses the increased tick count', () {
-      expect(mpTherionUISDebrisTicks, hasLength(6));
+    test('debris pattern has pattern_debris_SKBB\'s three ticks', () {
+      expect(mpTherionUISDebrisTicks, hasLength(3));
     });
 
     test('moonmilk pattern uses the Therion tile dimensions', () {

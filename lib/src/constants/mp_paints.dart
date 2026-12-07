@@ -216,10 +216,13 @@ class THPaint {
   /// layout `symbol-color` commands change it). The Therion visualization
   /// methods draw with this, never with the numbered `thPaintN` palette,
   /// which is for Mapiah's placeholders only.
+  /// Therion strokes point symbols with `pencircle` pens, which MetaPost
+  /// draws with round caps and joins.
   static final thPaintTherionBorder = Paint()
     ..color = Colors.black
     ..strokeWidth = 4
     ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round
     ..style = PaintingStyle.stroke;
   static final thPaintTherionFill = Paint.from(thPaintTherionBorder)
     ..style = PaintingStyle.fill;

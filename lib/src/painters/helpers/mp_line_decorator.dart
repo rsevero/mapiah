@@ -11,6 +11,12 @@ import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
 abstract class MPLineDecorator {
   const MPLineDecorator();
 
+  /// This decorator for a line whose `-height` option is [height] (`null`
+  /// when the line has none): Therion passes it to its macros as
+  /// `ATTR__height`, and the AUT `pit` and `wall:pit` macros fill their
+  /// triangles only from a height of 10. Every other decorator ignores it.
+  MPLineDecorator forLineHeight(double? height) => this;
+
   /// Returns the geometry path that should be passed to [decorate].
   Path buildBasePath({
     required Path path,

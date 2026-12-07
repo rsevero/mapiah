@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-
 import 'dart:math' as math;
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/painters/helpers/mp_line_decorator.dart';
@@ -68,8 +68,7 @@ class MPWaterFlowConjecturalSKBBLineDecorator extends MPLineDecorator {
     }
 
     final double rotation =
-        math.atan2(endTangent.vector.dy, endTangent.vector.dx) +
-        (math.pi / 2);
+        math.atan2(endTangent.vector.dy, endTangent.vector.dx) + (math.pi / 2);
     final Paint arrowFillPaint = Paint()
       ..color = color.color
       ..style = PaintingStyle.fill;
@@ -97,13 +96,14 @@ class MPWaterFlowConjecturalSKBBLineDecorator extends MPLineDecorator {
     required double u,
   }) {
     final double dotRadius = 0.5 * mpTherionPenB * u;
-    final double spacing = 0.3 * u;
+    // `dashed withdots scaled (0.5 * optical_zoom)`.
+    final double spacing = 0.5 * mpTherionWithDotsPitchUnits * u;
     final Paint dotPaint = Paint()
       ..color = color.color
       ..style = PaintingStyle.fill;
 
     for (final PathMetric metric in meander.computeMetrics()) {
-      double distance = 0;
+      double distance = spacing / 2;
 
       while (distance <= metric.length) {
         final Tangent? tangent = metric.getTangentForOffset(distance);

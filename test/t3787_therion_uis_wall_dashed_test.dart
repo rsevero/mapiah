@@ -118,26 +118,27 @@ void main() {
       }
     });
 
-    test('wall:presumed: PenA dashes 0.3u long, 0.3u apart', () {
-      // `dashed evenly scaled (2*optical_zoom)`: a 0.6u period, so a line
-      // 10u long gets 17 dashes.
+    test('wall:presumed: PenA dashes 0.5u long, 0.5u apart', () {
+      // `dashed evenly scaled (2*optical_zoom)`: `evenly` is 3bp, `0.25u`
+      // at Therion's default scale, so a 1u period, and a line 10u long
+      // gets 10 dashes.
       final List<PathMetric> dashes = dashesOf(
         const MPWallPresumedLineDecorator(),
       );
 
-      expect(dashes.length, 17);
-      expect(dashes.first.length, closeTo(3, 1e-6));
+      expect(dashes.length, 10);
+      expect(dashes.first.length, closeTo(5, 1e-6));
     });
 
-    test('wall:underlying: PenA dashes 0.15u long, 0.15u apart', () {
-      // `dashed evenly scaled optical_zoom`: a 0.3u period, so a line 10u
-      // long gets 34 dashes.
+    test('wall:underlying: PenA dashes 0.25u long, 0.25u apart', () {
+      // `dashed evenly scaled optical_zoom`: a 0.5u period, so a line 10u
+      // long gets 20 dashes.
       final List<PathMetric> dashes = dashesOf(
         const MPWallUnderlyingLineDecorator(),
       );
 
-      expect(dashes.length, 34);
-      expect(dashes.first.length, closeTo(1.5, 1e-6));
+      expect(dashes.length, 20);
+      expect(dashes.first.length, closeTo(2.5, 1e-6));
     });
   });
 }

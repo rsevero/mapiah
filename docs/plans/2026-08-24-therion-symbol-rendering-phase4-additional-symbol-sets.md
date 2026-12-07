@@ -904,8 +904,8 @@ Status on 2026-12-06:
 - [x] `therionSM` remains commented out and has no registry or UI wiring.
 - [x] `MPPatternCache` uses a set-aware key without changing UIS tiles.
 - [x] New goldens exist for each implemented set. SKBB's and AUT's points,
-      lines and area patterns are in `t3788`, compared with MetaPost's own
-      rendering of the real macros; the differences found are the roadmap's
-      known follow-ups.
+      lines and area patterns are in `t3788`, and UIS's in `t3789`, compared
+      with MetaPost's own rendering of the real macros; the differences left
+      are the roadmap's known follow-ups.
 - [x] `flutter analyze` reports no new warnings.
 - [x] `CHANGELOG.md` notes Phase 4 and any deferred symbols (4A–4C).
