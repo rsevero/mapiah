@@ -3,6 +3,8 @@
 # Changelog
 
 ## 1.3.0 - not yet released
+* Infrastructure maintenance:
+  * New plan, `docs/plans/2026-12-07-unsaved-changes-guard.md`, so that Mapiah never drops unsaved edits without asking: closing a tab, reloading a file, opening, closing or reloading a project and quitting first ask _Save_, _Don't save_ or _Cancel_. When several files would be lost, Mapiah asks about each in turn, in project tree order with files outside the project last, showing each file's tab (opening one if needed), and offers _Save all_. It also fixes new unnamed files never counting as unsaved.
 
 ## 1.2.0 - 2026-12-07 - The [Full house](https://en.wikipedia.org/wiki/Full_house) release
 
