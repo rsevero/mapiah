@@ -9,9 +9,16 @@
 [ ] - Overlay dialogs should be draggable outside the main Mapiah Window.
 [X] - Create text editor font settings
 [X] - "Add line segments" (/ keyboard shortcut) has no button when editing line segments.
-[ ] - Create "unsaved-changes guard".
+[X] - Create "unsaved-changes guard".
 [X] - Create a "create THIDs for all elements" command.
 [ ] - Create a "Open recent projects" entry.
+[ ] - Create auto save for backup reasons.
+[ ] - Fix: when clicking on an file element of a th2 file not yet drawn, the file is not drawn.
+[ ] - Fix: button "New project" not working.
+[ ] - MacOS: Command+Shift+= is not zoming in.
+[ ] - Implement Ctrl/Cmd+=, = and + (Shift++) as zoom in.
+[ ] - Implement Ctrl/Cmd+Shift+-, - and _ (Shift+-) as zoom out.
+[ ] - Implement trackpad drag with 2 fingers for zoom in/out.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
