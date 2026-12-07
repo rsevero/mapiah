@@ -1971,16 +1971,11 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   void updateTrackpadPanZoom({
     required Offset panDelta,
     required double scale,
-    required Offset zoomCenter,
   }) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase.updateTrackpadPanZoom');
     try {
-      return super.updateTrackpadPanZoom(
-        panDelta: panDelta,
-        scale: scale,
-        zoomCenter: zoomCenter,
-      );
+      return super.updateTrackpadPanZoom(panDelta: panDelta, scale: scale);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

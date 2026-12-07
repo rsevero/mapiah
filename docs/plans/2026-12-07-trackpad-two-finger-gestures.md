@@ -10,7 +10,7 @@
 On a trackpad, two fingers move and zoom the `.th2` canvas the way maps do:
 
 * **Moving two fingers together**, with the distance between them unchanged, drags the drawing: it follows the fingers, as dragging with the pan mouse button does.
-* **Moving the fingers apart** zooms in; **moving them closer** zooms out. The zoom is centered on the mouse pointer, so the drawing under the pointer stays where it is.
+* **Moving the fingers apart** zooms in; **moving them closer** zooms out. The zoom is centered on the middle of the canvas, or on the selection when there is one, which then stays where it is on the screen. The mouse pointer doesn't matter (changed on 2026-12-07; see [section 4.2](#42-zoom)).
 * A gesture can do both at once: moving the fingers while spreading them zooms and pans together.
 
 This is the TODO item "Implement trackpad drag with 2 fingers for zoom in/out", extended after discussion: the plain two-finger drag pans, and the change in finger distance zooms.
@@ -59,9 +59,10 @@ The direction must be checked on each platform (see [section 8](#8-decisions), i
 ### 4.2 Zoom
 
 * The zoom is **continuous**, not in steps: the new scale is `currentScale * (scale / previousScale)`. A pinch is a direct manipulation, so steps would feel jumpy. The buttons, keys and wheel keep their rounded zoom levels; the next one used after a pinch rounds from wherever the pinch left the scale, as `MPNumericAux.calculateNextZoomLevel` already does.
-* The **center** is the pointer, computed with `_calculateCanvasCenterForZoom` as the wheel does, so the point under the pointer stays fixed. The pointer's position is `TH2FileEditController.mousePosition`, the last hover position over the canvas, and `event.localPosition` only when there is none (before the first hover, or after the pointer left the canvas): on Linux, `event.localPosition` is the last click's position, not the pointer's ([section 3](#3-the-event-data)). Flutter also hit-tests the pinch at that position, so on Linux a pinch after a click on a toolbar button or a tab never reaches the canvas's `Listener`. `MPListenerWidget` therefore also registers a global pointer route (`GestureBinding.instance.pointerRouter.addGlobalRoute`), which receives every pointer event after the widgets under it: it takes a pan/zoom gesture that the `Listener` didn't get while the mouse pointer hovers over the canvas (`TH2FileEditController.isMousePositionOnCanvas`), converts its events to the canvas's coordinates and forwards them to the actuator. Each gesture is handled once, by whichever of the two got its start event. The other way round, the last click can be on the canvas while the pointer is elsewhere, such as over the project tree: the `Listener` then ignores the gesture once the pointer has left the canvas (`TH2FileEditController.isMousePositionOutsideCanvas`). Before the first hover, where the pointer is isn't known, and the `Listener` takes the gesture as before. On macOS and Windows the event's position is the pointer, so a gesture that reaches the `Listener` always has the pointer over the canvas.
+* The **center** is the middle of the canvas, the drawing area: the canvas center stays and only the scale changes. The zoom ignores the mouse pointer and `event.localPosition`. Changed on 2026-12-07, after trying it: first the pinch zoomed around the pointer, which on Linux needed the last hover position, since `event.localPosition` is the last click's position there ([section 3](#3-the-event-data)).
+* **Which canvas gets the pinch**: Flutter hit-tests the pinch at `event.localPosition`, so on Linux a pinch after a click on a toolbar button or a tab never reaches the canvas's `Listener`. `MPListenerWidget` therefore also registers a global pointer route (`GestureBinding.instance.pointerRouter.addGlobalRoute`), which receives every pointer event after the widgets under it: it takes a pan/zoom gesture that the `Listener` didn't get while the mouse pointer hovers over the canvas (`TH2FileEditController.isMousePositionOnCanvas`), converts its events to the canvas's coordinates and forwards them to the actuator. Each gesture is handled once, by whichever of the two got its start event. The other way round, the last click can be on the canvas while the pointer is elsewhere, such as over the project tree: the `Listener` then ignores the gesture once the pointer has left the canvas (`TH2FileEditController.isMousePositionOutsideCanvas`). Before the first hover, where the pointer is isn't known, and the `Listener` takes the gesture as before. On macOS and Windows the event's position is the pointer, so a gesture that reaches the `Listener` always has the pointer over the canvas.
 * **On Linux, one movement either pans or zooms**: libinput decides at the start of a two-finger movement whether it's a scroll or a pinch, and the GTK embedder sends scroll sequences with `scale` always `1.0` and pinch sequences with `pan` always `(0, 0)`. Switching needs lifting the fingers. Confirmed on real hardware (KDE, Wayland) on 2026-12-07.
-* **With a selection**, `zoomIn`/`zoomOut` center the view on the selection instead of on the pointer. A pinch doesn't: it always zooms around the pointer, because a gesture that pans and zooms together would fight a view that keeps jumping to the selection.
+* **With a selection**, the zoom is around the middle of the selection's bounding box, wherever it is on the canvas, computed with `_calculateCanvasCenterForZoom` at its screen position: the selection stays where it is on the screen. Unlike `zoomIn`/`zoomOut`, the view doesn't jump to center the selection first. The pan of the same gesture still applies, before the zoom of each update, so the selection follows the fingers. Changed on 2026-12-07, after trying it ([section 8](#8-decisions), item 1).
 * **Accidental zoom**: when two fingers drag, their distance is never exactly constant. On macOS and Windows the same sequence carries both, so a small threshold avoids zooming during a plain drag: zooming starts only once `|log(scale)|` exceeds `mpTrackpadPinchZoomStartThreshold` (proposed: `log(1.05)`, a 5% change in finger distance). From then on, until the gesture ends, every change in `scale` zooms, and `previousScale` starts from the value where the threshold was crossed, so the zoom doesn't jump. On Linux, GTK sends drag and pinch as separate sequences, so the threshold rarely matters there.
 * **Limits**: Mapiah has no minimum or maximum zoom today; the buttons and the wheel can zoom without bound. The pinch doesn't add limits either, but it ignores any update whose resulting scale isn't finite and positive.
 
@@ -112,7 +113,7 @@ onPointerPanZoomEnd: (PointerPanZoomEndEvent event) {
 * `MPTH2FileEditState`: empty default implementations.
 * `MPTH2FileEditStateMoveCanvasMixin`:
   * `onTrackpadPanZoomStart` calls `th2FileEditController.startTrackpadPanZoom()`.
-  * `onTrackpadPanZoomUpdate` calls `th2FileEditController.updateTrackpadPanZoom(panDelta: event.localPanDelta, scale: event.scale, zoomCenter: event.localPosition)`.
+  * `onTrackpadPanZoomUpdate` calls `th2FileEditController.updateTrackpadPanZoom(panDelta: event.localPanDelta, scale: event.scale)`.
   * `onTrackpadPanZoomEnd` calls `th2FileEditController.endTrackpadPanZoom()`.
   * `onTertiaryButtonScroll`: a first branch for `event.kind == PointerDeviceKind.trackpad` that calls `th2FileEditController.moveCanvasByScreenDelta(-event.scrollDelta)` and returns ([section 4.3](#43-momentum-after-a-flick-macos)).
 
@@ -133,7 +134,7 @@ bool _isTrackpadZooming = false;
 * `endTrackpadPanZoom()`: resets both.
 * `@action moveCanvasByScreenDelta(Offset delta)`: the pan of step 1, shared with `onPointerMoveUpdateMoveCanvasMode`, which then calls it with `event.delta`.
 
-The order inside one update, pan first and then zoom around the pointer, keeps the point under the pointer fixed after the pan, which is what the user sees.
+The order inside one update, pan first and then zoom, keeps a selection where the pan put it: the zoom is around its screen position after the pan.
 
 ### 5.5 Constants
 
@@ -153,11 +154,11 @@ const double mpTrackpadPinchZoomStartThreshold = 0.04879016416943205;
 New test file, next free number at implementation time (`t40xx_trackpad_pan_zoom_test.dart`). Widget tests build the canvas as the existing canvas tests do and send events with `TestPointer(1, PointerDeviceKind.trackpad)`: `panZoomStart`, `panZoomUpdate(pan:, scale:)`, `panZoomEnd`, through `tester.sendEventToBinding`.
 
 1. A pan update with `scale: 1.0` moves the canvas center by `-pan / canvasScale` (in canvas coordinates, with the Y flip) and leaves the scale unchanged.
-2. A pinch to `scale: 2.0` doubles the canvas scale, after the threshold, and the canvas point under the pointer stays under it (`offsetScreenToCanvas(pointer)` is the same before and after, within a tolerance).
+2. A pinch to `scale: 2.0` doubles the canvas scale, after the threshold, and the canvas center stays the same, within a tolerance, wherever the pointer is and whatever position the event reports.
 3. A pinch to `scale: 0.5` halves the scale; the same fixed-point check.
 4. `scale` changes below the threshold (e.g. `1.03`, `0.98`) don't change the scale, while the pan still applies.
 5. Crossing the threshold doesn't jump: the scale after the crossing event equals the scale before it.
-6. With a selection, a pinch zooms around the pointer, not the selection.
+6. With a selection, a pinch zooms around the selection, which stays where it is on the screen, and its pan moves the selection with the fingers; a two-finger drag still pans.
 7. A `PointerScrollEvent` with `kind: PointerDeviceKind.trackpad` pans and doesn't zoom; a mouse `PointerScrollEvent` still zooms (regression check for the wheel).
 8. A state without the mixin ignores the gestures (scale and center unchanged).
 
@@ -174,7 +175,7 @@ Manual checks, on real hardware, since Flutter's test pointer can't reproduce th
 
 ## 8. Decisions
 
-1. **Pinch with a selection** zooms around the pointer, unlike the zoom buttons, keys and wheel, which center on the selection ([section 4.2](#42-zoom)). Confirmed: around the pointer.
+1. **Pinch with a selection** zooms around the pointer, unlike the zoom buttons, keys and wheel, which center on the selection ([section 4.2](#42-zoom)). Confirmed: around the pointer. Changed on 2026-12-07, after trying it: the pinch ignores the pointer; it zooms around the selection, without moving it, when there is one, and around the middle of the canvas otherwise.
 2. **Continuous pinch zoom** instead of the fine zoom steps of the wheel ([section 4.2](#42-zoom)). Confirmed: continuous.
 3. **Zoom start threshold**: 5% change in finger distance ([section 4.2](#42-zoom)). Confirmed: 5%, adjusted after trying it on real trackpads.
 4. **Pan direction**: the drawing follows the fingers, whatever the system's natural scrolling setting is? Or follow the system setting, as scrolling a document does? Confirmed: the drawing follows the fingers, as with the pan mouse button and as maps do. Each embedder may already apply the system setting to `pan`; if one does, the implementation negates it there so that all platforms match. This needs checking on real hardware.

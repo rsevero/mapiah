@@ -1574,19 +1574,18 @@ abstract class TH2FileEditControllerBase
 
   /// Applies one update of a trackpad two-finger gesture: [panDelta] moves
   /// the drawing with the fingers; [scale], the ratio between the current
-  /// and the initial finger distance, zooms around the mouse pointer once it
-  /// has changed by more than [mpTrackpadPinchZoomStartThreshold]. The zoom
-  /// is continuous and ignores the selection.
+  /// and the initial finger distance, zooms once it has changed by more than
+  /// [mpTrackpadPinchZoomStartThreshold]. The zoom is continuous.
   ///
-  /// The zoom centers on the last hover position over the canvas, and on
-  /// [zoomCenter], the event's position, only when there is none: Linux's
-  /// GTK embedder reports the position of the last click as a pinch's
-  /// position, not where the pointer is.
+  /// The zoom ignores the mouse pointer and the event's position, which on
+  /// Linux is the last click's position. Without a selection, it zooms
+  /// around the middle of the canvas. With a selection, it zooms around the
+  /// middle of the selection wherever it is on the canvas, so the selection
+  /// stays where it is.
   @action
   void updateTrackpadPanZoom({
     required Offset panDelta,
     required double scale,
-    required Offset zoomCenter,
   }) {
     bool changed = false;
 
@@ -1607,14 +1606,20 @@ abstract class TH2FileEditControllerBase
         _trackpadPreviousScale = scale;
 
         if (newScale.isFinite && (newScale > 0) && (newScale != _canvasScale)) {
-          final Offset newCenter = _calculateCanvasCenterForZoom(
-            zoomCenterScreen: _isMousePositionOnCanvas
-                ? _mousePosition
-                : zoomCenter,
-            newScale: newScale,
-          );
+          if (selectionController.mpSelectedElementsLogical.isNotEmpty) {
+            final Offset selectionCenter = _getZoomToFitBoundingBox(
+              zoomFitToType: MPZoomToFitType.selection,
+            ).center;
+            final Offset newCenter = _calculateCanvasCenterForZoom(
+              zoomCenterScreen: offsetCanvasToScreen(selectionCenter),
+              newScale: newScale,
+            );
 
-          _setCanvasCenter(newCenter);
+            _setCanvasCenter(newCenter);
+          }
+
+          /// Without a selection, the canvas center stays: the zoom is
+          /// around the middle of the canvas.
           _canvasScale = newScale;
           changed = true;
         }

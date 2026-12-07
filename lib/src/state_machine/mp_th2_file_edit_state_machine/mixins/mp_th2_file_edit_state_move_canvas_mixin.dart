@@ -69,13 +69,13 @@ mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
   }
 
   /// Moving two fingers together drags the drawing; changing the distance
-  /// between them zooms around the pointer.
+  /// between them zooms around the middle of the canvas, or around the
+  /// selection when there is one.
   @override
   void onTrackpadPanZoomUpdate(PointerPanZoomUpdateEvent event) {
     th2FileEditController.updateTrackpadPanZoom(
       panDelta: event.localPanDelta,
       scale: event.scale,
-      zoomCenter: event.localPosition,
     );
   }
 

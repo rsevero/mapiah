@@ -129,49 +129,45 @@ void main() {
       );
     });
 
-    testWidgets('spreading the fingers zooms in around the pointer', (
-      WidgetTester tester,
-    ) async {
-      final TH2FileEditController controller = await openFile(tester);
-      final double initialScale = controller.canvasScale;
-      final Offset pointer = localPointer(tester, controller);
-      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
-        pointer,
-      );
+    /// The canvas point in the middle of the canvas, the drawing area.
+    Offset canvasCenter(TH2FileEditController controller) {
+      return Offset(controller.canvasCenterX, controller.canvasCenterY);
+    }
 
-      await sendGesture(tester, controller, [
-        (pan: Offset.zero, scale: 1.1),
-        (pan: Offset.zero, scale: 2.2),
-      ]);
+    testWidgets(
+      'spreading the fingers zooms in around the middle of the canvas',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset initialCenter = canvasCenter(controller);
 
-      expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
-      expectOffsetClose(
-        controller.offsetScreenToCanvas(pointer),
-        canvasUnderPointer,
-      );
-    });
+        await sendGesture(tester, controller, [
+          (pan: Offset.zero, scale: 1.1),
+          (pan: Offset.zero, scale: 2.2),
+        ]);
 
-    testWidgets('bringing the fingers together zooms out around the pointer', (
-      WidgetTester tester,
-    ) async {
-      final TH2FileEditController controller = await openFile(tester);
-      final double initialScale = controller.canvasScale;
-      final Offset pointer = localPointer(tester, controller);
-      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
-        pointer,
-      );
+        expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
+        expectOffsetClose(canvasCenter(controller), initialCenter);
+      },
+    );
 
-      await sendGesture(tester, controller, [
-        (pan: Offset.zero, scale: 0.9),
-        (pan: Offset.zero, scale: 0.45),
-      ]);
+    testWidgets(
+      'bringing the fingers together zooms out around the middle of the '
+      'canvas',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset initialCenter = canvasCenter(controller);
 
-      expect(controller.canvasScale, closeTo(initialScale / 2, _tolerance));
-      expectOffsetClose(
-        controller.offsetScreenToCanvas(pointer),
-        canvasUnderPointer,
-      );
-    });
+        await sendGesture(tester, controller, [
+          (pan: Offset.zero, scale: 0.9),
+          (pan: Offset.zero, scale: 0.45),
+        ]);
+
+        expect(controller.canvasScale, closeTo(initialScale / 2, _tolerance));
+        expectOffsetClose(canvasCenter(controller), initialCenter);
+      },
+    );
 
     testWidgets('small finger distance changes pan without zooming', (
       WidgetTester tester,
@@ -218,10 +214,13 @@ void main() {
       expect(controller.canvasScale, closeTo(initialScale * 1.5, _tolerance));
     });
 
-    testWidgets('with a selection, a pinch still zooms around the pointer', (
+    /// Selects the file's first point, in the non-empty selection state,
+    /// and returns the canvas point in the middle of the selection, where
+    /// the zoom buttons center the view.
+    Future<Offset> selectFirstPoint(
       WidgetTester tester,
+      TH2FileEditController controller,
     ) async {
-      final TH2FileEditController controller = await openFile(tester);
       final THElement point = controller.th2File.getPoints().first;
 
       controller.selectionController.addSelectedElement(point);
@@ -230,35 +229,110 @@ void main() {
       );
       await tester.pump();
 
+      final double scale = controller.canvasScale;
+
+      controller.zoomOneToOne();
+
+      final Offset selectionCenter = canvasCenter(controller);
+
+      controller.setCanvasScale(scale);
+
+      /// Away from the middle of the canvas, where the pinch would zoom
+      /// without a selection.
+      controller.moveCanvasByScreenDelta(const Offset(150, -90));
+      await tester.pump();
+
+      return selectionCenter;
+    }
+
+    testWidgets(
+      'with a selection, a pinch zooms around the selection without moving '
+      'it',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final Offset selectionCenter = await selectFirstPoint(
+          tester,
+          controller,
+        );
+        final double initialScale = controller.canvasScale;
+        final Offset selectionOnScreen = controller.offsetCanvasToScreen(
+          selectionCenter,
+        );
+
+        await sendGesture(tester, controller, [
+          (pan: Offset.zero, scale: 1.1),
+          (pan: Offset.zero, scale: 3.3),
+        ]);
+
+        expect(controller.canvasScale, closeTo(initialScale * 3, _tolerance));
+        expectOffsetClose(
+          controller.offsetCanvasToScreen(selectionCenter),
+          selectionOnScreen,
+        );
+      },
+    );
+
+    testWidgets(
+      'with a selection, a pinch that also pans moves the selection with '
+      'the fingers',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final Offset selectionCenter = await selectFirstPoint(
+          tester,
+          controller,
+        );
+        final double initialScale = controller.canvasScale;
+        final Offset selectionOnScreen = controller.offsetCanvasToScreen(
+          selectionCenter,
+        );
+        const Offset pan = Offset(60, 40);
+
+        await sendGesture(tester, controller, [
+          (pan: Offset.zero, scale: 1.1),
+          (pan: const Offset(30, 20), scale: 1.65),
+          (pan: pan, scale: 2.2),
+        ]);
+
+        expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
+        expectOffsetClose(
+          controller.offsetCanvasToScreen(selectionCenter),
+          selectionOnScreen + pan,
+        );
+      },
+    );
+
+    testWidgets('with a selection, a two-finger drag still pans', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+
+      await selectFirstPoint(tester, controller);
+
       final double initialScale = controller.canvasScale;
       final Offset pointer = localPointer(tester, controller);
       final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
         pointer,
       );
+      const Offset pan = Offset(40, -25);
 
       await sendGesture(tester, controller, [
-        (pan: Offset.zero, scale: 1.1),
-        (pan: Offset.zero, scale: 3.3),
+        (pan: const Offset(20, -10), scale: 1.0),
+        (pan: pan, scale: 1.0),
       ]);
 
-      expect(controller.canvasScale, closeTo(initialScale * 3, _tolerance));
+      expect(controller.canvasScale, initialScale);
       expectOffsetClose(
-        controller.offsetScreenToCanvas(pointer),
+        controller.offsetScreenToCanvas(pointer + pan),
         canvasUnderPointer,
       );
     });
 
     testWidgets(
-      'a pinch zooms around the hovering mouse pointer, not the position '
-      'the event reports',
+      'a pinch ignores the mouse pointer and the position the event reports',
       (WidgetTester tester) async {
         final TH2FileEditController controller = await openFile(tester);
         final double initialScale = controller.canvasScale;
-        final Offset hoverGlobal = globalPointer(tester, controller);
-        final Offset hoverLocal = localPointer(tester, controller);
-        final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
-          hoverLocal,
-        );
+        final Offset initialCenter = canvasCenter(controller);
 
         /// Linux's GTK embedder reports the position of the last click as
         /// the position of a pinch, not where the pointer is.
@@ -270,8 +344,8 @@ void main() {
         );
 
         addTearDown(mouse.removePointer);
-        await mouse.addPointer(location: hoverGlobal);
-        await mouse.moveTo(hoverGlobal);
+        await mouse.addPointer(location: globalPointer(tester, controller));
+        await mouse.moveTo(globalPointer(tester, controller));
         await tester.pump();
 
         await sendGesture(tester, controller, [
@@ -280,10 +354,7 @@ void main() {
         ], globalLocation: staleClickGlobal);
 
         expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
-        expectOffsetClose(
-          controller.offsetScreenToCanvas(hoverLocal),
-          canvasUnderPointer,
-        );
+        expectOffsetClose(canvasCenter(controller), initialCenter);
       },
     );
 
@@ -326,10 +397,7 @@ void main() {
       (WidgetTester tester) async {
         final TH2FileEditController controller = await openFile(tester);
         final double initialScale = controller.canvasScale;
-        final Offset hoverLocal = localPointer(tester, controller);
-        final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
-          hoverLocal,
-        );
+        final Offset initialCenter = canvasCenter(controller);
 
         /// Linux's GTK embedder reports a pinch at the last click's
         /// position, here a click on the top bar.
@@ -340,10 +408,7 @@ void main() {
         ], globalLocation: globalOutsideCanvas(tester, controller));
 
         expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
-        expectOffsetClose(
-          controller.offsetScreenToCanvas(hoverLocal),
-          canvasUnderPointer,
-        );
+        expectOffsetClose(canvasCenter(controller), initialCenter);
       },
     );
 
