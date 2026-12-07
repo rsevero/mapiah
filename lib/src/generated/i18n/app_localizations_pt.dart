@@ -2385,7 +2385,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageZoomIn => 'Aproximar (+)';
+  String get th2FileEditPageZoomIn => 'Aproximar (=)';
 
   @override
   String get th2FileEditPageZoomOneToOne => 'Zoom 1:1 (1)';

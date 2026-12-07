@@ -16,8 +16,8 @@
 [X] - Fix: when clicking on an file element of a th2 file not yet drawn, the file is not drawn.
 [ ] - Fix: button "New project" not working.
 [ ] - MacOS: Command+Shift+= is not zoming in.
-[ ] - Implement Ctrl/Cmd+=, = and + (Shift++) as zoom in.
-[ ] - Implement Ctrl/Cmd+Shift+-, - and _ (Shift+-) as zoom out.
+[X] - Implement = and + (Shift+=) as zoom in.
+[X] - Implement - and _ (Shift+-) as zoom out.
 [ ] - Implement trackpad drag with 2 fingers for zoom in/out.
 
 ## Version 2.0

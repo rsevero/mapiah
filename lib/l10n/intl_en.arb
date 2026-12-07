@@ -3427,7 +3427,7 @@
       "undoDescription": {}
     }
   },
-  "th2FileEditPageZoomIn": "Zoom In (+)",
+  "th2FileEditPageZoomIn": "Zoom In (=)",
   "@th2FileEditPageZoomIn": {
     "description": "The label for the zoom in button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"

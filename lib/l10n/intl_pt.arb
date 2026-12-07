@@ -752,7 +752,7 @@
   "th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip": "Mostrar todos os croquis",
   "th2FileEditPageToggleScrapVisibilityTooltip": "Alternar visibilidade do croqui",
   "th2FileEditPageUndo": "Desfazer '{undoDescription}' (Ctrl+Z)",
-  "th2FileEditPageZoomIn": "Aproximar (+)",
+  "th2FileEditPageZoomIn": "Aproximar (=)",
   "th2FileEditPageZoomOneToOne": "Zoom 1:1 (1)",
   "th2FileEditPageZoomOptions": "Opções de zoom",
   "th2FileEditPageZoomOut": "Afastar (-)",

@@ -102,8 +102,8 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Zoom arquivo                                                                                  | 4                                        |
 | Zoom croqui                                                                                   | 3                                        |
 | Zoom janela de seleção                                                                        | 5                                        |
-| Zoom mais distante                                                                            | -                                        |
-| Zoom mais próximo                                                                             | +                                        |
+| Zoom mais distante                                                                            | - ou _                                   |
+| Zoom mais próximo                                                                             | = ou +                                   |
 | Zoom seleção                                                                                  | 2                                        |
 
 _No modo texto de uma aba `.th2`, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem edições do canvas até a primeira edição do texto; a partir daí, atuam só no texto (veja a ajuda da edição de arquivos TH2, "Modo texto")._

@@ -4013,7 +4013,7 @@ abstract class AppLocalizations {
   /// The label for the zoom in button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom In (+)'**
+  /// **'Zoom In (=)'**
   String get th2FileEditPageZoomIn;
 
   /// The label for the zoom 1:1 button. Used on: _TH2FileEditPageState._zoomButtonWithOptions

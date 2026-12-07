@@ -112,15 +112,15 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
               );
             } else {
               unawaited(
-                th2FileEditController.elementEditController.addImage().catchError(
-                  (Object error, StackTrace stackTrace) {
-                    mpLocator.mpLog.e(
-                      'Failed to add an image',
-                      error: error,
-                      stackTrace: stackTrace,
-                    );
-                  },
-                ),
+                th2FileEditController.elementEditController
+                    .addImage()
+                    .catchError((Object error, StackTrace stackTrace) {
+                      mpLocator.mpLog.e(
+                        'Failed to add an image',
+                        error: error,
+                        stackTrace: stackTrace,
+                      );
+                    }),
               );
             }
             keyProcessed = true;
@@ -244,9 +244,11 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
           th2FileEditController.stateController.setState(
             MPTH2FileEditStateType.selectionWindowZoom,
           );
+        case '=':
         case '+':
           th2FileEditController.zoomIn(fineZoom: false);
         case '-':
+        case '_':
           th2FileEditController.zoomOut(fineZoom: false);
       }
     }

@@ -100,8 +100,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Undo                                                                             | Ctrl+Z                                     |
 | Zoom 1:1                                                                         | 1                                          |
 | Zoom file                                                                        | 4                                          |
-| Zoom in                                                                          | +                                          |
-| Zoom out                                                                         | -                                          |
+| Zoom in                                                                          | = or +                                     |
+| Zoom out                                                                         | - or _                                     |
 | Zoom scrap                                                                       | 3                                          |
 | Zoom selection                                                                   | 2                                          |
 | Zoom selection window                                                            | 5                                          |
