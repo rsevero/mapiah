@@ -2,7 +2,7 @@
   "title": "Mapiah",
   "icon": "build/dmg_icon.icns",
   "contents": [
-    { "x": 130, "y": 220, "type": "file", "path": "build/macos/Build/Products/Release/mapiah.app" },
+    { "x": 130, "y": 220, "type": "file", "path": "build/macos/Build/Products/Release/Mapiah.app" },
     { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
   ]
 }

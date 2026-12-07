@@ -19,7 +19,7 @@ ATTACH_OUT="$(hdiutil attach -nobrowse -readonly "${DMG_PATH}")"
 MOUNT_POINT="$(echo "${ATTACH_OUT}" | awk '/\/Volumes\// {print $3; exit}')"
 echo "Mounted at: ${MOUNT_POINT}"
 
-APP="${MOUNT_POINT}/mapiah.app"
+APP="${MOUNT_POINT}/Mapiah.app"
 test -d "${APP}"
 
 echo "== Check /Applications link exists =="

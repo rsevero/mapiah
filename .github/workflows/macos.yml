@@ -84,7 +84,7 @@ jobs:
         run: |
           set -e
 
-          APP_PATH="build/macos/Build/Products/Release/mapiah.app"
+          APP_PATH="build/macos/Build/Products/Release/Mapiah.app"
           if [ ! -d "$APP_PATH" ]; then
             echo "::error::Expected app not found at $APP_PATH"
             ls -la build/macos/Build/Products/Release || true
@@ -92,7 +92,7 @@ jobs:
           fi
 
           echo "== Architectures =="
-          lipo -archs "$APP_PATH/Contents/MacOS/mapiah"
+          lipo -archs "$APP_PATH/Contents/MacOS/Mapiah"
 
           # appdmg expects an .icns for the DMG/volume icon (PNG won't work reliably in Finder).
           ICONSET_DIR="build/dmg_icon.iconset"
@@ -141,8 +141,8 @@ jobs:
         run: |
           set -e
           mkdir -p build/macos/test-logs
-          APP_PATH="build/macos/Build/Products/Release/mapiah.app"
-          "$APP_PATH/Contents/MacOS/mapiah" > build/macos/test-logs/app-run.log 2>&1 &
+          APP_PATH="build/macos/Build/Products/Release/Mapiah.app"
+          "$APP_PATH/Contents/MacOS/Mapiah" > build/macos/test-logs/app-run.log 2>&1 &
           APP_PID=$!
           sleep 20
           screencapture -x build/macos/test-logs/screenshot.png || echo "::warning::screencapture failed"

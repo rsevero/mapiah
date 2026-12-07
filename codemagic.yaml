@@ -143,7 +143,7 @@ workflows:
         script: |
           set -e
 
-          APP_PATH="build/macos/Build/Products/Release/mapiah.app"
+          APP_PATH="build/macos/Build/Products/Release/Mapiah.app"
           if [ ! -d "$APP_PATH" ]; then
             echo "Expected app not found at $APP_PATH; searching for *.app in build output..."
             APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
