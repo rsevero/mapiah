@@ -10,6 +10,7 @@
   * Opening another project, or opening one and running Therion, and closing the project now ask first about each of the project's files with unsaved changes, one at a time in project tree order, showing each file's tab: _Save_, _Don't save_, _Save all_ or _Cancel_. _Cancel_ leaves the project and its tabs as they were, and the file dialog doesn't open. Before, these changes were dropped without asking.
   * Quitting Mapiah, by closing its window or, on macOS, with Cmd+Q or _Quit_ from the Dock, now asks first about every file with unsaved changes, in the project and outside it, one at a time: _Save_, _Don't save_, _Save all_ or _Cancel_. _Cancel_ keeps Mapiah open. Before, these changes were dropped without asking.
 * Fixes:
+  * Clicking a point, line, area or scrap row in the project tree of a `.th2` file that has no tab now opens the file's tab, so the file is drawn, as clicking the file's own row does. Before, only the selection changed and the file stayed undrawn until its tab was opened. Right-clicking a row still doesn't open the tab. The help pages (EN/PT) describe it; `t3943` checks plain, Ctrl and scrap row clicks.
   * The TH2 file edit help no longer lists a _Back_ and a _Close_ button in the top bar, which the editor doesn't have.
 * Infrastructure maintenance:
   * `CLAUDE.md` now imports `AGENTS.md` with `@AGENTS.md` instead of only pointing to it, so Claude Code loads the project rules at the start of every session.

@@ -549,11 +549,10 @@ class _TH2ElementRow extends StatelessWidget {
     return false;
   }
 
-  void _bringOpenTabToFront() {
-    final MPGeneralController general = mpLocator.mpGeneralController;
-    if (general.openFileOrder.contains(row.th2FilePath)) {
-      general.addFileTab(row.th2FilePath);
-    }
+  /// Opens the file's tab if it has none, so the canvas is drawn, and
+  /// brings it to the front, as a click on the file's own row does.
+  void _showFileTab() {
+    mpLocator.mpGeneralController.addFileTab(row.th2FilePath);
   }
 
   void _leaveCreationMode(TH2FileEditController controller) {
@@ -576,7 +575,7 @@ class _TH2ElementRow extends StatelessWidget {
     if (controller == null) return;
     if (_isInTextMode(controller)) {
       th2ElementTreeTapTracker.reset();
-      _bringOpenTabToFront();
+      _showFileTab();
       controller.moveTextCursorToElement(row.elementMPID);
       return;
     }
@@ -600,7 +599,7 @@ class _TH2ElementRow extends StatelessWidget {
         controller.selectionController.clearSelectedScraps();
         controller.setActiveScrap(row.elementMPID);
       }
-      _bringOpenTabToFront();
+      _showFileTab();
       if (!ctrl) {
         controller.revealScraps(<int>[row.elementMPID]);
       } else if (controller.selectionController.selectedScrapMPIDs.contains(
@@ -673,7 +672,7 @@ class _TH2ElementRow extends StatelessWidget {
       if (replaceRangeAnchor) {
         th2ElementTreeTapTracker.rangeAnchorRowId = row.rowId;
       }
-      _bringOpenTabToFront();
+      _showFileTab();
       if (revealSelection) {
         controller.revealSelection();
       }
@@ -692,35 +691,25 @@ class _TH2ElementRow extends StatelessWidget {
     }
   }
 
-  /// Does what the Select tool plus a click on the element does, brings an
-  /// open file's tab to the front and moves the canvas to show the element.
-  /// A tab-less file stays tab-less; its canvas moves when its tab opens.
+  /// Does what the Select tool plus a click on the element does, opens the
+  /// file's tab or brings it to the front and moves the canvas to show the
+  /// element. A newly opened tab's canvas moves on its first layout.
   void _applySingleTap({
     required TH2FileEditController controller,
     required THElement element,
   }) {
-    final MPGeneralController generalController = mpLocator.mpGeneralController;
-
     controller.setActiveScrapByChildElement(element);
     controller.selectionController.setSelectedElements(<THElement>[
       element,
     ], setState: true);
-
-    if (generalController.openFileOrder.contains(row.th2FilePath)) {
-      generalController.addFileTab(row.th2FilePath);
-    }
-
+    _showFileTab();
     controller.revealSelection();
   }
 
-  /// Opens a tab-less file's tab and zooms to the selection.
+  /// Zooms to the selection, opening the file's tab again if it was closed
+  /// between the two taps.
   void _applyDoubleTapExtras(TH2FileEditController controller) {
-    final MPGeneralController generalController = mpLocator.mpGeneralController;
-
-    if (!generalController.openFileOrder.contains(row.th2FilePath)) {
-      generalController.addFileTab(row.th2FilePath);
-    }
-
+    _showFileTab();
     controller.requestZoomToFit(MPZoomToFitType.selection);
   }
 

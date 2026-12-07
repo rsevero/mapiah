@@ -14,6 +14,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
@@ -1173,7 +1174,7 @@ void main() {
       );
     });
 
-    testWidgets('a tab-less tap selects without opening a tab', (
+    testWidgets('a tab-less tap opens and draws the tab, selecting the row', (
       WidgetTester tester,
     ) async {
       final TH2TreeTestProject project = await openAndExpandA(tester);
@@ -1183,6 +1184,10 @@ void main() {
       final int s2 = controller.th2File.mpIDByTHID('s2')!;
 
       await tapRow(tester, elementRow(path, 'p2'));
+      await settleTH2Tree(
+        tester,
+        until: () => find.byType(TH2FileWidget).evaluate().isNotEmpty,
+      );
 
       expect(
         controller.selectionController.mpSelectedElementsLogical.keys,
@@ -1193,10 +1198,56 @@ void main() {
         controller.stateController.state,
         isA<MPTH2FileEditStateSelectNonEmptySelection>(),
       );
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(find.byType(TH2FileWidget), findsOneWidget);
+      expect(controller.canvasScaleTranslationUndefined, isFalse);
       expect(controller.enableSaveButton, isFalse);
       expect(rowColor(tester, path, 'p2'), isNot(Colors.transparent));
       expect(rowColor(tester, path, 'p1'), Colors.transparent);
+    });
+
+    testWidgets('a tab-less scrap row tap opens and draws the tab', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = await openAndExpandA(tester);
+      final String path = project.pathOf('a.th2');
+      final TH2FileEditController controller = controllerOf(path)!;
+      final int s2 = controller.th2File.mpIDByTHID('s2')!;
+
+      await tapRow(tester, elementRow(path, 's2'));
+      await settleTH2Tree(
+        tester,
+        until: () => find.byType(TH2FileWidget).evaluate().isNotEmpty,
+      );
+
+      expect(controller.activeScrapID, s2);
+      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(find.byType(TH2FileWidget), findsOneWidget);
+    });
+
+    testWidgets('a tab-less Ctrl+tap opens and draws the tab', (
+      WidgetTester tester,
+    ) async {
+      final TH2TreeTestProject project = await openAndExpandA(tester);
+      final String path = project.pathOf('a.th2');
+      final TH2FileEditController controller = controllerOf(path)!;
+      final int p2 = controller.th2File.mpIDByTHID('p2')!;
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.tap(elementRow(path, 'p2'));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      await settleTH2Tree(
+        tester,
+        until: () => find.byType(TH2FileWidget).evaluate().isNotEmpty,
+      );
+
+      expect(
+        controller.selectionController.mpSelectedElementsLogical.keys,
+        <int>[p2],
+      );
+      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(find.byType(TH2FileWidget), findsOneWidget);
     });
 
     testWidgets('a tab-less double tap opens the tab zoomed to the selection', (
@@ -1275,30 +1326,40 @@ void main() {
 
       th2ElementTreeTapTracker.now = () => now;
 
+      // Only a double tap zooms to the selection, centering the view on p3.
+      const Offset p3Center = Offset(3, 3);
+      Offset canvasCenter() =>
+          Offset(controller.canvasCenterX, controller.canvasCenterY);
+
       await tapRow(tester, elementRow(path, 'p1'));
+      await settleTH2Tree(
+        tester,
+        until: () => find.byType(TH2FileWidget).evaluate().isNotEmpty,
+      );
       await tapRow(tester, elementRow(path, 'p3'));
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
       expect(
         controller.selectionController.mpSelectedElementsLogical.keys,
         <int>[controller.th2File.mpIDByTHID('p3')!],
       );
+      expect(canvasCenter(), isNot(p3Center));
 
       now = now.add(kDoubleTapTimeout + const Duration(milliseconds: 50));
       await tapRow(tester, elementRow(path, 'p3'));
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(canvasCenter(), isNot(p3Center));
 
       now = now.add(const Duration(milliseconds: 50));
       await tapRow(tester, elementRow(path, 'p3'));
 
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(canvasCenter(), p3Center);
 
-      mpLocator.mpGeneralController.removeFileTab(filename: path);
+      controller.zoomToFit(zoomFitToType: MPZoomToFitType.file);
       now = now.add(const Duration(milliseconds: 50));
       await tapRow(tester, elementRow(path, 'p3'));
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(canvasCenter(), isNot(p3Center));
     });
 
     testWidgets('a second tap does not reselect nor change the state', (
@@ -1343,7 +1404,7 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
       expect(
         reloaded.selectionController.mpSelectedElementsLogical,
         isNotEmpty,
@@ -1369,7 +1430,7 @@ void main() {
         <int>[controller.th2File.mpIDByTHID('l1')!],
       );
       expect(controller.enableSaveButton, isFalse);
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
     });
   });
 

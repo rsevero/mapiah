@@ -13,7 +13,7 @@
 [X] - Create a "create THIDs for all elements" command.
 [ ] - Create a "Open recent projects" entry.
 [ ] - Create auto save for backup reasons.
-[ ] - Fix: when clicking on an file element of a th2 file not yet drawn, the file is not drawn.
+[X] - Fix: when clicking on an file element of a th2 file not yet drawn, the file is not drawn.
 [ ] - Fix: button "New project" not working.
 [ ] - MacOS: Command+Shift+= is not zoming in.
 [ ] - Implement Ctrl/Cmd+=, = and + (Shift++) as zoom in.
