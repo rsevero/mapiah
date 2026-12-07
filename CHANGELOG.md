@@ -2,6 +2,8 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.3.0 - not yet released
+
 ## 1.2.0 - 2026-12-07 - The [Full house](https://en.wikipedia.org/wiki/Full_house) release
 
 _A full house: with the NSS and NZSS symbol sets, Mapiah now draws all of Therion's symbol sets._
