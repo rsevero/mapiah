@@ -41,12 +41,29 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
   bool isTertiaryButtonDragging = false;
   LogicalKeyboardKey? logicalKeyPressed;
 
+  /// The pointer of the trackpad two-finger gesture this canvas is handling,
+  /// if any.
+  int? _panZoomPointer;
+
+  /// Whether [_panZoomPointer] arrives through [_onGlobalPointerEvent]
+  /// instead of the [Listener].
+  bool _isPanZoomFromGlobalRoute = false;
+
   @override
   void initState() {
     super.initState();
     th2FileEditController = widget.th2FileEditController;
     overlayWindowController = th2FileEditController.overlayWindowController;
     _focusNode = th2FileEditController.th2FileFocusNode;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointerEvent);
+  }
+
+  @override
+  void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(
+      _onGlobalPointerEvent,
+    );
+    super.dispose();
   }
 
   @override
@@ -182,13 +199,26 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
         }
       },
       onPointerPanZoomStart: (PointerPanZoomStartEvent event) {
+        /// Linux's GTK embedder reports a pinch at the last click, which can
+        /// be on the canvas while the mouse pointer is elsewhere.
+        if (th2FileEditController.isMousePositionOutsideCanvas) {
+          return;
+        }
+
+        _panZoomPointer = event.pointer;
+        _isPanZoomFromGlobalRoute = false;
         widget.actuator.onTrackpadPanZoomStart(event);
       },
       onPointerPanZoomUpdate: (PointerPanZoomUpdateEvent event) {
-        widget.actuator.onTrackpadPanZoomUpdate(event);
+        if (_isHandledPanZoom(event, fromGlobalRoute: false)) {
+          widget.actuator.onTrackpadPanZoomUpdate(event);
+        }
       },
       onPointerPanZoomEnd: (PointerPanZoomEndEvent event) {
-        widget.actuator.onTrackpadPanZoomEnd(event);
+        if (_isHandledPanZoom(event, fromGlobalRoute: false)) {
+          _panZoomPointer = null;
+          widget.actuator.onTrackpadPanZoomEnd(event);
+        }
       },
       onPointerCancel: (PointerCancelEvent event) {
         switch (currentPressedMouseButton) {
@@ -238,6 +268,88 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
         child: widget.child,
       ),
     );
+  }
+
+  bool _isHandledPanZoom(PointerEvent event, {required bool fromGlobalRoute}) {
+    return (event.pointer == _panZoomPointer) &&
+        (_isPanZoomFromGlobalRoute == fromGlobalRoute);
+  }
+
+  /// Receives every pointer event of the app, after the widgets under it.
+  ///
+  /// Takes a trackpad two-finger gesture that didn't start over the canvas
+  /// while the mouse pointer hovers over it. Linux's GTK embedder reports a
+  /// pinch at the position of the last click, not at the pointer, so after
+  /// a click on a toolbar button or a tab the [Listener] never gets it.
+  void _onGlobalPointerEvent(PointerEvent event) {
+    if (!mounted) {
+      return;
+    }
+
+    switch (event) {
+      case PointerPanZoomStartEvent():
+        if ((event.pointer == _panZoomPointer) ||
+            !th2FileEditController.isMousePositionOnCanvas) {
+          return;
+        }
+
+        final PointerEvent? localEvent = _toLocalEvent(event);
+
+        if (localEvent is! PointerPanZoomStartEvent) {
+          return;
+        }
+
+        _panZoomPointer = event.pointer;
+        _isPanZoomFromGlobalRoute = true;
+        widget.actuator.onTrackpadPanZoomStart(localEvent);
+      case PointerPanZoomUpdateEvent():
+        if (!_isHandledPanZoom(event, fromGlobalRoute: true)) {
+          return;
+        }
+
+        final PointerEvent? localEvent = _toLocalEvent(event);
+
+        if (localEvent is PointerPanZoomUpdateEvent) {
+          widget.actuator.onTrackpadPanZoomUpdate(localEvent);
+        }
+      case PointerPanZoomEndEvent():
+        if (!_isHandledPanZoom(event, fromGlobalRoute: true)) {
+          return;
+        }
+
+        _panZoomPointer = null;
+        _isPanZoomFromGlobalRoute = false;
+
+        final PointerEvent? localEvent = _toLocalEvent(event);
+
+        if (localEvent is PointerPanZoomEndEvent) {
+          widget.actuator.onTrackpadPanZoomEnd(localEvent);
+        }
+      default:
+        return;
+    }
+  }
+
+  /// [event], received in global coordinates, in this widget's coordinates,
+  /// as the [Listener] would receive it.
+  PointerEvent? _toLocalEvent(PointerEvent event) {
+    final RenderObject? renderObject = context.findRenderObject();
+
+    if ((renderObject is! RenderBox) || !renderObject.attached) {
+      return null;
+    }
+
+    final Matrix4? globalToLocal = Matrix4.tryInvert(
+      PointerEvent.removePerspectiveTransform(
+        renderObject.getTransformTo(null),
+      ),
+    );
+
+    if (globalToLocal == null) {
+      return null;
+    }
+
+    return event.transformed(globalToLocal);
   }
 
   bool _isArrowKey(LogicalKeyboardKey key) {

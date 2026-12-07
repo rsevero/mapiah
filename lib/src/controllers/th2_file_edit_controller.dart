@@ -182,6 +182,15 @@ abstract class TH2FileEditControllerBase
   /// Plain state: nothing is drawn from it.
   bool _isMousePositionOnCanvas = false;
 
+  bool get isMousePositionOnCanvas => _isMousePositionOnCanvas;
+
+  /// Whether the mouse pointer left the canvas after hovering over it: false
+  /// before the first hover, when where the pointer is isn't known yet.
+  /// Plain state: nothing is drawn from it.
+  bool _isMousePositionOutsideCanvas = false;
+
+  bool get isMousePositionOutsideCanvas => _isMousePositionOutsideCanvas;
+
   @readonly
   Rect _canvasBoundingBox = Rect.zero;
 
@@ -3777,6 +3786,7 @@ abstract class TH2FileEditControllerBase
   void performSetMousePosition(Offset position) {
     _mousePosition = position;
     _isMousePositionOnCanvas = (position != mpMousePositionOutsideCanvas);
+    _isMousePositionOutsideCanvas = !_isMousePositionOnCanvas;
     stateController.state.setCursor();
   }
 

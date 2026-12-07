@@ -287,6 +287,113 @@ void main() {
       },
     );
 
+    /// A position outside the canvas, in global coordinates: the top left
+    /// corner of the window, on the page's top bar.
+    Offset globalOutsideCanvas(
+      WidgetTester tester,
+      TH2FileEditController controller,
+    ) {
+      const Offset outside = Offset(5, 5);
+
+      expect(
+        tester.getRect(listenerFinder(controller)).contains(outside),
+        false,
+      );
+
+      return outside;
+    }
+
+    /// Adds a mouse pointer hovering at [globalPosition].
+    Future<TestGesture> hoverMouse(
+      WidgetTester tester,
+      Offset globalPosition,
+    ) async {
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: globalPosition);
+      await mouse.moveTo(globalPosition);
+      await tester.pump();
+
+      return mouse;
+    }
+
+    testWidgets(
+      'a pinch reported outside the canvas zooms while the mouse pointer '
+      'hovers over it',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset hoverLocal = localPointer(tester, controller);
+        final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+          hoverLocal,
+        );
+
+        /// Linux's GTK embedder reports a pinch at the last click's
+        /// position, here a click on the top bar.
+        await hoverMouse(tester, globalPointer(tester, controller));
+        await sendGesture(tester, controller, [
+          (pan: Offset.zero, scale: 1.1),
+          (pan: Offset.zero, scale: 2.2),
+        ], globalLocation: globalOutsideCanvas(tester, controller));
+
+        expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
+        expectOffsetClose(
+          controller.offsetScreenToCanvas(hoverLocal),
+          canvasUnderPointer,
+        );
+      },
+    );
+
+    testWidgets(
+      'a pinch outside the canvas does nothing while the mouse pointer is '
+      'outside it too',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset outside = globalOutsideCanvas(tester, controller);
+
+        final TestGesture mouse = await hoverMouse(
+          tester,
+          globalPointer(tester, controller),
+        );
+
+        await mouse.moveTo(outside);
+        await tester.pump();
+        await sendGesture(tester, controller, [
+          (pan: const Offset(10, 10), scale: 1.1),
+          (pan: const Offset(20, 20), scale: 2.2),
+        ], globalLocation: outside);
+
+        expect(controller.canvasScale, initialScale);
+      },
+    );
+
+    testWidgets(
+      'a pinch reported over the canvas does nothing after the mouse pointer '
+      'left it',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset canvasSpot = globalPointer(tester, controller);
+        final TestGesture mouse = await hoverMouse(tester, canvasSpot);
+
+        await mouse.moveTo(globalOutsideCanvas(tester, controller));
+        await tester.pump();
+
+        /// Linux's GTK embedder reports the pinch at the last click, here an
+        /// earlier click on the canvas.
+        await sendGesture(tester, controller, [
+          (pan: Offset.zero, scale: 1.1),
+          (pan: Offset.zero, scale: 2.2),
+        ], globalLocation: canvasSpot);
+
+        expect(controller.canvasScale, initialScale);
+      },
+    );
+
     testWidgets('a trackpad scroll event pans instead of zooming', (
       WidgetTester tester,
     ) async {
