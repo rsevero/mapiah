@@ -44,7 +44,11 @@ the Mapiah placeholder.
 On 2026-12-06 every UIS, SKBB and AUT point, line and area was compared
 with MetaPost's own rendering of the real macros, through `therion.mp` at
 Therion's default 1:200 scale (`u` = 12bp), and fixed where they differed
-(see the 1.2.0 CHANGELOG). The goldens in `t3788` and `t3789` match
+(see the 1.2.0 CHANGELOG). `scripts/compare_therion_symbols_with_metapost.py`
+redoes the comparison: it has MetaPost draw every symbol of these sets
+cell by cell like the goldens and overlays each figure on its golden,
+and it prints the exact paths and control points MetaPost computes. The
+goldens in `t3788` and `t3789` match
 MetaPost's rendering, apart from these differences, which are left as
 they are:
 
