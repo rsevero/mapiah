@@ -3,7 +3,7 @@
 # Unsaved-Changes Guard
 
 **Date:** 2026-12-07
-**Status:** Phases 1 to 4 implemented on 2026-12-07, phase 1's step 4 (the save-failure message, added to phase 1 when messages moved into the phases) included; phase 4's manual checks on each platform (see its checklist) and phase 5 to do. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
+**Status:** Phases 1 to 5 implemented on 2026-12-07, phase 1's step 4 (the save-failure message, added to phase 1 when messages moved into the phases) included. Only phase 4's manual checks on each platform (see its checklist) are left. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
 
 ## 1. Goal
 
@@ -247,6 +247,17 @@ A review only; it adds no feature. Anything missing that it finds is fixed here.
 * Every path that can stop the action without the user's choice (a save failure, a write exception, a refused second guarded action) tells the user, or has a stated reason not to.
 * The help pages (EN and PT) describe every guarded action: tab close, Reload, project open, close and reload, and quitting.
 * `CHANGELOG.md` has an entry for every phase.
+
+**What the review found** (2026-12-07):
+
+* **Strings**: the five the guard shows (`unsavedChangesDialogTitle`, `unsavedChangesDialogMessage`, `unsavedChangesDialogDontSave`, `unsavedChangesDialogSaveAll`, `unsavedChangesSaveFailedMessage`) are in both `.arb` files, `intl_en.arb` and `intl_pt.arb`, and generated; _Save_ and _Cancel_ reuse `mpButtonSave` and `mpButtonCancel`. No guard code hardcodes user text.
+* **Stops the user didn't choose**:
+  * A failed save, a save that throws, `projectChanged` and `noOpenEditor` show the failure message naming the file. `textHasProblems` shows the existing problem report.
+  * A second guarded action while one asks, and a quit while a question is open, are refused without a message: the open question is on screen, and answering it is what the user has to do.
+  * The question can't be shown when there is no window (`mpNavigatorKey` has no context): the action is cancelled, with no one to tell. It was silent; it now logs a warning.
+  * A quit question that throws keeps Mapiah open and is logged by the window controller's error handler: it can only come from a bug, and staying open loses nothing.
+* **Help pages**: tab close and Reload are in the TH2 file edit help (_File tabs_, _Broken files_), project open and close and quitting in the home help, in EN and PT. Reloading the project has no UI entry, so there is nothing to describe. The TH2 file edit help's top bar list still described a _Back_ and a _Close_ button that no longer exist, both "without saving": both entries were removed in EN and PT.
+* **CHANGELOG.md**: phase 1 under _Infrastructure maintenance_, phases 2 to 4 under _New features_, and the help fix under _Fixes_.
 
 ## 6. Risks
 

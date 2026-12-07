@@ -57,15 +57,12 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 - [Zoom e pan](#zoom-e-pan)
 
 ## Barra superior
-* À esquerda:
-    * ![Ícone voltar](assets/help/images/iconBack.png "Voltar")  _Voltar_: retorna para a janela principal sem salvar o conteúdo.
 * À direita:
   * ![Ícone salvar](assets/help/images/iconSave.png "Salvar")  _Salvar_: salva as alterações no mesmo arquivo. Só fica habilitado se houver alterações a serem salvas. (Ctrl+S)
   * ![Ícone salvar como](assets/help/images/iconSaveAs.png "Salvar como")  _Salvar como_: salva as alterações em um novo arquivo. (Shift+Ctrl+S)
   * _Executar Therion_: quando nenhum projeto está carregado, abre um projeto e o executa; caso contrário, executa novamente o projeto carregado.
   * ![Ícone executar Therion](assets/help/images/iconRunTherion.png "Executar Therion") _Executar Therion_: executa o Therion com o projeto atualmente aberto.
   * ![Ícone ajuda](assets/help/images/iconHelp.png "Ajuda") _Ajuda_: mostra esta caixa de diálogo.
-  * ![Ícone fechar](assets/help/images/iconClose.png "Fechar") _Fechar_: fecha a janela de edição do arquivo TH2 sem salvar alterações.
 
 ## Abas de arquivo
 

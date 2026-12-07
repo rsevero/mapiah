@@ -57,15 +57,12 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Zoom and panning](#zoom-and-panning)
 
 ## Top bar
-* On the left:
-    * ![Back icon](assets/help/images/iconBack.png "Back")  _Back_: returns to the main window without saving contents.
 * On the right:
   * ![Save icon](assets/help/images/iconSave.png "Save")  _Save_: saves changes in same file. Only enabled if there are changes to be saved. (Ctrl+S)
   * ![Save As icon](assets/help/images/iconSaveAs.png "Save As")  _Save As_: saves changes in new file. (Shift+Ctrl+S)
   * _Run Therion_: when no project is loaded, opens a project and runs it; otherwise, reruns the loaded project.
   * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion")" _Run Therion_: runs Therion with currently opened project.
   * ![Help icon](assets/help/images/iconHelp.png "Help") _Help_: show this dialog box.
-  * ![Close icon](assets/help/images/iconClose.png "Close") _Close_: close the TH2 file edit window without saving changes.
 
 ## File tabs
 

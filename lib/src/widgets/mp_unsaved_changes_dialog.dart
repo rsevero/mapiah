@@ -51,6 +51,11 @@ class MPUnsavedChangesDialog extends StatelessWidget {
     final BuildContext? context = MPLocator().mpNavigatorKey.currentContext;
 
     if ((context == null) || !context.mounted) {
+      MPLocator().mpLog.w(
+        'No window to ask about the unsaved changes to ${file.filename}: '
+        'the action is cancelled',
+      );
+
       return MPUnsavedChangesDecision.cancel;
     }
 
