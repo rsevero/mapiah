@@ -73,3 +73,13 @@
        ```bash
        flatpak run io.github.rsevero.mapiah
       ```
+
+## Mapiah macOS test build
+
+Builds the macOS DMG without publishing anything: no tag, no GitHub release, and no version change needed.
+
+1. Push the commit to test (any branch).
+2. In Codemagic, _Start new build_ with the **Build MacOS test** workflow (`build-macos-test` in `codemagic.yaml`) on that branch. It runs the tests, builds the universal DMG and checks it exactly as the release build does.
+3. Download the DMG from the build's artifacts. It's named `Mapiah-test-<commit>-macOS-universal.dmg`; to name it otherwise, set the environment variable `MAPIAH_TAG_PARAM` (e.g. `v1.3.0-rc1`) when starting the build.
+
+Don't use the **Build MacOS** workflow for this: started by hand, it attaches the DMG to the newest `vX.Y.Z` GitHub release, creating it if needed.
