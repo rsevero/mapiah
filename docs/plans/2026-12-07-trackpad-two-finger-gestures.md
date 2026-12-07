@@ -3,7 +3,7 @@
 # Trackpad Two-Finger Pan and Pinch Zoom on the Canvas
 
 **Date:** 2026-12-07
-**Status:** Planned. Decisions to confirm in [section 8](#8-decisions-to-confirm).
+**Status:** Planned. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07.
 
 ## 1. Goal
 
@@ -54,7 +54,7 @@ So panning and zooming can be separated per event without guessing:
 
 Each update moves the canvas by `localPanDelta`, exactly as `TH2FileEditController.onPointerMoveUpdateMoveCanvasMode` does with a pointer move's `delta`: `_canvasTranslation += delta / _canvasScale`. The drawing follows the fingers. No modifier changes this.
 
-The direction must be checked on each platform (see [section 8](#8-decisions-to-confirm), item 4): the embedders pass the system's "natural scrolling" setting through in different ways.
+The direction must be checked on each platform (see [section 8](#8-decisions), item 4): the embedders pass the system's "natural scrolling" setting through in different ways.
 
 ### 4.2 Zoom
 
@@ -80,7 +80,7 @@ A gesture can start while a mouse button is held, for example during a drag with
 
 ### 4.5 Redraw
 
-`_changedCanvasTransform` already calls `triggerAllElementsRedraw`, so every update repaints. If tests or use show this to be slow on large files, see [section 8](#8-decisions-to-confirm), item 5.
+`_changedCanvasTransform` already calls `triggerAllElementsRedraw`, so every update repaints. If tests or use show this to be slow on large files, see [section 8](#8-decisions), item 5.
 
 ## 5. Implementation
 
@@ -171,11 +171,11 @@ Manual checks, on real hardware, since Flutter's test pointer can't reproduce th
 * **`CHANGELOG.md`**, 1.3.0, _New features_: the new gestures, the help page update and the test file. 1.3.0 is already a MINOR release, which fits a new feature.
 * **`TODO.md`**: mark the item done, rewording it to "Implement trackpad 2-finger drag to pan and pinch to zoom in/out." `TODO.md` currently has the user's uncommitted changes in the main checkout; touch it only in the task's worktree, and mention it in the summary.
 
-## 8. Decisions to confirm
+## 8. Decisions
 
-1. **Pinch with a selection** zooms around the pointer, unlike the zoom buttons, keys and wheel, which center on the selection ([section 4.2](#42-zoom)). Proposed: yes, around the pointer.
-2. **Continuous pinch zoom** instead of the fine zoom steps of the wheel ([section 4.2](#42-zoom)). Proposed: continuous.
-3. **Zoom start threshold**: 5% change in finger distance ([section 4.2](#42-zoom)). Proposed: 5%, adjusted after trying it on real trackpads.
-4. **Pan direction**: the drawing follows the fingers, whatever the system's natural scrolling setting is? Or follow the system setting, as scrolling a document does? Proposed: the drawing follows the fingers, as with the pan mouse button and as maps do. Each embedder may already apply the system setting to `pan`; if one does, the implementation negates it there so that all platforms match. This needs checking on real hardware.
-5. **Redraw cost**: every update repaints all elements, as the right-button pan already does. Proposed: keep it, and only optimize if large files show a problem.
-6. **Trackpad scroll events** pan instead of zooming ([section 4.3](#43-momentum-after-a-flick-macos)). Proposed: yes; it fixes the flick momentum on macOS and matches the gesture.
+1. **Pinch with a selection** zooms around the pointer, unlike the zoom buttons, keys and wheel, which center on the selection ([section 4.2](#42-zoom)). Confirmed: around the pointer.
+2. **Continuous pinch zoom** instead of the fine zoom steps of the wheel ([section 4.2](#42-zoom)). Confirmed: continuous.
+3. **Zoom start threshold**: 5% change in finger distance ([section 4.2](#42-zoom)). Confirmed: 5%, adjusted after trying it on real trackpads.
+4. **Pan direction**: the drawing follows the fingers, whatever the system's natural scrolling setting is? Or follow the system setting, as scrolling a document does? Confirmed: the drawing follows the fingers, as with the pan mouse button and as maps do. Each embedder may already apply the system setting to `pan`; if one does, the implementation negates it there so that all platforms match. This needs checking on real hardware.
+5. **Redraw cost**: every update repaints all elements, as the right-button pan already does. Confirmed: keep it, and only optimize if large files show a problem.
+6. **Trackpad scroll events** pan instead of zooming ([section 4.3](#43-momentum-after-a-flick-macos)). Confirmed: yes; it fixes the flick momentum on macOS and matches the gesture.
