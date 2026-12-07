@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 1: Grammars, Parsers & Writers — Implementation Plan
 
 **Date:** 2026-08-24  
-**Status:** Proposed
+**Status:** Implemented in `d21bf8d8` (thconfig grammar, parser and writer) and the commits around it: the `.th` and thconfig grammars, parsers and writers it names are in `lib/src/mp_file_read_write/`. Checked on 2026-12-07.
 
 ---
 

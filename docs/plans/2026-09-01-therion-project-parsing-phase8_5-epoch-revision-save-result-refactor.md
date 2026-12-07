@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 8.5: Project Epoch, Revisioned Content & Explicit Save Result — Implementation Plan
 
 **Date:** 2026-09-01
-**Status:** Proposed — carved out of the Phase 9 plan (2026-08-31) so the project-controller lifecycle/save refactor lands and stabilizes before the multi-file find/replace UI is built on top of it.
+**Status:** Implemented in `4e05a6d0` (checked on 2026-12-07). Earlier status: Proposed — carved out of the Phase 9 plan (2026-08-31) so the project-controller lifecycle/save refactor lands and stabilizes before the multi-file find/replace UI is built on top of it.
 
 ## 1. Overview & Objectives
 

@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 8: Documentation, Localization & Testing — Implementation Plan
 
 **Date:** 2026-08-31  
-**Status:** Proposed
+**Status:** Implemented; completed in `ea05695f`. Checked on 2026-12-07.
 
 ## 1. Overview & Objectives
 

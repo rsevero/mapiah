@@ -2,6 +2,8 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # MPImageInsertConfig — Implementation Plan
 
+**Status:** Implemented, starting with `183e7000`, SVG images included (`MPSVGImageInsertConfig`). The checkboxes below are the original task list and weren't ticked as it was done. Checked on 2026-12-07.
+
 ## Goal
 
 Introduce a new Mapiah-side image insert configuration model inspired by `THXTherionImageInsertConfig`, but capable of representing:

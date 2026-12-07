@@ -2,6 +2,8 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Line Segment Type Conversion Actions — Implementation Plan
 
+**Status:** Implemented in `e84eb68f`. Checked on 2026-12-07.
+
 ## Goal
 
 Add 2 new edit actions that convert line segments between the 2 supported segment types:

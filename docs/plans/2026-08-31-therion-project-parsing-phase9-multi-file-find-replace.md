@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 9: Multi-File Find/Replace — Implementation Plan
 
 **Date:** 2026-08-31
-**Status:** Proposed — validated against the codebase 2026-08-31 (grounding seams re-checked; two-layer reparse race, in-memory full-reload requirement, project-epoch isolation, explicit revision-aware save results, missing all-nodes accessor, and pre-existing Unicode offset bug folded into §2/§6.2/§7.2–7.3/§13).
+**Status:** Implemented in `c5f595ed` (checked on 2026-12-07). Earlier status: Proposed — validated against the codebase 2026-08-31 (grounding seams re-checked; two-layer reparse race, in-memory full-reload requirement, project-epoch isolation, explicit revision-aware save results, missing all-nodes accessor, and pre-existing Unicode offset bug folded into §2/§6.2/§7.2–7.3/§13).
 
 **Prerequisite:** The project-controller lifecycle/save-path refactor (project epoch, atomic revision allocator, `THTextFileSaveResult`, parser override map, in-memory full-project reparse, two-layer flush) is now split out as [Phase 8.5](2026-09-01-therion-project-parsing-phase8_5-epoch-revision-save-result-refactor.md) and must land first. Phase 9 **consumes** those contracts; the descriptions in §6.4 and §7.2–7.3 below are retained as the consuming context, but the implementation and focused infrastructure tests belong to Phase 8.5. Phase 8.5 reserves `t3920`–`t3923`; Phase 9 starts at `t3924` and tests only its matcher, navigation, search, widget, replacement-pipeline, shortcut, and documentation behavior.
 

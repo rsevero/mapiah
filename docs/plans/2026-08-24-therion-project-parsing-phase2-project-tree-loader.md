@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 2: Recursive Project Tree Loader & Dependency Graph — Implementation Plan
 
 **Date:** 2026-08-24
-**Status:** Proposed
+**Status:** Implemented in `e8e32546`. Checked on 2026-12-07.
 
 ---
 

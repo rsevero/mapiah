@@ -3,7 +3,7 @@
 # Therion Project Parsing, Tree View & Text Editing — Implementation Plan
 
 **Date:** 2026-08-24  
-**Status:** Proposed
+**Status:** Implemented, phase by phase, as each phase plan records: phase 1 in `d21bf8d8`, 2 in `e8e32546`, 3 in `76478fbf`, 4 in `2992ce27`, 7 in `801dc440`, 8.5 in `4e05a6d0`, 9 in `c5f595ed` and 10 in `a8b65883`. Checked on 2026-12-07.
 
 ---
 

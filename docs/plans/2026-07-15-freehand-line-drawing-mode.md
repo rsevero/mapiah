@@ -3,7 +3,7 @@
 # Freehand Line Drawing Mode — Implementation Plan
 
 **Date:** 2026-07-15  
-**Status:** Proposed
+**Status:** Implemented: phases 1 to 4 in `30116373`, `7ce18da1`, `fa1d3a6c` and `4e11121d`. Checked on 2026-12-07.
 
 ## Goal
 

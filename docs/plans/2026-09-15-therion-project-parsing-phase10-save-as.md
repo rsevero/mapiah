@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 10: Save As for `thconfig` and `.th` Files — Implementation Plan
 
 **Date:** 2026-09-15
-**Status:** Proposed — grounded against the codebase 2026-09-15 (Phase 8.5 and Phase 9 have both landed; signatures below are the actual shipped contracts, not their own plan docs' proposed designs).
+**Status:** Implemented in `a8b65883` (checked on 2026-12-07). Earlier status: Proposed — grounded against the codebase 2026-09-15 (Phase 8.5 and Phase 9 have both landed; signatures below are the actual shipped contracts, not their own plan docs' proposed designs).
 
 ## 1. Overview & Objectives
 

@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 3: MobX Project State Controller & Incremental Re-parsing — Implementation Plan
 
 **Date:** 2026-08-24
-**Status:** Proposed
+**Status:** Implemented in `76478fbf`. Checked on 2026-12-07.
 
 ---
 

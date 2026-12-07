@@ -3,7 +3,7 @@
 # Therion Project Parsing Phase 7: Compiler Diagnostics & Runner Integration — Implementation Plan
 
 **Date:** 2026-08-26
-**Status:** Proposed
+**Status:** Implemented in `801dc440`. Checked on 2026-12-07.
 
 ---
 

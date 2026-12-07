@@ -1,5 +1,7 @@
 # Split Lines at Crossings — Implementation Plan
 
+**Status:** Implemented, starting with `ff8d5e18` (`prepareSplitLinesAtCrossings`). The checkboxes below are the original task list and weren't ticked as it was done. Checked on 2026-12-07.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** When 2+ lines are selected, `Ctrl+Shift+X` (and a FAB button) detects all straight-segment crossing points between selected lines and splits each line into sub-lines at those points, using the existing ID-suffix and option-inheritance convention.

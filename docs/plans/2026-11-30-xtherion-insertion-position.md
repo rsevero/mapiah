@@ -4,6 +4,7 @@
 
 **Date:** 2026-11-30
 **Related:** [#47](https://github.com/rsevero/mapiah/issues/47) (`docs/plans/2026-11-30-drawing-order-direction.md`), [#33](https://github.com/rsevero/mapiah/issues/33)
+**Status:** Implemented in `f51f1452`. Checked on 2026-12-07.
 
 ## 1. Goal
 

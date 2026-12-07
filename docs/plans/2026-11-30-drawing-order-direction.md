@@ -4,6 +4,7 @@
 
 **Date:** 2026-11-30
 **Issue:** [#47](https://github.com/rsevero/mapiah/issues/47) — "Drawing order misleading on page 10 of User Guide pdf"
+**Status:** Implemented in `4196037d`. Checked on 2026-12-07.
 **Related:** [#33](https://github.com/rsevero/mapiah/issues/33) (fixed in `4df751d8`: new points, lines and areas go to the start of their scrap)
 
 ## 1. Problem
