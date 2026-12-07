@@ -69,9 +69,11 @@ class MPUnsavedChangesGuard {
   /// ([MPUnsavedChangesDialog.prompt]); tests set a fake.
   MPUnsavedChangesPrompt? prompt;
 
-  final Future<void> Function() _waitForFrame;
+  /// Waits until a newly activated tab is on screen. Tests replace it.
+  Future<void> Function() waitForFrame;
 
-  final void Function(String message) _showMessage;
+  /// Shows a message to the user. Tests replace it.
+  void Function(String message) showMessage;
 
   bool _isRunning = false;
 
@@ -79,12 +81,14 @@ class MPUnsavedChangesGuard {
     this.prompt,
     Future<void> Function()? waitForFrame,
     void Function(String message)? showMessage,
-  }) : _waitForFrame = waitForFrame ?? _waitForNextFrame,
-       _showMessage = showMessage ?? _showSnackBar;
+  }) : waitForFrame = waitForFrame ?? waitForNextFrame,
+       showMessage = showMessage ?? showSnackBar;
 
-  static Future<void> _waitForNextFrame() => WidgetsBinding.instance.endOfFrame;
+  /// The default [waitForFrame].
+  static Future<void> waitForNextFrame() => WidgetsBinding.instance.endOfFrame;
 
-  static void _showSnackBar(String message) {
+  /// The default [showMessage]: a snack bar through `mpNavigatorKey`.
+  static void showSnackBar(String message) {
     final BuildContext? context = MPLocator().mpNavigatorKey.currentContext;
 
     if (context == null) {
@@ -219,6 +223,37 @@ class MPUnsavedChangesGuard {
     return _generalController.reloadTH2File(filename);
   }
 
+  /// Asks about the open project's unsaved files, the ones opening another
+  /// project, closing it or reloading it would drop. Files outside the
+  /// project are not asked about: those actions leave their tabs open.
+  Future<bool> confirmDiscardProject() => confirmDiscard(
+    MPLocator().thProjectController.projectOwnedCanonicalPaths,
+  );
+
+  /// Closes the open project, asking first about its unsaved files. Returns
+  /// whether it was closed.
+  Future<bool> closeProject() async {
+    if (!await confirmDiscardProject()) {
+      return false;
+    }
+
+    MPLocator().thProjectController.closeProject();
+
+    return true;
+  }
+
+  /// Reloads the open project from disk, asking first about its unsaved
+  /// files. Returns whether it was reloaded.
+  Future<bool> reloadProject() async {
+    if (!await confirmDiscardProject()) {
+      return false;
+    }
+
+    await MPLocator().thProjectController.reloadProject();
+
+    return true;
+  }
+
   MPGeneralController get _generalController => MPLocator().mpGeneralController;
 
   bool _hasUnsavedChanges(MPUnsavedFile file) {
@@ -239,7 +274,7 @@ class MPUnsavedChangesGuard {
   /// it is on screen.
   Future<void> _show(MPUnsavedFile file) async {
     _generalController.addFileTab(file.filename);
-    await _waitForFrame();
+    await waitForFrame();
   }
 
   /// Saves [file], with Save As for a new file. Returns whether it was
@@ -302,7 +337,7 @@ class MPUnsavedChangesGuard {
   }
 
   void _showFailure(MPUnsavedFile file) {
-    _showMessage(
+    showMessage(
       MPLocator().appLocalizations.unsavedChangesSaveFailedMessage(
         file.displayName,
       ),

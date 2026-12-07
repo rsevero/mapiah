@@ -443,7 +443,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
                 minWidth: mpProjectTreeRowHeight,
                 minHeight: mpProjectTreeRowHeight,
               ),
-              onPressed: () => MPDialogAux.closeOpenProject(context),
+              onPressed: () => unawaited(MPDialogAux.closeOpenProject(context)),
               tooltip: appLocalizations.projectTreeCloseProjectTooltip,
             ),
         ],

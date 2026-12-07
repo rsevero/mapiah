@@ -325,6 +325,10 @@ abstract class THProjectControllerBase with Store {
   List<String> _projectOwnedCanonicalPaths() =>
       _nodesByCanonicalPath.keys.toList(growable: false);
 
+  /// The canonical paths of every file the open project includes, the files
+  /// whose tabs and controllers a lifecycle transition drops.
+  List<String> get projectOwnedCanonicalPaths => _projectOwnedCanonicalPaths();
+
   bool _isCurrent(int epoch, String rootPath) =>
       (epoch == _projectEpoch) && (rootPath == rootConfigPath);
 

@@ -823,7 +823,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
       case _TH2FileTabsAction.runTherion:
         _rerunTherionForOpenProject();
       case _TH2FileTabsAction.closeProject:
-        MPDialogAux.closeOpenProject(context);
+        unawaited(MPDialogAux.closeOpenProject(context));
       case _TH2FileTabsAction.settings:
         Navigator.of(context).push(
           MaterialPageRoute<void>(

@@ -16,7 +16,6 @@ import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -1137,8 +1136,18 @@ class MPDialogAux {
   /// its extension or whether it has one. TH2FileTabsPage (which hosts the
   /// project tree) is always the app's root route, so no navigation is
   /// needed after the project loads.
-  static Future<void> pickProjectFile(BuildContext context) async {
-    final PlatformFile? picked = await _pickProjectFilePath();
+  ///
+  /// The open project's unsaved files are asked about first, before the
+  /// file picker opens, so a cancelled question doesn't waste a pick.
+  static Future<void> pickProjectFile(
+    BuildContext context, {
+    MPProjectFilePicker? pickFile,
+  }) async {
+    if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
+      return;
+    }
+
+    final PlatformFile? picked = await (pickFile ?? _pickProjectFilePath)();
 
     if (picked == null) {
       return;
@@ -1244,6 +1253,10 @@ class MPDialogAux {
       return;
     }
 
+    if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
+      return;
+    }
+
     final MPProjectLauncher launchProjectAndRun =
         launch ?? runTherionAndOpenProjectInBackground;
     final PlatformFile? picked = await (pickFile ?? _pickProjectFilePath)();
@@ -1273,15 +1286,24 @@ class MPDialogAux {
   /// `MPGeneralController.closeProjectFileTabs`), so direct
   /// `openProject`/`reloadProject`/`closeProject` calls cannot bypass it.
   /// `.th2`/text tabs opened standalone, unrelated to this project, are left
-  /// untouched.
-  static void closeOpenProject(BuildContext context) {
-    final THProjectController projectController = mpLocator.thProjectController;
-
-    if (projectController.rootConfigPath.isEmpty) {
+  /// untouched. The project's unsaved files are asked about first.
+  static Future<void> closeOpenProject(BuildContext context) async {
+    if (mpLocator.thProjectController.rootConfigPath.isEmpty) {
       return;
     }
 
-    projectController.closeProject();
+    await mpLocator.mpUnsavedChangesGuard.closeProject();
+  }
+
+  /// Reloads whichever project is currently loaded from disk, asking first
+  /// about its unsaved files. No-ops if no project is open. No UI calls it
+  /// yet; it is the guarded way for one to reload the project.
+  static Future<void> reloadOpenProject(BuildContext context) async {
+    if (mpLocator.thProjectController.rootConfigPath.isEmpty) {
+      return;
+    }
+
+    await mpLocator.mpUnsavedChangesGuard.reloadProject();
   }
 
   /// Runs Therion against whichever project is currently loaded
