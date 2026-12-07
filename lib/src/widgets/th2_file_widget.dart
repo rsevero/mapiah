@@ -75,7 +75,7 @@ class TH2FileWidget extends StatelessWidget {
             },
             onExit: (PointerExitEvent event) {
               th2FileEditController.performSetMousePosition(
-                const Offset(-1000000.0, -1000000.0),
+                mpMousePositionOutsideCanvas,
               );
             },
             child: MPListenerWidget(

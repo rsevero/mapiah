@@ -177,6 +177,11 @@ abstract class TH2FileEditControllerBase
   /// Whether the current trackpad two-finger gesture has started zooming.
   bool _isTrackpadZooming = false;
 
+  /// Whether [_mousePosition] is where the mouse pointer hovers over the
+  /// canvas: false before the first hover and after the pointer leaves it.
+  /// Plain state: nothing is drawn from it.
+  bool _isMousePositionOnCanvas = false;
+
   @readonly
   Rect _canvasBoundingBox = Rect.zero;
 
@@ -1560,9 +1565,14 @@ abstract class TH2FileEditControllerBase
 
   /// Applies one update of a trackpad two-finger gesture: [panDelta] moves
   /// the drawing with the fingers; [scale], the ratio between the current
-  /// and the initial finger distance, zooms around [zoomCenter] once it has
-  /// changed by more than [mpTrackpadPinchZoomStartThreshold]. The zoom is
-  /// continuous and ignores the selection.
+  /// and the initial finger distance, zooms around the mouse pointer once it
+  /// has changed by more than [mpTrackpadPinchZoomStartThreshold]. The zoom
+  /// is continuous and ignores the selection.
+  ///
+  /// The zoom centers on the last hover position over the canvas, and on
+  /// [zoomCenter], the event's position, only when there is none: Linux's
+  /// GTK embedder reports the position of the last click as a pinch's
+  /// position, not where the pointer is.
   @action
   void updateTrackpadPanZoom({
     required Offset panDelta,
@@ -1589,7 +1599,9 @@ abstract class TH2FileEditControllerBase
 
         if (newScale.isFinite && (newScale > 0) && (newScale != _canvasScale)) {
           final Offset newCenter = _calculateCanvasCenterForZoom(
-            zoomCenterScreen: zoomCenter,
+            zoomCenterScreen: _isMousePositionOnCanvas
+                ? _mousePosition
+                : zoomCenter,
             newScale: newScale,
           );
 
@@ -3764,6 +3776,7 @@ abstract class TH2FileEditControllerBase
   @action
   void performSetMousePosition(Offset position) {
     _mousePosition = position;
+    _isMousePositionOnCanvas = (position != mpMousePositionOutsideCanvas);
     stateController.state.setCursor();
   }
 

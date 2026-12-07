@@ -77,9 +77,10 @@ void main() {
   Future<void> sendGesture(
     WidgetTester tester,
     TH2FileEditController controller,
-    List<({Offset pan, double scale})> steps,
-  ) async {
-    final Offset location = globalPointer(tester, controller);
+    List<({Offset pan, double scale})> steps, {
+    Offset? globalLocation,
+  }) async {
+    final Offset location = globalLocation ?? globalPointer(tester, controller);
     final TestPointer trackpad = TestPointer(1, PointerDeviceKind.trackpad);
 
     await tester.sendEventToBinding(trackpad.panZoomStart(location));
@@ -246,6 +247,45 @@ void main() {
         canvasUnderPointer,
       );
     });
+
+    testWidgets(
+      'a pinch zooms around the hovering mouse pointer, not the position '
+      'the event reports',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset hoverGlobal = globalPointer(tester, controller);
+        final Offset hoverLocal = localPointer(tester, controller);
+        final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+          hoverLocal,
+        );
+
+        /// Linux's GTK embedder reports the position of the last click as
+        /// the position of a pinch, not where the pointer is.
+        final Offset staleClickGlobal =
+            tester.getTopLeft(listenerFinder(controller)) +
+            const Offset(100, 80);
+        final TestGesture mouse = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+
+        addTearDown(mouse.removePointer);
+        await mouse.addPointer(location: hoverGlobal);
+        await mouse.moveTo(hoverGlobal);
+        await tester.pump();
+
+        await sendGesture(tester, controller, [
+          (pan: Offset.zero, scale: 1.1),
+          (pan: Offset.zero, scale: 2.2),
+        ], globalLocation: staleClickGlobal);
+
+        expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
+        expectOffsetClose(
+          controller.offsetScreenToCanvas(hoverLocal),
+          canvasUnderPointer,
+        );
+      },
+    );
 
     testWidgets('a trackpad scroll event pans instead of zooming', (
       WidgetTester tester,

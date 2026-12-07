@@ -154,6 +154,10 @@ const double mpCanvasMovementFactor = 0.1;
 /// change. Avoids zooming during a plain two-finger drag, whose finger
 /// distance is never exactly constant.
 const double mpTrackpadPinchZoomStartThreshold = 0.04879016416943205;
+
+/// The mouse position stored when the pointer leaves the canvas: far from
+/// any drawing, so nothing on the canvas is hovered.
+const Offset mpMousePositionOutsideCanvas = Offset(-1000000.0, -1000000.0);
 const double mpCanvasRoundFactor = 25.0;
 const double mpImageTransformHandleHitBoxSizeOnScreen = 18.0;
 const double mpImageTransformHandleBaseSizeOnScreen = 15.0;

@@ -41,7 +41,7 @@ Flutter does not send trackpad two-finger gestures as scroll events on the deskt
 
 and, since the previous update, `panDelta` / `localPanDelta`.
 
-`position` / `localPosition` stay at the mouse pointer for the whole gesture: the pointer doesn't move while the fingers do the gesture.
+`position` / `localPosition` stay at the same place for the whole gesture: the pointer doesn't move while the fingers do the gesture. On macOS and Windows that place is the mouse pointer. **On Linux it isn't**: Flutter's GTK embedder (`fl_scrolling_manager.cc`) reports, for a pinch, the position of the last mouse button press or release (or mouse wheel event), which pointer motion doesn't update, and `(0, 0)` before any click. Found on real hardware on 2026-12-07; see [section 4.2](#42-zoom).
 
 So panning and zooming can be separated per event without guessing:
 
@@ -59,7 +59,8 @@ The direction must be checked on each platform (see [section 8](#8-decisions), i
 ### 4.2 Zoom
 
 * The zoom is **continuous**, not in steps: the new scale is `currentScale * (scale / previousScale)`. A pinch is a direct manipulation, so steps would feel jumpy. The buttons, keys and wheel keep their rounded zoom levels; the next one used after a pinch rounds from wherever the pinch left the scale, as `MPNumericAux.calculateNextZoomLevel` already does.
-* The **center** is the pointer, `event.localPosition`, computed with `_calculateCanvasCenterForZoom` as the wheel does, so the point under the pointer stays fixed.
+* The **center** is the pointer, computed with `_calculateCanvasCenterForZoom` as the wheel does, so the point under the pointer stays fixed. The pointer's position is `TH2FileEditController.mousePosition`, the last hover position over the canvas, and `event.localPosition` only when there is none (before the first hover, or after the pointer left the canvas): on Linux, `event.localPosition` is the last click's position, not the pointer's ([section 3](#3-the-event-data)). Flutter also hit-tests the pinch at that position, so on Linux a pinch reaches the canvas only when the last click was on it; a pinch after a click on a toolbar button or a tab does nothing. Not handled yet: it would need a global pointer route.
+* **On Linux, one movement either pans or zooms**: libinput decides at the start of a two-finger movement whether it's a scroll or a pinch, and the GTK embedder sends scroll sequences with `scale` always `1.0` and pinch sequences with `pan` always `(0, 0)`. Switching needs lifting the fingers. Confirmed on real hardware (KDE, Wayland) on 2026-12-07.
 * **With a selection**, `zoomIn`/`zoomOut` center the view on the selection instead of on the pointer. A pinch doesn't: it always zooms around the pointer, because a gesture that pans and zooms together would fight a view that keeps jumping to the selection.
 * **Accidental zoom**: when two fingers drag, their distance is never exactly constant. On macOS and Windows the same sequence carries both, so a small threshold avoids zooming during a plain drag: zooming starts only once `|log(scale)|` exceeds `mpTrackpadPinchZoomStartThreshold` (proposed: `log(1.05)`, a 5% change in finger distance). From then on, until the gesture ends, every change in `scale` zooms, and `previousScale` starts from the value where the threshold was crossed, so the zoom doesn't jump. On Linux, GTK sends drag and pinch as separate sequences, so the threshold rarely matters there.
 * **Limits**: Mapiah has no minimum or maximum zoom today; the buttons and the wheel can zoom without bound. The pinch doesn't add limits either, but it ignores any update whose resulting scale isn't finite and positive.
