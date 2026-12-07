@@ -7,14 +7,14 @@
 [X] - Freehand drawing tool. [requested by Edvard]
 [X] - Show shortcuts related to current state on status bar. [requested by Edvard]
 [ ] - Overlay dialogs should be draggable outside the main Mapiah Window.
-[ ] - Create text editor font settings
+[X] - Create text editor font settings
 [X] - "Add line segments" (/ keyboard shortcut) has no button when editing line segments.
 [ ] - Create "unsaved-changes guard".
-[ ] - Create a "create THIDs for all elements" command.
+[X] - Create a "create THIDs for all elements" command.
 [ ] - Create a "Open recent projects" entry.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
 [X] - Run Therion using the opened thconfig file.
 [X] - Show Therion output log while running Therion from Mapiah.
-[ ] - Show points, lines and areas using Therion symbology [requested by Marco Corvi]
+[X] - Show points, lines and areas using Therion symbology [requested by Marco Corvi]
