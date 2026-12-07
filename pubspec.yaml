@@ -1,5 +1,5 @@
 name: mapiah
-description: Graphical interface for Therion cave mapping software written in Flutter.
+description: User friendly Therion map editor.
 version: 1.2.0
 homepage: https://mapiah.org
 repository: https://github.com/rsevero/mapiah.git

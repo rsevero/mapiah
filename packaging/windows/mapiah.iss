@@ -3,7 +3,7 @@
    [Setup]
    AppName=Mapiah
    AppVersion={#AppVersion}
-   AppPublisher=Mapiah
+   AppPublisher=Mapiah developers
    AppPublisherURL=https://mapiah.org
    DefaultDirName={commonpf}\Mapiah
    DefaultGroupName=Mapiah
