@@ -65,7 +65,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get initialPagePresentation =>
-      'Mapiah: uma interface gráfica amigável para mapeamento de cavernas com Therion';
+      'Mapiah: uma interface gráfica amigável para mapeamento de cavernas com o Therion.';
 
   @override
   String languageName(String language) {

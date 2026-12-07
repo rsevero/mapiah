@@ -188,7 +188,7 @@ abstract class AppLocalizations {
   /// The initial page presentation of the application. Used on: TH2FileTabsPage.build
   ///
   /// In en, this message translates to:
-  /// **'Mapiah: an user-friendly graphical interface for cave mapping with Therion'**
+  /// **'Mapiah: a user-friendly graphical interface for cave mapping with Therion.'**
   String get initialPagePresentation;
 
   /// The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart
