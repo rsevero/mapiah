@@ -104,7 +104,7 @@ Each `.th2` file row in the project tree has an arrow. Expanding it loads the fi
 * **Create IDs**: the context menus of file, scrap and element rows give ids to points, lines and areas that have none (see [Create IDs](#create-ids)).
 * **Order shortcuts**: Ctrl+] brings the selection forward, Ctrl+[ sends it backward, Ctrl+Shift+] brings it to the front and Ctrl+Shift+[ sends it to the back (Cmd instead of Ctrl on macOS). They act in the active canvas tab on the selected drawing elements, or on the scraps selected in the tree, and need keyboard focus in that tab. They are ignored while Alt is pressed.
 * **Undo**: every tree edit opens the file's tab if needed and can be undone with Ctrl+Z. Tree edits are disabled in text mode (see [Text mode](#text-mode)).
-* **Search**: the project tree search field also matches the full labels of the scraps and elements of files that are already loaded and valid, including station names and label or remark text. Matching rows are shown together with their scrap and file.
+* **Filter**: the project tree's _Filter tree_ field also matches the full labels of the scraps and elements of files that are already loaded and valid, including station names and label or remark text. Matching rows are shown together with their scrap and file.
 * **Closing a tab**: closing the tab of a file whose tree row is expanded keeps its elements in the tree, unless the file had unsaved changes and you chose _Don't save_.
 
 ## Broken files

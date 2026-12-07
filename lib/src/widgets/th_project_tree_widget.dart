@@ -131,7 +131,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               appLocalizations,
               hasProject: rootConfigPath.isNotEmpty,
             ),
-            const _THProjectTreeSearchField(),
+            if (_hasRowsToFilter(root)) const _THProjectTreeSearchField(),
             if (root == null && visibleRows.isEmpty)
               Expanded(child: _buildEmptyState(context, appLocalizations))
             else ...<Widget>[
@@ -286,6 +286,21 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
       rows.addAll(outsideRows);
     }
     return rows;
+  }
+
+  /// Whether the tree has rows the filter field could filter: a project is
+  /// loaded or a .th2 file outside it is open. The active filter text doesn't
+  /// matter, so the field stays visible when it matches nothing.
+  bool _hasRowsToFilter(THProjectNode? root) {
+    if (root != null) {
+      return true;
+    }
+
+    return mpLocator.mpGeneralController.openFileOrder.any(
+      (String tabKey) =>
+          isTH2Tab(tabKey) &&
+          mpLocator.thProjectController.nodeByCanonicalPath(tabKey) == null,
+    );
   }
 
   /// Handles the latest reveal request after the next frame, once the rows

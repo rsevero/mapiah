@@ -2942,10 +2942,10 @@ abstract class AppLocalizations {
   /// **'Run Therion'**
   String get projectTreeRunTherionButton;
 
-  /// Hint text for the project tree search field. Used on: _THProjectTreeSearchFieldState.build
+  /// Hint text for the field that filters the project tree rows by label (it does not search inside files). Used on: _THProjectTreeSearchFieldState.build
   ///
   /// In en, this message translates to:
-  /// **'Search project'**
+  /// **'Filter tree'**
   String get projectTreeSearchHint;
 
   /// Dialog title for selecting a thconfig or .th project file. Used on: MPDialogAux.pickProjectFile

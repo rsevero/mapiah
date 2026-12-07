@@ -1698,7 +1698,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeRunTherionButton => 'Run Therion';
 
   @override
-  String get projectTreeSearchHint => 'Search project';
+  String get projectTreeSearchHint => 'Filter tree';
 
   @override
   String get projectTreeSelectProjectDialogTitle => 'Select Therion project';

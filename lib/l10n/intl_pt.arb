@@ -498,7 +498,7 @@
   "projectTreeNewProjectNameTooLong": "No máximo {max} caracteres.",
   "projectTreeOpenProjectButton": "Abrir projeto",
   "projectTreeRunTherionButton": "Executar Therion",
-  "projectTreeSearchHint": "Pesquisar projeto",
+  "projectTreeSearchHint": "Filtrar árvore",
   "projectTreeSelectProjectDialogTitle": "Selecionar projeto Therion",
   "projectTreeTitle": "Projeto",
   "telemetryConsentDialogAccept": "Sim, participar",

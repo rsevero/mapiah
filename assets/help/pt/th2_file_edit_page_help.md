@@ -104,7 +104,7 @@ Cada linha de arquivo `.th2` na árvore do projeto tem uma seta. Expandi-la carr
 * **Criar IDs**: os menus de contexto das linhas de arquivo, croqui e elemento dão ids a pontos, linhas e áreas que não têm um (veja [Criar IDs](#criar-ids)).
 * **Atalhos de ordem**: Ctrl+] avança a seleção, Ctrl+[ a recua, Ctrl+Shift+] a traz para a frente e Ctrl+Shift+[ a envia para trás (Cmd em vez de Ctrl no macOS). Eles agem na aba de desenho ativa sobre os elementos de desenho selecionados, ou sobre os croquis selecionados na árvore, e precisam que o foco do teclado esteja nessa aba. São ignorados enquanto Alt está pressionado.
 * **Desfazer**: cada edição pela árvore abre a aba do arquivo se necessário e pode ser desfeita com Ctrl+Z. As edições pela árvore ficam desabilitadas no modo texto (veja [Modo texto](#modo-texto)).
-* **Pesquisa**: o campo de pesquisa da árvore do projeto também encontra os rótulos completos dos croquis e elementos de arquivos já carregados e válidos, incluindo nomes de estações e textos de `label` e `remark`. As linhas encontradas aparecem junto com seu croqui e arquivo.
+* **Filtro**: o campo _Filtrar árvore_ da árvore do projeto também encontra os rótulos completos dos croquis e elementos de arquivos já carregados e válidos, incluindo nomes de estações e textos de `label` e `remark`. As linhas encontradas aparecem junto com seu croqui e arquivo.
 * **Fechar uma aba**: fechar a aba de um arquivo cuja linha na árvore está expandida mantém seus elementos na árvore, a menos que o arquivo tivesse alterações não salvas e você tenha escolhido _Não salvar_.
 
 ## Arquivos com problemas

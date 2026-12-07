@@ -79,24 +79,59 @@ void main() {
     uiController.setSidebarCollapsed(false);
   });
 
-  testWidgets('shows the empty state and Open Project button without a project', (
+  testWidgets(
+    'shows the empty state and Open Project button without a project',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(buildTestApp());
+
+      expect(
+        find.byKey(const ValueKey('THProjectTreeOpenProjectButton')),
+        findsOneWidget,
+      );
+      expect(find.text('No project open'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('hides the filter field when the tree has nothing to filter', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(buildTestApp());
 
     expect(
-      find.byKey(const ValueKey('THProjectTreeOpenProjectButton')),
-      findsOneWidget,
+      find.byKey(const ValueKey('THProjectTreeSearchField')),
+      findsNothing,
     );
-    expect(find.text('No project open'), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'shows the filter field for open th2 files outside a project, even when '
+    'the filter matches nothing',
+    (WidgetTester tester) async {
+      mpLocator.mpGeneralController.addFileTab(
+        p.join(Directory.systemTemp.path, 'mapiah_outside_project.th2'),
+      );
+      mpLocator.thProjectTreeUIController.setFilterText('no-row-matches-this');
+
+      await tester.pumpWidget(buildTestApp());
+
+      final Finder field = find.byKey(
+        const ValueKey('THProjectTreeSearchField'),
+      );
+
+      expect(field, findsOneWidget);
+      expect(
+        tester.widget<TextField>(field).decoration!.hintText,
+        'Filter tree',
+      );
+    },
+  );
 
   testWidgets('renders a fixture tree and supports expand/collapse/selection', (
     WidgetTester tester,
   ) async {
-    final THProjectFileNode root =
-        loadFixture('mixed-logical/cave.th').rootNode;
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
 
     mpLocator.thProjectController.projectRootNode = root;
 
@@ -121,7 +156,10 @@ void main() {
     );
     await tester.pump();
 
-    expect(mpLocator.thProjectTreeUIController.isExpanded(surveyNode.id), isFalse);
+    expect(
+      mpLocator.thProjectTreeUIController.isExpanded(surveyNode.id),
+      isFalse,
+    );
     expect(
       find.byKey(ValueKey('THProjectTreeNodeWidget|${surveyChild.id}')),
       findsNothing,
@@ -132,7 +170,10 @@ void main() {
     );
     await tester.pump();
 
-    expect(mpLocator.thProjectTreeUIController.isExpanded(surveyNode.id), isTrue);
+    expect(
+      mpLocator.thProjectTreeUIController.isExpanded(surveyNode.id),
+      isTrue,
+    );
     expect(
       find.byKey(ValueKey('THProjectTreeNodeWidget|${surveyChild.id}')),
       findsOneWidget,
@@ -143,17 +184,14 @@ void main() {
     );
     await tester.pump();
 
-    expect(
-      mpLocator.thProjectController.activeSelectedNodeId,
-      surveyNode.id,
-    );
+    expect(mpLocator.thProjectController.activeSelectedNodeId, surveyNode.id);
   });
 
   testWidgets('tapping a th2 node opens a canvas tab', (
     WidgetTester tester,
   ) async {
-    final THProjectFileNode root =
-        loadFixture('mixed-logical/cave.th').rootNode;
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
 
     mpLocator.thProjectController.projectRootNode = root;
 
@@ -185,8 +223,8 @@ void main() {
   testWidgets('a th2 file row always has an expansion chevron', (
     WidgetTester tester,
   ) async {
-    final THProjectFileNode root =
-        loadFixture('mixed-logical/cave.th').rootNode;
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
 
     mpLocator.thProjectController.projectRootNode = root;
 
@@ -266,15 +304,14 @@ void main() {
   testWidgets('search narrows the tree and auto-expands ancestor chains', (
     WidgetTester tester,
   ) async {
-    final THProjectFileNode root =
-        loadFixture('mixed-logical/cave.th').rootNode;
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
 
     mpLocator.thProjectController.projectRootNode = root;
 
     final THSurveyNode surveyNode =
         firstWhere<THSurveyNode>(root) as THSurveyNode;
-    final THScrapNode scrapNode =
-        firstWhere<THScrapNode>(root) as THScrapNode;
+    final THScrapNode scrapNode = firstWhere<THScrapNode>(root) as THScrapNode;
     final THCentrelineNode centrelineNode =
         firstWhere<THCentrelineNode>(root) as THCentrelineNode;
 
@@ -304,8 +341,8 @@ void main() {
   testWidgets('shows the loading strip while parsing', (
     WidgetTester tester,
   ) async {
-    final THProjectFileNode root =
-        loadFixture('mixed-logical/cave.th').rootNode;
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
 
     mpLocator.thProjectController.projectRootNode = root;
     mpLocator.thProjectController.isParsing = true;

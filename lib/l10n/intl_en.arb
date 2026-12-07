@@ -2486,9 +2486,9 @@
     "description": "Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
     "type": "text"
   },
-  "projectTreeSearchHint": "Search project",
+  "projectTreeSearchHint": "Filter tree",
   "@projectTreeSearchHint": {
-    "description": "Hint text for the project tree search field. Used on: _THProjectTreeSearchFieldState.build",
+    "description": "Hint text for the field that filters the project tree rows by label (it does not search inside files). Used on: _THProjectTreeSearchFieldState.build",
     "type": "text"
   },
   "projectTreeSelectProjectDialogTitle": "Select Therion project",
