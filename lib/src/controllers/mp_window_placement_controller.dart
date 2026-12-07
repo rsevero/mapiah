@@ -3,7 +3,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
-import 'dart:ui' show AppExitType;
+import 'dart:ui' show AppExitResponse, AppExitType;
 
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -237,7 +237,18 @@ class MPWindowPlacementController {
   final MPPlatformWindow platformWindow;
   final MPWindowErrorHandler onError;
 
+  /// Asks whether the application may quit, such as about unsaved changes.
+  /// Quitting stops when it returns false or throws. Null quits without
+  /// asking.
+  Future<bool> Function()? confirmClose;
+
+  /// A quit is being asked about: further close and exit requests are
+  /// ignored or cancelled until it is answered.
   bool _isClosing = false;
+
+  /// The quit was confirmed and the placement saved: the requests the
+  /// closing itself causes go through without asking again.
+  bool _isQuitConfirmed = false;
 
   MPWindowPlacementController({
     required this.settingsController,
@@ -358,13 +369,71 @@ class MPWindowPlacementController {
     return (savedBounds?.topLeft ?? Offset.zero) & size;
   }
 
-  /// Saves the current placement and then allows the native window to close.
+  /// Asks [confirmClose], saves the current placement and then allows the
+  /// native window to close. Called for the window's close requests.
   Future<void> saveAndClose() async {
-    if (_isClosing) {
+    if (!_isQuitConfirmed && !await _confirmAndSavePlacement()) {
       return;
     }
 
+    try {
+      await platformWindow.hide();
+    } on Object catch (error, stackTrace) {
+      onError('Failed to hide the desktop window', error, stackTrace);
+    }
+
+    try {
+      await platformWindow.closeApplication();
+    } on Object catch (error, stackTrace) {
+      onError('Failed to close the desktop window', error, stackTrace);
+    }
+  }
+
+  /// Answers an app exit request (`AppLifecycleListener.onExitRequested`):
+  /// Cmd+Q and the Dock's Quit on macOS, and on some platforms the last
+  /// window closing. Asks [confirmClose] and saves the placement, unless a
+  /// quit is already being asked about (cancel) or was already confirmed
+  /// (exit). The platform then quits; the window isn't closed here.
+  Future<AppExitResponse> handleExitRequest() async {
+    if (_isQuitConfirmed) {
+      return AppExitResponse.exit;
+    }
+
+    return await _confirmAndSavePlacement()
+        ? AppExitResponse.exit
+        : AppExitResponse.cancel;
+  }
+
+  /// Asks [confirmClose] and, when the quit is confirmed, saves the current
+  /// placement. Returns whether the quit goes on. A second call while one
+  /// asks returns false.
+  Future<bool> _confirmAndSavePlacement() async {
+    if (_isClosing) {
+      return false;
+    }
+
     _isClosing = true;
+
+    final Future<bool> Function()? confirm = confirmClose;
+
+    if (confirm != null) {
+      bool isConfirmed;
+
+      try {
+        isConfirmed = await confirm();
+      } on Object catch (error, stackTrace) {
+        onError('Failed to ask whether to quit', error, stackTrace);
+        isConfirmed = false;
+      }
+
+      if (!isConfirmed) {
+        _isClosing = false;
+
+        return false;
+      }
+    }
+
+    _isQuitConfirmed = true;
 
     try {
       final bool isMaximized =
@@ -393,16 +462,6 @@ class MPWindowPlacementController {
       );
     }
 
-    try {
-      await platformWindow.hide();
-    } on Object catch (error, stackTrace) {
-      onError('Failed to hide the desktop window', error, stackTrace);
-    }
-
-    try {
-      await platformWindow.closeApplication();
-    } on Object catch (error, stackTrace) {
-      onError('Failed to close the desktop window', error, stackTrace);
-    }
+    return true;
   }
 }

@@ -3,7 +3,7 @@
 # Unsaved-Changes Guard
 
 **Date:** 2026-12-07
-**Status:** Phases 1 to 3 implemented on 2026-12-07, phase 1's step 4 (the save-failure message, added to phase 1 when messages moved into the phases) included; phases 4 and 5 to do. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
+**Status:** Phases 1 to 4 implemented on 2026-12-07, phase 1's step 4 (the save-failure message, added to phase 1 when messages moved into the phases) included; phase 4's manual checks on each platform (see its checklist) and phase 5 to do. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Checked against `main` at `48d2288e` (v1.2.0). Section 4.1 corrected on 2026-12-07: `canSave` is built on `hasUnsavedChanges`, so widening `hasUnsavedChanges` alone would have enabled Save for broken files; `canSave` is now spelled out with its current value, and broken files keep counting only through their text session. Closes the `TODO.md` item _Create "unsaved-changes guard"_, and the gap the TH2 text editing plan left to a separate issue ([2026-09-25-th2-text-editing.md](2026-09-25-th2-text-editing.md), §2.5 and decision 7).
 
 ## 1. Goal
 
@@ -222,6 +222,22 @@ Test first for every step (write the failing test, then the change).
 3. Tests: `saveAndClose` with the fake platform window: `confirmClose` returning `false` neither saves the placement nor exits, and a later close works; returning `true` behaves as today. Manual checklist per platform for the quit paths.
 4. Messages: any this phase needs (none expected).
 5. Help pages: that quitting asks about every unsaved file, project and standalone, in turn. `CHANGELOG.md` entry.
+
+**How phase 4 was built.** Quitting reaches Mapiah in two ways, and both ask through the same state, so one quit asks once:
+
+* the window's close request, through `window_manager`, handled by `MPWindowPlacementController.saveAndClose`;
+* Flutter's app exit request (`System.requestAppExit`), handled by `MPWindowPlacementController.handleExitRequest` through an `AppLifecycleListener` created in `main.dart`. The engines send it on macOS for Cmd+Q and the Dock's _Quit_, on Windows when the last window gets `WM_CLOSE`, and on Linux from the Flutter view's `delete-event` handler.
+
+While one of them asks, the other is ignored (close) or cancelled (exit request). Once the quit is confirmed, both let the closing go through without asking again, so the close and exit requests the closing itself causes don't ask twice or block it.
+
+**Manual checklist for phase 4** (with a file with unsaved changes; each answer: _Cancel_ keeps Mapiah open and asks again on the next try; _Don't save_ quits; _Save_ saves, then quits; no second question appears; the window placement is saved on quit):
+
+| Platform | Quit paths | Checked |
+|---|---|---|
+| Linux X11 | window close button, Alt+F4, the window manager's close | no |
+| Linux Wayland | window close button, the compositor's close | no |
+| Windows | window close button, Alt+F4, closing from the taskbar | no |
+| macOS | window close button, Cmd+Q, the app menu's _Quit_, the Dock's _Quit_ | no |
 
 ### Phase 5: review for missing messages
 

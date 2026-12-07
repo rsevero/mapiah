@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -34,6 +35,16 @@ Future<void> _initializeDesktopWindow() async {
       mpLocator.mpLog.e(message, error: error, stackTrace: stackTrace);
     },
   );
+
+  /// Quitting asks about every file with unsaved changes first, however
+  /// the quit comes: see `docs/plans/2026-12-07-unsaved-changes-guard.md`.
+  controller.confirmClose = mpLocator.mpUnsavedChangesGuard.confirmDiscardAll;
+
+  /// App exit requests (Cmd+Q and the Dock's Quit on macOS, and on some
+  /// platforms the last window closing) don't reach the window's close
+  /// handler. The listener registers itself with the binding, which keeps
+  /// it for the app's lifetime.
+  AppLifecycleListener(onExitRequested: controller.handleExitRequest);
 
   try {
     await controller.initialize();
