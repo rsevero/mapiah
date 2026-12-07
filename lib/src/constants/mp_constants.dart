@@ -579,6 +579,9 @@ const double mpSettingsPageCardPadding = 12;
 const double mpSettingsPageFieldSpacing = 8;
 const double mpSettingsPageButtonSpacing = 8;
 const double mpSettingsEditableFieldMinWidth = 320;
+
+/// The height of the text editor font list on the settings page.
+const double mpSettingsTextEditorFontMenuHeight = 320;
 const double mpSketchFilenameFieldWidth = 520;
 const int mpDefaultMinDigitsForTextFields = 6;
 const int mpDefaultMinCharsForTextFields = 10;

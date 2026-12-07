@@ -60,7 +60,7 @@ Seleciona o idioma usado em toda a interface do aplicativo. A opção padrão se
 ### Fonte
 Escolhe a fonte do texto dos arquivos nos editores de texto usados para arquivos `.th`, `thconfig` e `.th2`. Os números de linha e o resto do Mapiah continuam com a fonte embutida. O padrão é _Noto Sans Mono (embutida)_, a fonte que vem com o Mapiah.
 
-O campo sugere as fontes monoespaçadas instaladas no computador que o Mapiah consegue encontrar: no Linux, as que o sistema informa, e em todas as plataformas, fontes comuns como _Consolas_, _Menlo_, _DejaVu Sans Mono_ ou _JetBrains Mono_ quando estão instaladas. Também é possível digitar o nome de qualquer fonte instalada. Uma linha abaixo do campo mostra um texto de exemplo na fonte e no tamanho escolhidos.
+O campo é uma lista suspensa em que também se pode digitar. Sua seta lista as fontes monoespaçadas instaladas no computador que o Mapiah consegue encontrar, e digitar filtra a lista: no Linux, as que o sistema informa, e em todas as plataformas, fontes comuns como _Consolas_, _Menlo_, _DejaVu Sans Mono_ ou _JetBrains Mono_ quando estão instaladas. Também é possível digitar o nome de qualquer fonte instalada, mesmo uma que a lista não mostre. Uma linha abaixo do campo mostra um texto de exemplo na fonte e no tamanho escolhidos.
 
 Um aviso aparece abaixo do campo, sem impedir que a escolha seja aplicada, quando:
 * a fonte não foi encontrada: o editor usa então a _Noto Sans Mono_;

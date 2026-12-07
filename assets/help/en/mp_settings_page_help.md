@@ -60,7 +60,7 @@ Selects the language used throughout the app interface. The default option follo
 ### Font
 Chooses the font of the file text in the text editors used for `.th`, `thconfig` and `.th2` files. Line numbers and the rest of Mapiah keep the built-in font. The default is _Noto Sans Mono (built in)_, the font that comes with Mapiah.
 
-The field suggests the monospaced fonts installed on the computer that Mapiah can find: on Linux, the ones the system reports, and on every platform, common ones such as _Consolas_, _Menlo_, _DejaVu Sans Mono_ or _JetBrains Mono_ when they are installed. You can also type the name of any installed font. A line below the field shows sample text in the chosen font and size.
+The field is a dropdown you can also type in. Its arrow lists the monospaced fonts installed on the computer that Mapiah can find, and typing narrows the list: on Linux, the ones the system reports, and on every platform, common ones such as _Consolas_, _Menlo_, _DejaVu Sans Mono_ or _JetBrains Mono_ when they are installed. You can also type the name of any installed font, even one the list doesn't show. A line below the field shows sample text in the chosen font and size.
 
 A warning appears below the field, without stopping you from applying the choice, when:
 * the font wasn't found: the editor then uses _Noto Sans Mono_;

@@ -77,6 +77,18 @@ void main() {
   String fieldText(WidgetTester tester) =>
       tester.widget<TextField>(textField()).controller!.text;
 
+  /// The font list's entries the user can click; the dropdown also lays
+  /// them out hidden, to size itself.
+  Finder option(String label) =>
+      find.widgetWithText(MenuItemButton, label).hitTestable();
+
+  Finder arrow() => find
+      .descendant(
+        of: find.byKey(_fieldKey),
+        matching: find.byIcon(Icons.arrow_drop_down),
+      )
+      .hitTestable();
+
   Future<void> apply(WidgetTester tester) async {
     await tester.tap(find.text(l10n().mpButtonApply));
     await tester.pumpAndSettle();
@@ -165,35 +177,67 @@ void main() {
     );
   });
 
-  testWidgets('the options list the built-in font first', (
+  testWidgets('the field has a dropdown arrow that lists every font', (
+    WidgetTester tester,
+  ) async {
+    settings().setString(MPSettingID.TextEditor_FontFamily, 'Hack');
+    await pumpPage(tester);
+
+    expect(arrow(), findsOneWidget);
+    expect(option(l10n().mpSettingsTextEditorFontBuiltIn), findsNothing);
+
+    await tester.tap(arrow());
+    await tester.pumpAndSettle();
+
+    // "Hack" isn't an option here, but the arrow lists every font anyway.
+    expect(option(l10n().mpSettingsTextEditorFontBuiltIn), findsOneWidget);
+
+    await tester.tap(option(l10n().mpSettingsTextEditorFontBuiltIn));
+    await tester.pumpAndSettle();
+
+    expect(fieldText(tester), l10n().mpSettingsTextEditorFontBuiltIn);
+
+    await apply(tester);
+
+    expect(
+      settings().getStringWithDefault(MPSettingID.TextEditor_FontFamily),
+      mpTextEditorBuiltInFontFamilySetting,
+    );
+
+    // The arrow opens the list again after a choice.
+    await tester.tap(arrow());
+    await tester.pumpAndSettle();
+
+    expect(option(l10n().mpSettingsTextEditorFontBuiltIn), findsOneWidget);
+  });
+
+  testWidgets('the font field has no outline, like the other dropdowns', (
     WidgetTester tester,
   ) async {
     await pumpPage(tester);
 
-    await tester.tap(textField());
-    await tester.enterText(textField(), '');
+    final InputDecorator decorator = tester.widget<InputDecorator>(
+      find.descendant(
+        of: find.byKey(_fieldKey),
+        matching: find.byType(InputDecorator),
+      ),
+    );
+
+    expect(decorator.decoration.border, isNot(isA<OutlineInputBorder>()));
+  });
+
+  testWidgets('typing filters the font list', (WidgetTester tester) async {
+    await pumpPage(tester);
+
+    await tester.enterText(textField(), 'noto');
     await tester.pumpAndSettle();
 
-    final Finder options = find.descendant(
-      of: find.byType(ListView).last,
-      matching: find.byType(Text),
-    );
-
-    expect(
-      tester.widget<Text>(options.first).data,
-      l10n().mpSettingsTextEditorFontBuiltIn,
-    );
+    expect(option(l10n().mpSettingsTextEditorFontBuiltIn), findsOneWidget);
 
     await tester.enterText(textField(), 'zzz-no-such-font');
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byType(ListView).last,
-        matching: find.text(l10n().mpSettingsTextEditorFontBuiltIn),
-      ),
-      findsNothing,
-    );
+    expect(option(l10n().mpSettingsTextEditorFontBuiltIn), findsNothing);
   });
 
   testWidgets('reset restores the built-in font', (WidgetTester tester) async {

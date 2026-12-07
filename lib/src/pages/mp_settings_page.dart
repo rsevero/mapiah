@@ -29,11 +29,27 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
   /// [MPFontAux.availableMonospacedFamilies] completes.
   List<String> _textEditorFontFamilies = const <String>[mpMonospaceFontFamily];
 
+  final TextEditingController _textEditorFontController =
+      TextEditingController();
+
+  /// The field rebuild counter of the font setting when the font field's
+  /// text was last set from the draft.
+  int? _textEditorFontControllerRebuildCounter;
+
+  bool _isSyncingTextEditorFontController = false;
+
   @override
   void initState() {
     super.initState();
     _reloadDraftFromController();
     _loadTextEditorFontFamilies();
+    _textEditorFontController.addListener(_onTextEditorFontTextChanged);
+  }
+
+  @override
+  void dispose() {
+    _textEditorFontController.dispose();
+    super.dispose();
   }
 
   void _loadTextEditorFontFamilies() {
@@ -346,6 +362,11 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     String optionLabel(String option) =>
         (option == mpMonospaceFontFamily) ? builtInLabel : option;
 
+    _syncTextEditorFontController(
+      _fieldRebuildCounters[type] ?? 0,
+      draft.isEmpty ? builtInLabel : draft,
+    );
+
     return _buildSettingFieldWithReset(
       appLocalizations: appLocalizations,
       type: type,
@@ -353,62 +374,27 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            KeyedSubtree(
+            DropdownMenu<String>(
               key: const ValueKey<String>(
                 'MPSettingsPage|TextEditorFontFamily',
               ),
-              child: Autocomplete<String>(
-                key: ValueKey<int>(_fieldRebuildCounters[type] ?? 0),
-                initialValue: TextEditingValue(
-                  text: draft.isEmpty ? builtInLabel : draft,
-                ),
-                displayStringForOption: optionLabel,
-                optionsBuilder: (TextEditingValue value) {
-                  final String query = value.text.trim().toLowerCase();
-                  final List<String> families = _textEditorFontFamilies;
-
-                  // An empty field, or one showing an option, lists them
-                  // all, so the field's current font doesn't hide the
-                  // others.
-                  if (query.isEmpty ||
-                      families.any(
-                        (String option) =>
-                            optionLabel(option).toLowerCase() == query,
-                      )) {
-                    return families;
-                  }
-
-                  return families.where(
-                    (String option) =>
-                        optionLabel(option).toLowerCase().contains(query),
-                  );
-                },
-                onSelected: (String option) => _setTextEditorFontFamilyDraft(
-                  type,
-                  optionLabel(option),
-                  builtInLabel,
-                ),
-                fieldViewBuilder:
-                    (
-                      BuildContext context,
-                      TextEditingController controller,
-                      FocusNode focusNode,
-                      VoidCallback onFieldSubmitted,
-                    ) {
-                      return TextFormField(
-                        controller: controller,
-                        focusNode: focusNode,
-                        decoration: InputDecoration(labelText: settingLabel),
-                        onChanged: (String value) =>
-                            _setTextEditorFontFamilyDraft(
-                              type,
-                              value,
-                              builtInLabel,
-                            ),
-                        onFieldSubmitted: (_) => onFieldSubmitted(),
-                      );
-                    },
-              ),
+              controller: _textEditorFontController,
+              label: Text(settingLabel),
+              // The app's field look, as the other dropdowns have, instead
+              // of DropdownMenu's own outlined border.
+              inputDecorationTheme: Theme.of(context).inputDecorationTheme,
+              // Editable, to type any installed font; the list filters only
+              // as the user types, so the arrow always lists every font.
+              requestFocusOnTap: true,
+              enableFilter: true,
+              menuHeight: mpSettingsTextEditorFontMenuHeight,
+              dropdownMenuEntries: [
+                for (final String option in _textEditorFontFamilies)
+                  DropdownMenuEntry<String>(
+                    value: option,
+                    label: optionLabel(option),
+                  ),
+              ],
             ),
             const SizedBox(height: mpSettingsPageFieldSpacing),
             Text(
@@ -436,17 +422,42 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     );
   }
 
-  void _setTextEditorFontFamilyDraft(
-    MPSettingID type,
-    String text,
-    String builtInLabel,
-  ) {
-    final String trimmed = text.trim();
+  /// Shows [text] in the font field when the draft was reloaded or reset,
+  /// that is, when [rebuildCounter] changed, without treating it as typing.
+  void _syncTextEditorFontController(int rebuildCounter, String text) {
+    if (rebuildCounter == _textEditorFontControllerRebuildCounter) {
+      return;
+    }
+
+    _textEditorFontControllerRebuildCounter = rebuildCounter;
+    _isSyncingTextEditorFontController = true;
+    _textEditorFontController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _isSyncingTextEditorFontController = false;
+  }
+
+  /// Typing in the font field, or choosing a font, sets the draft: the
+  /// built-in font's label is stored as
+  /// [mpTextEditorBuiltInFontFamilySetting].
+  void _onTextEditorFontTextChanged() {
+    if (_isSyncingTextEditorFontController) {
+      return;
+    }
+
+    final String trimmed = _textEditorFontController.text.trim();
+    final String draft =
+        (trimmed == mpLocator.appLocalizations.mpSettingsTextEditorFontBuiltIn)
+        ? mpTextEditorBuiltInFontFamilySetting
+        : trimmed;
+
+    if (draft == _draftValues[MPSettingID.TextEditor_FontFamily]) {
+      return;
+    }
 
     setState(() {
-      _draftValues[type] = (trimmed == builtInLabel)
-          ? mpTextEditorBuiltInFontFamilySetting
-          : trimmed;
+      _draftValues[MPSettingID.TextEditor_FontFamily] = draft;
     });
   }
 
