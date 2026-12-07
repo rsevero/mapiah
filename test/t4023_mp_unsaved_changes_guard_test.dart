@@ -51,6 +51,7 @@ void main() {
 
   late Directory tempDir;
   late List<_Question> questions;
+  late List<String> messages;
   late Queue<MPUnsavedChangesDecision> answers;
   late MPUnsavedChangesGuard guard;
 
@@ -71,6 +72,7 @@ void main() {
     await TH2TextModeTestAux.setUp();
     tempDir = TH2TextModeTestAux.tempDirectory();
     questions = <_Question>[];
+    messages = <String>[];
     answers = Queue<MPUnsavedChangesDecision>();
     duringPrompt = null;
     guard = MPUnsavedChangesGuard(
@@ -81,6 +83,7 @@ void main() {
         return answers.removeFirst();
       },
       waitForFrame: () async {},
+      showMessage: messages.add,
     );
   });
 
@@ -437,6 +440,7 @@ void main() {
       ]);
       expect(picker.saveFileCalls, 1);
       expect(fileText(later), _th2);
+      expect(messages, isEmpty);
     });
 
     test('Save all with a failure stops at the failing file', () async {
@@ -456,6 +460,83 @@ void main() {
       ]);
       expect(fileText(first), _th2);
       expect(activeFilename(), newFile.th2File.filename);
+    });
+  });
+
+  group('save failures', () {
+    /// An edited file whose folder is deleted afterwards, so writing it
+    /// throws on every platform.
+    Future<String> unwritable(String name) async {
+      final Directory folder = Directory(p.join(tempDir.path, 'gone_$name'))
+        ..createSync();
+      final String path = canonical(p.join(folder.path, '$name.th2'));
+
+      File(path).writeAsStringSync(_th2);
+      await editedTH2(path);
+      folder.deleteSync(recursive: true);
+
+      return path;
+    }
+
+    test('a save that throws stops the action and names the file', () async {
+      final String broken = await unwritable('cave');
+      final String later = write('later.th2', _th2);
+
+      await editedTH2(later);
+      answers.add(MPUnsavedChangesDecision.save);
+
+      expect(await guard.confirmDiscardAll(), isFalse);
+
+      expect(guard.isRunning, isFalse);
+      expect(questions.map((_Question question) => question.filename), <String>[
+        broken,
+      ]);
+      expect(messages, hasLength(1));
+      expect(messages.single, contains('cave'));
+      expect(fileText(later), _th2);
+      expect(
+        general.getTH2FileEditControllerIfExists(broken)!.hasUnsavedChanges,
+        isTrue,
+      );
+    });
+
+    test(
+      'Save all with a throwing save stops there and names that file',
+      () async {
+        final String first = write('first.th2', _th2);
+
+        await editedTH2(first);
+
+        final String broken = await unwritable('passage');
+
+        answers.add(MPUnsavedChangesDecision.saveAll);
+
+        expect(await guard.confirmDiscardAll(), isFalse);
+
+        expect(
+          questions.map((_Question question) => question.filename),
+          <String>[first],
+        );
+        expect(fileText(first), isNot(_th2));
+        expect(messages, hasLength(1));
+        expect(messages.single, contains('passage'));
+        expect(activeFilename(), broken);
+      },
+    );
+
+    test('Cancel and Don\'t save show no message', () async {
+      final String one = write('one.th2', _th2);
+      final String two = write('two.th2', _th2);
+
+      await editedTH2(one);
+      await editedTH2(two);
+      answers.addAll(<MPUnsavedChangesDecision>[
+        MPUnsavedChangesDecision.discard,
+        MPUnsavedChangesDecision.cancel,
+      ]);
+
+      expect(await guard.confirmDiscardAll(), isFalse);
+      expect(messages, isEmpty);
     });
   });
 }

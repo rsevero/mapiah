@@ -1342,6 +1342,7 @@
   "thSubtypePointWaterFlowIntermittent": "Intermitente",
   "thSubtypePointWaterFlowPaleo": "Paleofluxo",
   "thSubtypePointWaterFlowPermanent": "Permanente",
+  "unsavedChangesSaveFailedMessage": "Não foi possível salvar \"{fileName}\". As alterações foram mantidas, e nada foi fechado nem recarregado.",
   "updateAvailableBody": "Uma versão mais recente está disponível.\n\nAtual: {currentVersion}\nMais recente: {latestVersion} ({tagName})\n\nDownload: {releaseUrl}",
   "updateAvailableInstalledVersionAge": "A versão instalada está {commitCount, plural, one {1 commit} other {{commitCount} commits}} e {dayCount, plural, one {1 dia} other {{dayCount} dias}} atrás da versão estável mais recente.",
   "updateAvailableTitle": "Atualização disponível",

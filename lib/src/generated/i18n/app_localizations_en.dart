@@ -3640,6 +3640,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thSubtypePointWaterFlowPermanent => 'Permanent';
 
   @override
+  String unsavedChangesSaveFailedMessage(Object fileName) {
+    return 'Couldn\'t save \"$fileName\". Its changes are kept, and nothing was closed or reloaded.';
+  }
+
+  @override
   String updateAvailableBody(
     Object currentVersion,
     Object latestVersion,

@@ -5535,6 +5535,14 @@
     "description": "The label for the permanent water flow subtype. Used on: MPTextToUser._initializeSubtypeAsString",
     "type": "text"
   },
+  "unsavedChangesSaveFailedMessage": "Couldn't save \"{fileName}\". Its changes are kept, and nothing was closed or reloaded.",
+  "@unsavedChangesSaveFailedMessage": {
+    "description": "Shown when a save started from the unsaved-changes question fails, which stops the action that would have dropped the changes. Used on: MPUnsavedChangesGuard",
+    "type": "text",
+    "placeholders": {
+      "fileName": {}
+    }
+  },
   "updateAvailableBody": "A newer version is available.\n\nCurrent: {currentVersion}\nLatest: {latestVersion} ({tagName})\n\nDownload: {releaseUrl}",
   "@updateAvailableBody": {
     "description": "Body text for the update available dialog. Used on: lib/src/auxiliary/mp_dialog_aux.dart",

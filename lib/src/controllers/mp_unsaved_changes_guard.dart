@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -70,12 +70,29 @@ class MPUnsavedChangesGuard {
 
   final Future<void> Function() _waitForFrame;
 
+  final void Function(String message) _showMessage;
+
   bool _isRunning = false;
 
-  MPUnsavedChangesGuard({this.prompt, Future<void> Function()? waitForFrame})
-    : _waitForFrame = waitForFrame ?? _waitForNextFrame;
+  MPUnsavedChangesGuard({
+    this.prompt,
+    Future<void> Function()? waitForFrame,
+    void Function(String message)? showMessage,
+  }) : _waitForFrame = waitForFrame ?? _waitForNextFrame,
+       _showMessage = showMessage ?? _showSnackBar;
 
   static Future<void> _waitForNextFrame() => WidgetsBinding.instance.endOfFrame;
+
+  static void _showSnackBar(String message) {
+    final BuildContext? context = MPLocator().mpNavigatorKey.currentContext;
+
+    if (context == null) {
+      return;
+    }
+
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(message)));
+  }
 
   /// Whether a guarded action is asking now.
   bool get isRunning => _isRunning;
@@ -190,33 +207,69 @@ class MPUnsavedChangesGuard {
   }
 
   /// Saves [file], with Save As for a new file. Returns whether it was
-  /// saved.
+  /// saved. A failure, a save that throws included, tells the user which
+  /// file couldn't be saved; a cancelled Save As is the user's own choice and
+  /// `textHasProblems` already shows the text problem report, so neither
+  /// shows a message.
   Future<bool> _save(MPUnsavedFile file) async {
-    if (file.isTH2) {
-      final TH2FileEditController? controller = _generalController
-          .getTH2FileEditControllerIfExists(file.filename);
+    final bool showsFailure;
 
-      if (controller == null) {
-        return false;
+    try {
+      if (file.isTH2) {
+        final TH2FileEditController? controller = _generalController
+            .getTH2FileEditControllerIfExists(file.filename);
+        final TH2FileSaveStatus status = (controller == null)
+            ? TH2FileSaveStatus.noOpenEditor
+            : controller.th2File.isNewFile
+            ? await controller.saveAsTH2File()
+            : await controller.saveTH2File();
+
+        switch (status) {
+          case TH2FileSaveStatus.saved:
+          case TH2FileSaveStatus.alreadySaved:
+            return true;
+          case TH2FileSaveStatus.cancelled:
+          case TH2FileSaveStatus.textHasProblems:
+            showsFailure = false;
+          case TH2FileSaveStatus.projectChanged:
+          case TH2FileSaveStatus.noOpenEditor:
+          case TH2FileSaveStatus.saveFailed:
+            showsFailure = true;
+        }
+      } else {
+        final THTextEditorController? controller = _generalController
+            .getTextEditorControllerIfExists(file.filename);
+
+        if ((controller != null) &&
+            (await controller.save()).isCurrentRevisionSaved) {
+          return true;
+        }
+
+        showsFailure = true;
       }
+    } on Object catch (error, stackTrace) {
+      MPLocator().mpLog.e(
+        'The unsaved-changes guard could not save ${file.filename}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      _showFailure(file);
 
-      final TH2FileSaveStatus status = controller.th2File.isNewFile
-          ? await controller.saveAsTH2File()
-          : await controller.saveTH2File();
-
-      return (status == TH2FileSaveStatus.saved) ||
-          (status == TH2FileSaveStatus.alreadySaved);
-    }
-
-    final THTextEditorController? controller = _generalController
-        .getTextEditorControllerIfExists(file.filename);
-
-    if (controller == null) {
       return false;
     }
 
-    final THTextFileSaveResult result = await controller.save();
+    if (showsFailure) {
+      _showFailure(file);
+    }
 
-    return result.isCurrentRevisionSaved;
+    return false;
+  }
+
+  void _showFailure(MPUnsavedFile file) {
+    _showMessage(
+      MPLocator().appLocalizations.unsavedChangesSaveFailedMessage(
+        file.displayName,
+      ),
+    );
   }
 }

@@ -6402,6 +6402,12 @@ abstract class AppLocalizations {
   /// **'Permanent'**
   String get thSubtypePointWaterFlowPermanent;
 
+  /// Shown when a save started from the unsaved-changes question fails, which stops the action that would have dropped the changes. Used on: MPUnsavedChangesGuard
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save \"{fileName}\". Its changes are kept, and nothing was closed or reloaded.'**
+  String unsavedChangesSaveFailedMessage(Object fileName);
+
   /// Body text for the update available dialog. Used on: lib/src/auxiliary/mp_dialog_aux.dart
   ///
   /// In en, this message translates to:
