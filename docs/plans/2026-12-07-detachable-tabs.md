@@ -3,13 +3,15 @@
 # Detachable File Tabs (Multiple Windows)
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 9](#9-decisions) confirmed on 2026-12-07. Phase 1 can start now, on stable. Phase 2 is prototyped on Flutter's master channel in a branch that is never released, and merged once Flutter's multi-window API reaches the stable channel (see [section 3](#3-the-blocker-flutters-multi-window-api) and [section 5](#5-phases)).
+**Status:** Proposed. Nothing implemented yet. All decisions in [section 9](#9-decisions) confirmed on 2026-12-07. Phase 1 can start now. Phase 2 is a short test of Flutter's experimental multi-window code on stable Flutter; its result decides between real windows behind an experimental setting (phase 3A) and split panes in one window (phase 3B). See [section 3](#3-how-to-get-multiple-windows-on-stable-flutter) and [section 5](#5-phases).
 
 ## 1. Goal
 
 A file tab can be dragged out of its window to become a new window of its own, so the user can place two or more files side by side, for example on two monitors. Each window has its own tab bar and can hold several tabs. Tabs can be moved between windows, and back.
 
 Everything stays one Mapiah session: one open project, one project tree model, one clipboard, one settings store and one Therion run state, shared by all windows. A file is open in **at most one window at a time**: moving a tab moves its file, with its undo history, selection, zoom and edit mode intact, because the same `TH2FileEditController` or `THTextEditorController` keeps being used.
+
+If real windows turn out not to be workable yet, the same model gives **split panes**: one window divided into side-by-side panes, each with its own tab bar, with the same behavior otherwise.
 
 ## 2. Where Mapiah is today
 
@@ -22,40 +24,45 @@ There is exactly one window and the tab state is global:
 * `TH2FileEditOverlayWindowController` inserts its overlay windows with `Overlay.of(context, rootOverlay: true)`: the root overlay of the one window.
 * `MPWindowPlacementController` and `MPWindowManagerPlatform` (`window_manager` package) restore and save the placement of the one native window and intercept its close button to ask about unsaved files (`setCloseHandler`). The window title is set by `mpSetWindowTitleIfAvailable`.
 
-## 3. The blocker: Flutter's multi-window API
+## 3. How to get multiple windows on stable Flutter
+
+### 3.1 Flutter's multi-window code
 
 The right foundation is Flutter's own multi-window support (flutter/flutter#30701): several native windows rendered by **one engine and one Dart isolate**, each window a `FlutterView` with its own widget subtree. All MobX controllers stay shared objects, so moving a tab is just moving a filename from one list to another.
 
-It already exists in the SDK Mapiah uses (Flutter 3.50.2, stable), in `packages/flutter/lib/src/widgets/_window.dart`: `WindowController` (regular top-level window: `setTitle`, `setSize`, `activate`, `setMaximized`, `destroy`, a delegate with `onWindowCloseRequested`), the `Window` widget that renders a controller's view, and `runWidget` to start an app without assuming a single implicit view. Linux (GTK), macOS and Windows backends are all there. But:
+It already exists in the SDK Mapiah uses (Flutter 3.50.2, stable), in `packages/flutter/lib/src/widgets/_window.dart`: `WindowController` (regular top-level window: `setTitle`, `setSize`, `activate`, `setMaximized`, `destroy`, a delegate with `onWindowCloseRequested`), the `WindowManager`/`WindowEntry` widgets that render a list of windows, and `runWidget` to start an app without assuming a single implicit view. The backends are `_window_linux.dart` (GTK, through FFI), `_window_win32.dart` and `_window_macos.dart`. The SDK has a complete sample app, `examples/multiple_windows`.
 
-* every API is `@internal` and throws `UnsupportedError` unless the `windowing` feature flag is on;
-* the flag (`enable-windowing`) is **available only on the master channel**;
-* the file header says not to use it in production, with breaking changes possible even in patch releases.
+Officially it is off limits: every API is `@internal`, throws `UnsupportedError` unless the `windowing` feature is enabled, the tool enables that feature only on the master channel (`flutter config --enable-windowing`), and the file header warns of breaking changes even in patch releases.
 
-Mapiah ships from stable, so nothing that depends on this API is released until it is public on stable. Phase 1 is useful on its own and makes the later phases small.
+### 3.2 Turning it on in a stable build
 
-### 3.1 How the master channel is used
+The master-only part is just the switch:
 
-Flutter is published in channels: **master** (every merged change, no release testing), **beta** (a monthly snapshot of master) and **stable** (a tested beta, about every three months). Mapiah's local SDK, CI (`.github/workflows/macos-tests.yml` and `windows-tests.yml`, pinned to stable 3.50.2) and release builds all use stable, and they stay on it.
+* The check is `isWindowingEnabled` in `packages/flutter/lib/src/foundation/_features.dart`, a plain mutable top-level variable (`bool isWindowingEnabled = debugEnabledFeatureFlags.contains('windowing');`), not a constant. Mapiah can set it to `true` at startup, before creating any window, by importing that file (with `// ignore: implementation_imports` and `invalid_use_of_internal_member`, as `examples/multiple_windows` does).
+* The official route, `--dart-define=FLUTTER_ENABLED_FEATURE_FLAGS=windowing`, is refused by `flutter_tools` on stable (`flutter_command.dart`: "used by the framework and cannot be set"), so the variable is the way in.
+* The native side is already in the stable engine. On Linux, all six engine functions `_window_linux.dart` calls (`fl_view_get_id`, `fl_view_monitor_new`, `fl_view_new_for_engine`, `fl_view_new_sized_to_content`, `fl_view_set_background_color`, `fl_window_monitor_new`) are exported by the 3.50.2 `libflutter_linux_gtk.so`; checked on 2026-12-07. The Windows (`InternalFlutterWindows_WindowManager_*`) and macOS (`InternalFlutter_Window*`) entry points come from the same engine source but are not checked yet: the phase 2 test does that.
 
-Phase 2 is built and tried early on master, in a separate experimental branch:
+This gives real windows, in one session, from a normal stable build. The costs, and how they are contained:
 
-* The branch, `feat_detachable_tabs_master_prototype`, starts from `main` after phase 1 is merged, in its own worktree.
-* It is built with a separate Flutter SDK checkout on master, with `flutter config --enable-windowing` (or `FLUTTER_WINDOWING=true`), so the stable SDK used by every other worktree is untouched. This plan's status line records the master SDK revision the prototype was last tried with.
-* It is **never merged into `main` and never released** while the API is master-only. Its purpose is to find out early whether the API covers what Mapiah needs (keyboard focus, dialogs and overlays in the right window, `window_manager` and the file picker with several windows, behavior on X11, Wayland, Windows and macOS), and to feed what is learned back into this plan and into phase 1's model if needed.
-* It is rebased on `main` from time to time, and on newer master revisions when the API changes.
-* When the API is public on stable and Mapiah moves to that stable release, the branch is cleaned up (feature flag checks removed, experimental imports replaced by the public ones), reviewed and merged as the real phase 2.
+* **Unsupported API, may change with any Flutter upgrade.** Mapiah pins its Flutter version (local SDK and `.github/workflows/*-tests.yml` at 3.50.2), so a change can only appear when Mapiah upgrades Flutter, never in users' hands. Only `MPFlutterWindowHost` (4.3) and `main.dart` touch the API. A Flutter upgrade gets a checklist item (4.7).
+* **Experimental code may have bugs** in focus, dialogs or plugins with several windows. The feature is behind a setting, **"Detachable tabs (experimental)"**, off by default. With it off, Mapiah starts exactly as today: the switch is not set and no windowing API is called.
+* When the API becomes public on stable, the import of `_features.dart`, the ignores and the setting's "experimental" label go away.
 
-### 3.2 Alternatives considered and rejected
+### 3.3 The fallback: split panes
 
-* **`desktop_multi_window` and similar plugins**: each window is a separate Flutter engine with its **own isolate**. Controllers can't be shared; the project, clipboard, settings, undo history and Therion state would have to be synchronized through message channels, and moving a tab would mean serializing a whole `TH2FileEditController`. Far more work than the feature itself, and it would be thrown away once the official API arrives.
-* **Launching a second Mapiah process** (`mapiah --th2 file`) and closing the tab here: cheap, but the file loses its undo history, the two processes each have their own project tree, settings writes race, and nothing stops both processes from editing the same file. It gives "two Mapiah windows", not "a detached tab". Not recommended even as a stopgap.
+If phase 2 shows the experimental code isn't usable, the same model is shown as **panes** inside the one window: the main window's work area is divided into side-by-side panes, each with its own tab bar and tab bodies, separated by draggable dividers. This uses only supported Flutter features and works on every platform. Its limit is that it is one OS window, so using two monitors means stretching the window across both. If real windows work on some platforms and not others, panes can be used where they don't.
+
+### 3.4 Alternatives considered and rejected
+
+* **`desktop_multi_window` and similar plugins**: each window is a separate Flutter engine with its **own isolate**. Controllers can't be shared; the project, clipboard, settings, undo history and Therion state would have to be synchronized through message channels, and moving a tab would mean serializing a whole `TH2FileEditController`. Far more work than the feature itself.
+* **Launching a second Mapiah process** (`mapiah --th2 file`) and closing the tab here: the file loses its undo history, the two processes each have their own project tree and clipboard, settings writes race, and nothing stops both processes from editing the same file. It gives "two Mapiah windows", not "a detached tab".
+* **Releasing builds made with Flutter master**: every Flutter update could break the build, releases would be harder to rebuild exactly, and CI and packaging would all have to move off stable, for no gain over 3.2.
 
 ## 4. Design
 
-### 4.1 Windows as a model: `MPWorkspaceWindowController`
+### 4.1 Workspaces as a model: `MPWorkspaceWindowController`
 
-A new MobX controller, one per window, holds what is per-window today in `MPGeneralController`:
+A new MobX controller, one per window (or per pane, in the fallback), holds what is per-window today in `MPGeneralController`:
 
 * `windowID` (an `int`; the main window is `mpMainWorkspaceWindowID`);
 * `openFileOrder` (`ObservableList<String>`) and `activeTabIndex`;
@@ -70,7 +77,7 @@ A new MobX controller, one per window, holds what is per-window today in `MPGene
   * `addFileTab(filename, {MPWorkspaceWindowController? window})`: if the file is already open in some window, activate that tab and focus that window (the same rule as today's "already open: just switch"); otherwise open it in `window ?? activeWindow`;
   * `removeFileTab(filename)`: finds its window;
   * `moveFileTab({filename, targetWindow, int? targetIndex})`: removes from the source window, inserts into the target, makes it active there, clears the outgoing tab's overlay windows;
-  * `detachFileTab(filename)`: creates a new `MPWorkspaceWindowController`, moves the tab into it and asks the window host (4.3) to open a native window for it;
+  * `detachFileTab(filename)`: creates a new `MPWorkspaceWindowController`, moves the tab into it and asks the window host (4.3) to show it;
   * `closeWorkspaceWindow(window)`: see 4.5.
 
 The current getters `openFileOrder` and `activeTabIndex` become `activeWindow.openFileOrder` / `activeWindow.activeTabIndex` during the transition, then their callers are migrated to say which window they mean. "All open tabs" users (the project tree marking open files at `THProjectTreeWidget:197`, `THProjectController:1799`, save-all, the unsaved check on exit) iterate over every window through a new `allOpenFiles` getter.
@@ -81,14 +88,14 @@ The project tree is shared, so `_syncProjectTreeSelectionToActiveTab` follows th
 
 `TH2FileTabsPage` is split:
 
-* **`MPWorkspaceWindowWidget(window: MPWorkspaceWindowController)`**: app bar, tab bar, sidebar, `IndexedStack` of tab bodies and shortcuts, all reading from its own `window` instead of the global tab state. Every window, the main one included, is one of these.
+* **`MPWorkspaceWindowWidget(window: MPWorkspaceWindowController)`**: app bar, tab bar, sidebar, `IndexedStack` of tab bodies and shortcuts, all reading from its own `window` instead of the global tab state. Every window, the main one included, is one of these. In the pane fallback, a pane is the same widget without the app bar and sidebar, which stay in the main window.
 * **The startup part** (`_runStartupFileActions`: command-line files, `--thconfig`, opening the project) stays with the main window only.
 
-Each window gets its own `Navigator` (and therefore its own `Overlay`), because dialogs, the settings page, the properties page and the overlay windows must appear in the window where the user is working.
+Each real window gets its own `Navigator` (and therefore its own `Overlay`), because dialogs, the settings page, the properties page and the overlay windows must appear in the window where the user is working. Panes share the main window's `Navigator`.
 
 ### 4.3 The window host: `MPWindowHost`
 
-A thin interface between the model and the native windows, so the model is testable and the experimental API is touched in one file:
+A thin interface between the model and whatever shows a workspace, so the model is testable and the experimental API is touched in one file:
 
 ```dart
 abstract interface class MPWindowHost {
@@ -100,19 +107,20 @@ abstract interface class MPWindowHost {
 }
 ```
 
-* `MPSingleWindowHost` (phase 1, and the fallback whenever multi-window isn't available): `supportsMultipleWindows == false`; the detach actions are hidden.
-* `MPFlutterWindowHost` (phase 2): one `WindowController` per workspace window, rendered by a root `ViewCollection` of `Window` widgets started with `runWidget`. Its delegate's `onWindowCloseRequested` calls `closeWorkspaceWindow`.
+* `MPSingleWindowHost` (phase 1, and whenever the experimental setting is off): `supportsMultipleWindows == false`; the detach actions are hidden.
+* `MPFlutterWindowHost` (phase 3A): one `WindowController` per workspace, rendered by a root `WindowManager` of `WindowEntry`s, started with `runWidget`, as in `examples/multiple_windows`. Its delegate's `onWindowCloseRequested` calls `closeWorkspaceWindow`. It is the only file, with `main.dart`, that imports `_window.dart` and `_features.dart`.
+* `MPPaneWindowHost` (phase 3B): `openWindow` adds a pane to the main window, `destroy` removes it, `activate` focuses it, `setTitle` does nothing.
 * A fake host in tests, recording calls.
 
-`MPLocator` gets the host. `main.dart` picks `MPFlutterWindowHost` when the API is usable, else `MPSingleWindowHost`.
+`MPLocator` gets the host. `main.dart` picks it at startup: `MPFlutterWindowHost` when the experimental setting is on and the platform is one where phase 2 or 3A confirmed it works, else `MPPaneWindowHost` once phase 3B exists, else `MPSingleWindowHost`.
 
 ### 4.4 Context-free dialogs and overlays
 
-The global `mpNavigatorKey` becomes "the navigator of the window that owns this file": each `MPWorkspaceWindowController` owns a `GlobalKey<NavigatorState>`, and `MPGeneralController.navigatorKeyForFile(filename)` returns its window's key (the active window's for dialogs not tied to a file). The 16 callers are migrated one by one; `TH2FileEditController` and its sub-controllers ask through their own filename. Overlay windows already take a `BuildContext` from the drawing area, so `rootOverlay: true` will find the right window's overlay once each window has its own `Navigator`; this needs a test, not a redesign. When a tab moves, its overlay windows are closed first (as on a tab switch today), so no `OverlayEntry` is left in the old window.
+The global `mpNavigatorKey` becomes "the navigator of the window that owns this file": each `MPWorkspaceWindowController` has a `GlobalKey<NavigatorState>` (panes return the main window's), and `MPGeneralController.navigatorKeyForFile(filename)` returns its window's key (the active window's for dialogs not tied to a file). The 16 callers are migrated one by one; `TH2FileEditController` and its sub-controllers ask through their own filename. Overlay windows already take a `BuildContext` from the drawing area, so `rootOverlay: true` will find the right window's overlay once each window has its own `Navigator`; this needs a test, not a redesign. When a tab moves, its overlay windows are closed first (as on a tab switch today), so no `OverlayEntry` is left in the old window.
 
 ### 4.5 Window lifecycle
 
-* **Closing a secondary window** with tabs closes its tabs, exactly as if the user closed each one: files with unsaved changes get the usual save/discard/cancel prompt, and _Cancel_ on any of them keeps the window open. To keep a file open, the user first brings its tab back to the main window (see 4.6).
+* **Closing a secondary window** (or pane) with tabs closes its tabs, exactly as if the user closed each one: files with unsaved changes get the usual save/discard/cancel prompt, and _Cancel_ on any of them keeps the window open. To keep a file open, the user first brings its tab back to the main window (see 4.6).
 * **Closing the last tab of a secondary window** closes that window. The main window stays open with no tabs, as today.
 * **Closing the main window** quits Mapiah: the existing close handler runs, but its unsaved check now covers the files of **every** window, then all windows are destroyed.
 * **Placement**: `MPWindowPlacementController` keeps restoring and saving the main window only. A new window opens at the dragged tab's drop point where the platform allows it (Windows, macOS, X11), with a default size taken from the source window; on Wayland the compositor places it. Secondary windows and their tabs are not restored at the next start (see [section 9](#9-decisions)).
@@ -120,18 +128,25 @@ The global `mpNavigatorKey` becomes "the navigator of the window that owns this 
 
 ### 4.6 User interaction
 
-* **Drag out to detach**: dragging a tab and releasing it outside its window's bounds detaches it into a new window at the release point. The current `Draggable` reports the drop position in `onDragEnd`/`onDraggableCanceled`; a drop outside the view's rectangle triggers `detachFileTab`. A drop on the same tab bar keeps reordering as today.
+* **Drag out to detach**: dragging a tab and releasing it outside its window's bounds detaches it into a new window at the release point. The current `Draggable` reports the drop position in `onDragEnd`/`onDraggableCanceled`; a drop outside the view's rectangle triggers `detachFileTab`. A drop on the same tab bar keeps reordering as today. With panes, dropping a tab on the right or bottom edge of the work area opens a new pane there, and dropping it on another pane's tab bar moves it (panes share one view, so Flutter's drag and drop works between them).
 * **Tab context menu** (right click on a tab, new): _Move to new window_, and _Move to window ▸_ listing the other windows by their title. This works everywhere, Wayland included, and is the keyboard- and accessibility-friendly path.
 * **Bringing a tab back**: in a secondary window, the tab context menu starts with _Move to main window_, the quick way back before closing that window. _Move to window ▸_ lists the main window too.
-* **Drag between windows** (drop a tab on another window's tab bar): Flutter's drag and drop doesn't cross views, and on Wayland global pointer positions aren't available to apps. Deferred to after the first release of the feature; the menu covers it.
+* **Drag between real windows** (drop a tab on another window's tab bar): Flutter's drag and drop doesn't cross views, and on Wayland global pointer positions aren't available to apps. Deferred to phase 4; the menu covers it.
 * **Shortcut**: none for now (see [section 9](#9-decisions)).
 * Global actions in the app bar of any window (open project, run Therion, settings, help, about) act on the shared session as today. _Save_, _Save as_ and the edit-mode toggle act on that window's active tab.
 
+### 4.7 The experimental setting and Flutter upgrades
+
+* New setting `Main_DetachableTabsExperimental` (`MPSettingType.bool`, default `false`) on the settings page, labelled "Detachable tabs (experimental)", with a note that it takes effect after restarting Mapiah: the host, and `runApp` versus `runWidget`, are chosen at startup.
+* With it off, `main.dart` runs exactly today's path. With it on, it sets `isWindowingEnabled = true` and starts through `MPFlutterWindowHost`. If creating the main window fails, Mapiah logs the error, falls back to the normal path and shows a notice that the experimental mode couldn't start.
+* `packaging/README.md` (release and Flutter upgrade steps) gets an item: after a Flutter upgrade, build with the setting on and run the phase 3A manual checklist before releasing. If the API changed and the fix isn't quick, the release ships with the setting hidden.
+* A test fails to compile if `isWindowingEnabled` or the API Mapiah uses disappears, so a Flutter upgrade that removes them is caught by `flutter analyze` and `flutter test`, not by users.
+
 ## 5. Phases
 
-### Phase 1: per-window tab model, single window (can start now)
+### Phase 1: per-window tab model, single window
 
-No visible change. Behind it, Mapiah gets ready for many windows:
+No visible change. Needed by both 3A and 3B:
 
 1. Add `MPWorkspaceWindowController` and move `openFileOrder`, `activeTabIndex` and the per-window sidebar state into it. `MPGeneralController` gets `windows` (with one element), `activeWindow`, `windowForFile`, `allOpenFiles`, `moveFileTab`.
 2. Migrate every user of `openFileOrder`/`activeTabIndex` to a specific window or to `allOpenFiles`; remove the old getters.
@@ -144,39 +159,64 @@ Tests (test first, per fix and per behavior):
 * `MPWorkspaceWindowController`/`MPGeneralController` unit tests: open, close, reorder, `moveFileTab` between two model windows (the controller survives, undo history intact, active tab updated on both sides, overlay windows cleared), "already open elsewhere: activate that window", closing a window closes its tabs (an unsaved file prompts, and _Cancel_ keeps the window and its tabs), _Move to main window_, `allOpenFiles` and the unsaved check across windows.
 * The existing tab and project tree tests keep passing after the migration, unchanged except for how they reach the tab list.
 
-### Phase 2: real windows (prototyped on master, merged once the API is on stable)
+### Phase 2: test the experimental windows on stable (one or two days)
 
-Built in the master prototype branch (see [section 3.1](#31-how-the-master-channel-is-used)):
+Can run in parallel with phase 1, in its own throwaway branch (`test_multi_window_stable_spike`), never merged:
 
-1. `MPFlutterWindowHost` on `WindowController`/`Window`; `main.dart` switches from `runApp` to `runWidget` with a `ViewCollection` of the windows. Check that `window_manager` (placement, close interception of the main window) still works with the main view under `runWidget`, or move those features to `WindowController` where it covers them.
+1. Build `examples/multiple_windows` from the stable SDK with `isWindowingEnabled = true` set in its `main`, on Linux X11 and Linux Wayland. Open, resize, close and reopen windows.
+2. In a scratch copy of Mapiah, start through `runWidget` with a `WindowController` for the main window and open a second window holding a `TH2FileEditController`'s canvas. Check:
+   * rendering and redraw of the canvas in both windows;
+   * keyboard focus and Mapiah's shortcuts in each window;
+   * a dialog, the settings page and an overlay window opening in the right window;
+   * the file picker from the second window;
+   * `window_manager`: does placement restore and close interception still work on the main window under `runWidget`, or must they move to `WindowController`?
+   * closing the second window, and quitting from the main one.
+3. Write the findings into this plan, with the Flutter version tested, and decide:
+   * **Go** (Linux works, problems are fixable): phase 3A.
+   * **No go**: phase 3B.
+
+### Phase 3A: real windows, experimental (if phase 2 says go)
+
+1. `MPFlutterWindowHost`, the experimental setting and the startup switch (4.3, 4.7). `window_manager` features adjusted as phase 2 found.
 2. Tab context menu: _Move to new window_, _Move to main window_ (secondary windows only), _Move to window ▸_.
 3. Drag out to detach.
 4. Window titles and activation (`activate` when `addFileTab` finds the file in another window).
+5. Repeat the phase 2 checks on Windows and macOS; enable the setting only on platforms that pass. If one fails, it gets phase 3B's panes instead, or no detaching, until fixed.
 
-Tests: widget tests with the fake host (detach creates a window and moves the tab; _Move to main window_ moves it back; closing a window closes its tabs), and a manual checklist on Linux X11, Linux Wayland, Windows and macOS: drag out, move back, close a secondary window, quit with unsaved files in a secondary window, dialogs and overlay windows appearing in the right window, keyboard focus and shortcuts in each window, copy in one window and paste in another.
+Tests: widget tests with the fake host (detach creates a window and moves the tab; _Move to main window_ moves it back; closing a window closes its tabs; with the setting off, the single-window host is used and the detach actions are hidden), and a manual checklist on Linux X11, Linux Wayland, Windows and macOS: drag out, move back, close a secondary window, quit with unsaved files in a secondary window, dialogs and overlay windows appearing in the right window, keyboard focus and shortcuts in each window, copy in one window and paste in another.
 
-### Phase 3: polish
+### Phase 3B: split panes (if phase 2 says no go, or for platforms that fail 3A)
 
-* Drag a tab onto another window's tab bar, where the platform reports global positions (not Wayland).
+1. `MPPaneWindowHost` and a pane layout in the main window: panes side by side, resizable dividers, each pane an `MPWorkspaceWindowWidget` without app bar or sidebar.
+2. Tab context menu: _Move to new pane_, _Move to main pane_, _Move to pane ▸_.
+3. Drag a tab to the work area's edge to open a pane; drag a tab between panes' tab bars.
+4. Pane sizes kept while Mapiah runs.
+
+Tests: widget tests of the pane layout (open, move, close a pane with unsaved files, dividers), with no manual multi-window checklist needed. No experimental setting: panes use only supported Flutter features.
+
+### Phase 4: polish
+
+* Drag a tab onto another window's tab bar, where the platform reports global positions (not Wayland). Panes already have this.
 * macOS: the app menu and window menu list every window.
+* When the multi-window API becomes public on stable: drop the `_features.dart` import, the ignores and the "experimental" label, and turn the setting on by default.
 
-### Phase 4: documentation and localization
+### Phase 5: documentation and localization
 
-* New strings (_Move to new window_, _Move to main window_, _Move to window_, …) in all `.arb` files, then `flutter gen-l10n`.
-* Help pages (EN and PT) on detaching tabs and how closing windows behaves; keyboard shortcuts page if a shortcut is added.
-* `CHANGELOG.md` entries: phase 1 under _Infrastructure maintenance_, phase 2 under _New features_ (a MINOR release).
+* New strings (_Move to new window_, _Move to main window_, _Move to window_, the setting's label and restart note, or the pane equivalents) in all `.arb` files, then `flutter gen-l10n`.
+* Help pages (EN and PT) on detaching tabs (or panes), how closing windows behaves and the experimental setting. The settings help page lists the new setting.
+* `CHANGELOG.md` entries: phase 1 under _Infrastructure maintenance_, phase 3A or 3B under _New features_ (a MINOR release).
 
 ## 6. Risks
 
-* **The API changes before it is stable.** Contained by `MPWindowHost`: only `MPFlutterWindowHost` and `main.dart` touch it.
-* **Plugins that assume one view.** `window_manager`, `screen_retriever`, `window_size` and `file_picker` talk to "the" native window. File pickers opened from a secondary window may be parented to the main one; to be checked in phase 2.
+* **The experimental code doesn't work well enough.** That is what phase 2 finds out, cheaply and before any user-facing work. Phase 3B is the fallback, and phase 1 serves both.
+* **A Flutter upgrade breaks it.** Caught at upgrade time by the compile-time test and the checklist (4.7); users only get it if Mapiah releases with it, and the setting can be hidden for that release.
+* **Plugins that assume one view.** `window_manager`, `screen_retriever`, `window_size` and `file_picker` talk to "the" native window. File pickers opened from a secondary window may be parented to the main one; checked in phase 2.
 * **Focus.** Today `setActiveTab` and `addFileTab` call `requestFocus` on the incoming tab's focus node. With several windows, the focus node must belong to the window being activated, and `activeWindow` must follow native window focus.
 * **Performance.** Each extra window is one more view to raster; two canvases with large scraps and images redraw independently. `triggerAllOpenTH2FilesRedraw` will redraw files in every window, which is correct.
 
 ## 7. Out of scope
 
-* The same file open in two windows at once (two views of one file): that needs per-view zoom, selection and state machine, and is a separate feature.
-* Splitting one window into panes side by side. It would reuse phase 1 (a pane is like a window without a native window) and could be planned later as an alternative for platforms or channels where multi-window isn't available.
+* The same file open in two windows or panes at once (two views of one file): that needs per-view zoom, selection and state machine, and is a separate feature.
 * Detaching the project tree or the Therion output into their own windows.
 * Restoring windows and tabs at the next start ("restore last session"), for the main window or secondary ones.
 
@@ -185,21 +225,23 @@ Tests: widget tests with the fake host (detach creates a window and moves the ta
 * `lib/main.dart`
 * `lib/src/auxiliary/mp_locator.dart`, `lib/src/auxiliary/mp_dialog_aux.dart`, `lib/src/auxiliary/mp_window_title.dart`
 * `lib/src/controllers/mp_general_controller.dart` and new `lib/src/controllers/mp_workspace_window_controller.dart`
-* new `lib/src/controllers/mp_window_host.dart` (interface and single-window host), later `mp_flutter_window_host.dart`
+* new `lib/src/controllers/mp_window_host.dart` (interface and single-window host), later `mp_flutter_window_host.dart` (3A) or `mp_pane_window_host.dart` (3B)
 * `lib/src/controllers/mp_window_placement_controller.dart`
+* `lib/src/controllers/mp_settings_controller.dart`, `lib/src/controllers/types/mp_setting_type.dart`, `lib/src/pages/mp_settings_page.dart` (3A)
 * `lib/src/controllers/th_project_controller.dart`, `th_project_tree_ui_controller.dart`, `th_project_search_controller.dart`
 * `lib/src/controllers/th2_file_edit_controller.dart`, `th2_file_edit_split_merge_controller.dart`, `th2_file_edit_overlay_window_controller.dart`
 * `lib/src/elements/mp_image_insert_config.dart`, `th_xtherion_image_insert_config.dart`
 * `lib/src/pages/th2_file_tabs_page.dart` (split) and new `lib/src/widgets/mp_workspace_window_widget.dart`
 * `lib/src/widgets/th_project_tree_widget.dart`, `th2_element_tree_row_widget.dart`, `th2_broken_file_body_widget.dart`, `mp_file_tab_widget.dart`
+* `packaging/README.md` (3A)
 * `lib/l10n/*.arb`, `assets/help/*`, `CHANGELOG.md`
 
 ## 9. Decisions
 
 All confirmed on 2026-12-07:
 
-1. **Closing a secondary window that has tabs** (confirmed 2026-12-07): closes them, prompting for unsaved files. _Move to main window_ in the tab context menu brings a tab back first.
+1. **Closing a secondary window that has tabs**: closes them, prompting for unsaved files. _Move to main window_ in the tab context menu brings a tab back first.
 2. **Restoring secondary windows at the next start**: no. Mapiah doesn't restore the main window's tabs either; a general "restore last session" would be a separate feature.
 3. **Keyboard shortcut for _Move to new window_**: none for now; dragging and the tab context menu cover it.
-4. **Sidebar per window** (confirmed 2026-12-07): every window has its own sidebar, collapsible and resizable on its own, showing the shared project tree or project search.
-5. **Master channel**: phase 1 on stable, merged normally. Phase 2 prototyped on master in a branch that is never released, merged once the API is on stable ([section 3.1](#31-how-the-master-channel-is-used)).
+4. **Sidebar per window**: every window has its own sidebar, collapsible and resizable on its own, showing the shared project tree or project search.
+5. **How to get multiple windows now**: enable Flutter's experimental multi-window code in Mapiah's stable builds, behind an experimental setting that is off by default, after a short test (phase 2). Split panes in one window are the fallback. Neither the master channel nor separate processes are used.
