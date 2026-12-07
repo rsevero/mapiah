@@ -3,7 +3,14 @@
 # Selection Sync Between the Canvas and the Project Tree
 
 **Date:** 2026-12-07
-**Status:** Proposed. Checked against the code on `main` at `6142144f`.
+**Status:** Implemented on 2026-12-07, in branch `feat_tree_canvas_selection_sync`. Differences from the steps below:
+- §3.10/§4.4: the tree scrolls to show the first selected row only, not also the following ones that would fit.
+- §4.4: rows declare their height in `THProjectTreeVisibleRow.extent` (28, or `mpProjectTreeOutsideProjectHeaderHeight` for the outside-project header, now a fixed-height row) and `projectTreeRowTopOffset` sums them. The empty state above the rows of a project-less tree has no fixed height: its last laid-out height is used. `itemExtentBuilder` isn't used.
+- §4.3: the tab switch reveal comes from the reaction, which watches the active tab; `MPGeneralController._syncProjectTreeSelectionToActiveTab` is unchanged.
+- §4.1: the pending reveal is a `TH2CanvasRevealRequest` (selection or scraps), not a rectangle, because bounding boxes depend on the canvas scale. `TH2FileWidget` calls `applyPendingReveal()`.
+- §5: the tree → canvas widget tests are in the new `t4019`. The tab-less file case is covered by `t4016`, since the first layout of a tab zooms to the whole file anyway.
+
+Proposed on 2026-12-07, checked against the code on `main` at `6142144f`.
 **Related:** [TH2 element tree and drawing order](2026-09-23-th2-element-tree-and-drawing-order.md) (Phases 3 and 4 built the tree rows, tree selection and highlighting)
 
 ## 1. Goal

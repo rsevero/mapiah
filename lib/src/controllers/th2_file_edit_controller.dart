@@ -3,10 +3,12 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -46,6 +48,7 @@ import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
 import 'package:mapiah/src/controllers/types/mp_global_key_widget_type.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
+import 'package:mapiah/src/controllers/types/th2_canvas_reveal_request.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/mixins/th_is_parent_mixin.dart';
@@ -73,12 +76,13 @@ part 'th2_file_edit_controller.g.dart';
 class TH2FileEditController = TH2FileEditControllerBase
     with _$TH2FileEditController;
 
-abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner {
+abstract class TH2FileEditControllerBase
+    with Store
+    implements TH2TextEditOwner {
   bool _disposed = false;
 
   /// Whether this controller was created by [createForDetachedParse].
   bool _isDetachedParse = false;
-
 
   /// Admits one gated operation at a time (mode switches, Discard, Save,
   /// Save As, canvas history in text mode and image insertion).
@@ -115,8 +119,9 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
   @readonly
   TH2TextApplyRejection? _textApplyRejection;
 
-  /// A selection reveal requested before the canvas was laid out.
-  bool _pendingRevealSelection = false;
+  /// A reveal requested before the canvas was laid out. A newer request
+  /// replaces it.
+  TH2CanvasRevealRequest? _pendingReveal;
 
   late final MPDefaultOptionsController defaultOptionsController;
   late final TH2FilePropertiesController propertiesController;
@@ -637,10 +642,9 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     if (scrapHasScaleOption) {
       final THScrap scrap = _th2File.scrapByMPID(_activeScrapID);
 
-      return (scrap.getOption(THCommandOptionType.scrapScale)
-              as THScrapScaleCommandOption)
-          .unitPart
-          .unit;
+      return (scrap.getOption(
+        THCommandOptionType.scrapScale,
+      ) as THScrapScaleCommandOption).unitPart.unit;
     } else {
       return THLengthUnitType.meter;
     }
@@ -651,9 +655,9 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     if (scrapHasScaleOption) {
       final THScrap scrap = _th2File.scrapByMPID(_activeScrapID);
 
-      return (scrap.getOption(THCommandOptionType.scrapScale)
-              as THScrapScaleCommandOption)
-          .lengthUnitsPerPoint;
+      return (scrap.getOption(
+        THCommandOptionType.scrapScale,
+      ) as THScrapScaleCommandOption).lengthUnitsPerPoint;
     } else {
       return 1.0;
     }
@@ -1209,22 +1213,19 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     );
 
     _disposers.add(
-      reaction(
-        (_) => canSave,
-        (bool isDirty) {
-          final THProjectController projectController =
-              mpLocator.thProjectController;
-          final String canonicalPath = THProjectPathResolver.canonicalize(
-            p.absolute(_th2File.filename),
-          );
+      reaction((_) => canSave, (bool isDirty) {
+        final THProjectController projectController =
+            mpLocator.thProjectController;
+        final String canonicalPath = THProjectPathResolver.canonicalize(
+          p.absolute(_th2File.filename),
+        );
 
-          if (isDirty) {
-            projectController.dirtyFilePaths.add(canonicalPath);
-          } else {
-            projectController.dirtyFilePaths.remove(canonicalPath);
-          }
-        },
-      ),
+        if (isDirty) {
+          projectController.dirtyFilePaths.add(canonicalPath);
+        } else {
+          projectController.dirtyFilePaths.remove(canonicalPath);
+        }
+      }),
     );
   }
 
@@ -1828,9 +1829,8 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
         return _th2File.getBoundingBox(this as TH2FileEditController)!;
       case MPZoomToFitType.scrap:
         return (_activeScrapID > 0)
-            ? (_th2File.scrapByMPID(
-                _activeScrapID,
-              )).getBoundingBox(this as TH2FileEditController)!
+            ? (_th2File.scrapByMPID(_activeScrapID))
+                  .getBoundingBox(this as TH2FileEditController)!
             : _th2File.getBoundingBox(this as TH2FileEditController)!;
       case MPZoomToFitType.selection:
         return selectionController.getSelectedElementsBoundingBoxOnCanvas();
@@ -2290,8 +2290,7 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
       /// body, with no apply and no banner.
       if (_isBroken && (session.content == session.initialContent)) {
         final int revision = session.sessionRevision;
-        final TH2TextValidationResult validation = await session
-            .validationCache
+        final TH2TextValidationResult validation = await session.validationCache
             .validate(
               session.initialContent,
               filename: _th2File.filename,
@@ -2470,43 +2469,106 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     }
   }
 
-  /// Centers the canvas on the selection, at the current scale, when the
-  /// selection isn't fully visible.
+  /// Moves the view to show the selection: pans as little as needed, and
+  /// zooms out only when the selection doesn't fit at the current scale.
   @action
   void revealSelection() {
-    if (_screenSize.isEmpty || _canvasScaleTranslationUndefined) {
-      _pendingRevealSelection = true;
+    _reveal(const TH2CanvasRevealSelection());
+  }
+
+  /// Moves the view to show the scraps [scrapMPIDs], as [revealSelection]
+  /// does for the selection.
+  @action
+  void revealScraps(Iterable<int> scrapMPIDs) {
+    _reveal(TH2CanvasRevealScraps(scrapMPIDs.toList()));
+  }
+
+  /// Applies, once, a reveal requested before the canvas was laid out.
+  @action
+  void applyPendingReveal() {
+    final TH2CanvasRevealRequest? pending = _pendingReveal;
+
+    if ((pending == null) || !_isCanvasLaidOut) {
+      return;
+    }
+
+    _pendingReveal = null;
+    _reveal(pending);
+  }
+
+  bool get _isCanvasLaidOut =>
+      !_screenSize.isEmpty && !_canvasScaleTranslationUndefined;
+
+  void _reveal(TH2CanvasRevealRequest request) {
+    if (!_isCanvasLaidOut) {
+      _pendingReveal = request;
 
       return;
     }
 
-    final Rect? target = _selectionRevealRect();
+    _pendingReveal = null;
+
+    final Rect? target = switch (request) {
+      TH2CanvasRevealSelection() => _selectionRevealRect(),
+      TH2CanvasRevealScraps(:final List<int> scrapMPIDs) => _scrapsRevealRect(
+        scrapMPIDs,
+      ),
+    };
 
     if (target == null) {
       return;
     }
 
+    _revealCanvasRect(target);
+  }
+
+  void _revealCanvasRect(Rect target) {
     final Rect visible = Rect.fromPoints(
       offsetScreenToCanvas(Offset.zero),
       offsetScreenToCanvas(Offset(_screenSize.width, _screenSize.height)),
     );
+    final MPCanvasRevealResult? result = MPCanvasRevealAux.reveal(
+      visible: visible,
+      target: target,
+      scale: _canvasScale,
+      screenSize: _screenSize,
+    );
 
-    if ((visible.contains(target.topLeft) &&
-        visible.contains(target.bottomRight))) {
+    if (result == null) {
       return;
     }
 
-    _setCanvasCenter(target.center);
-    _changedCanvasTransform();
+    _setCanvasCenter(result.center);
+
+    if (result.scale == _canvasScale) {
+      _changedCanvasTransform();
+    } else {
+      setCanvasScale(result.scale);
+    }
   }
 
-  /// Returns and clears a reveal requested before the first layout.
-  bool takePendingRevealSelection() {
-    final bool isPending = _pendingRevealSelection;
+  /// The union of the bounding boxes of the scraps [scrapMPIDs] that still
+  /// exist, or `null` when none has one.
+  Rect? _scrapsRevealRect(List<int> scrapMPIDs) {
+    Rect? union;
 
-    _pendingRevealSelection = false;
+    for (final int scrapMPID in scrapMPIDs) {
+      final THElement? element = _th2File.tryElementByMPID(scrapMPID);
 
-    return isPending;
+      if (element is! THScrap) {
+        continue;
+      }
+
+      final Rect? box = element.getBoundingBox(this as TH2FileEditController);
+
+      if (box == null) {
+        continue;
+      }
+
+      union = (union == null) ? box : union.expandToInclude(box);
+    }
+
+    return union;
   }
 
   /// The selected line point's position, or the selection's bounding box.
@@ -2638,11 +2700,10 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     required TH2TextLineMap lineMap,
   }) {
     final List<int> requested =
-        mpIDs.where((int mpID) => lineMap.rangeOf(mpID) != null).toList()
-          ..sort(
-            (int a, int b) =>
-                lineMap.rangeOf(a)!.$1.compareTo(lineMap.rangeOf(b)!.$1),
-          );
+        mpIDs.where((int mpID) => lineMap.rangeOf(mpID) != null).toList()..sort(
+          (int a, int b) =>
+              lineMap.rangeOf(a)!.$1.compareTo(lineMap.rangeOf(b)!.$1),
+        );
 
     bool isInsideAnother(int mpID, Iterable<int> others) {
       final (int first, int last) = lineMap.rangeOf(mpID)!;
@@ -2838,9 +2899,9 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
       ({int mpID, int ownLineIndex})? anchor;
 
       if ((ownerMPID != null) && (ownerMPID != _th2File.mpID)) {
-        final int ownLineIndex = lineMap.ownLinesOf(ownerMPID).indexOf(
-          cursorLine,
-        );
+        final int ownLineIndex = lineMap
+            .ownLinesOf(ownerMPID)
+            .indexOf(cursorLine);
 
         anchor = (mpID: ownerMPID, ownLineIndex: max(ownLineIndex, 0));
       }
@@ -3188,8 +3249,7 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
       /// so the file dialog never opens, and empties the picked file, for
       /// text that can't be applied.
       if (_isBroken || (content != session.initialContent)) {
-        final TH2TextValidationResult validation = await session
-            .validationCache
+        final TH2TextValidationResult validation = await session.validationCache
             .validate(
               content,
               filename: _th2File.filename,
@@ -3217,11 +3277,12 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
     final String filename = _th2File.isNewFile ? '' : originalFilename;
     final MPGeneralController mpGeneralController =
         mpLocator.mpGeneralController;
-    final String? initialDirectory = await MPDirectoryAux.pickerInitialDirectory(
-      mpGeneralController.lastAccessedDirectory.isEmpty
-          ? (filename.isEmpty ? null : p.dirname(filename))
-          : mpGeneralController.lastAccessedDirectory,
-    );
+    final String? initialDirectory =
+        await MPDirectoryAux.pickerInitialDirectory(
+          mpGeneralController.lastAccessedDirectory.isEmpty
+              ? (filename.isEmpty ? null : p.dirname(filename))
+              : mpGeneralController.lastAccessedDirectory,
+        );
     final String initialFileName = filename.isEmpty
         ? 'untitled.th2'
         : p.basename(filename);
@@ -3353,9 +3414,8 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
       /// raw session, if any, is left as it is.
       if (!appendsExtension && (otherBrokenSourceBytes != null)) {
         try {
-          File(
-            other.th2File.filename,
-          ).writeAsBytesSync(otherBrokenSourceBytes, flush: true);
+          File(other.th2File.filename)
+              .writeAsBytesSync(otherBrokenSourceBytes, flush: true);
           restored = true;
         } catch (error, stackTrace) {
           mpLocator.mpLog.e(
@@ -3426,9 +3486,8 @@ abstract class TH2FileEditControllerBase with Store implements TH2TextEditOwner 
       return;
     }
 
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Marks a file saved under a new name as loaded, in one transition.

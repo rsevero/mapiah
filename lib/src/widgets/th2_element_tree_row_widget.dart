@@ -601,6 +601,15 @@ class _TH2ElementRow extends StatelessWidget {
         controller.setActiveScrap(row.elementMPID);
       }
       _bringOpenTabToFront();
+      if (!ctrl) {
+        controller.revealScraps(<int>[row.elementMPID]);
+      } else if (controller.selectionController.selectedScrapMPIDs.contains(
+        row.elementMPID,
+      )) {
+        controller.revealScraps(
+          controller.selectionController.selectedScrapMPIDsInFileOrder,
+        );
+      }
       return;
     }
     final THElement? element = controller.th2File.tryElementByMPID(
@@ -609,6 +618,7 @@ class _TH2ElementRow extends StatelessWidget {
     if (element == null) return;
     if (ctrl || shift) {
       bool replaceRangeAnchor = ctrl;
+      bool revealSelection = false;
       th2ElementTreeTapTracker.reset();
       _leaveCreationMode(controller);
       if (controller.activeScrapID != element.parentMPID) {
@@ -622,6 +632,7 @@ class _TH2ElementRow extends StatelessWidget {
           selection.setSelectionState();
         } else {
           selection.addSelectedElement(element, setState: true);
+          revealSelection = true;
         }
       } else {
         final String? anchorId = th2ElementTreeTapTracker.rangeAnchorRowId;
@@ -656,12 +667,16 @@ class _TH2ElementRow extends StatelessWidget {
             }
           }
           controller.selectionController.setSelectionState();
+          revealSelection = true;
         }
       }
       if (replaceRangeAnchor) {
         th2ElementTreeTapTracker.rangeAnchorRowId = row.rowId;
       }
       _bringOpenTabToFront();
+      if (revealSelection) {
+        controller.revealSelection();
+      }
       return;
     }
     final bool isSecondTap = th2ElementTreeTapTracker.registerTap(
@@ -677,8 +692,9 @@ class _TH2ElementRow extends StatelessWidget {
     }
   }
 
-  /// Does what the Select tool plus a click on the element does, and brings
-  /// an open file's tab to the front. A tab-less file stays tab-less.
+  /// Does what the Select tool plus a click on the element does, brings an
+  /// open file's tab to the front and moves the canvas to show the element.
+  /// A tab-less file stays tab-less; its canvas moves when its tab opens.
   void _applySingleTap({
     required TH2FileEditController controller,
     required THElement element,
@@ -693,6 +709,8 @@ class _TH2ElementRow extends StatelessWidget {
     if (generalController.openFileOrder.contains(row.th2FilePath)) {
       generalController.addFileTab(row.th2FilePath);
     }
+
+    controller.revealSelection();
   }
 
   /// Opens a tab-less file's tab and zooms to the selection.
@@ -728,6 +746,7 @@ class _TH2ElementRow extends StatelessWidget {
         controller.selectionController.setSelectedElements(<THElement>[
           element,
         ], setState: true);
+        controller.revealSelection();
       }
     }
   }

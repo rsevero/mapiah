@@ -179,10 +179,39 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
     });
   }
 
+  late final _$treeRevealRequestAtom = Atom(
+    name: 'THProjectTreeUIControllerBase.treeRevealRequest',
+    context: context,
+  );
+
+  @override
+  THProjectTreeRevealRequest? get treeRevealRequest {
+    _$treeRevealRequestAtom.reportRead();
+    return super.treeRevealRequest;
+  }
+
+  @override
+  set treeRevealRequest(THProjectTreeRevealRequest? value) {
+    _$treeRevealRequestAtom.reportWrite(value, super.treeRevealRequest, () {
+      super.treeRevealRequest = value;
+    });
+  }
+
   late final _$THProjectTreeUIControllerBaseActionController = ActionController(
     name: 'THProjectTreeUIControllerBase',
     context: context,
   );
+
+  @override
+  void revealTH2Selection(String th2FilePath) {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(name: 'THProjectTreeUIControllerBase.revealTH2Selection');
+    try {
+      return super.revealTH2Selection(th2FilePath);
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
 
   @override
   void showMissingFileNotice(THMissingFileNode node) {
@@ -388,7 +417,8 @@ isSidebarCollapsed: ${isSidebarCollapsed},
 sidebarMode: ${sidebarMode},
 projectSearchFocusRequestGeneration: ${projectSearchFocusRequestGeneration},
 sidebarWidth: ${sidebarWidth},
-missingFileNotice: ${missingFileNotice}
+missingFileNotice: ${missingFileNotice},
+treeRevealRequest: ${treeRevealRequest}
     ''';
   }
 }

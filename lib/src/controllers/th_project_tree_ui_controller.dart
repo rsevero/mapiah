@@ -2,12 +2,19 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/controllers/types/th_project_tree_reveal_request.dart';
+import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
@@ -68,6 +75,13 @@ abstract class THProjectTreeUIControllerBase with Store {
   @observable
   THMissingFileNode? missingFileNotice;
 
+  /// The latest request for the tree to scroll to rows, published when the
+  /// active tab's selection changes. The tree widget consumes it.
+  @observable
+  THProjectTreeRevealRequest? treeRevealRequest;
+
+  int _treeRevealGeneration = 0;
+
   late final THProjectController _projectController;
 
   late final MPSettingsController _settingsController;
@@ -77,6 +91,8 @@ abstract class THProjectTreeUIControllerBase with Store {
   Timer? _sidebarCollapsedPersistTimer;
 
   late final ReactionDisposer _projectRootReaction;
+
+  late final ReactionDisposer _selectionRevealReaction;
 
   THProjectTreeUIControllerBase({
     THProjectController? projectController,
@@ -91,10 +107,7 @@ abstract class THProjectTreeUIControllerBase with Store {
     );
     sidebarWidth = _settingsController
         .getDoubleWithDefault(MPSettingID.ProjectTree_SidebarWidth)
-        .clamp(
-          mpProjectTreeSidebarMinWidth,
-          mpProjectTreeSidebarMaxWidth,
-        )
+        .clamp(mpProjectTreeSidebarMinWidth, mpProjectTreeSidebarMaxWidth)
         .toDouble();
 
     _projectRootReaction = reaction<THProjectFileNode?>(
@@ -102,6 +115,15 @@ abstract class THProjectTreeUIControllerBase with Store {
       _handleProjectRootChanged,
     );
     _handleProjectRootChanged(_projectController.projectRootNode);
+
+    _selectionRevealReaction = reaction<_TH2SelectionSnapshot?>(
+      (_) => _activeTH2SelectionSnapshot(),
+      (_TH2SelectionSnapshot? snapshot) {
+        if (snapshot != null) {
+          revealTH2Selection(snapshot.th2FilePath);
+        }
+      },
+    );
   }
 
   /// Cancels the root reaction and any pending persistence timers.
@@ -110,8 +132,167 @@ abstract class THProjectTreeUIControllerBase with Store {
   /// to avoid leaking timers between cases.
   void dispose() {
     _projectRootReaction();
+    _selectionRevealReaction();
     _sidebarWidthPersistTimer?.cancel();
     _sidebarCollapsedPersistTimer?.cancel();
+  }
+
+  /// Shows the selection of the TH2 file at [th2FilePath] in the tree: its
+  /// selected points, lines and areas or, when there are none, its selected
+  /// scraps. Expands only what is needed (the file row, the project nodes
+  /// above it and the scraps holding selected elements), never collapses
+  /// anything, and publishes a [treeRevealRequest] for the rows.
+  @action
+  void revealTH2Selection(String th2FilePath) {
+    final TH2FileEditController? controller = _revealableController(
+      th2FilePath,
+    );
+
+    if (controller == null) {
+      return;
+    }
+
+    final TH2File th2File = controller.th2File;
+    final Set<int> selectedMPIDs = controller
+        .selectionController
+        .mpSelectedElementsLogical
+        .keys
+        .toSet();
+    final List<String> rowIds = <String>[];
+    final List<int> scrapsToExpand = <int>[];
+
+    for (final int scrapMPID in th2File.childrenMPIDs) {
+      final THElement? scrap = th2File.tryElementByMPID(scrapMPID);
+
+      if (scrap is! THScrap) {
+        continue;
+      }
+
+      bool hasSelectedChild = false;
+
+      for (final int childMPID in scrap.childrenMPIDs) {
+        if (!selectedMPIDs.contains(childMPID)) {
+          continue;
+        }
+
+        final THElement? child = th2File.tryElementByMPID(childMPID);
+
+        if ((child is THPoint) || (child is THLine) || (child is THArea)) {
+          rowIds.add(
+            th2ElementTreeRowId(
+              th2FilePath: th2FilePath,
+              elementMPID: childMPID,
+            ),
+          );
+          hasSelectedChild = true;
+        }
+      }
+
+      if (hasSelectedChild) {
+        scrapsToExpand.add(scrapMPID);
+      }
+    }
+
+    if (rowIds.isEmpty) {
+      for (final int scrapMPID
+          in controller.selectionController.selectedScrapMPIDsInFileOrder) {
+        rowIds.add(
+          th2ElementTreeRowId(th2FilePath: th2FilePath, elementMPID: scrapMPID),
+        );
+      }
+    }
+
+    if (rowIds.isEmpty) {
+      return;
+    }
+
+    _expandTH2FileRow(th2FilePath);
+
+    for (final int scrapMPID in scrapsToExpand) {
+      expandedTH2ScrapIds.add(
+        th2ElementTreeRowId(th2FilePath: th2FilePath, elementMPID: scrapMPID),
+      );
+    }
+
+    _treeRevealGeneration++;
+    treeRevealRequest = THProjectTreeRevealRequest(
+      rowIds: rowIds,
+      generation: _treeRevealGeneration,
+    );
+  }
+
+  /// The controller of [th2FilePath] when its selection can be shown in the
+  /// tree: loaded, valid and on the canvas, not in text mode.
+  TH2FileEditController? _revealableController(String th2FilePath) {
+    final TH2FileEditController? controller = MPLocator().mpGeneralController
+        .getTH2FileEditControllerIfExists(th2FilePath);
+
+    if ((controller == null) ||
+        controller.isDisposed ||
+        !controller.isFileLoaded ||
+        controller.isBroken ||
+        (controller.loadError != null) ||
+        (controller.editMode == TH2EditMode.text)) {
+      return null;
+    }
+
+    return controller;
+  }
+
+  /// What the selection reveal reaction watches: the active TH2 tab and its
+  /// selection, or `null` when there is nothing to show.
+  _TH2SelectionSnapshot? _activeTH2SelectionSnapshot() {
+    final MPGeneralController general = MPLocator().mpGeneralController;
+    final List<String> openFileOrder = general.openFileOrder;
+    final int activeTabIndex = general.activeTabIndex;
+
+    if ((activeTabIndex < 0) || (activeTabIndex >= openFileOrder.length)) {
+      return null;
+    }
+
+    final String th2FilePath = openFileOrder[activeTabIndex];
+
+    if (!isTH2Tab(th2FilePath)) {
+      return null;
+    }
+
+    final TH2FileEditController? controller = _revealableController(
+      th2FilePath,
+    );
+
+    if (controller == null) {
+      return null;
+    }
+
+    return _TH2SelectionSnapshot(
+      th2FilePath: th2FilePath,
+      selectedMPIDs: controller
+          .selectionController
+          .mpSelectedElementsLogical
+          .keys
+          .toSet(),
+      selectedScrapMPIDs: controller.selectionController.selectedScrapMPIDs
+          .toSet(),
+    );
+  }
+
+  /// Expands the row of the TH2 file at [th2FilePath]: the project file row
+  /// and its ancestors, or the standalone row of a file outside the project.
+  void _expandTH2FileRow(String th2FilePath) {
+    final THProjectFileNode? node = _projectController.nodeByCanonicalPath(
+      th2FilePath,
+    );
+
+    if (node is TH2FileNode) {
+      expandAncestorsOf(node);
+      expandedNodeIds.add(node.id);
+
+      return;
+    }
+
+    if (node == null) {
+      expandedStandaloneTH2FileIds.add(standaloneTH2FileRowId(th2FilePath));
+    }
   }
 
   /// Shows, in the drawing area, that [node]'s file doesn't exist.
@@ -321,12 +502,17 @@ abstract class THProjectTreeUIControllerBase with Store {
   @action
   void removeExpandedScrapsForFile(String tabKey) {
     expandedTH2ScrapIds.removeWhere(
-      (String id) => id.startsWith('th2el:$tabKey:'));
+      (String id) => id.startsWith('th2el:$tabKey:'),
+    );
   }
 
   @action
-  void renameFileRows(String oldKey, String newKey, String? oldProjectId,
-      String? newProjectId) {
+  void renameFileRows(
+    String oldKey,
+    String newKey,
+    String? oldProjectId,
+    String? newProjectId,
+  ) {
     final String oldId = oldProjectId ?? 'standalone:$oldKey';
     final String newId = newProjectId ?? 'standalone:$newKey';
     if (isExpanded(oldId)) {
@@ -336,10 +522,13 @@ abstract class THProjectTreeUIControllerBase with Store {
       collapse(oldId);
     }
     final List<String> oldScraps = expandedTH2ScrapIds
-        .where((String id) => id.startsWith('th2el:$oldKey:')).toList();
+        .where((String id) => id.startsWith('th2el:$oldKey:'))
+        .toList();
     for (final String id in oldScraps) {
       expandedTH2ScrapIds.remove(id);
-      expandedTH2ScrapIds.add('th2el:$newKey:${id.substring('th2el:$oldKey:'.length)}');
+      expandedTH2ScrapIds.add(
+        'th2el:$newKey:${id.substring('th2el:$oldKey:'.length)}',
+      );
     }
   }
 
@@ -368,9 +557,12 @@ abstract class THProjectTreeUIControllerBase with Store {
       expandedNodeIds.clear();
       final MPGeneralController general = MPLocator().mpGeneralController;
       final List<String> openTH2Keys = general.openFileOrder
-          .where(isTH2Tab).toList();
-      expandedTH2ScrapIds.removeWhere((String id) => !openTH2Keys.any(
-        (String key) => id.startsWith('th2el:$key:')));
+          .where(isTH2Tab)
+          .toList();
+      expandedTH2ScrapIds.removeWhere(
+        (String id) =>
+            !openTH2Keys.any((String key) => id.startsWith('th2el:$key:')),
+      );
 
       return;
     }
@@ -468,4 +660,29 @@ abstract class THProjectTreeUIControllerBase with Store {
       },
     );
   }
+}
+
+/// The active TH2 tab and its selection, compared by value so that only real
+/// selection changes rerun the tree reveal.
+class _TH2SelectionSnapshot {
+  final String th2FilePath;
+  final Set<int> selectedMPIDs;
+  final Set<int> selectedScrapMPIDs;
+
+  const _TH2SelectionSnapshot({
+    required this.th2FilePath,
+    required this.selectedMPIDs,
+    required this.selectedScrapMPIDs,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      (other is _TH2SelectionSnapshot) &&
+      (other.th2FilePath == th2FilePath) &&
+      setEquals(other.selectedMPIDs, selectedMPIDs) &&
+      setEquals(other.selectedScrapMPIDs, selectedScrapMPIDs);
+
+  @override
+  int get hashCode =>
+      Object.hash(th2FilePath, selectedMPIDs.length, selectedScrapMPIDs.length);
 }

@@ -13,6 +13,7 @@ import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
+import 'package:mapiah/src/controllers/types/th_project_tree_reveal_request.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
@@ -22,16 +23,14 @@ import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
 /// The project-tree side column shown next to the tab workspace.
 class THProjectTreeWidget extends StatefulWidget {
   final MPPickProjectAndRunTherion? pickProjectAndRunTherion;
 
-  const THProjectTreeWidget({
-    super.key,
-    this.pickProjectAndRunTherion,
-  });
+  const THProjectTreeWidget({super.key, this.pickProjectAndRunTherion});
 
   @override
   State<THProjectTreeWidget> createState() => _THProjectTreeWidgetState();
@@ -42,16 +41,40 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
       TH2ElementTreeDragController();
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _scrollViewportKey = GlobalKey();
+  final GlobalKey _emptyStateKey = GlobalKey();
+
+  /// The rows of the last build, for scrolling to a row.
+  List<THProjectTreeVisibleRow> _visibleRows = <THProjectTreeVisibleRow>[];
+
+  /// Whether the last build put the empty state above the rows.
+  bool _hasLeadingEmptyState = false;
+
+  /// The empty state's height when it was last laid out. It is the first
+  /// item of the list, so it was laid out before the list could scroll
+  /// past it.
+  double _emptyStateExtent = 0;
+
+  /// The generation of the last [THProjectTreeRevealRequest] handled. A new
+  /// state starts at 0, so a tree shown again scrolls to the latest one.
+  int _handledRevealGeneration = 0;
+
+  late final ReactionDisposer _revealReaction;
 
   @override
   void initState() {
     super.initState();
     _dragController.scrollController = _scrollController;
     _dragController.viewportKey = _scrollViewportKey;
+    _revealReaction = reaction<int?>(
+      (_) => mpLocator.thProjectTreeUIController.treeRevealRequest?.generation,
+      (_) => _scheduleReveal(),
+    );
+    _scheduleReveal();
   }
 
   @override
   void dispose() {
+    _revealReaction();
     _dragController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -83,6 +106,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
           pathsNeedingLoad: pathsNeedingLoad,
         );
 
+        _visibleRows = visibleRows;
+        _hasLeadingEmptyState = root == null;
+
         if (pathsNeedingLoad.isNotEmpty && !filterActive && !isParsing) {
           _scheduleTH2Loads(
             pathsNeedingLoad,
@@ -101,9 +127,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
             ),
             const _THProjectTreeSearchField(),
             if (root == null && visibleRows.isEmpty)
-              Expanded(
-                child: _buildEmptyState(context, appLocalizations),
-              )
+              Expanded(child: _buildEmptyState(context, appLocalizations))
             else ...<Widget>[
               if (isParsing) const LinearProgressIndicator(),
               if (allDiagnostics.isNotEmpty)
@@ -115,19 +139,22 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
                 child: SizedBox(
                   key: _scrollViewportKey,
                   child: ListView.builder(
-                  controller: _scrollController,
-                  itemCount: visibleRows.length + (root == null ? 1 : 0),
-                  itemBuilder: (BuildContext context, int index) {
-                    if (root == null && index == 0) {
-                      return _buildEmptyState(context, appLocalizations);
-                    }
-                    return _buildRow(
-                      visibleRows[index - (root == null ? 1 : 0)],
-                      activeSelectedNodeId: activeSelectedNodeId,
-                      dirtyFilePaths: dirtyFilePaths,
-                    );
-                  },
-                ),
+                    controller: _scrollController,
+                    itemCount: visibleRows.length + (root == null ? 1 : 0),
+                    itemBuilder: (BuildContext context, int index) {
+                      if (root == null && index == 0) {
+                        return KeyedSubtree(
+                          key: _emptyStateKey,
+                          child: _buildEmptyState(context, appLocalizations),
+                        );
+                      }
+                      return _buildRow(
+                        visibleRows[index - (root == null ? 1 : 0)],
+                        activeSelectedNodeId: activeSelectedNodeId,
+                        dirtyFilePaths: dirtyFilePaths,
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -150,13 +177,30 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
         isDirty: _isDirtyNode(nodeRow.node, dirtyFilePaths),
         dragController: _dragController,
       ),
-      TH2ElementTreeRow _ => TH2ElementTreeRowWidget(row: row, dragController: _dragController),
-      TH2FileStatusTreeRow _ => TH2ElementTreeRowWidget(row: row, dragController: _dragController),
-      TH2OutsideProjectHeaderRow _ => Padding(
+      TH2ElementTreeRow _ => TH2ElementTreeRowWidget(
+        row: row,
+        dragController: _dragController,
+      ),
+      TH2FileStatusTreeRow _ => TH2ElementTreeRowWidget(
+        row: row,
+        dragController: _dragController,
+      ),
+      TH2OutsideProjectHeaderRow _ => SizedBox(
         key: const ValueKey('TH2OutsideProjectHeaderRow'),
-        padding: const EdgeInsets.all(8),
-        child: Text(AppLocalizations.of(context)
-            .th2ElementTreeOutsideProjectHeader),
+        height: row.extent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: mpProjectTreeOutsideProjectHeaderPadding,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              AppLocalizations.of(context).th2ElementTreeOutsideProjectHeader,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
       ),
     };
   }
@@ -173,25 +217,27 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
         mpLocator.thProjectTreeUIController;
     final MPGeneralController general = mpLocator.mpGeneralController;
     final List<THProjectTreeVisibleRow> rows = root == null
-        ? <THProjectTreeVisibleRow>[] : flattenVisibleNodes(
-      root: root,
-      isExpanded: (THProjectNode node) => uiController.isExpanded(node.id),
-      matchesFilter: uiController.matchesFilter,
-      filterActive: filterActive,
-      th2ElementRowsFor:
-          (TH2FileNode node, int depth, {required bool filterActive}) {
-            return TH2ElementTreeAux.rowsForFile(
-              th2FilePath: node.absolutePath,
-              controller: mpLocator.mpGeneralController
-                  .getTH2FileEditControllerIfExists(node.absolutePath),
-              fileDepth: depth,
-              filterActive: filterActive,
-              matchesFilterText: uiController.matchesFilterText,
-              isScrapCollapsed: uiController.isTH2ScrapCollapsed,
-              onNeedsLoad: pathsNeedingLoad.add,
-            );
-          },
-    );
+        ? <THProjectTreeVisibleRow>[]
+        : flattenVisibleNodes(
+            root: root,
+            isExpanded: (THProjectNode node) =>
+                uiController.isExpanded(node.id),
+            matchesFilter: uiController.matchesFilter,
+            filterActive: filterActive,
+            th2ElementRowsFor:
+                (TH2FileNode node, int depth, {required bool filterActive}) {
+                  return TH2ElementTreeAux.rowsForFile(
+                    th2FilePath: node.absolutePath,
+                    controller: mpLocator.mpGeneralController
+                        .getTH2FileEditControllerIfExists(node.absolutePath),
+                    fileDepth: depth,
+                    filterActive: filterActive,
+                    matchesFilterText: uiController.matchesFilterText,
+                    isScrapCollapsed: uiController.isTH2ScrapCollapsed,
+                    onNeedsLoad: pathsNeedingLoad.add,
+                  );
+                },
+          );
     final List<THProjectTreeVisibleRow> outsideRows =
         <THProjectTreeVisibleRow>[];
     for (final String tabKey in general.openFileOrder) {
@@ -199,22 +245,28 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
           mpLocator.thProjectController.nodeByCanonicalPath(tabKey) != null) {
         continue;
       }
-      final TH2FileEditController? controller =
-          general.getTH2FileEditControllerIfExists(tabKey);
+      final TH2FileEditController? controller = general
+          .getTH2FileEditControllerIfExists(tabKey);
       final String label = p.basenameWithoutExtension(tabKey);
       final TH2FileNode node = TH2FileNode(
-        id: standaloneTH2FileRowId(tabKey), label: label,
-        sourceFilePath: tabKey, absolutePath: tabKey,
-        relativePathToProjectRoot: tabKey, lineNumber: 0,
+        id: standaloneTH2FileRowId(tabKey),
+        label: label,
+        sourceFilePath: tabKey,
+        absolutePath: tabKey,
+        relativePathToProjectRoot: tabKey,
+        lineNumber: 0,
         encoding: controller?.th2File.encoding ?? mpDefaultEncoding,
       );
       final TH2ElementRowsResult elements = TH2ElementTreeAux.rowsForFile(
-        th2FilePath: tabKey, controller: controller, fileDepth: 1,
+        th2FilePath: tabKey,
+        controller: controller,
+        fileDepth: 1,
         filterActive: filterActive,
         matchesFilterText: uiController.matchesFilterText,
         isScrapCollapsed: uiController.isTH2ScrapCollapsed,
       );
-      if (filterActive && !uiController.matchesFilter(node) &&
+      if (filterActive &&
+          !uiController.matchesFilter(node) &&
           !elements.hasMatch) {
         continue;
       }
@@ -228,6 +280,75 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
       rows.addAll(outsideRows);
     }
     return rows;
+  }
+
+  /// Handles the latest reveal request after the next frame, once the rows
+  /// reflect the expansion that came with it.
+  void _scheduleReveal() {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted) {
+        _revealRequestedRows();
+      }
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  /// Scrolls as little as needed to show the first requested row the tree
+  /// shows: to the top of the viewport when it is above, to the bottom when
+  /// below. A row the filter hides is not shown.
+  void _revealRequestedRows() {
+    final THProjectTreeRevealRequest? request =
+        mpLocator.thProjectTreeUIController.treeRevealRequest;
+
+    if ((request == null) ||
+        (request.generation == _handledRevealGeneration) ||
+        (_dragController.activePayload != null) ||
+        !_scrollController.hasClients) {
+      return;
+    }
+
+    _handledRevealGeneration = request.generation;
+
+    final Set<String> requested = request.rowIds.toSet();
+    final int index = _visibleRows.indexWhere(
+      (THProjectTreeVisibleRow row) => requested.contains(row.rowId),
+    );
+
+    if (index < 0) {
+      return;
+    }
+
+    final Size? emptyStateSize = _emptyStateKey.currentContext?.size;
+
+    if (emptyStateSize != null) {
+      _emptyStateExtent = emptyStateSize.height;
+    }
+
+    final double top = projectTreeRowTopOffset(
+      _visibleRows,
+      index,
+      leadingExtent: _hasLeadingEmptyState ? _emptyStateExtent : 0,
+    );
+    final double bottom = top + _visibleRows[index].extent;
+    final ScrollPosition position = _scrollController.position;
+    final double pixels = position.pixels;
+    final double target;
+
+    if (top < pixels) {
+      target = top;
+    } else if (bottom > pixels + position.viewportDimension) {
+      target = bottom - position.viewportDimension;
+    } else {
+      return;
+    }
+
+    final double clamped = target
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+
+    if (clamped != pixels) {
+      _scrollController.jumpTo(clamped);
+    }
   }
 
   /// Requests the loads after the frame, never during the build. Each
@@ -255,10 +376,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
     });
   }
 
-  bool _isDirtyNode(
-    THProjectNode node,
-    Set<String> dirtyFilePaths,
-  ) {
+  bool _isDirtyNode(THProjectNode node, Set<String> dirtyFilePaths) {
     if (node is! THProjectFileNode) {
       return false;
     }
@@ -394,8 +512,7 @@ class _THProjectTreeSearchField extends StatefulWidget {
       _THProjectTreeSearchFieldState();
 }
 
-class _THProjectTreeSearchFieldState
-    extends State<_THProjectTreeSearchField> {
+class _THProjectTreeSearchFieldState extends State<_THProjectTreeSearchField> {
   late final TextEditingController _textController;
 
   Timer? _filterDebounceTimer;
@@ -474,10 +591,7 @@ class _THProjectTreeErrorSummaryState
           });
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 4,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -495,15 +609,11 @@ class _THProjectTreeErrorSummaryState
                       widget.appLocalizations.projectTreeErrorSummary(
                         widget.errors.length,
                       ),
-                      style: TextStyle(
-                        color: colorScheme.onErrorContainer,
-                      ),
+                      style: TextStyle(color: colorScheme.onErrorContainer),
                     ),
                   ),
                   Icon(
-                    _isExpanded
-                        ? Icons.expand_less
-                        : Icons.expand_more,
+                    _isExpanded ? Icons.expand_less : Icons.expand_more,
                     size: mpSmallIconSize,
                     color: colorScheme.onErrorContainer,
                   ),

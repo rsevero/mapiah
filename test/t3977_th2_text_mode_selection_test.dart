@@ -92,91 +92,92 @@ void main() {
     );
   });
 
-  test('a file-level line keeps the active scrap and clears the selection',
-      () async {
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _text,
-    );
-    final int s2 = controller.th2File.mpIDByTHID('s2')!;
+  test(
+    'a file-level line keeps the active scrap and clears the selection',
+    () async {
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+      );
+      final int s2 = controller.th2File.mpIDByTHID('s2')!;
 
-    controller.setActiveScrap(s2);
-    controller.selectionController.setSelectedElements(<THElement>[
-      controller.th2File.elementByTHID('p3'),
-    ], setState: true);
+      controller.setActiveScrap(s2);
+      controller.selectionController.setSelectedElements(<THElement>[
+        controller.th2File.elementByTHID('p3'),
+      ], setState: true);
 
-    final TH2TextEditController session = await TH2TextModeTestAux.enter(
-      controller,
-    );
+      final TH2TextEditController session = await TH2TextModeTestAux.enter(
+        controller,
+      );
 
-    await leaveAt(controller, session, 0);
+      await leaveAt(controller, session, 0);
 
-    expect(controller.activeScrapID, s2);
-    expect(selected(controller), isEmpty);
-  });
+      expect(controller.activeScrapID, s2);
+      expect(selected(controller), isEmpty);
+    },
+  );
 
-  test('a line point round-trips in Line edit mode, also from another scrap',
-      () async {
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _text,
-    );
-    final THLine line = controller.th2File.elementByTHID('l1') as THLine;
+  test(
+    'a line point round-trips in Line edit mode, also from another scrap',
+    () async {
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+      );
+      final THLine line = controller.th2File.elementByTHID('l1') as THLine;
 
-    controller.setActiveScrap(controller.th2File.mpIDByTHID('s2')!);
+      controller.setActiveScrap(controller.th2File.mpIDByTHID('s2')!);
 
-    final TH2TextEditController session = await TH2TextModeTestAux.enter(
-      controller,
-    );
+      final TH2TextEditController session = await TH2TextModeTestAux.enter(
+        controller,
+      );
 
-    await leaveAt(controller, session, _lineOf(_text, '    10 0'));
+      await leaveAt(controller, session, _lineOf(_text, '    10 0'));
 
-    expect(controller.activeScrapID, line.parentMPID);
-    expect(
-      controller.stateController.state.type,
-      MPTH2FileEditStateType.editSingleLine,
-    );
-    expect(selected(controller), <int>{line.mpID});
+      expect(controller.activeScrapID, line.parentMPID);
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.editSingleLine,
+      );
+      expect(selected(controller), <int>{line.mpID});
 
-    final List<MPSelectedEndControlPoint> points = controller
-        .selectionController
-        .selectedEndControlPoints
-        .values
-        .toList();
+      final List<MPSelectedEndControlPoint> points = controller
+          .selectionController
+          .selectedEndControlPoints
+          .values
+          .toList();
 
-    expect(points, hasLength(1));
-    expect(
-      points.single.originalLineSegmentClone.endPoint.coordinates,
-      const Offset(10, 0),
-    );
+      expect(points, hasLength(1));
+      expect(
+        points.single.originalLineSegmentClone.endPoint.coordinates,
+        const Offset(10, 0),
+      );
 
-    /// Back to text from Line edit mode, then to another point of the line
-    /// after an apply.
-    final TH2TextEditController again = await TH2TextModeTestAux.enter(
-      controller,
-    );
+      /// Back to text from Line edit mode, then to another point of the line
+      /// after an apply.
+      final TH2TextEditController again = await TH2TextModeTestAux.enter(
+        controller,
+      );
 
-    expect(again.cursorLine, _lineOf(_text, '    10 0'));
+      expect(again.cursorLine, _lineOf(_text, '    10 0'));
 
-    final String edited = _text.replaceFirst('    10 10\n', '    10 11\n');
+      final String edited = _text.replaceFirst('    10 10\n', '    10 11\n');
 
-    TH2TextModeTestAux.edit(controller, edited);
-    await leaveAt(controller, again, _lineOf(edited, '    10 11'));
+      TH2TextModeTestAux.edit(controller, edited);
+      await leaveAt(controller, again, _lineOf(edited, '    10 11'));
 
-    expect(
-      controller.stateController.state.type,
-      MPTH2FileEditStateType.editSingleLine,
-    );
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.editSingleLine,
+      );
 
-    final MPSelectedEndControlPoint point = controller
-        .selectionController
-        .selectedEndControlPoints
-        .values
-        .single;
+      final MPSelectedEndControlPoint point =
+          controller.selectionController.selectedEndControlPoints.values.single;
 
-    expect(
-      point.originalLineSegmentClone.endPoint.coordinates,
-      const Offset(10, 11),
-    );
-  });
+      expect(
+        point.originalLineSegmentClone.endPoint.coordinates,
+        const Offset(10, 11),
+      );
+    },
+  );
 
   test('a cursor on the scrap line after Line edit mode leaves the state '
       'selectEmptySelection', () async {
@@ -232,34 +233,34 @@ void main() {
 
     expect(controller.activeScrapID, s2);
     expect(controller.hideElementController.isScrapVisible(s2), isTrue);
-    expect(selected(controller), <int>{
-      controller.th2File.mpIDByTHID('p3')!,
-    });
+    expect(selected(controller), <int>{controller.th2File.mpIDByTHID('p3')!});
   });
 
-  test('deleting the active scrap in the text activates the first scrap',
-      () async {
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _text,
-    );
-    final int s1 = controller.th2File.mpIDByTHID('s1')!;
+  test(
+    'deleting the active scrap in the text activates the first scrap',
+    () async {
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+      );
+      final int s1 = controller.th2File.mpIDByTHID('s1')!;
 
-    controller.setActiveScrap(controller.th2File.mpIDByTHID('s2')!);
+      controller.setActiveScrap(controller.th2File.mpIDByTHID('s2')!);
 
-    final TH2TextEditController session = await TH2TextModeTestAux.enter(
-      controller,
-    );
-    final int s2Start = _text.indexOf('scrap s2\n');
+      final TH2TextEditController session = await TH2TextModeTestAux.enter(
+        controller,
+      );
+      final int s2Start = _text.indexOf('scrap s2\n');
 
-    TH2TextModeTestAux.edit(controller, _text.substring(0, s2Start));
-    await leaveAt(controller, session, 0);
+      TH2TextModeTestAux.edit(controller, _text.substring(0, s2Start));
+      await leaveAt(controller, session, 0);
 
-    expect(controller.th2File.scrapMPIDs, <int>[s1]);
-    expect(controller.activeScrapID, s1);
-  });
+      expect(controller.th2File.scrapMPIDs, <int>[s1]);
+      expect(controller.activeScrapID, s1);
+    },
+  );
 
-  test('revealSelection moves the center only when the selection is outside '
-      'the view, keeping the scale', () async {
+  test('revealSelection moves the view only when the selection is outside '
+      'it, panning just enough and keeping the scale', () async {
     final TH2FileEditController controller = await TH2TextModeTestAux.open(
       _text,
     );
@@ -287,8 +288,20 @@ void main() {
     ], setState: true);
     controller.revealSelection();
 
+    final Rect target = controller.selectionController
+        .getSelectedElementsBoundingBoxOnCanvas();
+    final Rect visible = Rect.fromPoints(
+      controller.offsetScreenToCanvas(Offset.zero),
+      controller.offsetScreenToCanvas(const Offset(100, 100)),
+    );
+
     expect(controller.canvasScale, 1.0);
-    expect(controller.canvasCenterX, closeTo(1000, 1));
-    expect(controller.canvasCenterY, closeTo(1000, 1));
+    expect(visible.left, lessThanOrEqualTo(target.left));
+    expect(visible.right, greaterThanOrEqualTo(target.right));
+    expect(visible.top, lessThanOrEqualTo(target.top));
+    expect(visible.bottom, greaterThanOrEqualTo(target.bottom));
+    // Panned to the edge, not centered on the selection.
+    expect(controller.canvasCenterX, lessThan(990));
+    expect(controller.canvasCenterY, lessThan(990));
   });
 }

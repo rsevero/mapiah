@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 
 /// One visible row of the project sidebar tree.
+///
+/// Every row has a fixed height, [extent], so the tree can scroll to rows
+/// it hasn't built yet. A new row kind must keep its widget at that height.
 sealed class THProjectTreeVisibleRow {
   const THProjectTreeVisibleRow();
+
+  /// The height of the row's widget.
+  double get extent => mpProjectTreeRowHeight;
 
   /// Indentation level of the row.
   int get depth;
@@ -23,6 +30,25 @@ final class TH2OutsideProjectHeaderRow extends THProjectTreeVisibleRow {
 
   @override
   String get rowId => 'th2:outside-project';
+
+  @override
+  double get extent => mpProjectTreeOutsideProjectHeaderHeight;
+}
+
+/// The top of the row at [index] of [rows], below [leadingExtent] of other
+/// content at the start of the list.
+double projectTreeRowTopOffset(
+  List<THProjectTreeVisibleRow> rows,
+  int index, {
+  double leadingExtent = 0,
+}) {
+  double offset = leadingExtent;
+
+  for (int i = 0; i < index; i++) {
+    offset += rows[i].extent;
+  }
+
+  return offset;
 }
 
 String standaloneTH2FileRowId(String tabKey) => 'standalone:$tabKey';
@@ -66,10 +92,11 @@ class TH2ElementTreeLabel {
 
   /// The plain row text used for filtering, semantics and drag feedback.
   String get plainText {
-    return <String?>[primaryText, detail, thID]
-        .whereType<String>()
-        .where((String part) => part.isNotEmpty)
-        .join(' ');
+    return <String?>[
+      primaryText,
+      detail,
+      thID,
+    ].whereType<String>().where((String part) => part.isNotEmpty).join(' ');
   }
 }
 
@@ -104,10 +131,8 @@ final class TH2ElementTreeRow extends THProjectTreeVisibleRow {
   });
 
   @override
-  String get rowId => th2ElementTreeRowId(
-    th2FilePath: th2FilePath,
-    elementMPID: elementMPID,
-  );
+  String get rowId =>
+      th2ElementTreeRowId(th2FilePath: th2FilePath, elementMPID: elementMPID);
 
   bool get isScrap => elementType == THElementType.scrap;
 }
