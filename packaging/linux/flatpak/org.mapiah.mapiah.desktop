@@ -8,4 +8,4 @@ Categories=Graphics;
 Icon=org.mapiah.mapiah
 Exec=mapiah
 Terminal=false
-StartupWMClass=Mapiah
+StartupWMClass=Org.mapiah.mapiah

@@ -77,6 +77,24 @@ void main() {
     expect(projectIDs, everyElement('$mpApplicationID.RunnerTests'));
   });
 
+  /// GTK sets the X11 window class to the program name with its first
+  /// letter in uppercase: `WM_CLASS = "org.mapiah.mapiah",
+  /// "Org.mapiah.mapiah"`, checked with `xprop` on 2026-12-08.
+  test('the Linux desktop entries match the window mpApplicationID gives', () {
+    final String windowClass =
+        '${mpApplicationID[0].toUpperCase()}${mpApplicationID.substring(1)}';
+
+    for (final String folder in <String>['flatpak', 'appimage']) {
+      final File desktopFile = File(
+        p.join('packaging', 'linux', folder, '$mpApplicationID.desktop'),
+      );
+      final List<String> lines = desktopFile.readAsLinesSync();
+
+      expect(lines, contains('StartupWMClass=$windowClass'), reason: folder);
+      expect(lines, contains('Icon=$mpApplicationID'), reason: folder);
+    }
+  });
+
   test('copies the old file when only the old file exists, keeping it', () {
     oldFile()
       ..createSync(recursive: true)
