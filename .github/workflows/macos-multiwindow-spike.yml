@@ -14,7 +14,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # macos-latest (arm64) found no runner on 2026-12-08: capacity limits.
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
