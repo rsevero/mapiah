@@ -1,8 +1,10 @@
 #include <flutter/dart_project.h>
-#include <flutter/flutter_view_controller.h>
+#include <flutter/flutter_engine.h>
+#include <flutter/generated_plugin_registrant.h>
 #include <windows.h>
 
-#include "flutter_window.h"
+#include <memory>
+
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -24,13 +26,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
-  FlutterWindow window(project);
-  Win32Window::Point origin(10, 10);
-  Win32Window::Size size(1280, 720);
-  if (!window.Create(L"mapiah", origin, size)) {
+  // SPIKE: phase 2 of docs/plans/2026-12-07-detachable-tabs.md. As in the
+  // SDK's multiple_windows example, no window is created here: a headless
+  // engine runs, and Dart creates every window through WindowController.
+  // Plugins register on the engine, since there is no view controller.
+  auto const engine = std::make_shared<flutter::FlutterEngine>(project);
+  RegisterPlugins(engine.get());
+  if (!engine->Run()) {
     return EXIT_FAILURE;
   }
-  window.SetQuitOnClose(true);
 
   ::MSG msg;
   while (::GetMessage(&msg, nullptr, 0, 0)) {

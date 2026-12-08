@@ -1,0 +1,118 @@
+name: Multi-window spike (Windows)
+
+# THROWAWAY: phase 2 of docs/plans/2026-12-07-detachable-tabs.md, only on the
+# test_multi_window_stable_spike branch, never merged. Builds the SDK's
+# multiple_windows example (spike/multiple_windows) and the Mapiah spike for
+# Windows, starts each one for a screenshot, and uploads both apps. Release
+# builds: debug ones need Visual Studio's debug runtime DLLs, which a normal
+# Windows PC doesn't have.
+
+on:
+  push:
+    branches:
+      - test_multi_window_stable_spike
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: Show Flutter version
+        run: flutter --version
+
+      - name: Build the SDK example
+        working-directory: spike/multiple_windows
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+          flutter build windows --release
+
+      - name: Build the Mapiah spike
+        run: |
+          flutter pub get
+          flutter build windows --release
+
+      - name: Start each app for a screenshot
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path spike-logs | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+
+          function Save-Screenshot([string]$path) {
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $graphics.Dispose()
+            $bitmap.Dispose()
+          }
+
+          function Run-App([string]$name, [string]$exe, [hashtable]$envVars) {
+            foreach ($key in $envVars.Keys) { Set-Item "env:$key" $envVars[$key] }
+            $process = Start-Process -FilePath $exe -PassThru `
+              -RedirectStandardOutput "spike-logs/$name.out.log" `
+              -RedirectStandardError "spike-logs/$name.err.log"
+            Start-Sleep -Seconds 20
+            try { Save-Screenshot "spike-logs/$name.png" } catch { Write-Host "::warning::screenshot failed for ${name}: $_" }
+            if ($process.HasExited) {
+              Write-Host "::warning::$name exited before the screenshot, code $($process.ExitCode)."
+            } else {
+              Write-Host "$name is still running after 20 seconds."
+              Stop-Process -Id $process.Id -Force
+            }
+            foreach ($key in $envVars.Keys) { Remove-Item "env:$key" -ErrorAction SilentlyContinue }
+            Start-Sleep -Seconds 2
+            Write-Host "== $name output =="
+            Get-Content "spike-logs/$name.out.log", "spike-logs/$name.err.log" -ErrorAction SilentlyContinue
+          }
+
+          $example = "spike/multiple_windows/build/windows/x64/runner/Release/multiple_windows.exe"
+          $mapiah = "build/windows/x64/runner/Release/mapiah.exe"
+
+          Run-App "example" $example @{}
+          Run-App "mapiah-no-window-manager" $mapiah @{ SPIKE_NO_WINDOW_MANAGER = "1" }
+          Run-App "mapiah-window-manager" $mapiah @{}
+
+      - name: Collect crash reports
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path spike-logs | Out-Null
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-30) } -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -match 'multiple_windows|mapiah' } |
+            Format-List TimeCreated, ProviderName, Id, Message |
+            Out-File spike-logs/application-errors.txt
+
+      - name: Upload the example
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: multiwindow-spike-windows-example
+          path: spike/multiple_windows/build/windows/x64/runner/Release/
+          if-no-files-found: warn
+
+      - name: Upload the Mapiah spike
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: multiwindow-spike-windows-mapiah
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: warn
+
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: multiwindow-spike-windows-logs
+          path: spike-logs/
+          if-no-files-found: warn
