@@ -107,7 +107,9 @@ Trigger a normal release (push a `vX.Y.Z` tag). The workflow will:
 4. Deploy to GitHub Pages, which will then serve the content under `flatpak.mapiah.org`.
 
 You can also trigger it manually via **Actions → Mapiah Linux → Run workflow**,
-optionally overriding the `pages_url` input for testing.
+with _Test only_ unticked (ticked, the default, it deploys nothing), optionally
+overriding the `pages_url` input. See "Mapiah Linux test build" in
+`packaging/README.md`.
 
 ---
 

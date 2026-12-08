@@ -5,6 +5,12 @@ name: Mapiah Linux
 # when the AppImage job got through its Flutter build of Mapiah: a failure up to
 # and including that build skips it, while a failure in the AppImage packaging
 # or upload after it doesn't.
+#
+# Started by hand with test_only (the default), it publishes nothing: the
+# AppImage and the user guides are uploaded as a workflow artifact instead of
+# a GitHub release, and the Flatpak repository isn't deployed to GitHub Pages.
+# The Flatpak bundle and repository are workflow artifacts either way. Such a
+# run can start from any branch.
 
 on:
   push:
@@ -20,6 +26,11 @@ on:
         description: 'Flatpak repository URL (defaults to GitHub Pages URL)'
         required: false
         default: ''
+      test_only:
+        description: 'Test only: upload the AppImage and Flatpak as workflow artifacts; create no GitHub release and deploy no Flatpak repository'
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -117,7 +128,18 @@ jobs:
         echo "INSTALLER_APPIMAGE=$INSTALLER_APPIMAGE" >> $GITHUB_ENV
         mv "$ORIGINAL_APPIMAGE" "$INSTALLER_APPIMAGE"
 
+    - name: Upload AppImage artifact (test only)
+      if: github.event_name == 'workflow_dispatch' && inputs.test_only
+      uses: actions/upload-artifact@v7
+      with:
+        name: mapiah-appimage-${{ env.TAG_NUMBER }}
+        path: |
+          ${{ env.INSTALLER_APPIMAGE }}
+          Mapiah-User-Guide-en.pdf
+          Mapiah-Guia_do_usuario-pt.pdf
+
     - name: Publish Release
+      if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       shell: bash
@@ -275,9 +297,9 @@ jobs:
     name: Deploy GitHub Pages Flatpak Repo
     runs-on: ubuntu-24.04
     needs: flatpak
-    # Without this, a failed AppImage job upstream would skip the deploy even
-    # after the Flatpak built.
-    if: ${{ !cancelled() && needs.flatpak.result == 'success' }}
+    # Without !cancelled(), a failed AppImage job upstream would skip the
+    # deploy even after the Flatpak built. A test only run never deploys.
+    if: ${{ !cancelled() && needs.flatpak.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
     permissions:
       pages: write
       id-token: write

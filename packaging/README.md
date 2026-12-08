@@ -83,3 +83,16 @@ Builds the macOS DMG without publishing anything: no tag, no GitHub release, and
 3. Download the DMG from the build's artifacts. It's named `Mapiah-test-<commit>-macOS-universal.dmg`; to name it otherwise, set the environment variable `MAPIAH_TAG_PARAM` (e.g. `v1.3.0-rc1`) when starting the build.
 
 Don't use the **Build MacOS** workflow for this: started by hand, it attaches the DMG to the newest `vX.Y.Z` GitHub release, creating it if needed.
+
+## Mapiah Linux test build
+
+Builds the AppImage and the Flatpak without publishing anything: no GitHub release, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
+
+1. Push the commit to test (any branch).
+2. In GitHub, **Actions → Mapiah Linux → Run workflow** on that branch, with _Test only_ ticked (the default). _Simulated tag for testing_ names the files (`v1.0.0-test` gives `Mapiah-1.0.0-test-linux-x86_64.AppImage`).
+3. Download the run's artifacts:
+   * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
+   * `org.mapiah.mapiah-x86_64`: the Flatpak bundle. Install it with `flatpak install --user org.mapiah.mapiah.flatpak`.
+   * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository and its `.flatpakref`, as they would be deployed.
+
+With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch.
