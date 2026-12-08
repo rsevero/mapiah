@@ -95,6 +95,24 @@ void main() {
     }
   });
 
+  /// Old Flathub installs download these pages from GitHub's `main` branch
+  /// to tell their users to move to flatpak.mapiah.org (single application
+  /// ID plan, decision 7), so they must stay at this path.
+  test('the pages old Flathub installs download are still there', () {
+    for (final String localeID in <String>['en', 'pt']) {
+      final File page = File(
+        p.join('assets', 'help', localeID, 'flathub_disabled.md'),
+      );
+
+      expect(page.existsSync(), isTrue, reason: localeID);
+      expect(
+        page.readAsStringSync(),
+        contains('flatpak remove $mpLegacyApplicationID'),
+        reason: localeID,
+      );
+    }
+  });
+
   test('copies the old file when only the old file exists, keeping it', () {
     oldFile()
       ..createSync(recursive: true)

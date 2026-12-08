@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:charset/charset.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:mapiah/main.dart';
@@ -111,7 +112,8 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
       p.absolute(widget.thConfigFilePath),
     );
 
-    return canonicalRunConfigPath == mpLocator.thProjectController.rootConfigPath;
+    return canonicalRunConfigPath ==
+        mpLocator.thProjectController.rootConfigPath;
   }
 
   Future<void> _onTherionRunFinished() async {
@@ -121,68 +123,66 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
 
     _hasAppendedPostRunOutput = true;
 
-    if (!mpIsFlathub) {
-      final AppLocalizations appLocalizations = mpLocator.appLocalizations;
-      final DateTime endTime = DateTime.now();
-      final DateTime? startTime = _startTime;
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final DateTime endTime = DateTime.now();
+    final DateTime? startTime = _startTime;
 
-      final List<String> therionOutputLines = List<String>.from(
-        _therionRunner.outputLinesNotifier.value,
-      );
+    final List<String> therionOutputLines = List<String>.from(
+      _therionRunner.outputLinesNotifier.value,
+    );
 
-      final List<String> therionLogLines = await _readTherionLogLines(
-        appLocalizations,
-      );
+    final List<String> therionLogLines = await _readTherionLogLines(
+      appLocalizations,
+    );
 
-      if (_isRunTargetingLoadedProject()) {
-        mpLocator.thProjectController.applyTherionRunDiagnostics(
-          parseTherionRunDiagnostics(
-            outputLines: therionOutputLines,
-            logLines: therionLogLines,
-            workingDirectory: p.dirname(p.absolute(widget.thConfigFilePath)),
-          ),
-        );
-      }
-
-      final String? formattedStartTime = startTime != null
-          ? _formatTimeOfDay(startTime)
-          : null;
-      final String formattedEndTime = _formatTimeOfDay(endTime);
-
-      final List<String> therionOutputWithStartTime = <String>[];
-
-      if (formattedStartTime != null) {
-        therionOutputWithStartTime.add(
-          appLocalizations.mapiahTherionRunStartTime(formattedStartTime),
-        );
-      }
-
-      therionOutputWithStartTime.addAll(therionOutputLines);
-
-      final List<String> postRunOutputLines = <String>[];
-      postRunOutputLines.addAll(
-        _buildSectionLines(
-          beginHeader: appLocalizations.mapiahTherionRunTherionOutputBegin,
-          endHeader: appLocalizations.mapiahTherionRunTherionOutputEnd,
-          contentLines: therionOutputWithStartTime,
+    if (_isRunTargetingLoadedProject()) {
+      mpLocator.thProjectController.applyTherionRunDiagnostics(
+        parseTherionRunDiagnostics(
+          outputLines: therionOutputLines,
+          logLines: therionLogLines,
+          workingDirectory: p.dirname(p.absolute(widget.thConfigFilePath)),
         ),
       );
-      postRunOutputLines.addAll(
-        _buildSectionLines(
-          beginHeader: appLocalizations.mapiahTherionRunTherionLogBegin,
-          endHeader: appLocalizations.mapiahTherionRunTherionLogEnd,
-          contentLines: therionLogLines,
-        ),
-      );
-
-      postRunOutputLines.add(
-        appLocalizations.mapiahTherionRunEndTime(formattedEndTime),
-      );
-
-      _therionRunner.outputLinesNotifier.value = <String>[];
-      _therionRunner.issuesNotifier.value = <MPTherionIssue>[];
-      _therionRunner.appendOutputLines(postRunOutputLines);
     }
+
+    final String? formattedStartTime = startTime != null
+        ? _formatTimeOfDay(startTime)
+        : null;
+    final String formattedEndTime = _formatTimeOfDay(endTime);
+
+    final List<String> therionOutputWithStartTime = <String>[];
+
+    if (formattedStartTime != null) {
+      therionOutputWithStartTime.add(
+        appLocalizations.mapiahTherionRunStartTime(formattedStartTime),
+      );
+    }
+
+    therionOutputWithStartTime.addAll(therionOutputLines);
+
+    final List<String> postRunOutputLines = <String>[];
+    postRunOutputLines.addAll(
+      _buildSectionLines(
+        beginHeader: appLocalizations.mapiahTherionRunTherionOutputBegin,
+        endHeader: appLocalizations.mapiahTherionRunTherionOutputEnd,
+        contentLines: therionOutputWithStartTime,
+      ),
+    );
+    postRunOutputLines.addAll(
+      _buildSectionLines(
+        beginHeader: appLocalizations.mapiahTherionRunTherionLogBegin,
+        endHeader: appLocalizations.mapiahTherionRunTherionLogEnd,
+        contentLines: therionLogLines,
+      ),
+    );
+
+    postRunOutputLines.add(
+      appLocalizations.mapiahTherionRunEndTime(formattedEndTime),
+    );
+
+    _therionRunner.outputLinesNotifier.value = <String>[];
+    _therionRunner.issuesNotifier.value = <MPTherionIssue>[];
+    _therionRunner.appendOutputLines(postRunOutputLines);
 
     _syncElapsedWithNow();
   }

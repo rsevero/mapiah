@@ -5699,12 +5699,12 @@
   },
   "updateAvailableTitle": "Update available",
   "@updateAvailableTitle": {
-    "description": "Title for the update available dialog. Used on: MPDialogAux._showFlathubUpdateDialog, lib/src/auxiliary/mp_dialog_aux.dart",
+    "description": "Title for the update available dialog. Used on: MPDialogAux.newVersionTitle, lib/src/auxiliary/mp_dialog_aux.dart",
     "type": "text"
   },
   "updateAvailableTitleWithCount": "{count, plural, one {1 newer Mapiah version available} other {{count} newer Mapiah versions available}}",
   "@updateAvailableTitleWithCount": {
-    "description": "Title for the update available dialog including the number of newer versions. Used on: MPDialogAux._showFlathubUpdateDialog, lib/src/auxiliary/mp_dialog_aux.dart",
+    "description": "Title for the update available dialog including the number of newer versions. Used on: MPDialogAux.newVersionTitle, lib/src/auxiliary/mp_dialog_aux.dart",
     "type": "text",
     "placeholders": {
       "count": {

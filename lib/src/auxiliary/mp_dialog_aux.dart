@@ -25,7 +25,6 @@ import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
-import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
@@ -484,11 +483,6 @@ class MPDialogAux {
         return;
       }
 
-      if (mpIsFlathub) {
-        _showFlathubUpdateDialog(newVersionInfo);
-        return;
-      }
-
       _showUpdateDialog(newVersionInfo);
     } catch (e, st) {
       mpLocator.mpLog.e('Update check failed', error: e, stackTrace: st);
@@ -576,120 +570,6 @@ class MPDialogAux {
             child: Text(appLocalizations.buttonClose),
           ),
         ],
-      ),
-    ).whenComplete(() {
-      _isUpdateDialogOpen = false;
-    });
-  }
-
-  static void _showFlathubUpdateDialog(MPNewVersionInfo newVersionInfo) {
-    if (_isUpdateDialogOpen) {
-      return;
-    }
-
-    _isUpdateDialogOpen = true;
-
-    final BuildContext? ctx = mpLocator.mpNavigatorKey.currentContext;
-
-    if (ctx == null) {
-      _isUpdateDialogOpen = false;
-      return;
-    }
-
-    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
-    final String dialogTitle = newVersionTitle(newVersionInfo);
-
-    Future<String> loadFlathubMarkdown(BuildContext ctx2) async {
-      final String localIDSetting = mpLocator.mpSettingsController
-          .getStringWithDefault(MPSettingID.Main_LocaleID);
-
-      final String localeID = (localIDSetting == mpDefaultLocaleID)
-          ? View.of(ctx2).platformDispatcher.locale.languageCode
-          : localIDSetting;
-
-      final List<String> preferredLocaleIDs = <String>[
-        localeID,
-        mpEnglishLocaleID,
-      ];
-
-      // Try fetching the markdown from the project's GitHub raw URL so the
-      // latest version is presented to the user. If the network fetch fails
-      // we bubble the error to the caller which will simply omit the help
-      // block in the dialog.
-      Object? lastError;
-
-      for (final String preferredLocaleID in preferredLocaleIDs) {
-        final Uri helpPageUrl = Uri.parse(
-          'https://raw.githubusercontent.com/rsevero/mapiah/main/assets/help/$preferredLocaleID/$mpHelpPageFlathubDisabled.md',
-        );
-
-        try {
-          final Map<String, String> headers = <String, String>{
-            mpHttpHeaderAcceptEncoding: mpHttpHeaderAcceptEncodingGzip,
-          };
-
-          final http.Response resp = await http
-              .get(helpPageUrl, headers: headers)
-              .timeout(const Duration(seconds: 10));
-
-          if ((resp.statusCode == 200) && resp.body.isNotEmpty) {
-            return resp.body;
-          }
-
-          lastError = StateError('HTTP ${resp.statusCode}');
-        } catch (error) {
-          lastError = error;
-        }
-      }
-
-      throw lastError ?? StateError('Unable to load Flathub help page.');
-    }
-
-    showDialog<void>(
-      context: ctx,
-      useRootNavigator: true,
-      barrierDismissible: true,
-      builder: (BuildContext ctx2) => FutureBuilder<String>(
-        future: loadFlathubMarkdown(ctx2),
-        builder: (BuildContext buildCtx, AsyncSnapshot<String> snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return AlertDialog(
-              title: Text(dialogTitle),
-              content: const Center(child: CircularProgressIndicator()),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () =>
-                      Navigator.of(buildCtx, rootNavigator: true).pop(),
-                  child: Text(appLocalizations.buttonClose),
-                ),
-              ],
-            );
-          }
-
-          final String flathubMarkdown = snapshot.hasData ? snapshot.data! : '';
-
-          return AlertDialog(
-            title: Text(dialogTitle),
-            content: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  newVersionContent(buildCtx, newVersionInfo),
-                  if (flathubMarkdown.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    MarkdownBlock(data: flathubMarkdown, selectable: false),
-                  ],
-                ],
-              ),
-            ),
-            actions: <Widget>[
-              TextButton(
-                onPressed: () => Navigator.of(ctx2, rootNavigator: true).pop(),
-                child: Text(appLocalizations.buttonClose),
-              ),
-            ],
-          );
-        },
       ),
     ).whenComplete(() {
       _isUpdateDialogOpen = false;

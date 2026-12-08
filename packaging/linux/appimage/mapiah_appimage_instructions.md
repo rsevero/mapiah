@@ -16,7 +16,7 @@ cp -vr build/linux/x64/release/bundle ./AppDir
 ```
 4. Copy the app icon to AppDir:
 ```
-cp -v assets/icons/io.github.rsevero.mapiah.png ./AppDir/
+cp -v assets/icons/m-512x512.png ./AppDir/org.mapiah.mapiah.png
 ```
 5. Run _appimage-builder_ to create the AppImage:
 ```

@@ -13,7 +13,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 /// so the runner falls back to the bare `therion` command when no
 /// user-configured path is available.
 ///
-/// When the app is packaged as a Flatpak (Flathub build, see [mpIsFlathub]),
+/// When the app is packaged as a Flatpak (see [mpIsFlatpak]),
 /// the command must be wrapped with `flatpak-spawn --host` so that therion is
 /// executed on the host system rather than inside the sandbox.
 ///

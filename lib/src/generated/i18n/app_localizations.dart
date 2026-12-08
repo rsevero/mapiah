@@ -6557,13 +6557,13 @@ abstract class AppLocalizations {
   /// **'Installed version is {commitCount, plural, one {1 commit} other {{commitCount} commits}} and {dayCount, plural, one {1 day} other {{dayCount} days}} behind the latest release.'**
   String updateAvailableInstalledVersionAge(int commitCount, int dayCount);
 
-  /// Title for the update available dialog. Used on: MPDialogAux._showFlathubUpdateDialog, lib/src/auxiliary/mp_dialog_aux.dart
+  /// Title for the update available dialog. Used on: MPDialogAux.newVersionTitle, lib/src/auxiliary/mp_dialog_aux.dart
   ///
   /// In en, this message translates to:
   /// **'Update available'**
   String get updateAvailableTitle;
 
-  /// Title for the update available dialog including the number of newer versions. Used on: MPDialogAux._showFlathubUpdateDialog, lib/src/auxiliary/mp_dialog_aux.dart
+  /// Title for the update available dialog including the number of newer versions. Used on: MPDialogAux.newVersionTitle, lib/src/auxiliary/mp_dialog_aux.dart
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one {1 newer Mapiah version available} other {{count} newer Mapiah versions available}}'**

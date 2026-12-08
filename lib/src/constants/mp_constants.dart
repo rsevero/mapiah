@@ -24,10 +24,6 @@ const bool mpDebugMousePosition = bool.fromEnvironment(
 const int mpMaximumRestoredWindowDisplayCount = 64;
 const double mpMinimumRestoredWindowVisibleLength = 64;
 
-// Compile-time flag to indicate we built the app for Flathub (set with
-// `--dart-define=isFlathub=true` when building). Defaults to false.
-const bool mpIsFlathub = bool.fromEnvironment('isFlathub', defaultValue: false);
-
 // Compile-time flag to indicate we built the app as a Flatpak (set with
 // `--dart-define=isFlatpak=true` when building). Defaults to false.
 const bool mpIsFlatpak = bool.fromEnvironment('isFlatpak', defaultValue: false);
@@ -39,7 +35,7 @@ const bool mpIsAppImage = bool.fromEnvironment(
   defaultValue: false,
 );
 
-// Debug compile-time flag to force showing Flathub version info dialog even
+// Debug compile-time flag to force showing the new version dialog even
 // when the remote version is not newer. Set with
 // `--dart-define=debugAlwaysShowVersions=true` for debugging.
 const bool mpDebugAlwaysShowVersions = bool.fromEnvironment(
@@ -97,7 +93,6 @@ const bool mpDebugTelemetryVerbose = bool.fromEnvironment(
 );
 
 const String mpHelpPagePath = 'assets/help';
-const String mpHelpPageFlathubDisabled = 'flathub_disabled';
 
 const String mpCommentChar = '#';
 const String mpDecimalSeparator = '.';
@@ -843,9 +838,6 @@ const String mpChangelogURL =
 const String mpLicenseURL =
     'https://github.com/rsevero/mapiah/blob/main/LICENSE.md';
 
-// Flathub/Flatpak application id used on Flathub
-const String mpMapiahFlathubAppID = 'io.github.rsevero.mapiah';
-
 /// Mapiah's application ID: the Linux GTK application ID (`APPLICATION_ID`
 /// in `linux/CMakeLists.txt`), and the ID of the Flatpak and the AppImage.
 /// See `docs/plans/2026-12-08-single-app-id.md`.
@@ -915,8 +907,6 @@ const String mpMapiahReleasesSummaryRawURL =
     '$mpMapiahGithubRawContentURLPrefix/$mpMapiahReleasesSummaryRelativePath';
 const String mpMapiahGithubHelpPagesURLPrefix =
     '$mpMapiahGithubRawContentURLPrefix/assets/help';
-const String mpMapiahVersionFlathubURLPrefix =
-    'https://flathub.org/apps/details/';
 
 const int mpSecondsPauseBetweenUpdateChecks = 60 * 60; // 1 hour
 const int mpSecondsPauseBetweenNewVersionReports = 24 * 60 * 60; // 24 hours

@@ -19,7 +19,6 @@ appimage-build/***
 **-Linux-Portable.tar.gz
 .flatpak-builder
 generated/**
-io.github.rsevero.mapiah.yml
 
 # Flatpak build files
 .tools/**

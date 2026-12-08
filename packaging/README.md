@@ -53,27 +53,6 @@
    git tag "$TAG"
    git push origin "$TAG"
    ```
-6. At the _~/devel/io.github.rsevero.mapiah_ repo pull any changes from the remote main branch and create new branch:
-      ```bash
-      git co master
-      git pull
-      ```
-7.  At the main Mapiah repo _~/devel/mapiah_ (from the repo root) generate the Flatpak build files and copy them to the Flathub repo:
-   ```bash
-   ./scripts/gen_and_copy_flathub.sh
-   ```
-8.  At the _~/devel/io.github.rsevero.mapiah_ repo:
-   1. Test the new release Flatpak build locally with:
-      ```bash
-      flatpak run --command=flathub-build org.flatpak.Builder --install io.github.rsevero.mapiah.yml
-      flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest io.github.rsevero.mapiah.yml
-      flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
-      ```
-   2. Test the test release with:
-       ```bash
-       flatpak run io.github.rsevero.mapiah
-      ```
-
 ## Mapiah macOS test build
 
 Builds the macOS DMG without publishing anything: no tag, no GitHub release, and no version change needed.
