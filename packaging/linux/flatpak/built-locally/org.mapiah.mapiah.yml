@@ -10,7 +10,7 @@ finish-args:
   - --device=dri
   - --env=GIO_USE_PORTAL=1
   - --env=GTK_USE_PORTAL=1
-  - --filesystem=home
+  - --filesystem=host
   - --share=ipc
   - --share=network
   - --socket=fallback-x11

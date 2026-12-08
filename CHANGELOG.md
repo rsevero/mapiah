@@ -5,6 +5,7 @@
 ## 1.4.0 - not yet released
 * New features:
   * When a newer Mapiah version is available, the _About Mapiah_ dialog now also shows its information, the same as the new version available dialog: how many newer versions there are, the current and latest versions, the download link and how far behind the installed version is. It reuses the result of the session's update check; when there is none yet, opening the dialog checks quietly and adds the information if the check succeeds. A check that finds no newer version clears it. The release name line in the dialog now wraps on narrow windows instead of overflowing. Added `t3652`.
+  * The Flatpak from `flatpak.mapiah.org` can now read and write files anywhere on the computer (`--filesystem=host`), such as USB drives under `/run/media` or `/media` and disks under `/mnt`. Before, it could only reach the home folder, apart from files picked in the file dialogs.
 * Fixes:
   * The README's command for adding Mapiah's Flatpak repository now uses the right address, `https://flatpak.mapiah.org/index.flatpakrepo` (the one with `/repo/` doesn't exist), and adds it with `--user`, like the `flatpak install --user` that follows it.
 * Infrastructure maintenance:
