@@ -54,6 +54,29 @@ void main() {
     expect(mpLegacyApplicationID, 'io.github.rsevero.mapiah');
   });
 
+  test('the macOS bundle IDs are built on mpApplicationID', () {
+    final String appInfo = File(
+      p.join('macos', 'Runner', 'Configs', 'AppInfo.xcconfig'),
+    ).readAsStringSync();
+    final RegExpMatch? match = RegExp(
+      r'^PRODUCT_BUNDLE_IDENTIFIER = (\S+)$',
+      multiLine: true,
+    ).firstMatch(appInfo);
+
+    expect(match, isNotNull);
+    expect(match!.group(1), mpApplicationID);
+
+    final String project = File(
+      p.join('macos', 'Runner.xcodeproj', 'project.pbxproj'),
+    ).readAsStringSync();
+    final List<String> projectIDs = RegExp(
+      r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);',
+    ).allMatches(project).map((RegExpMatch m) => m.group(1)!).toList();
+
+    expect(projectIDs, isNotEmpty);
+    expect(projectIDs, everyElement('$mpApplicationID.RunnerTests'));
+  });
+
   test('copies the old file when only the old file exists, keeping it', () {
     oldFile()
       ..createSync(recursive: true)
