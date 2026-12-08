@@ -32,7 +32,8 @@ permissions:
 
 jobs:
   main:
-    runs-on: macos-latest
+    # Intel runner: macos-latest is Apple silicon.
+    runs-on: macos-15-intel
     steps:
       - name: Validate tag (automatic runs only)
         if: github.event_name == 'push'

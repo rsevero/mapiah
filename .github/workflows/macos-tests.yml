@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-latest
+    # Intel runner: macos-latest is Apple silicon.
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
