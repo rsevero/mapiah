@@ -218,9 +218,9 @@ The loop further down in `read_line()` that skips leading whitespace before chec
 - **Flutter** `3.50.1` (the manifest's `tag:` and `flutter-version` in the AppImage job): the latest stable release.
 - **Runtime** `org.freedesktop.Platform` / `Sdk` `25.08`: still supported (until about August 2027). `26.08` is out, but moving to it also needs:
   - a newer LLVM extension: `llvm20` isn't built for `26.08`, which has `llvm22` and `llvm23`;
-  - a newer CI container: `ghcr.io/andyholmes/flatter/freedesktop` has no `26.08` tag yet (latest `25.08`).
+  - the `freedesktop-26.08` tag of the CI container, `ghcr.io/flathub-infra/flatpak-github-actions`, in the Flatpak job of `linux.yml`. It has been available since the job moved from Flatter (whose container had no `26.08`) to the official `flatpak-builder` action.
 
-**To do later:** move to `26.08` and `llvm22` or newer once the flatter container offers `26.08`, early in a cycle. Recheck before each release.
+**To do later:** move to `26.08` and `llvm22` or newer early in a cycle. Recheck before each release.
 
 ## 13. `.th2` files with warnings should open in text mode
 

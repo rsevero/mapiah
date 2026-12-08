@@ -148,7 +148,7 @@ jobs:
             Mapiah-Guia_do_usuario-pt.pdf
 
   flatpak:
-    name: Build Flatpak With Flatter
+    name: Build Flatpak
     runs-on: ubuntu-24.04
     # Runs after the AppImage job, even when it failed, as long as its steps up
     # to and including the Flutter build of Mapiah succeeded. A failure in
@@ -156,8 +156,12 @@ jobs:
     # cancelled run still stops here.
     needs: appimage
     if: ${{ !cancelled() && needs.appimage.outputs.flutter_build == 'success' }}
+    # The Flatpak project's own image for its flatpak-builder action: it comes
+    # with flatpak-builder, the Flathub remote and the freedesktop SDK and
+    # Platform of the tag's version. Keep its tag in step with the manifest's
+    # runtime-version.
     container:
-      image: ghcr.io/andyholmes/flatter/freedesktop:25.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
 
     steps:
@@ -180,6 +184,7 @@ jobs:
           if [[ -z "$PAGES_URL" ]]; then
             PAGES_URL="$DEFAULT_PAGES_URL"
           fi
+          PAGES_URL="${PAGES_URL%/}"
 
           REPO_HOST="$PAGES_URL"
           REPO_HOST="${REPO_HOST#https://}"
@@ -202,6 +207,16 @@ jobs:
             'RuntimeRepo=https://flathub.org/repo/flathub.flatpakrepo' \
             > "$FLATPAKREF_FILE"
 
+          # Read by `flatpak remote-add`: the README points to it.
+          printf '%s\n' \
+            '[Flatpak Repo]' \
+            'Title=Mapiah' \
+            'Description=Graphical interface for cave mapping with Therion written in Flutter.' \
+            "Url=${PAGES_URL}" \
+            'Homepage=https://github.com/rsevero/mapiah' \
+            'Icon=https://raw.githubusercontent.com/flatpak/flatpak/main/flatpak.png' \
+            > index.flatpakrepo
+
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "TAG_NUMBER=$TAG_NUMBER" >> "$GITHUB_ENV"
           echo "APP_ID=$APP_ID" >> "$GITHUB_ENV"
@@ -209,37 +224,40 @@ jobs:
           echo "tag_number=$TAG_NUMBER" >> "$GITHUB_OUTPUT"
           echo "flatpakref_file=$FLATPAKREF_FILE" >> "$GITHUB_OUTPUT"
 
-      - name: Install Flatpak runtime dependencies
+      - name: Build with flatpak-builder
+        # No explicit "Set up Flutter" step is needed here.
+        # Flutter is fetched and used inside the Flatpak manifest module during flatpak-builder execution.
+        # The action installs the SDK extensions the manifest names from
+        # Flathub, builds into the OSTree repository `repo` (branch master)
+        # and uploads the bundle as the org.mapiah.mapiah-x86_64 artifact.
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          manifest-path: packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml
+          arch: x86_64
+          bundle: org.mapiah.mapiah.flatpak
+          artifact-name: org.mapiah.mapiah-x86_64
+          repo-dir: repo
+
+      - name: Prepare repository for GitHub Pages
         shell: bash
         run: |
           set -e
           set -x
 
-          RUNTIME_VERSION=$(sed -n "s/^runtime-version: '\([^']*\)'/\1/p" packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml)
-          if [[ -z "$RUNTIME_VERSION" ]]; then
-            echo "::error::Could not read runtime-version from Flatpak manifest"
-            exit 1
+          # Each run starts a new repository, holding only this build. Static
+          # deltas make the first install fetch a few large files instead of
+          # every object.
+          flatpak build-update-repo --generate-static-deltas repo
+          cp index.flatpakrepo "$FLATPAKREF_FILE" repo/
+          if [[ -f CNAME ]]; then
+            cp CNAME repo/
           fi
+          chmod --recursive +rX repo
 
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user --noninteractive flathub "org.freedesktop.Sdk/x86_64/$RUNTIME_VERSION"
-          flatpak install --user --noninteractive flathub "org.freedesktop.Platform/x86_64/$RUNTIME_VERSION"
-          flatpak install --user --noninteractive flathub "org.freedesktop.Sdk.Extension.llvm20/x86_64/$RUNTIME_VERSION"
-
-      - name: Build with Flatter
-        id: flatter
-        # No explicit "Set up Flutter" step is needed here.
-        # Flutter is fetched and used inside the Flatpak manifest module during flatpak-builder execution.
-        uses: andyholmes/flatter@v1.0.0
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          files: |
-            packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml
-          arch: x86_64
-          upload-bundles: true
-          upload-pages-artifact: true
-          upload-pages-includes: |
-            org.mapiah.mapiah.flatpakref
-            CNAME
+          path: repo
 
       - name: Upload flatpakref artifact
         uses: actions/upload-artifact@v7
@@ -251,7 +269,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mapiah-flatpak-repo-${{ steps.meta.outputs.tag_number }}
-          path: ${{ steps.flatter.outputs.repository }}
+          path: repo
 
   deploy:
     name: Deploy GitHub Pages Flatpak Repo

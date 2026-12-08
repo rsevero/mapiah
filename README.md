@@ -80,7 +80,7 @@ flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah.flatp
 
 ```bash
 # Option 2: add the generated repository and install from it
-flatpak remote-add --if-not-exists mapiah https://flatpak.mapiah.org/repo/index.flatpakrepo
+flatpak remote-add --user --if-not-exists mapiah https://flatpak.mapiah.org/index.flatpakrepo
 flatpak install --user mapiah org.mapiah.mapiah
 ```
 

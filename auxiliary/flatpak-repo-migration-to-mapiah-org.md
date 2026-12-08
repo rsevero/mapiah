@@ -5,8 +5,8 @@
 ## Background
 
 Mapiah's self-hosted Flatpak repository is built by the GitHub Actions workflow
-`.github/workflows/linux.yml` (using the [flatter](https://github.com/andyholmes/flatter)
-action) and deployed to GitHub Pages. The app-id for this build is `org.mapiah.mapiah`.
+`.github/workflows/linux.yml` (using the official
+[flatpak-builder](https://github.com/flatpak/flatpak-github-actions) action) and deployed to GitHub Pages. The app-id for this build is `org.mapiah.mapiah`.
 
 Note: there is also a legacy Flathub build (`io.github.rsevero.mapiah`) that is no longer
 maintained. The self-hosted repo is the current and future distribution channel.
@@ -177,7 +177,7 @@ flatpak install mapiah org.mapiah.mapiah
 
 ## References
 
-- [flatter GitHub Action](https://github.com/andyholmes/flatter)
+- [flatpak-builder GitHub Action](https://github.com/flatpak/flatpak-github-actions)
 - [GitHub Pages custom domains documentation](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)
 - [GitHub Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#usage-limits)
 - [Flatpak documentation — hosting a repository](https://docs.flatpak.org/en/latest/hosting-a-repository.html)
