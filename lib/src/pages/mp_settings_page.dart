@@ -900,6 +900,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     }
 
     switch (type) {
+      case MPSettingID.Main_AutoSaveIntervalMinutes:
+        return appLocalizations.mpSettingsSettingMainAutoSaveIntervalMinutes;
       case MPSettingID.Main_LocaleID:
         return appLocalizations.mpSettingsSettingMainLocaleID;
       case MPSettingID.Main_RecentProjectsCount:

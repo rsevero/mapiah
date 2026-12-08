@@ -3,6 +3,7 @@
 import 'package:mapiah/src/painters/helpers/th2_element_type_preview_cache.dart';
 import 'package:mapiah/src/painters/th2_element_type_icon_painter.dart';
 import 'package:mapiah/src/auxiliary/mp_log.dart';
+import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/mp_recent_projects_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
@@ -32,6 +33,7 @@ class MPLocator {
 
   MPSettingsController? _mpSettingsController;
   MPRecentProjectsController? _mpRecentProjectsController;
+  MPAutosaveController? _mpAutosaveController;
   THProjectTreeUIController? _thProjectTreeUIController;
   THProjectSearchController? _thProjectSearchController;
   TH2ElementTypePreviewCache<TH2ElementTypePreviewKey>?
@@ -44,6 +46,15 @@ class MPLocator {
   MPRecentProjectsController get mpRecentProjectsController =>
       _mpRecentProjectsController ??= MPRecentProjectsController(
         settingsController: mpSettingsController,
+      );
+
+  /// Writes the auto save backups. Started by the app, once the settings
+  /// load; see `docs/plans/2026-12-08-auto-save-backups.md`.
+  MPAutosaveController get mpAutosaveController =>
+      _mpAutosaveController ??= MPAutosaveController(
+        settingsController: mpSettingsController,
+        generalController: mpGeneralController,
+        projectController: thProjectController,
       );
 
   THProjectTreeUIController get thProjectTreeUIController =>

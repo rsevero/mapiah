@@ -792,6 +792,18 @@ abstract class MPGeneralControllerBase with Store {
     }
   }
 
+  /// Every registered TH2 controller. Reads [th2ControllersRevision] first,
+  /// so an observer reruns when a controller is created, replaced or
+  /// removed.
+  List<TH2FileEditController> get th2FileEditControllers {
+    // Tracked read: registry changes must rerun observers of this list.
+    _th2ControllersRevision;
+
+    return List<TH2FileEditController>.unmodifiable(
+      _t2hFileEditControllers.values,
+    );
+  }
+
   /// Triggers a complete redraw of every open TH2 drawing.
   void triggerAllOpenTH2FilesRedraw() {
     for (final TH2FileEditController controller

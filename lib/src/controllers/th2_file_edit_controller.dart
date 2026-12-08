@@ -68,6 +68,8 @@ import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_f
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 import 'package:mapiah/src/widgets/mp_interactive_line_simplification_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
+import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
@@ -227,6 +229,10 @@ abstract class TH2FileEditControllerBase
   /// file's first valid apply) and not saved yet.
   @readonly
   bool _hasUnsavedBaseline = false;
+
+  /// Advances with every executed, undone or redone command and every save,
+  /// for [autosaveChangeKey]. A plain int: advancing it triggers nothing.
+  int _autosaveModelRevision = 0;
 
   /// The bytes a broken load parsed, for a Save As collision to restore the
   /// file with; `null` for a valid file.
@@ -3061,6 +3067,56 @@ abstract class TH2FileEditControllerBase
     return fileBytes;
   }
 
+  /// Equal between two reads only when nothing an auto save backup holds
+  /// changed in between: the model (through its commands), the unsaved
+  /// baseline, and the text session and its buffer.
+  Object get autosaveChangeKey {
+    final TH2TextEditController? session = _textEditController;
+
+    return (
+      _autosaveModelRevision,
+      _hasUnsavedBaseline,
+      _isBroken,
+      session,
+      session?.isOpen,
+      session?.content,
+    );
+  }
+
+  /// What an auto save backup of this file holds (decision 2 of
+  /// `docs/plans/2026-12-08-auto-save-backups.md`): the text session's
+  /// buffer while it has edits or the file is broken, otherwise the model
+  /// as Save writes it. Null when there is nothing to back up (a broken
+  /// file without an open text session) or the model can't be serialized
+  /// (logged); the caller then keeps the previous backup.
+  ({MPAutosaveEntryKind kind, Uint8List bytes})? autosaveContent() {
+    final TH2TextEditController? session = _textEditController;
+    final bool isSessionOpen = (session != null) && session.isOpen;
+
+    if (isSessionOpen && (session.isDirty || _isBroken)) {
+      return (
+        kind: MPAutosaveEntryKind.th2Text,
+        bytes: MPEncodingAux.encode(session.content, _th2File.encoding),
+      );
+    }
+
+    if (_isBroken) {
+      return null;
+    }
+
+    try {
+      return (kind: MPAutosaveEntryKind.th2, bytes: _encodedFileContents());
+    } on Object catch (error, stackTrace) {
+      mpLocator.mpLog.w(
+        "Can't serialize ${_th2File.filename} for its auto save backup",
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return null;
+    }
+  }
+
   /// The live model's text, as Save writes it, and its writer map.
   ///
   /// Throws [TH2UnsupportedLineEndingException] when the text would contain a
@@ -3699,6 +3755,8 @@ abstract class TH2FileEditControllerBase
   @action
   void updateUndoRedoStatus() {
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+
+    _autosaveModelRevision++;
 
     _hasUndo = undoRedoController.hasUndo;
     _hasRedo = undoRedoController.hasRedo;

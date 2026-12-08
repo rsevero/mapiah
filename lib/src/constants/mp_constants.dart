@@ -529,6 +529,13 @@ const int mpRecentProjectsDefaultCount = 5;
 const int mpRecentProjectsMinCount = 1;
 const int mpRecentProjectsMaxCount = 20;
 
+/// Default, minimum and maximum of the `Main_AutoSaveIntervalMinutes`
+/// setting: the minutes between auto save backups; 0 turns them off. See
+/// `docs/plans/2026-12-08-auto-save-backups.md`, decision 5.
+const int mpAutosaveDefaultIntervalMinutes = 2;
+const int mpAutosaveMinIntervalMinutes = 0;
+const int mpAutosaveMaxIntervalMinutes = 60;
+
 /// The folder shown for a recent project inside the home folder starts with
 /// this, on Linux and macOS.
 const String mpRecentProjectsHomeFolderAbbreviation = '~';

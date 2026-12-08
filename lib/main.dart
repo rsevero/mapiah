@@ -41,6 +41,9 @@ Future<void> _initializeDesktopWindow() async {
   /// the quit comes: see `docs/plans/2026-12-07-unsaved-changes-guard.md`.
   controller.confirmClose = mpLocator.mpUnsavedChangesGuard.confirmDiscardAll;
 
+  /// A confirmed quit no longer needs the auto save backups.
+  controller.onQuitConfirmed = mpLocator.mpAutosaveController.endSession;
+
   /// App exit requests (Cmd+Q and the Dock's Quit on macOS, and on some
   /// platforms the last window closing) don't reach the window's close
   /// handler. The listener registers itself with the binding, which keeps
@@ -156,6 +159,9 @@ void main(List<String> arguments) {
       // Wait for settings initialization (reads config file and SharedPreferences)
       await mpLocator.mpSettingsController.initialized;
       await _initializeDesktopWindow();
+
+      /// Backups run in the background; a failure only turns them off.
+      unawaited(mpLocator.mpAutosaveController.start());
 
       final bool isTherionDebugLog1Enabled =
           mpLocator.mpSettingsController.isTherionDebugLog1Enabled;

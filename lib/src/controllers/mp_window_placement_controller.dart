@@ -242,6 +242,11 @@ class MPWindowPlacementController {
   /// asking.
   Future<bool> Function()? confirmClose;
 
+  /// Runs once a quit is confirmed, before the placement is saved and the
+  /// window closes: ends the auto save session, whose backups the confirmed
+  /// quit no longer needs.
+  Future<void> Function()? onQuitConfirmed;
+
   /// A quit is being asked about: further close and exit requests are
   /// ignored or cancelled until it is answered.
   bool _isClosing = false;
@@ -434,6 +439,16 @@ class MPWindowPlacementController {
     }
 
     _isQuitConfirmed = true;
+
+    final Future<void> Function()? quitConfirmed = onQuitConfirmed;
+
+    if (quitConfirmed != null) {
+      try {
+        await quitConfirmed();
+      } on Object catch (error, stackTrace) {
+        onError('Failed to end the auto save session', error, stackTrace);
+      }
+    }
 
     try {
       final bool isMaximized =

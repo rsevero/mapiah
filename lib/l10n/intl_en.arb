@@ -1632,6 +1632,11 @@
     "description": "Section title for Therion settings. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingMainAutoSaveIntervalMinutes": "Auto save backup interval (minutes)",
+  "@mpSettingsSettingMainAutoSaveIntervalMinutes": {
+    "description": "Label for the setting of how many minutes pass between auto save backups of files with unsaved changes; 0 turns them off. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingMainLocaleID": "Language",
   "@mpSettingsSettingMainLocaleID": {
     "description": "Label for locale setting. Used on: lib/src/pages/mp_settings_page.dart",

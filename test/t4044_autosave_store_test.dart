@@ -190,6 +190,10 @@ void main() {
         File(p.join(session.directory.path, '2.backup')).existsSync(),
         isTrue,
       );
+
+      /// Deleting a backup that is already gone is fine.
+      await session.delete(1);
+      await session.delete(99);
     });
 
     test('deleteAll releases the lock and removes the folder', () async {

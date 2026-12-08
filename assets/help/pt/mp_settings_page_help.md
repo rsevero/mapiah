@@ -11,6 +11,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Botões](#botões)
 - [Seção Principal](#seção-principal)
   - [Idioma](#idioma)
+  - [Intervalo do backup automático (minutos)](#intervalo-do-backup-automático-minutos)
   - [Projetos recentes](#projetos-recentes)
 - [Seção Editor de texto](#seção-editor-de-texto)
   - [Fonte](#fonte)
@@ -55,6 +56,9 @@ Cada configuração possui um botão de redefinição (↺) à sua direita. Clic
 
 ### Idioma
 Seleciona o idioma usado em toda a interface do aplicativo. A opção padrão segue o idioma do sistema. A alteração desta configuração tem efeito após aplicar e reabrir as páginas atualmente abertas.
+
+### Intervalo do backup automático (minutos)
+Com que frequência o Mapiah faz backup dos arquivos com alterações não salvas, de 0 a 60 minutos; o padrão é 2, e 0 desliga os backups. Cada backup guarda o trabalho não salvo de um arquivo, para que ele não se perca se o Mapiah ou o computador pararem de repente (um travamento, uma queda de energia). Os backups vão para uma pasta do próprio Mapiah e nunca sobre os seus arquivos: só Salvar grava os seus arquivos. O Mapiah faz backup só dos arquivos que mudaram desde o último backup, e espera terminar um arraste no desenho antes. O backup de um arquivo é apagado quando o arquivo é salvo, quando suas alterações são desfeitas ou descartadas e quando sua aba ou seu projeto são fechados; todos são apagados quando o Mapiah é fechado normalmente ou quando esta configuração passa a ser 0.
 
 ### Projetos recentes
 Quantos projetos a lista de projetos recentes guarda, de 1 a 20; o padrão é 5. Diminuir o valor tira da lista os projetos mais antigos quando as configurações são aplicadas; aumentá-lo de novo não os traz de volta. Veja **Projetos recentes** na ajuda da página inicial do Mapiah.

@@ -259,14 +259,17 @@ class MPAutosaveSession {
     );
   }
 
-  /// Deletes backup [number], if it exists.
+  /// Deletes backup [number]. A file already gone, such as one deleted by
+  /// hand, is fine.
   Future<void> delete(int number) async {
     for (final File file in <File>[
       _descriptionFile(number),
       _backupFile(number),
     ]) {
-      if (await file.exists()) {
+      try {
         await file.delete();
+      } on PathNotFoundException {
+        // Already gone.
       }
     }
   }

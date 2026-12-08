@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:collection';
 import 'dart:typed_data';
 
 import 'package:mapiah/main.dart';
@@ -424,6 +425,19 @@ abstract class THProjectControllerBase with Store {
       isProjectTracked: true,
     );
   }
+
+  /// Each project text file with unsaved changes and its unsaved text, by
+  /// canonical path: a read-only view, for auto save backups.
+  Map<String, String> get pendingTextContents =>
+      UnmodifiableMapView<String, String>(_pendingContent);
+
+  /// The current content revision of the text file [canonicalPath]: it
+  /// advances with every change of its text.
+  int textRevisionOf(String canonicalPath) =>
+      _currentRevision[THProjectPathResolver.canonicalize(
+        p.absolute(canonicalPath),
+      )] ??
+      0;
 
   void _setPending(String path, String content) {
     _pendingContent[path] = content;

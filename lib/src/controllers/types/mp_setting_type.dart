@@ -24,6 +24,7 @@ enum MPSettingID {
   Internal_TelemetryCurrentDayTherionTimeSecs,
   Internal_TelemetryPendingRecords,
   Internal_WindowPlacement,
+  Main_AutoSaveIntervalMinutes,
   Main_LocaleID,
   Main_RecentProjectsCount,
   Main_TelemetryConsent,
@@ -73,6 +74,7 @@ enum MPSettingID {
     MPSettingID.Internal_TelemetryCurrentDayTherionTimeSecs: MPSettingType.int,
     MPSettingID.Internal_TelemetryPendingRecords: MPSettingType.stringList,
     MPSettingID.Internal_WindowPlacement: MPSettingType.string,
+    MPSettingID.Main_AutoSaveIntervalMinutes: MPSettingType.int,
     MPSettingID.Main_LocaleID: MPSettingType.string,
     MPSettingID.Main_RecentProjectsCount: MPSettingType.int,
     MPSettingID.Main_TelemetryConsent: MPSettingType.bool,
@@ -115,6 +117,10 @@ enum MPSettingID {
   /// rejects a value outside it.
   static const Map<MPSettingID, ({int min, int max})> intRanges =
       <MPSettingID, ({int min, int max})>{
+        MPSettingID.Main_AutoSaveIntervalMinutes: (
+          min: mpAutosaveMinIntervalMinutes,
+          max: mpAutosaveMaxIntervalMinutes,
+        ),
         MPSettingID.Main_RecentProjectsCount: (
           min: mpRecentProjectsMinCount,
           max: mpRecentProjectsMaxCount,

@@ -10,6 +10,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Resetting a single setting](#resetting-a-single-setting)
   - [Buttons](#buttons)
 - [Main section](#main-section)
+  - [Auto save backup interval (minutes)](#auto-save-backup-interval-minutes)
   - [Language](#language)
   - [Recent projects](#recent-projects)
 - [Text editor section](#text-editor-section)
@@ -52,6 +53,9 @@ Each setting has a reset button (↺) on its right side. Clicking it reverts tha
 * **Reset all settings**: reverts all settings to their default values in the draft, without saving.
 
 ## Main section
+
+### Auto save backup interval (minutes)
+How often Mapiah backs up the files with unsaved changes, from 0 to 60 minutes; the default is 2, and 0 turns backups off. Each backup holds the unsaved work of one file, so that work isn't lost if Mapiah or the computer stops unexpectedly (a crash, a power cut). Backups go to a folder of Mapiah's own and never over your files: only Save writes your files. Mapiah backs up only files that changed since their last backup, and waits for a drag on the drawing to end first. A file's backup is deleted when the file is saved, when its changes are undone or dropped, and when its tab or project is closed; all of them are deleted when Mapiah quits normally or when this setting is set to 0.
 
 ### Language
 Selects the language used throughout the app interface. The default option follows the system locale. Changing this setting takes effect after applying and reopening any currently open pages.

@@ -173,6 +173,52 @@ void main() {
     });
   });
 
+  group('ending the auto save session on quit', () {
+    test('a confirmed close and a confirmed exit request end it, before '
+        'the window closes', () async {
+      final List<String> order = <String>[];
+
+      controller.onQuitConfirmed = () async {
+        order.add('endSession:${platformWindow.calls.length}');
+      };
+      confirmAnswers.add(true);
+
+      await controller.saveAndClose();
+
+      expect(order, <String>['endSession:0']);
+      expect(platformWindow.calls.last, 'closeApplication');
+    });
+
+    test('a refused quit leaves it running', () async {
+      int calls = 0;
+
+      controller.onQuitConfirmed = () async => calls++;
+      confirmAnswers.addAll(<bool>[false, false]);
+
+      await controller.saveAndClose();
+      expect(await controller.handleExitRequest(), AppExitResponse.cancel);
+
+      expect(calls, 0);
+    });
+
+    test('an exit request ends it once, and a failure still quits', () async {
+      int calls = 0;
+
+      controller.onQuitConfirmed = () async {
+        calls++;
+        throw StateError('disk gone');
+      };
+      confirmAnswers.add(true);
+
+      expect(await controller.handleExitRequest(), AppExitResponse.exit);
+      expect(await controller.handleExitRequest(), AppExitResponse.exit);
+
+      expect(calls, 1);
+      expect(errors, <String>['Failed to end the auto save session']);
+      expect(platformWindow.calls, <String>['getBounds']);
+    });
+  });
+
   group('an app exit request (Cmd+Q, the Dock, the last window closing)', () {
     test('confirmed: saves the placement and lets the app exit', () async {
       confirmAnswers.add(true);

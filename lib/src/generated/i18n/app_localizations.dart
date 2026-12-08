@@ -2041,6 +2041,12 @@ abstract class AppLocalizations {
   /// **'Therion'**
   String get mpSettingsSectionTherion;
 
+  /// Label for the setting of how many minutes pass between auto save backups of files with unsaved changes; 0 turns them off. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Auto save backup interval (minutes)'**
+  String get mpSettingsSettingMainAutoSaveIntervalMinutes;
+
   /// Label for locale setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

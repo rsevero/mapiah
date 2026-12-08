@@ -1080,6 +1080,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpSettingsSectionTherion => 'Therion';
 
   @override
+  String get mpSettingsSettingMainAutoSaveIntervalMinutes =>
+      'Intervalo do backup automático (minutos)';
+
+  @override
   String get mpSettingsSettingMainLocaleID => 'Idioma';
 
   @override

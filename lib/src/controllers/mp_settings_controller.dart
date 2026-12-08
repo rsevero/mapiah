@@ -110,6 +110,14 @@ abstract class MPSettingsControllerBase with Store {
         .clamp(mpRecentProjectsMinCount, mpRecentProjectsMaxCount);
   }
 
+  /// The minutes between auto save backups, clamped to
+  /// [mpAutosaveMinIntervalMinutes]..[mpAutosaveMaxIntervalMinutes]; 0
+  /// turns backups off.
+  int get autosaveIntervalMinutes {
+    return getIntWithDefault(MPSettingID.Main_AutoSaveIntervalMinutes)
+        .clamp(mpAutosaveMinIntervalMinutes, mpAutosaveMaxIntervalMinutes);
+  }
+
   /// The font family of the file text in the text editors: the stored
   /// family name, trimmed, or the bundled [mpMonospaceFontFamily] when none
   /// was chosen.
@@ -142,6 +150,7 @@ abstract class MPSettingsControllerBase with Store {
   /// The default default value for ints is mpDefaultDefaultIntSetting. Only
   /// settings that differ from that should be included here.
   static const Map<MPSettingID, int> _intDefaultSettings = {
+    MPSettingID.Main_AutoSaveIntervalMinutes: mpAutosaveDefaultIntervalMinutes,
     MPSettingID.Main_RecentProjectsCount: mpRecentProjectsDefaultCount,
   };
 

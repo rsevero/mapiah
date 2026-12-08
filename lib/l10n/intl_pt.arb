@@ -350,6 +350,7 @@
   "mpSettingsSectionTH2Edit": "Edição TH2",
   "mpSettingsSectionTextEditor": "Editor de texto",
   "mpSettingsSectionTherion": "Therion",
+  "mpSettingsSettingMainAutoSaveIntervalMinutes": "Intervalo do backup automático (minutos)",
   "mpSettingsSettingMainLocaleID": "Idioma",
   "mpSettingsSettingMainRecentProjectsCount": "Projetos recentes",
   "mpSettingsSettingMainTherionExecutablePath": "Caminho do executável do Therion",
