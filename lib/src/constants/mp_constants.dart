@@ -482,6 +482,11 @@ const String mpConfigDirectory = 'Config';
 const String mpMainDirectory = 'Mapiah';
 const String mpProjectsDirectory = 'Projects';
 
+/// The folder, inside each platform's folder for application state, that
+/// holds the auto save backups (`MPDirectoryAux.autosave`, see
+/// `docs/plans/2026-12-08-auto-save-backups.md`, decision 3).
+const String mpAutosaveDirectory = 'Autosave';
+
 const String mpMainConfigFilename = 'mapiah.toml';
 const String mpDefaultLocaleID = 'sys';
 const String mpEnglishLocaleID = 'en';

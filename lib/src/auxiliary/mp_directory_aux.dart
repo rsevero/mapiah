@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:mapiah/src/auxiliary/mp_log.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
@@ -50,6 +53,96 @@ class MPDirectoryAux {
     return projectsDirectory;
   }
 
+  static Directory? _autosaveDirectory;
+
+  /// Replaces the auto save folder, so tests never write to the real one.
+  /// Null goes back to the platform's folder.
+  @visibleForTesting
+  static set autosaveDirectoryForTesting(Directory? directory) {
+    _autosaveDirectory = directory;
+  }
+
+  /// The folder for the auto save backups, created if needed: [mpAutosaveDirectory]
+  /// inside the folder [autosaveBaseFor] gives for this platform.
+  static Future<Directory> autosave() async {
+    final Directory? cached = _autosaveDirectory;
+
+    if (cached != null) {
+      await cached.create(recursive: true);
+
+      return cached;
+    }
+
+    final String applicationSupportPath =
+        (await getApplicationSupportDirectory()).path;
+    final Map<String, String> environment = Platform.environment;
+    final String base = autosaveBaseFor(
+      platform: Platform.operatingSystem,
+      environment: environment,
+      applicationSupportPath: applicationSupportPath,
+      home: environment['HOME'] ?? environment['USERPROFILE'] ?? '',
+    );
+
+    if (Platform.isWindows && (base == applicationSupportPath)) {
+      MPLog.instance.w(
+        'Auto save backups in $applicationSupportPath: Local AppData not found',
+      );
+    }
+
+    final Directory directory = Directory(p.join(base, mpAutosaveDirectory));
+
+    await directory.create(recursive: true);
+    _autosaveDirectory = directory;
+
+    return directory;
+  }
+
+  /// The folder that holds [mpAutosaveDirectory] on [platform] (as
+  /// `Platform.operatingSystem` names it), following each platform's rules
+  /// for application files (auto save plan, decision 3):
+  /// * Linux: `$XDG_STATE_HOME/<mpApplicationID>`, by default
+  ///   `<home>/.local/state/<mpApplicationID>`. As the XDG Base Directory
+  ///   spec says, an empty or relative `XDG_STATE_HOME` is ignored.
+  /// * Windows: [applicationSupportPath], which `path_provider` puts in
+  ///   Roaming AppData, moved to Local AppData with the same subfolders.
+  ///   Falls back to [applicationSupportPath] when `APPDATA` or
+  ///   `LOCALAPPDATA` is missing or the path isn't under `APPDATA`.
+  /// * macOS and anything else: [applicationSupportPath].
+  ///
+  /// Pure, so tests cover every platform on any machine.
+  static String autosaveBaseFor({
+    required String platform,
+    required Map<String, String> environment,
+    required String applicationSupportPath,
+    required String home,
+  }) {
+    switch (platform) {
+      case 'linux':
+        final String stateHome = environment['XDG_STATE_HOME'] ?? '';
+        final String base = p.posix.isAbsolute(stateHome)
+            ? stateHome
+            : p.posix.join(home, '.local', 'state');
+
+        return p.posix.join(base, mpApplicationID);
+      case 'windows':
+        final String appData = environment['APPDATA'] ?? '';
+        final String localAppData = environment['LOCALAPPDATA'] ?? '';
+
+        if (appData.isEmpty ||
+            localAppData.isEmpty ||
+            !p.windows.isWithin(appData, applicationSupportPath)) {
+          return applicationSupportPath;
+        }
+
+        return p.windows.join(
+          localAppData,
+          p.windows.relative(applicationSupportPath, from: appData),
+        );
+      default:
+        return applicationSupportPath;
+    }
+  }
+
   /// Returns [candidate] as an absolute, normalized path to an existing
   /// directory, fit to be a file picker's `initialDirectory`, or null.
   ///
@@ -74,9 +167,9 @@ class MPDirectoryAux {
     final String normalized = p.normalize(p.absolute(candidate.trim()));
 
     try {
-      final bool exists = await Directory(
-        normalized,
-      ).exists().timeout(timeout, onTimeout: () => false);
+      final bool exists = await Directory(normalized)
+          .exists()
+          .timeout(timeout, onTimeout: () => false);
 
       return exists ? normalized : null;
     } on FileSystemException {
