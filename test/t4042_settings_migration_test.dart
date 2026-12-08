@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_settings_migration_aux.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:path/path.dart' as p;
+
+/// Single application ID plan (§3 decisions 1 and 2, §5): the Linux
+/// settings file moves once from the old application ID's folder to the
+/// new one's.
+void main() {
+  late Directory dataHome;
+
+  setUp(() {
+    dataHome = Directory.systemTemp.createTempSync('mapiah_t4042_');
+  });
+
+  tearDown(() {
+    if (dataHome.existsSync()) {
+      dataHome.deleteSync(recursive: true);
+    }
+  });
+
+  File oldFile() => File(
+    p.join(
+      dataHome.path,
+      mpLegacyApplicationID,
+      MPSettingsMigrationAux.linuxSettingsFileName,
+    ),
+  );
+
+  File newFile() => File(
+    p.join(
+      dataHome.path,
+      mpApplicationID,
+      MPSettingsMigrationAux.linuxSettingsFileName,
+    ),
+  );
+
+  const String oldContent = '{"flutter.Main_LocaleID":"pt"}';
+  const String newContent = '{"flutter.Main_LocaleID":"en"}';
+
+  test('mpApplicationID matches APPLICATION_ID in linux/CMakeLists.txt', () {
+    final String cmake = File(p.join('linux', 'CMakeLists.txt'))
+        .readAsStringSync();
+    final RegExpMatch? match = RegExp(r'set\(APPLICATION_ID "([^"]+)"\)')
+        .firstMatch(cmake);
+
+    expect(match, isNotNull);
+    expect(match!.group(1), mpApplicationID);
+    expect(mpApplicationID, 'org.mapiah.mapiah');
+    expect(mpLegacyApplicationID, 'io.github.rsevero.mapiah');
+  });
+
+  test('copies the old file when only the old file exists, keeping it', () {
+    oldFile()
+      ..createSync(recursive: true)
+      ..writeAsStringSync(oldContent);
+
+    final MPLinuxSettingsMigrationResult result =
+        MPSettingsMigrationAux.migrateLinuxSettings(dataHome: dataHome);
+
+    expect(result, MPLinuxSettingsMigrationResult.migrated);
+    expect(newFile().readAsStringSync(), oldContent);
+    expect(oldFile().readAsStringSync(), oldContent);
+    expect(
+      Directory(p.join(dataHome.path, mpApplicationID))
+          .listSync()
+          .map((FileSystemEntity e) => p.basename(e.path)),
+      <String>[MPSettingsMigrationAux.linuxSettingsFileName],
+    );
+  });
+
+  test('leaves both files alone when the new file already exists', () {
+    oldFile()
+      ..createSync(recursive: true)
+      ..writeAsStringSync(oldContent);
+    newFile()
+      ..createSync(recursive: true)
+      ..writeAsStringSync(newContent);
+
+    final MPLinuxSettingsMigrationResult result =
+        MPSettingsMigrationAux.migrateLinuxSettings(dataHome: dataHome);
+
+    expect(result, MPLinuxSettingsMigrationResult.alreadyMigrated);
+    expect(newFile().readAsStringSync(), newContent);
+    expect(oldFile().readAsStringSync(), oldContent);
+  });
+
+  test('creates nothing when there is no old file', () {
+    final MPLinuxSettingsMigrationResult result =
+        MPSettingsMigrationAux.migrateLinuxSettings(dataHome: dataHome);
+
+    expect(result, MPLinuxSettingsMigrationResult.nothingToMigrate);
+    expect(dataHome.listSync(), isEmpty);
+  });
+
+  test('copies into a new folder that exists but is empty', () {
+    oldFile()
+      ..createSync(recursive: true)
+      ..writeAsStringSync(oldContent);
+    Directory(p.join(dataHome.path, mpApplicationID)).createSync();
+
+    final MPLinuxSettingsMigrationResult result =
+        MPSettingsMigrationAux.migrateLinuxSettings(dataHome: dataHome);
+
+    expect(result, MPLinuxSettingsMigrationResult.migrated);
+    expect(newFile().readAsStringSync(), oldContent);
+  });
+
+  test('an unreadable old file fails without an exception or a new file', () {
+    /// A folder where the old file should be can't be read as a file, on
+    /// every platform.
+    Directory(oldFile().path).createSync(recursive: true);
+
+    final MPLinuxSettingsMigrationResult result =
+        MPSettingsMigrationAux.migrateLinuxSettings(dataHome: dataHome);
+
+    expect(result, MPLinuxSettingsMigrationResult.failed);
+    expect(newFile().existsSync(), isFalse);
+  });
+
+  test('a failed write leaves no partial new file', () {
+    oldFile()
+      ..createSync(recursive: true)
+      ..writeAsStringSync(oldContent);
+
+    /// A file where the new folder should be makes the write fail, on every
+    /// platform.
+    File(p.join(dataHome.path, mpApplicationID)).writeAsStringSync('x');
+
+    final MPLinuxSettingsMigrationResult result =
+        MPSettingsMigrationAux.migrateLinuxSettings(dataHome: dataHome);
+
+    expect(result, MPLinuxSettingsMigrationResult.failed);
+    expect(newFile().existsSync(), isFalse);
+    expect(oldFile().readAsStringSync(), oldContent);
+  });
+
+  test('a failed rename removes the temporary file', () {
+    oldFile()
+      ..createSync(recursive: true)
+      ..writeAsStringSync(oldContent);
+
+    /// A non-empty folder where the new file should be makes the rename
+    /// fail, on every platform.
+    Directory(p.join(newFile().path, 'blocker')).createSync(recursive: true);
+
+    final MPLinuxSettingsMigrationResult result =
+        MPSettingsMigrationAux.migrateLinuxSettings(dataHome: dataHome);
+
+    expect(result, MPLinuxSettingsMigrationResult.failed);
+    expect(
+      File('${newFile().path}${MPSettingsMigrationAux.temporaryFileSuffix}')
+          .existsSync(),
+      isFalse,
+    );
+    expect(oldFile().readAsStringSync(), oldContent);
+  });
+}

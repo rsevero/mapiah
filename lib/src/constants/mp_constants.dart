@@ -846,6 +846,15 @@ const String mpLicenseURL =
 // Flathub/Flatpak application id used on Flathub
 const String mpMapiahFlathubAppID = 'io.github.rsevero.mapiah';
 
+/// Mapiah's application ID: the Linux GTK application ID (`APPLICATION_ID`
+/// in `linux/CMakeLists.txt`), and the ID of the Flatpak and the AppImage.
+/// See `docs/plans/2026-12-08-single-app-id.md`.
+const String mpApplicationID = 'org.mapiah.mapiah';
+
+/// The Linux application ID before [mpApplicationID]: settings stored under
+/// it are copied once to [mpApplicationID]'s folder.
+const String mpLegacyApplicationID = 'io.github.rsevero.mapiah';
+
 const String mpXTherionImageInsertConfigID = 'xth_me_image_insert';
 const String mpMapiahImageInsertConfigID = 'image_insert_v1';
 const String mpSVGExtension = '.svg';

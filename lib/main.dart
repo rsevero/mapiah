@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_settings_migration_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -147,6 +148,11 @@ void main(List<String> arguments) {
   runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+
+      /// Before the settings controller exists: it reads the settings file
+      /// this may copy (`docs/plans/2026-12-08-single-app-id.md`).
+      MPSettingsMigrationAux.migrateLinuxSettingsIfNeeded();
+
       // Wait for settings initialization (reads config file and SharedPreferences)
       await mpLocator.mpSettingsController.initialized;
       await _initializeDesktopWindow();
