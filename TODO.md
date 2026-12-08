@@ -19,7 +19,7 @@
 [X] - Implement - and _ (Shift+-) as zoom out.
 [X] - Implement trackpad 2-finger drag to pan and pinch to zoom in/out.
 [ ] - Let the zoom percentage on the right bottom corner be editable by the user.
-[ ] - Update the Linux Flatter workflow.
+[X] - Update the Linux Flatter workflow.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
