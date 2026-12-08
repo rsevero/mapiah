@@ -69,6 +69,17 @@ const bool mpDebugTelemetryAlwaysShowConsent = bool.fromEnvironment(
   defaultValue: false,
 );
 
+// When true, the telemetry consent dialog is never shown on startup, so tests
+// and scripted runs can start Mapiah in a clean state without answering it.
+// No choice is stored, so no telemetry is sent. Takes precedence over
+// debugTelemetryAlwaysShowConsent. The dialog can still be opened from
+// Settings.
+// Set with `--dart-define=debugTelemetrySkipConsent=true`.
+const bool mpDebugTelemetrySkipConsent = bool.fromEnvironment(
+  'debugTelemetrySkipConsent',
+  defaultValue: false,
+);
+
 // When non-empty, overrides the stored Internal_TelemetryCurrentDate with this
 // value on every _tryRolloverAndSend call so that day rollover always fires.
 // Use any date in the past, e.g. '2000-01-01'.

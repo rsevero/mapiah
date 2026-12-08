@@ -103,10 +103,11 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
       _scheduleActiveTabFocus();
 
-      if (mpDebugTelemetryAlwaysShowConsent ||
-          !mpLocator.mpSettingsController.isBoolSet(
-            MPSettingID.Main_TelemetryConsent,
-          )) {
+      if (!mpDebugTelemetrySkipConsent &&
+          (mpDebugTelemetryAlwaysShowConsent ||
+              !mpLocator.mpSettingsController.isBoolSet(
+                MPSettingID.Main_TelemetryConsent,
+              ))) {
         await MPTelemetryConsentDialog.show(context);
       }
 
