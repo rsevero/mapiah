@@ -327,6 +327,106 @@ class MPDialogAux {
     }
   }
 
+  /// The newer version found by the last successful check of this session,
+  /// or null when there is none.
+  static MPNewVersionInfo? _newVersionInfo;
+
+  /// Whether a check of this session succeeded, so that [_newVersionInfo] is
+  /// known.
+  static bool _isNewVersionInfoKnown = false;
+
+  /// Returns the newer version available, or null when there is none or it
+  /// can't be found out. Reuses the result of an earlier successful check of
+  /// this session; otherwise checks now, without telling the user about
+  /// failures, as the About dialog only adds the information when it has it.
+  static Future<MPNewVersionInfo?> getNewVersionInfo() async {
+    if (_isNewVersionInfoKnown) {
+      return _newVersionInfo;
+    }
+
+    try {
+      final List<dynamic>? tags = await _fetchReleasesSummaryFromWeb(
+        reportFailures: false,
+      );
+
+      if ((tags == null) || tags.isEmpty) {
+        return null;
+      }
+
+      return await updateNewVersionInfoFromSummary(tags);
+    } catch (e, st) {
+      mpLocator.mpLog.e('Update check failed', error: e, stackTrace: st);
+
+      return null;
+    }
+  }
+
+  /// The newer version found by the last successful check of this session,
+  /// if any, without checking.
+  static MPNewVersionInfo? get knownNewVersionInfo => _newVersionInfo;
+
+  /// Sets the result of this session's check, as if it had succeeded, or
+  /// forgets it when [isKnown] is false.
+  @visibleForTesting
+  static void setNewVersionInfoForTesting({
+    required MPNewVersionInfo? newVersionInfo,
+    required bool isKnown,
+  }) {
+    _newVersionInfo = newVersionInfo;
+    _isNewVersionInfoKnown = isKnown;
+  }
+
+  /// Finds out the newer version available in [tags], the releases summary,
+  /// and keeps it for [getNewVersionInfo] and the About dialog. Returns null
+  /// when there is none. Any check that gets an answer replaces what an
+  /// earlier one found, so the information about a newer version is cleared
+  /// when there is no newer version anymore, or when the summary has no stable
+  /// version to compare with. A failed check keeps it.
+  @visibleForTesting
+  static Future<MPNewVersionInfo?> updateNewVersionInfoFromSummary(
+    List<dynamic> tags,
+  ) async {
+    final bool isDebugVersionOverrideActive =
+        mpDebugNewVersionInterfaceCurrentVersion.isNotEmpty;
+    final PackageInfo info = await PackageInfo.fromPlatform();
+    final String currentVersion = isDebugVersionOverrideActive
+        ? mpDebugNewVersionInterfaceCurrentVersion
+        : info.version;
+    final MPVersionCheckResult? versionCheckResult = summarizeNewerVersions(
+      tags: tags,
+      currentVersion: currentVersion,
+    );
+
+    _newVersionInfo = null;
+    _isNewVersionInfoKnown = true;
+
+    if ((versionCheckResult == null) ||
+        !versionCheckResult.hasStableVersion ||
+        (!mpDebugAlwaysShowVersions && !versionCheckResult.hasNewerVersion)) {
+      return null;
+    }
+
+    final String tagName = versionCheckResult.latestStableTagName!;
+    final MPInstalledVersionAgeInfo? installedVersionAgeInfo =
+        await _getInstalledVersionAgeInfoFromSummary(
+          summary: tags,
+          currentVersion: currentVersion,
+          latestStableTagName: tagName,
+        );
+
+    _newVersionInfo = MPNewVersionInfo(
+      currentVersion: currentVersion,
+      latestVersion: versionCheckResult.latestStableVersion!,
+      tagName: tagName,
+      releaseUrl: '$mpMapiahGithubReleasesURL$tagName',
+      newerVersionCount: versionCheckResult.newerVersionCount,
+      commitsBehind: installedVersionAgeInfo?.commitsBehind,
+      daysOld: installedVersionAgeInfo?.daysOld,
+    );
+
+    return _newVersionInfo;
+  }
+
   static Future<void> checkForUpdates() async {
     if (_isUpdateCheckRunning) {
       return;
@@ -351,7 +451,9 @@ class MPDialogAux {
         return;
       }
 
-      final List<dynamic>? tags = await _fetchReleasesSummaryFromWeb();
+      final List<dynamic>? tags = await _fetchReleasesSummaryFromWeb(
+        reportFailures: true,
+      );
 
       if (tags == null) {
         _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.noAnswer);
@@ -363,24 +465,10 @@ class MPDialogAux {
         return;
       }
 
-      final PackageInfo info = await PackageInfo.fromPlatform();
-      final String currentVersion = isDebugVersionOverrideActive
-          ? mpDebugNewVersionInterfaceCurrentVersion
-          : info.version;
+      final MPNewVersionInfo? newVersionInfo =
+          await updateNewVersionInfoFromSummary(tags);
 
-      final MPVersionCheckResult? versionCheckResult = summarizeNewerVersions(
-        tags: tags,
-        currentVersion: currentVersion,
-      );
-
-      if ((versionCheckResult == null) ||
-          !versionCheckResult.hasStableVersion) {
-        return;
-      }
-
-      final int newerVersionCount = versionCheckResult.newerVersionCount;
-
-      if (!mpDebugAlwaysShowVersions && !versionCheckResult.hasNewerVersion) {
+      if (newVersionInfo == null) {
         return;
       }
 
@@ -389,45 +477,19 @@ class MPDialogAux {
           !await claimNewVersionReport(
             prefs: prefs,
             now: DateTime.now().toUtc(),
-            newerVersionCount: newerVersionCount,
+            newerVersionCount: newVersionInfo.newerVersionCount,
             ignorePause:
                 isDebugVersionOverrideActive || mpDebugAlwaysShowVersions,
           )) {
         return;
       }
 
-      final String latestVersion = versionCheckResult.latestStableVersion!;
-      final String tagName = versionCheckResult.latestStableTagName!;
-      final String releaseUrl = '$mpMapiahGithubReleasesURL$tagName';
-      final MPInstalledVersionAgeInfo? installedVersionAgeInfo =
-          await _getInstalledVersionAgeInfoFromSummary(
-            summary: tags,
-            currentVersion: currentVersion,
-            latestStableTagName: tagName,
-          );
-
       if (mpIsFlathub) {
-        _showFlathubUpdateDialog(
-          latestVersion: latestVersion,
-          currentVersion: currentVersion,
-          tagName: tagName,
-          releaseUrl: releaseUrl,
-          newerVersionCount: newerVersionCount,
-          commitsBehind: installedVersionAgeInfo?.commitsBehind,
-          daysOld: installedVersionAgeInfo?.daysOld,
-        );
+        _showFlathubUpdateDialog(newVersionInfo);
         return;
       }
 
-      _showUpdateDialog(
-        latestVersion: latestVersion,
-        currentVersion: currentVersion,
-        tagName: tagName,
-        releaseUrl: releaseUrl,
-        newerVersionCount: newerVersionCount,
-        commitsBehind: installedVersionAgeInfo?.commitsBehind,
-        daysOld: installedVersionAgeInfo?.daysOld,
-      );
+      _showUpdateDialog(newVersionInfo);
     } catch (e, st) {
       mpLocator.mpLog.e('Update check failed', error: e, stackTrace: st);
       _showUpdateCheckFailedDialog(type: MPUpdateCheckFailureType.noAnswer);
@@ -436,15 +498,52 @@ class MPDialogAux {
     }
   }
 
-  static void _showUpdateDialog({
-    required String latestVersion,
-    required String currentVersion,
-    required String tagName,
-    required String releaseUrl,
-    required int newerVersionCount,
-    int? commitsBehind,
-    int? daysOld,
-  }) {
+  /// The title of the new version available dialog, also the heading of the
+  /// new version information in the About dialog.
+  static String newVersionTitle(MPNewVersionInfo newVersionInfo) {
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+
+    return (newVersionInfo.newerVersionCount > 0)
+        ? appLocalizations.updateAvailableTitleWithCount(
+            newVersionInfo.newerVersionCount,
+          )
+        : appLocalizations.updateAvailableTitle;
+  }
+
+  /// The body of the new version available dialog, also shown in the About
+  /// dialog: the current and latest versions, the release page link and,
+  /// when known, how old the installed version is.
+  static Widget newVersionContent(
+    BuildContext context,
+    MPNewVersionInfo newVersionInfo,
+  ) {
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final String updateBody = appLocalizations.updateAvailableBody(
+      newVersionInfo.currentVersion,
+      newVersionInfo.latestVersion,
+      newVersionInfo.tagName,
+      newVersionInfo.releaseUrl,
+    );
+    final int? commitsBehind = newVersionInfo.commitsBehind;
+    final int? daysOld = newVersionInfo.daysOld;
+    final String versionAgeText = ((commitsBehind != null) && (daysOld != null))
+        ? appLocalizations.updateAvailableInstalledVersionAge(
+            commitsBehind,
+            daysOld,
+          )
+        : mpEmptyString;
+    final String updateBodyWithVersionAge = versionAgeText.isEmpty
+        ? updateBody
+        : '$updateBody\n\n$versionAgeText';
+
+    return _commonUpdateContent(
+      context,
+      updateBodyWithVersionAge,
+      newVersionInfo.releaseUrl,
+    );
+  }
+
+  static void _showUpdateDialog(MPNewVersionInfo newVersionInfo) {
     if (_isUpdateDialogOpen) {
       return;
     }
@@ -460,24 +559,7 @@ class MPDialogAux {
     }
 
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
-    final String dialogTitle = (newerVersionCount > 0)
-        ? appLocalizations.updateAvailableTitleWithCount(newerVersionCount)
-        : appLocalizations.updateAvailableTitle;
-    final String updateBody = appLocalizations.updateAvailableBody(
-      currentVersion,
-      latestVersion,
-      tagName,
-      releaseUrl,
-    );
-    final String versionAgeText = ((commitsBehind != null) && (daysOld != null))
-        ? appLocalizations.updateAvailableInstalledVersionAge(
-            commitsBehind,
-            daysOld,
-          )
-        : mpEmptyString;
-    final String updateBodyWithVersionAge = versionAgeText.isEmpty
-        ? updateBody
-        : '$updateBody\n\n$versionAgeText';
+    final String dialogTitle = newVersionTitle(newVersionInfo);
 
     showDialog<void>(
       context: ctx,
@@ -486,11 +568,7 @@ class MPDialogAux {
       builder: (ctx2) => AlertDialog(
         title: Text(dialogTitle),
         content: SingleChildScrollView(
-          child: _commonUpdateContent(
-            ctx2,
-            updateBodyWithVersionAge,
-            releaseUrl,
-          ),
+          child: newVersionContent(ctx2, newVersionInfo),
         ),
         actions: <Widget>[
           TextButton(
@@ -504,15 +582,7 @@ class MPDialogAux {
     });
   }
 
-  static void _showFlathubUpdateDialog({
-    required String latestVersion,
-    required String currentVersion,
-    required String tagName,
-    required String releaseUrl,
-    required int newerVersionCount,
-    int? commitsBehind,
-    int? daysOld,
-  }) {
+  static void _showFlathubUpdateDialog(MPNewVersionInfo newVersionInfo) {
     if (_isUpdateDialogOpen) {
       return;
     }
@@ -527,9 +597,7 @@ class MPDialogAux {
     }
 
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
-    final String dialogTitle = (newerVersionCount > 0)
-        ? appLocalizations.updateAvailableTitleWithCount(newerVersionCount)
-        : appLocalizations.updateAvailableTitle;
+    final String dialogTitle = newVersionTitle(newVersionInfo);
 
     Future<String> loadFlathubMarkdown(BuildContext ctx2) async {
       final String localIDSetting = mpLocator.mpSettingsController
@@ -577,22 +645,6 @@ class MPDialogAux {
       throw lastError ?? StateError('Unable to load Flathub help page.');
     }
 
-    final String updateBody = mpLocator.appLocalizations.updateAvailableBody(
-      currentVersion,
-      latestVersion,
-      tagName,
-      releaseUrl,
-    );
-    final String versionAgeText = ((commitsBehind != null) && (daysOld != null))
-        ? mpLocator.appLocalizations.updateAvailableInstalledVersionAge(
-            commitsBehind,
-            daysOld,
-          )
-        : mpEmptyString;
-    final String updateBodyWithVersionAge = versionAgeText.isEmpty
-        ? updateBody
-        : '$updateBody\n\n$versionAgeText';
-
     showDialog<void>(
       context: ctx,
       useRootNavigator: true,
@@ -622,11 +674,7 @@ class MPDialogAux {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  _commonUpdateContent(
-                    buildCtx,
-                    updateBodyWithVersionAge,
-                    releaseUrl,
-                  ),
+                  newVersionContent(buildCtx, newVersionInfo),
                   if (flathubMarkdown.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     MarkdownBlock(data: flathubMarkdown, selectable: false),
@@ -684,7 +732,9 @@ class MPDialogAux {
     );
   }
 
-  static Future<List<dynamic>?> _fetchReleasesSummaryFromWeb() async {
+  static Future<List<dynamic>?> _fetchReleasesSummaryFromWeb({
+    required bool reportFailures,
+  }) async {
     final Uri rawUrl = Uri.parse(mpMapiahReleasesSummaryRawURL);
     final Map<String, String> headers = <String, String>{
       mpHttpHeaderAcceptEncoding: mpHttpHeaderAcceptEncodingGzip,
@@ -696,6 +746,10 @@ class MPDialogAux {
           .timeout(const Duration(seconds: 10));
 
       if (response.statusCode != mpHttpStatusOk) {
+        if (!reportFailures) {
+          return null;
+        }
+
         _showUpdateCheckFailedDialog(
           type: MPUpdateCheckFailureType.httpStatus,
           httpStatusCode: response.statusCode,

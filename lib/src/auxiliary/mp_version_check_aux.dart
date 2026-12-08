@@ -41,6 +41,28 @@ class MPVersionCheckResult {
       (latestStableTagName != null) && (latestStableVersion != null);
 }
 
+/// What the new version available dialog, and the About dialog, tell about
+/// a newer Mapiah version.
+class MPNewVersionInfo {
+  final String currentVersion;
+  final String latestVersion;
+  final String tagName;
+  final String releaseUrl;
+  final int newerVersionCount;
+  final int? commitsBehind;
+  final int? daysOld;
+
+  const MPNewVersionInfo({
+    required this.currentVersion,
+    required this.latestVersion,
+    required this.tagName,
+    required this.releaseUrl,
+    required this.newerVersionCount,
+    this.commitsBehind,
+    this.daysOld,
+  });
+}
+
 /// Returns whether Mapiah should check for new versions now. A check is
 /// allowed when none, successful or failed, happened in the last
 /// [mpSecondsPauseBetweenUpdateChecks], or when [ignorePause] is set, and its

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/mp_window_title.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -233,12 +234,19 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
     final String version = packageInfo.version;
+    if (!context.mounted) {
+      return;
+    }
+
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
+    final Future<MPNewVersionInfo?> newVersionInfoFuture =
+        MPDialogAux.getNewVersionInfo();
 
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
+          key: const ValueKey('TH2FileTabsPageAboutDialog'),
           title: Text(appLocalizations.aboutMapiahDialogWindowTitle),
           content: SingleChildScrollView(
             child: ListBody(
@@ -249,9 +257,9 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                 // Optional release information (handle name-only, url-only, and both)
                 if (mpReleaseName.isNotEmpty && mpReleaseURL.isNotEmpty) ...[
                   // Show localized release name and a clickable URL in parentheses
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                  // Wraps instead of overflowing when the window is narrow.
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       Text(
                         appLocalizations.aboutMapiahDialogReleaseNoUrl(
@@ -285,6 +293,42 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                 MPURLTextWidget(
                   url: mpLicenseURL,
                   label: appLocalizations.aboutMapiahDialogLicense,
+                ),
+                // New version information, the same as in the new version
+                // available dialog, when there is a newer version.
+                FutureBuilder<MPNewVersionInfo?>(
+                  future: newVersionInfoFuture,
+                  initialData: MPDialogAux.knownNewVersionInfo,
+                  builder:
+                      (
+                        BuildContext context,
+                        AsyncSnapshot<MPNewVersionInfo?> snapshot,
+                      ) {
+                        final MPNewVersionInfo? newVersionInfo = snapshot.data;
+
+                        if (newVersionInfo == null) {
+                          return const SizedBox.shrink();
+                        }
+
+                        return Column(
+                          key: const ValueKey(
+                            'TH2FileTabsPageAboutDialogNewVersionInfo',
+                          ),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const Divider(height: mpAboutDialogSectionSpace),
+                            Text(
+                              MPDialogAux.newVersionTitle(newVersionInfo),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            SizedBox(height: mpButtonSpace),
+                            MPDialogAux.newVersionContent(
+                              context,
+                              newVersionInfo,
+                            ),
+                          ],
+                        );
+                      },
                 ),
               ],
             ),

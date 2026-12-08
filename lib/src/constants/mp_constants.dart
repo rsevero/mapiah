@@ -568,6 +568,7 @@ const double mpFinePixelAdjustment = 1.0;
 const double mpDragDropIndicatorHeight = 10.0;
 const double mpDragFeedbackOpacity = 0.8;
 const double mpButtonSpace = 8;
+const double mpAboutDialogSectionSpace = 24;
 const double mpDefaultButtonRadius = 8;
 const double mpButtonMargin = mpButtonSpace * 4;
 const double mpResponsiveAppBarExpandedActionsMinWidth = 600;

@@ -2,6 +2,12 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.4.0 - not yet released
+* New features:
+  * When a newer Mapiah version is available, the _About Mapiah_ dialog now also shows its information, the same as the new version available dialog: how many newer versions there are, the current and latest versions, the download link and how far behind the installed version is. It reuses the result of the session's update check; when there is none yet, opening the dialog checks quietly and adds the information if the check succeeds. A check that finds no newer version clears it. The release name line in the dialog now wraps on narrow windows instead of overflowing. Added `t3652`.
+* Infrastructure maintenance:
+  * The new version available dialogs and the _About Mapiah_ dialog build the new version information with the same code (`MPNewVersionInfo`, `MPDialogAux.newVersionContent`).
+
 ## 1.3.0 - 2026-12-07 - The [Safety net](https://en.wikipedia.org/wiki/Safety_net) release
 
 _A safety net: Mapiah no longer drops unsaved changes without asking first._
