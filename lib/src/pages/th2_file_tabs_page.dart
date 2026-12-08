@@ -22,6 +22,7 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/pages/mp_settings_page.dart';
 import 'package:mapiah/src/pages/th2_file_properties_page.dart';
+import 'package:mapiah/src/spike/mp_multi_window_spike.dart';
 import 'package:mapiah/src/widgets/help_button_widget.dart';
 import 'package:mapiah/src/widgets/mp_file_tab_widget.dart';
 import 'package:mapiah/src/widgets/mp_responsive_app_bar.dart';
@@ -470,6 +471,29 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
           ),
           actionsSeparator,
           IconButton(
+            icon: const Icon(Icons.open_in_new),
+            color: colorScheme.onSecondaryContainer,
+            tooltip: 'Spike: open the active .th2 tab in a new window',
+            onPressed: () {
+              final TH2FileEditController? controller = _getActiveController();
+
+              if (controller == null) {
+                return;
+              }
+
+              final List<String> order =
+                  mpLocator.mpGeneralController.openFileOrder;
+              final String filename =
+                  order[mpLocator.mpGeneralController.activeTabIndex];
+
+              spikeDetachTab(
+                context: context,
+                filename: filename,
+                controller: controller,
+              );
+            },
+          ),
+          IconButton(
             key: const ValueKey('TH2FileTabsPageSettingsButton'),
             icon: const Icon(Icons.settings_outlined),
             color: colorScheme.onSecondaryContainer,
@@ -597,7 +621,10 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                     index: activeTabIndex,
                     children: <Widget>[
                       for (String filename in openFileOrder)
-                        _buildTabContentWidget(filename),
+                        spikeTabBody(
+                          filename: filename,
+                          buildBody: () => _buildTabContentWidget(filename),
+                        ),
                     ],
                   ),
                 );

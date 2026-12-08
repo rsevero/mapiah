@@ -4,6 +4,12 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: implementation_imports
+import 'package:flutter/src/foundation/_features.dart';
+import 'package:flutter/src/widgets/_window.dart';
+import 'package:mapiah/src/spike/mp_multi_window_spike.dart';
+
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -146,10 +152,13 @@ void main(List<String> arguments) {
 
   runZonedGuarded(
     () async {
+      isWindowingEnabled = true;
       WidgetsFlutterBinding.ensureInitialized();
       // Wait for settings initialization (reads config file and SharedPreferences)
       await mpLocator.mpSettingsController.initialized;
-      await _initializeDesktopWindow();
+      if (Platform.environment['SPIKE_NO_WINDOW_MANAGER'] == null) {
+        await _initializeDesktopWindow();
+      }
 
       final bool isTherionDebugLog1Enabled =
           mpLocator.mpSettingsController.isTherionDebugLog1Enabled;
@@ -189,11 +198,24 @@ void main(List<String> arguments) {
             return true;
           };
 
-      runApp(
-        MapiahApp(
-          mainFilePath: fileToRead,
-          th2FilePaths: th2Files,
-          thConfigFilePath: thConfigFile,
+      final WindowController spikeMainWindow = WindowController(
+        size: const Size(1200, 800),
+        title: 'Mapiah (spike)',
+        delegate: SpikeMainWindowDelegate(),
+      );
+
+      runWidget(
+        WindowManager(
+          initialWindows: <WindowEntry>[
+            WindowEntry(
+              controller: spikeMainWindow,
+              builder: (BuildContext context) => MapiahApp(
+                mainFilePath: fileToRead,
+                th2FilePaths: th2Files,
+                thConfigFilePath: thConfigFile,
+              ),
+            ),
+          ],
         ),
       );
     },
@@ -221,39 +243,8 @@ class MapiahApp extends StatelessWidget {
       builder: (context) {
         mpLocator.mpSettingsController.getTrigger(MPSettingID.Main_LocaleID);
 
-        return MaterialApp(
+        return buildMapiahMaterialApp(
           navigatorKey: mpLocator.mpNavigatorKey,
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: Color.fromARGB(255, 0xe2, 0x5b, 0x30),
-              dynamicSchemeVariant: DynamicSchemeVariant.content,
-            ),
-            iconButtonTheme: IconButtonThemeData(
-              style: ButtonStyle(
-                padding: WidgetStateProperty.all<EdgeInsets>(
-                  EdgeInsets.symmetric(horizontal: 0),
-                ),
-              ),
-            ),
-          ),
-          // darkTheme: ThemeData(
-          //   useMaterial3: true,
-          //   colorScheme: MaterialTheme.darkScheme().toColorScheme(),
-          // ),
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-            AppLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-          locale: mpLocator.mpSettingsController.locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (BuildContext context, Widget? child) {
-            // markdown_widget still imports package:flutter/material.dart.
-            // ignore: deprecated_member_use
-            return MaterialUiCompatibilityBridge(child: child!);
-          },
           home: TH2FileTabsPage(
             mainFilePath: mainFilePath,
             th2FilePaths: th2FilePaths,
@@ -263,4 +254,52 @@ class MapiahApp extends StatelessWidget {
       },
     );
   }
+}
+
+/// SPIKE: the MaterialApp configuration, shared by every window.
+Widget buildMapiahMaterialApp({
+  GlobalKey<NavigatorState>? navigatorKey,
+  required Widget home,
+}) {
+  return Observer(
+    builder: (BuildContext context) {
+      mpLocator.mpSettingsController.getTrigger(MPSettingID.Main_LocaleID);
+
+      return MaterialApp(
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Color.fromARGB(255, 0xe2, 0x5b, 0x30),
+            dynamicSchemeVariant: DynamicSchemeVariant.content,
+          ),
+          iconButtonTheme: IconButtonThemeData(
+            style: ButtonStyle(
+              padding: WidgetStateProperty.all<EdgeInsets>(
+                EdgeInsets.symmetric(horizontal: 0),
+              ),
+            ),
+          ),
+        ),
+        // darkTheme: ThemeData(
+        //   useMaterial3: true,
+        //   colorScheme: MaterialTheme.darkScheme().toColorScheme(),
+        // ),
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        locale: mpLocator.mpSettingsController.locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (BuildContext context, Widget? child) {
+          // markdown_widget still imports package:flutter/material.dart.
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(child: child!);
+        },
+        home: home,
+      );
+    },
+  );
 }

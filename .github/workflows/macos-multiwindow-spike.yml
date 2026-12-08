@@ -1,0 +1,112 @@
+name: Multi-window spike (macOS)
+
+# THROWAWAY: phase 2 of docs/plans/2026-12-07-detachable-tabs.md, only on the
+# test_multi_window_stable_spike branch, never merged. Builds the SDK's
+# multiple_windows example (spike/multiple_windows) and the Mapiah spike for
+# macOS, starts each one for a screenshot, and uploads both apps as .tar.gz
+# (zip artifacts lose the executable bits inside an .app).
+
+on:
+  push:
+    branches:
+      - test_multi_window_stable_spike
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: Show Flutter and Xcode versions
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Build the SDK example
+        working-directory: spike/multiple_windows
+        run: |
+          flutter config --enable-macos-desktop
+          flutter pub get
+          flutter build macos --debug
+
+      - name: Build the Mapiah spike
+        run: |
+          flutter pub get
+          flutter build macos --debug
+
+      - name: Start each app for a screenshot
+        shell: bash
+        run: |
+          mkdir -p spike-logs
+
+          run_app() {
+            local name="$1" binary="$2"
+            shift 2
+            env "$@" "$binary" > "spike-logs/$name.log" 2>&1 &
+            local pid=$!
+            sleep 20
+            screencapture -x "spike-logs/$name.png" || echo "::warning::screencapture failed for $name"
+            if kill -0 "$pid" 2>/dev/null; then
+              echo "$name is still running after 20 seconds."
+              kill "$pid" || true
+            else
+              echo "::warning::$name exited before the screenshot."
+            fi
+            sleep 2
+            echo "== $name log =="
+            cat "spike-logs/$name.log" || true
+          }
+
+          EXAMPLE=spike/multiple_windows/build/macos/Build/Products/Debug/multiple_windows.app/Contents/MacOS/multiple_windows
+          MAPIAH=build/macos/Build/Products/Debug/Mapiah.app/Contents/MacOS/Mapiah
+
+          run_app example "$EXAMPLE"
+          run_app mapiah-no-window-manager "$MAPIAH" SPIKE_NO_WINDOW_MANAGER=1
+          run_app mapiah-window-manager "$MAPIAH"
+
+      - name: Collect crash reports
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p spike-logs
+          cp ~/Library/Logs/DiagnosticReports/*multiple_windows* spike-logs/ 2>/dev/null || true
+          cp ~/Library/Logs/DiagnosticReports/*apiah* spike-logs/ 2>/dev/null || true
+
+      - name: Pack the apps
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p spike-apps
+          tar -czf spike-apps/multiple_windows-macos.tar.gz \
+            -C spike/multiple_windows/build/macos/Build/Products/Debug multiple_windows.app || true
+          tar -czf spike-apps/mapiah-spike-macos.tar.gz \
+            -C build/macos/Build/Products/Debug Mapiah.app || true
+
+      - name: Upload apps
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: multiwindow-spike-macos-apps
+          path: spike-apps/
+          if-no-files-found: warn
+
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: multiwindow-spike-macos-logs
+          path: spike-logs/
+          if-no-files-found: warn
