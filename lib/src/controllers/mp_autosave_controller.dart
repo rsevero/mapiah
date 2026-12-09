@@ -316,6 +316,19 @@ class MPAutosaveController {
 
     await _queue;
 
+    /// Crashed sessions found but not finished keep their backups for the
+    /// next start. Their open lock files would stop their folders from
+    /// being deleted on Windows.
+    try {
+      await _store?.releaseRecoverable();
+    } on Object catch (error, stackTrace) {
+      MPLog.instance.e(
+        "Couldn't release the locks of the crashed auto save sessions",
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
     try {
       await _session?.deleteAll();
     } on Object catch (error, stackTrace) {

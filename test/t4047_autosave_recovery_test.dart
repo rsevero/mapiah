@@ -31,6 +31,44 @@ class _FakePointerActivity implements MPPointerActivity {
   void dispose() {}
 }
 
+/// The real lock probe, counting the locks it holds.
+class _CountingLockProbe implements MPAutosaveSessionProbe {
+  int held = 0;
+
+  @override
+  Future<MPAutosaveSessionLock?> tryLock(File lockFile) async {
+    final MPAutosaveSessionLock? lock = await const MPAutosaveFileLockProbe()
+        .tryLock(lockFile);
+
+    if (lock == null) {
+      return null;
+    }
+
+    held++;
+
+    return _CountedLock(lock, this);
+  }
+}
+
+class _CountedLock implements MPAutosaveSessionLock {
+  final MPAutosaveSessionLock _lock;
+  final _CountingLockProbe _probe;
+  bool _released = false;
+
+  _CountedLock(this._lock, this._probe);
+
+  @override
+  Future<void> release() async {
+    if (_released) {
+      return;
+    }
+
+    _released = true;
+    _probe.held--;
+    await _lock.release();
+  }
+}
+
 const String _recoveredTH2 =
     'encoding utf-8\n'
     'scrap s1\n'
@@ -526,6 +564,48 @@ void main() {
 
       expect(locator.mpGeneralController.th2FileEditControllers, isEmpty);
       expect(dead.existsSync(), isFalse);
+    });
+
+    test('ending the session releases the locks of the crashed sessions '
+        'found, so their folders can be deleted on Windows too', () async {
+      final _CountingLockProbe probe = _CountingLockProbe();
+      final Directory root = Directory(p.join(workDirectory.path, 'Locks'))
+        ..createSync();
+      final MPAutosaveController counted = MPAutosaveController(
+        settingsController: locator.mpSettingsController,
+        generalController: locator.mpGeneralController,
+        projectController: locator.thProjectController,
+        autosaveDirectory: () async => root,
+        pointerActivity: _FakePointerActivity(),
+        probe: probe,
+      );
+
+      await counted.start();
+      addTearDown(counted.endSession);
+
+      final Directory dead = Directory(p.join(root.path, '1-1'))..createSync();
+
+      File(p.join(dead.path, 'session.lock')).createSync();
+      File(p.join(dead.path, '1.backup')).writeAsStringSync(_recoveredTH2);
+      File(p.join(dead.path, '1.json')).writeAsStringSync(
+        jsonEncode(
+          entry(
+            1,
+            MPAutosaveEntryKind.th2,
+            p.join(workDirectory.path, 'locked.th2'),
+          ).toJson(),
+        ),
+      );
+
+      expect(await counted.findRecoverable(), hasLength(1));
+
+      /// Its own session's lock and the crashed one's.
+      expect(probe.held, 2);
+
+      await counted.endSession();
+
+      expect(probe.held, 0);
+      expect(File(p.join(dead.path, '1.backup')).existsSync(), isTrue);
     });
 
     test('release, when nothing was decided, keeps every backup', () async {

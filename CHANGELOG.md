@@ -3,6 +3,8 @@
 # Changelog
 
 ## 1.4.1 - not yet released
+* Fixes:
+  * Ending a session of auto save backups (a normal quit) now releases the locks it holds on crashed sessions whose backups it found but didn't recover or discard, so they stay for the next start without keeping their files open. On Windows, an open lock file stops its folder from being deleted: 3 tests of `t4047` failed there because they couldn't delete their temporary folder. Added a test to `t4047`.
 * Infrastructure maintenance:
   * `scripts/update_flutter_and_mapiah_version.dart` now also updates the Flutter version of the _Mapiah <platform> build_ workflows, `build-linux.yml`, `build-macos.yml` and `build-windows.yml`, which it had missed since they were added. A new test in `t3770` fails when an active workflow that pins the Flutter version is missing from the script's list.
 
