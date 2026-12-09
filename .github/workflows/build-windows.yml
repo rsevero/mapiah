@@ -1,9 +1,11 @@
 name: Mapiah Windows build
 
 # Builds Mapiah for Windows from any commit and keeps the app as a workflow
-# artifact, without running the tests or publishing anything. Start it by hand
-# (Actions > Mapiah Windows build > Run workflow) and, when it finishes,
-# download the "mapiah-windows-x64-<commit>" artifact from the run page.
+# artifact, without publishing anything. The tests run first only when the "Run
+# the tests before building" option is ticked: failing tests then stop the
+# build. Start it by hand (Actions > Mapiah Windows build > Run workflow) and,
+# when it finishes, download the "mapiah-windows-x64-<commit>" artifact from
+# the run page.
 #
 # The commit input takes a commit SHA (full or abbreviated), a branch name or
 # a tag, on any branch. Left empty, the latest commit on main is built.
@@ -19,9 +21,16 @@ on:
         description: 'Commit SHA, branch or tag to build (empty: the latest commit on main)'
         required: false
         default: ''
+      run_tests:
+        description: 'Run the tests before building; failing tests stop the build'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
+  # For the test report check run, when the tests run.
+  checks: write
 
 jobs:
   build:
@@ -83,6 +92,35 @@ jobs:
           flutter --version
           flutter config --enable-windows-desktop
           flutter pub get
+
+      - name: Run tests
+        id: tests
+        if: inputs.run_tests
+        # The JSON file is for the report and the artifact below; the
+        # console output stays in the log.
+        run: flutter test --file-reporter=json:test-results/flutter.json
+
+      # A check run listing each test, with the failures annotated on the run
+      # page.
+      - name: Test report
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: Flutter tests (Windows build)
+          path: test-results/flutter.json
+          reporter: flutter-json
+
+      # Kept only when tests fail: the JSON results and the images of failed
+      # goldens, which Flutter writes to test/failures/.
+      - name: Upload test failure details
+        if: ${{ failure() && steps.tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-build-test-failures
+          path: |
+            test-results/
+            test/failures/
+          if-no-files-found: warn
 
       - name: Build Windows release
         run: flutter build windows --release
