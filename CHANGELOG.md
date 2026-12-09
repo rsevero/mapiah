@@ -2,6 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.4.1 - not yet released
+* Infrastructure maintenance:
+  * `scripts/update_flutter_and_mapiah_version.dart` now also updates the Flutter version of the _Mapiah <platform> build_ workflows, `build-linux.yml`, `build-macos.yml` and `build-windows.yml`, which it had missed since they were added. A new test in `t3770` fails when an active workflow that pins the Flutter version is missing from the script's list.
+
 ## 1.4.0 - 2026-12-09 - The [macOS](https://en.wikipedia.org/wiki/MacOS) release
 
 _The macOS release: the first Mapiah release tested successfully on macOS._

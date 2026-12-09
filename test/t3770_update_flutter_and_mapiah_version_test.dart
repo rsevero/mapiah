@@ -25,6 +25,34 @@ flutter: "3.44.6"
 ''');
   });
 
+  test('updates every active workflow that pins the Flutter version', () {
+    final RegExp flutterPinRegex = RegExp(
+      r'^\s*flutter(?:-version)?:\s*["\x27]?[0-9]',
+      multiLine: true,
+    );
+    final List<String> pinningWorkflows =
+        Directory('.github/workflows')
+            .listSync()
+            .whereType<File>()
+            .where(
+              (File file) =>
+                  file.path.endsWith('.yml') || file.path.endsWith('.yaml'),
+            )
+            .where(
+              (File file) => flutterPinRegex.hasMatch(file.readAsStringSync()),
+            )
+            .map(
+              (File file) => '.github/workflows/${file.uri.pathSegments.last}',
+            )
+            .toList()
+          ..sort();
+
+    expect(pinningWorkflows, isNotEmpty);
+    for (final String workflow in pinningWorkflows) {
+      expect(targetFiles, contains(workflow), reason: workflow);
+    }
+  });
+
   test('updates the Flutter Git tag in the Flatpak manifest', () {
     const String content = '''
       - type: git

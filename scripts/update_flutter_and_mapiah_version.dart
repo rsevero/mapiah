@@ -23,6 +23,9 @@ import 'dart:io';
 /// below.
 
 final List<String> targetFiles = [
+  '.github/workflows/build-linux.yml',
+  '.github/workflows/build-macos.yml',
+  '.github/workflows/build-windows.yml',
   '.github/workflows/linux.yml',
   '.github/workflows/macos-tests.yml',
   '.github/workflows/macos.yml',
