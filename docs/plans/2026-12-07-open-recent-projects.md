@@ -39,7 +39,7 @@ All confirmed on 2026-12-07.
 6. **Opening an entry** asks the unsaved-changes guard first (`confirmDiscardProject`), as _Open project_ does, then calls `openProject(path, forceConfigShape: true)` and sets `lastAccessedDirectory` to the project's folder. Cancelling the guard leaves everything as it was.
 7. **Missing files:** an entry whose file doesn't exist when the list is shown is disabled, with "Not found" instead of its folder. It stays in the list, since it may be on a drive that isn't connected; _Clear list_ removes everything. If the file disappears between showing the list and clicking, the open fails as any open of a missing file does, and the project isn't moved to the top (decision 2).
 8. **No new keyboard shortcut.** Ctrl/Cmd+O keeps opening the file picker.
-9. **Out of scope:** reopening the last project at startup, pinning entries, removing a single entry, and a recent list for standalone `.th2` files.
+9. **Out of scope:** reopening the last project at startup, pinning entries, removing a single entry, and a recent list for standalone `.th2` files. (Since 2026-12-09 the list, renamed _Recent projects/files_, also holds `.th` and `.th2` files opened on their own, and opens each by its kind: see `2026-12-09-open-loose-th-th2-files.md`.)
 
 ## 4. Steps
 

@@ -7,8 +7,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Create file                                            | Ctrl+N or Ctrl+Shift+N |
 | Help                                                   | F1                     |
 | Keyboard shortcuts                                     | Ctrl+K                 |
-| Open project                                           | Ctrl+O or Ctrl+Shift+O |
 | Open project and run Therion when no project is loaded | Ctrl+T                 |
+| Open project/file                                      | Ctrl+O or Ctrl+Shift+O |
 | Run/rerun Therion for the current project              | T                      |
 
 ### Text editor

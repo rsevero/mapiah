@@ -12,7 +12,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Main section](#main-section)
   - [Auto save backup interval (minutes)](#auto-save-backup-interval-minutes)
   - [Language](#language)
-  - [Recent projects](#recent-projects)
+  - [Recent projects/files](#recent-projectsfiles)
 - [Text editor section](#text-editor-section)
   - [Font](#font)
   - [Font size](#font-size)
@@ -55,13 +55,13 @@ Each setting has a reset button (↺) on its right side. Clicking it reverts tha
 ## Main section
 
 ### Auto save backup interval (minutes)
-How often Mapiah backs up the files with unsaved changes, from 0 to 60 minutes; the default is 2, and 0 turns backups off. The field is a spin box, like _Recent projects_: type the number, or step it by one with its up and down buttons, or, while the field has focus, with the up and down arrow keys or the mouse wheel. The buttons stop at the ends of the range. Each backup holds the unsaved work of one file, so that work isn't lost if Mapiah or the computer stops unexpectedly (a crash, a power cut). Backups go to a folder of Mapiah's own and never over your files: only Save writes your files. See **Crash recovery** in the Mapiah home help for where that folder is and how the backups are recovered. Mapiah backs up only files that changed since their last backup, and waits for a drag on the drawing to end first. A file's backup is deleted when the file is saved, when its changes are undone or dropped, and when its tab or project is closed; all of them are deleted when Mapiah quits normally or when this setting is set to 0.
+How often Mapiah backs up the files with unsaved changes, from 0 to 60 minutes; the default is 2, and 0 turns backups off. The field is a spin box, like _Recent projects/files_: type the number, or step it by one with its up and down buttons, or, while the field has focus, with the up and down arrow keys or the mouse wheel. The buttons stop at the ends of the range. Each backup holds the unsaved work of one file, so that work isn't lost if Mapiah or the computer stops unexpectedly (a crash, a power cut). Backups go to a folder of Mapiah's own and never over your files: only Save writes your files. See **Crash recovery** in the Mapiah home help for where that folder is and how the backups are recovered. Mapiah backs up only files that changed since their last backup, and waits for a drag on the drawing to end first. A file's backup is deleted when the file is saved, when its changes are undone or dropped, and when its tab or project is closed; all of them are deleted when Mapiah quits normally or when this setting is set to 0.
 
 ### Language
 Selects the language used throughout the app interface. The default option follows the system locale. Changing this setting takes effect after applying and reopening any currently open pages.
 
-### Recent projects
-How many projects the recent projects list keeps, from 1 to 20; the default is 5. The field is a spin box: type the number, or step it by one with its up and down buttons, or, while the field has focus, with the up and down arrow keys or the mouse wheel. Lowering it drops the oldest projects from the list when the settings are applied; raising it again doesn't bring them back. See **Recent projects** in the Mapiah home help.
+### Recent projects/files
+How many projects and files the recent projects/files list keeps, from 1 to 20; the default is 5. The field is a spin box: type the number, or step it by one with its up and down buttons, or, while the field has focus, with the up and down arrow keys or the mouse wheel. Lowering it drops the oldest entries from the list when the settings are applied; raising it again doesn't bring them back. See **Recent projects/files** in the Mapiah home help.
 
 ## Text editor section
 

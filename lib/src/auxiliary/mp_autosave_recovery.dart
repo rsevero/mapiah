@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_log.dart';
+import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -218,7 +219,10 @@ class MPAutosaveRecoverer {
     String? openedProjectRootPath;
 
     if ((root != null) && model.isProjectAvailable) {
-      await projectController.openProject(root, forceConfigShape: true);
+      await projectController.openProject(
+        root,
+        rootShape: MPOpenFileAux.shapeForPath(root),
+      );
 
       if (_isProjectOpen(root)) {
         openedProjectRootPath = root;

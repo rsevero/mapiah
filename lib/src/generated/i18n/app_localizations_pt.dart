@@ -167,6 +167,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapiahRunTherionHelpDialogTitle => 'Diálogo executar Therion';
 
   @override
+  String get mapiahRunTherionLooseFileTooltip =>
+      'O Therion precisa de um arquivo de configuração: o arquivo ativo não faz parte de um projeto com um';
+
+  @override
   String get mapiahStationHoverTooltipTitle => 'Nome(s) da(s) base(s)';
 
   @override
@@ -1160,7 +1164,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpSettingsSettingMainLocaleID => 'Idioma';
 
   @override
-  String get mpSettingsSettingMainRecentProjectsCount => 'Projetos recentes';
+  String get mpSettingsSettingMainRecentProjectsCount =>
+      'Projetos/arquivos recentes';
 
   @override
   String get mpSettingsSettingMainTherionExecutablePath =>
@@ -1468,6 +1473,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String mpTherionCannotExecuteCommand(Object commandLine) {
     return 'Falha ao executar o comando: $commandLine';
+  }
+
+  @override
+  String mpTherionRunNeedsConfigFile(Object fileName) {
+    return 'O Therion precisa de um arquivo de configuração para executar. $fileName foi aberto sem executar o Therion.';
   }
 
   @override
@@ -1800,19 +1810,20 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get projectTreeOpenProjectButton => 'Abrir projeto';
+  String get projectTreeOpenProjectButton => 'Abrir projeto/arquivo';
 
   @override
   String get projectTreeRecentProjectNotFound => 'Não encontrado';
 
   @override
-  String get projectTreeRecentProjectsCaption => 'Projetos recentes';
+  String get projectTreeRecentProjectsCaption => 'Projetos/arquivos recentes';
 
   @override
   String get projectTreeRecentProjectsClear => 'Limpar lista';
 
   @override
-  String get projectTreeRecentProjectsTooltip => 'Abrir projeto recente';
+  String get projectTreeRecentProjectsTooltip =>
+      'Abrir projeto/arquivo recente';
 
   @override
   String get projectTreeRunTherionButton => 'Executar Therion';
@@ -1822,7 +1833,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeSelectProjectDialogTitle =>
-      'Selecionar projeto Therion';
+      'Selecionar projeto ou arquivo Therion';
 
   @override
   String get projectTreeTitle => 'Projeto';

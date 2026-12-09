@@ -17,6 +17,7 @@ import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_fake_platform_file.dart';
 import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -309,41 +310,41 @@ void main() {
       return tester.element(find.byType(Scaffold));
     }
 
-    testWidgets('opening a project: Cancel never opens the file picker', (
+    /// Open loose files plan (§4.2): the guard is asked after the pick,
+    /// and only when the picked file opens as a project.
+    testWidgets('opening a project: Cancel after the pick keeps the project', (
       WidgetTester tester,
     ) async {
       final _Project project = (await tester.runAsync(openEditedProject))!;
+      final String other = writeProject().config;
       final BuildContext context = await pumpAndGetContext(tester);
       int pickerCalls = 0;
 
       answers.add(MPUnsavedChangesDecision.cancel);
 
-      await MPDialogAux.pickProjectFile(
-        context,
-        pickFile: () async {
-          pickerCalls++;
+      await tester.runAsync(
+        () => MPDialogAux.pickProjectFile(
+          context,
+          pickFile: () async {
+            pickerCalls++;
 
-          return null;
-        },
+            return MPFakePlatformFile(other);
+          },
+        ),
       );
 
+      expect(pickerCalls, 1);
       expect(questions, hasLength(1));
-      expect(pickerCalls, 0);
       expect(locator.thProjectController.rootConfigPath, project.config);
     });
 
-    testWidgets('opening a project after the answers opens the picker', (
+    testWidgets('opening a project: picking nothing asks nothing', (
       WidgetTester tester,
     ) async {
       await tester.runAsync(openEditedProject);
 
       final BuildContext context = await pumpAndGetContext(tester);
       int pickerCalls = 0;
-
-      answers.addAll(<MPUnsavedChangesDecision>[
-        MPUnsavedChangesDecision.discard,
-        MPUnsavedChangesDecision.discard,
-      ]);
 
       await MPDialogAux.pickProjectFile(
         context,
@@ -354,33 +355,60 @@ void main() {
         },
       );
 
-      expect(questions, hasLength(2));
       expect(pickerCalls, 1);
+      expect(questions, isEmpty);
     });
 
-    testWidgets('open and run: Cancel never opens the file picker', (
+    testWidgets('opening a .th2 asks nothing and keeps the project', (
+      WidgetTester tester,
+    ) async {
+      final _Project project = (await tester.runAsync(openEditedProject))!;
+      final String loose = p.join(
+        TH2TextModeTestAux.tempDirectory().path,
+        'loose.th2',
+      );
+
+      File(loose).writeAsStringSync(_th2);
+
+      final BuildContext context = await pumpAndGetContext(tester);
+
+      await tester.runAsync(
+        () => MPDialogAux.pickProjectFile(
+          context,
+          pickFile: () async => MPFakePlatformFile(loose),
+        ),
+      );
+
+      expect(questions, isEmpty);
+      expect(locator.thProjectController.rootConfigPath, project.config);
+      expect(
+        general.openFileOrder,
+        contains(THProjectPathResolver.canonicalize(p.absolute(loose))),
+      );
+    });
+
+    testWidgets('open and run: Cancel after the pick never launches', (
       WidgetTester tester,
     ) async {
       await tester.runAsync(openEditedProject);
 
+      final String other = writeProject().config;
       final BuildContext context = await pumpAndGetContext(tester);
-      int pickerCalls = 0;
+      bool launched = false;
 
       locator.mpSettingsController.setTherionAvailableForTesting(true);
       answers.add(MPUnsavedChangesDecision.cancel);
 
       await MPDialogAux.pickProjectFileAndRunTherion(
         context,
-        pickFile: () async {
-          pickerCalls++;
-
-          return null;
+        pickFile: () async => MPFakePlatformFile(other),
+        launch: (BuildContext launchContext, String path) async {
+          launched = true;
         },
-        launch: (BuildContext launchContext, String path) async {},
       );
 
       expect(questions, hasLength(1));
-      expect(pickerCalls, 0);
+      expect(launched, isFalse);
     });
 
     testWidgets('closing the project asks; Cancel keeps it open', (

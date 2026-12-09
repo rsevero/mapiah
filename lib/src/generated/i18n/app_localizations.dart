@@ -341,6 +341,12 @@ abstract class AppLocalizations {
   /// **'Run Therion dialog'**
   String get mapiahRunTherionHelpDialogTitle;
 
+  /// Tooltip of the disabled Run Therion button while the active tab is a .th2 outside the project or a file of a project opened from a .th, which has no configuration file. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion needs a configuration file: the active file isn\'t part of a project with one'**
+  String get mapiahRunTherionLooseFileTooltip;
+
   /// Title shown in the canvas hover tooltip listing station point names. Used on: MPStationHoverTooltipWidget.build
   ///
   /// In en, this message translates to:
@@ -2167,10 +2173,10 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get mpSettingsSettingMainLocaleID;
 
-  /// Label for the setting of how many projects the recent projects list keeps. Used on: lib/src/pages/mp_settings_page.dart
+  /// Label for the setting of how many projects and files the recent projects/files list keeps. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
-  /// **'Recent projects'**
+  /// **'Recent projects/files'**
   String get mpSettingsSettingMainRecentProjectsCount;
 
   /// Label for Therion executable path setting. Used on: lib/src/pages/mp_settings_page.dart
@@ -2672,6 +2678,12 @@ abstract class AppLocalizations {
   /// **'Error executing command: {commandLine}'**
   String mpTherionCannotExecuteCommand(Object commandLine);
 
+  /// Message shown when a .th or .th2 file was opened through Open project and run Therion or the command line: Therion needs a configuration file, so it did not run. Used on: MPDialogAux.runTherionAndOpenProjectInBackground
+  ///
+  /// In en, this message translates to:
+  /// **'Therion needs a configuration file to run. {fileName} was opened without running Therion.'**
+  String mpTherionRunNeedsConfigFile(Object fileName);
+
   /// The label for the title type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
   /// In en, this message translates to:
@@ -3062,10 +3074,10 @@ abstract class AppLocalizations {
   /// **'At most {max} characters.'**
   String projectTreeNewProjectNameTooLong(Object max);
 
-  /// Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
+  /// Label for the button that opens a project or a .th/.th2 file from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:
-  /// **'Open project'**
+  /// **'Open project/file'**
   String get projectTreeOpenProjectButton;
 
   /// Shown instead of the folder of a recent project whose file doesn't exist. Used on: THProjectTreeWidget
@@ -3074,10 +3086,10 @@ abstract class AppLocalizations {
   /// **'Not found'**
   String get projectTreeRecentProjectNotFound;
 
-  /// Caption of the recent projects list in the empty project tree. Used on: THProjectTreeWidget._buildEmptyState
+  /// Caption of the recent projects/files list in the empty project tree. Used on: THProjectTreeRecentProjectsList
   ///
   /// In en, this message translates to:
-  /// **'Recent projects'**
+  /// **'Recent projects/files'**
   String get projectTreeRecentProjectsCaption;
 
   /// Menu item that empties the recent projects list. Used on: THProjectTreeWidget._buildHeader
@@ -3086,10 +3098,10 @@ abstract class AppLocalizations {
   /// **'Clear list'**
   String get projectTreeRecentProjectsClear;
 
-  /// Tooltip of the project tree header button that opens the recent projects menu. Used on: THProjectTreeWidget._buildHeader
+  /// Tooltip of the project tree header button that opens the recent projects/files menu. Used on: THProjectTreeRecentProjectsButton
   ///
   /// In en, this message translates to:
-  /// **'Open recent project'**
+  /// **'Open recent project/file'**
   String get projectTreeRecentProjectsTooltip;
 
   /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
@@ -3104,10 +3116,10 @@ abstract class AppLocalizations {
   /// **'Filter tree'**
   String get projectTreeSearchHint;
 
-  /// Dialog title for selecting a thconfig or .th project file. Used on: MPDialogAux.pickProjectFile
+  /// Dialog title for selecting a thconfig, .th or .th2 file to open. Used on: MPDialogAux.pickProjectFile, MPDialogAux.pickProjectFileAndRunTherion
   ///
   /// In en, this message translates to:
-  /// **'Select Therion project'**
+  /// **'Select Therion project or file'**
   String get projectTreeSelectProjectDialogTitle;
 
   /// Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader

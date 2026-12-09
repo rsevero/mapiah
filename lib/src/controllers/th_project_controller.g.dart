@@ -199,13 +199,9 @@ mixin _$THProjectController on THProjectControllerBase, Store {
   );
 
   @override
-  Future<void> openProject(
-    String configFilePath, {
-    bool forceConfigShape = false,
-  }) {
+  Future<void> openProject(String configFilePath, {THProjectShape? rootShape}) {
     return _$openProjectAsyncAction.run(
-      () =>
-          super.openProject(configFilePath, forceConfigShape: forceConfigShape),
+      () => super.openProject(configFilePath, rootShape: rootShape),
     );
   }
 

@@ -8,9 +8,15 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 
 ## Fluxo do projeto
 
-**Abrir projeto** é o ponto de entrada normal para um projeto Therion. Selecione qualquer arquivo de configuração raiz, inclusive um arquivo sem a extensão `.thconfig`. O Mapiah carrega esse arquivo e segue recursivamente suas referências `source`, `input` e relacionadas na árvore do projeto. Abrir outro projeto substitui a árvore carregada; o ciclo de vida habitual das abas de arquivo é preservado.
+**Abrir projeto/arquivo** é o ponto de entrada normal para um projeto Therion. Selecione qualquer arquivo de configuração raiz, inclusive um arquivo sem a extensão `.thconfig`. O Mapiah carrega esse arquivo e segue recursivamente suas referências `source`, `input` e relacionadas na árvore do projeto. Abrir outro projeto substitui a árvore carregada; o ciclo de vida habitual das abas de arquivo é preservado.
 
-**Projetos recentes**: o Mapiah lembra os projetos que você abre, seja como for que os abra, cada um uma vez, do aberto mais recentemente ao mais antigo, tantos quantos a configuração _Projetos recentes_ indicar (5 por padrão). Um projeto cujo arquivo raiz não existe, ou que não pôde ser carregado, não é lembrado. Quando nenhum projeto está aberto, a árvore do projeto os lista abaixo dos seus botões; clique em um para abri-lo. Com um projeto aberto, o botão _Abrir projeto recente_ (ícone de relógio) na linha de cima da árvore do projeto também os lista; o projeto aberto fica marcado e não pode ser escolhido. Abrir um projeto recente pergunta primeiro sobre os arquivos não salvos do projeto aberto, como faz **Abrir projeto**. Um projeto cujo arquivo não é mais encontrado, por exemplo num disco que não está conectado, continua na lista, mas aparece desabilitado, com "Não encontrado" abaixo do nome. _Limpar lista_, no fim do menu do botão, esvazia a lista.
+**Abrir projeto/arquivo** também abre arquivos Therion avulsos, pela extensão:
+* um arquivo `.th` abre como um projeto sem arquivo de configuração: a árvore do projeto mostra seus surveys, centrelines e os arquivos que ele inclui com `input`, e abri-lo substitui o projeto carregado, como para uma configuração;
+* um arquivo `.th2` abre numa aba para desenho, listado em _Arquivos abertos fora do projeto_, e o projeto carregado continua aberto. Um `.th2` do projeto carregado abre a sua aba, como quando você clica nele na árvore do projeto.
+
+Qualquer outro arquivo é lido como arquivo de configuração, seja qual for o nome ou a extensão. O Therion precisa de um arquivo de configuração para executar, por isso **Executar Therion** fica desabilitado enquanto a aba ativa for um `.th2` fora do projeto carregado, ou qualquer arquivo de um projeto aberto a partir de um `.th`.
+
+**Projetos/arquivos recentes**: o Mapiah lembra os projetos que você abre, seja como for que os abra, e os arquivos `.th` e `.th2` que você abre avulsos (com **Abrir projeto/arquivo**, por esta lista ou pela linha de comando), cada um uma vez, do aberto mais recentemente ao mais antigo, tantos quantos a configuração _Projetos/arquivos recentes_ indicar (5 por padrão). Um `.th2` aberto clicando nele na árvore do projeto não é lembrado: o seu projeto é. Um projeto cujo arquivo raiz não existe, ou que não pôde ser carregado, não é lembrado, nem um `.th2` que não existe. O ícone de cada item diz o que ele é: um relógio para um projeto, uma folha de texto para um `.th` e uma caneta para um `.th2`. Quando nenhum projeto está aberto, a árvore do projeto os lista abaixo dos seus botões; clique em um para abri-lo. Com um projeto aberto, o botão _Abrir projeto/arquivo recente_ (ícone de relógio) na linha de cima da árvore do projeto também os lista; o projeto aberto fica marcado e não pode ser escolhido, enquanto um `.th2` aberto pode, para mostrar a sua aba. Abrir um projeto ou `.th` recente pergunta primeiro sobre os arquivos não salvos do projeto aberto, como faz **Abrir projeto/arquivo**; abrir um `.th2` não pergunta, já que o projeto aberto continua aberto. Um projeto cujo arquivo não é mais encontrado, por exemplo num disco que não está conectado, continua na lista, mas aparece desabilitado, com "Não encontrado" abaixo do nome. _Limpar lista_, no fim do menu do botão, esvazia a lista.
 
 **Novo projeto**, na árvore do projeto quando nenhum projeto está aberto, cria um pequeno projeto Therion e o abre. Digite o nome do projeto e escolha o _Local_, a pasta onde fica a pasta do projeto (_Procurar..._ a escolhe). O nome dá nome a uma nova pasta nesse local, ou a uma pasta vazia que já existe, e aos arquivos dentro dela, por isso precisa ser um id válido do Therion: apenas letras sem acento, dígitos, `_` e `-`, sem começar com `-`, com no máximo 64 caracteres. A caixa de diálogo lista os arquivos antes de criá-los:
 
@@ -30,7 +36,7 @@ Clique em um arquivo `.th2` para abrir sua aba de desenho. Clique em um arquivo 
 
 Expandir a linha de um arquivo `.th2` carrega sua lista de croquis e elementos sem abrir uma aba; só os arquivos expandidos são carregados. Abrir um arquivo `.th2`, clicando na sua linha, mudando para a sua aba ou abrindo-o pelo menu Arquivo, também expande a sua linha, mostrando seus croquis; croquis expandidos antes continuam expandidos. A lista mostra a ordem de desenho do arquivo. Veja as seções **Ordem de desenho e árvore de elementos** e **Arquivos com problemas** da ajuda de edição de arquivos TH2 para mais detalhes.
 
-Use **Executar Therion** para executar a configuração raiz do projeto carregado. No estado vazio, a ação Executar Therion da árvore abre um projeto e o executa. Com um projeto carregado, a ação executa novamente esse projeto. Os diagnósticos do compilador substituem os diagnósticos da execução anterior depois da próxima execução; editar o arquivo, por si só, não os remove.
+Use **Executar Therion** para executar a configuração raiz do projeto carregado. No estado vazio, a ação Executar Therion da árvore abre um projeto e o executa; se você escolher um arquivo `.th` ou `.th2`, ele abre como **Abrir projeto/arquivo** o abre, sem executar o Therion, e uma mensagem diz por quê. Com um projeto carregado, a ação executa novamente esse projeto, a não ser que o projeto não tenha arquivo de configuração ou que a aba ativa seja um `.th2` fora dele. Os diagnósticos do compilador substituem os diagnósticos da execução anterior depois da próxima execução; editar o arquivo, por si só, não os remove.
 
 ## Arquivos `.th2` independentes
 
@@ -43,8 +49,8 @@ mapiah --th2 arquivo.th2
 
 ## Barra superior
 
-* **Abrir projeto**: abre a configuração de um projeto no espaço de trabalho. `Ctrl/Cmd+O` e `Ctrl/Cmd+Shift+O` usam essa ação.
-* **Executar Therion**: executa o projeto carregado ou, quando nenhum projeto está carregado, abre um projeto e o executa.
+* **Abrir projeto/arquivo**: abre a configuração de um projeto, ou um arquivo `.th` ou `.th2`, no espaço de trabalho. `Ctrl/Cmd+O` e `Ctrl/Cmd+Shift+O` usam essa ação.
+* **Executar Therion**: executa o projeto carregado ou, quando nenhum projeto está carregado, abre um projeto e o executa. Fica desabilitado enquanto a aba ativa for um `.th2` fora do projeto carregado, ou um arquivo de um projeto sem arquivo de configuração.
 * **Página de configurações**: abre as configurações do aplicativo.
 * **Página de atalhos de teclado**: mostra os atalhos disponíveis.
 * **Ajuda**: mostra esta caixa de diálogo.

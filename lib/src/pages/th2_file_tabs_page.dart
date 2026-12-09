@@ -9,6 +9,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_recovery_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/mp_window_title.dart';
@@ -170,7 +171,24 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
       }
 
       for (final String filePath in widget.th2FilePaths) {
-        await _openTH2FileFromPath(filePath);
+        /// A `.th` given with `--th2` opens as a project without a
+        /// configuration file, not as a broken canvas tab.
+        if (MPOpenFileAux.kindOf(filePath) == MPOpenFileKind.th2) {
+          await _openTH2FileFromPath(filePath);
+
+          continue;
+        }
+
+        if (recoveredProjectRootPath != null) {
+          await _skipCommandLineProject(filePath, recoveredProjectRootPath);
+
+          continue;
+        }
+
+        await mpLocator.thProjectController.openProject(
+          filePath,
+          rootShape: MPOpenFileAux.shapeForPath(filePath),
+        );
       }
     }
 
@@ -188,7 +206,10 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
         return;
       }
 
-      if (recoveredProjectRootPath != null) {
+      /// A `.th2` opens as a tab, which can't lose recovered work.
+      if ((recoveredProjectRootPath != null) &&
+          (MPOpenFileAux.kindOf(widget.thConfigFilePath!) !=
+              MPOpenFileKind.th2)) {
         await _skipCommandLineProject(
           widget.thConfigFilePath!,
           recoveredProjectRootPath,
@@ -207,7 +228,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
     // Handle positional argument (backward compatibility)
     if ((widget.mainFilePath != null) && widget.th2FilePaths.isEmpty) {
-      if (widget.mainFilePath!.toLowerCase().endsWith(".th2")) {
+      if (MPOpenFileAux.kindOf(widget.mainFilePath!) == MPOpenFileKind.th2) {
         if (isTherionDebugLog1Enabled) {
           mpLocator.mpLog.i(
             '$mpTherionStartupDebugPrefix startup launch mode=positional-th2 '
@@ -275,12 +296,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
   Future<void> _openTH2FileFromPath(String filePath) async {
     try {
-      // Create the controller for the file before adding the tab
-      mpLocator.mpGeneralController.getTH2FileEditController(
-        filename: filePath,
-      );
-
-      mpLocator.mpGeneralController.addFileTab(filePath);
+      mpLocator.mpGeneralController.openStandaloneTH2File(filePath);
     } catch (e) {
       mpLocator.mpLog.e('Error opening file: $e');
     }
@@ -505,9 +521,9 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
             builder: (_) {
               final bool therionAvailable =
                   mpSettingsController.isTherionAvailable;
-              final bool hasOpenProject =
-                  mpLocator.thProjectController.rootConfigPath.isNotEmpty;
-              final VoidCallback? onPressed = hasOpenProject
+              final bool isLooseFile =
+                  mpLocator.mpGeneralController.isActiveTabLooseFile;
+              final VoidCallback? onPressed = _canRunTherionForOpenProject
                   ? _rerunTherionForOpenProject
                   : null;
 
@@ -518,9 +534,11 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                     ? colorScheme.onSecondaryContainer
                     : mpTherionRunStatusBackgroundErrorColor,
                 onPressed: onPressed,
-                tooltip: therionAvailable
-                    ? appLocalizations.mapiahRunTherionButtonTooltip
-                    : appLocalizations.mpNoTherionFound,
+                tooltip: !therionAvailable
+                    ? appLocalizations.mpNoTherionFound
+                    : (isLooseFile
+                          ? appLocalizations.mapiahRunTherionLooseFileTooltip
+                          : appLocalizations.mapiahRunTherionButtonTooltip),
               );
             },
           ),
@@ -774,7 +792,11 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                   textController,
                 ),
                 const PopupMenuDivider(),
-                ..._buildTherionMenuEntries(appLocalizations, hasOpenProject),
+                ..._buildTherionMenuEntries(
+                  appLocalizations,
+                  hasOpenProject: hasOpenProject,
+                  canRunTherion: _canRunTherionForOpenProject,
+                ),
                 const PopupMenuDivider(),
                 ..._buildSupportMenuEntries(appLocalizations),
               ],
@@ -815,14 +837,15 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
   /// Creates the Therion entries for the compact app bar menu.
   List<PopupMenuEntry<_TH2FileTabsAction>> _buildTherionMenuEntries(
-    AppLocalizations appLocalizations,
-    bool hasOpenProject,
-  ) {
+    AppLocalizations appLocalizations, {
+    required bool hasOpenProject,
+    required bool canRunTherion,
+  }) {
     return <PopupMenuEntry<_TH2FileTabsAction>>[
       _overflowMenuItem(
         action: _TH2FileTabsAction.runTherion,
         label: appLocalizations.mapiahRunTherionButtonTooltip,
-        enabled: hasOpenProject,
+        enabled: canRunTherion,
       ),
       _overflowMenuItem(
         action: _TH2FileTabsAction.closeProject,
@@ -1258,7 +1281,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
               !HardwareKeyboard.instance.isMetaPressed &&
               !HardwareKeyboard.instance.isShiftPressed &&
               !HardwareKeyboard.instance.isAltPressed &&
-              !_isTextInputFocused()) {
+              !_isTextInputFocused() &&
+              _canRunTherionForOpenProject) {
             _rerunTherionForOpenProject();
 
             return KeyEventResult.handled;
@@ -1300,6 +1324,13 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   }
 
   /// Reruns Therion for the loaded project through the configured callback.
+  /// Whether _Run Therion_ can run the open project: one is open, it has a
+  /// configuration file, and the active tab isn't a loose file. See
+  /// `docs/plans/2026-12-09-open-loose-th-th2-files.md`, decision 7.
+  bool get _canRunTherionForOpenProject =>
+      mpLocator.thProjectController.hasConfigRoot &&
+      !mpLocator.mpGeneralController.isActiveTabLooseFile;
+
   Future<void> _rerunTherionForOpenProject() {
     final MPRerunTherionForOpenProject rerunTherionForOpenProject =
         widget.rerunTherionForOpenProject ??

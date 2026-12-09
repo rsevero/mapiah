@@ -6,13 +6,15 @@ import 'dart:io';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_recent_projects_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
-/// One entry of the recent projects list, as shown.
+/// One entry of the recent projects/files list, as shown: a `thconfig`
+/// project, a `.th` opened as a project or a `.th2` opened on its own.
 class _RecentProjectEntry {
   final int index;
   final String path;
@@ -27,6 +29,21 @@ class _RecentProjectEntry {
   });
 
   String get name => p.basename(path);
+
+  /// The icon of the entry's kind: the drawing and text file icons of the
+  /// project tree for a `.th2` and a `.th`, the history icon for a
+  /// `thconfig`. See `docs/plans/2026-12-09-open-loose-th-th2-files.md`,
+  /// decision 5.
+  IconData get kindIconData {
+    switch (MPOpenFileAux.kindOf(path)) {
+      case MPOpenFileKind.th2:
+        return Icons.draw_outlined;
+      case MPOpenFileKind.data:
+        return Icons.description_outlined;
+      case MPOpenFileKind.config:
+        return Icons.history;
+    }
+  }
 
   bool get isEnabled => exists && !isOpen;
 
@@ -85,8 +102,8 @@ class _RecentProjectLabel extends StatelessWidget {
   }
 }
 
-/// The project tree header's _Open recent project_ button and its menu:
-/// the recent projects, then _Clear list_. Disabled while the list is
+/// The project tree header's _Open recent project/file_ button and its
+/// menu: the recent projects and files, then _Clear list_. Disabled while the list is
 /// empty. Whether each file exists is checked when the menu opens.
 class THProjectTreeRecentProjectsButton extends StatefulWidget {
   final MPOpenRecentProject? openRecentProject;
@@ -139,12 +156,10 @@ class _THProjectTreeRecentProjectsButtonState
                   key: ValueKey<String>(
                     'THProjectTreeRecentProjectsMenuItem|${entry.index}',
                   ),
-                  leadingIcon: entry.isOpen
-                      ? const Icon(Icons.check, size: mpSmallIconSize)
-                      : const SizedBox(
-                          width: mpSmallIconSize,
-                          height: mpSmallIconSize,
-                        ),
+                  leadingIcon: Icon(
+                    entry.isOpen ? Icons.check : entry.kindIconData,
+                    size: mpSmallIconSize,
+                  ),
                   onPressed: entry.isEnabled
                       ? () => unawaited(
                           (widget.openRecentProject ??
@@ -182,8 +197,8 @@ class _THProjectTreeRecentProjectsButtonState
   }
 }
 
-/// The _Recent projects_ section of the empty project tree: one row per
-/// recent project; clicking one opens it. Nothing without recent projects.
+/// The _Recent projects/files_ section of the empty project tree: one row
+/// per entry; clicking one opens it. Nothing when the list is empty.
 class THProjectTreeRecentProjectsList extends StatelessWidget {
   final MPOpenRecentProject? openRecentProject;
 
@@ -223,7 +238,7 @@ class THProjectTreeRecentProjectsList extends StatelessWidget {
                   ),
                   dense: true,
                   enabled: entry.isEnabled,
-                  leading: const Icon(Icons.history, size: mpSmallIconSize),
+                  leading: Icon(entry.kindIconData, size: mpSmallIconSize),
                   title: Text(
                     entry.name,
                     maxLines: 1,

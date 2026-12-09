@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
+import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
@@ -20,6 +21,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/xvi_file_parser.dart';
 import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
@@ -1065,24 +1067,17 @@ class MPDialogAux {
     return missingItems.join(', ');
   }
 
-  /// Picks the Therion project configuration file and opens it in the
-  /// project tree without touching the tab lifecycle.
+  /// _Open project/file_: picks a file and opens it by its kind (see
+  /// [openPickedFile]). TH2FileTabsPage (which hosts the project tree) is
+  /// always the app's root route, so no navigation is needed afterwards.
   ///
-  /// The selected file is always treated as a `thconfig` file, regardless of
-  /// its extension or whether it has one. TH2FileTabsPage (which hosts the
-  /// project tree) is always the app's root route, so no navigation is
-  /// needed after the project loads.
-  ///
-  /// The open project's unsaved files are asked about first, before the
-  /// file picker opens, so a cancelled question doesn't waste a pick.
+  /// The open project's unsaved files are asked about after the pick, and
+  /// only when the picked file opens as a project: a `.th2` leaves the open
+  /// project alone. See `docs/plans/2026-12-09-open-loose-th-th2-files.md`.
   static Future<void> pickProjectFile(
     BuildContext context, {
     MPProjectFilePicker? pickFile,
   }) async {
-    if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
-      return;
-    }
-
     final PlatformFile? picked = await (pickFile ?? _pickProjectFilePath)();
 
     if (picked == null) {
@@ -1095,29 +1090,65 @@ class MPDialogAux {
       return;
     }
 
-    await mpLocator.thProjectController.openProject(
-      pickedFilePath,
-      forceConfigShape: true,
-    );
+    await openPickedFile(pickedFilePath);
   }
 
-  /// Opens [path], a project of the recent projects list, as a `thconfig`
-  /// file, after asking about the open project's unsaved files. The file
-  /// pickers then start in its folder.
+  /// Opens [path], an entry of the recent projects/files list, by its kind
+  /// (see [openPickedFile]).
   static Future<void> openRecentProject(
     BuildContext context,
     String path,
   ) async {
+    await openPickedFile(path);
+  }
+
+  /// Opens [path] by its kind (`MPOpenFileAux.kindOf`):
+  /// * a `.th2` opens in a canvas tab outside the project, leaving the open
+  ///   project alone;
+  /// * a `.th` opens as a project without a configuration file, and any
+  ///   other file as a project whose root is a `thconfig`, both after asking
+  ///   about the open project's unsaved files.
+  ///
+  /// The file pickers then start in [path]'s folder. Returns whether [path]
+  /// was opened: `false` when the unsaved-changes question was cancelled.
+  static Future<bool> openPickedFile(String path) async {
+    final MPOpenFileKind kind = MPOpenFileAux.kindOf(path);
+
+    if (kind == MPOpenFileKind.th2) {
+      mpLocator.mpGeneralController.lastAccessedDirectory = p.dirname(path);
+      mpLocator.mpGeneralController.openStandaloneTH2File(path);
+
+      return true;
+    }
+
     if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
-      return;
+      return false;
     }
 
     mpLocator.mpGeneralController.lastAccessedDirectory = p.dirname(path);
 
     await mpLocator.thProjectController.openProject(
       path,
-      forceConfigShape: true,
+      rootShape: MPOpenFileAux.shapeFor(kind),
     );
+
+    return true;
+  }
+
+  /// Shows [message] in a snack bar of the app's root page. Tests replace
+  /// it to read the message.
+  @visibleForTesting
+  static void Function(String message) showMessage = showSnackBar;
+
+  static void showSnackBar(String message) {
+    final BuildContext? context = mpLocator.mpNavigatorKey.currentContext;
+
+    if (context == null) {
+      return;
+    }
+
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(message)));
   }
 
   static Future<PlatformFile?> _pickProjectFilePath() async {
@@ -1203,7 +1234,7 @@ class MPDialogAux {
 
       await mpLocator.thProjectController.openProject(
         configPath,
-        forceConfigShape: true,
+        rootShape: THProjectShape.config,
       );
     } finally {
       _isFilePickerOpen[MPFilePickerType.newProject] = false;
@@ -1299,10 +1330,6 @@ class MPDialogAux {
       return;
     }
 
-    if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
-      return;
-    }
-
     final MPProjectLauncher launchProjectAndRun =
         launch ?? runTherionAndOpenProjectInBackground;
     final PlatformFile? picked = await (pickFile ?? _pickProjectFilePath)();
@@ -1314,6 +1341,13 @@ class MPDialogAux {
     final String? pickedFilePath = picked.path;
 
     if (pickedFilePath == null) {
+      return;
+    }
+
+    /// Asked after the pick, and only for a file that opens as a project:
+    /// a `.th2` leaves the open project alone.
+    if ((MPOpenFileAux.kindOf(pickedFilePath) != MPOpenFileKind.th2) &&
+        !await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
       return;
     }
 
@@ -1363,7 +1397,13 @@ class MPDialogAux {
   }) async {
     final String rootConfigPath = mpLocator.thProjectController.rootConfigPath;
 
-    if (rootConfigPath.isEmpty) {
+    /// Therion needs a configuration file: a project opened from a `.th`
+    /// has none, and a loose file in the active tab isn't part of the
+    /// project. Checked here too because the canvas's own `T` shortcut
+    /// calls this directly.
+    if (rootConfigPath.isEmpty ||
+        !mpLocator.thProjectController.hasConfigRoot ||
+        mpLocator.mpGeneralController.isActiveTabLooseFile) {
       return;
     }
 
@@ -1399,6 +1439,30 @@ class MPDialogAux {
     final MPProjectLoader loadProject =
         projectLoader ?? mpLocator.thProjectController.openProject;
     final MPRunTherionStarter startRun = runTherionStarter ?? runTherion;
+    final MPOpenFileKind kind = MPOpenFileAux.kindOf(thConfigFilePath);
+
+    /// Therion needs a configuration file: a `.th2` or a `.th` opens
+    /// without a run, and a message says why.
+    if (kind != MPOpenFileKind.config) {
+      if (kind == MPOpenFileKind.th2) {
+        mpLocator.mpGeneralController.openStandaloneTH2File(thConfigFilePath);
+      } else {
+        unawaited(
+          loadProject(
+            thConfigFilePath,
+            rootShape: MPOpenFileAux.shapeFor(kind),
+          ),
+        );
+      }
+
+      showMessage(
+        mpLocator.appLocalizations.mpTherionRunNeedsConfigFile(
+          p.basename(thConfigFilePath),
+        ),
+      );
+
+      return Future<void>.value();
+    }
 
     // Load the project in the background regardless of Therion availability
     // (and without waiting for a run that did start to finish), so "Rerun
@@ -1406,7 +1470,7 @@ class MPDialogAux {
     // itself isn't available yet. TH2FileTabsPage (which hosts the project
     // tree) is always the app's root route, so no navigation is needed once
     // the load completes.
-    unawaited(loadProject(thConfigFilePath, forceConfigShape: true));
+    unawaited(loadProject(thConfigFilePath, rootShape: THProjectShape.config));
 
     if (mpLocator.mpSettingsController.isTherionAvailable) {
       return startRun(context, thConfigFilePath: thConfigFilePath);
@@ -1521,7 +1585,7 @@ typedef MPProjectLauncher = Future<void> Function(
 
 typedef MPProjectLoader = Future<void> Function(
   String configFilePath, {
-  bool forceConfigShape,
+  THProjectShape? rootShape,
 });
 
 typedef MPRunTherionStarter = Future<void> Function(

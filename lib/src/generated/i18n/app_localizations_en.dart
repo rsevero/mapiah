@@ -166,6 +166,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapiahRunTherionHelpDialogTitle => 'Run Therion dialog';
 
   @override
+  String get mapiahRunTherionLooseFileTooltip =>
+      'Therion needs a configuration file: the active file isn\'t part of a project with one';
+
+  @override
   String get mapiahStationHoverTooltipTitle => 'Station point name(s)';
 
   @override
@@ -1147,7 +1151,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsSettingMainLocaleID => 'Language';
 
   @override
-  String get mpSettingsSettingMainRecentProjectsCount => 'Recent projects';
+  String get mpSettingsSettingMainRecentProjectsCount =>
+      'Recent projects/files';
 
   @override
   String get mpSettingsSettingMainTherionExecutablePath =>
@@ -1451,6 +1456,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mpTherionCannotExecuteCommand(Object commandLine) {
     return 'Error executing command: $commandLine';
+  }
+
+  @override
+  String mpTherionRunNeedsConfigFile(Object fileName) {
+    return 'Therion needs a configuration file to run. $fileName was opened without running Therion.';
   }
 
   @override
@@ -1775,19 +1785,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get projectTreeOpenProjectButton => 'Open project';
+  String get projectTreeOpenProjectButton => 'Open project/file';
 
   @override
   String get projectTreeRecentProjectNotFound => 'Not found';
 
   @override
-  String get projectTreeRecentProjectsCaption => 'Recent projects';
+  String get projectTreeRecentProjectsCaption => 'Recent projects/files';
 
   @override
   String get projectTreeRecentProjectsClear => 'Clear list';
 
   @override
-  String get projectTreeRecentProjectsTooltip => 'Open recent project';
+  String get projectTreeRecentProjectsTooltip => 'Open recent project/file';
 
   @override
   String get projectTreeRunTherionButton => 'Run Therion';
@@ -1796,7 +1806,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeSearchHint => 'Filter tree';
 
   @override
-  String get projectTreeSelectProjectDialogTitle => 'Select Therion project';
+  String get projectTreeSelectProjectDialogTitle =>
+      'Select Therion project or file';
 
   @override
   String get projectTreeTitle => 'Project';

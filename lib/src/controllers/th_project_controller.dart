@@ -112,6 +112,14 @@ abstract class THProjectControllerBase with Store {
   @computed
   bool get hasUnsavedChanges => dirtyFilePaths.isNotEmpty;
 
+  /// Whether a project is open whose root is a configuration file, which
+  /// Therion needs to run: anything but a data root, the root of a project
+  /// opened from a `.th`. A project still loading counts, as before, so the
+  /// Therion actions don't flicker while it loads. See
+  /// `docs/plans/2026-12-09-open-loose-th-th2-files.md`, decision 7.
+  bool get hasConfigRoot =>
+      rootConfigPath.isNotEmpty && (projectRootNode is! THDataFileNode);
+
   /// Replaces [compilerErrors] with the diagnostics from a just-finished
   /// Therion run. Always a full replacement (never an append), so calling
   /// this with a fresh full parse result at the end of every run naturally
@@ -164,9 +172,10 @@ abstract class THProjectControllerBase with Store {
   /// [dirtyFilePaths]: a path is dirty iff it has a pending record.
   final Map<String, String> _pendingContent = <String, String>{};
 
-  /// Whether the current project's root was opened with a forced config
-  /// shape; carried into reloads and dirty-preserving full re-parses.
-  bool _rootForcedConfigShape = false;
+  /// The shape the current project's root was opened with (`null`: detected
+  /// from its content); carried into reloads and dirty-preserving full
+  /// re-parses.
+  THProjectShape? _rootShape;
 
   /// Project-level diagnostics that are not attached to any tree node, such
   /// as cycle-detection warnings. Kept separately because [projectErrors] is
@@ -177,10 +186,14 @@ abstract class THProjectControllerBase with Store {
   // Lifecycle
   // ---------------------------------------------------------------------------
 
+  /// Opens [configFilePath] as the project's root. [rootShape] says how its
+  /// root is read: [THProjectShape.config] for a `thconfig` with any name,
+  /// [THProjectShape.data] for a `.th` opened without a configuration file
+  /// (see `MPOpenFileAux.shapeForPath`); `null` detects it from the content.
   @action
   Future<void> openProject(
     String configFilePath, {
-    bool forceConfigShape = false,
+    THProjectShape? rootShape,
   }) async {
     final String canonicalRootPath = THProjectPathResolver.canonicalize(
       p.absolute(configFilePath),
@@ -190,13 +203,13 @@ abstract class THProjectControllerBase with Store {
     _clearProjectState();
 
     rootConfigPath = canonicalRootPath;
-    _rootForcedConfigShape = forceConfigShape;
+    _rootShape = rootShape;
     _beginActivity(epoch);
 
     try {
       final THProjectLoadResult result = await _operations.loadProject(
         canonicalRootPath,
-        expectedShape: forceConfigShape ? THProjectShape.config : null,
+        expectedShape: rootShape,
       );
 
       if (!_isCurrent(epoch, canonicalRootPath)) {
@@ -239,7 +252,7 @@ abstract class THProjectControllerBase with Store {
     }
 
     final String canonicalRootPath = rootConfigPath;
-    final bool forcedConfigShape = _rootForcedConfigShape;
+    final THProjectShape? rootShape = _rootShape;
     final int epoch = _beginProjectLifecycleTransition();
 
     _beginActivity(epoch);
@@ -247,7 +260,7 @@ abstract class THProjectControllerBase with Store {
     try {
       final THProjectLoadResult result = await _operations.loadProject(
         canonicalRootPath,
-        expectedShape: forcedConfigShape ? THProjectShape.config : null,
+        expectedShape: rootShape,
       );
 
       if (!_isCurrent(epoch, canonicalRootPath)) {
@@ -325,7 +338,7 @@ abstract class THProjectControllerBase with Store {
     _currentRevision.clear();
     _parsedRevision.clear();
     _pendingContent.clear();
-    _rootForcedConfigShape = false;
+    _rootShape = null;
     _updateIsParsing();
   }
 
@@ -768,7 +781,7 @@ abstract class THProjectControllerBase with Store {
     try {
       result = await _operations.loadProject(
         rootConfigPath,
-        expectedShape: _rootForcedConfigShape ? THProjectShape.config : null,
+        expectedShape: _rootShape,
         contentOverrides: overrides,
       );
     } catch (error, stackTrace) {
@@ -940,7 +953,7 @@ abstract class THProjectControllerBase with Store {
     try {
       loadResult = await _operations.loadProject(
         rootConfigPath,
-        expectedShape: _rootForcedConfigShape ? THProjectShape.config : null,
+        expectedShape: _rootShape,
         contentOverrides: Map<String, THProjectContentOverride>.unmodifiable(
           overrides,
         ),
@@ -1288,7 +1301,7 @@ abstract class THProjectControllerBase with Store {
     try {
       loadResult = await _operations.loadProject(
         isRootChange ? newPath : rootConfigPath,
-        expectedShape: _rootForcedConfigShape ? THProjectShape.config : null,
+        expectedShape: _rootShape,
         contentOverrides: Map<String, THProjectContentOverride>.unmodifiable(
           overrides,
         ),

@@ -9,6 +9,7 @@ import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/pages/mp_settings_page.dart';
 import 'package:mapiah/src/widgets/inputs/mp_int_spin_box_widget.dart';
@@ -109,7 +110,7 @@ void main() {
     ) async {
       await tester.pumpWidget(buildTreeApp());
 
-      expect(find.text('Recent projects'), findsNothing);
+      expect(find.text('Recent projects/files'), findsNothing);
       expect(find.byKey(emptyStateRowKey(0)), findsNothing);
     });
 
@@ -123,7 +124,7 @@ void main() {
 
       await tester.pumpWidget(buildTreeApp());
 
-      expect(find.text('Recent projects'), findsOneWidget);
+      expect(find.text('Recent projects/files'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(emptyStateRowKey(0)),
@@ -180,6 +181,80 @@ void main() {
     });
   });
 
+  /// Open loose files plan (decision 5, §5): each entry's icon says its
+  /// kind, and an open `.th2` stays enabled.
+  group('loose files', () {
+    String writeFile(String name) {
+      final String path = p.join(tempDir.path, name);
+
+      File(path).writeAsStringSync('encoding UTF-8\n');
+
+      return THProjectPathResolver.canonicalize(p.absolute(path));
+    }
+
+    testWidgets('each entry shows the icon of its kind', (
+      WidgetTester tester,
+    ) async {
+      recent.recordOpened(writeProject('alpha'));
+      recent.recordOpened(writeFile('cave.th'));
+      recent.recordOpened(writeFile('plan.th2'));
+
+      await tester.pumpWidget(buildTreeApp());
+
+      Finder iconOf(int index, IconData icon) => find.descendant(
+        of: find.byKey(emptyStateRowKey(index)),
+        matching: find.byIcon(icon),
+      );
+
+      expect(iconOf(0, Icons.draw_outlined), findsOneWidget);
+      expect(iconOf(1, Icons.description_outlined), findsOneWidget);
+      expect(iconOf(2, Icons.history), findsOneWidget);
+    });
+
+    testWidgets('an open .th2 stays enabled; the open .th project does not', (
+      WidgetTester tester,
+    ) async {
+      final String th = writeFile('cave.th');
+      final String th2 = writeFile('plan.th2');
+
+      await tester.runAsync(
+        () => locator.thProjectController.openProject(
+          th,
+          rootShape: THProjectShape.data,
+        ),
+      );
+      locator.mpGeneralController.openStandaloneTH2File(th2);
+      recent.clear();
+      recent.recordOpened(th);
+      recent.recordOpened(th2);
+
+      await tester.pumpWidget(buildTreeApp());
+      await tester.tap(find.byKey(headerButtonKey));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<MenuItemButton>(find.byKey(menuItemKey(0))).onPressed,
+        isNotNull,
+      );
+      expect(
+        tester.widget<MenuItemButton>(find.byKey(menuItemKey(1))).onPressed,
+        isNull,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(menuItemKey(0)),
+          matching: find.byIcon(Icons.draw_outlined),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(menuItemKey(0)));
+      await tester.pumpAndSettle();
+
+      expect(openedFromList, <String>[th2]);
+    });
+  });
+
   group('header menu', () {
     testWidgets('the button is disabled with an empty list', (
       WidgetTester tester,
@@ -200,7 +275,7 @@ void main() {
       await tester.runAsync(
         () => locator.thProjectController.openProject(
           alpha,
-          forceConfigShape: true,
+          rootShape: THProjectShape.config,
         ),
       );
       recent.recordOpened(beta);
@@ -241,7 +316,7 @@ void main() {
         tester.widget<IconButton>(find.byKey(headerButtonKey)).onPressed,
         isNull,
       );
-      expect(find.text('Recent projects'), findsNothing);
+      expect(find.text('Recent projects/files'), findsNothing);
     });
   });
 
@@ -262,7 +337,7 @@ void main() {
     }
 
     Finder recentProjectsField() =>
-        find.widgetWithText(MPIntSpinBoxWidget, 'Recent projects');
+        find.widgetWithText(MPIntSpinBoxWidget, 'Recent projects/files');
 
     Finder recentProjectsButton(String tooltip) => find.descendant(
       of: recentProjectsField(),

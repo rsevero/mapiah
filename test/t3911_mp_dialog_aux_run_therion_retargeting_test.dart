@@ -2,50 +2,19 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:cross_file/cross_file.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_fake_platform_file.dart';
 import 'th_test_aux.dart';
-
-/// Minimal [PlatformFile] fake for tests that only need its [path]/[name]
-/// -- exercising the real `FilePicker.pickFile` platform channel is neither
-/// possible nor desirable in a unit/widget test.
-base class _FakePlatformFile extends PlatformFile {
-  _FakePlatformFile(String path)
-    : name = path.split('/').last,
-      uri = Uri.file(path);
-
-  @override
-  final String name;
-
-  @override
-  final Uri uri;
-
-  @override
-  XFile get xFile => XFile(uri.toFilePath(), name: name);
-
-  @override
-  int? lengthSync() => 0;
-
-  @override
-  Future<int> length() async => 0;
-
-  @override
-  Future<Uint8List> readAsBytes() async => Uint8List(0);
-
-  @override
-  Stream<Uint8List> readAsByteStream() => const Stream<Uint8List>.empty();
-}
 
 void main() {
   final bool isEnvironmentReady = THTestAux.ensureTestEnvironment();
@@ -153,7 +122,7 @@ void main() {
 
       await MPDialogAux.pickProjectFileAndRunTherion(
         context,
-        pickFile: () async => _FakePlatformFile(pickedPath),
+        pickFile: () async => MPFakePlatformFile(pickedPath),
         launch: (BuildContext launchContext, String thConfigFilePath) async {
           launchedContextPath = thConfigFilePath;
         },
@@ -181,35 +150,35 @@ void main() {
   });
 
   group('MPDialogAux.runTherionAndOpenProjectInBackground', () {
-    testWidgets(
-      'calls projectLoader without awaiting it and waits for '
-      'runTherionStarter',
-      (WidgetTester tester) async {
-        final BuildContext context = await pumpAndGetContext(tester);
-        final List<String> callOrder = <String>[];
-        final Completer<void> loaderCompleter = Completer<void>();
+    testWidgets('calls projectLoader without awaiting it and waits for '
+        'runTherionStarter', (WidgetTester tester) async {
+      final BuildContext context = await pumpAndGetContext(tester);
+      final List<String> callOrder = <String>[];
+      final Completer<void> loaderCompleter = Completer<void>();
 
-        await MPDialogAux.runTherionAndOpenProjectInBackground(
-          context,
-          '/tmp/background/thconfig',
-          projectLoader: (String configFilePath, {bool forceConfigShape = false}) {
-            callOrder.add('loaderStarted');
+      await MPDialogAux.runTherionAndOpenProjectInBackground(
+        context,
+        '/tmp/background/thconfig',
+        projectLoader: (String configFilePath, {THProjectShape? rootShape}) {
+          callOrder.add('loaderStarted');
 
-            return loaderCompleter.future;
-          },
-          runTherionStarter:
-              (BuildContext runContext, {required String thConfigFilePath}) async {
-                callOrder.add('runStarted');
-              },
-        );
+          return loaderCompleter.future;
+        },
+        runTherionStarter:
+            (
+              BuildContext runContext, {
+              required String thConfigFilePath,
+            }) async {
+              callOrder.add('runStarted');
+            },
+      );
 
-        expect(callOrder, <String>['loaderStarted', 'runStarted']);
-        // The loader is intentionally left uncompleted here: completing it
-        // would trigger runTherionAndOpenProjectInBackground's own
-        // ensureProjectTabsPageOpen(context) follow-up, which pushes a real
-        // TH2FileTabsPage route -- out of scope for this seam-focused test.
-        expect(loaderCompleter.isCompleted, isFalse);
-      },
-    );
+      expect(callOrder, <String>['loaderStarted', 'runStarted']);
+      // The loader is intentionally left uncompleted here: completing it
+      // would trigger runTherionAndOpenProjectInBackground's own
+      // ensureProjectTabsPageOpen(context) follow-up, which pushes a real
+      // TH2FileTabsPage route -- out of scope for this seam-focused test.
+      expect(loaderCompleter.isCompleted, isFalse);
+    });
   });
 }

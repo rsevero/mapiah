@@ -211,6 +211,46 @@ abstract class MPGeneralControllerBase with Store {
     return controller;
   }
 
+  /// Opens the `.th2` file [path] in a canvas tab, or activates its tab,
+  /// without opening or closing a project, and records it in the recent list
+  /// when it exists. Shared by the file picker, the recent list and the
+  /// command line. See `docs/plans/2026-12-09-open-loose-th-th2-files.md`,
+  /// decisions 2 and 5.
+  void openStandaloneTH2File(String path) {
+    final String normalizedFilename = _normalizeFilename(path);
+
+    getTH2FileEditController(filename: normalizedFilename);
+    addFileTab(normalizedFilename);
+
+    if (File(normalizedFilename).existsSync()) {
+      MPLocator().mpRecentProjectsController.recordOpened(normalizedFilename);
+    }
+  }
+
+  /// Whether the active tab is a loose file: a `.th2` outside the open
+  /// project (new files included), or a file of a project opened from a
+  /// `.th`, which has no configuration file. Therion can't run for it. See
+  /// `docs/plans/2026-12-09-open-loose-th-th2-files.md`, decision 7.
+  bool get isActiveTabLooseFile {
+    if ((_activeTabIndex < 0) || (_activeTabIndex >= _openFileOrder.length)) {
+      return false;
+    }
+
+    final String tab = _openFileOrder[_activeTabIndex];
+    final THProjectController projectController =
+        MPLocator().thProjectController;
+
+    /// Read so an observer also follows the tree's replacements, which
+    /// change [THProjectController.nodeByCanonicalPath]'s answers.
+    projectController.projectRootNode;
+
+    if (projectController.nodeByCanonicalPath(tab) == null) {
+      return isTH2Tab(tab);
+    }
+
+    return !projectController.hasConfigRoot;
+  }
+
   @action
   void addFileTab(String filename) {
     final String normalizedFilename = _normalizeFilename(filename);

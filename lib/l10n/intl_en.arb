@@ -236,6 +236,11 @@
     "description": "Title for the Run Therion help dialog. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text"
   },
+  "mapiahRunTherionLooseFileTooltip": "Therion needs a configuration file: the active file isn't part of a project with one",
+  "@mapiahRunTherionLooseFileTooltip": {
+    "description": "Tooltip of the disabled Run Therion button while the active tab is a .th2 outside the project or a file of a project opened from a .th, which has no configuration file. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
   "mapiahStationHoverTooltipTitle": "Station point name(s)",
   "@mapiahStationHoverTooltipTitle": {
     "description": "Title shown in the canvas hover tooltip listing station point names. Used on: MPStationHoverTooltipWidget.build",
@@ -1752,9 +1757,9 @@
     "description": "Label for locale setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
-  "mpSettingsSettingMainRecentProjectsCount": "Recent projects",
+  "mpSettingsSettingMainRecentProjectsCount": "Recent projects/files",
   "@mpSettingsSettingMainRecentProjectsCount": {
-    "description": "Label for the setting of how many projects the recent projects list keeps. Used on: lib/src/pages/mp_settings_page.dart",
+    "description": "Label for the setting of how many projects and files the recent projects/files list keeps. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSettingMainTherionExecutablePath": "Therion executable path",
@@ -2200,6 +2205,14 @@
       "commandLine": {}
     }
   },
+  "mpTherionRunNeedsConfigFile": "Therion needs a configuration file to run. {fileName} was opened without running Therion.",
+  "@mpTherionRunNeedsConfigFile": {
+    "description": "Message shown when a .th or .th2 file was opened through Open project and run Therion or the command line: Therion needs a configuration file, so it did not run. Used on: MPDialogAux.runTherionAndOpenProjectInBackground",
+    "type": "text",
+    "placeholders": {
+      "fileName": {}
+    }
+  },
   "mpTitleTextLabel": "Title",
   "@mpTitleTextLabel": {
     "description": "The label for the title type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
@@ -2609,9 +2622,9 @@
       "max": {}
     }
   },
-  "projectTreeOpenProjectButton": "Open project",
+  "projectTreeOpenProjectButton": "Open project/file",
   "@projectTreeOpenProjectButton": {
-    "description": "Label for the button that opens a project from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
+    "description": "Label for the button that opens a project or a .th/.th2 file from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
     "type": "text"
   },
   "projectTreeRecentProjectNotFound": "Not found",
@@ -2619,9 +2632,9 @@
     "description": "Shown instead of the folder of a recent project whose file doesn't exist. Used on: THProjectTreeWidget",
     "type": "text"
   },
-  "projectTreeRecentProjectsCaption": "Recent projects",
+  "projectTreeRecentProjectsCaption": "Recent projects/files",
   "@projectTreeRecentProjectsCaption": {
-    "description": "Caption of the recent projects list in the empty project tree. Used on: THProjectTreeWidget._buildEmptyState",
+    "description": "Caption of the recent projects/files list in the empty project tree. Used on: THProjectTreeRecentProjectsList",
     "type": "text"
   },
   "projectTreeRecentProjectsClear": "Clear list",
@@ -2629,9 +2642,9 @@
     "description": "Menu item that empties the recent projects list. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
   },
-  "projectTreeRecentProjectsTooltip": "Open recent project",
+  "projectTreeRecentProjectsTooltip": "Open recent project/file",
   "@projectTreeRecentProjectsTooltip": {
-    "description": "Tooltip of the project tree header button that opens the recent projects menu. Used on: THProjectTreeWidget._buildHeader",
+    "description": "Tooltip of the project tree header button that opens the recent projects/files menu. Used on: THProjectTreeRecentProjectsButton",
     "type": "text"
   },
   "projectTreeRunTherionButton": "Run Therion",
@@ -2644,9 +2657,9 @@
     "description": "Hint text for the field that filters the project tree rows by label (it does not search inside files). Used on: _THProjectTreeSearchFieldState.build",
     "type": "text"
   },
-  "projectTreeSelectProjectDialogTitle": "Select Therion project",
+  "projectTreeSelectProjectDialogTitle": "Select Therion project or file",
   "@projectTreeSelectProjectDialogTitle": {
-    "description": "Dialog title for selecting a thconfig or .th project file. Used on: MPDialogAux.pickProjectFile",
+    "description": "Dialog title for selecting a thconfig, .th or .th2 file to open. Used on: MPDialogAux.pickProjectFile, MPDialogAux.pickProjectFileAndRunTherion",
     "type": "text"
   },
   "projectTreeTitle": "Project",

@@ -13,6 +13,7 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -99,7 +100,7 @@ void main() {
 
     await locator.thProjectController.openProject(
       config,
-      forceConfigShape: true,
+      rootShape: THProjectShape.config,
     );
 
     final TH2FileEditController controller = general.getTH2FileEditController(

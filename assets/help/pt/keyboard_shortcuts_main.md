@@ -4,8 +4,8 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 
 | Ação                                                       | Atalho                 |
 | ---------------------------------------------------------- | ---------------------- |
-| Abrir projeto                                              | Ctrl+O ou Ctrl+Shift+O |
 | Abrir projeto e executar Therion quando não há projeto     | Ctrl+T                 |
+| Abrir projeto/arquivo                                      | Ctrl+O ou Ctrl+Shift+O |
 | Ajuda                                                       | F1                     |
 | Atalhos de teclado                                          | Ctrl+K                 |
 | Criar arquivo                                               | Ctrl+N ou Ctrl+Shift+N |

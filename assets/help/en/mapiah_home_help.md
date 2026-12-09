@@ -8,9 +8,15 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 
 ## Project workflow
 
-**Open project** is the normal entry point for a Therion project. Select any root configuration filename, including a configuration without the `.thconfig` extension. Mapiah loads that file and recursively follows its `source`, `input`, and related references into the project tree. Opening another project replaces the loaded tree; the usual file-tab lifecycle is preserved.
+**Open project/file** is the normal entry point for a Therion project. Select any root configuration filename, including a configuration without the `.thconfig` extension. Mapiah loads that file and recursively follows its `source`, `input`, and related references into the project tree. Opening another project replaces the loaded tree; the usual file-tab lifecycle is preserved.
 
-**Recent projects**: Mapiah remembers the projects you open, however you open them, each once, from the most recently opened to the oldest, as many as the _Recent projects_ setting says (5 by default). A project whose root file is missing, or that fails to load, isn't remembered. When no project is open, the project tree lists them under its buttons; click one to open it. While a project is open, the _Open recent project_ button (clock icon) in the project tree's top row lists them too; the open project is marked and can't be chosen. Opening a recent project asks about the open project's unsaved files first, as **Open project** does. A project whose file isn't found any more, for instance on a drive that isn't connected, stays in the list but is shown disabled, with "Not found" under its name. _Clear list_, at the end of the button's menu, empties the list.
+**Open project/file** also opens Therion files on their own, by their extension:
+* a `.th` file opens as a project without a configuration file: the project tree shows its surveys, centrelines and the files it `input`s, and opening it replaces the loaded project, as for a configuration;
+* a `.th2` file opens in a tab for drawing, listed under _Open files outside the project_, and the loaded project stays open. A `.th2` of the loaded project opens its tab, as when you click it in the project tree.
+
+Every other file is read as a configuration file, whatever its name or extension. Therion needs a configuration file to run, so **Run Therion** is disabled while the active tab is a `.th2` outside the loaded project, or any file of a project opened from a `.th`.
+
+**Recent projects/files**: Mapiah remembers the projects you open, however you open them, and the `.th` and `.th2` files you open on their own (with **Open project/file**, from this list or from the command line), each once, from the most recently opened to the oldest, as many as the _Recent projects/files_ setting says (5 by default). A `.th2` opened by clicking it in the project tree isn't remembered: its project is. A project whose root file is missing, or that fails to load, isn't remembered, nor is a missing `.th2`. Each entry's icon says what it is: a clock for a project, a sheet of text for a `.th` and a pen for a `.th2`. When no project is open, the project tree lists them under its buttons; click one to open it. While a project is open, the _Open recent project/file_ button (clock icon) in the project tree's top row lists them too; the open project is marked and can't be chosen, while an open `.th2` can, to show its tab. Opening a recent project or `.th` asks about the open project's unsaved files first, as **Open project/file** does; opening a `.th2` doesn't, since the open project stays open. A project whose file isn't found any more, for instance on a drive that isn't connected, stays in the list but is shown disabled, with "Not found" under its name. _Clear list_, at the end of the button's menu, empties the list.
 
 **New project**, in the project tree when no project is open, creates a small Therion project and opens it. Type the project name and choose the _Location_, the folder where the project's folder goes (_Browse..._ picks it). The name names a new folder in that location, or an existing empty one, and the files in it, so it must be a valid Therion id: only unaccented letters, digits, `_` and `-`, not starting with `-`, at most 64 characters. The dialog lists the files before they are created:
 
@@ -30,7 +36,7 @@ Click a `.th2` file node to open its canvas tab. Click a `thconfig` or `.th` nod
 
 Expanding a `.th2` file row loads its scrap and element list without opening a tab; only the files you expand are loaded. Opening a `.th2` file, by clicking its row, switching to its tab or opening it from the File menu, also expands its row, so its scraps are listed; scraps you expanded before stay expanded. The list shows the file's drawing order. See the **Drawing order and element tree** and **Broken files** sections of the TH2 file edit help for details.
 
-Use **Run Therion** to run the loaded project's root configuration. In the empty state, the project-tree Run Therion action opens a project and runs it. With a project loaded, the action reruns that project. Compiler diagnostics replace the previous run's compiler diagnostics after the next run; editing alone does not clear them.
+Use **Run Therion** to run the loaded project's root configuration. In the empty state, the project-tree Run Therion action opens a project and runs it; if you pick a `.th` or `.th2` file, it opens as **Open project/file** opens it, without running Therion, and a message says why. With a project loaded, the action reruns that project, unless the project has no configuration file or the active tab is a `.th2` outside it. Compiler diagnostics replace the previous run's compiler diagnostics after the next run; editing alone does not clear them.
 
 ## Standalone `.th2` files
 
@@ -43,8 +49,8 @@ mapiah --th2 file.th2
 
 ## Top bar
 
-* **Open project**: opens a project configuration in the workspace. `Ctrl/Cmd+O` and `Ctrl/Cmd+Shift+O` use this project-opening action.
-* **Run Therion**: runs the loaded project, or opens a project and runs it when no project is loaded.
+* **Open project/file**: opens a project configuration, or a `.th` or `.th2` file, in the workspace. `Ctrl/Cmd+O` and `Ctrl/Cmd+Shift+O` use this action.
+* **Run Therion**: runs the loaded project, or opens a project and runs it when no project is loaded. Disabled while the active tab is a `.th2` outside the loaded project, or a file of a project without a configuration file.
 * **Settings page**: opens application settings.
 * **Keyboard shortcuts page**: shows the available shortcuts.
 * **Help**: shows this dialog.

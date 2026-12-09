@@ -9,6 +9,7 @@ import 'package:mapiah/src/controllers/mp_recent_projects_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller_operations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
 
@@ -71,7 +72,7 @@ void main() {
 
       await projectController.openProject(
         p.join(tempDir.path, 'one', '..', 'one', 'thconfig'),
-        forceConfigShape: true,
+        rootShape: THProjectShape.config,
       );
 
       expect(recent.paths, <String>[config]);
@@ -81,9 +82,18 @@ void main() {
       final String one = writeProject('one');
       final String two = writeProject('two');
 
-      await projectController.openProject(one, forceConfigShape: true);
-      await projectController.openProject(two, forceConfigShape: true);
-      await projectController.openProject(one, forceConfigShape: true);
+      await projectController.openProject(
+        one,
+        rootShape: THProjectShape.config,
+      );
+      await projectController.openProject(
+        two,
+        rootShape: THProjectShape.config,
+      );
+      await projectController.openProject(
+        one,
+        rootShape: THProjectShape.config,
+      );
 
       expect(locator.mpRecentProjectsController.paths, <String>[one, two]);
     });
@@ -91,7 +101,7 @@ void main() {
     test('a missing root file is not recorded', () async {
       await projectController.openProject(
         p.join(tempDir.path, 'nowhere', 'thconfig'),
-        forceConfigShape: true,
+        rootShape: THProjectShape.config,
       );
 
       expect(locator.mpRecentProjectsController.paths, isEmpty);
@@ -104,7 +114,10 @@ void main() {
 
       projectController.setOperationsForTesting(fake.build());
 
-      await projectController.openProject(config, forceConfigShape: true);
+      await projectController.openProject(
+        config,
+        rootShape: THProjectShape.config,
+      );
 
       expect(projectController.projectErrors, isNotEmpty);
       expect(locator.mpRecentProjectsController.paths, isEmpty);
@@ -113,7 +126,10 @@ void main() {
     test('a project with errors is recorded', () async {
       final String config = writeProject('one', source: 'missing.th');
 
-      await projectController.openProject(config, forceConfigShape: true);
+      await projectController.openProject(
+        config,
+        rootShape: THProjectShape.config,
+      );
 
       expect(projectController.allDiagnostics, isNotEmpty);
       expect(locator.mpRecentProjectsController.paths, <String>[config]);
@@ -123,8 +139,14 @@ void main() {
       final String one = writeProject('one');
       final String two = writeProject('two');
 
-      await projectController.openProject(one, forceConfigShape: true);
-      await projectController.openProject(two, forceConfigShape: true);
+      await projectController.openProject(
+        one,
+        rootShape: THProjectShape.config,
+      );
+      await projectController.openProject(
+        two,
+        rootShape: THProjectShape.config,
+      );
       locator.mpRecentProjectsController.recordOpened(one);
       await projectController.reloadProject();
 

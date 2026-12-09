@@ -11,12 +11,16 @@ part 'mp_recent_projects_controller.g.dart';
 class MPRecentProjectsController = MPRecentProjectsControllerBase
     with _$MPRecentProjectsController;
 
-/// The recently opened projects: the canonical paths of their root
-/// configuration files, from the most recently opened to the oldest, each
-/// once, at most [MPSettingsControllerBase.recentProjectsCount] of them.
-/// Kept in the `Internal_RecentProjects` setting.
+/// The recently opened projects and files: the canonical paths of the
+/// projects' root files (a `thconfig`, or a `.th` opened without one) and of
+/// the `.th2` files opened on their own, from the most recently opened to
+/// the oldest, each once, at most
+/// [MPSettingsControllerBase.recentProjectsCount] of them. Kept in the
+/// `Internal_RecentProjects` setting, whose name stays so that stored lists
+/// carry over.
 ///
-/// See `docs/plans/2026-12-07-open-recent-projects.md`.
+/// See `docs/plans/2026-12-07-open-recent-projects.md` and
+/// `docs/plans/2026-12-09-open-loose-th-th2-files.md`.
 abstract class MPRecentProjectsControllerBase with Store {
   MPRecentProjectsControllerBase({MPSettingsController? settingsController})
     : _settingsController =

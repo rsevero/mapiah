@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
 
@@ -72,23 +74,26 @@ void main() {
       expect(controller.fileContentsCache[caveOneCanonical], isNotNull);
     });
 
-    test('reload idempotence: two reloads do not duplicate file nodes', () async {
-      final String thconfigPath = fixturePath('multiple-sources/thconfig');
+    test(
+      'reload idempotence: two reloads do not duplicate file nodes',
+      () async {
+        final String thconfigPath = fixturePath('multiple-sources/thconfig');
 
-      await controller.openProject(thconfigPath);
+        await controller.openProject(thconfigPath);
 
-      final int childCountAfterOpen =
-          (controller.projectRootNode! as THConfigFileNode).children.length;
+        final int childCountAfterOpen =
+            (controller.projectRootNode! as THConfigFileNode).children.length;
 
-      await controller.reloadProject();
-      await controller.reloadProject();
+        await controller.reloadProject();
+        await controller.reloadProject();
 
-      final int childCountAfterReloads =
-          (controller.projectRootNode! as THConfigFileNode).children.length;
+        final int childCountAfterReloads =
+            (controller.projectRootNode! as THConfigFileNode).children.length;
 
-      expect(childCountAfterReloads, childCountAfterOpen);
-      expect(childCountAfterOpen, 2);
-    });
+        expect(childCountAfterReloads, childCountAfterOpen);
+        expect(childCountAfterOpen, 2);
+      },
+    );
 
     test('selectNode only mutates activeSelectedNodeId', () async {
       final String thconfigPath = fixturePath('multiple-sources/thconfig');
@@ -145,14 +150,17 @@ void main() {
       expect(controller.dependenciesOf('anything'), isEmpty);
     });
 
-    test('opens a project rooted at a .th file when there is no thconfig', () async {
-      final String rootPath = fixturePath('nested-surveys/cave.th');
+    test(
+      'opens a project rooted at a .th file when there is no thconfig',
+      () async {
+        final String rootPath = fixturePath('nested-surveys/cave.th');
 
-      await controller.openProject(rootPath);
+        await controller.openProject(rootPath);
 
-      expect(controller.projectRootNode, isA<THDataFileNode>());
-      expect(controller.rootConfigPath, canonicalPath(rootPath));
-    });
+        expect(controller.projectRootNode, isA<THDataFileNode>());
+        expect(controller.rootConfigPath, canonicalPath(rootPath));
+      },
+    );
 
     test(
       'openProject can force an extensionless selected file to config',
@@ -168,16 +176,13 @@ void main() {
         );
         final String dataPath = p.join(tempDirectory.path, 'cave.th');
 
-        File(configPath).writeAsStringSync(
-          'encoding UTF-8\nsource cave.th\n',
-        );
-        File(dataPath).writeAsStringSync(
-          'encoding UTF-8\nsurvey cave\nendsurvey\n',
-        );
+        File(configPath).writeAsStringSync('encoding UTF-8\nsource cave.th\n');
+        File(dataPath)
+            .writeAsStringSync('encoding UTF-8\nsurvey cave\nendsurvey\n');
 
         await controller.openProject(
           configPath,
-          forceConfigShape: true,
+          rootShape: THProjectShape.config,
         );
 
         expect(controller.projectRootNode, isA<THConfigFileNode>());

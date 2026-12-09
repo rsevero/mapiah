@@ -3,7 +3,14 @@
 # Open Loose `.th` and `.th2` Files
 
 **Date:** 2026-12-09
-**Status:** Proposed. All decisions in [section 3](#3-decisions) confirmed on 2026-12-09; decisions 5 and 7 were changed by the user. Checked against `main` at `30b02587`.
+**Status:** Implemented on 2026-12-09 (tests `t4051` to `t4053`, plus tests in `t4032` and `t4040`). Differences from the steps below:
+* `THProjectController.hasConfigRoot` and `MPGeneralController.isActiveTabLooseFile` are plain getters, not `@computed`: both read observables, so observers follow them, and no code generation is needed. `hasConfigRoot` is true for any open project whose root isn't a data root, so a project still loading keeps the Therion actions enabled, as before.
+* The drawing has its own `T` shortcut (`MPButtonType.runTherion`), which calls `MPDialogAux.rerunTherionForOpenProject` directly; that function now also refuses to run while the active tab is a loose file, so every way to run Therion follows decision 7.
+* The message of decision 7 is a snack bar, shown through `MPDialogAux.showMessage`, which tests replace.
+* Crash recovery opens its project with `MPOpenFileAux.shapeForPath`; no test was added for it, since the recovery tests open configuration projects only.
+* The fake `PlatformFile` of `t3911` moved to `test/mp_fake_platform_file.dart`, shared with the new tests.
+
+Formerly: proposed. All decisions in [section 3](#3-decisions) confirmed on 2026-12-09; decisions 5 and 7 were changed by the user. Checked against `main` at `30b02587`.
 
 ## 1. Goal
 
