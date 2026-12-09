@@ -4,6 +4,8 @@
 
 [Free software](https://www.gnu.org/philosophy/free-sw.en.html) graphical interface for [Therion](https://therion.speleo.sk/) cave mapping written in [Flutter](https://flutter.dev/).
 
+> **Mapiah now runs on macOS.** Version 1.4.0, _the macOS release_, is the first Mapiah release tested successfully on macOS, as a universal app for Apple silicon and Intel Macs. Mapiah is now available, and tested, on Linux, macOS and Windows. See [MacOS](#macos) for how to install it.
+
 ## Main objectives
 User-friendly interface to the powerful Therion mapping software.
 
@@ -29,7 +31,7 @@ Mapiah is in fast development stage, but it is already usable for real mapping w
 
 If you have TH2 files you want to edit and want to give Mapiah a try, please do. If you find any issue, please report it as a [Mapiah Issue](https://github.com/rsevero/mapiah/issues).
 
-Linux AppImage and Flatpak/Flathub and Windows versions are being used regularly. MacOS version lacks a developer with MacOS to properly test it.
+Linux AppImage and Flatpak and Windows versions are being used regularly. The macOS version was tested successfully on a real Mac for the first time in version 1.4.0.
 
 ## User documentation
 
@@ -88,7 +90,7 @@ flatpak install --user mapiah org.mapiah.mapiah
 If someone is interested in creating Linux packages in other formats like arch, deb, rpm, snap or other package and is interested in my help, please contact me at rsev AT pm.me.
 
 ### MacOS
-Available at [Mapiah releases](https://github.com/rsevero/mapiah/releases). Requires macOS 12 (Monterey) or later.
+Available at [Mapiah releases](https://github.com/rsevero/mapiah/releases), as a universal DMG for Apple silicon and Intel Macs. Requires macOS 12 (Monterey) or later. Supported and tested on macOS since version 1.4.0.
 
 As Mapiah has no Apple compatible signing yet its necessary to allow special permission to run Mapiah in MacOS: [Open Any Way](https://support.apple.com/en-us/102445#openanyway)
 
