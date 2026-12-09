@@ -20,14 +20,14 @@
    set TAG v(sed -n 's/^version: *//p' pubspec.yaml)
    git status
    git commit -a -m "$TAG"
+   git push
    ```
-7. Push the previous changes
-8. Create a new tag with the new version (in the same shell, so `TAG` is still set):
+7. Create a new tag with the new version (in the same shell, so `TAG` is still set):
    ```bash
    git tag -a "$TAG" -m "$TAG"
    git push origin "$TAG"
    ```
-9.  After the new release has been created in GitHub:
+8.  After the new release has been created in GitHub:
    1. update the release title to include the version number and the name of the release;
    2. update the release description including the changelog for the release.
 
