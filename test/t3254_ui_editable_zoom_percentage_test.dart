@@ -81,6 +81,21 @@ void main() {
       expect(find.textContaining('250%'), findsOneWidget);
     });
 
+    testWidgets('the label shows the typed value without rounding to fives', (
+      tester,
+    ) async {
+      final TH2FileEditController th2Controller = await pumpPage(tester);
+
+      await tester.tap(find.byKey(zoomTextKey));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(zoomFieldKey), '123');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(th2Controller.canvasScale, closeTo(1.23, 1e-12));
+      expect(find.textContaining('123%'), findsOneWidget);
+    });
+
     testWidgets('Escape cancels the edit and keeps the zoom', (tester) async {
       final TH2FileEditController th2Controller = await pumpPage(tester);
 

@@ -331,15 +331,29 @@ class MPNumericAux {
     return rounded;
   }
 
+  /// Shows [scale] (1.0 is 100%) as a percentage with
+  /// [mpScalePercentageSignificantDigits] significant digits (more only for
+  /// the integer part of percentages of 1000% and up), without trailing
+  /// zeros: 1.23 is "123%", 0.125 is "12.5%" and 0.1 is "10%".
   static String roundScaleAsTextPercentage(double scale) {
-    final double scaleMagnitude = log10(scale);
-    final double scaleMagnitudeInt = scaleMagnitude.floorToDouble();
-    final double roundTo = math.pow(10, scaleMagnitudeInt - 2) as double;
-    final double scaleInt = roundToFives(scale / roundTo) * roundTo * 100;
-    final int fractionalDigits = (scaleMagnitude >= 0)
-        ? 0
-        : scaleMagnitude.abs().floor();
-    return "${scaleInt.toStringAsFixed(fractionalDigits)}%";
+    final double percentage = scale * 100;
+
+    if (!percentage.isFinite || (percentage <= 0)) {
+      return '${percentage.toString()}%';
+    }
+
+    final int percentageMagnitude = log10(percentage).floor();
+    final int fractionalDigits = math.max(
+      0,
+      mpScalePercentageSignificantDigits - 1 - percentageMagnitude,
+    );
+    String percentageText = percentage.toStringAsFixed(fractionalDigits);
+
+    if (percentageText.contains('.')) {
+      percentageText = percentageText.replaceFirst(RegExp(r'\.?0+$'), '');
+    }
+
+    return '$percentageText%';
   }
 
   /// Parses a zoom percentage typed by the user, such as "150", "150%",

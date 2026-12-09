@@ -165,6 +165,10 @@ const double mpTrackpadPinchZoomStartThreshold = 0.04879016416943205;
 /// any drawing, so nothing on the canvas is hovered.
 const Offset mpMousePositionOutsideCanvas = Offset(-1000000.0, -1000000.0);
 const double mpCanvasRoundFactor = 25.0;
+
+/// Significant digits of the zoom percentage shown in the status bar.
+const int mpScalePercentageSignificantDigits = 3;
+
 const double mpImageTransformHandleHitBoxSizeOnScreen = 18.0;
 const double mpImageTransformHandleBaseSizeOnScreen = 15.0;
 const double mpImageTransformHandleLengthOnScreen = 16.0;

@@ -719,4 +719,21 @@ void main() {
       expect(MPNumericAux.parseScalePercentage('NaN'), isNull);
     });
   });
+
+  group('MPNumericAux.roundScaleAsTextPercentage', () {
+    test('keeps 3 significant digits without rounding to fives', () {
+      expect(MPNumericAux.roundScaleAsTextPercentage(1.23), '123%');
+      expect(MPNumericAux.roundScaleAsTextPercentage(0.1234), '12.3%');
+      expect(MPNumericAux.roundScaleAsTextPercentage(0.01234), '1.23%');
+      expect(MPNumericAux.roundScaleAsTextPercentage(12.34), '1234%');
+    });
+
+    test('drops trailing zeros', () {
+      expect(MPNumericAux.roundScaleAsTextPercentage(1.0), '100%');
+      expect(MPNumericAux.roundScaleAsTextPercentage(0.125), '12.5%');
+      expect(MPNumericAux.roundScaleAsTextPercentage(0.1), '10%');
+      expect(MPNumericAux.roundScaleAsTextPercentage(0.005), '0.5%');
+      expect(MPNumericAux.roundScaleAsTextPercentage(0.9996), '100%');
+    });
+  });
 }
