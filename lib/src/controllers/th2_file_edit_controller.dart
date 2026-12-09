@@ -179,6 +179,11 @@ abstract class TH2FileEditControllerBase
   /// Whether the current trackpad two-finger gesture has started zooming.
   bool _isTrackpadZooming = false;
 
+  /// The finger distance ratio of the previous update of the current
+  /// trackpad two-finger gesture, zoom started or not. Plain state: nothing
+  /// is drawn from it.
+  double _trackpadPreviousRawScale = 1.0;
+
   /// Whether [_mousePosition] is where the mouse pointer hovers over the
   /// canvas: false before the first hover and after the pointer leaves it.
   /// Plain state: nothing is drawn from it.
@@ -1581,6 +1586,7 @@ abstract class TH2FileEditControllerBase
   /// Starts a trackpad two-finger gesture.
   void startTrackpadPanZoom() {
     _trackpadPreviousScale = 1.0;
+    _trackpadPreviousRawScale = 1.0;
     _isTrackpadZooming = false;
   }
 
@@ -1594,14 +1600,25 @@ abstract class TH2FileEditControllerBase
   /// around the middle of the canvas. With a selection, it zooms around the
   /// middle of the selection wherever it is on the canvas, so the selection
   /// stays where it is.
+  ///
+  /// On Windows, the embedder's DirectManipulation pan includes the
+  /// translation of its own zoom around the fingers, which applied here on
+  /// top of this zoom moved its center far below and right of the canvas.
+  /// So on Windows an update whose [scale] changed doesn't pan: only
+  /// updates with a steady finger distance do.
   @action
   void updateTrackpadPanZoom({
     required Offset panDelta,
     required double scale,
   }) {
     bool changed = false;
+    final bool isPanDeltaWithZoomTranslation =
+        (defaultTargetPlatform == TargetPlatform.windows) &&
+        (scale != _trackpadPreviousRawScale);
 
-    if (panDelta != Offset.zero) {
+    _trackpadPreviousRawScale = scale;
+
+    if ((panDelta != Offset.zero) && !isPanDeltaWithZoomTranslation) {
       _translateCanvasByScreenDelta(panDelta);
       changed = true;
     }
@@ -1646,6 +1663,7 @@ abstract class TH2FileEditControllerBase
   /// Ends a trackpad two-finger gesture.
   void endTrackpadPanZoom() {
     _trackpadPreviousScale = 1.0;
+    _trackpadPreviousRawScale = 1.0;
     _isTrackpadZooming = false;
   }
 

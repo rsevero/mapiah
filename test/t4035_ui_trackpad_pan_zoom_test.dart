@@ -214,6 +214,63 @@ void main() {
       expect(controller.canvasScale, closeTo(initialScale * 1.5, _tolerance));
     });
 
+    /// Windows' DirectManipulation reports, as the gesture's pan, the
+    /// translation of its own zoom around [zoomPoint] too: the pan of a
+    /// pinch that doesn't move the fingers is zoomPoint * (1 - scale).
+    ({Offset pan, double scale}) windowsPinchStep(
+      Offset zoomPoint,
+      double scale,
+    ) {
+      return (pan: zoomPoint * (1 - scale), scale: scale);
+    }
+
+    testWidgets(
+      'on Windows, a pinch zooms around the middle of the canvas despite the '
+      'zoom translation in the pan',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset initialCenter = canvasCenter(controller);
+        const Offset zoomPoint = Offset(900, 500);
+
+        await sendGesture(tester, controller, [
+          windowsPinchStep(zoomPoint, 1.03),
+          windowsPinchStep(zoomPoint, 1.1),
+          windowsPinchStep(zoomPoint, 1.65),
+          windowsPinchStep(zoomPoint, 2.2),
+        ]);
+
+        expect(controller.canvasScale, closeTo(initialScale * 2, _tolerance));
+        expectOffsetClose(canvasCenter(controller), initialCenter);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+
+    testWidgets(
+      'on Windows, a two-finger drag still pans the drawing with the fingers',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset pointer = localPointer(tester, controller);
+        final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+          pointer,
+        );
+        const Offset pan = Offset(40, -25);
+
+        await sendGesture(tester, controller, [
+          (pan: const Offset(20, -10), scale: 1.0),
+          (pan: pan, scale: 1.0),
+        ]);
+
+        expect(controller.canvasScale, initialScale);
+        expectOffsetClose(
+          controller.offsetScreenToCanvas(pointer + pan),
+          canvasUnderPointer,
+        );
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+
     /// Selects the file's first point, in the non-empty selection state,
     /// and returns the canvas point in the middle of the selection, where
     /// the zoom buttons center the view.
