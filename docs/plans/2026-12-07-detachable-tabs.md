@@ -3,7 +3,7 @@
 # Detachable File Tabs (Multiple Windows)
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 9](#9-decisions) confirmed on 2026-12-07. Phase 1 can start now. Phase 2 is a short test of Flutter's experimental multi-window code on stable Flutter; its result decides between real windows in a separate experimental build of Mapiah, released next to the regular one on every platform (phase 3A), and split panes in one window (phase 3B). See [section 3](#3-how-to-get-multiple-windows-on-stable-flutter) and [section 5](#5-phases).
+**Status:** Proposed. Nothing implemented yet. All decisions in [section 9](#9-decisions) confirmed on 2026-12-07. Phase 1 can start now. Phase 2 was run on Linux on 2026-12-08 and on macOS on 2026-12-09: go for phase 3A on Linux Wayland and macOS, with X11 left out and Windows still to test by hand (see [its results](#phase-2-results)). Phase 2 is a short test of Flutter's experimental multi-window code on stable Flutter; its result decides between real windows in a separate experimental build of Mapiah, released next to the regular one on every platform (phase 3A), and split panes in one window (phase 3B). See [section 3](#3-how-to-get-multiple-windows-on-stable-flutter) and [section 5](#5-phases).
 
 ## 1. Goal
 
@@ -173,6 +173,8 @@ No visible change. Needed by both 3A and 3B:
 4. Add `MPWindowHost` and `MPSingleWindowHost`; replace `mpNavigatorKey` with per-window navigator keys and `navigatorKeyForFile`.
 5. Run `dart run build_runner build --delete-conflicting-outputs` after the MobX changes and commit the `.g.dart` files.
 
+Each `MPWorkspaceWindowWidget` owns its shortcuts and acts on its own window's active tab: the phase 2 test found that, with one global set of shortcuts, keys typed in a second window edit the main window's active file.
+
 Tests (test first, per fix and per behavior):
 
 * `MPWorkspaceWindowController`/`MPGeneralController` unit tests: open, close, reorder, `moveFileTab` between two model windows (the controller survives, undo history intact, active tab updated on both sides, overlay windows cleared), "already open elsewhere: activate that window", closing a window closes its tabs (an unsaved file prompts, and _Cancel_ keeps the window and its tabs), _Move to main window_, `allOpenFiles` and the unsaved check across windows.
@@ -194,12 +196,40 @@ Can run in parallel with phase 1, in its own throwaway branch (`test_multi_windo
    * **Go** (Linux works, problems are fixable): phase 3A.
    * **No go**: phase 3B.
 
+#### Phase 2 results
+
+Run on 2026-12-08 with Flutter 3.50.2 (stable, engine `243fd893`), on CachyOS Linux in a Wayland session, in the throwaway branch `test_multi_window_stable_spike` (kept, never merged).
+
+**Decision: go for phase 3A on Linux Wayland.** Everything that failed has a fix inside Mapiah, except X11, which crashes in the engine. macOS and Windows are still to test (step 5 of phase 3A). Phase 3B stays available for platforms that fail.
+
+The SDK example (`examples/multiple_windows`, built from the stable SDK with only `isWindowingEnabled = true` added to its `main`):
+
+* **Wayland:** regular windows open, resize, close and reopen; dialog, popup and tooltip windows work in every window. Closing a secondary window and quitting from the main one, with or without popups and tooltips open, didn't crash in six targeted runs. One earlier run crashed once while closing a window (`SIGSEGV` after `fl_engine_get_opengl_manager: assertion 'FL_IS_ENGINE(self)' failed`, a view using the engine after it was gone); it couldn't be reproduced. Only one popup and one tooltip show at a time: the example's buttons toggle, and Wayland's popup grab likely swallows the first click outside a popup. Mapiah doesn't use native popup or tooltip windows, so neither matters.
+* **X11** (tested as `GDK_BACKEND=x11` under XWayland): crashes at startup, every time, with a GLX `BadAccess` on `glXMakeContextCurrent` (request 150, minor 26). The regular Mapiah build runs under X11 on the same machine, so the multi-window engine code causes it. Impeller can't be turned off on Linux in this Flutter, so there is no fallback renderer to try.
+* Each `WindowEntry` builds its own `MaterialApp`, so each window has its own `Navigator` and `Overlay`, as section 4.2 assumes. `WindowManager` rebuilds every window when one is added or removed, but each window's `RawView` is keyed by its `FlutterView`, so widget state stays with its window.
+
+Mapiah under `runWidget` (the main window as a `WindowController`, and a spike button that opens the active `.th2` tab's `TH2FileEditBodyWidget` in a second window with its own `MaterialApp`, while the main window shows a placeholder for that tab):
+
+* **Runner changes.**
+  * Linux: the runner must show its implicit GTK window only on the view's `first-frame` signal, as the example does. Under `runWidget` nothing renders into that view, so the window stays hidden; today's runner shows it at once, which would leave an empty window.
+  * macOS: the example's runner has no window in `MainMenu.xib` and no `MainFlutterWindow`: `AppDelegate` starts a headless `FlutterEngine`. Mapiah's plugins then register on that engine (`RegisterGeneratedPlugins(registry: engine)`) instead of on a `FlutterViewController`. Not yet tried on a Mac.
+* **Works:** the canvas draws and redraws in the second window, and the main window keeps redrawing its other tabs; overlay windows and dialogs work in both windows; the file picker attaches to the window that opened it; closing the second window gives the canvas back to the main window with its edits; quitting with the second window open logs both windows' close and destroy and doesn't crash.
+* **Keyboard goes to the active tab, not to the window being typed in.** Flutter has one primary focus for the whole app, and Mapiah's shortcuts live in `TH2FileTabsPage` and act on the global active tab, so keys pressed in the second window edit whichever file's tab is active. F2 works only in the main window. Phase 1 must give each window its own shortcuts and active tab, and phase 3A must follow native window activation: `WindowController.isActivated` changes notify the controller's listeners, so `MPFlutterWindowHost` sets `activeWindow` and moves focus into that window. (Files opened from the second window opening as tabs of the main one is just the spike lacking per-window tab lists.)
+* **`window_manager` no longer reaches the visible window.** It drives the hidden implicit GTK window, so under `runWidget` the main window's placement isn't restored, its close button quits without asking about unsaved files, and the title stays the one given to `WindowController`. In the experimental build these move to the main window's `WindowController`: close interception to the delegate's `onWindowCloseRequested`, which calls `MPUnsavedChangesGuard.confirmDiscardAll` before `destroy`; size and maximized state to `setSize`, `setMaximized` and `isMaximized`; the title to `setTitle`. `WindowController` can't set a position, so the experimental build restores size and maximized state but not position, on every platform (Wayland never allows it anyway).
+* **Plugins that assume one view crash or misbehave without one.** On Windows (GitHub Actions runner, Windows Server 2025) the Mapiah spike crashed at startup with an access violation (`0xC0000005`), with or without `window_manager`, while the SDK example worked: `mpSetWindowTitleIfAvailable` sets the title through the `window_size` plugin's `flutter/windowsize` channel, and its Windows handler dereferences `registrar_->GetView()`, which is null under a headless engine. On Linux the call reaches the hidden implicit window, so the title just doesn't change; on macOS a message to `nil` does nothing. The experimental build must never call `window_size` (titles go through `MPWindowHost.setTitle`), and every plugin call that works on "the" window has to be checked the same way. With that call skipped, the spike starts on the Windows runner, with or without `window_manager`, and draws its main window correctly; `window_manager` doesn't crash there, but doesn't place or maximize the window either, as on Linux.
+* **macOS on the Intel GitHub runner (`macos-15-intel`):** the example and the Mapiah spike, with or without `window_manager`, keep running for 20 seconds without crashing, but the runner's screenshots are blank (no screen-recording permission), so whether the windows show and draw is left to the manual tests. The arm64 runner (`macos-latest`) was never acquired.
+* **macOS, by hand (2026-12-09, Intel build from CI):** the example's window appears and its tests pass, except one that crashes every time: closing the main window while a regular window shows a tooltip window. The engine shuts down, macOS then moves focus to the remaining window, `FlutterEngineSendViewFocusEvent` fails with "Engine handle was invalid" and the app crashes (signal 11). The same with a popup doesn't crash. It's Flutter's shutdown order, the same kind of crash as the one-off on Linux. Mapiah doesn't use native tooltip windows, and should close every secondary window before quitting anyway, so no window is left to take focus while the engine shuts down.
+* **macOS, the Mapiah spike with `window_manager` (2026-12-09):** it starts and mostly works. `window_manager` finds no native window at startup and says so ("No native desktop window is available", "The desktop window is not initialized"), caught and logged, so placement isn't restored, and closing the main window quits without asking about unsaved changes, as on Linux. Keys differ from Linux: after clicking a tab in the main window and then clicking the second window, the first shortcut still goes to the main window's file and the following ones go to the second window's. Focus follows the native window there, one key late; phase 1's per-window focus has to handle the switch on window activation, not on the next key.
+* **macOS, the Mapiah spike without `window_manager` (2026-12-09):** it starts without error messages, and behaves the same otherwise: the key that arrives one window late, no question about unsaved changes, no placement restored. So on macOS `window_manager` neither helps nor harms under multi-window, apart from its two logged errors; the experimental build can skip it there.
+* **macOS platform checks (2026-12-09, Mapiah without `window_manager`, a second window open):** Cmd+Q and the Dock's _Quit_, the _Window_ menu, Cmd+\`, Mission Control, full screen, the red button on the main window and moving a window to another screen all behave as expected, with no crash. macOS can go with 3A, with the same fixes as Linux: per-window focus switched on activation, and close handling, title and size moved to the main window's `WindowController`.
+* A one-time GTK warning at startup, "Timed out waiting for subsurface frame of size 2400x1600 (have 1x1)", with no visible effect.
+
 ### Phase 3A: real windows, experimental (if phase 2 says go)
 
-1. `MPFlutterWindowHost`, the `mapiahMultiWindow` build flag and the startup switch (4.3, 4.7). `window_manager` features adjusted as phase 2 found.
+1. `MPFlutterWindowHost`, the `mapiahMultiWindow` build flag and the startup switch (4.3, 4.7). The runner changes, and close interception, title, size and maximized state moved from `window_manager` to the main window's `WindowController`, as the [phase 2 results](#phase-2-results) describe.
 2. Tab context menu: _Move to new window_, _Move to main window_ (secondary windows only), _Move to window ▸_.
 3. Drag out to detach.
-4. Window titles and activation (`activate` when `addFileTab` finds the file in another window).
+4. Window titles and activation (`activate` when `addFileTab` finds the file in another window). `activeWindow` follows `WindowController.isActivated`, and keyboard focus moves into the activated window, so shortcuts act on that window's active tab.
 5. Repeat the phase 2 checks on Windows and macOS, on the experimental builds from the workflows' manual runs.
 6. Release workflows (4.7): the experimental AppImage in `linux.yml`, the second installer in `windows.yml` and `mapiah.iss`, the second app and DMG in `codemagic.yaml` and `macos.yml`. A platform that fails step 5 gets no experimental build until fixed.
 
@@ -232,6 +262,7 @@ Tests: widget tests of the pane layout (open, move, close a pane with unsaved fi
 * **A Flutter upgrade breaks it.** Caught at upgrade time by the compile-time test and the checklist (4.7); it can only affect the experimental builds, and a release can ship without them.
 * **Plugins that assume one view.** `window_manager`, `screen_retriever`, `window_size` and `file_picker` talk to "the" native window. File pickers opened from a secondary window may be parented to the main one; checked in phase 2.
 * **Focus.** Today `setActiveTab` and `addFileTab` call `requestFocus` on the incoming tab's focus node. With several windows, the focus node must belong to the window being activated, and `activeWindow` must follow native window focus.
+* **X11.** The experimental code crashes at startup under X11 (GLX `BadAccess`, see the [phase 2 results](#phase-2-results)). X11 users keep the regular build; the experimental AppImage says it needs Wayland. Recheck at each Flutter upgrade.
 * **Performance.** Each extra window is one more view to raster; two canvases with large scraps and images redraw independently. `triggerAllOpenTH2FilesRedraw` will redraw files in every window, which is correct.
 
 ## 7. Out of scope
