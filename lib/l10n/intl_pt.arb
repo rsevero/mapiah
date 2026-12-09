@@ -232,6 +232,8 @@
   "mpIDInvalidValueErrorMessage": "ID inválido: deve ser uma sequência de caracteres A-Z, a-z, 0-9 e _-/ (não começando com ‘-’).",
   "mpIDMissingErrorMessage": "ID é obrigatório.",
   "mpIDNonUniqueValueErrorMessage": "IDs devem ser únicos.",
+  "mpIntSpinBoxDecrease": "Diminuir",
+  "mpIntSpinBoxIncrease": "Aumentar",
   "mpLSizeLabel": "Tamanho",
   "mpLengthUnitCentimeter": "centímetro",
   "mpLengthUnitCentimeterAbbreviation": "cm",

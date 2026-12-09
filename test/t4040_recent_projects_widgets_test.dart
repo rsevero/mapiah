@@ -11,6 +11,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/pages/mp_settings_page.dart';
+import 'package:mapiah/src/widgets/inputs/mp_int_spin_box_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -261,7 +262,12 @@ void main() {
     }
 
     Finder recentProjectsField() =>
-        find.widgetWithText(TextFormField, 'Recent projects');
+        find.widgetWithText(MPIntSpinBoxWidget, 'Recent projects');
+
+    Finder recentProjectsButton(String tooltip) => find.descendant(
+      of: recentProjectsField(),
+      matching: find.byTooltip(tooltip),
+    );
 
     tearDown(() {
       locator.mpSettingsController.resetInt(
@@ -291,7 +297,7 @@ void main() {
       );
     });
 
-    testWidgets('rejects 0 and 21', (WidgetTester tester) async {
+    testWidgets('typing rejects 0 and 21', (WidgetTester tester) async {
       await pumpSettingsPage(tester);
 
       for (final String value in <String>['0', '21']) {
@@ -312,6 +318,30 @@ void main() {
       }
     });
 
+    testWidgets('stops at 1 and 20', (WidgetTester tester) async {
+      await pumpSettingsPage(tester);
+
+      for (int i = 0; i < 10; i++) {
+        await tester.tap(recentProjectsButton('Decrease'));
+        await tester.pump();
+      }
+
+      expect(
+        find.descendant(of: recentProjectsField(), matching: find.text('1')),
+        findsOneWidget,
+      );
+
+      for (int i = 0; i < 30; i++) {
+        await tester.tap(recentProjectsButton('Increase'));
+        await tester.pump();
+      }
+
+      expect(
+        find.descendant(of: recentProjectsField(), matching: find.text('20')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('applying a lower count trims the list', (
       WidgetTester tester,
     ) async {
@@ -320,8 +350,10 @@ void main() {
       }
 
       await pumpSettingsPage(tester);
-      await tester.enterText(recentProjectsField(), '2');
-      await tester.pump();
+      for (int i = 0; i < 3; i++) {
+        await tester.tap(recentProjectsButton('Decrease'));
+        await tester.pump();
+      }
       await tester.tap(find.text('Apply'));
       await tester.pump();
 

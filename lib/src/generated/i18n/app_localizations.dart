@@ -1325,6 +1325,18 @@ abstract class AppLocalizations {
   /// **'ID must be unique'**
   String get mpIDNonUniqueValueErrorMessage;
 
+  /// Tooltip of the button that lowers the value of a number spin box by one. Used on: lib/src/widgets/inputs/mp_int_spin_box_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get mpIntSpinBoxDecrease;
+
+  /// Tooltip of the button that raises the value of a number spin box by one. Used on: lib/src/widgets/inputs/mp_int_spin_box_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get mpIntSpinBoxIncrease;
+
   /// The label for the size type. Used on: lib/src/widgets/options/mp_double_value_option_widget.dart
   ///
   /// In en, this message translates to:

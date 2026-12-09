@@ -1080,6 +1080,16 @@
     "description": "The error message for non-unique ID value. Used on: _MPAddScrapDialogWidgetState._computeScrapIDError, lib/src/widgets/options/mp_id_option_widget.dart",
     "type": "text"
   },
+  "mpIntSpinBoxDecrease": "Decrease",
+  "@mpIntSpinBoxDecrease": {
+    "description": "Tooltip of the button that lowers the value of a number spin box by one. Used on: lib/src/widgets/inputs/mp_int_spin_box_widget.dart",
+    "type": "text"
+  },
+  "mpIntSpinBoxIncrease": "Increase",
+  "@mpIntSpinBoxIncrease": {
+    "description": "Tooltip of the button that raises the value of a number spin box by one. Used on: lib/src/widgets/inputs/mp_int_spin_box_widget.dart",
+    "type": "text"
+  },
   "mpLSizeLabel": "Size",
   "@mpLSizeLabel": {
     "description": "The label for the size type. Used on: lib/src/widgets/options/mp_double_value_option_widget.dart",

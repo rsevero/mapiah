@@ -710,6 +710,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpIDNonUniqueValueErrorMessage => 'IDs devem ser únicos.';
 
   @override
+  String get mpIntSpinBoxDecrease => 'Diminuir';
+
+  @override
+  String get mpIntSpinBoxIncrease => 'Aumentar';
+
+  @override
   String get mpLSizeLabel => 'Tamanho';
 
   @override

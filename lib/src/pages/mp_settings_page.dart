@@ -8,6 +8,7 @@ import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/help_button_widget.dart';
+import 'package:mapiah/src/widgets/inputs/mp_int_spin_box_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
 import 'package:mapiah/src/widgets/mp_telemetry_consent_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -308,6 +309,35 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
                   setState(() {
                     _draftValues[type] = value;
                     _errors[type] = null;
+                  });
+                },
+              ),
+            ),
+          );
+        }
+
+        final ({int min, int max})? intRange = MPSettingID.intRanges[type];
+
+        if ((type.type() == MPSettingType.int) && (intRange != null)) {
+          return _buildSettingFieldWithReset(
+            appLocalizations: appLocalizations,
+            type: type,
+            field: _constrainedEditableField(
+              MPIntSpinBoxWidget(
+                key: ValueKey<int>(_fieldRebuildCounters[type] ?? 0),
+                label: settingLabel,
+                initialText: (_draftValues[type] as String?) ?? '',
+                min: intRange.min,
+                max: intRange.max,
+                errorText: _errors[type],
+                onChanged: (String value) {
+                  setState(() {
+                    _draftValues[type] = value;
+                    _errors[type] = _validateTextDraftValue(
+                      appLocalizations,
+                      type,
+                      value,
+                    );
                   });
                 },
               ),

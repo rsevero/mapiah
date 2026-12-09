@@ -632,6 +632,11 @@ const double mpSettingsPageFieldSpacing = 8;
 const double mpSettingsPageButtonSpacing = 8;
 const double mpSettingsEditableFieldMinWidth = 320;
 
+/// The size of the up and down buttons of `MPIntSpinBoxWidget`.
+const double mpIntSpinBoxButtonHeight = 22;
+const double mpIntSpinBoxButtonWidth = 32;
+const double mpIntSpinBoxButtonIconSize = 22;
+
 /// The height of the text editor font list on the settings page.
 const double mpSettingsTextEditorFontMenuHeight = 320;
 const double mpSketchFilenameFieldWidth = 520;
