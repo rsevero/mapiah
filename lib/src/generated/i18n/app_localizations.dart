@@ -143,6 +143,138 @@ abstract class AppLocalizations {
   /// **'Mapiah'**
   String get appTitle;
 
+  /// Choice in the recovery dialog: delete this file's backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get autosaveRecoveryActionDiscard;
+
+  /// Choice in the recovery dialog: keep this file's backup, to be offered again at the next start. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Keep for later'**
+  String get autosaveRecoveryActionKeep;
+
+  /// Choice in the recovery dialog: bring this file's unsaved work back. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recover'**
+  String get autosaveRecoveryActionRecover;
+
+  /// Button of the recovery dialog that recovers, keeps and discards each file as chosen. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Apply choices'**
+  String get autosaveRecoveryApply;
+
+  /// When a file's backup was taken, in the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from {time}'**
+  String autosaveRecoveryBackupTime(Object time);
+
+  /// Message after recovery when the command line named another project. Used on: lib/src/pages/th2_file_tabs_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The project given on the command line wasn\'t opened, so that the recovered work isn\'t lost: {path}'**
+  String autosaveRecoveryCommandLineProjectSkipped(Object path);
+
+  /// Button of the recovery dialog that closes it, keeping every backup for the next start. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get autosaveRecoveryDecideLater;
+
+  /// Explanation at the top of the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah didn\'t close normally. These files had unsaved changes. Recovered files come back with their changes unsaved, .th2 files in text mode, so you can check them before saving.'**
+  String get autosaveRecoveryDialogMessage;
+
+  /// Title of the recovery dialog shown at startup after a crash. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recover unsaved work'**
+  String get autosaveRecoveryDialogTitle;
+
+  /// Button of the recovery dialog that deletes every backup, after a confirmation. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Discard all'**
+  String get autosaveRecoveryDiscardAll;
+
+  /// Message of the confirmation before discarding every backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'All these backups will be deleted. This can\'t be undone.'**
+  String get autosaveRecoveryDiscardAllConfirmMessage;
+
+  /// Title of the confirmation before discarding every backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Discard all unsaved work?'**
+  String get autosaveRecoveryDiscardAllConfirmTitle;
+
+  /// Message after recovery listing the files that couldn't be recovered, one per line. Used on: lib/src/auxiliary/mp_autosave_recovery_aux.dart
+  ///
+  /// In en, this message translates to:
+  /// **'These files couldn\'t be recovered. Their backups are kept, to be offered again the next time Mapiah starts:\n{files}'**
+  String autosaveRecoveryFailed(Object files);
+
+  /// Shown instead of a folder for a backed-up file that was never saved. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'New file'**
+  String get autosaveRecoveryNewFile;
+
+  /// Note in the recovery dialog when backups of several projects exist. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Only one project can be recovered at a time. The other projects\' files are kept for the next start.'**
+  String get autosaveRecoveryOneProjectNote;
+
+  /// Warning on a backed-up file whose file on disk changed after the backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The file changed on disk after this backup'**
+  String get autosaveRecoveryOriginalChanged;
+
+  /// Warning on a backed-up file whose file on disk is gone. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The file no longer exists'**
+  String get autosaveRecoveryOriginalMissing;
+
+  /// Heading of the recovery dialog's group of files that belong to no project. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Files outside a project'**
+  String get autosaveRecoveryOutsideProject;
+
+  /// Heading of a project's group in the recovery dialog, with the project's main file. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Project {name}'**
+  String autosaveRecoveryProject(Object name);
+
+  /// Warning on a project group whose main file is gone. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'The project\'s main file no longer exists: its text files can only be saved as a copy'**
+  String get autosaveRecoveryProjectMissing;
+
+  /// Button that writes a backup to a file the user picks, then deletes the backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy as…'**
+  String get autosaveRecoverySaveCopy;
+
+  /// Title of the file dialog of Save a copy as. Used on: lib/src/auxiliary/mp_autosave_recovery.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of the backup'**
+  String get autosaveRecoverySaveCopyTitle;
+
   /// The label for the close button. Used on: MPErrorDialog.build, MPHelpDialogWidget.build, _MPRunTherionDialogWidgetState.build, _MPSnapTargetsWidgetState.build, TH2FileTabsPage, lib/src/auxiliary/mp_dialog_aux.dart
   ///
   /// In en, this message translates to:

@@ -40,6 +40,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Mapiah';
 
   @override
+  String get autosaveRecoveryActionDiscard => 'Discard';
+
+  @override
+  String get autosaveRecoveryActionKeep => 'Keep for later';
+
+  @override
+  String get autosaveRecoveryActionRecover => 'Recover';
+
+  @override
+  String get autosaveRecoveryApply => 'Apply choices';
+
+  @override
+  String autosaveRecoveryBackupTime(Object time) {
+    return 'Backup from $time';
+  }
+
+  @override
+  String autosaveRecoveryCommandLineProjectSkipped(Object path) {
+    return 'The project given on the command line wasn\'t opened, so that the recovered work isn\'t lost: $path';
+  }
+
+  @override
+  String get autosaveRecoveryDecideLater => 'Decide later';
+
+  @override
+  String get autosaveRecoveryDialogMessage =>
+      'Mapiah didn\'t close normally. These files had unsaved changes. Recovered files come back with their changes unsaved, .th2 files in text mode, so you can check them before saving.';
+
+  @override
+  String get autosaveRecoveryDialogTitle => 'Recover unsaved work';
+
+  @override
+  String get autosaveRecoveryDiscardAll => 'Discard all';
+
+  @override
+  String get autosaveRecoveryDiscardAllConfirmMessage =>
+      'All these backups will be deleted. This can\'t be undone.';
+
+  @override
+  String get autosaveRecoveryDiscardAllConfirmTitle =>
+      'Discard all unsaved work?';
+
+  @override
+  String autosaveRecoveryFailed(Object files) {
+    return 'These files couldn\'t be recovered. Their backups are kept, to be offered again the next time Mapiah starts:\n$files';
+  }
+
+  @override
+  String get autosaveRecoveryNewFile => 'New file';
+
+  @override
+  String get autosaveRecoveryOneProjectNote =>
+      'Only one project can be recovered at a time. The other projects\' files are kept for the next start.';
+
+  @override
+  String get autosaveRecoveryOriginalChanged =>
+      'The file changed on disk after this backup';
+
+  @override
+  String get autosaveRecoveryOriginalMissing => 'The file no longer exists';
+
+  @override
+  String get autosaveRecoveryOutsideProject => 'Files outside a project';
+
+  @override
+  String autosaveRecoveryProject(Object name) {
+    return 'Project $name';
+  }
+
+  @override
+  String get autosaveRecoveryProjectMissing =>
+      'The project\'s main file no longer exists: its text files can only be saved as a copy';
+
+  @override
+  String get autosaveRecoverySaveCopy => 'Save a copy as…';
+
+  @override
+  String get autosaveRecoverySaveCopyTitle => 'Save a copy of the backup';
+
+  @override
   String get buttonClose => 'Close';
 
   @override

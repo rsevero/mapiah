@@ -301,11 +301,11 @@ class MPAutosaveStore {
 
   MPAutosaveSession? _session;
 
-  /// Locks of dead sessions returned by [findRecoverable], kept until
-  /// [releaseRecoverable] so another Mapiah starting at the same time
-  /// doesn't recover them too.
-  final List<MPAutosaveSessionLock> _recoverableLocks =
-      <MPAutosaveSessionLock>[];
+  /// Locks of dead sessions returned by [findRecoverable], by session
+  /// folder path, kept until [finishRecoverable] or [releaseRecoverable] so
+  /// another Mapiah starting at the same time doesn't recover them too.
+  final Map<String, MPAutosaveSessionLock> _recoverableLocks =
+      <String, MPAutosaveSessionLock>{};
 
   MPAutosaveStore({
     required this.root,
@@ -409,7 +409,7 @@ class MPAutosaveStore {
       }
 
       if (lock != null) {
-        _recoverableLocks.add(lock);
+        _recoverableLocks[candidate.path] = lock;
       }
 
       entries.sort(
@@ -436,13 +436,47 @@ class MPAutosaveStore {
   /// Releases the locks of the sessions [findRecoverable] returned.
   Future<void> releaseRecoverable() async {
     final List<MPAutosaveSessionLock> locks = List<MPAutosaveSessionLock>.of(
-      _recoverableLocks,
+      _recoverableLocks.values,
     );
 
     _recoverableLocks.clear();
 
     for (final MPAutosaveSessionLock lock in locks) {
       await lock.release();
+    }
+  }
+
+  /// Deletes [item]'s backup, content and description, from its dead
+  /// session: discarded, recovered or saved as a copy. A file already gone
+  /// is fine.
+  Future<void> discard(MPAutosaveRecoverableEntry item) async {
+    final File descriptionFile = File(
+      p.setExtension(item.backupFile.path, _descriptionExtension),
+    );
+
+    for (final File file in <File>[descriptionFile, item.backupFile]) {
+      try {
+        await file.delete();
+      } on PathNotFoundException {
+        // Already gone.
+      }
+    }
+  }
+
+  /// Releases [recoverable]'s lock and, when its folder holds no backup
+  /// anymore, deletes the folder. Its remaining backups stay for the next
+  /// start.
+  Future<void> finishRecoverable(MPAutosaveRecoverable recoverable) async {
+    final Directory directory = recoverable.sessionDirectory;
+
+    await _recoverableLocks.remove(directory.path)?.release();
+
+    if (!await directory.exists()) {
+      return;
+    }
+
+    if ((await _backupFilesIn(directory)).isEmpty) {
+      await directory.delete(recursive: true);
     }
   }
 

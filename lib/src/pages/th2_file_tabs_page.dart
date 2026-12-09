@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_autosave_recovery_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
@@ -148,6 +149,16 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
     final bool isTherionDebugLog1Enabled =
         mpLocator.mpSettingsController.isTherionDebugLog1Enabled;
 
+    /// Crash recovery comes first: a project opened after it would close
+    /// the recovered tabs. See `docs/plans/2026-12-08-auto-save-backups.md`,
+    /// decision 11.
+    final String? recoveredProjectRootPath =
+        await MPAutosaveRecoveryAux.runAtStartup(context);
+
+    if (!mounted) {
+      return;
+    }
+
     // Handle --th2 files (named argument)
     if (widget.th2FilePaths.isNotEmpty) {
       if (isTherionDebugLog1Enabled) {
@@ -174,6 +185,15 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
       }
 
       if (!mounted) {
+        return;
+      }
+
+      if (recoveredProjectRootPath != null) {
+        await _skipCommandLineProject(
+          widget.thConfigFilePath!,
+          recoveredProjectRootPath,
+        );
+
         return;
       }
 
@@ -210,12 +230,47 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
           return;
         }
 
+        if (recoveredProjectRootPath != null) {
+          await _skipCommandLineProject(
+            widget.mainFilePath!,
+            recoveredProjectRootPath,
+          );
+
+          return;
+        }
+
         await MPDialogAux.runTherionAndOpenProjectInBackground(
           context,
           widget.mainFilePath!,
         );
       }
     }
+  }
+
+  /// The command line named [commandLineProject], but the recovery opened
+  /// [recoveredProjectRootPath] with unsaved work in it. Opening another
+  /// project now would only ask about that work, so it isn't opened; a
+  /// message says so, unless it is the same project.
+  Future<void> _skipCommandLineProject(
+    String commandLineProject,
+    String recoveredProjectRootPath,
+  ) async {
+    final String? skippedProject =
+        MPAutosaveRecoveryAux.skippedCommandLineProject(
+          commandLineProject,
+          recoveredProjectRootPath,
+        );
+
+    if ((skippedProject == null) || !mounted) {
+      return;
+    }
+
+    await MPAutosaveRecoveryAux.showMessage(
+      context,
+      mpLocator.appLocalizations.autosaveRecoveryCommandLineProjectSkipped(
+        skippedProject,
+      ),
+    );
   }
 
   Future<void> _openTH2FileFromPath(String filePath) async {

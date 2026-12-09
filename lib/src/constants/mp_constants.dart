@@ -536,6 +536,13 @@ const int mpAutosaveDefaultIntervalMinutes = 2;
 const int mpAutosaveMinIntervalMinutes = 0;
 const int mpAutosaveMaxIntervalMinutes = 60;
 
+/// The scrap of the new file a recovered `.th2` backup without an existing
+/// original is put in; the backup's text replaces it at once.
+const String mpAutosaveRecoveredNewFileScrapTHID = 'scrap1';
+
+/// The width of the auto save recovery dialog.
+const double mpAutosaveRecoveryDialogWidth = 640;
+
 /// The folder shown for a recent project inside the home folder starts with
 /// this, on Linux and macOS.
 const String mpRecentProjectsHomeFolderAbbreviation = '~';

@@ -56,6 +56,16 @@ O Mapiah reabre a janela como ela estava quando foi fechada: maximizada, ou com 
 
 No Linux com Wayland, os aplicativos não conseguem ler nem definir a posição da própria janela: só o ambiente gráfico posiciona as janelas. Nesse caso o Mapiah restaura o tamanho da janela, e o ambiente gráfico escolhe onde colocá-la. Para que ela reabra no mesmo lugar, peça ao ambiente gráfico que lembre a posição. No KDE Plasma: _Configurações do Sistema → Gerenciamento de janelas → Regras de janelas_, adicione uma regra para a janela do Mapiah e defina _Posição_ como _Lembrar_.
 
+## Recuperação após travamento
+
+Enquanto você trabalha, o Mapiah faz backup regularmente de cada arquivo com alterações não salvas numa pasta própria (veja **Intervalo do backup automático (minutos)** na ajuda das configurações). Se o Mapiah não for fechado normalmente, depois de um travamento ou de uma queda de energia, a próxima inicialização mostra a caixa de diálogo **Recuperar trabalho não salvo** antes de abrir qualquer outra coisa.
+
+* A caixa de diálogo lista cada arquivo com backup, agrupado por projeto, com a sua pasta (ou _Arquivo novo_), quando o backup foi feito e um aviso quando o arquivo mudou no disco depois do backup ou não existe mais.
+* Para cada arquivo, escolha **Recuperar**, **Guardar para depois** ou **Descartar** e depois **Aplicar escolhas**. **Salvar uma cópia como…** grava o backup num arquivo que você escolher. **Descartar tudo** apaga todos os backups, depois de perguntar. **Decidir depois** fecha a caixa de diálogo e guarda tudo para a próxima inicialização.
+* O trabalho recuperado volta como **alterações não salvas**: nada é gravado nos seus arquivos até você salvar. Os arquivos `.th2` abrem no modo texto com o texto recuperado, para que você possa conferi-lo; sair do modo texto aplica o texto ao desenho, e **Descartar alterações** volta ao arquivo do disco. Os arquivos de um projeto voltam depois que o Mapiah reabre esse projeto, os arquivos `thconfig` e `.th` nas suas abas de texto.
+* Só um projeto pode ser recuperado por inicialização: os arquivos dos outros projetos ficam guardados para a próxima. Quando o arquivo principal do projeto não existe mais, os seus arquivos de texto só podem ser salvos como cópia.
+* Quando a linha de comando indica outro projeto, ele não é aberto, para que o trabalho recuperado não se perca; uma mensagem avisa. Abra-o depois pela lista de projetos recentes.
+
 ## Argumentos de Linha de Comando
 
 Mapiah suporta argumentos de linha de comando para abrir arquivos diretamente ao iniciar.

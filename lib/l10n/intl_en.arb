@@ -50,6 +50,128 @@
     "description": "The title of the application. Used on: MapiahApp.build, TH2FileTabsPage.build",
     "type": "text"
   },
+  "autosaveRecoveryActionDiscard": "Discard",
+  "@autosaveRecoveryActionDiscard": {
+    "description": "Choice in the recovery dialog: delete this file's backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryActionKeep": "Keep for later",
+  "@autosaveRecoveryActionKeep": {
+    "description": "Choice in the recovery dialog: keep this file's backup, to be offered again at the next start. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryActionRecover": "Recover",
+  "@autosaveRecoveryActionRecover": {
+    "description": "Choice in the recovery dialog: bring this file's unsaved work back. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryApply": "Apply choices",
+  "@autosaveRecoveryApply": {
+    "description": "Button of the recovery dialog that recovers, keeps and discards each file as chosen. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryBackupTime": "Backup from {time}",
+  "@autosaveRecoveryBackupTime": {
+    "description": "When a file's backup was taken, in the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text",
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "autosaveRecoveryCommandLineProjectSkipped": "The project given on the command line wasn't opened, so that the recovered work isn't lost: {path}",
+  "@autosaveRecoveryCommandLineProjectSkipped": {
+    "description": "Message after recovery when the command line named another project. Used on: lib/src/pages/th2_file_tabs_page.dart",
+    "type": "text",
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "autosaveRecoveryDecideLater": "Decide later",
+  "@autosaveRecoveryDecideLater": {
+    "description": "Button of the recovery dialog that closes it, keeping every backup for the next start. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryDialogMessage": "Mapiah didn't close normally. These files had unsaved changes. Recovered files come back with their changes unsaved, .th2 files in text mode, so you can check them before saving.",
+  "@autosaveRecoveryDialogMessage": {
+    "description": "Explanation at the top of the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryDialogTitle": "Recover unsaved work",
+  "@autosaveRecoveryDialogTitle": {
+    "description": "Title of the recovery dialog shown at startup after a crash. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryDiscardAll": "Discard all",
+  "@autosaveRecoveryDiscardAll": {
+    "description": "Button of the recovery dialog that deletes every backup, after a confirmation. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryDiscardAllConfirmMessage": "All these backups will be deleted. This can't be undone.",
+  "@autosaveRecoveryDiscardAllConfirmMessage": {
+    "description": "Message of the confirmation before discarding every backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryDiscardAllConfirmTitle": "Discard all unsaved work?",
+  "@autosaveRecoveryDiscardAllConfirmTitle": {
+    "description": "Title of the confirmation before discarding every backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryFailed": "These files couldn't be recovered. Their backups are kept, to be offered again the next time Mapiah starts:\n{files}",
+  "@autosaveRecoveryFailed": {
+    "description": "Message after recovery listing the files that couldn't be recovered, one per line. Used on: lib/src/auxiliary/mp_autosave_recovery_aux.dart",
+    "type": "text",
+    "placeholders": {
+      "files": {}
+    }
+  },
+  "autosaveRecoveryNewFile": "New file",
+  "@autosaveRecoveryNewFile": {
+    "description": "Shown instead of a folder for a backed-up file that was never saved. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryOneProjectNote": "Only one project can be recovered at a time. The other projects' files are kept for the next start.",
+  "@autosaveRecoveryOneProjectNote": {
+    "description": "Note in the recovery dialog when backups of several projects exist. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryOriginalChanged": "The file changed on disk after this backup",
+  "@autosaveRecoveryOriginalChanged": {
+    "description": "Warning on a backed-up file whose file on disk changed after the backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryOriginalMissing": "The file no longer exists",
+  "@autosaveRecoveryOriginalMissing": {
+    "description": "Warning on a backed-up file whose file on disk is gone. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryOutsideProject": "Files outside a project",
+  "@autosaveRecoveryOutsideProject": {
+    "description": "Heading of the recovery dialog's group of files that belong to no project. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoveryProject": "Project {name}",
+  "@autosaveRecoveryProject": {
+    "description": "Heading of a project's group in the recovery dialog, with the project's main file. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text",
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "autosaveRecoveryProjectMissing": "The project's main file no longer exists: its text files can only be saved as a copy",
+  "@autosaveRecoveryProjectMissing": {
+    "description": "Warning on a project group whose main file is gone. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoverySaveCopy": "Save a copy as…",
+  "@autosaveRecoverySaveCopy": {
+    "description": "Button that writes a backup to a file the user picks, then deletes the backup. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
+    "type": "text"
+  },
+  "autosaveRecoverySaveCopyTitle": "Save a copy of the backup",
+  "@autosaveRecoverySaveCopyTitle": {
+    "description": "Title of the file dialog of Save a copy as. Used on: lib/src/auxiliary/mp_autosave_recovery.dart",
+    "type": "text"
+  },
   "buttonClose": "Close",
   "@buttonClose": {
     "description": "The label for the close button. Used on: MPErrorDialog.build, MPHelpDialogWidget.build, _MPRunTherionDialogWidgetState.build, _MPSnapTargetsWidgetState.build, TH2FileTabsPage, lib/src/auxiliary/mp_dialog_aux.dart",

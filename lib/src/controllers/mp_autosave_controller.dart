@@ -106,7 +106,9 @@ class MPAutosaveController {
   final MPAutosaveSessionProbe _probe;
   MPPointerActivity? _pointerActivity;
 
+  MPAutosaveStore? _store;
   MPAutosaveSession? _session;
+  final Completer<void> _ready = Completer<void>();
   final Map<TH2FileEditController, _MPAutosaveBackup> _th2Backups =
       <TH2FileEditController, _MPAutosaveBackup>{};
   final Map<String, _MPAutosaveBackup> _textBackups =
@@ -163,6 +165,51 @@ class MPAutosaveController {
 
     _isStarted = true;
 
+    try {
+      await _start();
+    } finally {
+      _ready.complete();
+    }
+  }
+
+  /// Completes once [start] has finished, whether the session opened or
+  /// not.
+  Future<void> get ready => _ready.future;
+
+  /// The backups of the sessions whose Mapiah is gone, never this one's.
+  /// Waits for [start]; empty when this session couldn't be opened, since
+  /// then this Mapiah's own folder can't be told apart. Their locks stay
+  /// held until [finishRecoverable].
+  Future<List<MPAutosaveRecoverable>> findRecoverable() async {
+    /// Never started, as in tests that don't run the app: nothing to find.
+    if (!_isStarted) {
+      return const <MPAutosaveRecoverable>[];
+    }
+
+    await ready;
+
+    final MPAutosaveStore? store = _store;
+
+    if ((store == null) || (_session == null)) {
+      return const <MPAutosaveRecoverable>[];
+    }
+
+    return store.findRecoverable();
+  }
+
+  /// Deletes a dead session's backup: discarded, recovered or saved as a
+  /// copy.
+  Future<void> discardRecovered(MPAutosaveRecoverableEntry item) async {
+    await _store?.discard(item);
+  }
+
+  /// Releases a dead session's lock, deleting its folder once it holds no
+  /// backup.
+  Future<void> finishRecoverable(MPAutosaveRecoverable recoverable) async {
+    await _store?.finishRecoverable(recoverable);
+  }
+
+  Future<void> _start() async {
     final MPAutosaveSession session;
 
     try {
@@ -172,6 +219,7 @@ class MPAutosaveController {
       );
 
       session = await store.openSession();
+      _store = store;
     } on Object catch (error, stackTrace) {
       MPLog.instance.e(
         'Auto save backups are off: their session could not be opened',

@@ -282,6 +282,54 @@ void main() {
       expect(await second.findRecoverable(), hasLength(1));
     });
 
+    test('discard deletes one backup; finishRecoverable releases the lock '
+        'and deletes the folder only once it holds no backup', () async {
+      final MPAutosaveSession crashed = await store(pid: 1).openSession();
+
+      await crashed.write(_entry(1), _bytes('one'));
+      await crashed.write(_entry(2), _bytes('two'));
+      probe.crash(crashed.directory);
+
+      final MPAutosaveStore recovering = store(pid: 2, startMS: 6000);
+      final MPAutosaveRecoverable found =
+          (await recovering.findRecoverable()).single;
+      final String lockPath = p.normalize(
+        p.join(crashed.directory.absolute.path, 'session.lock'),
+      );
+
+      await recovering.discard(found.entries.first);
+      expect(
+        File(p.join(crashed.directory.path, '1.backup')).existsSync(),
+        isFalse,
+      );
+      expect(
+        File(p.join(crashed.directory.path, '1.json')).existsSync(),
+        isFalse,
+      );
+
+      /// Discarding one already gone is fine.
+      await recovering.discard(found.entries.first);
+
+      await recovering.finishRecoverable(found);
+      expect(probe.released, contains(lockPath));
+      expect(crashed.directory.existsSync(), isTrue, reason: 'backup 2 left');
+
+      final MPAutosaveStore third = store(pid: 3, startMS: 7000);
+      final MPAutosaveRecoverable again =
+          (await third.findRecoverable()).single;
+
+      expect(again.entries.single.entry.number, 2);
+      await third.releaseRecoverable();
+
+      final MPAutosaveStore last = store(pid: 4, startMS: 8000);
+      final MPAutosaveRecoverable lastFound =
+          (await last.findRecoverable()).single;
+
+      await last.discard(lastFound.entries.single);
+      await last.finishRecoverable(lastFound);
+      expect(crashed.directory.existsSync(), isFalse);
+    });
+
     test('a session folder without session.lock counts as dead', () async {
       final Directory folder = Directory(p.join(root.path, '1000-1'))
         ..createSync();
