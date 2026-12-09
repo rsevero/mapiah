@@ -6,6 +6,7 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:ui' as ui;
+
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_svg/flutter_svg.dart' as svg;
@@ -246,7 +247,7 @@ abstract class THElement with MPTH2FileReferenceMixin {
       case THElementType.multilineCommentContent:
         return THMultilineCommentContent.fromMap(map);
       case THElementType.multilineComment:
-        return THMultilineCommentContent.fromMap(map);
+        return THMultiLineComment.fromMap(map);
       case THElementType.point:
         return THPoint.fromMap(map);
       case THElementType.scrap:
