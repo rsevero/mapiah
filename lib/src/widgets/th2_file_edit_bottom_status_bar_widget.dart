@@ -20,7 +20,11 @@ class TH2FileEditBottomStatusBarWidget extends StatelessWidget {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return BottomAppBar(
-      height: 40,
+      height: mpStatusBarHeight,
+      padding: const EdgeInsets.symmetric(
+        horizontal: mpStatusBarHorizontalPadding,
+        vertical: mpStatusBarVerticalPadding,
+      ),
       color: colorScheme.secondary,
       child: Observer(
         builder: (_) {

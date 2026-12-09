@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -95,6 +96,44 @@ void main() {
       expect(th2Controller.canvasScale, closeTo(1.23, 1e-12));
       expect(find.textContaining('123%'), findsOneWidget);
     });
+
+    for (final double scale in [0.005, 1.0, 12.345, 123.45]) {
+      testWidgets('the field shows its whole text while editing ($scale)', (
+        tester,
+      ) async {
+        final TH2FileEditController th2Controller = await pumpPage(tester);
+
+        th2Controller.setCanvasScale(scale);
+        await tester.pump();
+        await tester.tap(find.byKey(zoomTextKey));
+        await tester.pumpAndSettle();
+
+        final RenderEditable renderEditable = tester
+            .renderObject<RenderEditable>(
+              find.descendant(
+                of: find.byKey(zoomFieldKey),
+                matching: find.byWidgetPredicate(
+                  (Widget widget) =>
+                      widget.runtimeType.toString() == '_Editable',
+                ),
+              ),
+            );
+
+        expect(renderEditable.text?.toPlainText(), isNotEmpty);
+        expect(
+          renderEditable.size.width,
+          greaterThanOrEqualTo(
+            renderEditable.getMaxIntrinsicWidth(double.infinity),
+          ),
+          reason: 'The typed text must not be cut horizontally.',
+        );
+        expect(
+          renderEditable.size.height,
+          greaterThanOrEqualTo(renderEditable.preferredLineHeight),
+          reason: 'The typed text must not be cut vertically.',
+        );
+      });
+    }
 
     testWidgets('Escape cancels the edit and keeps the zoom', (tester) async {
       final TH2FileEditController th2Controller = await pumpPage(tester);

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -35,14 +37,68 @@ class _MPZoomPercentageWidgetState extends State<MPZoomPercentageWidget> {
   void initState() {
     super.initState();
     _focusNode.addListener(_onFocusChange);
+    _textController.addListener(_onTextChange);
   }
 
   @override
   void dispose() {
     _focusNode.removeListener(_onFocusChange);
+    _textController.removeListener(_onTextChange);
     _focusNode.dispose();
     _textController.dispose();
     super.dispose();
+  }
+
+  /// The field's width follows its text.
+  void _onTextChange() {
+    if (_isEditing) {
+      setState(() {});
+    }
+  }
+
+  double _textWidth({
+    required String text,
+    required TextStyle style,
+    required TextScaler textScaler,
+  }) {
+    final TextPainter textPainter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+      maxLines: 1,
+    )..layout();
+    final double width = textPainter.width;
+
+    textPainter.dispose();
+
+    return width;
+  }
+
+  /// The width that shows the whole typed text, the "%" suffix and the
+  /// cursor, never narrower than [mpZoomPercentageFieldMinWidthText].
+  double _fieldWidth({required TextStyle style}) {
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
+    final double typedTextWidth = _textWidth(
+      text: _textController.text,
+      style: style,
+      textScaler: textScaler,
+    );
+    final double minTextWidth = _textWidth(
+      text: mpZoomPercentageFieldMinWidthText,
+      style: style,
+      textScaler: textScaler,
+    );
+    final double suffixWidth = _textWidth(
+      text: mpZoomPercentageSuffix,
+      style: style,
+      textScaler: textScaler,
+    );
+
+    return math.max(typedTextWidth, minTextWidth) +
+        suffixWidth +
+        (2 * mpZoomPercentageFieldHorizontalPadding) +
+        mpZoomPercentageFieldCursorWidth +
+        mpTextFieldCaretGap;
   }
 
   void _onFocusChange() {
@@ -53,7 +109,7 @@ class _MPZoomPercentageWidgetState extends State<MPZoomPercentageWidget> {
 
   void _startEditing() {
     final String percentageText = widget.canvasScaleAsPercentageText
-        .replaceAll('%', '')
+        .replaceAll(mpZoomPercentageSuffix, '')
         .trim();
 
     _textController.value = TextEditingValue(
@@ -113,20 +169,24 @@ class _MPZoomPercentageWidgetState extends State<MPZoomPercentageWidget> {
     final String zoomLabel = '🔍 ';
 
     if (_isEditing) {
+      final TextStyle fieldStyle = DefaultTextStyle.of(context).style
+          .merge(widget.textStyle);
+
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(zoomLabel, style: widget.textStyle),
           SizedBox(
-            width: mpZoomPercentageFieldWidth,
+            width: _fieldWidth(style: fieldStyle),
             child: Focus(
               onKeyEvent: _onKeyEvent,
               child: TextField(
                 key: const ValueKey('mpZoomPercentageTextField'),
                 controller: _textController,
                 focusNode: _focusNode,
-                style: widget.textStyle,
+                style: fieldStyle,
                 cursorColor: widget.textStyle.color,
+                cursorWidth: mpZoomPercentageFieldCursorWidth,
                 textAlign: TextAlign.right,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -134,11 +194,11 @@ class _MPZoomPercentageWidgetState extends State<MPZoomPercentageWidget> {
                 decoration: InputDecoration(
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: mpButtonSpace,
-                    vertical: mpButtonSpace / 2,
+                    horizontal: mpZoomPercentageFieldHorizontalPadding,
+                    vertical: mpZoomPercentageFieldVerticalPadding,
                   ),
-                  suffixText: '%',
-                  suffixStyle: widget.textStyle,
+                  suffixText: mpZoomPercentageSuffix,
+                  suffixStyle: fieldStyle,
                   enabledBorder: UnderlineInputBorder(
                     borderSide: BorderSide(color: widget.textStyle.color!),
                   ),

@@ -607,8 +607,29 @@ const double mpAboutDialogSectionSpace = 24;
 const double mpDefaultButtonRadius = 8;
 const double mpButtonMargin = mpButtonSpace * 4;
 
-/// Width of the field that edits the zoom percentage in the status bar.
-const double mpZoomPercentageFieldWidth = 80.0;
+/// The bottom status bar of the TH2 file edit page.
+const double mpStatusBarHeight = 40.0;
+const double mpStatusBarHorizontalPadding = 16.0;
+
+/// Small enough to leave room for the zoom percentage field's text.
+const double mpStatusBarVerticalPadding = 4.0;
+
+/// Text the zoom percentage field is never narrower than.
+const String mpZoomPercentageFieldMinWidthText = '100';
+
+/// Horizontal padding inside the zoom percentage field, on each side.
+const double mpZoomPercentageFieldHorizontalPadding = 4.0;
+
+/// Vertical padding inside the zoom percentage field, above and below.
+const double mpZoomPercentageFieldVerticalPadding = 2.0;
+
+const double mpZoomPercentageFieldCursorWidth = 2.0;
+
+/// Gap Flutter's text fields keep before the cursor (`kCaretGap`).
+const double mpTextFieldCaretGap = 1.0;
+
+/// Shown after the number in the zoom percentage field.
+const String mpZoomPercentageSuffix = '%';
 
 const double mpResponsiveAppBarExpandedActionsMinWidth = 600;
 const double mpResponsiveAppBarOverflowMenuMinWidth = kMinInteractiveDimension;
