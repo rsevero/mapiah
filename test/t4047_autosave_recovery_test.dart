@@ -11,6 +11,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
+import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
@@ -341,7 +342,70 @@ void main() {
       expect(controller.th2File.isNewFile, isTrue);
       expect(controller.textEditController!.content, _recoveredTH2);
       expect(controller.hasUnsavedChanges, isTrue);
+
+      /// Save As suggests the original's name in its folder, even when the
+      /// picker last opened elsewhere.
+      final TH2TextModeFakeFilePicker picker =
+          TH2TextModeTestAux.installPicker();
+      final Directory elsewhere = Directory(
+        p.join(workDirectory.path, 'elsewhere'),
+      )..createSync();
+
+      locator.mpGeneralController.lastAccessedDirectory = elsewhere.path;
+
+      expect(await controller.saveAsTH2File(), TH2FileSaveStatus.cancelled);
+      expect(picker.lastFileName, 'missing.th2');
+      expect(
+        picker.lastInitialDirectory,
+        p.normalize(p.absolute(workDirectory.path)),
+      );
     });
+
+    test('a missing original whose folder is gone too suggests its name '
+        'in the last folder used', () async {
+      final String missing = p.join(workDirectory.path, 'gone', 'cave.th2');
+
+      writeDeadSession(<MPAutosaveEntry, String>{
+        entry(1, MPAutosaveEntryKind.th2, missing): _recoveredTH2,
+      });
+      await recoverer.recover(await model());
+
+      final TH2TextModeFakeFilePicker picker =
+          TH2TextModeTestAux.installPicker();
+
+      locator.mpGeneralController.lastAccessedDirectory = workDirectory.path;
+
+      expect(
+        await locator.mpGeneralController.th2FileEditControllers.single
+            .saveAsTH2File(),
+        TH2FileSaveStatus.cancelled,
+      );
+      expect(picker.lastFileName, 'cave.th2');
+      expect(
+        picker.lastInitialDirectory,
+        p.normalize(p.absolute(workDirectory.path)),
+      );
+    });
+
+    test(
+      'a recovered file that was new and unnamed suggests untitled.th2',
+      () async {
+        writeDeadSession(<MPAutosaveEntry, String>{
+          entry(1, MPAutosaveEntryKind.th2, ''): _recoveredTH2,
+        });
+        await recoverer.recover(await model());
+
+        final TH2TextModeFakeFilePicker picker =
+            TH2TextModeTestAux.installPicker();
+
+        expect(
+          await locator.mpGeneralController.th2FileEditControllers.single
+              .saveAsTH2File(),
+          TH2FileSaveStatus.cancelled,
+        );
+        expect(picker.lastFileName, 'untitled.th2');
+      },
+    );
 
     test('with the project\'s main file gone, Recover writes its text '
         'files next to their originals with a timestamped .recovered name, '

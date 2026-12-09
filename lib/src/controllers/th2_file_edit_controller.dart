@@ -234,6 +234,12 @@ abstract class TH2FileEditControllerBase
   /// for [autosaveChangeKey]. A plain int: advancing it triggers nothing.
   int _autosaveModelRevision = 0;
 
+  /// For a new file, the path Save As suggests instead of `untitled.th2`:
+  /// its name, in its folder when that folder exists. Set by auto save
+  /// recovery for a `.th2` file whose original was deleted, which comes back
+  /// as a new file. Ignored once the file has a name.
+  String? saveAsSuggestedPath;
+
   /// The bytes a broken load parsed, for a Save As collision to restore the
   /// file with; `null` for a valid file.
   Uint8List? _brokenSourceBytes;
@@ -3446,15 +3452,22 @@ abstract class TH2FileEditControllerBase
     final String filename = _th2File.isNewFile ? '' : originalFilename;
     final MPGeneralController mpGeneralController =
         mpLocator.mpGeneralController;
+    final String? suggestedPath = _th2File.isNewFile
+        ? saveAsSuggestedPath
+        : null;
+    final String? suggestedDirectory = (suggestedPath == null)
+        ? null
+        : await MPDirectoryAux.pickerInitialDirectory(p.dirname(suggestedPath));
     final String? initialDirectory =
+        suggestedDirectory ??
         await MPDirectoryAux.pickerInitialDirectory(
           mpGeneralController.lastAccessedDirectory.isEmpty
               ? (filename.isEmpty ? null : p.dirname(filename))
               : mpGeneralController.lastAccessedDirectory,
         );
-    final String initialFileName = filename.isEmpty
-        ? 'untitled.th2'
-        : p.basename(filename);
+    final String initialFileName = (suggestedPath != null)
+        ? p.basename(suggestedPath)
+        : (filename.isEmpty ? mpUntitledTH2FileName : p.basename(filename));
 
     final Uri? savedFileUri = await FilePicker.saveFile(
       dialogTitle: mpLocator.appLocalizations.th2FileEditPageSaveAsDialogTitle,

@@ -846,6 +846,9 @@ const String mpScrapTHIDPrefix = 'scrap';
 
 const String mpNewFilePrefix = 'NEW_TH2_FILE';
 
+/// The name Save As suggests for a new `.th2` file with no name to offer.
+const String mpUntitledTH2FileName = 'untitled.th2';
+
 const String mpAutomaticMapConnectionPrefix = 'mp-xs-';
 
 const int mpParentMPIDPlaceholder = 0;

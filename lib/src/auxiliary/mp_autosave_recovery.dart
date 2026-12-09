@@ -344,6 +344,12 @@ class MPAutosaveRecoverer {
           scrapOptions: const [],
           encoding: row.entry.encoding,
         );
+
+        /// A deleted original: Save As suggests its name and folder.
+        if (originalPath.isNotEmpty) {
+          controller.saveAsSuggestedPath = originalPath;
+        }
+
         generalController.addFileTab(controller.th2File.filename);
       }
 

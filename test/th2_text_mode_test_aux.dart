@@ -27,6 +27,10 @@ class TH2TextModeFakeFilePicker extends FilePickerPlatform {
 
   int saveFileCalls = 0;
 
+  /// The file name and initial directory Save As last suggested.
+  String? lastFileName;
+  String? lastInitialDirectory;
+
   @override
   Future<Uri?> saveFile({
     required String fileName,
@@ -40,6 +44,8 @@ class TH2TextModeFakeFilePicker extends FilePickerPlatform {
     WebOptions webOptions = const WebOptions(),
   }) async {
     saveFileCalls++;
+    lastFileName = fileName;
+    lastInitialDirectory = initialDirectory;
 
     final Completer<Uri?>? currentPending = pending;
     final Uri? answer = (currentPending == null)

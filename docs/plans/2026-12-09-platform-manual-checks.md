@@ -16,15 +16,17 @@ This document lists, for each platform and package, what to build or install, wh
 
 ## 2. Builds to check
 
+The three _Mapiah <platform> build_ workflows (`build-linux.yml`, `build-macos.yml`, `build-windows.yml`, see _Mapiah builds of any commit_ in `packaging/README.md`) build any pushed commit, branch or tag and publish nothing; left empty, they build the latest commit on `main`. Leave _Use workflow from_ on `main`.
+
 Every check runs on a build of `main` at or after commit `71ff9b7f` (the end of the auto save work), which already includes the single application ID work (`4d2d5dd9` to `9928ce5e`) and the Flatpak's host access (`87a44aed`).
 
 | Platform / package | How to get it |
 |---|---|
-| Linux, native | `flutter build linux` in a checkout of `main`, then run `build/linux/x64/release/bundle/mapiah`. For a task branch: `scripts/task_run.sh <branch> run`. |
+| Linux, native | `flutter build linux` in a checkout of `main`, then run `build/linux/x64/release/bundle/mapiah`. For a task branch: `scripts/task_run.sh <branch> run`. Or _Actions > Mapiah Linux build > Run workflow_ (`build-linux.yml`): download `mapiah-linux-x64-<commit>`, extract its `.tar.gz` and run `./mapiah` in its folder. |
 | Linux, AppImage | _Actions > Mapiah Linux > Run workflow_ on `main`, with **Test only** checked (the default): download the `mapiah-appimage-<version>` artifact. Nothing is published. |
 | Linux, Flatpak | The same _Mapiah Linux_ run: download the `org.mapiah.mapiah-x86_64` artifact (the bundle `org.mapiah.mapiah.flatpak`) and install it with `flatpak install --user org.mapiah.mapiah.flatpak`. Or build it locally, as `packaging/linux/flatpak/built-locally/README.md` says. Either way it is built from `packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml`, with `--filesystem=host`. |
-| macOS | _Actions > Mapiah macOS release > Run workflow_ on `main`: download the `mapiah-macos` artifact (DMG). The app is only ad-hoc signed: on first launch, Gatekeeper refuses it until it is opened with right-click > _Open_ (or `xattr -dr com.apple.quarantine /Applications/Mapiah.app`). |
-| Windows | `flutter build windows` on a Windows machine with Flutter, then run `build\windows\x64\runner\Release\mapiah.exe`. **Don't** start _Mapiah Windows release_ (`windows.yml`) by hand with a test tag: its publish step then creates or updates a real GitHub release named after that tag. The Windows **tests** have their own safe workflow (check W5). |
+| macOS | _Actions > Mapiah macOS build > Run workflow_ (`build-macos.yml`): download `mapiah-macos-universal-<commit>` and unzip the `Mapiah.app` inside. Or _Actions > Mapiah macOS release > Run workflow_ on `main` for the DMG (`mapiah-macos` artifact), to also check the installer. The app is only ad-hoc signed: on first launch, Gatekeeper refuses it until it is opened with right-click > _Open_ (or `xattr -dr com.apple.quarantine /Applications/Mapiah.app`). |
+| Windows | _Actions > Mapiah Windows build > Run workflow_ (`build-windows.yml`): download `mapiah-windows-x64-<commit>`, unzip it anywhere and run `mapiah.exe`. Or `flutter build windows` on a Windows machine with Flutter, then run `build\windows\x64\runner\Release\mapiah.exe`. **Don't** start _Mapiah Windows release_ (`windows.yml`) by hand with a test tag: its publish step then creates or updates a real GitHub release named after that tag. The Windows **tests** have their own safe workflow (check W5). |
 
 Keep an older Mapiah at hand for the upgrade checks (L1, A1, F1): the last release, 1.3.0: the AppImage from the GitHub releases page, the Flatpak from flatpak.mapiah.org, or a native build of tag `v1.3.0`.
 
@@ -134,7 +136,7 @@ Run on both an X11 and a Wayland session where possible (KDE Plasma and GNOME, i
 | W2 | The common checks C1 to C15, killing with `taskkill /F /IM mapiah.exe` or Task Manager's _End task_. | As section 4, with the Windows folder of section 3. Recovered text files keep their CRLF line endings when saved. |
 | W3 | Run C10 with two Mapiah processes. | As C10: on Windows the lock is checked against another process, as on the other platforms. |
 | W4 | With a session running, try to delete its `session.lock` in Explorer. | Windows refuses (the file is locked); after a normal quit the whole session folder is gone. |
-| W5 | Run the tests on Windows: _Actions > Mapiah Windows tests > Run workflow_ on `main` (`windows-tests.yml`, safe: it publishes nothing), or `flutter test` on a Windows machine. | All tests pass, in particular `t4044`'s crash test with the helper process (`test/auxiliary/autosave_lock_holder.dart`), `t4043` (the Local AppData folder) and `t4042`. On failure, download the `windows-test-failures` artifact. |
+| W5 | Run the tests on Windows: _Actions > Mapiah Windows tests > Run workflow_ on `main` (`windows-tests.yml`, safe: it publishes nothing), or tick _Run the tests before building_ when starting _Mapiah Windows build_ for W1 to W4, or `flutter test` on a Windows machine. | All tests pass, in particular `t4044`'s crash test with the helper process (`test/auxiliary/autosave_lock_holder.dart`), `t4043` (the Local AppData folder) and `t4042`. On failure, download the `windows-test-failures` artifact. |
 
 ## 8. Results
 
