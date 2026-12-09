@@ -2684,6 +2684,12 @@ abstract class AppLocalizations {
   /// **'Unrecognized option'**
   String get mpUnrecognizedCommandOptionTextLabel;
 
+  /// The tooltip of the zoom percentage in the TH2 edit status bar, which the user clicks to type a new zoom. Used on: lib/src/widgets/mp_zoom_percentage_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Click to type a zoom percentage'**
+  String get mpZoomPercentageTooltip;
+
   /// Snackbar message shown when joining lines at coinciding extremities finds no joinable extremities. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
   ///
   /// In en, this message translates to:

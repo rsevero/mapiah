@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
 import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_bezier_curve.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -690,6 +691,32 @@ void main() {
         isReversed: true,
       );
       expect(normal, closeTo(180.0, maxDelta));
+    });
+  });
+
+  group('MPNumericAux.parseScalePercentage', () {
+    test('parses plain, percent-suffixed and comma-decimal values', () {
+      expect(MPNumericAux.parseScalePercentage('150'), closeTo(1.5, maxDelta));
+      expect(MPNumericAux.parseScalePercentage('150%'), closeTo(1.5, maxDelta));
+      expect(
+        MPNumericAux.parseScalePercentage(' 12.5 % '),
+        closeTo(0.125, maxDelta),
+      );
+      expect(
+        MPNumericAux.parseScalePercentage('12,5'),
+        closeTo(0.125, maxDelta),
+      );
+      expect(MPNumericAux.parseScalePercentage('100'), closeTo(1.0, maxDelta));
+    });
+
+    test('rejects empty, non-numeric, zero, negative and infinite values', () {
+      expect(MPNumericAux.parseScalePercentage(''), isNull);
+      expect(MPNumericAux.parseScalePercentage('%'), isNull);
+      expect(MPNumericAux.parseScalePercentage('abc'), isNull);
+      expect(MPNumericAux.parseScalePercentage('0'), isNull);
+      expect(MPNumericAux.parseScalePercentage('-50'), isNull);
+      expect(MPNumericAux.parseScalePercentage('Infinity'), isNull);
+      expect(MPNumericAux.parseScalePercentage('NaN'), isNull);
     });
   });
 }

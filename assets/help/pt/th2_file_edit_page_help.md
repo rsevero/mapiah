@@ -611,6 +611,7 @@ Há várias opções de snap disponíveis que podem ser controladas na janela ap
 
 ## Zoom e pan
 A visualização do arquivo TH2 pode ser aproximada e afastada usando os botões de zoom ou a roda do mouse.
+O zoom atual é mostrado como porcentagem no canto inferior direito da barra de status. Clique nele para digitar uma nova porcentagem de zoom, como 150 ou 12,5, e pressione Enter, ou clique em outro lugar, para aplicá-la; Esc cancela. Como no _Zoom 1:1_, o zoom é em torno da seleção quando há uma; caso contrário, em torno do meio da área de desenho.
 A visualização também pode ser movida (pan) arrastando o mouse com o botão direito pressionado, ou com o botão do meio (roda do mouse), conforme a configuração _Botão do mouse que move o desenho_ (o botão direito por padrão).
 _Ctrl+roda do mouse_ move verticalmente, _Shift+roda do mouse_ move horizontalmente.
 

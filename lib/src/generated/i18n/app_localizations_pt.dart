@@ -1477,6 +1477,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpUnrecognizedCommandOptionTextLabel => 'Opção não reconhecida';
 
   @override
+  String get mpZoomPercentageTooltip =>
+      'Clique para digitar uma porcentagem de zoom';
+
+  @override
   String get noCoincidingLineExtremitiesFound =>
       'Nenhuma extremidade coincidente encontrada entre as linhas selecionadas';
 

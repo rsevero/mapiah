@@ -2210,6 +2210,11 @@
     "description": "The label for the unrecognized command option. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
     "type": "text"
   },
+  "mpZoomPercentageTooltip": "Click to type a zoom percentage",
+  "@mpZoomPercentageTooltip": {
+    "description": "The tooltip of the zoom percentage in the TH2 edit status bar, which the user clicks to type a new zoom. Used on: lib/src/widgets/mp_zoom_percentage_widget.dart",
+    "type": "text"
+  },
   "noCoincidingLineExtremitiesFound": "No coinciding extremities found between selected lines",
   "@noCoincidingLineExtremitiesFound": {
     "description": "Snackbar message shown when joining lines at coinciding extremities finds no joinable extremities. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",

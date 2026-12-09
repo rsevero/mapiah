@@ -1769,10 +1769,20 @@ abstract class TH2FileEditControllerBase
 
   @action
   void zoomOneToOne() {
+    zoomToScale(1);
+  }
+
+  /// Sets the zoom to [scale] (1.0 is 100%), around the selection when there
+  /// is one, else around the middle of the drawing area.
+  @action
+  void zoomToScale(double scale) {
+    if (!scale.isFinite || (scale <= 0)) {
+      return;
+    }
     if (selectionController.mpSelectedElementsLogical.isNotEmpty) {
       _setCanvasCenterOnZoom(zoomToFitType: MPZoomToFitType.selection);
     }
-    setCanvasScale(1);
+    setCanvasScale(scale);
   }
 
   @action

@@ -455,6 +455,7 @@
   "mpTherionCannotExecuteCommand": "Falha ao executar o comando: {commandLine}",
   "mpTitleTextLabel": "Título",
   "mpUnrecognizedCommandOptionTextLabel": "Opção não reconhecida",
+  "mpZoomPercentageTooltip": "Clique para digitar uma porcentagem de zoom",
   "noCoincidingLineExtremitiesFound": "Nenhuma extremidade coincidente encontrada entre as linhas selecionadas",
   "noLinesAtCrossingsFound": "Nenhum cruzamento encontrado entre as linhas selecionadas",
   "parsingErrors": "Erros na interpretação do arquivo",

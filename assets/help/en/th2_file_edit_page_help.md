@@ -611,6 +611,7 @@ There are several snap options available that can be controled on the window pre
 
 ## Zoom and panning
 The TH2 file view can be zoomed in and out using the zoom buttons or the mouse wheel.
+The current zoom is shown as a percentage in the bottom right corner of the status bar. Click it to type a new zoom percentage, such as 150 or 12.5, and press Enter, or click elsewhere, to apply it; Escape cancels. As with _Zoom one to one_, the zoom is around the selection when there is one, else around the middle of the drawing area.
 The view can also be panned by dragging the mouse with the right button pressed, or the middle button (mouse wheel), as chosen by the setting _Mouse button that pans the drawing_ (the right button by default).
 _Ctrl+mouse wheel_ pans vertically, _Shift+mouse wheel_ pans horizontally.
 

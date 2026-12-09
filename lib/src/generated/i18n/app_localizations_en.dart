@@ -1460,6 +1460,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpUnrecognizedCommandOptionTextLabel => 'Unrecognized option';
 
   @override
+  String get mpZoomPercentageTooltip => 'Click to type a zoom percentage';
+
+  @override
   String get noCoincidingLineExtremitiesFound =>
       'No coinciding extremities found between selected lines';
 

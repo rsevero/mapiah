@@ -4,6 +4,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/widgets/mp_zoom_percentage_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TH2FileEditBottomStatusBarWidget extends StatelessWidget {
@@ -82,12 +83,10 @@ class TH2FileEditBottomStatusBarWidget extends StatelessWidget {
                   const SizedBox(width: mpButtonMargin),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Text(
-                      "🔍 $canvasScaleAsPercentageText",
-                      style: statusBarInfoStyle,
-                      textAlign: TextAlign.right,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: MPZoomPercentageWidget(
+                      th2FileEditController: th2FileEditController,
+                      canvasScaleAsPercentageText: canvasScaleAsPercentageText,
+                      textStyle: statusBarInfoStyle,
                     ),
                   ),
                 ],

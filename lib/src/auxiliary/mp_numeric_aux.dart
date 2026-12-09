@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
 import 'dart:typed_data';
+
 import 'package:mapiah/src/auxiliary/mp_bezier_curve.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_segment.dart';
@@ -339,6 +340,29 @@ class MPNumericAux {
         ? 0
         : scaleMagnitude.abs().floor();
     return "${scaleInt.toStringAsFixed(fractionalDigits)}%";
+  }
+
+  /// Parses a zoom percentage typed by the user, such as "150", "150%",
+  /// "12.5 %" or "12,5", into a canvas scale (1.0 is 100%).
+  ///
+  /// Returns null when [text] isn't a finite number greater than zero.
+  static double? parseScalePercentage(String text) {
+    String cleaned = text.trim();
+
+    if (cleaned.endsWith('%')) {
+      cleaned = cleaned.substring(0, cleaned.length - 1).trim();
+    }
+    cleaned = cleaned.replaceAll(',', '.');
+
+    final double? percentage = double.tryParse(cleaned);
+
+    if ((percentage == null) || !percentage.isFinite || (percentage <= 0)) {
+      return null;
+    }
+
+    final double scale = percentage / 100;
+
+    return (scale > 0) ? scale : null;
   }
 
   static double roundNumber(double value) {

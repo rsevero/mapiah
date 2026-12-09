@@ -602,6 +602,10 @@ const double mpButtonSpace = 8;
 const double mpAboutDialogSectionSpace = 24;
 const double mpDefaultButtonRadius = 8;
 const double mpButtonMargin = mpButtonSpace * 4;
+
+/// Width of the field that edits the zoom percentage in the status bar.
+const double mpZoomPercentageFieldWidth = 80.0;
+
 const double mpResponsiveAppBarExpandedActionsMinWidth = 600;
 const double mpResponsiveAppBarOverflowMenuMinWidth = kMinInteractiveDimension;
 const double mpOverlayWindowPadding = 16;
