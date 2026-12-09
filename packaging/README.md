@@ -75,3 +75,19 @@ Builds the AppImage and the Flatpak without publishing anything: no GitHub relea
    * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository and its `.flatpakref`, as they would be deployed.
 
 With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch.
+
+## Mapiah builds of any commit
+
+Three workflows build the app of a chosen commit, without running the tests, packaging an installer or publishing anything, to try a commit on a platform you don't have at hand:
+
+| Workflow | Runner | Artifact | Contents |
+|---|---|---|---|
+| **Mapiah Linux build** (`build-linux.yml`) | `ubuntu-22.04` | `mapiah-linux-x64-<commit>` | `mapiah-linux-x64-<commit>.tar.gz`: the release bundle. Extract it and run `./mapiah` in its folder. |
+| **Mapiah macOS build** (`build-macos.yml`) | `macos-15-intel` | `mapiah-macos-universal-<commit>` | `mapiah-macos-universal-<commit>.zip`: the universal `Mapiah.app`, only ad-hoc signed. After unzipping, run `xattr -dr com.apple.quarantine Mapiah.app` before opening it. |
+| **Mapiah Windows build** (`build-windows.yml`) | `windows-latest` | `mapiah-windows-x64-<commit>` | The release folder. Unzip it anywhere and run `mapiah.exe`. |
+
+1. Push the commit to build (any branch).
+2. In GitHub, **Actions → Mapiah <platform> build → Run workflow**. In _Commit SHA, branch or tag to build_, give a commit SHA (full or abbreviated), a branch name or a tag. Left empty, it builds the latest commit on `main`. Leave _Use workflow from_ on `main`: the workflow checks out the commit you give, whatever branch it is on.
+3. Download the artifact from the run page. The run's summary names the commit it built.
+
+The Linux and macOS artifacts are archives inside the artifact's zip: a workflow artifact loses executable bits and symbolic links, which the app needs.

@@ -1,0 +1,123 @@
+name: Mapiah macOS build
+
+# Builds Mapiah for macOS from any commit and keeps the app as a workflow
+# artifact, without running the tests or publishing anything. Start it by hand
+# (Actions > Mapiah macOS build > Run workflow) and, when it finishes, download
+# the "mapiah-macos-universal-<commit>" artifact from the run page.
+#
+# The commit input takes a commit SHA (full or abbreviated), a branch name or
+# a tag, on any branch. Left empty, the latest commit on main is built.
+#
+# The artifact holds a zip of Mapiah.app made with ditto, which keeps the
+# symbolic links and executable bits of the app bundle that a workflow
+# artifact's own zip would lose. The app is universal (Apple silicon and
+# Intel) and only ad-hoc signed: macOS refuses to open it after a browser
+# download until its quarantine attribute is removed, with
+# `xattr -dr com.apple.quarantine Mapiah.app`.
+#
+# GitHub-hosted macOS runners are sometimes unavailable for a long time (see
+# macos.yml): if the run waits too long for one, cancel it and try later.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit SHA, branch or tag to build (empty: the latest commit on main)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Intel runner, as in the other macOS workflows; the app is still universal.
+    runs-on: macos-15-intel
+    steps:
+      # The whole history, so that any commit, branch or tag can be checked
+      # out in the next step, abbreviated SHAs included.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check out the requested commit
+        id: commit
+        shell: bash
+        env:
+          REQUESTED: ${{ inputs.commit }}
+        run: |
+          set -e
+          REF="${REQUESTED:-main}"
+          # Refuses anything git could read as an option or a revision range.
+          if [[ ! "$REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "$REF" == *..* ]]; then
+            echo "::error::Invalid commit, branch or tag: $REF"
+            exit 1
+          fi
+          # A branch first, as origin/<branch>: the checkout made no local
+          # branches but the one it started on. Then a SHA or a tag.
+          if SHA=$(git rev-parse --verify --quiet "refs/remotes/origin/$REF^{commit}"); then
+            KIND=branch
+          elif SHA=$(git rev-parse --verify --quiet "$REF^{commit}"); then
+            KIND="commit or tag"
+          else
+            echo "::error::No commit, branch or tag named $REF in the repository"
+            exit 1
+          fi
+          git checkout --quiet --detach "$SHA"
+          SHORT_SHA=$(git rev-parse --short=10 HEAD)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Building $SHORT_SHA"
+            echo
+            echo "Requested: \`$REF\` ($KIND), resolved to \`$SHA\`."
+            echo
+            echo '```'
+            git log -1 --format='%h %s%n%an, %ad' --date=iso
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          git log -1 --oneline
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: Get dependencies
+        run: |
+          flutter --version
+          xcodebuild -version
+          flutter config --enable-macos-desktop
+          flutter pub get
+
+      - name: Build macOS release
+        run: flutter build macos --release
+
+      - name: Pack the app
+        shell: bash
+        run: |
+          set -e
+          APP_PATH="build/macos/Build/Products/Release/Mapiah.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::Expected app not found at $APP_PATH"
+            ls -la build/macos/Build/Products/Release || true
+            exit 1
+          fi
+          echo "Architectures: $(lipo -archs "$APP_PATH/Contents/MacOS/Mapiah")"
+          ARCHIVE="build/mapiah-macos-universal-${{ steps.commit.outputs.short_sha }}.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ARCHIVE"
+          echo "ARCHIVE=$ARCHIVE" >> "$GITHUB_ENV"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapiah-macos-universal-${{ steps.commit.outputs.short_sha }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error

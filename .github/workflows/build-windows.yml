@@ -1,0 +1,95 @@
+name: Mapiah Windows build
+
+# Builds Mapiah for Windows from any commit and keeps the app as a workflow
+# artifact, without running the tests or publishing anything. Start it by hand
+# (Actions > Mapiah Windows build > Run workflow) and, when it finishes,
+# download the "mapiah-windows-x64-<commit>" artifact from the run page.
+#
+# The commit input takes a commit SHA (full or abbreviated), a branch name or
+# a tag, on any branch. Left empty, the latest commit on main is built.
+#
+# The artifact holds the Flutter release folder, not an installer: unzip it
+# anywhere and run mapiah.exe. Windows SmartScreen may warn about it, since it
+# isn't signed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit SHA, branch or tag to build (empty: the latest commit on main)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      # The whole history, so that any commit, branch or tag can be checked
+      # out in the next step, abbreviated SHAs included.
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check out the requested commit
+        id: commit
+        shell: bash
+        env:
+          REQUESTED: ${{ inputs.commit }}
+        run: |
+          set -e
+          REF="${REQUESTED:-main}"
+          # Refuses anything git could read as an option or a revision range.
+          if [[ ! "$REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "$REF" == *..* ]]; then
+            echo "::error::Invalid commit, branch or tag: $REF"
+            exit 1
+          fi
+          # A branch first, as origin/<branch>: the checkout made no local
+          # branches but the one it started on. Then a SHA or a tag.
+          if SHA=$(git rev-parse --verify --quiet "refs/remotes/origin/$REF^{commit}"); then
+            KIND=branch
+          elif SHA=$(git rev-parse --verify --quiet "$REF^{commit}"); then
+            KIND="commit or tag"
+          else
+            echo "::error::No commit, branch or tag named $REF in the repository"
+            exit 1
+          fi
+          git checkout --quiet --detach "$SHA"
+          SHORT_SHA=$(git rev-parse --short=10 HEAD)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Building $SHORT_SHA"
+            echo
+            echo "Requested: \`$REF\` ($KIND), resolved to \`$SHA\`."
+            echo
+            echo '```'
+            git log -1 --format='%h %s%n%an, %ad' --date=iso
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          git log -1 --oneline
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+
+      - name: Get dependencies
+        run: |
+          flutter --version
+          flutter config --enable-windows-desktop
+          flutter pub get
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapiah-windows-x64-${{ steps.commit.outputs.short_sha }}
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
