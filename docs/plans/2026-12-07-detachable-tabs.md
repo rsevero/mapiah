@@ -165,6 +165,8 @@ The global `mpNavigatorKey` becomes "the navigator of the window that owns this 
 
 ### Phase 1: per-window tab model, single window
 
+Detailed in [its implementation plan](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md).
+
 No visible change. Needed by both 3A and 3B:
 
 1. Add `MPWorkspaceWindowController` and move `openFileOrder`, `activeTabIndex` and the per-window sidebar state into it. `MPGeneralController` gets `windows` (with one element), `activeWindow`, `windowForFile`, `allOpenFiles`, `moveFileTab`.
