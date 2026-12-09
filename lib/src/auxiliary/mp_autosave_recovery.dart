@@ -3,11 +3,9 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
-import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
-import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_log.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
@@ -23,211 +21,125 @@ import 'package:path/path.dart' as p;
 /// Recovery of the auto save backups of crashed sessions: see
 /// `docs/plans/2026-12-08-auto-save-backups.md`, decisions 7, 8 and 11, and
 /// step 5.4.
-
-/// What happens to one backup when the recovery dialog is answered.
-enum MPAutosaveRowAction {
-  /// Its work comes back as unsaved changes.
-  recover,
-
-  /// Its backup stays, to be offered again at the next start.
-  keep,
-
-  /// Its backup is deleted.
-  discard,
-}
+///
+/// Recovery is one decision, Recover or Discard, for all the backups it
+/// offers: those of one crashed project, the most recent one, and those of
+/// the files outside any project. Other crashed projects' backups are left
+/// untouched, to be offered at the next starts, one project each time.
 
 /// The backed-up file's state on disk, compared with when the backup was
 /// taken.
 enum MPAutosaveOriginalState { unchanged, changed, missing, newFile }
 
-/// One backup in the recovery dialog.
+/// One backup the recovery dialog lists.
 class MPAutosaveRecoveryRow {
   final MPAutosaveRecoverable session;
   final MPAutosaveRecoverableEntry item;
   final MPAutosaveOriginalState originalState;
 
-  /// False for a project text file whose project can't be opened: only
-  /// _Save a copy as…_ can keep its work.
-  final bool canRecover;
-
-  MPAutosaveRowAction action;
-
-  MPAutosaveRecoveryRow({
+  const MPAutosaveRecoveryRow({
     required this.session,
     required this.item,
     required this.originalState,
-    required this.canRecover,
-    required this.action,
   });
 
   MPAutosaveEntry get entry => item.entry;
+
+  bool get isText => entry.kind == MPAutosaveEntryKind.text;
 }
 
-/// The rows of one project, or of the files outside any project.
-class MPAutosaveRecoveryGroup {
-  /// The project's root file, or null for the files outside any project.
-  final String? projectRootPath;
-
-  /// Whether the project's root file exists, so the project can be opened.
-  final bool isProjectAvailable;
-  final List<MPAutosaveRecoveryRow> rows;
-
-  MPAutosaveRecoveryGroup({
-    required this.projectRootPath,
-    required this.isProjectAvailable,
-    required this.rows,
-  });
-
-  bool get isProject => projectRootPath != null;
-}
-
-/// The recovery dialog's choices: the backups of every crashed session,
-/// grouped by project, with what to do with each one.
+/// What the recovery dialog offers: one crashed project's backups and the
+/// backups of the files outside any project.
 class MPAutosaveRecoveryModel {
+  /// The crashed sessions whose backups were found, offered or not.
   final List<MPAutosaveRecoverable> recoverables;
 
-  /// The project groups, in the order their sessions were found, then the
-  /// group of the files outside any project, if any.
-  final List<MPAutosaveRecoveryGroup> groups;
+  /// The offered project's root file, or null when only files outside any
+  /// project are offered.
+  final String? projectRootPath;
 
-  MPAutosaveRecoveryModel._(this.recoverables, this.groups);
+  /// Whether the offered project's root file exists, so it can be opened.
+  final bool isProjectAvailable;
 
-  /// Groups [recoverables]' backups. The first project and the files
-  /// outside any project are recovered by default; the other projects are
-  /// kept for later, since only one project opens per start.
+  final List<MPAutosaveRecoveryRow> projectRows;
+  final List<MPAutosaveRecoveryRow> outsideRows;
+
+  /// How many other crashed projects have backups, left for later starts.
+  final int otherProjectCount;
+
+  const MPAutosaveRecoveryModel._({
+    required this.recoverables,
+    required this.projectRootPath,
+    required this.isProjectAvailable,
+    required this.projectRows,
+    required this.outsideRows,
+    required this.otherProjectCount,
+  });
+
+  /// Picks what to offer from [recoverables]: the project whose latest
+  /// backup is the most recent, and every file outside any project.
   static Future<MPAutosaveRecoveryModel> build(
     List<MPAutosaveRecoverable> recoverables,
   ) async {
-    final Map<String, MPAutosaveRecoveryGroup> projectGroups =
-        <String, MPAutosaveRecoveryGroup>{};
+    final Map<String, List<MPAutosaveRecoveryRow>> projectRows =
+        <String, List<MPAutosaveRecoveryRow>>{};
+    final Map<String, int> latestBackupTimes = <String, int>{};
     final List<MPAutosaveRecoveryRow> outsideRows = <MPAutosaveRecoveryRow>[];
 
     for (final MPAutosaveRecoverable recoverable in recoverables) {
       final String? root = recoverable.projectRootPath;
 
       for (final MPAutosaveRecoverableEntry item in recoverable.entries) {
-        final MPAutosaveOriginalState state = await _originalState(item.entry);
-        final bool isInProject =
-            (root != null) && item.entry.belongsToSessionProject;
+        final MPAutosaveRecoveryRow row = MPAutosaveRecoveryRow(
+          session: recoverable,
+          item: item,
+          originalState: await _originalState(item.entry),
+        );
 
-        if (!isInProject) {
-          outsideRows.add(
-            MPAutosaveRecoveryRow(
-              session: recoverable,
-              item: item,
-              originalState: state,
-              canRecover: true,
-              action: MPAutosaveRowAction.recover,
-            ),
-          );
+        if ((root == null) || !item.entry.belongsToSessionProject) {
+          outsideRows.add(row);
           continue;
         }
 
-        final bool isFirstProject =
-            projectGroups.isEmpty || projectGroups.keys.first == root;
-        final MPAutosaveRecoveryGroup group = projectGroups.putIfAbsent(
-          root,
-          () => MPAutosaveRecoveryGroup(
-            projectRootPath: root,
-            isProjectAvailable: _isExistingFile(root),
-            rows: <MPAutosaveRecoveryRow>[],
-          ),
-        );
-        final bool canRecover =
-            group.isProjectAvailable ||
-            (item.entry.kind != MPAutosaveEntryKind.text);
+        projectRows.putIfAbsent(root, () => <MPAutosaveRecoveryRow>[]).add(row);
 
-        group.rows.add(
-          MPAutosaveRecoveryRow(
-            session: recoverable,
-            item: item,
-            originalState: state,
-            canRecover: canRecover,
-            action: (isFirstProject && canRecover)
-                ? MPAutosaveRowAction.recover
-                : MPAutosaveRowAction.keep,
-          ),
-        );
-      }
-    }
+        final int backupTime = item.entry.backupTimeMS;
+        final int? latest = latestBackupTimes[root];
 
-    return MPAutosaveRecoveryModel._(recoverables, <MPAutosaveRecoveryGroup>[
-      ...projectGroups.values,
-      if (outsideRows.isNotEmpty)
-        MPAutosaveRecoveryGroup(
-          projectRootPath: null,
-          isProjectAvailable: false,
-          rows: outsideRows,
-        ),
-    ]);
-  }
-
-  List<MPAutosaveRecoveryRow> get rows => <MPAutosaveRecoveryRow>[
-    for (final MPAutosaveRecoveryGroup group in groups) ...group.rows,
-  ];
-
-  bool get isEmpty => rows.isEmpty;
-
-  /// Whether more than one project has backups: only one can be recovered
-  /// per start.
-  bool get hasSeveralProjects =>
-      groups.where((MPAutosaveRecoveryGroup group) => group.isProject).length >
-      1;
-
-  /// Sets [row]'s action. Recovering a row of a project keeps the other
-  /// projects' recovered rows for later instead.
-  void setAction(MPAutosaveRecoveryRow row, MPAutosaveRowAction action) {
-    if ((action == MPAutosaveRowAction.recover) && !row.canRecover) {
-      return;
-    }
-
-    row.action = action;
-
-    if (action != MPAutosaveRowAction.recover) {
-      return;
-    }
-
-    final MPAutosaveRecoveryGroup group = _groupOf(row);
-
-    if (!group.isProject) {
-      return;
-    }
-
-    for (final MPAutosaveRecoveryGroup other in groups) {
-      if (!other.isProject || identical(other, group)) {
-        continue;
-      }
-
-      for (final MPAutosaveRecoveryRow otherRow in other.rows) {
-        if (otherRow.action == MPAutosaveRowAction.recover) {
-          otherRow.action = MPAutosaveRowAction.keep;
+        if ((latest == null) || (backupTime > latest)) {
+          latestBackupTimes[root] = backupTime;
         }
       }
     }
-  }
 
-  /// Sets every row's action to [action] (recover only where possible).
-  void setAllActions(MPAutosaveRowAction action) {
-    for (final MPAutosaveRecoveryRow row in rows) {
-      row.action = ((action == MPAutosaveRowAction.recover) && !row.canRecover)
-          ? MPAutosaveRowAction.keep
-          : action;
+    String? offeredRoot;
+
+    for (final MapEntry<String, int> latest in latestBackupTimes.entries) {
+      if ((offeredRoot == null) ||
+          (latest.value > latestBackupTimes[offeredRoot]!)) {
+        offeredRoot = latest.key;
+      }
     }
+
+    return MPAutosaveRecoveryModel._(
+      recoverables: recoverables,
+      projectRootPath: offeredRoot,
+      isProjectAvailable: (offeredRoot != null) && _isExistingFile(offeredRoot),
+      projectRows: (offeredRoot == null)
+          ? const <MPAutosaveRecoveryRow>[]
+          : projectRows[offeredRoot]!,
+      outsideRows: outsideRows,
+      otherProjectCount: projectRows.length - ((offeredRoot == null) ? 0 : 1),
+    );
   }
 
-  /// Takes [row] out, once its backup is gone (saved as a copy).
-  void remove(MPAutosaveRecoveryRow row) {
-    final MPAutosaveRecoveryGroup group = _groupOf(row);
+  /// Every offered row: the project's, then the files outside any project.
+  List<MPAutosaveRecoveryRow> get rows => <MPAutosaveRecoveryRow>[
+    ...projectRows,
+    ...outsideRows,
+  ];
 
-    group.rows.remove(row);
-
-    if (group.rows.isEmpty) {
-      groups.remove(group);
-    }
-  }
-
-  MPAutosaveRecoveryGroup _groupOf(MPAutosaveRecoveryRow row) => groups
-      .firstWhere((MPAutosaveRecoveryGroup group) => group.rows.contains(row));
+  bool get isEmpty => projectRows.isEmpty && outsideRows.isEmpty;
 
   static Future<MPAutosaveOriginalState> _originalState(
     MPAutosaveEntry entry,
@@ -262,20 +174,22 @@ class MPAutosaveRecoveryResult {
   /// The project the recovery opened, or null.
   final String? openedProjectRootPath;
 
-  /// The rows to recover that couldn't be; their backups are kept.
-  final List<MPAutosaveRecoveryRow> failed;
+  /// The text files of a project that couldn't be opened, written next to
+  /// their originals instead: the paths written.
+  final List<String> writtenCopies;
 
-  /// How many rows were recovered.
-  final int recoveredCount;
+  /// The rows that couldn't be recovered; their backups are kept, to be
+  /// offered again at the next start.
+  final List<MPAutosaveRecoveryRow> failed;
 
   const MPAutosaveRecoveryResult({
     required this.openedProjectRootPath,
+    required this.writtenCopies,
     required this.failed,
-    required this.recoveredCount,
   });
 }
 
-/// Carries out the recovery dialog's choices.
+/// Carries out the recovery dialog's answer.
 class MPAutosaveRecoverer {
   final MPAutosaveController autosaveController;
   final MPGeneralController generalController;
@@ -287,32 +201,22 @@ class MPAutosaveRecoverer {
     required this.projectController,
   });
 
-  /// Recovers, discards and keeps [model]'s rows as their actions say, then
-  /// frees the crashed sessions.
+  /// Recovers every row [model] offers, then frees the crashed sessions.
   ///
-  /// The project with recovered rows opens first (opening a project closes
-  /// its open tabs), then its `.th2` files come back in text mode, then its
-  /// text files, then the files outside any project. Once this session's
-  /// own backups hold the recovered work, the old backups are deleted.
-  Future<MPAutosaveRecoveryResult> apply(MPAutosaveRecoveryModel model) async {
-    final List<MPAutosaveRecoveryGroup> projectGroups = model.groups
-        .where(
-          (MPAutosaveRecoveryGroup group) =>
-              group.isProject &&
-              group.rows.any(
-                (MPAutosaveRecoveryRow row) =>
-                    row.action == MPAutosaveRowAction.recover,
-              ),
-        )
-        .toList();
-    final MPAutosaveRecoveryGroup? projectGroup = projectGroups.isEmpty
-        ? null
-        : projectGroups.first;
+  /// The project opens first (opening a project closes its open tabs), then
+  /// its `.th2` files come back in text mode, then its text files in their
+  /// tabs, then the files outside any project. A text file that can't come
+  /// back in the opened project (its project couldn't be opened, or it is
+  /// no longer part of it) is written next to its original with a
+  /// `.recovered-<backup time>` name. Once this session's own backups hold
+  /// the recovered work, the old backups are deleted.
+  Future<MPAutosaveRecoveryResult> recover(
+    MPAutosaveRecoveryModel model,
+  ) async {
+    final String? root = model.projectRootPath;
     String? openedProjectRootPath;
 
-    if ((projectGroup != null) && projectGroup.isProjectAvailable) {
-      final String root = projectGroup.projectRootPath!;
-
+    if ((root != null) && model.isProjectAvailable) {
       await projectController.openProject(root, forceConfigShape: true);
 
       if (_isProjectOpen(root)) {
@@ -320,40 +224,33 @@ class MPAutosaveRecoverer {
       }
     }
 
-    bool isToRecover(MPAutosaveRecoveryRow row) =>
-        row.action == MPAutosaveRowAction.recover;
-    bool isText(MPAutosaveRecoveryRow row) =>
-        row.entry.kind == MPAutosaveEntryKind.text;
-
-    final List<MPAutosaveRecoveryRow> projectRows =
-        projectGroup?.rows.where(isToRecover).toList() ??
-        <MPAutosaveRecoveryRow>[];
     final List<MPAutosaveRecoveryRow> ordered = <MPAutosaveRecoveryRow>[
-      ...projectRows.where((MPAutosaveRecoveryRow row) => !isText(row)),
-      ...projectRows.where(isText),
-      for (final MPAutosaveRecoveryGroup group in model.groups)
-        if (!group.isProject) ...group.rows.where(isToRecover),
+      ...model.projectRows.where((MPAutosaveRecoveryRow row) => !row.isText),
+      ...model.projectRows.where((MPAutosaveRecoveryRow row) => row.isText),
+      ...model.outsideRows,
     ];
     final List<MPAutosaveRecoveryRow> recovered = <MPAutosaveRecoveryRow>[];
     final List<MPAutosaveRecoveryRow> failed = <MPAutosaveRecoveryRow>[];
+    final List<String> writtenCopies = <String>[];
 
     for (final MPAutosaveRecoveryRow row in ordered) {
-      final bool isRecovered = isText(row)
-          ? await _recoverText(row, openedProjectRootPath)
-          : await _recoverTH2(row);
+      bool isRecovered;
+
+      if (!row.isText) {
+        isRecovered = await _recoverTH2(row);
+      } else if (_isInOpenedProject(row, openedProjectRootPath)) {
+        isRecovered = await _recoverText(row);
+      } else {
+        final String? copyPath = await _writeRecoveredCopy(row);
+
+        isRecovered = copyPath != null;
+
+        if (copyPath != null) {
+          writtenCopies.add(copyPath);
+        }
+      }
 
       (isRecovered ? recovered : failed).add(row);
-    }
-
-    /// Rows of other projects asked to be recovered: only one per start.
-    for (final MPAutosaveRecoveryGroup group in projectGroups.skip(1)) {
-      failed.addAll(group.rows.where(isToRecover));
-    }
-
-    for (final MPAutosaveRecoveryRow row in model.rows) {
-      if (row.action == MPAutosaveRowAction.discard) {
-        await autosaveController.discardRecovered(row.item);
-      }
     }
 
     if (recovered.isNotEmpty) {
@@ -369,64 +266,42 @@ class MPAutosaveRecoverer {
 
     return MPAutosaveRecoveryResult(
       openedProjectRootPath: openedProjectRootPath,
+      writtenCopies: writtenCopies,
       failed: failed,
-      recoveredCount: recovered.length,
     );
   }
 
-  /// Frees [model]'s crashed sessions, keeping their remaining backups for
-  /// the next start: the dialog closed without an answer.
+  /// Deletes the backup of every row [model] offers, then frees the crashed
+  /// sessions. Other projects' backups stay for the next start.
+  Future<void> discard(MPAutosaveRecoveryModel model) async {
+    for (final MPAutosaveRecoveryRow row in model.rows) {
+      await autosaveController.discardRecovered(row.item);
+    }
+
+    await release(model);
+  }
+
+  /// Frees [model]'s crashed sessions, deleting the folders left without
+  /// backups. Alone, when nothing was decided, it keeps every backup.
   Future<void> release(MPAutosaveRecoveryModel model) async {
     for (final MPAutosaveRecoverable recoverable in model.recoverables) {
       await autosaveController.finishRecoverable(recoverable);
     }
   }
 
-  /// Asks for a file and writes [row]'s backup to it, then deletes the
-  /// backup. Returns whether it did; false when the user cancelled or the
-  /// write failed (logged).
-  Future<bool> saveCopy(MPAutosaveRecoveryRow row) async {
-    final MPAutosaveEntry entry = row.entry;
-    final String originalPath = entry.originalPath;
-    final String? initialDirectory =
-        await MPDirectoryAux.pickerInitialDirectory(
-          originalPath.isEmpty ? null : p.dirname(originalPath),
-        );
-    final Uri? picked = await FilePicker.saveFile(
-      dialogTitle: MPLocator().appLocalizations.autosaveRecoverySaveCopyTitle,
-      fileName: entry.displayName,
-      initialDirectory: initialDirectory,
-      bytes: Uint8List(0),
-    );
-
-    if (picked == null) {
-      return false;
-    }
-
-    try {
-      final Uint8List bytes = await row.item.backupFile.readAsBytes();
-
-      await File(picked.toFilePath()).writeAsBytes(bytes, flush: true);
-    } on Object catch (error, stackTrace) {
-      MPLog.instance.e(
-        "Couldn't save a copy of the auto save backup "
-        '${row.item.backupFile.path}',
-        error: error,
-        stackTrace: stackTrace,
-      );
-
-      return false;
-    }
-
-    await autosaveController.discardRecovered(row.item);
-
-    return true;
-  }
-
   bool _isProjectOpen(String root) =>
       (projectController.rootConfigPath == root) &&
       (projectController.projectRootNode != null) &&
       (projectController.projectRootNode is! THMissingFileNode);
+
+  bool _isInOpenedProject(
+    MPAutosaveRecoveryRow row,
+    String? openedProjectRootPath,
+  ) =>
+      (openedProjectRootPath != null) &&
+      projectController.projectOwnedCanonicalPaths.contains(
+        row.entry.originalPath,
+      );
 
   Future<String?> _readBackup(MPAutosaveRecoveryRow row) async {
     try {
@@ -436,11 +311,7 @@ class MPAutosaveRecoverer {
         escapeInvalidBytes: true,
       );
     } on Object catch (error, stackTrace) {
-      MPLog.instance.e(
-        "Couldn't read the auto save backup ${row.item.backupFile.path}",
-        error: error,
-        stackTrace: stackTrace,
-      );
+      _logFailure(row, error, stackTrace);
 
       return null;
     }
@@ -488,29 +359,16 @@ class MPAutosaveRecoverer {
 
       return session.setContent(text);
     } on Object catch (error, stackTrace) {
-      MPLog.instance.e(
-        "Couldn't recover the auto save backup ${row.item.backupFile.path}",
-        error: error,
-        stackTrace: stackTrace,
-      );
+      _logFailure(row, error, stackTrace);
 
       return false;
     }
   }
 
   /// Puts the backup's text in the project text file's tab, as an unsaved
-  /// edit. Only when the file is part of the opened project.
-  Future<bool> _recoverText(
-    MPAutosaveRecoveryRow row,
-    String? openedProjectRootPath,
-  ) async {
+  /// edit.
+  Future<bool> _recoverText(MPAutosaveRecoveryRow row) async {
     final String path = row.entry.originalPath;
-
-    if ((openedProjectRootPath == null) ||
-        !projectController.projectOwnedCanonicalPaths.contains(path)) {
-      return false;
-    }
-
     final String? text = await _readBackup(row);
 
     if (text == null) {
@@ -530,13 +388,55 @@ class MPAutosaveRecoverer {
 
       return controller.setContent(text);
     } on Object catch (error, stackTrace) {
-      MPLog.instance.e(
-        "Couldn't recover the auto save backup ${row.item.backupFile.path}",
-        error: error,
-        stackTrace: stackTrace,
-      );
+      _logFailure(row, error, stackTrace);
 
       return false;
     }
+  }
+
+  /// Writes the backup next to its original as
+  /// `<name>.recovered-<backup time>`, never over an existing file, and
+  /// returns the path written; null when its folder is gone or the write
+  /// fails (logged).
+  Future<String?> _writeRecoveredCopy(MPAutosaveRecoveryRow row) async {
+    final String originalPath = row.entry.originalPath;
+
+    if (originalPath.isEmpty ||
+        !await Directory(p.dirname(originalPath)).exists()) {
+      return null;
+    }
+
+    final String stamp = DateFormat(mpAutosaveRecoveredCopyTimestampFormat)
+        .format(DateTime.fromMillisecondsSinceEpoch(row.entry.backupTimeMS));
+    final String basePath = '$originalPath$mpAutosaveRecoveredCopySuffix$stamp';
+    String path = basePath;
+
+    for (int counter = 2; await File(path).exists(); counter++) {
+      path = '$basePath-$counter';
+    }
+
+    try {
+      final Uint8List bytes = await row.item.backupFile.readAsBytes();
+
+      await File(path).writeAsBytes(bytes, flush: true);
+
+      return path;
+    } on Object catch (error, stackTrace) {
+      _logFailure(row, error, stackTrace);
+
+      return null;
+    }
+  }
+
+  void _logFailure(
+    MPAutosaveRecoveryRow row,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    MPLog.instance.e(
+      "Couldn't recover the auto save backup ${row.item.backupFile.path}",
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 }

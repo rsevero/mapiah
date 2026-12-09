@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_recovery.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_recovery_aux.dart';
@@ -106,13 +107,12 @@ void main() {
     return model!;
   }
 
-  /// Pumps an app whose button opens the dialog; the answer lands in
-  /// [answers] and the saved copies in [savedCopies].
+  /// Pumps an app whose button opens the dialog; the answers land in
+  /// [answers].
   Future<void> pumpDialog(
     WidgetTester tester,
     MPAutosaveRecoveryModel model, {
-    required List<MPAutosaveRecoveryDecision> answers,
-    List<MPAutosaveRecoveryRow>? savedCopies,
+    required List<MPAutosaveRecoveryDecision?> answers,
   }) async {
     tester.view.physicalSize = const Size(1200, 2000);
     tester.view.devicePixelRatio = 1.0;
@@ -128,15 +128,7 @@ void main() {
             body: TextButton(
               onPressed: () async {
                 answers.add(
-                  await MPAutosaveRecoveryDialog.show(
-                    context,
-                    model,
-                    onSaveCopy: (MPAutosaveRecoveryRow row) async {
-                      savedCopies?.add(row);
-
-                      return true;
-                    },
-                  ),
+                  await MPAutosaveRecoveryDialog.show(context, model),
                 );
               },
               child: const Text('open'),
@@ -149,104 +141,85 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> chooseAction(
-    WidgetTester tester,
-    int rowIndex,
-    String label,
-  ) async {
-    await tester.tap(
-      find.byKey(ValueKey<String>('MPAutosaveRecoveryAction|$rowIndex')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(label).last);
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('groups the files by project, warns about changed and missing '
-      'files, and notes that one project is recovered per start', (
+  testWidgets('lists the most recent project\'s files and the files outside '
+      'any project, warns about changed and missing files, notes the other '
+      'projects, and offers only Recover and Discard', (
     WidgetTester tester,
   ) async {
     final MPAutosaveRecoveryModel model = await twoProjects(tester);
-    final List<MPAutosaveRecoveryDecision> answers =
-        <MPAutosaveRecoveryDecision>[];
+    final List<MPAutosaveRecoveryDecision?> answers =
+        <MPAutosaveRecoveryDecision?>[];
 
     await pumpDialog(tester, model, answers: answers);
 
     expect(find.text('Recover unsaved work'), findsOneWidget);
     expect(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryOneProjectNote')),
+      find.byKey(const ValueKey<String>('MPAutosaveRecoveryOtherProjects')),
       findsOneWidget,
     );
+    expect(find.text('Project ${model.projectRootPath}'), findsOneWidget);
     expect(find.text('Files outside a project'), findsOneWidget);
-    expect(find.textContaining('Project '), findsNWidgets(2));
+    expect(find.text('cave.th2'), findsOneWidget);
+    expect(find.text('gone.th2'), findsOneWidget);
+    expect(find.text('thconfig'), findsNothing, reason: 'the other project');
     expect(
       find.text('The file changed on disk after this backup'),
       findsOneWidget,
     );
     expect(find.text('The file no longer exists'), findsOneWidget);
-    expect(find.textContaining('Backup from '), findsNWidgets(3));
+    expect(find.textContaining('Backup from '), findsNWidgets(2));
+    expect(find.byType(DropdownButton<Object>), findsNothing);
+    expect(find.byType(TextButton), findsNWidgets(2), reason: 'open, Discard');
+    expect(find.byType(ElevatedButton), findsOneWidget);
 
-    /// Rows: 0 = a's .th2, 1 = b's thconfig, 2 = the outside file.
-    expect(model.rows[0].action, MPAutosaveRowAction.recover);
-    expect(model.rows[1].action, MPAutosaveRowAction.keep);
-
-    await chooseAction(tester, 1, 'Recover');
-
-    expect(model.rows[0].action, MPAutosaveRowAction.keep);
-    expect(model.rows[1].action, MPAutosaveRowAction.recover);
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryApply')),
-    );
+    /// Escape doesn't close it: there are only two answers.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-
-    expect(answers, <MPAutosaveRecoveryDecision>[
-      MPAutosaveRecoveryDecision.apply,
-    ]);
-  });
-
-  testWidgets('Decide later keeps everything; Discard all asks first', (
-    WidgetTester tester,
-  ) async {
-    final MPAutosaveRecoveryModel model = await twoProjects(tester);
-    final List<MPAutosaveRecoveryDecision> answers =
-        <MPAutosaveRecoveryDecision>[];
-
-    await pumpDialog(tester, model, answers: answers);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryLater')),
-    );
-    await tester.pumpAndSettle();
-    expect(answers.last, MPAutosaveRecoveryDecision.later);
-
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscardAll')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Discard all unsaved work?'), findsOneWidget);
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscardAllCancel')),
-    );
-    await tester.pumpAndSettle();
-    expect(answers, hasLength(1), reason: 'still asking');
     expect(find.text('Recover unsaved work'), findsOneWidget);
 
     await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscardAll')),
+      find.byKey(const ValueKey<String>('MPAutosaveRecoveryRecover')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(answers, <MPAutosaveRecoveryDecision?>[
+      MPAutosaveRecoveryDecision.recover,
+    ]);
+  });
+
+  testWidgets('Discard asks first', (WidgetTester tester) async {
+    final MPAutosaveRecoveryModel model = await twoProjects(tester);
+    final List<MPAutosaveRecoveryDecision?> answers =
+        <MPAutosaveRecoveryDecision?>[];
+
+    await pumpDialog(tester, model, answers: answers);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscard')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Discard the unsaved work?'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscardCancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(answers, isEmpty, reason: 'still asking');
+    expect(find.text('Recover unsaved work'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscard')),
     );
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscardAllConfirm')),
+      find.byKey(const ValueKey<String>('MPAutosaveRecoveryDiscardConfirm')),
     );
     await tester.pumpAndSettle();
-    expect(answers.last, MPAutosaveRecoveryDecision.discardAll);
+    expect(answers, <MPAutosaveRecoveryDecision?>[
+      MPAutosaveRecoveryDecision.discard,
+    ]);
   });
 
-  testWidgets('a text file of a project whose main file is gone can only be '
-      'kept, discarded or saved as a copy; a saved copy leaves the list', (
+  testWidgets('says when the project\'s main file is gone', (
     WidgetTester tester,
   ) async {
     final String root = p.join(tempDirectory.path, 'gone', 'thconfig');
@@ -261,41 +234,20 @@ void main() {
         ),
       ]),
     ))!;
-    final List<MPAutosaveRecoveryDecision> answers =
-        <MPAutosaveRecoveryDecision>[];
-    final List<MPAutosaveRecoveryRow> savedCopies = <MPAutosaveRecoveryRow>[];
 
-    await pumpDialog(tester, model, answers: answers, savedCopies: savedCopies);
+    await pumpDialog(tester, model, answers: <MPAutosaveRecoveryDecision?>[]);
 
     expect(
       find.text(
-        'The project\'s main file no longer exists: its text files can only '
-        'be saved as a copy',
+        'The project\'s main file no longer exists. Its text files will be '
+        'saved next to their originals, with a .recovered name.',
       ),
       findsOneWidget,
     );
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoveryAction|0')),
+    expect(
+      find.byKey(const ValueKey<String>('MPAutosaveRecoveryOtherProjects')),
+      findsNothing,
     );
-    await tester.pumpAndSettle();
-    expect(find.text('Recover'), findsNothing);
-    expect(find.text('Keep for later'), findsWidgets);
-    await tester.tap(find.text('Keep for later').last);
-    await tester.pumpAndSettle();
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('MPAutosaveRecoverySaveCopy|0')),
-    );
-    await tester.pumpAndSettle();
-
-    expect(savedCopies, hasLength(1));
-    expect(model.isEmpty, isTrue);
-
-    /// Nothing left to decide: the dialog closes.
-    expect(answers, <MPAutosaveRecoveryDecision>[
-      MPAutosaveRecoveryDecision.later,
-    ]);
   });
 
   test('a command-line project other than the recovered one is skipped and '

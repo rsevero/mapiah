@@ -40,18 +40,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Mapiah';
 
   @override
-  String get autosaveRecoveryActionDiscard => 'Discard';
-
-  @override
-  String get autosaveRecoveryActionKeep => 'Keep for later';
-
-  @override
-  String get autosaveRecoveryActionRecover => 'Recover';
-
-  @override
-  String get autosaveRecoveryApply => 'Apply choices';
-
-  @override
   String autosaveRecoveryBackupTime(Object time) {
     return 'Backup from $time';
   }
@@ -62,25 +50,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get autosaveRecoveryDecideLater => 'Decide later';
+  String autosaveRecoveryCopiesWritten(Object files) {
+    return 'These files couldn\'t be reopened in their project, so they were saved as recovered copies:\n$files';
+  }
 
   @override
   String get autosaveRecoveryDialogMessage =>
-      'Mapiah didn\'t close normally. These files had unsaved changes. Recovered files come back with their changes unsaved, .th2 files in text mode, so you can check them before saving.';
+      'Mapiah didn\'t close normally. These files had unsaved changes. Recover brings them all back with their changes unsaved, .th2 files in text mode, so you can check them before saving.';
 
   @override
   String get autosaveRecoveryDialogTitle => 'Recover unsaved work';
 
   @override
-  String get autosaveRecoveryDiscardAll => 'Discard all';
+  String get autosaveRecoveryDiscard => 'Discard';
 
   @override
-  String get autosaveRecoveryDiscardAllConfirmMessage =>
-      'All these backups will be deleted. This can\'t be undone.';
+  String get autosaveRecoveryDiscardConfirmMessage =>
+      'The backups of these files will be deleted. This can\'t be undone.';
 
   @override
-  String get autosaveRecoveryDiscardAllConfirmTitle =>
-      'Discard all unsaved work?';
+  String get autosaveRecoveryDiscardConfirmTitle => 'Discard the unsaved work?';
 
   @override
   String autosaveRecoveryFailed(Object files) {
@@ -91,15 +80,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autosaveRecoveryNewFile => 'New file';
 
   @override
-  String get autosaveRecoveryOneProjectNote =>
-      'Only one project can be recovered at a time. The other projects\' files are kept for the next start.';
-
-  @override
   String get autosaveRecoveryOriginalChanged =>
       'The file changed on disk after this backup';
 
   @override
   String get autosaveRecoveryOriginalMissing => 'The file no longer exists';
+
+  @override
+  String get autosaveRecoveryOtherProjects =>
+      'Backups of other projects are kept, and offered the next time Mapiah starts.';
 
   @override
   String get autosaveRecoveryOutsideProject => 'Files outside a project';
@@ -111,13 +100,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autosaveRecoveryProjectMissing =>
-      'The project\'s main file no longer exists: its text files can only be saved as a copy';
+      'The project\'s main file no longer exists. Its text files will be saved next to their originals, with a .recovered name.';
 
   @override
-  String get autosaveRecoverySaveCopy => 'Save a copy as…';
-
-  @override
-  String get autosaveRecoverySaveCopyTitle => 'Save a copy of the backup';
+  String get autosaveRecoveryRecover => 'Recover';
 
   @override
   String get buttonClose => 'Close';

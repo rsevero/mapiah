@@ -40,18 +40,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appTitle => 'Mapiah';
 
   @override
-  String get autosaveRecoveryActionDiscard => 'Descartar';
-
-  @override
-  String get autosaveRecoveryActionKeep => 'Guardar para depois';
-
-  @override
-  String get autosaveRecoveryActionRecover => 'Recuperar';
-
-  @override
-  String get autosaveRecoveryApply => 'Aplicar escolhas';
-
-  @override
   String autosaveRecoveryBackupTime(Object time) {
     return 'Backup de $time';
   }
@@ -62,25 +50,27 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get autosaveRecoveryDecideLater => 'Decidir depois';
+  String autosaveRecoveryCopiesWritten(Object files) {
+    return 'Estes arquivos não puderam ser reabertos no seu projeto, por isso foram salvos como cópias recuperadas:\n$files';
+  }
 
   @override
   String get autosaveRecoveryDialogMessage =>
-      'O Mapiah não foi fechado normalmente. Estes arquivos tinham alterações não salvas. Os arquivos recuperados voltam com as alterações não salvas, os arquivos .th2 no modo texto, para que você possa conferi-los antes de salvar.';
+      'O Mapiah não foi fechado normalmente. Estes arquivos tinham alterações não salvas. Recuperar traz todos de volta com as alterações não salvas, os arquivos .th2 no modo texto, para que você possa conferi-los antes de salvar.';
 
   @override
   String get autosaveRecoveryDialogTitle => 'Recuperar trabalho não salvo';
 
   @override
-  String get autosaveRecoveryDiscardAll => 'Descartar tudo';
+  String get autosaveRecoveryDiscard => 'Descartar';
 
   @override
-  String get autosaveRecoveryDiscardAllConfirmMessage =>
-      'Todos estes backups serão apagados. Isso não pode ser desfeito.';
+  String get autosaveRecoveryDiscardConfirmMessage =>
+      'Os backups destes arquivos serão apagados. Isso não pode ser desfeito.';
 
   @override
-  String get autosaveRecoveryDiscardAllConfirmTitle =>
-      'Descartar todo o trabalho não salvo?';
+  String get autosaveRecoveryDiscardConfirmTitle =>
+      'Descartar o trabalho não salvo?';
 
   @override
   String autosaveRecoveryFailed(Object files) {
@@ -91,15 +81,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get autosaveRecoveryNewFile => 'Arquivo novo';
 
   @override
-  String get autosaveRecoveryOneProjectNote =>
-      'Só um projeto pode ser recuperado por vez. Os arquivos dos outros projetos ficam guardados para a próxima vez.';
-
-  @override
   String get autosaveRecoveryOriginalChanged =>
       'O arquivo mudou no disco depois deste backup';
 
   @override
   String get autosaveRecoveryOriginalMissing => 'O arquivo não existe mais';
+
+  @override
+  String get autosaveRecoveryOtherProjects =>
+      'Os backups de outros projetos ficam guardados e serão oferecidos na próxima vez que o Mapiah iniciar.';
 
   @override
   String get autosaveRecoveryOutsideProject => 'Arquivos fora de projeto';
@@ -111,13 +101,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autosaveRecoveryProjectMissing =>
-      'O arquivo principal do projeto não existe mais: seus arquivos de texto só podem ser salvos como cópia';
+      'O arquivo principal do projeto não existe mais. Os seus arquivos de texto serão salvos ao lado dos originais, com um nome .recovered.';
 
   @override
-  String get autosaveRecoverySaveCopy => 'Salvar uma cópia como…';
-
-  @override
-  String get autosaveRecoverySaveCopyTitle => 'Salvar uma cópia do backup';
+  String get autosaveRecoveryRecover => 'Recuperar';
 
   @override
   String get buttonClose => 'Fechar';

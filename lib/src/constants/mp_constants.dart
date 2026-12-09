@@ -540,6 +540,12 @@ const int mpAutosaveMaxIntervalMinutes = 60;
 /// original is put in; the backup's text replaces it at once.
 const String mpAutosaveRecoveredNewFileScrapTHID = 'scrap1';
 
+/// A recovered text file whose project can't be opened is written next to
+/// its original as `<name><suffix><backup time>`, the time formatted with
+/// the timestamp format, e.g. `cave.th.recovered-20261209-103000`.
+const String mpAutosaveRecoveredCopySuffix = '.recovered-';
+const String mpAutosaveRecoveredCopyTimestampFormat = 'yyyyMMdd-HHmmss';
+
 /// The width of the auto save recovery dialog.
 const double mpAutosaveRecoveryDialogWidth = 640;
 

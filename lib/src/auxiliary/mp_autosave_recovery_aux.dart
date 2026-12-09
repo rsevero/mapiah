@@ -13,9 +13,10 @@ import 'package:path/path.dart' as p;
 /// backups, asks what to do with them and does it. See
 /// `docs/plans/2026-12-08-auto-save-backups.md`, step 5.4.
 class MPAutosaveRecoveryAux {
-  /// Offers the backups of crashed sessions, if any, and recovers what the
-  /// user picks. Returns the project the recovery opened, or null. Call
-  /// before the command line's files and project are opened.
+  /// Offers the backups of crashed sessions, if any, and recovers or
+  /// discards them all, as the user decides. Returns the project the
+  /// recovery opened, or null. Call before the command line's files and
+  /// project are opened.
   static Future<String?> runAtStartup(BuildContext context) async {
     final MPLocator locator = MPLocator();
     final List<MPAutosaveRecoverable> recoverables = await locator
@@ -41,29 +42,35 @@ class MPAutosaveRecoveryAux {
       return null;
     }
 
-    final MPAutosaveRecoveryDecision decision =
-        await MPAutosaveRecoveryDialog.show(
-          context,
-          model,
-          onSaveCopy: recoverer.saveCopy,
-        );
+    final MPAutosaveRecoveryDecision? decision =
+        await MPAutosaveRecoveryDialog.show(context, model);
 
     switch (decision) {
-      case MPAutosaveRecoveryDecision.later:
+      case null:
         await recoverer.release(model);
 
         return null;
-      case MPAutosaveRecoveryDecision.discardAll:
-        model.setAllActions(MPAutosaveRowAction.discard);
-      case MPAutosaveRecoveryDecision.apply:
+      case MPAutosaveRecoveryDecision.discard:
+        await recoverer.discard(model);
+
+        return null;
+      case MPAutosaveRecoveryDecision.recover:
         break;
     }
 
-    final MPAutosaveRecoveryResult result = await recoverer.apply(model);
+    final MPAutosaveRecoveryResult result = await recoverer.recover(model);
+    final AppLocalizations appLocalizations = locator.appLocalizations;
+
+    if (result.writtenCopies.isNotEmpty && context.mounted) {
+      await showMessage(
+        context,
+        appLocalizations.autosaveRecoveryCopiesWritten(
+          result.writtenCopies.join('\n'),
+        ),
+      );
+    }
 
     if (result.failed.isNotEmpty && context.mounted) {
-      final AppLocalizations appLocalizations = locator.appLocalizations;
-
       await showMessage(
         context,
         appLocalizations.autosaveRecoveryFailed(

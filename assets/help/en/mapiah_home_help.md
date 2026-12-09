@@ -60,10 +60,11 @@ On Linux under Wayland, applications can't read or set their own window's positi
 
 While you work, Mapiah regularly backs up every file with unsaved changes to a folder of its own (see **Auto save backup interval (minutes)** in the settings help). If Mapiah doesn't close normally, after a crash or a power cut, the next start shows the **Recover unsaved work** dialog before opening anything else.
 
-* The dialog lists each backed-up file, grouped by project, with its folder (or _New file_), when the backup was taken, and a warning when the file changed on disk after the backup or no longer exists.
-* For each file, pick **Recover**, **Keep for later** or **Discard**, then **Apply choices**. **Save a copy as…** writes the backup to a file you choose instead. **Discard all** deletes every backup, after asking. **Decide later** closes the dialog and keeps everything for the next start.
+* The dialog lists the backed-up files of the crashed project and of the files outside any project, each with its folder (or _New file_), when the backup was taken, and a warning when the file changed on disk after the backup or no longer exists.
+* There is one decision for all of them: **Recover** brings them all back; **Discard** deletes all their backups, after asking.
 * Recovered work comes back as **unsaved changes**: nothing is written to your files until you save. `.th2` files open in text mode with the recovered text, so you can check it; leaving text mode applies it to the drawing, and **Discard changes** goes back to the file on disk. The files of a project come back after Mapiah reopens that project, its `thconfig` and `.th` files in their text tabs.
-* Only one project can be recovered per start: the other projects' files are kept for the next start. When the project's main file no longer exists, its text files can only be saved as a copy.
+* When the project's main file no longer exists, its `thconfig` and `.th` files are saved next to their originals instead, named after them with `.recovered-` and the backup's date and time added (for example `cave.th.recovered-20261209-103000`), never over an existing file; a message lists them. Its `.th2` files still open as standalone files.
+* Only one project is recovered per start: when backups of several projects exist, the most recent one is offered, and the others are offered at the next starts.
 * When the command line names another project, it isn't opened, so the recovered work isn't lost; a message says so. Open it later from the recent projects list.
 
 ## Command-line Arguments

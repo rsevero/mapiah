@@ -124,6 +124,7 @@ void main() {
     bool inProject = false,
     int? modifiedMS,
     int? size,
+    int backupTimeMS = 5000,
   }) {
     final FileStat? stat = originalPath.isEmpty
         ? null
@@ -142,7 +143,7 @@ void main() {
       originalModifiedMS:
           modifiedMS ?? (exists ? stat.modified.millisecondsSinceEpoch : null),
       originalSize: size ?? (exists ? stat.size : null),
-      backupTimeMS: 5000,
+      backupTimeMS: backupTimeMS,
     );
   }
 
@@ -172,62 +173,52 @@ void main() {
   Future<MPAutosaveRecoveryModel> model() async =>
       MPAutosaveRecoveryModel.build(await autosave.findRecoverable());
 
-  group('the choices', () {
-    test(
-      'groups rows by project, the files outside any project last, and '
-      'recovers the first project and the outside files by default',
-      () async {
-        final String rootA = copyProject('a');
-        final String rootB = copyProject('b');
-        final String standalone = p.join(workDirectory.path, 'alone.th2');
+  group('what is offered', () {
+    test('the most recent crashed project and the files outside any '
+        'project; other projects wait for a later start', () async {
+      final String rootOld = copyProject('old');
+      final String rootNew = copyProject('new');
+      final String standalone = p.join(workDirectory.path, 'alone.th2');
 
-        File(standalone).writeAsStringSync(_recoveredStandaloneTH2);
-        writeDeadSession(<MPAutosaveEntry, String>{
-          entry(1, MPAutosaveEntryKind.text, rootA, inProject: true):
-              _recoveredThconfig,
-          entry(2, MPAutosaveEntryKind.th2, standalone): _recoveredTH2,
-        }, projectRootPath: rootA);
-        writeDeadSession(<MPAutosaveEntry, String>{
-          entry(1, MPAutosaveEntryKind.text, rootB, inProject: true):
-              _recoveredThconfig,
-        }, projectRootPath: rootB);
+      File(standalone).writeAsStringSync(_recoveredStandaloneTH2);
+      writeDeadSession(<MPAutosaveEntry, String>{
+        entry(
+          1,
+          MPAutosaveEntryKind.text,
+          rootOld,
+          inProject: true,
+          backupTimeMS: 1000,
+        ): _recoveredThconfig,
+        entry(2, MPAutosaveEntryKind.th2, standalone): _recoveredTH2,
+      }, projectRootPath: rootOld);
+      writeDeadSession(<MPAutosaveEntry, String>{
+        entry(
+          1,
+          MPAutosaveEntryKind.text,
+          rootNew,
+          inProject: true,
+          backupTimeMS: 9000,
+        ): _recoveredThconfig,
+      }, projectRootPath: rootNew);
 
-        final MPAutosaveRecoveryModel choices = await model();
+      final MPAutosaveRecoveryModel offered = await model();
 
-        expect(
-          choices.groups.map(
-            (MPAutosaveRecoveryGroup group) => group.projectRootPath,
-          ),
-          <String?>[rootA, rootB, null],
-        );
-        expect(choices.hasSeveralProjects, isTrue);
-        expect(
-          choices.groups[0].rows.single.action,
-          MPAutosaveRowAction.recover,
-        );
-        expect(choices.groups[1].rows.single.action, MPAutosaveRowAction.keep);
-        expect(
-          choices.groups[2].rows.single.action,
-          MPAutosaveRowAction.recover,
-        );
+      expect(offered.projectRootPath, rootNew);
+      expect(offered.isProjectAvailable, isTrue);
+      expect(offered.projectRows.single.entry.originalPath, rootNew);
+      expect(offered.outsideRows.single.entry.originalPath, standalone);
+      expect(offered.otherProjectCount, 1);
 
-        /// Only one project per start: recovering a row of the second
-        /// project keeps the first project's rows for later.
-        choices.setAction(
-          choices.groups[1].rows.single,
-          MPAutosaveRowAction.recover,
-        );
-        expect(choices.groups[0].rows.single.action, MPAutosaveRowAction.keep);
-        expect(
-          choices.groups[1].rows.single.action,
-          MPAutosaveRowAction.recover,
-        );
-        expect(
-          choices.groups[2].rows.single.action,
-          MPAutosaveRowAction.recover,
-        );
-      },
-    );
+      /// Discarding them leaves the older project's backup for the next
+      /// start, which offers it.
+      await recoverer.discard(offered);
+
+      final MPAutosaveRecoveryModel next = await model();
+
+      expect(next.projectRootPath, rootOld);
+      expect(next.outsideRows, isEmpty);
+      expect(next.otherProjectCount, 0);
+    });
 
     test('tells a changed, a missing and a new original apart', () async {
       final String changed = p.join(workDirectory.path, 'changed.th2');
@@ -254,33 +245,6 @@ void main() {
           MPAutosaveOriginalState.newFile,
         ],
       );
-    });
-
-    test('with the project\'s root file missing, its text files can\'t be '
-        'recovered, but its .th2 files still can', () async {
-      final String root = copyProject('gone');
-      final String th2 = p.join(p.dirname(root), 'passage.th2');
-      final MPAutosaveEntry textEntry = entry(
-        1,
-        MPAutosaveEntryKind.text,
-        root,
-        inProject: true,
-      );
-
-      writeDeadSession(<MPAutosaveEntry, String>{
-        textEntry: _recoveredThconfig,
-        entry(2, MPAutosaveEntryKind.th2, th2, inProject: true): _recoveredTH2,
-      }, projectRootPath: root);
-      File(root).deleteSync();
-
-      final MPAutosaveRecoveryModel choices = await model();
-      final MPAutosaveRecoveryGroup group = choices.groups.single;
-
-      expect(group.isProjectAvailable, isFalse);
-      expect(group.rows[0].canRecover, isFalse);
-      expect(group.rows[0].action, MPAutosaveRowAction.keep);
-      expect(group.rows[1].canRecover, isTrue);
-      expect(group.rows[1].action, MPAutosaveRowAction.recover);
     });
   });
 
@@ -309,7 +273,7 @@ void main() {
               _recoveredStandaloneTH2,
         }, projectRootPath: root);
 
-        final MPAutosaveRecoveryResult result = await recoverer.apply(
+        final MPAutosaveRecoveryResult result = await recoverer.recover(
           await model(),
         );
 
@@ -365,7 +329,7 @@ void main() {
         entry(1, MPAutosaveEntryKind.th2, missing): _recoveredTH2,
       });
 
-      final MPAutosaveRecoveryResult result = await recoverer.apply(
+      final MPAutosaveRecoveryResult result = await recoverer.recover(
         await model(),
       );
 
@@ -379,35 +343,68 @@ void main() {
       expect(controller.hasUnsavedChanges, isTrue);
     });
 
-    test('discarded rows lose their backup; kept rows keep it for the next '
-        'start', () async {
-      final String keptPath = p.join(workDirectory.path, 'kept.th2');
-      final String discardedPath = p.join(workDirectory.path, 'gone.th2');
+    test('with the project\'s main file gone, Recover writes its text '
+        'files next to their originals with a timestamped .recovered name, '
+        'never over a file, and opens its .th2 files standalone', () async {
+      final String root = copyProject('gone');
+      final String th2 = canonical(p.join(p.dirname(root), 'passage.th2'));
+      final MPAutosaveEntry textEntry = entry(
+        1,
+        MPAutosaveEntryKind.text,
+        root,
+        inProject: true,
+        backupTimeMS: DateTime(2026, 12, 9, 10, 30).millisecondsSinceEpoch,
+      );
 
-      File(keptPath).writeAsStringSync(_recoveredTH2);
-      File(discardedPath).writeAsStringSync(_recoveredTH2);
+      writeDeadSession(<MPAutosaveEntry, String>{
+        textEntry: _recoveredThconfig,
+        entry(2, MPAutosaveEntryKind.th2, th2, inProject: true): _recoveredTH2,
+      }, projectRootPath: root);
+      File(root).deleteSync();
 
-      final Directory dead = writeDeadSession(<MPAutosaveEntry, String>{
-        entry(1, MPAutosaveEntryKind.th2, keptPath): _recoveredTH2,
-        entry(2, MPAutosaveEntryKind.th2, discardedPath): _recoveredTH2,
-      });
-      final MPAutosaveRecoveryModel choices = await model();
+      /// A file already there under the first name is never overwritten.
+      final String taken = '$root.recovered-20261209-103000';
 
-      choices.setAction(choices.rows[0], MPAutosaveRowAction.keep);
-      choices.setAction(choices.rows[1], MPAutosaveRowAction.discard);
+      File(taken).writeAsStringSync('taken');
 
-      final MPAutosaveRecoveryResult result = await recoverer.apply(choices);
+      final MPAutosaveRecoveryModel offered = await model();
+
+      expect(offered.isProjectAvailable, isFalse);
+
+      final MPAutosaveRecoveryResult result = await recoverer.recover(offered);
 
       expect(result.failed, isEmpty);
-      expect(locator.mpGeneralController.th2FileEditControllers, isEmpty);
-      expect(File(p.join(dead.path, '1.backup')).existsSync(), isTrue);
-      expect(File(p.join(dead.path, '2.backup')).existsSync(), isFalse);
-
-      /// The next start offers the kept row again.
-      expect((await model()).rows.single.entry.originalPath, keptPath);
+      expect(result.openedProjectRootPath, isNull);
+      expect(result.writtenCopies, <String>['$taken-2']);
+      expect(File('$taken-2').readAsStringSync(), _recoveredThconfig);
+      expect(File(taken).readAsStringSync(), 'taken');
+      expect(
+        locator.mpGeneralController
+            .getTH2FileEditControllerIfExists(th2)!
+            .textEditController!
+            .content,
+        _recoveredTH2,
+      );
+      expect((await model()).isEmpty, isTrue);
     });
 
-    test('release keeps every backup and frees the sessions', () async {
+    test('Discard deletes every offered backup', () async {
+      final String path = p.join(workDirectory.path, 'gone.th2');
+
+      File(path).writeAsStringSync(_recoveredTH2);
+
+      final Directory dead = writeDeadSession(<MPAutosaveEntry, String>{
+        entry(1, MPAutosaveEntryKind.th2, path): _recoveredTH2,
+        entry(2, MPAutosaveEntryKind.th2, ''): _recoveredTH2,
+      });
+
+      await recoverer.discard(await model());
+
+      expect(locator.mpGeneralController.th2FileEditControllers, isEmpty);
+      expect(dead.existsSync(), isFalse);
+    });
+
+    test('release, when nothing was decided, keeps every backup', () async {
       final String path = p.join(workDirectory.path, 'later.th2');
 
       File(path).writeAsStringSync(_recoveredTH2);
@@ -420,32 +417,6 @@ void main() {
 
       expect(File(p.join(dead.path, '1.backup')).existsSync(), isTrue);
       expect((await model()).rows, hasLength(1));
-    });
-
-    test('saving a copy writes the backup to the picked file and deletes '
-        'the backup', () async {
-      final String root = copyProject('gone');
-      final Directory dead = writeDeadSession(<MPAutosaveEntry, String>{
-        entry(1, MPAutosaveEntryKind.text, root, inProject: true):
-            _recoveredThconfig,
-      }, projectRootPath: root);
-
-      File(root).deleteSync();
-
-      final TH2TextModeFakeFilePicker picker =
-          TH2TextModeTestAux.installPicker();
-      final String target = p.join(workDirectory.path, 'copy.thconfig');
-
-      picker.result = Uri.file(target);
-
-      final MPAutosaveRecoveryModel choices = await model();
-
-      expect(await recoverer.saveCopy(choices.rows.single), isTrue);
-      expect(File(target).readAsStringSync(), _recoveredThconfig);
-      expect(File(p.join(dead.path, '1.backup')).existsSync(), isFalse);
-
-      await recoverer.release(choices);
-      expect(dead.existsSync(), isFalse);
     });
   });
 }
