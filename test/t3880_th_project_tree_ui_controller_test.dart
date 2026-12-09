@@ -91,21 +91,30 @@ void main() {
       expect(controller.isExpanded('a'), isFalse);
     });
 
-    test('filter text is updated exactly when setFilterText is called', () async {
-      final MPSettingsController settings = await freshSettingsController();
-      final THProjectTreeUIController controller = THProjectTreeUIController(
-        settingsController: settings,
-      );
+    test(
+      'filter text is updated exactly when setFilterText is called',
+      () async {
+        final MPSettingsController settings = await freshSettingsController();
+        final THProjectTreeUIController controller = THProjectTreeUIController(
+          settingsController: settings,
+        );
 
-      addTearDown(controller.dispose);
+        addTearDown(controller.dispose);
 
-      expect(controller.filterText, isEmpty);
-      controller.setFilterText('cave');
+        expect(controller.filterText, isEmpty);
+        controller.setFilterText('cave');
 
-      expect(controller.filterText, 'cave');
-      expect(controller.matchesFilter(buildFileNode(id: 'x', label: 'Cave A')), isTrue);
-      expect(controller.matchesFilter(buildFileNode(id: 'y', label: 'Passage')), isFalse);
-    });
+        expect(controller.filterText, 'cave');
+        expect(
+          controller.matchesFilter(buildFileNode(id: 'x', label: 'Cave A')),
+          isTrue,
+        );
+        expect(
+          controller.matchesFilter(buildFileNode(id: 'y', label: 'Passage')),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('THProjectTreeUIController layout persistence', () {
@@ -124,23 +133,16 @@ void main() {
       expect(controller.sidebarWidth, mpProjectTreeSidebarMinWidth);
     });
 
-    test('collapsed toggle and width are debounced-persisted and restored', () async {
+    test('width is debounced-persisted and restored', () async {
       final MPSettingsController settings = await freshSettingsController();
       final THProjectTreeUIController controller = THProjectTreeUIController(
         settingsController: settings,
       );
 
-      controller.setSidebarCollapsed(true);
       controller.setSidebarWidth(321);
 
       await Future<void>.delayed(const Duration(milliseconds: 400));
 
-      expect(
-        settings.getBoolWithDefault(
-          MPSettingID.ProjectTree_SidebarCollapsed,
-        ),
-        isTrue,
-      );
       expect(
         settings.getDoubleWithDefault(MPSettingID.ProjectTree_SidebarWidth),
         321,
@@ -153,8 +155,28 @@ void main() {
 
       addTearDown(restoredController.dispose);
 
-      expect(restoredController.isSidebarCollapsed, isTrue);
       expect(restoredController.sidebarWidth, 321);
+    });
+
+    test('sidebar always starts expanded, even if collapsed before', () async {
+      final MPSettingsController settings = await freshSettingsController();
+      final THProjectTreeUIController controller = THProjectTreeUIController(
+        settingsController: settings,
+      );
+
+      controller.setSidebarCollapsed(true);
+      expect(controller.isSidebarCollapsed, isTrue);
+
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+
+      controller.dispose();
+
+      final THProjectTreeUIController restoredController =
+          THProjectTreeUIController(settingsController: settings);
+
+      addTearDown(restoredController.dispose);
+
+      expect(restoredController.isSidebarCollapsed, isFalse);
     });
   });
 
@@ -300,8 +322,9 @@ void main() {
 
         projectController.projectRootNode = root;
 
-        final THProjectTreeUIController controller =
-            THProjectTreeUIController(projectController: projectController);
+        final THProjectTreeUIController controller = THProjectTreeUIController(
+          projectController: projectController,
+        );
 
         addTearDown(controller.dispose);
 

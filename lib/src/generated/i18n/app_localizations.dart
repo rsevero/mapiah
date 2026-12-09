@@ -2185,12 +2185,6 @@ abstract class AppLocalizations {
   /// **'Therion run parameters'**
   String get mpSettingsSettingMainTherionRunParameters;
 
-  /// Label for the persisted project tree sidebar collapsed setting. Used on: MPSettingsPage._localizedSettingName
-  ///
-  /// In en, this message translates to:
-  /// **'Project tree collapsed'**
-  String get mpSettingsSettingProjectTreeSidebarCollapsed;
-
   /// Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName
   ///
   /// In en, this message translates to:

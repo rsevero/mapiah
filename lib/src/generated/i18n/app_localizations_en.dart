@@ -1158,10 +1158,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Therion run parameters';
 
   @override
-  String get mpSettingsSettingProjectTreeSidebarCollapsed =>
-      'Project tree collapsed';
-
-  @override
   String get mpSettingsSettingProjectTreeSidebarWidth =>
       'Project tree sidebar width';
 

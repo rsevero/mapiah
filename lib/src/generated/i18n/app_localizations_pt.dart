@@ -1171,10 +1171,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Parâmetros de execução do Therion';
 
   @override
-  String get mpSettingsSettingProjectTreeSidebarCollapsed =>
-      'Árvore do projeto recolhida';
-
-  @override
   String get mpSettingsSettingProjectTreeSidebarWidth =>
       'Largura da árvore do projeto';
 

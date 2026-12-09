@@ -1767,11 +1767,6 @@
     "description": "Label for Therion run parameters setting. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
   },
-  "mpSettingsSettingProjectTreeSidebarCollapsed": "Project tree collapsed",
-  "@mpSettingsSettingProjectTreeSidebarCollapsed": {
-    "description": "Label for the persisted project tree sidebar collapsed setting. Used on: MPSettingsPage._localizedSettingName",
-    "type": "text"
-  },
   "mpSettingsSettingProjectTreeSidebarWidth": "Project tree sidebar width",
   "@mpSettingsSettingProjectTreeSidebarWidth": {
     "description": "Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName",

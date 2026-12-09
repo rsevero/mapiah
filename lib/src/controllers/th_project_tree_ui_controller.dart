@@ -52,6 +52,7 @@ abstract class THProjectTreeUIControllerBase with Store {
   @observable
   String filterText = '';
 
+  /// Not persisted: the sidebar always starts expanded when Mapiah starts.
   @observable
   bool isSidebarCollapsed = false;
 
@@ -88,8 +89,6 @@ abstract class THProjectTreeUIControllerBase with Store {
 
   Timer? _sidebarWidthPersistTimer;
 
-  Timer? _sidebarCollapsedPersistTimer;
-
   late final ReactionDisposer _projectRootReaction;
 
   late final ReactionDisposer _selectionRevealReaction;
@@ -102,9 +101,6 @@ abstract class THProjectTreeUIControllerBase with Store {
     _settingsController =
         settingsController ?? MPLocator().mpSettingsController;
 
-    isSidebarCollapsed = _settingsController.getBoolWithDefault(
-      MPSettingID.ProjectTree_SidebarCollapsed,
-    );
     sidebarWidth = _settingsController
         .getDoubleWithDefault(MPSettingID.ProjectTree_SidebarWidth)
         .clamp(mpProjectTreeSidebarMinWidth, mpProjectTreeSidebarMaxWidth)
@@ -134,7 +130,6 @@ abstract class THProjectTreeUIControllerBase with Store {
     _projectRootReaction();
     _selectionRevealReaction();
     _sidebarWidthPersistTimer?.cancel();
-    _sidebarCollapsedPersistTimer?.cancel();
   }
 
   /// Shows the selection of the TH2 file at [th2FilePath] in the tree: its
@@ -472,7 +467,6 @@ abstract class THProjectTreeUIControllerBase with Store {
     }
 
     isSidebarCollapsed = collapsed;
-    _scheduleSidebarCollapsedPersistence();
   }
 
   @action
@@ -643,19 +637,6 @@ abstract class THProjectTreeUIControllerBase with Store {
         _settingsController.setDouble(
           MPSettingID.ProjectTree_SidebarWidth,
           sidebarWidth,
-        );
-      },
-    );
-  }
-
-  void _scheduleSidebarCollapsedPersistence() {
-    _sidebarCollapsedPersistTimer?.cancel();
-    _sidebarCollapsedPersistTimer = Timer(
-      const Duration(milliseconds: mpProjectTreeUIPersistDebounceMilliseconds),
-      () {
-        _settingsController.setBool(
-          MPSettingID.ProjectTree_SidebarCollapsed,
-          isSidebarCollapsed,
         );
       },
     );
