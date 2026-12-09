@@ -12,7 +12,7 @@
 [X] - Create "unsaved-changes guard".
 [X] - Create a "create THIDs for all elements" command.
 [X] - Create a "Open recent projects" entry.
-[ ] - Create auto save for backup reasons.
+[X] - Create auto save for backup reasons.
 [X] - Fix: when clicking on an file element of a th2 file not yet drawn, the file is not drawn.
 [X] - Fix: button "New project" not working.
 [X] - Implement = and + (Shift+=) as zoom in.

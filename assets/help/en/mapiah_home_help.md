@@ -67,6 +67,17 @@ While you work, Mapiah regularly backs up every file with unsaved changes to a f
 * Only one project is recovered per start: when backups of several projects exist, the most recent one is offered, and the others are offered at the next starts.
 * When the command line names another project, it isn't opened, so the recovered work isn't lost; a message says so. Open it later from the recent projects list.
 
+The backups are kept in an `Autosave` folder of Mapiah's own, never next to your files:
+
+| System | Folder |
+|---|---|
+| Linux (native and AppImage) | `~/.local/state/org.mapiah.mapiah/Autosave` (`$XDG_STATE_HOME/org.mapiah.mapiah/Autosave` when `XDG_STATE_HOME` is set) |
+| Linux (Flatpak) | `~/.var/app/org.mapiah.mapiah/.local/state/org.mapiah.mapiah/Autosave` |
+| macOS | `~/Library/Containers/org.mapiah.mapiah/Data/Library/Application Support/org.mapiah.mapiah/Autosave` |
+| Windows | `%LOCALAPPDATA%\Mapiah developers\Mapiah\Autosave` |
+
+Each running Mapiah keeps its backups in a folder of its own inside it, so two Mapiah windows open at once never take each other's backups for a crashed one's. On Linux, the Flatpak and the native or AppImage Mapiah use different folders: a crash of one is recovered only by the same one.
+
 ## Command-line Arguments
 
 Mapiah supports command-line arguments to open files directly when starting.

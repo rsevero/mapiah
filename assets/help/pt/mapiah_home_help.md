@@ -67,6 +67,17 @@ Enquanto você trabalha, o Mapiah faz backup regularmente de cada arquivo com al
 * Só um projeto é recuperado por inicialização: quando há backups de vários projetos, o mais recente é oferecido, e os outros são oferecidos nas próximas inicializações.
 * Quando a linha de comando indica outro projeto, ele não é aberto, para que o trabalho recuperado não se perca; uma mensagem avisa. Abra-o depois pela lista de projetos recentes.
 
+Os backups ficam numa pasta `Autosave` do próprio Mapiah, nunca ao lado dos seus arquivos:
+
+| Sistema | Pasta |
+|---|---|
+| Linux (nativo e AppImage) | `~/.local/state/org.mapiah.mapiah/Autosave` (`$XDG_STATE_HOME/org.mapiah.mapiah/Autosave` quando `XDG_STATE_HOME` está definida) |
+| Linux (Flatpak) | `~/.var/app/org.mapiah.mapiah/.local/state/org.mapiah.mapiah/Autosave` |
+| macOS | `~/Library/Containers/org.mapiah.mapiah/Data/Library/Application Support/org.mapiah.mapiah/Autosave` |
+| Windows | `%LOCALAPPDATA%\Mapiah developers\Mapiah\Autosave` |
+
+Cada Mapiah em execução guarda os seus backups numa pasta própria dentro dela, para que duas janelas do Mapiah abertas ao mesmo tempo nunca confundam os backups uma da outra com os de um Mapiah que travou. No Linux, o Flatpak e o Mapiah nativo ou AppImage usam pastas diferentes: o travamento de um só é recuperado pelo mesmo.
+
 ## Argumentos de Linha de Comando
 
 Mapiah suporta argumentos de linha de comando para abrir arquivos diretamente ao iniciar.
