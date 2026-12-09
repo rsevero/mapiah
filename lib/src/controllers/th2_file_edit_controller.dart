@@ -2336,7 +2336,8 @@ abstract class TH2FileEditControllerBase
   }
 
   /// The entry cursor line: the selected element nearest the top, or the
-  /// edited line in _Line edit_ mode; `null` with no selection.
+  /// edited line in _Line edit_ mode; with no selection, the active scrap's
+  /// line; `null` when there is none either.
   int? _entryCursorLine(TH2TextLineMap lineMap) {
     final Map<int, MPSelectedEndControlPoint> selectedEndControlPoints =
         selectionController.selectedEndControlPoints;
@@ -2368,6 +2369,15 @@ abstract class TH2FileEditControllerBase
       if ((line != null) && ((cursorLine == null) || (line < cursorLine))) {
         cursorLine = line;
       }
+    }
+
+    /// With nothing selected, the active scrap's line: leaving text mode
+    /// without moving the cursor then keeps that scrap active. Without a
+    /// cursor position, the text field would put its caret at the end of the
+    /// text when it takes the focus, and leaving would activate the last
+    /// scrap.
+    if ((cursorLine == null) && (_activeScrapID != 0)) {
+      cursorLine = lineMap.firstOwnLineOf(_activeScrapID);
     }
 
     return cursorLine;

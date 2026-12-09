@@ -70,54 +70,97 @@ void main() {
     expect(session.cursorColumn, 2);
     expect(session.pendingSelectionRange, isNotNull);
     expect(
-      _text.substring(session.pendingSelectionRange!.start).startsWith(
-        'point 1 1',
-      ),
+      _text
+          .substring(session.pendingSelectionRange!.start)
+          .startsWith('point 1 1'),
       isTrue,
     );
     expect(controller.undoRedoController.undoCount, 0);
   });
 
-  test('in Line edit mode the cursor goes to the selected line point', () async {
+  test(
+    'in Line edit mode the cursor goes to the selected line point',
+    () async {
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+      );
+      final THLine line = controller.th2File.elementByTHID('l1') as THLine;
+
+      controller.setActiveScrap(line.parentMPID);
+      controller.selectionController.setSelectedElements(<THElement>[
+        line,
+      ], setState: true);
+      controller.stateController.setState(
+        MPTH2FileEditStateType.editSingleLine,
+      );
+
+      final MPSelectableEndControlPoint endPoint = controller
+          .selectionController
+          .getMPSelectableEndControlPoints()
+          .firstWhere(
+            (MPSelectableEndControlPoint point) =>
+                (point.type == MPEndControlPointType.endPointStraight) &&
+                (point.position == const Offset(10, 0)),
+          );
+
+      controller.selectionController.setSelectedEndControlPoint(endPoint);
+
+      final TH2TextEditController session = await TH2TextModeTestAux.enter(
+        controller,
+      );
+
+      expect(session.cursorLine, _lineOf(_text, '    10 0'));
+      expect(session.cursorColumn, 4);
+    },
+  );
+
+  test('with no selection the cursor goes to the active scrap\'s line, so '
+      'leaving keeps that scrap active', () async {
     final TH2FileEditController controller = await TH2TextModeTestAux.open(
       _text,
     );
-    final THLine line = controller.th2File.elementByTHID('l1') as THLine;
+    final int s1 = controller.th2File.elementByTHID('s1').mpID;
 
-    controller.setActiveScrap(line.parentMPID);
-    controller.selectionController.setSelectedElements(<THElement>[
-      line,
-    ], setState: true);
-    controller.stateController.setState(MPTH2FileEditStateType.editSingleLine);
-
-    final MPSelectableEndControlPoint endPoint = controller.selectionController
-        .getMPSelectableEndControlPoints()
-        .firstWhere(
-          (MPSelectableEndControlPoint point) =>
-              (point.type == MPEndControlPointType.endPointStraight) &&
-              (point.position == const Offset(10, 0)),
-        );
-
-    controller.selectionController.setSelectedEndControlPoint(endPoint);
+    expect(controller.activeScrapID, s1);
 
     final TH2TextEditController session = await TH2TextModeTestAux.enter(
       controller,
     );
 
-    expect(session.cursorLine, _lineOf(_text, '    10 0'));
-    expect(session.cursorColumn, 4);
+    expect(session.cursorLine, _lineOf(_text, 'scrap s1'));
+    expect(session.cursorColumn, 0);
+    expect(session.pendingSelectionRange, isNotNull);
+    expect(
+      _text
+          .substring(session.pendingSelectionRange!.start)
+          .startsWith('scrap s1'),
+      isTrue,
+    );
+
+    await controller.leaveTextMode();
+
+    expect(controller.editMode, TH2EditMode.canvas);
+    expect(controller.activeScrapID, s1);
   });
 
-  test('with no selection the cursor starts at the top', () async {
+  test('with no selection and a later scrap active, the cursor goes to that '
+      'scrap\'s line', () async {
     final TH2FileEditController controller = await TH2TextModeTestAux.open(
       _text,
     );
+    final int s2 = controller.th2File.elementByTHID('s2').mpID;
+
+    controller.setActiveScrap(s2);
+
     final TH2TextEditController session = await TH2TextModeTestAux.enter(
       controller,
     );
 
-    expect(session.cursorLine, 0);
-    expect(session.pendingSelectionRange, isNull);
+    expect(session.cursorLine, _lineOf(_text, 'scrap s2'));
+
+    await controller.leaveTextMode();
+
+    expect(controller.activeScrapID, s2);
   });
 
   test('a lone carriage return keeps the canvas and changes nothing', () async {
@@ -153,10 +196,9 @@ void main() {
       locator.appLocalizations.th2TextUnsupportedLineEndingMessage,
     ]);
     expect(controller.stateController.state.type, stateBefore);
-    expect(
-      controller.selectionController.mpSelectedElementsLogical.keys,
-      <int>[p1.mpID],
-    );
+    expect(controller.selectionController.mpSelectedElementsLogical.keys, <int>[
+      p1.mpID,
+    ]);
     expect(controller.th2File.toMap(), modelBefore);
     expect(TH2TextModeTestAux.readFile(controller), fileBefore);
   });

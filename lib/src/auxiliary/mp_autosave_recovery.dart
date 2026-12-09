@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show TextRange;
 
 import 'package:intl/intl.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
@@ -363,11 +364,51 @@ class MPAutosaveRecoverer {
         return false;
       }
 
-      return session.setContent(text);
+      if (!session.setContent(text)) {
+        return false;
+      }
+
+      _placeCursorOnFirstScrap(session, text);
+
+      return true;
     } on Object catch (error, stackTrace) {
       _logFailure(row, error, stackTrace);
 
       return false;
+    }
+  }
+
+  /// Puts the text cursor on the first `scrap` line of the recovered [text],
+  /// as text mode entry does with the active scrap (the first one after a
+  /// load): the cursor text mode entry placed points into the file's text on
+  /// disk, which the recovered text replaced. Leaving text mode without
+  /// moving the cursor then keeps the first scrap active, as a normal open
+  /// does. Lines inside a `comment` … `endcomment` block are skipped.
+  void _placeCursorOnFirstScrap(TH2TextEditController session, String text) {
+    final RegExp scrapLine = RegExp(r'^\s*scrap(\s|$)');
+    final RegExp commentStart = RegExp(r'^\s*comment(\s|$)');
+    final RegExp commentEnd = RegExp(r'^\s*endcomment(\s|$)');
+    final List<String> lines = text.split('\n');
+    bool isInComment = false;
+    int offset = 0;
+
+    for (int line = 0; line < lines.length; line++) {
+      final String content = lines[line];
+
+      if (isInComment) {
+        isInComment = !commentEnd.hasMatch(content);
+      } else if (commentStart.hasMatch(content)) {
+        isInComment = true;
+      } else if (scrapLine.hasMatch(content)) {
+        final int column = content.length - content.trimLeft().length;
+
+        session.setCursorPosition(line: line, column: column);
+        session.revealRange(TextRange.collapsed(offset + column));
+
+        return;
+      }
+
+      offset += content.length + 1;
     }
   }
 

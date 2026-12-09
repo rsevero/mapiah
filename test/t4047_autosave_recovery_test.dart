@@ -10,6 +10,7 @@ import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
@@ -406,6 +407,65 @@ void main() {
         expect(picker.lastFileName, 'untitled.th2');
       },
     );
+
+    test('a recovered .th2 file puts the cursor on its first scrap\'s line '
+        'in the recovered text, so leaving text mode keeps the first scrap '
+        'active, as a normal open does', () async {
+      const String onDisk =
+          'encoding utf-8\n'
+          'scrap a\n'
+          '  point 1 1 station -name 1\n'
+          'endscrap\n'
+          'scrap b\n'
+          '  point 2 2 station -name 2\n'
+          'endscrap\n';
+      const String backup =
+          'encoding utf-8\n'
+          '# added before the crash\n'
+          'comment\n'
+          'scrap not-a-scrap\n'
+          'endcomment\n'
+          'scrap a\n'
+          '  point 1 1 station -name 1\n'
+          'endscrap\n'
+          'scrap b\n'
+          '  point 2 2 station -name 2\n'
+          '  point 3 3 station -name 3\n'
+          'endscrap\n';
+      final String path = p.join(workDirectory.path, 'two-scraps.th2');
+
+      File(path).writeAsStringSync(onDisk);
+      writeDeadSession(<MPAutosaveEntry, String>{
+        entry(1, MPAutosaveEntryKind.th2, path): backup,
+      });
+
+      final MPAutosaveRecoveryResult result = await recoverer.recover(
+        await model(),
+      );
+
+      expect(result.failed, isEmpty);
+
+      final TH2FileEditController controller = locator.mpGeneralController
+          .getTH2FileEditControllerIfExists(canonical(path))!;
+      final TH2TextEditController session = controller.textEditController!;
+      final int scrapLine = backup.split('\n').indexOf('scrap a');
+
+      expect(session.content, backup);
+      expect(session.cursorLine, scrapLine);
+      expect(session.cursorColumn, 0);
+      expect(
+        session.pendingSelectionRange,
+        TextRange.collapsed(backup.indexOf('\nscrap a') + 1),
+      );
+
+      await controller.leaveTextMode();
+
+      expect(controller.editMode, TH2EditMode.canvas);
+      expect(
+        controller.activeScrapID,
+        controller.th2File.elementByTHID('a').mpID,
+      );
+    });
 
     test('with the project\'s main file gone, Recover writes its text '
         'files next to their originals with a timestamped .recovered name, '
