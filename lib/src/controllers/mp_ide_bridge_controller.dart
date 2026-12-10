@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_connection.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_ide_bridge_overlay.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_text_element_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
@@ -49,9 +50,10 @@ class MPIDEBridgeController = MPIDEBridgeControllerBase
 
 /// The live link with an IDE: Mapiah connects to the IDE named by
 /// `--ide_bridge`, tells it about its open `.th2` files and its selection,
-/// and lets it open files and reveal elements by line. Knows files, lines
-/// and elements, nothing about the IDE's projects. Does nothing unless
-/// [start] is called. See `docs/ide_bridge_protocol.md`.
+/// and lets it open files, reveal elements by line and draw highlight
+/// layers. Knows files, lines and elements, nothing about the IDE's
+/// projects. Does nothing unless [start] is called. See
+/// `docs/ide_bridge_protocol.md`.
 abstract class MPIDEBridgeControllerBase with Store {
   MPIDEBridgeControllerBase({
     MPGeneralController? generalController,
@@ -86,9 +88,23 @@ abstract class MPIDEBridgeControllerBase with Store {
   @readonly
   String? _peerName;
 
+  /// Advances whenever an overlay layer changes.
+  @readonly
+  int _overlaysRevision = 0;
+
   MPIDEBridgeConnection? _connection;
   MPPointerActivity? _pointerActivity;
   final List<ReactionDisposer> _reactionDisposers = <ReactionDisposer>[];
+
+  /// The overlay layers of each file, by file and layer name.
+  final Map<String, Map<String, List<MPIDEBridgeOverlayItem>>> _overlays =
+      <String, Map<String, List<MPIDEBridgeOverlayItem>>>{};
+
+  /// The last [elementOverlaysOf] of each file, with what it was mapped
+  /// from.
+  final Map<String, (Object, Map<int, MPIDEBridgeElementOverlay>)>
+  _elementOverlaysCache =
+      <String, (Object, Map<int, MPIDEBridgeElementOverlay>)>{};
 
   Map<String, _MPIDEBridgeDocumentState> _documents =
       <String, _MPIDEBridgeDocumentState>{};
@@ -238,6 +254,9 @@ abstract class MPIDEBridgeControllerBase with Store {
   void _setDisconnected() {
     _isConnected = false;
     _peerName = null;
+    _overlays.clear();
+    _elementOverlaysCache.clear();
+    _overlaysRevision++;
   }
 
   void _log(String message, Object? error) {
@@ -268,6 +287,10 @@ abstract class MPIDEBridgeControllerBase with Store {
     switch (method) {
       case 'reveal':
         unawaited(reveal(params));
+      case 'overlay/set':
+        setOverlay(params);
+      case 'overlay/clear':
+        clearOverlay(params);
       case 'window/focus':
         unawaited(raiseWindow());
       case 'shutdown':
@@ -659,6 +682,126 @@ abstract class MPIDEBridgeControllerBase with Store {
     controller.stateController.onButtonPressed(MPButtonType.select);
   }
 
+  /// `overlay/set`: replaces one layer of one file.
+  @action
+  void setOverlay(Map<String, Object?> params) {
+    final Object? file = params['file'];
+    final Object? layer = params['layer'];
+    final Object? rawItems = params['items'];
+
+    if ((file is! String) || (layer is! String)) {
+      return;
+    }
+
+    final List<MPIDEBridgeOverlayItem> items = <MPIDEBridgeOverlayItem?>[
+      if (rawItems is List<Object?>)
+        for (final Object? rawItem in rawItems.take(
+          mpIDEBridgeMaxItemsPerMessage,
+        ))
+          MPIDEBridgeOverlayItem.tryParse(rawItem),
+    ].nonNulls.toList();
+    final String key = openTH2TabFor(file) ?? _normalize(file);
+    final Map<String, List<MPIDEBridgeOverlayItem>> layers = _overlays
+        .putIfAbsent(key, () => <String, List<MPIDEBridgeOverlayItem>>{});
+
+    if (items.isEmpty) {
+      layers.remove(layer);
+    } else {
+      layers[layer] = List<MPIDEBridgeOverlayItem>.unmodifiable(items);
+    }
+
+    if (layers.isEmpty) {
+      _overlays.remove(key);
+    }
+
+    _overlaysRevision++;
+  }
+
+  /// `overlay/clear`: removes a layer of one file, or of every file.
+  @action
+  void clearOverlay(Map<String, Object?> params) {
+    final Object? file = params['file'];
+    final Object? layer = params['layer'];
+
+    if (layer is! String) {
+      return;
+    }
+
+    final List<String> keys = (file is String)
+        ? <String>[openTH2TabFor(file) ?? _normalize(file)]
+        : _overlays.keys.toList();
+
+    for (final String key in keys) {
+      final Map<String, List<MPIDEBridgeOverlayItem>>? layers = _overlays[key];
+
+      layers?.remove(layer);
+      if ((layers != null) && layers.isEmpty) {
+        _overlays.remove(key);
+      }
+    }
+
+    _overlaysRevision++;
+  }
+
+  /// The overlay layers of [filename], by layer name. Reads
+  /// [overlaysRevision], so an observer reruns when they change.
+  Map<String, List<MPIDEBridgeOverlayItem>> overlayLayersOf(String filename) {
+    // Tracked read: overlay changes must rerun observers of this lookup.
+    _overlaysRevision;
+
+    return _overlays[filename] ??
+        const <String, List<MPIDEBridgeOverlayItem>>{};
+  }
+
+  /// The overlay of each element of [controller]'s file that owns a line
+  /// of one of its overlay items, mapped through the file's map of its
+  /// text on disk. Empty when the file has no overlays or no such map.
+  /// Mapped again only when the overlays, the model or the text on disk
+  /// changed; reads them all, so an observer reruns when they change.
+  Map<int, MPIDEBridgeElementOverlay> elementOverlaysOf(
+    TH2FileEditController controller,
+  ) {
+    final String filename = controller.th2File.filename;
+    final Map<String, List<MPIDEBridgeOverlayItem>> layers = overlayLayersOf(
+      filename,
+    );
+    final Object key = (
+      controller,
+      _overlaysRevision,
+      controller.modelRevision,
+      controller.structureRevision,
+      controller.diskTextRevision,
+    );
+    final (Object, Map<int, MPIDEBridgeElementOverlay>)? cached =
+        _elementOverlaysCache[filename];
+
+    if ((cached != null) && (cached.$1 == key)) {
+      return cached.$2;
+    }
+
+    final TH2TextLineMap? lineMap = controller.diskLineMap;
+    final Map<int, MPIDEBridgeElementOverlay> overlays =
+        (layers.isEmpty || (lineMap == null) || controller.isBroken)
+        ? const <int, MPIDEBridgeElementOverlay>{}
+        : MPIDEBridgeOverlayAux.elementOverlays(
+            layers: layers,
+            lineMap: lineMap,
+            th2File: controller.th2File,
+          );
+
+    _elementOverlaysCache[filename] = (key, overlays);
+
+    return overlays;
+  }
+
+  @action
+  void _dropOverlaysOf(String filename) {
+    _elementOverlaysCache.remove(filename);
+    if (_overlays.remove(filename) != null) {
+      _overlaysRevision++;
+    }
+  }
+
   void _startWatching() {
     _pointerActivity = _pointerActivityFactory();
     _documents = <String, _MPIDEBridgeDocumentState>{};
@@ -705,6 +848,7 @@ abstract class MPIDEBridgeControllerBase with Store {
     for (final String filename in previous.keys) {
       if (!current.containsKey(filename)) {
         _notify('document/closed', <String, Object?>{'file': filename});
+        _dropOverlaysOf(filename);
       }
     }
 
