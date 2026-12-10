@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Offset;
 
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_connection.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
@@ -27,6 +28,13 @@ import 'package:path/path.dart' as p;
 
 part 'mp_ide_bridge_controller.g.dart';
 
+/// Asks whether to drop the unsaved changes of [filename], changed on disk
+/// by [peerName], and load it from disk. True loads it.
+typedef MPIDEBridgeReloadPrompt = Future<bool> Function({
+  required String filename,
+  required String peerName,
+});
+
 /// Opens the connection to the IDE.
 typedef MPIDEBridgeSocketConnector = Future<Socket> Function(
   MPIDEBridgeEndpoint endpoint,
@@ -50,19 +58,21 @@ class MPIDEBridgeController = MPIDEBridgeControllerBase
 
 /// The live link with an IDE: Mapiah connects to the IDE named by
 /// `--ide_bridge`, tells it about its open `.th2` files and its selection,
-/// and lets it open files, reveal elements by line and draw highlight
-/// layers. Knows files, lines and elements, nothing about the IDE's
-/// projects. Does nothing unless [start] is called. See
+/// and lets it reveal elements by line, draw highlight overlays and reload
+/// files. Knows files, lines and elements, nothing about the IDE's projects.
+/// Does nothing unless [start] is called. See
 /// `docs/ide_bridge_protocol.md`.
 abstract class MPIDEBridgeControllerBase with Store {
   MPIDEBridgeControllerBase({
     MPGeneralController? generalController,
     MPIDEBridgeSocketConnector? connectSocket,
+    MPIDEBridgeReloadPrompt? confirmReload,
     Future<void> Function()? raiseWindow,
     MPPointerActivity Function()? pointerActivityFactory,
     this.clientVersion = '',
   }) : _generalController = generalController,
        _connectSocket = connectSocket ?? _defaultConnectSocket,
+       confirmReload = confirmReload ?? _cancelReload,
        raiseWindow = raiseWindow ?? _noRaiseWindow,
        _pointerActivityFactory =
            pointerActivityFactory ?? MPGlobalPointerActivity.new;
@@ -70,6 +80,9 @@ abstract class MPIDEBridgeControllerBase with Store {
   final MPGeneralController? _generalController;
   final MPIDEBridgeSocketConnector _connectSocket;
   final MPPointerActivity Function() _pointerActivityFactory;
+
+  /// Asks before a dirty file is reloaded. The app sets the dialog.
+  MPIDEBridgeReloadPrompt confirmReload;
 
   /// Raises Mapiah's window. The app sets the platform's.
   Future<void> Function() raiseWindow;
@@ -117,6 +130,9 @@ abstract class MPIDEBridgeControllerBase with Store {
   int? _pendingSelectionInReplyTo;
   int? _revealSeqInProgress;
 
+  final Set<String> _reloadsInProgress = <String>{};
+  final Set<String> _reloadsRequestedAgain = <String>{};
+
   MPGeneralController get _general =>
       _generalController ?? MPLocator().mpGeneralController;
 
@@ -127,6 +143,11 @@ abstract class MPIDEBridgeControllerBase with Store {
       timeout: mpIDEBridgeConnectTimeout,
     );
   }
+
+  static Future<bool> _cancelReload({
+    required String filename,
+    required String peerName,
+  }) async => false;
 
   static Future<void> _noRaiseWindow() async {}
 
@@ -291,6 +312,12 @@ abstract class MPIDEBridgeControllerBase with Store {
         setOverlay(params);
       case 'overlay/clear':
         clearOverlay(params);
+      case 'document/reload':
+        final Object? file = params['file'];
+
+        if (file is String) {
+          unawaited(reloadDocument(file));
+        }
       case 'window/focus':
         unawaited(raiseWindow());
       case 'shutdown':
@@ -799,6 +826,88 @@ abstract class MPIDEBridgeControllerBase with Store {
     _elementOverlaysCache.remove(filename);
     if (_overlays.remove(filename) != null) {
       _overlaysRevision++;
+    }
+  }
+
+  /// `document/reload`: reloads [path] from disk, keeping the view. A file
+  /// with unsaved changes is reloaded only if the user agrees. A file that
+  /// isn't open is left alone.
+  Future<void> reloadDocument(String path) async {
+    final String key = openTH2TabFor(path) ?? _normalize(path);
+
+    if (_reloadsInProgress.contains(key)) {
+      _reloadsRequestedAgain.add(key);
+
+      return;
+    }
+
+    _reloadsInProgress.add(key);
+    try {
+      for (int attempt = 0; attempt < 2; attempt++) {
+        _reloadsRequestedAgain.remove(key);
+        await _reloadOnce(key);
+        if (!_reloadsRequestedAgain.contains(key)) {
+          break;
+        }
+      }
+    } finally {
+      _reloadsInProgress.remove(key);
+      _reloadsRequestedAgain.remove(key);
+    }
+  }
+
+  Future<void> _reloadOnce(String filename) async {
+    final TH2FileEditController? controller = _general
+        .getTH2FileEditControllerIfExists(filename);
+
+    if (controller == null) {
+      return;
+    }
+
+    if (controller.hasUnsavedChanges) {
+      if (_general.hasOpenTab(filename)) {
+        _general.addFileTab(filename);
+      }
+
+      final bool loadsFromDisk = await confirmReload(
+        filename: filename,
+        peerName: _peerName ?? 'IDE',
+      );
+
+      if (!loadsFromDisk) {
+        return;
+      }
+    }
+
+    await _reloadKeepingView(filename);
+  }
+
+  /// Reloads [filename] and shows the new drawing as the old one was shown.
+  Future<void> _reloadKeepingView(String filename) async {
+    final TH2FileEditController? previous = _general
+        .getTH2FileEditControllerIfExists(filename);
+    final bool hasView =
+        (previous != null) && !previous.canvasScaleTranslationUndefined;
+    final double scale = previous?.canvasScale ?? 1.0;
+    final double centerX = previous?.canvasCenterX ?? 0.0;
+    final double centerY = previous?.canvasCenterY ?? 0.0;
+
+    /// The replacement happens before the first await, so the new
+    /// controller is set up before its first layout.
+    final Future<TH2FileEditController> reload = _general.reloadTH2File(
+      filename,
+    );
+
+    if (hasView) {
+      _general
+          .getTH2FileEditControllerIfExists(filename)
+          ?.setCanvasView(center: Offset(centerX, centerY), scale: scale);
+    }
+
+    try {
+      await reload;
+    } on Object catch (error) {
+      _log('Reload of $filename failed', error);
     }
   }
 

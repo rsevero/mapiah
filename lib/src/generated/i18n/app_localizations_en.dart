@@ -130,6 +130,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpDialogTooltip => 'Help (F1)';
 
   @override
+  String get ideBridgeReloadDialogKeepMine => 'Keep my changes';
+
+  @override
+  String get ideBridgeReloadDialogLoadFromDisk => 'Load from disk';
+
+  @override
+  String ideBridgeReloadDialogMessage(Object peerName) {
+    return '$peerName changed this file on disk, and it has unsaved changes here. Loading it from disk drops your changes.';
+  }
+
+  @override
+  String ideBridgeReloadDialogTitle(Object fileName) {
+    return '\"$fileName\" changed on disk';
+  }
+
+  @override
   String ideBridgeStatusLinked(Object peerName) {
     return 'Linked to $peerName';
   }

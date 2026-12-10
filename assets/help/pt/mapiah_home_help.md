@@ -156,7 +156,8 @@ Enquanto conectado, a barra de status de um desenho `.th2` mostra _Conectado a_ 
 * selecionar elementos no desenho informa à IDE em que linhas do arquivo eles estão, para que ela possa mostrá-las;
 * a IDE pode abrir um arquivo `.th2` no Mapiah e trazer a janela do Mapiah para a frente;
 * a IDE pode selecionar os elementos das linhas que indica e mostrá-los no desenho;
-* a IDE pode destacar elementos com halos coloridos, com uma dica quando o mouse está sobre eles: por exemplo as alterações desde o último commit, estações que ela não encontrou, ou seus marcadores de erro e de aviso.
+* a IDE pode destacar elementos com halos coloridos, com uma dica quando o mouse está sobre eles: por exemplo as alterações desde o último commit, estações que ela não encontrou, ou seus marcadores de erro e de aviso;
+* quando a IDE altera um arquivo no disco, o Mapiah o recarrega, mantendo o zoom e a posição. Se o arquivo tiver alterações não salvas, o Mapiah pergunta antes: _Manter minhas alterações_ ou _Carregar do disco_.
 
 Se o Mapiah não conseguir se conectar, ou se a conexão for encerrada, ele continua funcionando normalmente e a barra de status mostra _Conexão com a IDE: desligada_. Sem `--ide_bridge`, nada muda.
 

@@ -16,6 +16,7 @@ import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
+import 'package:mapiah/src/widgets/mp_ide_bridge_reload_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:window_manager/window_manager.dart';
@@ -120,6 +121,7 @@ MPIDEBridgeEndpoint? _prepareIDEBridge(String? optionValue) {
 
   final MPIDEBridgeController bridge = mpLocator.mpIDEBridgeController;
 
+  bridge.confirmReload = MPIDEBridgeReloadDialog.prompt;
   bridge.raiseWindow = _raiseDesktopWindow;
 
   return endpoint;

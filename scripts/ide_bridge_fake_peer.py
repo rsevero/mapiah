@@ -25,6 +25,7 @@ Commands, one per line (also read from --script, one per line, with
     overlay <file> <layer> <style> <first>[-<last>] [tooltip...]
                                              overlay/set with one item
     clear <layer> [<file>]                   overlay/clear
+    reload <file>                            document/reload
     focus                                    window/focus
     ping                                     $/ping request
     unknown                                  an unknown request (expects -32601)
@@ -139,6 +140,8 @@ def run_command(connection, words):
         if len(words) > 2:
             params["file"] = os.path.abspath(words[2])
         notify(connection, "overlay/clear", params)
+    elif command == "reload":
+        notify(connection, "document/reload", {"file": os.path.abspath(words[1])})
     elif command == "focus":
         notify(connection, "window/focus", {})
     elif command == "ping":
@@ -166,7 +169,7 @@ def handle_mapiah(connection, token, handshake_done):
             send(connection, {"jsonrpc": "2.0", "id": message["id"], "result": {
                 "protocolVersion": 1,
                 "server": {"name": "FakeIDE", "version": "0.1"},
-                "capabilities": ["reveal", "overlay", "open"],
+                "capabilities": ["reveal", "overlay", "open", "reload"],
             }})
             handshake_done.set()
     except (OSError, ValueError) as error:

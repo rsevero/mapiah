@@ -287,6 +287,30 @@ abstract class AppLocalizations {
   /// **'Help (F1)'**
   String get helpDialogTooltip;
 
+  /// Button of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah: keeps Mapiah's changes and doesn't reload the file. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my changes'**
+  String get ideBridgeReloadDialogKeepMine;
+
+  /// Button of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah: drops Mapiah's changes and loads the file from disk. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Load from disk'**
+  String get ideBridgeReloadDialogLoadFromDisk;
+
+  /// Explanation under the title of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah. peerName is the IDE's name. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'{peerName} changed this file on disk, and it has unsaved changes here. Loading it from disk drops your changes.'**
+  String ideBridgeReloadDialogMessage(Object peerName);
+
+  /// Title of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'\"{fileName}\" changed on disk'**
+  String ideBridgeReloadDialogTitle(Object fileName);
+
   /// Status bar text while Mapiah is linked with the IDE named peerName, which started it with --ide_bridge. Used on: MPIDEBridgeStatusWidget
   ///
   /// In en, this message translates to:

@@ -2277,6 +2277,18 @@ abstract class TH2FileEditControllerBase
     _canvasCenterY = center.dy;
   }
 
+  /// Shows the canvas centered on [center], in canvas coordinates, at
+  /// [scale], as another controller of the same file showed it before a
+  /// reload. Before the first layout, the first layout keeps it instead of
+  /// zooming to the whole file.
+  @action
+  void setCanvasView({required Offset center, required double scale}) {
+    assert(scale > 0, 'A canvas scale must be positive.');
+
+    _setCanvasCenter(center);
+    setCanvasScale(scale);
+  }
+
   Offset _calculateCanvasCenterForZoom({
     required Offset zoomCenterScreen,
     required double newScale,
