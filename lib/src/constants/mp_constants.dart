@@ -1458,14 +1458,26 @@ const String mpIDEBridgeOption = '--ide_bridge';
 const String mpIDEBridgeTokenEnvironmentVariable = 'MAPIAH_IDE_BRIDGE_TOKEN';
 const int mpIDEBridgeProtocolVersion = 1;
 const String mpIDEBridgeClientName = 'Mapiah';
-const List<String> mpIDEBridgeCapabilities = <String>['documentEvents', 'open'];
+const List<String> mpIDEBridgeCapabilities = <String>[
+  'reveal',
+  'selection',
+  'documentEvents',
+  'open',
+];
 const Duration mpIDEBridgeConnectTimeout = Duration(seconds: 5);
 const Duration mpIDEBridgeRequestTimeout = Duration(seconds: 10);
+const Duration mpIDEBridgeSelectionDebounce = Duration(milliseconds: 150);
 
 /// The largest message body accepted, in bytes.
 const int mpIDEBridgeMaxMessageBytes = 16 * 1024 * 1024;
 
 /// The largest message header accepted, in bytes.
 const int mpIDEBridgeMaxHeaderBytes = 4096;
+
+/// The most lines one reveal target or overlay item is mapped line by line.
+const int mpIDEBridgeMaxLinesPerRange = 100000;
+
+/// The most targets of one reveal and items of one overlay layer read.
+const int mpIDEBridgeMaxItemsPerMessage = 10000;
 
 const double mpIDEBridgeStatusIconSize = 14.0;

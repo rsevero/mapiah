@@ -20,6 +20,8 @@ Commands, one per line (also read from --script, one per line, with
 `sleep <seconds>` and `#` comments):
 
     open <file> [nofocus]                    document/open request
+    reveal <file> <first>[-<last>] ...       reveal notification (seq counts up)
+    revealopen <file> <first>[-<last>]       reveal with "open": true
     focus                                    window/focus
     ping                                     $/ping request
     unknown                                  an unknown request (expects -32601)
@@ -41,6 +43,7 @@ import time
 
 _lock = threading.Lock()
 _next_id = [1]
+_next_seq = [1]
 
 
 def log(direction, message):
@@ -82,6 +85,11 @@ def read_messages(connection):
             yield json.loads(body.decode("utf-8"))
 
 
+def lines_of(text):
+    first, _, last = text.partition("-")
+    return int(first), int(last or first)
+
+
 def request(connection, method, params):
     with _lock:
         request_id = _next_id[0]
@@ -93,6 +101,13 @@ def notify(connection, method, params):
     send(connection, {"jsonrpc": "2.0", "method": method, "params": params})
 
 
+def next_seq():
+    with _lock:
+        seq = _next_seq[0]
+        _next_seq[0] += 1
+    return seq
+
+
 def run_command(connection, words):
     """Sends what one command line asks for. Returns False to quit."""
     command = words[0]
@@ -102,6 +117,13 @@ def run_command(connection, words):
     if command == "open":
         request(connection, "document/open",
                 {"file": os.path.abspath(words[1]), "focus": "nofocus" not in words[2:]})
+    elif command in ("reveal", "revealopen"):
+        targets = []
+        for index in range(1, len(words) - 1, 2):
+            first, last = lines_of(words[index + 1])
+            targets.append({"file": os.path.abspath(words[index]), "firstLine": first, "lastLine": last})
+        notify(connection, "reveal",
+               {"seq": next_seq(), "targets": targets, "open": command == "revealopen"})
     elif command == "focus":
         notify(connection, "window/focus", {})
     elif command == "ping":
@@ -129,7 +151,7 @@ def handle_mapiah(connection, token, handshake_done):
             send(connection, {"jsonrpc": "2.0", "id": message["id"], "result": {
                 "protocolVersion": 1,
                 "server": {"name": "FakeIDE", "version": "0.1"},
-                "capabilities": ["open"],
+                "capabilities": ["reveal", "open"],
             }})
             handshake_done.set()
     except (OSError, ValueError) as error:

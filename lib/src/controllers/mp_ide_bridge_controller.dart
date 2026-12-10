@@ -5,13 +5,22 @@ import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_connection.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
+import 'package:mapiah/src/auxiliary/mp_ide_bridge_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th2_text_element_locator.dart';
+import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
+import 'package:mapiah/src/selected/mp_selected_element.dart';
+import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
@@ -39,22 +48,26 @@ class MPIDEBridgeController = MPIDEBridgeControllerBase
     with _$MPIDEBridgeController;
 
 /// The live link with an IDE: Mapiah connects to the IDE named by
-/// `--ide_bridge`, tells it about its open `.th2` files and lets it open
-/// files and raise the window. Knows files, nothing about the IDE's
-/// projects. Does nothing unless [start] is called. See
-/// `docs/ide_bridge_protocol.md`.
+/// `--ide_bridge`, tells it about its open `.th2` files and its selection,
+/// and lets it open files and reveal elements by line. Knows files, lines
+/// and elements, nothing about the IDE's projects. Does nothing unless
+/// [start] is called. See `docs/ide_bridge_protocol.md`.
 abstract class MPIDEBridgeControllerBase with Store {
   MPIDEBridgeControllerBase({
     MPGeneralController? generalController,
     MPIDEBridgeSocketConnector? connectSocket,
     Future<void> Function()? raiseWindow,
+    MPPointerActivity Function()? pointerActivityFactory,
     this.clientVersion = '',
   }) : _generalController = generalController,
        _connectSocket = connectSocket ?? _defaultConnectSocket,
-       raiseWindow = raiseWindow ?? _noRaiseWindow;
+       raiseWindow = raiseWindow ?? _noRaiseWindow,
+       _pointerActivityFactory =
+           pointerActivityFactory ?? MPGlobalPointerActivity.new;
 
   final MPGeneralController? _generalController;
   final MPIDEBridgeSocketConnector _connectSocket;
+  final MPPointerActivity Function() _pointerActivityFactory;
 
   /// Raises Mapiah's window. The app sets the platform's.
   Future<void> Function() raiseWindow;
@@ -74,10 +87,19 @@ abstract class MPIDEBridgeControllerBase with Store {
   String? _peerName;
 
   MPIDEBridgeConnection? _connection;
+  MPPointerActivity? _pointerActivity;
   final List<ReactionDisposer> _reactionDisposers = <ReactionDisposer>[];
 
   Map<String, _MPIDEBridgeDocumentState> _documents =
       <String, _MPIDEBridgeDocumentState>{};
+
+  Timer? _selectionTimer;
+  String? _lastSelectionSignature;
+  TH2FileEditController? _lastSelectionController;
+  int _selectionSeq = 0;
+  String _pendingSelectionCause = 'user';
+  int? _pendingSelectionInReplyTo;
+  int? _revealSeqInProgress;
 
   MPGeneralController get _general =>
       _generalController ?? MPLocator().mpGeneralController;
@@ -244,6 +266,8 @@ abstract class MPIDEBridgeControllerBase with Store {
   /// Handles the IDE's notifications; unknown ones are ignored.
   void _onNotification(String method, Map<String, Object?> params) {
     switch (method) {
+      case 'reveal':
+        unawaited(reveal(params));
       case 'window/focus':
         unawaited(raiseWindow());
       case 'shutdown':
@@ -302,6 +326,46 @@ abstract class MPIDEBridgeControllerBase with Store {
         if (isTH2Tab(filename) && !filename.startsWith(mpNewFilePrefix))
           filename,
     ];
+  }
+
+  /// The controller of the active tab of the active workspace window, when
+  /// it is a `.th2` file's.
+  TH2FileEditController? _activeTH2Controller() {
+    return _th2ControllerOfTab(_general.activeWindow.activeFilename);
+  }
+
+  /// The controller of [filename]'s tab, when it is a `.th2` file's.
+  TH2FileEditController? _th2ControllerOfTab(String? filename) {
+    if ((filename == null) ||
+        !isTH2Tab(filename) ||
+        filename.startsWith(mpNewFilePrefix)) {
+      return null;
+    }
+
+    return _general.getTH2FileEditControllerIfExists(filename);
+  }
+
+  /// The `.th2` files shown by the workspace windows, each its active tab:
+  /// the active window's first, then the others' in window order.
+  List<String> _shownTH2Files() {
+    final List<MPWorkspaceWindowController> windows =
+        <MPWorkspaceWindowController>[
+          _general.activeWindow,
+          ..._general.windows,
+        ];
+    final List<String> shown = <String>[];
+
+    for (final MPWorkspaceWindowController window in windows) {
+      final String? filename = window.activeFilename;
+
+      if ((filename != null) &&
+          !shown.contains(filename) &&
+          (_th2ControllerOfTab(filename) != null)) {
+        shown.add(filename);
+      }
+    }
+
+    return shown;
   }
 
   /// `document/open`: opens [params]' file in a tab, or shows its tab, and
@@ -377,9 +441,231 @@ abstract class MPIDEBridgeControllerBase with Store {
     return null;
   }
 
+  /// `reveal`: selects the elements that own the lines of [params]'
+  /// targets and moves the view to show them.
+  Future<void> reveal(Map<String, Object?> params) async {
+    final Object? seq = params['seq'];
+    final bool mayOpen = params['open'] == true;
+    final List<({String file, int firstLine, int lastLine})> targets =
+        _revealTargetsOf(params['targets']);
+    final String? tab = _revealTab(targets: targets, mayOpen: mayOpen);
+
+    if (tab == null) {
+      return;
+    }
+
+    final TH2FileEditController? controller = await _loadedController(tab);
+
+    if (controller == null) {
+      return;
+    }
+
+    _general.addFileTab(tab);
+
+    final bool isRevealed = _revealInController(
+      controller: controller,
+      targets: <({int firstLine, int lastLine})>[
+        for (final ({String file, int firstLine, int lastLine}) target
+            in targets)
+          if (_isSameFile(_normalize(target.file), tab))
+            (firstLine: target.firstLine, lastLine: target.lastLine),
+      ],
+      seq: (seq is int) ? seq : null,
+    );
+
+    if (isRevealed && (params['focus'] == true)) {
+      await _raiseWindowOf(tab);
+    }
+  }
+
+  static List<({String file, int firstLine, int lastLine})> _revealTargetsOf(
+    Object? rawTargets,
+  ) {
+    final List<({String file, int firstLine, int lastLine})> targets =
+        <({String file, int firstLine, int lastLine})>[];
+
+    if (rawTargets is! List<Object?>) {
+      return targets;
+    }
+
+    for (final Object? rawTarget in rawTargets.take(
+      mpIDEBridgeMaxItemsPerMessage,
+    )) {
+      if (rawTarget is! Map<String, Object?>) {
+        continue;
+      }
+
+      final Object? file = rawTarget['file'];
+      final Object? firstLine = rawTarget['firstLine'];
+      final Object? lastLine = rawTarget['lastLine'] ?? firstLine;
+
+      if ((file is String) && (firstLine is int) && (lastLine is int)) {
+        targets.add((file: file, firstLine: firstLine, lastLine: lastLine));
+      }
+    }
+
+    return targets;
+  }
+
+  /// The tab a reveal shows: one already shown when a target is in it
+  /// (the active window's active tab first, then the other windows'),
+  /// otherwise the first target's open tab, opening it with [mayOpen].
+  String? _revealTab({
+    required List<({String file, int firstLine, int lastLine})> targets,
+    required bool mayOpen,
+  }) {
+    for (final String shownFile in _shownTH2Files()) {
+      for (final ({String file, int firstLine, int lastLine}) target
+          in targets) {
+        if (_isSameFile(_normalize(target.file), shownFile)) {
+          return shownFile;
+        }
+      }
+    }
+
+    for (final ({String file, int firstLine, int lastLine}) target in targets) {
+      final String? tab = openTH2TabFor(target.file);
+
+      if (tab != null) {
+        return tab;
+      }
+
+      if (mayOpen && (_openTH2File(target.file) == null)) {
+        return openTH2TabFor(target.file);
+      }
+    }
+
+    return null;
+  }
+
+  /// The loaded controller of [filename], waiting for its load, or `null`
+  /// when it doesn't load into a valid drawing.
+  Future<TH2FileEditController?> _loadedController(String filename) async {
+    final TH2FileEditController controller = _general.getTH2FileEditController(
+      filename: filename,
+    );
+
+    if (!controller.isFileLoaded) {
+      try {
+        await controller.load();
+      } on Object catch (error) {
+        _log('Could not load $filename to reveal in it', error);
+
+        return null;
+      }
+    }
+
+    if (controller.isDisposed || controller.isBroken) {
+      return null;
+    }
+
+    return controller;
+  }
+
+  /// Selects the elements that own [targets]' lines in [controller] and
+  /// moves the view to show them. Returns whether any was found.
+  bool _revealInController({
+    required TH2FileEditController controller,
+    required List<({int firstLine, int lastLine})> targets,
+    required int? seq,
+  }) {
+    final TH2TextLineMap? lineMap = controller.diskLineMap;
+
+    if (lineMap == null) {
+      return false;
+    }
+
+    final List<TH2TextLocation> locations = <TH2TextLocation>[
+      for (final ({int firstLine, int lastLine}) target in targets)
+        ...MPIDEBridgeLineAux.locateLines(
+          firstLine: target.firstLine,
+          lastLine: target.lastLine,
+          lineMap: lineMap,
+          th2File: controller.th2File,
+        ),
+    ];
+    final MPIDEBridgeRevealPlan? plan = MPIDEBridgeLineAux.planReveal(
+      locations.toSet().toList(),
+    );
+
+    if (plan == null) {
+      return false;
+    }
+
+    _revealSeqInProgress = seq;
+    try {
+      _applyRevealPlan(controller: controller, plan: plan);
+    } finally {
+      _revealSeqInProgress = null;
+    }
+    _scheduleSelection(cause: 'reveal', inReplyTo: seq);
+
+    return true;
+  }
+
+  void _applyRevealPlan({
+    required TH2FileEditController controller,
+    required MPIDEBridgeRevealPlan plan,
+  }) {
+    if (controller.editMode == TH2EditMode.text) {
+      final int mpID = plan.elementMPIDs.isEmpty
+          ? plan.scrapMPID
+          : plan.elementMPIDs.first;
+
+      controller.moveTextCursorToElement(mpID, requestFocus: false);
+
+      return;
+    }
+
+    final TH2TextLocation? singleLocation = plan.singleLocation;
+
+    if (singleLocation != null) {
+      _leaveCreationMode(controller);
+      controller.applyTextLocation(singleLocation);
+    } else {
+      _leaveCreationMode(controller);
+      controller.setActiveScrap(plan.scrapMPID);
+      controller.selectionController.setSelectedElements(<THElement>[
+        for (final int mpID in plan.elementMPIDs)
+          controller.th2File.elementByMPID(mpID),
+      ], setState: true);
+    }
+
+    if (plan.elementMPIDs.isEmpty) {
+      controller.revealScraps(<int>[plan.scrapMPID]);
+    } else {
+      controller.revealSelection();
+    }
+  }
+
+  /// Leaves the element creation modes, as a click on the element tree
+  /// does, so the reveal's selection shows.
+  void _leaveCreationMode(TH2FileEditController controller) {
+    final List<int> strayScraps = controller
+        .selectionController
+        .mpSelectedElementsLogical
+        .entries
+        .where(
+          (MapEntry<int, MPSelectedElement> entry) =>
+              entry.value is MPSelectedScrap,
+        )
+        .map((MapEntry<int, MPSelectedElement> entry) => entry.key)
+        .toList();
+
+    if (strayScraps.isNotEmpty) {
+      controller.selectionController.removeSelectedElementsByMPIDs(strayScraps);
+    }
+
+    controller.stateController.onButtonPressed(MPButtonType.select);
+  }
+
   void _startWatching() {
+    _pointerActivity = _pointerActivityFactory();
     _documents = <String, _MPIDEBridgeDocumentState>{};
     _reactionDisposers.add(autorun((_) => _onDocumentsChanged()));
+    _lastSelectionSignature = null;
+    _lastSelectionController = null;
+    _reactionDisposers.add(autorun((_) => _onSelectionChanged()));
   }
 
   void _stopWatching() {
@@ -387,6 +673,12 @@ abstract class MPIDEBridgeControllerBase with Store {
       dispose();
     }
     _reactionDisposers.clear();
+    _selectionTimer?.cancel();
+    _selectionTimer = null;
+    _pointerActivity?.onPointersReleased = null;
+    _pointerActivity?.dispose();
+    _pointerActivity = null;
+    _lastSelectionController = null;
   }
 
   /// Tells the IDE which `.th2` tabs opened or closed, and which were saved
@@ -460,5 +752,125 @@ abstract class MPIDEBridgeControllerBase with Store {
         'dirty': after.isDirty,
       });
     }
+  }
+
+  /// Schedules a `selection/changed` when the selection changed. The first
+  /// run only records the starting point.
+  ///
+  /// Opening, switching or reloading a tab is not a selection change by the
+  /// user: it is only reported when the newly active tab has a selection.
+  void _onSelectionChanged() {
+    final TH2FileEditController? controller = _activeTH2Controller();
+    final List<int> selectedMPIDs = (controller == null)
+        ? const <int>[]
+        : (controller.selectionController.mpSelectedElementsLogical.keys
+              .toList()
+            ..sort());
+    final String signature = (controller == null)
+        ? ''
+        : '${controller.th2File.filename}|${selectedMPIDs.join(',')}';
+    final String? previous = _lastSelectionSignature;
+    final TH2FileEditController? previousController = _lastSelectionController;
+
+    _lastSelectionSignature = signature;
+    _lastSelectionController = controller;
+
+    if ((previous == null) || (previous == signature) || (controller == null)) {
+      return;
+    }
+
+    if (!identical(previousController, controller) && selectedMPIDs.isEmpty) {
+      return;
+    }
+
+    final int? revealSeq = _revealSeqInProgress;
+
+    _scheduleSelection(
+      cause: (revealSeq == null) ? 'user' : 'reveal',
+      inReplyTo: revealSeq,
+    );
+  }
+
+  /// Sends `selection/changed` once the selection has been still for
+  /// [mpIDEBridgeSelectionDebounce] and no pointer is down.
+  void _scheduleSelection({required String cause, required int? inReplyTo}) {
+    _pendingSelectionCause = cause;
+    _pendingSelectionInReplyTo = inReplyTo;
+    _selectionTimer?.cancel();
+    _selectionTimer = Timer(mpIDEBridgeSelectionDebounce, _onSelectionSettled);
+  }
+
+  void _onSelectionSettled() {
+    _selectionTimer = null;
+
+    final MPPointerActivity? pointerActivity = _pointerActivity;
+
+    if ((pointerActivity != null) && pointerActivity.isPointerDown) {
+      /// A drag is going on: send once it ends.
+      pointerActivity.onPointersReleased = () {
+        pointerActivity.onPointersReleased = null;
+        _selectionTimer?.cancel();
+        _selectionTimer = Timer(
+          mpIDEBridgeSelectionDebounce,
+          _onSelectionSettled,
+        );
+      };
+
+      return;
+    }
+
+    final TH2FileEditController? controller = _activeTH2Controller();
+
+    if (controller == null) {
+      return;
+    }
+
+    _notify(
+      'selection/changed',
+      selectionMessage(
+        controller: controller,
+        seq: ++_selectionSeq,
+        cause: _pendingSelectionCause,
+        inReplyTo: _pendingSelectionInReplyTo,
+      ),
+    );
+  }
+
+  /// The params of a `selection/changed` for [controller]'s selection.
+  static Map<String, Object?> selectionMessage({
+    required TH2FileEditController controller,
+    required int seq,
+    required String cause,
+    required int? inReplyTo,
+  }) {
+    final TH2File th2File = controller.th2File;
+    final TH2TextLineMap? lineMap = controller.diskLineMap;
+    final List<Map<String, Object?>> elements = <Map<String, Object?>>[];
+
+    for (final int mpID
+        in controller.selectionController.mpSelectedElementsLogical.keys) {
+      final THElement? element = th2File.tryElementByMPID(mpID);
+
+      if (element == null) {
+        continue;
+      }
+
+      elements.add(
+        MPIDEBridgeLineAux.describeElement(
+          element: element,
+          th2File: th2File,
+          lineMap: lineMap,
+        ),
+      );
+    }
+
+    return <String, Object?>{
+      'seq': seq,
+      'file': th2File.filename,
+      'dirty': controller.hasUnsavedChanges,
+      'cause': cause,
+      'inReplyTo': ?inReplyTo,
+      'elements': elements,
+    };
   }
 }
