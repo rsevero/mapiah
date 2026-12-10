@@ -257,6 +257,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get helpDialogTooltip => 'Ajuda (F1)';
 
   @override
+  String get ideBridgeReloadDialogKeepMine => 'Manter minhas alterações';
+
+  @override
+  String get ideBridgeReloadDialogLoadFromDisk => 'Carregar do disco';
+
+  @override
+  String ideBridgeReloadDialogMessage(Object peerName) {
+    return '$peerName alterou este arquivo no disco, e ele tem alterações não salvas aqui. Carregá-lo do disco descarta suas alterações.';
+  }
+
+  @override
+  String ideBridgeReloadDialogTitle(Object fileName) {
+    return '\"$fileName\" foi alterado no disco';
+  }
+
+  @override
   String ideBridgeStatusLinked(Object peerName) {
     return 'Conectado a $peerName';
   }

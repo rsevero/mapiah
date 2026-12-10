@@ -161,7 +161,8 @@ While linked, the status bar of a `.th2` drawing shows _Linked to_ and the IDE's
 * selecting elements on the drawing tells the IDE which lines of the file they are on, so it can show them;
 * the IDE can open a `.th2` file in Mapiah and bring Mapiah's window to the front;
 * the IDE can select the elements of the lines it names and show them on the drawing;
-* the IDE can highlight elements with coloured halos, with a tooltip when the mouse is over them: for example the changes since the last commit, stations it couldn't find, or its error and warning markers.
+* the IDE can highlight elements with coloured halos, with a tooltip when the mouse is over them: for example the changes since the last commit, stations it couldn't find, or its error and warning markers;
+* when the IDE changes a file on disk, Mapiah reloads it, keeping the zoom and position. If the file has unsaved changes, Mapiah asks first: _Keep my changes_ or _Load from disk_.
 
 If Mapiah can't connect, or the link closes, it keeps working as usual and the status bar shows _IDE link: off_. Without `--ide_bridge`, nothing changes.
 

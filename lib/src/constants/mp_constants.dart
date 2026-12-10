@@ -1516,6 +1516,7 @@ const List<String> mpIDEBridgeCapabilities = <String>[
   'overlay',
   'documentEvents',
   'open',
+  'reload',
 ];
 const Duration mpIDEBridgeConnectTimeout = Duration(seconds: 5);
 const Duration mpIDEBridgeRequestTimeout = Duration(seconds: 10);
