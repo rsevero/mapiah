@@ -180,8 +180,19 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey<String>('THProjectTreeNewProjectButton')),
     );
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pumpAndSettle();
+    // The dialog opens only after the real file I/O that checks its initial
+    // location, which can take more than one event-loop turn on slow CI
+    // runners (macOS): wait for it instead of assuming it's done.
+    for (int attempt = 0; attempt < 50; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pumpAndSettle();
+
+      if (find.byType(MPNewProjectDialogWidget).evaluate().isNotEmpty) {
+        break;
+      }
+    }
 
     expect(find.byType(MPNewProjectDialogWidget), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
