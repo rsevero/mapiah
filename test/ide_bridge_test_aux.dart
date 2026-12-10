@@ -6,6 +6,30 @@ import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_framing.dart';
+import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A pointer activity the test drives.
+class IDEBridgeFakePointerActivity implements MPPointerActivity {
+  @override
+  bool isPointerDown = false;
+
+  @override
+  VoidCallback? onPointersReleased;
+
+  bool isDisposed = false;
+
+  /// Lifts the pointer, as the end of a drag does.
+  void release() {
+    isPointerDown = false;
+    onPointersReleased?.call();
+  }
+
+  @override
+  void dispose() {
+    isDisposed = true;
+  }
+}
 
 /// A fake IDE for the IDE bridge's controller tests: listens on a loopback
 /// port, answers `initialize` when the token matches (and closes the socket

@@ -158,7 +158,9 @@ An IDE (a Therion editor) that starts Mapiah can link with it while both run: `-
 
 While linked, the status bar of a `.th2` drawing shows _Linked to_ and the IDE's name, and:
 
-* the IDE can open a `.th2` file in Mapiah and bring Mapiah's window to the front.
+* selecting elements on the drawing tells the IDE which lines of the file they are on, so it can show them;
+* the IDE can open a `.th2` file in Mapiah and bring Mapiah's window to the front;
+* the IDE can select the elements of the lines it names and show them on the drawing.
 
 If Mapiah can't connect, or the link closes, it keeps working as usual and the status bar shows _IDE link: off_. Without `--ide_bridge`, nothing changes.
 

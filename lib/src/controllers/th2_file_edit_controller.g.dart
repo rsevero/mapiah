@@ -1912,6 +1912,7 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     required List<String> errors,
     required List<TH2FileProblem> parsedProblems,
     Uint8List? sourceBytes,
+    TH2TextLineMap? diskLineMap,
   }) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase._commitLoadResult');
@@ -1922,6 +1923,7 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         errors: errors,
         parsedProblems: parsedProblems,
         sourceBytes: sourceBytes,
+        diskLineMap: diskLineMap,
       );
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);

@@ -73,6 +73,15 @@ class MPLocator {
   MPIDEBridgeController? get mpIDEBridgeControllerIfCreated =>
       _mpIDEBridgeController;
 
+  /// Makes [controller] the IDE bridge controller, as `main` does when
+  /// Mapiah is started with `--ide_bridge`, or removes it with `null`: for
+  /// tests that link a controller of their own. File edit controllers keep
+  /// their disk line maps only while one is set.
+  @visibleForTesting
+  void setIDEBridgeControllerForTesting(MPIDEBridgeController? controller) {
+    _mpIDEBridgeController = controller;
+  }
+
   THProjectTreeUIController get thProjectTreeUIController =>
       _thProjectTreeUIController ??= THProjectTreeUIController();
 
