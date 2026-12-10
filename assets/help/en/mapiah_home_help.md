@@ -147,4 +147,18 @@ mapiah --therion_run_parameters "-d -q"
 mapiah --thconfig project.cfg --therion_run_parameters "-d"
 ```
 
+#### --ide_bridge: Link with an IDE
+
+An IDE (a Therion editor) that starts Mapiah can link with it while both run: `--ide_bridge=127.0.0.1:<port>` (or `--ide_bridge 127.0.0.1:<port>`) makes Mapiah connect to the IDE listening on that port of the same computer, using the one-time key the IDE puts in the `MAPIAH_IDE_BRIDGE_TOKEN` environment variable. Only `127.0.0.1`, `::1` and `localhost` are accepted. You don't type this option yourself: the IDE adds it.
+
+While linked, the status bar of a `.th2` drawing shows _Linked to_ and the IDE's name, and:
+
+* the IDE can open a `.th2` file in Mapiah and bring Mapiah's window to the front.
+
+If Mapiah can't connect, or the link closes, it keeps working as usual and the status bar shows _IDE link: off_. Without `--ide_bridge`, nothing changes.
+
+```bash
+MAPIAH_IDE_BRIDGE_TOKEN=<key> mapiah --ide_bridge=127.0.0.1:41234 cave.th2
+```
+
 If a required flag value is missing, or more than one `--thconfig` is provided, Mapiah exits with an error.

@@ -1451,3 +1451,21 @@ const double mpLoupeCrosshairHaloStrokeWidth = 3.0;
 const double mpLoupeDefaultMagnification = 4.0;
 const double mpLoupeMinMagnification = 2.0;
 const double mpLoupeMaxMagnification = 10.0;
+
+// IDE bridge: the live link with an IDE started with `--ide_bridge`. See
+// `docs/ide_bridge_protocol.md`.
+const String mpIDEBridgeOption = '--ide_bridge';
+const String mpIDEBridgeTokenEnvironmentVariable = 'MAPIAH_IDE_BRIDGE_TOKEN';
+const int mpIDEBridgeProtocolVersion = 1;
+const String mpIDEBridgeClientName = 'Mapiah';
+const List<String> mpIDEBridgeCapabilities = <String>['documentEvents', 'open'];
+const Duration mpIDEBridgeConnectTimeout = Duration(seconds: 5);
+const Duration mpIDEBridgeRequestTimeout = Duration(seconds: 10);
+
+/// The largest message body accepted, in bytes.
+const int mpIDEBridgeMaxMessageBytes = 16 * 1024 * 1024;
+
+/// The largest message header accepted, in bytes.
+const int mpIDEBridgeMaxHeaderBytes = 4096;
+
+const double mpIDEBridgeStatusIconSize = 14.0;

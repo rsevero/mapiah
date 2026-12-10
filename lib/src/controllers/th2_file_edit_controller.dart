@@ -242,6 +242,11 @@ abstract class TH2FileEditControllerBase
   /// for [autosaveChangeKey]. A plain int: advancing it triggers nothing.
   int _autosaveModelRevision = 0;
 
+  /// Advances every time Mapiah writes the file, after the bookkeeping of
+  /// the save.
+  @readonly
+  int _diskTextRevision = 0;
+
   /// For a new file, the path Save As suggests instead of `untitled.th2`:
   /// its name, in its folder when that folder exists. Set by auto save
   /// recovery for a `.th2` file whose original was deleted, which comes back
@@ -4001,6 +4006,7 @@ abstract class TH2FileEditControllerBase
     undoRedoController.clearUndoRedoStack();
     _hasUnsavedBaseline = false;
     updateUndoRedoStatus();
+    _diskTextRevision++;
   }
 
   File _localFile() {

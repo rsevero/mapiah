@@ -130,6 +130,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpDialogTooltip => 'Help (F1)';
 
   @override
+  String ideBridgeStatusLinked(Object peerName) {
+    return 'Linked to $peerName';
+  }
+
+  @override
+  String get ideBridgeStatusOff => 'IDE link: off';
+
+  @override
   String get initialPagePresentation =>
       'Mapiah: a user-friendly graphical interface for cave mapping with Therion.';
 

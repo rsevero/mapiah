@@ -51,6 +51,8 @@
   "filePickerErrorTitle": "Erro na janela de arquivos",
   "helpDialogFailureToLoad": "Falha ao carregar o conteúdo de ajuda",
   "helpDialogTooltip": "Ajuda (F1)",
+  "ideBridgeStatusLinked": "Conectado a {peerName}",
+  "ideBridgeStatusOff": "Conexão com a IDE: desligada",
   "initialPagePresentation": "Mapiah: uma interface gráfica amigável para mapeamento de cavernas com o Therion.",
   "languageName": "{language, select, sys {Sistema} en {English} pt {Português} other {Desconhecido}}",
   "mapiahCloseProjectButtonTooltip": "Fechar projeto",
