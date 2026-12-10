@@ -257,6 +257,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get helpDialogTooltip => 'Ajuda (F1)';
 
   @override
+  String ideBridgeStatusLinked(Object peerName) {
+    return 'Conectado a $peerName';
+  }
+
+  @override
+  String get ideBridgeStatusOff => 'Conexão com a IDE: desligada';
+
+  @override
   String get initialPagePresentation =>
       'Mapiah: uma interface gráfica amigável para mapeamento de cavernas com o Therion.';
 

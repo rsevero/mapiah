@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path/path.dart' as p;
 
 /// A command line Mapiah was started with, or that another launch sent to
@@ -104,6 +105,12 @@ class MPCommandLineAux {
           i++;
         case newInstanceFlag:
           isNewInstance = true;
+        case mpIDEBridgeOption:
+
+          /// Its value, the IDE's endpoint, is read by
+          /// MPIDEBridgeEndpoint.optionValue: skipped here so it isn't
+          /// taken for a file.
+          i++;
         default:
           if (!argument.startsWith('-')) {
             positionalFiles.add(resolve(argument));

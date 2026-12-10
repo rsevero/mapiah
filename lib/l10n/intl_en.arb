@@ -362,6 +362,19 @@
     "description": "The tooltip for the help dialog button. Used on: MPHelpButtonWidget.build",
     "type": "text"
   },
+  "ideBridgeStatusLinked": "Linked to {peerName}",
+  "@ideBridgeStatusLinked": {
+    "description": "Status bar text while Mapiah is linked with the IDE named peerName, which started it with --ide_bridge. Used on: MPIDEBridgeStatusWidget",
+    "type": "text",
+    "placeholders": {
+      "peerName": {}
+    }
+  },
+  "ideBridgeStatusOff": "IDE link: off",
+  "@ideBridgeStatusOff": {
+    "description": "Status bar text when Mapiah was started with --ide_bridge but isn't linked with the IDE: it couldn't connect, or the link closed. Used on: MPIDEBridgeStatusWidget",
+    "type": "text"
+  },
   "initialPagePresentation": "Mapiah: a user-friendly graphical interface for cave mapping with Therion.",
   "@initialPagePresentation": {
     "description": "The initial page presentation of the application. Used on: TH2FileTabsPage.build",

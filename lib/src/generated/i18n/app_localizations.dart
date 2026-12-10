@@ -484,6 +484,18 @@ abstract class AppLocalizations {
   /// **'Help (F1)'**
   String get helpDialogTooltip;
 
+  /// Status bar text while Mapiah is linked with the IDE named peerName, which started it with --ide_bridge. Used on: MPIDEBridgeStatusWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {peerName}'**
+  String ideBridgeStatusLinked(Object peerName);
+
+  /// Status bar text when Mapiah was started with --ide_bridge but isn't linked with the IDE: it couldn't connect, or the link closed. Used on: MPIDEBridgeStatusWidget
+  ///
+  /// In en, this message translates to:
+  /// **'IDE link: off'**
+  String get ideBridgeStatusOff;
+
   /// The initial page presentation of the application. Used on: TH2FileTabsPage.build
   ///
   /// In en, this message translates to:

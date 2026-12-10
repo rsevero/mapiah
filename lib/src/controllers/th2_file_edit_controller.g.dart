@@ -666,6 +666,26 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
+  late final _$_diskTextRevisionAtom = Atom(
+    name: 'TH2FileEditControllerBase._diskTextRevision',
+    context: context,
+  );
+
+  int get diskTextRevision {
+    _$_diskTextRevisionAtom.reportRead();
+    return super._diskTextRevision;
+  }
+
+  @override
+  int get _diskTextRevision => diskTextRevision;
+
+  @override
+  set _diskTextRevision(int value) {
+    _$_diskTextRevisionAtom.reportWrite(value, super._diskTextRevision, () {
+      super._diskTextRevision = value;
+    });
+  }
+
   late final _$_loadErrorAtom = Atom(
     name: 'TH2FileEditControllerBase._loadError',
     context: context,
