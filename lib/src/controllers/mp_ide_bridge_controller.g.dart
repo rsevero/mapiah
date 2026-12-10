@@ -69,6 +69,26 @@ mixin _$MPIDEBridgeController on MPIDEBridgeControllerBase, Store {
     });
   }
 
+  late final _$_overlaysRevisionAtom = Atom(
+    name: 'MPIDEBridgeControllerBase._overlaysRevision',
+    context: context,
+  );
+
+  int get overlaysRevision {
+    _$_overlaysRevisionAtom.reportRead();
+    return super._overlaysRevision;
+  }
+
+  @override
+  int get _overlaysRevision => overlaysRevision;
+
+  @override
+  set _overlaysRevision(int value) {
+    _$_overlaysRevisionAtom.reportWrite(value, super._overlaysRevision, () {
+      super._overlaysRevision = value;
+    });
+  }
+
   late final _$MPIDEBridgeControllerBaseActionController = ActionController(
     name: 'MPIDEBridgeControllerBase',
     context: context,
@@ -102,6 +122,39 @@ mixin _$MPIDEBridgeController on MPIDEBridgeControllerBase, Store {
         .startAction(name: 'MPIDEBridgeControllerBase._setDisconnected');
     try {
       return super._setDisconnected();
+    } finally {
+      _$MPIDEBridgeControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void setOverlay(Map<String, Object?> params) {
+    final _$actionInfo = _$MPIDEBridgeControllerBaseActionController
+        .startAction(name: 'MPIDEBridgeControllerBase.setOverlay');
+    try {
+      return super.setOverlay(params);
+    } finally {
+      _$MPIDEBridgeControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void clearOverlay(Map<String, Object?> params) {
+    final _$actionInfo = _$MPIDEBridgeControllerBaseActionController
+        .startAction(name: 'MPIDEBridgeControllerBase.clearOverlay');
+    try {
+      return super.clearOverlay(params);
+    } finally {
+      _$MPIDEBridgeControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _dropOverlaysOf(String filename) {
+    final _$actionInfo = _$MPIDEBridgeControllerBaseActionController
+        .startAction(name: 'MPIDEBridgeControllerBase._dropOverlaysOf');
+    try {
+      return super._dropOverlaysOf(filename);
     } finally {
       _$MPIDEBridgeControllerBaseActionController.endAction(_$actionInfo);
     }

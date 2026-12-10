@@ -5,10 +5,12 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_painter_aux.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/widgets/mp_ide_bridge_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_listener_widget.dart';
 import 'package:mapiah/src/widgets/mp_station_hover_tooltip_widget.dart';
 import 'package:mapiah/src/widgets/th2_file_canvas_layers_widget.dart';
@@ -29,6 +31,10 @@ class TH2FileWidget extends StatelessWidget {
     mpLocator.mpLog.finer("TH2FileWidget.build()");
     th2FileEditController.devicePixelRatio = MediaQuery.of(context)
         .devicePixelRatio;
+
+    /// Only with `--ide_bridge`: see `docs/plans/2026-12-10-ide-bridge.md`.
+    final MPIDEBridgeController? ideBridgeController =
+        mpLocator.mpIDEBridgeControllerIfCreated;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -97,6 +103,14 @@ class TH2FileWidget extends StatelessWidget {
                       key: ValueKey("MPStationHoverTooltipWidget|$thFileMPID"),
                       th2FileEditController: th2FileEditController,
                     ),
+                    if (ideBridgeController != null)
+                      MPIDEBridgeOverlayTooltipWidget(
+                        key: ValueKey(
+                          "MPIDEBridgeOverlayTooltipWidget|$thFileMPID",
+                        ),
+                        th2FileEditController: th2FileEditController,
+                        bridgeController: ideBridgeController,
+                      ),
                     if (mpDebugMousePosition)
                       Positioned(
                         bottom: 32,

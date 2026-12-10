@@ -1513,6 +1513,7 @@ const String mpIDEBridgeClientName = 'Mapiah';
 const List<String> mpIDEBridgeCapabilities = <String>[
   'reveal',
   'selection',
+  'overlay',
   'documentEvents',
   'open',
 ];
@@ -1532,4 +1533,18 @@ const int mpIDEBridgeMaxLinesPerRange = 100000;
 /// The most targets of one reveal and items of one overlay layer read.
 const int mpIDEBridgeMaxItemsPerMessage = 10000;
 
+/// Halo widths and marker radius, in screen pixels.
+const double mpIDEBridgeOverlayHaloWidth = 12.0;
+const double mpIDEBridgeOverlayHaloWidthStep = 4.0;
+const double mpIDEBridgeOverlayHaloMinimumWidth = 4.0;
+const double mpIDEBridgeOverlayPointHaloRadius = 9.0;
+const double mpIDEBridgeOverlayRemovedMarkerRadius = 5.0;
+const double mpIDEBridgeOverlayHaloOpacity = 0.45;
+const Color mpIDEBridgeOverlayAddedColor = Color(0xFF2E9E44);
+const Color mpIDEBridgeOverlayModifiedColor = Color(0xFF2F7FD8);
+const Color mpIDEBridgeOverlayRemovedColor = Color(0xFFD03030);
+const Color mpIDEBridgeOverlayErrorColor = Color(0xFFE02020);
+const Color mpIDEBridgeOverlayWarningColor = Color(0xFFF0A000);
+const Color mpIDEBridgeOverlayInfoColor = Color(0xFF20A0C0);
+const Color mpIDEBridgeOverlayEquatedColor = Color(0xFF9040C0);
 const double mpIDEBridgeStatusIconSize = 14.0;

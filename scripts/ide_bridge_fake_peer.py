@@ -22,6 +22,9 @@ Commands, one per line (also read from --script, one per line, with
     open <file> [nofocus]                    document/open request
     reveal <file> <first>[-<last>] ...       reveal notification (seq counts up)
     revealopen <file> <first>[-<last>]       reveal with "open": true
+    overlay <file> <layer> <style> <first>[-<last>] [tooltip...]
+                                             overlay/set with one item
+    clear <layer> [<file>]                   overlay/clear
     focus                                    window/focus
     ping                                     $/ping request
     unknown                                  an unknown request (expects -32601)
@@ -124,6 +127,18 @@ def run_command(connection, words):
             targets.append({"file": os.path.abspath(words[index]), "firstLine": first, "lastLine": last})
         notify(connection, "reveal",
                {"seq": next_seq(), "targets": targets, "open": command == "revealopen"})
+    elif command == "overlay":
+        first, last = lines_of(words[4])
+        item = {"firstLine": first, "lastLine": last, "style": words[3]}
+        if len(words) > 5:
+            item["tooltip"] = " ".join(words[5:])
+        notify(connection, "overlay/set",
+               {"file": os.path.abspath(words[1]), "layer": words[2], "items": [item]})
+    elif command == "clear":
+        params = {"layer": words[1]}
+        if len(words) > 2:
+            params["file"] = os.path.abspath(words[2])
+        notify(connection, "overlay/clear", params)
     elif command == "focus":
         notify(connection, "window/focus", {})
     elif command == "ping":
@@ -151,7 +166,7 @@ def handle_mapiah(connection, token, handshake_done):
             send(connection, {"jsonrpc": "2.0", "id": message["id"], "result": {
                 "protocolVersion": 1,
                 "server": {"name": "FakeIDE", "version": "0.1"},
-                "capabilities": ["reveal", "open"],
+                "capabilities": ["reveal", "overlay", "open"],
             }})
             handshake_done.set()
     except (OSError, ValueError) as error:
