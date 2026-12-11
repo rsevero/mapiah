@@ -33,6 +33,7 @@ import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 
 /// One visible project-tree row.
 class THProjectTreeNodeWidget extends StatelessWidget {
@@ -68,7 +69,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       key: ValueKey('THProjectTreeNodeWidget|${node.id}'),
       color: isSelected ? colorScheme.secondaryContainer : Colors.transparent,
       child: InkWell(
-        onTap: _onTap,
+        onTap: () => _onTap(context),
         child: SizedBox(
           height: mpProjectTreeRowHeight,
           child: Row(
@@ -387,7 +388,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     );
   }
 
-  void _onTap() {
+  void _onTap(BuildContext context) {
     mpLocator.thProjectController.selectNode(node.id);
 
     final THProjectNode tappedNode = node;
@@ -396,15 +397,22 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       mpLocator.mpGeneralController.getTH2FileEditController(
         filename: tappedNode.absolutePath,
       );
-      mpLocator.mpGeneralController.addFileTab(tappedNode.absolutePath);
+      mpLocator.mpGeneralController.addFileTab(
+        tappedNode.absolutePath,
+        window: MPWorkspaceWindowScope.of(context, listen: false),
+      );
     } else if ((tappedNode is THConfigFileNode) ||
         (tappedNode is THDataFileNode)) {
-      _openTextEditorTab((tappedNode as THProjectFileNode).absolutePath);
+      _openTextEditorTab(
+        context,
+        (tappedNode as THProjectFileNode).absolutePath,
+      );
     } else if ((tappedNode is THSurveyNode) ||
         (tappedNode is THCentrelineNode) ||
         (tappedNode is THMapNode) ||
         ((tappedNode is THScrapNode) && !tappedNode.isFromTH2File)) {
       _openTextEditorTab(
+        context,
         tappedNode.sourceFilePath,
         lineNumber: tappedNode.lineNumber,
       );
@@ -431,7 +439,10 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     return currentNode.parseErrors;
   }
 
-  void _onErrorDotTap(List<THProjectParseError> nodeErrors) {
+  void _onErrorDotTap(
+    BuildContext context,
+    List<THProjectParseError> nodeErrors,
+  ) {
     mpLocator.thProjectController.selectNode(node.id);
 
     if ((node is! THConfigFileNode) && (node is! THDataFileNode)) {
@@ -450,14 +461,21 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         ? compilerErrors.first.lineNumber
         : nodeErrors.first.lineNumber;
 
-    _openTextEditorTab(fileNode.absolutePath, lineNumber: targetLine);
+    _openTextEditorTab(context, fileNode.absolutePath, lineNumber: targetLine);
   }
 
-  void _openTextEditorTab(String filePath, {int? lineNumber}) {
+  void _openTextEditorTab(
+    BuildContext context,
+    String filePath, {
+    int? lineNumber,
+  }) {
     final THTextEditorController controller = mpLocator.mpGeneralController
         .getTextEditorController(filePath);
 
-    mpLocator.mpGeneralController.addFileTab(filePath);
+    mpLocator.mpGeneralController.addFileTab(
+      filePath,
+      window: MPWorkspaceWindowScope.of(context, listen: false),
+    );
 
     if (lineNumber != null) {
       controller.scrollToLine(lineNumber);
@@ -552,7 +570,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
   ) {
     return GestureDetector(
       key: ValueKey('THProjectTreeNodeErrorDot|${node.id}'),
-      onTap: () => _onErrorDotTap(nodeErrors),
+      onTap: () => _onErrorDotTap(context, nodeErrors),
       child: Tooltip(
         message: _errorDotTooltip(AppLocalizations.of(context), nodeErrors),
         child: Container(

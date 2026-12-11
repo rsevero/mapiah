@@ -28,6 +28,8 @@ import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
@@ -1387,13 +1389,132 @@ class MPDialogAux {
     await mpLocator.mpUnsavedChangesGuard.reloadProject();
   }
 
+  /// Shows the _About Mapiah_ dialog: the version, the release, the
+  /// changelog and license links and, when there is one, the newer version.
+  static Future<void> showAboutDialog(BuildContext context) async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+
+    final String version = packageInfo.version;
+    if (!context.mounted) {
+      return;
+    }
+
+    final AppLocalizations appLocalizations = AppLocalizations.of(context);
+    final Future<MPNewVersionInfo?> newVersionInfoFuture =
+        MPDialogAux.getNewVersionInfo();
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          key: const ValueKey('TH2FileTabsPageAboutDialog'),
+          title: Text(appLocalizations.aboutMapiahDialogWindowTitle),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                // Version
+                Text(appLocalizations.aboutMapiahDialogMapiahVersion(version)),
+                SizedBox(height: mpButtonSpace),
+                // Optional release information (handle name-only, url-only, and both)
+                if (mpReleaseName.isNotEmpty && mpReleaseURL.isNotEmpty) ...[
+                  // Show localized release name and a clickable URL in parentheses
+                  // Wraps instead of overflowing when the window is narrow.
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        appLocalizations.aboutMapiahDialogReleaseNoUrl(
+                          mpReleaseName,
+                        ),
+                      ),
+                      Text(' ('),
+                      MPURLTextWidget(url: mpReleaseURL, label: mpReleaseURL),
+                      Text(')'),
+                    ],
+                  ),
+                  SizedBox(height: mpButtonSpace),
+                ] else if (mpReleaseName.isNotEmpty) ...[
+                  Text(
+                    appLocalizations.aboutMapiahDialogReleaseNoUrl(
+                      mpReleaseName,
+                    ),
+                  ),
+                  SizedBox(height: mpButtonSpace),
+                ] else if (mpReleaseURL.isNotEmpty) ...[
+                  // Only URL present: show it as a clickable link
+                  MPURLTextWidget(url: mpReleaseURL, label: mpReleaseURL),
+                  SizedBox(height: mpButtonSpace),
+                ],
+                // Changelog and license links
+                MPURLTextWidget(
+                  url: mpChangelogURL,
+                  label: appLocalizations.aboutMapiahDialogChangelog,
+                ),
+                SizedBox(height: mpButtonSpace),
+                MPURLTextWidget(
+                  url: mpLicenseURL,
+                  label: appLocalizations.aboutMapiahDialogLicense,
+                ),
+                // New version information, the same as in the new version
+                // available dialog, when there is a newer version.
+                FutureBuilder<MPNewVersionInfo?>(
+                  future: newVersionInfoFuture,
+                  initialData: MPDialogAux.knownNewVersionInfo,
+                  builder:
+                      (
+                        BuildContext context,
+                        AsyncSnapshot<MPNewVersionInfo?> snapshot,
+                      ) {
+                        final MPNewVersionInfo? newVersionInfo = snapshot.data;
+
+                        if (newVersionInfo == null) {
+                          return const SizedBox.shrink();
+                        }
+
+                        return Column(
+                          key: const ValueKey(
+                            'TH2FileTabsPageAboutDialogNewVersionInfo',
+                          ),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const Divider(height: mpAboutDialogSectionSpace),
+                            Text(
+                              MPDialogAux.newVersionTitle(newVersionInfo),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            SizedBox(height: mpButtonSpace),
+                            MPDialogAux.newVersionContent(
+                              context,
+                              newVersionInfo,
+                            ),
+                          ],
+                        );
+                      },
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: Text(appLocalizations.buttonClose),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   /// Runs Therion against whichever project is currently loaded
   /// (`THProjectController.rootConfigPath`), replacing the old
   /// "run with last picked thconfig" flow — the project tree's own state is
   /// now the single source of truth for what "Rerun Therion" targets.
   ///
   /// [window] is the workspace window the request comes from, whose active
-  /// tab decides whether Therion can run: the active window when `null`.
+  /// tab decides whether Therion can run: when `null`, the window of
+  /// [context], or the active window outside every window.
   static Future<void> rerunTherionForOpenProject(
     BuildContext context, {
     MPWorkspaceWindowController? window,
@@ -1409,7 +1530,9 @@ class MPDialogAux {
     if (rootConfigPath.isEmpty ||
         !mpLocator.thProjectController.hasConfigRoot ||
         mpLocator.mpGeneralController.isActiveTabLooseFile(
-          window ?? mpLocator.mpGeneralController.activeWindow,
+          window ??
+              MPWorkspaceWindowScope.maybeOf(context, listen: false) ??
+              mpLocator.mpGeneralController.activeWindow,
         )) {
       return;
     }

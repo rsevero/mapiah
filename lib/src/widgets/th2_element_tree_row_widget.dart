@@ -15,6 +15,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
@@ -26,6 +27,7 @@ import 'package:mapiah/src/widgets/th2_element_type_icon_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_row_context_menu_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 
 /// Detects a second tap on the same TH2 element row, so a single tap acts
 /// at once and a double tap only adds its extra steps.
@@ -117,9 +119,13 @@ class TH2ElementTreeRowWidget extends StatelessWidget {
     return switch (currentRow) {
       TH2ElementTreeRow elementRow => _TH2ElementRow(
         row: elementRow,
+        window: MPWorkspaceWindowScope.of(context),
         dragController: dragController,
       ),
-      TH2FileStatusTreeRow statusRow => _TH2FileStatusRow(row: statusRow),
+      TH2FileStatusTreeRow statusRow => _TH2FileStatusRow(
+        row: statusRow,
+        window: MPWorkspaceWindowScope.of(context),
+      ),
       THProjectTreeNodeRow _ => throw ArgumentError(
         'TH2ElementTreeRowWidget does not render project node rows.',
       ),
@@ -152,9 +158,16 @@ bool _isInTextMode(TH2FileEditController controller) =>
 
 class _TH2ElementRow extends StatelessWidget {
   final TH2ElementTreeRow row;
+
+  /// The window whose sidebar shows this row: a click opens the file there.
+  final MPWorkspaceWindowController window;
   final TH2ElementTreeDragController? dragController;
 
-  const _TH2ElementRow({required this.row, this.dragController});
+  const _TH2ElementRow({
+    required this.row,
+    required this.window,
+    this.dragController,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -552,7 +565,7 @@ class _TH2ElementRow extends StatelessWidget {
   /// Opens the file's tab if it has none, so the canvas is drawn, and
   /// brings it to the front, as a click on the file's own row does.
   void _showFileTab() {
-    mpLocator.mpGeneralController.addFileTab(row.th2FilePath);
+    mpLocator.mpGeneralController.addFileTab(row.th2FilePath, window: window);
   }
 
   void _leaveCreationMode(TH2FileEditController controller) {
@@ -1144,7 +1157,10 @@ class _TH2ElementRow extends StatelessWidget {
 class _TH2FileStatusRow extends StatelessWidget {
   final TH2FileStatusTreeRow row;
 
-  const _TH2FileStatusRow({required this.row});
+  /// The window whose sidebar shows this row: a click opens the file there.
+  final MPWorkspaceWindowController window;
+
+  const _TH2FileStatusRow({required this.row, required this.window});
 
   @override
   Widget build(BuildContext context) {
@@ -1230,6 +1246,6 @@ class _TH2FileStatusRow extends StatelessWidget {
     final MPGeneralController generalController = mpLocator.mpGeneralController;
 
     generalController.getTH2FileEditController(filename: row.th2FilePath);
-    generalController.addFileTab(row.th2FilePath);
+    generalController.addFileTab(row.th2FilePath, window: window);
   }
 }

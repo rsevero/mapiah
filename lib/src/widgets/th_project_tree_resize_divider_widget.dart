@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 
 /// Draggable splitter between the project-tree sidebar and the tab workspace.
 class THProjectTreeResizeDividerWidget extends StatelessWidget {
@@ -18,14 +18,17 @@ class THProjectTreeResizeDividerWidget extends StatelessWidget {
         key: const ValueKey('THProjectTreeResizeDivider'),
         behavior: HitTestBehavior.opaque,
         onHorizontalDragUpdate: (DragUpdateDetails details) {
-          mpLocator.mpGeneralController.mainWindow.setSidebarWidth(
-            mpLocator.mpGeneralController.mainWindow.sidebarWidth +
+          MPWorkspaceWindowScope.of(context, listen: false).setSidebarWidth(
+            MPWorkspaceWindowScope.of(context, listen: false).sidebarWidth +
                 details.delta.dx,
           );
         },
         onDoubleTap: () {
-          mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(
-            !mpLocator.mpGeneralController.mainWindow.isSidebarCollapsed,
+          MPWorkspaceWindowScope.of(context, listen: false).setSidebarCollapsed(
+            !MPWorkspaceWindowScope.of(
+              context,
+              listen: false,
+            ).isSidebarCollapsed,
           );
         },
         child: SizedBox(

@@ -510,4 +510,8 @@ void main() {
 class _FakeContext extends Fake implements BuildContext {
   @override
   bool get mounted => true;
+
+  /// Outside every workspace window.
+  @override
+  T? getInheritedWidgetOfExactType<T extends InheritedWidget>() => null;
 }

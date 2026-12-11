@@ -15,6 +15,7 @@ import 'package:mapiah/src/elements/th_project_search/th_project_search_scope.da
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/th_project_search_result_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 
 /// Multi-file search sidebar view: query/replacement controls, scope selector,
 /// grouped navigable results, and project-wide Replace All.
@@ -131,7 +132,10 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     );
 
     editor.revealRange(target.range);
-    mpLocator.mpGeneralController.addFileTab(target.canonicalPath);
+    mpLocator.mpGeneralController.addFileTab(
+      target.canonicalPath,
+      window: MPWorkspaceWindowScope.of(context, listen: false),
+    );
   }
 
   Future<void> _handleReplaceAll() async {
@@ -361,7 +365,7 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
               minHeight: mpProjectTreeRowHeight,
             ),
             tooltip: appLocalizations.projectSearchBackToTreeTooltip,
-            onPressed: mpLocator.mpGeneralController.mainWindow.showTree,
+            onPressed: MPWorkspaceWindowScope.of(context).showTree,
           ),
           const SizedBox(width: 4),
           Expanded(

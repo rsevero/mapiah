@@ -208,8 +208,8 @@ abstract class MPWorkspaceWindowControllerBase with Store {
     return true;
   }
 
-  /// Asks the window's widget to focus the active tab. Only
-  /// `MPGeneralController` calls it.
+  /// Asks the window's widget to focus the active tab. `MPGeneralController`
+  /// calls it, and the main window's page after the startup dialogs.
   @action
   void requestTabFocus() {
     _focusRequest++;

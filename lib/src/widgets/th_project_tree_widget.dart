@@ -26,6 +26,7 @@ import 'package:mapiah/src/widgets/th_project_tree_recent_projects_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 
 /// The project-tree side column shown next to the tab workspace.
 class THProjectTreeWidget extends StatefulWidget {
@@ -443,9 +444,10 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               minHeight: mpProjectTreeRowHeight,
             ),
             onPressed: () {
-              mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(
-                true,
-              );
+              MPWorkspaceWindowScope.of(
+                context,
+                listen: false,
+              ).setSidebarCollapsed(true);
             },
             tooltip: appLocalizations.projectTreeCollapseSidebarTooltip,
           ),
@@ -474,8 +476,10 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               minWidth: mpProjectTreeRowHeight,
               minHeight: mpProjectTreeRowHeight,
             ),
-            onPressed: () =>
-                mpLocator.mpGeneralController.mainWindow.showProjectSearch(),
+            onPressed: () => MPWorkspaceWindowScope.of(
+              context,
+              listen: false,
+            ).showProjectSearch(),
             tooltip: appLocalizations.projectSearchOpenTooltip,
           ),
           if (hasProject)
