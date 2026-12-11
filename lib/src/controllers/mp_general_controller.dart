@@ -8,12 +8,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show GlobalKey, NavigatorState;
 import 'package:mapiah/src/auxiliary/mp_copy_element_result.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
+import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -140,6 +142,97 @@ abstract class MPGeneralControllerBase with Store {
     _windows.add(window);
 
     return window;
+  }
+
+  /// The navigator of the window that shows [filename], for dialogs and
+  /// messages about it: the active window's when the file has no tab.
+  GlobalKey<NavigatorState> navigatorKeyForFile(String filename) =>
+      (windowForFile(filename) ?? _activeWindow).navigatorKey;
+
+  /// Removes [window], which isn't the main one, from [windows], makes the
+  /// main window active if [window] was, and asks the host to close it.
+  @action
+  void _removeWorkspaceWindow(MPWorkspaceWindowController window) {
+    if (window.isMainWindow || !_windows.remove(window)) {
+      return;
+    }
+
+    if (_activeWindow == window) {
+      _activeWindow = _mainWindow;
+
+      final String? activeFilename = _mainWindow.activeFilename;
+
+      if (activeFilename != null) {
+        _syncProjectTreeSelectionToActiveTab(activeFilename);
+      }
+    }
+
+    window.dispose();
+
+    final MPWindowHost host = MPLocator().mpWindowHost;
+
+    if (host.supportsMultipleWindows) {
+      host.destroy(window);
+    }
+  }
+
+  /// A window other than the main one closes when its last tab goes.
+  void _removeWorkspaceWindowIfEmpty(MPWorkspaceWindowController window) {
+    if (!window.isMainWindow && window.openFileOrder.isEmpty) {
+      _removeWorkspaceWindow(window);
+    }
+  }
+
+  /// Moves [filename]'s tab into a new window, which the host shows. Returns
+  /// the new window, or `null` when the file has no tab or the host shows
+  /// only one window.
+  Future<MPWorkspaceWindowController?> detachFileTab(String filename) async {
+    final MPWindowHost host = MPLocator().mpWindowHost;
+    final MPWorkspaceWindowController? sourceWindow = windowForFile(filename);
+
+    if (!host.supportsMultipleWindows || (sourceWindow == null)) {
+      return null;
+    }
+
+    final MPWorkspaceWindowController window = addWorkspaceWindow(
+      sourceWindow: sourceWindow,
+    );
+
+    moveFileTab(filename: filename, targetWindow: window);
+    await host.openWindow(window);
+
+    return window;
+  }
+
+  /// Closes [window]'s tabs, one at a time, as the tab close button does,
+  /// asking about each file with unsaved changes. _Cancel_ stops there and
+  /// keeps the window with its remaining tabs. Otherwise the window goes,
+  /// and the host closes it. Returns whether it was closed. The main window
+  /// can't be closed this way, and nothing is closed when the host shows
+  /// only one window.
+  Future<bool> closeWorkspaceWindow(MPWorkspaceWindowController window) async {
+    if (!MPLocator().mpWindowHost.supportsMultipleWindows ||
+        window.isMainWindow ||
+        !_windows.contains(window)) {
+      return false;
+    }
+
+    for (final String filename in List<String>.of(window.openFileOrder)) {
+      if (!await MPLocator().mpUnsavedChangesGuard.closeFileTab(filename)) {
+        return false;
+      }
+
+      /// A tab without a controller has nothing to close it.
+      if (window.hasTab(filename)) {
+        removeFileTab(filename: filename);
+      }
+    }
+
+    if (_windows.contains(window)) {
+      _removeWorkspaceWindow(window);
+    }
+
+    return true;
   }
 
   @action
@@ -382,6 +475,8 @@ abstract class MPGeneralControllerBase with Store {
           window.requestTabFocus();
         }
       }
+
+      _removeWorkspaceWindowIfEmpty(window);
     }
   }
 
@@ -494,6 +589,10 @@ abstract class MPGeneralControllerBase with Store {
         (sourceWindow.activeFilename != null) &&
         (sourceWindow.activeFilename != sourceActiveFilename)) {
       sourceWindow.requestTabFocus();
+    }
+
+    if (sourceWindow != targetWindow) {
+      _removeWorkspaceWindowIfEmpty(sourceWindow);
     }
   }
 

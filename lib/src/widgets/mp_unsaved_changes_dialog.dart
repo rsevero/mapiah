@@ -41,14 +41,16 @@ class MPUnsavedChangesDialog extends StatelessWidget {
     return decision ?? MPUnsavedChangesDecision.cancel;
   }
 
-  /// The unsaved-changes guard's prompt in the app: the dialog, shown
-  /// through `mpNavigatorKey`, since the guarded actions don't all have a
-  /// `BuildContext`. Without a navigator nothing can be asked, so it cancels.
+  /// The unsaved-changes guard's prompt in the app: the dialog, shown in the
+  /// window of the file it asks about, through that window's navigator,
+  /// since the guarded actions don't all have a `BuildContext`. Without a navigator nothing can be asked, so it cancels.
   static Future<MPUnsavedChangesDecision> prompt(
     MPUnsavedFile file, {
     required bool offerSaveAll,
   }) async {
-    final BuildContext? context = MPLocator().mpNavigatorKey.currentContext;
+    final BuildContext? context = MPLocator().mpGeneralController
+        .navigatorKeyForFile(file.filename)
+        .currentContext;
 
     if ((context == null) || !context.mounted) {
       MPLocator().mpLog.w(

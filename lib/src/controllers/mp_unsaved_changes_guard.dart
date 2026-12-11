@@ -87,9 +87,13 @@ class MPUnsavedChangesGuard {
   /// The default [waitForFrame].
   static Future<void> waitForNextFrame() => WidgetsBinding.instance.endOfFrame;
 
-  /// The default [showMessage]: a snack bar through `mpNavigatorKey`.
+  /// The default [showMessage]: a snack bar in the active window.
   static void showSnackBar(String message) {
-    final BuildContext? context = MPLocator().mpNavigatorKey.currentContext;
+    final BuildContext? context = MPLocator()
+        .mpGeneralController
+        .activeWindow
+        .navigatorKey
+        .currentContext;
 
     if (context == null) {
       return;

@@ -144,6 +144,18 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   }
 
   @override
+  void _removeWorkspaceWindow(MPWorkspaceWindowController window) {
+    final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
+      name: 'MPGeneralControllerBase._removeWorkspaceWindow',
+    );
+    try {
+      return super._removeWorkspaceWindow(window);
+    } finally {
+      _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void setActiveWindow(MPWorkspaceWindowController window) {
     final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
       name: 'MPGeneralControllerBase.setActiveWindow',

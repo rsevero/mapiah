@@ -847,7 +847,9 @@ class MPXVIImageInsertConfig extends MPImageInsertConfig
       } else {
         _xviFile = null;
 
-        final BuildContext? context = mpLocator.mpNavigatorKey.currentContext;
+        final BuildContext? context = mpLocator.mpGeneralController
+            .navigatorKeyForFile(th2FileEditController.filename)
+            .currentContext;
 
         if ((context != null) && !_loadFailuredialogShown) {
           _loadFailuredialogShown = true;

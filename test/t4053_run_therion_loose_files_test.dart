@@ -88,7 +88,7 @@ void main() {
 
   Widget buildTabsPage({List<String> th2FilePaths = const <String>[]}) {
     return MaterialApp(
-      navigatorKey: locator.mpNavigatorKey,
+      navigatorKey: locator.mpGeneralController.mainWindow.navigatorKey,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),

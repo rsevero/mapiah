@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 1: Per-Window Tab Model — Implementation Plan
 
 **Date:** 2026-12-09
-**Status:** Proposed. Nothing implemented yet.
+**Status:** Implemented on 2026-12-11, all 5 steps, one commit each, in the branch `feat_detachable_tabs_phase1_window_model`. Where the implementation differs from this plan, see [section 7](#7-implementation-notes).
 
 Phase 1 of [Detachable File Tabs](2026-12-07-detachable-tabs.md). It moves the tab state out of `MPGeneralController` into a per-window model, with exactly one window, so that phase 3A (real windows) only has to add windows and their UI. **Users see no change.** The design is in sections 4.1 to 4.5 of the parent plan; this document turns phase 1 into steps, names the code each step touches, and fixes the details the parent plan left open, including what the [phase 2 results](2026-12-07-detachable-tabs.md#phase-2-results) added.
 
@@ -15,6 +15,7 @@ Phase 1 of [Detachable File Tabs](2026-12-07-detachable-tabs.md). It moves the t
 * [4. Tests](#4-tests)
 * [5. What is left for phase 3A](#5-what-is-left-for-phase-3a)
 * [6. Files](#6-files)
+* [7. Implementation notes](#7-implementation-notes)
 
 ## 1. Starting point
 
@@ -202,3 +203,20 @@ Phase 1 ends with one window and nothing visible changed. Phase 3A then adds, on
   * `lib/src/widgets/th2_broken_file_body_widget.dart`, `th_project_tree_widget.dart`, `th_project_tree_resize_divider_widget.dart`, `th_project_search_widget.dart`, `mp_unsaved_changes_dialog.dart`;
   * the existing tests named in section 1 and step 3, `t3206_ui_copy_scrap_cross_file_keyboard_paste_test.dart` included.
 * `CHANGELOG.md`, under _Infrastructure maintenance_: no user-visible change.
+
+## 7. Implementation notes
+
+Where the implementation differs from the steps above, or adds to them:
+
+* **Closing a tab** (step 1): `MPWorkspaceWindowController.removeTab` keeps the active tab on the same file when another tab closes. Before, closing a tab left of the active one made the tab to the right of the active one active, a visible fix listed in `CHANGELOG.md`. Closing the active tab now also gives the focus to the tab that takes its place, not only when the closed tab was the last one.
+* **Project search focus request** (step 3): `projectSearchFocusRequestGeneration` moved to the window too, so a project search asked for in one window focuses that window's query field.
+* **`showProjectSearch()` and `showTree()`** (step 3) are methods of `MPWorkspaceWindowController`: calling them on a window chooses the window, instead of passing it as an argument.
+* **Main window width** (step 3): the main window reads `ProjectTree_SidebarWidth` on the first read of its width, not in its constructor, since it is created with `MPGeneralController` while `MPLocator` is still being built.
+* **`MPWorkspaceWindowScope`** (step 4): `MPWorkspaceWindowWidget` is a `StatelessWidget` that puts the scope above a private stateful body, so the body's own `context` is already under it. `of` falls back to the main window outside every window (dialog routes, sidebar widgets built alone in tests), and `listen: false` is for event handlers.
+* **Run Therion's window** (steps 1 and 4): `MPDialogAux.rerunTherionForOpenProject` takes an optional window; without one it uses the window of its `context`, then the active window. So `MPRerunTherionForOpenProject` keeps its type and the tabs page passes its window through its `context`.
+* **Sidebar clicks** (step 4): a click on a file in the project tree, the element tree or the project search results opens it in the window of that sidebar, or switches to its tab where it is open already.
+* **The startup focus** (step 4): `TH2FileTabsPage` asks the main window to focus its active tab after the startup dialogs, through `requestTabFocus`, and each window widget focuses its active tab once when built, for tabs opened before it.
+* **Empty secondary windows with `MPSingleWindowHost`** (step 5): they are removed from the model without calling `destroy`, which throws there. The app can't reach this: only tests create secondary windows.
+* **Return values** (step 5): `detachFileTab` returns the new window, or `null`; `closeWorkspaceWindow` returns whether the window closed.
+* **Dialogs with a `BuildContext`** (step 5): `showXVIParsingErrorsDialog`, `showSVGImportErrorsDialog` and `promptSVGImportSize` use the navigator of the window of their `context`, then the `context` itself.
+* **Tests**: `t4057` checks Ctrl+S, not Ctrl+Z, which the focused canvas handles itself, not the window's shortcuts; it opens a file as a tree row does through `addFileTab`, without a project tree. `t3880`'s sidebar layout tests moved to `t4056`.

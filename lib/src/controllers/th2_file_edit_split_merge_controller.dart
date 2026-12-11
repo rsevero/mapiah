@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_geometry_aux.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
@@ -1773,12 +1774,13 @@ abstract class TH2FileEditSplitMergeControllerBase with Store {
   }
 
   void _showSnackbar(String message) {
-    final BuildContext? context = mpLocator.mpNavigatorKey.currentContext;
+    final BuildContext? context = mpLocator.mpGeneralController
+        .navigatorKeyForFile(_th2FileEditController.filename)
+        .currentContext;
 
     if (context != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

@@ -3,7 +3,7 @@
 # Detachable File Tabs (Multiple Windows)
 
 **Date:** 2026-12-07
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 9](#9-decisions) confirmed on 2026-12-07. Phase 1 can start now. Phase 2 was run on Linux on 2026-12-08 and on macOS and Windows on 2026-12-09: go for phase 3A on Linux Wayland, macOS and Windows, with X11 left out (see [its results](#phase-2-results)). Phase 2 is a short test of Flutter's experimental multi-window code on stable Flutter; its result decides between real windows in a separate experimental build of Mapiah, released next to the regular one on every platform (phase 3A), and split panes in one window (phase 3B). See [section 3](#3-how-to-get-multiple-windows-on-stable-flutter) and [section 5](#5-phases).
+**Status:** Phase 1 implemented on 2026-12-11 (see [its implementation plan](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md)); nothing visible yet. All decisions in [section 9](#9-decisions) confirmed on 2026-12-07. Phase 2 was run on Linux on 2026-12-08 and on macOS and Windows on 2026-12-09: go for phase 3A on Linux Wayland, macOS and Windows, with X11 left out (see [its results](#phase-2-results)). Phase 2 is a short test of Flutter's experimental multi-window code on stable Flutter; its result decides between real windows in a separate experimental build of Mapiah, released next to the regular one on every platform (phase 3A), and split panes in one window (phase 3B). See [section 3](#3-how-to-get-multiple-windows-on-stable-flutter) and [section 5](#5-phases).
 
 ## 1. Goal
 
@@ -165,7 +165,7 @@ The global `mpNavigatorKey` becomes "the navigator of the window that owns this 
 
 ### Phase 1: per-window tab model, single window
 
-Detailed in [its implementation plan](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md).
+Detailed in [its implementation plan](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md). **Implemented** on 2026-12-11.
 
 No visible change. Needed by both 3A and 3B:
 

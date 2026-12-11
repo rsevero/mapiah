@@ -51,7 +51,7 @@ void main() {
   Future<BuildContext> pumpAndGetContext(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        navigatorKey: mpLocator.mpNavigatorKey,
+        navigatorKey: mpLocator.mpGeneralController.mainWindow.navigatorKey,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),

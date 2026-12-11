@@ -130,7 +130,10 @@ void main() {
   testWidgets('the prompt cancels when there is no navigator', (
     WidgetTester tester,
   ) async {
-    expect(locator.mpNavigatorKey.currentContext, isNull);
+    expect(
+      locator.mpGeneralController.mainWindow.navigatorKey.currentContext,
+      isNull,
+    );
     expect(
       await MPUnsavedChangesDialog.prompt(file, offerSaveAll: false),
       MPUnsavedChangesDecision.cancel,

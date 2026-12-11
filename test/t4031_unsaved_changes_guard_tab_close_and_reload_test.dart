@@ -84,9 +84,9 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      /// The real dialog, shown over the page. Not through `mpNavigatorKey`:
-      /// with it, the page's startup version check shows its failure dialog
-      /// on top, since tests have no network.
+      /// The real dialog, shown over the page. Not through the window's
+      /// navigator key: with it, the page's startup version check shows its
+      /// failure dialog on top, since tests have no network.
       locator.mpUnsavedChangesGuard.prompt =
           (MPUnsavedFile file, {required bool offerSaveAll}) =>
               MPUnsavedChangesDialog.show(

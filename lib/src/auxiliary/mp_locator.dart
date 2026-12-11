@@ -9,6 +9,7 @@ import 'package:mapiah/src/controllers/mp_recent_projects_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
 import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
+import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_search_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
@@ -80,7 +81,8 @@ class MPLocator {
 
   late AppLocalizations appLocalizations;
 
-  final GlobalKey<NavigatorState> mpNavigatorKey = GlobalKey<NavigatorState>();
+  /// What shows the workspace windows. Tests set a fake.
+  MPWindowHost mpWindowHost = const MPSingleWindowHost();
 
   void resetAppLocalizations(BuildContext context) {
     appLocalizations = AppLocalizations.of(context);

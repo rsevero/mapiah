@@ -8,7 +8,6 @@ import 'package:mapiah/src/auxiliary/mp_autosave_recovery_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
-import 'package:mapiah/src/auxiliary/mp_window_title.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -230,7 +229,10 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
 
-    unawaited(mpSetWindowTitleIfAvailable(appLocalizations.appTitle));
+    mpLocator.mpWindowHost.setTitle(
+      mpLocator.mpGeneralController.mainWindow,
+      appLocalizations.appTitle,
+    );
 
     return MPWorkspaceWindowWidget(
       window: mpLocator.mpGeneralController.mainWindow,

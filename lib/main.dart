@@ -234,7 +234,7 @@ class MapiahApp extends StatelessWidget {
         mpLocator.mpSettingsController.getTrigger(MPSettingID.Main_LocaleID);
 
         return MaterialApp(
-          navigatorKey: mpLocator.mpNavigatorKey,
+          navigatorKey: mpLocator.mpGeneralController.mainWindow.navigatorKey,
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             useMaterial3: true,

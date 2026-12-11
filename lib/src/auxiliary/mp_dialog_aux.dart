@@ -71,7 +71,8 @@ class MPDialogAux {
   ) async {
     mpLocator.mpLog.e(logMessage, error: error, stackTrace: stackTrace);
 
-    final BuildContext? context = mpLocator.mpNavigatorKey.currentContext;
+    final BuildContext? context =
+        mpLocator.mpGeneralController.activeWindow.navigatorKey.currentContext;
 
     if ((context == null) || !context.mounted) {
       return;
@@ -304,7 +305,12 @@ class MPDialogAux {
 
     void showNow() {
       final BuildContext? ctx =
-          mpLocator.mpNavigatorKey.currentContext ?? context;
+          mpLocator
+              .mpGeneralController
+              .activeWindow
+              .navigatorKey
+              .currentContext ??
+          context;
       if (ctx == null) {
         _isUnhandledErrorDialogOpen = false;
         return;
@@ -477,7 +483,12 @@ class MPDialogAux {
       }
 
       if (_isUpdateDialogOpen ||
-          (mpLocator.mpNavigatorKey.currentContext == null) ||
+          (mpLocator
+                  .mpGeneralController
+                  .activeWindow
+                  .navigatorKey
+                  .currentContext ==
+              null) ||
           !await claimNewVersionReport(
             prefs: prefs,
             now: DateTime.now().toUtc(),
@@ -549,7 +560,8 @@ class MPDialogAux {
 
     _isUpdateDialogOpen = true;
 
-    final BuildContext? ctx = mpLocator.mpNavigatorKey.currentContext;
+    final BuildContext? ctx =
+        mpLocator.mpGeneralController.activeWindow.navigatorKey.currentContext;
 
     if (ctx == null) {
       _isUpdateDialogOpen = false;
@@ -761,7 +773,12 @@ class MPDialogAux {
     int? httpStatusCode,
   }) async {
     if (_isUpdateDialogOpen ||
-        (mpLocator.mpNavigatorKey.currentContext == null)) {
+        (mpLocator
+                .mpGeneralController
+                .activeWindow
+                .navigatorKey
+                .currentContext ==
+            null)) {
       return;
     }
 
@@ -772,7 +789,8 @@ class MPDialogAux {
       now: DateTime.now().toUtc(),
       ignorePause: mpDebugNewVersionInterfaceCurrentVersion.isNotEmpty,
     );
-    final BuildContext? ctx = mpLocator.mpNavigatorKey.currentContext;
+    final BuildContext? ctx =
+        mpLocator.mpGeneralController.activeWindow.navigatorKey.currentContext;
 
     if (!mayReport || (ctx == null)) {
       _isUpdateDialogOpen = false;
@@ -820,8 +838,7 @@ class MPDialogAux {
     final Completer<void> completer = Completer<void>();
 
     void showNow() {
-      final BuildContext ctx =
-          mpLocator.mpNavigatorKey.currentContext ?? context;
+      final BuildContext ctx = _windowNavigatorContext(context) ?? context;
 
       showDialog<void>(
         context: ctx,
@@ -888,8 +905,7 @@ class MPDialogAux {
     final Completer<void> completer = Completer<void>();
 
     void showNow() {
-      final BuildContext ctx =
-          mpLocator.mpNavigatorKey.currentContext ?? context;
+      final BuildContext ctx = _windowNavigatorContext(context) ?? context;
 
       showDialog<void>(
         context: ctx,
@@ -940,7 +956,7 @@ class MPDialogAux {
     String? heightError;
 
     await showDialog<void>(
-      context: mpLocator.mpNavigatorKey.currentContext ?? context,
+      context: _windowNavigatorContext(context) ?? context,
       useRootNavigator: true,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
@@ -1144,7 +1160,8 @@ class MPDialogAux {
   static void Function(String message) showMessage = showSnackBar;
 
   static void showSnackBar(String message) {
-    final BuildContext? context = mpLocator.mpNavigatorKey.currentContext;
+    final BuildContext? context =
+        mpLocator.mpGeneralController.activeWindow.navigatorKey.currentContext;
 
     if (context == null) {
       return;
@@ -1388,6 +1405,14 @@ class MPDialogAux {
 
     await mpLocator.mpUnsavedChangesGuard.reloadProject();
   }
+
+  /// The navigator context of the window that shows [context], for the
+  /// dialogs about a file: the active window's outside every window.
+  static BuildContext? _windowNavigatorContext(BuildContext context) =>
+      (MPWorkspaceWindowScope.maybeOf(context, listen: false) ??
+              mpLocator.mpGeneralController.activeWindow)
+          .navigatorKey
+          .currentContext;
 
   /// Shows the _About Mapiah_ dialog: the version, the release, the
   /// changelog and license links and, when there is one, the newer version.

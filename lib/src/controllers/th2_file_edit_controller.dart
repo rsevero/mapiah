@@ -3702,7 +3702,9 @@ abstract class TH2FileEditControllerBase
   void _showUserMessage(String message) {
     onUserMessageForTesting?.call(message);
 
-    final BuildContext? context = mpLocator.mpNavigatorKey.currentContext;
+    final BuildContext? context = mpLocator.mpGeneralController
+        .navigatorKeyForFile(filename)
+        .currentContext;
 
     if (context == null) {
       return;
