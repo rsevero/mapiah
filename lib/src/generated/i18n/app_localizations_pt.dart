@@ -2202,6 +2202,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get th2FileEditLoupeGripTooltip =>
+      'Arraste para mover a lupa. Clique duas vezes para devolvê-la ao canto.';
+
+  @override
   String get th2FileEditPageAddArea => 'Criar área (A)';
 
   @override

@@ -1311,6 +1311,14 @@ const double mpLoupeBottomMargin =
 /// for the loupe to show.
 const double mpLoupeMinScreenSizeFactor = 2.0;
 
+/// The size of the tab on the loupe's top edge that drags it.
+const double mpLoupeGripWidth = 48.0;
+const double mpLoupeGripHeight = 14.0;
+const double mpLoupeGripIconSize = 14.0;
+
+/// The separator of the two fractions stored in `Internal_LoupePosition`.
+const String mpLoupePositionSeparator = ',';
+
 const double mpLoupeCornerRadius = 8.0;
 const double mpLoupeBorderWidth = 2.0;
 const double mpLoupeShadowBlurRadius = 6.0;

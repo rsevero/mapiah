@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
+import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -114,6 +115,14 @@ abstract class MPSettingsControllerBase with Store {
   double get loupeMagnification {
     return getDoubleWithDefault(MPSettingID.TH2Edit_LoupeMagnification)
         .clamp(mpLoupeMinMagnification, mpLoupeMaxMagnification);
+  }
+
+  /// Where the user put the zoom loupe, as fractions of the free room of the
+  /// drawing area (see [MPLoupeAux.rect]), or null for its default place.
+  Offset? get loupePositionFraction {
+    return MPLoupeAux.parsePosition(
+      getStringWithDefault(MPSettingID.Internal_LoupePosition),
+    );
   }
 
   /// How many projects the recent projects list keeps, clamped to

@@ -762,15 +762,32 @@ abstract class TH2FileEditControllerBase
   Offset _mousePosition = Offset.zero;
 
   /// Where the zoom loupe centers its view, in screen coordinates: the
-  /// pointer's position over the drawing area, also while a button is
-  /// pressed, or null when the pointer is outside the drawing area. Unlike
+  /// pointer's last position over the drawing area, also while a button is
+  /// pressed, or null before the pointer first comes over it. Unlike
   /// [_mousePosition], it follows drags.
   @readonly
   Offset? _loupeFocus;
 
+  /// Whether the pointer is over the drawing area, where [_loupeFocus] is.
+  @readonly
+  bool _isLoupeFocusOnDrawing = false;
+
+  /// Whether the pointer is over the zoom loupe's grip.
+  @readonly
+  bool _isLoupeGripHovered = false;
+
+  /// The zoom loupe's place while its grip is dragged, or null when it
+  /// isn't: the setting is saved only when the drag ends.
+  @readonly
+  Rect? _loupeDragRect;
+
+  /// Whether the pointer is on the zoom loupe's grip or dragging it, which
+  /// keeps the loupe shown while the pointer is off the drawing area.
+  bool get isLoupeGripActive => _isLoupeGripHovered || (_loupeDragRect != null);
+
   /// Whether the zoom loupe shows: its setting is on, the drawing is in
-  /// canvas mode, the pointer is over the drawing area and the drawing area
-  /// is big enough.
+  /// canvas mode, the pointer is over the drawing area or the loupe's grip,
+  /// and the drawing area is big enough.
   @computed
   bool get showLoupe {
     final MPSettingsController settingsController =
@@ -782,12 +799,33 @@ abstract class TH2FileEditControllerBase
         (_editMode == TH2EditMode.canvas) &&
         !_isBroken &&
         (_loupeFocus != null) &&
+        (_isLoupeFocusOnDrawing || isLoupeGripActive) &&
         MPLoupeAux.isScreenBigEnough(_screenSize);
   }
 
-  /// The zoom loupe's place, in screen coordinates.
+  /// The zoom loupe's place, in screen coordinates: where it's being dragged
+  /// to, or where the user left it, or its default place.
   @computed
-  Rect get loupeRect => MPLoupeAux.rect(_screenSize);
+  Rect get loupeRect {
+    final Rect? dragRect = _loupeDragRect;
+
+    if (dragRect != null) {
+      return dragRect;
+    }
+
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.getTrigger(MPSettingID.Internal_LoupePosition);
+
+    return MPLoupeAux.clampRect(
+      MPLoupeAux.rect(
+        _screenSize,
+        fraction: settingsController.loupePositionFraction,
+      ),
+      _screenSize,
+    );
+  }
 
   @readonly
   double _canvasCenterX = 0.0;
@@ -3930,15 +3968,63 @@ abstract class TH2FileEditControllerBase
 
   /// Sets where the zoom loupe centers its view. A [position] outside the
   /// drawing area, such as [mpMousePositionOutsideCanvas] or a drag that
-  /// left it, hides the loupe.
+  /// left it, keeps the last focus but hides the loupe, unless the pointer
+  /// is on the loupe's grip.
   @action
   void performSetLoupeFocus(Offset position) {
     if (!_screenBoundingBox.contains(position)) {
-      _loupeFocus = null;
+      _isLoupeFocusOnDrawing = false;
       return;
     }
 
     _loupeFocus = position;
+    _isLoupeFocusOnDrawing = true;
+  }
+
+  @action
+  void performSetLoupeGripHovered(bool isHovered) {
+    _isLoupeGripHovered = isHovered;
+  }
+
+  @action
+  void performStartLoupeDrag() {
+    _loupeDragRect = loupeRect;
+  }
+
+  @action
+  void performUpdateLoupeDrag(Offset delta) {
+    final Rect? dragRect = _loupeDragRect;
+
+    if (dragRect == null) {
+      return;
+    }
+
+    _loupeDragRect = MPLoupeAux.clampRect(dragRect.shift(delta), _screenSize);
+  }
+
+  /// Ends a drag of the zoom loupe's grip, saving where the loupe was left.
+  @action
+  void performEndLoupeDrag() {
+    final Rect? dragRect = _loupeDragRect;
+
+    if (dragRect == null) {
+      return;
+    }
+
+    mpLocator.mpSettingsController.setString(
+      MPSettingID.Internal_LoupePosition,
+      MPLoupeAux.formatPosition(MPLoupeAux.fractionFor(dragRect, _screenSize)),
+    );
+    _loupeDragRect = null;
+  }
+
+  /// Puts the zoom loupe back in its default place.
+  @action
+  void performResetLoupePosition() {
+    mpLocator.mpSettingsController.setString(
+      MPSettingID.Internal_LoupePosition,
+      '',
+    );
   }
 
   @action

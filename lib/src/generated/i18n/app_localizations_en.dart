@@ -2173,6 +2173,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get th2FileEditLoupeGripTooltip =>
+      'Drag to move the loupe. Double-click to put it back in the corner.';
+
+  @override
   String get th2FileEditPageAddArea => 'Add area (A)';
 
   @override

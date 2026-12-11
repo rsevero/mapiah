@@ -1769,6 +1769,70 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
+  late final _$_isLoupeFocusOnDrawingAtom = Atom(
+    name: 'TH2FileEditControllerBase._isLoupeFocusOnDrawing',
+    context: context,
+  );
+
+  bool get isLoupeFocusOnDrawing {
+    _$_isLoupeFocusOnDrawingAtom.reportRead();
+    return super._isLoupeFocusOnDrawing;
+  }
+
+  @override
+  bool get _isLoupeFocusOnDrawing => isLoupeFocusOnDrawing;
+
+  @override
+  set _isLoupeFocusOnDrawing(bool value) {
+    _$_isLoupeFocusOnDrawingAtom.reportWrite(
+      value,
+      super._isLoupeFocusOnDrawing,
+      () {
+        super._isLoupeFocusOnDrawing = value;
+      },
+    );
+  }
+
+  late final _$_isLoupeGripHoveredAtom = Atom(
+    name: 'TH2FileEditControllerBase._isLoupeGripHovered',
+    context: context,
+  );
+
+  bool get isLoupeGripHovered {
+    _$_isLoupeGripHoveredAtom.reportRead();
+    return super._isLoupeGripHovered;
+  }
+
+  @override
+  bool get _isLoupeGripHovered => isLoupeGripHovered;
+
+  @override
+  set _isLoupeGripHovered(bool value) {
+    _$_isLoupeGripHoveredAtom.reportWrite(value, super._isLoupeGripHovered, () {
+      super._isLoupeGripHovered = value;
+    });
+  }
+
+  late final _$_loupeDragRectAtom = Atom(
+    name: 'TH2FileEditControllerBase._loupeDragRect',
+    context: context,
+  );
+
+  Rect? get loupeDragRect {
+    _$_loupeDragRectAtom.reportRead();
+    return super._loupeDragRect;
+  }
+
+  @override
+  Rect? get _loupeDragRect => loupeDragRect;
+
+  @override
+  set _loupeDragRect(Rect? value) {
+    _$_loupeDragRectAtom.reportWrite(value, super._loupeDragRect, () {
+      super._loupeDragRect = value;
+    });
+  }
+
   late final _$_canvasCenterXAtom = Atom(
     name: 'TH2FileEditControllerBase._canvasCenterX',
     context: context,
@@ -2504,6 +2568,65 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         .startAction(name: 'TH2FileEditControllerBase.performSetLoupeFocus');
     try {
       return super.performSetLoupeFocus(position);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void performSetLoupeGripHovered(bool isHovered) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(
+          name: 'TH2FileEditControllerBase.performSetLoupeGripHovered',
+        );
+    try {
+      return super.performSetLoupeGripHovered(isHovered);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void performStartLoupeDrag() {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.performStartLoupeDrag');
+    try {
+      return super.performStartLoupeDrag();
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void performUpdateLoupeDrag(Offset delta) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.performUpdateLoupeDrag');
+    try {
+      return super.performUpdateLoupeDrag(delta);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void performEndLoupeDrag() {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.performEndLoupeDrag');
+    try {
+      return super.performEndLoupeDrag();
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void performResetLoupePosition() {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(
+          name: 'TH2FileEditControllerBase.performResetLoupePosition',
+        );
+    try {
+      return super.performResetLoupePosition();
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

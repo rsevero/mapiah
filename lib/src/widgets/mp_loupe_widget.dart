@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/gestures.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
@@ -43,93 +44,159 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Observer(
-      builder: (BuildContext context) {
-        final Offset? focus = th2FileEditController.loupeFocus;
+    // Fills the editor's stack: the parts not covered by the grip let the
+    // pointer through to the canvas below.
+    return Positioned.fill(
+      child: Observer(
+        builder: (BuildContext context) {
+          final Offset? focus = th2FileEditController.loupeFocus;
 
-        if (!th2FileEditController.showLoupe || (focus == null)) {
-          return const SizedBox.shrink();
-        }
+          if (!th2FileEditController.showLoupe || (focus == null)) {
+            return const SizedBox.shrink();
+          }
 
-        final MPSettingsController settingsController =
-            mpLocator.mpSettingsController;
+          final Rect loupeRect = th2FileEditController.loupeRect;
 
-        settingsController.getTrigger(MPSettingID.TH2Edit_LoupeMagnification);
-        settingsController.getTrigger(MPSettingID.TH2Edit_VisualizationMethod);
-
-        final double magnification = settingsController.loupeMagnification;
-        final Size screenSize = th2FileEditController.screenSize;
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme colorScheme = theme.colorScheme;
-        final Color backgroundColor = MPPainterAux.canvasInteriorColor(
-          theme.brightness,
-          settingsController.tH2EditVisualizationMethod,
-        );
-        const BorderRadius borderRadius = BorderRadius.all(
-          Radius.circular(mpLoupeCornerRadius),
-        );
-
-        return Positioned.fromRect(
-          rect: th2FileEditController.loupeRect,
-          child: IgnorePointer(
-            key: ValueKey('MPLoupe|$thFileMPID'),
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: borderRadius,
-                border: Border.all(
-                  color: colorScheme.outline,
-                  width: mpLoupeBorderWidth,
-                ),
+          return Stack(
+            children: <Widget>[
+              Positioned.fromRect(
+                rect: loupeRect,
+                child: _buildMagnifiedView(context, focus),
               ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  borderRadius: borderRadius,
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(
-                        alpha: mpLoupeShadowAlpha,
-                      ),
-                      blurRadius: mpLoupeShadowBlurRadius,
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: borderRadius,
-                  child: Stack(
-                    children: <Widget>[
-                      OverflowBox(
-                        alignment: Alignment.topLeft,
-                        minWidth: 0,
-                        minHeight: 0,
-                        maxWidth: screenSize.width,
-                        maxHeight: screenSize.height,
-                        child: Transform(
-                          key: ValueKey('MPLoupeTransform|$thFileMPID'),
-                          transform: MPLoupeAux.contentTransform(
-                            focus: focus,
-                            magnification: magnification,
-                          ),
-                          child: _layers,
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: MPLoupeCrosshairPainter(
-                            lineColor: colorScheme.onSurface,
-                            haloColor: colorScheme.surface,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              Positioned.fromRect(
+                rect: MPLoupeAux.gripRect(loupeRect),
+                child: _buildGrip(context),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// The tab on the loupe's top edge that drags it, and puts it back in its
+  /// default place on a double click.
+  Widget _buildGrip(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final bool isDragging = th2FileEditController.loupeDragRect != null;
+
+    return MouseRegion(
+      key: ValueKey('MPLoupeGrip|$thFileMPID'),
+      cursor: isDragging
+          ? SystemMouseCursors.grabbing
+          : SystemMouseCursors.grab,
+      onEnter: (_) => th2FileEditController.performSetLoupeGripHovered(true),
+      onExit: (_) => th2FileEditController.performSetLoupeGripHovered(false),
+      child: Tooltip(
+        message: mpLocator.appLocalizations.th2FileEditLoupeGripTooltip,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // The loupe follows the pointer from where it went down, not from
+          // where the drag was recognized.
+          dragStartBehavior: DragStartBehavior.down,
+          onPanStart: (_) => th2FileEditController.performStartLoupeDrag(),
+          onPanUpdate: (DragUpdateDetails details) =>
+              th2FileEditController.performUpdateLoupeDrag(details.delta),
+          onPanEnd: (_) => th2FileEditController.performEndLoupeDrag(),
+          onPanCancel: th2FileEditController.performEndLoupeDrag,
+          onDoubleTap: th2FileEditController.performResetLoupePosition,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorScheme.surfaceContainerHighest,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(mpLoupeCornerRadius),
+              ),
+              border: Border.all(
+                color: colorScheme.outline,
+                width: mpLoupeBorderWidth,
               ),
             ),
+            child: Icon(
+              Icons.drag_handle,
+              size: mpLoupeGripIconSize,
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  /// The magnified drawing, centered on [focus], with the crosshair. It
+  /// ignores the pointer, which goes to the canvas below.
+  Widget _buildMagnifiedView(BuildContext context, Offset focus) {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.getTrigger(MPSettingID.TH2Edit_LoupeMagnification);
+    settingsController.getTrigger(MPSettingID.TH2Edit_VisualizationMethod);
+
+    final double magnification = settingsController.loupeMagnification;
+    final Size screenSize = th2FileEditController.screenSize;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final Color backgroundColor = MPPainterAux.canvasInteriorColor(
+      theme.brightness,
+      settingsController.tH2EditVisualizationMethod,
+    );
+    const BorderRadius borderRadius = BorderRadius.all(
+      Radius.circular(mpLoupeCornerRadius),
+    );
+
+    return IgnorePointer(
+      key: ValueKey('MPLoupe|$thFileMPID'),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          border: Border.all(
+            color: colorScheme.outline,
+            width: mpLoupeBorderWidth,
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: borderRadius,
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: colorScheme.shadow.withValues(alpha: mpLoupeShadowAlpha),
+                blurRadius: mpLoupeShadowBlurRadius,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: Stack(
+              children: <Widget>[
+                OverflowBox(
+                  alignment: Alignment.topLeft,
+                  minWidth: 0,
+                  minHeight: 0,
+                  maxWidth: screenSize.width,
+                  maxHeight: screenSize.height,
+                  child: Transform(
+                    key: ValueKey('MPLoupeTransform|$thFileMPID'),
+                    transform: MPLoupeAux.contentTransform(
+                      focus: focus,
+                      magnification: magnification,
+                    ),
+                    child: _layers,
+                  ),
+                ),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: MPLoupeCrosshairPainter(
+                      lineColor: colorScheme.onSurface,
+                      haloColor: colorScheme.surface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

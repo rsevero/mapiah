@@ -696,6 +696,7 @@
   "th2ElementTreeShow": "Mostrar",
   "th2ElementTreeWarningBadgeTooltip": "{count, plural, one {1 linha que o Therion lê de outro modo} other {{count} linhas que o Therion lê de outro modo}}",
   "th2ElementTreeWarningLine": "{sourceLine}: {detail}",
+  "th2FileEditLoupeGripTooltip": "Arraste para mover a lupa. Clique duas vezes para devolvê-la ao canto.",
   "th2FileEditPageAddArea": "Criar área (A)",
   "th2FileEditPageAddAreaStatusBarMessage": "Selecione uma linha para ser incluída como borda da nova área do tipo {type}",
   "th2FileEditPageAddElementOptions": "Criar elemento",

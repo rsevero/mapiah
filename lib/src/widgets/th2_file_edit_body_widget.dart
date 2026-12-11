@@ -12,6 +12,7 @@ import 'package:mapiah/src/widgets/th2_file_edit_bottom_status_bar_widget.dart';
 import 'package:mapiah/src/widgets/th2_file_edit_last_used_pla_buttons_widget.dart';
 import 'package:mapiah/src/widgets/th2_file_edit_state_action_buttons_widget.dart';
 import 'package:mapiah/src/widgets/th2_file_edit_state_context_fabs_widget.dart';
+import 'package:mapiah/src/widgets/mp_loupe_widget.dart';
 import 'package:mapiah/src/widgets/th2_file_widget.dart';
 import 'package:mapiah/src/widgets/th2_broken_file_body_widget.dart';
 import 'package:mapiah/src/widgets/th2_text_edit_body_widget.dart';
@@ -152,6 +153,12 @@ class _TH2FileEditBodyWidgetState extends State<TH2FileEditBodyWidget> {
             th2FileEditController: th2FileEditController,
           ),
         ),
+        // Above the canvas, so the loupe's grip takes the pointer instead of
+        // the canvas, and below the buttons, which stay on top of it.
+        MPLoupeWidget(
+          key: ValueKey('MPLoupeWidget|${th2FileEditController.th2FileMPID}'),
+          th2FileEditController: th2FileEditController,
+        ),
         TH2FileEditStateActionButtonsWidget(
           heroPrefix: heroPrefix,
           th2FileEditController: th2FileEditController,
@@ -220,5 +227,4 @@ class _TH2FileEditBodyWidgetState extends State<TH2FileEditBodyWidget> {
       });
     });
   }
-
 }

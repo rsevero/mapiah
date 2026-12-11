@@ -3,7 +3,12 @@
 # Draggable Zoom Loupe
 
 **Date:** 2026-12-11
-**Status:** Planned.
+**Status:** Implemented on 2026-12-11. Differences from the steps below:
+- **Hiding on canvas exit (§7):** the canvas's exit comes before the grip's enter in the same pointer event, so `performSetLoupeFocus` no longer clears `_loupeFocus` when the pointer leaves the drawing area: it keeps the last focus and clears a new `_isLoupeFocusOnDrawing` flag. `showLoupe` requires the focus and either that flag or `isLoupeGripActive` (grip hovered, or `_loupeDragRect` set while dragging), so the loupe stays shown on the grip, with its view frozen at the last focus.
+- **Drag start:** the grip's `GestureDetector` uses `DragStartBehavior.down`, so the loupe follows the pointer from where it went down; with the default, it trailed the pointer by the drag slop.
+- **Default place:** `MPLoupeAux.rect` without a fraction is also clamped, so a small drawing area keeps the grip inside.
+- **_Reset all settings_:** not tested; the settings page skips every `Internal_` setting (`_resetAllSettings`), so `Internal_LoupePosition` is kept.
+- **Tests:** in `t4065`. Tests that press on the grip wait `kDoubleTapTimeout` at their end, for the countdown the double-click recognizer starts.
 **Related:** `docs/plans/2026-12-11-zoom-loupe.md` (the loupe itself, on branch `feat_zoom_loupe`).
 
 ## 1. Goal

@@ -3678,6 +3678,12 @@ abstract class AppLocalizations {
   /// **'{sourceLine}: {detail}'**
   String th2ElementTreeWarningLine(String sourceLine, String detail);
 
+  /// Tooltip of the tab on the zoom loupe's top edge, which drags the loupe; a double click puts it back in its default corner. Used on: lib/src/widgets/mp_loupe_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move the loupe. Double-click to put it back in the corner.'**
+  String get th2FileEditLoupeGripTooltip;
+
   /// The label for the add area button. Used on: lib/src/pages/th2_file_edit_page.dart
   ///
   /// In en, this message translates to:

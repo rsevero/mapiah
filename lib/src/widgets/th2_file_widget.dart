@@ -10,7 +10,6 @@ import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.d
 import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/widgets/mp_listener_widget.dart';
-import 'package:mapiah/src/widgets/mp_loupe_widget.dart';
 import 'package:mapiah/src/widgets/mp_station_hover_tooltip_widget.dart';
 import 'package:mapiah/src/widgets/th2_file_canvas_layers_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,10 +85,6 @@ class TH2FileWidget extends StatelessWidget {
                   children: [
                     TH2FileCanvasLayersWidget(
                       key: ValueKey("TH2FileCanvasLayersWidget|$thFileMPID"),
-                      th2FileEditController: th2FileEditController,
-                    ),
-                    MPLoupeWidget(
-                      key: ValueKey("MPLoupeWidget|$thFileMPID"),
                       th2FileEditController: th2FileEditController,
                     ),
                     MPStationHoverTooltipWidget(

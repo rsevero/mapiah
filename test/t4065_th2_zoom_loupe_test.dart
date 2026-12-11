@@ -10,6 +10,7 @@ import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:mapiah/src/widgets/mp_non_selected_elements_widget.dart';
 import 'package:mapiah/src/widgets/mp_station_hover_tooltip_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,7 @@ void main() {
   void resetLoupeSettings() {
     settings().resetBool(MPSettingID.TH2Edit_ShowLoupe);
     settings().resetDouble(MPSettingID.TH2Edit_LoupeMagnification);
+    settings().resetString(MPSettingID.Internal_LoupePosition);
   }
 
   group('loupe settings', () {
@@ -94,6 +96,89 @@ void main() {
           screen.height - mpGraphicalScalePadding - mpLoupeScaleBarClearance;
 
       expect(MPLoupeAux.rect(screen).bottom, lessThanOrEqualTo(scaleBarTop));
+    });
+
+    test('positions are stored as "x,y" fractions, clamped to 0..1', () {
+      expect(
+        MPLoupeAux.parsePosition(
+          MPLoupeAux.formatPosition(const Offset(0.25, 0.75)),
+        ),
+        const Offset(0.25, 0.75),
+      );
+      expect(MPLoupeAux.parsePosition(''), isNull);
+      expect(MPLoupeAux.parsePosition('abc'), isNull);
+      expect(MPLoupeAux.parsePosition('0.5'), isNull);
+      expect(MPLoupeAux.parsePosition('1.5,-2'), const Offset(1, 0));
+    });
+
+    test('a stored position places the loupe in the free room', () {
+      expect(
+        MPLoupeAux.rect(screen, fraction: Offset.zero),
+        const Rect.fromLTWH(0, mpLoupeGripHeight, mpLoupeSize, mpLoupeSize),
+      );
+
+      final Rect farCorner = MPLoupeAux.rect(
+        screen,
+        fraction: const Offset(1, 1),
+      );
+
+      expect(farCorner.right, screen.width);
+      expect(farCorner.bottom, screen.height);
+
+      final Rect middle = MPLoupeAux.rect(
+        screen,
+        fraction: const Offset(0.5, 0.5),
+      );
+
+      expect(middle.left, (screen.width - mpLoupeSize) / 2);
+      expect(
+        middle.top,
+        mpLoupeGripHeight +
+            (screen.height - mpLoupeSize - mpLoupeGripHeight) / 2,
+      );
+      expect(MPLoupeAux.rect(screen, fraction: null), MPLoupeAux.rect(screen));
+    });
+
+    test('fractionFor is the inverse of rect', () {
+      for (final Offset fraction in <Offset>[
+        Offset.zero,
+        const Offset(0.3, 0.8),
+        const Offset(1, 1),
+      ]) {
+        final Offset back = MPLoupeAux.fractionFor(
+          MPLoupeAux.rect(screen, fraction: fraction),
+          screen,
+        );
+
+        expect(back.dx, closeTo(fraction.dx, _tolerance));
+        expect(back.dy, closeTo(fraction.dy, _tolerance));
+      }
+    });
+
+    test('clampRect keeps the loupe and its grip inside', () {
+      const Rect outside = Rect.fromLTWH(-50, -50, mpLoupeSize, mpLoupeSize);
+      final Rect clamped = MPLoupeAux.clampRect(outside, screen);
+
+      expect(clamped.left, 0);
+      expect(clamped.top, mpLoupeGripHeight);
+
+      final Rect clampedFar = MPLoupeAux.clampRect(
+        outside.shift(const Offset(2000, 2000)),
+        screen,
+      );
+
+      expect(clampedFar.right, screen.width);
+      expect(clampedFar.bottom, screen.height);
+    });
+
+    test('the grip is centered on the loupe, above its top edge', () {
+      const Rect loupe = Rect.fromLTWH(100, 100, mpLoupeSize, mpLoupeSize);
+      final Rect grip = MPLoupeAux.gripRect(loupe);
+
+      expect(grip.width, mpLoupeGripWidth);
+      expect(grip.height, mpLoupeGripHeight);
+      expect(grip.center.dx, loupe.center.dx);
+      expect(grip.bottom, loupe.top);
     });
 
     test('a small drawing area has no loupe', () {
@@ -451,6 +536,196 @@ void main() {
         isTrue,
       );
       expect(loupeFinder(controller), findsOneWidget);
+    });
+
+    Finder gripFinder(TH2FileEditController controller) {
+      return find.byKey(ValueKey('MPLoupeGrip|${controller.th2FileMPID}'));
+    }
+
+    /// Lets the double-click countdown a pointer down on the grip starts
+    /// run out.
+    Future<void> settleGripTimers(WidgetTester tester) async {
+      await tester.pump(kDoubleTapTimeout);
+    }
+
+    String storedPosition() =>
+        settings().getStringWithDefault(MPSettingID.Internal_LoupePosition);
+
+    testWidgets('the grip shows with the loupe, with the grab cursor', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+
+      expect(gripFinder(controller), findsNothing);
+
+      await hoverAt(tester, controller, const Offset(500, 200));
+
+      expect(gripFinder(controller), findsOneWidget);
+      expect(
+        tester.widget<MouseRegion>(gripFinder(controller)).cursor,
+        SystemMouseCursors.grab,
+      );
+      expect(
+        tester.getRect(gripFinder(controller)),
+        MPLoupeAux.gripRect(MPLoupeAux.rect(controller.screenSize))
+            .shift(canvasTopLeft(tester, controller)),
+      );
+    });
+
+    testWidgets('the loupe stays shown while the pointer is on the grip', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final TestGesture gesture = await hoverAt(
+        tester,
+        controller,
+        const Offset(500, 200),
+      );
+
+      await gesture.moveTo(tester.getCenter(gripFinder(controller)));
+      await tester.pump();
+
+      expect(loupeFinder(controller), findsOneWidget);
+      expect(gripFinder(controller), findsOneWidget);
+
+      await gesture.moveTo(const Offset(-50, -50));
+      await tester.pump();
+
+      expect(loupeFinder(controller), findsNothing);
+    });
+
+    testWidgets(
+      'dragging the grip moves the loupe, not the drawing, and saves once',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final TestGesture gesture = await hoverAt(
+          tester,
+          controller,
+          const Offset(500, 200),
+        );
+        final Rect startRect = tester.getRect(loupeFinder(controller));
+        final MPTH2FileEditStateType stateType =
+            controller.stateController.state.type;
+        final Offset canvasTranslation = controller.canvasTranslation;
+        const Offset delta = Offset(300, -120);
+
+        await gesture.moveTo(tester.getCenter(gripFinder(controller)));
+        await tester.pump();
+        await gesture.down(tester.getCenter(gripFinder(controller)));
+        await tester.pump();
+        await gesture.moveBy(delta / 2);
+        await tester.pump();
+        await gesture.moveBy(delta / 2);
+        await tester.pump();
+
+        expect(storedPosition(), isEmpty);
+        expect(tester.getRect(loupeFinder(controller)), startRect.shift(delta));
+
+        await gesture.up();
+        await tester.pump();
+
+        expect(storedPosition(), isNotEmpty);
+        expect(
+          tester.getRect(loupeFinder(controller)).topLeft.dx,
+          closeTo(startRect.shift(delta).left, 1e-3),
+        );
+        expect(
+          tester.getRect(loupeFinder(controller)).topLeft.dy,
+          closeTo(startRect.shift(delta).top, 1e-3),
+        );
+        expect(controller.stateController.state.type, stateType);
+        expect(controller.canvasTranslation, canvasTranslation);
+        expect(
+          controller.selectionController.mpSelectedElementsLogical,
+          isEmpty,
+        );
+
+        await settleGripTimers(tester);
+      },
+    );
+
+    testWidgets('dragging past the edges keeps the loupe inside', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final TestGesture gesture = await hoverAt(
+        tester,
+        controller,
+        const Offset(500, 200),
+      );
+
+      await gesture.moveTo(tester.getCenter(gripFinder(controller)));
+      await tester.pump();
+      await gesture.down(tester.getCenter(gripFinder(controller)));
+      await tester.pump();
+      await gesture.moveBy(const Offset(-500, 900));
+      await tester.pump();
+      await gesture.up();
+      await tester.pump();
+
+      // The pointer ended outside the drawing area, which hides the loupe.
+      final Rect rect = controller.loupeRect;
+
+      expect(rect.left, closeTo(0, 1e-3));
+      expect(rect.bottom, closeTo(controller.screenSize.height, 1e-3));
+
+      await settleGripTimers(tester);
+    });
+
+    testWidgets('a stored position is used and kept on resize', (
+      WidgetTester tester,
+    ) async {
+      settings().setString(MPSettingID.Internal_LoupePosition, '0.5,0.25');
+
+      final TH2FileEditController controller = await openFile(tester);
+
+      await hoverAt(tester, controller, const Offset(100, 100));
+
+      expect(
+        tester.getRect(loupeFinder(controller)),
+        MPLoupeAux.rect(
+          controller.screenSize,
+          fraction: const Offset(0.5, 0.25),
+        ).shift(canvasTopLeft(tester, controller)),
+      );
+
+      tester.view.physicalSize = const Size(1600, 900);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        controller.loupeRect,
+        MPLoupeAux.rect(
+          controller.screenSize,
+          fraction: const Offset(0.5, 0.25),
+        ),
+      );
+    });
+
+    testWidgets('double-clicking the grip puts the loupe back', (
+      WidgetTester tester,
+    ) async {
+      settings().setString(MPSettingID.Internal_LoupePosition, '0.5,0.25');
+
+      final TH2FileEditController controller = await openFile(tester);
+      final TestGesture gesture = await hoverAt(
+        tester,
+        controller,
+        const Offset(100, 100),
+      );
+      final Offset gripCenter = tester.getCenter(gripFinder(controller));
+
+      await gesture.moveTo(gripCenter);
+      await tester.pump();
+      await gesture.down(gripCenter);
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 50));
+      await gesture.down(gripCenter);
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(storedPosition(), isEmpty);
+      expect(controller.loupeRect, MPLoupeAux.rect(controller.screenSize));
     });
   });
 }
