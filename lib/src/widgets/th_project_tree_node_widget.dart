@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:collection/collection.dart' show mergeSort;
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
@@ -11,6 +15,7 @@ import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
@@ -95,19 +100,17 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       ),
     );
 
-    if (currentNode is! TH2FileNode) {
-      return row;
-    }
-
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
 
     final Widget content = THProjectTreeRowContextMenuWidget(
       key: ValueKey('THProjectTreeRowContextMenu|${node.id}'),
       rowId: node.id,
-      menuChildrenBuilder: () => _menuChildren(currentNode, appLocalizations),
+      menuChildrenBuilder: () => _rowMenuChildren(context, appLocalizations),
       child: row,
     );
-    if (dragController == null) return content;
+    if ((currentNode is! TH2FileNode) || (dragController == null)) {
+      return content;
+    }
     return TH2ElementTreeDropTarget(
       controller: dragController!,
       rowId: node.id,
@@ -117,6 +120,110 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       expanded: isExpanded,
       child: content,
     );
+  }
+
+  /// The row's right-click menu: a `.th2` file's own entries, then the
+  /// entries that add new files. Empty opens no menu.
+  List<Widget> _rowMenuChildren(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+    final List<Widget> children = (currentNode is TH2FileNode)
+        ? <Widget>[..._menuChildren(currentNode, l10n)]
+        : <Widget>[];
+    final List<Widget> newFileChildren = _newFileMenuChildren(context, l10n);
+
+    if (children.isNotEmpty && newFileChildren.isNotEmpty) {
+      children.add(const Divider());
+    }
+
+    children.addAll(newFileChildren);
+
+    return children;
+  }
+
+  /// _Include new file before/inside/after_, each with a `.th` and a `.th2`
+  /// item, for the anchors the row offers, and _Create file_ on a missing
+  /// `.th` or `.th2` file. See
+  /// `docs/plans/2026-12-11-new-files-in-project.md`, decisions 1 to 3.
+  List<Widget> _newFileMenuChildren(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final THProjectNode currentNode = node;
+
+    if (currentNode.id.startsWith('standalone:')) {
+      return const <Widget>[];
+    }
+
+    final bool isParsing = mpLocator.thProjectController.isParsing;
+    final Set<MPIncludeAnchor> anchors = THProjectNewFileAux.anchorsFor(
+      mpLocator.thProjectController,
+      currentNode,
+    );
+    final List<Widget> children = <Widget>[];
+
+    for (final MPIncludeAnchor anchor in MPIncludeAnchor.values) {
+      if (!anchors.contains(anchor)) {
+        continue;
+      }
+
+      final String keyName = switch (anchor) {
+        MPIncludeAnchor.before => 'IncludeBefore',
+        MPIncludeAnchor.inside => 'IncludeInside',
+        MPIncludeAnchor.after => 'IncludeAfter',
+      };
+      final String label = switch (anchor) {
+        MPIncludeAnchor.before => l10n.projectTreeIncludeNewFileBefore,
+        MPIncludeAnchor.inside => l10n.projectTreeIncludeNewFileInside,
+        MPIncludeAnchor.after => l10n.projectTreeIncludeNewFileAfter,
+      };
+
+      MenuItemButton item(
+        MPNewProjectFileType type,
+        String typeKey,
+        String text,
+      ) => MenuItemButton(
+        key: ValueKey('THProjectTreeRowContextMenu$keyName$typeKey|${node.id}'),
+        onPressed: isParsing
+            ? null
+            : () => unawaited(
+                MPDialogAux.newProjectFile(
+                  context,
+                  node: currentNode,
+                  anchor: anchor,
+                  type: type,
+                ),
+              ),
+        child: Text(text),
+      );
+
+      children.add(
+        SubmenuButton(
+          key: ValueKey('THProjectTreeRowContextMenu$keyName|${node.id}'),
+          menuChildren: <Widget>[
+            item(MPNewProjectFileType.th, 'TH', l10n.projectTreeNewTHFile),
+            item(MPNewProjectFileType.th2, 'TH2', l10n.projectTreeNewTH2File),
+          ],
+          child: Text(label),
+        ),
+      );
+    }
+
+    if ((currentNode is THMissingFileNode) &&
+        (MPNewProjectFileAux.typeOfPath(currentNode.absolutePath) != null)) {
+      children.add(
+        MenuItemButton(
+          key: ValueKey('THProjectTreeRowContextMenuCreateMissing|${node.id}'),
+          onPressed: isParsing
+              ? null
+              : () => unawaited(
+                  MPDialogAux.createMissingProjectFile(context, currentNode),
+                ),
+          child: Text(l10n.projectTreeCreateMissingFile),
+        ),
+      );
+    }
+
+    return children;
   }
 
   List<Widget> _menuChildren(TH2FileNode fileNode, AppLocalizations l10n) {

@@ -26,6 +26,18 @@ Every other file is read as a configuration file, whatever its name or extension
 
 Each file starts with `encoding UTF-8`. A folder with other files in it can't be used, and nothing that already exists is overwritten. Click `<name>.th2` in the project tree to start drawing. Run Therion works on the project once the drawing has content.
 
+**Adding files to the project**: right-click a row of the project tree to create a new `.th` or `.th2` file and add the line that makes Therion read it. The menu has up to three submenus, each with _.th file…_ and _.th2 file…_:
+* _Include new file before_ and _Include new file after_ put the line right before or right after the row's element (a survey, centreline, map or scrap block, or the `source` or `input` line of an included file), at the same level: after a survey, the new file is next to it, not part of it. They are offered on every row that stands for a line of a configuration or `.th` file.
+* _Include new file inside_ puts the line inside the row's element, so the new file belongs to it. It is offered on the configuration file (the line goes right after its `encoding` line, or first without one), on `.th` files (before the `endsurvey` of the file's survey when the file is a single survey, otherwise at the end of the file) and on surveys (before their `endsurvey`).
+
+In a configuration file the line is `source <path>`, in a `.th` file `input <path>`, with the path relative to the folder Therion reads it from. A block without its closing line, as a survey without `endsurvey`, offers neither _after_ nor _inside_.
+
+The _New .th file_ or _New .th2 file_ dialog asks for the file name, without extension, and the _Folder_, which starts at the including file's folder (_Browse..._ picks another). The name follows the rules of **New project**, since it is also an id: a new `.th` file holds the survey `<name>`, and a new `.th2` file one empty scrap, `<name>-s1`, or the next free `<name>-s2`, `<name>-s3`… when the survey it goes into already has that scrap. Each starts with `encoding UTF-8`. The dialog shows the file and the line it adds, with the file and line number it goes to. An existing file is never overwritten.
+
+The new file is written at once and opened. The line is an unsaved change of the including file, made on its current text, unsaved changes included, and shown in its tab if it is open: save that file for Therion to read the new file.
+
+A missing `.th` or `.th2` file, one a `source` or `input` line names but that doesn't exist, has _Create file_ in its row's right-click menu: it creates the file with the same starter content, named after it, and the folders on the way, and changes no other file.
+
 Before opening another project or closing the loaded one (_Close project_), Mapiah asks about each of the project's files with unsaved changes, one at a time, in project tree order. Each file's tab is shown while it is asked about; a file edited from the tree without a tab gets one. _Save_ saves the file and goes on, _Don't save_ drops its changes and goes on, _Save all_ saves it and every remaining file without asking, and _Cancel_ stops: the project and its tabs stay as they were, and when opening another project the file dialog doesn't open. If a save fails, Mapiah stops as for _Cancel_. Files outside the project aren't asked about, since their tabs stay open.
 
 Quitting Mapiah, by closing its window or, on macOS, with Cmd+Q or _Quit_ from the Dock, asks the same way about every file with unsaved changes, in the project and outside it: the project's files first, in project tree order, then the other files in tab order. _Cancel_ keeps Mapiah open.

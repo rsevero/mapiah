@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/elements/th_config/th_config_comment.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
@@ -53,8 +54,8 @@ class THConfigFileParser {
     final String lineEnding = content.contains('\r\n')
         ? '\r\n'
         : (content.contains('\n')
-            ? '\n'
-            : MPDirectoryAux.getDefaultLineEnding());
+              ? '\n'
+              : MPDirectoryAux.getDefaultLineEnding());
 
     final List<String> lines = content.split(RegExp(r'\r?\n'));
 
@@ -93,7 +94,7 @@ class THConfigFileParser {
             isEmptyLine: true,
             lineNumber: startLineNumber,
             originalLine: lines[startLineNumber - 1],
-          ),
+          )..endLineNumber = startLineNumber,
         );
         lineIndex++;
         continue;
@@ -106,7 +107,7 @@ class THConfigFileParser {
             isEmptyLine: false,
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
-          ),
+          )..endLineNumber = lineIndex + 1,
         );
         lineIndex++;
         continue;
@@ -115,9 +116,9 @@ class THConfigFileParser {
       // Check if starting multi-line source block: a bare `source`, possibly
       // followed by a comment.
       if (GrammarUtils.commandRegExp(
-            'source',
-            '(?:${GrammarUtils.whitespaceRegExpClass}+#.*)?\$',
-          ).hasMatch(trimmed)) {
+        'source',
+        '(?:${GrammarUtils.whitespaceRegExpClass}+#.*)?\$',
+      ).hasMatch(trimmed)) {
         final List<String> blockLines = <String>[];
         final int blockStart = startLineNumber - 1;
         lineIndex++;
@@ -145,7 +146,7 @@ class THConfigFileParser {
             inlineCommands: blockLines,
             lineNumber: startLineNumber,
             originalLine: originalBlock,
-          ),
+          )..endLineNumber = _blockEndLineNumber(lineIndex, lines.length),
         );
 
         lineIndex++;
@@ -156,7 +157,7 @@ class THConfigFileParser {
       final RegExpMatch? layoutMatch = GrammarUtils.commandRegExp(
         'layout',
         '${GrammarUtils.whitespaceRegExpClass}+'
-        '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
+            '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
       ).firstMatch(trimmed);
 
       if (layoutMatch != null) {
@@ -187,7 +188,7 @@ class THConfigFileParser {
             rawLines: blockLines,
             lineNumber: startLineNumber,
             originalLine: originalBlock,
-          ),
+          )..endLineNumber = _blockEndLineNumber(lineIndex, lines.length),
         );
 
         lineIndex++;
@@ -214,6 +215,7 @@ class THConfigFileParser {
           configFile.encoding = element.arguments.first;
         }
 
+        element.endLineNumber = lineIndex + 1;
         configFile.elements.add(element);
       } else {
         configFile.parseErrors.add(
@@ -229,7 +231,7 @@ class THConfigFileParser {
             commentText: currentLine,
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
-          ),
+          )..endLineNumber = lineIndex + 1,
         );
       }
 
@@ -238,6 +240,11 @@ class THConfigFileParser {
 
     return configFile;
   }
+
+  /// The closing line of a block whose scan stopped at [lineIndex]: past
+  /// the last line means the closing line wasn't found.
+  static int _blockEndLineNumber(int lineIndex, int lineCount) =>
+      (lineIndex < lineCount) ? (lineIndex + 1) : 0;
 
   THConfigElement _buildElementFromMap({
     required Map<String, dynamic> data,
@@ -302,8 +309,7 @@ class THConfigFileParser {
       case 'setting':
         final String keyword = data['keyword'] as String? ?? '';
         final String rawArgs = data['rawArguments'] as String? ?? '';
-        final List<String> args =
-            GrammarUtils.splitArguments(rawArgs);
+        final List<String> args = GrammarUtils.splitArguments(rawArgs);
 
         return THConfigSetting(
           keyword: keyword,
@@ -315,8 +321,7 @@ class THConfigFileParser {
       default:
         final String keyword = data['keyword'] as String? ?? '';
         final String rawArgs = data['rawArguments'] as String? ?? '';
-        final List<String> args =
-            GrammarUtils.splitArguments(rawArgs);
+        final List<String> args = GrammarUtils.splitArguments(rawArgs);
 
         return THConfigSetting(
           keyword: keyword,
@@ -338,8 +343,7 @@ class THConfigFileParser {
     String rawOptions,
   ) {
     final List<String> words = GrammarUtils.splitArguments(rawOptions);
-    final bool isMapExport =
-        (exportType == 'map') || (exportType == 'atlas');
+    final bool isMapExport = (exportType == 'map') || (exportType == 'atlas');
     String? output;
     String? layout;
     String? projection;

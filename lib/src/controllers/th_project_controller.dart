@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:io';
 import 'dart:collection';
 import 'dart:typed_data';
 
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller_operations.dart';
+import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_aux.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_flush_result.dart';
+import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_revert_result.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_as_result.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
@@ -1514,6 +1519,186 @@ abstract class THProjectControllerBase with Store {
       destinationContent: destinationContent,
       dependentRewrittenContent: dependentRewrittenContent,
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // New files (docs/plans/2026-12-11-new-files-in-project.md)
+  // ---------------------------------------------------------------------------
+
+  /// Writes a new file at [newFilePath] with [newFileContent] and adds the
+  /// line that includes it next to or inside [node], as [anchor] says.
+  ///
+  /// The new file is written at once, never over an existing one. The line
+  /// is an unsaved edit of the including file, made on its current content:
+  /// through its open text tab when there is one, so the tab stays in step.
+  /// The project is then reparsed, keeping every unsaved edit.
+  Future<THProjectAddFileResult> addFileToProject({
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required String newFilePath,
+    required String newFileContent,
+  }) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final String newPath = THProjectPathResolver.canonicalize(
+      p.absolute(newFilePath),
+    );
+    final THProjectIncludePlan? plan = THProjectNewFileAux.plan(
+      controller: this as THProjectController,
+      node: node,
+      anchor: anchor,
+      newFilePath: newPath,
+    );
+
+    if (plan == null) {
+      return const THProjectAddFileResult(THProjectAddFileStatus.failed);
+    }
+
+    try {
+      await MPNewProjectFileAux.writeNewFile(newPath, newFileContent);
+    } on MPNewProjectException catch (error) {
+      return THProjectAddFileResult(
+        THProjectAddFileStatus.failed,
+        message: '$error',
+      );
+    }
+
+    if (!_isCurrent(epoch, rootPath)) {
+      _removeUnchangedNewFile(newPath, newFileContent);
+
+      return const THProjectAddFileResult(
+        THProjectAddFileStatus.projectChanged,
+      );
+    }
+
+    final String includingPath = plan.includingFilePath;
+    final THTextEditorController? editor = mpLocator.mpGeneralController
+        .getTextEditorControllerIfExists(includingPath);
+
+    if ((editor != null) && editor.matchesCurrentProject()) {
+      if (!editor.setContent(plan.newContent)) {
+        _removeUnchangedNewFile(newPath, newFileContent);
+
+        return const THProjectAddFileResult(
+          THProjectAddFileStatus.projectChanged,
+        );
+      }
+
+      await editor.flushPendingReparse();
+    } else {
+      final int revision = registerTextContentChange(
+        canonicalPath: includingPath,
+        content: plan.newContent,
+        expectedProjectEpoch: epoch,
+        expectedRootPath: rootPath,
+      );
+
+      if (revision == -1) {
+        _removeUnchangedNewFile(newPath, newFileContent);
+
+        return const THProjectAddFileResult(
+          THProjectAddFileStatus.projectChanged,
+        );
+      }
+
+      await flushPendingReparse(
+        canonicalPath: includingPath,
+        expectedRevision: revision,
+        expectedProjectEpoch: epoch,
+        expectedRootPath: rootPath,
+      );
+    }
+
+    return THProjectAddFileResult(
+      THProjectAddFileStatus.added,
+      newFilePath: newPath,
+    );
+  }
+
+  /// Writes the `.th` or `.th2` file a missing-file row stands for, with
+  /// its starter content, creating missing folders on the way. No other
+  /// file changes: its include line is already there. The project is then
+  /// reparsed, keeping every unsaved edit.
+  Future<THProjectAddFileResult> createMissingFile(
+    THMissingFileNode node,
+  ) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final String path = THProjectPathResolver.canonicalize(node.absolutePath);
+    final MPNewProjectFileType? type = MPNewProjectFileAux.typeOfPath(path);
+
+    if (type == null) {
+      return const THProjectAddFileResult(THProjectAddFileStatus.failed);
+    }
+
+    try {
+      await MPNewProjectFileAux.writeNewFile(
+        path,
+        MPNewProjectFileAux.starterContent(
+          type,
+          p.basenameWithoutExtension(path),
+        ),
+        createFolders: true,
+      );
+    } on MPNewProjectException catch (error) {
+      return THProjectAddFileResult(
+        THProjectAddFileStatus.failed,
+        message: '$error',
+      );
+    }
+
+    await _reparsePreservingEdits(epoch, rootPath);
+
+    return THProjectAddFileResult(
+      THProjectAddFileStatus.added,
+      newFilePath: path,
+    );
+  }
+
+  /// Reparses the whole project with every unsaved edit as an override, as
+  /// after a change on disk that no text edit stands for.
+  Future<void> _reparsePreservingEdits(int epoch, String rootPath) async {
+    if (!_isCurrent(epoch, rootPath)) {
+      return;
+    }
+
+    _beginActivity(epoch);
+
+    try {
+      final Map<String, THProjectContentOverride> overrides =
+          _buildOverrideMap();
+      final THProjectLoadResult result = await _operations.loadProject(
+        rootPath,
+        expectedShape: _rootShape,
+        contentOverrides: overrides,
+      );
+
+      if (_isCurrent(epoch, rootPath)) {
+        _applyDirtyPreservingReparseResult(result, overridesUsed: overrides);
+      }
+    } catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[THProjectController] reparse after a new file failed for $rootPath',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _endActivity(epoch);
+    }
+  }
+
+  /// Removes the new file at [path] when it still holds only
+  /// [starterContent]: nothing includes it.
+  void _removeUnchangedNewFile(String path, String starterContent) {
+    try {
+      final File file = File(path);
+
+      if (file.existsSync() && (file.readAsStringSync() == starterContent)) {
+        file.deleteSync();
+      }
+    } on FileSystemException {
+      // The file stays; nothing reads it.
+    }
   }
 
   /// Generic per-file save. Returns a sealed text/TH2/rejected result.

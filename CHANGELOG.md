@@ -2,7 +2,9 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.4.1 - not yet released
+## 1.5.0 - not yet released
+* New features:
+  * The project tree's right-click menu creates new `.th` and `.th2` files inside the open project and adds the `source` or `input` line that makes Therion read them. Its _Include new file before_, _Include new file inside_ and _Include new file after_ submenus, each with a `.th` and a `.th2` item, put the line before or after the clicked element (a survey, centreline, map or scrap block, or an included file's line) or inside the configuration file (right after its `encoding` line), a `.th` file or a survey. The _New file_ dialog asks for the name and folder and shows the file and the line it adds. A new `.th` holds a survey named after it, a new `.th2` one scrap, `<name>-s1` or the next free id in its survey. The new file is written at once and opened; the line is an unsaved change of the including file, shown in its tab when it is open. A missing `.th` or `.th2` file gets _Create file_ in its row's menu. The help pages (EN/PT) describe it. Elements of `.th` and configuration files now also record their last line. Added `t4060` to `t4064`.
 * Fixes:
   * Ending a session of auto save backups (a normal quit) now releases the locks it holds on crashed sessions whose backups it found but didn't recover or discard, so they stay for the next start without keeping their files open. On Windows, an open lock file stops its folder from being deleted: 3 tests of `t4047` failed there because they couldn't delete their temporary folder. Added a test to `t4047`.
   * On Windows, a trackpad pinch zooms around the middle of the canvas, or around the selection, again, instead of around a point below and to the right of the canvas's bottom right corner. Windows reports the translation of its own zoom around the fingers as part of the gesture's pan, which Mapiah applied on top of its own zoom. On Windows, an update of the gesture whose finger distance changed no longer pans; a two-finger drag still does. Added tests to `t4035`.

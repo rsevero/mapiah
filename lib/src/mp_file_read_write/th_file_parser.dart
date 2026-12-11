@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_comment.dart';
@@ -27,8 +28,9 @@ class THFileParser {
   /// A line of a `map ... endmap` block: its words as written, without the
   /// surrounding whitespace and the trailing comment.
   static final Parser _mapItemArgumentsParser =
-      (GrammarUtils.thWhitespaceOptional() & GrammarUtils.rawArguments())
-          .pick(1);
+      (GrammarUtils.thWhitespaceOptional() & GrammarUtils.rawArguments()).pick(
+        1,
+      );
 
   late final Parser _statementParser;
 
@@ -88,8 +90,8 @@ class THFileParser {
     final String lineEnding = content.contains('\r\n')
         ? '\r\n'
         : (content.contains('\n')
-            ? '\n'
-            : MPDirectoryAux.getDefaultLineEnding());
+              ? '\n'
+              : MPDirectoryAux.getDefaultLineEnding());
 
     final List<String> lines = content.split(RegExp(r'\r?\n'));
 
@@ -129,6 +131,7 @@ class THFileParser {
           lineNumber: startLineNumber,
           originalLine: lines[startLineNumber - 1],
         );
+        emptyComment.endLineNumber = startLineNumber;
         _addElement(dataFile, surveyStack, emptyComment);
         lineIndex++;
         continue;
@@ -141,6 +144,7 @@ class THFileParser {
           lineNumber: startLineNumber,
           originalLine: originalFullLine,
         );
+        comment.endLineNumber = lineIndex + 1;
         _addElement(dataFile, surveyStack, comment);
         lineIndex++;
         continue;
@@ -166,9 +170,12 @@ class THFileParser {
               .join(lineEnding);
           blockLines.addAll(lines.sublist(lineStart, lineIndex + 1));
 
-          final Result<dynamic> shotResult = _statementParser.parse(GrammarUtils.trimTherion(line));
+          final Result<dynamic> shotResult = _statementParser.parse(
+            GrammarUtils.trimTherion(line),
+          );
           if (shotResult is Success) {
-            final Map<String, dynamic> data = shotResult.value as Map<String, dynamic>;
+            final Map<String, dynamic> data =
+                shotResult.value as Map<String, dynamic>;
             if (data['type'] == 'shot') {
               shots.add(
                 THCentrelineShot(
@@ -197,6 +204,7 @@ class THFileParser {
           lineNumber: startLineNumber,
           originalLine: originalBlock,
         );
+        centreline.endLineNumber = _blockEndLineNumber(lineIndex, lines.length);
         _addElement(dataFile, surveyStack, centreline);
 
         lineIndex++;
@@ -207,7 +215,7 @@ class THFileParser {
       final RegExpMatch? mapMatch = GrammarUtils.commandRegExp(
         'map',
         '${GrammarUtils.whitespaceRegExpClass}+'
-        '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
+            '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
       ).firstMatch(trimmed);
 
       if (mapMatch != null) {
@@ -250,6 +258,7 @@ class THFileParser {
           lineNumber: startLineNumber,
           originalLine: originalBlock,
         );
+        map.endLineNumber = _blockEndLineNumber(lineIndex, lines.length);
         _addElement(dataFile, surveyStack, map);
 
         lineIndex++;
@@ -260,7 +269,7 @@ class THFileParser {
       final RegExpMatch? scrapMatch = GrammarUtils.commandRegExp(
         'scrap',
         '${GrammarUtils.whitespaceRegExpClass}+'
-        '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
+            '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
       ).firstMatch(trimmed);
 
       if (scrapMatch != null) {
@@ -293,6 +302,7 @@ class THFileParser {
           lineNumber: startLineNumber,
           originalLine: originalBlock,
         );
+        scrap.endLineNumber = _blockEndLineNumber(lineIndex, lines.length);
         _addElement(dataFile, surveyStack, scrap);
 
         lineIndex++;
@@ -328,6 +338,7 @@ class THFileParser {
           lineNumber: startLineNumber,
           originalLine: originalBlock,
         );
+        surface.endLineNumber = _blockEndLineNumber(lineIndex, lines.length);
         _addElement(dataFile, surveyStack, surface);
 
         lineIndex++;
@@ -349,11 +360,14 @@ class THFileParser {
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
+          survey.endLineNumber = 0;
           _addElement(dataFile, surveyStack, survey);
           surveyStack.add(survey);
         } else if (type == 'surveyEnd') {
           if (surveyStack.isNotEmpty) {
-            surveyStack.removeLast().endLine = originalFullLine;
+            surveyStack.removeLast()
+              ..endLine = originalFullLine
+              ..endLineNumber = lineIndex + 1;
           }
         } else if (type == 'input') {
           final String path = data['filePath'] as String? ?? '';
@@ -364,6 +378,7 @@ class THFileParser {
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
+          input.endLineNumber = lineIndex + 1;
           _addElement(dataFile, surveyStack, input);
         } else if (type == 'equate') {
           final List<String> stations =
@@ -374,6 +389,7 @@ class THFileParser {
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
+          equate.endLineNumber = lineIndex + 1;
           _addElement(dataFile, surveyStack, equate);
         } else if (type == 'join') {
           final String l1 = data['line1'] as String? ?? '';
@@ -384,6 +400,7 @@ class THFileParser {
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
+          join.endLineNumber = lineIndex + 1;
           _addElement(dataFile, surveyStack, join);
         } else if (type == 'import') {
           final String path = data['filePath'] as String? ?? '';
@@ -398,6 +415,7 @@ class THFileParser {
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
+          imp.endLineNumber = lineIndex + 1;
           _addElement(dataFile, surveyStack, imp);
         } else if (type == 'setting') {
           final String keyword = data['keyword'] as String? ?? '';
@@ -415,6 +433,7 @@ class THFileParser {
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
+          setting.endLineNumber = lineIndex + 1;
           _addElement(dataFile, surveyStack, setting);
         } else if (type == 'general') {
           final String keyword = data['keyword'] as String? ?? '';
@@ -425,6 +444,7 @@ class THFileParser {
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
+          general.endLineNumber = lineIndex + 1;
           _addElement(dataFile, surveyStack, general);
         }
       } else {
@@ -442,6 +462,11 @@ class THFileParser {
 
     return dataFile;
   }
+
+  /// The closing line of a block whose scan stopped at [lineIndex]: past
+  /// the last line means the closing line wasn't found.
+  static int _blockEndLineNumber(int lineIndex, int lineCount) =>
+      (lineIndex < lineCount) ? (lineIndex + 1) : 0;
 
   void _addElement(
     THDataFile dataFile,

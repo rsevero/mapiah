@@ -1721,6 +1721,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeCollapseSidebarTooltip => 'Collapse project tree';
 
   @override
+  String get projectTreeCreateMissingFile => 'Create file';
+
+  @override
+  String projectTreeCreateMissingFileFailed(Object path, Object error) {
+    return 'Couldn\'t create $path: $error';
+  }
+
+  @override
   String get projectTreeEmptyState => 'No project open';
 
   @override
@@ -1730,6 +1738,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeExpandSidebarTooltip => 'Expand project tree';
+
+  @override
+  String get projectTreeIncludeNewFileAfter => 'Include new file after';
+
+  @override
+  String get projectTreeIncludeNewFileBefore => 'Include new file before';
+
+  @override
+  String get projectTreeIncludeNewFileInside => 'Include new file inside';
+
+  @override
+  String get projectTreeNewFileAlreadyIncluded =>
+      'This file is already included here.';
+
+  @override
+  String get projectTreeNewFileChooseFolderDialogTitle =>
+      'Choose where to create the file';
+
+  @override
+  String projectTreeNewFileCreateFailed(Object error) {
+    return 'Couldn\'t create the file: $error';
+  }
+
+  @override
+  String projectTreeNewFileDialogTitle(Object extension) {
+    return 'New $extension file';
+  }
+
+  @override
+  String get projectTreeNewFileExists =>
+      'A file or folder with this name already exists here.';
+
+  @override
+  String get projectTreeNewFileFolderLabel => 'Folder';
+
+  @override
+  String projectTreeNewFileIncludeLine(
+    Object line,
+    Object file,
+    int lineNumber,
+  ) {
+    return 'Adds \"$line\" to $file, on line $lineNumber.';
+  }
+
+  @override
+  String projectTreeNewFileIncludeLineUnsaved(Object file) {
+    return '$file must then be saved for Therion to read the new file.';
+  }
+
+  @override
+  String get projectTreeNewFileNameLabel => 'File name';
+
+  @override
+  String get projectTreeNewFileNoPlace =>
+      'There\'s no place for the include line here.';
+
+  @override
+  String get projectTreeNewFileProjectChanged =>
+      'The project changed meanwhile. Try again.';
+
+  @override
+  String projectTreeNewFileScrapID(Object scrapID) {
+    return 'Its scrap: $scrapID';
+  }
+
+  @override
+  String get projectTreeNewFileToBeCreated => 'File to be created:';
 
   @override
   String get projectTreeNewProjectBrowse => 'Browse...';
@@ -1783,6 +1858,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectTreeNewProjectNameTooLong(Object max) {
     return 'At most $max characters.';
   }
+
+  @override
+  String get projectTreeNewTH2File => '.th2 file…';
+
+  @override
+  String get projectTreeNewTHFile => '.th file…';
 
   @override
   String get projectTreeOpenProjectButton => 'Open project/file';
@@ -3665,6 +3746,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get thProjectTreeMissingFileCreateHint =>
+      'To create it, right-click its row in the project tree and choose \"Create file\".';
 
   @override
   String thProjectTreeMissingFileMessage(

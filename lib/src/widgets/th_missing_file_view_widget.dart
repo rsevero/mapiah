@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -62,6 +63,16 @@ class THMissingFileViewWidget extends StatelessWidget {
               ),
               const SizedBox(height: mpMissingFileViewPadding),
               SelectableText(message, textAlign: TextAlign.center),
+              if ((missingNode.parent != null) &&
+                  (MPNewProjectFileAux.typeOfPath(missingNode.absolutePath) !=
+                      null)) ...<Widget>[
+                const SizedBox(height: mpMissingFileViewPadding),
+                Text(
+                  appLocalizations.thProjectTreeMissingFileCreateHint,
+                  key: const ValueKey('THMissingFileViewCreateHint'),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
           ),
         ),

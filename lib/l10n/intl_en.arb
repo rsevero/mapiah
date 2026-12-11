@@ -2523,6 +2523,20 @@
     "description": "Tooltip for the button that collapses the project tree sidebar. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
   },
+  "projectTreeCreateMissingFile": "Create file",
+  "@projectTreeCreateMissingFile": {
+    "description": "Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeCreateMissingFileFailed": "Couldn't create {path}: {error}",
+  "@projectTreeCreateMissingFileFailed": {
+    "description": "Shown when creating a missing file from its project tree row failed. Used on: THProjectTreeNodeWidget",
+    "type": "text",
+    "placeholders": {
+      "path": {},
+      "error": {}
+    }
+  },
   "projectTreeEmptyState": "No project open",
   "@projectTreeEmptyState": {
     "description": "Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState",
@@ -2541,6 +2555,105 @@
   "projectTreeExpandSidebarTooltip": "Expand project tree",
   "@projectTreeExpandSidebarTooltip": {
     "description": "Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body",
+    "type": "text"
+  },
+  "projectTreeIncludeNewFileAfter": "Include new file after",
+  "@projectTreeIncludeNewFileAfter": {
+    "description": "Project tree row submenu that adds a new .th or .th2 file with a line right after the row's element. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeNewFileBefore": "Include new file before",
+  "@projectTreeIncludeNewFileBefore": {
+    "description": "Project tree row submenu that adds a new .th or .th2 file with a line right before the row's element. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeNewFileInside": "Include new file inside",
+  "@projectTreeIncludeNewFileInside": {
+    "description": "Project tree row submenu that adds a new .th or .th2 file with a line inside the row's file or survey. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileAlreadyIncluded": "This file is already included here.",
+  "@projectTreeNewFileAlreadyIncluded": {
+    "description": "Shown when the including file already reads the new file path. Used on: MPNewProjectFileDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileChooseFolderDialogTitle": "Choose where to create the file",
+  "@projectTreeNewFileChooseFolderDialogTitle": {
+    "description": "Title of the folder picker of the New file dialog. Used on: MPNewProjectFileDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileCreateFailed": "Couldn't create the file: {error}",
+  "@projectTreeNewFileCreateFailed": {
+    "description": "Shown when writing the new file failed. Used on: MPNewProjectFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "projectTreeNewFileDialogTitle": "New {extension} file",
+  "@projectTreeNewFileDialogTitle": {
+    "description": "Title of the dialog that creates a new file inside the project; extension is .th or .th2. Used on: MPNewProjectFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "extension": {}
+    }
+  },
+  "projectTreeNewFileExists": "A file or folder with this name already exists here.",
+  "@projectTreeNewFileExists": {
+    "description": "Shown when the new file path already exists. Used on: MPNewProjectFileDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileFolderLabel": "Folder",
+  "@projectTreeNewFileFolderLabel": {
+    "description": "Label of the folder the new file is created in. Used on: MPNewProjectFileDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileIncludeLine": "Adds \"{line}\" to {file}, on line {lineNumber}.",
+  "@projectTreeNewFileIncludeLine": {
+    "description": "Preview of the line that includes the new file and where it goes. Used on: MPNewProjectFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "line": {},
+      "file": {},
+      "lineNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "projectTreeNewFileIncludeLineUnsaved": "{file} must then be saved for Therion to read the new file.",
+  "@projectTreeNewFileIncludeLineUnsaved": {
+    "description": "Note that the including file gets an unsaved change. Used on: MPNewProjectFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "projectTreeNewFileNameLabel": "File name",
+  "@projectTreeNewFileNameLabel": {
+    "description": "Label of the new file name field, without extension; the name is also its survey or scrap id. Used on: MPNewProjectFileDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileNoPlace": "There's no place for the include line here.",
+  "@projectTreeNewFileNoPlace": {
+    "description": "Shown when the include line has no place, as after a block without its closing line. Used on: MPNewProjectFileDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileProjectChanged": "The project changed meanwhile. Try again.",
+  "@projectTreeNewFileProjectChanged": {
+    "description": "Shown when the project changed while the new file was being added. Used on: MPNewProjectFileDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewFileScrapID": "Its scrap: {scrapID}",
+  "@projectTreeNewFileScrapID": {
+    "description": "The id of the scrap a new .th2 file starts with. Used on: MPNewProjectFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "scrapID": {}
+    }
+  },
+  "projectTreeNewFileToBeCreated": "File to be created:",
+  "@projectTreeNewFileToBeCreated": {
+    "description": "Caption above the path of the new file. Used on: MPNewProjectFileDialogWidget",
     "type": "text"
   },
   "projectTreeNewProjectBrowse": "Browse...",
@@ -2621,6 +2734,16 @@
     "placeholders": {
       "max": {}
     }
+  },
+  "projectTreeNewTH2File": ".th2 file…",
+  "@projectTreeNewTH2File": {
+    "description": "Item of the Include new file submenus that creates a .th2 file. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeNewTHFile": ".th file…",
+  "@projectTreeNewTHFile": {
+    "description": "Item of the Include new file submenus that creates a .th file. Used on: THProjectTreeNodeWidget",
+    "type": "text"
   },
   "projectTreeOpenProjectButton": "Open project/file",
   "@projectTreeOpenProjectButton": {
@@ -5558,6 +5681,11 @@
         "type": "int"
       }
     }
+  },
+  "thProjectTreeMissingFileCreateHint": "To create it, right-click its row in the project tree and choose \"Create file\".",
+  "@thProjectTreeMissingFileCreateHint": {
+    "description": "Hint below the message of a missing .th or .th2 file. Used on: THMissingFileViewWidget._buildView",
+    "type": "text"
   },
   "thProjectTreeMissingFileMessage": "{path} doesn't exist. {includingFile} names it on line {line}.",
   "@thProjectTreeMissingFileMessage": {

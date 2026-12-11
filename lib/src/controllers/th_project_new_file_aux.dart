@@ -1,0 +1,426 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
+import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/controllers/th_text_project_content_snapshot.dart';
+import 'package:mapiah/src/elements/th_config/th_config_element.dart';
+import 'package:mapiah/src/elements/th_config/th_config_file.dart';
+import 'package:mapiah/src/elements/th_config/th_config_input.dart';
+import 'package:mapiah/src/elements/th_config/th_config_source.dart';
+import 'package:mapiah/src/elements/th_data/th_data_element.dart';
+import 'package:mapiah/src/elements/th_data/th_data_file.dart';
+import 'package:mapiah/src/elements/th_data/th_data_input.dart';
+import 'package:mapiah/src/elements/th_data/th_survey.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_map_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
+import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
+import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:path/path.dart' as p;
+
+/// How adding a new file to the project ended.
+enum THProjectAddFileStatus {
+  added,
+
+  /// Nothing was changed: no place for the line, or the file couldn't be
+  /// written.
+  failed,
+
+  /// The project changed while the file was being added; the new file was
+  /// removed again.
+  projectChanged,
+}
+
+class THProjectAddFileResult {
+  final THProjectAddFileStatus status;
+
+  /// The new file's canonical path, when [status] is
+  /// [THProjectAddFileStatus.added].
+  final String? newFilePath;
+
+  /// Why it failed, for the user.
+  final String? message;
+
+  const THProjectAddFileResult(this.status, {this.newFilePath, this.message});
+}
+
+/// The include line of a new project file, ready to be added.
+class THProjectIncludePlan {
+  /// The canonical path of the file the line goes into.
+  final String includingFilePath;
+
+  /// The line, indentation included, without its line ending.
+  final String line;
+
+  /// The 1-based number the line has in [newContent].
+  final int lineNumber;
+
+  /// The including file's content with the line added.
+  final String newContent;
+
+  /// The canonical paths the including file already reads.
+  final Set<String> includedCanonicalPaths;
+
+  /// The scrap ids of the survey (or file) the line lands in.
+  final Set<String> takenScrapIDs;
+
+  const THProjectIncludePlan({
+    required this.includingFilePath,
+    required this.line,
+    required this.lineNumber,
+    required this.newContent,
+    required this.includedCanonicalPaths,
+    required this.takenScrapIDs,
+  });
+}
+
+/// Where the include line of a new file goes for a project tree row and an
+/// anchor. See `docs/plans/2026-12-11-new-files-in-project.md`, decisions 1
+/// and 2.
+class THProjectNewFileAux {
+  static final RegExp _scrapLineRegExp = RegExp(
+    r'^[ \t]*scrap[ \t]+([^\s#]+)',
+    multiLine: true,
+  );
+
+  /// The anchors [node]'s row offers: those with a place for the line.
+  static Set<MPIncludeAnchor> anchorsFor(
+    THProjectController controller,
+    THProjectNode node,
+  ) {
+    final String probe = p.join(
+      _probeFolder(node),
+      'new$mpTherionDataFileExtension',
+    );
+
+    return MPIncludeAnchor.values
+        .where(
+          (MPIncludeAnchor anchor) =>
+              plan(
+                controller: controller,
+                node: node,
+                anchor: anchor,
+                newFilePath: probe,
+              ) !=
+              null,
+        )
+        .toSet();
+  }
+
+  /// The folder a new file for [node] starts in: the including file's.
+  static String startFolder(
+    THProjectController controller,
+    THProjectNode node,
+    MPIncludeAnchor anchor,
+  ) {
+    final String? including = _includingFilePath(controller, node, anchor);
+
+    return File(including ?? controller.rootConfigPath).parent.path;
+  }
+
+  /// The include line for a new file at [newFilePath], next to or inside
+  /// [node] as [anchor] says, or null when there is no place for it.
+  static THProjectIncludePlan? plan({
+    required THProjectController controller,
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required String newFilePath,
+  }) {
+    if (node.parent is THMapNode) {
+      // A map listed inside another map: its own row is elsewhere.
+      return null;
+    }
+
+    final String? includingPath = _includingFilePath(controller, node, anchor);
+
+    if (includingPath == null) {
+      return null;
+    }
+
+    final THProjectFileNode? includingNode = controller.nodeByCanonicalPath(
+      includingPath,
+    );
+    final THTextProjectContentSnapshot snapshot = controller
+        .textContentSnapshot(includingPath);
+
+    if (!snapshot.isProjectTracked) {
+      return null;
+    }
+
+    final String content = snapshot.content;
+
+    if ((anchor != MPIncludeAnchor.inside) && (node.lineNumber < 1)) {
+      return null;
+    }
+
+    final bool isConfig = includingNode is THConfigFileNode;
+    final THConfigFile? configFile = isConfig
+        ? THConfigFileParser().parseString(content, filename: includingPath)
+        : null;
+    final THDataFile? dataFile = isConfig
+        ? null
+        : THFileParser().parseString(content, filename: includingPath);
+    final int? elementLineNumber;
+
+    if (anchor == MPIncludeAnchor.inside) {
+      elementLineNumber = (node is THSurveyNode) ? node.lineNumber : null;
+    } else if (node is THProjectFileNode) {
+      /// A reused file node may keep the line number of an earlier version
+      /// of the including file: find its include line by path instead.
+      elementLineNumber = _includeLineNumber(
+        node: node,
+        includingPath: includingPath,
+        rootConfigPath: controller.rootConfigPath,
+        configFile: configFile,
+        dataFile: dataFile,
+      );
+    } else {
+      elementLineNumber = node.lineNumber;
+    }
+
+    final MPIncludePlacement? placement = isConfig
+        ? MPNewProjectFileAux.placementInConfigFile(
+            configFile!,
+            content,
+            anchor: anchor,
+            elementLineNumber: elementLineNumber,
+          )
+        : MPNewProjectFileAux.placementInDataFile(
+            dataFile!,
+            content,
+            anchor: anchor,
+            elementLineNumber: elementLineNumber,
+          );
+
+    if (placement == null) {
+      return null;
+    }
+
+    /// Therion reads `source` paths from the root configuration file's
+    /// folder and `input` paths from the including file's.
+    final String argument = MPNewProjectFileAux.includeArgument(
+      referencePath: isConfig ? controller.rootConfigPath : includingPath,
+      newFilePath: newFilePath,
+    );
+    final String keyword = isConfig
+        ? mpTherionSourceCommand
+        : mpTherionInputCommand;
+    final String line = '${placement.indentation}$keyword $argument';
+    final int lineCount = _lineCount(content);
+    final int? beforeLine = placement.beforeLine;
+    final int lineNumber = ((beforeLine != null) && (beforeLine <= lineCount))
+        ? beforeLine
+        : (lineCount + 1);
+
+    return THProjectIncludePlan(
+      includingFilePath: includingPath,
+      line: line,
+      lineNumber: lineNumber,
+      newContent: MPNewProjectFileAux.insertLine(
+        content: content,
+        line: line,
+        beforeLine: beforeLine,
+      ),
+      includedCanonicalPaths: controller.dependenciesOf(includingPath),
+      takenScrapIDs: _takenScrapIDs(_scrapContainer(node, anchor)),
+    );
+  }
+
+  /// The line of the include that reads [node] in the including file: the
+  /// one at [node]'s line number when several read it, otherwise the first.
+  /// [node]'s line number when none is found.
+  static int _includeLineNumber({
+    required THProjectFileNode node,
+    required String includingPath,
+    required String rootConfigPath,
+    THConfigFile? configFile,
+    THDataFile? dataFile,
+  }) {
+    final String target = THProjectPathResolver.canonicalize(node.absolutePath);
+    final List<int> found = <int>[];
+
+    void check(
+      String rawPath,
+      String directory,
+      String? defaultExtension,
+      int line,
+    ) {
+      final String resolved = THProjectPathResolver.canonicalize(
+        THProjectPathResolver.resolveInDirectory(
+          rawPath: GrammarUtils.argumentValue(rawPath),
+          directory: directory,
+          defaultExtension: defaultExtension,
+        ),
+      );
+
+      if (resolved == target) {
+        found.add(line);
+      }
+    }
+
+    if (configFile != null) {
+      for (final THConfigElement element in configFile.elements) {
+        if ((element is THConfigSource) && !element.isMultiLine) {
+          check(
+            element.filePath,
+            p.dirname(rootConfigPath),
+            mpTherionDataFileExtension,
+            element.lineNumber,
+          );
+        } else if (element is THConfigInput) {
+          check(
+            element.filePath,
+            p.dirname(includingPath),
+            null,
+            element.lineNumber,
+          );
+        }
+      }
+    }
+
+    void visit(List<THDataElement> elements) {
+      for (final THDataElement element in elements) {
+        if (element is THDataInput) {
+          check(
+            element.rawPath,
+            p.dirname(includingPath),
+            mpTherionDataFileExtension,
+            element.lineNumber,
+          );
+        } else if (element is THSurvey) {
+          visit(element.children);
+        }
+      }
+    }
+
+    if (dataFile != null) {
+      visit(dataFile.elements);
+    }
+
+    if (found.isEmpty || found.contains(node.lineNumber)) {
+      return node.lineNumber;
+    }
+
+    return found.first;
+  }
+
+  /// The canonical path of the file the include line goes into, or null
+  /// when [node] has no such file for [anchor].
+  static String? _includingFilePath(
+    THProjectController controller,
+    THProjectNode node,
+    MPIncludeAnchor anchor,
+  ) {
+    final String path;
+
+    if (anchor == MPIncludeAnchor.inside) {
+      if ((node is THConfigFileNode) || (node is THDataFileNode)) {
+        path = (node as THProjectFileNode).absolutePath;
+      } else if (node is THSurveyNode) {
+        path = node.sourceFilePath;
+      } else {
+        return null;
+      }
+    } else {
+      path = node.sourceFilePath;
+    }
+
+    final String canonical = THProjectPathResolver.canonicalize(path);
+    final THProjectFileNode? includingNode = controller.nodeByCanonicalPath(
+      canonical,
+    );
+
+    if ((includingNode is! THConfigFileNode) &&
+        (includingNode is! THDataFileNode)) {
+      return null;
+    }
+
+    if ((node is THSurveyNode) && (includingNode is! THDataFileNode)) {
+      // A survey written inline in a configuration file's source block.
+      return null;
+    }
+
+    if ((anchor != MPIncludeAnchor.inside) && (includingNode == node)) {
+      // The root file: no line of its own.
+      return null;
+    }
+
+    return canonical;
+  }
+
+  static String _probeFolder(THProjectNode node) => File(
+    (node is THProjectFileNode) ? node.absolutePath : node.sourceFilePath,
+  ).parent.path;
+
+  /// The tree node whose children share a survey with the new file.
+  static THProjectNode? _scrapContainer(
+    THProjectNode node,
+    MPIncludeAnchor anchor,
+  ) {
+    if (anchor != MPIncludeAnchor.inside) {
+      return node.parent;
+    }
+
+    if (node is THDataFileNode) {
+      final List<THSurveyNode> surveys = node.children
+          .whereType<THSurveyNode>()
+          .toList();
+
+      if (surveys.length == 1) {
+        return surveys.single;
+      }
+    }
+
+    return node;
+  }
+
+  static Set<String> _takenScrapIDs(THProjectNode? container) {
+    final Set<String> taken = <String>{};
+
+    if (container == null) {
+      return taken;
+    }
+
+    for (final THProjectNode child in container.children) {
+      if (child is THScrapNode) {
+        taken.add(child.scrapId);
+      } else if (child is TH2FileNode) {
+        try {
+          final String content = File(child.absolutePath).readAsStringSync();
+
+          for (final RegExpMatch match in _scrapLineRegExp.allMatches(
+            content,
+          )) {
+            taken.add(match.group(1)!);
+          }
+        } on FileSystemException {
+          // An unreadable drawing has no ids to avoid.
+        } on FormatException {
+          // Neither has one in another encoding than UTF-8.
+        }
+      }
+    }
+
+    return taken;
+  }
+
+  static int _lineCount(String content) {
+    if (content.isEmpty) {
+      return 0;
+    }
+
+    final int newlines = '\n'.allMatches(content).length;
+
+    return content.endsWith('\n') ? newlines : (newlines + 1);
+  }
+}
