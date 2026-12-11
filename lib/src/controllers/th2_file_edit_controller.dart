@@ -1092,7 +1092,7 @@ abstract class TH2FileEditControllerBase
             snapOnCanvasDistance * snapOnCanvasDistance;
         _currentSnapGridCellSize =
             snapOnCanvasDistance * mpSnapGridCellSizeFactor;
-        snapController.updateSnapTargetsGrid();
+        snapController.markSnapTargetsGridDirty();
       }),
     );
 

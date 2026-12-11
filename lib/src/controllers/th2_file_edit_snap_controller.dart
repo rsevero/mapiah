@@ -66,6 +66,14 @@ abstract class TH2FileEditSnapControllerBase with Store {
   Map<MPSnapGridCell, List<({Offset start, Offset end})>> _snapLineTargetsGrid =
       {};
 
+  /// How many times the snap targets grids were built.
+  @visibleForTesting
+  int snapTargetsGridBuildCount = 0;
+
+  /// Whether the snap targets grids must be built again before they are
+  /// read: see [markSnapTargetsGridDirty].
+  bool _isSnapTargetsGridDirty = true;
+
   bool get isSomeSnapTargetActive =>
       (_snapPointTargetType != MPSnapPointTarget.none) ||
       (_snapLinePointTargetType != MPSnapLinePointTarget.none) ||
@@ -327,7 +335,7 @@ abstract class TH2FileEditSnapControllerBase with Store {
       }
     }
 
-    updateSnapTargetsGrid();
+    markSnapTargetsGridDirty();
   }
 
   MPSnapGridCell getSnapGridCellPosition(Offset canvasPosition) {
@@ -339,7 +347,21 @@ abstract class TH2FileEditSnapControllerBase with Store {
     );
   }
 
-  void updateSnapTargetsGrid() {
+  /// Marks the snap targets grids to be built again, at the next snap
+  /// target lookup. Their cells depend on the zoom, but building them at
+  /// each zoom step of a big file makes a zoom slow, and they are only read
+  /// when a snap target is looked up.
+  void markSnapTargetsGridDirty() {
+    _isSnapTargetsGridDirty = true;
+  }
+
+  void _buildSnapTargetsGridIfDirty() {
+    if (!_isSnapTargetsGridDirty) {
+      return;
+    }
+
+    _isSnapTargetsGridDirty = false;
+    snapTargetsGridBuildCount++;
     _snapPointTargetsGrid.clear();
     _snapLineTargetsGrid.clear();
 
@@ -482,6 +504,8 @@ abstract class TH2FileEditSnapControllerBase with Store {
     if (_snapPointTargets.isEmpty && _snapLineTargets.isEmpty) {
       return null;
     }
+
+    _buildSnapTargetsGridIfDirty();
 
     double closestDistanceSquared = double.infinity;
     THPositionPart? closestSnapTarget;
