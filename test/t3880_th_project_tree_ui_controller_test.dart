@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
-import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,14 +23,6 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
   });
-
-  Future<MPSettingsController> freshSettingsController() async {
-    final MPSettingsController controller = MPSettingsController();
-
-    await controller.initialized;
-
-    return controller;
-  }
 
   THMissingFileNode buildFileNode({
     required String id,
@@ -71,10 +60,7 @@ void main() {
 
   group('THProjectTreeUIController expand/collapse/filter', () {
     test('expand, toggle, collapse, and isExpanded behave as a set', () async {
-      final MPSettingsController settings = await freshSettingsController();
-      final THProjectTreeUIController controller = THProjectTreeUIController(
-        settingsController: settings,
-      );
+      final THProjectTreeUIController controller = THProjectTreeUIController();
 
       addTearDown(controller.dispose);
 
@@ -94,10 +80,8 @@ void main() {
     test(
       'filter text is updated exactly when setFilterText is called',
       () async {
-        final MPSettingsController settings = await freshSettingsController();
-        final THProjectTreeUIController controller = THProjectTreeUIController(
-          settingsController: settings,
-        );
+        final THProjectTreeUIController controller =
+            THProjectTreeUIController();
 
         addTearDown(controller.dispose);
 
@@ -115,69 +99,6 @@ void main() {
         );
       },
     );
-  });
-
-  group('THProjectTreeUIController layout persistence', () {
-    test('sidebar width clamps to configured bounds', () async {
-      final MPSettingsController settings = await freshSettingsController();
-      final THProjectTreeUIController controller = THProjectTreeUIController(
-        settingsController: settings,
-      );
-
-      addTearDown(controller.dispose);
-
-      controller.setSidebarWidth(10000);
-      expect(controller.sidebarWidth, mpProjectTreeSidebarMaxWidth);
-
-      controller.setSidebarWidth(1);
-      expect(controller.sidebarWidth, mpProjectTreeSidebarMinWidth);
-    });
-
-    test('width is debounced-persisted and restored', () async {
-      final MPSettingsController settings = await freshSettingsController();
-      final THProjectTreeUIController controller = THProjectTreeUIController(
-        settingsController: settings,
-      );
-
-      controller.setSidebarWidth(321);
-
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-
-      expect(
-        settings.getDoubleWithDefault(MPSettingID.ProjectTree_SidebarWidth),
-        321,
-      );
-
-      controller.dispose();
-
-      final THProjectTreeUIController restoredController =
-          THProjectTreeUIController(settingsController: settings);
-
-      addTearDown(restoredController.dispose);
-
-      expect(restoredController.sidebarWidth, 321);
-    });
-
-    test('sidebar always starts expanded, even if collapsed before', () async {
-      final MPSettingsController settings = await freshSettingsController();
-      final THProjectTreeUIController controller = THProjectTreeUIController(
-        settingsController: settings,
-      );
-
-      controller.setSidebarCollapsed(true);
-      expect(controller.isSidebarCollapsed, isTrue);
-
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-
-      controller.dispose();
-
-      final THProjectTreeUIController restoredController =
-          THProjectTreeUIController(settingsController: settings);
-
-      addTearDown(restoredController.dispose);
-
-      expect(restoredController.isSidebarCollapsed, isFalse);
-    });
   });
 
   group('THProjectTreeUIController default expansion', () {

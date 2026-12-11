@@ -35,7 +35,7 @@ void main() {
   });
 
   tearDown(() {
-    mpLocator.thProjectTreeUIController.showTree();
+    mpLocator.mpGeneralController.mainWindow.showTree();
     mpLocator.thProjectController.closeProject();
   });
 
@@ -70,7 +70,7 @@ void main() {
 
       // Without a project or open file the tree has no filter field, so a
       // sidebar text field with focus comes from the files search panel.
-      mpLocator.thProjectTreeUIController.showProjectSearch();
+      mpLocator.mpGeneralController.mainWindow.showProjectSearch();
       await tester.pump();
       await tester.tap(
         find.byKey(const ValueKey<String>('THProjectSearchWidget|QueryField')),

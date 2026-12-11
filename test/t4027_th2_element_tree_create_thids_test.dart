@@ -69,7 +69,7 @@ void main() {
     locator.thProjectTreeUIController.setFilterText('');
     locator.thProjectTreeUIController.expandedNodeIds.clear();
     locator.thProjectTreeUIController.expandedTH2ScrapIds.clear();
-    locator.thProjectTreeUIController.setSidebarCollapsed(false);
+    locator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
     locator.mpSettingsController.setBool(
       MPSettingID.Main_TelemetryConsent,
       false,

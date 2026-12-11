@@ -10,8 +10,8 @@ void main() {
   final MPLocator mpLocator = MPLocator();
 
   setUp(() {
-    mpLocator.thProjectTreeUIController.setSidebarCollapsed(false);
-    mpLocator.thProjectTreeUIController.setSidebarWidth(
+    mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
+    mpLocator.mpGeneralController.mainWindow.setSidebarWidth(
       mpProjectTreeSidebarDefaultWidth,
     );
   });
@@ -43,7 +43,7 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.thProjectTreeUIController.sidebarWidth,
+      mpLocator.mpGeneralController.mainWindow.sidebarWidth,
       greaterThan(mpProjectTreeSidebarDefaultWidth),
     );
 
@@ -54,7 +54,7 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.thProjectTreeUIController.sidebarWidth,
+      mpLocator.mpGeneralController.mainWindow.sidebarWidth,
       mpProjectTreeSidebarMinWidth,
     );
 
@@ -75,7 +75,7 @@ void main() {
     await tester.tap(divider);
     await tester.pumpAndSettle();
 
-    expect(mpLocator.thProjectTreeUIController.isSidebarCollapsed, isTrue);
+    expect(mpLocator.mpGeneralController.mainWindow.isSidebarCollapsed, isTrue);
 
     await tester.pump(const Duration(milliseconds: 300));
   });

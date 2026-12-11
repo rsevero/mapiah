@@ -116,8 +116,8 @@ void main() {
     ui().setFilterText('');
     ui().expandedNodeIds.clear();
     ui().expandedTH2ScrapIds.clear();
-    ui().setSidebarCollapsed(false);
-    ui().showTree();
+    MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(false);
+    MPLocator().mpGeneralController.mainWindow.showTree();
     th2ElementTreeTapTracker.reset();
     // A frozen clock: on a slow machine the real time between two taps can
     // pass the double-tap timeout. Tests that need taps far apart move it.

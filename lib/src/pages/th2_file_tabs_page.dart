@@ -654,10 +654,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
             builder: (_) {
               final List<String> openFileOrder = _window.openFileOrder;
               final int activeTabIndex = _window.activeTabIndex;
-              final THProjectTreeUIController projectTreeUIController =
-                  mpLocator.thProjectTreeUIController;
               final bool sidebarCollapsed =
-                  projectTreeUIController.isSidebarCollapsed ||
+                  _window.isSidebarCollapsed ||
                   (constraints.maxWidth <
                       (mpProjectTreeSidebarMinWidth +
                           mpProjectTreeMinimumWorkspaceWidth));
@@ -684,9 +682,9 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                 children: <Widget>[
                   if (!sidebarCollapsed)
                     SizedBox(
-                      width: projectTreeUIController.sidebarWidth,
+                      width: _window.sidebarWidth,
                       child:
-                          projectTreeUIController.sidebarMode ==
+                          _window.sidebarMode ==
                               THProjectSidebarMode.projectSearch
                           ? const THProjectSearchWidget()
                           : THProjectTreeWidget(
@@ -705,7 +703,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                         tooltip:
                             appLocalizations.projectTreeExpandSidebarTooltip,
                         onPressed: () {
-                          projectTreeUIController.setSidebarCollapsed(false);
+                          _window.setSidebarCollapsed(false);
                         },
                       ),
                     ),
@@ -1259,13 +1257,13 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
             control: true,
             shift: true,
           ): () =>
-              mpLocator.thProjectTreeUIController.showProjectSearch(),
+              _window.showProjectSearch(),
           const SingleActivator(
             LogicalKeyboardKey.keyF,
             meta: true,
             shift: true,
           ): () =>
-              mpLocator.thProjectTreeUIController.showProjectSearch(),
+              _window.showProjectSearch(),
           // Run Therion and open project: Ctrl/Cmd+T
           const SingleActivator(LogicalKeyboardKey.keyT, control: true): () =>
               _pickProjectAndRunTherionIfNoProject(),

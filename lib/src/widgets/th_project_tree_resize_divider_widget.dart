@@ -18,22 +18,20 @@ class THProjectTreeResizeDividerWidget extends StatelessWidget {
         key: const ValueKey('THProjectTreeResizeDivider'),
         behavior: HitTestBehavior.opaque,
         onHorizontalDragUpdate: (DragUpdateDetails details) {
-          mpLocator.thProjectTreeUIController.setSidebarWidth(
-            mpLocator.thProjectTreeUIController.sidebarWidth + details.delta.dx,
+          mpLocator.mpGeneralController.mainWindow.setSidebarWidth(
+            mpLocator.mpGeneralController.mainWindow.sidebarWidth +
+                details.delta.dx,
           );
         },
         onDoubleTap: () {
-          mpLocator.thProjectTreeUIController.setSidebarCollapsed(
-            !mpLocator.thProjectTreeUIController.isSidebarCollapsed,
+          mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(
+            !mpLocator.mpGeneralController.mainWindow.isSidebarCollapsed,
           );
         },
         child: SizedBox(
           width: mpProjectTreeResizeDividerWidth,
           child: Center(
-            child: Container(
-              width: 1,
-              color: colorScheme.outlineVariant,
-            ),
+            child: Container(width: 1, color: colorScheme.outlineVariant),
           ),
         ),
       ),

@@ -176,13 +176,19 @@ void main() {
       final THPoint noID = scrap.childrenMPIDs
           .map(controller.th2File.elementByMPID)
           .whereType<THPoint>()
-          .firstWhere((THPoint point) => !point.hasOption(THCommandOptionType.id));
+          .firstWhere(
+            (THPoint point) => !point.hasOption(THCommandOptionType.id),
+          );
       final TH2ElementTreeLabel noIDLabel = TH2ElementTreeAux.buildLabel(noID);
 
       expect(noIDLabel.thID, isNull);
       expect(noIDLabel.plainText, '${noIDLabel.primaryText} no id');
       expect(
-        const TH2ElementTreeLabel(primaryText: 'a', detail: '', thID: '').plainText,
+        const TH2ElementTreeLabel(
+          primaryText: 'a',
+          detail: '',
+          thID: '',
+        ).plainText,
         'a',
       );
     });
@@ -399,7 +405,7 @@ void main() {
     late TH2FileEditController controller;
 
     setUp(() {
-      ui().setSidebarCollapsed(false);
+      MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(false);
       mpLocator.mpSettingsController.setBool(
         MPSettingID.Main_TelemetryConsent,
         false,
@@ -447,8 +453,8 @@ void main() {
       );
       await tester.pump();
       controller = (await settleTH2Load(tester, project.pathOf('a.th2')))!;
-    expandTH2TreeScraps(project.pathOf('a.th2'));
-    await tester.pump();
+      expandTH2TreeScraps(project.pathOf('a.th2'));
+      await tester.pump();
       await tester.pump();
     }
 
@@ -467,9 +473,8 @@ void main() {
       final TextSpan primary = spans[0] as TextSpan;
       final TextSpan detail = spans[1] as TextSpan;
       final TextSpan id = spans[2] as TextSpan;
-      final ColorScheme colorScheme = Theme.of(
-        tester.element(row('p1')),
-      ).colorScheme;
+      final ColorScheme colorScheme = Theme.of(tester.element(row('p1')))
+          .colorScheme;
 
       expect(spans, hasLength(3));
       expect(primary.text, labelOf('p1').primaryText);

@@ -95,7 +95,7 @@ void main() {
         locator.thProjectTreeUIController;
 
     uiController.setFilterText('');
-    uiController.setSidebarCollapsed(false);
+    MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(false);
   });
 
   tearDown(() {

@@ -136,8 +136,8 @@ void main() {
     ui().setFilterText('');
     ui().expandedNodeIds.clear();
     ui().expandedTH2ScrapIds.clear();
-    ui().setSidebarCollapsed(false);
-    ui().showTree();
+    MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(false);
+    MPLocator().mpGeneralController.mainWindow.showTree();
     th2ElementTreeTapTracker.reset();
     th2ElementTreeTapTracker.now = () => DateTime(2026);
   });

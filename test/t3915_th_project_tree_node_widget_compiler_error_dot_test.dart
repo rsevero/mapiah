@@ -72,7 +72,7 @@ void main() {
 
     uiController.setFilterText('');
     uiController.expandedNodeIds.clear();
-    uiController.setSidebarCollapsed(false);
+    MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(false);
   });
 
   tearDown(() {

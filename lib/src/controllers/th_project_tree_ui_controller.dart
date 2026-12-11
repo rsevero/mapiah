@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:async';
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
-import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
-import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/controllers/types/th_project_tree_reveal_request.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
@@ -26,15 +22,17 @@ part 'th_project_tree_ui_controller.g.dart';
 class THProjectTreeUIController = THProjectTreeUIControllerBase
     with _$THProjectTreeUIController;
 
-/// Which content the project sidebar shows. Owned solely by
-/// [THProjectTreeUIController]; `THProjectSearchController` never changes it.
+/// Which content a window's project sidebar shows. Each
+/// `MPWorkspaceWindowController` keeps its own; `THProjectSearchController`
+/// never changes it.
 enum THProjectSidebarMode { tree, projectSearch }
 
-/// UI-only view state for the project tree sidebar.
+/// UI-only view state for the project tree, shared by every window's sidebar.
 ///
-/// Expansion, filtering, and sidebar layout state live here rather than in
+/// Expansion and filtering state live here rather than in
 /// [THProjectController] so the parsing/re-parsing pipeline never mutates or
-/// observes view concerns.
+/// observes view concerns. The sidebar's layout (collapsed, width, mode) is
+/// each window's own, in `MPWorkspaceWindowController`.
 abstract class THProjectTreeUIControllerBase with Store {
   @observable
   ObservableSet<String> expandedNodeIds = ObservableSet<String>();
@@ -52,25 +50,6 @@ abstract class THProjectTreeUIControllerBase with Store {
   @observable
   String filterText = '';
 
-  /// Not persisted: the sidebar always starts expanded when Mapiah starts.
-  @observable
-  bool isSidebarCollapsed = false;
-
-  /// Whether the sidebar shows the project tree or the multi-file search view.
-  /// This is the only authority for that choice.
-  @observable
-  THProjectSidebarMode sidebarMode = THProjectSidebarMode.tree;
-
-  /// Monotonically increasing counter incremented every time project search is
-  /// (re)requested, even when it is already visible. `THProjectSearchWidget`
-  /// consumes each new value after mount to focus/select its query field,
-  /// which keeps focus-node ownership in widget state.
-  @observable
-  int projectSearchFocusRequestGeneration = 0;
-
-  @observable
-  double sidebarWidth = mpProjectTreeSidebarDefaultWidth;
-
   /// The missing file whose notice the drawing area shows, set when its tree
   /// row is clicked. The notice shows only while that row stays selected.
   @observable
@@ -85,27 +64,12 @@ abstract class THProjectTreeUIControllerBase with Store {
 
   late final THProjectController _projectController;
 
-  late final MPSettingsController _settingsController;
-
-  Timer? _sidebarWidthPersistTimer;
-
   late final ReactionDisposer _projectRootReaction;
 
   late final ReactionDisposer _selectionRevealReaction;
 
-  THProjectTreeUIControllerBase({
-    THProjectController? projectController,
-    MPSettingsController? settingsController,
-  }) {
+  THProjectTreeUIControllerBase({THProjectController? projectController}) {
     _projectController = projectController ?? MPLocator().thProjectController;
-    _settingsController =
-        settingsController ?? MPLocator().mpSettingsController;
-
-    sidebarWidth = _settingsController
-        .getDoubleWithDefault(MPSettingID.ProjectTree_SidebarWidth)
-        .clamp(mpProjectTreeSidebarMinWidth, mpProjectTreeSidebarMaxWidth)
-        .toDouble();
-
     _projectRootReaction = reaction<THProjectFileNode?>(
       (_) => _projectController.projectRootNode,
       _handleProjectRootChanged,
@@ -122,14 +86,13 @@ abstract class THProjectTreeUIControllerBase with Store {
     );
   }
 
-  /// Cancels the root reaction and any pending persistence timers.
+  /// Cancels the reactions.
   ///
   /// The production controller is a long-lived singleton, but tests use this
   /// to avoid leaking timers between cases.
   void dispose() {
     _projectRootReaction();
     _selectionRevealReaction();
-    _sidebarWidthPersistTimer?.cancel();
   }
 
   /// Shows the selection of the TH2 file at [th2FilePath] in the tree: its
@@ -436,46 +399,6 @@ abstract class THProjectTreeUIControllerBase with Store {
     filterText = text;
   }
 
-  /// Expands the sidebar if needed, switches it to project-search mode, and
-  /// issues a fresh query-focus request (even when search mode was already
-  /// visible).
-  @action
-  void showProjectSearch() {
-    setSidebarCollapsed(false);
-    sidebarMode = THProjectSidebarMode.projectSearch;
-    projectSearchFocusRequestGeneration++;
-  }
-
-  /// Returns the sidebar to tree mode. Query/options/results survive in
-  /// [THProjectSearchController] for the lifetime of the loaded project.
-  @action
-  void showTree() {
-    sidebarMode = THProjectSidebarMode.tree;
-  }
-
-  @action
-  void setSidebarCollapsed(bool collapsed) {
-    if (isSidebarCollapsed == collapsed) {
-      return;
-    }
-
-    isSidebarCollapsed = collapsed;
-  }
-
-  @action
-  void setSidebarWidth(double width) {
-    final double clampedWidth = width
-        .clamp(mpProjectTreeSidebarMinWidth, mpProjectTreeSidebarMaxWidth)
-        .toDouble();
-
-    if (sidebarWidth == clampedWidth) {
-      return;
-    }
-
-    sidebarWidth = clampedWidth;
-    _scheduleSidebarWidthPersistence();
-  }
-
   bool isExpanded(String nodeId) => nodeId.startsWith('standalone:')
       ? expandedStandaloneTH2FileIds.contains(nodeId)
       : expandedNodeIds.contains(nodeId);
@@ -620,19 +543,6 @@ abstract class THProjectTreeUIControllerBase with Store {
     for (final THProjectNode child in node.children) {
       _expandNonTH2NodesUpToDepth(child, depth + 1, maximumDepth);
     }
-  }
-
-  void _scheduleSidebarWidthPersistence() {
-    _sidebarWidthPersistTimer?.cancel();
-    _sidebarWidthPersistTimer = Timer(
-      const Duration(milliseconds: mpProjectTreeUIPersistDebounceMilliseconds),
-      () {
-        _settingsController.setDouble(
-          MPSettingID.ProjectTree_SidebarWidth,
-          sidebarWidth,
-        );
-      },
-    );
   }
 }
 

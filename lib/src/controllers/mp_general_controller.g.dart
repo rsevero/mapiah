@@ -130,12 +130,14 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   );
 
   @override
-  MPWorkspaceWindowController addWorkspaceWindow() {
+  MPWorkspaceWindowController addWorkspaceWindow({
+    MPWorkspaceWindowController? sourceWindow,
+  }) {
     final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
       name: 'MPGeneralControllerBase.addWorkspaceWindow',
     );
     try {
-      return super.addWorkspaceWindow();
+      return super.addWorkspaceWindow(sourceWindow: sourceWindow);
     } finally {
       _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
     }

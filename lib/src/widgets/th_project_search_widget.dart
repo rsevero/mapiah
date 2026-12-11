@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// Multi-file search sidebar view: query/replacement controls, scope selector,
 /// grouped navigable results, and project-wide Replace All.
 ///
-/// Visibility is decided solely by `THProjectTreeUIController.sidebarMode`;
+/// Visibility is decided solely by its window's `MPWorkspaceWindowController.sidebarMode`;
 /// this widget never reads or writes it. Query/replacement `TextEditingController`s
 /// and field `FocusNode`s live in widget state.
 class THProjectSearchWidget extends StatefulWidget {
@@ -84,7 +84,10 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
-          mpLocator.thProjectTreeUIController.projectSearchFocusRequestGeneration !=
+          mpLocator
+                  .mpGeneralController
+                  .mainWindow
+                  .projectSearchFocusRequestGeneration !=
               generation) {
         return;
       }
@@ -141,7 +144,8 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     }
 
     if (preflight == null) {
-      final String reason = _controller.replaceEligibleMatchCount == 0 &&
+      final String reason =
+          _controller.replaceEligibleMatchCount == 0 &&
               _controller.standaloneMatchCount > 0
           ? appLocalizations.projectSearchReplaceOnlyStandalone
           : appLocalizations.projectSearchReplacePreflightFailed;
@@ -238,18 +242,14 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
       );
     }
     if (skipped > 0) {
-      lines.add(
-        appLocalizations.projectSearchReplaceCompleteSkipped(skipped),
-      );
+      lines.add(appLocalizations.projectSearchReplaceCompleteSkipped(skipped));
     }
     if (failed > 0) {
       lines.add(appLocalizations.projectSearchReplaceCompleteFailed(failed));
     }
     if (materialized > 0) {
       lines.add(
-        appLocalizations.projectSearchReplaceCompleteMaterialized(
-          materialized,
-        ),
+        appLocalizations.projectSearchReplaceCompleteMaterialized(materialized),
       );
     }
 
@@ -294,9 +294,8 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(
-                AppLocalizations.of(
-                  dialogContext,
-                ).projectSearchReplaceCompleteCloseButton,
+                AppLocalizations.of(dialogContext)
+                    .projectSearchReplaceCompleteCloseButton,
               ),
             ),
           ],
@@ -312,7 +311,10 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     return Observer(
       builder: (_) {
         _consumeFocusGeneration(
-          mpLocator.thProjectTreeUIController.projectSearchFocusRequestGeneration,
+          mpLocator
+              .mpGeneralController
+              .mainWindow
+              .projectSearchFocusRequestGeneration,
         );
 
         if (_queryEditingController.text != _controller.query) {
@@ -344,10 +346,7 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     );
   }
 
-  Widget _buildHeader(
-    BuildContext context,
-    AppLocalizations appLocalizations,
-  ) {
+  Widget _buildHeader(BuildContext context, AppLocalizations appLocalizations) {
     return SizedBox(
       height: mpProjectTreeRowHeight,
       child: Row(
@@ -362,7 +361,7 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
               minHeight: mpProjectTreeRowHeight,
             ),
             tooltip: appLocalizations.projectSearchBackToTreeTooltip,
-            onPressed: mpLocator.thProjectTreeUIController.showTree,
+            onPressed: mpLocator.mpGeneralController.mainWindow.showTree,
           ),
           const SizedBox(width: 4),
           Expanded(
@@ -533,10 +532,7 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     );
   }
 
-  Widget _buildBody(
-    BuildContext context,
-    AppLocalizations appLocalizations,
-  ) {
+  Widget _buildBody(BuildContext context, AppLocalizations appLocalizations) {
     if (_controller.query.isEmpty) {
       return _centeredMessage(appLocalizations.projectSearchEmptyQuery);
     }
@@ -571,9 +567,7 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
             padding: const EdgeInsets.all(8),
             child: Text(
               appLocalizations.projectSearchReadFailures(readFailures),
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-              ),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
         for (final THProjectSearchFileResult fileResult in _controller.results)

@@ -24,17 +24,24 @@ void main() {
   late TH2FileEditController controller;
   Finder row(String thID) {
     final int id = controller.th2File.mpIDByTHID(thID)!;
-    return find.byKey(ValueKey('TH2ElementTreeRowWidget|'
-      '${th2ElementTreeRowId(th2FilePath: project.pathOf('a.th2'),
-        elementMPID: id)}'));
+    return find.byKey(
+      ValueKey(
+        'TH2ElementTreeRowWidget|'
+        '${th2ElementTreeRowId(th2FilePath: project.pathOf('a.th2'), elementMPID: id)}',
+      ),
+    );
   }
+
   List<String> pointOrder() {
     final THScrap scrap = controller.th2File.scrapByMPID(
-      controller.th2File.mpIDByTHID('s1')!);
-    return scrap.childrenMPIDs.where((int id) =>
-      controller.th2File.elementByMPID(id) is THPoint).map((int id) =>
-      controller.th2File.thidByMPID(id)).toList();
+      controller.th2File.mpIDByTHID('s1')!,
+    );
+    return scrap.childrenMPIDs
+        .where((int id) => controller.th2File.elementByMPID(id) is THPoint)
+        .map((int id) => controller.th2File.thidByMPID(id))
+        .toList();
   }
+
   setUp(() async {
     locator.appLocalizations = AppLocalizationsEn();
     await locator.mpSettingsController.initialized;
@@ -44,58 +51,86 @@ void main() {
     locator.thProjectTreeUIController.setFilterText('');
     locator.thProjectTreeUIController.expandedNodeIds.clear();
     locator.thProjectTreeUIController.expandedTH2ScrapIds.clear();
-    locator.thProjectTreeUIController.setSidebarCollapsed(false);
+    locator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
     locator.mpSettingsController.setBool(
-      MPSettingID.Main_TelemetryConsent, false);
+      MPSettingID.Main_TelemetryConsent,
+      false,
+    );
     project = TH2TreeTestProject.create();
     addTearDown(project.delete);
   });
 
-  testWidgets('a point dropped above another point is one undoable move',
-      (WidgetTester tester) async {
+  testWidgets('a point dropped above another point is one undoable move', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-        AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const TH2FileTabsPage()));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const TH2FileTabsPage(),
+      ),
+    );
     await openTH2TreeProject(tester, project);
-    await tester.tap(find.byKey(ValueKey('THProjectTreeNodeChevron|'
-      '${th2NodeOf(project, 'a.th2').id}')));
+    await tester.tap(
+      find.byKey(
+        ValueKey(
+          'THProjectTreeNodeChevron|'
+          '${th2NodeOf(project, 'a.th2').id}',
+        ),
+      ),
+    );
     await tester.pump();
     controller = (await settleTH2Load(tester, project.pathOf('a.th2')))!;
     expandTH2TreeScraps(project.pathOf('a.th2'));
     await tester.pump();
     expect(pointOrder(), <String>['p1', 'p3']);
     final Offset target = tester.getCenter(row('p1')) + const Offset(0, -6);
-    await tester.dragFrom(tester.getCenter(row('p3')),
-      target - tester.getCenter(row('p3')));
+    await tester.dragFrom(
+      tester.getCenter(row('p3')),
+      target - tester.getCenter(row('p3')),
+    );
     await tester.pumpAndSettle();
     expect(pointOrder(), <String>['p3', 'p1']);
     controller.undo();
     expect(pointOrder(), <String>['p1', 'p3']);
   });
-  testWidgets('a line can move to the start of another scrap',
-      (WidgetTester tester) async {
+  testWidgets('a line can move to the start of another scrap', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-        AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const TH2FileTabsPage()));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const TH2FileTabsPage(),
+      ),
+    );
     await openTH2TreeProject(tester, project);
-    await tester.tap(find.byKey(ValueKey('THProjectTreeNodeChevron|'
-      '${th2NodeOf(project, 'a.th2').id}')));
+    await tester.tap(
+      find.byKey(
+        ValueKey(
+          'THProjectTreeNodeChevron|'
+          '${th2NodeOf(project, 'a.th2').id}',
+        ),
+      ),
+    );
     await tester.pump();
     controller = (await settleTH2Load(tester, project.pathOf('a.th2')))!;
     expandTH2TreeScraps(project.pathOf('a.th2'));
@@ -103,15 +138,16 @@ void main() {
     final int line = controller.th2File.mpIDByTHID('l1')!;
     final int source = controller.th2File.mpIDByTHID('s1')!;
     final int targetScrap = controller.th2File.mpIDByTHID('s2')!;
-    final Offset destination = tester.getCenter(row('s2')) +
-      const Offset(0, -6);
-    await tester.dragFrom(tester.getCenter(row('l1')),
-      destination - tester.getCenter(row('l1')));
+    final Offset destination =
+        tester.getCenter(row('s2')) + const Offset(0, -6);
+    await tester.dragFrom(
+      tester.getCenter(row('l1')),
+      destination - tester.getCenter(row('l1')),
+    );
     await tester.pumpAndSettle();
     expect(controller.th2File.lineByMPID(line).parentMPID, targetScrap);
     expect(controller.activeScrapID, targetScrap);
     controller.undo();
     expect(controller.th2File.lineByMPID(line).parentMPID, source);
   });
-
 }

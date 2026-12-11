@@ -77,6 +77,99 @@ mixin _$MPWorkspaceWindowController on MPWorkspaceWindowControllerBase, Store {
     });
   }
 
+  late final _$_isSidebarCollapsedAtom = Atom(
+    name: 'MPWorkspaceWindowControllerBase._isSidebarCollapsed',
+    context: context,
+  );
+
+  bool get isSidebarCollapsed {
+    _$_isSidebarCollapsedAtom.reportRead();
+    return super._isSidebarCollapsed;
+  }
+
+  @override
+  bool get _isSidebarCollapsed => isSidebarCollapsed;
+
+  @override
+  set _isSidebarCollapsed(bool value) {
+    _$_isSidebarCollapsedAtom.reportWrite(value, super._isSidebarCollapsed, () {
+      super._isSidebarCollapsed = value;
+    });
+  }
+
+  late final _$_sidebarModeAtom = Atom(
+    name: 'MPWorkspaceWindowControllerBase._sidebarMode',
+    context: context,
+  );
+
+  THProjectSidebarMode get sidebarMode {
+    _$_sidebarModeAtom.reportRead();
+    return super._sidebarMode;
+  }
+
+  @override
+  THProjectSidebarMode get _sidebarMode => sidebarMode;
+
+  @override
+  set _sidebarMode(THProjectSidebarMode value) {
+    _$_sidebarModeAtom.reportWrite(value, super._sidebarMode, () {
+      super._sidebarMode = value;
+    });
+  }
+
+  late final _$_projectSearchFocusRequestGenerationAtom = Atom(
+    name:
+        'MPWorkspaceWindowControllerBase._projectSearchFocusRequestGeneration',
+    context: context,
+  );
+
+  int get projectSearchFocusRequestGeneration {
+    _$_projectSearchFocusRequestGenerationAtom.reportRead();
+    return super._projectSearchFocusRequestGeneration;
+  }
+
+  @override
+  int get _projectSearchFocusRequestGeneration =>
+      projectSearchFocusRequestGeneration;
+
+  @override
+  set _projectSearchFocusRequestGeneration(int value) {
+    _$_projectSearchFocusRequestGenerationAtom.reportWrite(
+      value,
+      super._projectSearchFocusRequestGeneration,
+      () {
+        super._projectSearchFocusRequestGeneration = value;
+      },
+    );
+  }
+
+  late final _$_sidebarWidthAtom = Atom(
+    name: 'MPWorkspaceWindowControllerBase._sidebarWidth',
+    context: context,
+  );
+
+  double get sidebarWidth {
+    _$_sidebarWidthAtom.reportRead();
+    return super._sidebarWidth;
+  }
+
+  @override
+  double get _sidebarWidth => sidebarWidth;
+
+  bool __sidebarWidthIsInitialized = false;
+
+  @override
+  set _sidebarWidth(double value) {
+    _$_sidebarWidthAtom.reportWrite(
+      value,
+      __sidebarWidthIsInitialized ? super._sidebarWidth : null,
+      () {
+        super._sidebarWidth = value;
+        __sidebarWidthIsInitialized = true;
+      },
+    );
+  }
+
   late final _$MPWorkspaceWindowControllerBaseActionController =
       ActionController(
         name: 'MPWorkspaceWindowControllerBase',
@@ -166,6 +259,52 @@ mixin _$MPWorkspaceWindowController on MPWorkspaceWindowControllerBase, Store {
         .startAction(name: 'MPWorkspaceWindowControllerBase.clearTabs');
     try {
       return super.clearTabs();
+    } finally {
+      _$MPWorkspaceWindowControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void showProjectSearch() {
+    final _$actionInfo = _$MPWorkspaceWindowControllerBaseActionController
+        .startAction(name: 'MPWorkspaceWindowControllerBase.showProjectSearch');
+    try {
+      return super.showProjectSearch();
+    } finally {
+      _$MPWorkspaceWindowControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void showTree() {
+    final _$actionInfo = _$MPWorkspaceWindowControllerBaseActionController
+        .startAction(name: 'MPWorkspaceWindowControllerBase.showTree');
+    try {
+      return super.showTree();
+    } finally {
+      _$MPWorkspaceWindowControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void setSidebarCollapsed(bool collapsed) {
+    final _$actionInfo = _$MPWorkspaceWindowControllerBaseActionController
+        .startAction(
+          name: 'MPWorkspaceWindowControllerBase.setSidebarCollapsed',
+        );
+    try {
+      return super.setSidebarCollapsed(collapsed);
+    } finally {
+      _$MPWorkspaceWindowControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void setSidebarWidth(double width) {
+    final _$actionInfo = _$MPWorkspaceWindowControllerBaseActionController
+        .startAction(name: 'MPWorkspaceWindowControllerBase.setSidebarWidth');
+    try {
+      return super.setSidebarWidth(width);
     } finally {
       _$MPWorkspaceWindowControllerBaseActionController.endAction(_$actionInfo);
     }

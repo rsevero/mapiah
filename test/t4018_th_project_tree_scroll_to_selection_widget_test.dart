@@ -136,8 +136,8 @@ void main() {
     ui().setFilterText('');
     ui().expandedNodeIds.clear();
     ui().expandedTH2ScrapIds.clear();
-    ui().setSidebarCollapsed(false);
-    ui().showTree();
+    MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(false);
+    MPLocator().mpGeneralController.mainWindow.showTree();
     th2ElementTreeTapTracker.reset();
   });
 
@@ -237,13 +237,13 @@ void main() {
       'selection', (WidgetTester tester) async {
     final String path = await openLongProject(tester);
 
-    ui().setSidebarCollapsed(true);
+    MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(true);
     await tester.pump();
 
     select(path, 'target');
     await tester.pump();
 
-    ui().setSidebarCollapsed(false);
+    MPLocator().mpGeneralController.mainWindow.setSidebarCollapsed(false);
     await tester.pump();
     await tester.pump();
     await tester.pump();

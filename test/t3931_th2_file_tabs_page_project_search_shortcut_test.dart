@@ -26,7 +26,7 @@ void main() {
     mpLocator.appLocalizations = AppLocalizationsEn();
     mpLocator.mpGeneralController.reset();
     mpLocator.thProjectController.closeProject();
-    mpLocator.thProjectTreeUIController.showTree();
+    mpLocator.mpGeneralController.mainWindow.showTree();
     await mpLocator.mpSettingsController.initialized;
     mpLocator.mpSettingsController.setBool(
       MPSettingID.Main_TelemetryConsent,
@@ -35,7 +35,7 @@ void main() {
   });
 
   tearDown(() {
-    mpLocator.thProjectTreeUIController.showTree();
+    mpLocator.mpGeneralController.mainWindow.showTree();
     mpLocator.thProjectController.closeProject();
   });
 
@@ -44,9 +44,7 @@ void main() {
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: TH2FileTabsPage(
-          pickProjectAndRunTherion: (_) async {},
-        ),
+        home: TH2FileTabsPage(pickProjectAndRunTherion: (_) async {}),
       ),
     );
     await tester.pump();
@@ -56,38 +54,62 @@ void main() {
     LogicalKeyboardKey.controlLeft,
     LogicalKeyboardKey.metaLeft,
   ]) {
-    testWidgets('$modifier+Shift+F opens project search and refocuses on repeat', (
-      WidgetTester tester,
-    ) async {
-      await pumpPage(tester);
+    testWidgets(
+      '$modifier+Shift+F opens project search and refocuses on repeat',
+      (WidgetTester tester) async {
+        await pumpPage(tester);
 
-      final THProjectTreeUIController ui = mpLocator.thProjectTreeUIController;
-      expect(ui.sidebarMode, THProjectSidebarMode.tree);
-      final int baseGeneration = ui.projectSearchFocusRequestGeneration;
+        expect(
+          MPLocator().mpGeneralController.mainWindow.sidebarMode,
+          THProjectSidebarMode.tree,
+        );
+        final int baseGeneration = MPLocator()
+            .mpGeneralController
+            .mainWindow
+            .projectSearchFocusRequestGeneration;
 
-      Future<void> pressShortcut() async {
-        await tester.sendKeyDownEvent(modifier);
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-        await tester.sendKeyUpEvent(modifier);
-        await tester.pump();
-      }
+        Future<void> pressShortcut() async {
+          await tester.sendKeyDownEvent(modifier);
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyUpEvent(modifier);
+          await tester.pump();
+        }
 
-      await pressShortcut();
-      expect(ui.sidebarMode, THProjectSidebarMode.projectSearch);
-      expect(ui.projectSearchFocusRequestGeneration, baseGeneration + 1);
+        await pressShortcut();
+        expect(
+          MPLocator().mpGeneralController.mainWindow.sidebarMode,
+          THProjectSidebarMode.projectSearch,
+        );
+        expect(
+          MPLocator()
+              .mpGeneralController
+              .mainWindow
+              .projectSearchFocusRequestGeneration,
+          baseGeneration + 1,
+        );
 
-      await pressShortcut();
-      expect(ui.sidebarMode, THProjectSidebarMode.projectSearch);
-      expect(ui.projectSearchFocusRequestGeneration, baseGeneration + 2);
-    });
+        await pressShortcut();
+        expect(
+          MPLocator().mpGeneralController.mainWindow.sidebarMode,
+          THProjectSidebarMode.projectSearch,
+        );
+        expect(
+          MPLocator()
+              .mpGeneralController
+              .mainWindow
+              .projectSearchFocusRequestGeneration,
+          baseGeneration + 2,
+        );
+      },
+    );
   }
 
   testWidgets('a collapsed sidebar is expanded by the shortcut', (
     WidgetTester tester,
   ) async {
-    mpLocator.thProjectTreeUIController.setSidebarCollapsed(true);
+    mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(true);
     await pumpPage(tester);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -97,9 +119,12 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
 
-    expect(mpLocator.thProjectTreeUIController.isSidebarCollapsed, isFalse);
     expect(
-      mpLocator.thProjectTreeUIController.sidebarMode,
+      mpLocator.mpGeneralController.mainWindow.isSidebarCollapsed,
+      isFalse,
+    );
+    expect(
+      mpLocator.mpGeneralController.mainWindow.sidebarMode,
       THProjectSidebarMode.projectSearch,
     );
 
@@ -118,7 +143,7 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.thProjectTreeUIController.sidebarMode,
+      mpLocator.mpGeneralController.mainWindow.sidebarMode,
       THProjectSidebarMode.tree,
     );
   });

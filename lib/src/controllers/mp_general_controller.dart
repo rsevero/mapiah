@@ -126,11 +126,15 @@ abstract class MPGeneralControllerBase with Store {
   }
 
   /// Creates a workspace window with no tab, after the existing ones. It
-  /// doesn't become active.
+  /// doesn't become active. Its sidebar starts as wide as [sourceWindow]'s
+  /// (the active window's by default), the window it comes from.
   @action
-  MPWorkspaceWindowController addWorkspaceWindow() {
+  MPWorkspaceWindowController addWorkspaceWindow({
+    MPWorkspaceWindowController? sourceWindow,
+  }) {
     final MPWorkspaceWindowController window = MPWorkspaceWindowController(
       windowID: _nextWorkspaceWindowID++,
+      initialSidebarWidth: (sourceWindow ?? _activeWindow).sidebarWidth,
     );
 
     _windows.add(window);

@@ -59,7 +59,7 @@ void main() {
 
   setUp(() {
     mpLocator.appLocalizations = AppLocalizationsEn();
-    mpLocator.thProjectTreeUIController.showTree();
+    mpLocator.mpGeneralController.mainWindow.showTree();
   });
 
   tearDown(() async {

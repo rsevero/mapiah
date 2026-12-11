@@ -33,7 +33,7 @@ void main() {
     locator.thProjectTreeUIController.setFilterText('');
     locator.thProjectTreeUIController.expandedNodeIds.clear();
     locator.thProjectTreeUIController.expandedTH2ScrapIds.clear();
-    locator.thProjectTreeUIController.setSidebarCollapsed(false);
+    locator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
   });
 
   group('moveTextCursorToElement', () {
@@ -94,13 +94,8 @@ void main() {
       expect(session.pendingScrollToLine, p3Line + 1);
 
       /// A scrap row puts it on the scrap line.
-      controller.moveTextCursorToElement(
-        controller.th2File.mpIDByTHID('s2')!,
-      );
-      expect(
-        session.pendingScrollToLine,
-        _lineOf(ownLineEdited, 'scrap s2'),
-      );
+      controller.moveTextCursorToElement(controller.th2File.mpIDByTHID('s2')!);
+      expect(session.pendingScrollToLine, _lineOf(ownLineEdited, 'scrap s2'));
 
       expect(controller.activeScrapID, s1);
       expect(
@@ -121,9 +116,7 @@ void main() {
         () => busy.future,
       );
 
-      controller.moveTextCursorToElement(
-        controller.th2File.mpIDByTHID('p3')!,
-      );
+      controller.moveTextCursorToElement(controller.th2File.mpIDByTHID('p3')!);
       expect(session.pendingScrollToLine, isNull);
       busy.complete();
       await pending;
@@ -219,7 +212,10 @@ void main() {
       await pressF2(tester);
       expect(controller.editMode, TH2EditMode.text);
       expect(find.byType(TH2FileEditBottomStatusBarWidget), findsNothing);
-      expect(controller.textEditController!.textFieldFocusNode.hasFocus, isTrue);
+      expect(
+        controller.textEditController!.textFieldFocusNode.hasFocus,
+        isTrue,
+      );
 
       /// F2 from the text field.
       await pressF2(tester);

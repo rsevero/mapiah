@@ -443,7 +443,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               minHeight: mpProjectTreeRowHeight,
             ),
             onPressed: () {
-              mpLocator.thProjectTreeUIController.setSidebarCollapsed(true);
+              mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(
+                true,
+              );
             },
             tooltip: appLocalizations.projectTreeCollapseSidebarTooltip,
           ),
@@ -473,7 +475,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               minHeight: mpProjectTreeRowHeight,
             ),
             onPressed: () =>
-                mpLocator.thProjectTreeUIController.showProjectSearch(),
+                mpLocator.mpGeneralController.mainWindow.showProjectSearch(),
             tooltip: appLocalizations.projectSearchOpenTooltip,
           ),
           if (hasProject)

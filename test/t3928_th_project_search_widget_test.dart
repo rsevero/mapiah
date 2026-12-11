@@ -38,12 +38,10 @@ void main() {
   }) async {
     await tester.runAsync(() async {
       tempDir = Directory.systemTemp.createTempSync('mapiah_search_widget_');
-      File(p.join(tempDir!.path, 'thconfig')).writeAsStringSync(
-        'encoding UTF-8\nsource cave.th\n',
-      );
-      File(
-        p.join(tempDir!.path, 'cave.th'),
-      ).writeAsStringSync('survey cave\n# TODO marker\nendsurvey\n');
+      File(p.join(tempDir!.path, 'thconfig'))
+          .writeAsStringSync('encoding UTF-8\nsource cave.th\n');
+      File(p.join(tempDir!.path, 'cave.th'))
+          .writeAsStringSync('survey cave\n# TODO marker\nendsurvey\n');
       await mpLocator.thProjectController.openProject(
         p.join(tempDir!.path, 'thconfig'),
       );
@@ -64,7 +62,7 @@ void main() {
 
   setUp(() {
     mpLocator.appLocalizations = AppLocalizationsEn();
-    mpLocator.thProjectTreeUIController.showTree();
+    mpLocator.mpGeneralController.mainWindow.showTree();
   });
 
   tearDown(() async {
@@ -98,43 +96,44 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.thProjectTreeUIController.sidebarMode,
+      mpLocator.mpGeneralController.mainWindow.sidebarMode,
       THProjectSidebarMode.tree,
     );
   });
 
-  testWidgets('a query renders a grouped result, a summary and enables Replace All', (
-    WidgetTester tester,
-  ) async {
-    await setUpQuery(tester, 'marker');
+  testWidgets(
+    'a query renders a grouped result, a summary and enables Replace All',
+    (WidgetTester tester) async {
+      await setUpQuery(tester, 'marker');
 
-    await tester.pumpWidget(wrap());
-    await tester.pump();
+      await tester.pumpWidget(wrap());
+      await tester.pump();
 
-    expect(
-      find.byKey(const ValueKey('THProjectSearchWidget|Summary')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(
-        ValueKey<String>(
-          'THProjectSearchResultWidget|Group|'
-          '${c().results.single.canonicalPath}',
+      expect(
+        find.byKey(const ValueKey('THProjectSearchWidget|Summary')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey<String>(
+            'THProjectSearchResultWidget|Group|'
+            '${c().results.single.canonicalPath}',
+          ),
         ),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.byKey(
-              const ValueKey('THProjectSearchWidget|ReplaceAllButton'),
-            ),
-          )
-          .onPressed,
-      isNotNull,
-    );
-  });
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.byKey(
+                const ValueKey('THProjectSearchWidget|ReplaceAllButton'),
+              ),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    },
+  );
 
   testWidgets('Replace All is disabled for an empty query', (
     WidgetTester tester,

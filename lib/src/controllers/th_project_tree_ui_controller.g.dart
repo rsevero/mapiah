@@ -85,82 +85,6 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
     });
   }
 
-  late final _$isSidebarCollapsedAtom = Atom(
-    name: 'THProjectTreeUIControllerBase.isSidebarCollapsed',
-    context: context,
-  );
-
-  @override
-  bool get isSidebarCollapsed {
-    _$isSidebarCollapsedAtom.reportRead();
-    return super.isSidebarCollapsed;
-  }
-
-  @override
-  set isSidebarCollapsed(bool value) {
-    _$isSidebarCollapsedAtom.reportWrite(value, super.isSidebarCollapsed, () {
-      super.isSidebarCollapsed = value;
-    });
-  }
-
-  late final _$sidebarModeAtom = Atom(
-    name: 'THProjectTreeUIControllerBase.sidebarMode',
-    context: context,
-  );
-
-  @override
-  THProjectSidebarMode get sidebarMode {
-    _$sidebarModeAtom.reportRead();
-    return super.sidebarMode;
-  }
-
-  @override
-  set sidebarMode(THProjectSidebarMode value) {
-    _$sidebarModeAtom.reportWrite(value, super.sidebarMode, () {
-      super.sidebarMode = value;
-    });
-  }
-
-  late final _$projectSearchFocusRequestGenerationAtom = Atom(
-    name: 'THProjectTreeUIControllerBase.projectSearchFocusRequestGeneration',
-    context: context,
-  );
-
-  @override
-  int get projectSearchFocusRequestGeneration {
-    _$projectSearchFocusRequestGenerationAtom.reportRead();
-    return super.projectSearchFocusRequestGeneration;
-  }
-
-  @override
-  set projectSearchFocusRequestGeneration(int value) {
-    _$projectSearchFocusRequestGenerationAtom.reportWrite(
-      value,
-      super.projectSearchFocusRequestGeneration,
-      () {
-        super.projectSearchFocusRequestGeneration = value;
-      },
-    );
-  }
-
-  late final _$sidebarWidthAtom = Atom(
-    name: 'THProjectTreeUIControllerBase.sidebarWidth',
-    context: context,
-  );
-
-  @override
-  double get sidebarWidth {
-    _$sidebarWidthAtom.reportRead();
-    return super.sidebarWidth;
-  }
-
-  @override
-  set sidebarWidth(double value) {
-    _$sidebarWidthAtom.reportWrite(value, super.sidebarWidth, () {
-      super.sidebarWidth = value;
-    });
-  }
-
   late final _$missingFileNoticeAtom = Atom(
     name: 'THProjectTreeUIControllerBase.missingFileNotice',
     context: context,
@@ -308,50 +232,6 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
   }
 
   @override
-  void showProjectSearch() {
-    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
-        .startAction(name: 'THProjectTreeUIControllerBase.showProjectSearch');
-    try {
-      return super.showProjectSearch();
-    } finally {
-      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void showTree() {
-    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
-        .startAction(name: 'THProjectTreeUIControllerBase.showTree');
-    try {
-      return super.showTree();
-    } finally {
-      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void setSidebarCollapsed(bool collapsed) {
-    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
-        .startAction(name: 'THProjectTreeUIControllerBase.setSidebarCollapsed');
-    try {
-      return super.setSidebarCollapsed(collapsed);
-    } finally {
-      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void setSidebarWidth(double width) {
-    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
-        .startAction(name: 'THProjectTreeUIControllerBase.setSidebarWidth');
-    try {
-      return super.setSidebarWidth(width);
-    } finally {
-      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   void removeStandaloneFile(String tabKey) {
     final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
         .startAction(
@@ -413,10 +293,6 @@ expandedNodeIds: ${expandedNodeIds},
 expandedStandaloneTH2FileIds: ${expandedStandaloneTH2FileIds},
 expandedTH2ScrapIds: ${expandedTH2ScrapIds},
 filterText: ${filterText},
-isSidebarCollapsed: ${isSidebarCollapsed},
-sidebarMode: ${sidebarMode},
-projectSearchFocusRequestGeneration: ${projectSearchFocusRequestGeneration},
-sidebarWidth: ${sidebarWidth},
 missingFileNotice: ${missingFileNotice},
 treeRevealRequest: ${treeRevealRequest}
     ''';

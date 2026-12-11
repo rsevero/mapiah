@@ -25,18 +25,28 @@ void main() {
   late TH2FileEditController controller;
   Finder row(String thID) {
     final int id = controller.th2File.mpIDByTHID(thID)!;
-    return find.byKey(ValueKey('TH2ElementTreeRowWidget|'
-      '${th2ElementTreeRowId(th2FilePath: project.pathOf('a.th2'),
-        elementMPID: id)}'));
+    return find.byKey(
+      ValueKey(
+        'TH2ElementTreeRowWidget|'
+        '${th2ElementTreeRowId(th2FilePath: project.pathOf('a.th2'), elementMPID: id)}',
+      ),
+    );
   }
+
   List<String> movableOrder() {
     final THScrap scrap = controller.th2File.scrapByMPID(
-      controller.th2File.mpIDByTHID('s1')!);
-    return scrap.childrenMPIDs.where((int id) =>
-      (controller.th2File.elementByMPID(id) is THPoint ||
-        controller.th2File.elementByMPID(id) is THLine)).map((int id) =>
-      controller.th2File.thidByMPID(id)).toList();
+      controller.th2File.mpIDByTHID('s1')!,
+    );
+    return scrap.childrenMPIDs
+        .where(
+          (int id) =>
+              (controller.th2File.elementByMPID(id) is THPoint ||
+              controller.th2File.elementByMPID(id) is THLine),
+        )
+        .map((int id) => controller.th2File.thidByMPID(id))
+        .toList();
   }
+
   setUp(() async {
     locator.appLocalizations = AppLocalizationsEn();
     await locator.mpSettingsController.initialized;
@@ -46,29 +56,43 @@ void main() {
     locator.thProjectTreeUIController.setFilterText('');
     locator.thProjectTreeUIController.expandedNodeIds.clear();
     locator.thProjectTreeUIController.expandedTH2ScrapIds.clear();
-    locator.thProjectTreeUIController.setSidebarCollapsed(false);
+    locator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
     locator.mpSettingsController.setBool(
-      MPSettingID.Main_TelemetryConsent, false);
+      MPSettingID.Main_TelemetryConsent,
+      false,
+    );
     project = TH2TreeTestProject.create();
     addTearDown(project.delete);
   });
 
-  testWidgets('Ctrl+] brings the selected point forward',
-      (WidgetTester tester) async {
+  testWidgets('Ctrl+] brings the selected point forward', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-        AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const TH2FileTabsPage()));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const TH2FileTabsPage(),
+      ),
+    );
     await openTH2TreeProject(tester, project);
-    await tester.tap(find.byKey(ValueKey('THProjectTreeNodeChevron|'
-      '${th2NodeOf(project, 'a.th2').id}')));
+    await tester.tap(
+      find.byKey(
+        ValueKey(
+          'THProjectTreeNodeChevron|'
+          '${th2NodeOf(project, 'a.th2').id}',
+        ),
+      ),
+    );
     await tester.pump();
     controller = (await settleTH2Load(tester, project.pathOf('a.th2')))!;
     expandTH2TreeScraps(project.pathOf('a.th2'));
@@ -89,47 +113,66 @@ void main() {
     controller.undo();
     expect(movableOrder(), <String>['p1', 'l1', 'p3']);
   });
-  testWidgets('Ctrl+] reorders a selected scrap without changing active scrap',
-      (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1600, 1000);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-        AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const TH2FileTabsPage()));
-    await openTH2TreeProject(tester, project);
-    await tester.tap(find.byKey(ValueKey('THProjectTreeNodeChevron|'
-      '${th2NodeOf(project, 'a.th2').id}')));
-    await tester.pump();
-    controller = (await settleTH2Load(tester, project.pathOf('a.th2')))!;
-    expandTH2TreeScraps(project.pathOf('a.th2'));
-    await tester.pump();
-    locator.mpGeneralController.addFileTab(project.pathOf('a.th2'));
-    await tester.pump();
-    final int first = controller.th2File.mpIDByTHID('s1')!;
-    final int second = controller.th2File.mpIDByTHID('s2')!;
-    final int activeBefore = controller.activeScrapID;
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.tap(row('s2'));
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    await tester.pump();
-    expect(controller.selectionController.selectedScrapMPIDs, contains(second));
-    controller.th2FileFocusNode.requestFocus();
-    await tester.pump();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    await tester.pump();
-    final List<int> scraps = controller.th2File.childrenMPIDs.where((int id) =>
-      controller.th2File.elementByMPID(id) is THScrap).toList();
-    expect(scraps, <int>[second, first]);
-    expect(controller.activeScrapID, activeBefore);
-    expect(controller.selectionController.selectedScrapMPIDs, contains(second));
-  });
-
+  testWidgets(
+    'Ctrl+] reorders a selected scrap without changing active scrap',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const TH2FileTabsPage(),
+        ),
+      );
+      await openTH2TreeProject(tester, project);
+      await tester.tap(
+        find.byKey(
+          ValueKey(
+            'THProjectTreeNodeChevron|'
+            '${th2NodeOf(project, 'a.th2').id}',
+          ),
+        ),
+      );
+      await tester.pump();
+      controller = (await settleTH2Load(tester, project.pathOf('a.th2')))!;
+      expandTH2TreeScraps(project.pathOf('a.th2'));
+      await tester.pump();
+      locator.mpGeneralController.addFileTab(project.pathOf('a.th2'));
+      await tester.pump();
+      final int first = controller.th2File.mpIDByTHID('s1')!;
+      final int second = controller.th2File.mpIDByTHID('s2')!;
+      final int activeBefore = controller.activeScrapID;
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.tap(row('s2'));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      expect(
+        controller.selectionController.selectedScrapMPIDs,
+        contains(second),
+      );
+      controller.th2FileFocusNode.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      final List<int> scraps = controller.th2File.childrenMPIDs
+          .where((int id) => controller.th2File.elementByMPID(id) is THScrap)
+          .toList();
+      expect(scraps, <int>[second, first]);
+      expect(controller.activeScrapID, activeBefore);
+      expect(
+        controller.selectionController.selectedScrapMPIDs,
+        contains(second),
+      );
+    },
+  );
 }
