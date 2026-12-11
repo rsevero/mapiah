@@ -1116,7 +1116,7 @@ const String mpHelpPageTelemetryConsent = 'telemetry_consent';
 const int mpProjectReparseDebounceMilliseconds = 300;
 
 // Therion project tree sidebar sizing and interaction constants.
-const double mpProjectTreeSidebarDefaultWidth = 280.0;
+const double mpProjectTreeSidebarDefaultWidth = 240.0;
 const double mpProjectTreeSidebarMinWidth = 180.0;
 const double mpProjectTreeSidebarMaxWidth = 560.0;
 const double mpProjectTreeMinimumWorkspaceWidth = 240.0;
@@ -1268,6 +1268,18 @@ const int mpProjectSearchPreviewMaxLength = 200;
 const double mpProjectSearchResultRowHeight = 24.0;
 const double mpProjectSearchGroupRowHeight = 28.0;
 const double mpProjectSearchHeaderSpacing = 4.0;
+
+/// The narrowest the project search's scope selector may get beside the
+/// Replace All button; a narrower search panel puts the button below it.
+const double mpProjectSearchScopeSelectorMinWidth = 140.0;
+
+/// The widest the project search's Replace All button gets, in any
+/// language, used to decide whether it fits beside the scope selector.
+const double mpProjectSearchReplaceAllButtonMaxWidth = 180.0;
+
+/// The space between the project search's scope selector and its Replace
+/// All button.
+const double mpProjectSearchScopeRowSpacing = 8.0;
 const double mpTextEditorLineHeight = 1.4;
 const double mpTextEditorLineNumberGutterMinWidth = 32.0;
 const double mpTextEditorLineNumberGutterPadding = 8.0;
@@ -1283,16 +1295,17 @@ const int mpTH2TextValidationIdleMilliseconds = 500;
 /// The width and height of the loupe.
 const double mpLoupeSize = 200.0;
 
-/// The distance from the loupe to the drawing area's left and bottom edges.
+/// The distance from the loupe to the drawing area's left edge.
 const double mpLoupeMargin = 16.0;
 
-/// How close the cursor may come to the loupe before it moves to its other
-/// place.
-const double mpLoupeAvoidanceMargin = 32.0;
+/// The height the scrap scale bar and its label take above
+/// [mpGraphicalScalePadding], which the loupe stays clear of.
+const double mpLoupeScaleBarClearance = 36.0;
 
-/// The distance from the loupe's alternate place to the drawing area's right
-/// edge, which leaves room for the bottom right action buttons.
-const double mpLoupeRightClearance = 96.0;
+/// The distance from the loupe to the drawing area's bottom edge: above the
+/// scrap scale bar.
+const double mpLoupeBottomMargin =
+    mpGraphicalScalePadding + mpLoupeScaleBarClearance;
 
 /// The drawing area must be at least this many loupe sizes wide and high
 /// for the loupe to show.

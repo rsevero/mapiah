@@ -7,45 +7,15 @@ import 'package:material_ui/material_ui.dart';
 /// magnified view centered on the mouse cursor. Every position is in the
 /// drawing area's (the canvas widget's) local coordinates.
 class MPLoupeAux {
-  /// The loupe's usual place: the bottom left corner of the drawing area.
-  static Rect defaultRect(Size screenSize) {
+  /// The loupe's place: the bottom left corner of the drawing area, above
+  /// the scrap scale bar. It doesn't move while the cursor moves.
+  static Rect rect(Size screenSize) {
     return Rect.fromLTWH(
       mpLoupeMargin,
-      screenSize.height - mpLoupeMargin - mpLoupeSize,
+      screenSize.height - mpLoupeBottomMargin - mpLoupeSize,
       mpLoupeSize,
       mpLoupeSize,
     );
-  }
-
-  /// The place the loupe moves to when the cursor gets close to its usual
-  /// place: the bottom edge, left of the bottom right action buttons.
-  static Rect alternateRect(Size screenSize) {
-    return Rect.fromLTWH(
-      screenSize.width - mpLoupeRightClearance - mpLoupeSize,
-      screenSize.height - mpLoupeMargin - mpLoupeSize,
-      mpLoupeSize,
-      mpLoupeSize,
-    );
-  }
-
-  static Rect rect({required Size screenSize, required bool isAlternate}) {
-    return isAlternate ? alternateRect(screenSize) : defaultRect(screenSize);
-  }
-
-  /// Whether the loupe is at its alternate place after the cursor moved to
-  /// [focus]: it leaves the place it is at when the cursor comes within
-  /// [mpLoupeAvoidanceMargin] of it, and otherwise stays.
-  static bool nextIsAlternate({
-    required bool isAlternate,
-    required Offset focus,
-    required Size screenSize,
-  }) {
-    final Rect currentRect = rect(
-      screenSize: screenSize,
-      isAlternate: isAlternate,
-    ).inflate(mpLoupeAvoidanceMargin);
-
-    return currentRect.contains(focus) ? !isAlternate : isAlternate;
   }
 
   /// Whether the drawing area is big enough for the loupe.

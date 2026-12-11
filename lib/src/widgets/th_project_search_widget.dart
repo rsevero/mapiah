@@ -465,40 +465,66 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
         horizontal: 8,
         vertical: mpProjectSearchHeaderSpacing,
       ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: DropdownButton<THProjectSearchScope>(
-              key: const ValueKey('THProjectSearchWidget|ScopeSelector'),
-              isDense: true,
-              isExpanded: true,
-              value: _controller.scope,
-              onChanged: (THProjectSearchScope? scope) {
-                if (scope != null) {
-                  _controller.setScope(scope);
-                }
-              },
-              items: <DropdownMenuItem<THProjectSearchScope>>[
-                DropdownMenuItem<THProjectSearchScope>(
-                  value: THProjectSearchScope.openTextTabs,
-                  child: Text(appLocalizations.projectSearchScopeOpenTabs),
-                ),
-                DropdownMenuItem<THProjectSearchScope>(
-                  value: THProjectSearchScope.projectFiles,
-                  child: Text(appLocalizations.projectSearchScopeProjectFiles),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final Widget scopeSelector = DropdownButton<THProjectSearchScope>(
+            key: const ValueKey('THProjectSearchWidget|ScopeSelector'),
+            isDense: true,
+            isExpanded: true,
+            value: _controller.scope,
+            onChanged: (THProjectSearchScope? scope) {
+              if (scope != null) {
+                _controller.setScope(scope);
+              }
+            },
+            items: <DropdownMenuItem<THProjectSearchScope>>[
+              DropdownMenuItem<THProjectSearchScope>(
+                value: THProjectSearchScope.openTextTabs,
+                child: Text(appLocalizations.projectSearchScopeOpenTabs),
+              ),
+              DropdownMenuItem<THProjectSearchScope>(
+                value: THProjectSearchScope.projectFiles,
+                child: Text(appLocalizations.projectSearchScopeProjectFiles),
+              ),
+            ],
+          );
+          final Widget replaceAllButton = FilledButton(
             key: const ValueKey('THProjectSearchWidget|ReplaceAllButton'),
             onPressed: _controller.canReplaceAll
                 ? () => unawaited(_handleReplaceAll())
                 : null,
             child: Text(appLocalizations.projectSearchReplaceAllButton),
-          ),
-        ],
+          );
+          final bool fitsInOneRow =
+              constraints.maxWidth >=
+              (mpProjectSearchScopeSelectorMinWidth +
+                  mpProjectSearchScopeRowSpacing +
+                  mpProjectSearchReplaceAllButtonMaxWidth);
+
+          if (fitsInOneRow) {
+            return Row(
+              children: <Widget>[
+                Expanded(child: scopeSelector),
+                const SizedBox(width: mpProjectSearchScopeRowSpacing),
+                replaceAllButton,
+              ],
+            );
+          }
+
+          // A narrow sidebar: the button goes below the scope selector, so
+          // neither is squeezed.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              scopeSelector,
+              const SizedBox(height: mpProjectSearchHeaderSpacing),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: replaceAllButton,
+              ),
+            ],
+          );
+        },
       ),
     );
   }

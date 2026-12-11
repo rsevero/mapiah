@@ -182,7 +182,7 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
 
 ### Loupe
-While the mouse is over the drawing area, a loupe in its bottom left corner shows the drawing magnified around the mouse cursor, which is always at its center. It follows the cursor, also while dragging, and moves aside when the cursor gets close to it. Clicks and drags over it act on the drawing under it. **Ctrl+Alt+Z** turns it on and off. The settings _Show loupe_ and _Loupe magnification_, in the TH2 edit section of the settings, control it.
+While the mouse is over the drawing area, a loupe in its bottom left corner, above the scale bar, shows the drawing magnified around the mouse cursor, which is always at its center. It follows the cursor, also while dragging, and stays in place. Clicks and drags over it act on the drawing under it. **Ctrl+Alt+Z** turns it on and off. The settings _Show loupe_ and _Loupe magnification_, in the TH2 edit section of the settings, control it.
 
 ## Drawing lines
 When drawing lines, each new segment is initially created as a straight line segment. To convert it to a Bézier Curve line segment, do not release the mouse button and drag. The mouse position will be treated as the position of the single control point of a quadratic Bézier Curve.

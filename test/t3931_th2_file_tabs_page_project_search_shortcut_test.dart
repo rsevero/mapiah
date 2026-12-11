@@ -3,10 +3,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_pt.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -35,15 +37,22 @@ void main() {
   });
 
   tearDown(() {
+    mpLocator.mpGeneralController.mainWindow.setSidebarWidth(
+      mpProjectTreeSidebarDefaultWidth,
+    );
     mpLocator.mpGeneralController.mainWindow.showTree();
     mpLocator.thProjectController.closeProject();
   });
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        locale: locale,
         home: TH2FileTabsPage(pickProjectAndRunTherion: (_) async {}),
       ),
     );
@@ -104,6 +113,53 @@ void main() {
         );
       },
     );
+  }
+
+  for (final Locale locale in <Locale>[
+    const Locale('en'),
+    const Locale('pt'),
+  ]) {
+    for (final double width in <double>[
+      mpProjectTreeSidebarMinWidth,
+      mpProjectTreeSidebarDefaultWidth,
+      mpProjectTreeSidebarMaxWidth,
+    ]) {
+      testWidgets('the search panel fits a ${width.round()} px sidebar '
+          '(${locale.languageCode})', (WidgetTester tester) async {
+        mpLocator.appLocalizations = (locale.languageCode == 'pt')
+            ? AppLocalizationsPt()
+            : AppLocalizationsEn();
+        mpLocator.mpGeneralController.mainWindow.setSidebarWidth(width);
+        await pumpPage(tester, locale: locale);
+
+        mpLocator.mpGeneralController.mainWindow.showProjectSearch();
+        await tester.pump();
+
+        // A layout overflow would fail the test on its own; also check
+        // that both controls are fully inside the sidebar.
+        final Finder scope = find.byKey(
+          const ValueKey('THProjectSearchWidget|ScopeSelector'),
+        );
+        final Finder replaceAll = find.byKey(
+          const ValueKey('THProjectSearchWidget|ReplaceAllButton'),
+        );
+
+        expect(scope, findsOneWidget);
+        expect(replaceAll, findsOneWidget);
+        expect(tester.getRect(replaceAll).right, lessThanOrEqualTo(width));
+        expect(
+          tester.getSize(scope).width,
+          greaterThanOrEqualTo(mpProjectSearchScopeSelectorMinWidth),
+        );
+
+        // Drain the sidebar width persistence debounce timer.
+        await tester.pump(
+          const Duration(
+            milliseconds: mpProjectTreeUIPersistDebounceMilliseconds,
+          ),
+        );
+      });
+    }
   }
 
   testWidgets('a collapsed sidebar is expanded by the shortcut', (

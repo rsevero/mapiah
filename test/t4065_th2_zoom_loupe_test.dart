@@ -79,84 +79,21 @@ void main() {
   group('MPLoupeAux geometry', () {
     const Size screen = Size(1000, 600);
 
-    test('the default place is the bottom left corner', () {
+    test('the loupe is in the bottom left corner, above the scale bar', () {
       expect(
-        MPLoupeAux.defaultRect(screen),
+        MPLoupeAux.rect(screen),
         Rect.fromLTWH(
           mpLoupeMargin,
-          screen.height - mpLoupeMargin - mpLoupeSize,
+          screen.height - mpLoupeBottomMargin - mpLoupeSize,
           mpLoupeSize,
           mpLoupeSize,
         ),
       );
-    });
 
-    test(
-      'the alternate place is at the bottom, left of the action buttons',
-      () {
-        expect(
-          MPLoupeAux.alternateRect(screen),
-          Rect.fromLTWH(
-            screen.width - mpLoupeRightClearance - mpLoupeSize,
-            screen.height - mpLoupeMargin - mpLoupeSize,
-            mpLoupeSize,
-            mpLoupeSize,
-          ),
-        );
-      },
-    );
+      final double scaleBarTop =
+          screen.height - mpGraphicalScalePadding - mpLoupeScaleBarClearance;
 
-    test('a cursor near the loupe sends it to the other place and back', () {
-      final Rect defaultRect = MPLoupeAux.defaultRect(screen);
-      final Rect alternateRect = MPLoupeAux.alternateRect(screen);
-
-      // Far from both: stays where it is.
-      expect(
-        MPLoupeAux.nextIsAlternate(
-          isAlternate: false,
-          focus: const Offset(500, 100),
-          screenSize: screen,
-        ),
-        isFalse,
-      );
-      // Inside the default place: moves away.
-      expect(
-        MPLoupeAux.nextIsAlternate(
-          isAlternate: false,
-          focus: defaultRect.center,
-          screenSize: screen,
-        ),
-        isTrue,
-      );
-      // Just outside it, within the avoidance margin: moves away too.
-      expect(
-        MPLoupeAux.nextIsAlternate(
-          isAlternate: false,
-          focus:
-              defaultRect.topRight +
-              const Offset(mpLoupeAvoidanceMargin / 2, 0),
-          screenSize: screen,
-        ),
-        isTrue,
-      );
-      // At the alternate place, a cursor far away doesn't bring it back.
-      expect(
-        MPLoupeAux.nextIsAlternate(
-          isAlternate: true,
-          focus: const Offset(500, 100),
-          screenSize: screen,
-        ),
-        isTrue,
-      );
-      // Near the alternate place: goes back.
-      expect(
-        MPLoupeAux.nextIsAlternate(
-          isAlternate: true,
-          focus: alternateRect.center,
-          screenSize: screen,
-        ),
-        isFalse,
-      );
+      expect(MPLoupeAux.rect(screen).bottom, lessThanOrEqualTo(scaleBarTop));
     });
 
     test('a small drawing area has no loupe', () {
@@ -308,25 +245,24 @@ void main() {
 
       await hoverAt(tester, controller, const Offset(500, 200));
 
-      final Rect expected = MPLoupeAux.defaultRect(controller.screenSize)
+      final Rect expected = MPLoupeAux.rect(controller.screenSize)
           .shift(canvasTopLeft(tester, controller));
 
       expect(tester.getRect(loupeFinder(controller)), expected);
     });
 
-    testWidgets('the loupe moves aside when the cursor gets close', (
+    testWidgets('the loupe stays in place when the cursor is over it', (
       WidgetTester tester,
     ) async {
       final TH2FileEditController controller = await openFile(tester);
-      final Rect defaultRect = MPLoupeAux.defaultRect(controller.screenSize);
+      final Rect loupeRect = MPLoupeAux.rect(controller.screenSize);
 
-      await hoverAt(tester, controller, defaultRect.center);
+      await hoverAt(tester, controller, loupeRect.center);
 
-      final Rect expected = MPLoupeAux.alternateRect(controller.screenSize)
-          .shift(canvasTopLeft(tester, controller));
-
-      expect(controller.isLoupeAtAlternatePosition, isTrue);
-      expect(tester.getRect(loupeFinder(controller)), expected);
+      expect(
+        tester.getRect(loupeFinder(controller)),
+        loupeRect.shift(canvasTopLeft(tester, controller)),
+      );
     });
 
     testWidgets('with Show loupe off, hovering shows no loupe', (

@@ -768,11 +768,6 @@ abstract class TH2FileEditControllerBase
   @readonly
   Offset? _loupeFocus;
 
-  /// Whether the zoom loupe is at its alternate place, because the cursor
-  /// came close to its usual place.
-  @readonly
-  bool _isLoupeAtAlternatePosition = false;
-
   /// Whether the zoom loupe shows: its setting is on, the drawing is in
   /// canvas mode, the pointer is over the drawing area and the drawing area
   /// is big enough.
@@ -792,10 +787,7 @@ abstract class TH2FileEditControllerBase
 
   /// The zoom loupe's place, in screen coordinates.
   @computed
-  Rect get loupeRect => MPLoupeAux.rect(
-    screenSize: _screenSize,
-    isAlternate: _isLoupeAtAlternatePosition,
-  );
+  Rect get loupeRect => MPLoupeAux.rect(_screenSize);
 
   @readonly
   double _canvasCenterX = 0.0;
@@ -3947,11 +3939,6 @@ abstract class TH2FileEditControllerBase
     }
 
     _loupeFocus = position;
-    _isLoupeAtAlternatePosition = MPLoupeAux.nextIsAlternate(
-      isAlternate: _isLoupeAtAlternatePosition,
-      focus: position,
-      screenSize: _screenSize,
-    );
   }
 
   @action

@@ -1769,30 +1769,6 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
-  late final _$_isLoupeAtAlternatePositionAtom = Atom(
-    name: 'TH2FileEditControllerBase._isLoupeAtAlternatePosition',
-    context: context,
-  );
-
-  bool get isLoupeAtAlternatePosition {
-    _$_isLoupeAtAlternatePositionAtom.reportRead();
-    return super._isLoupeAtAlternatePosition;
-  }
-
-  @override
-  bool get _isLoupeAtAlternatePosition => isLoupeAtAlternatePosition;
-
-  @override
-  set _isLoupeAtAlternatePosition(bool value) {
-    _$_isLoupeAtAlternatePositionAtom.reportWrite(
-      value,
-      super._isLoupeAtAlternatePosition,
-      () {
-        super._isLoupeAtAlternatePosition = value;
-      },
-    );
-  }
-
   late final _$_canvasCenterXAtom = Atom(
     name: 'TH2FileEditControllerBase._canvasCenterX',
     context: context,
