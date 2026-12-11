@@ -18,6 +18,7 @@ import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -1390,8 +1391,12 @@ class MPDialogAux {
   /// (`THProjectController.rootConfigPath`), replacing the old
   /// "run with last picked thconfig" flow — the project tree's own state is
   /// now the single source of truth for what "Rerun Therion" targets.
+  ///
+  /// [window] is the workspace window the request comes from, whose active
+  /// tab decides whether Therion can run: the active window when `null`.
   static Future<void> rerunTherionForOpenProject(
     BuildContext context, {
+    MPWorkspaceWindowController? window,
     MPRunTherionStarter? runTherionStarter,
     MPTherionAvailabilityChecker? therionAvailabilityChecker,
   }) async {
@@ -1403,7 +1408,9 @@ class MPDialogAux {
     /// calls this directly.
     if (rootConfigPath.isEmpty ||
         !mpLocator.thProjectController.hasConfigRoot ||
-        mpLocator.mpGeneralController.isActiveTabLooseFile) {
+        mpLocator.mpGeneralController.isActiveTabLooseFile(
+          window ?? mpLocator.mpGeneralController.activeWindow,
+        )) {
       return;
     }
 

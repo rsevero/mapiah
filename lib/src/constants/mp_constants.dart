@@ -286,6 +286,11 @@ const double mpMinimumSizeForDrawing = 10.0;
 const int mpFirstMPIDForTH2Files = -1;
 const int mpFirstMPIDForElements = 1;
 
+/// The `windowID` of the main workspace window, which holds the startup
+/// work and can't be closed: see
+/// `docs/plans/2026-12-09-detachable-tabs-phase1-per-window-tab-model.md`.
+const int mpMainWorkspaceWindowID = 0;
+
 const double mpDesiredSegmentLengthOnScreen = 15.0;
 
 const int mpMaximumPathMetricContours = 10000;

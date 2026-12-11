@@ -88,11 +88,13 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
     _tabScrollController = ScrollController();
 
-    /// Give keyboard focus to the incoming tab's canvas after each tab
-    /// switch so that keyboard shortcuts (e.g. Ctrl+V) are delivered to
-    /// the visible canvas and not to an offstage one.
+    /// Give keyboard focus to the active tab each time the window asks for
+    /// it (a tab switch, a click on a tab or on a file's tree row, also when
+    /// that tab was already active), so that keyboard shortcuts (e.g.
+    /// Ctrl+V) are delivered to the visible canvas and not to an offstage
+    /// one.
     _activeTabFocusReaction = reaction(
-      (_) => mpLocator.mpGeneralController.activeTabIndex,
+      (_) => mpLocator.mpGeneralController.mainWindow.focusRequest,
       (_) => _scheduleActiveTabFocus(),
     );
 
@@ -521,8 +523,10 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
             builder: (_) {
               final bool therionAvailable =
                   mpSettingsController.isTherionAvailable;
-              final bool isLooseFile =
-                  mpLocator.mpGeneralController.isActiveTabLooseFile;
+              final bool isLooseFile = mpLocator.mpGeneralController
+                  .isActiveTabLooseFile(
+                    mpLocator.mpGeneralController.mainWindow,
+                  );
               final VoidCallback? onPressed = _canRunTherionForOpenProject
                   ? _rerunTherionForOpenProject
                   : null;
@@ -1329,7 +1333,9 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   /// `docs/plans/2026-12-09-open-loose-th-th2-files.md`, decision 7.
   bool get _canRunTherionForOpenProject =>
       mpLocator.thProjectController.hasConfigRoot &&
-      !mpLocator.mpGeneralController.isActiveTabLooseFile;
+      !mpLocator.mpGeneralController.isActiveTabLooseFile(
+        mpLocator.mpGeneralController.mainWindow,
+      );
 
   Future<void> _rerunTherionForOpenProject() {
     final MPRerunTherionForOpenProject rerunTherionForOpenProject =

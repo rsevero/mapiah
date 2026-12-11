@@ -458,7 +458,7 @@ void main() {
 
   group('isActiveTabLooseFile', () {
     test('no tab is not loose', () {
-      expect(general.isActiveTabLooseFile, isFalse);
+      expect(general.isActiveTabLooseFile(general.mainWindow), isFalse);
     });
 
     test('a .th2 of a configuration project is not loose', () async {
@@ -471,7 +471,7 @@ void main() {
       general.getTH2FileEditController(filename: th2);
       general.addFileTab(th2);
 
-      expect(general.isActiveTabLooseFile, isFalse);
+      expect(general.isActiveTabLooseFile(general.mainWindow), isFalse);
     });
 
     test('a .th2 outside the project is loose', () async {
@@ -484,13 +484,13 @@ void main() {
       );
       general.openStandaloneTH2File(loose);
 
-      expect(general.isActiveTabLooseFile, isTrue);
+      expect(general.isActiveTabLooseFile(general.mainWindow), isTrue);
     });
 
     test('a .th2 with no project open is loose', () {
       general.openStandaloneTH2File(writeLooseTH2());
 
-      expect(general.isActiveTabLooseFile, isTrue);
+      expect(general.isActiveTabLooseFile(general.mainWindow), isTrue);
     });
 
     test('a .th2 of a .th project is loose', () async {
@@ -500,7 +500,7 @@ void main() {
       general.getTH2FileEditController(filename: th2);
       general.addFileTab(th2);
 
-      expect(general.isActiveTabLooseFile, isTrue);
+      expect(general.isActiveTabLooseFile(general.mainWindow), isTrue);
     });
   });
 }

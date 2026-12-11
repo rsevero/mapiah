@@ -9,6 +9,14 @@ part of 'mp_general_controller.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$MPGeneralController on MPGeneralControllerBase, Store {
+  Computed<List<String>>? _$allOpenFilesComputed;
+
+  @override
+  List<String> get allOpenFiles =>
+      (_$allOpenFilesComputed ??= Computed<List<String>>(
+        () => super.allOpenFiles,
+        name: 'MPGeneralControllerBase.allOpenFiles',
+      )).value;
   Computed<bool>? _$hasClipboardContentComputed;
 
   @override
@@ -18,44 +26,58 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
         name: 'MPGeneralControllerBase.hasClipboardContent',
       )).value;
 
-  late final _$_openFileOrderAtom = Atom(
-    name: 'MPGeneralControllerBase._openFileOrder',
+  late final _$_windowsAtom = Atom(
+    name: 'MPGeneralControllerBase._windows',
     context: context,
   );
 
-  ObservableList<String> get openFileOrder {
-    _$_openFileOrderAtom.reportRead();
-    return super._openFileOrder;
+  ObservableList<MPWorkspaceWindowController> get windows {
+    _$_windowsAtom.reportRead();
+    return super._windows;
   }
 
   @override
-  ObservableList<String> get _openFileOrder => openFileOrder;
+  ObservableList<MPWorkspaceWindowController> get _windows => windows;
+
+  bool __windowsIsInitialized = false;
 
   @override
-  set _openFileOrder(ObservableList<String> value) {
-    _$_openFileOrderAtom.reportWrite(value, super._openFileOrder, () {
-      super._openFileOrder = value;
-    });
+  set _windows(ObservableList<MPWorkspaceWindowController> value) {
+    _$_windowsAtom.reportWrite(
+      value,
+      __windowsIsInitialized ? super._windows : null,
+      () {
+        super._windows = value;
+        __windowsIsInitialized = true;
+      },
+    );
   }
 
-  late final _$_activeTabIndexAtom = Atom(
-    name: 'MPGeneralControllerBase._activeTabIndex',
+  late final _$_activeWindowAtom = Atom(
+    name: 'MPGeneralControllerBase._activeWindow',
     context: context,
   );
 
-  int get activeTabIndex {
-    _$_activeTabIndexAtom.reportRead();
-    return super._activeTabIndex;
+  MPWorkspaceWindowController get activeWindow {
+    _$_activeWindowAtom.reportRead();
+    return super._activeWindow;
   }
 
   @override
-  int get _activeTabIndex => activeTabIndex;
+  MPWorkspaceWindowController get _activeWindow => activeWindow;
+
+  bool __activeWindowIsInitialized = false;
 
   @override
-  set _activeTabIndex(int value) {
-    _$_activeTabIndexAtom.reportWrite(value, super._activeTabIndex, () {
-      super._activeTabIndex = value;
-    });
+  set _activeWindow(MPWorkspaceWindowController value) {
+    _$_activeWindowAtom.reportWrite(
+      value,
+      __activeWindowIsInitialized ? super._activeWindow : null,
+      () {
+        super._activeWindow = value;
+        __activeWindowIsInitialized = true;
+      },
+    );
   }
 
   late final _$_th2ControllersRevisionAtom = Atom(
@@ -108,6 +130,30 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   );
 
   @override
+  MPWorkspaceWindowController addWorkspaceWindow() {
+    final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
+      name: 'MPGeneralControllerBase.addWorkspaceWindow',
+    );
+    try {
+      return super.addWorkspaceWindow();
+    } finally {
+      _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void setActiveWindow(MPWorkspaceWindowController window) {
+    final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
+      name: 'MPGeneralControllerBase.setActiveWindow',
+    );
+    try {
+      return super.setActiveWindow(window);
+    } finally {
+      _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _bumpTH2ControllersRevision() {
     final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
       name: 'MPGeneralControllerBase._bumpTH2ControllersRevision',
@@ -120,12 +166,12 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   }
 
   @override
-  void addFileTab(String filename) {
+  void addFileTab(String filename, {MPWorkspaceWindowController? window}) {
     final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
       name: 'MPGeneralControllerBase.addFileTab',
     );
     try {
-      return super.addFileTab(filename);
+      return super.addFileTab(filename, window: window);
     } finally {
       _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
     }
@@ -144,24 +190,47 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   }
 
   @override
-  void setActiveTab(int index) {
+  void setActiveTab(int index, {MPWorkspaceWindowController? window}) {
     final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
       name: 'MPGeneralControllerBase.setActiveTab',
     );
     try {
-      return super.setActiveTab(index);
+      return super.setActiveTab(index, window: window);
     } finally {
       _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
     }
   }
 
   @override
-  void reorderFileTabs(List<String> newOrder) {
+  void moveFileTab({
+    required String filename,
+    required MPWorkspaceWindowController targetWindow,
+    int? targetIndex,
+  }) {
+    final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
+      name: 'MPGeneralControllerBase.moveFileTab',
+    );
+    try {
+      return super.moveFileTab(
+        filename: filename,
+        targetWindow: targetWindow,
+        targetIndex: targetIndex,
+      );
+    } finally {
+      _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void reorderFileTabs(
+    List<String> newOrder, {
+    MPWorkspaceWindowController? window,
+  }) {
     final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
       name: 'MPGeneralControllerBase.reorderFileTabs',
     );
     try {
-      return super.reorderFileTabs(newOrder);
+      return super.reorderFileTabs(newOrder, window: window);
     } finally {
       _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
     }
@@ -302,6 +371,7 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   @override
   String toString() {
     return '''
+allOpenFiles: ${allOpenFiles},
 hasClipboardContent: ${hasClipboardContent}
     ''';
   }

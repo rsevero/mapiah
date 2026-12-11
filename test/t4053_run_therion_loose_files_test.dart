@@ -137,7 +137,7 @@ void main() {
     await tester.pumpWidget(buildTabsPage());
     await tester.pump();
 
-    expect(general.isActiveTabLooseFile, isTrue);
+    expect(general.isActiveTabLooseFile(general.mainWindow), isTrue);
     expect(runButton(tester).onPressed, isNull);
     expect(
       runButton(tester).tooltip,

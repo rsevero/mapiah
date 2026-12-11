@@ -426,6 +426,9 @@ abstract class MPTH2FileEditState {
       case MPButtonType.runTherion:
         MPDialogAux.rerunTherionForOpenProject(
           th2FileEditController.getTH2FileWidgetBuildContext(),
+          window: mpLocator.mpGeneralController.windowForFile(
+            th2FileEditController.filename,
+          ),
         );
         return true;
       case MPButtonType.select:

@@ -14,6 +14,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
@@ -50,11 +51,25 @@ abstract class MPGeneralControllerBase with Store {
 
   String get lastAccessedDirectory => _lastAccessedDirectory;
 
-  @readonly
-  ObservableList<String> _openFileOrder = ObservableList<String>();
+  /// The main window: always the first of [windows], never removed.
+  final MPWorkspaceWindowController _mainWindow = MPWorkspaceWindowController(
+    windowID: mpMainWorkspaceWindowID,
+  );
 
+  int _nextWorkspaceWindowID = mpMainWorkspaceWindowID + 1;
+
+  /// Every workspace window, the main one first, then the others in the
+  /// order they were created. A file has a tab in at most one of them.
   @readonly
-  int _activeTabIndex = 0;
+  late ObservableList<MPWorkspaceWindowController> _windows =
+      ObservableList<MPWorkspaceWindowController>.of(
+        <MPWorkspaceWindowController>[_mainWindow],
+      );
+
+  /// The window that last had the user's attention: the one new tabs open
+  /// in, and whose active tab the project tree follows.
+  @readonly
+  late MPWorkspaceWindowController _activeWindow = _mainWindow;
 
   final HashMap<String, TH2FileEditController> _t2hFileEditControllers =
       HashMap<String, TH2FileEditController>();
@@ -87,16 +102,71 @@ abstract class MPGeneralControllerBase with Store {
     _lastAccessedDirectory = value;
   }
 
-  void _clearActiveTabOverlayWindows() {
-    if ((_activeTabIndex >= 0) &&
-        (_activeTabIndex < _openFileOrder.length) &&
-        isTH2Tab(_openFileOrder[_activeTabIndex])) {
-      final String outgoingFilename = _openFileOrder[_activeTabIndex];
-      final TH2FileEditController? outgoingController =
-          _t2hFileEditControllers[outgoingFilename];
+  MPWorkspaceWindowController get mainWindow => _mainWindow;
 
-      outgoingController?.overlayWindowController.clearOverlayWindows();
+  /// The main window's tabs. Kept while the callers move to a window of
+  /// their own or to [allOpenFiles]; step 2 of
+  /// `docs/plans/2026-12-09-detachable-tabs-phase1-per-window-tab-model.md`
+  /// removes it.
+  ObservableList<String> get openFileOrder => _mainWindow.openFileOrder;
+
+  /// The main window's active tab index. Kept as [openFileOrder] is.
+  int get activeTabIndex => _mainWindow.activeTabIndex;
+
+  /// Every open file: the main window's tabs, then each other window's, in
+  /// the order the windows were created.
+  @computed
+  List<String> get allOpenFiles => <String>[
+    for (final MPWorkspaceWindowController window in _windows)
+      ...window.openFileOrder,
+  ];
+
+  /// The window whose tabs hold [filename], or `null` when it has no tab.
+  MPWorkspaceWindowController? windowForFile(String filename) {
+    final String normalizedFilename = _normalizeFilename(filename);
+
+    for (final MPWorkspaceWindowController window in _windows) {
+      if (window.hasTab(normalizedFilename)) {
+        return window;
+      }
     }
+
+    return null;
+  }
+
+  /// Creates a workspace window with no tab, after the existing ones. It
+  /// doesn't become active.
+  @action
+  MPWorkspaceWindowController addWorkspaceWindow() {
+    final MPWorkspaceWindowController window = MPWorkspaceWindowController(
+      windowID: _nextWorkspaceWindowID++,
+    );
+
+    _windows.add(window);
+
+    return window;
+  }
+
+  @action
+  void setActiveWindow(MPWorkspaceWindowController window) {
+    if (!_windows.contains(window)) {
+      return;
+    }
+
+    _activeWindow = window;
+  }
+
+  void _clearOverlayWindowsOf(String? filename) {
+    if ((filename == null) || !isTH2Tab(filename)) {
+      return;
+    }
+
+    _t2hFileEditControllers[filename]?.overlayWindowController
+        .clearOverlayWindows();
+  }
+
+  void _clearActiveTabOverlayWindows(MPWorkspaceWindowController window) {
+    _clearOverlayWindowsOf(window.activeFilename);
   }
 
   /// Returns the canonical path of [filename] (absolute and normalized, no
@@ -117,7 +187,7 @@ abstract class MPGeneralControllerBase with Store {
 
   /// Whether [filename] has an open tab.
   bool hasOpenTab(String filename) =>
-      _openFileOrder.contains(_normalizeFilename(filename));
+      allOpenFiles.contains(_normalizeFilename(filename));
 
   /// The files with unsaved changes, with or without a tab, in the order the
   /// unsaved-changes guard asks about them: the project's files in project
@@ -153,7 +223,7 @@ abstract class MPGeneralControllerBase with Store {
     final List<String> ordered = <String>[
       for (final String filename in projectOrder)
         if (found.containsKey(filename)) filename,
-      for (final String filename in _openFileOrder)
+      for (final String filename in allOpenFiles)
         if (found.containsKey(filename) && !projectFiles.contains(filename))
           filename,
     ];
@@ -231,12 +301,13 @@ abstract class MPGeneralControllerBase with Store {
   /// project (new files included), or a file of a project opened from a
   /// `.th`, which has no configuration file. Therion can't run for it. See
   /// `docs/plans/2026-12-09-open-loose-th-th2-files.md`, decision 7.
-  bool get isActiveTabLooseFile {
-    if ((_activeTabIndex < 0) || (_activeTabIndex >= _openFileOrder.length)) {
+  bool isActiveTabLooseFile(MPWorkspaceWindowController window) {
+    final String? tab = window.activeFilename;
+
+    if (tab == null) {
       return false;
     }
 
-    final String tab = _openFileOrder[_activeTabIndex];
     final THProjectController projectController =
         MPLocator().thProjectController;
 
@@ -251,43 +322,42 @@ abstract class MPGeneralControllerBase with Store {
     return !projectController.hasConfigRoot;
   }
 
+  /// Opens [filename]'s tab in [window] (the active window by default) and
+  /// makes it active there. A file that already has a tab, in any window,
+  /// isn't opened again: its tab becomes active instead, in its own window.
+  /// Either way the file's window becomes the active window and is asked to
+  /// focus the tab, also when it was already active, so a click on a file
+  /// gives it keyboard focus.
   @action
-  void addFileTab(String filename) {
+  void addFileTab(String filename, {MPWorkspaceWindowController? window}) {
     final String normalizedFilename = _normalizeFilename(filename);
+    final MPWorkspaceWindowController targetWindow =
+        windowForFile(normalizedFilename) ?? window ?? _activeWindow;
 
-    _clearActiveTabOverlayWindows();
+    _clearActiveTabOverlayWindows(targetWindow);
 
-    final bool isNewFile = !_openFileOrder.contains(normalizedFilename);
-
-    if (isNewFile) {
-      _openFileOrder.add(normalizedFilename);
+    if (!targetWindow.hasTab(normalizedFilename)) {
+      targetWindow.insertTab(normalizedFilename);
       MPLocator().mpTelemetryController.recordTH2Opened(normalizedFilename);
     }
 
-    _activeTabIndex = _openFileOrder.indexOf(normalizedFilename);
+    targetWindow.setActiveFilename(normalizedFilename);
+    _activeWindow = targetWindow;
     _syncProjectTreeSelectionToActiveTab(normalizedFilename);
-
-    /// Give keyboard focus to the newly active tab directly: the
-    /// `activeTabIndex` reaction in `TH2FileTabsPage` only fires on a
-    /// value change, which doesn't happen when this is the first tab ever
-    /// opened in a session (index stays `0`), leaving no keyboard focus
-    /// request behind and every shortcut dead until a tab switch occurs.
-    if (isTH2Tab(normalizedFilename)) {
-      _t2hFileEditControllers[normalizedFilename]?.activeFocusNode
-          .requestFocus();
-    } else {
-      _textEditorControllers[normalizedFilename]?.textFieldFocusNode
-          .requestFocus();
-    }
+    targetWindow.requestTabFocus();
   }
 
   @action
   void removeFileTab({required String filename}) {
     final String normalizedFilename = _normalizeFilename(filename);
-    final int indexToRemove = _openFileOrder.indexOf(normalizedFilename);
+    final MPWorkspaceWindowController? window = windowForFile(
+      normalizedFilename,
+    );
 
-    if (indexToRemove != -1) {
-      _openFileOrder.removeAt(indexToRemove);
+    if (window != null) {
+      final String? previousActiveFilename = window.activeFilename;
+
+      window.removeTab(normalizedFilename);
       MPLocator().mpTelemetryController.recordTH2Closed(normalizedFilename);
 
       /// Ends a text session before the retention decision, so a reopened
@@ -300,18 +370,22 @@ abstract class MPGeneralControllerBase with Store {
         removeFileController(filename: normalizedFilename);
       }
 
-      if (_openFileOrder.isEmpty) {
-        _activeTabIndex = 0;
+      final String? activeFilename = window.activeFilename;
+
+      if (activeFilename == null) {
         if (MPLocator().thProjectController.activeSelectedNodeId ==
             standaloneTH2FileRowId(normalizedFilename)) {
           MPLocator().thProjectController.clearSelection();
         }
       } else {
-        if (_activeTabIndex >= _openFileOrder.length) {
-          _activeTabIndex = _openFileOrder.length - 1;
+        if (window == _activeWindow) {
+          _syncProjectTreeSelectionToActiveTab(activeFilename);
         }
 
-        _syncProjectTreeSelectionToActiveTab(_openFileOrder[_activeTabIndex]);
+        /// The tab that takes the closed one's place gets keyboard focus.
+        if (activeFilename != previousActiveFilename) {
+          window.requestTabFocus();
+        }
       }
     }
   }
@@ -365,33 +439,66 @@ abstract class MPGeneralControllerBase with Store {
     );
   }
 
+  /// Makes the tab at [index] of [window] (the active window by default)
+  /// active, makes [window] the active window and asks it to focus the tab,
+  /// also when the tab was already active, so a click on a tab gives it
+  /// keyboard focus.
   @action
-  void setActiveTab(int index) {
-    if ((index >= 0) && (index < _openFileOrder.length)) {
-      /// Close all overlay windows on the outgoing tab before switching.
-      if (_activeTabIndex != index) {
-        _clearActiveTabOverlayWindows();
-      }
+  void setActiveTab(int index, {MPWorkspaceWindowController? window}) {
+    final MPWorkspaceWindowController targetWindow = window ?? _activeWindow;
 
-      _activeTabIndex = index;
+    if ((index < 0) || (index >= targetWindow.openFileOrder.length)) {
+      return;
+    }
 
-      /// Give keyboard focus to the incoming tab's controller so that
-      /// shortcuts such as Ctrl+V are delivered there and not to an offstage
-      /// controller. TH2FileTabsPage also reinforces this via a post-frame
-      /// callback, but calling requestFocus here ensures focus is correct
-      /// even in contexts where the page is not yet mounted (e.g.
-      /// logic-level tests).
-      final String incomingFilename = _openFileOrder[index];
+    /// Close all overlay windows on the outgoing tab before switching.
+    if (targetWindow.activeTabIndex != index) {
+      _clearActiveTabOverlayWindows(targetWindow);
+    }
 
-      if (isTH2Tab(incomingFilename)) {
-        _t2hFileEditControllers[incomingFilename]?.activeFocusNode
-            .requestFocus();
-      } else {
-        _textEditorControllers[incomingFilename]?.textFieldFocusNode
-            .requestFocus();
-      }
+    targetWindow.setActiveTabIndex(index);
+    _activeWindow = targetWindow;
+    _syncProjectTreeSelectionToActiveTab(targetWindow.activeFilename!);
+    targetWindow.requestTabFocus();
+  }
 
-      _syncProjectTreeSelectionToActiveTab(incomingFilename);
+  /// Moves [filename]'s tab from its window to [targetWindow], at
+  /// [targetIndex] (the end when `null`), active there, and makes
+  /// [targetWindow] the active window. The file's controller isn't touched,
+  /// so its undo history, selection, zoom and edit mode stay. Its overlay
+  /// windows, and those of the tab it replaces as the target's active tab,
+  /// are closed first, as on a tab switch.
+  @action
+  void moveFileTab({
+    required String filename,
+    required MPWorkspaceWindowController targetWindow,
+    int? targetIndex,
+  }) {
+    final String normalizedFilename = _normalizeFilename(filename);
+    final MPWorkspaceWindowController? sourceWindow = windowForFile(
+      normalizedFilename,
+    );
+
+    if ((sourceWindow == null) || !_windows.contains(targetWindow)) {
+      return;
+    }
+
+    _clearOverlayWindowsOf(normalizedFilename);
+    _clearActiveTabOverlayWindows(targetWindow);
+
+    final String? sourceActiveFilename = sourceWindow.activeFilename;
+
+    sourceWindow.removeTab(normalizedFilename);
+    targetWindow.insertTab(normalizedFilename, index: targetIndex);
+    targetWindow.setActiveFilename(normalizedFilename);
+    _activeWindow = targetWindow;
+    _syncProjectTreeSelectionToActiveTab(normalizedFilename);
+    targetWindow.requestTabFocus();
+
+    if ((sourceWindow != targetWindow) &&
+        (sourceWindow.activeFilename != null) &&
+        (sourceWindow.activeFilename != sourceActiveFilename)) {
+      sourceWindow.requestTabFocus();
     }
   }
 
@@ -430,28 +537,14 @@ abstract class MPGeneralControllerBase with Store {
     }
   }
 
+  /// Puts [window]'s tabs (the active window's by default) in [newOrder],
+  /// keeping its active tab on the same file.
   @action
-  void reorderFileTabs(List<String> newOrder) {
-    // Only update if the new order has the same number of files
-    if (newOrder.length != _openFileOrder.length) {
-      return;
-    }
-
-    // Get the current active filename
-    final String? currentActiveFilename =
-        (_activeTabIndex >= 0 && _activeTabIndex < _openFileOrder.length)
-        ? _openFileOrder[_activeTabIndex]
-        : null;
-
-    // Update the order
-    _openFileOrder.clear();
-    _openFileOrder.addAll(newOrder);
-
-    // Update activeTabIndex to match the new position of the currently active file
-    if (currentActiveFilename != null &&
-        newOrder.contains(currentActiveFilename)) {
-      _activeTabIndex = newOrder.indexOf(currentActiveFilename);
-    }
+  void reorderFileTabs(
+    List<String> newOrder, {
+    MPWorkspaceWindowController? window,
+  }) {
+    (window ?? _activeWindow).reorderTabs(newOrder);
   }
 
   int nextMPIDForElements() {
@@ -501,8 +594,12 @@ abstract class MPGeneralControllerBase with Store {
     }
     _textEditorControllers.clear();
 
-    _openFileOrder.clear();
-    _activeTabIndex = 0;
+    _windows
+      ..clear()
+      ..add(_mainWindow);
+    _mainWindow.clearTabs();
+    _activeWindow = _mainWindow;
+    _nextWorkspaceWindowID = mpMainWorkspaceWindowID + 1;
     _clipboard = null;
   }
 
@@ -547,7 +644,7 @@ abstract class MPGeneralControllerBase with Store {
   void closeProjectFileTabs(Iterable<String> canonicalPaths) {
     final Set<String> targets = canonicalPaths.map(_normalizeFilename).toSet();
 
-    for (final String filename in List<String>.of(_openFileOrder)) {
+    for (final String filename in List<String>.of(allOpenFiles)) {
       if (!targets.contains(filename)) {
         continue;
       }
@@ -726,9 +823,10 @@ abstract class MPGeneralControllerBase with Store {
     return createdController;
   }
 
-  /// Migrates a tab's registry entry (and, in [_openFileOrder], its display
-  /// position — hence active index/selection, since [_activeTabIndex] is an
-  /// index into that list, not a filename) from [oldFilename] to
+  /// Migrates a tab's registry entry (and, in its window's tab list, its
+  /// display position — hence active index/selection, since the window's
+  /// active tab index is an index into that list, not a filename) from
+  /// [oldFilename] to
   /// [newFilename]. Used by both `TH2FileEditController.saveAsTH2File` and
   /// `THTextEditorController.saveAs`. The same controller *instance* moves
   /// to its new map key — it is never disposed or recreated — so any
@@ -785,12 +883,16 @@ abstract class MPGeneralControllerBase with Store {
       _textEditorControllers[normalizedNewFilename] = controller;
     }
 
-    final int index = _openFileOrder.indexOf(normalizedOldFilename);
+    final MPWorkspaceWindowController? window = windowForFile(
+      normalizedOldFilename,
+    );
 
-    if (index >= 0) {
-      _openFileOrder[index] = normalizedNewFilename;
-      if (project.activeSelectedNodeId == oldRowId ||
-          index == _activeTabIndex) {
+    if (window != null) {
+      final bool wasActiveTab = window.activeFilename == normalizedOldFilename;
+
+      window.renameTab(normalizedOldFilename, normalizedNewFilename);
+      if ((project.activeSelectedNodeId == oldRowId) ||
+          (wasActiveTab && (window == _activeWindow))) {
         project.selectNode(newRowId);
       }
     }
@@ -819,7 +921,7 @@ abstract class MPGeneralControllerBase with Store {
     final Set<String> targets = canonicalPaths.map(_normalizeFilename).toSet();
     bool disposedAny = false;
     for (final String path in List<String>.of(_t2hFileEditControllers.keys)) {
-      if (!targets.contains(path) || _openFileOrder.contains(path)) continue;
+      if (!targets.contains(path) || hasOpenTab(path)) continue;
       final TH2FileEditController? controller = _t2hFileEditControllers.remove(
         path,
       );
