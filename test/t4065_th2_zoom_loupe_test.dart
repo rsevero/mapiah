@@ -726,6 +726,53 @@ void main() {
 
       expect(storedPosition(), isEmpty);
       expect(controller.loupeRect, MPLoupeAux.rect(controller.screenSize));
+
+      // The grip moved away from the pointer, which is over the drawing
+      // again: the loupe stays shown, without the mouse moving.
+      expect(loupeFinder(controller), findsOneWidget);
+      expect(
+        controller.loupeFocus,
+        gripCenter - canvasTopLeft(tester, controller),
+      );
     });
+
+    testWidgets(
+      'a drag that ends with the pointer off the grip keeps the loupe shown',
+      (WidgetTester tester) async {
+        settings().setString(MPSettingID.Internal_LoupePosition, '0.5,0.5');
+
+        final TH2FileEditController controller = await openFile(tester);
+        final TestGesture gesture = await hoverAt(
+          tester,
+          controller,
+          const Offset(100, 100),
+        );
+        final Offset gripCenter = tester.getCenter(gripFinder(controller));
+
+        await gesture.moveTo(gripCenter);
+        await tester.pump();
+        await gesture.down(gripCenter);
+        await tester.pump();
+        // The loupe stops at the bottom edge; the pointer goes on, over the
+        // loupe's square, which is still over the drawing.
+        await gesture.moveBy(const Offset(0, 300));
+        await tester.pump();
+        await gesture.up();
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          controller.loupeRect.bottom,
+          closeTo(controller.screenSize.height, 1e-3),
+        );
+        expect(loupeFinder(controller), findsOneWidget);
+        expect(
+          controller.loupeFocus,
+          gripCenter + const Offset(0, 300) - canvasTopLeft(tester, controller),
+        );
+
+        await settleGripTimers(tester);
+      },
+    );
   });
 }

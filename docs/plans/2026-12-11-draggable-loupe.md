@@ -5,6 +5,7 @@
 **Date:** 2026-12-11
 **Status:** Implemented on 2026-12-11. Differences from the steps below:
 - **Hiding on canvas exit (§7):** the canvas's exit comes before the grip's enter in the same pointer event, so `performSetLoupeFocus` no longer clears `_loupeFocus` when the pointer leaves the drawing area: it keeps the last focus and clears a new `_isLoupeFocusOnDrawing` flag. `showLoupe` requires the focus and either that flag or `isLoupeGripActive` (grip hovered, or `_loupeDragRect` set while dragging), so the loupe stays shown on the grip, with its view frozen at the last focus.
+- **Pointer back over the drawing:** when the grip moves away from under a still pointer (a double click puts the loupe back, or a drag ends with the loupe stopped at an edge), the pointer is over the drawing again without moving. The canvas `MouseRegion` gained an `onEnter` that calls `performSetLoupeFocus`, so the loupe shows again at once instead of after the next mouse move.
 - **Drag start:** the grip's `GestureDetector` uses `DragStartBehavior.down`, so the loupe follows the pointer from where it went down; with the default, it trailed the pointer by the drag slop.
 - **Default place:** `MPLoupeAux.rect` without a fraction is also clamped, so a small drawing area keeps the grip inside.
 - **_Reset all settings_:** not tested; the settings page skips every `Internal_` setting (`_resetAllSettings`), so `Internal_LoupePosition` is kept.

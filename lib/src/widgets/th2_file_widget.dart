@@ -57,6 +57,12 @@ class TH2FileWidget extends StatelessWidget {
         return Observer(
           builder: (_) => MouseRegion(
             cursor: th2FileEditController.canvasCursor,
+            // The pointer can come back over the drawing without moving,
+            // when the loupe's grip moves away from under it: the loupe
+            // shows again at once.
+            onEnter: (PointerEnterEvent event) {
+              th2FileEditController.performSetLoupeFocus(event.localPosition);
+            },
             onHover: (PointerHoverEvent event) {
               th2FileEditController.performSetMousePosition(
                 event.localPosition,
