@@ -33,6 +33,26 @@ const String _contents =
     '    -40 0\n'
     '    40 0\n'
     '  endline\n'
+    '  line border -id border1 -close on\n'
+    '    -40 -40\n'
+    '    40 -40\n'
+    '    40 40\n'
+    '    -40 40\n'
+    '    -40 -40\n'
+    '  endline\n'
+    '  area water -id water1\n'
+    '    border1\n'
+    '  endarea\n'
+    '  line border -id border2 -close on\n'
+    '    -40 -40\n'
+    '    40 -40\n'
+    '    40 40\n'
+    '    -40 40\n'
+    '    -40 -40\n'
+    '  endline\n'
+    '  area blocks -id blocks1\n'
+    '    border2\n'
+    '  endarea\n'
     'endscrap\n';
 
 const int _imageSize = 200;
@@ -212,6 +232,43 @@ void main() {
         expect(_opaqueCount(pixels), greaterThan(0));
         expect(_offTintPixels(pixels), isEmpty);
       });
+
+      // Therion areas whose pattern cleans the background first (water,
+      // blocks) must not keep that clean once selected: the selected fill
+      // is a transparent green that lets what lies beneath show through.
+      for (final String borderID in <String>['border1', 'border2']) {
+        test('a selected area ($borderID) is filled with a transparent '
+            'green', () async {
+          final THLine line =
+              controller.th2File.elementByTHID(borderID) as THLine;
+          final List<THLinePainter> painters = _LinePaintingHelper()
+              .getLinePainters(
+                line: line,
+                isLineSelected: true,
+                showLineDirectionTicks: false,
+                isFromActiveScrap: true,
+                th2FileEditController: controller,
+              );
+          final ByteData pixels = await _render((Canvas canvas) {
+            for (final THLinePainter painter in painters) {
+              painter.paint(
+                canvas,
+                const Size(_imageSize * 1.0, _imageSize * 1.0),
+              );
+            }
+          });
+          const int center =
+              ((_imageSize ~/ 2) * _imageSize + _imageSize ~/ 2) * 4;
+          final int r = pixels.getUint8(center);
+          final int g = pixels.getUint8(center + 1);
+          final int b = pixels.getUint8(center + 2);
+          final int a = pixels.getUint8(center + 3);
+
+          expect(a, greaterThan(0));
+          expect(a, lessThan(200));
+          expect(_isSelectionTint(r, g, b), isTrue);
+        });
+      }
     });
   }
 }

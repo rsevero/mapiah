@@ -1166,12 +1166,16 @@ abstract class MPVisualControllerBase with Store {
     );
   }
 
+  /// The paint of a selected area: a green border and a transparent green
+  /// fill. The Therion pattern's background clean is dropped with the
+  /// pattern, or it would paint the area opaque white under the fill.
   THLinePaint getSelectedAreaPaint(THArea area) {
     final THLinePaint areaPaint = getDefaultAreaPaint(areaType: area.areaType)
         .copyWith(
           primaryPaint: THPaint.thPaint1
             ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
           fillPaint: THPaint.thPaint3001,
+          cleanBeforeFill: false,
           makeAreaPainterNull: true,
         );
 
