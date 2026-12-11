@@ -308,6 +308,13 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         () => super.scrapLengthUnitsPerPointOnScreen,
         name: 'TH2FileEditControllerBase.scrapLengthUnitsPerPointOnScreen',
       )).value;
+  Computed<Offset>? _$loupeViewFocusComputed;
+
+  @override
+  Offset get loupeViewFocus => (_$loupeViewFocusComputed ??= Computed<Offset>(
+    () => super.loupeViewFocus,
+    name: 'TH2FileEditControllerBase.loupeViewFocus',
+  )).value;
   Computed<bool>? _$showLoupeComputed;
 
   @override
@@ -1769,50 +1776,6 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
-  late final _$_isLoupeFocusOnDrawingAtom = Atom(
-    name: 'TH2FileEditControllerBase._isLoupeFocusOnDrawing',
-    context: context,
-  );
-
-  bool get isLoupeFocusOnDrawing {
-    _$_isLoupeFocusOnDrawingAtom.reportRead();
-    return super._isLoupeFocusOnDrawing;
-  }
-
-  @override
-  bool get _isLoupeFocusOnDrawing => isLoupeFocusOnDrawing;
-
-  @override
-  set _isLoupeFocusOnDrawing(bool value) {
-    _$_isLoupeFocusOnDrawingAtom.reportWrite(
-      value,
-      super._isLoupeFocusOnDrawing,
-      () {
-        super._isLoupeFocusOnDrawing = value;
-      },
-    );
-  }
-
-  late final _$_isLoupeGripHoveredAtom = Atom(
-    name: 'TH2FileEditControllerBase._isLoupeGripHovered',
-    context: context,
-  );
-
-  bool get isLoupeGripHovered {
-    _$_isLoupeGripHoveredAtom.reportRead();
-    return super._isLoupeGripHovered;
-  }
-
-  @override
-  bool get _isLoupeGripHovered => isLoupeGripHovered;
-
-  @override
-  set _isLoupeGripHovered(bool value) {
-    _$_isLoupeGripHoveredAtom.reportWrite(value, super._isLoupeGripHovered, () {
-      super._isLoupeGripHovered = value;
-    });
-  }
-
   late final _$_loupeDragRectAtom = Atom(
     name: 'TH2FileEditControllerBase._loupeDragRect',
     context: context,
@@ -2574,19 +2537,6 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void performSetLoupeGripHovered(bool isHovered) {
-    final _$actionInfo = _$TH2FileEditControllerBaseActionController
-        .startAction(
-          name: 'TH2FileEditControllerBase.performSetLoupeGripHovered',
-        );
-    try {
-      return super.performSetLoupeGripHovered(isHovered);
-    } finally {
-      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   void performStartLoupeDrag() {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase.performStartLoupeDrag');
@@ -2733,6 +2683,7 @@ scrapLengthUnitType: ${scrapLengthUnitType},
 scrapLengthUnitsPerPoint: ${scrapLengthUnitsPerPoint},
 scrapLengthUnitsOnGraphicalScale: ${scrapLengthUnitsOnGraphicalScale},
 scrapLengthUnitsPerPointOnScreen: ${scrapLengthUnitsPerPointOnScreen},
+loupeViewFocus: ${loupeViewFocus},
 showLoupe: ${showLoupe},
 loupeRect: ${loupeRect},
 showTextApplyRejection: ${showTextApplyRejection}

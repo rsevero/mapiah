@@ -761,33 +761,27 @@ abstract class TH2FileEditControllerBase
   @readonly
   Offset _mousePosition = Offset.zero;
 
-  /// Where the zoom loupe centers its view, in screen coordinates: the
-  /// pointer's last position over the drawing area, also while a button is
-  /// pressed, or null before the pointer first comes over it. Unlike
-  /// [_mousePosition], it follows drags.
+  /// The pointer's last position over the drawing area, in screen
+  /// coordinates, also while a button is pressed, or null before the
+  /// pointer first comes over it. Unlike [_mousePosition], it follows drags
+  /// and keeps its value when the pointer leaves the drawing area.
   @readonly
   Offset? _loupeFocus;
-
-  /// Whether the pointer is over the drawing area, where [_loupeFocus] is.
-  @readonly
-  bool _isLoupeFocusOnDrawing = false;
-
-  /// Whether the pointer is over the zoom loupe's grip.
-  @readonly
-  bool _isLoupeGripHovered = false;
 
   /// The zoom loupe's place while its grip is dragged, or null when it
   /// isn't: the setting is saved only when the drag ends.
   @readonly
   Rect? _loupeDragRect;
 
-  /// Whether the pointer is on the zoom loupe's grip or dragging it, which
-  /// keeps the loupe shown while the pointer is off the drawing area.
-  bool get isLoupeGripActive => _isLoupeGripHovered || (_loupeDragRect != null);
+  /// Where the zoom loupe centers its view, in screen coordinates: the
+  /// pointer's last position over the drawing area, or the middle of the
+  /// drawing area before the pointer first comes over it.
+  @computed
+  Offset get loupeViewFocus => _loupeFocus ?? _screenSize.center(Offset.zero);
 
   /// Whether the zoom loupe shows: its setting is on, the drawing is in
-  /// canvas mode, the pointer is over the drawing area or the loupe's grip,
-  /// and the drawing area is big enough.
+  /// canvas mode and the drawing area is big enough. Where the pointer is
+  /// doesn't matter: the loupe shows as soon as the drawing does.
   @computed
   bool get showLoupe {
     final MPSettingsController settingsController =
@@ -798,8 +792,6 @@ abstract class TH2FileEditControllerBase
     return settingsController.showLoupe &&
         (_editMode == TH2EditMode.canvas) &&
         !_isBroken &&
-        (_loupeFocus != null) &&
-        (_isLoupeFocusOnDrawing || isLoupeGripActive) &&
         MPLoupeAux.isScreenBigEnough(_screenSize);
   }
 
@@ -3968,22 +3960,14 @@ abstract class TH2FileEditControllerBase
 
   /// Sets where the zoom loupe centers its view. A [position] outside the
   /// drawing area, such as [mpMousePositionOutsideCanvas] or a drag that
-  /// left it, keeps the last focus but hides the loupe, unless the pointer
-  /// is on the loupe's grip.
+  /// left it, is ignored: the loupe keeps showing the last focus.
   @action
   void performSetLoupeFocus(Offset position) {
     if (!_screenBoundingBox.contains(position)) {
-      _isLoupeFocusOnDrawing = false;
       return;
     }
 
     _loupeFocus = position;
-    _isLoupeFocusOnDrawing = true;
-  }
-
-  @action
-  void performSetLoupeGripHovered(bool isHovered) {
-    _isLoupeGripHovered = isHovered;
   }
 
   @action

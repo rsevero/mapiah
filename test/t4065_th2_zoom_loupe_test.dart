@@ -301,13 +301,41 @@ void main() {
       return gesture;
     }
 
-    testWidgets('hovering the canvas shows the loupe; leaving hides it', (
+    Offset loupeCenterContent(
+      WidgetTester tester,
+      TH2FileEditController controller,
+    ) {
+      final Transform transform = tester.widget<Transform>(
+        loupeTransformFinder(controller),
+      );
+      final Matrix4 inverse = Matrix4.inverted(transform.transform);
+
+      return MatrixUtils.transformPoint(
+        inverse,
+        const Offset(mpLoupeSize / 2, mpLoupeSize / 2),
+      );
+    }
+
+    testWidgets(
+      'the loupe shows when the drawing opens, centered on the drawing area',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+
+        expect(loupeFinder(controller), findsOneWidget);
+        expect(controller.loupeFocus, isNull);
+
+        final Offset center = loupeCenterContent(tester, controller);
+        final Offset screenCenter = controller.screenSize.center(Offset.zero);
+
+        expect(center.dx, closeTo(screenCenter.dx, _tolerance));
+        expect(center.dy, closeTo(screenCenter.dy, _tolerance));
+      },
+    );
+
+    testWidgets('leaving the canvas keeps the loupe at the last focus', (
       WidgetTester tester,
     ) async {
       final TH2FileEditController controller = await openFile(tester);
-
-      expect(loupeFinder(controller), findsNothing);
-
       final TestGesture gesture = await hoverAt(
         tester,
         controller,
@@ -320,7 +348,13 @@ void main() {
       await gesture.moveTo(const Offset(-50, -50));
       await tester.pump();
 
-      expect(loupeFinder(controller), findsNothing);
+      expect(loupeFinder(controller), findsOneWidget);
+      expect(controller.loupeFocus, const Offset(500, 200));
+
+      final Offset center = loupeCenterContent(tester, controller);
+
+      expect(center.dx, closeTo(500, _tolerance));
+      expect(center.dy, closeTo(200, _tolerance));
     });
 
     testWidgets('the loupe is in the bottom left corner of the canvas', (
@@ -556,10 +590,6 @@ void main() {
     ) async {
       final TH2FileEditController controller = await openFile(tester);
 
-      expect(gripFinder(controller), findsNothing);
-
-      await hoverAt(tester, controller, const Offset(500, 200));
-
       expect(gripFinder(controller), findsOneWidget);
       expect(
         tester.widget<MouseRegion>(gripFinder(controller)).cursor,
@@ -572,7 +602,7 @@ void main() {
       );
     });
 
-    testWidgets('the loupe stays shown while the pointer is on the grip', (
+    testWidgets('the loupe stays shown on the grip and after leaving it', (
       WidgetTester tester,
     ) async {
       final TH2FileEditController controller = await openFile(tester);
@@ -591,7 +621,7 @@ void main() {
       await gesture.moveTo(const Offset(-50, -50));
       await tester.pump();
 
-      expect(loupeFinder(controller), findsNothing);
+      expect(loupeFinder(controller), findsOneWidget);
     });
 
     testWidgets(

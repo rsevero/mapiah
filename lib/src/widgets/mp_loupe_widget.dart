@@ -15,9 +15,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// The zoom loupe: a small window over the drawing area with the drawing
 /// magnified around the mouse cursor, which is always at its center. It
-/// draws the canvas layers again inside a [Transform], so the view stays
-/// sharp at any magnification. It ignores pointer input, so the canvas
-/// below gets every click and drag.
+/// shows while the drawing does: before the cursor first comes over the
+/// drawing, it shows the middle of the drawing area, and after the cursor
+/// leaves, where the cursor last was. It draws the canvas layers again
+/// inside a [Transform], so the view stays sharp at any magnification. Its
+/// magnified view ignores pointer input, so the canvas below gets every
+/// click and drag.
 class MPLoupeWidget extends StatefulWidget {
   final TH2FileEditController th2FileEditController;
 
@@ -49,12 +52,11 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
     return Positioned.fill(
       child: Observer(
         builder: (BuildContext context) {
-          final Offset? focus = th2FileEditController.loupeFocus;
-
-          if (!th2FileEditController.showLoupe || (focus == null)) {
+          if (!th2FileEditController.showLoupe) {
             return const SizedBox.shrink();
           }
 
+          final Offset focus = th2FileEditController.loupeViewFocus;
           final Rect loupeRect = th2FileEditController.loupeRect;
 
           return Stack(
@@ -85,8 +87,6 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
       cursor: isDragging
           ? SystemMouseCursors.grabbing
           : SystemMouseCursors.grab,
-      onEnter: (_) => th2FileEditController.performSetLoupeGripHovered(true),
-      onExit: (_) => th2FileEditController.performSetLoupeGripHovered(false),
       child: Tooltip(
         message: mpLocator.appLocalizations.th2FileEditLoupeGripTooltip,
         child: GestureDetector(
