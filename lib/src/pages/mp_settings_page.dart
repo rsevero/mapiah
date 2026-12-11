@@ -961,6 +961,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
             .mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff;
       case MPSettingID.TH2Edit_LineThickness:
         return appLocalizations.mpSettingsSettingTH2EditLineThickness;
+      case MPSettingID.TH2Edit_LoupeMagnification:
+        return appLocalizations.mpSettingsSettingTH2EditLoupeMagnification;
       case MPSettingID.TH2Edit_NewLineCreationMethod:
         return appLocalizations.mpSettingsSettingTH2EditNewLineCreationMethod;
       case MPSettingID.TH2Edit_NudgeFactor:
@@ -984,6 +986,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
             .mpSettingsSettingTH2EditShowLastUsedPLATypeButtons;
       case MPSettingID.TH2Edit_ShowLinePoints:
         return appLocalizations.mpSettingsSettingTH2EditShowLinePoints;
+      case MPSettingID.TH2Edit_ShowLoupe:
+        return appLocalizations.mpSettingsSettingTH2EditShowLoupe;
       case MPSettingID.TH2Edit_SnapAngle:
         return appLocalizations.mpSettingsSettingTH2EditSnapAngle;
       case MPSettingID.TH2Edit_LineSymbolUnit:

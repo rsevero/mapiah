@@ -128,7 +128,9 @@ void main() {
           isTrue,
         );
         expect(
-          th2Controller.freehandLineCreationController.sampledCanvasPoints
+          th2Controller
+              .freehandLineCreationController
+              .sampledCanvasPoints
               .length,
           greaterThan(1),
         );
@@ -159,10 +161,7 @@ void main() {
 
       expect(lines, hasLength(1));
       expect(th2Controller.undoRedoController.undoCount, 1);
-      expect(
-        th2Controller.freehandLineCreationController.isCapturing,
-        isFalse,
-      );
+      expect(th2Controller.freehandLineCreationController.isCapturing, isFalse);
 
       final List<THLineSegment> lineSegments = lines.first.getLineSegments(
         th2Controller.th2File,
@@ -194,9 +193,10 @@ void main() {
         final THLine committedLine = th2Controller.th2File.getLines().first;
         final List<Offset> committedCoordinates = committedLine
             .getLineSegments(th2Controller.th2File)
-            .map((THLineSegment s) => (s as THStraightLineSegment)
-                .endPoint
-                .coordinates)
+            .map(
+              (THLineSegment s) =>
+                  (s as THStraightLineSegment).endPoint.coordinates,
+            )
             .toList();
 
         th2Controller.undo();
@@ -204,16 +204,18 @@ void main() {
 
         th2Controller.redo();
 
-        final List<THLine> linesAfterRedo = th2Controller.th2File.getLines()
+        final List<THLine> linesAfterRedo = th2Controller.th2File
+            .getLines()
             .toList();
 
         expect(linesAfterRedo, hasLength(1));
 
         final List<Offset> redoCoordinates = linesAfterRedo.first
             .getLineSegments(th2Controller.th2File)
-            .map((THLineSegment s) => (s as THStraightLineSegment)
-                .endPoint
-                .coordinates)
+            .map(
+              (THLineSegment s) =>
+                  (s as THStraightLineSegment).endPoint.coordinates,
+            )
             .toList();
 
         expect(redoCoordinates, committedCoordinates);
@@ -254,45 +256,38 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Escape abandons an active stroke without modifying the file',
-      (tester) async {
-        final TH2FileEditController th2Controller = await buildFreehandEditor(
-          tester,
-        );
-        final Offset origin = tester.getTopLeft(listenerFinder(th2Controller));
-        final TestPointer mouse = TestPointer(1, PointerDeviceKind.mouse);
-        final List<Offset> points = strokePoints(origin + const Offset(50, 50));
+    testWidgets('Escape abandons an active stroke without modifying the file', (
+      tester,
+    ) async {
+      final TH2FileEditController th2Controller = await buildFreehandEditor(
+        tester,
+      );
+      final Offset origin = tester.getTopLeft(listenerFinder(th2Controller));
+      final TestPointer mouse = TestPointer(1, PointerDeviceKind.mouse);
+      final List<Offset> points = strokePoints(origin + const Offset(50, 50));
 
-        await tester.sendEventToBinding(
-          mouse.down(points[0], buttons: kPrimaryButton),
-        );
-        await tester.pump();
-        await tester.sendEventToBinding(mouse.move(points[1]));
-        await tester.pump(const Duration(milliseconds: 16));
+      await tester.sendEventToBinding(
+        mouse.down(points[0], buttons: kPrimaryButton),
+      );
+      await tester.pump();
+      await tester.sendEventToBinding(mouse.move(points[1]));
+      await tester.pump(const Duration(milliseconds: 16));
 
-        expect(
-          th2Controller.freehandLineCreationController.isCapturing,
-          isTrue,
-        );
+      expect(th2Controller.freehandLineCreationController.isCapturing, isTrue);
 
-        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-        await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
 
-        expect(
-          th2Controller.freehandLineCreationController.isCapturing,
-          isFalse,
-        );
-        expect(th2Controller.th2File.getLines(), isEmpty);
-        expect(
-          th2Controller.stateController.state.type,
-          MPTH2FileEditStateType.addFreehandLine,
-        );
+      expect(th2Controller.freehandLineCreationController.isCapturing, isFalse);
+      expect(th2Controller.th2File.getLines(), isEmpty);
+      expect(
+        th2Controller.stateController.state.type,
+        MPTH2FileEditStateType.addFreehandLine,
+      );
 
-        await tester.sendEventToBinding(mouse.cancel());
-        await tester.pumpAndSettle();
-      },
-    );
+      await tester.sendEventToBinding(mouse.cancel());
+      await tester.pumpAndSettle();
+    });
 
     testWidgets(
       'pointer cancel abandons an active stroke without modifying the file',
@@ -360,32 +355,24 @@ void main() {
       },
     );
 
-    testWidgets(
-      'a non-drag click clears its temporary start point and creates '
-      'nothing',
-      (tester) async {
-        final TH2FileEditController th2Controller = await buildFreehandEditor(
-          tester,
-        );
-        final Offset origin = tester.getTopLeft(listenerFinder(th2Controller));
-        final TestPointer mouse = TestPointer(1, PointerDeviceKind.mouse);
-        final Offset p1 = origin + const Offset(50, 50);
+    testWidgets('a non-drag click clears its temporary start point and creates '
+        'nothing', (tester) async {
+      final TH2FileEditController th2Controller = await buildFreehandEditor(
+        tester,
+      );
+      final Offset origin = tester.getTopLeft(listenerFinder(th2Controller));
+      final TestPointer mouse = TestPointer(1, PointerDeviceKind.mouse);
+      final Offset p1 = origin + const Offset(50, 50);
 
-        await tester.sendEventToBinding(
-          mouse.down(p1, buttons: kPrimaryButton),
-        );
-        await tester.pump();
-        await tester.sendEventToBinding(mouse.up());
-        await tester.pumpAndSettle();
+      await tester.sendEventToBinding(mouse.down(p1, buttons: kPrimaryButton));
+      await tester.pump();
+      await tester.sendEventToBinding(mouse.up());
+      await tester.pumpAndSettle();
 
-        expect(
-          th2Controller.freehandLineCreationController.isCapturing,
-          isFalse,
-        );
-        expect(th2Controller.th2File.getLines(), isEmpty);
-        expect(th2Controller.undoRedoController.undoCount, 0);
-      },
-    );
+      expect(th2Controller.freehandLineCreationController.isCapturing, isFalse);
+      expect(th2Controller.th2File.getLines(), isEmpty);
+      expect(th2Controller.undoRedoController.undoCount, 0);
+    });
 
     testWidgets(
       'mouse, touch, and stylus pointer kinds use the same geometry pipeline',
@@ -428,9 +415,7 @@ void main() {
               .toList();
           final Offset first = coordinates.first;
 
-          return coordinates
-              .map((Offset point) => point - first)
-              .toList();
+          return coordinates.map((Offset point) => point - first).toList();
         }).toList();
 
         expect(relativeGeometries[1], relativeGeometries[0]);
@@ -438,35 +423,34 @@ void main() {
       },
     );
 
-    testWidgets('F enters freehand mode and the action button is shown as active', (
-      tester,
-    ) async {
-      final TH2FileEditController th2Controller = await buildEditor(tester);
-      final String heroPrefix = th2Controller.th2FileMPID.toString();
+    testWidgets(
+      'F enters freehand mode and the action button is shown as active',
+      (tester) async {
+        final TH2FileEditController th2Controller = await buildEditor(tester);
+        final String heroPrefix = th2Controller.th2FileMPID.toString();
 
-      expect(
-        th2Controller.stateController.state.type,
-        isNot(MPTH2FileEditStateType.addFreehandLine),
-      );
+        expect(
+          th2Controller.stateController.state.type,
+          isNot(MPTH2FileEditStateType.addFreehandLine),
+        );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
-      await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+        await tester.pumpAndSettle();
 
-      expect(
-        th2Controller.stateController.state.type,
-        MPTH2FileEditStateType.addFreehandLine,
-      );
+        expect(
+          th2Controller.stateController.state.type,
+          MPTH2FileEditStateType.addFreehandLine,
+        );
 
-      final Finder addFreehandLineHero = find.byWidgetPredicate(
-        (w) =>
-            w is Hero &&
-            w.tag == '${heroPrefix}_add_element_addFreehandLine',
-        description:
-            'Hero(tag: ${heroPrefix}_add_element_addFreehandLine)',
-      );
+        final Finder addFreehandLineHero = find.byWidgetPredicate(
+          (w) =>
+              w is Hero && w.tag == '${heroPrefix}_add_element_addFreehandLine',
+          description: 'Hero(tag: ${heroPrefix}_add_element_addFreehandLine)',
+        );
 
-      expect(addFreehandLineHero, findsOneWidget);
-    });
+        expect(addFreehandLineHero, findsOneWidget);
+      },
+    );
 
     testWidgets(
       'the preview widget renders while dragging and clears after release',
@@ -487,7 +471,17 @@ void main() {
         await tester.sendEventToBinding(mouse.move(points[1]));
         await tester.pump(const Duration(milliseconds: 16));
 
-        expect(find.byType(MPAddFreehandLineWidget), findsOneWidget);
+        final int mpID = th2Controller.th2FileMPID;
+
+        // The drawing area's preview, and the zoom loupe's copy of it.
+        expect(
+          find.byKey(ValueKey('MPAddFreehandLineWidget|$mpID')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('loupe|MPAddFreehandLineWidget|$mpID')),
+          findsOneWidget,
+        );
 
         await tester.sendEventToBinding(mouse.up());
         await tester.pumpAndSettle();

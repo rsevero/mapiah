@@ -12,6 +12,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Alternar opção de borda da linha                                                              | B                                        |
 | Alternar direção da linha                                                                     | R                                        |
 | Alternar entre canvas e modo texto (`.th2`)                                                   | F2                                       |
+| Alternar lupa                                                                                 | Ctrl+Alt+Z                               |
 | Alternar marcas de direção em linhas não selecionadas                                         | Ctrl+Alt+R                               |
 | Alternar opção de visibilidade                                                                | V                                        |
 | Árvore do projeto: alternar elemento ou croqui                                                | Ctrl+clique                              |

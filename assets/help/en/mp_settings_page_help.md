@@ -24,6 +24,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Enable special border for visibility off](#enable-special-border-for-visibility-off)
   - [Line symbol unit](#line-symbol-unit)
   - [Line thickness](#line-thickness)
+  - [Loupe magnification](#loupe-magnification)
   - [Mouse button that pans the drawing](#mouse-button-that-pans-the-drawing)
   - [New line creation method](#new-line-creation-method)
   - [Open files with warnings in text mode](#open-files-with-warnings-in-text-mode)
@@ -32,6 +33,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Selection tolerance](#selection-tolerance)
   - [Show direction ticks on non-selected lines](#show-direction-ticks-on-non-selected-lines)
   - [Show line points](#show-line-points)
+  - [Show loupe](#show-loupe)
   - [Snap angle](#snap-angle)
   - [Visualization method](#visualization-method)
 - [Therion section](#therion-section)
@@ -102,6 +104,9 @@ Controls the size (in pixels) of `u` in Therion's line symbols, such as the tick
 ### Line thickness
 Controls the visual thickness (in pixels) of lines drawn on the canvas. This is a display-only setting and does not affect the data stored in the TH2 file.
 
+### Loupe magnification
+How much the loupe (see **Show loupe**) magnifies the drawing, relative to the current zoom: at 4, the loupe shows the drawing 4 times bigger than the drawing area does, whatever the zoom. From 2 to 10; the default is 4.
+
 ### Mouse button that pans the drawing
 Chooses which mouse button pans the drawing when dragged: **Right button** (default) or **Middle button**. The other button then doesn't pan. A right click without dragging works as before, whichever button pans.
 
@@ -129,6 +134,9 @@ When enabled, direction ticks are drawn on all lines in the active scrap, regard
 
 ### Show line points
 When enabled (default), every line point is drawn as a black circle whose diameter is 1.5 times the configured line thickness. The points remain visible on selected and non-selected lines, including lines in inactive scraps. Disable this setting to draw lines without these persistent points.
+
+### Show loupe
+When enabled (default), a loupe shows in the bottom left corner of the drawing area while the mouse is over it: a small window with the drawing magnified around the mouse cursor, which is always at its center, marked with a small crosshair. It follows the cursor, also while dragging. When the cursor gets close to the loupe, the loupe moves to the bottom edge, left of the buttons in the bottom right corner, and goes back when the cursor gets close to that place. Clicks and drags over the loupe act on the drawing under it. The loupe doesn't show in text mode or when the drawing area is too small for it. Can also be toggled with **Ctrl+Alt+Z**. See **Loupe magnification** for how much it magnifies.
 
 ### Snap angle
 Controls the angular increment (in degrees) used when snapping image rotation and new-line drawing constraints. While rotating an image, hold _Ctrl_ to snap the angle to multiples of this value. While drawing a line, hold _Shift_ to constrain a new node or a dragged control point to multiples of this value. Set it to `0` to disable snapping even while the modifier is held.

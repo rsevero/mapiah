@@ -11,6 +11,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
@@ -49,6 +50,7 @@ import 'package:mapiah/src/controllers/types/mp_global_key_widget_type.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/controllers/types/th2_canvas_reveal_request.dart';
+import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/mixins/th_is_parent_mixin.dart';
@@ -758,6 +760,42 @@ abstract class TH2FileEditControllerBase
 
   @readonly
   Offset _mousePosition = Offset.zero;
+
+  /// Where the zoom loupe centers its view, in screen coordinates: the
+  /// pointer's position over the drawing area, also while a button is
+  /// pressed, or null when the pointer is outside the drawing area. Unlike
+  /// [_mousePosition], it follows drags.
+  @readonly
+  Offset? _loupeFocus;
+
+  /// Whether the zoom loupe is at its alternate place, because the cursor
+  /// came close to its usual place.
+  @readonly
+  bool _isLoupeAtAlternatePosition = false;
+
+  /// Whether the zoom loupe shows: its setting is on, the drawing is in
+  /// canvas mode, the pointer is over the drawing area and the drawing area
+  /// is big enough.
+  @computed
+  bool get showLoupe {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.getTrigger(MPSettingID.TH2Edit_ShowLoupe);
+
+    return settingsController.showLoupe &&
+        (_editMode == TH2EditMode.canvas) &&
+        !_isBroken &&
+        (_loupeFocus != null) &&
+        MPLoupeAux.isScreenBigEnough(_screenSize);
+  }
+
+  /// The zoom loupe's place, in screen coordinates.
+  @computed
+  Rect get loupeRect => MPLoupeAux.rect(
+    screenSize: _screenSize,
+    isAlternate: _isLoupeAtAlternatePosition,
+  );
 
   @readonly
   double _canvasCenterX = 0.0;
@@ -3896,6 +3934,24 @@ abstract class TH2FileEditControllerBase
     }
 
     isInteractiveLineSimplificationDialogOpen.value = false;
+  }
+
+  /// Sets where the zoom loupe centers its view. A [position] outside the
+  /// drawing area, such as [mpMousePositionOutsideCanvas] or a drag that
+  /// left it, hides the loupe.
+  @action
+  void performSetLoupeFocus(Offset position) {
+    if (!_screenBoundingBox.contains(position)) {
+      _loupeFocus = null;
+      return;
+    }
+
+    _loupeFocus = position;
+    _isLoupeAtAlternatePosition = MPLoupeAux.nextIsAlternate(
+      isAlternate: _isLoupeAtAlternatePosition,
+      focus: position,
+      screenSize: _screenSize,
+    );
   }
 
   @action

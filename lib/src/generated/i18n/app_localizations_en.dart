@@ -1193,6 +1193,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsSettingTH2EditLineThickness => 'Line thickness';
 
   @override
+  String get mpSettingsSettingTH2EditLoupeMagnification =>
+      'Loupe magnification';
+
+  @override
   String get mpSettingsSettingTH2EditNewLineCreationMethod =>
       'New line creation method';
 
@@ -1227,6 +1231,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSettingsSettingTH2EditShowLinePoints => 'Show line points';
+
+  @override
+  String get mpSettingsSettingTH2EditShowLoupe => 'Show loupe';
 
   @override
   String get mpSettingsSettingTH2EditSnapAngle => 'Snap angle';

@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_painter_aux.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_settings_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/painters/mp_loupe_crosshair_painter.dart';
+import 'package:mapiah/src/widgets/th2_file_canvas_layers_widget.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The zoom loupe: a small window over the drawing area with the drawing
+/// magnified around the mouse cursor, which is always at its center. It
+/// draws the canvas layers again inside a [Transform], so the view stays
+/// sharp at any magnification. It ignores pointer input, so the canvas
+/// below gets every click and drag.
+class MPLoupeWidget extends StatefulWidget {
+  final TH2FileEditController th2FileEditController;
+
+  const MPLoupeWidget({super.key, required this.th2FileEditController});
+
+  @override
+  State<MPLoupeWidget> createState() => _MPLoupeWidgetState();
+}
+
+class _MPLoupeWidgetState extends State<MPLoupeWidget> {
+  late final TH2FileEditController th2FileEditController =
+      widget.th2FileEditController;
+  late final int thFileMPID = th2FileEditController.th2FileMPID;
+
+  /// Built once and passed unchanged to every [Transform], so a cursor move
+  /// only changes the transform: the layers are neither rebuilt nor
+  /// repainted. Each layer observes its own redraw triggers, as on the
+  /// drawing area.
+  late final Widget _layers = TH2FileCanvasLayersWidget(
+    key: ValueKey('TH2FileCanvasLayersWidget|loupe|$thFileMPID'),
+    th2FileEditController: th2FileEditController,
+    keyPrefix: 'loupe|',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Observer(
+      builder: (BuildContext context) {
+        final Offset? focus = th2FileEditController.loupeFocus;
+
+        if (!th2FileEditController.showLoupe || (focus == null)) {
+          return const SizedBox.shrink();
+        }
+
+        final MPSettingsController settingsController =
+            mpLocator.mpSettingsController;
+
+        settingsController.getTrigger(MPSettingID.TH2Edit_LoupeMagnification);
+        settingsController.getTrigger(MPSettingID.TH2Edit_VisualizationMethod);
+
+        final double magnification = settingsController.loupeMagnification;
+        final Size screenSize = th2FileEditController.screenSize;
+        final ThemeData theme = Theme.of(context);
+        final ColorScheme colorScheme = theme.colorScheme;
+        final Color backgroundColor = MPPainterAux.canvasInteriorColor(
+          theme.brightness,
+          settingsController.tH2EditVisualizationMethod,
+        );
+        const BorderRadius borderRadius = BorderRadius.all(
+          Radius.circular(mpLoupeCornerRadius),
+        );
+
+        return Positioned.fromRect(
+          rect: th2FileEditController.loupeRect,
+          child: IgnorePointer(
+            key: ValueKey('MPLoupe|$thFileMPID'),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: borderRadius,
+                border: Border.all(
+                  color: colorScheme.outline,
+                  width: mpLoupeBorderWidth,
+                ),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: backgroundColor,
+                  borderRadius: borderRadius,
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: colorScheme.shadow.withValues(
+                        alpha: mpLoupeShadowAlpha,
+                      ),
+                      blurRadius: mpLoupeShadowBlurRadius,
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: borderRadius,
+                  child: Stack(
+                    children: <Widget>[
+                      OverflowBox(
+                        alignment: Alignment.topLeft,
+                        minWidth: 0,
+                        minHeight: 0,
+                        maxWidth: screenSize.width,
+                        maxHeight: screenSize.height,
+                        child: Transform(
+                          key: ValueKey('MPLoupeTransform|$thFileMPID'),
+                          transform: MPLoupeAux.contentTransform(
+                            focus: focus,
+                            magnification: magnification,
+                          ),
+                          child: _layers,
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: MPLoupeCrosshairPainter(
+                            lineColor: colorScheme.onSurface,
+                            haloColor: colorScheme.surface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

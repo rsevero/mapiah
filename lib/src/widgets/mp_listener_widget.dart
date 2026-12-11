@@ -89,6 +89,7 @@ class MPListenerWidgetState extends State<MPListenerWidget> {
         }
       },
       onPointerMove: (PointerMoveEvent event) {
+        th2FileEditController.performSetLoupeFocus(event.localPosition);
         switch (event.buttons) {
           case kPrimaryButton:
             if (isPrimaryButtonDragging) {

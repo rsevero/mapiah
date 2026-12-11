@@ -9,20 +9,10 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
-import 'package:mapiah/src/widgets/mp_add_freehand_line_widget.dart';
-import 'package:mapiah/src/widgets/mp_add_line_widget.dart';
-import 'package:mapiah/src/widgets/mp_images_widget.dart';
-import 'package:mapiah/src/widgets/mp_line_edit_widget.dart';
 import 'package:mapiah/src/widgets/mp_listener_widget.dart';
-import 'package:mapiah/src/widgets/mp_multiple_elements_clicked_highlight_widget.dart';
-import 'package:mapiah/src/widgets/mp_multiple_end_control_points_clicked_highlight_widget.dart';
-import 'package:mapiah/src/widgets/mp_non_selected_elements_widget.dart';
-import 'package:mapiah/src/widgets/mp_non_selected_scraps_widget.dart';
-import 'package:mapiah/src/widgets/mp_scrap_scale_widget.dart';
-import 'package:mapiah/src/widgets/mp_selected_elements_widget.dart';
-import 'package:mapiah/src/widgets/mp_selection_handles_widget.dart';
-import 'package:mapiah/src/widgets/mp_selection_window_widget.dart';
+import 'package:mapiah/src/widgets/mp_loupe_widget.dart';
 import 'package:mapiah/src/widgets/mp_station_hover_tooltip_widget.dart';
+import 'package:mapiah/src/widgets/th2_file_canvas_layers_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TH2FileWidget extends StatelessWidget {
@@ -72,9 +62,13 @@ class TH2FileWidget extends StatelessWidget {
               th2FileEditController.performSetMousePosition(
                 event.localPosition,
               );
+              th2FileEditController.performSetLoupeFocus(event.localPosition);
             },
             onExit: (PointerExitEvent event) {
               th2FileEditController.performSetMousePosition(
+                mpMousePositionOutsideCanvas,
+              );
+              th2FileEditController.performSetLoupeFocus(
                 mpMousePositionOutsideCanvas,
               );
             },
@@ -90,139 +84,13 @@ class TH2FileWidget extends StatelessWidget {
                 child: Stack(
                   key: ValueKey("TH2FileWidgetStack|$thFileMPID"),
                   children: [
-                    MPImagesWidget(
-                      key: ValueKey("MPImagesWidget|$thFileMPID"),
+                    TH2FileCanvasLayersWidget(
+                      key: ValueKey("TH2FileCanvasLayersWidget|$thFileMPID"),
                       th2FileEditController: th2FileEditController,
                     ),
-                    MPNonSelectedScrapsWidget(
-                      key: ValueKey("MPNonSelectedScrapsWidget|$thFileMPID"),
+                    MPLoupeWidget(
+                      key: ValueKey("MPLoupeWidget|$thFileMPID"),
                       th2FileEditController: th2FileEditController,
-                    ),
-                    MPNonSelectedElementsWidget(
-                      key: ValueKey("MPNonSelectedElementsWidget|$thFileMPID"),
-                      th2FileEditController: th2FileEditController,
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController.showScrapScale) {
-                          return MPScrapScaleWidget(
-                            key: ValueKey("MPScrapScaleWidget|$thFileMPID"),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController.showSelectedElements) {
-                          return MPSelectedElementsWidget(
-                            key: ValueKey(
-                              "MPSelectedElementsWidget|$thFileMPID",
-                            ),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController.showAddLine) {
-                          return MPAddLineWidget(
-                            key: ValueKey("MPAddLineWidget|$thFileMPID"),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController.showAddFreehandLine) {
-                          return MPAddFreehandLineWidget(
-                            key: ValueKey(
-                              "MPAddFreehandLineWidget|$thFileMPID",
-                            ),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController.showEditLineSegment) {
-                          return MPLineEditWidget(
-                            key: ValueKey("MPEditLineWidget|$thFileMPID"),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController.showSelectionHandles) {
-                          return MPSelectionHandlesWidget(
-                            key: ValueKey(
-                              "MPSelectionHandlesWidget|$thFileMPID",
-                            ),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController.showSelectionWindow) {
-                          return MPSelectionWindowWidget(
-                            key: ValueKey(
-                              "MPSelectionWindowWidget|$thFileMPID",
-                            ),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController
-                            .showMultipleElementsClickedHighlight) {
-                          return MPMultipleElementsClickedHighlightWidget(
-                            key: ValueKey(
-                              "MPMultipleElementsClickedHighlightWidget|$thFileMPID",
-                            ),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
-                    ),
-                    Observer(
-                      builder: (_) {
-                        if (th2FileEditController
-                            .showMultipleEndControlPointsClickedHighlight) {
-                          return MPMultipleEndControlPointsClickedHighlightWidget(
-                            key: ValueKey(
-                              "MPMultipleEndControlPointsClickedHighlightWidget|$thFileMPID",
-                            ),
-                            th2FileEditController: th2FileEditController,
-                          );
-                        } else {
-                          return SizedBox.shrink();
-                        }
-                      },
                     ),
                     MPStationHoverTooltipWidget(
                       key: ValueKey("MPStationHoverTooltipWidget|$thFileMPID"),

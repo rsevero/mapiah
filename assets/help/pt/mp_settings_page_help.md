@@ -18,6 +18,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Tamanho da fonte](#tamanho-da-fonte)
 - [Seção Edição TH2](#seção-edição-th2)
   - [Abrir arquivos com avisos no modo texto](#abrir-arquivos-com-avisos-no-modo-texto)
+  - [Ampliação da lupa](#ampliação-da-lupa)
   - [Ângulo preferencial](#ângulo-preferencial)
   - [Ativar borda especial para ID definido](#ativar-borda-especial-para-id-definido)
   - [Ativar borda especial para linha slope sem l-size](#ativar-borda-especial-para-linha-slope-sem-l-size)
@@ -27,6 +28,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Espessura da linha](#espessura-da-linha)
   - [Método de criação de nova linha](#método-de-criação-de-nova-linha)
   - [Método de visualização](#método-de-visualização)
+  - [Mostrar lupa](#mostrar-lupa)
   - [Mostrar marcas de direção em linhas não selecionadas](#mostrar-marcas-de-direção-em-linhas-não-selecionadas)
   - [Mostrar pontos das linhas](#mostrar-pontos-das-linhas)
   - [Raio do ponto](#raio-do-ponto)
@@ -84,6 +86,9 @@ Controla o tamanho da fonte (em pixels) dos editores de texto usados para arquiv
 ### Abrir arquivos com avisos no modo texto
 Quando ativado, um arquivo TH2 com avisos (linhas que o Therion lê de forma diferente do Mapiah; veja a ajuda da edição de arquivo TH2) abre no modo texto, onde marcadores de aviso mostram essas linhas, em vez de abrir como desenho. Isso acontece uma vez a cada carregamento do arquivo: sair do modo texto mostra o desenho normalmente. O padrão é desativado (`false`).
 
+### Ampliação da lupa
+Quanto a lupa (veja **Mostrar lupa**) amplia o desenho, em relação ao zoom atual: com 4, a lupa mostra o desenho 4 vezes maior do que a área de desenho mostra, qualquer que seja o zoom. De 2 a 10; o padrão é 4.
+
 ### Ângulo preferencial
 Controla o incremento angular (em graus) usado no ajuste da rotação da imagem e nas restrições ao desenhar novas linhas. Ao rotacionar uma imagem, mantenha _Ctrl_ pressionado para ajustar o ângulo a múltiplos deste valor. Ao desenhar uma linha, mantenha _Shift_ pressionado para restringir um novo nó ou um ponto de controle arrastado a múltiplos deste valor. Defina como `0` para desativar o ajuste mesmo com a tecla modificadora pressionada.
 
@@ -114,6 +119,9 @@ Ao desenhar com qualquer um dos métodos, o último nó criado também pode ser 
 
 ### Método de visualização
 Seleciona como os símbolos de pontos, linhas e áreas TH2 são desenhados. **Therion (padrão)** renderiza exatamente o que uma execução real do Therion sem a opção de layout `symbol-set` produz (a tabela de tradução padrão `thTrans.mp` do próprio Therion) e é o padrão para novas instalações e reinicializações de configurações. **Therion UIS**, **Therion SKBB**, **Therion AUT**, **Therion BCRA**, **Therion NSS** e **Therion NZSS** são os equivalentes do Mapiah à opção de layout `symbol-set` do Therion com esse conjunto (o UIS, o eslovaco SKBB, o austríaco AUT, o britânico BCRA, o americano NSS e o neozelandês NZSS): cada um desenha o símbolo do conjunto escolhido onde esse conjunto definir um, mantendo o padrão do `thTrans.mp` em vigor em todos os outros casos. Conjuntos de símbolos que o **Therion (padrão)** já desenha em todos os casos, como o SBE e o ASF, não são oferecidos, pois teriam a mesma aparência. **Marcador do Mapiah** preserva a renderização geométrica existente em vez de qualquer conjunto de símbolos do Therion.
+
+### Mostrar lupa
+Quando ativado (padrão), uma lupa aparece no canto inferior esquerdo da área de desenho enquanto o mouse está sobre ela: uma pequena janela com o desenho ampliado em torno do cursor do mouse, que fica sempre no seu centro, marcado com uma pequena cruz. Ela acompanha o cursor, também durante um arrasto. Quando o cursor se aproxima da lupa, a lupa vai para a borda inferior, à esquerda dos botões do canto inferior direito, e volta quando o cursor se aproxima desse lugar. Cliques e arrastos sobre a lupa agem no desenho embaixo dela. A lupa não aparece no modo texto nem quando a área de desenho é pequena demais para ela. Também pode ser alternado com **Ctrl+Alt+Z**. Veja **Ampliação da lupa** para quanto ela amplia.
 
 ### Mostrar marcas de direção em linhas não selecionadas
 Quando ativado, as marcas de direção são desenhadas em todas as linhas do croqui ativo, independentemente da seleção. Quando desativado (padrão), apenas as linhas selecionadas mostram marcas de direção. Também pode ser alternado com **Ctrl+Alt+R**.

@@ -1811,6 +1811,11 @@
     "description": "Label for TH2 line thickness setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditLoupeMagnification": "Loupe magnification",
+  "@mpSettingsSettingTH2EditLoupeMagnification": {
+    "description": "Label for the setting with the zoom loupe's magnification, relative to the current zoom. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTH2EditNewLineCreationMethod": "New line creation method",
   "@mpSettingsSettingTH2EditNewLineCreationMethod": {
     "description": "Label for the TH2 new line creation method setting. Used on: lib/src/pages/mp_settings_page.dart",
@@ -1858,6 +1863,11 @@
   "mpSettingsSettingTH2EditShowLinePoints": "Show line points",
   "@mpSettingsSettingTH2EditShowLinePoints": {
     "description": "Label for the setting that shows line points on the canvas. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingTH2EditShowLoupe": "Show loupe",
+  "@mpSettingsSettingTH2EditShowLoupe": {
+    "description": "Label for the setting that shows the zoom loupe, a small window over the drawing area with a magnified view centered on the mouse cursor. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSettingTH2EditSnapAngle": "Snap angle",

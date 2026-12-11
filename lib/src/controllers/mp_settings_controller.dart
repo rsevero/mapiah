@@ -59,6 +59,7 @@ abstract class MPSettingsControllerBase with Store {
     MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff: true,
     MPSettingID.TH2Edit_ShowLastUsedPLATypeButtons: true,
     MPSettingID.TH2Edit_ShowLinePoints: true,
+    MPSettingID.TH2Edit_ShowLoupe: true,
   };
 
   bool get isTherionDebugLog1Enabled {
@@ -103,6 +104,18 @@ abstract class MPSettingsControllerBase with Store {
         .clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
   }
 
+  /// Whether the zoom loupe shows over the drawing area.
+  bool get showLoupe {
+    return getBoolWithDefault(MPSettingID.TH2Edit_ShowLoupe);
+  }
+
+  /// The zoom loupe's magnification, relative to the current zoom, clamped
+  /// to [mpLoupeMinMagnification]..[mpLoupeMaxMagnification].
+  double get loupeMagnification {
+    return getDoubleWithDefault(MPSettingID.TH2Edit_LoupeMagnification)
+        .clamp(mpLoupeMinMagnification, mpLoupeMaxMagnification);
+  }
+
   /// How many projects the recent projects list keeps, clamped to
   /// [mpRecentProjectsMinCount]..[mpRecentProjectsMaxCount].
   int get recentProjectsCount {
@@ -136,6 +149,7 @@ abstract class MPSettingsControllerBase with Store {
     MPSettingID.TH2Edit_AreaSymbolUnit: mpDefaultAreaSymbolUnitOnScreen,
     MPSettingID.TH2Edit_LineSymbolUnit: mpDefaultLineSymbolUnitOnScreen,
     MPSettingID.TH2Edit_LineThickness: mpDefaultLineThickness,
+    MPSettingID.TH2Edit_LoupeMagnification: mpLoupeDefaultMagnification,
     MPSettingID.TH2Edit_NudgeFactor: mpDefaultNudgeFactor,
     MPSettingID.TH2Edit_PointRadius: mpDefaultPointRadius,
     MPSettingID.TH2Edit_PointSymbolUnit: mpDefaultPointSymbolUnitOnScreen,

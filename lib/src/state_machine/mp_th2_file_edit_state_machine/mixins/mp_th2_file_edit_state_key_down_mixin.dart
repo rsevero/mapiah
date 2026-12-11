@@ -213,6 +213,17 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
             th2FileEditController.undo();
             keyProcessed = true;
           }
+        } else if ((isCtrlPressed || isMetaPressed) &&
+            isAltPressed &&
+            !isShiftPressed) {
+          final MPSettingsController settingsController =
+              mpLocator.mpSettingsController;
+
+          settingsController.setBool(
+            MPSettingID.TH2Edit_ShowLoupe,
+            !settingsController.showLoupe,
+          );
+          keyProcessed = true;
         }
       case LogicalKeyboardKey.backspace:
       case LogicalKeyboardKey.delete:

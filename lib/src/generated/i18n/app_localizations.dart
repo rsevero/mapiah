@@ -2240,6 +2240,12 @@ abstract class AppLocalizations {
   /// **'Line thickness'**
   String get mpSettingsSettingTH2EditLineThickness;
 
+  /// Label for the setting with the zoom loupe's magnification, relative to the current zoom. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Loupe magnification'**
+  String get mpSettingsSettingTH2EditLoupeMagnification;
+
   /// Label for the TH2 new line creation method setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -2299,6 +2305,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show line points'**
   String get mpSettingsSettingTH2EditShowLinePoints;
+
+  /// Label for the setting that shows the zoom loupe, a small window over the drawing area with a magnified view centered on the mouse cursor. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Show loupe'**
+  String get mpSettingsSettingTH2EditShowLoupe;
 
   /// Label for TH2 snap angle setting. Used on: lib/src/pages/mp_settings_page.dart
   ///

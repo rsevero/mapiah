@@ -3,7 +3,14 @@
 # Zoom Loupe Over the Drawing Area
 
 **Date:** 2026-12-11
-**Status:** Planned.
+**Status:** Implemented on 2026-12-11. Differences from the steps below:
+- **Placement:** `MPLoupeWidget` is in `TH2FileWidget`'s `Stack`, after the canvas layers and before the station tooltip, not in `TH2FileEditBodyWidget`. It is in the canvas's own coordinates, under the action buttons all the same, and the canvas's mouse cursor applies over it.
+- **Layers:** they moved to `TH2FileCanvasLayersWidget` (`th2_file_canvas_layers_widget.dart`), drawn by the canvas and by the loupe; its `keyPrefix` (`'loupe|'` in the loupe) keeps their keys apart. The station tooltip and the debug text stay in `TH2FileWidget`.
+- **Focus:** `_loupeFocus` is `Offset?`, null when the pointer is outside the drawing area. `performSetLoupeFocus` sets it to null for any position outside the screen rectangle, which covers leaving the canvas and a drag that leaves it, so `showLoupe` doesn't use `isMousePositionOnCanvas`.
+- **Minimum drawing area:** 2 loupe sizes (400 px) wide and high, not 3: a 1280×720 window has a drawing area about 530 px high.
+- **Shortcut:** Ctrl+Alt+Z works in the states that use the shared key-down mixin, the same ones as Ctrl+Alt+R; not in the transient move, rotate and image states.
+- **Settings page:** no range validation for doubles exists; the clamping getter is the only limit, as for the font size.
+- **Tests:** `t4065`. `t3772` found the freehand line preview by type, which now also matches the loupe's copy while dragging; it finds both by key.
 **Related:** `TODO.md`: "Create a small window that remains over the drawing area with a zoomed in version of the drawing. This small window should have the cursor centered all the time."
 
 ## 1. Goal

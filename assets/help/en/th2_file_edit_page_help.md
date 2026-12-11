@@ -15,6 +15,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Edit window](#edit-window)
   - [Top right corner](#top-right-corner)
   - [Bottom right corner](#bottom-right-corner)
+  - [Loupe](#loupe)
 - [Drawing lines](#drawing-lines)
   - [Map connection](#map-connection)
 - [Selecting elements](#selecting-elements)
@@ -179,6 +180,9 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file")  _Zoom to file_: zooms the TH2 file view to show all elements in the file. (3)
   * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap")  _Zoom to scrap_: zooms the TH2 file view to show the currently selected scrap. (4)
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
+
+### Loupe
+While the mouse is over the drawing area, a loupe in its bottom left corner shows the drawing magnified around the mouse cursor, which is always at its center. It follows the cursor, also while dragging, and moves aside when the cursor gets close to it. Clicks and drags over it act on the drawing under it. **Ctrl+Alt+Z** turns it on and off. The settings _Show loupe_ and _Loupe magnification_, in the TH2 edit section of the settings, control it.
 
 ## Drawing lines
 When drawing lines, each new segment is initially created as a straight line segment. To convert it to a Bézier Curve line segment, do not release the mouse button and drag. The mouse position will be treated as the position of the single control point of a quadratic Bézier Curve.

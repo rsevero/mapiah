@@ -95,6 +95,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Toggle all images visibility                                                     | Ctrl+I                                     |
 | Toggle border line option                                                        | B                                          |
 | Toggle direction ticks on non-selected lines                                     | Ctrl+Alt+R                                 |
+| Toggle loupe                                                                     | Ctrl+Alt+Z                                 |
 | Toggle reverse line option                                                       | R                                          |
 | Toggle visibility option                                                         | V                                          |
 | Undo                                                                             | Ctrl+Z                                     |

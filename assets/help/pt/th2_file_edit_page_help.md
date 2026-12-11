@@ -31,6 +31,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 - [Janela de edição](#janela-de-edição)
   - [Canto superior direito](#canto-superior-direito)
   - [Canto inferior direito](#canto-inferior-direito)
+  - [Lupa](#lupa)
 - [Opções do elemento](#opções-do-elemento)
 - [Opções padrão](#opções-padrão)
 - [Salvar](#salvar)
@@ -340,6 +341,9 @@ Caso existam operações no stack de refazer e uma nova operação de edição s
   * ![Botão zoom no arquivo](assets/help/images/buttonZoomFile.png "Zoom no arquivo")  _Zoom no arquivo_: ajusta a visualização para mostrar todos os elementos do arquivo. (3)
   * ![Botão zoom no scrap](assets/help/images/buttonZoomScrap.png "Zoom no scrap")  _Zoom no scrap_: ajusta a visualização para mostrar o scrap atualmente selecionado. (4)
   * ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar")  _Afastar_: dá zoom out na visualização do arquivo TH2. (- ou _)
+
+### Lupa
+Enquanto o mouse está sobre a área de desenho, uma lupa no seu canto inferior esquerdo mostra o desenho ampliado em torno do cursor do mouse, que fica sempre no seu centro. Ela acompanha o cursor, também durante um arrasto, e sai do caminho quando o cursor se aproxima dela. Cliques e arrastos sobre ela agem no desenho embaixo dela. **Ctrl+Alt+Z** a liga e desliga. As configurações _Mostrar lupa_ e _Ampliação da lupa_, na seção Edição TH2 das configurações, a controlam.
 
 ## Opções do elemento
 Clicar com o botão direito em um elemento selecionado apresenta uma janela (overlay) com as opções disponíveis para os elementos selecionados. A janela de opções do elemento também pode ser aberta usando o atalho de teclado 'O' quando houver pelo menos um elemento selecionado.

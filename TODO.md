@@ -22,7 +22,7 @@
 [X] - Update the Linux Flatter workflow.
 [X] - Create th and th2 files inside an existing project.
 [ ] - th and thconfig files should also be detachable as the th2 ones.
-[ ] - Create a small window that remains over the drawing area with a zoomed in version of the drawing. This small window should have the cursor centered all the time.
+[X] - Create a small window that remains over the drawing area with a zoomed in version of the drawing. This small window should have the cursor centered all the time.
 [ ] - Check if th2 files can load faster.
 
 ## Version 2.0

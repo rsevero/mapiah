@@ -308,6 +308,20 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         () => super.scrapLengthUnitsPerPointOnScreen,
         name: 'TH2FileEditControllerBase.scrapLengthUnitsPerPointOnScreen',
       )).value;
+  Computed<bool>? _$showLoupeComputed;
+
+  @override
+  bool get showLoupe => (_$showLoupeComputed ??= Computed<bool>(
+    () => super.showLoupe,
+    name: 'TH2FileEditControllerBase.showLoupe',
+  )).value;
+  Computed<Rect>? _$loupeRectComputed;
+
+  @override
+  Rect get loupeRect => (_$loupeRectComputed ??= Computed<Rect>(
+    () => super.loupeRect,
+    name: 'TH2FileEditControllerBase.loupeRect',
+  )).value;
   Computed<bool>? _$showTextApplyRejectionComputed;
 
   @override
@@ -1735,6 +1749,50 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
+  late final _$_loupeFocusAtom = Atom(
+    name: 'TH2FileEditControllerBase._loupeFocus',
+    context: context,
+  );
+
+  Offset? get loupeFocus {
+    _$_loupeFocusAtom.reportRead();
+    return super._loupeFocus;
+  }
+
+  @override
+  Offset? get _loupeFocus => loupeFocus;
+
+  @override
+  set _loupeFocus(Offset? value) {
+    _$_loupeFocusAtom.reportWrite(value, super._loupeFocus, () {
+      super._loupeFocus = value;
+    });
+  }
+
+  late final _$_isLoupeAtAlternatePositionAtom = Atom(
+    name: 'TH2FileEditControllerBase._isLoupeAtAlternatePosition',
+    context: context,
+  );
+
+  bool get isLoupeAtAlternatePosition {
+    _$_isLoupeAtAlternatePositionAtom.reportRead();
+    return super._isLoupeAtAlternatePosition;
+  }
+
+  @override
+  bool get _isLoupeAtAlternatePosition => isLoupeAtAlternatePosition;
+
+  @override
+  set _isLoupeAtAlternatePosition(bool value) {
+    _$_isLoupeAtAlternatePositionAtom.reportWrite(
+      value,
+      super._isLoupeAtAlternatePosition,
+      () {
+        super._isLoupeAtAlternatePosition = value;
+      },
+    );
+  }
+
   late final _$_canvasCenterXAtom = Atom(
     name: 'TH2FileEditControllerBase._canvasCenterX',
     context: context,
@@ -2465,6 +2523,17 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
+  void performSetLoupeFocus(Offset position) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.performSetLoupeFocus');
+    try {
+      return super.performSetLoupeFocus(position);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void performSetMousePosition(Offset position) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase.performSetMousePosition');
@@ -2565,6 +2634,8 @@ scrapLengthUnitType: ${scrapLengthUnitType},
 scrapLengthUnitsPerPoint: ${scrapLengthUnitsPerPoint},
 scrapLengthUnitsOnGraphicalScale: ${scrapLengthUnitsOnGraphicalScale},
 scrapLengthUnitsPerPointOnScreen: ${scrapLengthUnitsPerPointOnScreen},
+showLoupe: ${showLoupe},
+loupeRect: ${loupeRect},
 showTextApplyRejection: ${showTextApplyRejection}
     ''';
   }

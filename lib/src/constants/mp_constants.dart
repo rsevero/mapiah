@@ -1276,3 +1276,46 @@ const double mpTextEditorFoldToggleSize = 14.0;
 
 /// The idle delay before a TH2 text buffer is validated after a change.
 const int mpTH2TextValidationIdleMilliseconds = 500;
+
+// Zoom loupe: the small window over the drawing area with a magnified view
+// centered on the mouse cursor. Sizes are in logical pixels.
+
+/// The width and height of the loupe.
+const double mpLoupeSize = 200.0;
+
+/// The distance from the loupe to the drawing area's left and bottom edges.
+const double mpLoupeMargin = 16.0;
+
+/// How close the cursor may come to the loupe before it moves to its other
+/// place.
+const double mpLoupeAvoidanceMargin = 32.0;
+
+/// The distance from the loupe's alternate place to the drawing area's right
+/// edge, which leaves room for the bottom right action buttons.
+const double mpLoupeRightClearance = 96.0;
+
+/// The drawing area must be at least this many loupe sizes wide and high
+/// for the loupe to show.
+const double mpLoupeMinScreenSizeFactor = 2.0;
+
+const double mpLoupeCornerRadius = 8.0;
+const double mpLoupeBorderWidth = 2.0;
+const double mpLoupeShadowBlurRadius = 6.0;
+const double mpLoupeShadowAlpha = 0.3;
+
+/// The length of each arm of the crosshair at the loupe's center.
+const double mpLoupeCrosshairArmLength = 8.0;
+
+/// The empty space between the loupe's center and each crosshair arm.
+const double mpLoupeCrosshairGap = 3.0;
+const double mpLoupeCrosshairStrokeWidth = 1.0;
+
+/// The width of the light stroke drawn under the crosshair so it shows on
+/// dark content.
+const double mpLoupeCrosshairHaloStrokeWidth = 3.0;
+
+/// Default of the `TH2Edit_LoupeMagnification` setting, relative to the
+/// current zoom.
+const double mpLoupeDefaultMagnification = 4.0;
+const double mpLoupeMinMagnification = 2.0;
+const double mpLoupeMaxMagnification = 10.0;
