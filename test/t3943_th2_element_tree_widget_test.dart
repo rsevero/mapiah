@@ -752,7 +752,14 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
+      // The survey row offers only the new file submenus.
       expect(find.byType(MenuItemButton), findsNothing);
+      expect(find.byType(SubmenuButton), findsWidgets);
+      // A tap outside closes the menu.
+      await tester.tapAt(Offset.zero);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(SubmenuButton), findsNothing);
 
       await tester.tap(elementRow(path, 'p1'), buttons: kSecondaryButton);
       await tester.pump();
@@ -823,7 +830,12 @@ void main() {
       await tester.pump();
       await tester.pump();
 
+      // Only the new file submenus are left: Reload went stale.
       expect(find.byType(MenuItemButton), findsNothing);
+      expect(
+        find.byKey(ValueKey('THProjectTreeRowContextMenuReload|${bNode.id}')),
+        findsNothing,
+      );
     });
 
     testWidgets('a load that throws shows one load-error row, no retries', (

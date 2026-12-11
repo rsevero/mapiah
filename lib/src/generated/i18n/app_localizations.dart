@@ -2972,6 +2972,18 @@ abstract class AppLocalizations {
   /// **'Collapse project tree'**
   String get projectTreeCollapseSidebarTooltip;
 
+  /// Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Create file'**
+  String get projectTreeCreateMissingFile;
+
+  /// Shown when creating a missing file from its project tree row failed. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create {path}: {error}'**
+  String projectTreeCreateMissingFileFailed(Object path, Object error);
+
   /// Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:
@@ -2989,6 +3001,106 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expand project tree'**
   String get projectTreeExpandSidebarTooltip;
+
+  /// Project tree row submenu that adds a new .th or .th2 file with a line right after the row's element. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include new file after'**
+  String get projectTreeIncludeNewFileAfter;
+
+  /// Project tree row submenu that adds a new .th or .th2 file with a line right before the row's element. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include new file before'**
+  String get projectTreeIncludeNewFileBefore;
+
+  /// Project tree row submenu that adds a new .th or .th2 file with a line inside the row's file or survey. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include new file inside'**
+  String get projectTreeIncludeNewFileInside;
+
+  /// Shown when the including file already reads the new file path. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This file is already included here.'**
+  String get projectTreeNewFileAlreadyIncluded;
+
+  /// Title of the folder picker of the New file dialog. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to create the file'**
+  String get projectTreeNewFileChooseFolderDialogTitle;
+
+  /// Shown when writing the new file failed. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the file: {error}'**
+  String projectTreeNewFileCreateFailed(Object error);
+
+  /// Title of the dialog that creates a new file inside the project; extension is .th or .th2. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'New {extension} file'**
+  String projectTreeNewFileDialogTitle(Object extension);
+
+  /// Shown when the new file path already exists. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'A file or folder with this name already exists here.'**
+  String get projectTreeNewFileExists;
+
+  /// Label of the folder the new file is created in. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get projectTreeNewFileFolderLabel;
+
+  /// Preview of the line that includes the new file and where it goes. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Adds \"{line}\" to {file}, on line {lineNumber}.'**
+  String projectTreeNewFileIncludeLine(
+    Object line,
+    Object file,
+    int lineNumber,
+  );
+
+  /// Note that the including file gets an unsaved change. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} must then be saved for Therion to read the new file.'**
+  String projectTreeNewFileIncludeLineUnsaved(Object file);
+
+  /// Label of the new file name field, without extension; the name is also its survey or scrap id. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get projectTreeNewFileNameLabel;
+
+  /// Shown when the include line has no place, as after a block without its closing line. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no place for the include line here.'**
+  String get projectTreeNewFileNoPlace;
+
+  /// Shown when the project changed while the new file was being added. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The project changed meanwhile. Try again.'**
+  String get projectTreeNewFileProjectChanged;
+
+  /// The id of the scrap a new .th2 file starts with. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Its scrap: {scrapID}'**
+  String projectTreeNewFileScrapID(Object scrapID);
+
+  /// Caption above the path of the new file. Used on: MPNewProjectFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'File to be created:'**
+  String get projectTreeNewFileToBeCreated;
 
   /// Button that opens the folder picker for the new project's location. Used on: MPNewProjectDialogWidget
   ///
@@ -3073,6 +3185,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At most {max} characters.'**
   String projectTreeNewProjectNameTooLong(Object max);
+
+  /// Item of the Include new file submenus that creates a .th2 file. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'.th2 file…'**
+  String get projectTreeNewTH2File;
+
+  /// Item of the Include new file submenus that creates a .th file. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'.th file…'**
+  String get projectTreeNewTHFile;
 
   /// Label for the button that opens a project or a .th/.th2 file from the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
@@ -6403,6 +6527,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one {1 problem} other {{count} problems}}'**
   String thProjectTreeErrorDotTooltip(int count);
+
+  /// Hint below the message of a missing .th or .th2 file. Used on: THMissingFileViewWidget._buildView
+  ///
+  /// In en, this message translates to:
+  /// **'To create it, right-click its row in the project tree and choose \"Create file\".'**
+  String get thProjectTreeMissingFileCreateHint;
 
   /// Drawing area content while the project tree row of a file that doesn't exist, named by a source or input line of another file, is selected. Used on: THMissingFileViewWidget._buildView
   ///

@@ -13,20 +13,28 @@ import 'package:http/http.dart' as http;
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
+import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/mp_file_read_write/xvi_file_parser.dart';
 import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_new_project_file_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
@@ -1295,6 +1303,147 @@ class MPDialogAux {
     }
   }
 
+  /// A project tree row's _Include new file before/inside/after_: the New
+  /// file dialog, then the new file and its include line, and the new file
+  /// is selected and opened. See
+  /// `docs/plans/2026-12-11-new-files-in-project.md`, decisions 1, 2 and 8.
+  static Future<void> newProjectFile(
+    BuildContext context, {
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required MPNewProjectFileType type,
+  }) async {
+    if (_isFilePickerOpen[MPFilePickerType.newProjectFile] == true) {
+      return;
+    }
+
+    _isFilePickerOpen[MPFilePickerType.newProjectFile] = true;
+
+    /// The new file opens in the window of the row's menu.
+    final MPWorkspaceWindowController window = MPWorkspaceWindowScope.of(
+      context,
+      listen: false,
+    );
+
+    try {
+      final THProjectController controller = mpLocator.thProjectController;
+      final String? newFilePath = await MPNewProjectFileDialogWidget.show(
+        context,
+        type: type,
+        initialFolder: THProjectNewFileAux.startFolder(
+          controller,
+          node,
+          anchor,
+        ),
+        pickDirectory: _pickNewProjectFileFolder,
+        planFor: (String path) => THProjectNewFileAux.plan(
+          controller: controller,
+          node: node,
+          anchor: anchor,
+          newFilePath: path,
+        ),
+        createFile: (String path, String content) =>
+            controller.addFileToProject(
+              node: node,
+              anchor: anchor,
+              newFilePath: path,
+              newFileContent: content,
+            ),
+      );
+
+      if (newFilePath != null) {
+        _openNewProjectFile(newFilePath, window);
+      }
+    } finally {
+      _isFilePickerOpen[MPFilePickerType.newProjectFile] = false;
+    }
+  }
+
+  /// A missing file row's _Create file_: writes the file and opens it, or
+  /// says why it couldn't.
+  static Future<void> createMissingProjectFile(
+    BuildContext context,
+    THMissingFileNode node,
+  ) async {
+    /// The new file opens in the window of the row's menu.
+    final MPWorkspaceWindowController window = MPWorkspaceWindowScope.of(
+      context,
+      listen: false,
+    );
+    final THProjectAddFileResult result = await mpLocator.thProjectController
+        .createMissingFile(node);
+
+    if (result.status == THProjectAddFileStatus.added) {
+      _openNewProjectFile(result.newFilePath!, window);
+
+      return;
+    }
+
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            mpLocator.appLocalizations.projectTreeCreateMissingFileFailed(
+              node.absolutePath,
+              result.message ?? '',
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Selects and reveals the new file's row and opens it in [window], as a
+  /// tap would.
+  static void _openNewProjectFile(
+    String newFilePath,
+    MPWorkspaceWindowController window,
+  ) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(newFilePath),
+    );
+    final THProjectFileNode? node = mpLocator.thProjectController
+        .nodeByCanonicalPath(path);
+
+    mpLocator.mpGeneralController.lastAccessedDirectory = p.dirname(path);
+
+    if (node != null) {
+      mpLocator.thProjectTreeUIController.expandAncestorsOf(node);
+      mpLocator.thProjectController.selectNode(node.id);
+    }
+
+    if (MPNewProjectFileAux.typeOfPath(path) == MPNewProjectFileType.th2) {
+      mpLocator.mpGeneralController.getTH2FileEditController(filename: path);
+    } else {
+      mpLocator.mpGeneralController.getTextEditorController(path);
+    }
+
+    mpLocator.mpGeneralController.addFileTab(path, window: window);
+  }
+
+  static Future<String?> _pickNewProjectFileFolder(
+    String initialDirectory,
+  ) async {
+    try {
+      final Uri? picked = await FilePicker.pickDirectory(
+        dialogTitle: mpLocator
+            .appLocalizations
+            .projectTreeNewFileChooseFolderDialogTitle,
+        initialDirectory: initialDirectory,
+        linuxOptions: const LinuxOptions(lockParentWindow: true),
+        windowsOptions: const WindowsOptions(lockParentWindow: true),
+      );
+
+      return picked?.toFilePath();
+    } catch (e, st) {
+      unawaited(
+        showFilePickerErrorDialog('Error picking new file folder', e, st),
+      );
+
+      return null;
+    }
+  }
+
   /// The user's home folder, or the current folder when it isn't known.
   static String _homeDirectory() {
     final Map<String, String> environment = Platform.environment;
@@ -1707,7 +1856,14 @@ class MPDialogAux {
   }
 }
 
-enum MPFilePickerType { image, th2, executable, project, newProject }
+enum MPFilePickerType {
+  image,
+  th2,
+  executable,
+  project,
+  newProject,
+  newProjectFile,
+}
 
 typedef MPProjectFilePicker = Future<PlatformFile?> Function();
 

@@ -1745,6 +1745,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeCollapseSidebarTooltip => 'Recolher árvore do projeto';
 
   @override
+  String get projectTreeCreateMissingFile => 'Criar arquivo';
+
+  @override
+  String projectTreeCreateMissingFileFailed(Object path, Object error) {
+    return 'Não foi possível criar $path: $error';
+  }
+
+  @override
   String get projectTreeEmptyState => 'Nenhum projeto aberto';
 
   @override
@@ -1754,6 +1762,73 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeExpandSidebarTooltip => 'Expandir árvore do projeto';
+
+  @override
+  String get projectTreeIncludeNewFileAfter => 'Incluir novo arquivo depois';
+
+  @override
+  String get projectTreeIncludeNewFileBefore => 'Incluir novo arquivo antes';
+
+  @override
+  String get projectTreeIncludeNewFileInside => 'Incluir novo arquivo dentro';
+
+  @override
+  String get projectTreeNewFileAlreadyIncluded =>
+      'Este arquivo já está incluído aqui.';
+
+  @override
+  String get projectTreeNewFileChooseFolderDialogTitle =>
+      'Escolha onde criar o arquivo';
+
+  @override
+  String projectTreeNewFileCreateFailed(Object error) {
+    return 'Não foi possível criar o arquivo: $error';
+  }
+
+  @override
+  String projectTreeNewFileDialogTitle(Object extension) {
+    return 'Novo arquivo $extension';
+  }
+
+  @override
+  String get projectTreeNewFileExists =>
+      'Já existe um arquivo ou pasta com este nome aqui.';
+
+  @override
+  String get projectTreeNewFileFolderLabel => 'Pasta';
+
+  @override
+  String projectTreeNewFileIncludeLine(
+    Object line,
+    Object file,
+    int lineNumber,
+  ) {
+    return 'Adiciona \"$line\" a $file, na linha $lineNumber.';
+  }
+
+  @override
+  String projectTreeNewFileIncludeLineUnsaved(Object file) {
+    return '$file precisa ser salvo depois para que o Therion leia o novo arquivo.';
+  }
+
+  @override
+  String get projectTreeNewFileNameLabel => 'Nome do arquivo';
+
+  @override
+  String get projectTreeNewFileNoPlace =>
+      'Não há lugar para a linha de inclusão aqui.';
+
+  @override
+  String get projectTreeNewFileProjectChanged =>
+      'O projeto mudou enquanto isso. Tente novamente.';
+
+  @override
+  String projectTreeNewFileScrapID(Object scrapID) {
+    return 'Seu croqui: $scrapID';
+  }
+
+  @override
+  String get projectTreeNewFileToBeCreated => 'Arquivo que será criado:';
 
   @override
   String get projectTreeNewProjectBrowse => 'Procurar...';
@@ -1808,6 +1883,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String projectTreeNewProjectNameTooLong(Object max) {
     return 'No máximo $max caracteres.';
   }
+
+  @override
+  String get projectTreeNewTH2File => 'Arquivo .th2…';
+
+  @override
+  String get projectTreeNewTHFile => 'Arquivo .th…';
 
   @override
   String get projectTreeOpenProjectButton => 'Abrir projeto/arquivo';
@@ -3708,6 +3789,10 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get thProjectTreeMissingFileCreateHint =>
+      'Para criá-lo, clique com o botão direito na sua linha na árvore do projeto e escolha \"Criar arquivo\".';
 
   @override
   String thProjectTreeMissingFileMessage(

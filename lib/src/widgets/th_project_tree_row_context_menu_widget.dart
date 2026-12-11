@@ -12,7 +12,8 @@ import 'package:material_ui/material_ui.dart';
 /// The menu contents are computed on each right-click by
 /// [menuChildrenBuilder]; an empty result opens no menu. The menu opens after
 /// the next frame, at the pointer, only if this is still the latest request
-/// for the same row and the builder still returns items.
+/// for the same row and the builder still returns items, with the items it
+/// returns then.
 class THProjectTreeRowContextMenuWidget extends StatefulWidget {
   final String rowId;
 
@@ -156,10 +157,21 @@ class _THProjectTreeRowContextMenuWidgetState
         (generation == _requestGeneration) &&
         (rowId == widget.rowId);
 
-    if (!isCurrentRequest || widget.menuChildrenBuilder().isEmpty) {
+    if (!isCurrentRequest) {
       return;
     }
 
+    /// Built again, so entries that went stale since the click, as Reload
+    /// of a file whose controller was removed, aren't shown.
+    final List<Widget> menuChildren = widget.menuChildrenBuilder();
+
+    if (menuChildren.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      _menuChildren = menuChildren;
+    });
     _menuController.open(position: position);
   }
 }

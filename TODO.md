@@ -20,8 +20,9 @@
 [X] - Implement trackpad 2-finger drag to pan and pinch to zoom in/out.
 [X] - Let the zoom percentage on the right bottom corner be editable by the user.
 [X] - Update the Linux Flatter workflow.
-[ ] - Create th and th2 files inside an existing project.
+[X] - Create th and th2 files inside an existing project.
 [ ] - th and thconfig files should also be detachable as the th2 ones.
+[ ] - Create a small window that remains over the drawing area with a zoomed in version of the drawing. This small window should have the cursor centered all the time.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.

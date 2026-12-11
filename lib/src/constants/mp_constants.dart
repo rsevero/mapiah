@@ -1047,6 +1047,13 @@ const Set<String> mpNewProjectIgnoredFolderEntries = <String>{
   'desktop.ini',
 };
 
+// New files inside a project (docs/plans/2026-12-11-new-files-in-project.md).
+const String mpNewProjectFileScrapIDPrefix = '-s';
+const String mpNewProjectFileChildIndentation = '  ';
+const String mpNewProjectFileEncodingLine = 'encoding UTF-8';
+const String mpTherionSourceCommand = 'source';
+const String mpTherionInputCommand = 'input';
+
 const String mpCommandSeparatorSpace = ' ';
 const String mpEmptyString = '';
 

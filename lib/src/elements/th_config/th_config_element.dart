@@ -5,6 +5,12 @@
 abstract class THConfigElement {
   int lineNumber;
 
+  /// The element's last line: the last physical line of a directive
+  /// continued with a trailing backslash, or the closing line of a block
+  /// (`endsurvey`, `endcentreline`, …). 0 when unknown, as for a block
+  /// without its closing line.
+  int endLineNumber = 0;
+
   String originalLine;
 
   bool isModified;
