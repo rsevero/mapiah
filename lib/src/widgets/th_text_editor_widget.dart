@@ -116,6 +116,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   bool _isSyncingFindFromController = false;
   bool _isSyncingReplaceFromController = false;
   bool _isReplaceRowExpanded = false;
+  bool _isNavigationScheduled = false;
   int? _lastAppliedActiveMatchIndex;
   late int _lastBaselineRevision;
 
@@ -705,6 +706,38 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     return false;
   }
 
+  /// Applies, after the current frame, the active find match when it changed
+  /// and any pending navigation. Only one callback is scheduled at a time;
+  /// it reads the state current when it runs.
+  void _scheduleNavigation() {
+    if (_isNavigationScheduled) {
+      return;
+    }
+
+    _isNavigationScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isNavigationScheduled = false;
+
+      if (!mounted) {
+        return;
+      }
+
+      final int? activeMatchIndex = _find.activeMatchIndex;
+
+      if (_find.isFindBarVisible &&
+          (activeMatchIndex != _lastAppliedActiveMatchIndex)) {
+        _lastAppliedActiveMatchIndex = activeMatchIndex;
+        _applyActiveMatch(_find.findMatches, activeMatchIndex);
+      }
+
+      final bool hasPendingSelection = _buffer.pendingSelectionRange != null;
+
+      if (_applyPendingNavigation()) {
+        _clearPendingNavigation(hadSelection: hasPendingSelection);
+      }
+    });
+  }
+
   void _clearPendingNavigation({required bool hadSelection}) {
     if (hadSelection) {
       _buffer.clearPendingSelectionRange();
@@ -880,23 +913,21 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         final int? activeMatchIndex = _find.activeMatchIndex;
         final bool isReadOnly = _buffer.isReadOnly;
 
-        /// The main field remounts in this build: pending navigation and
-        /// active-match scrolling wait for the post-frame callback.
-        if (!isBaselineChanged) {
-          if (isFindBarVisible &&
-              activeMatchIndex != _lastAppliedActiveMatchIndex) {
-            _lastAppliedActiveMatchIndex = activeMatchIndex;
-            _applyActiveMatch(findMatches, activeMatchIndex);
-          }
+        /// Scrolling sends scroll notifications up the tree, where an
+        /// ancestor AppBar calls setState on them: so pending navigation and
+        /// active-match scrolling never run during the build, only in a
+        /// post-frame callback. When the main field remounts in this build,
+        /// [_onBaselineChanged]'s own post-frame callback handles them.
+        final bool hasActiveMatchChanged =
+            isFindBarVisible &&
+            (activeMatchIndex != _lastAppliedActiveMatchIndex);
+        final bool hasPendingNavigation =
+            (_buffer.pendingSelectionRange != null) ||
+            (_buffer.pendingScrollToLine != null);
 
-          final bool hasPendingSelection =
-              _buffer.pendingSelectionRange != null;
-
-          if (_applyPendingNavigation()) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _clearPendingNavigation(hadSelection: hasPendingSelection);
-            });
-          }
+        if (!isBaselineChanged &&
+            (hasActiveMatchChanged || hasPendingNavigation)) {
+          _scheduleNavigation();
         }
 
         Widget mainEditor = Focus(
