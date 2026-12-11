@@ -186,7 +186,7 @@ The existing tests keep passing, changed only in how they reach the tab list, th
 
 Phase 1 ends with one window and nothing visible changed. Phase 3A then adds, on top of this model (parent plan, phase 3A):
 
-* `MPFlutterWindowHost`, the `mapiahMultiWindow` build flag, `runWidget` and the runner changes;
+* `MPFlutterWindowHost`, the `multiwindow` build flavor, `runWidget` and the runner changes;
 * `activeWindow` following `WindowController.isActivated`, with each window's widget focusing its active tab when its window is activated (decision 2);
 * close interception, title, size and maximized state on the main window's `WindowController`, instead of `window_manager`;
 * the tab context menu, drag out to detach, and titles that follow the active file.

@@ -1,0 +1,309 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
+
+**Date:** 2026-12-11
+**Status:** Proposed. Nothing implemented yet. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+
+Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
+
+## Contents
+
+* [1. Starting point](#1-starting-point)
+* [2. Decisions for this phase](#2-decisions-for-this-phase)
+* [3. Steps](#3-steps)
+* [4. Tests](#4-tests)
+* [5. Risks and open questions](#5-risks-and-open-questions)
+* [6. Files](#6-files)
+
+## 1. Starting point
+
+Checked on the branch `feat_detachable_tabs_phase1_window_model` at `11221007` (phase 1, merged with `main` at `5fabfff5`), with Flutter 3.50.2. Phase 3A starts once that branch is in `main`.
+
+**The model (phase 1).**
+
+* `MPWorkspaceWindowController` holds each window's tabs, active tab, sidebar, `navigatorKey` and `focusRequest`.
+* `MPGeneralController` holds `windows`, `activeWindow`, `mainWindow` and `windowForFile`, and these operations:
+  * `addFileTab(filename, {window})`;
+  * `setActiveTab(index, {window})`;
+  * `moveFileTab`;
+  * `detachFileTab`;
+  * `closeWorkspaceWindow`;
+  * `setActiveWindow`;
+  * `navigatorKeyForFile`.
+* A window other than the main one closes when it loses its last tab, through `MPWindowHost.destroy`.
+* `MPLocator.mpWindowHost` is `MPSingleWindowHost`, and the tabs page sets the title through `MPWindowHost.setTitle`.
+
+**The UI.**
+
+* `MPWorkspaceWindowWidget(window)` is one window's whole UI, under an `MPWorkspaceWindowScope`.
+* `TH2FileTabsPage` builds the main window's widget and keeps the startup work.
+* `MapiahApp` (`main.dart`) builds the only `MaterialApp`, with `mainWindow.navigatorKey`.
+
+**The tab bar** (`MPWorkspaceWindowWidget._buildDraggableTab`): each tab is a `Draggable<String>` inside a `DragTarget<String>`, for reordering. Nothing yet handles a drop outside the tab bar, and tabs have no context menu.
+
+**Startup and quit** (`main.dart`):
+* `_initializeDesktopWindow` builds an `MPWindowPlacementController` over `MPWindowManagerPlatform` (`window_manager`), through the `MPPlatformWindow` interface.
+* It sets `confirmClose` to `MPUnsavedChangesGuard.confirmDiscardAll` and `onQuitConfirmed` to `MPAutosaveController.endSession`.
+* It adds an `AppLifecycleListener` for app exit requests.
+* Then `runApp(MapiahApp(...))`.
+
+**The SDK's API** (`packages/flutter/lib/src/widgets/_window.dart`, all `@internal`, guarded by `isWindowingEnabled` from `foundation/_features.dart`):
+
+* `WindowController({required Size size, BoxConstraints? constraints, String? title, WindowControllerDelegate? delegate})`. It is a `ChangeNotifier`, with:
+  * `rootView`, `contentSize`, `title`;
+  * `isActivated`, `isMaximized`, `isMinimized`, `isFullscreen`;
+  * `setSize`, `setConstraints`, `setTitle`, `activate`;
+  * `setMaximized`, `setMinimized`, `setFullscreen`, `destroy`.
+
+  It has no way to set or read a window's position.
+* `WindowControllerDelegate` has `onWindowCloseRequested(controller)`, which destroys the window unless overridden, and `onWindowDestroyed()`.
+* `Window(controller, child)` puts the child in the controller's view, under a `WindowScope`.
+* `WindowManager`/`WindowRegistry`/`WindowEntry` keep a list of windows and render it as a `ViewCollection`.
+* `runWidget(Widget)` starts an app without an implicit view.
+
+**Build flavors** in Flutter 3.50.2:
+* `flutter build linux|windows --flavor X` puts the build in `build/<platform>/x64/X/` and sets `FLUTTER_APP_FLAVOR` in CMake (`flutter_tools/lib/src/cmake.dart`).
+* On macOS, `--flavor X` uses the Xcode scheme `X` and the build configurations `Debug-X`, `Release-X` and `Profile-X`.
+* On every platform, Dart sees the flavor as the compile-time constant `appFlavor` (`package:flutter/services.dart`).
+* `flutter test` also takes `--flavor`.
+
+**What phase 2 found must change** (from [its results](2026-12-07-detachable-tabs.md#phase-2-results)):
+
+* **Linux runner:** show the GTK window on the view's `first-frame` signal, not at once.
+* **macOS runner:**
+  * no window in `MainMenu.xib`;
+  * `AppDelegate` starts a headless `FlutterEngine`;
+  * plugins register on that engine.
+* **Windows runner:** a headless `flutter::FlutterEngine` with plugins registered on it, instead of `FlutterWindow`.
+* **Never call `window_size`.** Its Windows handler crashes without a view, so titles go through `WindowController.setTitle`.
+* **`window_manager` doesn't reach the visible window.**
+  * Close interception, title, size and maximized state move to the main window's `WindowController`.
+  * Position can't be restored.
+* **Focus must follow native window activation.** On macOS it lags one key behind.
+* **Close every secondary window before quitting.** On macOS, a window left open while the engine shuts down crashes the app.
+* **X11 crashes** at startup in the engine (GLX `BadAccess`), with no workaround.
+
+## 2. Decisions for this phase
+
+1. **The build switch is a flavor, `multiwindow`, not `--dart-define=mapiahMultiWindow=true`.**
+   * This changes the parent plan (section 4.7 and decision 5 of its section 9).
+   * The runners must differ between the two builds, and a `--dart-define` doesn't reach them, while a flavor reaches both sides:
+     * **Linux and Windows:** CMake reads `FLUTTER_APP_FLAVOR`.
+     * **macOS:** Xcode builds the `multiwindow` scheme with its own configurations.
+     * **Dart:** reads `const bool mpMultiWindowBuild = appFlavor == 'multiwindow';` in `mp_constants.dart`. It is still a compile-time constant, so the regular build drops the windowing code, as the parent plan wants.
+   * Flavored builds also go to their own folders, so both builds can be made in one checkout without cleaning.
+   * The AppImage keeps its `--dart-define=isAppImage=true`.
+2. **The native runners switch at compile time, on the flavor.**
+   * **Linux and Windows:** CMake adds `MAPIAH_MULTI_WINDOW` as a compile definition when `FLUTTER_APP_FLAVOR` is `multiwindow`. `my_application.cc` and `main.cpp` use `#ifdef` to pick the phase 2 runner code.
+   * **macOS:** the `multiwindow` configurations set:
+     * the Swift condition `MAPIAH_MULTI_WINDOW`, so `AppDelegate` runs the headless engine;
+     * `NSMainNibFile` through a build setting, to a copy of `MainMenu.xib` without the window;
+     * their own `PRODUCT_NAME` ("Mapiah Multiwindow") and `PRODUCT_BUNDLE_IDENTIFIER` (`org.mapiah.mapiah.multiwindow`).
+
+   The regular build's runners compile exactly as today.
+3. **Windows are rendered from the model, not from the SDK's `WindowRegistry`.**
+   * `MPMultiWindowRoot` observes `MPGeneralController.windows` and the host's `WindowController`s. It renders a `ViewCollection` of `Window` widgets keyed by `windowID`, one for each window the host has opened.
+   * The model is the only list of windows, so the SDK's registry would be a second list to keep in step.
+   * `MPFlutterWindowHost` and `MPMultiWindowRoot` are the only code importing `_window.dart` and `_features.dart`, with `main.dart`.
+4. **Each window has its own `MaterialApp`**, as in the phase 2 spike, built by one shared function: the theme, localizations and `MaterialUiCompatibilityBridge` of today's `MapiahApp`.
+   * The main window's `home` is `TH2FileTabsPage`; the others' is `MPWorkspaceWindowWidget(window)`.
+   * Each `MaterialApp` uses its window's `navigatorKey`.
+5. **The main window's placement goes through the existing `MPWindowPlacementController`.**
+   * A new `MPWindowControllerPlatform` implements `MPPlatformWindow` over the main window's `WindowController`, and the Multiwindow build doesn't initialize `window_manager` on any platform.
+   * Saved size and maximized state are restored; position isn't (`canSetPosition` is `false`).
+   * The size is given to the `WindowController` when it is created. Maximizing follows with `setMaximized`.
+   * The close handler is the main window delegate's `onWindowCloseRequested`.
+6. **X11 runs the Multiwindow build as a single window.**
+   * Phase 2 found X11 crashes in the engine. On Linux, when `WAYLAND_DISPLAY` is unset or `GDK_BACKEND` is `x11`, the Multiwindow build starts through `runApp` with `MPSingleWindowHost`, as the regular build does.
+   * It shows a notice once per session: multiple windows need a Wayland session.
+   * The flavor's Linux runner shows its window on the first frame, which works with `runApp` too.
+   * This replaces the parent plan's fallback "if creating the main window fails". That fallback is possible only on Linux: the headless macOS and Windows runners have no implicit view to fall back to.
+7. **Focus and activation.**
+   * **Following the OS:** the host listens to each `WindowController`. When a window becomes activated, the host calls `setActiveWindow(window)` and `window.requestTabFocus()`. Focus switches on activation, not on the next key.
+   * **Following a click:** when `addFileTab` or `setActiveTab` acts on a window other than the one the click came from, the model calls `MPWindowHost.activate` on the file's window. That is the confirmed rule: clicking a file in the tree, or a tab, activates and focuses the window that shows the file.
+8. **Titles follow the active file only in the Multiwindow build.**
+   * Each window is titled "<active file name> — Mapiah Multiwindow (experimental)", or "Mapiah Multiwindow (experimental)" with no tab.
+   * The regular build keeps its fixed title, so it doesn't change. Phase 4 can bring file titles to it.
+9. **A new window opens with its source window's size**, wherever the OS places it. `WindowController` can't set a position, so the parent plan's "at the drop point" isn't possible yet. Drag out still detaches.
+10. **The new strings are added in this phase**: the three menu items, the X11 notice and the experimental title. They go into every `.arb` file at once, so the build never shows a missing string; phase 5 keeps the help pages.
+
+## 3. Steps
+
+Each step builds and passes `flutter analyze` and `flutter test` in both builds (`flutter test` and `flutter test --flavor multiwindow`). Each step is one commit.
+
+### Step 1: the flavor, the runners and a single window through `runWidget`
+
+* **Dart:** `mpMultiWindowBuild` in `mp_constants.dart`.
+* **Linux** (`linux/CMakeLists.txt`, `linux/my_application.cc`): the compile definition, and under `#ifdef MAPIAH_MULTI_WINDOW` the `first-frame` show from the spike.
+* **Windows** (`windows/CMakeLists.txt`, `windows/runner/CMakeLists.txt`, `windows/runner/main.cpp`): the compile definition, and under `#ifdef` the headless engine from the spike.
+* **macOS** (`macos/Runner.xcodeproj`, a `multiwindow` scheme, `macos/Runner/Configs/`, `AppDelegate.swift`, `MainMenuMultiWindow.xib`, `Info.plist`): the configurations of decision 2. Under `#if MAPIAH_MULTI_WINDOW`, the spike's headless engine.
+* **`main.dart`:**
+  * `MapiahApp`'s `MaterialApp` moves into `buildMapiahMaterialApp({navigatorKey, home})` (decision 4).
+  * When `mpMultiWindowBuild` is true and the session isn't X11 (decision 6), it:
+    * sets `isWindowingEnabled = true`;
+    * skips `_initializeDesktopWindow`;
+    * creates the main window's `WindowController`, with a fixed size and title for now;
+    * starts `runWidget(MPMultiWindowRoot())`.
+  * The code for that path goes in `lib/src/multi_window/mp_multi_window_main.dart`.
+* **`MPFlutterWindowHost`** (`lib/src/multi_window/mp_flutter_window_host.dart`), with the main window only:
+  * `supportsMultipleWindows` is still `false` in this step, so nothing can detach.
+  * `setTitle` calls `WindowController.setTitle`.
+* **The X11 notice:** under X11 the Multiwindow build runs as a single window, with the notice.
+
+**Check:** the Multiwindow build runs as one window on Linux Wayland, macOS and Windows, works as the regular build does, and doesn't call `window_size`. The regular build is unchanged.
+
+### Step 2: secondary windows
+
+* `MPFlutterWindowHost`:
+  * **`openWindow`** creates the window's `WindowController`, with the given size or the active window's size, the title of decision 8, and a delegate:
+    * `onWindowCloseRequested` calls `closeWorkspaceWindow(window)` and doesn't call `super`, so _Cancel_ keeps the window;
+    * `onWindowDestroyed` forgets the controller.
+  * **`destroy`** calls `WindowController.destroy`.
+  * **`supportsMultipleWindows`** becomes `true`.
+* `MPMultiWindowRoot` renders every opened window.
+* **Temporary:** a debug-only action, _Move to new window_ in the overflow menu of debug builds, calls `detachFileTab`, until step 5 adds the menu.
+
+**Check** by hand:
+* the canvas, dialogs, overlay windows and the file picker work in the new window;
+* closing the new window closes its tabs, asking about unsaved files;
+* the main window keeps working.
+
+### Step 3: the main window's placement, close and quit
+
+* **`MPWindowControllerPlatform`** (decision 5):
+  * `getBounds` returns `Offset.zero & contentSize`;
+  * `setBounds` and `setSize` call `setSize`;
+  * `maximize` and `unmaximize` call `setMaximized`;
+  * `isMaximized` and `isFullScreen` read the controller;
+  * `setPreventClose` does nothing, since the delegate always intercepts.
+* **`setCloseHandler`** keeps the handler, and the main window's delegate calls it from `onWindowCloseRequested`.
+* **`closeApplication`** destroys every secondary window, then the main one, then calls `ServicesBinding.exitApplication(AppExitType.required)`. The secondary windows go first because of the macOS crash.
+* **`MPWindowPlacementController`** gets the new platform window when the Multiwindow build runs through `runWidget`. The saved size goes into the main `WindowController`'s constructor.
+* **`AppLifecycleListener(onExitRequested: ...)`** stays, so Cmd+Q, the Dock and Alt+F4 still ask about unsaved files in every window.
+
+**Check:**
+* closing the main window with unsaved files in a secondary window asks about them, and _Cancel_ keeps everything;
+* the main window's size and maximized state come back at the next start;
+* no crash on quitting with secondary windows open, on any platform.
+
+### Step 4: activation, focus and titles
+
+* **Activation:** `MPFlutterWindowHost` listens to each `WindowController`. On `isActivated` turning true, it calls `setActiveWindow(window)` and `window.requestTabFocus()` (decision 7).
+* **`MPGeneralController.addFileTab` and `setActiveTab`:**
+  * They call `MPLocator().mpWindowHost.activate(window)` when the file's window isn't the active window.
+  * `MPSingleWindowHost.activate` does nothing, so the regular build is unchanged.
+* **Titles:** a MobX reaction per window, in `MPFlutterWindowHost`, sets the title of decision 8 from `activeFilename`.
+
+**Check:**
+* clicking a file in the main window's tree that is open in a secondary window brings that window to the front, with its tab focused;
+* clicking into a window makes the next key act on that window's file. This matters on macOS, where the first key used to go to the old window.
+
+### Step 5: the tab context menu
+
+* **The menu** opens on a right click on a tab (`onSecondaryTapUp` on the tab's `GestureDetector` in `_buildDraggableTab`). It shows `MenuAnchor` or `showMenu` items:
+  * **_Move to new window_:** `detachFileTab`. Disabled when the tab is the only one in a secondary window.
+  * **_Move to main window_:** in secondary windows only. Calls `moveFileTab(targetWindow: mainWindow)`.
+  * **_Move to window ▸_:** a submenu of the other windows, by title, when there are more than two. Calls `moveFileTab(targetWindow: ...)`.
+* **With `MPSingleWindowHost`** (the regular build, and X11) no menu opens. A later feature can add items useful in one window.
+* **The debug action of step 2** is removed.
+* **The strings** go into every `.arb` file (decision 10), then `flutter gen-l10n`.
+
+### Step 6: drag out to detach
+
+* **Detecting the drop:** the tab's `Draggable` reports where it was released through `onDragEnd(DraggableDetails)` and `onDraggableCanceled`. A release outside the window's view (`View.of(context)`'s logical size, from the drop's global position) calls `detachFileTab`. A release on the tab bar keeps reordering as today.
+* **Without multiple windows:** with `MPSingleWindowHost`, a release outside does nothing, as today.
+* **Wayland:** releases outside the window must still be reported (see [section 5](#5-risks-and-open-questions)). If they aren't, drag out is left out on Wayland, and the menu covers it.
+
+### Step 7: release workflows and docs
+
+* **`linux.yml`:** after the regular AppImage, it runs:
+  * `flutter build linux --release --flavor multiwindow --dart-define=isAppImage=true`;
+  * a second `AppImageBuilder` recipe (`AppImageBuilder-multiwindow.yml`, from `build/linux/x64/multiwindow/release/bundle`), giving `Mapiah-multiwindow-<version>-linux-x86_64.AppImage`.
+
+  No Flatpak.
+* **`windows.yml`:** `flutter build windows --release --flavor multiwindow`. Then `ISCC` builds `mapiah.iss` a second time with `/D` options for:
+  * the multiwindow build's folder;
+  * `AppId`, `AppName` ("Mapiah Multiwindow"), `DefaultDirName`, `DefaultGroupName`;
+  * `OutputBaseFilename` (`Mapiah-multiwindow-v<version>-windows-x64`).
+
+  `mapiah.iss` reads them with `#ifndef` defaults, so today's command builds today's installer.
+* **`codemagic.yaml` and `macos.yml`:** `flutter build macos --release --flavor multiwindow`. Its own DMG, `Mapiah-multiwindow-<version>-macOS-universal.dmg`, made with the shared `create_dmg` steps and checked with `scripts/verify_dmg.sh`.
+* **Tests in CI:** `windows-tests.yml`, `macos-tests.yml`, `windows.yml` and `codemagic.yaml` also run `flutter test --flavor multiwindow test/t40*multi_window*` (the step 8 tests), after the full suite.
+* **Docs:**
+  * `release-targets.md` lists the Multiwindow builds.
+  * `packaging/README.md` describes them in the release steps. It adds an item: after a Flutter upgrade, build the Multiwindow version and run the manual checklist ([section 4](#4-tests)) before releasing. If that fails, release without the Multiwindow files.
+  * The release description says which file to pick and that the Multiwindow build is experimental.
+
+### Step 8: the manual checklist on every platform
+
+Run the checklist of [section 4](#4-tests) on the CI builds of the workflows' manual runs:
+* on Linux Wayland, macOS and Windows;
+* on Linux X11, for the single-window fallback only.
+
+Write the results into this plan, as phase 2 did. A platform that fails gets no Multiwindow build in the release workflows until it is fixed (parent plan, phase 3A step 6).
+
+## 4. Tests
+
+Test first, per fix and per behavior, as in phase 1.
+
+**Unit and widget tests** (regular build, fake host as in `t4058`):
+
+* `addFileTab` and `setActiveTab` call the host's `activate` on the file's window when it isn't the active one, and not otherwise.
+* The tab context menu:
+  * shows the three items with a multi-window fake host, and _Move to main window_ only in a secondary window;
+  * doesn't open with `MPSingleWindowHost`;
+  * each item calls the model as step 5 says.
+* Releasing a dragged tab outside the window calls `detachFileTab` with a multi-window fake host, and does nothing with `MPSingleWindowHost`. Releasing it on the tab bar still reorders.
+* `MPWindowPlacementController` over a fake `MPPlatformWindow` with `canSetPosition == false`: the size and maximized state are restored and saved, and the position isn't.
+* `buildMapiahMaterialApp` builds the app with the given navigator key and home.
+* The X11 check (decision 6) picks the single-window path, from a given environment.
+
+**Multiwindow tests** (`flutter test --flavor multiwindow`):
+
+* A test that fails to compile if `isWindowingEnabled`, `WindowController`, `Window`, `ViewCollection` or `runWidget` disappear or change signature. Then a Flutter upgrade that breaks them fails `flutter analyze` and `flutter test`, not users.
+* `mpMultiWindowBuild` is true under the flavor, and false without it (in the regular suite).
+* `MPFlutterWindowHost`'s activation listener, against a fake `WindowController`-like listenable: activating a window makes it the active window and raises its `focusRequest`.
+
+**Manual checklist** (step 8), on each platform:
+
+* start, quit, start again: size and maximized state come back;
+* detach by the menu and by dragging out; move back with _Move to main window_ and _Move to window ▸_;
+* closing a secondary window with and without unsaved files; _Cancel_ keeps it;
+* quitting from the main window, by its close button, Cmd+Q or Alt+F4 and the Dock or taskbar, with unsaved files in a secondary window;
+* dialogs, the settings page, the properties page, overlay windows and the file picker opening in the window they belong to;
+* keyboard focus and shortcuts following the clicked window, from the first key;
+* clicking a tree row of a file open in another window brings that window up, focused;
+* copy in one window and paste in another; undo after moving a tab;
+* window titles follow the active file;
+* Linux X11: the Multiwindow build runs as one window and shows the notice once.
+
+## 5. Risks and open questions
+
+* **Drag out on Wayland.** Whether Flutter reports the release of a drag that left the window depends on the compositor's implicit pointer grab. Step 6 checks it; the menu works either way.
+* **The macOS main menu nib.** Pointing `NSMainNibFile` at a build setting is the plan; if Xcode doesn't expand it in `Info.plist`, the fallback is a second `Info.plist` for the `multiwindow` configurations (`INFOPLIST_FILE`).
+* **Codemagic build minutes.** The second macOS build roughly doubles the release job's time.
+* **Plugins that assume one view.** Phase 2 found `window_size`. Step 2's manual check runs every plugin call that targets "the" window: `file_picker`, `url_launcher`, `window_manager` (no longer initialized), telemetry's window manager detection (`mp_telemetry_controller.dart`).
+* **The experimental API changes in a Flutter upgrade.** The compile-time test catches removals; behavior changes need the manual checklist, which `packaging/README.md` asks for after each upgrade.
+
+## 6. Files
+
+New:
+
+* `lib/src/multi_window/mp_multi_window_main.dart`: the `runWidget` startup path.
+* `lib/src/multi_window/mp_flutter_window_host.dart`: `MPFlutterWindowHost`.
+* `lib/src/multi_window/mp_multi_window_root.dart`: `MPMultiWindowRoot`.
+* `lib/src/multi_window/mp_window_controller_platform.dart`: `MPWindowControllerPlatform`.
+* `macos/Runner/Base.lproj/MainMenuMultiWindow.xib`; the `multiwindow` scheme and configurations in `macos/Runner.xcodeproj`.
+* `AppImageBuilder-multiwindow.yml`.
+* Tests: the activation, menu, drag-out and placement tests, and the multiwindow API test.
+
+Changed:
+
+* `lib/main.dart`, `lib/src/constants/mp_constants.dart`.
+* `lib/src/controllers/mp_general_controller.dart` (activation in `addFileTab`/`setActiveTab`), `mp_window_placement_controller.dart` (if `MPPlatformWindow` needs to grow).
+* `lib/src/widgets/mp_workspace_window_widget.dart` (context menu, drag out).
+* `lib/l10n/*.arb` and the generated localizations.
+* `linux/CMakeLists.txt`, `linux/my_application.cc`, `windows/CMakeLists.txt`, `windows/runner/CMakeLists.txt`, `windows/runner/main.cpp`, `macos/Runner/AppDelegate.swift`, `macos/Runner/Info.plist`, `macos/Runner/Configs/*`.
+* `.github/workflows/linux.yml`, `windows.yml`, `macos.yml`, `windows-tests.yml`, `macos-tests.yml`, `codemagic.yaml`, `packaging/windows/mapiah.iss`.
+* `release-targets.md`, `packaging/README.md`, `CHANGELOG.md`.

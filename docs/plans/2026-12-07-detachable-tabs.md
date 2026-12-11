@@ -137,22 +137,22 @@ The global `mpNavigatorKey` becomes "the navigator of the window that owns this 
 
 ### 4.7 The experimental build, its releases and Flutter upgrades
 
-**Build flag.** Like the AppImage's existing `--dart-define=isAppImage=true` (`lib/src/constants/mp_constants.dart`), the experimental build is chosen at compile time with `--dart-define=mapiahMultiWindow=true`, read as `const bool mpMultiWindowBuild = bool.fromEnvironment('mapiahMultiWindow')` in `mp_constants.dart`.
+**Build flag.** The experimental build is the build flavor `multiwindow` (`flutter build <platform> --flavor multiwindow`), read in Dart as `const bool mpMultiWindowBuild = appFlavor == 'multiwindow'` in `mp_constants.dart`. A flavor, unlike a `--dart-define`, also reaches the native runners, which differ between the two builds: CMake reads it on Linux and Windows, and it picks its own Xcode scheme and configurations on macOS. Changed from `--dart-define=mapiahMultiWindow=true` on 2026-12-11, in [the phase 3A plan](2026-12-11-detachable-tabs-phase3a-multiwindow-build.md#2-decisions-for-this-phase), decision 1.
 
 * `main.dart` does `if (mpMultiWindowBuild) { … }`: only then does it set `isWindowingEnabled = true` and start through `runWidget` and `MPFlutterWindowHost`. Otherwise it runs exactly today's path. Because the flag is a constant, the compiler drops the experimental branch from the regular build, so the regular build doesn't contain the windowing code at all.
-* The experimental build always has multi-window on: there is no setting and no restart. If creating the main window fails, it logs the error, falls back to the single-window path and shows a notice.
+* The experimental build always has multi-window on: there is no setting and no restart. Under Linux X11, where phase 2 found the engine crashes, it runs as a single window and says once that multiple windows need a Wayland session (phase 3A plan, decision 6).
 * The experimental build shows that it is experimental: its window title and About dialog say "Mapiah Multiwindow (experimental)".
 
 **Releases.** Each release workflow builds both versions, the experimental one as extra steps in the same job, after the regular one. Sequential steps reuse the job's setup and `flutter pub get`, and avoid two jobs racing to create the same GitHub release, which the upload steps create when it doesn't exist yet.
 
 | Platform | Regular build (unchanged) | Experimental build |
 |---|---|---|
-| Linux (`.github/workflows/linux.yml`) | AppImage and Flatpak | A second AppImage, `Mapiah-multiwindow-<version>-linux-x86_64.AppImage`, built with both `isAppImage=true` and `mapiahMultiWindow=true`. No Flatpak: it would need a separate app ID and its own entry in the Flatpak repo, while an AppImage is one file that runs next to the regular version. |
+| Linux (`.github/workflows/linux.yml`) | AppImage and Flatpak | A second AppImage, `Mapiah-multiwindow-<version>-linux-x86_64.AppImage`, built with the `multiwindow` flavor and `isAppImage=true`. No Flatpak: it would need a separate app ID and its own entry in the Flatpak repo, while an AppImage is one file that runs next to the regular version. |
 | Windows (`.github/workflows/windows.yml`) | Inno Setup installer | A second installer from the same `packaging/windows/mapiah.iss`, given through `ISCC /D…` options its own `AppId`, `AppName` ("Mapiah Multiwindow"), install folder, Start menu entry and `OutputBaseFilename` (`Mapiah-multiwindow-v<version>-windows-x64`), so both versions can be installed at once. |
 | macOS (`codemagic.yaml`; `.github/workflows/macos.yml` for manual test builds) | DMG | `Mapiah Multiwindow.app`, with its own bundle ID, in its own DMG (`Mapiah-multiwindow-<version>.dmg`), so it can sit next to the regular app in Applications. `scripts/verify_dmg.sh` checks both DMGs. |
 
 * **Settings:** on Linux and Windows both versions read the same Mapiah settings, the saved main window placement included. On macOS, the different bundle ID gives the experimental build its own settings.
-* **Tests:** the test suite runs once per platform, as today. The multi-window tests (the fake host tests and the compile-time API test below) also run with `--dart-define=mapiahMultiWindow=true`.
+* **Tests:** the test suite runs once per platform, as today. The multi-window tests (the fake host tests and the compile-time API test below) also run with `--flavor multiwindow`.
 * **Costs:** each release job takes longer, which on macOS means more Codemagic build minutes, and each release has three more files. The release description says which file to choose and that the Multiwindow build is experimental.
 * **Docs:** `release-targets.md` lists the experimental builds; `packaging/README.md` describes them in the release steps.
 
@@ -229,7 +229,9 @@ Mapiah under `runWidget` (the main window as a `WindowController`, and a spike b
 
 ### Phase 3A: real windows, experimental (if phase 2 says go)
 
-1. `MPFlutterWindowHost`, the `mapiahMultiWindow` build flag and the startup switch (4.3, 4.7). The runner changes, and close interception, title, size and maximized state moved from `window_manager` to the main window's `WindowController`, as the [phase 2 results](#phase-2-results) describe.
+Detailed in [its implementation plan](2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), decisions confirmed on 2026-12-11.
+
+1. `MPFlutterWindowHost`, the `multiwindow` build flavor and the startup switch (4.3, 4.7). The runner changes, and close interception, title, size and maximized state moved from `window_manager` to the main window's `WindowController`, as the [phase 2 results](#phase-2-results) describe.
 2. Tab context menu: _Move to new window_, _Move to main window_ (secondary windows only), _Move to window ▸_.
 3. Drag out to detach.
 4. Window titles and activation (`activate` when `addFileTab` finds the file in another window). `activeWindow` follows `WindowController.isActivated`, and keyboard focus moves into the activated window, so shortcuts act on that window's active tab.
@@ -298,4 +300,4 @@ All confirmed on 2026-12-07:
 2. **Restoring secondary windows at the next start**: no. Mapiah doesn't restore the main window's tabs either; a general "restore last session" would be a separate feature.
 3. **Keyboard shortcut for _Move to new window_**: none for now; dragging and the tab context menu cover it.
 4. **Sidebar per window**: every window has its own sidebar, collapsible and resizable on its own, showing the shared project tree or project search.
-5. **How to get multiple windows now**: enable Flutter's experimental multi-window code in Mapiah's stable builds, after a short test (phase 2), in a separate experimental build (`--dart-define=mapiahMultiWindow=true`) released next to the regular one on Linux (AppImage), Windows (installer) and macOS (DMG); the regular build doesn't contain the windowing code. Split panes in one window are the fallback. Neither the master channel nor separate processes are used.
+5. **How to get multiple windows now**: enable Flutter's experimental multi-window code in Mapiah's stable builds, after a short test (phase 2), in a separate experimental build (the build flavor `multiwindow`; first `--dart-define=mapiahMultiWindow=true`, changed on 2026-12-11) released next to the regular one on Linux (AppImage), Windows (installer) and macOS (DMG); the regular build doesn't contain the windowing code. Split panes in one window are the fallback. Neither the master channel nor separate processes are used.
