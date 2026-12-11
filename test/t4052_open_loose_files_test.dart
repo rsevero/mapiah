@@ -166,8 +166,8 @@ void main() {
       await pickFile(loose);
 
       expect(projectController.rootConfigPath, isEmpty);
-      expect(general.openFileOrder, <String>[loose]);
-      expect(general.activeTabIndex, 0);
+      expect(general.mainWindow.openFileOrder, <String>[loose]);
+      expect(general.mainWindow.activeTabIndex, 0);
       expect(general.getTH2FileEditControllerIfExists(loose), isNotNull);
       expect(general.lastAccessedDirectory, startsWith(p.dirname(loose)));
       expect(locator.mpRecentProjectsController.paths, <String>[loose]);
@@ -186,7 +186,7 @@ void main() {
         await pickFile(th2);
 
         expect(projectController.rootConfigPath, config);
-        expect(general.openFileOrder, <String>[th2]);
+        expect(general.mainWindow.openFileOrder, <String>[th2]);
         expect(projectController.nodeByCanonicalPath(th2), isA<TH2FileNode>());
         expect(questionCount, 0);
       },
@@ -287,7 +287,7 @@ void main() {
       await MPDialogAux.openRecentProject(_FakeContext(), loose);
 
       expect(projectController.rootConfigPath, isEmpty);
-      expect(general.openFileOrder, <String>[loose]);
+      expect(general.mainWindow.openFileOrder, <String>[loose]);
     });
 
     test('a .th entry opens a project with a data root', () async {
@@ -346,7 +346,7 @@ void main() {
 
       expect(started, isFalse);
       expect(loaded, isFalse);
-      expect(general.openFileOrder, <String>[loose]);
+      expect(general.mainWindow.openFileOrder, <String>[loose]);
       expect(messages, hasLength(1));
       expect(messages.single, contains('loose.th2'));
     });

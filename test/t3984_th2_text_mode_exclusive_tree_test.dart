@@ -79,39 +79,45 @@ void main() {
         th2File: controller.th2File,
       );
 
-  test('tree edits refuse a file in text mode and work again on the canvas',
-      () async {
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _text,
-    );
-    final String path = controller.th2File.filename;
+  test(
+    'tree edits refuse a file in text mode and work again on the canvas',
+    () async {
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+      );
+      final String path = controller.th2File.filename;
 
-    await TH2TextModeTestAux.enter(controller);
+      await TH2TextModeTestAux.enter(controller);
 
-    final int activeTab = locator.mpGeneralController.activeTabIndex;
+      final int activeTab =
+          locator.mpGeneralController.mainWindow.activeTabIndex;
 
-    expect(locator.mpGeneralController.prepareTH2FileForTreeEdit(path), isNull);
-    expect(
-      locator.mpGeneralController.prepareTH2FileForTreeOptions(path),
-      isNull,
-    );
-    expect(locator.mpGeneralController.activeTabIndex, activeTab);
-    expect(
-      locator.mpGeneralController.prepareTH2FileForTreeRead(path),
-      same(controller),
-    );
+      expect(
+        locator.mpGeneralController.prepareTH2FileForTreeEdit(path),
+        isNull,
+      );
+      expect(
+        locator.mpGeneralController.prepareTH2FileForTreeOptions(path),
+        isNull,
+      );
+      expect(locator.mpGeneralController.mainWindow.activeTabIndex, activeTab);
+      expect(
+        locator.mpGeneralController.prepareTH2FileForTreeRead(path),
+        same(controller),
+      );
 
-    final String encoding = controller.th2File.encoding;
+      final String encoding = controller.th2File.encoding;
 
-    controller.propertiesController.prepareSetEncoding('ISO8859-1');
-    expect(controller.th2File.encoding, encoding);
+      controller.propertiesController.prepareSetEncoding('ISO8859-1');
+      expect(controller.th2File.encoding, encoding);
 
-    await controller.discardTextEdits();
-    expect(
-      locator.mpGeneralController.prepareTH2FileForTreeEdit(path),
-      same(controller),
-    );
-  });
+      await controller.discardTextEdits();
+      expect(
+        locator.mpGeneralController.prepareTH2FileForTreeEdit(path),
+        same(controller),
+      );
+    },
+  );
 
   test('model commands and stack changes are rejected in text mode before any '
       'change', () async {
@@ -160,15 +166,9 @@ void main() {
       throwsA(isA<AssertionError>()),
     );
     expectNothingChanged();
-    expect(
-      controller.undoRedoController.undo,
-      throwsA(isA<AssertionError>()),
-    );
+    expect(controller.undoRedoController.undo, throwsA(isA<AssertionError>()));
     expectNothingChanged();
-    expect(
-      controller.undoRedoController.redo,
-      throwsA(isA<AssertionError>()),
-    );
+    expect(controller.undoRedoController.redo, throwsA(isA<AssertionError>()));
     expectNothingChanged();
     expect(
       () => controller.undoRedoController.add(command),
@@ -186,20 +186,22 @@ void main() {
     expect(controller.undoRedoController.undoCount, undoCount - 1);
   });
 
-  test('applyTextContent outside a gated operation fails its assertion',
-      () async {
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _text,
-    );
-    final TH2TextEditController session = await TH2TextModeTestAux.enter(
-      controller,
-    );
+  test(
+    'applyTextContent outside a gated operation fails its assertion',
+    () async {
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+      );
+      final TH2TextEditController session = await TH2TextModeTestAux.enter(
+        controller,
+      );
 
-    expect(
-      () => controller.applyTextContent(session.content, session: session),
-      throwsA(isA<AssertionError>()),
-    );
-  });
+      expect(
+        () => controller.applyTextContent(session.content, session: session),
+        throwsA(isA<AssertionError>()),
+      );
+    },
+  );
 
   group('copyTextFragment', () {
     Future<String> copy(
@@ -213,41 +215,43 @@ void main() {
       return clipboard.last;
     }
 
-    test('copies blocks in text order, areas with their border lines',
-        () async {
-      final TH2FileEditController controller = await TH2TextModeTestAux.open(
-        _text,
-      );
+    test(
+      'copies blocks in text order, areas with their border lines',
+      () async {
+        final TH2FileEditController controller = await TH2TextModeTestAux.open(
+          _text,
+        );
 
-      await TH2TextModeTestAux.enter(controller);
+        await TH2TextModeTestAux.enter(controller);
 
-      final THArea area = controller.th2File.elements.values
-          .whereType<THArea>()
-          .single;
+        final THArea area = controller.th2File.elements.values
+            .whereType<THArea>()
+            .single;
 
-      expect(
-        await copy(controller, <String>['p2', 'p1']),
-        '  point 1 1 station -id p1\n  point 5 5 station -id p2\n',
-      );
+        expect(
+          await copy(controller, <String>['p2', 'p1']),
+          '  point 1 1 station -id p1\n  point 5 5 station -id p2\n',
+        );
 
-      await controller.copyTextFragment(<int>[area.mpID]);
-      expect(clipboard.last, '$_borderBlock$_areaBlock');
+        await controller.copyTextFragment(<int>[area.mpID]);
+        expect(clipboard.last, '$_borderBlock$_areaBlock');
 
-      await controller.copyTextFragment(<int>[
-        area.mpID,
-        controller.th2File.mpIDByTHID('b1')!,
-      ]);
-      expect(clipboard.last, '$_borderBlock$_areaBlock');
+        await controller.copyTextFragment(<int>[
+          area.mpID,
+          controller.th2File.mpIDByTHID('b1')!,
+        ]);
+        expect(clipboard.last, '$_borderBlock$_areaBlock');
 
-      /// A selected ancestor excludes its descendants.
-      expect(
-        await copy(controller, <String>['s2', 'p2']),
-        'scrap s2\n  point 5 5 station -id p2\nendscrap\n',
-      );
+        /// A selected ancestor excludes its descendants.
+        expect(
+          await copy(controller, <String>['s2', 'p2']),
+          'scrap s2\n  point 5 5 station -id p2\nendscrap\n',
+        );
 
-      /// Mapiah's own clipboard is untouched.
-      expect(locator.mpGeneralController.hasClipboardContent, isFalse);
-    });
+        /// Mapiah's own clipboard is untouched.
+        expect(locator.mpGeneralController.hasClipboardContent, isFalse);
+      },
+    );
 
     test('keeps the line endings and uses the baseline text', () async {
       final TH2FileEditController controller = await TH2TextModeTestAux.open(
@@ -267,7 +271,6 @@ void main() {
     });
   });
 
-
   group('raw session (broken file)', () {
     const String rawBroken =
         'encoding utf-8\n'
@@ -277,43 +280,44 @@ void main() {
         'endscrap\n';
 
     for (final String buffer in <String>['unchanged', 'valid', 'invalid']) {
-      test('with $buffer text, Properties and the tree change nothing',
-          () async {
-        final TH2FileEditController controller = await TH2TextModeTestAux.open(
-          rawBroken,
-        );
-        final String path = controller.th2File.filename;
+      test(
+        'with $buffer text, Properties and the tree change nothing',
+        () async {
+          final TH2FileEditController controller =
+              await TH2TextModeTestAux.open(rawBroken);
+          final String path = controller.th2File.filename;
 
-        expect(controller.isBroken, isTrue);
-        await TH2TextModeTestAux.enter(controller);
+          expect(controller.isBroken, isTrue);
+          await TH2TextModeTestAux.enter(controller);
 
-        if (buffer == 'valid') {
-          TH2TextModeTestAux.edit(
-            controller,
-            rawBroken.replaceFirst('poin 2', 'point 2'),
+          if (buffer == 'valid') {
+            TH2TextModeTestAux.edit(
+              controller,
+              rawBroken.replaceFirst('poin 2', 'point 2'),
+            );
+          } else if (buffer == 'invalid') {
+            TH2TextModeTestAux.edit(
+              controller,
+              rawBroken.replaceFirst('poin 2 2', 'poin 3 3'),
+            );
+          }
+
+          final Map<String, dynamic> before = controller.th2File.toMap();
+
+          controller.propertiesController.prepareSetEncoding('ISO8859-1');
+          expect(
+            locator.mpGeneralController.prepareTH2FileForTreeEdit(path),
+            isNull,
           );
-        } else if (buffer == 'invalid') {
-          TH2TextModeTestAux.edit(
-            controller,
-            rawBroken.replaceFirst('poin 2 2', 'poin 3 3'),
+          expect(
+            locator.mpGeneralController.prepareTH2FileForTreeOptions(path),
+            isNull,
           );
-        }
-
-        final Map<String, dynamic> before = controller.th2File.toMap();
-
-        controller.propertiesController.prepareSetEncoding('ISO8859-1');
-        expect(
-          locator.mpGeneralController.prepareTH2FileForTreeEdit(path),
-          isNull,
-        );
-        expect(
-          locator.mpGeneralController.prepareTH2FileForTreeOptions(path),
-          isNull,
-        );
-        expect(controller.th2File.toMap(), before);
-        expect(controller.undoRedoController.hasUndo, isFalse);
-        expect(controller.isBroken, isTrue);
-      });
+          expect(controller.th2File.toMap(), before);
+          expect(controller.undoRedoController.hasUndo, isFalse);
+          expect(controller.isBroken, isTrue);
+        },
+      );
     }
 
     test('copyTextFragment copies nothing', () async {

@@ -77,7 +77,8 @@ void main() {
 
   testWidgets('tapping a THDataFileNode opens a text-editor tab with no '
       'pending scroll', (WidgetTester tester) async {
-    final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+    final THProjectFileNode root = loadFixture('missing-file/thconfig')
+        .rootNode;
 
     mpLocator.thProjectController.projectRootNode = root;
 
@@ -92,7 +93,7 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.mpGeneralController.openFileOrder,
+      mpLocator.mpGeneralController.mainWindow.openFileOrder,
       contains(dataFileNode.absolutePath),
     );
 
@@ -107,7 +108,8 @@ void main() {
     'tapping THMissingFileNode opens no tab and shows its notice in the '
     'drawing area instead of a message at the bottom',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+      final THProjectFileNode root = loadFixture('missing-file/thconfig')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 
@@ -121,7 +123,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(
         mpLocator.thProjectController.activeSelectedNodeId,
         missingNode.id,
@@ -138,7 +140,8 @@ void main() {
     'tapping a logical node opens the containing file tab with a pending '
     'scroll target',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('mixed-logical/cave.th').rootNode;
+      final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 
@@ -153,7 +156,7 @@ void main() {
       await tester.pump();
 
       expect(
-        mpLocator.mpGeneralController.openFileOrder,
+        mpLocator.mpGeneralController.mainWindow.openFileOrder,
         contains(surveyNode.sourceFilePath),
       );
 
@@ -169,7 +172,8 @@ void main() {
     'tapping the file node itself (as opposed to a logical child) opens '
     'with no pending scroll',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('mixed-logical/cave.th').rootNode;
+      final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 
@@ -191,7 +195,8 @@ void main() {
 
   testWidgets('tapping a THCentrelineNode opens with a pending scroll '
       'target too', (WidgetTester tester) async {
-    final THProjectFileNode root = loadFixture('mixed-logical/cave.th').rootNode;
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
 
     mpLocator.thProjectController.projectRootNode = root;
 

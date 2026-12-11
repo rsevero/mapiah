@@ -63,8 +63,8 @@ void main() {
   late Queue<MPUnsavedChangesDecision> answers;
 
   String? activeFilename() {
-    final List<String> tabs = general.openFileOrder;
-    final int index = general.activeTabIndex;
+    final List<String> tabs = general.mainWindow.openFileOrder;
+    final int index = general.mainWindow.activeTabIndex;
 
     return (index < tabs.length) ? tabs[index] : null;
   }
@@ -216,8 +216,8 @@ void main() {
       expect(await guard.closeProject(), isFalse);
 
       expect(locator.thProjectController.rootConfigPath, project.config);
-      expect(general.openFileOrder, contains(project.zeta));
-      expect(general.openFileOrder, contains(project.outside));
+      expect(general.mainWindow.openFileOrder, contains(project.zeta));
+      expect(general.mainWindow.openFileOrder, contains(project.outside));
       expect(
         identical(general.getTH2FileEditControllerIfExists(project.zeta), zeta),
         isTrue,
@@ -237,7 +237,7 @@ void main() {
       expect(await guard.closeProject(), isTrue);
 
       expect(locator.thProjectController.rootConfigPath, isEmpty);
-      expect(general.openFileOrder, <String>[project.outside]);
+      expect(general.mainWindow.openFileOrder, <String>[project.outside]);
       expect(general.getTH2FileEditControllerIfExists(project.zeta), isNull);
       expect(general.getTH2FileEditControllerIfExists(project.alpha), isNull);
       expect(File(project.zeta).readAsStringSync(), _th2);
@@ -285,7 +285,7 @@ void main() {
 
       expect(locator.thProjectController.rootConfigPath, project.config);
       expect(general.getTH2FileEditControllerIfExists(project.zeta), isNull);
-      expect(general.openFileOrder, <String>[project.outside]);
+      expect(general.mainWindow.openFileOrder, <String>[project.outside]);
     });
   });
 
@@ -382,7 +382,7 @@ void main() {
       expect(questions, isEmpty);
       expect(locator.thProjectController.rootConfigPath, project.config);
       expect(
-        general.openFileOrder,
+        general.mainWindow.openFileOrder,
         contains(THProjectPathResolver.canonicalize(p.absolute(loose))),
       );
     });

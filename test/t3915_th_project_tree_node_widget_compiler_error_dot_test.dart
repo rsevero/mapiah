@@ -83,7 +83,8 @@ void main() {
     'a compiler diagnostic on a THDataFileNode shows the error dot with '
     'the combined (parse + compiler) count and messages',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+      final THProjectFileNode root = loadFixture('missing-file/thconfig')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 
@@ -149,7 +150,8 @@ void main() {
     "the error dot lists a parse error's message in the app's language, at "
     'its line',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+      final THProjectFileNode root = loadFixture('missing-file/thconfig')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 
@@ -231,41 +233,42 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a TH2FileNode compiler diagnostic does not gain a dot',
-    (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('mixed-logical/cave.th').rootNode;
+  testWidgets('a TH2FileNode compiler diagnostic does not gain a dot', (
+    WidgetTester tester,
+  ) async {
+    final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+        .rootNode;
 
-      mpLocator.thProjectController.projectRootNode = root;
+    mpLocator.thProjectController.projectRootNode = root;
 
-      final TH2FileNode th2Node = firstWhere<TH2FileNode>(root);
+    final TH2FileNode th2Node = firstWhere<TH2FileNode>(root);
 
-      mpLocator.thProjectController.applyTherionRunDiagnostics(
-        <THProjectParseError>[
-          THProjectParseError(
-            message: 'diagnostic on a th2 file',
-            severity: THProjectParseErrorSeverity.error,
-            filePath: th2Node.absolutePath,
-            lineNumber: 1,
-          ),
-        ],
-      );
+    mpLocator.thProjectController.applyTherionRunDiagnostics(
+      <THProjectParseError>[
+        THProjectParseError(
+          message: 'diagnostic on a th2 file',
+          severity: THProjectParseErrorSeverity.error,
+          filePath: th2Node.absolutePath,
+          lineNumber: 1,
+        ),
+      ],
+    );
 
-      await tester.pumpWidget(buildTestApp());
-      await tester.pump();
+    await tester.pumpWidget(buildTestApp());
+    await tester.pump();
 
-      expect(
-        find.byKey(ValueKey('THProjectTreeNodeErrorDot|${th2Node.id}')),
-        findsNothing,
-      );
-    },
-  );
+    expect(
+      find.byKey(ValueKey('THProjectTreeNodeErrorDot|${th2Node.id}')),
+      findsNothing,
+    );
+  });
 
   testWidgets(
     'a logical child node does not gain a dot from a compiler diagnostic '
     'in its containing file',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('mixed-logical/cave.th').rootNode;
+      final THProjectFileNode root = loadFixture('mixed-logical/cave.th')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 
@@ -296,7 +299,8 @@ void main() {
     'tapping the dot selects the file node, opens its text-editor tab, and '
     'scrolls to the first compiler diagnostic when one exists',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+      final THProjectFileNode root = loadFixture('missing-file/thconfig')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 
@@ -337,7 +341,7 @@ void main() {
         dataFileNode.id,
       );
       expect(
-        mpLocator.mpGeneralController.openFileOrder,
+        mpLocator.mpGeneralController.mainWindow.openFileOrder,
         contains(dataFileNode.absolutePath),
       );
 
@@ -354,7 +358,8 @@ void main() {
     'tapping the dot scrolls to the first parse error when there is no '
     'compiler diagnostic',
     (WidgetTester tester) async {
-      final THProjectFileNode root = loadFixture('missing-file/thconfig').rootNode;
+      final THProjectFileNode root = loadFixture('missing-file/thconfig')
+          .rootNode;
 
       mpLocator.thProjectController.projectRootNode = root;
 

@@ -263,6 +263,6 @@ void main() {
 
     expect(projectController.rootConfigPath, th);
     expect(projectController.projectRootNode, isA<THDataFileNode>());
-    expect(general.openFileOrder, isEmpty);
+    expect(general.mainWindow.openFileOrder, isEmpty);
   });
 }

@@ -41,19 +41,15 @@ abstract class THProjectSearchControllerBase with Store {
   THProjectSearchControllerBase({
     THProjectController? projectController,
     MPGeneralController? generalController,
-  }) : _projectController =
-           projectController ?? mpLocator.thProjectController,
-       _generalController =
-           generalController ?? mpLocator.mpGeneralController {
+  }) : _projectController = projectController ?? mpLocator.thProjectController,
+       _generalController = generalController ?? mpLocator.mpGeneralController {
     scope = _projectController.rootConfigPath.isEmpty
         ? THProjectSearchScope.openTextTabs
         : THProjectSearchScope.projectFiles;
 
     _lifecycleReaction = reaction<(int, String)>(
-      (_) => (
-        _projectController.projectEpoch,
-        _projectController.rootConfigPath,
-      ),
+      (_) =>
+          (_projectController.projectEpoch, _projectController.rootConfigPath),
       (_) => clearForProjectChange(),
     );
   }
@@ -103,24 +99,34 @@ abstract class THProjectSearchControllerBase with Store {
   // Derived state
   // ---------------------------------------------------------------------------
 
-  int get totalMatchCount =>
-      results.fold<int>(0, (int sum, THProjectSearchFileResult r) => sum + r.matchCount);
+  int get totalMatchCount => results.fold<int>(
+    0,
+    (int sum, THProjectSearchFileResult r) => sum + r.matchCount,
+  );
 
   int get totalFileCount => results.length;
 
   int get replaceEligibleMatchCount => results
       .where((THProjectSearchFileResult r) => r.isReplaceEligible)
-      .fold<int>(0, (int sum, THProjectSearchFileResult r) => sum + r.matchCount);
+      .fold<int>(
+        0,
+        (int sum, THProjectSearchFileResult r) => sum + r.matchCount,
+      );
 
-  int get replaceEligibleFileCount =>
-      results.where((THProjectSearchFileResult r) => r.isReplaceEligible).length;
+  int get replaceEligibleFileCount => results
+      .where((THProjectSearchFileResult r) => r.isReplaceEligible)
+      .length;
 
   int get standaloneMatchCount => results
       .where((THProjectSearchFileResult r) => !r.isReplaceEligible)
-      .fold<int>(0, (int sum, THProjectSearchFileResult r) => sum + r.matchCount);
+      .fold<int>(
+        0,
+        (int sum, THProjectSearchFileResult r) => sum + r.matchCount,
+      );
 
-  int get standaloneFileCount =>
-      results.where((THProjectSearchFileResult r) => !r.isReplaceEligible).length;
+  int get standaloneFileCount => results
+      .where((THProjectSearchFileResult r) => !r.isReplaceEligible)
+      .length;
 
   bool get _resultsCurrent =>
       _resultProjectEpoch == _projectController.projectEpoch &&
@@ -222,7 +228,8 @@ abstract class THProjectSearchControllerBase with Store {
     final List<THProjectSearchFailure> collectedFailures =
         <THProjectSearchFailure>[];
 
-    final List<_SearchSource> sources = scope == THProjectSearchScope.openTextTabs
+    final List<_SearchSource> sources =
+        scope == THProjectSearchScope.openTextTabs
         ? _collectOpenTabSources(collectedFailures)
         : _collectProjectSources(collectedFailures);
 
@@ -314,7 +321,7 @@ abstract class THProjectSearchControllerBase with Store {
   ) {
     final List<_SearchSource> sources = <_SearchSource>[];
 
-    for (final String path in _generalController.openFileOrder) {
+    for (final String path in _generalController.allOpenFiles) {
       if (isTH2Tab(path)) {
         continue;
       }
@@ -586,9 +593,9 @@ abstract class THProjectSearchControllerBase with Store {
     }
 
     if (preflightFailures.isNotEmpty) {
-      failures = ObservableList<THProjectSearchFailure>.of(<
-        THProjectSearchFailure
-      >[...failures, ...preflightFailures]);
+      failures = ObservableList<THProjectSearchFailure>.of(
+        <THProjectSearchFailure>[...failures, ...preflightFailures],
+      );
     }
 
     if (targets.isEmpty || eligibleMatchCount == 0) {
@@ -731,7 +738,7 @@ abstract class THProjectSearchControllerBase with Store {
             THProjectSearchReplaceOutcome.skipped(
               canonicalPath: target.canonicalPath,
               displayPath: target.displayPath,
-            matchCount: target.matchCount,
+              matchCount: target.matchCount,
               skipReason: _replaceGeneration != preflight.replaceGeneration
                   ? THProjectSearchReplaceSkipReason.searchSuperseded
                   : THProjectSearchReplaceSkipReason.projectChanged,
@@ -805,9 +812,7 @@ abstract class THProjectSearchControllerBase with Store {
         target.canonicalPath,
       )!;
     } else {
-      temporary = THTextEditorController(
-        projectController: _projectController,
-      );
+      temporary = THTextEditorController(projectController: _projectController);
       try {
         await temporary.loadFile(target.canonicalPath);
       } catch (_) {
@@ -835,8 +840,7 @@ abstract class THProjectSearchControllerBase with Store {
             canonicalPath: target.canonicalPath,
             displayPath: target.displayPath,
             matchCount: target.matchCount,
-            skipReason:
-                _replaceGeneration != preflight.replaceGeneration
+            skipReason: _replaceGeneration != preflight.replaceGeneration
                 ? THProjectSearchReplaceSkipReason.searchSuperseded
                 : THProjectSearchReplaceSkipReason.projectChanged,
           ),

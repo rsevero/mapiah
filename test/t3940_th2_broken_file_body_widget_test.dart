@@ -173,9 +173,7 @@ void main() {
   });
 
   testWidgets('a broken file on its body is not dirty and Save As is '
-      'disabled', (
-    WidgetTester tester,
-  ) async {
+      'disabled', (WidgetTester tester) async {
     final TH2FileEditController controller = await pumpBrokenTab(tester);
     final Finder saveAsButton = find.ancestor(
       of: find.byIcon(Icons.save_as_outlined),
@@ -208,7 +206,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AlertDialog), findsNothing);
-    expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+    expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
   });
 
   testWidgets('Reload after fixing the file mounts the canvas', (

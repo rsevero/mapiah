@@ -104,15 +104,6 @@ abstract class MPGeneralControllerBase with Store {
 
   MPWorkspaceWindowController get mainWindow => _mainWindow;
 
-  /// The main window's tabs. Kept while the callers move to a window of
-  /// their own or to [allOpenFiles]; step 2 of
-  /// `docs/plans/2026-12-09-detachable-tabs-phase1-per-window-tab-model.md`
-  /// removes it.
-  ObservableList<String> get openFileOrder => _mainWindow.openFileOrder;
-
-  /// The main window's active tab index. Kept as [openFileOrder] is.
-  int get activeTabIndex => _mainWindow.activeTabIndex;
-
   /// Every open file: the main window's tabs, then each other window's, in
   /// the order the windows were created.
   @computed

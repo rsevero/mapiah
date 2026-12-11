@@ -20,70 +20,64 @@ void main() {
       mpLocator.mpGeneralController.reset();
     });
 
-    test(
-      'migrates a registered THTextEditorController map entry, preserving '
-      'the same controller instance and its cursor/fold/find state',
-      () {
-        final String oldFilename = _tmpPath('mapiah_rename_old.th');
-        final String newFilename = _tmpPath('mapiah_rename_new.th');
+    test('migrates a registered THTextEditorController map entry, preserving '
+        'the same controller instance and its cursor/fold/find state', () {
+      final String oldFilename = _tmpPath('mapiah_rename_old.th');
+      final String newFilename = _tmpPath('mapiah_rename_new.th');
 
-        final THTextEditorController controller = mpLocator.mpGeneralController
-            .getTextEditorController(oldFilename);
+      final THTextEditorController controller = mpLocator.mpGeneralController
+          .getTextEditorController(oldFilename);
 
-        controller.setCursorPosition(line: 3, column: 5);
-        controller.toggleFold(2);
-        controller.setFindQuery('cave');
+      controller.setCursorPosition(line: 3, column: 5);
+      controller.toggleFold(2);
+      controller.setFindQuery('cave');
 
-        mpLocator.mpGeneralController.renameFileController(
-          oldFilename: oldFilename,
-          newFilename: newFilename,
-        );
+      mpLocator.mpGeneralController.renameFileController(
+        oldFilename: oldFilename,
+        newFilename: newFilename,
+      );
 
-        expect(
-          mpLocator.mpGeneralController.getTextEditorControllerIfExists(
-            oldFilename,
-          ),
-          isNull,
-        );
+      expect(
+        mpLocator.mpGeneralController.getTextEditorControllerIfExists(
+          oldFilename,
+        ),
+        isNull,
+      );
 
-        final THTextEditorController? migrated = mpLocator.mpGeneralController
-            .getTextEditorControllerIfExists(newFilename);
+      final THTextEditorController? migrated = mpLocator.mpGeneralController
+          .getTextEditorControllerIfExists(newFilename);
 
-        expect(migrated, same(controller));
-        expect(migrated!.cursorLine, 3);
-        expect(migrated.cursorColumn, 5);
-        expect(migrated.collapsedFoldStarts, contains(2));
-        expect(migrated.findQuery, 'cave');
-      },
-    );
+      expect(migrated, same(controller));
+      expect(migrated!.cursorLine, 3);
+      expect(migrated.cursorColumn, 5);
+      expect(migrated.collapsedFoldStarts, contains(2));
+      expect(migrated.findQuery, 'cave');
+    });
 
-    test(
-      'rewrites the matching _openFileOrder entry in place, preserving '
-      'activeTabIndex when the active tab is the one being renamed',
-      () {
-        final String otherFilename = _tmpPath('mapiah_rename_sibling.th');
-        final String oldFilename = _tmpPath('mapiah_rename_active_old.th');
-        final String newFilename = _tmpPath('mapiah_rename_active_new.th');
+    test('rewrites the matching _openFileOrder entry in place, preserving '
+        'activeTabIndex when the active tab is the one being renamed', () {
+      final String otherFilename = _tmpPath('mapiah_rename_sibling.th');
+      final String oldFilename = _tmpPath('mapiah_rename_active_old.th');
+      final String newFilename = _tmpPath('mapiah_rename_active_new.th');
 
-        mpLocator.mpGeneralController.getTextEditorController(otherFilename);
-        mpLocator.mpGeneralController.getTextEditorController(oldFilename);
-        mpLocator.mpGeneralController.addFileTab(otherFilename);
-        mpLocator.mpGeneralController.addFileTab(oldFilename);
+      mpLocator.mpGeneralController.getTextEditorController(otherFilename);
+      mpLocator.mpGeneralController.getTextEditorController(oldFilename);
+      mpLocator.mpGeneralController.addFileTab(otherFilename);
+      mpLocator.mpGeneralController.addFileTab(oldFilename);
 
-        expect(mpLocator.mpGeneralController.activeTabIndex, 1);
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 1);
 
-        mpLocator.mpGeneralController.renameFileController(
-          oldFilename: oldFilename,
-          newFilename: newFilename,
-        );
+      mpLocator.mpGeneralController.renameFileController(
+        oldFilename: oldFilename,
+        newFilename: newFilename,
+      );
 
-        expect(
-          mpLocator.mpGeneralController.openFileOrder,
-          <String>[otherFilename, newFilename],
-        );
-        expect(mpLocator.mpGeneralController.activeTabIndex, 1);
-      },
-    );
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        otherFilename,
+        newFilename,
+      ]);
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 1);
+    });
 
     test('leaves an unrelated TH2 controller/tab entry untouched', () {
       final String th2Filename = _tmpPath('mapiah_rename_unrelated.th2');
@@ -107,51 +101,47 @@ void main() {
         ),
         same(th2Controller),
       );
-      expect(
-        mpLocator.mpGeneralController.openFileOrder,
-        <String>[th2Filename, newFilename],
-      );
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        th2Filename,
+        newFilename,
+      ]);
     });
 
-    test(
-      'pre-existing TH2 rename behavior is unaffected (regression)',
-      () {
-        final String oldFilename = _tmpPath('mapiah_rename_th2_old.th2');
-        final String newFilename = _tmpPath('mapiah_rename_th2_new.th2');
+    test('pre-existing TH2 rename behavior is unaffected (regression)', () {
+      final String oldFilename = _tmpPath('mapiah_rename_th2_old.th2');
+      final String newFilename = _tmpPath('mapiah_rename_th2_new.th2');
 
-        final TH2FileEditController controller = mpLocator.mpGeneralController
-            .getTH2FileEditController(filename: oldFilename);
-        mpLocator.mpGeneralController.addFileTab(oldFilename);
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: oldFilename);
+      mpLocator.mpGeneralController.addFileTab(oldFilename);
 
-        mpLocator.mpGeneralController.renameFileController(
-          oldFilename: oldFilename,
-          newFilename: newFilename,
-        );
+      mpLocator.mpGeneralController.renameFileController(
+        oldFilename: oldFilename,
+        newFilename: newFilename,
+      );
 
-        expect(
-          mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
-            oldFilename,
-          ),
-          isNull,
-        );
-        expect(
-          mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
-            newFilename,
-          ),
-          same(controller),
-        );
-        expect(
-          mpLocator.mpGeneralController.openFileOrder,
-          <String>[newFilename],
-        );
-        // No text-editor entry was ever created for this .th2-only rename.
-        expect(
-          mpLocator.mpGeneralController.getTextEditorControllerIfExists(
-            newFilename,
-          ),
-          isNull,
-        );
-      },
-    );
+      expect(
+        mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+          oldFilename,
+        ),
+        isNull,
+      );
+      expect(
+        mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+          newFilename,
+        ),
+        same(controller),
+      );
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        newFilename,
+      ]);
+      // No text-editor entry was ever created for this .th2-only rename.
+      expect(
+        mpLocator.mpGeneralController.getTextEditorControllerIfExists(
+          newFilename,
+        ),
+        isNull,
+      );
+    });
   });
 }

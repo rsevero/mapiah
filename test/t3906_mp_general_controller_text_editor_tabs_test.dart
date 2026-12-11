@@ -25,25 +25,21 @@ void main() {
       expect(isTH2Tab('/a/b/thconfig'), isFalse);
     });
 
-    test(
-      'getTextEditorController creates once and reuses on the normalized '
-      'path',
-      () {
-        final String rawPath = './test/auxiliary/th_project/multiple-sources/cave_one.th';
-        final THTextEditorController first = mpLocator.mpGeneralController
-            .getTextEditorController(rawPath);
-        final THTextEditorController second = mpLocator.mpGeneralController
-            .getTextEditorController(p.absolute(rawPath));
+    test('getTextEditorController creates once and reuses on the normalized '
+        'path', () {
+      final String rawPath =
+          './test/auxiliary/th_project/multiple-sources/cave_one.th';
+      final THTextEditorController first = mpLocator.mpGeneralController
+          .getTextEditorController(rawPath);
+      final THTextEditorController second = mpLocator.mpGeneralController
+          .getTextEditorController(p.absolute(rawPath));
 
-        expect(identical(first, second), isTrue);
-        expect(
-          mpLocator.mpGeneralController.getTextEditorControllerIfExists(
-            rawPath,
-          ),
-          same(first),
-        );
-      },
-    );
+      expect(identical(first, second), isTrue);
+      expect(
+        mpLocator.mpGeneralController.getTextEditorControllerIfExists(rawPath),
+        same(first),
+      );
+    });
 
     test('getTextEditorControllerIfExists returns null before creation', () {
       expect(
@@ -54,37 +50,40 @@ void main() {
       );
     });
 
-    test(
-      'addFileTab/setActiveTab/removeFileTab work for a mix of .th2 and '
-      '.th filenames',
-      () {
-        const String th2Filename = '/tmp/mapiah_test_mixed_tabs_a.th2';
-        const String thFilename = '/tmp/mapiah_test_mixed_tabs_b.th';
+    test('addFileTab/setActiveTab/removeFileTab work for a mix of .th2 and '
+        '.th filenames', () {
+      const String th2Filename = '/tmp/mapiah_test_mixed_tabs_a.th2';
+      const String thFilename = '/tmp/mapiah_test_mixed_tabs_b.th';
 
-        mpLocator.mpGeneralController.getTH2FileEditController(
-          filename: th2Filename,
-        );
-        mpLocator.mpGeneralController.getTextEditorController(thFilename);
+      mpLocator.mpGeneralController.getTH2FileEditController(
+        filename: th2Filename,
+      );
+      mpLocator.mpGeneralController.getTextEditorController(thFilename);
 
-        mpLocator.mpGeneralController.addFileTab(th2Filename);
-        mpLocator.mpGeneralController.addFileTab(thFilename);
+      mpLocator.mpGeneralController.addFileTab(th2Filename);
+      mpLocator.mpGeneralController.addFileTab(thFilename);
 
-        expect(mpLocator.mpGeneralController.openFileOrder, hasLength(2));
-        expect(mpLocator.mpGeneralController.activeTabIndex, 1);
+      expect(
+        mpLocator.mpGeneralController.mainWindow.openFileOrder,
+        hasLength(2),
+      );
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 1);
 
-        mpLocator.mpGeneralController.setActiveTab(0);
-        expect(mpLocator.mpGeneralController.activeTabIndex, 0);
+      mpLocator.mpGeneralController.setActiveTab(0);
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 0);
 
-        mpLocator.mpGeneralController.removeFileTab(filename: thFilename);
-        expect(mpLocator.mpGeneralController.openFileOrder, hasLength(1));
-        expect(
-          mpLocator.mpGeneralController.getTextEditorControllerIfExists(
-            thFilename,
-          ),
-          isNull,
-        );
-      },
-    );
+      mpLocator.mpGeneralController.removeFileTab(filename: thFilename);
+      expect(
+        mpLocator.mpGeneralController.mainWindow.openFileOrder,
+        hasLength(1),
+      );
+      expect(
+        mpLocator.mpGeneralController.getTextEditorControllerIfExists(
+          thFilename,
+        ),
+        isNull,
+      );
+    });
 
     test('removeFileTab disposes and clears the text-editor controller', () {
       const String thFilename = '/tmp/mapiah_test_removed_tab.th';
@@ -100,9 +99,7 @@ void main() {
       // dangling one would keep the test process alive after this test
       // completes.
       expect(
-        () => mpLocator.mpGeneralController.removeFileTab(
-          filename: thFilename,
-        ),
+        () => mpLocator.mpGeneralController.removeFileTab(filename: thFilename),
         returnsNormally,
       );
       expect(
@@ -127,7 +124,7 @@ void main() {
 
       expect(mpLocator.mpGeneralController.reset, returnsNormally);
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(
         mpLocator.mpGeneralController.getTextEditorControllerIfExists(
           thFilename,

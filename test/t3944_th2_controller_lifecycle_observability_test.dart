@@ -188,8 +188,7 @@ void main() {
 
       addTearDown(dispose.call);
 
-      final Future<TH2FileEditControllerCreateResult> load = controller
-          .load();
+      final Future<TH2FileEditControllerCreateResult> load = controller.load();
 
       expect(seen, <bool>[true]);
 
@@ -200,8 +199,7 @@ void main() {
 
     test('a controller disposed during its load commits nothing', () async {
       final TH2FileEditController controller = controllerFor(_validContents);
-      final Future<TH2FileEditControllerCreateResult> load = controller
-          .load();
+      final Future<TH2FileEditControllerCreateResult> load = controller.load();
 
       mpLocator.mpGeneralController.removeFileController(
         filename: controller.th2File.filename,
@@ -217,11 +215,8 @@ void main() {
     });
 
     test('a disposed controller whose load throws records nothing', () async {
-      final TH2FileEditController controller = controllerFor(
-        _throwingContents,
-      );
-      final Future<TH2FileEditControllerCreateResult> load = controller
-          .load();
+      final TH2FileEditController controller = controllerFor(_throwingContents);
+      final Future<TH2FileEditControllerCreateResult> load = controller.load();
 
       mpLocator.mpGeneralController.removeFileController(
         filename: controller.th2File.filename,
@@ -235,9 +230,7 @@ void main() {
 
   group('load failure', () {
     test('an unexpected exception is recorded, not retried', () async {
-      final TH2FileEditController controller = controllerFor(
-        _throwingContents,
-      );
+      final TH2FileEditController controller = controllerFor(_throwingContents);
       int loadErrorRuns = 0;
       final ReactionDisposer dispose = reaction<Object?>(
         (_) => controller.loadError,
@@ -270,8 +263,7 @@ void main() {
 
       writeFile('failing.th2', _validContents);
 
-      final TH2FileEditController reloaded = await mpLocator
-          .mpGeneralController
+      final TH2FileEditController reloaded = await mpLocator.mpGeneralController
           .reloadTH2File(path);
 
       expect(reloaded, isNot(same(failed)));
@@ -338,8 +330,9 @@ void main() {
       final String path = writeFile('observed.th2', _validContents);
       final List<TH2FileEditController?> seen = <TH2FileEditController?>[];
       final ReactionDisposer dispose = reaction<TH2FileEditController?>(
-        (_) =>
-            mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path),
+        (_) => mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+          path,
+        ),
         seen.add,
       );
 
@@ -350,8 +343,7 @@ void main() {
 
       expect(seen, <TH2FileEditController?>[created]);
 
-      final TH2FileEditController reloaded = await mpLocator
-          .mpGeneralController
+      final TH2FileEditController reloaded = await mpLocator.mpGeneralController
           .reloadTH2File(path);
 
       expect(seen, <TH2FileEditController?>[created, reloaded]);
@@ -367,8 +359,9 @@ void main() {
           .getTH2FileEditController(filename: path);
       final List<TH2FileEditController?> seen = <TH2FileEditController?>[];
       final ReactionDisposer dispose = reaction<TH2FileEditController?>(
-        (_) =>
-            mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path),
+        (_) => mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+          path,
+        ),
         seen.add,
       );
 
@@ -385,29 +378,33 @@ void main() {
       expect(seen, <TH2FileEditController?>[null]);
     });
 
-    test('Reload replaces the controller without an intermediate null', () async {
-      final String path = writeFile('reload.th2', _validContents);
-      final TH2FileEditController original = mpLocator.mpGeneralController
-          .getTH2FileEditController(filename: path);
+    test(
+      'Reload replaces the controller without an intermediate null',
+      () async {
+        final String path = writeFile('reload.th2', _validContents);
+        final TH2FileEditController original = mpLocator.mpGeneralController
+            .getTH2FileEditController(filename: path);
 
-      await original.load();
+        await original.load();
 
-      final List<TH2FileEditController?> seen = <TH2FileEditController?>[];
-      final ReactionDisposer dispose = reaction<TH2FileEditController?>(
-        (_) =>
-            mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path),
-        seen.add,
-      );
+        final List<TH2FileEditController?> seen = <TH2FileEditController?>[];
+        final ReactionDisposer dispose = reaction<TH2FileEditController?>(
+          (_) => mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+            path,
+          ),
+          seen.add,
+        );
 
-      addTearDown(dispose.call);
+        addTearDown(dispose.call);
 
-      final TH2FileEditController reloaded = await mpLocator
-          .mpGeneralController
-          .reloadTH2File(path);
+        final TH2FileEditController reloaded = await mpLocator
+            .mpGeneralController
+            .reloadTH2File(path);
 
-      expect(seen, <TH2FileEditController?>[reloaded]);
-      expect(original.isDisposed, isTrue);
-    });
+        expect(seen, <TH2FileEditController?>[reloaded]);
+        expect(original.isDisposed, isTrue);
+      },
+    );
   });
 
   group('Reload never changes tab ownership', () {
@@ -419,14 +416,13 @@ void main() {
       await original.load();
       mpLocator.mpGeneralController.addFileTab(path);
 
-      final Future<TH2FileEditController> reload = mpLocator
-          .mpGeneralController
+      final Future<TH2FileEditController> reload = mpLocator.mpGeneralController
           .reloadTH2File(path);
 
       mpLocator.mpGeneralController.removeFileTab(filename: path);
       await reload;
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     test('switching tabs during a Reload keeps the new active tab', () async {
@@ -440,15 +436,14 @@ void main() {
         mpLocator.mpGeneralController.addFileTab(path);
       }
 
-      final Future<TH2FileEditController> reload = mpLocator
-          .mpGeneralController
+      final Future<TH2FileEditController> reload = mpLocator.mpGeneralController
           .reloadTH2File(first);
 
       mpLocator.mpGeneralController.setActiveTab(1);
       await reload;
 
-      expect(mpLocator.mpGeneralController.activeTabIndex, 1);
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 1);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
         first,
         second,
       ]);
@@ -459,7 +454,7 @@ void main() {
 
       await mpLocator.mpGeneralController.reloadTH2File(path);
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     test('overlapping Reloads leave only the newest controller', () async {
@@ -481,7 +476,9 @@ void main() {
         mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path),
         same(second),
       );
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
     });
 
     test('closing the project during a Reload creates nothing', () async {
@@ -493,8 +490,7 @@ void main() {
 
       await mpLocator.thProjectController.openProject(config);
 
-      final Future<TH2FileEditController> reload = mpLocator
-          .mpGeneralController
+      final Future<TH2FileEditController> reload = mpLocator.mpGeneralController
           .reloadTH2File(path);
 
       mpLocator.thProjectController.closeProject();
@@ -506,7 +502,7 @@ void main() {
         mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path),
         isNull,
       );
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
   });
 
@@ -542,43 +538,49 @@ void main() {
       expect(seen, <(String, String)>[(target, 'fresh')]);
     });
 
-    test('subtype edits bump structureRevision, non-label options do not', () async {
-      final TH2FileEditController controller = controllerFor(_validContents);
+    test(
+      'subtype edits bump structureRevision, non-label options do not',
+      () async {
+        final TH2FileEditController controller = controllerFor(_validContents);
 
-      await controller.load();
+        await controller.load();
 
-      final int point = controller.th2File.mpIDByTHID('p1')!;
-      final int start = controller.structureRevision;
+        final int point = controller.th2File.mpIDByTHID('p1')!;
+        final int start = controller.structureRevision;
 
-      controller.execute(
-        MPSetOptionToElementCommand(
-          toOption: THSubtypeCommandOption(parentMPID: point, subtype: 'fixed'),
-        ),
-      );
-      expect(controller.structureRevision, start + 1);
-
-      controller.undo();
-      expect(controller.structureRevision, start + 2);
-
-      controller.execute(
-        MPCommandFactory.removeOptionFromElements(
-          optionType: THCommandOptionType.subtype,
-          parentMPIDs: <int>[controller.th2File.mpIDByTHID('p2')!],
-          th2File: controller.th2File,
-        ),
-      );
-      expect(controller.structureRevision, start + 3);
-
-      controller.execute(
-        MPSetOptionToElementCommand(
-          toOption: THClipCommandOption(
-            parentMPID: point,
-            choice: THOptionChoicesOnOffType.off,
+        controller.execute(
+          MPSetOptionToElementCommand(
+            toOption: THSubtypeCommandOption(
+              parentMPID: point,
+              subtype: 'fixed',
+            ),
           ),
-        ),
-      );
-      expect(controller.structureRevision, start + 3);
-    });
+        );
+        expect(controller.structureRevision, start + 1);
+
+        controller.undo();
+        expect(controller.structureRevision, start + 2);
+
+        controller.execute(
+          MPCommandFactory.removeOptionFromElements(
+            optionType: THCommandOptionType.subtype,
+            parentMPIDs: <int>[controller.th2File.mpIDByTHID('p2')!],
+            th2File: controller.th2File,
+          ),
+        );
+        expect(controller.structureRevision, start + 3);
+
+        controller.execute(
+          MPSetOptionToElementCommand(
+            toOption: THClipCommandOption(
+              parentMPID: point,
+              choice: THOptionChoicesOnOffType.off,
+            ),
+          ),
+        );
+        expect(controller.structureRevision, start + 3);
+      },
+    );
   });
 
   group('canonical paths', () {

@@ -234,20 +234,13 @@ abstract class THProjectTreeUIControllerBase with Store {
     return controller;
   }
 
-  /// What the selection reveal reaction watches: the active TH2 tab and its
-  /// selection, or `null` when there is nothing to show.
+  /// What the selection reveal reaction watches: the active window's active
+  /// TH2 tab and its selection, or `null` when there is nothing to show.
   _TH2SelectionSnapshot? _activeTH2SelectionSnapshot() {
-    final MPGeneralController general = MPLocator().mpGeneralController;
-    final List<String> openFileOrder = general.openFileOrder;
-    final int activeTabIndex = general.activeTabIndex;
+    final String? th2FilePath =
+        MPLocator().mpGeneralController.activeWindow.activeFilename;
 
-    if ((activeTabIndex < 0) || (activeTabIndex >= openFileOrder.length)) {
-      return null;
-    }
-
-    final String th2FilePath = openFileOrder[activeTabIndex];
-
-    if (!isTH2Tab(th2FilePath)) {
+    if ((th2FilePath == null) || !isTH2Tab(th2FilePath)) {
       return null;
     }
 
@@ -550,7 +543,7 @@ abstract class THProjectTreeUIControllerBase with Store {
     if (root == null) {
       expandedNodeIds.clear();
       final MPGeneralController general = MPLocator().mpGeneralController;
-      final List<String> openTH2Keys = general.openFileOrder
+      final List<String> openTH2Keys = general.allOpenFiles
           .where(isTH2Tab)
           .toList();
       expandedTH2ScrapIds.removeWhere(

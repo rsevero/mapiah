@@ -1761,10 +1761,9 @@ abstract class THProjectControllerBase with Store {
   }
 
   void _syncSelectionToActiveTab() {
-    final List<String> tabs = mpLocator.mpGeneralController.openFileOrder;
-    final int index = mpLocator.mpGeneralController.activeTabIndex;
-    if (index < tabs.length) {
-      final String tab = tabs[index];
+    final String? tab =
+        mpLocator.mpGeneralController.activeWindow.activeFilename;
+    if (tab != null) {
       final THProjectFileNode? node = nodeByCanonicalPath(tab);
       if (node != null) {
         selectNode(node.id);
@@ -1859,7 +1858,7 @@ abstract class THProjectControllerBase with Store {
       result.rootNode,
     );
 
-    for (final String tab in mpLocator.mpGeneralController.openFileOrder) {
+    for (final String tab in mpLocator.mpGeneralController.allOpenFiles) {
       if (!isTH2Tab(tab)) {
         continue;
       }

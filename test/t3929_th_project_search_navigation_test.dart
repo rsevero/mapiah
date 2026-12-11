@@ -33,9 +33,8 @@ void main() {
   Future<void> setUpProjectAndSearch(WidgetTester tester) async {
     await tester.runAsync(() async {
       tempDir = Directory.systemTemp.createTempSync('mapiah_search_nav_');
-      File(p.join(tempDir!.path, 'thconfig')).writeAsStringSync(
-        'encoding UTF-8\nsource cave.th\n',
-      );
+      File(p.join(tempDir!.path, 'thconfig'))
+          .writeAsStringSync('encoding UTF-8\nsource cave.th\n');
       cavePath = p.join(tempDir!.path, 'cave.th');
       File(cavePath).writeAsStringSync(
         'survey cave\n  point 0 0 station\n# marker line\nendsurvey\n',
@@ -105,7 +104,7 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.mpGeneralController.openFileOrder.map(p.normalize),
+      mpLocator.mpGeneralController.mainWindow.openFileOrder.map(p.normalize),
       contains(p.normalize(cavePath)),
     );
     final THTextEditorController? editor = mpLocator.mpGeneralController

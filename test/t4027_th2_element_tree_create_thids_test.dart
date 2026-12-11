@@ -142,7 +142,10 @@ void main() {
     expect(has('s2-point1'), isTrue);
     expect(has('p3'), isTrue);
     expect(messages, <String>['Created 3 IDs.']);
-    expect(locator.mpGeneralController.openFileOrder, contains(path()));
+    expect(
+      locator.mpGeneralController.mainWindow.openFileOrder,
+      contains(path()),
+    );
 
     // Nothing left to do: the entry is disabled.
     await rightClick(tester, fileRow);

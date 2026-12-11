@@ -184,7 +184,7 @@ void main() {
         mpLocator.mpGeneralController.th2ControllersRevision,
         revisionBefore + 1,
       );
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(mpLocator.thProjectController.dirtyFilePaths, isEmpty);
       expect(mpLocator.thProjectController.activeSelectedNodeId, isNull);
       expect(statusRow(path, TH2FileStatusTreeRowKind.loading), findsNothing);
@@ -377,7 +377,7 @@ void main() {
 
       expect(second, isNot(same(first)));
       expect(second!.isFileLoaded, isTrue);
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(elementRow(path, 's1'), findsOneWidget);
     });
 
@@ -613,7 +613,7 @@ void main() {
       );
 
       expect(reload, findsOneWidget);
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(mpLocator.thProjectController.activeSelectedNodeId, isNull);
 
       project.write('a.th2', th2TreeValidContents);
@@ -626,7 +626,7 @@ void main() {
       expect(broken.isDisposed, isTrue);
       expect(reloaded!.isBroken, isFalse);
       expect(elementRow(path, 's1'), findsOneWidget);
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     testWidgets('after an unsaved fix the menu shows the file entries, then '
@@ -762,7 +762,7 @@ void main() {
         controllerOf(path)!.selectionController.mpSelectedElementsLogical,
         isNotEmpty,
       );
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     testWidgets('a file that turns broken shows Reload on the first click', (
@@ -988,7 +988,9 @@ void main() {
       expect(reloaded, isNot(same(broken)));
       expect(canvas.th2FileEditController, same(reloaded));
       expect(find.byType(TH2BrokenFileBodyWidget), findsNothing);
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
     });
 
     testWidgets('broken to broken shows the new diagnostics', (
@@ -1036,7 +1038,7 @@ void main() {
       await settleTH2Tree(tester, maxAttempts: 3);
 
       expect(find.byType(MPErrorDialog), findsNothing);
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     testWidgets('an exception during the tab Reload button shows one dialog', (
@@ -1058,7 +1060,7 @@ void main() {
       await tester.tap(find.text(mpLocator.appLocalizations.buttonClose));
       await settleTH2Tree(tester, maxAttempts: 3);
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     testWidgets('a tab whose load throws with its row collapsed closes', (
@@ -1092,7 +1094,7 @@ void main() {
       await tester.tap(find.text(mpLocator.appLocalizations.buttonClose));
       await settleTH2Tree(tester, maxAttempts: 3);
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     testWidgets('an expanded failed file keeps its controller on tab close', (
@@ -1121,7 +1123,7 @@ void main() {
       await tester.tap(find.text(mpLocator.appLocalizations.buttonClose));
       await settleTH2Tree(tester, maxAttempts: 5);
 
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(controllerOf(path), same(failed));
       expect(failed.isDisposed, isFalse);
       expect(
@@ -1198,7 +1200,9 @@ void main() {
         controller.stateController.state,
         isA<MPTH2FileEditStateSelectNonEmptySelection>(),
       );
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
       expect(find.byType(TH2FileWidget), findsOneWidget);
       expect(controller.canvasScaleTranslationUndefined, isFalse);
       expect(controller.enableSaveButton, isFalse);
@@ -1221,7 +1225,9 @@ void main() {
       );
 
       expect(controller.activeScrapID, s2);
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
       expect(find.byType(TH2FileWidget), findsOneWidget);
     });
 
@@ -1246,7 +1252,9 @@ void main() {
         controller.selectionController.mpSelectedElementsLogical.keys,
         <int>[p2],
       );
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
       expect(find.byType(TH2FileWidget), findsOneWidget);
     });
 
@@ -1264,7 +1272,9 @@ void main() {
         until: () => find.byType(TH2FileWidget).evaluate().isNotEmpty,
       );
 
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
       expect(find.byType(TH2FileWidget), findsOneWidget);
       expect(controller.takePendingZoomToFitType(), isNull);
 
@@ -1297,11 +1307,11 @@ void main() {
       mpLocator.mpGeneralController.addFileTab(bPath);
       await settleTH2Tree(tester, maxAttempts: 3);
 
-      expect(mpLocator.mpGeneralController.activeTabIndex, 1);
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 1);
 
       await tapRow(tester, elementRow(path, 'p3'));
 
-      expect(mpLocator.mpGeneralController.activeTabIndex, 0);
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 0);
       expect(
         controller.selectionController.mpSelectedElementsLogical.keys,
         <int>[controller.th2File.mpIDByTHID('p3')!],
@@ -1338,7 +1348,9 @@ void main() {
       );
       await tapRow(tester, elementRow(path, 'p3'));
 
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
       expect(
         controller.selectionController.mpSelectedElementsLogical.keys,
         <int>[controller.th2File.mpIDByTHID('p3')!],
@@ -1404,7 +1416,9 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
       expect(
         reloaded.selectionController.mpSelectedElementsLogical,
         isNotEmpty,
@@ -1430,7 +1444,9 @@ void main() {
         <int>[controller.th2File.mpIDByTHID('l1')!],
       );
       expect(controller.enableSaveButton, isFalse);
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[path]);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        path,
+      ]);
     });
   });
 
@@ -1551,7 +1567,7 @@ void main() {
       expect(elementRow(path, 'p2'), findsNothing);
       expect(controller.activeScrapID, activeScrap);
       expect(controller.selectionController.mpSelectedElementsLogical, isEmpty);
-      expect(mpLocator.mpGeneralController.openFileOrder, isEmpty);
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
 
       await tester.tap(
         find.byKey(
@@ -1735,7 +1751,7 @@ void main() {
       await tester.pump();
 
       mpLocator.mpGeneralController.setActiveTab(
-        mpLocator.mpGeneralController.openFileOrder.indexOf(aPath),
+        mpLocator.mpGeneralController.mainWindow.openFileOrder.indexOf(aPath),
       );
       await tester.pump();
 

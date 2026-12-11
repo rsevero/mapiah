@@ -93,7 +93,7 @@ void main() {
       await tester.tap(closeButtons.first);
       await tester.pumpAndSettle();
 
-      expect(mpLocator.mpGeneralController.openFileOrder, <String>[
+      expect(mpLocator.mpGeneralController.mainWindow.openFileOrder, <String>[
         secondController.th2File.filename,
       ]);
       expect(find.text('scrap-second'), findsOneWidget);

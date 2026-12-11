@@ -265,7 +265,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
           );
     final List<THProjectTreeVisibleRow> outsideRows =
         <THProjectTreeVisibleRow>[];
-    for (final String tabKey in general.openFileOrder) {
+    for (final String tabKey in general.allOpenFiles) {
       if (!isTH2Tab(tabKey) ||
           mpLocator.thProjectController.nodeByCanonicalPath(tabKey) != null) {
         continue;
@@ -315,7 +315,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
       return true;
     }
 
-    return mpLocator.mpGeneralController.openFileOrder.any(
+    return mpLocator.mpGeneralController.allOpenFiles.any(
       (String tabKey) =>
           isTH2Tab(tabKey) &&
           mpLocator.thProjectController.nodeByCanonicalPath(tabKey) == null,

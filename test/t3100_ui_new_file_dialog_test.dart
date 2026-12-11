@@ -70,7 +70,10 @@ void main() {
 
       // The dialog adds a tab without pushing another tabs page route.
       expect(find.byType(TH2FileTabsPage), findsOneWidget);
-      expect(mpLocator.mpGeneralController.openFileOrder, hasLength(1));
+      expect(
+        mpLocator.mpGeneralController.mainWindow.openFileOrder,
+        hasLength(1),
+      );
 
       // Optionally, press ESC to ensure the page handles it gracefully (no crash)
       // and does not pop the editor unexpectedly (since ESC was for modals).

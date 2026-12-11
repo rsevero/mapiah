@@ -5,7 +5,6 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -35,33 +34,33 @@ class TH2BrokenFileBodyWidget extends StatelessWidget {
     return _TH2BrokenFileBodyFocusWidget(
       controller: controller,
       child: SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            appLocalizations.th2BrokenFileExplanation,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          _buildPath(appLocalizations),
-          const SizedBox(height: 16),
-          for (final TH2FileProblem problem in controller.problems)
-            _buildProblem(appLocalizations, problem),
-          Wrap(
-            spacing: mpTH2BrokenFileBodyButtonSpacing,
-            runSpacing: mpTH2BrokenFileBodyButtonSpacing,
-            children: <Widget>[
-              _buildEditAsTextButton(appLocalizations),
-              if (onReload != null)
-                ElevatedButton(
-                  onPressed: onReload,
-                  child: Text(appLocalizations.th2ElementTreeReload),
-                ),
-            ],
-          ),
-        ],
-      ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              appLocalizations.th2BrokenFileExplanation,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            _buildPath(appLocalizations),
+            const SizedBox(height: 16),
+            for (final TH2FileProblem problem in controller.problems)
+              _buildProblem(appLocalizations, problem),
+            Wrap(
+              spacing: mpTH2BrokenFileBodyButtonSpacing,
+              runSpacing: mpTH2BrokenFileBodyButtonSpacing,
+              children: <Widget>[
+                _buildEditAsTextButton(appLocalizations),
+                if (onReload != null)
+                  ElevatedButton(
+                    onPressed: onReload,
+                    child: Text(appLocalizations.th2ElementTreeReload),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -227,16 +226,12 @@ class _TH2BrokenFileBodyFocusWidgetState
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  /// Whether [controller]'s file is the active tab's.
-  bool _isActiveTab(TH2FileEditController controller) {
-    final MPGeneralController generalController = mpLocator.mpGeneralController;
-    final List<String> openFileOrder = generalController.openFileOrder;
-    final int activeTabIndex = generalController.activeTabIndex;
-
-    return (activeTabIndex >= 0) &&
-        (activeTabIndex < openFileOrder.length) &&
-        (openFileOrder[activeTabIndex] == controller.filename);
-  }
+  /// Whether [controller]'s file is the active tab of its own window.
+  bool _isActiveTab(TH2FileEditController controller) =>
+      mpLocator.mpGeneralController
+          .windowForFile(controller.filename)
+          ?.activeFilename ==
+      controller.filename;
 
   @override
   Widget build(BuildContext context) {

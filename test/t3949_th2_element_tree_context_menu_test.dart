@@ -25,18 +25,28 @@ void main() {
   late TH2FileEditController controller;
   Finder row(String thID) {
     final int id = controller.th2File.mpIDByTHID(thID)!;
-    return find.byKey(ValueKey('TH2ElementTreeRowWidget|'
-      '${th2ElementTreeRowId(th2FilePath: project.pathOf('a.th2'),
-        elementMPID: id)}'));
+    return find.byKey(
+      ValueKey(
+        'TH2ElementTreeRowWidget|'
+        '${th2ElementTreeRowId(th2FilePath: project.pathOf('a.th2'), elementMPID: id)}',
+      ),
+    );
   }
+
   List<String> movableOrder() {
     final THScrap scrap = controller.th2File.scrapByMPID(
-      controller.th2File.mpIDByTHID('s1')!);
-    return scrap.childrenMPIDs.where((int id) =>
-      (controller.th2File.elementByMPID(id) is THPoint ||
-        controller.th2File.elementByMPID(id) is THLine)).map((int id) =>
-      controller.th2File.thidByMPID(id)).toList();
+      controller.th2File.mpIDByTHID('s1')!,
+    );
+    return scrap.childrenMPIDs
+        .where(
+          (int id) =>
+              (controller.th2File.elementByMPID(id) is THPoint ||
+              controller.th2File.elementByMPID(id) is THLine),
+        )
+        .map((int id) => controller.th2File.thidByMPID(id))
+        .toList();
   }
+
   setUp(() async {
     locator.appLocalizations = AppLocalizationsEn();
     await locator.mpSettingsController.initialized;
@@ -48,27 +58,41 @@ void main() {
     locator.thProjectTreeUIController.expandedTH2ScrapIds.clear();
     locator.thProjectTreeUIController.setSidebarCollapsed(false);
     locator.mpSettingsController.setBool(
-      MPSettingID.Main_TelemetryConsent, false);
+      MPSettingID.Main_TelemetryConsent,
+      false,
+    );
     project = TH2TreeTestProject.create();
     addTearDown(project.delete);
   });
 
-  testWidgets('right-click selects and Bring forward is undoable',
-      (WidgetTester tester) async {
+  testWidgets('right-click selects and Bring forward is undoable', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-        AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const TH2FileTabsPage()));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const TH2FileTabsPage(),
+      ),
+    );
     await openTH2TreeProject(tester, project);
-    await tester.tap(find.byKey(ValueKey('THProjectTreeNodeChevron|'
-      '${th2NodeOf(project, 'a.th2').id}')));
+    await tester.tap(
+      find.byKey(
+        ValueKey(
+          'THProjectTreeNodeChevron|'
+          '${th2NodeOf(project, 'a.th2').id}',
+        ),
+      ),
+    );
     await tester.pump();
     controller = (await settleTH2Load(tester, project.pathOf('a.th2')))!;
     expandTH2TreeScraps(project.pathOf('a.th2'));
@@ -77,19 +101,25 @@ void main() {
     await tester.tap(row('p3'), buttons: kSecondaryButton);
     await tester.pump();
     await tester.pump();
-    expect(locator.mpGeneralController.openFileOrder, isEmpty);
-    expect(controller.selectionController.mpSelectedElementsLogical.keys,
-      contains(controller.th2File.mpIDByTHID('p3')));
+    expect(locator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
+    expect(
+      controller.selectionController.mpSelectedElementsLogical.keys,
+      contains(controller.th2File.mpIDByTHID('p3')),
+    );
     final String rowId = th2ElementTreeRowId(
       th2FilePath: project.pathOf('a.th2'),
-      elementMPID: controller.th2File.mpIDByTHID('p3')!);
-    await tester.tap(find.byKey(ValueKey(
-      'THProjectTreeRowContextMenuBringForward|$rowId')));
+      elementMPID: controller.th2File.mpIDByTHID('p3')!,
+    );
+    await tester.tap(
+      find.byKey(ValueKey('THProjectTreeRowContextMenuBringForward|$rowId')),
+    );
     await tester.pump();
     // Bring forward moves the row up: Therion draws the first element on top.
     expect(movableOrder(), <String>['p1', 'p3', 'l1']);
-    expect(locator.mpGeneralController.openFileOrder,
-      contains(project.pathOf('a.th2')));
+    expect(
+      locator.mpGeneralController.mainWindow.openFileOrder,
+      contains(project.pathOf('a.th2')),
+    );
     controller.undo();
     expect(movableOrder(), <String>['p1', 'l1', 'p3']);
   });

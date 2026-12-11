@@ -201,7 +201,7 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.mpGeneralController.openFileOrder,
+      mpLocator.mpGeneralController.mainWindow.openFileOrder,
       isNot(contains(th2Node.absolutePath)),
     );
 
@@ -211,12 +211,14 @@ void main() {
     await tester.pump();
 
     expect(
-      mpLocator.mpGeneralController.openFileOrder,
+      mpLocator.mpGeneralController.mainWindow.openFileOrder,
       contains(th2Node.absolutePath),
     );
     expect(
-      mpLocator.mpGeneralController.activeTabIndex,
-      mpLocator.mpGeneralController.openFileOrder.indexOf(th2Node.absolutePath),
+      mpLocator.mpGeneralController.mainWindow.activeTabIndex,
+      mpLocator.mpGeneralController.mainWindow.openFileOrder.indexOf(
+        th2Node.absolutePath,
+      ),
     );
   });
 

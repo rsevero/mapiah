@@ -103,7 +103,7 @@ void main() {
         mpLocator.mpGeneralController.addFileTab(standaloneTH2Path);
 
         expect(
-          mpLocator.mpGeneralController.openFileOrder,
+          mpLocator.mpGeneralController.mainWindow.openFileOrder,
           containsAll(<String>[caveOnePath, standaloneTH2Path]),
         );
 
@@ -113,11 +113,11 @@ void main() {
         expect(mpLocator.thProjectController.rootConfigPath, isEmpty);
         expect(mpLocator.thProjectController.projectRootNode, isNull);
         expect(
-          mpLocator.mpGeneralController.openFileOrder,
+          mpLocator.mpGeneralController.mainWindow.openFileOrder,
           isNot(contains(caveOnePath)),
         );
         expect(
-          mpLocator.mpGeneralController.openFileOrder,
+          mpLocator.mpGeneralController.mainWindow.openFileOrder,
           contains(standaloneTH2Path),
         );
       },

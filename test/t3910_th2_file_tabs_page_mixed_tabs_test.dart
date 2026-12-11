@@ -39,71 +39,67 @@ void main() {
       );
     });
 
-    testWidgets(
-      'renders the right body per tab, hides Properties for the text '
-      'editor tab, and routes focus on switch',
-      (WidgetTester tester) async {
-        tester.view.physicalSize = const Size(1280, 720);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() {
-          tester.view.resetPhysicalSize();
-          tester.view.resetDevicePixelRatio();
-        });
+    testWidgets('renders the right body per tab, hides Properties for the text '
+        'editor tab, and routes focus on switch', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-        final TH2FileEditController th2Controller = mpLocator
-            .mpGeneralController
-            .getTH2FileEditControllerForNewFile(
-              scrapTHID: 'scrap-mixed',
-              scrapOptions: const [],
-              encoding: mpDefaultEncoding,
-            );
-        final String th2Filename = th2Controller.th2File.filename;
-        final String thFilename =
-            './test/auxiliary/th_project/multiple-sources/cave_one.th';
-        final THTextEditorController textController = mpLocator
-            .mpGeneralController
-            .getTextEditorController(thFilename);
+      final TH2FileEditController th2Controller = mpLocator.mpGeneralController
+          .getTH2FileEditControllerForNewFile(
+            scrapTHID: 'scrap-mixed',
+            scrapOptions: const [],
+            encoding: mpDefaultEncoding,
+          );
+      final String th2Filename = th2Controller.th2File.filename;
+      final String thFilename =
+          './test/auxiliary/th_project/multiple-sources/cave_one.th';
+      final THTextEditorController textController = mpLocator
+          .mpGeneralController
+          .getTextEditorController(thFilename);
 
-        mpLocator.mpGeneralController.addFileTab(th2Filename);
-        mpLocator.mpGeneralController.addFileTab(thFilename);
+      mpLocator.mpGeneralController.addFileTab(th2Filename);
+      mpLocator.mpGeneralController.addFileTab(thFilename);
 
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: const TH2FileTabsPage(),
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const TH2FileTabsPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        // Both bodies are built (IndexedStack keeps every tab's subtree
-        // alive), but only the active tab's is painted onstage — Finder's
-        // default skipOffstage skips the other one, so each is checked
-        // while its own tab is active. Only one Properties button ever
-        // shows, though: the text-editor tab has none regardless of which
-        // tab is active.
-        expect(find.byTooltip('File properties'), findsOneWidget);
+      // Both bodies are built (IndexedStack keeps every tab's subtree
+      // alive), but only the active tab's is painted onstage — Finder's
+      // default skipOffstage skips the other one, so each is checked
+      // while its own tab is active. Only one Properties button ever
+      // shows, though: the text-editor tab has none regardless of which
+      // tab is active.
+      expect(find.byTooltip('File properties'), findsOneWidget);
 
-        // The .th tab was added last, so it is active and its body is the
-        // one painted onstage. (The activation happened before the page
-        // mounted. The page's initial focus routing establishes focus once
-        // the first frame has completed.
-        expect(mpLocator.mpGeneralController.activeTabIndex, 1);
-        expect(find.byType(THTextEditorWidget), findsOneWidget);
-        expect(find.byType(TH2FileWidget, skipOffstage: false), findsOneWidget);
+      // The .th tab was added last, so it is active and its body is the
+      // one painted onstage. (The activation happened before the page
+      // mounted. The page's initial focus routing establishes focus once
+      // the first frame has completed.
+      expect(mpLocator.mpGeneralController.mainWindow.activeTabIndex, 1);
+      expect(find.byType(THTextEditorWidget), findsOneWidget);
+      expect(find.byType(TH2FileWidget, skipOffstage: false), findsOneWidget);
 
-        expect(textController.textEditorFocusNode.hasFocus, isTrue);
+      expect(textController.textEditorFocusNode.hasFocus, isTrue);
 
-        // Switching back to the .th2 tab moves focus to its controller and
-        // makes its body the one painted onstage.
-        mpLocator.mpGeneralController.setActiveTab(0);
-        await tester.pumpAndSettle();
+      // Switching back to the .th2 tab moves focus to its controller and
+      // makes its body the one painted onstage.
+      mpLocator.mpGeneralController.setActiveTab(0);
+      await tester.pumpAndSettle();
 
-        expect(find.byType(TH2FileWidget), findsOneWidget);
-        expect(th2Controller.th2FileFocusNode.hasFocus, isTrue);
-        expect(textController.textEditorFocusNode.hasFocus, isFalse);
-      },
-    );
+      expect(find.byType(TH2FileWidget), findsOneWidget);
+      expect(th2Controller.th2FileFocusNode.hasFocus, isTrue);
+      expect(textController.textEditorFocusNode.hasFocus, isFalse);
+    });
   });
 }

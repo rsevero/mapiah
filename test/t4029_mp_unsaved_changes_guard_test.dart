@@ -62,8 +62,8 @@ void main() {
       THProjectPathResolver.canonicalize(p.absolute(path));
 
   String? activeFilename() {
-    final List<String> tabs = general.openFileOrder;
-    final int index = general.activeTabIndex;
+    final List<String> tabs = general.mainWindow.openFileOrder;
+    final int index = general.mainWindow.activeTabIndex;
 
     return (index < tabs.length) ? tabs[index] : null;
   }

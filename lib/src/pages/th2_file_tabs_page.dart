@@ -16,6 +16,7 @@ import 'package:mapiah/src/auxiliary/mp_window_title.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
@@ -82,6 +83,12 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
   int _dragOverTabIndex = -1;
 
+  /// The window this page shows: the main window, until step 4 of
+  /// `docs/plans/2026-12-09-detachable-tabs-phase1-per-window-tab-model.md`
+  /// gives each window widget its own.
+  MPWorkspaceWindowController get _window =>
+      mpLocator.mpGeneralController.mainWindow;
+
   @override
   void initState() {
     super.initState();
@@ -94,7 +101,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
     /// Ctrl+V) are delivered to the visible canvas and not to an offstage
     /// one.
     _activeTabFocusReaction = reaction(
-      (_) => mpLocator.mpGeneralController.mainWindow.focusRequest,
+      (_) => _window.focusRequest,
       (_) => _scheduleActiveTabFocus(),
     );
 
@@ -120,8 +127,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   }
 
   void _scheduleActiveTabFocus() {
-    final int index = mpLocator.mpGeneralController.activeTabIndex;
-    final List<String> order = mpLocator.mpGeneralController.openFileOrder;
+    final int index = _window.activeTabIndex;
+    final List<String> order = _window.openFileOrder;
 
     if ((index < 0) || (index >= order.length)) {
       return;
@@ -458,10 +465,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
         expandedActions: <Widget>[
           Observer(
             builder: (_) {
-              final List<String> openFileOrder =
-                  mpLocator.mpGeneralController.openFileOrder;
-              final int activeTabIndex =
-                  mpLocator.mpGeneralController.activeTabIndex;
+              final List<String> openFileOrder = _window.openFileOrder;
+              final int activeTabIndex = _window.activeTabIndex;
 
               if (openFileOrder.isEmpty ||
                   activeTabIndex >= openFileOrder.length) {
@@ -524,9 +529,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
               final bool therionAvailable =
                   mpSettingsController.isTherionAvailable;
               final bool isLooseFile = mpLocator.mpGeneralController
-                  .isActiveTabLooseFile(
-                    mpLocator.mpGeneralController.mainWindow,
-                  );
+                  .isActiveTabLooseFile(_window);
               final VoidCallback? onPressed = _canRunTherionForOpenProject
                   ? _rerunTherionForOpenProject
                   : null;
@@ -584,10 +587,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
           preferredSize: const Size.fromHeight(mpTabBarHeight),
           child: Observer(
             builder: (_) {
-              final List<String> openFileOrder =
-                  mpLocator.mpGeneralController.openFileOrder;
-              final int activeTabIndex =
-                  mpLocator.mpGeneralController.activeTabIndex;
+              final List<String> openFileOrder = _window.openFileOrder;
+              final int activeTabIndex = _window.activeTabIndex;
 
               return SizedBox(
                 width: double.infinity,
@@ -651,10 +652,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
         builder: (BuildContext context, BoxConstraints constraints) {
           return Observer(
             builder: (_) {
-              final List<String> openFileOrder =
-                  mpLocator.mpGeneralController.openFileOrder;
-              final int activeTabIndex =
-                  mpLocator.mpGeneralController.activeTabIndex;
+              final List<String> openFileOrder = _window.openFileOrder;
+              final int activeTabIndex = _window.activeTabIndex;
               final THProjectTreeUIController projectTreeUIController =
                   mpLocator.thProjectTreeUIController;
               final bool sidebarCollapsed =
@@ -898,9 +897,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
   /// Returns the active file controller when the active tab is valid.
   TH2FileEditController? _getActiveController() {
-    final List<String> openFileOrder =
-        mpLocator.mpGeneralController.openFileOrder;
-    final int activeTabIndex = mpLocator.mpGeneralController.activeTabIndex;
+    final List<String> openFileOrder = _window.openFileOrder;
+    final int activeTabIndex = _window.activeTabIndex;
 
     if (openFileOrder.isEmpty ||
         (activeTabIndex < 0) ||
@@ -916,9 +914,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   /// Returns the active text-editor controller when the active tab is a
   /// `thconfig`/`.th` text-editor tab.
   THTextEditorController? _getActiveTextEditorController() {
-    final List<String> openFileOrder =
-        mpLocator.mpGeneralController.openFileOrder;
-    final int activeTabIndex = mpLocator.mpGeneralController.activeTabIndex;
+    final List<String> openFileOrder = _window.openFileOrder;
+    final int activeTabIndex = _window.activeTabIndex;
 
     if (openFileOrder.isEmpty ||
         (activeTabIndex < 0) ||
@@ -1120,7 +1117,10 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
             newOrder.insert(tabIndex, draggedFilename);
 
             // Update the controller with the new order
-            mpLocator.mpGeneralController.reorderFileTabs(newOrder);
+            mpLocator.mpGeneralController.reorderFileTabs(
+              newOrder,
+              window: _window,
+            );
           }
         },
         builder: (context, candidateData, rejectedData) {
@@ -1140,7 +1140,10 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
                 ),
               GestureDetector(
                 onTap: () {
-                  mpLocator.mpGeneralController.setActiveTab(tabIndex);
+                  mpLocator.mpGeneralController.setActiveTab(
+                    tabIndex,
+                    window: _window,
+                  );
                 },
                 child: Observer(
                   builder: (_) => MPFileTabWidget(
@@ -1333,9 +1336,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   /// `docs/plans/2026-12-09-open-loose-th-th2-files.md`, decision 7.
   bool get _canRunTherionForOpenProject =>
       mpLocator.thProjectController.hasConfigRoot &&
-      !mpLocator.mpGeneralController.isActiveTabLooseFile(
-        mpLocator.mpGeneralController.mainWindow,
-      );
+      !mpLocator.mpGeneralController.isActiveTabLooseFile(_window);
 
   Future<void> _rerunTherionForOpenProject() {
     final MPRerunTherionForOpenProject rerunTherionForOpenProject =
@@ -1351,8 +1352,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   /// A TH2 result of `textHasProblems` is already shown by the text
   /// editor's banner, and `cancelled` reports nothing.
   Future<void> _saveActiveTabAs(MPGeneralController generalController) async {
-    final List<String> openFileOrder = generalController.openFileOrder;
-    final int activeTabIndex = generalController.activeTabIndex;
+    final List<String> openFileOrder = _window.openFileOrder;
+    final int activeTabIndex = _window.activeTabIndex;
 
     if (openFileOrder.isEmpty ||
         (activeTabIndex < 0) ||
@@ -1384,8 +1385,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   /// Switches the active TH2 tab between the canvas and text mode. Does
   /// nothing on other tabs.
   void _toggleActiveTH2TabEditMode(MPGeneralController generalController) {
-    final List<String> openFileOrder = generalController.openFileOrder;
-    final int activeTabIndex = generalController.activeTabIndex;
+    final List<String> openFileOrder = _window.openFileOrder;
+    final int activeTabIndex = _window.activeTabIndex;
 
     if (openFileOrder.isEmpty ||
         (activeTabIndex < 0) ||
@@ -1406,8 +1407,8 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
   /// Saves whichever controller type backs the active tab.
   Future<void> _saveActiveTab(MPGeneralController generalController) async {
-    final List<String> openFileOrder = generalController.openFileOrder;
-    final int activeTabIndex = generalController.activeTabIndex;
+    final List<String> openFileOrder = _window.openFileOrder;
+    final int activeTabIndex = _window.activeTabIndex;
 
     if (openFileOrder.isEmpty ||
         (activeTabIndex < 0) ||

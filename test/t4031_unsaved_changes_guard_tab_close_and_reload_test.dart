@@ -140,7 +140,7 @@ void main() {
 
       expect(find.byType(MPUnsavedChangesDialog), findsNothing);
       expect(
-        locator.mpGeneralController.openFileOrder,
+        locator.mpGeneralController.mainWindow.openFileOrder,
         isNot(contains(controller.th2File.filename)),
       );
     });
@@ -161,7 +161,7 @@ void main() {
 
       expect(find.byType(MPUnsavedChangesDialog), findsNothing);
       expect(
-        locator.mpGeneralController.openFileOrder,
+        locator.mpGeneralController.mainWindow.openFileOrder,
         contains(controller.th2File.filename),
       );
       expect(controller.hasUnsavedChanges, isTrue);
@@ -177,7 +177,7 @@ void main() {
       await tapClose(tester);
       await answer(tester, 'DontSave');
 
-      expect(locator.mpGeneralController.openFileOrder, isEmpty);
+      expect(locator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(
         locator.mpGeneralController.getTH2FileEditControllerIfExists(filename),
         isNull,
@@ -195,7 +195,7 @@ void main() {
       await tapClose(tester);
       await answer(tester, 'Save');
 
-      expect(locator.mpGeneralController.openFileOrder, isEmpty);
+      expect(locator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
       expect(File(filename).readAsStringSync(), isNot(_valid));
       expect(
         RegExp('point ').allMatches(File(filename).readAsStringSync()).length,
@@ -244,7 +244,7 @@ void main() {
 
       expect(asked, hasLength(1));
       expect(File(target).existsSync(), isTrue);
-      expect(locator.mpGeneralController.openFileOrder, isEmpty);
+      expect(locator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     test('closing a new file whose Save As is cancelled keeps it', () async {
@@ -265,7 +265,9 @@ void main() {
 
       expect(await guard.closeFileTab(filename), isFalse);
 
-      expect(locator.mpGeneralController.openFileOrder, <String>[filename]);
+      expect(locator.mpGeneralController.mainWindow.openFileOrder, <String>[
+        filename,
+      ]);
       expect(controller.hasUnsavedChanges, isTrue);
     });
 
@@ -277,7 +279,7 @@ void main() {
       expect(await guard.closeFileTab(controller.th2File.filename), isTrue);
 
       expect(asked, isEmpty);
-      expect(locator.mpGeneralController.openFileOrder, isEmpty);
+      expect(locator.mpGeneralController.mainWindow.openFileOrder, isEmpty);
     });
 
     test('Reload of a clean file reloads without asking', () async {

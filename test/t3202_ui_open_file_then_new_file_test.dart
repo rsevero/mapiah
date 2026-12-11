@@ -84,7 +84,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(TH2FileTabsPage), findsOneWidget);
-        expect(mpLocator.mpGeneralController.openFileOrder.length, 2);
+        expect(
+          mpLocator.mpGeneralController.mainWindow.openFileOrder.length,
+          2,
+        );
 
         secondController.close();
         th2Controller.close();
@@ -116,10 +119,7 @@ void main() {
         );
         final TH2FileEditController firstController = mpLocator
             .mpGeneralController
-            .getTH2FileEditController(
-              filename: filename,
-              fileBytes: fileBytes,
-            );
+            .getTH2FileEditController(filename: filename, fileBytes: fileBytes);
         mpLocator.mpGeneralController.addFileTab(filename);
         await tester.pumpAndSettle();
 
@@ -128,10 +128,7 @@ void main() {
 
         final TH2FileEditController secondController = mpLocator
             .mpGeneralController
-            .getTH2FileEditController(
-              filename: filename,
-              fileBytes: fileBytes,
-            );
+            .getTH2FileEditController(filename: filename, fileBytes: fileBytes);
         mpLocator.mpGeneralController.addFileTab(filename);
         await tester.pumpAndSettle();
 
