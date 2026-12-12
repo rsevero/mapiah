@@ -30,6 +30,7 @@
 [X] - Check if settings page can appear faster.
 [ ] - Check if XVI image loading can be faster.
 [ ] - Implement Bezier curve line segments editing by click and dragging on the line itself.
+[ ] - Create a shortcut that pans the view to show the other end of a line. Only available when a line, and only one line, is selected. Try to identify if one end of the selected line is on view. If it is, pan to center the other end. If no selected line end is visible, pan first to the start of the line. If both ends are visible, do nothing. If anything different than a single line is selected, do nothing. Create a FAB button for it too.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
