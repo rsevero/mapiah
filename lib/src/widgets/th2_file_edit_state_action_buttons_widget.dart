@@ -135,6 +135,17 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
+                  FloatingActionButton(
+                    key: ValueKey<String>(
+                      'TH2FileEditStateActionButtonsWidget|TextMode|$heroPrefix',
+                    ),
+                    heroTag: '${heroPrefix}_text_mode',
+                    mini: true,
+                    onPressed: th2FileEditController.requestEnterTextMode,
+                    tooltip: appLocalizations.th2EditModeTextTooltip,
+                    child: const Icon(Icons.notes),
+                  ),
+                  const SizedBox(width: mpButtonSpace),
                   _viewToggleButton(
                     colorScheme: colorScheme,
                     heroTag: '${heroPrefix}_toggle_loupe',
