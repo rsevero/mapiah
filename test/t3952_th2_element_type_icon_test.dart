@@ -864,7 +864,9 @@ void main() {
     });
 
     test('area previews draw fill and outline without decorator', () async {
-      setMethod(MPTH2EditVisualizationMethod.therionSKBB);
+      // UIS water cleans its background (`a_water_UIS`: `thclean Path`); the
+      // SKBB one doesn't.
+      setMethod(MPTH2EditVisualizationMethod.therionUIS);
 
       final THLinePaint areaPaint = controller.visualController
           .getPreviewAreaPaint(
@@ -876,6 +878,10 @@ void main() {
       expect(areaPaint.fillPaint, isNotNull);
       expect(areaPaint.primaryPaint, isNotNull);
       expect(areaPaint.cleanBeforeFill, isTrue);
+      expect(
+        areaPaint.fillOpacity,
+        mpLocator.mpSettingsController.areaPatternOpacity,
+      );
     });
   });
 
@@ -947,6 +953,29 @@ void main() {
       expect(cache.length, 1);
 
       setMethod(MPTH2EditVisualizationMethod.therionUIS);
+
+      expect(cache.length, 0);
+      expect(recorded.single.debugDisposed, isTrue);
+    });
+
+    test('an area pattern opacity change clears the cache', () {
+      final TH2ElementTypePreviewCache<TH2ElementTypePreviewKey> cache =
+          TH2ElementTypePreviewCache<TH2ElementTypePreviewKey>();
+      final List<ui.Picture> recorded = <ui.Picture>[];
+
+      addTearDown(cache.dispose);
+      addTearDown(
+        () => mpLocator.mpSettingsController.resetInt(
+          MPSettingID.TH2Edit_AreaPatternOpacityPercent,
+        ),
+      );
+      paintThrough(cache, typeKey(THAreaType.water), recorded);
+      expect(cache.length, 1);
+
+      mpLocator.mpSettingsController.setInt(
+        MPSettingID.TH2Edit_AreaPatternOpacityPercent,
+        60,
+      );
 
       expect(cache.length, 0);
       expect(recorded.single.debugDisposed, isTrue);

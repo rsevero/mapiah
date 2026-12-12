@@ -52,6 +52,9 @@ MPTherionAreaPatternDefinition? getTherionSKBBAreaPatternDefinition(
   return MPTherionAreaPatternDefinition(
     tileBuilder: tileBuilder,
     color: color,
-    cleanBeforeFill: true,
+    // None of these SKBB macros `thclean`s the whole area: they draw their
+    // pattern straight over what lies beneath (`a_blocks_SKBB` cleans only
+    // each of its own blocks, which its tile does).
+    cleanBeforeFill: false,
   );
 }

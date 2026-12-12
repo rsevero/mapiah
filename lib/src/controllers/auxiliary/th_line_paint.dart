@@ -21,6 +21,11 @@ class THLinePaint {
   /// area macros that aren't a repeating pattern.
   final MPTherionAreaPainter? areaPainter;
 
+  /// Opacity the whole fill (the clean, [fillPaint] or [areaPainter]) is
+  /// composited with, as one layer; the stroke is not affected. 1.0 draws
+  /// the fill as is.
+  final double fillOpacity;
+
   THLinePaint({
     this.primaryPaint,
     this.secondaryPaint,
@@ -29,6 +34,7 @@ class THLinePaint {
     this.type = MPLinePaintType.continuous,
     this.cleanBeforeFill = false,
     this.areaPainter,
+    this.fillOpacity = 1.0,
   });
 
   THLinePaint copyWith({
@@ -43,6 +49,7 @@ class THLinePaint {
     bool? cleanBeforeFill,
     MPTherionAreaPainter? areaPainter,
     bool makeAreaPainterNull = false,
+    double? fillOpacity,
   }) {
     return THLinePaint(
       primaryPaint: makePrimaryPaintNull
@@ -58,6 +65,7 @@ class THLinePaint {
       areaPainter: makeAreaPainterNull
           ? null
           : (areaPainter ?? this.areaPainter),
+      fillOpacity: fillOpacity ?? this.fillOpacity,
     );
   }
 
@@ -78,6 +86,7 @@ class THLinePaint {
       type: type,
       cleanBeforeFill: cleanBeforeFill,
       areaPainter: areaPainter,
+      fillOpacity: fillOpacity,
     );
   }
 }

@@ -872,6 +872,29 @@ Before each sub-phase is merged:
   2026-12-05 the Therion paints borrowed each type's placeholder color.
 - Line decorators stay additive overlays unless `buildBasePath` is required,
   consistent with Phase 3.
+- **Area fills are translucent (2026-12-12).** No Therion area macro
+  sets an alpha of its own: an area's background is either absent or opaque
+  (a `thclean` of the whole area, a solid `thfill` such as `a_water_SKBB`'s,
+  `col_water_bg` or SBE's orange, or a `thclean` under each block of
+  `a_blocks_SKBB`, `a_blocks_AUT` and `a_debris_AUT`). Therion's default
+  layout, `transparency on` and `opacity 0.75`, draws `thclean` at the
+  layout's opacity. `MPVisualController._resolveAreaPaint` sets
+  `THLinePaint.fillOpacity` of every Therion pattern and painted area,
+  with or without a background, to the _Area pattern opacity (%)_ setting,
+  `TH2Edit_AreaPatternOpacityPercent` (`MPSettingsController
+  .areaPatternOpacity`; 0 to 100, 35 by default, less than Therion's 75, so
+  what lies beneath is easy to see while editing),
+  and `MPLinePathPainter` draws the clean and the fill, or the area
+  painter, in one layer at that opacity. Outline strokes stay opaque. A
+  selected area drops it, as its green is already transparent.
+- **`cleanBeforeFill` follows the macros (2026-12-12).** It is true only for
+  the macros that `thclean` the whole area: UIS `water` and `sump`, ASF
+  `flowstone`, SKBB `moonmilk` (through the UIS map), AUT `water`, `sump`,
+  `ice` and `flowstone`, and SBE `mudcrack`. No SKBB tile area cleans (until
+  2026-12-12 all of them did), nor AUT `sand`, `clay`, `pebbles`, `debris`,
+  `snow` and `blocks`; `a_blocks_SKBB`, `a_debris_AUT` and `a_blocks_AUT`
+  clean only under each of their own blocks, which their tiles already do.
+  `t4067` checks both.
 - SM is not implemented at all: no enum member, no `MPTherionSymbolSet` member,
   no registry entries, and no UI label switch case.
 

@@ -946,6 +946,9 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingMainTherionExecutablePath;
       case MPSettingID.Therion_RunParameters:
         return appLocalizations.mpSettingsSettingMainTherionRunParameters;
+      case MPSettingID.TH2Edit_AreaPatternOpacityPercent:
+        return appLocalizations
+            .mpSettingsSettingTH2EditAreaPatternOpacityPercent;
       case MPSettingID.TH2Edit_AreaSymbolUnit:
         return appLocalizations.mpSettingsSettingTH2EditAreaSymbolUnit;
       case MPSettingID.TH2Edit_EnableElementTransforms:

@@ -21,15 +21,22 @@ class TH2ElementTypePreviewCache<K extends Object> {
 
   final LinkedHashMap<K, ui.Picture> _pictures = LinkedHashMap<K, ui.Picture>();
 
-  late final ReactionDisposer _visualizationMethodReaction;
+  late final ReactionDisposer _settingsReaction;
 
   bool _isDisposed = false;
 
   TH2ElementTypePreviewCache({this.limit = mpTH2ElementTypeIconCacheLimit})
     : assert(limit > 0) {
-    _visualizationMethodReaction = reaction<int>(
-      (_) => mpLocator.mpSettingsController.getTrigger(
-        MPSettingID.TH2Edit_VisualizationMethod,
+    // The pictures depend on the visualization method and on the opacity
+    // of Therion area fills, neither of which is part of their keys.
+    _settingsReaction = reaction<(int, int)>(
+      (_) => (
+        mpLocator.mpSettingsController.getTrigger(
+          MPSettingID.TH2Edit_VisualizationMethod,
+        ),
+        mpLocator.mpSettingsController.getTrigger(
+          MPSettingID.TH2Edit_AreaPatternOpacityPercent,
+        ),
       ),
       (_) => clear(),
     );
@@ -78,7 +85,7 @@ class TH2ElementTypePreviewCache<K extends Object> {
   /// use throws a [StateError]. Unmount the icons using the cache first.
   void dispose() {
     _checkNotDisposed();
-    _visualizationMethodReaction();
+    _settingsReaction();
     clear();
     _isDisposed = true;
   }

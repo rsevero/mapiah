@@ -138,6 +138,18 @@ abstract class MPSettingsControllerBase with Store {
     );
   }
 
+  /// The opacity, in percent, of a Therion area's fill, clamped to
+  /// [mpAreaPatternOpacityMinPercent]..[mpAreaPatternOpacityMaxPercent].
+  int get areaPatternOpacityPercent {
+    return getIntWithDefault(MPSettingID.TH2Edit_AreaPatternOpacityPercent)
+        .clamp(mpAreaPatternOpacityMinPercent, mpAreaPatternOpacityMaxPercent);
+  }
+
+  /// [areaPatternOpacityPercent] as an opacity from 0.0 to 1.0.
+  double get areaPatternOpacity {
+    return areaPatternOpacityPercent / 100;
+  }
+
   /// How many projects the recent projects list keeps, clamped to
   /// [mpRecentProjectsMinCount]..[mpRecentProjectsMaxCount].
   int get recentProjectsCount {
@@ -189,6 +201,8 @@ abstract class MPSettingsControllerBase with Store {
   static const Map<MPSettingID, int> _intDefaultSettings = {
     MPSettingID.Main_AutoSaveIntervalMinutes: mpAutosaveDefaultIntervalMinutes,
     MPSettingID.Main_RecentProjectsCount: mpRecentProjectsDefaultCount,
+    MPSettingID.TH2Edit_AreaPatternOpacityPercent:
+        mpAreaPatternOpacityDefaultPercent,
   };
 
   /// The default default value for strings is mpDefaultDefaultStringSetting.

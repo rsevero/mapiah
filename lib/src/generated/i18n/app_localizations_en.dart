@@ -1167,6 +1167,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Project tree sidebar width';
 
   @override
+  String get mpSettingsSettingTH2EditAreaPatternOpacityPercent =>
+      'Area pattern opacity (%)';
+
+  @override
   String get mpSettingsSettingTH2EditAreaSymbolUnit => 'Area symbol unit';
 
   @override

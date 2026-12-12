@@ -38,6 +38,9 @@ class TH2ElementTypeIconWidget extends StatelessWidget {
         mpLocator.mpSettingsController.getTrigger(
           MPSettingID.TH2Edit_VisualizationMethod,
         );
+        mpLocator.mpSettingsController.getTrigger(
+          MPSettingID.TH2Edit_AreaPatternOpacityPercent,
+        );
 
         final TH2ElementTypePreviewKey? previewKey = previewKeyFor(
           element: controller.th2File.tryElementByMPID(elementMPID),

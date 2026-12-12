@@ -31,6 +31,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Mostrar lupa](#mostrar-lupa)
   - [Mostrar marcas de direção em linhas não selecionadas](#mostrar-marcas-de-direção-em-linhas-não-selecionadas)
   - [Mostrar pontos das linhas](#mostrar-pontos-das-linhas)
+  - [Opacidade do padrão de área (%)](#opacidade-do-padrão-de-área-)
   - [Raio do ponto](#raio-do-ponto)
   - [Tolerância de seleção](#tolerância-de-seleção)
   - [Unidade de símbolo de área](#unidade-de-símbolo-de-área)
@@ -129,6 +130,9 @@ Quando ativado, as marcas de direção são desenhadas em todas as linhas do cro
 
 ### Mostrar pontos das linhas
 Quando ativado (padrão), cada ponto de linha é desenhado como um círculo preto cujo diâmetro é 1,5 vezes a espessura de linha configurada. Os pontos permanecem visíveis em linhas selecionadas e não selecionadas, inclusive em linhas de croquis inativos. Desative esta configuração para desenhar as linhas sem esses pontos persistentes.
+
+### Opacidade do padrão de área (%)
+Quão opaco é o preenchimento de cada área com um método de visualização do Therion, de 0 a 100 por cento; o padrão é 35. O preenchimento é tudo o que fica dentro do contorno da área: o seu padrão, o fundo que algumas áreas apagam sob o seu padrão (como água e sifão) e as formas com que algumas áreas são pintadas (como as estalagmites e os pilares do SBE). Abaixo de 100, o que está embaixo da área, como outras áreas, linhas e imagens, aparece através dela. O contorno em si é sempre desenhado opaco. O campo é um seletor numérico, como _Projetos/arquivos recentes_. Não afeta o método de visualização **Marcador do Mapiah**, cujas áreas são sempre levemente coloridas, nem as áreas selecionadas, que são preenchidas com um verde transparente. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
 
 ### Raio do ponto
 Controla o raio visual (em pixels) dos pontos desenhados no canvas. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.

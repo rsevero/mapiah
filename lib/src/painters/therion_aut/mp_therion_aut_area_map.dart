@@ -38,6 +38,17 @@ final Map<THAreaType, ui.Color> mpTherionAUTAreaPatternColors = {
   THAreaType.flowstone: THPaint.thPaintTherionBorder.color,
 };
 
+/// The AUT areas whose `uAUT.mp` macro `thclean`s the whole area before
+/// filling it. The others draw their pattern straight over what lies
+/// beneath (`a_debris_AUT` and `a_blocks_AUT` clean only each of their own
+/// blocks, which their tiles do).
+const Set<THAreaType> _autAreaPatternClean = <THAreaType>{
+  THAreaType.water,
+  THAreaType.sump,
+  THAreaType.ice,
+  THAreaType.flowstone,
+};
+
 /// Resolves the AUT-specific area pattern tile definition for [areaType].
 /// Returns null for every area type AUT doesn't define its own tile for,
 /// letting the caller ([getTherionAreaPatternDefinition]) fall through to
@@ -56,6 +67,6 @@ MPTherionAreaPatternDefinition? getTherionAUTAreaPatternDefinition(
   return MPTherionAreaPatternDefinition(
     tileBuilder: tileBuilder,
     color: color,
-    cleanBeforeFill: true,
+    cleanBeforeFill: _autAreaPatternClean.contains(areaType),
   );
 }

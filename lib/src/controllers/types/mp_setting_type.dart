@@ -30,6 +30,7 @@ enum MPSettingID {
   Main_RecentProjectsCount,
   Main_TelemetryConsent,
   ProjectTree_SidebarWidth,
+  TH2Edit_AreaPatternOpacityPercent,
   TH2Edit_AreaSymbolUnit,
   TH2Edit_EnableElementTransforms,
   TH2Edit_EnableSpecialBorderForIDSet,
@@ -83,6 +84,7 @@ enum MPSettingID {
     MPSettingID.Main_RecentProjectsCount: MPSettingType.int,
     MPSettingID.Main_TelemetryConsent: MPSettingType.bool,
     MPSettingID.ProjectTree_SidebarWidth: MPSettingType.double,
+    MPSettingID.TH2Edit_AreaPatternOpacityPercent: MPSettingType.int,
     MPSettingID.TH2Edit_AreaSymbolUnit: MPSettingType.double,
     MPSettingID.TH2Edit_EnableElementTransforms: MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForIDSet: MPSettingType.bool,
@@ -130,6 +132,10 @@ enum MPSettingID {
         MPSettingID.Main_RecentProjectsCount: (
           min: mpRecentProjectsMinCount,
           max: mpRecentProjectsMaxCount,
+        ),
+        MPSettingID.TH2Edit_AreaPatternOpacityPercent: (
+          min: mpAreaPatternOpacityMinPercent,
+          max: mpAreaPatternOpacityMaxPercent,
         ),
       };
 

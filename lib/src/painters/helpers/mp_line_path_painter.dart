@@ -96,8 +96,8 @@ class MPLinePathPainter {
   }
 
   /// Draws the fill (cleaning first when [THLinePaint.cleanBeforeFill]), or
-  /// lets [THLinePaint.areaPainter] paint the area, and the continuous or
-  /// dashed stroke. Draws nothing when a decorator is set:
+  /// lets [THLinePaint.areaPainter] paint the area, as one layer at
+  /// [THLinePaint.fillOpacity], and the continuous or dashed stroke. Draws nothing when a decorator is set:
   /// the decorator then draws the whole line.
   ///
   /// Widens each of [THLinePaint.highlightBorders] in place while drawing,
@@ -107,13 +107,44 @@ class MPLinePathPainter {
       return;
     }
 
+    _paintFill(canvas, basePath);
+
+    if (linePaint.type == MPLinePaintType.continuous) {
+      _drawContinuousPath(canvas, basePath);
+    } else {
+      _drawDashedPath(canvas, basePath);
+    }
+  }
+
+  /// Draws the fill, or lets the area painter paint the area. Below full
+  /// [THLinePaint.fillOpacity] they are drawn in their own layer, composited
+  /// at that opacity, as Therion's `transparency` does: the clean and the
+  /// fill still cover each other as usual, but together they let what lies
+  /// beneath the area show through.
+  void _paintFill(Canvas canvas, Path basePath) {
+    final bool hasFill =
+        (linePaint.areaPainter != null) || (linePaint.fillPaint != null);
+
+    if (!hasFill) {
+      return;
+    }
+
+    final bool useLayer = linePaint.fillOpacity < 1.0;
+
+    if (useLayer) {
+      canvas.saveLayer(
+        null,
+        Paint()..color = Color.fromRGBO(0, 0, 0, linePaint.fillOpacity),
+      );
+    }
+
     if (linePaint.areaPainter != null) {
       linePaint.areaPainter!.paint(
         canvas: canvas,
         path: basePath,
         symbolUnit: symbolUnit,
       );
-    } else if (linePaint.fillPaint != null) {
+    } else {
       if (linePaint.cleanBeforeFill) {
         MPThClean.drawPath(
           canvas: canvas,
@@ -125,10 +156,8 @@ class MPLinePathPainter {
       canvas.drawPath(basePath, linePaint.fillPaint!);
     }
 
-    if (linePaint.type == MPLinePaintType.continuous) {
-      _drawContinuousPath(canvas, basePath);
-    } else {
-      _drawDashedPath(canvas, basePath);
+    if (useLayer) {
+      canvas.restore();
     }
   }
 

@@ -2197,6 +2197,12 @@ abstract class AppLocalizations {
   /// **'Project tree sidebar width'**
   String get mpSettingsSettingProjectTreeSidebarWidth;
 
+  /// Label for the setting of the opacity, in percent from 0 to 100, of the fill (background, pattern or painted shapes) of areas under the Therion visualization methods. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Area pattern opacity (%)'**
+  String get mpSettingsSettingTH2EditAreaPatternOpacityPercent;
+
   /// Label for the TH2 Therion area symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

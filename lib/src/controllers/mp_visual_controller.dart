@@ -1168,7 +1168,8 @@ abstract class MPVisualControllerBase with Store {
 
   /// The paint of a selected area: a green border and a transparent green
   /// fill. The Therion pattern's background clean is dropped with the
-  /// pattern, or it would paint the area opaque white under the fill.
+  /// pattern, or it would paint the area opaque white under the fill, and
+  /// so is its fill opacity, as the green is already transparent.
   THLinePaint getSelectedAreaPaint(THArea area) {
     final THLinePaint areaPaint = getDefaultAreaPaint(areaType: area.areaType)
         .copyWith(
@@ -1177,6 +1178,7 @@ abstract class MPVisualControllerBase with Store {
           fillPaint: THPaint.thPaint3001,
           cleanBeforeFill: false,
           makeAreaPainterNull: true,
+          fillOpacity: 1.0,
         );
 
     return areaPaint;
@@ -1360,7 +1362,10 @@ abstract class MPVisualControllerBase with Store {
     }
 
     if (definition.painter != null) {
-      return areaPaint.copyWith(areaPainter: definition.painter);
+      return areaPaint.copyWith(
+        areaPainter: definition.painter,
+        fillOpacity: mpLocator.mpSettingsController.areaPatternOpacity,
+      );
     }
 
     return areaPaint.copyWith(
@@ -1371,6 +1376,7 @@ abstract class MPVisualControllerBase with Store {
         symbolUnit: symbolUnit,
       ),
       cleanBeforeFill: definition.cleanBeforeFill,
+      fillOpacity: mpLocator.mpSettingsController.areaPatternOpacity,
     );
   }
 

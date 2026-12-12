@@ -17,6 +17,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Font](#font)
   - [Font size](#font-size)
 - [TH2 edit section](#th2-edit-section)
+  - [Area pattern opacity (%)](#area-pattern-opacity-)
   - [Area symbol unit](#area-symbol-unit)
   - [Enable element transforms](#enable-element-transforms)
   - [Enable special border for ID set](#enable-special-border-for-id-set)
@@ -83,6 +84,9 @@ The change takes effect in open editors as soon as it is applied.
 Controls the font size (in pixels) of the text editors used for `.th`, `thconfig` and `.th2` files, and of their line numbers. The default is `13`. Values are limited to the range from `6` to `48`. The change takes effect in open editors as soon as it is applied.
 
 ## TH2 edit section
+
+### Area pattern opacity (%)
+How opaque the fill of each area is under a Therion visualization method, from 0 to 100 percent; the default is 35. The fill is everything inside the area's outline: its pattern, the background some areas erase under their pattern (such as water and sump) and the shapes some areas are painted with (such as SBE's stalagmites and pillars). Below 100, what lies beneath the area, such as other areas, lines and images, shows through it. The outline itself is always drawn opaque. The field is a spin box, like _Recent projects/files_. Doesn't affect the **Mapiah placeholder** visualization method, whose areas are always faintly colored, nor selected areas, which are filled with a transparent green. This is a display-only setting and does not affect the data stored in the TH2 file.
 
 ### Area symbol unit
 Controls the size (in pixels) of `u` in Therion's area patterns and area fills, such as UIS water, SKBB clay and SBE mudcrack and pillar. It's separate from **Point symbol unit** and **Line symbol unit**, so area fills can stay fine-grained while points and lines stay readable. Only affects the canvas when a Therion visualization method is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 20 pixels.

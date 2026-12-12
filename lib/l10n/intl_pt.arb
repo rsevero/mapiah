@@ -376,6 +376,7 @@
   "mpSettingsSettingMainTherionExecutablePath": "Caminho do executável do Therion",
   "mpSettingsSettingMainTherionRunParameters": "Parâmetros de execução do Therion",
   "mpSettingsSettingProjectTreeSidebarWidth": "Largura da árvore do projeto",
+  "mpSettingsSettingTH2EditAreaPatternOpacityPercent": "Opacidade do padrão de área (%)",
   "mpSettingsSettingTH2EditAreaSymbolUnit": "Unidade de símbolo de área",
   "mpSettingsSettingTH2EditEnableElementTransforms": "Ativar transformações de elementos",
   "mpSettingsSettingTH2EditEnableSpecialBorderForIDSet": "Ativar borda especial para ID definido",

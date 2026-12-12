@@ -760,6 +760,17 @@ const double mpWhiteBackgroundIncrease = 1.5;
 const double mpOverlayWindowOuterAnchorMargin = 15.0;
 const double mpDiamondLongerDiagonalRatio = math.sqrt2;
 const int mpAreaFillTransparency = 30;
+
+/// Default, minimum and maximum of the `TH2Edit_AreaPatternOpacityPercent`
+/// setting: the opacity, in percent, of a Therion area's fill (its
+/// background clean, pattern or painted shapes), with or without a
+/// background, so what lies beneath the area shows through. Therion's
+/// default layout (`transparency on`, `opacity 0.75`) draws `thclean` at
+/// 75%; Mapiah's default is less, so what lies beneath is easier to see
+/// while editing.
+const int mpAreaPatternOpacityDefaultPercent = 35;
+const int mpAreaPatternOpacityMinPercent = 0;
+const int mpAreaPatternOpacityMaxPercent = 100;
 const int mpScrapBackgroundFillTransparency = 15;
 
 const double mpLineDirectionTickLength = 10.0;
