@@ -36,6 +36,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Unidade de símbolo de área](#unidade-de-símbolo-de-área)
   - [Unidade de símbolo de linha](#unidade-de-símbolo-de-linha)
   - [Unidade de símbolo de ponto](#unidade-de-símbolo-de-ponto)
+  - [Velocidade do arrasto com dois dedos](#velocidade-do-arrasto-com-dois-dedos)
 - [Seção Therion](#seção-therion)
   - [Caminho do executável do Therion](#caminho-do-executável-do-therion)
   - [Debug log 1](#debug-log-1)
@@ -143,6 +144,9 @@ Controla o tamanho (em pixels) de `u` nos símbolos de linhas do Therion, como a
 
 ### Unidade de símbolo de ponto
 Controla o tamanho (em pixels) de `u` nos símbolos de pontos do Therion e no texto dos rótulos do Therion. As linhas usam a **Unidade de símbolo de linha** e os preenchimentos de áreas a **Unidade de símbolo de área**, para que cada um possa ser dimensionado separadamente. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 25 pixels.
+
+### Velocidade do arrasto com dois dedos
+Quanto um arrasto com dois dedos em um trackpad move o desenho, como multiplicador do movimento dos dedos: com `1`, o padrão, o desenho acompanha os dedos; `0.5` o move metade da distância e `2`, o dobro. Os valores ficam limitados ao intervalo de `0.1` a `10`. Também ajusta o movimento do desenho após um movimento rápido no macOS. Não altera os botões do mouse nem a roda do mouse.
 
 ## Seção Therion
 

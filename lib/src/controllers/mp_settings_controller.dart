@@ -117,6 +117,19 @@ abstract class MPSettingsControllerBase with Store {
         .clamp(mpLoupeMinMagnification, mpLoupeMaxMagnification);
   }
 
+  /// The multiplier of how far a two-finger trackpad drag moves the
+  /// drawing, clamped to [mpTwoFingerDragSpeedMin]..[mpTwoFingerDragSpeedMax]
+  /// so a stored value can't stop or reverse the drag.
+  double get twoFingerDragSpeed {
+    final double value = getDoubleWithDefault(
+      MPSettingID.TH2Edit_TwoFingerDragSpeed,
+    );
+
+    return value.isFinite
+        ? value.clamp(mpTwoFingerDragSpeedMin, mpTwoFingerDragSpeedMax)
+        : mpTwoFingerDragSpeedDefault;
+  }
+
   /// Where the user put the zoom loupe, as fractions of the free room of the
   /// drawing area (see [MPLoupeAux.rect]), or null for its default place.
   Offset? get loupePositionFraction {
@@ -164,6 +177,7 @@ abstract class MPSettingsControllerBase with Store {
     MPSettingID.TH2Edit_PointSymbolUnit: mpDefaultPointSymbolUnitOnScreen,
     MPSettingID.TH2Edit_SelectionTolerance: mpDefaultSelectionTolerance,
     MPSettingID.TH2Edit_SnapAngle: mpDefaultSnapAngle,
+    MPSettingID.TH2Edit_TwoFingerDragSpeed: mpTwoFingerDragSpeedDefault,
     MPSettingID.TextEditor_FontSize: mpTextEditorFontSize,
   };
 

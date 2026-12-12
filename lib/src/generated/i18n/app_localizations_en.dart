@@ -1239,6 +1239,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsSettingTH2EditSnapAngle => 'Snap angle';
 
   @override
+  String get mpSettingsSettingTH2EditTwoFingerDragSpeed =>
+      'Two-finger drag speed';
+
+  @override
   String get mpSettingsSettingTH2EditVisualizationMethod =>
       'Visualization method';
 

@@ -161,6 +161,19 @@ const double mpCanvasMovementFactor = 0.1;
 /// distance is never exactly constant.
 const double mpTrackpadPinchZoomStartThreshold = 0.04879016416943205;
 
+/// Undoes, on Linux, the scale Flutter's GTK embedder applies to touchpad
+/// two-finger drags: it multiplies each GTK scroll delta by 53, the pixels
+/// of a mouse wheel tick, while one GTK touchpad delta unit is about 10
+/// pixels of finger movement. Without it, the drawing moved about 5 times
+/// as far as the fingers.
+const double mpLinuxTrackpadPanDeltaCorrection = 10.0 / 53.0;
+
+/// Default and range of the `TH2Edit_TwoFingerDragSpeed` setting, the
+/// multiplier of how far a two-finger trackpad drag moves the drawing.
+const double mpTwoFingerDragSpeedDefault = 1.0;
+const double mpTwoFingerDragSpeedMin = 0.1;
+const double mpTwoFingerDragSpeedMax = 10.0;
+
 /// The mouse position stored when the pointer leaves the canvas: far from
 /// any drawing, so nothing on the canvas is hovered.
 const Offset mpMousePositionOutsideCanvas = Offset(-1000000.0, -1000000.0);

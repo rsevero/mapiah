@@ -4,7 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
@@ -540,6 +542,119 @@ void main() {
       expectOffsetClose(
         controller.offsetScreenToCanvas(pointer - scrollDelta),
         canvasUnderPointer,
+      );
+    });
+
+    testWidgets(
+      'on Linux, a two-finger drag pans the drawing as far as the fingers '
+      'moved, undoing the embedder mouse wheel scale',
+      (WidgetTester tester) async {
+        final TH2FileEditController controller = await openFile(tester);
+        final double initialScale = controller.canvasScale;
+        final Offset pointer = localPointer(tester, controller);
+        final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+          pointer,
+        );
+        const Offset pan = Offset(106, -53);
+
+        await sendGesture(tester, controller, [
+          (pan: const Offset(53, -26.5), scale: 1.0),
+          (pan: pan, scale: 1.0),
+        ]);
+
+        expect(controller.canvasScale, initialScale);
+        expectOffsetClose(
+          controller.offsetScreenToCanvas(
+            pointer + pan * mpLinuxTrackpadPanDeltaCorrection,
+          ),
+          canvasUnderPointer,
+        );
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    );
+
+    testWidgets('the two-finger drag speed setting scales the drag', (
+      WidgetTester tester,
+    ) async {
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TH2Edit_TwoFingerDragSpeed,
+        2.0,
+      );
+      addTearDown(() {
+        mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TH2Edit_TwoFingerDragSpeed,
+        );
+      });
+
+      final TH2FileEditController controller = await openFile(tester);
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+      const Offset pan = Offset(40, -25);
+
+      await sendGesture(tester, controller, [
+        (pan: const Offset(20, -10), scale: 1.0),
+        (pan: pan, scale: 1.0),
+      ]);
+
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer + pan * 2.0),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('the two-finger drag speed setting scales the momentum', (
+      WidgetTester tester,
+    ) async {
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TH2Edit_TwoFingerDragSpeed,
+        0.5,
+      );
+      addTearDown(() {
+        mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TH2Edit_TwoFingerDragSpeed,
+        );
+      });
+
+      final TH2FileEditController controller = await openFile(tester);
+      final Offset pointer = localPointer(tester, controller);
+      final Offset canvasUnderPointer = controller.offsetScreenToCanvas(
+        pointer,
+      );
+      const Offset scrollDelta = Offset(12, 30);
+
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          kind: PointerDeviceKind.trackpad,
+          position: globalPointer(tester, controller),
+          scrollDelta: scrollDelta,
+        ),
+      );
+      await tester.pump();
+
+      expectOffsetClose(
+        controller.offsetScreenToCanvas(pointer - scrollDelta * 0.5),
+        canvasUnderPointer,
+      );
+    });
+
+    testWidgets('a two-finger drag speed out of range is clamped', (
+      WidgetTester tester,
+    ) async {
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TH2Edit_TwoFingerDragSpeed,
+        -3.0,
+      );
+      addTearDown(() {
+        mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TH2Edit_TwoFingerDragSpeed,
+        );
+      });
+
+      expect(
+        mpLocator.mpSettingsController.twoFingerDragSpeed,
+        mpTwoFingerDragSpeedMin,
       );
     });
 

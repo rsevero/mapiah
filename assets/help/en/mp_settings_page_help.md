@@ -35,6 +35,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Show line points](#show-line-points)
   - [Show loupe](#show-loupe)
   - [Snap angle](#snap-angle)
+  - [Two-finger drag speed](#two-finger-drag-speed)
   - [Visualization method](#visualization-method)
 - [Therion section](#therion-section)
   - [Debug log 1](#debug-log-1)
@@ -140,6 +141,9 @@ When enabled (default), a loupe shows in the bottom left corner of the drawing a
 
 ### Snap angle
 Controls the angular increment (in degrees) used when snapping image rotation and new-line drawing constraints. While rotating an image, hold _Ctrl_ to snap the angle to multiples of this value. While drawing a line, hold _Shift_ to constrain a new node or a dragged control point to multiples of this value. Set it to `0` to disable snapping even while the modifier is held.
+
+### Two-finger drag speed
+How far a two-finger drag on a trackpad moves the drawing, as a multiplier of the fingers' movement: at `1`, the default, the drawing follows the fingers; `0.5` moves it half as far and `2` twice as far. Values are limited to the range from `0.1` to `10`. It also scales the drawing's movement after a quick flick on macOS. It doesn't change the mouse buttons or the mouse wheel.
 
 ### Visualization method
 Selects how TH2 point, line, and area symbols are drawn. **Therion (default)** renders exactly what a real Therion run without a `symbol-set` layout option produces (Therion's own `thTrans.mp` default translation table) and is the default for new installs and setting resets. **Therion UIS**, **Therion SKBB**, **Therion AUT**, **Therion BCRA**, **Therion NSS** and **Therion NZSS** are Mapiah's equivalents of Therion's `symbol-set` layout option with that set (UIS, the Slovak SKBB, the Austrian AUT, the British BCRA, the American NSS and the New Zealand NZSS): each draws the chosen set's symbol wherever that set defines one, leaving `thTrans.mp`'s default in force everywhere else. Symbol sets whose symbols **Therion (default)** already draws everywhere, such as SBE and ASF, aren't offered, since they would look the same. **Mapiah placeholder** preserves the existing geometric rendering instead of any Therion symbol set.

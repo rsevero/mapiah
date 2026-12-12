@@ -2318,6 +2318,12 @@ abstract class AppLocalizations {
   /// **'Snap angle'**
   String get mpSettingsSettingTH2EditSnapAngle;
 
+  /// Label for the TH2 edit setting with the multiplier of how far a two-finger trackpad drag moves the drawing. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Two-finger drag speed'**
+  String get mpSettingsSettingTH2EditTwoFingerDragSpeed;
+
   /// Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

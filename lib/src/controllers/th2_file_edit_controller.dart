@@ -1678,7 +1678,8 @@ abstract class TH2FileEditControllerBase
   }
 
   /// Applies one update of a trackpad two-finger gesture: [panDelta] moves
-  /// the drawing with the fingers; [scale], the ratio between the current
+  /// the drawing with the fingers, scaled by the `TH2Edit_TwoFingerDragSpeed`
+  /// setting and, on Linux, by [mpLinuxTrackpadPanDeltaCorrection]; [scale], the ratio between the current
   /// and the initial finger distance, zooms once it has changed by more than
   /// [mpTrackpadPinchZoomStartThreshold]. The zoom is continuous.
   ///
@@ -1706,7 +1707,7 @@ abstract class TH2FileEditControllerBase
     _trackpadPreviousRawScale = scale;
 
     if ((panDelta != Offset.zero) && !isPanDeltaWithZoomTranslation) {
-      _translateCanvasByScreenDelta(panDelta);
+      _translateCanvasByScreenDelta(panDelta * _trackpadPanFactor);
       changed = true;
     }
 
@@ -1745,6 +1746,23 @@ abstract class TH2FileEditControllerBase
     if (changed) {
       _changedCanvasTransform();
     }
+  }
+
+  /// The multiplier of a trackpad two-finger drag: the
+  /// `TH2Edit_TwoFingerDragSpeed` setting and, on Linux,
+  /// [mpLinuxTrackpadPanDeltaCorrection].
+  double get _trackpadPanFactor {
+    final double speed = mpLocator.mpSettingsController.twoFingerDragSpeed;
+
+    return (defaultTargetPlatform == TargetPlatform.linux)
+        ? speed * mpLinuxTrackpadPanDeltaCorrection
+        : speed;
+  }
+
+  /// Moves the drawing by a trackpad scroll event's [delta], the momentum
+  /// after a two-finger flick, scaled as a two-finger drag is.
+  void moveCanvasByTrackpadScrollDelta(Offset delta) {
+    moveCanvasByScreenDelta(delta * _trackpadPanFactor);
   }
 
   /// Ends a trackpad two-finger gesture.

@@ -33,7 +33,7 @@ mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
   @override
   void onTertiaryButtonScroll(PointerScrollEvent event) {
     if (event.kind == PointerDeviceKind.trackpad) {
-      th2FileEditController.moveCanvasByScreenDelta(-event.scrollDelta);
+      th2FileEditController.moveCanvasByTrackpadScrollDelta(-event.scrollDelta);
 
       return;
     }

@@ -1875,6 +1875,11 @@
     "description": "Label for TH2 snap angle setting. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditTwoFingerDragSpeed": "Two-finger drag speed",
+  "@mpSettingsSettingTH2EditTwoFingerDragSpeed": {
+    "description": "Label for the TH2 edit setting with the multiplier of how far a two-finger trackpad drag moves the drawing. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTH2EditVisualizationMethod": "Visualization method",
   "@mpSettingsSettingTH2EditVisualizationMethod": {
     "description": "Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart",
