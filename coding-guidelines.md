@@ -24,7 +24,7 @@ All code (app, scripts, tests) must follow these rules.
 
 9. **Update CHANGELOG.md** — For every commit, add entry at end of appropriate section.
 
-10. **Commit signature** — Include `Signed-off-by: Name <email>` (last line) and `Assisted-By: AI_MODEL <email>`.
+10. **Commit signature** — Include `Signed-off-by: Name <email>` (last line) and `Co-Authored-By: AI_MODEL <email>`, the only line that names the AI agent.
 
 11. **Stage by path on commit** — Run `git status` in the task's worktree and stage the task's files by path, so no file is forgotten and no other agent's work is included. `git add -A` is fine only when `git status` shows nothing but the task's files (see AGENTS.md, Parallel Work).
 

@@ -109,7 +109,8 @@ MPLocator (global mpLocator) provides:
 
 * cc: Update CHANGELOG.md + prepare commit on the task's branch, inside the task's worktree (see Parallel Work). Always asks for confirmation of commit message before actually commiting.
 * ccm: Like cc, then merges the branch into main, removes the worktree and deletes the branch (see Parallel Work, "Finishing").
-* Commit messages should include Assisted_By/Signed-off-by (first Assisted_By: and then finish with Signed-off-by:) when appliable.
+* Commit messages should include Co-Authored-By/Signed-off-by (first Co-Authored-By: and then finish with Signed-off-by:) when appliable.
+* Name the AI agent in a single line, the `Co-Authored-By:` one: don't add another line that also names it, such as `Assisted_By:` or `Assisted-By:`, even when the agent's own instructions ask for one.
 * hpcc: Update help pages (EN/PT) + keyboard shortcuts + cc above
 
 ### Parallel Work: Branches and Worktrees
