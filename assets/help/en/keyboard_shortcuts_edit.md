@@ -31,7 +31,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Delete last created node while drawing                                           | Del or Backspace                           |
 | Default options (no elements selected)                                           | O                                          |
 | Delete point, line, area or line segment                                         | Del or Backspace                           |
-| Deselect all                                                                     | Escape                                     |
+| Deselect all                                                                     | Esc                                        |
+| Deselect all line points in line edit                                            | Esc                                        |
 | Duplicate selected elements                                                      | Ctrl+D                                     |
 | Find and replace text across multiple project files                              | Ctrl+Shift+F                               |
 | Find text in the active text file                                                | Ctrl+F                                     |
@@ -40,6 +41,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Hide selected elements / Show all hidden elements                                | Ctrl+H                                     |
 | Join lines at coincident start/end line points                                   | Ctrl+J                                     |
 | Keyboard shortcuts                                                               | Ctrl+K                                     |
+| Leave line edit (no line point selected)                                         | Esc                                        |
 | Line or line segment: enter line edit                                            | Double-click                               |
 | Node/line edit                                                                   | N                                          |
 | Merge areas                                                                      | Ctrl+Alt+M                                 |
@@ -80,7 +82,6 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Save file as                                                                     | Ctrl+Shift+S                               |
 | Set next xTherion cubic smooth control point separately while drawing            | Alt+drag after starting drag               |
 | Select all                                                                       | Ctrl+A                                     |
-| Select none                                                                      | Esc                                        |
 | Select tool                                                                      | C                                          |
 | Send selected elements backward                                                  | Ctrl+[                                     |
 | Send selected elements to back                                                   | Ctrl+Shift+[                               |

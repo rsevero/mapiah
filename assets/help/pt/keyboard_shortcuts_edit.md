@@ -35,9 +35,10 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Criar ponto                                                                                   | P                                        |
 | Criar segmento de linha entre segmentos de linha selecionados                                 | /                                        |
 | Desfazer                                                                                      | Ctrl+Z                                   |
+| Desselecionar tudo                                                                            | Esc                                      |
+| Desselecionar todos os pontos de linha na edição de linha                                     | Esc                                      |
 | Enviar elementos selecionados para trás                                                       | Ctrl+Shift+[                             |
 | Excluir um caminho inacabado ao desenhar                                                      | Esc                                      |
-| Desselecionar tudo                                                                            | Escape                                   |
 | Dividir linha nos pontos de linha selecionados                                                | Ctrl+P                                   |
 | Dividir linhas selecionadas nos cruzamentos de linhas                                         | Ctrl+Shift+X                             |
 | Duplicar elementos selecionados                                                               | Ctrl+D                                   |
@@ -89,10 +90,10 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Restringir um novo ponto de controle ao ângulo de snap ao desenhar                            | Shift+arrastar                           |
 | Restringir um novo nó ao ângulo de snap ao desenhar                                           | Shift+clique                             |
 | Rodar o Therion                                                                               | T                                        |
+| Sair da edição de linha (sem pontos de linha selecionados)                                    | Esc                                      |
 | Salvar arquivo                                                                                | Ctrl+S                                   |
 | Salvar arquivo como                                                                           | Ctrl+Shift+S                             |
 | Separar a definição do próximo ponto de controle do xTherion cúbico suave ao desenhar         | Alt+arrastar após iniciar o arrasto      |
-| Selecionar nada                                                                               | Esc                                      |
 | Selecionar tudo                                                                               | Ctrl+A                                   |
 | Simplificar linha - diálogo interativo                                                        | Ctrl+Alt+Shift+L                         |
 | Simplificar linha                                                                             | Ctrl+L                                   |

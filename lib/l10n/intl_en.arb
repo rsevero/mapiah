@@ -3320,12 +3320,12 @@
     "description": "The tooltip for the cut scrap button. Used on: TH2ElementTreeRowWidget._menuItems",
     "type": "text"
   },
-  "th2FileEditPageDeselectAllElements": "Deselect all elements (Ctrl+D)",
+  "th2FileEditPageDeselectAllElements": "Deselect all elements (Esc)",
   "@th2FileEditPageDeselectAllElements": {
     "description": "Tooltip for the deselect all elements FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageDeselectAllEndPoints": "Deselect all end points (Ctrl+D)",
+  "th2FileEditPageDeselectAllEndPoints": "Deselect all end points (Esc)",
   "@th2FileEditPageDeselectAllEndPoints": {
     "description": "Tooltip for the deselect all end points FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"

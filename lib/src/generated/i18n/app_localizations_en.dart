@@ -2266,11 +2266,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileEditPageDeselectAllElements =>
-      'Deselect all elements (Ctrl+D)';
+      'Deselect all elements (Esc)';
 
   @override
   String get th2FileEditPageDeselectAllEndPoints =>
-      'Deselect all end points (Ctrl+D)';
+      'Deselect all end points (Esc)';
 
   @override
   String get th2FileEditPageDisableImageEditModeButton => 'Stop editing image';

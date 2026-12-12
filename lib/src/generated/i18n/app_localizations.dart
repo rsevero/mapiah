@@ -3831,13 +3831,13 @@ abstract class AppLocalizations {
   /// Tooltip for the deselect all elements FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Deselect all elements (Ctrl+D)'**
+  /// **'Deselect all elements (Esc)'**
   String get th2FileEditPageDeselectAllElements;
 
   /// Tooltip for the deselect all end points FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Deselect all end points (Ctrl+D)'**
+  /// **'Deselect all end points (Esc)'**
   String get th2FileEditPageDeselectAllEndPoints;
 
   /// Tooltip for disabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build

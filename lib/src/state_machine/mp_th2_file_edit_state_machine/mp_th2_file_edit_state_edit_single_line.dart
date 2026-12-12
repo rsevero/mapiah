@@ -182,7 +182,13 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
             !isMetaPressed &&
             !isAltPressed &&
             !isShiftPressed) {
-          onDeselectAll();
+          if (selectionController.selectedEndControlPoints.isNotEmpty) {
+            onDeselectAll();
+          } else {
+            th2FileEditController.stateController.setState(
+              MPTH2FileEditStateType.selectNonEmptySelection,
+            );
+          }
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyA:
