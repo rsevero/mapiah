@@ -3557,6 +3557,11 @@
     "description": "The label for the option tool button. Used on: none",
     "type": "text"
   },
+  "th2FileEditPagePanToOtherLineEnd": "Pan to other end of line (E)",
+  "@th2FileEditPagePanToOtherLineEnd": {
+    "description": "Tooltip for the pan to other line end FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart",
+    "type": "text"
+  },
   "th2FileEditPagePanTool": "Pan",
   "@th2FileEditPagePanTool": {
     "description": "The label for the pan tool button. Used on: none",

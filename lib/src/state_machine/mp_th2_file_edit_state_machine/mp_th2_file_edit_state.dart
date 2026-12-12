@@ -410,6 +410,9 @@ abstract class MPTH2FileEditState {
       case MPButtonType.openOptionWindow:
         th2FileEditController.optionEditController.showOptionsOverlayWindow();
         return true;
+      case MPButtonType.panToOtherLineEnd:
+        th2FileEditController.performPanToOtherLineEnd();
+        return true;
       case MPButtonType.pasteElements:
         th2FileEditController.copyPasteController.pasteElements();
         return true;

@@ -563,6 +563,9 @@ abstract class TH2FileEditControllerBase
   }
 
   @computed
+  bool get isSingleLineSelected => selectionController.isSingleLineSelected();
+
+  @computed
   bool get hasSelectedLines => selectionController
       .mpSelectedElementsLogical
       .values
@@ -2065,6 +2068,58 @@ abstract class TH2FileEditControllerBase
     _canvasCenterX += delta;
     _calculateCanvasOffset();
     _changedCanvasTransform();
+  }
+
+  /// Pans the view, keeping the zoom, so [canvasPoint] is at the middle of
+  /// the drawing area.
+  @action
+  void centerCanvasOn(Offset canvasPoint) {
+    _setCanvasCenter(canvasPoint);
+    _changedCanvasTransform();
+  }
+
+  /// With a single line selected, pans the view to show its other end: when
+  /// only one of its ends is visible, centers the other one; when neither is
+  /// visible, centers its start; when both are visible, does nothing. Ends
+  /// within [mpPanToOtherLineEndScreenMargin] of the screen edges don't count
+  /// as visible. Does nothing when the selection isn't a single line.
+  @action
+  void performPanToOtherLineEnd() {
+    if (!selectionController.isSingleLineSelected()) {
+      return;
+    }
+
+    final THLine line = _th2File.lineByMPID(
+      selectionController.mpSelectedElementsLogical.keys.first,
+    );
+    final List<THLineSegment> lineSegments = line.getLineSegments(_th2File);
+
+    if (lineSegments.isEmpty) {
+      return;
+    }
+
+    final Offset start = lineSegments.first.endPoint.coordinates;
+    final Offset end = lineSegments.last.endPoint.coordinates;
+    final Rect visibleArea = _panToOtherLineEndVisibleArea();
+    final bool isStartVisible = visibleArea.contains(
+      offsetCanvasToScreen(start),
+    );
+    final bool isEndVisible = visibleArea.contains(offsetCanvasToScreen(end));
+
+    if (isStartVisible && isEndVisible) {
+      return;
+    }
+
+    centerCanvasOn(isStartVisible ? end : start);
+  }
+
+  Rect _panToOtherLineEndVisibleArea() {
+    final Rect screenArea = Offset.zero & _screenSize;
+    final Rect visibleArea = screenArea.deflate(
+      mpPanToOtherLineEndScreenMargin,
+    );
+
+    return visibleArea.isEmpty ? screenArea : visibleArea;
   }
 
   void _getFileDrawingSize({required MPZoomToFitType zoomToFitType}) {

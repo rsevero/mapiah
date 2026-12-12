@@ -25,6 +25,7 @@ enum MPButtonType {
   nodeEdit,
   openOptionWindow,
   optionsEdit,
+  panToOtherLineEnd,
   pasteElements,
   redo,
   remove,

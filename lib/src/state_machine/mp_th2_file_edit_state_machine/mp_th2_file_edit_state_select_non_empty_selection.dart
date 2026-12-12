@@ -490,8 +490,10 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
   @override
   void onKeyDownEvent(KeyDownEvent event) {
-    if (handleDrawingOrderShortcut(event,
-        selectionController.mpSelectedElementsLogical.keys.toList())) {
+    if (handleDrawingOrderShortcut(
+      event,
+      selectionController.mpSelectedElementsLogical.keys.toList(),
+    )) {
       return;
     }
     if (_handleArrowMoveKey(event.logicalKey)) {
@@ -534,6 +536,16 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
             !isAltPressed &&
             !isShiftPressed) {
           th2FileEditController.copyPasteController.duplicateSelectedElements();
+          keyProcessed = true;
+        }
+      case LogicalKeyboardKey.keyE:
+        if (!isCtrlPressed &&
+            !isMetaPressed &&
+            !isAltPressed &&
+            !isShiftPressed) {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.panToOtherLineEnd,
+          );
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyJ:

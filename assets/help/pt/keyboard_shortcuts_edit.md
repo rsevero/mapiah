@@ -58,6 +58,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Inverter visibilidade de todas as imagens                                                     | Ctrl+I                                   |
 | Juntar linhas em pontos de início/fim coincidentes                                            | Ctrl+J                                   |
 | Mesclar áreas                                                                                 | Ctrl+Alt+M                               |
+| Mover a vista para a outra ponta da linha selecionada                                         | E                                        |
 | Mover o último nó criado ao desenhar uma linha em 1 pixel de tela                             | Alt+Seta                                 |
 | Mover o último nó criado ao desenhar uma linha em 10 pixels de tela                           | Alt+Shift+Seta                           |
 | Mover o último nó criado ao desenhar uma linha pelo fator de ajuste                           | Seta                                     |

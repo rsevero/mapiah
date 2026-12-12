@@ -2432,6 +2432,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageOptionTool => 'Option edit (O)';
 
   @override
+  String get th2FileEditPagePanToOtherLineEnd => 'Pan to other end of line (E)';
+
+  @override
   String get th2FileEditPagePanTool => 'Pan';
 
   @override

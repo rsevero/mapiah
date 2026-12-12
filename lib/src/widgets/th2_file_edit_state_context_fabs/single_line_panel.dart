@@ -140,6 +140,19 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                 ),
               ],
             ),
+            TH2FileEditStateContextFABCategoryRow(
+              buttons: <Widget>[
+                TH2FileEditStateContextFABButton(
+                  context: context,
+                  heroTag: '${heroPrefix}_ctx_pan_to_other_line_end',
+                  onPressed: () =>
+                      _onButtonPressed(MPButtonType.panToOtherLineEnd),
+                  category: TH2FileEditStateContextFABCategory.other,
+                  icon: Icons.swap_horiz,
+                  tooltip: appLocalizations.th2FileEditPagePanToOtherLineEnd,
+                ),
+              ],
+            ),
           ],
         );
       },

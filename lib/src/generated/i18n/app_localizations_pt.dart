@@ -2469,6 +2469,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2FileEditPageOptionTool => 'Opções (O)';
 
   @override
+  String get th2FileEditPagePanToOtherLineEnd =>
+      'Mover vista para a outra ponta da linha (E)';
+
+  @override
   String get th2FileEditPagePanTool => 'Mover ponto de vista';
 
   @override

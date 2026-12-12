@@ -155,6 +155,11 @@ const double mpRoundToFactor = mpRegularZoomFactor - 1;
 const double mpFineZoomFactor = mpRoundToFactor / 2 + 1;
 const double mpCanvasMovementFactor = 0.1;
 
+/// Screen pixels near each screen edge where a line end doesn't count as
+/// visible for "pan to other line end": an end there may be hidden by a
+/// button or be too close to the edge to be seen.
+const double mpPanToOtherLineEndScreenMargin = 32.0;
+
 /// How much the distance between two fingers on a trackpad must change, as
 /// |ln(scale)|, before a two-finger gesture starts zooming: ln(1.05), a 5%
 /// change. Avoids zooming during a plain two-finger drag, whose finger

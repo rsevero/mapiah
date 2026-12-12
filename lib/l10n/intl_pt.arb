@@ -768,6 +768,7 @@
   "th2FileEditPageNodeEditTool": "Editar nó/linha (N)",
   "th2FileEditPageOpenOptionWindow": "Abrir janela de opções (O)",
   "th2FileEditPageOptionTool": "Opções (O)",
+  "th2FileEditPagePanToOtherLineEnd": "Mover vista para a outra ponta da linha (E)",
   "th2FileEditPagePanTool": "Mover ponto de vista",
   "th2FileEditPagePasteElements": "Colar elementos (Ctrl+V)",
   "th2FileEditPageRedo": "Refazer '{redoDescription}' (Ctrl+Shift+Z)",

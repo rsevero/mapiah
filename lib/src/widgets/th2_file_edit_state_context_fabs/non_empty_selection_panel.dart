@@ -240,6 +240,16 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   tooltip:
                       appLocalizations.th2FileEditPageCreateMapConnectionLines,
                 ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
+                  heroTag: '${heroPrefix}_ctx_pan_to_other_line_end',
+                  onPressed: th2FileEditController.isSingleLineSelected
+                      ? () => _onButtonPressed(MPButtonType.panToOtherLineEnd)
+                      : null,
+                  category: TH2FileEditStateContextFABCategory.other,
+                  icon: Icons.swap_horiz,
+                  tooltip: appLocalizations.th2FileEditPagePanToOtherLineEnd,
+                ),
               ],
             ),
           ],

@@ -4110,6 +4110,12 @@ abstract class AppLocalizations {
   /// **'Option edit (O)'**
   String get th2FileEditPageOptionTool;
 
+  /// Tooltip for the pan to other line end FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Pan to other end of line (E)'**
+  String get th2FileEditPagePanToOtherLineEnd;
+
   /// The label for the pan tool button. Used on: none
   ///
   /// In en, this message translates to:

@@ -209,6 +209,14 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         () => super.areAllEndPointsSelected,
         name: 'TH2FileEditControllerBase.areAllEndPointsSelected',
       )).value;
+  Computed<bool>? _$isSingleLineSelectedComputed;
+
+  @override
+  bool get isSingleLineSelected =>
+      (_$isSingleLineSelectedComputed ??= Computed<bool>(
+        () => super.isSingleLineSelected,
+        name: 'TH2FileEditControllerBase.isSingleLineSelected',
+      )).value;
   Computed<bool>? _$hasSelectedLinesComputed;
 
   @override
@@ -2299,6 +2307,30 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
+  void centerCanvasOn(Offset canvasPoint) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.centerCanvasOn');
+    try {
+      return super.centerCanvasOn(canvasPoint);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void performPanToOtherLineEnd() {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(
+          name: 'TH2FileEditControllerBase.performPanToOtherLineEnd',
+        );
+    try {
+      return super.performPanToOtherLineEnd();
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _installTextSessionOnEntry(TH2TextEditBaseline baseline) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(
@@ -2670,6 +2702,7 @@ isInSelectEmptySelectionState: ${isInSelectEmptySelectionState},
 isInAddElementState: ${isInAddElementState},
 hasSelectedEndPoints: ${hasSelectedEndPoints},
 areAllEndPointsSelected: ${areAllEndPointsSelected},
+isSingleLineSelected: ${isSingleLineSelected},
 hasSelectedLines: ${hasSelectedLines},
 hasAtLeastTwoSelectedLines: ${hasAtLeastTwoSelectedLines},
 canMergeAreas: ${canMergeAreas},

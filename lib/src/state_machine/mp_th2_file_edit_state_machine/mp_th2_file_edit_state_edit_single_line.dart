@@ -201,6 +201,16 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
               .toggleSelectedLinesBorderOption();
           keyProcessed = true;
         }
+      case LogicalKeyboardKey.keyE:
+        if (!isCtrlPressed &&
+            !isMetaPressed &&
+            !isAltPressed &&
+            !isShiftPressed) {
+          th2FileEditController.stateController.onButtonPressed(
+            MPButtonType.panToOtherLineEnd,
+          );
+          keyProcessed = true;
+        }
       case LogicalKeyboardKey.keyJ:
         if (!isCtrlPressed && !isMetaPressed && !isAltPressed) {
           if (th2FileEditController.hasSelectedNonStartEndPoints) {

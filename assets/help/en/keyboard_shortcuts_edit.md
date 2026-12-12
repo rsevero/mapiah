@@ -57,6 +57,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Move selected image / elements / end-control points by nudge factor              | Arrow                                      |
 | Move selected image / elements / end-control points by 10 times the nudge factor | Shift+Arrow                                |
 | Options edit (elements selected)                                                 | O                                          |
+| Pan to other end of selected line                                                | E                                          |
 | Paste elements                                                                   | Ctrl+V                                     |
 | Project tree: select an element range                                            | Shift+click                                |
 | Project tree: toggle an element or scrap                                         | Ctrl+click                                 |
