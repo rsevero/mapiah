@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -46,9 +48,12 @@ void main() {
     await settings().initialized;
     settings().resetString(MPSettingID.TextEditor_FontFamily);
     MPFontAux.clearCaches();
+    // The real wait, to check fonts one per turn of the event loop.
+    MPFontAux.waitBeforeEachCheck = MPFontAux.nextEventLoopTurn;
   });
 
   tearDown(() {
+    MPFontAux.waitBeforeEachCheck = () async {};
     settings().resetString(MPSettingID.TextEditor_FontFamily);
     MPFontAux.clearCaches();
   });
@@ -93,6 +98,47 @@ void main() {
     await tester.tap(find.text(l10n().mpButtonApply));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the first frame checks no fonts', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: const MPSettingsPage(),
+      ),
+    );
+
+    // Checking the installed fonts took 0.7 s before the page first drew.
+    expect(MPFontAux.probeLayoutCount, 0);
+
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('fonts found after the page opened are added to its list', (
+    WidgetTester tester,
+  ) async {
+    final Completer<List<String>> platformFamilies = Completer<List<String>>();
+
+    MPFontAux.platformMonospacedFamiliesLoader = () => platformFamilies.future;
+    addTearDown(
+      () => MPFontAux.platformMonospacedFamiliesLoader = () async =>
+          const <String>[],
+    );
+
+    await pumpPage(tester);
+    platformFamilies.complete(const <String>['Mapiah Found Later Mono']);
+    await tester.pumpAndSettle();
+
+    await tester.tap(arrow());
+    await tester.pumpAndSettle();
+
+    expect(option('Mapiah Found Later Mono'), findsOneWidget);
+  });
 
   testWidgets('shows the built-in font when nothing was chosen', (
     WidgetTester tester,

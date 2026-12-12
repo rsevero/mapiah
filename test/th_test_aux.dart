@@ -25,6 +25,9 @@ class THTestAux {
     // Running fc-list inside a widget test's fake clock leaves a timer
     // pending, and its fonts aren't loaded in tests anyway.
     MPFontAux.platformMonospacedFamiliesLoader = () async => const <String>[];
+    // A timer between font checks would still be pending in tests that
+    // pump the settings page without settling.
+    MPFontAux.waitBeforeEachCheck = () async {};
     return true;
   }
 

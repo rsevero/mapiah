@@ -13,7 +13,14 @@ import 'package:material_ui/material_ui.dart';
 class MPFontAux {
   static final Map<String, bool> _isAvailableByFamily = <String, bool>{};
   static final Map<String, bool> _isMonospacedByFamily = <String, bool>{};
-  static Future<List<String>>? _availableMonospacedFamilies;
+  static Future<void>? _findingMonospacedFamilies;
+
+  /// Changes when [clearCaches] runs, so a search started before it stops
+  /// instead of adding to the new list.
+  static int _searchGeneration = 0;
+
+  static final ValueNotifier<List<String>> _monospacedFamilies =
+      ValueNotifier<List<String>>(const <String>[mpMonospaceFontFamily]);
 
   /// Lists the monospaced families the platform reports; tests replace it
   /// so they don't run `fc-list`.
@@ -21,12 +28,30 @@ class MPFontAux {
   static Future<List<String>> Function() platformMonospacedFamiliesLoader =
       linuxMonospacedFamilies;
 
+  /// Waits before each common family is checked, so the frames due are
+  /// drawn between checks. Tests replace it so a page they pump without
+  /// settling leaves no timer behind.
+  @visibleForTesting
+  static Future<void> Function() waitBeforeEachCheck = nextEventLoopTurn;
+
+  /// Completes in a later turn of the event loop.
+  static Future<void> nextEventLoopTurn() =>
+      Future<void>.delayed(Duration.zero);
+
+  /// How many texts were laid out to check fonts since [clearCaches], so
+  /// tests can tell when fonts were checked.
+  @visibleForTesting
+  static int probeLayoutCount = 0;
+
   /// Forgets what was found, for tests that load fonts.
   @visibleForTesting
   static void clearCaches() {
+    probeLayoutCount = 0;
     _isAvailableByFamily.clear();
     _isMonospacedByFamily.clear();
-    _availableMonospacedFamilies = null;
+    _findingMonospacedFamilies = null;
+    _searchGeneration++;
+    _monospacedFamilies.value = const <String>[mpMonospaceFontFamily];
   }
 
   /// The fallback list to draw [family] with: the bundled font first, so a
@@ -110,7 +135,7 @@ class MPFontAux {
 
   /// The monospaced families fontconfig reports on Linux; empty elsewhere,
   /// or when `fc-list` is missing or fails. There is no timeout: callers
-  /// work with [installedCommonMonospacedFamilies] until this completes.
+  /// work with the families found so far until this completes.
   static Future<List<String>> linuxMonospacedFamilies() async {
     if (!Platform.isLinux) {
       return const <String>[];
@@ -132,16 +157,30 @@ class MPFontAux {
     }
   }
 
-  /// The common monospaced families of [mpCommonMonospaceFontFamilies]
-  /// that are installed.
-  static List<String> installedCommonMonospacedFamilies() {
-    return mpCommonMonospaceFontFamilies.where(isFontFamilyAvailable).toList();
+  /// The bundled family first, then the installed monospaced families
+  /// found so far, sorted. It starts with the bundled family alone and
+  /// grows while [findMonospacedFamilies] runs.
+  static ValueListenable<List<String>> get monospacedFamilies =>
+      _monospacedFamilies;
+
+  /// Starts finding the installed monospaced families, once per run, adding
+  /// each to [monospacedFamilies] as soon as it is found; completes when
+  /// the search ends.
+  ///
+  /// The platform's list comes from another process, so it doesn't hold up
+  /// the app. The common families can only be checked by laying out text on
+  /// the UI thread, tens of milliseconds each, so they are checked one at a
+  /// time, each in its own turn of the event loop, never in one long
+  /// freeze.
+  static Future<void> findMonospacedFamilies() {
+    return _findingMonospacedFamilies ??= _findMonospacedFamilies();
   }
 
-  /// The bundled family first, then the installed monospaced families
-  /// found, sorted. Computed once per run.
-  static Future<List<String>> availableMonospacedFamilies() {
-    return _availableMonospacedFamilies ??= _findAvailableMonospacedFamilies();
+  /// [monospacedFamilies] once [findMonospacedFamilies] ends.
+  static Future<List<String>> availableMonospacedFamilies() async {
+    await findMonospacedFamilies();
+
+    return _monospacedFamilies.value;
   }
 
   /// The bundled family first, then [families] without it and without
@@ -154,14 +193,40 @@ class MPFontAux {
     return <String>[mpMonospaceFontFamily, ..._sortedCaseInsensitive(others)];
   }
 
-  static Future<List<String>> _findAvailableMonospacedFamilies() async {
-    final List<String> platformFamilies =
-        await platformMonospacedFamiliesLoader();
+  static Future<void> _findMonospacedFamilies() async {
+    final int generation = _searchGeneration;
+    final Future<void> platformSearch = platformMonospacedFamiliesLoader().then(
+      (List<String> families) => _addFamilies(generation, families),
+    );
 
-    return withBundledFamilyFirst(<String>[
-      ...platformFamilies,
-      ...installedCommonMonospacedFamilies(),
+    for (final String family in mpCommonMonospaceFontFamilies) {
+      await waitBeforeEachCheck();
+
+      if (generation != _searchGeneration) {
+        return;
+      }
+      if (isFontFamilyAvailable(family)) {
+        _addFamilies(generation, <String>[family]);
+      }
+    }
+
+    await platformSearch;
+  }
+
+  static void _addFamilies(int generation, List<String> families) {
+    if ((generation != _searchGeneration) || families.isEmpty) {
+      return;
+    }
+
+    final List<String> current = _monospacedFamilies.value;
+    final List<String> updated = withBundledFamilyFirst(<String>[
+      ...current,
+      ...families,
     ]);
+
+    if (!listEquals(current, updated)) {
+      _monospacedFamilies.value = updated;
+    }
   }
 
   static List<String> _sortedCaseInsensitive(Iterable<String> values) {
@@ -195,6 +260,8 @@ class MPFontAux {
   }
 
   static TextPainter _layout(String family, String text) {
+    probeLayoutCount++;
+
     return TextPainter(
       text: TextSpan(
         text: text,

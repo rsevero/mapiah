@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -21,7 +23,13 @@ void main() {
     await MPTestFontAux.loadTestProportionalFont();
   });
 
-  setUp(MPFontAux.clearCaches);
+  setUp(() {
+    MPFontAux.clearCaches();
+    // The real wait, to check fonts one per turn of the event loop.
+    MPFontAux.waitBeforeEachCheck = MPFontAux.nextEventLoopTurn;
+  });
+
+  tearDown(() => MPFontAux.waitBeforeEachCheck = () async {});
 
   group('MPFontAux.isFontFamilyAvailable', () {
     test('the bundled family is always available', () {
@@ -97,6 +105,67 @@ void main() {
         families.where((String family) => family == mpMonospaceFontFamily),
         hasLength(1),
       );
+    });
+  });
+
+  group('MPFontAux.monospacedFamilies', () {
+    tearDown(
+      () => MPFontAux.platformMonospacedFamiliesLoader = () async =>
+          const <String>[],
+    );
+
+    test('starts with the bundled family alone, before any check', () {
+      expect(MPFontAux.monospacedFamilies.value, <String>[
+        mpMonospaceFontFamily,
+      ]);
+      expect(MPFontAux.probeLayoutCount, 0);
+    });
+
+    test('adds the platform families as soon as they arrive', () async {
+      final Completer<List<String>> platformFamilies =
+          Completer<List<String>>();
+      final List<List<String>> notified = <List<String>>[];
+      void listener() => notified.add(MPFontAux.monospacedFamilies.value);
+
+      MPFontAux.platformMonospacedFamiliesLoader = () =>
+          platformFamilies.future;
+      MPFontAux.monospacedFamilies.addListener(listener);
+      addTearDown(() => MPFontAux.monospacedFamilies.removeListener(listener));
+
+      final Future<void> search = MPFontAux.findMonospacedFamilies();
+
+      platformFamilies.complete(const <String>['Zeta Mono', 'Alpha Mono']);
+      await search;
+
+      expect(notified, isNotEmpty);
+      expect(MPFontAux.monospacedFamilies.value, <String>[
+        mpMonospaceFontFamily,
+        'Alpha Mono',
+        'Zeta Mono',
+      ]);
+      expect(await MPFontAux.availableMonospacedFamilies(), <String>[
+        mpMonospaceFontFamily,
+        'Alpha Mono',
+        'Zeta Mono',
+      ]);
+    });
+
+    test('a search started before clearCaches adds nothing after it', () async {
+      final Completer<List<String>> platformFamilies =
+          Completer<List<String>>();
+
+      MPFontAux.platformMonospacedFamiliesLoader = () =>
+          platformFamilies.future;
+
+      final Future<void> search = MPFontAux.findMonospacedFamilies();
+
+      MPFontAux.clearCaches();
+      platformFamilies.complete(const <String>['Stale Mono']);
+      await search;
+
+      expect(MPFontAux.monospacedFamilies.value, <String>[
+        mpMonospaceFontFamily,
+      ]);
     });
   });
 

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
@@ -25,11 +27,6 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
   final Map<MPSettingID, String?> _errors = {};
   final Map<MPSettingID, int> _fieldRebuildCounters = {};
 
-  /// The fonts the text editor font field offers: the installed common
-  /// monospaced fonts at first, all the installed ones found once
-  /// [MPFontAux.availableMonospacedFamilies] completes.
-  List<String> _textEditorFontFamilies = const <String>[mpMonospaceFontFamily];
-
   final TextEditingController _textEditorFontController =
       TextEditingController();
 
@@ -43,7 +40,9 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
   void initState() {
     super.initState();
     _reloadDraftFromController();
-    _loadTextEditorFontFamilies();
+    // Usually already done, started when the app opened. Checking fonts
+    // here, before the first frame, made the page take 0.7 s to appear.
+    unawaited(MPFontAux.findMonospacedFamilies());
     _textEditorFontController.addListener(_onTextEditorFontTextChanged);
   }
 
@@ -51,19 +50,6 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
   void dispose() {
     _textEditorFontController.dispose();
     super.dispose();
-  }
-
-  void _loadTextEditorFontFamilies() {
-    _textEditorFontFamilies = MPFontAux.withBundledFamilyFirst(
-      MPFontAux.installedCommonMonospacedFamilies(),
-    );
-    MPFontAux.availableMonospacedFamilies().then((List<String> families) {
-      if (mounted) {
-        setState(() {
-          _textEditorFontFamilies = families;
-        });
-      }
-    });
   }
 
   @override
@@ -404,27 +390,38 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DropdownMenu<String>(
-              key: const ValueKey<String>(
-                'MPSettingsPage|TextEditorFontFamily',
-              ),
-              controller: _textEditorFontController,
-              label: Text(settingLabel),
-              // The app's field look, as the other dropdowns have, instead
-              // of DropdownMenu's own outlined border.
-              inputDecorationTheme: Theme.of(context).inputDecorationTheme,
-              // Editable, to type any installed font; the list filters only
-              // as the user types, so the arrow always lists every font.
-              requestFocusOnTap: true,
-              enableFilter: true,
-              menuHeight: mpSettingsTextEditorFontMenuHeight,
-              dropdownMenuEntries: [
-                for (final String option in _textEditorFontFamilies)
-                  DropdownMenuEntry<String>(
-                    value: option,
-                    label: optionLabel(option),
+            // The installed fonts are added as they are found.
+            ValueListenableBuilder<List<String>>(
+              valueListenable: MPFontAux.monospacedFamilies,
+              builder:
+                  (
+                    BuildContext context,
+                    List<String> fontFamilies,
+                    Widget? child,
+                  ) => DropdownMenu<String>(
+                    key: const ValueKey<String>(
+                      'MPSettingsPage|TextEditorFontFamily',
+                    ),
+                    controller: _textEditorFontController,
+                    label: Text(settingLabel),
+                    // The app's field look, as the other dropdowns have,
+                    // instead of DropdownMenu's own outlined border.
+                    inputDecorationTheme: Theme.of(context)
+                        .inputDecorationTheme,
+                    // Editable, to type any installed font; the list filters
+                    // only as the user types, so the arrow always lists
+                    // every font.
+                    requestFocusOnTap: true,
+                    enableFilter: true,
+                    menuHeight: mpSettingsTextEditorFontMenuHeight,
+                    dropdownMenuEntries: [
+                      for (final String option in fontFamilies)
+                        DropdownMenuEntry<String>(
+                          value: option,
+                          label: optionLabel(option),
+                        ),
+                    ],
                   ),
-              ],
             ),
             const SizedBox(height: mpSettingsPageFieldSpacing),
             Text(

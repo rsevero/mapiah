@@ -27,7 +27,7 @@
 [ ] - Make XVI files load faster: a 1.8 MB XVI file takes about 350 ms to parse.
 [ ] - Make the drawing faster on big th2 files: each frame of a file with about 74,000 elements takes about 0.5 s to draw, so its first view and every pan or zoom are slow.
 [X] - Check why the pre-commit hook is taking so long to run.
-[ ] - Check if settings page can appear faster.
+[X] - Check if settings page can appear faster.
 [ ] - Check if XVI image loading can be faster.
 
 ## Version 2.0

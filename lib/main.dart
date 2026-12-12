@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_settings_migration_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -200,6 +201,12 @@ void main(List<String> arguments) {
             MPDialogAux.showUnhandledErrorDialog(error, stack);
             return true;
           };
+
+      // Finds the fonts the text editor can use while the app is idle, so
+      // the settings page lists them as soon as it opens.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(MPFontAux.findMonospacedFamilies());
+      });
 
       runApp(
         MapiahApp(
