@@ -29,6 +29,7 @@
 [X] - Check why the pre-commit hook is taking so long to run.
 [X] - Check if settings page can appear faster.
 [ ] - Check if XVI image loading can be faster.
+[ ] - Implement Bezier curve line segments editing by click and dragging on the line itself.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
