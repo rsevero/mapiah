@@ -681,11 +681,13 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     _th2FileEditController.syncControllersWithModel(initialSetup: false);
   }
 
+  /// [isNewChild]: see [THIsParentMixin.addElementToParent].
   @action
   void executeAddElement({
     required THElement newElement,
     THIsParentMixin? parent,
     int childPositionInParent = mpAddChildAtEndMinusOneOfParentChildrenList,
+    bool isNewChild = false,
   }) {
     final int parentMPID;
     final THIsParentMixin parentElement;
@@ -705,6 +707,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     parentElement.addElementToParent(
       newElement,
       elementPositionInParent: childPositionInParent,
+      isNewChild: isNewChild,
     );
 
     _markStationCacheDirtyForAddedElement(newElement);

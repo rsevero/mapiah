@@ -257,6 +257,7 @@ mixin _$TH2FileEditElementEditController
     required THElement newElement,
     THIsParentMixin? parent,
     int childPositionInParent = mpAddChildAtEndMinusOneOfParentChildrenList,
+    bool isNewChild = false,
   }) {
     final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
         .startAction(
@@ -267,6 +268,7 @@ mixin _$TH2FileEditElementEditController
         newElement: newElement,
         parent: parent,
         childPositionInParent: childPositionInParent,
+        isNewChild: isNewChild,
       );
     } finally {
       _$TH2FileEditElementEditControllerBaseActionController.endAction(

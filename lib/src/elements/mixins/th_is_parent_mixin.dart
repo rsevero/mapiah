@@ -29,13 +29,19 @@ mixin THIsParentMixin on MPTH2FileReferenceMixin {
   ///         list so it gets just before the THEnd[line|area|scrap] element;
   /// mpAddChildAtEndOfParentChildrenList => indicates the element should be
   ///         added to the end of the list;
+  ///
+  /// [isNewChild] tells that [element] was just created, so it can't be a
+  /// child yet: the duplicate check, a scan of all children, is skipped. The
+  /// parser uses it, since the check made loading a scrap with thousands of
+  /// children quadratic.
   void addElementToParent(
     THElement element, {
     int elementPositionInParent = mpAddChildAtEndMinusOneOfParentChildrenList,
+    bool isNewChild = false,
   }) {
     final int elementMPID = element.mpID;
 
-    if (childrenMPIDs.contains(elementMPID)) {
+    if (!isNewChild && childrenMPIDs.contains(elementMPID)) {
       return;
     }
 

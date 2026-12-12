@@ -295,10 +295,12 @@ class THScrap extends THElement
   void addElementToParent(
     THElement element, {
     int elementPositionInParent = mpAddChildAtEndMinusOneOfParentChildrenList,
+    bool isNewChild = false,
   }) {
     super.addElementToParent(
       element,
       elementPositionInParent: elementPositionInParent,
+      isNewChild: isNewChild,
     );
 
     switch (element) {

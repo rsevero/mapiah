@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
@@ -112,9 +113,7 @@ class TH2FileParser {
     caseSensitive: false,
   );
   final RegExp fixNumberLengthUnitRegex = RegExp(
-    r'^(?:fix\s*)?([+-]?)(' +
-        GrammarUtils.unsignedNumberRegExpSource +
-        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^(?:fix\s*)?([+-]?)(' + GrammarUtils.unsignedNumberRegExpSource + r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp nanRegex = RegExp(r'^nan$', caseSensitive: false);
@@ -128,21 +127,15 @@ class TH2FileParser {
     caseSensitive: false,
   );
   final RegExp signedNumberPresumedUnitRegex = RegExp(
-    r'^([+-]?)(' +
-        GrammarUtils.unsignedNumberRegExpSource +
-        r')(\?)?(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^([+-]?)(' + GrammarUtils.unsignedNumberRegExpSource + r')(\?)?(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp signedNumberWithOptionalUnitRegex = RegExp(
-    r'^([+-]?)(' +
-        GrammarUtils.unsignedNumberRegExpSource +
-        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^([+-]?)(' + GrammarUtils.unsignedNumberRegExpSource + r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp minusNumberWithOptionalUnitRegex = RegExp(
-    r'^(\-)(' +
-        GrammarUtils.unsignedNumberRegExpSource +
-        r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
+    r'^(\-)(' + GrammarUtils.unsignedNumberRegExpSource + r')(?:\s*(meters?|centimeters?|inch(?:es)?|feets?|yards?|m|cm|in|ft|yd))?$',
     caseSensitive: false,
   );
   final RegExp plusMinusNumbersWithOptionalUnitRegex = RegExp(
@@ -230,10 +223,13 @@ class TH2FileParser {
   }) {
     elementStartLines[newElement.mpID] = _currentLineNumber;
     _recordLineStart(newElement.mpID);
+
+    /// Every element the parser adds was just created.
     _th2FileElementEditController.executeAddElement(
       newElement: newElement,
       parent: parent,
       childPositionInParent: childPositionInParent,
+      isNewChild: true,
     );
   }
 
@@ -439,9 +435,9 @@ class TH2FileParser {
       return null;
     }
 
-    final List<String> tokens = _currentParseableLine
-        .trim()
-        .split(RegExp(r'\s+'));
+    final List<String> tokens = _currentParseableLine.trim().split(
+      RegExp(r'\s+'),
+    );
 
     if (tokens.length < 2) {
       return null;
@@ -2195,14 +2191,14 @@ class TH2FileParser {
     final String filename = _parseTHString(_currentSpec[0]);
 
     final THSketchCommandOption newSketch = THSketchCommandOption.fromString(
-        parentMPID: _currentHasOptions.mpID,
-        filename: filename,
-        pointList: _currentSpec[1],
-        originalLineInTH2File: _currentOriginalLine,
-      );
-    final THSketchCommandOption? existingSketch =
-        _currentHasOptions.getOption(THCommandOptionType.sketch)
-            as THSketchCommandOption?;
+      parentMPID: _currentHasOptions.mpID,
+      filename: filename,
+      pointList: _currentSpec[1],
+      originalLineInTH2File: _currentOriginalLine,
+    );
+    final THSketchCommandOption? existingSketch = _currentHasOptions.getOption(
+      THCommandOptionType.sketch,
+    ) as THSketchCommandOption?;
 
     MPElementEditAux.addOptionToElement(
       option: existingSketch == null
@@ -2836,22 +2832,28 @@ class TH2FileParser {
     }
   }
 
+  /// Built once: building it for every line was a measurable part of the
+  /// load of a big file.
+  static final RegExp _commandNameRegExp = RegExp(
+    '^${GrammarUtils.whitespaceRegExpClass}*'
+    '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
+  );
+
   String _commandName(String line) {
-    final RegExpMatch? match = RegExp(
-      '^${GrammarUtils.whitespaceRegExpClass}*'
-      '(${GrammarUtils.nonWhitespaceRegExpClass}+)',
-    ).firstMatch(line);
+    final RegExpMatch? match = _commandNameRegExp.firstMatch(line);
     return match?.group(1)?.toLowerCase() ?? '';
   }
 
   void _addProblem({required TH2FileProblemKind kind, required String detail}) {
     if (_problemLines.add(_currentLineNumber)) {
-      problems.add(TH2FileProblem(
-        kind: kind,
-        lineNumber: _currentLineNumber,
-        sourceLine: _currentOriginalLine,
-        detail: detail,
-      ));
+      problems.add(
+        TH2FileProblem(
+          kind: kind,
+          lineNumber: _currentLineNumber,
+          sourceLine: _currentOriginalLine,
+          detail: detail,
+        ),
+      );
     }
   }
 
@@ -2874,8 +2876,13 @@ class TH2FileParser {
       final String current = command;
       while (stack.isNotEmpty &&
           ((stack.last.$1 == 'line') || (stack.last.$1 == 'area')) &&
-          <String>{'point', 'line', 'area', 'scrap', 'endscrap'}
-              .contains(current)) {
+          <String>{
+            'point',
+            'line',
+            'area',
+            'scrap',
+            'endscrap',
+          }.contains(current)) {
         final String open = stack.removeLast().$1;
         _addProblem(
           kind: open == 'line'
@@ -2929,14 +2936,16 @@ class TH2FileParser {
         _ => TH2FileProblemKind.missingEndscrap,
       };
       if (_problemLines.add(line)) {
-        problems.add(TH2FileProblem(
-          kind: problemKind,
-          lineNumber: line,
-          sourceLine: _splittedContents
-              .firstWhere((item) => item.lineNumber == line)
-              .originalContent,
-          detail: 'Missing end$kind',
-        ));
+        problems.add(
+          TH2FileProblem(
+            kind: problemKind,
+            lineNumber: line,
+            sourceLine: _splittedContents
+                .firstWhere((item) => item.lineNumber == line)
+                .originalContent,
+            detail: 'Missing end$kind',
+          ),
+        );
       }
     }
   }
@@ -3119,7 +3128,10 @@ class TH2FileParser {
       priorChar = char;
     }
 
-    return (encoding: _encodingFromLine(line.toString()), lineEnding: lineEnding);
+    return (
+      encoding: _encodingFromLine(line.toString()),
+      lineEnding: lineEnding,
+    );
   }
 
   /// [detectEncodingFromBytes] on characters: the window is counted in
@@ -3154,7 +3166,10 @@ class TH2FileParser {
       priorChar = char;
     }
 
-    return (encoding: _encodingFromLine(line.toString()), lineEnding: lineEnding);
+    return (
+      encoding: _encodingFromLine(line.toString()),
+      lineEnding: lineEnding,
+    );
   }
 
   @useResult
@@ -3279,9 +3294,8 @@ class TH2FileParser {
         fileBytes = null;
       }
 
-      _parsedLineCount = TH2TextLineEndingsAux.lineStartOffsets(
-        contents,
-      ).length;
+      _parsedLineCount = TH2TextLineEndingsAux.lineStartOffsets(contents)
+          .length;
 
       _splitContents(contents);
     } catch (e) {
@@ -3476,7 +3490,10 @@ class TH2FileParser {
 
   /// Reports a border reference that names no line of the file. A rewritten
   /// multi-word text is an unknown area option line rather than a reference.
-  void _reportUnresolvedBorder(THAreaBorderTHID border, {required bool isMissing}) {
+  void _reportUnresolvedBorder(
+    THAreaBorderTHID border, {
+    required bool isMissing,
+  }) {
     final (int, String, bool)? origin = _borderSourceLines[border.mpID];
 
     if (origin == null) {
