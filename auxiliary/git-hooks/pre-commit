@@ -99,7 +99,17 @@ fi
 
 # Step 3: Sort ARB localization files and regenerate l10n if any ARB file is staged
 if [[ -n "$ARB_FILES" ]]; then
-  dart run scripts/sort_arb_files.dart
+  # Run the script with an empty package config instead of "dart run": the
+  # script only uses dart: libraries, and "dart run" inside the project runs
+  # the build hooks of its dependencies, which compile native code (cnativeapi)
+  # and took about a minute on the first commit of a new worktree.
+  EMPTY_PACKAGE_CONFIG=$(mktemp)
+  echo '{"configVersion":2,"packages":[]}' > "$EMPTY_PACKAGE_CONFIG"
+  dart --packages="$EMPTY_PACKAGE_CONFIG" scripts/sort_arb_files.dart || {
+    rm -f "$EMPTY_PACKAGE_CONFIG"
+    exit 1
+  }
+  rm -f "$EMPTY_PACKAGE_CONFIG"
   git add lib/l10n/intl_en.arb lib/l10n/intl_pt.arb lib/src/generated/i18n/
 fi
 

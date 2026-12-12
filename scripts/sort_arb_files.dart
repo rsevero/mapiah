@@ -1,4 +1,5 @@
 #!/usr/bin/env dart
+
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
@@ -6,7 +7,12 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Script: sort_arb_files.dart
-/// Usage: dart run scripts/sort_arb_files.dart
+/// Usage: `dart --packages=<empty package config> scripts/sort_arb_files.dart`
+///
+/// The pre-commit hook runs it this way, with a package config file holding
+/// {"configVersion":2,"packages":[]}, so Dart doesn't run the build hooks of
+/// the project's dependencies, as "dart run" does: these compile native code
+/// and can take about a minute. Keep the script using only dart: libraries.
 ///
 /// Sorts the entries of lib/l10n/intl_en.arb and lib/l10n/intl_pt.arb
 /// alphabetically by key. The @@locale entry is always kept first.

@@ -66,7 +66,7 @@ The pre-commit hook automatically performs the following steps **in order**:
 
 ### 3. Sort ARB Localization Files
 
-**What**: Runs `dart run scripts/sort_arb_files.dart` when any `.arb` file is staged
+**What**: Runs `scripts/sort_arb_files.dart` when any `.arb` file is staged, with `dart --packages=<empty package config>` instead of `dart run`. The script only uses `dart:` libraries; `dart run` inside the project would run the build hooks of its dependencies, which compile native code and took about a minute on the first commit of a new worktree.
 
 **Effect**:
 - Sorts all entries in `lib/l10n/intl_en.arb` and `lib/l10n/intl_pt.arb` alphabetically by key
