@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/constants/tk_color_map.dart';
 import 'package:mapiah/src/elements/parts/th_length_unit_part.dart';
@@ -42,8 +45,7 @@ void main() {
       'red': 0xFFFF0000,
     };
 
-    for (final MapEntry<String, int> expectedColor
-        in expectedColors.entries) {
+    for (final MapEntry<String, int> expectedColor in expectedColors.entries) {
       test('renders ${expectedColor.key} with its named color', () {
         expect(
           TKColorMap.getColor(expectedColor.key).toARGB32(),
@@ -511,8 +513,7 @@ void main() {
     final List<Map<String, dynamic>> testFiles = [
       {
         'file': '2025-10-07-001-color_as_rgb_hex',
-        'asJSON':
-            '{"filename":"test/auxiliary/xvi/2025-10-07-001-color_as_rgb_hex.xvi","gridSizeLength":1.0,"gridSizeUnit":{"partType":"lengthUnit","unit":"m"},"stations":[{"position":{"partType":"position","coordinates":{"dx":196.85,"dy":-236.22},"decimalPositions":2},"name":"1"},{"position":{"partType":"position","coordinates":{"dx":195.48,"dy":-275.47},"decimalPositions":2},"name":"0"}],"shots":[{"start":{"partType":"position","coordinates":{"dx":195.48,"dy":-275.47},"decimalPositions":2},"end":{"partType":"position","coordinates":{"dx":196.85,"dy":-236.22},"decimalPositions":2}}],"sketchLines":[{"color":"#FF0000","start":{"partType":"position","coordinates":{"dx":173.9,"dy":-231.72},"decimalPositions":2},"points":[{"partType":"position","coordinates":{"dx":172.36,"dy":-232.71},"decimalPositions":2},{"partType":"position","coordinates":{"dx":170.69,"dy":-233.93},"decimalPositions":2},{"partType":"position","coordinates":{"dx":169.36,"dy":-235.55},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.59,"dy":-238.93},"decimalPositions":2},{"partType":"position","coordinates":{"dx":164.73,"dy":-243.82},"decimalPositions":2},{"partType":"position","coordinates":{"dx":165.21,"dy":-248.22},"decimalPositions":2},{"partType":"position","coordinates":{"dx":165.64,"dy":-252.13},"decimalPositions":2},{"partType":"position","coordinates":{"dx":167.16,"dy":-256.64},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.75,"dy":-261.55},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.59,"dy":-263.5},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.39,"dy":-265.45},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.36,"dy":-267.4},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.28,"dy":-271.72},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.54,"dy":-276.84},"decimalPositions":2},{"partType":"position","coordinates":{"dx":169.2,"dy":-280.5},"decimalPositions":2},{"partType":"position","coordinates":{"dx":177.45,"dy":-291.88},"decimalPositions":2},{"partType":"position","coordinates":{"dx":198.79,"dy":-302.66},"decimalPositions":2},{"partType":"position","coordinates":{"dx":211.77,"dy":-294.24},"decimalPositions":2},{"partType":"position","coordinates":{"dx":212.85,"dy":-293.21},"decimalPositions":2},{"partType":"position","coordinates":{"dx":213.94,"dy":-292.19},"decimalPositions":2},{"partType":"position","coordinates":{"dx":215.02,"dy":-291.16},"decimalPositions":2},{"partType":"position","coordinates":{"dx":215.86,"dy":-290.34},"decimalPositions":2},{"partType":"position","coordinates":{"dx":216.69,"dy":-289.51},"decimalPositions":2},{"partType":"position","coordinates":{"dx":217.53,"dy":-288.69},"decimalPositions":2},{"partType":"position","coordinates":{"dx":218.17,"dy":-288.06},"decimalPositions":2},{"partType":"position","coordinates":{"dx":218.82,"dy":-287.43},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.46,"dy":-286.8},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.91,"dy":-286.36},"decimalPositions":2},{"partType":"position","coordinates":{"dx":220.29,"dy":-285.83},"decimalPositions":2},{"partType":"position","coordinates":{"dx":220.8,"dy":-285.46},"decimalPositions":2},{"partType":"position","coordinates":{"dx":221.18,"dy":-285.19},"decimalPositions":2},{"partType":"position","coordinates":{"dx":221.75,"dy":-285.21},"decimalPositions":2},{"partType":"position","coordinates":{"dx":222.11,"dy":-284.89},"decimalPositions":2},{"partType":"position","coordinates":{"dx":225.96,"dy":-281.43},"decimalPositions":2},{"partType":"position","coordinates":{"dx":224.43,"dy":-271.9},"decimalPositions":2},{"partType":"position","coordinates":{"dx":224.51,"dy":-267.77},"decimalPositions":2},{"partType":"position","coordinates":{"dx":224.75,"dy":-255.58},"decimalPositions":2},{"partType":"position","coordinates":{"dx":229.82,"dy":-240.33},"decimalPositions":2},{"partType":"position","coordinates":{"dx":223.17,"dy":-228.97},"decimalPositions":2}]},{"color":"#FF0000","start":{"partType":"position","coordinates":{"dx":173.9,"dy":-231.72},"decimalPositions":2},"points":[{"partType":"position","coordinates":{"dx":183.98,"dy":-225.86},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.08,"dy":-210.24},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.1,"dy":-202.69},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.1,"dy":-202.05},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.41,"dy":-201.42},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.8,"dy":-200.92},"decimalPositions":2},{"partType":"position","coordinates":{"dx":184.51,"dy":-191.12},"decimalPositions":2},{"partType":"position","coordinates":{"dx":207.16,"dy":-180.77},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.57,"dy":-180.4},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.87,"dy":-178.02},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.17,"dy":-166.62},"decimalPositions":2},{"partType":"position","coordinates":{"dx":216.61,"dy":-158.12},"decimalPositions":2},{"partType":"position","coordinates":{"dx":210.45,"dy":-154.13},"decimalPositions":2},{"partType":"position","coordinates":{"dx":199.37,"dy":-153.13},"decimalPositions":2},{"partType":"position","coordinates":{"dx":185.55,"dy":-153.91},"decimalPositions":2},{"partType":"position","coordinates":{"dx":175.4,"dy":-152.5},"decimalPositions":2},{"partType":"position","coordinates":{"dx":168.72,"dy":-148.83},"decimalPositions":2},{"partType":"position","coordinates":{"dx":164.42,"dy":-145.53},"decimalPositions":2},{"partType":"position","coordinates":{"dx":162.61,"dy":-145.15},"decimalPositions":2}]},{"color":"#FF0000","start":{"partType":"position","coordinates":{"dx":223.17,"dy":-228.97},"decimalPositions":2},"points":[{"partType":"position","coordinates":{"dx":223.09,"dy":-228.4},"decimalPositions":2},{"partType":"position","coordinates":{"dx":223.46,"dy":-227.46},"decimalPositions":2},{"partType":"position","coordinates":{"dx":222.92,"dy":-227.26},"decimalPositions":2},{"partType":"position","coordinates":{"dx":215.83,"dy":-224.67},"decimalPositions":2},{"partType":"position","coordinates":{"dx":203.16,"dy":-220.81},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.15,"dy":-211.0},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.07,"dy":-210.23},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.03,"dy":-209.45},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.09,"dy":-208.68},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.2,"dy":-207.32},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.8,"dy":-205.8},"decimalPositions":2},{"partType":"position","coordinates":{"dx":203.85,"dy":-204.81},"decimalPositions":2},{"partType":"position","coordinates":{"dx":210.08,"dy":-198.95},"decimalPositions":2},{"partType":"position","coordinates":{"dx":217.53,"dy":-193.42},"decimalPositions":2},{"partType":"position","coordinates":{"dx":222.57,"dy":-186.02},"decimalPositions":2}]}],"grid":{"gx":{"partType":"double","value":101.59,"decimalPositions":2},"gy":{"partType":"double","value":-441.88,"decimalPositions":2},"gxx":{"partType":"double","value":39.37,"decimalPositions":2},"gxy":{"partType":"double","value":0.0,"decimalPositions":1},"gyx":{"partType":"double","value":0.0,"decimalPositions":1},"gyy":{"partType":"double","value":39.37,"decimalPositions":2},"ngx":{"partType":"double","value":4.0,"decimalPositions":0},"ngy":{"partType":"double","value":11.0,"decimalPositions":0}}}',
+        'asJSON': '{"filename":"test/auxiliary/xvi/2025-10-07-001-color_as_rgb_hex.xvi","gridSizeLength":1.0,"gridSizeUnit":{"partType":"lengthUnit","unit":"m"},"stations":[{"position":{"partType":"position","coordinates":{"dx":196.85,"dy":-236.22},"decimalPositions":2},"name":"1"},{"position":{"partType":"position","coordinates":{"dx":195.48,"dy":-275.47},"decimalPositions":2},"name":"0"}],"shots":[{"start":{"partType":"position","coordinates":{"dx":195.48,"dy":-275.47},"decimalPositions":2},"end":{"partType":"position","coordinates":{"dx":196.85,"dy":-236.22},"decimalPositions":2}}],"sketchLines":[{"color":"#FF0000","start":{"partType":"position","coordinates":{"dx":173.9,"dy":-231.72},"decimalPositions":2},"points":[{"partType":"position","coordinates":{"dx":172.36,"dy":-232.71},"decimalPositions":2},{"partType":"position","coordinates":{"dx":170.69,"dy":-233.93},"decimalPositions":2},{"partType":"position","coordinates":{"dx":169.36,"dy":-235.55},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.59,"dy":-238.93},"decimalPositions":2},{"partType":"position","coordinates":{"dx":164.73,"dy":-243.82},"decimalPositions":2},{"partType":"position","coordinates":{"dx":165.21,"dy":-248.22},"decimalPositions":2},{"partType":"position","coordinates":{"dx":165.64,"dy":-252.13},"decimalPositions":2},{"partType":"position","coordinates":{"dx":167.16,"dy":-256.64},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.75,"dy":-261.55},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.59,"dy":-263.5},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.39,"dy":-265.45},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.36,"dy":-267.4},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.28,"dy":-271.72},"decimalPositions":2},{"partType":"position","coordinates":{"dx":166.54,"dy":-276.84},"decimalPositions":2},{"partType":"position","coordinates":{"dx":169.2,"dy":-280.5},"decimalPositions":2},{"partType":"position","coordinates":{"dx":177.45,"dy":-291.88},"decimalPositions":2},{"partType":"position","coordinates":{"dx":198.79,"dy":-302.66},"decimalPositions":2},{"partType":"position","coordinates":{"dx":211.77,"dy":-294.24},"decimalPositions":2},{"partType":"position","coordinates":{"dx":212.85,"dy":-293.21},"decimalPositions":2},{"partType":"position","coordinates":{"dx":213.94,"dy":-292.19},"decimalPositions":2},{"partType":"position","coordinates":{"dx":215.02,"dy":-291.16},"decimalPositions":2},{"partType":"position","coordinates":{"dx":215.86,"dy":-290.34},"decimalPositions":2},{"partType":"position","coordinates":{"dx":216.69,"dy":-289.51},"decimalPositions":2},{"partType":"position","coordinates":{"dx":217.53,"dy":-288.69},"decimalPositions":2},{"partType":"position","coordinates":{"dx":218.17,"dy":-288.06},"decimalPositions":2},{"partType":"position","coordinates":{"dx":218.82,"dy":-287.43},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.46,"dy":-286.8},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.91,"dy":-286.36},"decimalPositions":2},{"partType":"position","coordinates":{"dx":220.29,"dy":-285.83},"decimalPositions":2},{"partType":"position","coordinates":{"dx":220.8,"dy":-285.46},"decimalPositions":2},{"partType":"position","coordinates":{"dx":221.18,"dy":-285.19},"decimalPositions":2},{"partType":"position","coordinates":{"dx":221.75,"dy":-285.21},"decimalPositions":2},{"partType":"position","coordinates":{"dx":222.11,"dy":-284.89},"decimalPositions":2},{"partType":"position","coordinates":{"dx":225.96,"dy":-281.43},"decimalPositions":2},{"partType":"position","coordinates":{"dx":224.43,"dy":-271.9},"decimalPositions":2},{"partType":"position","coordinates":{"dx":224.51,"dy":-267.77},"decimalPositions":2},{"partType":"position","coordinates":{"dx":224.75,"dy":-255.58},"decimalPositions":2},{"partType":"position","coordinates":{"dx":229.82,"dy":-240.33},"decimalPositions":2},{"partType":"position","coordinates":{"dx":223.17,"dy":-228.97},"decimalPositions":2}]},{"color":"#FF0000","start":{"partType":"position","coordinates":{"dx":173.9,"dy":-231.72},"decimalPositions":2},"points":[{"partType":"position","coordinates":{"dx":183.98,"dy":-225.86},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.08,"dy":-210.24},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.1,"dy":-202.69},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.1,"dy":-202.05},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.41,"dy":-201.42},"decimalPositions":2},{"partType":"position","coordinates":{"dx":176.8,"dy":-200.92},"decimalPositions":2},{"partType":"position","coordinates":{"dx":184.51,"dy":-191.12},"decimalPositions":2},{"partType":"position","coordinates":{"dx":207.16,"dy":-180.77},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.57,"dy":-180.4},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.87,"dy":-178.02},"decimalPositions":2},{"partType":"position","coordinates":{"dx":219.17,"dy":-166.62},"decimalPositions":2},{"partType":"position","coordinates":{"dx":216.61,"dy":-158.12},"decimalPositions":2},{"partType":"position","coordinates":{"dx":210.45,"dy":-154.13},"decimalPositions":2},{"partType":"position","coordinates":{"dx":199.37,"dy":-153.13},"decimalPositions":2},{"partType":"position","coordinates":{"dx":185.55,"dy":-153.91},"decimalPositions":2},{"partType":"position","coordinates":{"dx":175.4,"dy":-152.5},"decimalPositions":2},{"partType":"position","coordinates":{"dx":168.72,"dy":-148.83},"decimalPositions":2},{"partType":"position","coordinates":{"dx":164.42,"dy":-145.53},"decimalPositions":2},{"partType":"position","coordinates":{"dx":162.61,"dy":-145.15},"decimalPositions":2}]},{"color":"#FF0000","start":{"partType":"position","coordinates":{"dx":223.17,"dy":-228.97},"decimalPositions":2},"points":[{"partType":"position","coordinates":{"dx":223.09,"dy":-228.4},"decimalPositions":2},{"partType":"position","coordinates":{"dx":223.46,"dy":-227.46},"decimalPositions":2},{"partType":"position","coordinates":{"dx":222.92,"dy":-227.26},"decimalPositions":2},{"partType":"position","coordinates":{"dx":215.83,"dy":-224.67},"decimalPositions":2},{"partType":"position","coordinates":{"dx":203.16,"dy":-220.81},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.15,"dy":-211.0},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.07,"dy":-210.23},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.03,"dy":-209.45},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.09,"dy":-208.68},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.2,"dy":-207.32},"decimalPositions":2},{"partType":"position","coordinates":{"dx":202.8,"dy":-205.8},"decimalPositions":2},{"partType":"position","coordinates":{"dx":203.85,"dy":-204.81},"decimalPositions":2},{"partType":"position","coordinates":{"dx":210.08,"dy":-198.95},"decimalPositions":2},{"partType":"position","coordinates":{"dx":217.53,"dy":-193.42},"decimalPositions":2},{"partType":"position","coordinates":{"dx":222.57,"dy":-186.02},"decimalPositions":2}]}],"grid":{"gx":{"partType":"double","value":101.59,"decimalPositions":2},"gy":{"partType":"double","value":-441.88,"decimalPositions":2},"gxx":{"partType":"double","value":39.37,"decimalPositions":2},"gxy":{"partType":"double","value":0.0,"decimalPositions":1},"gyx":{"partType":"double","value":0.0,"decimalPositions":1},"gyy":{"partType":"double","value":39.37,"decimalPositions":2},"ngx":{"partType":"double","value":4.0,"decimalPositions":0},"ngy":{"partType":"double","value":11.0,"decimalPositions":0}}}',
       },
     ];
     for (final testFile in testFiles) {
@@ -531,5 +532,96 @@ void main() {
         }
       });
     }
+  });
+  group('XVI parser robustness', () {
+    (XVIFile?, bool, List<String>) parseText(String text) {
+      return XVIFileParser().parse(
+        'inline.xvi',
+        fileBytes: Uint8List.fromList(utf8.encode(text)),
+      );
+    }
+
+    test('skips an unknown set block and reads the blocks after it', () {
+      final (file, isSuccessful, errors) = parseText(
+        'SET xvigrids {1.0 m}\n'
+        'set XVIunknown { {a b} {c {d e}} }\n'
+        'set XVIstations {\n  { 1.5 -2.25 A1 }\n}\n',
+      );
+
+      expect(isSuccessful, isTrue, reason: 'Errors: $errors');
+      expect(file!.gridSizeLength, 1.0);
+      expect(file.stations, [
+        XVIStation(
+          position: THPositionPart.fromStrings(
+            xAsString: '1.5',
+            yAsString: '-2.25',
+          ),
+          name: 'A1',
+        ),
+      ]);
+    });
+
+    test('accepts empty blocks and reads the blocks after them', () {
+      final (file, isSuccessful, errors) = parseText(
+        'set XVIstations {}\n'
+        'set XVIshots {\n}\n'
+        'set XVIsketchlines { }\n'
+        'set XVIgrid {0 0 1 0 0 1 2 3}\n',
+      );
+
+      expect(isSuccessful, isTrue, reason: 'Errors: $errors');
+      expect(file!.stations, isEmpty);
+      expect(file.shots, isEmpty);
+      expect(file.sketchLines, isEmpty);
+      expect(
+        file.grid,
+        XVIGrid.fromStringList(['0', '0', '1', '0', '0', '1', '2', '3']),
+      );
+    });
+
+    test('reports a sketch line with an odd number of coordinates', () {
+      final (_, isSuccessful, errors) = parseText(
+        'set XVIsketchlines {\n  {red 1.0 2.0 3.0}\n}\n',
+      );
+
+      expect(isSuccessful, isFalse);
+      expect(errors, isNotEmpty);
+    });
+
+    test('reports a shot without 4 coordinates', () {
+      final (_, isSuccessful, errors) = parseText(
+        'set XVIshots {\n  {1.0 2.0 3.0}\n}\n',
+      );
+
+      expect(isSuccessful, isFalse);
+      expect(errors, isNotEmpty);
+    });
+
+    test('reports an invalid number', () {
+      final (_, isSuccessful, errors) = parseText(
+        'set XVIstations {\n  {1.0 abc A1}\n}\n',
+      );
+
+      expect(isSuccessful, isFalse);
+      expect(errors, isNotEmpty);
+    });
+
+    test('reports content that is not a set block', () {
+      final (_, isSuccessful, errors) = parseText(
+        'set XVIgrids {1.0 m}\nnot an xvi file\n',
+      );
+
+      expect(isSuccessful, isFalse);
+      expect(errors, isNotEmpty);
+    });
+
+    test('reports an unclosed block', () {
+      final (_, isSuccessful, errors) = parseText(
+        'set XVIstations {\n  {1.0 2.0 A1}\n',
+      );
+
+      expect(isSuccessful, isFalse);
+      expect(errors, isNotEmpty);
+    });
   });
 }
