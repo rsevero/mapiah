@@ -26,6 +26,7 @@
 [ ] - Check if th2 files can load faster.
 [X] - Check why the pre-commit hook is taking so long to run.
 [ ] - Check if settings page can appear faster.
+[ ] - Check if XVI image loading can be faster.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
