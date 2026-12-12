@@ -315,6 +315,8 @@ Para os pontos do tipo Corte selectionados, ao pressionar Ctrl+X, o Mapiah procu
 ### Canto superior direito
 * _Texto_: mostra o arquivo como texto (veja [Modo texto](#modo-texto)). (F2)
 * _Pesquisar_: abre a caixa de diálogo de pesquisa e seleção. (Ver [Pesquisar e selecionar](#pesquisar-e-selecionar))
+* _Lupa_: liga e desliga a lupa. Aparece pressionado enquanto a lupa está ligada. (Ver [Lupa](#lupa)) (Ctrl+Alt+Z)
+* _Marcas de direção_: liga e desliga as marcas de direção nas linhas não selecionadas, como a configuração _Mostrar marcas de direção em linhas não selecionadas_. Aparece pressionado enquanto elas estão ligadas. (Ctrl+Alt+R)
 * ![Botão Snap](assets/help/images/buttonSnap.png "Snap")  _Snap_: alterna a janela de snap, onde são apresentadas as opções de snap. (Ctrl+L)
 * _Opções padrão_: abre a janela de opções padrão, onde é possível configurar valores padrão de opções para novos pontos, linhas e áreas. (O sem elementos selecionados)
 * ![Botão deletar](assets/help/images/buttonDelete.png "Deletar")  _Deletar_: apaga os elementos atualmente selecionados. Só fica habilitado se houver pelo menos um elemento selecionado. (Delete/Backspace)
@@ -343,11 +345,15 @@ Caso existam operações no stack de refazer e uma nova operação de edição s
   * ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar")  _Afastar_: dá zoom out na visualização do arquivo TH2. (- ou _)
 
 ### Lupa
-Enquanto o mouse está sobre a área de desenho, uma lupa no seu canto inferior esquerdo, acima da barra de escala, mostra o desenho ampliado em torno do cursor do mouse, que fica sempre no seu centro. Ela acompanha o cursor, também durante um arrasto, e fica no mesmo lugar enquanto o cursor se move. Arraste a aba na sua borda superior para movê-la para qualquer lugar sobre a área de desenho; ela mantém esse lugar em todos os arquivos e depois de reiniciar o Mapiah, e um clique duplo na aba a devolve ao canto. Cliques e arrastos sobre ela agem no desenho embaixo dela. **Ctrl+Alt+Z** a liga e desliga. As configurações _Mostrar lupa_ e _Ampliação da lupa_, na seção Edição TH2 das configurações, a controlam.
+Enquanto o mouse está sobre a área de desenho, uma lupa no seu canto inferior esquerdo, acima da barra de escala, mostra o desenho ampliado em torno do cursor do mouse, que fica sempre no seu centro. Ela acompanha o cursor, também durante um arrasto, e fica no mesmo lugar enquanto o cursor se move. Arraste a aba na sua borda superior para movê-la para qualquer lugar sobre a área de desenho; ela mantém esse lugar em todos os arquivos e depois de reiniciar o Mapiah, e um clique duplo na aba a devolve ao canto. Cliques e arrastos sobre ela agem no desenho embaixo dela. **Ctrl+Alt+Z**, ou o botão _Lupa_ no canto superior direito, a liga e desliga. As configurações _Mostrar lupa_ e _Ampliação da lupa_, na seção Edição TH2 das configurações, a controlam.
 
 ## Opções do elemento
 Clicar com o botão direito em um elemento selecionado apresenta uma janela (overlay) com as opções disponíveis para os elementos selecionados. A janela de opções do elemento também pode ser aberta usando o atalho de teclado 'O' quando houver pelo menos um elemento selecionado.
 As opções disponíveis dependem do tipo de elemento selecionado.
+
+Duas opções também têm seus próprios botões, mostrados com os outros botões dos elementos selecionados e na edição de linha:
+* _Alternar opção de borda_: liga e desliga a opção `border` nas linhas de declive selecionadas. Linhas selecionadas de outros tipos ficam como estão. (B)
+* _Alternar opção de visibilidade_: desliga e liga a opção `visibility` nos elementos selecionados. (V)
 
 Para editar as opções de um croqui, clique com o botão direito na sua linha na barra lateral do projeto e escolha **Opções…**.
 
@@ -559,7 +565,7 @@ A ação é habilitada quando o número total de linhas de borda distintas entre
 Se forem detectados segmentos fora do contorno externo durante a mesclagem, o Mapiah exibe uma mensagem de erro e não realiza alterações.
 
 ## Esconder elementos
-Pressione _Ctrl+H_ para ocultar temporariamente elementos no canvas sem removê-los do arquivo.
+Pressione _Ctrl+H_ para ocultar temporariamente elementos no canvas sem removê-los do arquivo. O botão _Ocultar elementos selecionados_, mostrado enquanto há elementos selecionados, e o botão _Mostrar todos os elementos ocultos_, mostrado enquanto não há, fazem o mesmo.
 
 **Quando há elementos selecionados:**
 * Os elementos selecionados são adicionados à lista de ocultos e deselecionados.

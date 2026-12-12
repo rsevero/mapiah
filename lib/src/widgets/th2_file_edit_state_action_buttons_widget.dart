@@ -3,7 +3,9 @@
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_global_key_widget_type.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -42,6 +44,19 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
         final bool hasAnyDefaultOptions =
             th2FileEditController.defaultOptionsController.hasAnyDefaults;
 
+        final MPSettingsController settingsController =
+            mpLocator.mpSettingsController;
+
+        settingsController.getTrigger(MPSettingID.TH2Edit_ShowLoupe);
+        settingsController.getTrigger(
+          MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
+        );
+
+        final bool isLoupeOn = settingsController.showLoupe;
+        final bool isDirectionTicksOn = settingsController.getBoolWithDefault(
+          MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
+        );
+
         th2FileEditController.redrawSnapTargetsWindow;
 
         return Positioned(
@@ -55,6 +70,25 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
                 tooltip: appLocalizations.th2FileEditPageSearchSelectButton,
                 onPressed: () => _onSearchSelectPressed(context),
                 child: const Icon(Icons.search),
+              ),
+              const SizedBox(width: mpButtonSpace),
+              _viewToggleButton(
+                colorScheme: colorScheme,
+                heroTag: '${heroPrefix}_toggle_loupe',
+                icon: Icons.zoom_in,
+                isOn: isLoupeOn,
+                onPressed: th2FileEditController.toggleShowLoupeSetting,
+                tooltip: appLocalizations.th2FileEditPageToggleLoupe,
+              ),
+              const SizedBox(width: mpButtonSpace),
+              _viewToggleButton(
+                colorScheme: colorScheme,
+                heroTag: '${heroPrefix}_toggle_direction_ticks',
+                icon: Icons.arrow_right_alt,
+                isOn: isDirectionTicksOn,
+                onPressed: th2FileEditController
+                    .toggleShowDirectionTicksOnNonSelectedLinesSetting,
+                tooltip: appLocalizations.th2FileEditPageToggleDirectionTicks,
               ),
               if (showSnapButton) ...<Widget>[
                 const SizedBox(width: mpButtonSpace),
@@ -167,6 +201,28 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// A toolbar button for an on/off view setting: drawn pressed while the
+  /// setting is on.
+  Widget _viewToggleButton({
+    required ColorScheme colorScheme,
+    required String heroTag,
+    required IconData icon,
+    required bool isOn,
+    required VoidCallback onPressed,
+    required String tooltip,
+  }) {
+    return FloatingActionButton(
+      heroTag: heroTag,
+      mini: true,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      backgroundColor: isOn ? colorScheme.primary : null,
+      foregroundColor: isOn ? colorScheme.onPrimary : null,
+      elevation: isOn ? 0 : 6.0,
+      child: Icon(icon),
     );
   }
 

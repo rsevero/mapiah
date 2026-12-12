@@ -3870,6 +3870,12 @@ abstract class AppLocalizations {
   /// **'TH2 File Edit Help'**
   String get th2FileEditPageHelpDialogTitle;
 
+  /// Tooltip for the context FAB that hides the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Hide selected elements (Ctrl+H)'**
+  String get th2FileEditPageHideSelectedElements;
+
   /// Tooltip for the grid visibility checkbox on each XVI image row. Used on: _MPAvailableImagesWidgetState.build
   ///
   /// In en, this message translates to:
@@ -4035,7 +4041,7 @@ abstract class AppLocalizations {
   /// Tooltip for the merge areas FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Merge areas (Ctrl+M)'**
+  /// **'Merge areas (Ctrl+Alt+M)'**
   String get th2FileEditPageMergeAreas;
 
   /// Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
@@ -4137,7 +4143,7 @@ abstract class AppLocalizations {
   /// Tooltip for the reverse line FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Reverse line (Ctrl+Shift+R)'**
+  /// **'Reverse line (R)'**
   String get th2FileEditPageReverseLine;
 
   /// The label for the save button. Used on: _TH2FileEditPageState.build
@@ -4302,6 +4308,12 @@ abstract class AppLocalizations {
   /// **'Select a zoom area'**
   String get th2FileEditPageSelectionWindowZoomStatusBarMessage;
 
+  /// Tooltip for the context FAB that shows again every hidden element. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/empty_selection_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Show all hidden elements (Ctrl+H)'**
+  String get th2FileEditPageShowAllHiddenElements;
+
   /// Tooltip for the simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
@@ -4380,11 +4392,35 @@ abstract class AppLocalizations {
   /// **'Show all scraps'**
   String get th2FileEditPageToggleAllScrapsVisibilityShowAllTooltip;
 
+  /// Tooltip for the toolbar FAB that toggles direction ticks on non-selected lines. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle direction ticks on non-selected lines (Ctrl+Alt+R)'**
+  String get th2FileEditPageToggleDirectionTicks;
+
+  /// Tooltip for the toolbar FAB that shows or hides the zoom loupe. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle loupe (Ctrl+Alt+Z)'**
+  String get th2FileEditPageToggleLoupe;
+
   /// Tooltip for the scrap-row eye button. Used on: TH2ElementTreeRowWidget._buildScrapVisibilityButton
   ///
   /// In en, this message translates to:
   /// **'Toggle scrap visibility'**
   String get th2FileEditPageToggleScrapVisibilityTooltip;
+
+  /// Tooltip for the context FAB that toggles the border option on the selected slope lines. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle border option on selected slope lines (B)'**
+  String get th2FileEditPageToggleSlopeBorderOption;
+
+  /// Tooltip for the context FAB that toggles the visibility option on the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle visibility option on selected elements (V)'**
+  String get th2FileEditPageToggleVisibilityOption;
 
   /// The label for the undo shortcut. Used on: TH2FileEditControllerBase.updateUndoRedoStatus
   ///

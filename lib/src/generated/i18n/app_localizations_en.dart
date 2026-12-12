@@ -2288,6 +2288,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageHelpDialogTitle => 'TH2 File Edit Help';
 
   @override
+  String get th2FileEditPageHideSelectedElements =>
+      'Hide selected elements (Ctrl+H)';
+
+  @override
   String get th2FileEditPageImageGridVisibilityTooltip =>
       'Toggle grid visibility';
 
@@ -2386,7 +2390,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageMergeAreas => 'Merge areas (Ctrl+M)';
+  String get th2FileEditPageMergeAreas => 'Merge areas (Ctrl+Alt+M)';
 
   @override
   String get th2FileEditPageMirrorElementsHorizontally =>
@@ -2443,7 +2447,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageResetImageButton => 'Reset image transform';
 
   @override
-  String get th2FileEditPageReverseLine => 'Reverse line (Ctrl+Shift+R)';
+  String get th2FileEditPageReverseLine => 'Reverse line (R)';
 
   @override
   String get th2FileEditPageSave => 'Save (Ctrl+S)';
@@ -2533,6 +2537,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select a zoom area';
 
   @override
+  String get th2FileEditPageShowAllHiddenElements =>
+      'Show all hidden elements (Ctrl+H)';
+
+  @override
   String get th2FileEditPageSimplifyLines => 'Simplify lines (Ctrl+L)';
 
   @override
@@ -2583,8 +2591,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show all scraps';
 
   @override
+  String get th2FileEditPageToggleDirectionTicks =>
+      'Toggle direction ticks on non-selected lines (Ctrl+Alt+R)';
+
+  @override
+  String get th2FileEditPageToggleLoupe => 'Toggle loupe (Ctrl+Alt+Z)';
+
+  @override
   String get th2FileEditPageToggleScrapVisibilityTooltip =>
       'Toggle scrap visibility';
+
+  @override
+  String get th2FileEditPageToggleSlopeBorderOption =>
+      'Toggle border option on selected slope lines (B)';
+
+  @override
+  String get th2FileEditPageToggleVisibilityOption =>
+      'Toggle visibility option on selected elements (V)';
 
   @override
   String th2FileEditPageUndo(Object undoDescription) {

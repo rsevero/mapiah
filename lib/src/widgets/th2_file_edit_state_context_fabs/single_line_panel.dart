@@ -112,6 +112,15 @@ class TH2FileEditSingleLineContextFABsPanel extends StatelessWidget {
                   icon: Icons.blur_on,
                   tooltip: appLocalizations.th2FileEditPageSmoothLineSegments,
                 ),
+                TH2FileEditSlopeBorderOptionFABButton(
+                  heroPrefix: heroPrefix,
+                  th2FileEditController: th2FileEditController,
+                  isEnabled: true,
+                ),
+                TH2FileEditVisibilityOptionFABButton(
+                  heroPrefix: heroPrefix,
+                  th2FileEditController: th2FileEditController,
+                ),
               ],
             ),
             TH2FileEditStateContextFABCategoryRow(

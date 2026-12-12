@@ -2320,6 +2320,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ajuda para edição de arquivo TH2';
 
   @override
+  String get th2FileEditPageHideSelectedElements =>
+      'Ocultar elementos selecionados (Ctrl+H)';
+
+  @override
   String get th2FileEditPageImageGridVisibilityTooltip =>
       'Alternar visibilidade da grade';
 
@@ -2423,7 +2427,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageMergeAreas => 'Mesclar áreas (Ctrl+M)';
+  String get th2FileEditPageMergeAreas => 'Mesclar áreas (Ctrl+Alt+M)';
 
   @override
   String get th2FileEditPageMirrorElementsHorizontally =>
@@ -2481,7 +2485,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Redefinir transformação da imagem';
 
   @override
-  String get th2FileEditPageReverseLine => 'Inverter linha (Ctrl+Shift+R)';
+  String get th2FileEditPageReverseLine => 'Inverter linha (R)';
 
   @override
   String get th2FileEditPageSave => 'Salvar (Ctrl+S)';
@@ -2572,6 +2576,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Clique e arraste para definir a área para zoom';
 
   @override
+  String get th2FileEditPageShowAllHiddenElements =>
+      'Mostrar todos os elementos ocultos (Ctrl+H)';
+
+  @override
   String get th2FileEditPageSimplifyLines => 'Simplificar linhas (Ctrl+L)';
 
   @override
@@ -2622,8 +2630,23 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar todos os croquis';
 
   @override
+  String get th2FileEditPageToggleDirectionTicks =>
+      'Alternar marcas de direção em linhas não selecionadas (Ctrl+Alt+R)';
+
+  @override
+  String get th2FileEditPageToggleLoupe => 'Alternar lupa (Ctrl+Alt+Z)';
+
+  @override
   String get th2FileEditPageToggleScrapVisibilityTooltip =>
       'Alternar visibilidade do croqui';
+
+  @override
+  String get th2FileEditPageToggleSlopeBorderOption =>
+      'Alternar opção de borda nas linhas de declive selecionadas (B)';
+
+  @override
+  String get th2FileEditPageToggleVisibilityOption =>
+      'Alternar opção de visibilidade nos elementos selecionados (V)';
 
   @override
   String th2FileEditPageUndo(Object undoDescription) {

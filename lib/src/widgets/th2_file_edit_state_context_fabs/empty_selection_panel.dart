@@ -27,6 +27,8 @@ class TH2FileEditEmptySelectionContextFABsPanel extends StatelessWidget {
             th2FileEditController.areAllElementsSelected;
         final bool hasSelectableElements =
             th2FileEditController.enableSelectButton;
+        final bool allElementsVisible =
+            th2FileEditController.hideElementController.allElementsVisible;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -45,6 +47,19 @@ class TH2FileEditEmptySelectionContextFABsPanel extends StatelessWidget {
                   tooltip: allElementsSelected
                       ? appLocalizations.th2FileEditPageDeselectAllElements
                       : appLocalizations.th2FileEditPageSelectAllElements,
+                ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
+                  heroTag: '${heroPrefix}_ctx_show_all_hidden_elements',
+                  onPressed: allElementsVisible
+                      ? null
+                      : th2FileEditController
+                            .hideElementController
+                            .performHideSelectedOrClearHidden,
+                  category: TH2FileEditStateContextFABCategory.selection,
+                  icon: Icons.visibility,
+                  tooltip:
+                      appLocalizations.th2FileEditPageShowAllHiddenElements,
                 ),
               ],
             ),

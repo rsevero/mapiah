@@ -172,17 +172,8 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         if ((isCtrlPressed || isMetaPressed) &&
             isAltPressed &&
             !isShiftPressed) {
-          final MPSettingsController settingsController =
-              mpLocator.mpSettingsController;
-          final bool current = settingsController.getBoolWithDefault(
-            MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
-          );
-
-          settingsController.setBool(
-            MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
-            !current,
-          );
-          mpLocator.mpGeneralController.triggerAllOpenTH2FilesRedraw();
+          th2FileEditController
+              .toggleShowDirectionTicksOnNonSelectedLinesSetting();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyT:
@@ -216,13 +207,7 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         } else if ((isCtrlPressed || isMetaPressed) &&
             isAltPressed &&
             !isShiftPressed) {
-          final MPSettingsController settingsController =
-              mpLocator.mpSettingsController;
-
-          settingsController.setBool(
-            MPSettingID.TH2Edit_ShowLoupe,
-            !settingsController.showLoupe,
-          );
+          th2FileEditController.toggleShowLoupeSetting();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.backspace:

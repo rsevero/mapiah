@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,6 +211,64 @@ class TH2FileEditLineSegmentConversionFABRow extends StatelessWidget {
           tooltip: appLocalizations.th2FileEditPageConvertLineSegmentsToBezier,
         ),
       ],
+    );
+  }
+}
+
+/// Toggles the `border` option on the selected slope lines (same as B).
+/// Selected lines of other types are left alone.
+class TH2FileEditSlopeBorderOptionFABButton extends StatelessWidget {
+  final String heroPrefix;
+  final bool isEnabled;
+  final TH2FileEditController th2FileEditController;
+
+  const TH2FileEditSlopeBorderOptionFABButton({
+    required this.heroPrefix,
+    required this.isEnabled,
+    required this.th2FileEditController,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TH2FileEditStateContextFABButton(
+      context: context,
+      heroTag: '${heroPrefix}_ctx_toggle_slope_border_option',
+      onPressed: isEnabled
+          ? th2FileEditController
+                .elementEditController
+                .toggleSelectedLinesBorderOption
+          : null,
+      category: TH2FileEditStateContextFABCategory.editTools,
+      icon: Icons.border_style,
+      tooltip:
+          mpLocator.appLocalizations.th2FileEditPageToggleSlopeBorderOption,
+    );
+  }
+}
+
+/// Toggles the `visibility` option on the selected elements (same as V).
+class TH2FileEditVisibilityOptionFABButton extends StatelessWidget {
+  final String heroPrefix;
+  final TH2FileEditController th2FileEditController;
+
+  const TH2FileEditVisibilityOptionFABButton({
+    required this.heroPrefix,
+    required this.th2FileEditController,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TH2FileEditStateContextFABButton(
+      context: context,
+      heroTag: '${heroPrefix}_ctx_toggle_visibility_option',
+      onPressed: th2FileEditController
+          .elementEditController
+          .toggleSelectedElementsVisibilityOption,
+      category: TH2FileEditStateContextFABCategory.editTools,
+      icon: Icons.disabled_visible,
+      tooltip: mpLocator.appLocalizations.th2FileEditPageToggleVisibilityOption,
     );
   }
 }

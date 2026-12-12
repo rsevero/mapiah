@@ -51,6 +51,16 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                       ? appLocalizations.th2FileEditPageDeselectAllElements
                       : appLocalizations.th2FileEditPageSelectAllElements,
                 ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
+                  heroTag: '${heroPrefix}_ctx_hide_selected_elements',
+                  onPressed: th2FileEditController
+                      .hideElementController
+                      .performHideSelectedOrClearHidden,
+                  category: TH2FileEditStateContextFABCategory.selection,
+                  icon: Icons.visibility_off,
+                  tooltip: appLocalizations.th2FileEditPageHideSelectedElements,
+                ),
               ],
             ),
             TH2FileEditSimplificationFABRow(
@@ -101,6 +111,15 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   category: TH2FileEditStateContextFABCategory.editTools,
                   icon: Icons.blur_on,
                   tooltip: appLocalizations.th2FileEditPageSmoothLineSegments,
+                ),
+                TH2FileEditSlopeBorderOptionFABButton(
+                  heroPrefix: heroPrefix,
+                  th2FileEditController: th2FileEditController,
+                  isEnabled: hasSelectedLines,
+                ),
+                TH2FileEditVisibilityOptionFABButton(
+                  heroPrefix: heroPrefix,
+                  th2FileEditController: th2FileEditController,
                 ),
                 TH2FileEditStateContextFABButton(
                   context: context,

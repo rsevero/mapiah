@@ -3354,6 +3354,11 @@
     "description": "The title for the TH2 File Edit help dialog. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
+  "th2FileEditPageHideSelectedElements": "Hide selected elements (Ctrl+H)",
+  "@th2FileEditPageHideSelectedElements": {
+    "description": "Tooltip for the context FAB that hides the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart",
+    "type": "text"
+  },
   "th2FileEditPageImageGridVisibilityTooltip": "Toggle grid visibility",
   "@th2FileEditPageImageGridVisibilityTooltip": {
     "description": "Tooltip for the grid visibility checkbox on each XVI image row. Used on: _MPAvailableImagesWidgetState.build",
@@ -3492,7 +3497,7 @@
       "filename": {}
     }
   },
-  "th2FileEditPageMergeAreas": "Merge areas (Ctrl+M)",
+  "th2FileEditPageMergeAreas": "Merge areas (Ctrl+Alt+M)",
   "@th2FileEditPageMergeAreas": {
     "description": "Tooltip for the merge areas FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -3580,7 +3585,7 @@
     "description": "Tooltip for resetting image translation, scale and rotation from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageReverseLine": "Reverse line (Ctrl+Shift+R)",
+  "th2FileEditPageReverseLine": "Reverse line (R)",
   "@th2FileEditPageReverseLine": {
     "description": "Tooltip for the reverse line FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -3722,6 +3727,11 @@
     "description": "The status bar message for the selection window zoom tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart",
     "type": "text"
   },
+  "th2FileEditPageShowAllHiddenElements": "Show all hidden elements (Ctrl+H)",
+  "@th2FileEditPageShowAllHiddenElements": {
+    "description": "Tooltip for the context FAB that shows again every hidden element. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/empty_selection_panel.dart",
+    "type": "text"
+  },
   "th2FileEditPageSimplifyLines": "Simplify lines (Ctrl+L)",
   "@th2FileEditPageSimplifyLines": {
     "description": "Tooltip for the simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
@@ -3787,9 +3797,29 @@
     "description": "File-row menu label when a scrap is hidden. Used on: THProjectTreeNodeWidget._menuChildren",
     "type": "text"
   },
+  "th2FileEditPageToggleDirectionTicks": "Toggle direction ticks on non-selected lines (Ctrl+Alt+R)",
+  "@th2FileEditPageToggleDirectionTicks": {
+    "description": "Tooltip for the toolbar FAB that toggles direction ticks on non-selected lines. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart",
+    "type": "text"
+  },
+  "th2FileEditPageToggleLoupe": "Toggle loupe (Ctrl+Alt+Z)",
+  "@th2FileEditPageToggleLoupe": {
+    "description": "Tooltip for the toolbar FAB that shows or hides the zoom loupe. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart",
+    "type": "text"
+  },
   "th2FileEditPageToggleScrapVisibilityTooltip": "Toggle scrap visibility",
   "@th2FileEditPageToggleScrapVisibilityTooltip": {
     "description": "Tooltip for the scrap-row eye button. Used on: TH2ElementTreeRowWidget._buildScrapVisibilityButton",
+    "type": "text"
+  },
+  "th2FileEditPageToggleSlopeBorderOption": "Toggle border option on selected slope lines (B)",
+  "@th2FileEditPageToggleSlopeBorderOption": {
+    "description": "Tooltip for the context FAB that toggles the border option on the selected slope lines. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart",
+    "type": "text"
+  },
+  "th2FileEditPageToggleVisibilityOption": "Toggle visibility option on selected elements (V)",
+  "@th2FileEditPageToggleVisibilityOption": {
+    "description": "Tooltip for the context FAB that toggles the visibility option on the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart",
     "type": "text"
   },
   "th2FileEditPageUndo": "Undo '{undoDescription}' (Ctrl+Z)",

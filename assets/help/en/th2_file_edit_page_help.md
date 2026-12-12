@@ -154,6 +154,8 @@ A `.th2` tab can show its file as Therion source and be edited as text.
 ### Top right corner
 * _Text_: shows the file as text (see [Text mode](#text-mode)). (F2)
 * _Search_: opens the search and select dialog. (See [Search and select](#search-and-select))
+* _Loupe_: turns the loupe on and off. Drawn pressed while the loupe is on. (See [Loupe](#loupe)) (Ctrl+Alt+Z)
+* _Direction ticks_: turns on and off the direction ticks on lines that aren't selected, the same as the _Show direction ticks on non-selected lines_ setting. Drawn pressed while they are on. (Ctrl+Alt+R)
 * ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where are presented the snap options. (Ctrl+L)
 * _Default options_: opens the default options overlay window where default option values can be set for new points, lines, and areas. (O with no elements selected)
 * ![Delete button](assets/help/images/buttonDelete.png "Delete")  _Delete_: deletes the currently selected elements. Only enabled if there is at least one element selected. (Delete/Backspace)
@@ -182,7 +184,7 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
 
 ### Loupe
-While the mouse is over the drawing area, a loupe in its bottom left corner, above the scale bar, shows the drawing magnified around the mouse cursor, which is always at its center. It follows the cursor, also while dragging, and stays in place while the cursor moves. Drag the tab on its top edge to move it anywhere over the drawing area; it keeps that place in every file and after a restart, and a double click on the tab puts it back in the corner. Clicks and drags over it act on the drawing under it. **Ctrl+Alt+Z** turns it on and off. The settings _Show loupe_ and _Loupe magnification_, in the TH2 edit section of the settings, control it.
+While the mouse is over the drawing area, a loupe in its bottom left corner, above the scale bar, shows the drawing magnified around the mouse cursor, which is always at its center. It follows the cursor, also while dragging, and stays in place while the cursor moves. Drag the tab on its top edge to move it anywhere over the drawing area; it keeps that place in every file and after a restart, and a double click on the tab puts it back in the corner. Clicks and drags over it act on the drawing under it. **Ctrl+Alt+Z**, or the _Loupe_ button in the top right corner, turns it on and off. The settings _Show loupe_ and _Loupe magnification_, in the TH2 edit section of the settings, control it.
 
 ## Drawing lines
 When drawing lines, each new segment is initially created as a straight line segment. To convert it to a Bézier Curve line segment, do not release the mouse button and drag. The mouse position will be treated as the position of the single control point of a quadratic Bézier Curve.
@@ -285,6 +287,10 @@ Gives a Therion id (`-id`) to every point, line and area that doesn't have one y
 ## Element options
 Right clicking on a selected element presents an overlay window with the options available for the currently selected elements. The element options window can also be opened by using the 'O' keyboard shortcut when there is at least one element selected.
 The options available depend on the type of element selected.
+
+Two options also have their own buttons, shown with the other buttons for the selected elements and in line edit:
+* _Toggle border option_: turns the `border` option on and off on the selected slope lines. Selected lines of other types are left as they are. (B)
+* _Toggle visibility option_: turns the `visibility` option off and on on the selected elements. (V)
 
 To edit scrap options, right-click its row in the project sidebar and choose **Options…**.
 
@@ -559,7 +565,7 @@ The action is enabled when the total number of distinct border lines across the 
 If segments outside the outer boundary are detected during the merge, Mapiah shows an error message and performs no changes.
 
 ## Hide elements
-Press _Ctrl+H_ to temporarily hide elements on the canvas without removing them from the file.
+Press _Ctrl+H_ to temporarily hide elements on the canvas without removing them from the file. The _Hide selected elements_ button, shown while elements are selected, and the _Show all hidden elements_ button, shown while none is, do the same.
 
 **When elements are selected:**
 * The selected elements are added to the hidden list and deselected.

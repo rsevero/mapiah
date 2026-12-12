@@ -795,6 +795,33 @@ abstract class TH2FileEditControllerBase
         MPLoupeAux.isScreenBigEnough(_screenSize);
   }
 
+  /// Turns the zoom loupe setting on or off.
+  void toggleShowLoupeSetting() {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.setBool(
+      MPSettingID.TH2Edit_ShowLoupe,
+      !settingsController.showLoupe,
+    );
+  }
+
+  /// Turns on or off the setting that shows direction ticks on non-selected
+  /// lines, and redraws every open drawing, as the setting is app-wide.
+  void toggleShowDirectionTicksOnNonSelectedLinesSetting() {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+    final bool current = settingsController.getBoolWithDefault(
+      MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
+    );
+
+    settingsController.setBool(
+      MPSettingID.TH2Edit_ShowDirectionTicksOnNonSelectedLines,
+      !current,
+    );
+    mpLocator.mpGeneralController.triggerAllOpenTH2FilesRedraw();
+  }
+
   /// The zoom loupe's place, in screen coordinates: where it's being dragged
   /// to, or where the user left it, or its default place.
   @computed

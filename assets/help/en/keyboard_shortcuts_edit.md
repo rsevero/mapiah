@@ -93,7 +93,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Switch between canvas and text mode (`.th2`)                                     | F2                                         |
 | Toggle all grids visibility                                                      | Ctrl+G                                     |
 | Toggle all images visibility                                                     | Ctrl+I                                     |
-| Toggle border line option                                                        | B                                          |
+| Toggle border option on selected slope lines                                     | B                                          |
 | Toggle direction ticks on non-selected lines                                     | Ctrl+Alt+R                                 |
 | Toggle loupe                                                                     | Ctrl+Alt+Z                                 |
 | Toggle reverse line option                                                       | R                                          |

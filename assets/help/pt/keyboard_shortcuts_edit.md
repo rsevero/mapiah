@@ -9,11 +9,11 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Alterar croqui ativo                                                                          | Alt+K                                    |
 | Alterar croqui ativo clicando em croqui inativo                                               | Alt+clique em croqui inativo             |
 | Alterar imagens                                                                               | Alt+I                                    |
-| Alternar opção de borda da linha                                                              | B                                        |
 | Alternar direção da linha                                                                     | R                                        |
 | Alternar entre canvas e modo texto (`.th2`)                                                   | F2                                       |
 | Alternar lupa                                                                                 | Ctrl+Alt+Z                               |
 | Alternar marcas de direção em linhas não selecionadas                                         | Ctrl+Alt+R                               |
+| Alternar opção de borda nas linhas de declive selecionadas                                    | B                                        |
 | Alternar opção de visibilidade                                                                | V                                        |
 | Árvore do projeto: alternar elemento ou croqui                                                | Ctrl+clique                              |
 | Árvore do projeto: selecionar intervalo de elementos                                          | Shift+clique                             |
