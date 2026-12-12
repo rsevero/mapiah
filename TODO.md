@@ -25,6 +25,7 @@
 [X] - Create a small window that remains over the drawing area with a zoomed in version of the drawing. This small window should have the cursor centered all the time.
 [ ] - Check if th2 files can load faster.
 [ ] - Check why the pre-commit hook is taking so long to run.
+[ ] - Check if settings page can appear faster.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
