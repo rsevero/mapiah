@@ -342,7 +342,7 @@ void main() {
       locator.thProjectController
           .textContentSnapshot(pathOf('thconfig'))
           .content,
-      'source sections/extra.th\nsource cave.th\n',
+      'source cave.th\nsource sections/extra.th\n',
     );
   });
 

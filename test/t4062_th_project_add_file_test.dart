@@ -123,7 +123,7 @@ void main() {
     }
   });
 
-  test('a .th2 inside a survey: the line goes before its endsurvey, the '
+  test('a .th2 inside a survey: the line goes after its survey line, the '
       'including file is dirty but not written, and the new file is a '
       'tree node', () async {
     await openProject();
@@ -191,9 +191,9 @@ void main() {
       'encoding UTF-8\n'
       'survey cave\n'
       '  input entrance.th2\n'
+      '  input sections/south.th\n'
       '  survey north\n'
       '  endsurvey\n'
-      '  input sections/south.th\n'
       'endsurvey\n',
     );
     expect(controller.isFileDirty(inTemp(<String>['thconfig'])), isFalse);
@@ -204,26 +204,29 @@ void main() {
     expect(controller.projectErrors, isEmpty);
   });
 
-  test('inside the configuration file: source right after encoding', () async {
-    await openProject();
+  test(
+    'inside the configuration file: source after the last source line',
+    () async {
+      await openProject();
 
-    final THConfigFileNode root =
-        controller.projectRootNode! as THConfigFileNode;
-    final THProjectAddFileResult result = await add(
-      root,
-      MPIncludeAnchor.inside,
-      <String>['other.th'],
-    );
+      final THConfigFileNode root =
+          controller.projectRootNode! as THConfigFileNode;
+      final THProjectAddFileResult result = await add(
+        root,
+        MPIncludeAnchor.inside,
+        <String>['other.th'],
+      );
 
-    expect(result.status, THProjectAddFileStatus.added);
-    expect(
-      projectContent(<String>['thconfig']),
-      'encoding UTF-8\n'
-      'source other.th\n'
-      'source cave.th\n'
-      'export map -o cave.pdf\n',
-    );
-  });
+      expect(result.status, THProjectAddFileStatus.added);
+      expect(
+        projectContent(<String>['thconfig']),
+        'encoding UTF-8\n'
+        'source cave.th\n'
+        'source other.th\n'
+        'export map -o cave.pdf\n',
+      );
+    },
+  );
 
   test('before and after an included .th file in the configuration file, '
       'and after a survey', () async {
@@ -438,7 +441,7 @@ void main() {
     });
     expect(plan.includingFilePath, inTemp(<String>['cave.th']));
     expect(plan.line, '  input north2.th2');
-    expect(plan.lineNumber, 7);
+    expect(plan.lineNumber, 5);
   });
 
   test('creating a missing file turns its node into a file node and changes '

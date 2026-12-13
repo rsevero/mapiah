@@ -177,7 +177,7 @@ void main() {
         '  endsurvey\n'
         'endsurvey\n';
 
-    test('inside a file with one top-level survey: before its endsurvey', () {
+    test('inside a file with one top-level survey: after its last input', () {
       final MPIncludePlacement placement =
           MPNewProjectFileAux.placementInDataFile(
             parseData(content),
@@ -190,25 +190,133 @@ void main() {
         'encoding UTF-8\n'
         'survey cave\n'
         '  input a.th2\n'
+        '  input new.th2\n'
         '  survey north\n'
         '  endsurvey\n'
-        '  input new.th2\n'
         'endsurvey\n',
       );
     });
 
-    test('inside a file without one top-level survey: at its end', () {
-      const String flat = 'encoding UTF-8\ninput a.th2\n';
+    test('inside a survey: after its last input line, not a nested one', () {
+      const String spread =
+          'survey cave\n'
+          '  input a.th2\n'
+          '  centreline\n'
+          '  endcentreline\n'
+          '  input b.th2 # east\n'
+          '  survey north\n'
+          '    input c.th2\n'
+          '  endsurvey\n'
+          'endsurvey\n';
       final MPIncludePlacement placement =
           MPNewProjectFileAux.placementInDataFile(
-            parseData(flat),
-            flat,
+            parseData(spread),
+            spread,
             anchor: MPIncludeAnchor.inside,
+            elementLineNumber: 1,
           )!;
 
       expect(
-        apply(flat, placement),
-        'encoding UTF-8\ninput a.th2\ninput new.th2\n',
+        apply(spread, placement),
+        'survey cave\n'
+        '  input a.th2\n'
+        '  centreline\n'
+        '  endcentreline\n'
+        '  input b.th2 # east\n'
+        '  input new.th2\n'
+        '  survey north\n'
+        '    input c.th2\n'
+        '  endsurvey\n'
+        'endsurvey\n',
+      );
+    });
+
+    test(
+      'inside a survey without input lines: right after its survey line',
+      () {
+        const String noInput =
+            'survey cave\n'
+            '\n'
+            '    centreline\n'
+            '    endcentreline\n'
+            'endsurvey\n';
+        final MPIncludePlacement placement =
+            MPNewProjectFileAux.placementInDataFile(
+              parseData(noInput),
+              noInput,
+              anchor: MPIncludeAnchor.inside,
+            )!;
+
+        expect(
+          apply(noInput, placement),
+          'survey cave\n'
+          '    input new.th2\n'
+          '\n'
+          '    centreline\n'
+          '    endcentreline\n'
+          'endsurvey\n',
+        );
+      },
+    );
+
+    test(
+      'inside a file without one top-level survey: after its last input',
+      () {
+        const String flat =
+            'encoding UTF-8\n'
+            'input a.th2\n'
+            'survey a\n'
+            'endsurvey\n'
+            'input b.th2\n'
+            'survey b\n'
+            'endsurvey\n';
+        final MPIncludePlacement placement =
+            MPNewProjectFileAux.placementInDataFile(
+              parseData(flat),
+              flat,
+              anchor: MPIncludeAnchor.inside,
+            )!;
+
+        expect(
+          apply(flat, placement),
+          'encoding UTF-8\n'
+          'input a.th2\n'
+          'survey a\n'
+          'endsurvey\n'
+          'input b.th2\n'
+          'input new.th2\n'
+          'survey b\n'
+          'endsurvey\n',
+        );
+      },
+    );
+
+    test('inside a file without one top-level survey nor input lines: after '
+        'its encoding line, or first', () {
+      const String withEncoding =
+          'encoding UTF-8\n'
+          'survey a\n'
+          'endsurvey\n'
+          'survey b\n'
+          'endsurvey\n';
+      const String withoutEncoding =
+          'survey a\nendsurvey\nsurvey b\nendsurvey\n';
+
+      expect(
+        MPNewProjectFileAux.placementInDataFile(
+          parseData(withEncoding),
+          withEncoding,
+          anchor: MPIncludeAnchor.inside,
+        )!.beforeLine,
+        2,
+      );
+      expect(
+        MPNewProjectFileAux.placementInDataFile(
+          parseData(withoutEncoding),
+          withoutEncoding,
+          anchor: MPIncludeAnchor.inside,
+        )!.beforeLine,
+        1,
       );
     });
 
@@ -316,11 +424,32 @@ void main() {
   });
 
   group('placementInConfigFile', () {
-    test('inside: right after the encoding line', () {
+    test('inside: after the last source or input line', () {
+      const String content =
+          'encoding UTF-8\n'
+          'source a.th\n'
+          'export map\n'
+          'source \\\n'
+          '  b.th\n'
+          'input other.thconfig\n'
+          'layout l\n'
+          'endlayout\n';
+      final MPIncludePlacement placement =
+          MPNewProjectFileAux.placementInConfigFile(
+            parseConfig(content),
+            content,
+            anchor: MPIncludeAnchor.inside,
+          )!;
+
+      expect(placement.beforeLine, 7);
+      expect(placement.indentation, '');
+    });
+
+    test('inside: right after the encoding line without source lines', () {
       const String content =
           '# my cave\n'
           'encoding UTF-8\n'
-          'source cave.th\n';
+          'export map\n';
       final MPIncludePlacement placement =
           MPNewProjectFileAux.placementInConfigFile(
             parseConfig(content),
@@ -332,8 +461,8 @@ void main() {
       expect(placement.indentation, '');
     });
 
-    test('inside: the first line without an encoding line', () {
-      const String content = 'source cave.th\n';
+    test('inside: the first line without an encoding nor source line', () {
+      const String content = 'export map\n';
       final MPIncludePlacement placement =
           MPNewProjectFileAux.placementInConfigFile(
             parseConfig(content),

@@ -274,7 +274,7 @@ void main() {
     });
 
     test('a .th inside the configuration file gets a source line after '
-        'encoding', () async {
+        'the last source line', () async {
       write(<String>['extra.th'], 'encoding UTF-8\nsurvey extra\nendsurvey\n');
       await openProject();
 
@@ -288,7 +288,7 @@ void main() {
       expect(result.status, THProjectAddFileStatus.added);
       expect(
         projectContent(<String>['thconfig']),
-        'encoding UTF-8\nsource extra.th\nsource cave.th\n',
+        'encoding UTF-8\nsource cave.th\nsource extra.th\n',
       );
       expect(
         controller.nodeByCanonicalPath(inTemp(<String>['extra.th'])),

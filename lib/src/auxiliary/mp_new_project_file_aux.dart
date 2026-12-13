@@ -7,11 +7,14 @@ import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
+import 'package:mapiah/src/elements/th_config/th_config_input.dart';
 import 'package:mapiah/src/elements/th_config/th_config_setting.dart';
+import 'package:mapiah/src/elements/th_config/th_config_source.dart';
 import 'package:mapiah/src/elements/th_data/th_data_comment.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_general.dart';
+import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_line_aux.dart';
@@ -146,10 +149,12 @@ class MPNewProjectFileAux {
   /// Where an include line goes in the `.th` file [file], parsed from
   /// [content]:
   /// * [MPIncludeAnchor.inside] without [elementLineNumber]: inside the
-  ///   file, before the `endsurvey` of its single top-level survey, or at
-  ///   its end;
+  ///   file's single top-level survey, as below; in a file without one,
+  ///   right after its last top-level `input` line, or else after its
+  ///   `encoding` line, or first;
   /// * [MPIncludeAnchor.inside] with [elementLineNumber]: inside the survey
-  ///   that starts at that line, before its `endsurvey`;
+  ///   that starts at that line, right after its last own `input` line, or
+  ///   else right after its `survey` line;
   /// * [MPIncludeAnchor.before] and [MPIncludeAnchor.after]: next to the
   ///   element that starts at [elementLineNumber], at its indentation.
   ///
@@ -183,7 +188,25 @@ class MPNewProjectFileAux {
         }
       }
 
-      return const MPIncludePlacement(beforeLine: null, indentation: '');
+      final MPIncludePlacement? afterLastInput = _afterLastInclude(
+        file.elements,
+        lines,
+      );
+
+      if (afterLastInput != null) {
+        return afterLastInput;
+      }
+
+      for (final THDataElement element in file.elements) {
+        if (_isEncodingLine(element)) {
+          return MPIncludePlacement(
+            beforeLine: _continuedLineEnd(lines, element.lineNumber) + 1,
+            indentation: '',
+          );
+        }
+      }
+
+      return const MPIncludePlacement(beforeLine: 1, indentation: '');
     }
 
     final THDataElement? element = _dataElementAt(
@@ -213,8 +236,9 @@ class MPNewProjectFileAux {
   }
 
   /// Where an include line goes in the configuration file [file], parsed
-  /// from [content]: [MPIncludeAnchor.inside] puts it right after the
-  /// `encoding` line, or first when there is none; [MPIncludeAnchor.before]
+  /// from [content]: [MPIncludeAnchor.inside] puts it right after the last
+  /// top-level `source` or `input` line, or else right after the `encoding`
+  /// line, or first when there is none; [MPIncludeAnchor.before]
   /// and [MPIncludeAnchor.after] put it next to the top-level element that
   /// starts at [elementLineNumber]. Null when there is no such element or
   /// no safe place.
@@ -227,6 +251,15 @@ class MPNewProjectFileAux {
     final List<String> lines = content.split(RegExp(r'\r?\n'));
 
     if (anchor == MPIncludeAnchor.inside) {
+      final MPIncludePlacement? afterLastInclude = _afterLastInclude(
+        file.elements,
+        lines,
+      );
+
+      if (afterLastInclude != null) {
+        return afterLastInclude;
+      }
+
       for (final THConfigElement element in file.elements) {
         if ((element is THConfigSetting) &&
             (element.keyword.toLowerCase() == 'encoding')) {
@@ -381,27 +414,75 @@ class MPNewProjectFileAux {
     return null;
   }
 
-  /// Before [survey]'s `endsurvey`, at the indentation of its children, or
-  /// of its `survey` line plus [mpNewProjectFileChildIndentation] without
+  /// Right after the last of [elements] that is an include line (`input`
+  /// in a `.th` file, `source` or `input` in a configuration file), at its
+  /// indentation. Elements nested in blocks don't count. Null when there is
+  /// none, or its last line isn't known.
+  static MPIncludePlacement? _afterLastInclude(
+    List<Object> elements,
+    List<String> lines,
+  ) {
+    for (final Object element in elements.reversed) {
+      switch (element) {
+        case THDataInput():
+          return _after(element.lineNumber, element.endLineNumber, lines);
+        case THConfigSource():
+          return _after(element.lineNumber, element.endLineNumber, lines);
+        case THConfigInput():
+          return _after(element.lineNumber, element.endLineNumber, lines);
+      }
+    }
+
+    return null;
+  }
+
+  /// Right after [survey]'s last own `input` line, at its indentation, or
+  /// else right after its `survey` line, at the indentation of its children,
+  /// or of its `survey` line plus [mpNewProjectFileChildIndentation] without
   /// children.
   static MPIncludePlacement _insideSurvey(THSurvey survey, List<String> lines) {
+    final MPIncludePlacement? afterLastInput = _afterLastInclude(
+      survey.children,
+      lines,
+    );
+
+    if (afterLastInput != null) {
+      return afterLastInput;
+    }
+
+    final int beforeLine = _continuedLineEnd(lines, survey.lineNumber) + 1;
+
     for (final THDataElement child in survey.children) {
       if ((child is THDataComment) && child.isEmptyLine) {
         continue;
       }
 
       return MPIncludePlacement(
-        beforeLine: survey.endLineNumber,
+        beforeLine: beforeLine,
         indentation: _indentationOf(lines, child.lineNumber),
       );
     }
 
     return MPIncludePlacement(
-      beforeLine: survey.endLineNumber,
+      beforeLine: beforeLine,
       indentation:
           '${_indentationOf(lines, survey.lineNumber)}'
           '$mpNewProjectFileChildIndentation',
     );
+  }
+
+  /// The 1-based last line of the directive that starts at the 1-based
+  /// [lineNumber], continued with trailing backslashes.
+  static int _continuedLineEnd(List<String> lines, int lineNumber) {
+    int index = lineNumber - 1;
+
+    while ((index >= 0) &&
+        ((index + 1) < lines.length) &&
+        GrammarUtils.isContinuedLine(lines[index])) {
+      index++;
+    }
+
+    return index + 1;
   }
 
   /// Right after the element of [lineNumber] that ends at [endLineNumber].
