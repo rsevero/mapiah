@@ -14,6 +14,11 @@ name: Mapiah Windows build
 # anywhere and run mapiah.exe. Windows SmartScreen may warn about it, since it
 # isn't signed.
 
+# The flavor input picks the build: the regular one, or the experimental
+# Mapiah Multiwindow build (`--flavor multiwindow`, see
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), whose
+# artifact is named "mapiah-multiwindow-windows-x64-<commit>".
+
 on:
   workflow_dispatch:
     inputs:
@@ -26,6 +31,14 @@ on:
         type: boolean
         required: false
         default: false
+      flavor:
+        description: 'Which build: the regular one, or the experimental Mapiah Multiwindow build (--flavor multiwindow)'
+        type: choice
+        required: false
+        default: regular
+        options:
+          - regular
+          - multiwindow
 
 permissions:
   contents: read
@@ -123,11 +136,21 @@ jobs:
           if-no-files-found: warn
 
       - name: Build Windows release
-        run: flutter build windows --release
+        shell: bash
+        run: |
+          if [ "${{ inputs.flavor }}" = "multiwindow" ]; then
+            flutter build windows --release --flavor multiwindow
+            echo "BUILD_DIR=build/windows/x64/multiwindow/runner/Release/" >> "$GITHUB_ENV"
+            echo "ARTIFACT_PREFIX=mapiah-multiwindow" >> "$GITHUB_ENV"
+          else
+            flutter build windows --release
+            echo "BUILD_DIR=build/windows/x64/runner/Release/" >> "$GITHUB_ENV"
+            echo "ARTIFACT_PREFIX=mapiah" >> "$GITHUB_ENV"
+          fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mapiah-windows-x64-${{ steps.commit.outputs.short_sha }}
-          path: build/windows/x64/runner/Release/
+          name: ${{ env.ARTIFACT_PREFIX }}-windows-x64-${{ steps.commit.outputs.short_sha }}
+          path: ${{ env.BUILD_DIR }}
           if-no-files-found: error
