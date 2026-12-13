@@ -38,12 +38,10 @@ class GrammarUtils {
           ),
         );
     final Parser unclosed =
-        (char(mpDoubleQuote) & content & (char('\n') | endOfInput()).and())
-            .map(
-              (dynamic value) => trimRightTherion(
-                (value as List<dynamic>)[1] as String,
-              ),
-            );
+        (char(mpDoubleQuote) & content & (char('\n') | endOfInput()).and()).map(
+          (dynamic value) =>
+              trimRightTherion((value as List<dynamic>)[1] as String),
+        );
 
     return closed | unclosed;
   }
@@ -123,6 +121,19 @@ class GrammarUtils {
     return (result.value as List<dynamic>).cast<String>();
   }
 
+  static final Parser _lineArgumentsParser =
+      (thWhitespaceOptional() & rawArguments()).pick(1);
+
+  /// The words of the whole [line], as [splitArguments] gives them, up to
+  /// its comment: a command's keyword and its arguments, or the readings of
+  /// a data line. Empty for an empty or comment-only line.
+  static List<String> lineWords(String line) {
+    final Result<dynamic> result = _lineArgumentsParser.parse(line);
+    final String arguments = (result is Success) ? result.value as String : '';
+
+    return splitArguments(arguments);
+  }
+
   /// The value of [word], one of the words [splitArguments] gives: without
   /// its quotes, with each `""` read as `"`, or without its brackets.
   static String argumentValue(String word) {
@@ -177,7 +188,10 @@ class GrammarUtils {
   /// A regular expression matching a line whose command word, the first
   /// word as Therion's `thsplit_word` finds it, is [keywordPattern], case
   /// ignored, followed by [restPattern].
-  static RegExp commandRegExp(String keywordPattern, [String restPattern = '']) {
+  static RegExp commandRegExp(
+    String keywordPattern, [
+    String restPattern = '',
+  ]) {
     return RegExp(
       '^$whitespaceRegExpClass*(?:$keywordPattern)'
       '(?=$whitespaceRegExpClass|\$)$restPattern',
@@ -228,9 +242,7 @@ class GrammarUtils {
   /// in Therion, a quoted or bracketed one can be followed by the next word
   /// without whitespace: follow it with [thWhitespaceOptional].
   static Parser anyString() {
-    return quotedString() |
-        bracketStringGeneral() |
-        unquotedString();
+    return quotedString() | bracketStringGeneral() | unquotedString();
   }
 
   /// A number without its sign, in the forms Therion's strtod reads: digits
@@ -242,8 +254,7 @@ class GrammarUtils {
       r'(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?';
 
   /// [unsignedNumberRegExpSource] with an optional sign.
-  static const String numberRegExpSource =
-      '[+-]?$unsignedNumberRegExpSource';
+  static const String numberRegExpSource = '[+-]?$unsignedNumberRegExpSource';
 
   /// A number without its sign, as [unsignedNumberRegExpSource] describes.
   static Parser unsignedNumber() {

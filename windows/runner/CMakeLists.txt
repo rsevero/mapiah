@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
+  "single_instance.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -32,9 +33,18 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 
 # The Mapiah Multiwindow build (`--flavor multiwindow`) starts its windows
 # from Dart, through Flutter's multi-window API. See
-# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md.
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md. It
+# always runs on its own: it has no window of its own to receive files on
+# (FlutterWindow), and handing files over would mix the two builds.
+#
+# Release builds of the regular build hand the files of a later launch to
+# the running Mapiah; debug and profile builds always run on their own. See
+# docs/plans/2026-12-13-file-associations.md, decisions 17 and 21.
 if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
   target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_MULTI_WINDOW)
+else()
+  target_compile_definitions(${BINARY_NAME} PRIVATE
+    "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
 endif()
 
 # Add dependency libraries and include directories. Add any application-specific

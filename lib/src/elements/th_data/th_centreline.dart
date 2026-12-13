@@ -47,9 +47,21 @@ class THCentreline extends THDataElement {
 
   final Map<String, dynamic> parsedOptions = <String, dynamic>{};
 
+  /// The options of the `centreline` line, as written after the keyword,
+  /// without its comment, such as `-station-names p ""`; empty when there
+  /// are none.
+  final String headerOptions;
+
+  /// The 1-based line number of the first of [rawDataLines]: the line after
+  /// the `centreline` line, or after its last continuation line. 0 when
+  /// unknown, as for a centreline made in code.
+  final int firstDataLineNumber;
+
   THCentreline({
     this.id,
     this.date,
+    this.headerOptions = '',
+    this.firstDataLineNumber = 0,
     List<String>? team,
     List<THCentrelineShot>? shots,
     List<String>? rawDataLines,

@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_element_tree_aux.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
@@ -828,6 +830,22 @@ class _TH2ElementRow extends StatelessWidget {
           onPressed: isTextMode || preview.noOp || preview.rejection != null
               ? null
               : () => _executeOrder(action),
+          shortcut: switch (action) {
+            MPDrawingOrderAction.bringForward => MPShortcutAux.primary(
+              LogicalKeyboardKey.bracketRight,
+            ),
+            MPDrawingOrderAction.sendBackward => MPShortcutAux.primary(
+              LogicalKeyboardKey.bracketLeft,
+            ),
+            MPDrawingOrderAction.bringToFront => MPShortcutAux.primary(
+              LogicalKeyboardKey.bracketRight,
+              shift: true,
+            ),
+            MPDrawingOrderAction.sendToBack => MPShortcutAux.primary(
+              LogicalKeyboardKey.bracketLeft,
+              shift: true,
+            ),
+          },
           leadingIcon: Icon(switch (action) {
             MPDrawingOrderAction.bringForward => Icons.arrow_upward,
             MPDrawingOrderAction.sendBackward => Icons.arrow_downward,

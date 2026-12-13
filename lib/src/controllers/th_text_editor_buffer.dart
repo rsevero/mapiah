@@ -3,6 +3,7 @@
 import 'dart:ui' show TextRange;
 
 import 'package:flutter/widgets.dart' show FocusNode;
+import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
 import 'package:mapiah/src/controllers/th_text_editor_find_controller.dart';
@@ -23,6 +24,9 @@ abstract interface class THTextEditorBuffer {
   String get lineEnding;
 
   THTextEditorLanguage get language;
+
+  /// The kind of file autocomplete suggests words for.
+  THTextCompletionDialect get completionDialect;
 
   /// The tokens of [content], recomputed only when [content] changes.
   List<THTextEditorToken> get tokens;

@@ -1,0 +1,584 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_vocabulary.dart';
+
+export 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
+
+/// A number that starts with `-`, such as a negative clino reading, which is
+/// not an option.
+final RegExp _thTextCompletionNegativeNumberRegExp = RegExp(r'^-[\d.]');
+
+/// The words to suggest at a text editor's caret, and inserting one of them.
+///
+/// Like the syntax highlighter, it reads the text shallowly, line by line:
+/// the caret's logical line (joining `\`-continued lines) and the first word
+/// of each line before it, to know the open blocks. The grammars remain the
+/// only authority on what is valid.
+abstract final class THTextCompletionAux {
+  /// What to suggest at [value]'s caret, or `null` when nothing.
+  ///
+  /// [isExplicit] is a request by the user (Ctrl+Space): it also suggests
+  /// with no word typed yet, and when the only suggestion is the word
+  /// already typed.
+  static THTextCompletionResult? complete({
+    required TextEditingValue value,
+    required THTextCompletionDialect dialect,
+    THTextCompletionNames names = THTextCompletionNames.empty,
+    bool isExplicit = false,
+  }) {
+    /// `.th2` files come in phase 3 of the autocomplete plan.
+    if (dialect == THTextCompletionDialect.th2) {
+      return null;
+    }
+
+    final TextSelection selection = value.selection;
+
+    if (!selection.isValid || !selection.isCollapsed) {
+      return null;
+    }
+
+    final String text = value.text;
+    final int caret = selection.baseOffset;
+
+    if (caret > text.length) {
+      return null;
+    }
+
+    final int lineStart = _lineStartOf(text, caret);
+    int wordStart = caret;
+
+    while ((wordStart > lineStart) &&
+        _isWordChar(text.codeUnitAt(wordStart - 1))) {
+      wordStart--;
+    }
+
+    final String word = text.substring(wordStart, caret);
+    final String lowerWord = word.toLowerCase();
+
+    if (lowerWord.isEmpty && !isExplicit) {
+      return null;
+    }
+
+    if (_thTextCompletionNegativeNumberRegExp.hasMatch(lowerWord)) {
+      return null;
+    }
+
+    /// The caret's logical line before the word, from the first of the
+    /// physical lines `\` joins into it.
+    String before = text.substring(lineStart, wordStart);
+    int logicalStart = lineStart;
+
+    while (logicalStart > 0) {
+      final int previousEnd = logicalStart - 1;
+      final int previousStart = _lineStartOf(text, previousEnd);
+      String previousLine = text.substring(previousStart, previousEnd);
+
+      if (previousLine.endsWith('\r')) {
+        previousLine = previousLine.substring(0, previousLine.length - 1);
+      }
+
+      if (!previousLine.endsWith(r'\')) {
+        break;
+      }
+
+      before = '${previousLine.substring(0, previousLine.length - 1)} $before';
+      logicalStart = previousStart;
+    }
+
+    final List<String>? words = _splitWords(before);
+
+    /// In a comment or a quoted or bracketed value.
+    if (words == null) {
+      return null;
+    }
+
+    final List<String> blocks = _openBlocks(text, logicalStart, dialect);
+    final String context = blocks.isEmpty ? '' : _contextOf(blocks.last);
+    final List<THTextCompletionItem> candidates;
+
+    if (words.isEmpty) {
+      if (lowerWord.startsWith('-')) {
+        return null;
+      }
+
+      candidates = _firstWords(dialect, blocks, context);
+    } else {
+      candidates = _following(
+        dialect,
+        context,
+        words,
+        isOption: lowerWord.startsWith('-'),
+      );
+    }
+
+    final List<THTextCompletionItem> items = _filter(candidates, lowerWord);
+
+    if (items.isEmpty) {
+      return null;
+    }
+
+    if (!isExplicit &&
+        (items.length == 1) &&
+        (items.first.label.toLowerCase() == lowerWord)) {
+      return null;
+    }
+
+    return THTextCompletionResult(
+      replaceRange: TextRange(start: wordStart, end: caret),
+      items: items,
+    );
+  }
+
+  /// [value] with [item] inserted in place of [result]'s word, the caret
+  /// after it.
+  static TextEditingValue apply(
+    TextEditingValue value,
+    THTextCompletionResult result,
+    THTextCompletionItem item,
+  ) {
+    final TextRange range = result.replaceRange;
+    String text = value.text.replaceRange(
+      range.start,
+      range.end,
+      item.insertText,
+    );
+    int caret = range.start + item.insertText.length;
+
+    if (item.addsSpace) {
+      final bool isSpaceNext =
+          (caret < text.length) &&
+          ((text[caret] == ' ') || (text[caret] == '\t'));
+
+      if (!isSpaceNext) {
+        text = text.replaceRange(caret, caret, ' ');
+      }
+
+      caret++;
+    }
+
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: caret),
+    );
+  }
+
+  static int _lineStartOf(String text, int offset) {
+    if (offset <= 0) {
+      return 0;
+    }
+
+    return text.lastIndexOf('\n', offset - 1) + 1;
+  }
+
+  /// Letters, digits and `_ - . / @ :`, as Therion words use them.
+  static bool _isWordChar(int char) {
+    return ((char >= 0x61) && (char <= 0x7A)) ||
+        ((char >= 0x41) && (char <= 0x5A)) ||
+        ((char >= 0x30) && (char <= 0x39)) ||
+        (char == 0x5F) ||
+        (char == 0x2D) ||
+        (char == 0x2E) ||
+        (char == 0x2F) ||
+        (char == 0x40) ||
+        (char == 0x3A);
+  }
+
+  static bool _isOptionWord(String word) {
+    return (word.length > 1) &&
+        word.startsWith('-') &&
+        !_thTextCompletionNegativeNumberRegExp.hasMatch(word);
+  }
+
+  /// The words of [line], a quoted or bracketed value counting as one, or
+  /// `null` when [line] ends in a comment or inside such a value.
+  static List<String>? _splitWords(String line) {
+    final List<String> words = <String>[];
+    final StringBuffer current = StringBuffer();
+    bool isInQuote = false;
+    bool isInBracket = false;
+
+    void endWord() {
+      if (current.isNotEmpty) {
+        words.add(current.toString());
+        current.clear();
+      }
+    }
+
+    for (int index = 0; index < line.length; index++) {
+      final String char = line[index];
+
+      if (isInQuote) {
+        current.write(char);
+
+        if (char == '"') {
+          isInQuote = false;
+        }
+
+        continue;
+      }
+
+      if (isInBracket) {
+        current.write(char);
+
+        if (char == ']') {
+          isInBracket = false;
+        }
+
+        continue;
+      }
+
+      switch (char) {
+        case '#':
+          return null;
+        case '"':
+          isInQuote = true;
+          current.write(char);
+        case '[':
+          isInBracket = true;
+          current.write(char);
+        case ' ':
+        case '\t':
+        case '\r':
+          endWord();
+        default:
+          current.write(char);
+      }
+    }
+
+    if (isInQuote || isInBracket) {
+      return null;
+    }
+
+    endWord();
+
+    return words;
+  }
+
+  /// The blocks open at [end], outermost first, from the first word of each
+  /// line before it.
+  static List<String> _openBlocks(
+    String text,
+    int end,
+    THTextCompletionDialect dialect,
+  ) {
+    final List<String> blocks = <String>[];
+    int lineStart = 0;
+
+    while (lineStart < end) {
+      int lineEnd = text.indexOf('\n', lineStart);
+
+      if ((lineEnd == -1) || (lineEnd > end)) {
+        lineEnd = end;
+      }
+
+      int wordStart = lineStart;
+
+      while ((wordStart < lineEnd) &&
+          ((text[wordStart] == ' ') || (text[wordStart] == '\t'))) {
+        wordStart++;
+      }
+
+      int wordEnd = wordStart;
+
+      while ((wordEnd < lineEnd) && _isWordChar(text.codeUnitAt(wordEnd))) {
+        wordEnd++;
+      }
+
+      if (wordEnd > wordStart) {
+        final String firstWord = text
+            .substring(wordStart, wordEnd)
+            .toLowerCase();
+        final int closedIndex = blocks.lastIndexWhere(
+          (String block) =>
+              THTextCompletionVocabulary.blockEnds[block] == firstWord,
+        );
+
+        if (closedIndex != -1) {
+          blocks.removeRange(closedIndex, blocks.length);
+        } else {
+          final String context = blocks.isEmpty ? '' : _contextOf(blocks.last);
+
+          if (_nestedBlocks(dialect, context).contains(firstWord) &&
+              ((firstWord != 'source') ||
+                  _isRestBlank(text, wordEnd, lineEnd))) {
+            blocks.add(firstWord);
+          }
+        }
+      }
+
+      lineStart = lineEnd + 1;
+    }
+
+    return blocks;
+  }
+
+  /// Whether [text] from [start] to [end] holds only blanks or a comment.
+  static bool _isRestBlank(String text, int start, int end) {
+    for (int index = start; index < end; index++) {
+      final String char = text[index];
+
+      if (char == '#') {
+        return true;
+      }
+
+      if ((char != ' ') && (char != '\t') && (char != '\r')) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /// The vocabulary key of a block.
+  static String _contextOf(String block) {
+    return (block == 'centerline') ? 'centreline' : block;
+  }
+
+  static bool _isConfigOwnContext(String context) {
+    return (context == '') ||
+        (context == 'layout') ||
+        (context == 'code') ||
+        (context == 'source');
+  }
+
+  static Set<String> _nestedBlocks(
+    THTextCompletionDialect dialect,
+    String context,
+  ) {
+    if ((dialect == THTextCompletionDialect.thConfig) &&
+        _isConfigOwnContext(context)) {
+      return THTextCompletionVocabulary.thConfigNestedBlocks[context] ??
+          const <String>{};
+    }
+
+    return THTextCompletionVocabulary.thDataNestedBlocks[context] ??
+        const <String>{};
+  }
+
+  /// The commands of [context], with what may follow them.
+  static Map<String, THTextCompletionCommand> _commands(
+    THTextCompletionDialect dialect,
+    String context,
+  ) {
+    if (dialect == THTextCompletionDialect.thConfig) {
+      if (context == '') {
+        return THTextCompletionVocabulary.thConfigCommands;
+      }
+
+      if (context == 'layout') {
+        return THTextCompletionVocabulary.layoutCommands;
+      }
+
+      if (context == 'code') {
+        return const <String, THTextCompletionCommand>{};
+      }
+    }
+
+    return THTextCompletionVocabulary.thDataCommands;
+  }
+
+  static List<String> _firstWordsOf(
+    THTextCompletionDialect dialect,
+    String context,
+  ) {
+    if (dialect == THTextCompletionDialect.thConfig) {
+      switch (context) {
+        case '':
+          return THTextCompletionVocabulary.thConfigTopLevel;
+        case 'layout':
+          return THTextCompletionVocabulary.thConfigInLayout;
+        case 'code':
+          return const <String>[];
+        case 'source':
+          return THTextCompletionVocabulary.thDataFirstWords['']!;
+      }
+    }
+
+    return THTextCompletionVocabulary.thDataFirstWords[context] ??
+        const <String>[];
+  }
+
+  /// The first words of a line in [context]: the `end…` of the innermost
+  /// block, then the commands.
+  static List<THTextCompletionItem> _firstWords(
+    THTextCompletionDialect dialect,
+    List<String> blocks,
+    String context,
+  ) {
+    final Map<String, THTextCompletionCommand> commands = _commands(
+      dialect,
+      context,
+    );
+    final List<THTextCompletionItem> items = <THTextCompletionItem>[];
+
+    if (blocks.isNotEmpty) {
+      items.add(
+        THTextCompletionItem(
+          label: THTextCompletionVocabulary.blockEnds[blocks.last]!,
+          kind: THTextCompletionKind.keyword,
+        ),
+      );
+    }
+
+    for (final String command in _firstWordsOf(dialect, context)) {
+      final THTextCompletionCommand? spec = (command == 'export')
+          ? null
+          : commands[command];
+
+      items.add(
+        THTextCompletionItem(
+          label: command,
+          kind: THTextCompletionKind.keyword,
+          addsSpace: spec?.takesArguments ?? true,
+          reopensCompletion: (command == 'export')
+              ? (dialect == THTextCompletionDialect.thConfig)
+              : (spec?.argumentValuesAt(0).isNotEmpty ?? false),
+        ),
+      );
+    }
+
+    return items;
+  }
+
+  /// The options or values that may follow [words] on a line in [context].
+  static List<THTextCompletionItem> _following(
+    THTextCompletionDialect dialect,
+    String context,
+    List<String> words, {
+    required bool isOption,
+  }) {
+    final String command = words.first.toLowerCase();
+    final bool isExport =
+        (dialect == THTextCompletionDialect.thConfig) &&
+        (context == '') &&
+        (command == 'export');
+    final String exportType = (words.length > 1) ? words[1].toLowerCase() : '';
+    final THTextCompletionCommand? spec = isExport
+        ? null
+        : _commands(dialect, context)[command];
+
+    if (!isExport && (spec == null)) {
+      return const <THTextCompletionItem>[];
+    }
+
+    List<String> optionValuesOf(String option) {
+      if (!isExport) {
+        return spec!.optionValues[option] ?? const <String>[];
+      }
+
+      if ((option == '-format') || (option == '-fmt')) {
+        return THTextCompletionVocabulary.exportFormats[exportType] ??
+            const <String>[];
+      }
+
+      return THTextCompletionVocabulary.exportOptionValues[option] ??
+          const <String>[];
+    }
+
+    if (isOption) {
+      final List<String> options = isExport
+          ? <String>[
+              ...THTextCompletionVocabulary.exportCommonOptions,
+              ...?THTextCompletionVocabulary.exportOptions[exportType],
+            ]
+          : spec!.options;
+      final Set<String> present = <String>{
+        for (final String word in words)
+          if (_isOptionWord(word)) word.toLowerCase(),
+      };
+
+      return <THTextCompletionItem>[
+        for (final String option in options)
+          if (!present.contains(option) ||
+              THTextCompletionVocabulary.repeatableOptions.contains(option))
+            THTextCompletionItem(
+              label: option,
+              kind: THTextCompletionKind.option,
+              addsSpace: true,
+              reopensCompletion: optionValuesOf(option).isNotEmpty,
+            ),
+      ];
+    }
+
+    final String previous = words.last.toLowerCase();
+    final List<String> values;
+
+    if (_isOptionWord(previous)) {
+      values = optionValuesOf(previous);
+    } else {
+      int index = 0;
+
+      for (int wordIndex = 1; wordIndex < words.length; wordIndex++) {
+        if (_isOptionWord(words[wordIndex])) {
+          /// Skips the option's value.
+          wordIndex++;
+        } else {
+          index++;
+        }
+      }
+
+      if (isExport) {
+        values = (index == 0)
+            ? THTextCompletionVocabulary.exportTypes
+            : const <String>[];
+      } else {
+        values = spec!.argumentValuesAt(index);
+      }
+    }
+
+    return <THTextCompletionItem>[
+      for (final String value in values)
+        THTextCompletionItem(label: value, kind: THTextCompletionKind.value),
+    ];
+  }
+
+  /// The [candidates] that match [lowerWord]: those that start with it, then
+  /// those that only contain it, each group in alphabetical order, except
+  /// that a block's `end…`, which comes first in [candidates], stays first.
+  static List<THTextCompletionItem> _filter(
+    List<THTextCompletionItem> candidates,
+    String lowerWord,
+  ) {
+    final Set<String> seen = <String>{};
+    final List<THTextCompletionItem> prefixMatches = <THTextCompletionItem>[];
+    final List<THTextCompletionItem> containsMatches = <THTextCompletionItem>[];
+    THTextCompletionItem? blockEnd;
+
+    for (int index = 0; index < candidates.length; index++) {
+      final THTextCompletionItem item = candidates[index];
+      final String label = item.label.toLowerCase();
+
+      if (!seen.add(label)) {
+        continue;
+      }
+
+      final bool isBlockEnd =
+          (index == 0) &&
+          THTextCompletionVocabulary.blockEnds.containsValue(label);
+
+      if (label.startsWith(lowerWord)) {
+        if (isBlockEnd) {
+          blockEnd = item;
+        } else {
+          prefixMatches.add(item);
+        }
+      } else if (label.contains(lowerWord)) {
+        containsMatches.add(item);
+      }
+    }
+
+    int byLabel(THTextCompletionItem a, THTextCompletionItem b) =>
+        a.label.compareTo(b.label);
+
+    prefixMatches.sort(byLabel);
+    containsMatches.sort(byLabel);
+
+    return <THTextCompletionItem>[
+      ?blockEnd,
+      ...prefixMatches,
+      ...containsMatches,
+    ];
+  }
+}

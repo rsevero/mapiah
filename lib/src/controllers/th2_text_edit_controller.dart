@@ -12,6 +12,7 @@ import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_tracker.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -81,8 +82,7 @@ abstract class TH2TextEditControllerBase
     implements THTextEditorBuffer, TH2TextApplySession {
   final TH2TextEditOwner _owner;
 
-  TH2TextEditControllerBase({required TH2TextEditOwner owner})
-    : _owner = owner;
+  TH2TextEditControllerBase({required TH2TextEditOwner owner}) : _owner = owner;
 
   @observable
   String _content = '';
@@ -134,9 +134,7 @@ abstract class TH2TextEditControllerBase
   final FocusNode textFieldFocusNode = FocusNode();
 
   @override
-  late final THTextEditorFindController find = THTextEditorFindController(
-    this,
-  );
+  late final THTextEditorFindController find = THTextEditorFindController(this);
 
   TH2TextValidationCache _validationCache = TH2TextValidationCache();
 
@@ -186,6 +184,9 @@ abstract class TH2TextEditControllerBase
 
   @override
   THTextEditorLanguage get language => THTextEditorLanguage.th2;
+
+  @override
+  THTextCompletionDialect get completionDialect => THTextCompletionDialect.th2;
 
   @override
   String get lineEnding => _owner.defaultLineEnding;
@@ -442,8 +443,7 @@ abstract class TH2TextEditControllerBase
         lineEnding: _owner.defaultLineEnding,
       );
 
-      if (!_isCurrent(revision, generation) ||
-          (result.content != _content)) {
+      if (!_isCurrent(revision, generation) || (result.content != _content)) {
         return;
       }
 
@@ -479,8 +479,7 @@ abstract class TH2TextEditControllerBase
       <THTextEditorDiagnostic>[
         THTextEditorDiagnostic(
           line: null,
-          message:
-              mpLocator.appLocalizations.th2TextDiagnosticValidationFailed,
+          message: mpLocator.appLocalizations.th2TextDiagnosticValidationFailed,
           severity: THTextEditorDiagnosticSeverity.error,
         ),
       ],

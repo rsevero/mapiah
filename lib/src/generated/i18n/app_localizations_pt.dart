@@ -1553,6 +1553,34 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum cruzamento encontrado entre as linhas selecionadas';
 
   @override
+  String openAnotherProjectDialogMessage(
+    Object openProject,
+    Object newProject,
+  ) {
+    return 'O Mapiah está com o projeto $openProject aberto. O que você quer fazer com $newProject?';
+  }
+
+  @override
+  String get openAnotherProjectDialogNewWindow =>
+      'Abrir em uma nova janela do Mapiah';
+
+  @override
+  String get openAnotherProjectDialogReplace => 'Substituir o projeto aberto';
+
+  @override
+  String get openAnotherProjectDialogTitle => 'Abrir outro projeto?';
+
+  @override
+  String openFilesNotFound(Object files) {
+    return 'Arquivos não encontrados: $files';
+  }
+
+  @override
+  String openNewMapiahWindowFailed(Object file) {
+    return 'Não foi possível abrir uma nova janela do Mapiah para $file.';
+  }
+
+  @override
   String get parsingErrors => 'Erros na interpretação do arquivo';
 
   @override
@@ -2524,8 +2552,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Parar de editar imagem';
 
   @override
-  String get th2FileEditPageDuplicateElements =>
-      'Duplicar elementos (Ctrl+Shift+D)';
+  String get th2FileEditPageDuplicateElements => 'Duplicar elementos (Ctrl+D)';
 
   @override
   String get th2FileEditPageDuplicateScrapButton => 'Duplicar croqui';

@@ -1536,6 +1536,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'No crossings found between selected lines';
 
   @override
+  String openAnotherProjectDialogMessage(
+    Object openProject,
+    Object newProject,
+  ) {
+    return 'Mapiah has the project $openProject open. What do you want to do with $newProject?';
+  }
+
+  @override
+  String get openAnotherProjectDialogNewWindow => 'Open in a new Mapiah window';
+
+  @override
+  String get openAnotherProjectDialogReplace => 'Replace the open project';
+
+  @override
+  String get openAnotherProjectDialogTitle => 'Open another project?';
+
+  @override
+  String openFilesNotFound(Object files) {
+    return 'Files not found: $files';
+  }
+
+  @override
+  String openNewMapiahWindowFailed(Object file) {
+    return 'Couldn\'t start a new Mapiah window for $file.';
+  }
+
+  @override
   String get parsingErrors => 'Parsing errors';
 
   @override
@@ -2491,8 +2518,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageDisableImageEditModeButton => 'Stop editing image';
 
   @override
-  String get th2FileEditPageDuplicateElements =>
-      'Duplicate elements (Ctrl+Shift+D)';
+  String get th2FileEditPageDuplicateElements => 'Duplicate elements (Ctrl+D)';
 
   @override
   String get th2FileEditPageDuplicateScrapButton => 'Duplicate scrap';

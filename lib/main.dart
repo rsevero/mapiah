@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -84,56 +85,21 @@ Future<void> _initializeDesktopWindow() async {
 }
 
 void main(List<String> arguments) {
-  final List<String> positionalFiles = <String>[];
-  String? thConfigFile;
-  String? therionRunParametersArg;
-  final List<String> th2Files = <String>[];
+  late final MPCommandLine commandLine;
 
-  // Parse command line arguments
-  for (int i = 0; i < arguments.length; i++) {
-    final String arg = arguments[i];
-
-    if (arg == '--thconfig') {
-      if (thConfigFile != null) {
-        print(
-          'Error: Multiple --thconfig parameters provided. Only one is allowed.',
-        );
-        exit(1);
-      }
-      if (i + 1 < arguments.length) {
-        thConfigFile = arguments[i + 1];
-        i++; // Skip next argument as it's the value
-      } else {
-        print('Error: --thconfig requires a file path.');
-        exit(1);
-      }
-    } else if (arg == '--th2') {
-      if ((i + 1) < arguments.length) {
-        th2Files.add(arguments[i + 1]);
-        i++; // Skip next argument as it's the value
-      } else {
-        print('Error: --th2 requires a file path.');
-        exit(1);
-      }
-    } else if (arg == '--therion_run_parameters') {
-      if ((i + 1) < arguments.length) {
-        therionRunParametersArg = arguments[i + 1];
-        i++; // Skip next argument as it's the value
-      } else {
-        print('Error: --therion_run_parameters requires a value.');
-        exit(1);
-      }
-    } else if (!arg.startsWith('-')) {
-      /// Files given without a flag, as file managers pass them: see
-      /// `docs/plans/2026-12-13-file-associations.md`, decision 5.
-      positionalFiles.add(arg);
-    }
+  try {
+    commandLine = MPCommandLineAux.parse(arguments);
+  } on MPCommandLineException catch (e) {
+    print(e.message);
+    exit(1);
   }
 
-  // Ignore positional args if named args are used
-  if (th2Files.isNotEmpty) {
-    positionalFiles.clear();
-  }
+  /// Files given without a flag, as file managers pass them: see
+  /// `docs/plans/2026-12-13-file-associations.md`, decision 5.
+  final List<String> positionalFiles = commandLine.positionalFiles;
+  final List<String> th2Files = commandLine.th2Files;
+  final String? thConfigFile = commandLine.thConfigFile;
+  final String? therionRunParametersArg = commandLine.therionRunParameters;
 
   // /// For mobx debugging with spy().
   // mainContext.config = mainContext.config.clone(

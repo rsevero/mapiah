@@ -1,5 +1,7 @@
 #include "my_application.h"
 
+#include <string.h>
+
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -7,9 +9,33 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+// The channel over which the command lines of later launches reach Dart:
+// see MPSystemOpenFilesAux and docs/plans/2026-12-13-file-associations.md,
+// decisions 13 and 20.
+static const char kOpenFilesChannel[] = "org.mapiah.mapiah/open_files";
+static const char kTakePendingCommandLinesMethod[] = "takePendingCommandLines";
+static const char kOpenCommandLineMethod[] = "openCommandLine";
+static const char kCwdKey[] = "cwd";
+static const char kArgumentsKey[] = "arguments";
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+
+  // Whether this Mapiah takes part in the handover of files (decision 20).
+  gboolean unique;
+
+  // The main window, once created.
+  GtkWindow* window;
+
+  FlMethodChannel* open_files_channel;
+
+  // Whether Dart took the pending command lines: from then on new ones go
+  // to it at once.
+  gboolean is_dart_ready;
+
+  // Command lines that arrived before Dart asked for them: a list of maps.
+  FlValue* pending_command_lines;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -23,9 +49,39 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 }
 #endif
 
+static void open_files_method_call_cb(FlMethodChannel* channel,
+                                      FlMethodCall* method_call,
+                                      gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  g_autoptr(FlMethodResponse) response = nullptr;
+
+  if (strcmp(fl_method_call_get_name(method_call),
+             kTakePendingCommandLinesMethod) == 0) {
+    response = FL_METHOD_RESPONSE(
+        fl_method_success_response_new(self->pending_command_lines));
+    fl_value_unref(self->pending_command_lines);
+    self->pending_command_lines = fl_value_new_list();
+    self->is_dart_ready = TRUE;
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+
+  g_autoptr(GError) error = nullptr;
+  if (!fl_method_call_respond(method_call, response, &error)) {
+    g_warning("Failed to answer %s: %s", fl_method_call_get_name(method_call),
+              error->message);
+  }
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+
+  if (self->window != nullptr) {
+    gtk_window_present(self->window);
+    return;
+  }
+
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
@@ -74,12 +130,79 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  self->window = window;
+
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->open_files_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      kOpenFilesChannel, FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->open_files_channel, open_files_method_call_cb, self, nullptr);
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
+}
+
+// Implements GApplication::command_line, for a Mapiah that takes part in the
+// handover of files (decision 20). The first command line is this Mapiah's
+// own: it starts Mapiah with it. Later ones come from later launches, which
+// exit after sending them: they go to Dart, or wait until Dart asks for
+// them, and the window comes to the front. GtkApplication has already taken
+// the launcher's startup notification ID or activation token, which
+// gtk_window_present uses (decision 19).
+static int my_application_command_line(GApplication* application,
+                                       GApplicationCommandLine* command_line) {
+  MyApplication* self = MY_APPLICATION(application);
+  gint argc = 0;
+  g_auto(GStrv) arguments =
+      g_application_command_line_get_arguments(command_line, &argc);
+  // Strip out the first argument as it is the binary name.
+  char** mapiah_arguments = (argc > 0) ? (arguments + 1) : arguments;
+
+  if (self->window == nullptr) {
+    g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+    self->dart_entrypoint_arguments = g_strdupv(mapiah_arguments);
+    g_application_activate(application);
+
+    return 0;
+  }
+
+  const gchar* cwd = g_application_command_line_get_cwd(command_line);
+  g_autoptr(FlValue) received = fl_value_new_map();
+  FlValue* received_arguments = fl_value_new_list();
+
+  for (char** argument = mapiah_arguments; *argument != nullptr; argument++) {
+    fl_value_append_take(received_arguments, fl_value_new_string(*argument));
+  }
+
+  fl_value_set_string_take(received, kCwdKey,
+                           fl_value_new_string((cwd != nullptr) ? cwd : ""));
+  fl_value_set_string_take(received, kArgumentsKey, received_arguments);
+
+  if (self->is_dart_ready) {
+    fl_method_channel_invoke_method(self->open_files_channel,
+                                    kOpenCommandLineMethod, received, nullptr,
+                                    nullptr, nullptr);
+  } else {
+    fl_value_append(self->pending_command_lines, received);
+  }
+
+  gtk_window_present(self->window);
+
+  return 0;
 }
 
 // Implements GApplication::local_command_line.
 static gboolean my_application_local_command_line(GApplication* application, gchar*** arguments, int* exit_status) {
   MyApplication* self = MY_APPLICATION(application);
+
+  // GApplication registers this Mapiah and, when another one is running,
+  // sends it the command line; otherwise my_application_command_line gets
+  // it (decision 20).
+  if (self->unique) {
+    return G_APPLICATION_CLASS(my_application_parent_class)
+        ->local_command_line(application, arguments, exit_status);
+  }
+
   // Strip out the first argument as it is the binary name.
   self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
 
@@ -96,30 +219,61 @@ static gboolean my_application_local_command_line(GApplication* application, gch
   return TRUE;
 }
 
+// Implements GApplication::add_platform_data, in a launch that sends its
+// command line to the running Mapiah. GTK 3 passes on the X11 startup
+// notification ID, DESKTOP_STARTUP_ID, which the running Mapiah's
+// gtk_window_present uses, but not Wayland's XDG_ACTIVATION_TOKEN. Launchers
+// built on GLib set both to the same token; for those that set only the
+// Wayland one, it goes as the startup notification ID (decision 19).
+static void my_application_add_platform_data(GApplication* application,
+                                             GVariantBuilder* builder) {
+  G_APPLICATION_CLASS(my_application_parent_class)
+      ->add_platform_data(application, builder);
+
+  const gchar* startup_id = g_getenv("DESKTOP_STARTUP_ID");
+  const gchar* activation_token = g_getenv("XDG_ACTIVATION_TOKEN");
+
+  if (((startup_id == nullptr) || (*startup_id == '\0')) &&
+      (activation_token != nullptr) && (*activation_token != '\0')) {
+    g_variant_builder_add(builder, "{sv}", "desktop-startup-id",
+                          g_variant_new_string(activation_token));
+  }
+}
+
 // Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->open_files_channel);
+  g_clear_pointer(&self->pending_command_lines, fl_value_unref);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
 static void my_application_class_init(MyApplicationClass* klass) {
   G_APPLICATION_CLASS(klass)->activate = my_application_activate;
   G_APPLICATION_CLASS(klass)->local_command_line = my_application_local_command_line;
+  G_APPLICATION_CLASS(klass)->command_line = my_application_command_line;
+  G_APPLICATION_CLASS(klass)->add_platform_data =
+      my_application_add_platform_data;
   G_OBJECT_CLASS(klass)->dispose = my_application_dispose;
 }
 
-static void my_application_init(MyApplication* self) {}
+static void my_application_init(MyApplication* self) {
+  self->pending_command_lines = fl_value_new_list();
+}
 
-MyApplication* my_application_new() {
+MyApplication* my_application_new(gboolean unique) {
   // Set the program name to the application ID, which helps various systems
   // like GTK and desktop environments map this running application to its
   // corresponding .desktop file. This ensures better integration by allowing
   // the application to be recognized beyond its binary name.
   g_set_prgname(APPLICATION_ID);
 
-  return MY_APPLICATION(g_object_new(my_application_get_type(),
-                                     "application-id", APPLICATION_ID,
-                                     "flags", G_APPLICATION_NON_UNIQUE,
-                                     nullptr));
+  MyApplication* self = MY_APPLICATION(g_object_new(
+      my_application_get_type(), "application-id", APPLICATION_ID, "flags",
+      unique ? G_APPLICATION_HANDLES_COMMAND_LINE : G_APPLICATION_NON_UNIQUE,
+      nullptr));
+  self->unique = unique;
+
+  return self;
 }

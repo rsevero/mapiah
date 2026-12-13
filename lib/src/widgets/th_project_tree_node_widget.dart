@@ -7,6 +7,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
@@ -403,6 +404,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                   edit.stateController.onButtonPressed(MPButtonType.addScrap);
                 });
               },
+        shortcut: const SingleActivator(LogicalKeyboardKey.keyK),
         child: Text(l10n.th2ElementTreeAddScrap),
       ),
       const Divider(),

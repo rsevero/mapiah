@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart' show FocusNode, visibleForTesting;
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -22,7 +23,9 @@ import 'package:mapiah/src/controllers/th_text_file_revert_result.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_as_result.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
 import 'package:mapiah/src/controllers/th_text_project_content_snapshot.dart';
+import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
@@ -56,14 +59,13 @@ enum THTextEditorLoadState { notLoaded, loading, loaded, failed }
 /// The Save As file-picker boundary, injected so tests can fake the OS
 /// picker without touching platform channels. Mirrors
 /// `THProjectControllerOperations`'s constructor-injection pattern.
-typedef THSaveAsFilePickerOperation =
-    Future<Uri?> Function({
-      required String dialogTitle,
-      required String fileName,
-      String? initialDirectory,
-      required FileType type,
-      List<String>? allowedExtensions,
-    });
+typedef THSaveAsFilePickerOperation = Future<Uri?> Function({
+  required String dialogTitle,
+  required String fileName,
+  String? initialDirectory,
+  required FileType type,
+  List<String>? allowedExtensions,
+});
 
 abstract class THTextEditorControllerBase
     with Store
@@ -182,12 +184,33 @@ abstract class THTextEditorControllerBase
   final FocusNode textFieldFocusNode = FocusNode();
 
   @override
-  late final THTextEditorFindController find = THTextEditorFindController(
-    this,
-  );
+  late final THTextEditorFindController find = THTextEditorFindController(this);
 
   @override
   THTextEditorLanguage get language => THTextEditorLanguage.therion;
+
+  /// `thconfig` for a configuration file of the project, or, outside a
+  /// project, for a file named `thconfig` or `*.thconfig`; `.th` otherwise.
+  @override
+  THTextCompletionDialect get completionDialect {
+    final THProjectFileNode? node = _projectController.nodeByCanonicalPath(
+      canonicalPath,
+    );
+
+    if (node is THConfigFileNode) {
+      return THTextCompletionDialect.thConfig;
+    }
+
+    if (node is THDataFileNode) {
+      return THTextCompletionDialect.thData;
+    }
+
+    return ((p.basename(canonicalPath).toLowerCase() == 'thconfig') ||
+            (p.extension(canonicalPath).toLowerCase() ==
+                mpTherionConfigFileExtension))
+        ? THTextCompletionDialect.thConfig
+        : THTextCompletionDialect.thData;
+  }
 
   @override
   String get lineEnding => mpUnixLineBreak;
@@ -279,9 +302,8 @@ abstract class THTextEditorControllerBase
         observedRevision = snapshot.currentRevision;
         isDirty = snapshot.isDirty;
       } else {
-        content = THProjectParser.readFileContent(
-          resolvedCanonicalPath,
-        ).content;
+        content = THProjectParser.readFileContent(resolvedCanonicalPath)
+            .content;
         observedRevision = 0;
         isDirty = false;
       }
@@ -386,7 +408,8 @@ abstract class THTextEditorControllerBase
 
   @action
   void scrollToLine(int lineNumber) {
-    pendingScrollToLine = lineNumber - 1; // THProjectNode.lineNumber is 1-based.
+    pendingScrollToLine =
+        lineNumber - 1; // THProjectNode.lineNumber is 1-based.
   }
 
   @override
@@ -572,18 +595,18 @@ abstract class THTextEditorControllerBase
               is THDataFileNode)
         : (p.extension(canonicalPath).toLowerCase() == '.th');
 
-    final String? initialDirectory = await MPDirectoryAux.pickerInitialDirectory(
-      mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
-          ? (canonicalPath.isEmpty ? null : p.dirname(canonicalPath))
-          : mpLocator.mpGeneralController.lastAccessedDirectory,
-    );
+    final String? initialDirectory =
+        await MPDirectoryAux.pickerInitialDirectory(
+          mpLocator.mpGeneralController.lastAccessedDirectory.isEmpty
+              ? (canonicalPath.isEmpty ? null : p.dirname(canonicalPath))
+              : mpLocator.mpGeneralController.lastAccessedDirectory,
+        );
     final String initialFileName = canonicalPath.isEmpty
         ? 'untitled'
         : p.basename(canonicalPath);
 
     final Uri? savedFileUri = await _saveAsFilePicker(
-      dialogTitle:
-          mpLocator.appLocalizations.textEditorTabSaveAsDialogTitle,
+      dialogTitle: mpLocator.appLocalizations.textEditorTabSaveAsDialogTitle,
       fileName: initialFileName,
       initialDirectory: initialDirectory,
       type: isDataShaped ? FileType.custom : FileType.any,
@@ -702,9 +725,8 @@ abstract class THTextEditorControllerBase
   /// retarget).
   Future<THTextFileSaveAsResult> _saveAsUntracked(String destination) async {
     try {
-      await File(
-        destination,
-      ).writeAsBytes(MPEncodingAux.encode(content, mpDefaultEncoding));
+      await File(destination)
+          .writeAsBytes(MPEncodingAux.encode(content, mpDefaultEncoding));
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
         '[THTextEditorController] saveAs untracked write failed for $destination',

@@ -17,6 +17,26 @@ enum MPOpenFileKind {
   th2,
 }
 
+/// What the running Mapiah does with a file it is asked to open. See
+/// `docs/plans/2026-12-13-file-associations.md`, section 6.2.
+enum MPOpenFileAction {
+  /// A `.th2`: opens in a canvas tab, or brings its tab to the front.
+  th2Tab,
+
+  /// A `.th` or `thconfig` of the open project: opens in a text tab, or
+  /// brings its tab to the front.
+  projectFileTab,
+
+  /// The open project's own root: nothing changes.
+  projectRoot,
+
+  /// No project is open: the file opens as the project.
+  openProject,
+
+  /// A `.th` or `thconfig` outside the open project: the user is asked.
+  askOtherProject,
+}
+
 class MPOpenFileAux {
   MPOpenFileAux._();
 
@@ -54,6 +74,34 @@ class MPOpenFileAux {
 
   /// The project root shape for [path]: see [kindOf] and [shapeFor].
   static THProjectShape? shapeForPath(String path) => shapeFor(kindOf(path));
+
+  /// What to do with [canonicalPath], given the open project's root
+  /// [rootConfigPath] (empty when no project is open) and
+  /// [isProjectFile], which says whether a path is a file of the open
+  /// project. See `docs/plans/2026-12-13-file-associations.md`, section 6.2.
+  static MPOpenFileAction actionFor(
+    String canonicalPath, {
+    required String rootConfigPath,
+    required bool Function(String canonicalPath) isProjectFile,
+  }) {
+    if (kindOf(canonicalPath) == MPOpenFileKind.th2) {
+      return MPOpenFileAction.th2Tab;
+    }
+
+    if (rootConfigPath.isEmpty) {
+      return MPOpenFileAction.openProject;
+    }
+
+    if (canonicalPath == rootConfigPath) {
+      return MPOpenFileAction.projectRoot;
+    }
+
+    if (isProjectFile(canonicalPath)) {
+      return MPOpenFileAction.projectFileTab;
+    }
+
+    return MPOpenFileAction.askOtherProject;
+  }
 
   /// Splits the files Mapiah was started with: every `.th2` opens as a tab
   /// and the first file of any other kind as the project; only one project

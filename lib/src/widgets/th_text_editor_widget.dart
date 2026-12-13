@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -15,6 +16,7 @@ import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mapiah/src/controllers/th_text_editor_find_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -533,32 +535,77 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
   /// The field's context menu: Flutter's own items, with their own rules
   /// for when they appear, plus _Toggle comment_ when it can change
-  /// anything.
+  /// anything. On desktop, each item shows its keyboard shortcut.
   Widget _buildContextMenu(
+    BuildContext context,
     EditableTextState editableTextState,
     AppLocalizations appLocalizations,
   ) {
     final List<ContextMenuButtonItem> items = editableTextState
         .contextMenuButtonItems
         .toList();
+    ContextMenuButtonItem? toggleCommentItem;
 
     if (!_buffer.isReadOnly &&
         THTextToggleCommentAux.canToggle(editableTextState.textEditingValue)) {
-      items.add(
-        ContextMenuButtonItem(
-          label: appLocalizations.textEditorToggleComment,
-          onPressed: () {
-            editableTextState.hideToolbar();
-            _handleToggleComment();
-          },
-        ),
+      toggleCommentItem = ContextMenuButtonItem(
+        label: appLocalizations.textEditorToggleComment,
+        onPressed: () {
+          editableTextState.hideToolbar();
+          _handleToggleComment();
+        },
       );
+      items.add(toggleCommentItem);
     }
 
-    return AdaptiveTextSelectionToolbar.buttonItems(
-      anchors: editableTextState.contextMenuAnchors,
-      buttonItems: items,
-    );
+    switch (Theme.of(context).platform) {
+      case TargetPlatform.linux:
+      case TargetPlatform.macOS:
+      case TargetPlatform.windows:
+        return AdaptiveTextSelectionToolbar(
+          anchors: editableTextState.contextMenuAnchors,
+          children: <Widget>[
+            for (final ContextMenuButtonItem item in items)
+              THTextEditorContextMenuButtonWidget(
+                label: AdaptiveTextSelectionToolbar.getButtonLabel(
+                  context,
+                  item,
+                ),
+                shortcut: identical(item, toggleCommentItem)
+                    ? MPShortcutAux.primary(LogicalKeyboardKey.slash)
+                    : _contextMenuItemShortcut(item.type),
+                onPressed: item.onPressed,
+              ),
+          ],
+        );
+      case TargetPlatform.android:
+      case TargetPlatform.fuchsia:
+      case TargetPlatform.iOS:
+        return AdaptiveTextSelectionToolbar.buttonItems(
+          anchors: editableTextState.contextMenuAnchors,
+          buttonItems: items,
+        );
+    }
+  }
+
+  /// The shortcut of one of Flutter's own context menu items, when it has
+  /// one.
+  SingleActivator? _contextMenuItemShortcut(ContextMenuButtonType type) {
+    return switch (type) {
+      ContextMenuButtonType.cut => MPShortcutAux.primary(
+        LogicalKeyboardKey.keyX,
+      ),
+      ContextMenuButtonType.copy => MPShortcutAux.primary(
+        LogicalKeyboardKey.keyC,
+      ),
+      ContextMenuButtonType.paste => MPShortcutAux.primary(
+        LogicalKeyboardKey.keyV,
+      ),
+      ContextMenuButtonType.selectAll => MPShortcutAux.primary(
+        LogicalKeyboardKey.keyA,
+      ),
+      _ => null,
+    };
   }
 
   void _onTextScrolled() {
@@ -1099,7 +1146,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       contextMenuBuilder: (
         BuildContext context,
         EditableTextState editableTextState,
-      ) => _buildContextMenu(editableTextState, appLocalizations),
+      ) => _buildContextMenu(context, editableTextState, appLocalizations),
       strutStyle: _thTextEditorStrutStyle,
       maxLines: null,
       expands: true,

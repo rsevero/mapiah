@@ -15,9 +15,14 @@ class THSurvey extends THDataElement {
   /// Original text of the closing `endsurvey` line, preserved verbatim.
   String endLine;
 
+  /// Whether the survey makes a namespace for its stations, as it does
+  /// unless its line says `-namespace off`.
+  final bool createsNamespace;
+
   THSurvey({
     required this.surveyId,
     this.title,
+    this.createsNamespace = true,
     Map<String, dynamic>? parsedOptions,
     List<THDataElement>? children,
     this.endLine = '',

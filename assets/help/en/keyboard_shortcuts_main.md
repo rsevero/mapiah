@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-_Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcuts below show "Ctrl" for brevity._
+_Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcuts below show "Ctrl" for brevity. Menus show each item's shortcut at its right, with Cmd on macOS._
 
 | Function                                               | Shortcut               |
 | ------------------------------------------------------ | ---------------------- |

@@ -15,6 +15,10 @@ import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_new_instance_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
+import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
@@ -1164,69 +1168,187 @@ class MPDialogAux {
   }
 
   /// Opens [paths], files the operating system asks Mapiah to open while it
-  /// runs (on macOS, a double-click in Finder), as [openPickedFile] does: as
-  /// at startup, each `.th2` opens as a tab and only the first other file as
-  /// the project, after asking about the open project's unsaved files,
-  /// without running Therion. See
-  /// `docs/plans/2026-12-13-file-associations.md`, decisions 8, 10 and 11.
-  ///
-  /// A `.th` or `thconfig` of the open project doesn't replace it: it opens
-  /// in a text tab, as from the project tree, and the project's own root
-  /// leaves it as it is (decision 12).
-  static Future<void> openSystemFiles(List<String> paths) async {
-    final List<String> otherPaths = <String>[
-      for (final String path in paths)
-        if ((MPOpenFileAux.kindOf(path) == MPOpenFileKind.th2) ||
-            !_openInOpenProject(path))
-          path,
-    ];
-    final MPStartupFiles files = MPOpenFileAux.startupFilesFrom(otherPaths);
+  /// runs (on macOS, a double-click in Finder), by the rules of
+  /// `docs/plans/2026-12-13-file-associations.md`, section 6.2: a `.th2` in
+  /// a tab; a file of the open project in place; another project after the
+  /// question of decision 15; without running Therion (decision 11).
+  static Future<void> openSystemFiles(List<String> paths) =>
+      _openReceived(paths);
 
-    for (final String th2Path in files.th2Paths) {
-      await openPickedFile(th2Path);
+  /// Opens a command line another launch of Mapiah sent to this one, read
+  /// as at startup, with relative paths taken from the sender's working
+  /// directory (decision 14). Its `--thconfig` file goes first and runs
+  /// Therion; the other files follow [openSystemFiles]'s rules.
+  static Future<void> openReceivedCommandLine(
+    MPReceivedCommandLine received,
+  ) async {
+    final MPCommandLine commandLine;
+
+    try {
+      commandLine = MPCommandLineAux.parse(
+        received.arguments,
+        cwd: received.cwd,
+      );
+    } on MPCommandLineException catch (e) {
+      mpLocator.mpLog.w('Ignoring a received command line: ${e.message}');
+
+      return;
     }
 
-    for (final String skippedPath in files.skippedProjectPaths) {
-      mpLocator.mpLog.i(
-        'Not opening $skippedPath, ${files.projectPath} is the project.',
+    final String? therionRunParameters = commandLine.therionRunParameters;
+
+    if (therionRunParameters != null) {
+      mpLocator.mpSettingsController.setString(
+        MPSettingID.Therion_RunParameters,
+        therionRunParameters,
       );
     }
 
-    final String? projectPath = files.projectPath;
+    await _openReceived(<String>[
+      ...commandLine.positionalFiles,
+      ...commandLine.th2Files,
+    ], thConfigToRun: commandLine.thConfigFile);
+  }
+
+  /// Asks what to do with another project's file (decision 15). Tests
+  /// replace it.
+  @visibleForTesting
+  static Future<MPOpenAnotherProjectDecision> Function(
+    BuildContext context, {
+    required String openProjectName,
+    required String newProjectName,
+    required bool offerNewWindow,
+  })
+  askOpenAnotherProject = MPOpenAnotherProjectDialog.show;
+
+  static Future<void> _openReceived(
+    List<String> paths, {
+    String? thConfigToRun,
+  }) async {
+    final THProjectController projectController = mpLocator.thProjectController;
+    final List<String> missingPaths = <String>[];
+    final List<String> allPaths = <String>[?thConfigToRun, ...paths];
+    String? projectPath;
+    bool runTherion = false;
+
+    for (int i = 0; i < allPaths.length; i++) {
+      final String canonicalPath = THProjectPathResolver.canonicalize(
+        p.absolute(allPaths[i]),
+      );
+
+      /// Decision 23: a file that doesn't exist isn't opened.
+      if (!File(canonicalPath).existsSync()) {
+        missingPaths.add(canonicalPath);
+
+        continue;
+      }
+
+      switch (MPOpenFileAux.actionFor(
+        canonicalPath,
+        rootConfigPath: projectController.rootConfigPath,
+        isProjectFile: projectController.isProjectFile,
+      )) {
+        case MPOpenFileAction.th2Tab:
+          await openPickedFile(canonicalPath);
+        case MPOpenFileAction.projectFileTab:
+          mpLocator.mpGeneralController.getTextEditorController(canonicalPath);
+          mpLocator.mpGeneralController.addFileTab(canonicalPath);
+        case MPOpenFileAction.projectRoot:
+          break;
+        case MPOpenFileAction.openProject:
+        case MPOpenFileAction.askOtherProject:
+          if (projectPath == null) {
+            projectPath = canonicalPath;
+            runTherion = (thConfigToRun != null) && (i == 0);
+          } else {
+            mpLocator.mpLog.i(
+              'Not opening $canonicalPath, $projectPath is the project.',
+            );
+          }
+      }
+    }
+
+    if (missingPaths.isNotEmpty) {
+      mpLocator.mpLog.w('Files to open not found: ${missingPaths.join(', ')}');
+      showMessage(
+        mpLocator.appLocalizations.openFilesNotFound(missingPaths.join(', ')),
+      );
+    }
 
     if (projectPath != null) {
-      await openPickedFile(projectPath);
+      await _openReceivedProject(projectPath, runTherion: runTherion);
     }
   }
 
-  /// Opens [path] inside the open project, if it is one of its files: in a
-  /// text tab, as from the project tree; the project's own root needs
-  /// nothing, as it is open already. Returns whether [path] is a file of
-  /// the open project.
-  static bool _openInOpenProject(String path) {
-    final THProjectController projectController = mpLocator.thProjectController;
-    final String rootPath = projectController.rootConfigPath;
+  /// Opens [path] as the project: at once when no project is open, after
+  /// the question of decision 15 otherwise.
+  static Future<void> _openReceivedProject(
+    String path, {
+    required bool runTherion,
+  }) async {
+    final String openRootPath = mpLocator.thProjectController.rootConfigPath;
 
-    if (rootPath.isEmpty) {
-      return false;
+    if (openRootPath.isNotEmpty) {
+      final BuildContext? context =
+          mpLocator.mpGeneralController.mainWindow.navigatorKey.currentContext;
+
+      if ((context == null) || !context.mounted) {
+        mpLocator.mpLog.w('No window to ask about opening $path');
+
+        return;
+      }
+
+      final MPOpenAnotherProjectDecision decision = await askOpenAnotherProject(
+        context,
+        openProjectName: p.basename(openRootPath),
+        newProjectName: p.basename(path),
+        offerNewWindow: MPNewInstanceAux.isSupported,
+      );
+
+      switch (decision) {
+        case MPOpenAnotherProjectDecision.cancel:
+          return;
+        case MPOpenAnotherProjectDecision.newWindow:
+          final bool started = await MPNewInstanceAux.start(<String>[
+            if (runTherion) MPCommandLineAux.thConfigFlag,
+            path,
+          ]);
+
+          if (!started) {
+            showMessage(
+              mpLocator.appLocalizations.openNewMapiahWindowFailed(
+                p.basename(path),
+              ),
+            );
+          }
+
+          return;
+        case MPOpenAnotherProjectDecision.replace:
+          break;
+      }
     }
 
-    final String canonicalPath = THProjectPathResolver.canonicalize(
-      p.absolute(path),
+    if (!await mpLocator.mpUnsavedChangesGuard.confirmDiscardProject()) {
+      return;
+    }
+
+    mpLocator.mpGeneralController.lastAccessedDirectory = p.dirname(path);
+
+    if (runTherion) {
+      final BuildContext? context =
+          mpLocator.mpGeneralController.mainWindow.navigatorKey.currentContext;
+
+      if ((context != null) && context.mounted) {
+        await runTherionAndOpenProjectInBackground(context, path);
+
+        return;
+      }
+    }
+
+    await mpLocator.thProjectController.openProject(
+      path,
+      rootShape: MPOpenFileAux.shapeForPath(path),
     );
-
-    if (canonicalPath == rootPath) {
-      return true;
-    }
-
-    if (!projectController.isProjectFile(canonicalPath)) {
-      return false;
-    }
-
-    mpLocator.mpGeneralController.getTextEditorController(canonicalPath);
-    mpLocator.mpGeneralController.addFileTab(canonicalPath);
-
-    return true;
   }
 
   /// Shows [message] in a snack bar of the app's root page. Tests replace

@@ -2798,6 +2798,42 @@ abstract class AppLocalizations {
   /// **'No crossings found between selected lines'**
   String get noLinesAtCrossingsFound;
 
+  /// Text of the question asked when the operating system sends a file of another project while a project is open. Used on: MPOpenAnotherProjectDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah has the project {openProject} open. What do you want to do with {newProject}?'**
+  String openAnotherProjectDialogMessage(Object openProject, Object newProject);
+
+  /// Button that starts a second Mapiah with the new project. Used on: MPOpenAnotherProjectDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Open in a new Mapiah window'**
+  String get openAnotherProjectDialogNewWindow;
+
+  /// Button that closes the open project and opens the new one. Used on: MPOpenAnotherProjectDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the open project'**
+  String get openAnotherProjectDialogReplace;
+
+  /// Title of the question asked when the operating system sends a file of another project while a project is open. Used on: MPOpenAnotherProjectDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Open another project?'**
+  String get openAnotherProjectDialogTitle;
+
+  /// Message when files the operating system asked Mapiah to open don't exist. Used on: MPDialogAux
+  ///
+  /// In en, this message translates to:
+  /// **'Files not found: {files}'**
+  String openFilesNotFound(Object files);
+
+  /// Message when a second Mapiah couldn't be started. Used on: MPDialogAux
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start a new Mapiah window for {file}.'**
+  String openNewMapiahWindowFailed(Object file);
+
   /// The label for the parsing errors dialog. Used on: MPErrorDialog.build
   ///
   /// In en, this message translates to:
@@ -4153,7 +4189,7 @@ abstract class AppLocalizations {
   /// Tooltip for the duplicate elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Duplicate elements (Ctrl+Shift+D)'**
+  /// **'Duplicate elements (Ctrl+D)'**
   String get th2FileEditPageDuplicateElements;
 
   /// The tooltip for the duplicate scrap button. Used on: TH2ElementTreeRowWidget._menuItems
