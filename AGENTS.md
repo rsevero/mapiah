@@ -14,7 +14,8 @@ Mapiah: Flutter GUI for [Therion](https://therion.speleo.sk/) cave mapping. Read
 
 ```bash
 flutter run -d linux              # Run app
-flutter test                       # All tests
+scripts/test_fast.sh               # All tests, fast (see Fast Test Runs)
+flutter test                       # All tests, one process per test file
 flutter test test/t1200_...        # Single test
 flutter build linux                # Build for Linux
 flutter analyze                    # Static analysis
@@ -23,7 +24,15 @@ flutter analyze                    # Static analysis
 flutter gen-l10n                   # Generate localizations after .arb edits
 ```
 
-**Run in background**: whenever a process can be started in the background (e.g. the `run_in_background` option of the Bash tool), start it that way instead of in the foreground. This includes `flutter test`, `flutter build`, `flutter analyze`, `flutter run`, `task_finish.sh` and any other command or task where running in the background is offered.
+**Run in background**: whenever a process can be started in the background (e.g. the `run_in_background` option of the Bash tool), start it that way instead of in the foreground. This includes `flutter test`, `scripts/test_fast.sh`, `flutter build`, `flutter analyze`, `flutter run`, `task_finish.sh` and any other command or task where running in the background is offered.
+
+### Fast Test Runs
+
+`scripts/test_fast.sh [shards] [flutter test args...]` runs all the tests in about half the time of `flutter test`. Use it, not `flutter test`, to run the whole suite locally; `task_finish.sh` uses it too. GitHub and Codemagic workflows keep the plain `flutter test`.
+* It combines the `test/*_test.dart` files into shards (`test/all_tests_shard_<n>.dart`, generated on each run, not committed), each compiled and run once, all at the same time: one shard per processor by default, under `nice`.
+* It records how long each test file took in `.dart_tool/test_fast/durations.json` (only on a run that passed, with no extra `flutter test` args), and spreads the files so the shards take about the same time.
+* The test files of a shard share one process, so before each file its shard resets the state a fresh process starts with: settings, the project and its operations, tabs (`MPGeneralController.reset()`), the unincluded files scan, and the test surface and view (in a `(reset the test surface)` test of its own). `scripts/test_fast_shards.dart` writes this reset.
+* A test that passes on its own or with `flutter test` but fails with `scripts/test_fast.sh` depends on state an earlier file left behind: an earlier test changes shared state it doesn't reset, such as a controller, a static or the test binding. Reset that state in the reset of `scripts/test_fast_shards.dart` (or in the test that changes it), rather than run the suite with `flutter test` instead.
 
 ## Architecture Summary
 
@@ -144,7 +153,7 @@ Run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and
 
 **Finishing (ccm)**, after the commit:
 
-Run `scripts/task_finish.sh <branch>`. It does steps 1 to 4 below and stops on any rebase conflict, leaving the rebase in progress: resolve it as in step 1, run `git rebase --continue` in the worktree and run the script again. It skips `flutter analyze` and `flutter test` when they already passed on the branch's current commit: to run them after a rebase without merging, use `scripts/task_finish.sh <branch> check`, which records the pass, not `flutter analyze`/`flutter test` by hand. The manual steps are:
+Run `scripts/task_finish.sh <branch>`. It does steps 1 to 4 below and stops on any rebase conflict, leaving the rebase in progress: resolve it as in step 1, run `git rebase --continue` in the worktree and run the script again. It runs the tests with `scripts/test_fast.sh` (see Fast Test Runs). It skips `flutter analyze` and `flutter test` when they already passed on the branch's current commit: to run them after a rebase without merging, use `scripts/task_finish.sh <branch> check`, which records the pass, not `flutter analyze`/`flutter test` by hand. The manual steps are:
 1. Bring the branch up to date: `git -C <worktree> rebase main`. On a conflict:
    * `CHANGELOG.md`: keep both entries.
    * `TODO.md`: keep both sides' changes: the items either side added, and an item marked done (`[X]`) on either side stays done. If both sides rewrote the same item differently, stop and ask.

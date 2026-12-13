@@ -119,6 +119,20 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
     });
   }
 
+  /// Forgets any scan in flight or scheduled and restores the real
+  /// [scanner]. A scan started inside a widget test's fake clock never
+  /// finishes once that test ends, so without this every later [refresh] in
+  /// the same test process would wait for it forever.
+  @visibleForTesting
+  void resetForTesting() {
+    scanner = THProjectUnincludedFilesAux.scan;
+    _refreshInFlight = null;
+    _isRefreshScheduled = false;
+    _found = <String>[];
+    _scannedFolder = '';
+    _fileSetKey = '';
+  }
+
   /// Scans the project folder again and updates the list, unless the
   /// project changed meanwhile. A call while a scan runs waits for it and
   /// then scans again.

@@ -8,6 +8,9 @@
 # Stops on any rebase conflict, leaving the rebase in progress. Resolve it
 # (see AGENTS.md), run `git rebase --continue` and run this script again.
 #
+# Runs the tests with scripts/test_fast.sh, a faster equivalent of
+# flutter test, when the worktree has it.
+#
 # Skips flutter analyze and flutter test when they already passed on the
 # branch's current commit, as recorded by an earlier run of this script or
 # by `task_finish.sh <branch> check`, which runs them without merging.
@@ -63,8 +66,13 @@ run_checks() {
   echo "== flutter analyze =="
   (cd "${WORKTREE}" && flutter analyze)
 
-  echo "== flutter test =="
-  (cd "${WORKTREE}" && flutter test)
+  if [[ -x "${WORKTREE}/scripts/test_fast.sh" ]]; then
+    echo "== flutter test (scripts/test_fast.sh) =="
+    (cd "${WORKTREE}" && scripts/test_fast.sh)
+  else
+    echo "== flutter test =="
+    (cd "${WORKTREE}" && flutter test)
+  fi
 
   git -C "${WORKTREE}" rev-parse HEAD >"${CHECKS_PASSED}"
 }
