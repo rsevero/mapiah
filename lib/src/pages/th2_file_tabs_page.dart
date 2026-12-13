@@ -7,6 +7,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_recovery_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -20,7 +21,8 @@ import 'package:material_ui/material_ui.dart';
 /// check) around the main window's `MPWorkspaceWindowWidget`. See
 /// `docs/plans/2026-12-09-detachable-tabs-phase1-per-window-tab-model.md`.
 class TH2FileTabsPage extends StatefulWidget {
-  final String? mainFilePath;
+  /// Files given without a flag, as file managers pass them.
+  final List<String> positionalFilePaths;
   final List<String> th2FilePaths;
   final String? thConfigFilePath;
   final MPPickProjectAndRunTherion? pickProjectAndRunTherion;
@@ -28,7 +30,7 @@ class TH2FileTabsPage extends StatefulWidget {
 
   const TH2FileTabsPage({
     super.key,
-    this.mainFilePath,
+    this.positionalFilePaths = const <String>[],
     this.th2FilePaths = const <String>[],
     this.thConfigFilePath,
     this.pickProjectAndRunTherion,
@@ -43,6 +45,10 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
   @override
   void initState() {
     super.initState();
+
+    /// Before the startup takes the pending files: from then on macOS sends
+    /// new ones at once.
+    MPSystemOpenFilesAux.listen(MPDialogAux.openSystemFiles);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _runStartupFileActions();
@@ -146,46 +152,71 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
       return;
     }
 
-    // Handle positional argument (backward compatibility)
-    if ((widget.mainFilePath != null) && widget.th2FilePaths.isEmpty) {
-      if (MPOpenFileAux.kindOf(widget.mainFilePath!) == MPOpenFileKind.th2) {
-        if (isTherionDebugLog1Enabled) {
-          mpLocator.mpLog.i(
-            '$mpTherionStartupDebugPrefix startup launch mode=positional-th2 '
-            'path=${widget.mainFilePath} '
-            'currentDirectory=${Directory.current.path}',
-          );
-        }
-        await _openTH2FileFromPath(widget.mainFilePath!);
-      } else {
-        if (isTherionDebugLog1Enabled) {
-          mpLocator.mpLog.i(
-            '$mpTherionStartupDebugPrefix '
-            'startup launch mode=positional-thconfig '
-            'path=${widget.mainFilePath} '
-            'currentDirectory=${Directory.current.path}',
-          );
-        }
+    /// Files given without a flag, and on macOS the files Finder sent before
+    /// Mapiah was ready: see `docs/plans/2026-12-13-file-associations.md`,
+    /// decisions 5 and 8.
+    final List<String> positionalFilePaths = <String>[
+      ...widget.positionalFilePaths,
+      ...await MPSystemOpenFilesAux.takePendingFiles(),
+    ];
 
-        if (!mounted) {
-          return;
-        }
+    if (positionalFilePaths.isEmpty || widget.th2FilePaths.isNotEmpty) {
+      return;
+    }
 
-        if (recoveredProjectRootPath != null) {
-          await _skipCommandLineProject(
-            widget.mainFilePath!,
-            recoveredProjectRootPath,
-          );
+    final MPStartupFiles startupFiles = MPOpenFileAux.startupFilesFrom(
+      positionalFilePaths,
+    );
 
-          return;
-        }
-
-        await MPDialogAux.runTherionAndOpenProjectInBackground(
-          context,
-          widget.mainFilePath!,
+    for (final String th2Path in startupFiles.th2Paths) {
+      if (isTherionDebugLog1Enabled) {
+        mpLocator.mpLog.i(
+          '$mpTherionStartupDebugPrefix startup launch mode=positional-th2 '
+          'path=$th2Path '
+          'currentDirectory=${Directory.current.path}',
         );
       }
+      await _openTH2FileFromPath(th2Path);
     }
+
+    for (final String skippedPath in startupFiles.skippedProjectPaths) {
+      mpLocator.mpLog.i(
+        'Startup: not opening $skippedPath, '
+        '${startupFiles.projectPath} is the project.',
+      );
+    }
+
+    final String? projectPath = startupFiles.projectPath;
+
+    if (projectPath == null) {
+      return;
+    }
+
+    if (isTherionDebugLog1Enabled) {
+      mpLocator.mpLog.i(
+        '$mpTherionStartupDebugPrefix '
+        'startup launch mode=positional-thconfig '
+        'path=$projectPath '
+        'currentDirectory=${Directory.current.path}',
+      );
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    if (recoveredProjectRootPath != null) {
+      await _skipCommandLineProject(projectPath, recoveredProjectRootPath);
+
+      return;
+    }
+
+    /// Opened as from the project picker: no Therion run, and no message
+    /// for a `.th` (decisions 10 and 11).
+    await mpLocator.thProjectController.openProject(
+      projectPath,
+      rootShape: MPOpenFileAux.shapeForPath(projectPath),
+    );
   }
 
   /// The command line named [commandLineProject], but the recovery opened
@@ -220,6 +251,12 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
     } catch (e) {
       mpLocator.mpLog.e('Error opening file: $e');
     }
+  }
+
+  @override
+  void dispose() {
+    MPSystemOpenFilesAux.stopListening();
+    super.dispose();
   }
 
   @override

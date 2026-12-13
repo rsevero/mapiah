@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -51,6 +52,7 @@ void main() {
   final THProjectController projectController = locator.thProjectController;
 
   late int rerunCount;
+  late List<String> messages;
 
   setUp(() async {
     await TH2TextModeTestAux.setUp();
@@ -58,9 +60,12 @@ void main() {
     locator.mpRecentProjectsController.clear();
     locator.mpSettingsController.setTherionAvailableForTesting(true);
     rerunCount = 0;
+    messages = <String>[];
+    MPDialogAux.showMessage = messages.add;
   });
 
   tearDown(() {
+    MPDialogAux.showMessage = MPDialogAux.showSnackBar;
     locator.mpSettingsController.setTherionAvailableForTesting(false);
     projectController.closeProject();
     locator.mpRecentProjectsController.clear();
@@ -86,7 +91,10 @@ void main() {
     general.addFileTab(path);
   }
 
-  Widget buildTabsPage({List<String> th2FilePaths = const <String>[]}) {
+  Widget buildTabsPage({
+    List<String> th2FilePaths = const <String>[],
+    List<String> positionalFilePaths = const <String>[],
+  }) {
     return MaterialApp(
       navigatorKey: locator.mpGeneralController.mainWindow.navigatorKey,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -94,6 +102,7 @@ void main() {
       locale: const Locale('en'),
       home: TH2FileTabsPage(
         th2FilePaths: th2FilePaths,
+        positionalFilePaths: positionalFilePaths,
         rerunTherionForOpenProject: (BuildContext context) async {
           rerunCount++;
         },
@@ -264,5 +273,101 @@ void main() {
     expect(projectController.rootConfigPath, th);
     expect(projectController.projectRootNode, isA<THDataFileNode>());
     expect(general.mainWindow.openFileOrder, isEmpty);
+  });
+
+  /// Waits for the startup actions, which run after the first frame and
+  /// read files, to open a project.
+  Future<void> waitForProject(WidgetTester tester) async {
+    for (
+      int i = 0;
+      (i < 50) && (projectController.projectRootNode == null);
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+  }
+
+  /// File associations plan (`docs/plans/2026-12-13-file-associations.md`,
+  /// decision 10): a file manager passes the file without a flag, and a
+  /// double-clicked `.th` opens without the "needs a configuration file"
+  /// message.
+  testWidgets('a positional .th opens as a project, without a message', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final Directory directory = TH2TextModeTestAux.tempDirectory();
+    final String th = write(directory, 'cave.th', _th);
+
+    write(directory, 'cave.th2', _th2);
+
+    await tester.pumpWidget(buildTabsPage(positionalFilePaths: <String>[th]));
+    await waitForProject(tester);
+
+    expect(projectController.rootConfigPath, th);
+    expect(projectController.projectRootNode, isA<THDataFileNode>());
+    expect(messages, isEmpty);
+  });
+
+  /// Decision 11: a double-clicked `thconfig` opens the project without
+  /// running Therion.
+  testWidgets('a positional thconfig opens the project, without a run', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final Directory directory = TH2TextModeTestAux.tempDirectory();
+    final String config = write(
+      directory,
+      'cave.thconfig',
+      'encoding UTF-8\nsource cave.th\n',
+    );
+
+    write(directory, 'cave.th', _th);
+    write(directory, 'cave.th2', _th2);
+
+    await tester.pumpWidget(
+      buildTabsPage(positionalFilePaths: <String>[config]),
+    );
+    await waitForProject(tester);
+    await tester.pump();
+
+    expect(projectController.rootConfigPath, config);
+    expect(find.byType(MPRunTherionDialogWidget), findsNothing);
+    expect(messages, isEmpty);
+  });
+
+  /// Decisions 8, 10 and 11: files macOS sends while Mapiah runs open the
+  /// same way, without a run or a message.
+  testWidgets('files sent while Mapiah runs open without a run', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final Directory directory = TH2TextModeTestAux.tempDirectory();
+    final String config = write(
+      directory,
+      'cave.thconfig',
+      'encoding UTF-8\nsource cave.th\n',
+    );
+
+    write(directory, 'cave.th', _th);
+    write(directory, 'cave.th2', _th2);
+
+    await tester.pumpWidget(buildTabsPage());
+    await tester.pump();
+
+    await tester.runAsync(() => MPDialogAux.openSystemFiles(<String>[config]));
+    await tester.pump();
+
+    expect(projectController.rootConfigPath, config);
+    expect(find.byType(MPRunTherionDialogWidget), findsNothing);
+    expect(messages, isEmpty);
   });
 }

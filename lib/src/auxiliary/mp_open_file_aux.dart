@@ -54,4 +54,49 @@ class MPOpenFileAux {
 
   /// The project root shape for [path]: see [kindOf] and [shapeFor].
   static THProjectShape? shapeForPath(String path) => shapeFor(kindOf(path));
+
+  /// Splits the files Mapiah was started with: every `.th2` opens as a tab
+  /// and the first file of any other kind as the project; only one project
+  /// can be open, so later ones are skipped. See
+  /// `docs/plans/2026-12-13-file-associations.md`, decision 5.
+  static MPStartupFiles startupFilesFrom(List<String> paths) {
+    final List<String> th2Paths = <String>[];
+    final List<String> skippedProjectPaths = <String>[];
+    String? projectPath;
+
+    for (final String path in paths) {
+      if (kindOf(path) == MPOpenFileKind.th2) {
+        th2Paths.add(path);
+      } else if (projectPath == null) {
+        projectPath = path;
+      } else {
+        skippedProjectPaths.add(path);
+      }
+    }
+
+    return MPStartupFiles(
+      th2Paths: th2Paths,
+      projectPath: projectPath,
+      skippedProjectPaths: skippedProjectPaths,
+    );
+  }
+}
+
+/// The files Mapiah was started with, as [MPOpenFileAux.startupFilesFrom]
+/// splits them.
+class MPStartupFiles {
+  /// The `.th2` files, each opened as a canvas tab.
+  final List<String> th2Paths;
+
+  /// The file opened as the project, if any.
+  final String? projectPath;
+
+  /// Project files left unopened, since [projectPath] is the project.
+  final List<String> skippedProjectPaths;
+
+  const MPStartupFiles({
+    required this.th2Paths,
+    required this.projectPath,
+    required this.skippedProjectPaths,
+  });
 }

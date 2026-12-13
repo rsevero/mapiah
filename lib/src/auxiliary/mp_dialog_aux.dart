@@ -1163,6 +1163,32 @@ class MPDialogAux {
     return true;
   }
 
+  /// Opens [paths], files the operating system asks Mapiah to open while it
+  /// runs (on macOS, a double-click in Finder), as [openPickedFile] does: as
+  /// at startup, each `.th2` opens as a tab and only the first other file as
+  /// the project, after asking about the open project's unsaved files,
+  /// without running Therion. See
+  /// `docs/plans/2026-12-13-file-associations.md`, decisions 8, 10 and 11.
+  static Future<void> openSystemFiles(List<String> paths) async {
+    final MPStartupFiles files = MPOpenFileAux.startupFilesFrom(paths);
+
+    for (final String th2Path in files.th2Paths) {
+      await openPickedFile(th2Path);
+    }
+
+    for (final String skippedPath in files.skippedProjectPaths) {
+      mpLocator.mpLog.i(
+        'Not opening $skippedPath, ${files.projectPath} is the project.',
+      );
+    }
+
+    final String? projectPath = files.projectPath;
+
+    if (projectPath != null) {
+      await openPickedFile(projectPath);
+    }
+  }
+
   /// Shows [message] in a snack bar of the app's root page. Tests replace
   /// it to read the message.
   @visibleForTesting

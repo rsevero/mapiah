@@ -80,7 +80,7 @@ Future<void> _initializeDesktopWindow() async {
 }
 
 void main(List<String> arguments) {
-  String? fileToRead;
+  final List<String> positionalFiles = <String>[];
   String? thConfigFile;
   String? therionRunParametersArg;
   final List<String> th2Files = <String>[];
@@ -120,14 +120,15 @@ void main(List<String> arguments) {
         exit(1);
       }
     } else if (!arg.startsWith('-')) {
-      // Backward compatibility: first non-flag argument
-      fileToRead ??= arg;
+      /// Files given without a flag, as file managers pass them: see
+      /// `docs/plans/2026-12-13-file-associations.md`, decision 5.
+      positionalFiles.add(arg);
     }
   }
 
-  // Merge th2Files into fileToRead for backward compatibility handling
+  // Ignore positional args if named args are used
   if (th2Files.isNotEmpty) {
-    fileToRead = null; // Ignore positional arg if named args are used
+    positionalFiles.clear();
   }
 
   // /// For mobx debugging with spy().
@@ -179,7 +180,7 @@ void main(List<String> arguments) {
           '$mpTherionStartupDebugPrefix rawArguments=${arguments.join(' | ')}',
         );
         mpLocator.mpLog.i(
-          '$mpTherionStartupDebugPrefix parsed mainFilePath=$fileToRead '
+          '$mpTherionStartupDebugPrefix parsed positionalFiles=${positionalFiles.join(' | ')} '
           'thConfigFilePath=$thConfigFile '
           'th2Files=${th2Files.join(' | ')} '
           'currentDirectory=${Directory.current.path}',
@@ -217,7 +218,7 @@ void main(List<String> arguments) {
 
       runApp(
         MapiahApp(
-          mainFilePath: fileToRead,
+          positionalFilePaths: positionalFiles,
           th2FilePaths: th2Files,
           thConfigFilePath: thConfigFile,
         ),
@@ -230,13 +231,13 @@ void main(List<String> arguments) {
 }
 
 class MapiahApp extends StatelessWidget {
-  final String? mainFilePath;
+  final List<String> positionalFilePaths;
   final List<String> th2FilePaths;
   final String? thConfigFilePath;
 
   const MapiahApp({
     super.key,
-    this.mainFilePath,
+    this.positionalFilePaths = const <String>[],
     this.th2FilePaths = const <String>[],
     this.thConfigFilePath,
   });
@@ -281,7 +282,7 @@ class MapiahApp extends StatelessWidget {
             return MaterialUiCompatibilityBridge(child: child!);
           },
           home: TH2FileTabsPage(
-            mainFilePath: mainFilePath,
+            positionalFilePaths: positionalFilePaths,
             th2FilePaths: th2FilePaths,
             thConfigFilePath: thConfigFilePath,
           ),
