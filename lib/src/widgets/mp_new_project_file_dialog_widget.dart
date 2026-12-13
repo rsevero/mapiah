@@ -221,6 +221,16 @@ class _MPNewProjectFileDialogWidgetState
           _isBusy = false;
           _createError = appLocalizations.projectTreeNewFileProjectChanged;
         });
+      case THProjectAddFileStatus.alreadyIncluded:
+        setState(() {
+          _isBusy = false;
+          _createError = appLocalizations.projectTreeNewFileAlreadyIncluded;
+        });
+      case THProjectAddFileStatus.fileMissing:
+        setState(() {
+          _isBusy = false;
+          _createError = appLocalizations.projectTreeNewFileNoPlace;
+        });
     }
   }
 

@@ -179,6 +179,16 @@ abstract class THProjectTreeUIControllerBase with Store {
     );
   }
 
+  /// Asks the tree to scroll to the first of [rowIds] it shows.
+  @action
+  void revealRows(List<String> rowIds) {
+    _treeRevealGeneration++;
+    treeRevealRequest = THProjectTreeRevealRequest(
+      rowIds: rowIds,
+      generation: _treeRevealGeneration,
+    );
+  }
+
   /// The controller of [th2FilePath] when its selection can be shown in the
   /// tree: loaded, valid and on the canvas, not in text mode.
   TH2FileEditController? _revealableController(String th2FilePath) {
@@ -242,7 +252,11 @@ abstract class THProjectTreeUIControllerBase with Store {
     }
 
     if (node == null) {
-      expandedStandaloneTH2FileIds.add(standaloneTH2FileRowId(th2FilePath));
+      expand(
+        MPLocator().thProjectUnincludedFilesController.rowIdForFileOutsideTree(
+          th2FilePath,
+        ),
+      );
     }
   }
 

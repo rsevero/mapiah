@@ -13,6 +13,8 @@ import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
+import 'package:mapiah/src/controllers/th_project_unincluded_files_controller.dart';
+import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
 import 'package:mapiah/src/controllers/types/th_project_tree_reveal_request.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
@@ -23,6 +25,7 @@ import 'package:mapiah/src/widgets/th2_element_tree_row_widget.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_recent_projects_widget.dart';
+import 'package:mapiah/src/widgets/th_project_unincluded_rows_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
@@ -211,6 +214,16 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
         row: row,
         dragController: _dragController,
       ),
+      THProjectUnincludedHeaderRow headerRow => THProjectUnincludedHeaderWidget(
+        row: headerRow,
+      ),
+      THProjectUnincludedFileRow fileRow => THProjectUnincludedFileRowWidget(
+        key: ValueKey<String>(fileRow.rowId),
+        row: fileRow,
+        isSelected: fileRow.rowId == activeSelectedNodeId,
+      ),
+      THProjectUnincludedTruncatedRow truncatedRow =>
+        THProjectUnincludedTruncatedWidget(row: truncatedRow),
       TH2OutsideProjectHeaderRow _ => SizedBox(
         key: const ValueKey('TH2OutsideProjectHeaderRow'),
         height: row.extent,
@@ -264,11 +277,15 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
                   );
                 },
           );
+    final Set<String> unincludedPaths = (root == null)
+        ? const <String>{}
+        : _addUnincludedRows(rows, filterActive: filterActive);
     final List<THProjectTreeVisibleRow> outsideRows =
         <THProjectTreeVisibleRow>[];
     for (final String tabKey in general.allOpenFiles) {
       if (!isTH2Tab(tabKey) ||
-          mpLocator.thProjectController.nodeByCanonicalPath(tabKey) != null) {
+          mpLocator.thProjectController.nodeByCanonicalPath(tabKey) != null ||
+          unincludedPaths.contains(tabKey)) {
         continue;
       }
       final TH2FileEditController? controller = general
@@ -306,6 +323,97 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
       rows.addAll(outsideRows);
     }
     return rows;
+  }
+
+  /// Adds the _Not included in the project_ section to [rows]: its heading,
+  /// its file rows (with the element rows of open `.th2` files) and, when
+  /// the scan stopped early, the truncated row. Returns every listed path,
+  /// shown or not, so the open files outside the project skip them. See
+  /// `docs/plans/2026-12-13-unincluded-project-files.md`, decision 4.
+  Set<String> _addUnincludedRows(
+    List<THProjectTreeVisibleRow> rows, {
+    required bool filterActive,
+  }) {
+    final THProjectUnincludedFilesController unincluded =
+        mpLocator.thProjectUnincludedFilesController;
+    final THProjectTreeUIController uiController =
+        mpLocator.thProjectTreeUIController;
+    final List<String> paths = unincluded.paths.toList();
+    final bool truncated = unincluded.truncated;
+    final bool isSectionExpanded =
+        !unincluded.isSectionCollapsed || filterActive;
+    final String folder = unincluded.projectFolder;
+
+    if (paths.isEmpty && !truncated) {
+      return const <String>{};
+    }
+
+    final List<THProjectTreeVisibleRow> sectionRows =
+        <THProjectTreeVisibleRow>[];
+
+    for (final String path in paths) {
+      final String label = THProjectUnincludedFilesAux.relativeLabel(
+        folder,
+        path,
+      );
+      final TH2FileEditController? controller = isTH2Tab(path)
+          ? mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path)
+          : null;
+      final String rowId = unincludedFileRowId(path);
+      final bool isExpanded =
+          (controller != null) &&
+          (uiController.isExpanded(rowId) || filterActive);
+      final TH2ElementRowsResult? elements = (controller == null)
+          ? null
+          : TH2ElementTreeAux.rowsForFile(
+              th2FilePath: path,
+              controller: controller,
+              fileDepth: 1,
+              filterActive: filterActive,
+              matchesFilterText: uiController.matchesFilterText,
+              isScrapCollapsed: uiController.isTH2ScrapCollapsed,
+            );
+
+      if (filterActive &&
+          !uiController.matchesFilterText(label) &&
+          !(elements?.hasMatch ?? false)) {
+        continue;
+      }
+
+      sectionRows.add(
+        THProjectUnincludedFileRow(
+          path: path,
+          label: label,
+          isExpandable: controller != null,
+          isExpanded: isExpanded,
+        ),
+      );
+
+      if (isExpanded && (elements != null)) {
+        sectionRows.addAll(elements.rows);
+      }
+    }
+
+    if (filterActive && sectionRows.isEmpty) {
+      return paths.toSet();
+    }
+
+    rows.add(
+      THProjectUnincludedHeaderRow(
+        count: paths.length,
+        isExpanded: isSectionExpanded,
+      ),
+    );
+
+    if (isSectionExpanded) {
+      rows.addAll(sectionRows);
+
+      if (truncated && !filterActive) {
+        rows.add(const THProjectUnincludedTruncatedRow());
+      }
+    }
+
+    return paths.toSet();
   }
 
   /// Whether the tree has rows the filter field could filter: a project is

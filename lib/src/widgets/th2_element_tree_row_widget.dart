@@ -129,8 +129,11 @@ class TH2ElementTreeRowWidget extends StatelessWidget {
       THProjectTreeNodeRow _ => throw ArgumentError(
         'TH2ElementTreeRowWidget does not render project node rows.',
       ),
-      TH2OutsideProjectHeaderRow _ => throw ArgumentError(
-        'TH2ElementTreeRowWidget does not render section headers.',
+      TH2OutsideProjectHeaderRow _ ||
+      THProjectUnincludedHeaderRow _ ||
+      THProjectUnincludedFileRow _ ||
+      THProjectUnincludedTruncatedRow _ => throw ArgumentError(
+        'TH2ElementTreeRowWidget does not render section rows.',
       ),
     };
   }

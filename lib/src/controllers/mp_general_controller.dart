@@ -462,7 +462,8 @@ abstract class MPGeneralControllerBase with Store {
 
       if (activeFilename == null) {
         if (MPLocator().thProjectController.activeSelectedNodeId ==
-            standaloneTH2FileRowId(normalizedFilename)) {
+            MPLocator().thProjectUnincludedFilesController
+                .rowIdForFileOutsideTree(normalizedFilename)) {
           MPLocator().thProjectController.clearSelection();
         }
       } else {
@@ -615,7 +616,9 @@ abstract class MPGeneralControllerBase with Store {
 
     if (node == null) {
       if (isTH2Tab(filename)) {
-        final String standaloneRowId = standaloneTH2FileRowId(filename);
+        final String standaloneRowId = MPLocator()
+            .thProjectUnincludedFilesController
+            .rowIdForFileOutsideTree(filename);
 
         MPLocator().thProjectController.selectNode(standaloneRowId);
         uiController.expand(standaloneRowId);

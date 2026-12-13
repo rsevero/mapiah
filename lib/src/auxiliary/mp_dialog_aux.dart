@@ -35,6 +35,7 @@ import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_file_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_unincluded_file_picker_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
@@ -1419,6 +1420,130 @@ class MPDialogAux {
     }
 
     mpLocator.mpGeneralController.addFileTab(path, window: window);
+  }
+
+  /// Includes the existing file at [path] next to or inside [node], as
+  /// [anchor] says, asking first when its scrap ids are already used there;
+  /// then selects and reveals its row. A refusal is shown in a snack bar.
+  /// See `docs/plans/2026-12-13-unincluded-project-files.md`, decisions 8
+  /// to 10.
+  static Future<void> includeExistingProjectFile(
+    BuildContext context, {
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required String path,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final String name = p.basename(path);
+
+    if (MPNewProjectFileAux.typeOfPath(path) == MPNewProjectFileType.th2) {
+      final THProjectIncludePlan? plan = THProjectNewFileAux.plan(
+        controller: controller,
+        node: node,
+        anchor: anchor,
+        newFilePath: path,
+      );
+
+      if (plan != null) {
+        final List<String> clashes = THProjectNewFileAux.scrapIDsIn(
+          path,
+        ).intersection(plan.takenScrapIDs).toList()..sort();
+
+        if (clashes.isNotEmpty &&
+            !await _confirmScrapClash(context, name, clashes)) {
+          return;
+        }
+      }
+    }
+
+    final THProjectAddFileResult result = await controller.includeExistingFile(
+      node: node,
+      anchor: anchor,
+      filePath: path,
+    );
+
+    switch (result.status) {
+      case THProjectAddFileStatus.added:
+        final THProjectFileNode? included = controller.nodeByCanonicalPath(
+          result.newFilePath!,
+        );
+
+        if (included != null) {
+          mpLocator.thProjectTreeUIController.expandAncestorsOf(included);
+          controller.selectNode(included.id);
+          mpLocator.thProjectTreeUIController.revealRows(<String>[included.id]);
+        }
+      case THProjectAddFileStatus.alreadyIncluded:
+        showMessage(appLocalizations.projectTreeIncludeAlreadyIncluded(name));
+      case THProjectAddFileStatus.fileMissing:
+        mpLocator.thProjectUnincludedFilesController.forget(path);
+        showMessage(appLocalizations.projectTreeIncludeFileMissing(name));
+        unawaited(mpLocator.thProjectUnincludedFilesController.refresh());
+      case THProjectAddFileStatus.failed:
+        showMessage(appLocalizations.projectTreeNewFileNoPlace);
+      case THProjectAddFileStatus.projectChanged:
+        showMessage(appLocalizations.projectTreeNewFileProjectChanged);
+    }
+  }
+
+  /// The _More…_ entry of an _Include existing file_ submenu: lists every
+  /// file the project doesn't read and includes the one picked.
+  static Future<void> pickAndIncludeExistingProjectFile(
+    BuildContext context, {
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+  }) async {
+    final String? path = await MPUnincludedFilePickerDialogWidget.show(
+      context,
+      paths: mpLocator.thProjectUnincludedFilesController.paths.toList(),
+      projectFolder: mpLocator.thProjectUnincludedFilesController.projectFolder,
+    );
+
+    if ((path == null) || !context.mounted) {
+      return;
+    }
+
+    await includeExistingProjectFile(
+      context,
+      node: node,
+      anchor: anchor,
+      path: path,
+    );
+  }
+
+  static Future<bool> _confirmScrapClash(
+    BuildContext context,
+    String name,
+    List<String> clashes,
+  ) async {
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(appLocalizations.projectTreeIncludeScrapClashTitle),
+        content: Text(
+          appLocalizations.projectTreeIncludeScrapClashMessage(
+            name,
+            clashes.join(', '),
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            key: const ValueKey<String>('MPIncludeScrapClashCancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(appLocalizations.mpButtonCancel),
+          ),
+          TextButton(
+            key: const ValueKey<String>('MPIncludeScrapClashConfirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(appLocalizations.projectTreeIncludeAnyway),
+          ),
+        ],
+      ),
+    );
+
+    return confirmed ?? false;
   }
 
   static Future<String?> _pickNewProjectFileFolder(

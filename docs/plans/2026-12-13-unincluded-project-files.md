@@ -3,7 +3,16 @@
 # `.th` and `.th2` Files Not Included in the Project
 
 **Date:** 2026-12-13
-**Status:** Proposed; all decisions in [section 3](#3-decisions) confirmed by the user on 2026-12-13. Checked against `main` at `146d2df2`. Closes the `TODO.md` item _When there are th and th2 files in the project folder and its subfolders, they should appear on the project tree in a distinct way and there should be an easy way to include them in the project._
+**Status:** Implemented on 2026-12-13 (tests `t4072` to `t4074`), with these differences from section 4:
+* The list lives in a new MobX controller, `THProjectUnincludedFilesController` (`mpLocator.thProjectUnincludedFilesController`), which `THProjectController` notifies wherever it rebuilds its indexes (load, dirty-preserving reparse, incremental reparse) and when it clears the project. A change of the tree takes newly included files out of the list at once; the folder is scanned again, in an isolate, only when the project folder or its set of files changed, coalesced to one scan per burst with a microtask instead of a timer, so no widget test is left with a pending timer.
+* Paths are compared in lower case on macOS and Windows (`THProjectUnincludedFilesAux.comparisonKey`), since the tree's canonical paths keep the case written in the `input` line while the scan returns the case on disk.
+* Decision 5: a `.th` row only gets selected on tap. A text editor outside the project can't save (`THTextEditorController.save` returns `unknownPath` when unbound), so opening one would invite edits that can't be kept.
+* The section's collapsed state is in the new controller (`isSectionCollapsed`), not in `THProjectTreeUIController`; `THProjectTreeUIController.revealRows` was added to scroll to the included file.
+* The `.th2` file rows reuse the tree's chevron and element rows only while the file is open (it has a controller); a closed drawing's row has no chevron.
+* `THProjectAddFileStatus` gained `alreadyIncluded` and `fileMissing`; refusals are shown with `MPDialogAux.showMessage`.
+* A `.th2` file listed in the section that is opened in a tab is expanded and selected in the section (`THProjectUnincludedFilesController.rowIdForFileOutsideTree`), where it used to be among the open files outside the project. `t3943`'s test of a file outside the project now puts that file outside the project folder.
+
+Earlier: proposed; all decisions in [section 3](#3-decisions) confirmed by the user on 2026-12-13. Checked against `main` at `146d2df2`. Closes the `TODO.md` item _When there are th and th2 files in the project folder and its subfolders, they should appear on the project tree in a distinct way and there should be an easy way to include them in the project._
 
 ## 1. Goal
 

@@ -2582,6 +2582,70 @@
     "description": "Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body",
     "type": "text"
   },
+  "projectTreeIncludeAlreadyIncluded": "{file} is already included there.",
+  "@projectTreeIncludeAlreadyIncluded": {
+    "description": "Shown when the file to include is already read by the including file. Used on: MPDialogAux.includeExistingProjectFile",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "projectTreeIncludeAnyway": "Include anyway",
+  "@projectTreeIncludeAnyway": {
+    "description": "Button of the scrap id question that includes the file anyway. Used on: MPDialogAux.includeExistingProjectFile",
+    "type": "text"
+  },
+  "projectTreeIncludeExistingFileAfter": "Include existing file after",
+  "@projectTreeIncludeExistingFileAfter": {
+    "description": "Project tree row submenu listing not-included files to include with a line right after the row's element. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeExistingFileBefore": "Include existing file before",
+  "@projectTreeIncludeExistingFileBefore": {
+    "description": "Project tree row submenu listing not-included files to include with a line right before the row's element. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeExistingFileInside": "Include existing file inside",
+  "@projectTreeIncludeExistingFileInside": {
+    "description": "Project tree row submenu listing not-included files to include with a line inside the row's file or survey. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeExistingMore": "More…",
+  "@projectTreeIncludeExistingMore": {
+    "description": "Last entry of an Include existing file submenu when there are more files than it lists; opens a list of them all. Used on: THProjectTreeNodeWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeExistingPickerFilterHint": "Filter",
+  "@projectTreeIncludeExistingPickerFilterHint": {
+    "description": "Hint of the filter field of the dialog that lists the not-included files. Used on: MPUnincludedFilePickerDialogWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeExistingPickerTitle": "Include existing file",
+  "@projectTreeIncludeExistingPickerTitle": {
+    "description": "Title of the dialog that lists every not-included file to choose one. Used on: MPUnincludedFilePickerDialogWidget",
+    "type": "text"
+  },
+  "projectTreeIncludeFileMissing": "{file} no longer exists.",
+  "@projectTreeIncludeFileMissing": {
+    "description": "Shown when the not-included file to include was deleted meanwhile. Used on: MPDialogAux.includeExistingProjectFile",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "projectTreeIncludeIn": "Include in {file}",
+  "@projectTreeIncludeIn": {
+    "description": "Menu entry and button tooltip that includes a not-included file at its default place, the file or survey named. Used on: THProjectUnincludedFileRowWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "projectTreeIncludeInMenu": "Include in…",
+  "@projectTreeIncludeInMenu": {
+    "description": "Submenu of a not-included file row listing every place it can be included in. Used on: THProjectUnincludedFileRowWidget",
+    "type": "text"
+  },
   "projectTreeIncludeNewFileAfter": "Include new file after",
   "@projectTreeIncludeNewFileAfter": {
     "description": "Project tree row submenu that adds a new .th or .th2 file with a line right after the row's element. Used on: THProjectTreeNodeWidget",
@@ -2596,6 +2660,29 @@
   "@projectTreeIncludeNewFileInside": {
     "description": "Project tree row submenu that adds a new .th or .th2 file with a line inside the row's file or survey. Used on: THProjectTreeNodeWidget",
     "type": "text"
+  },
+  "projectTreeIncludeScrapClashMessage": "{file} has scraps whose ids are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?",
+  "@projectTreeIncludeScrapClashMessage": {
+    "description": "Question asked before including a .th2 file whose scrap ids are already used where it would be included; ids is a comma separated list. Used on: MPDialogAux.includeExistingProjectFile",
+    "type": "text",
+    "placeholders": {
+      "file": {},
+      "ids": {}
+    }
+  },
+  "projectTreeIncludeScrapClashTitle": "Scrap ids already used",
+  "@projectTreeIncludeScrapClashTitle": {
+    "description": "Title of the question asked before including a .th2 file whose scrap ids are already used where it would be included. Used on: MPDialogAux.includeExistingProjectFile",
+    "type": "text"
+  },
+  "projectTreeIncludeTargetSurvey": "survey {survey} ({file})",
+  "@projectTreeIncludeTargetSurvey": {
+    "description": "A survey as a place to include a file in: \"survey\" is the Therion keyword, then the survey name and the file it is in. Used on: THProjectUnincludedFileRowWidget",
+    "type": "text",
+    "placeholders": {
+      "survey": {},
+      "file": {}
+    }
   },
   "projectTreeNewFileAlreadyIncluded": "This file is already included here.",
   "@projectTreeNewFileAlreadyIncluded": {
@@ -2813,6 +2900,31 @@
   "projectTreeTitle": "Project",
   "@projectTreeTitle": {
     "description": "Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
+  "projectTreeUnincludedHeader": "Not included in the project ({count})",
+  "@projectTreeUnincludedHeader": {
+    "description": "Heading of the project tree section listing the .th and .th2 files in the project folder that the project does not read. Used on: THProjectUnincludedHeaderWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectTreeUnincludedRefresh": "Refresh",
+  "@projectTreeUnincludedRefresh": {
+    "description": "Menu entry of the not-included section heading that searches the project folder again. Used on: THProjectUnincludedHeaderWidget",
+    "type": "text"
+  },
+  "projectTreeUnincludedTooltip": "Not included in the project: Therion doesn't read this file.",
+  "@projectTreeUnincludedTooltip": {
+    "description": "Tooltip of a not-included file row. Used on: THProjectUnincludedFileRowWidget",
+    "type": "text"
+  },
+  "projectTreeUnincludedTruncated": "Not every folder was searched",
+  "@projectTreeUnincludedTruncated": {
+    "description": "Last row of the not-included section when the project folder was too big to search completely. Used on: THProjectTreeWidget",
     "type": "text"
   },
   "telemetryConsentDialogAccept": "Yes, participate",

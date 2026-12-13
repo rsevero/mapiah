@@ -138,6 +138,17 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
   }
 
   @override
+  void revealRows(List<String> rowIds) {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(name: 'THProjectTreeUIControllerBase.revealRows');
+    try {
+      return super.revealRows(rowIds);
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void showMissingFileNotice(THMissingFileNode node) {
     final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
         .startAction(

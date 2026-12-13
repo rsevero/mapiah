@@ -13,6 +13,7 @@ import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_search_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
+import 'package:mapiah/src/controllers/th_project_unincluded_files_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,6 +38,7 @@ class MPLocator {
   MPAutosaveController? _mpAutosaveController;
   THProjectTreeUIController? _thProjectTreeUIController;
   THProjectSearchController? _thProjectSearchController;
+  THProjectUnincludedFilesController? _thProjectUnincludedFilesController;
   TH2ElementTypePreviewCache<TH2ElementTypePreviewKey>?
   _th2ElementTypePreviewCache;
 
@@ -63,6 +65,12 @@ class MPLocator {
 
   THProjectSearchController get thProjectSearchController =>
       _thProjectSearchController ??= THProjectSearchController();
+
+  /// The `.th` and `.th2` files in the project folder that the project
+  /// doesn't read.
+  THProjectUnincludedFilesController get thProjectUnincludedFilesController =>
+      _thProjectUnincludedFilesController ??=
+          THProjectUnincludedFilesController();
 
   /// The app-wide cache of element-tree type previews, created when the
   /// first icon paints.

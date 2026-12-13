@@ -3032,6 +3032,72 @@ abstract class AppLocalizations {
   /// **'Expand project tree'**
   String get projectTreeExpandSidebarTooltip;
 
+  /// Shown when the file to include is already read by the including file. Used on: MPDialogAux.includeExistingProjectFile
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is already included there.'**
+  String projectTreeIncludeAlreadyIncluded(Object file);
+
+  /// Button of the scrap id question that includes the file anyway. Used on: MPDialogAux.includeExistingProjectFile
+  ///
+  /// In en, this message translates to:
+  /// **'Include anyway'**
+  String get projectTreeIncludeAnyway;
+
+  /// Project tree row submenu listing not-included files to include with a line right after the row's element. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include existing file after'**
+  String get projectTreeIncludeExistingFileAfter;
+
+  /// Project tree row submenu listing not-included files to include with a line right before the row's element. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include existing file before'**
+  String get projectTreeIncludeExistingFileBefore;
+
+  /// Project tree row submenu listing not-included files to include with a line inside the row's file or survey. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include existing file inside'**
+  String get projectTreeIncludeExistingFileInside;
+
+  /// Last entry of an Include existing file submenu when there are more files than it lists; opens a list of them all. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'More…'**
+  String get projectTreeIncludeExistingMore;
+
+  /// Hint of the filter field of the dialog that lists the not-included files. Used on: MPUnincludedFilePickerDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get projectTreeIncludeExistingPickerFilterHint;
+
+  /// Title of the dialog that lists every not-included file to choose one. Used on: MPUnincludedFilePickerDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include existing file'**
+  String get projectTreeIncludeExistingPickerTitle;
+
+  /// Shown when the not-included file to include was deleted meanwhile. Used on: MPDialogAux.includeExistingProjectFile
+  ///
+  /// In en, this message translates to:
+  /// **'{file} no longer exists.'**
+  String projectTreeIncludeFileMissing(Object file);
+
+  /// Menu entry and button tooltip that includes a not-included file at its default place, the file or survey named. Used on: THProjectUnincludedFileRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include in {file}'**
+  String projectTreeIncludeIn(Object file);
+
+  /// Submenu of a not-included file row listing every place it can be included in. Used on: THProjectUnincludedFileRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include in…'**
+  String get projectTreeIncludeInMenu;
+
   /// Project tree row submenu that adds a new .th or .th2 file with a line right after the row's element. Used on: THProjectTreeNodeWidget
   ///
   /// In en, this message translates to:
@@ -3049,6 +3115,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Include new file inside'**
   String get projectTreeIncludeNewFileInside;
+
+  /// Question asked before including a .th2 file whose scrap ids are already used where it would be included; ids is a comma separated list. Used on: MPDialogAux.includeExistingProjectFile
+  ///
+  /// In en, this message translates to:
+  /// **'{file} has scraps whose ids are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?'**
+  String projectTreeIncludeScrapClashMessage(Object file, Object ids);
+
+  /// Title of the question asked before including a .th2 file whose scrap ids are already used where it would be included. Used on: MPDialogAux.includeExistingProjectFile
+  ///
+  /// In en, this message translates to:
+  /// **'Scrap ids already used'**
+  String get projectTreeIncludeScrapClashTitle;
+
+  /// A survey as a place to include a file in: "survey" is the Therion keyword, then the survey name and the file it is in. Used on: THProjectUnincludedFileRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'survey {survey} ({file})'**
+  String projectTreeIncludeTargetSurvey(Object survey, Object file);
 
   /// Shown when the including file already reads the new file path. Used on: MPNewProjectFileDialogWidget
   ///
@@ -3281,6 +3365,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Project'**
   String get projectTreeTitle;
+
+  /// Heading of the project tree section listing the .th and .th2 files in the project folder that the project does not read. Used on: THProjectUnincludedHeaderWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not included in the project ({count})'**
+  String projectTreeUnincludedHeader(int count);
+
+  /// Menu entry of the not-included section heading that searches the project folder again. Used on: THProjectUnincludedHeaderWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get projectTreeUnincludedRefresh;
+
+  /// Tooltip of a not-included file row. Used on: THProjectUnincludedFileRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not included in the project: Therion doesn\'t read this file.'**
+  String get projectTreeUnincludedTooltip;
+
+  /// Last row of the not-included section when the project folder was too big to search completely. Used on: THProjectTreeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not every folder was searched'**
+  String get projectTreeUnincludedTruncated;
 
   /// Accept button label in the telemetry consent dialog. Used on: lib/src/widgets/mp_telemetry_consent_dialog.dart
   ///

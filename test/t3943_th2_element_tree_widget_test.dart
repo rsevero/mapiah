@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
+import 'package:path/path.dart' as p;
 import 'package:mapiah/src/auxiliary/th2_element_tree_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
@@ -1777,9 +1780,18 @@ void main() {
     ) async {
       final TH2TreeTestProject project = newProject();
 
-      project.write('c.th2', th2TreeValidContents);
+      /// Outside the project folder: a `.th2` file in it would be listed
+      /// under Not included in the project instead.
+      final Directory outside = Directory.systemTemp.createTempSync(
+        'mapiah_th2_tree_outside_',
+      );
 
-      final String cPath = project.pathOf('c.th2');
+      addTearDown(() => outside.deleteSync(recursive: true));
+
+      final String cPath = p.join(outside.path, 'c.th2');
+
+      File(cPath).writeAsStringSync(th2TreeValidContents);
+
       final String cRowId = standaloneTH2FileRowId(cPath);
 
       ui().expandedStandaloneTH2FileIds.clear();

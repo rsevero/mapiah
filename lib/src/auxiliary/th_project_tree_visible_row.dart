@@ -35,6 +35,72 @@ final class TH2OutsideProjectHeaderRow extends THProjectTreeVisibleRow {
   double get extent => mpProjectTreeOutsideProjectHeaderHeight;
 }
 
+/// Heading of the section of `.th` and `.th2` files in the project folder
+/// that the project doesn't read. See
+/// `docs/plans/2026-12-13-unincluded-project-files.md`, decision 4.
+final class THProjectUnincludedHeaderRow extends THProjectTreeVisibleRow {
+  /// How many files the section lists.
+  final int count;
+
+  final bool isExpanded;
+
+  const THProjectUnincludedHeaderRow({
+    required this.count,
+    required this.isExpanded,
+  });
+
+  @override
+  int get depth => 0;
+
+  @override
+  String get rowId => 'unincluded:header';
+
+  @override
+  double get extent => mpProjectTreeOutsideProjectHeaderHeight;
+}
+
+/// The row id of a file the project doesn't read.
+String unincludedFileRowId(String path) => 'unincluded:$path';
+
+/// A `.th` or `.th2` file in the project folder that the project doesn't
+/// read.
+final class THProjectUnincludedFileRow extends THProjectTreeVisibleRow {
+  /// The file's canonical path.
+  final String path;
+
+  /// The path relative to the project folder, with `/` separators.
+  final String label;
+
+  /// Whether the row has element rows to show: an open `.th2` file.
+  final bool isExpandable;
+
+  final bool isExpanded;
+
+  const THProjectUnincludedFileRow({
+    required this.path,
+    required this.label,
+    required this.isExpandable,
+    required this.isExpanded,
+  });
+
+  @override
+  int get depth => 1;
+
+  @override
+  String get rowId => unincludedFileRowId(path);
+}
+
+/// The last row of the section when the folder scan stopped early.
+final class THProjectUnincludedTruncatedRow extends THProjectTreeVisibleRow {
+  const THProjectUnincludedTruncatedRow();
+
+  @override
+  int get depth => 1;
+
+  @override
+  String get rowId => 'unincluded:truncated';
+}
+
 /// The top of the row at [index] of [rows], below [leadingExtent] of other
 /// content at the start of the list.
 double projectTreeRowTopOffset(

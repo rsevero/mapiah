@@ -11,12 +11,14 @@ import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_parse_error_text_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
+import 'package:mapiah/src/controllers/th_project_unincluded_files_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
@@ -207,6 +209,18 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           child: Text(label),
         ),
       );
+
+      final Widget? existing = _includeExistingSubmenu(
+        context,
+        l10n,
+        anchor: anchor,
+        keyName: keyName,
+        isParsing: isParsing,
+      );
+
+      if (existing != null) {
+        children.add(existing);
+      }
     }
 
     if ((currentNode is THMissingFileNode) &&
@@ -225,6 +239,80 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     }
 
     return children;
+  }
+
+  /// _Include existing file before/inside/after_: the files in the project
+  /// folder that the project doesn't read, up to
+  /// [mpProjectUnincludedMenuMaxItems], then _More…_. Null when there are
+  /// none. See `docs/plans/2026-12-13-unincluded-project-files.md`,
+  /// decision 7.
+  Widget? _includeExistingSubmenu(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required MPIncludeAnchor anchor,
+    required String keyName,
+    required bool isParsing,
+  }) {
+    final THProjectUnincludedFilesController unincluded =
+        mpLocator.thProjectUnincludedFilesController;
+    final List<String> paths = unincluded.paths.toList();
+
+    if (paths.isEmpty) {
+      return null;
+    }
+
+    final String folder = unincluded.projectFolder;
+    final String existingKey = keyName.replaceFirst(
+      'Include',
+      'IncludeExisting',
+    );
+    final String label = switch (anchor) {
+      MPIncludeAnchor.before => l10n.projectTreeIncludeExistingFileBefore,
+      MPIncludeAnchor.inside => l10n.projectTreeIncludeExistingFileInside,
+      MPIncludeAnchor.after => l10n.projectTreeIncludeExistingFileAfter,
+    };
+
+    return SubmenuButton(
+      key: ValueKey('THProjectTreeRowContextMenu$existingKey|${node.id}'),
+      menuChildren: <Widget>[
+        for (final String path in paths.take(mpProjectUnincludedMenuMaxItems))
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenu$existingKey|${node.id}|$path',
+            ),
+            onPressed: isParsing
+                ? null
+                : () => unawaited(
+                    MPDialogAux.includeExistingProjectFile(
+                      context,
+                      node: node,
+                      anchor: anchor,
+                      path: path,
+                    ),
+                  ),
+            child: Text(
+              THProjectUnincludedFilesAux.relativeLabel(folder, path),
+            ),
+          ),
+        if (paths.length > mpProjectUnincludedMenuMaxItems)
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenu${existingKey}More|${node.id}',
+            ),
+            onPressed: isParsing
+                ? null
+                : () => unawaited(
+                    MPDialogAux.pickAndIncludeExistingProjectFile(
+                      context,
+                      node: node,
+                      anchor: anchor,
+                    ),
+                  ),
+            child: Text(l10n.projectTreeIncludeExistingMore),
+          ),
+      ],
+      child: Text(label),
+    );
   }
 
   List<Widget> _menuChildren(TH2FileNode fileNode, AppLocalizations l10n) {

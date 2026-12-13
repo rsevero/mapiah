@@ -1184,6 +1184,22 @@ const double mpProjectTreeOutsideProjectHeaderPadding = 8.0;
 const int mpTreeCanvasOverlayMaxWaitFrames = 3;
 const double mpProjectTreeIndent = 16.0;
 
+// Files in the project folder that the project doesn't read. See
+// `docs/plans/2026-12-13-unincluded-project-files.md`.
+
+/// How many folder entries the scan for them visits before it stops.
+const int mpProjectUnincludedScanMaxEntries = 10000;
+
+/// How many of them an _Include existing file_ submenu lists before _More…_.
+const int mpProjectUnincludedMenuMaxItems = 30;
+
+/// The opacity of their rows' icon and label.
+const double mpProjectUnincludedRowOpacity = 0.6;
+
+/// The width and height of the dialog that lists them all.
+const double mpProjectUnincludedPickerWidth = 480.0;
+const double mpProjectUnincludedPickerHeight = 400.0;
+
 // Drawing area content shown while a missing file's tree row is selected.
 const double mpMissingFileViewPadding = 16.0;
 const double mpMissingFileViewIconSize = 48.0;

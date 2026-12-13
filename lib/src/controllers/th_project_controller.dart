@@ -345,6 +345,14 @@ abstract class THProjectControllerBase with Store {
     _pendingContent.clear();
     _rootShape = null;
     _updateIsParsing();
+    _notifyProjectFilesChanged();
+  }
+
+  /// Lets the list of files the project doesn't read follow the tree.
+  void _notifyProjectFilesChanged() {
+    mpLocator.thProjectUnincludedFilesController.projectFilesChanged(
+      this as THProjectController,
+    );
   }
 
   List<String> _projectOwnedCanonicalPaths() =>
@@ -1563,9 +1571,78 @@ abstract class THProjectControllerBase with Store {
       );
     }
 
-    if (!_isCurrent(epoch, rootPath)) {
-      _removeUnchangedNewFile(newPath, newFileContent);
+    final THProjectAddFileResult result = await _addIncludeLine(
+      plan,
+      epoch: epoch,
+      rootPath: rootPath,
+      filePath: newPath,
+    );
 
+    if (result.status == THProjectAddFileStatus.projectChanged) {
+      _removeUnchangedNewFile(newPath, newFileContent);
+    }
+
+    return result;
+  }
+
+  /// Includes the existing file at [filePath] next to or inside [node], as
+  /// [anchor] says: the line is added as [addFileToProject] adds it, and the
+  /// file itself is not changed. See
+  /// `docs/plans/2026-12-13-unincluded-project-files.md`, decisions 8 and 9.
+  Future<THProjectAddFileResult> includeExistingFile({
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required String filePath,
+  }) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+
+    if (!File(path).existsSync()) {
+      return THProjectAddFileResult(
+        THProjectAddFileStatus.fileMissing,
+        newFilePath: path,
+      );
+    }
+
+    final THProjectIncludePlan? plan = THProjectNewFileAux.plan(
+      controller: this as THProjectController,
+      node: node,
+      anchor: anchor,
+      newFilePath: path,
+    );
+
+    if (plan == null) {
+      return const THProjectAddFileResult(THProjectAddFileStatus.failed);
+    }
+
+    if (plan.includedCanonicalPaths.contains(path)) {
+      return THProjectAddFileResult(
+        THProjectAddFileStatus.alreadyIncluded,
+        newFilePath: path,
+      );
+    }
+
+    return _addIncludeLine(
+      plan,
+      epoch: epoch,
+      rootPath: rootPath,
+      filePath: path,
+    );
+  }
+
+  /// Adds [plan]'s line to its including file, through its open text tab
+  /// when there is one, and reparses the project keeping every unsaved
+  /// edit.
+  Future<THProjectAddFileResult> _addIncludeLine(
+    THProjectIncludePlan plan, {
+    required int epoch,
+    required String rootPath,
+    required String filePath,
+  }) async {
+    if (!_isCurrent(epoch, rootPath)) {
       return const THProjectAddFileResult(
         THProjectAddFileStatus.projectChanged,
       );
@@ -1577,8 +1654,6 @@ abstract class THProjectControllerBase with Store {
 
     if ((editor != null) && editor.matchesCurrentProject()) {
       if (!editor.setContent(plan.newContent)) {
-        _removeUnchangedNewFile(newPath, newFileContent);
-
         return const THProjectAddFileResult(
           THProjectAddFileStatus.projectChanged,
         );
@@ -1594,8 +1669,6 @@ abstract class THProjectControllerBase with Store {
       );
 
       if (revision == -1) {
-        _removeUnchangedNewFile(newPath, newFileContent);
-
         return const THProjectAddFileResult(
           THProjectAddFileStatus.projectChanged,
         );
@@ -1611,7 +1684,7 @@ abstract class THProjectControllerBase with Store {
 
     return THProjectAddFileResult(
       THProjectAddFileStatus.added,
-      newFilePath: newPath,
+      newFilePath: filePath,
     );
   }
 
@@ -1977,7 +2050,11 @@ abstract class THProjectControllerBase with Store {
       if (node != null) {
         selectNode(node.id);
       } else if (isTH2Tab(tab)) {
-        selectNode('standalone:$tab');
+        selectNode(
+          mpLocator.thProjectUnincludedFilesController.rowIdForFileOutsideTree(
+            tab,
+          ),
+        );
       }
     }
   }
@@ -2063,6 +2140,7 @@ abstract class THProjectControllerBase with Store {
       nodesByCanonicalPath: _nodesByCanonicalPath,
       nodesById: _nodesById,
     );
+    _notifyProjectFilesChanged();
     mpLocator.thProjectTreeUIController.ensureDefaultExpansionForProject(
       result.rootNode,
     );
@@ -2145,6 +2223,7 @@ abstract class THProjectControllerBase with Store {
       nodesByCanonicalPath: _nodesByCanonicalPath,
       nodesById: _nodesById,
     );
+    _notifyProjectFilesChanged();
 
     final List<THProjectParseError> treeErrors = collectTreeErrors(
       result.rootNode,
@@ -2241,6 +2320,7 @@ abstract class THProjectControllerBase with Store {
       nodesByCanonicalPath: _nodesByCanonicalPath,
       nodesById: _nodesById,
     );
+    _notifyProjectFilesChanged();
     rebuildDependencyMaps(
       root: root,
       fileDependencies: _fileDependencies,

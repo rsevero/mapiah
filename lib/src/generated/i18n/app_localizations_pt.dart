@@ -1781,6 +1781,49 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeExpandSidebarTooltip => 'Expandir árvore do projeto';
 
   @override
+  String projectTreeIncludeAlreadyIncluded(Object file) {
+    return '$file já está incluído ali.';
+  }
+
+  @override
+  String get projectTreeIncludeAnyway => 'Incluir mesmo assim';
+
+  @override
+  String get projectTreeIncludeExistingFileAfter =>
+      'Incluir arquivo existente depois';
+
+  @override
+  String get projectTreeIncludeExistingFileBefore =>
+      'Incluir arquivo existente antes';
+
+  @override
+  String get projectTreeIncludeExistingFileInside =>
+      'Incluir arquivo existente dentro';
+
+  @override
+  String get projectTreeIncludeExistingMore => 'Mais…';
+
+  @override
+  String get projectTreeIncludeExistingPickerFilterHint => 'Filtrar';
+
+  @override
+  String get projectTreeIncludeExistingPickerTitle =>
+      'Incluir arquivo existente';
+
+  @override
+  String projectTreeIncludeFileMissing(Object file) {
+    return '$file não existe mais.';
+  }
+
+  @override
+  String projectTreeIncludeIn(Object file) {
+    return 'Incluir em $file';
+  }
+
+  @override
+  String get projectTreeIncludeInMenu => 'Incluir em…';
+
+  @override
   String get projectTreeIncludeNewFileAfter => 'Incluir novo arquivo depois';
 
   @override
@@ -1788,6 +1831,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeIncludeNewFileInside => 'Incluir novo arquivo dentro';
+
+  @override
+  String projectTreeIncludeScrapClashMessage(Object file, Object ids) {
+    return '$file tem scraps cujos ids já são usados onde ele seria incluído: $ids. O Therion vai reportar um erro até que sejam renomeados. Incluir mesmo assim?';
+  }
+
+  @override
+  String get projectTreeIncludeScrapClashTitle => 'Ids de scrap já usados';
+
+  @override
+  String projectTreeIncludeTargetSurvey(Object survey, Object file) {
+    return 'survey $survey ($file)';
+  }
 
   @override
   String get projectTreeNewFileAlreadyIncluded =>
@@ -1935,6 +1991,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeTitle => 'Projeto';
+
+  @override
+  String projectTreeUnincludedHeader(int count) {
+    return 'Não incluídos no projeto ($count)';
+  }
+
+  @override
+  String get projectTreeUnincludedRefresh => 'Atualizar';
+
+  @override
+  String get projectTreeUnincludedTooltip =>
+      'Não incluído no projeto: o Therion não lê este arquivo.';
+
+  @override
+  String get projectTreeUnincludedTruncated =>
+      'Nem todas as pastas foram examinadas';
 
   @override
   String get telemetryConsentDialogAccept => 'Sim, participar';
