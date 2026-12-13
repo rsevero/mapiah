@@ -1430,6 +1430,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
           imageFilename: imageResult.filename!,
           th2FileEditController: controller,
           svgIntrinsicSizeInfo: imageResult.svgIntrinsicSizeInfo,
+          xviFile: imageResult.xviFile,
         );
 
     await _warmAddedImageBounds(addImageCommand.newImageInsertConfig);

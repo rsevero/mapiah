@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
@@ -15,6 +16,7 @@ import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -246,14 +248,14 @@ void main() {
         isTrue,
       );
       expect(
-        raster(
-          rotationDeg: mpImageInsertXTherionRotationDegTolerance / 2.0,
-        ).isXTherionRepresentable,
+        raster(rotationDeg: mpImageInsertXTherionRotationDegTolerance / 2.0)
+            .isXTherionRepresentable,
         isTrue,
       );
       expect(
         raster(
-          rotationDeg: 360.0 - (mpImageInsertXTherionRotationDegTolerance / 2.0),
+          rotationDeg:
+              360.0 - (mpImageInsertXTherionRotationDegTolerance / 2.0),
         ).isXTherionRepresentable,
         isTrue,
       );
@@ -265,15 +267,13 @@ void main() {
       expect(raster(xScale: -1.0).isXTherionRepresentable, isFalse);
       expect(raster(rotationDeg: 90.0).isXTherionRepresentable, isFalse);
       expect(
-        raster(
-          xScale: 1.0 + (mpImageInsertXTherionScaleTolerance * 2.0),
-        ).isXTherionRepresentable,
+        raster(xScale: 1.0 + (mpImageInsertXTherionScaleTolerance * 2.0))
+            .isXTherionRepresentable,
         isFalse,
       );
       expect(
-        raster(
-          rotationDeg: mpImageInsertXTherionRotationDegTolerance * 2.0,
-        ).isXTherionRepresentable,
+        raster(rotationDeg: mpImageInsertXTherionRotationDegTolerance * 2.0)
+            .isXTherionRepresentable,
         isFalse,
       );
     });
@@ -334,13 +334,11 @@ void main() {
 
       expect(
         (THXTherionImageInsertConfig.fromMapiahImageInsertConfig(
-                  mapiahImageInsertConfig:
-                      MPImageInsertConfig.fromXTherionImageInsertConfig(
-                        xtherionImageInsertConfig: originalXVI,
-                      ),
-                )
-                as THXVIXTherionImageInsertConfig)
-            .isGridVisible,
+          mapiahImageInsertConfig:
+              MPImageInsertConfig.fromXTherionImageInsertConfig(
+                xtherionImageInsertConfig: originalXVI,
+              ),
+        ) as THXVIXTherionImageInsertConfig).isGridVisible,
         isFalse,
       );
     });
@@ -513,7 +511,9 @@ void main() {
             .single
             .asXVIImage!;
 
-        final XVIFile? xviFile = image.getXVIFile(controller);
+        expect(image.getXVIFile(controller), isNull);
+
+        final XVIFile? xviFile = await image.loadXVIFile(controller);
 
         expect(xviFile, isNotNull);
         expect(xviFile!.stations.single.name, '3R9_nó_agua');
@@ -570,42 +570,36 @@ void main() {
       expect(convertedXVIAsXVI.xviRoot, 'station_A');
     });
 
-    test(
-      'raster bounding box is refreshed after decoded raster image becomes available',
-      () async {
-        final TH2FileParser parser = TH2FileParser();
-        final String path = THTestAux.testPath('2025-10-26-001-with_image.th2');
-        final (_, isSuccessful, errors) = await parser.parse(
-          path,
-          forceNewController: true,
-        );
+    test('raster bounding box is refreshed after decoded raster image becomes available', () async {
+      final TH2FileParser parser = TH2FileParser();
+      final String path = THTestAux.testPath('2025-10-26-001-with_image.th2');
+      final (_, isSuccessful, errors) = await parser.parse(
+        path,
+        forceNewController: true,
+      );
 
-        expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
+      expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
 
-        final TH2FileEditController controller = mpLocator.mpGeneralController
-            .getTH2FileEditController(filename: path);
-        final MPRasterImageInsertConfig config = MPRasterImageInsertConfig(
-          parentMPID: mpParentMPIDPlaceholder,
-          filename: './jpg/2025-10-07-001.jpg',
-          xx: 10.0,
-          yy: 20.0,
-        );
-        final Rect initialBoundingBox = config.getBoundingBox(controller)!;
-        final Image decodedImage = await _createTestImage(
-          width: 40,
-          height: 20,
-        );
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: path);
+      final MPRasterImageInsertConfig config = MPRasterImageInsertConfig(
+        parentMPID: mpParentMPIDPlaceholder,
+        filename: './jpg/2025-10-07-001.jpg',
+        xx: 10.0,
+        yy: 20.0,
+      );
+      final Rect initialBoundingBox = config.getBoundingBox(controller)!;
+      final Image decodedImage = await _createTestImage(width: 40, height: 20);
 
-        config.setRasterImage(decodedImage);
+      config.setRasterImage(decodedImage);
 
-        final Rect refreshedBoundingBox = config.getBoundingBox(controller)!;
+      final Rect refreshedBoundingBox = config.getBoundingBox(controller)!;
 
-        expect(initialBoundingBox.width, lessThan(1.0));
-        expect(initialBoundingBox.height, lessThan(1.0));
-        expect(refreshedBoundingBox.width, 40.0);
-        expect(refreshedBoundingBox.height, 20.0);
-      },
-    );
+      expect(initialBoundingBox.width, lessThan(1.0));
+      expect(initialBoundingBox.height, lessThan(1.0));
+      expect(refreshedBoundingBox.width, 40.0);
+      expect(refreshedBoundingBox.height, 20.0);
+    });
 
     test(
       'raster pivot defaults to image center until explicitly set',

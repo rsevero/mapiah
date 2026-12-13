@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 import 'dart:ui' as ui;
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +23,7 @@ import 'package:mapiah/src/mp_file_read_write/xvi_file_parser.dart';
 import 'package:mapiah/src/painters/mp_image_operation_overlay_painter.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -93,9 +95,13 @@ void main() {
 
       expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
 
-      return mpLocator.mpGeneralController.getTH2FileEditController(
-        filename: path,
-      );
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: path);
+
+      // XVI files load in the background: wait for them.
+      await controller.loadXVIFiles();
+
+      return controller;
     }
 
     test(
@@ -119,29 +125,26 @@ void main() {
       },
     );
 
-    test(
-      'prepareImageRotateState switches image state context without converting the image',
-      () async {
-        final TH2FileEditController controller = await loadController();
-        final int imageMPID = controller.th2File.imageMPIDs.first;
+    test('prepareImageRotateState switches image state context without converting the image', () async {
+      final TH2FileEditController controller = await loadController();
+      final int imageMPID = controller.th2File.imageMPIDs.first;
 
-        final MPRuntimeImageInsertConfigMixin movedImage = controller
-            .moveScaleRotateElementController
-            .prepareImageMoveState(imageMPID);
-        final MPRuntimeImageInsertConfigMixin rotatedImage = controller
-            .moveScaleRotateElementController
-            .prepareImageRotateState(imageMPID);
+      final MPRuntimeImageInsertConfigMixin movedImage = controller
+          .moveScaleRotateElementController
+          .prepareImageMoveState(imageMPID);
+      final MPRuntimeImageInsertConfigMixin rotatedImage = controller
+          .moveScaleRotateElementController
+          .prepareImageRotateState(imageMPID);
 
-        expect(movedImage, isA<THXVIXTherionImageInsertConfig>());
-        expect(rotatedImage, same(movedImage));
-        expect(controller.th2File.imageByMPID(imageMPID), same(movedImage));
-        expect(
-          controller.stateController.state.type,
-          MPTH2FileEditStateType.imageRotate,
-        );
-        expect(controller.stateController.imageOperationImageMPID, imageMPID);
-      },
-    );
+      expect(movedImage, isA<THXVIXTherionImageInsertConfig>());
+      expect(rotatedImage, same(movedImage));
+      expect(controller.th2File.imageByMPID(imageMPID), same(movedImage));
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.imageRotate,
+      );
+      expect(controller.stateController.imageOperationImageMPID, imageMPID);
+    });
 
     test(
       'clicking image toggles between move scale and rotate states',
@@ -150,9 +153,8 @@ void main() {
         final int imageMPID = controller.th2File.imageMPIDs.first;
         final THXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THXTherionImageInsertConfig;
+              imageMPID,
+            ) as THXTherionImageInsertConfig;
         final Rect boundingBox = image.getBoundingBox(controller)!;
         final Offset clickScreenPosition = controller.offsetCanvasToScreen(
           boundingBox.center,
@@ -166,10 +168,7 @@ void main() {
           controller.stateController.state.type,
           MPTH2FileEditStateType.imageRotate,
         );
-        expect(
-          controller.th2File.imageByMPID(imageMPID),
-          same(image),
-        );
+        expect(controller.th2File.imageByMPID(imageMPID), same(image));
 
         await controller.stateController.onPrimaryButtonClick(
           PointerUpEvent(position: clickScreenPosition),
@@ -182,39 +181,36 @@ void main() {
       },
     );
 
-    test(
-      'image overlay painter repaints when transform state changes without mouse movement',
-      () async {
-        final TH2FileEditController controller = await loadController();
-        final int imageMPID = controller.th2File.imageMPIDs.first;
+    test('image overlay painter repaints when transform state changes without mouse movement', () async {
+      final TH2FileEditController controller = await loadController();
+      final int imageMPID = controller.th2File.imageMPIDs.first;
 
-        controller.moveScaleRotateElementController.prepareImageMoveState(
-          imageMPID,
-        );
+      controller.moveScaleRotateElementController.prepareImageMoveState(
+        imageMPID,
+      );
 
-        final MPImageOperationOverlayPainter movePainter =
-            MPImageOperationOverlayPainter(
-              th2FileEditController: controller,
-              image: controller.th2File.imageByMPID(imageMPID),
-              hoverScreenPosition: Offset.zero,
-              isRotateMode: false,
-            );
+      final MPImageOperationOverlayPainter movePainter =
+          MPImageOperationOverlayPainter(
+            th2FileEditController: controller,
+            image: controller.th2File.imageByMPID(imageMPID),
+            hoverScreenPosition: Offset.zero,
+            isRotateMode: false,
+          );
 
-        controller.moveScaleRotateElementController.prepareImageRotateState(
-          imageMPID,
-        );
+      controller.moveScaleRotateElementController.prepareImageRotateState(
+        imageMPID,
+      );
 
-        final MPImageOperationOverlayPainter rotatePainter =
-            MPImageOperationOverlayPainter(
-              th2FileEditController: controller,
-              image: controller.th2File.imageByMPID(imageMPID),
-              hoverScreenPosition: Offset.zero,
-              isRotateMode: true,
-            );
+      final MPImageOperationOverlayPainter rotatePainter =
+          MPImageOperationOverlayPainter(
+            th2FileEditController: controller,
+            image: controller.th2File.imageByMPID(imageMPID),
+            hoverScreenPosition: Offset.zero,
+            isRotateMode: true,
+          );
 
-        expect(rotatePainter.shouldRepaint(movePainter), isTrue);
-      },
-    );
+      expect(rotatePainter.shouldRepaint(movePainter), isTrue);
+    });
 
     test(
       'prepareImageScaleState enters merged image transform state',
@@ -243,9 +239,8 @@ void main() {
       final int imageMPID = controller.th2File.imageMPIDs.first;
       final THXTherionImageInsertConfig image =
           controller.moveScaleRotateElementController.prepareImageMoveState(
-                imageMPID,
-              )
-              as THXTherionImageInsertConfig;
+            imageMPID,
+          ) as THXTherionImageInsertConfig;
       final Rect originalBoundingBox = image.getBoundingBox(controller)!;
       final Offset dragStartCanvasPosition = originalBoundingBox.center;
       const Offset deltaOnCanvas = Offset(12.0, -8.0);
@@ -310,9 +305,8 @@ void main() {
       try {
         final THXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THXTherionImageInsertConfig;
+              imageMPID,
+            ) as THXTherionImageInsertConfig;
         final double originalXX = image.xx.value;
         final double originalYY = image.yy.value;
 
@@ -458,9 +452,8 @@ void main() {
         try {
           final THXTherionImageInsertConfig image =
               controller.moveScaleRotateElementController.prepareImageMoveState(
-                    imageMPID,
-                  )
-                  as THXTherionImageInsertConfig;
+                imageMPID,
+              ) as THXTherionImageInsertConfig;
           final double originalXX = image.xx.value;
           final double originalYY = image.yy.value;
 
@@ -500,9 +493,8 @@ void main() {
       try {
         final THXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THXTherionImageInsertConfig;
+              imageMPID,
+            ) as THXTherionImageInsertConfig;
         final double originalXX = image.xx.value;
         final double originalYY = image.yy.value;
         final double expectedCanvasStep = controller.scaleScreenToCanvas(1.0);
@@ -541,9 +533,8 @@ void main() {
       try {
         final THXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THXTherionImageInsertConfig;
+              imageMPID,
+            ) as THXTherionImageInsertConfig;
         final double originalXX = image.xx.value;
         final double originalYY = image.yy.value;
         final double expectedCanvasStep = controller.scaleScreenToCanvas(10.0);
@@ -594,9 +585,8 @@ void main() {
         final int imageMPID = controller.th2File.imageMPIDs.first;
         final THRasterXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THRasterXTherionImageInsertConfig;
+              imageMPID,
+            ) as THRasterXTherionImageInsertConfig;
         final ui.Image decodedImage = await _createTestImage(
           width: 40,
           height: 20,
@@ -654,9 +644,8 @@ void main() {
       final int imageMPID = controller.th2File.imageMPIDs.first;
       final THXTherionImageInsertConfig image =
           controller.moveScaleRotateElementController.prepareImageMoveState(
-                imageMPID,
-              )
-              as THXTherionImageInsertConfig;
+            imageMPID,
+          ) as THXTherionImageInsertConfig;
       final Rect originalBoundingBox = image.getBoundingBox(controller)!;
       final Offset dragStartCanvasPosition = originalBoundingBox.center;
       const Offset deltaOnCanvas = Offset(-5.0, 9.0);
@@ -702,9 +691,8 @@ void main() {
       final int imageMPID = controller.th2File.imageMPIDs.first;
       final THXTherionImageInsertConfig image =
           controller.moveScaleRotateElementController.prepareImageMoveState(
-                imageMPID,
-              )
-              as THXTherionImageInsertConfig;
+            imageMPID,
+          ) as THXTherionImageInsertConfig;
       final Rect originalBoundingBox = image.getBoundingBox(controller)!;
       final Offset dragStartCanvasPosition =
           originalBoundingBox.center + const Offset(120.0, 90.0);
@@ -756,9 +744,8 @@ void main() {
       final int imageMPID = controller.th2File.imageMPIDs.first;
       final THXTherionImageInsertConfig image =
           controller.moveScaleRotateElementController.prepareImageMoveState(
-                imageMPID,
-              )
-              as THXTherionImageInsertConfig;
+            imageMPID,
+          ) as THXTherionImageInsertConfig;
       final Rect originalBoundingBox = image.getBoundingBox(controller)!;
       final Offset dragStartCanvasPosition = originalBoundingBox.center;
       const Offset deltaOnCanvas = Offset(12.0, -8.0);
@@ -818,9 +805,8 @@ void main() {
       final int imageMPID = controller.th2File.imageMPIDs.first;
       final THXVIXTherionImageInsertConfig image =
           controller.moveScaleRotateElementController.prepareImageMoveState(
-                imageMPID,
-              )
-              as THXVIXTherionImageInsertConfig;
+            imageMPID,
+          ) as THXVIXTherionImageInsertConfig;
       final Rect originalBoundingBox = image.getBoundingBox(controller)!;
       final Offset originalTopLeft = originalBoundingBox.topLeft;
       final MPRuntimeXVIImageInsertConfigMixin xviImage = image.asXVIImage;
@@ -906,9 +892,8 @@ void main() {
         final int imageMPID = controller.th2File.imageMPIDs.first;
         final THRasterXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THRasterXTherionImageInsertConfig;
+              imageMPID,
+            ) as THRasterXTherionImageInsertConfig;
         final ui.Image decodedImage = await _createTestImage(
           width: 40,
           height: 20,
@@ -974,9 +959,8 @@ void main() {
         final int imageMPID = controller.th2File.imageMPIDs.first;
         final THXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THXTherionImageInsertConfig;
+              imageMPID,
+            ) as THXTherionImageInsertConfig;
         final Rect originalBoundingBox = image.getBoundingBox(controller)!;
         final Offset clickScreenPosition = controller.offsetCanvasToScreen(
           originalBoundingBox.center,
@@ -1072,9 +1056,9 @@ void main() {
         filename: '2026-04-07-003-mixed_image_insert_styles.th2',
       );
       final int imageMPID = controller.th2File.imageMPIDs[2];
-      final MPRasterImageInsertConfig image =
-          controller.th2File.imageByMPID(imageMPID)
-              as MPRasterImageInsertConfig;
+      final MPRasterImageInsertConfig image = controller.th2File.imageByMPID(
+        imageMPID,
+      ) as MPRasterImageInsertConfig;
       final ui.Image decodedImage = await _createTestImage(
         width: 40,
         height: 20,
@@ -1218,9 +1202,8 @@ void main() {
         final int imageMPID = controller.th2File.imageMPIDs.first;
         final THXTherionImageInsertConfig image =
             controller.moveScaleRotateElementController.prepareImageMoveState(
-                  imageMPID,
-                )
-                as THXTherionImageInsertConfig;
+              imageMPID,
+            ) as THXTherionImageInsertConfig;
         final Rect originalBoundingBox = image.getBoundingBox(controller)!;
         final Offset dragStartCanvasPosition = originalBoundingBox.center;
         const Offset deltaOnCanvas = Offset(3.0, -4.0);

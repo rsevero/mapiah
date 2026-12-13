@@ -90,6 +90,7 @@ endscrap
       final TH2FileEditController controller = mpLocator.mpGeneralController
           .getTH2FileEditController(filename: filename);
 
+      await controller.loadXVIFiles();
       _prepareVisibleScreen(controller);
 
       final List<MPStationPointNameCoordinateRecord> records = controller
@@ -732,6 +733,9 @@ Future<TH2FileEditController> _parseController({
 
   final TH2FileEditController controller = mpLocator.mpGeneralController
       .getTH2FileEditController(filename: filename);
+
+  // XVI files load in the background: wait for them.
+  await controller.loadXVIFiles();
 
   if (prepareVisibleScreen) {
     _prepareVisibleScreen(controller);

@@ -57,6 +57,7 @@ import 'package:mapiah/src/elements/mixins/th_is_parent_mixin.dart';
 import 'package:mapiah/src/elements/parts/types/th_length_unit_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
 import 'package:mapiah/src/exceptions/th2_unsupported_line_ending_exception.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -1034,6 +1035,11 @@ abstract class TH2FileEditControllerBase
       targetController: this as TH2FileEditController,
     );
 
+    /// The XVI files load in background isolates. Waiting for them here
+    /// keeps the UI responsive and lets the first view, such as the initial
+    /// zoom to fit, include them.
+    await loadXVIFiles();
+
     return _commitLoadResult(
       parsedFile: _th2File,
       isSuccessful: isSuccessful,
@@ -1829,6 +1835,30 @@ abstract class TH2FileEditControllerBase
   @action
   void triggerImagesRedraw() {
     _redrawTriggerImages++;
+  }
+
+  /// Called when an XVI image's file finishes loading in the background:
+  /// redraws the images and updates what was computed without the file, the
+  /// snap targets and the XVI station names.
+  void onXVIFileLoaded() {
+    snapController.updateSnapTargets();
+    userInteractionController.markXVIStationPointNameCoordinateCacheDirty();
+    triggerImagesRedraw();
+    triggerSnapTargetsWindowRedraw();
+  }
+
+  /// Loads the files of every XVI image of this file, in background isolates,
+  /// and completes when all of them are loaded or failed to load.
+  Future<void> loadXVIFiles() async {
+    final TH2FileEditController th2FileEditController =
+        this as TH2FileEditController;
+    final List<Future<XVIFile?>> loads = [
+      for (final MPRuntimeImageInsertConfigMixin image in _th2File.getImages())
+        if (image.asXVIImage != null)
+          image.asXVIImage!.loadXVIFile(th2FileEditController),
+    ];
+
+    await Future.wait(loads);
   }
 
   @action

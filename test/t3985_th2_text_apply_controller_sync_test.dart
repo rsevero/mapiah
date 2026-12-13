@@ -92,43 +92,49 @@ void main() {
       record.name,
   ];
 
-  test('undoing an added active scrap activates the first one and shows it', () async {
-    final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-      _baseText,
-    );
-    final int s1 = controller.activeScrapID;
+  test(
+    'undoing an added active scrap activates the first one and shows it',
+    () async {
+      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+        _baseText,
+      );
+      final int s1 = controller.activeScrapID;
 
-    await apply(controller, '${_baseText}scrap s2\n  point 9 9 station\nendscrap\n');
+      await apply(
+        controller,
+        '${_baseText}scrap s2\n  point 9 9 station\nendscrap\n',
+      );
 
-    final int s2 = liveOwner(controller, 'scrap s2');
+      final int s2 = liveOwner(controller, 'scrap s2');
 
-    expect(controller.hasMultipleScraps, isTrue);
-    controller.setActiveScrap(s2);
-    controller.hideElementController.toggleScrapVisibility(s1);
-    expect(controller.hideElementController.isScrapVisible(s1), isFalse);
+      expect(controller.hasMultipleScraps, isTrue);
+      controller.setActiveScrap(s2);
+      controller.hideElementController.toggleScrapVisibility(s1);
+      expect(controller.hideElementController.isScrapVisible(s1), isFalse);
 
-    controller.undo();
+      controller.undo();
 
-    expect(controller.activeScrapID, s1);
-    expect(controller.hasMultipleScraps, isFalse);
-    expect(controller.hideElementController.isScrapVisible(s1), isTrue);
-    expect(
-      controller.selectionController.getMPSelectableElements().keys,
-      containsAll(<int>[liveOwner(controller, '  point 2 2 station -id p2')]),
-    );
-    expect(
-      controller.snapController.snapPointTargets.map(
-        (dynamic target) => target.coordinates,
-      ),
-      contains(const Offset(2, 2)),
-    );
+      expect(controller.activeScrapID, s1);
+      expect(controller.hasMultipleScraps, isFalse);
+      expect(controller.hideElementController.isScrapVisible(s1), isTrue);
+      expect(
+        controller.selectionController.getMPSelectableElements().keys,
+        containsAll(<int>[liveOwner(controller, '  point 2 2 station -id p2')]),
+      );
+      expect(
+        controller.snapController.snapPointTargets.map(
+          (dynamic target) => target.coordinates,
+        ),
+        contains(const Offset(2, 2)),
+      );
 
-    controller.redo();
+      controller.redo();
 
-    expect(controller.activeScrapID, s1);
-    expect(controller.hasMultipleScraps, isTrue);
-    expect(controller.hideElementController.isScrapVisible(s1), isTrue);
-  });
+      expect(controller.activeScrapID, s1);
+      expect(controller.hasMultipleScraps, isTrue);
+      expect(controller.hideElementController.isScrapVisible(s1), isTrue);
+    },
+  );
 
   test('the active scrap stays visible through apply, undo and redo', () async {
     final TH2FileEditController controller = await TH2TextApplyTestAux.load(
@@ -140,7 +146,10 @@ void main() {
     controller.hideElementController.toggleScrapVisibility(s2);
 
     /// Removing s1 makes s2, hidden, the active scrap.
-    await apply(controller, 'encoding utf-8\nscrap s2\n  point 9 9 station\nendscrap\n');
+    await apply(
+      controller,
+      'encoding utf-8\nscrap s2\n  point 9 9 station\nendscrap\n',
+    );
     expect(controller.activeScrapID, s2);
     expect(controller.hideElementController.isScrapVisible(s2), isTrue);
 
@@ -154,75 +163,86 @@ void main() {
     expect(controller.hideElementController.isScrapVisible(s2), isTrue);
   });
 
-  test('elements removed by undo leave no MPID in the selection or hidden sets', () async {
-    final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-      _baseText,
-    );
-    final String added = _baseText.replaceFirst(
-      'endscrap\n',
-      '  point 5 5 station -id pa\n'
-          '  point 6 6 station -id pb\n'
-          '  line wall -id l\n'
-          '    7 7\n'
-          '    8 8\n'
-          '  endline\n'
-          'endscrap\n',
-    );
+  test(
+    'elements removed by undo leave no MPID in the selection or hidden sets',
+    () async {
+      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+        _baseText,
+      );
+      final String added = _baseText.replaceFirst(
+        'endscrap\n',
+        '  point 5 5 station -id pa\n'
+            '  point 6 6 station -id pb\n'
+            '  line wall -id l\n'
+            '    7 7\n'
+            '    8 8\n'
+            '  endline\n'
+            'endscrap\n',
+      );
 
-    await apply(controller, added);
+      await apply(controller, added);
 
-    final Map<String, dynamic> appliedState =
-        TH2TextApplyTestAux.loadStateSnapshot(controller);
-    final THElement pa = controller.th2File.elementByTHID('pa');
-    final THElement pb = controller.th2File.elementByTHID('pb');
-    final THLine line = controller.th2File.elementByTHID('l') as THLine;
-    final List<int> addedMPIDs = <int>[
-      pa.mpID,
-      pb.mpID,
-      line.mpID,
-      ...line.childrenMPIDs,
-    ];
+      final Map<String, dynamic> appliedState =
+          TH2TextApplyTestAux.loadStateSnapshot(controller);
+      final THElement pa = controller.th2File.elementByTHID('pa');
+      final THElement pb = controller.th2File.elementByTHID('pb');
+      final THLine line = controller.th2File.elementByTHID('l') as THLine;
+      final List<int> addedMPIDs = <int>[
+        pa.mpID,
+        pb.mpID,
+        line.mpID,
+        ...line.childrenMPIDs,
+      ];
 
-    controller.selectionController.addSelectedElement(pb);
-    controller.hideElementController.performHideSelectedOrClearHidden();
-    controller.selectionController.addSelectedElement(pa);
-    expect(controller.hideElementController.hiddenElementMPIDs, <int>[pb.mpID]);
+      controller.selectionController.addSelectedElement(pb);
+      controller.hideElementController.performHideSelectedOrClearHidden();
+      controller.selectionController.addSelectedElement(pa);
+      expect(controller.hideElementController.hiddenElementMPIDs, <int>[
+        pb.mpID,
+      ]);
 
-    controller.undo();
+      controller.undo();
 
-    expect(referencedMPIDs(controller).intersection(addedMPIDs.toSet()), isEmpty);
-    expect(
-      controller.stateController.state.type,
-      MPTH2FileEditStateType.selectEmptySelection,
-    );
+      expect(
+        referencedMPIDs(controller).intersection(addedMPIDs.toSet()),
+        isEmpty,
+      );
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
 
-    controller.redo();
+      controller.redo();
 
-    expect(
-      controller.stateController.state.type,
-      MPTH2FileEditStateType.selectEmptySelection,
-    );
-    expect(TH2TextApplyTestAux.loadStateSnapshot(controller), appliedState);
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
+      expect(TH2TextApplyTestAux.loadStateSnapshot(controller), appliedState);
 
-    final THLine redoneLine = controller.th2File.lineByMPID(line.mpID);
-    final THLineSegment segment = controller.th2File.lineSegmentByMPID(
-      redoneLine.childrenMPIDs.first,
-    );
+      final THLine redoneLine = controller.th2File.lineByMPID(line.mpID);
+      final THLineSegment segment = controller.th2File.lineSegmentByMPID(
+        redoneLine.childrenMPIDs.first,
+      );
 
-    controller.selectionController.addSelectedElement(redoneLine);
-    controller.selectionController.addSelectedEndControlPoint(
-      MPSelectableEndControlPoint(
-        lineSegment: segment,
-        th2fileEditController: controller,
-        position: segment.endPoint.coordinates,
-        type: MPEndControlPointType.endPointStraight,
-      ),
-    );
+      controller.selectionController.addSelectedElement(redoneLine);
+      controller.selectionController.addSelectedEndControlPoint(
+        MPSelectableEndControlPoint(
+          lineSegment: segment,
+          th2fileEditController: controller,
+          position: segment.endPoint.coordinates,
+          type: MPEndControlPointType.endPointStraight,
+        ),
+      );
 
-    controller.undo();
+      controller.undo();
 
-    expect(referencedMPIDs(controller).intersection(addedMPIDs.toSet()), isEmpty);
-  });
+      expect(
+        referencedMPIDs(controller).intersection(addedMPIDs.toSet()),
+        isEmpty,
+      );
+    },
+  );
 
   test('snap targets and station caches reflect the restored model', () async {
     final String th2Path = p.join(
@@ -240,6 +260,9 @@ void main() {
       text,
       filename: th2Path,
     );
+
+    // XVI files load in the background: wait for them.
+    await controller.loadXVIFiles();
 
     /// The caches only hold stations visible on screen.
     controller.updateScreenSize(const Size(2000, 2000));
@@ -266,6 +289,10 @@ void main() {
     );
 
     controller.undo();
+
+    // The restored image is a new object: its XVI file loads again, in the
+    // background.
+    await controller.loadXVIFiles();
 
     expect(therionStations(controller), <String>['A0']);
     expect(xviStations(controller), contains('A1'));
@@ -312,6 +339,9 @@ void main() {
       text,
       filename: th2Path,
     );
+
+    // XVI files load in the background: wait for them.
+    await controller.loadXVIFiles();
     final int hiddenImageMPID = liveOwner(controller, hiddenImage);
     final int hiddenGridMPID = liveOwner(controller, hiddenGrid);
     final int missingMPID = liveOwner(controller, missing);
@@ -329,9 +359,15 @@ void main() {
     expect(hiddenGridXVI, isNotNull);
 
     controller.selectionController.setImageVisibility(hiddenImageMPID, false);
-    controller.selectionController.setImageGridVisibility(hiddenGridMPID, false);
-    controller.th2File.imageByMPID(missingMPID).asXVIImage!
-        .loadFailureDialogShown = true;
+    controller.selectionController.setImageGridVisibility(
+      hiddenGridMPID,
+      false,
+    );
+    controller.th2File
+            .imageByMPID(missingMPID)
+            .asXVIImage!
+            .loadFailureDialogShown =
+        true;
 
     final List<List<String>> usedTypes = <List<String>>[
       for (final dynamic types in <dynamic>[
@@ -339,7 +375,9 @@ void main() {
         controller.elementEditController.mostUsedLineTypes,
         controller.elementEditController.mostUsedAreaTypes,
       ])
-        <String>[for (final dynamic type in types) '${type.type}:${type.subtype}'],
+        <String>[
+          for (final dynamic type in types) '${type.type}:${type.subtype}',
+        ],
     ];
     List<List<String>> currentUsedTypes() => <List<String>>[
       for (final dynamic types in <dynamic>[
@@ -347,7 +385,9 @@ void main() {
         controller.elementEditController.mostUsedLineTypes,
         controller.elementEditController.mostUsedAreaTypes,
       ])
-        <String>[for (final dynamic type in types) '${type.type}:${type.subtype}'],
+        <String>[
+          for (final dynamic type in types) '${type.type}:${type.subtype}',
+        ],
     ];
 
     void expectImagesKept() {
@@ -357,21 +397,33 @@ void main() {
           .imageByMPID(hiddenGridMPID);
 
       expect(image.isVisible, isFalse);
-      expect(identical(image.asXVIImage!.getXVIFile(controller), hiddenImageXVI), isTrue);
-      expect(grid.asXVIImage!.isGridVisible, isFalse);
-      expect(identical(grid.asXVIImage!.getXVIFile(controller), hiddenGridXVI), isTrue);
       expect(
-        controller.th2File.imageByMPID(missingMPID).asXVIImage!
+        identical(image.asXVIImage!.getXVIFile(controller), hiddenImageXVI),
+        isTrue,
+      );
+      expect(grid.asXVIImage!.isGridVisible, isFalse);
+      expect(
+        identical(grid.asXVIImage!.getXVIFile(controller), hiddenGridXVI),
+        isTrue,
+      );
+      expect(
+        controller.th2File
+            .imageByMPID(missingMPID)
+            .asXVIImage!
             .loadFailureDialogShown,
         isTrue,
       );
       expect(currentUsedTypes(), usedTypes);
     }
 
-    final String appliedText = controller.serializeForTextMode().$1.replaceFirst(
-      edited,
-      edited.replaceFirst('{30 1 1.0}', '{40 1 1.0}'),
-    ).replaceFirst('  point 2 2 station -id p2\n', '  point 3 3 station -id p2\n');
+    final String appliedText = controller
+        .serializeForTextMode()
+        .$1
+        .replaceFirst(edited, edited.replaceFirst('{30 1 1.0}', '{40 1 1.0}'))
+        .replaceFirst(
+          '  point 2 2 station -id p2\n',
+          '  point 3 3 station -id p2\n',
+        );
 
     await apply(controller, appliedText);
     expectImagesKept();

@@ -247,9 +247,10 @@ abstract class MPImageInsertConfig extends THElement
             );
 
         if (th2FileEditController != null) {
-          final XVIFile? xviFile = xviImage.getXVIFile(th2FileEditController);
-
-          convertedImage.setXVIFile(xviFile);
+          convertedImage.adoptXVIFileFrom(
+            sourceXVIImage: xviImage,
+            th2FileEditController: th2FileEditController,
+          );
         }
 
         return convertedImage;
@@ -828,42 +829,7 @@ class MPXVIImageInsertConfig extends MPImageInsertConfig
   }
 
   @override
-  XVIFile? getXVIFile(TH2FileEditController th2FileEditController) {
-    if (_xviFile == null) {
-      final XVIFileParser parser = XVIFileParser();
-      final XVIFile? xviFile;
-      final bool isSuccessful;
-      final List<String> errors;
-      final String resolvedPath = MPDirectoryAux.getResolvedPath(
-        th2FileEditController.th2File.filename,
-        filename,
-      );
-
-      (xviFile, isSuccessful, errors) = parser.parse(resolvedPath);
-
-      if (isSuccessful && (xviFile != null)) {
-        _xviFile = xviFile;
-        _xviFile!.isGridVisible = _isGridVisible;
-      } else {
-        _xviFile = null;
-
-        final BuildContext? context = mpLocator.mpGeneralController
-            .navigatorKeyForFile(th2FileEditController.filename)
-            .currentContext;
-
-        if ((context != null) && !_loadFailuredialogShown) {
-          _loadFailuredialogShown = true;
-          MPDialogAux.showXVIParsingErrorsDialog(context, errors);
-        }
-
-        return null;
-      }
-
-      _fixXVIRoot();
-    }
-
-    return _xviFile;
-  }
+  XVIFile? get loadedXVIFile => _xviFile;
 
   @override
   double get xviRootedXX => _xviRootedXX;

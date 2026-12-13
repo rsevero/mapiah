@@ -174,12 +174,8 @@ class MPDialogAux {
 
       if (lowerName.endsWith('.xvi')) {
         try {
-          final XVIFileParser xviParser = XVIFileParser();
-
-          final (xviFile, isSuccessful, errors) = xviParser.parse(
-            filename,
-            fileBytes: bytes,
-          );
+          final (XVIFile? xviFile, bool isSuccessful, List<String> errors) =
+              await XVIFileParser.parseInBackground(filename, fileBytes: bytes);
 
           if (!isSuccessful || errors.isNotEmpty || xviFile == null) {
             await showXVIParsingErrorsDialog(context, errors);

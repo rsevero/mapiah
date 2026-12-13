@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -71,6 +72,31 @@ class XVIFileParser {
 
   /// Digits after the decimal point of the number last read by [_readNumber].
   int _numberDecimalPositions = 0;
+
+  /// Parses the file in a background isolate, so a big file doesn't freeze
+  /// the UI. Only [fileName] and [fileBytes] go to the isolate; the result
+  /// comes back without being copied. An unexpected error, such as a file
+  /// that can't be read, is returned as a failed parse.
+  static Future<(XVIFile?, bool, List<String>)> parseInBackground(
+    String fileName, {
+    Uint8List? fileBytes,
+  }) {
+    return Isolate.run(
+      () => _parseCatchingErrors(fileName, fileBytes),
+      debugName: 'XVI parse',
+    );
+  }
+
+  static (XVIFile?, bool, List<String>) _parseCatchingErrors(
+    String fileName,
+    Uint8List? fileBytes,
+  ) {
+    try {
+      return XVIFileParser().parse(fileName, fileBytes: fileBytes);
+    } catch (e) {
+      return (null, false, ["Error reading '$fileName': $e"]);
+    }
+  }
 
   (XVIFile?, bool, List<String>) parse(
     String fileName, {

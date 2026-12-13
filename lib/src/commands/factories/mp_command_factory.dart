@@ -22,6 +22,7 @@ import 'package:mapiah/src/elements/types/mp_pla_type_subtype.dart';
 import 'package:mapiah/src/elements/types/th_area_type.dart';
 import 'package:mapiah/src/elements/types/th_line_type.dart';
 import 'package:mapiah/src/elements/types/th_point_type.dart';
+import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -902,6 +903,7 @@ class MPCommandFactory {
     required String imageFilename,
     required TH2FileEditController th2FileEditController,
     MPSVGIntrinsicSizeInfo? svgIntrinsicSizeInfo,
+    XVIFile? xviFile,
   }) {
     final TH2File th2File = th2FileEditController.th2File;
     final String absoluteImageFilename = p
@@ -940,6 +942,7 @@ class MPCommandFactory {
             // to the *top* left point of the current drawing.
             yy: THDoublePart(value: fileBoundingBox.bottom),
             th2FileEditController: th2FileEditController,
+            xviFile: xviFile,
           )
         : MPSVGImageInsertConfig(
             parentMPID: th2File.mpID,

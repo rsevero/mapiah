@@ -253,6 +253,7 @@ abstract class THXTherionImageInsertConfig extends THElement
     bool xImage = false,
     String originalLineInTH2File = '',
     required TH2FileEditController th2FileEditController,
+    XVIFile? xviFile,
   }) {
     final THXTherionImageInsertConfig newImage = THXTherionImageInsertConfig(
       parentMPID: parentMPID,
@@ -276,15 +277,22 @@ abstract class THXTherionImageInsertConfig extends THElement
       return newImage;
     }
 
-    final XVIFile? xviFile = xviImage.getXVIFile(th2FileEditController);
+    final XVIFile? parsedXVIFile =
+        xviFile ??
+        _parseXVIFileNow(
+          filename: filename,
+          th2FileEditController: th2FileEditController,
+        );
 
-    if (xviFile == null) {
+    if (parsedXVIFile == null) {
       throw Exception(
         'THXTherionImageInsertConfig.adjustPosition: XVI file could not be loaded for image insert config: $filename',
       );
     }
 
-    final XVIGrid grid = xviFile.grid;
+    xviImage.setXVIFile(parsedXVIFile);
+
+    final XVIGrid grid = parsedXVIFile.grid;
 
     /// Not including:
     ///
@@ -298,6 +306,23 @@ abstract class THXTherionImageInsertConfig extends THElement
     (newImage as THXVIXTherionImageInsertConfig).fixXVIRoot();
 
     return newImage;
+  }
+
+  /// Parses the XVI file [filename] on the calling thread. Only for
+  /// [THXTherionImageInsertConfig.adjustPosition] calls that don't pass the
+  /// already parsed file, as the image picker does.
+  static XVIFile? _parseXVIFileNow({
+    required String filename,
+    required TH2FileEditController th2FileEditController,
+  }) {
+    final String resolvedPath = MPDirectoryAux.getResolvedPath(
+      th2FileEditController.th2File.filename,
+      filename,
+    );
+    final (XVIFile? xviFile, bool isSuccessful, List<String> _) =
+        XVIFileParser().parse(resolvedPath);
+
+    return isSuccessful ? xviFile : null;
   }
 
   /// Converts a Mapiah image insert config back to the XTherion format. Only
@@ -703,42 +728,7 @@ class THXVIXTherionImageInsertConfig extends THXTherionImageInsertConfig
   }
 
   @override
-  XVIFile? getXVIFile(TH2FileEditController th2FileEditController) {
-    if (_xviFile == null) {
-      final XVIFileParser parser = XVIFileParser();
-      final XVIFile? xviFile;
-      final bool isSuccessful;
-      final List<String> errors;
-      final String resolvedPath = MPDirectoryAux.getResolvedPath(
-        th2FileEditController.th2File.filename,
-        filename,
-      );
-
-      (xviFile, isSuccessful, errors) = parser.parse(resolvedPath);
-
-      if (isSuccessful && (xviFile != null)) {
-        _xviFile = xviFile;
-        _xviFile!.isGridVisible = _isGridVisible;
-      } else {
-        _xviFile = null;
-
-        final BuildContext? context = mpLocator.mpGeneralController
-            .navigatorKeyForFile(th2FileEditController.filename)
-            .currentContext;
-
-        if ((context != null) && !_loadFailuredialogShown) {
-          _loadFailuredialogShown = true;
-          MPDialogAux.showXVIParsingErrorsDialog(context, errors);
-        }
-
-        return null;
-      }
-
-      fixXVIRoot();
-    }
-
-    return _xviFile;
-  }
+  XVIFile? get loadedXVIFile => _xviFile;
 
   @override
   double get xviRootedXX => _xviRootedXX;
