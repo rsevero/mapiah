@@ -99,7 +99,7 @@ In every case, the running Mapiah's main window comes to the front (decision 19)
     `Esc` is _Cancel_. The dialog's bottom buttons use `MPDialogBottomWidget`. Its texts are in the `.arb` files (EN and PT). The help pages (EN and PT) describe the dialog and decision 18. With several such files in one launch, only the first is asked about; the others are skipped and logged, as at startup (decision 5).
 16. **_Open in a new Mapiah window_ starts a second Mapiah** with `--new-instance` and the file. `--new-instance` skips the handover (decision 17), so the new Mapiah opens the file itself. It is started detached, so either Mapiah can quit first:
     * Linux, AppImage: the `.AppImage` file named by the `APPIMAGE` environment variable. `Platform.resolvedExecutable` lives inside the AppImage's mount, which goes away when the first Mapiah quits.
-    * Linux, Flatpak: `flatpak-spawn` (the Flatpak portal's `Spawn`), which starts a new sandbox of the same app. A child process in the same sandbox would die when the first Mapiah quits. To check during implementation: that the portal gives the new sandbox the same `--filesystem=host` access.
+    * Linux, Flatpak: `flatpak-spawn` (the Flatpak portal's `Spawn`), which starts a new sandbox of the same app. A child process in the same sandbox would die when the first Mapiah quits. Checked on 2026-12-13 (section 6.6.1): the new sandbox opens the project with the same `--filesystem=host` access, and outlives the first Mapiah.
     * Linux, native build, and Windows: `Platform.resolvedExecutable`.
     * macOS: the button isn't shown. A second copy of a sandboxed app can't read the file without the security-scoped access Finder gave the first one, and Mac apps are expected to run once. On macOS the dialog offers _Replace the open project_ and _Cancel_ only.
 17. **Who is "the running Mapiah".** The first Mapiah of the user's session that was started without `--new-instance`, with or without files (decision 18). A Mapiah started with `--new-instance` neither receives nor sends files, so it never takes another Mapiah's place. When the first Mapiah quits, the next launch takes its place. Only release builds take part: debug and profile builds (`flutter run`, `scripts/task_run.sh`) always run on their own, so a development build never sends its files to an installed Mapiah, or the other way around.
@@ -151,7 +151,7 @@ For each package, Linux on both X11 and Wayland:
 |---|---|
 | Linux native build, X11 | |
 | Linux native build, Wayland | |
-| Linux Flatpak | |
+| Linux Flatpak | Check 3, and check 2 with a `.th` file, on Wayland, through `gio launch` (section 6.6.1) |
 | Linux AppImage | |
 | Windows installer | |
 | macOS (the question only) | |
@@ -162,6 +162,11 @@ Linux, native release build, KDE Plasma on Wayland:
 * With no session bus display (`dbus-run-session`, no `DISPLAY`) and a stand-in for the running Mapiah owning `org.mapiah.mapiah`: a launch with files sends its arguments and working directory and exits with code 0, without opening a display; `XDG_ACTIVATION_TOKEN` arrives as `desktop-startup-id`; a launch with `--new-instance`, and one without arguments, run on their own. `GApplication` passes Mapiah's own flags, such as `--thconfig`, through untouched.
 * On the desktop: `mapiah cave/cave.thconfig` opens the project; then, from another folder, `mapiah loose.th2 ../cave/cave.th` exits in about 30 ms and the running Mapiah opens `loose.th2` (the relative path taken from the sender's folder) in a canvas tab and `cave.th` in a text tab, keeping the project; `mapiah other/other.thconfig` shows the _Open another project?_ question in the running Mapiah. _Open in a new Mapiah window_ starts a second Mapiah with `--new-instance` and `other.thconfig` (clicked by the user). A `.th2` sent next goes to the first Mapiah, the only owner of the bus name. Quitting the first leaves the second running and frees the name.
 * Not yet seen: the running Mapiah coming to the front. Launched from a terminal, which gives no activation token, KWin's focus stealing prevention keeps it behind, as expected; a double-click in the file manager gives a token. To check with the installed packages (section 6.6, check 1).
+
+Linux, Flatpak built from `packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml` at `6d510b39`, installed as a `test` branch, KDE Plasma on Wayland. Files were sent with `gio launch` on the exported `.desktop` file, whose `Exec` line (`flatpak run … --file-forwarding … @@ %F @@`) is what a file manager runs:
+* `loose.th2` and the open project's `cave.th` together: the second sandbox hands them over and quits; `loose.th2` opens in a canvas tab and `cave.th` in a text tab, keeping the project. With `--filesystem=host`, file forwarding passes the real paths, not document portal ones (`/run/user/…/doc/…`), so `cave.th` is still recognized as a file of the project.
+* `other.thconfig`: the question appears in the running Mapiah. _Open in a new Mapiah window_ (clicked by the user) starts, through the portal, a second sandbox running `/app/bin/mapiah --new-instance other.thconfig`, which opens that project. Quitting the first Mapiah, `flatpak-spawn` included, leaves the second running and frees the bus name.
+* Not yet seen: the window coming to the front, as for the native build.
 
 ### 6.7 Not in phase 2
 
