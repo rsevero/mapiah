@@ -1169,8 +1169,18 @@ class MPDialogAux {
   /// the project, after asking about the open project's unsaved files,
   /// without running Therion. See
   /// `docs/plans/2026-12-13-file-associations.md`, decisions 8, 10 and 11.
+  ///
+  /// A `.th` or `thconfig` of the open project doesn't replace it: it opens
+  /// in a text tab, as from the project tree, and the project's own root
+  /// leaves it as it is (decision 12).
   static Future<void> openSystemFiles(List<String> paths) async {
-    final MPStartupFiles files = MPOpenFileAux.startupFilesFrom(paths);
+    final List<String> otherPaths = <String>[
+      for (final String path in paths)
+        if ((MPOpenFileAux.kindOf(path) == MPOpenFileKind.th2) ||
+            !_openInOpenProject(path))
+          path,
+    ];
+    final MPStartupFiles files = MPOpenFileAux.startupFilesFrom(otherPaths);
 
     for (final String th2Path in files.th2Paths) {
       await openPickedFile(th2Path);
@@ -1187,6 +1197,36 @@ class MPDialogAux {
     if (projectPath != null) {
       await openPickedFile(projectPath);
     }
+  }
+
+  /// Opens [path] inside the open project, if it is one of its files: in a
+  /// text tab, as from the project tree; the project's own root needs
+  /// nothing, as it is open already. Returns whether [path] is a file of
+  /// the open project.
+  static bool _openInOpenProject(String path) {
+    final THProjectController projectController = mpLocator.thProjectController;
+    final String rootPath = projectController.rootConfigPath;
+
+    if (rootPath.isEmpty) {
+      return false;
+    }
+
+    final String canonicalPath = THProjectPathResolver.canonicalize(
+      p.absolute(path),
+    );
+
+    if (canonicalPath == rootPath) {
+      return true;
+    }
+
+    if (!projectController.isProjectFile(canonicalPath)) {
+      return false;
+    }
+
+    mpLocator.mpGeneralController.getTextEditorController(canonicalPath);
+    mpLocator.mpGeneralController.addFileTab(canonicalPath);
+
+    return true;
   }
 
   /// Shows [message] in a snack bar of the app's root page. Tests replace

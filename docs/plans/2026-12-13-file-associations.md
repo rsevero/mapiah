@@ -31,6 +31,7 @@ Double-clicking a `.th`, `.th2` or `.thconfig` file in the file manager (Linux),
 9. **Linux and Windows, Mapiah already running:** in phase 1, a second Mapiah process starts. Phase 2 makes it hand the files to the running one.
 10. **A `.th` opens silently:** a `.th` file given without a flag, or sent by macOS, opens as a project without the "Therion needs a configuration file" message, as from the project picker.
 11. **No Therion run:** a `thconfig` file given without a flag, or sent by macOS, only opens the project; Therion doesn't run. This changes the command line too, since a file manager's launch can't be told apart from a positional argument. `--thconfig` still runs Therion.
+12. **Files of the open project:** a `.th` or `thconfig` file macOS sends while Mapiah runs that belongs to the open project (`THProjectController.isProjectFile`) doesn't replace the project: it opens in a text tab, as from the project tree. The project's own root leaves the project as it is. Only files outside the project go on to decision 8's handling. Before this, such a file closed the project and opened itself as a new one, after the unsaved changes question. Phase 2 extends this to Linux and Windows.
 
 ## 4. Phases
 
@@ -40,7 +41,7 @@ Double-clicking a `.th`, `.th2` or `.thconfig` file in the file manager (Linux),
 * Windows: `[Registry]` and `ChangesAssociations` in `packaging/windows/mapiah.iss`.
 * macOS: `Info.plist`, `AppDelegate.swift`, `MainFlutterWindow.swift`, `MPSystemOpenFilesAux`.
 * Startup: several positional paths (decision 5).
-* Tests: `t4081`, the packaging files agree with each other and with the 3 extensions, `startupFilesFrom`, `MPSystemOpenFilesAux` with a mocked channel; `t4053`, decisions 10 and 11 at startup and for files sent while Mapiah runs.
+* Tests: `t4081`, the packaging files agree with each other and with the 3 extensions, `startupFilesFrom`, `MPSystemOpenFilesAux` with a mocked channel; `t4053`, decisions 10 and 11 at startup and for files sent while Mapiah runs, and decision 12.
 * Manual checks: see section 5.
 
 ### Phase 2: single instance (Linux and Windows)
@@ -55,7 +56,7 @@ Still to check by hand, for each package: install it, then in the file manager, 
 1. Each of `.th`, `.th2`, `.thconfig` shows Mapiah under "Open with", and Mapiah is the default (Windows: after confirming it once, if another app was the default).
 2. Double-clicking a `.th2` file opens it in a canvas tab. Double-clicking a `.thconfig` file opens the project without running Therion. Double-clicking a `.th` file opens it as a project, with no message.
 3. Selecting 2 `.th2` files and opening them opens both tabs in one Mapiah.
-4. macOS only: with Mapiah running, double-clicking a `.th2` file opens it in the running Mapiah. Opening a `.thconfig` file first asks about unsaved changes, if there are any.
+4. macOS only: with Mapiah running, double-clicking a `.th2` file opens it in the running Mapiah. A `.th` file of the open project opens in a text tab, and the open project's `thconfig` changes nothing. Opening another project's `.thconfig` file first asks about unsaved changes, if there are any.
 5. Uninstalling (Windows, Flatpak) removes the associations.
 
 | Package | Result |

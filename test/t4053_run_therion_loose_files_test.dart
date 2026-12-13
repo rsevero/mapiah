@@ -370,4 +370,81 @@ void main() {
     expect(find.byType(MPRunTherionDialogWidget), findsNothing);
     expect(messages, isEmpty);
   });
+
+  /// Opens the project `cave.thconfig`, which reads `cave.th`, and returns
+  /// both paths.
+  Future<({String config, String th})> openCaveProject(
+    WidgetTester tester,
+  ) async {
+    final Directory directory = TH2TextModeTestAux.tempDirectory();
+    final String config = write(
+      directory,
+      'cave.thconfig',
+      'encoding UTF-8\nsource cave.th\n',
+    );
+    final String th = write(directory, 'cave.th', _th);
+
+    write(directory, 'cave.th2', _th2);
+
+    await tester.runAsync(
+      () => projectController.openProject(
+        config,
+        rootShape: THProjectShape.config,
+      ),
+    );
+
+    return (config: config, th: th);
+  }
+
+  /// File associations plan, decision 12: a `.th` of the open project sent
+  /// while Mapiah runs opens in a text tab, as from the project tree; it
+  /// doesn't replace the project.
+  testWidgets('a sent .th of the open project opens in a text tab', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final ({String config, String th}) project = await openCaveProject(tester);
+
+    await tester.pumpWidget(buildTabsPage());
+    await tester.pump();
+
+    final int epoch = projectController.projectEpoch;
+
+    await tester.runAsync(
+      () => MPDialogAux.openSystemFiles(<String>[project.th]),
+    );
+    await tester.pump();
+
+    expect(projectController.rootConfigPath, project.config);
+    expect(projectController.projectEpoch, epoch);
+    expect(general.mainWindow.openFileOrder, <String>[project.th]);
+    expect(general.mainWindow.activeFilename, project.th);
+  });
+
+  /// Decision 12: the open project's own root, sent again, leaves the
+  /// project as it is: it isn't closed and opened again.
+  testWidgets('the sent root of the open project leaves it open', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final ({String config, String th}) project = await openCaveProject(tester);
+
+    await tester.pumpWidget(buildTabsPage());
+    await tester.pump();
+
+    final int epoch = projectController.projectEpoch;
+
+    await tester.runAsync(
+      () => MPDialogAux.openSystemFiles(<String>[project.config]),
+    );
+    await tester.pump();
+
+    expect(projectController.rootConfigPath, project.config);
+    expect(projectController.projectEpoch, epoch);
+    expect(general.mainWindow.openFileOrder, isEmpty);
+  });
 }
