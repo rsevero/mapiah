@@ -1898,16 +1898,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeNewProjectFilesToBeCreated => 'Files to be created:';
 
   @override
+  String projectTreeNewProjectFolderClashes(Object name, Object files) {
+    return 'The folder \"$name\" already exists here and has $files.';
+  }
+
+  @override
   String get projectTreeNewProjectFolderIsFile =>
       'A file with this name already exists here.';
 
   @override
-  String get projectTreeNewProjectFolderNotEmpty =>
-      'A folder with this name already exists here and isn\'t empty.';
-
-  @override
   String projectTreeNewProjectFolderWillBeUsed(Object name) {
-    return 'The empty folder \"$name\" will be used.';
+    return 'The existing folder \"$name\" will be used.';
   }
 
   @override

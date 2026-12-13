@@ -13,8 +13,9 @@ enum MPNewProjectNameProblem {
   tooLong,
 }
 
-/// What is at a new project's folder path.
-enum MPNewProjectFolderState { missing, empty, notEmpty, file }
+/// What is at a new project's folder path. A folder is [usable] when none of
+/// its entries has the name of a starter file; [clashes] otherwise.
+enum MPNewProjectFolderState { missing, usable, clashes, file }
 
 /// Creating a new project failed at [path].
 class MPNewProjectException implements Exception {
@@ -27,8 +28,8 @@ class MPNewProjectException implements Exception {
   String toString() => '$path: $message';
 }
 
-/// Creates the starter files of a new Therion project in a new or empty
-/// folder. See `docs/plans/2026-12-07-new-project.md`.
+/// Creates the starter files of a new Therion project in a new folder, or in
+/// an existing one that has no entries with the starter files' names. See `docs/plans/2026-12-07-new-project.md`.
 class MPNewProjectAux {
   /// The name as it is used: without surrounding spaces.
   static String normalizeName(String name) => name.trim();
@@ -86,28 +87,39 @@ class MPNewProjectAux {
     ];
   }
 
-  /// What is at [folderPath]. A folder holding only
-  /// [mpNewProjectIgnoredFolderEntries] counts as empty.
-  static MPNewProjectFolderState folderState(String folderPath) {
-    switch (FileSystemEntity.typeSync(folderPath)) {
+  /// What is at `<location>/<name>`. Entries in an existing folder don't
+  /// matter unless they have a starter file's name ([clashingNames]).
+  static MPNewProjectFolderState folderState(String location, String name) {
+    final String folder = plannedPaths(location, normalizeName(name))[0];
+
+    switch (FileSystemEntity.typeSync(folder)) {
       case FileSystemEntityType.notFound:
         return MPNewProjectFolderState.missing;
       case FileSystemEntityType.directory:
-        final bool hasOtherEntries = Directory(folderPath).listSync().any(
-          (FileSystemEntity entity) => !mpNewProjectIgnoredFolderEntries
-              .contains(p.basename(entity.path)),
-        );
-
-        return hasOtherEntries
-            ? MPNewProjectFolderState.notEmpty
-            : MPNewProjectFolderState.empty;
+        return clashingNames(location, name).isEmpty
+            ? MPNewProjectFolderState.usable
+            : MPNewProjectFolderState.clashes;
       default:
         return MPNewProjectFolderState.file;
     }
   }
 
-  /// Creates `<location>/<name>` if it doesn't exist, or uses it if it is
-  /// empty, writes the three starter files in it and returns the
+  /// The starter files' names (configuration, data, drawing) that already
+  /// exist in `<location>/<name>`, as files, folders or links.
+  static List<String> clashingNames(String location, String name) {
+    return plannedPaths(location, normalizeName(name))
+        .skip(1)
+        .where(
+          (String path) =>
+              FileSystemEntity.typeSync(path, followLinks: false) !=
+              FileSystemEntityType.notFound,
+        )
+        .map((String path) => p.basename(path))
+        .toList();
+  }
+
+  /// Creates `<location>/<name>` if it doesn't exist, or uses it if it has
+  /// no entries with the starter files' names, writes the three starter files in it and returns the
   /// configuration file's path.
   ///
   /// Nothing that existed before is overwritten or removed. On failure the
@@ -139,14 +151,18 @@ class MPNewProjectAux {
     String currentPath = folder;
 
     try {
-      switch (folderState(folder)) {
+      switch (folderState(location, normalized)) {
         case MPNewProjectFolderState.missing:
           Directory(folder).createSync();
           createdFolder = true;
-        case MPNewProjectFolderState.empty:
+        case MPNewProjectFolderState.usable:
           break;
-        case MPNewProjectFolderState.notEmpty:
-          throw MPNewProjectException(folder, 'the folder is not empty');
+        case MPNewProjectFolderState.clashes:
+          throw MPNewProjectException(
+            folder,
+            'the folder already has '
+            '${clashingNames(location, normalized).join(', ')}',
+          );
         case MPNewProjectFolderState.file:
           throw MPNewProjectException(folder, 'a file has this name');
       }

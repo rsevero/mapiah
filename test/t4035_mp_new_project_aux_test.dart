@@ -137,54 +137,61 @@ void main() {
   });
 
   group('folderState', () {
-    test('missing, empty, not empty and file', () {
+    test('missing, usable, with clashes and file', () {
       final Directory directory = tempDirectory();
-      final String missing = p.join(directory.path, 'missing');
       final String empty = p.join(directory.path, 'empty');
-      final String full = p.join(directory.path, 'full');
-      final String hidden = p.join(directory.path, 'hidden');
-      final String subfolder = p.join(directory.path, 'subfolder');
-      final String file = p.join(directory.path, 'file');
+      final String others = p.join(directory.path, 'others');
+      final String clash = p.join(directory.path, 'clash');
 
       Directory(empty).createSync();
-      Directory(full).createSync();
-      File(p.join(full, 'notes.txt')).writeAsStringSync('x');
-      Directory(hidden).createSync();
-      Directory(p.join(hidden, '.git')).createSync();
-      Directory(subfolder).createSync();
-      Directory(p.join(subfolder, 'inner')).createSync();
-      File(file).writeAsStringSync('x');
+      Directory(p.join(others, 'photos')).createSync(recursive: true);
+      Directory(p.join(others, '.git')).createSync();
+      File(p.join(others, 'notes.txt')).writeAsStringSync('x');
+      File(p.join(others, 'others.xvi')).writeAsStringSync('x');
+      File(p.join(others, 'other.th2')).writeAsStringSync('x');
+      Directory(clash).createSync();
+      File(p.join(clash, 'clash.th2')).writeAsStringSync('x');
+      File(p.join(directory.path, 'file')).writeAsStringSync('x');
 
       expect(
-        MPNewProjectAux.folderState(missing),
+        MPNewProjectAux.folderState(directory.path, 'missing'),
         MPNewProjectFolderState.missing,
       );
-      expect(MPNewProjectAux.folderState(empty), MPNewProjectFolderState.empty);
       expect(
-        MPNewProjectAux.folderState(full),
-        MPNewProjectFolderState.notEmpty,
+        MPNewProjectAux.folderState(directory.path, 'empty'),
+        MPNewProjectFolderState.usable,
       );
       expect(
-        MPNewProjectAux.folderState(hidden),
-        MPNewProjectFolderState.notEmpty,
+        MPNewProjectAux.folderState(directory.path, 'others'),
+        MPNewProjectFolderState.usable,
       );
       expect(
-        MPNewProjectAux.folderState(subfolder),
-        MPNewProjectFolderState.notEmpty,
+        MPNewProjectAux.folderState(directory.path, 'clash'),
+        MPNewProjectFolderState.clashes,
       );
-      expect(MPNewProjectAux.folderState(file), MPNewProjectFolderState.file);
+      expect(
+        MPNewProjectAux.folderState(directory.path, 'file'),
+        MPNewProjectFolderState.file,
+      );
     });
 
-    test('the systems\' own entries are ignored', () {
+    test('clashingNames lists the starter names already taken, of any '
+        'kind', () {
       final Directory directory = tempDirectory();
+      final String folder = p.join(directory.path, 'cave');
 
-      for (final String name in mpNewProjectIgnoredFolderEntries) {
-        File(p.join(directory.path, name)).writeAsStringSync('x');
-      }
+      Directory(p.join(folder, 'cave.thconfig')).createSync(recursive: true);
+      File(p.join(folder, 'cave.th2')).writeAsStringSync('x');
+      File(p.join(folder, 'notes.txt')).writeAsStringSync('x');
 
+      expect(MPNewProjectAux.clashingNames(directory.path, 'cave'), <String>[
+        'cave.thconfig',
+        'cave.th2',
+      ]);
+      expect(MPNewProjectAux.clashingNames(directory.path, 'missing'), isEmpty);
       expect(
-        MPNewProjectAux.folderState(directory.path),
-        MPNewProjectFolderState.empty,
+        MPNewProjectAux.folderState(directory.path, 'cave'),
+        MPNewProjectFolderState.clashes,
       );
     });
   });
@@ -243,11 +250,16 @@ void main() {
       ]);
     });
 
-    test('keeps the systems\' own entries in an empty folder', () async {
+    test('uses an existing folder with other files and subfolders and keeps '
+        'them', () async {
       final Directory directory = tempDirectory();
       final String folder = p.join(directory.path, 'cave');
+      final String notes = p.join(folder, 'notes.txt');
+      final String photo = p.join(folder, 'photos', 'p1.jpg');
 
-      Directory(folder).createSync();
+      Directory(p.join(folder, 'photos')).createSync(recursive: true);
+      File(notes).writeAsStringSync('mine');
+      File(photo).writeAsStringSync('mine');
       File(p.join(folder, '.DS_Store')).writeAsStringSync('x');
 
       await MPNewProjectAux.createProject(directory.path, 'cave');
@@ -257,25 +269,30 @@ void main() {
         'cave.th',
         'cave.th2',
         'cave.thconfig',
+        'notes.txt',
+        'photos',
       ]);
+      expect(File(notes).readAsStringSync(), 'mine');
+      expect(File(photo).readAsStringSync(), 'mine');
     });
 
     test(
-      'refuses a folder that is not empty and leaves it untouched',
+      'refuses a folder with a clashing entry and leaves it untouched',
       () async {
         final Directory directory = tempDirectory();
         final String folder = p.join(directory.path, 'cave');
-        final String notes = p.join(folder, 'notes.txt');
+        final String th = p.join(folder, 'cave.th');
 
         Directory(folder).createSync();
-        File(notes).writeAsStringSync('mine');
+        File(th).writeAsStringSync('mine');
+        Directory(p.join(folder, 'cave.th2')).createSync();
 
         await expectLater(
           MPNewProjectAux.createProject(directory.path, 'cave'),
           throwsA(isA<MPNewProjectException>()),
         );
-        expect(entryNames(folder), <String>['notes.txt']);
-        expect(File(notes).readAsStringSync(), 'mine');
+        expect(entryNames(folder), <String>['cave.th', 'cave.th2']);
+        expect(File(th).readAsStringSync(), 'mine');
       },
     );
 
@@ -329,12 +346,13 @@ void main() {
       expect(entryNames(directory.path), isEmpty);
     });
 
-    test('a failed write in an existing empty folder removes the files and '
-        'keeps the folder', () async {
+    test('a failed write in an existing folder removes the files it wrote and '
+        'keeps the folder and what was in it', () async {
       final Directory directory = tempDirectory();
       final String folder = p.join(directory.path, 'cave');
 
       Directory(folder).createSync();
+      File(p.join(folder, 'notes.txt')).writeAsStringSync('mine');
 
       await expectLater(
         MPNewProjectAux.createProject(
@@ -349,7 +367,7 @@ void main() {
         throwsA(isA<MPNewProjectException>()),
       );
       expect(Directory(folder).existsSync(), isTrue);
-      expect(entryNames(folder), isEmpty);
+      expect(entryNames(folder), <String>['notes.txt']);
     });
 
     test('a file that appeared meanwhile is never overwritten', () async {

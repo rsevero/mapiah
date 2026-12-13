@@ -2796,19 +2796,23 @@
     "description": "Caption above the paths a new project will create. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
+  "projectTreeNewProjectFolderClashes": "The folder \"{name}\" already exists here and has {files}.",
+  "@projectTreeNewProjectFolderClashes": {
+    "description": "Shown when the new project's folder exists and already has entries named like the starter files. files: their names, separated by commas. Used on: MPNewProjectDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "name": {},
+      "files": {}
+    }
+  },
   "projectTreeNewProjectFolderIsFile": "A file with this name already exists here.",
   "@projectTreeNewProjectFolderIsFile": {
     "description": "Shown when the new project's folder path is an existing file. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
-  "projectTreeNewProjectFolderNotEmpty": "A folder with this name already exists here and isn't empty.",
-  "@projectTreeNewProjectFolderNotEmpty": {
-    "description": "Shown when the new project's folder exists and isn't empty. Used on: MPNewProjectDialogWidget",
-    "type": "text"
-  },
-  "projectTreeNewProjectFolderWillBeUsed": "The empty folder \"{name}\" will be used.",
+  "projectTreeNewProjectFolderWillBeUsed": "The existing folder \"{name}\" will be used.",
   "@projectTreeNewProjectFolderWillBeUsed": {
-    "description": "Note shown when the new project's folder already exists and is empty. Used on: MPNewProjectDialogWidget",
+    "description": "Note shown when the new project's folder already exists and will be used. Used on: MPNewProjectDialogWidget",
     "type": "text",
     "placeholders": {
       "name": {}

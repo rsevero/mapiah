@@ -1116,14 +1116,6 @@ const String mpNewProjectScrapIDSuffix = '-s1';
 const String mpNewProjectExportExtension = '.pdf';
 const double mpNewProjectDialogWidth = 520;
 
-/// Entries a file manager may leave in a folder; a folder holding only these
-/// still counts as empty for a new project.
-const Set<String> mpNewProjectIgnoredFolderEntries = <String>{
-  '.DS_Store',
-  'Thumbs.db',
-  'desktop.ini',
-};
-
 // New files inside a project (docs/plans/2026-12-11-new-files-in-project.md).
 const String mpNewProjectFileScrapIDPrefix = '-s';
 const String mpNewProjectFileChildIndentation = '  ';

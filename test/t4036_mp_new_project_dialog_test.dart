@@ -130,11 +130,12 @@ void main() {
     }
   });
 
-  testWidgets('a folder that is not empty or a file can\'t be used', (
+  testWidgets('a folder with clashing files or a file can\'t be used', (
     WidgetTester tester,
   ) async {
     Directory(p.join(location.path, 'full')).createSync();
-    File(p.join(location.path, 'full', 'notes.txt')).writeAsStringSync('x');
+    File(p.join(location.path, 'full', 'full.th')).writeAsStringSync('x');
+    File(p.join(location.path, 'full', 'full.th2')).writeAsStringSync('x');
     File(p.join(location.path, 'file')).writeAsStringSync('x');
 
     await openDialog(tester);
@@ -143,7 +144,7 @@ void main() {
     expect(createEnabled(tester), isFalse);
     expect(
       find.text(
-        'A folder with this name already exists here and isn\'t empty.',
+        'The folder "full" already exists here and has full.th, full.th2.',
       ),
       findsOneWidget,
     );
@@ -156,16 +157,20 @@ void main() {
     );
   });
 
-  testWidgets('an empty folder can be used, with a note', (
-    WidgetTester tester,
-  ) async {
-    Directory(p.join(location.path, 'cave')).createSync();
+  testWidgets('an existing folder with other entries can be used, with a '
+      'note', (WidgetTester tester) async {
+    Directory(p.join(location.path, 'cave', 'photos'))
+        .createSync(recursive: true);
+    File(p.join(location.path, 'cave', 'notes.txt')).writeAsStringSync('x');
 
     await openDialog(tester);
     await typeName(tester, 'cave');
 
     expect(createEnabled(tester), isTrue);
-    expect(find.text('The empty folder "cave" will be used.'), findsOneWidget);
+    expect(
+      find.text('The existing folder "cave" will be used.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Browse uses the picker and updates the location', (

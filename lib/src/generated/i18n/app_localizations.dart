@@ -3246,22 +3246,22 @@ abstract class AppLocalizations {
   /// **'Files to be created:'**
   String get projectTreeNewProjectFilesToBeCreated;
 
+  /// Shown when the new project's folder exists and already has entries named like the starter files. files: their names, separated by commas. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The folder \"{name}\" already exists here and has {files}.'**
+  String projectTreeNewProjectFolderClashes(Object name, Object files);
+
   /// Shown when the new project's folder path is an existing file. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
   /// **'A file with this name already exists here.'**
   String get projectTreeNewProjectFolderIsFile;
 
-  /// Shown when the new project's folder exists and isn't empty. Used on: MPNewProjectDialogWidget
+  /// Note shown when the new project's folder already exists and will be used. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'A folder with this name already exists here and isn\'t empty.'**
-  String get projectTreeNewProjectFolderNotEmpty;
-
-  /// Note shown when the new project's folder already exists and is empty. Used on: MPNewProjectDialogWidget
-  ///
-  /// In en, this message translates to:
-  /// **'The empty folder \"{name}\" will be used.'**
+  /// **'The existing folder \"{name}\" will be used.'**
   String projectTreeNewProjectFolderWillBeUsed(Object name);
 
   /// Label of the folder where the new project's folder is created. Used on: MPNewProjectDialogWidget

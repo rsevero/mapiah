@@ -1923,16 +1923,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Arquivos que serão criados:';
 
   @override
+  String projectTreeNewProjectFolderClashes(Object name, Object files) {
+    return 'A pasta \"$name\" já existe aqui e tem $files.';
+  }
+
+  @override
   String get projectTreeNewProjectFolderIsFile =>
       'Já existe um arquivo com este nome aqui.';
 
   @override
-  String get projectTreeNewProjectFolderNotEmpty =>
-      'Já existe uma pasta com este nome aqui e ela não está vazia.';
-
-  @override
   String projectTreeNewProjectFolderWillBeUsed(Object name) {
-    return 'A pasta vazia \"$name\" será usada.';
+    return 'A pasta existente \"$name\" será usada.';
   }
 
   @override

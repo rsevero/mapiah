@@ -9,7 +9,6 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 
 /// Picks a folder, starting at the given one; `null` when cancelled.
 typedef MPNewProjectDirectoryPicker = Future<String?> Function(
@@ -113,22 +112,33 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
     }
 
     switch (_folderState()) {
-      case MPNewProjectFolderState.notEmpty:
-        return appLocalizations.projectTreeNewProjectFolderNotEmpty;
+      case MPNewProjectFolderState.clashes:
+        return appLocalizations.projectTreeNewProjectFolderClashes(
+          _name,
+          _clashingNames().join(', '),
+        );
       case MPNewProjectFolderState.file:
         return appLocalizations.projectTreeNewProjectFolderIsFile;
       case MPNewProjectFolderState.missing:
-      case MPNewProjectFolderState.empty:
+      case MPNewProjectFolderState.usable:
         return null;
     }
   }
 
   MPNewProjectFolderState _folderState() {
     try {
-      return MPNewProjectAux.folderState(p.join(_location, _name));
+      return MPNewProjectAux.folderState(_location, _name);
     } catch (_) {
-      /// An unreadable folder can't be checked, so it isn't used.
-      return MPNewProjectFolderState.notEmpty;
+      /// A folder that can't be checked isn't used.
+      return MPNewProjectFolderState.clashes;
+    }
+  }
+
+  List<String> _clashingNames() {
+    try {
+      return MPNewProjectAux.clashingNames(_location, _name);
+    } catch (_) {
+      return const <String>[];
     }
   }
 
@@ -184,8 +194,8 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
     final String? problem = _problem(appLocalizations);
     final bool showsProblem =
         (problem != null) && _nameController.text.isNotEmpty;
-    final bool usesEmptyFolder =
-        (problem == null) && (_folderState() == MPNewProjectFolderState.empty);
+    final bool usesExistingFolder =
+        (problem == null) && (_folderState() == MPNewProjectFolderState.usable);
     final List<String> paths = (problem == null)
         ? MPNewProjectAux.plannedPaths(_location, _name)
         : const <String>[];
@@ -224,7 +234,7 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
                           labelText:
                               appLocalizations.projectTreeNewProjectNameLabel,
                           errorText: showsProblem ? problem : null,
-                          helperText: usesEmptyFolder
+                          helperText: usesExistingFolder
                               ? appLocalizations
                                     .projectTreeNewProjectFolderWillBeUsed(
                                       _name,
