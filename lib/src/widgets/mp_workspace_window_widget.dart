@@ -204,16 +204,20 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                   : mpLocator.mpGeneralController
                         .getTextEditorControllerIfExists(activeFilename);
 
+              final bool canSave = isTH2
+                  ? (controller?.canSave ?? false)
+                  : (textController?.canSave ?? false);
+
               return Row(
                 children: <Widget>[
                   IconButton(
                     icon: Icon(
                       Icons.save_outlined,
-                      color: (controller?.canSave ?? false)
+                      color: canSave
                           ? colorScheme.onSecondaryContainer
                           : colorScheme.onSecondaryContainer.withAlpha(100),
                     ),
-                    onPressed: (controller?.canSave ?? false)
+                    onPressed: canSave
                         ? () => unawaited(
                             _saveActiveTab(mpLocator.mpGeneralController),
                           )
@@ -528,9 +532,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
 
   /// Creates the file-related entries for the compact app bar menu. [controller]
   /// backs the active tab when it is a `.th2` tab; [textController] backs it
-  /// when it is a `thconfig`/`.th` text-editor tab. Regular Save stays
-  /// TH2-only here (unchanged by Phase 10); Save As routes to whichever
-  /// controller is non-null.
+  /// when it is a `thconfig`/`.th` text-editor tab. Save and Save As act on
+  /// whichever controller is non-null.
   List<PopupMenuEntry<_MPWorkspaceWindowAction>> _buildFileMenuEntries(
     AppLocalizations appLocalizations,
     TH2FileEditController? controller,
@@ -540,7 +543,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.save,
         label: appLocalizations.th2FileEditPageSave,
-        enabled: controller?.canSave ?? false,
+        enabled:
+            (controller?.canSave ?? false) ||
+            (textController?.canSave ?? false),
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.saveAs,

@@ -194,6 +194,29 @@ void main() {
     expect(inMain.hasUnsavedChanges, isTrue);
   });
 
+  testWidgets('the app bar Save button is enabled for a text tab with '
+      'unsaved changes', (WidgetTester tester) async {
+    final String beta = textFile('beta.th');
+
+    general.addFileTab(beta, window: main);
+
+    await pumpWindow(tester, main);
+
+    final Finder saveButton = find.widgetWithIcon(
+      IconButton,
+      Icons.save_outlined,
+    );
+
+    expect(tester.widget<IconButton>(saveButton).onPressed, isNull);
+
+    general
+        .getTextEditorControllerIfExists(beta)!
+        .setContent('survey changed\nendsurvey\n');
+    await tester.pump();
+
+    expect(tester.widget<IconButton>(saveButton).onPressed, isNotNull);
+  });
+
   testWidgets('clicking a tab focuses it', (WidgetTester tester) async {
     final String beta = textFile('beta.th');
     final String gamma = textFile('gamma.th');
