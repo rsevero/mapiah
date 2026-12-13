@@ -181,10 +181,7 @@ void main() {
 
     await browseTo(tester, full);
     expect(createEnabled(tester), isFalse);
-    expect(
-      find.text('The folder already has full.th, full.th2.'),
-      findsOneWidget,
-    );
+    expect(find.text('The folder already has full.th.'), findsOneWidget);
 
     await browseTo(tester, others);
     expect(createEnabled(tester), isTrue);

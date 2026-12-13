@@ -110,17 +110,7 @@ void main() {
         MPNewProjectAux.thContent('cave'),
         'encoding UTF-8\n'
         'survey cave\n'
-        '  input cave.th2\n'
         'endsurvey\n',
-      );
-    });
-
-    test('the th2 file', () {
-      expect(
-        MPNewProjectAux.th2Content('cave'),
-        'encoding UTF-8\n'
-        'scrap cave-s1\n'
-        'endscrap\n',
       );
     });
   });
@@ -147,13 +137,13 @@ void main() {
     );
   });
 
-  test('plannedPaths gives the three files in the folder', () {
+  test('plannedPaths gives the configuration and data files in the folder, '
+      'and no drawing', () {
     final String folder = p.join('home', 'user', 'cave');
 
     expect(MPNewProjectAux.plannedPaths(folder), <String>[
       p.join(folder, 'cave.thconfig'),
       p.join(folder, 'cave.th'),
-      p.join(folder, 'cave.th2'),
     ]);
   });
 
@@ -171,8 +161,9 @@ void main() {
       File(p.join(others, 'notes.txt')).writeAsStringSync('x');
       File(p.join(others, 'others.xvi')).writeAsStringSync('x');
       File(p.join(others, 'other.th2')).writeAsStringSync('x');
+      File(p.join(others, 'others.th2')).writeAsStringSync('x');
       Directory(clash).createSync();
-      File(p.join(clash, 'clash.th2')).writeAsStringSync('x');
+      File(p.join(clash, 'clash.th')).writeAsStringSync('x');
       File(file).writeAsStringSync('x');
 
       expect(
@@ -203,12 +194,13 @@ void main() {
       final String folder = p.join(directory.path, 'cave');
 
       Directory(p.join(folder, 'cave.thconfig')).createSync(recursive: true);
+      File(p.join(folder, 'cave.th')).writeAsStringSync('x');
       File(p.join(folder, 'cave.th2')).writeAsStringSync('x');
       File(p.join(folder, 'notes.txt')).writeAsStringSync('x');
 
       expect(MPNewProjectAux.clashingNames(folder), <String>[
         'cave.thconfig',
-        'cave.th2',
+        'cave.th',
       ]);
       expect(
         MPNewProjectAux.clashingNames(p.join(directory.path, 'missing')),
@@ -274,36 +266,26 @@ void main() {
   });
 
   group('createProject', () {
-    test(
-      'writes the three files in the chosen folder, named after it',
-      () async {
-        final Directory directory = tempDirectory();
-        final String folder = p.join(directory.path, 'cave');
+    test('writes the configuration and data files in the chosen folder, named '
+        'after it, and no drawing', () async {
+      final Directory directory = tempDirectory();
+      final String folder = p.join(directory.path, 'cave');
 
-        Directory(folder).createSync();
+      Directory(folder).createSync();
 
-        final String configPath = await MPNewProjectAux.createProject(folder);
+      final String configPath = await MPNewProjectAux.createProject(folder);
 
-        expect(configPath, p.join(folder, 'cave.thconfig'));
-        expect(entryNames(folder), <String>[
-          'cave.th',
-          'cave.th2',
-          'cave.thconfig',
-        ]);
-        expect(
-          File(configPath).readAsStringSync(),
-          MPNewProjectAux.thconfigContent('cave'),
-        );
-        expect(
-          File(p.join(folder, 'cave.th')).readAsStringSync(),
-          MPNewProjectAux.thContent('cave'),
-        );
-        expect(
-          File(p.join(folder, 'cave.th2')).readAsStringSync(),
-          MPNewProjectAux.th2Content('cave'),
-        );
-      },
-    );
+      expect(configPath, p.join(folder, 'cave.thconfig'));
+      expect(entryNames(folder), <String>['cave.th', 'cave.thconfig']);
+      expect(
+        File(configPath).readAsStringSync(),
+        MPNewProjectAux.thconfigContent('cave'),
+      );
+      expect(
+        File(p.join(folder, 'cave.th')).readAsStringSync(),
+        MPNewProjectAux.thContent('cave'),
+      );
+    });
 
     test('never creates a folder', () async {
       final Directory directory = tempDirectory();
@@ -333,7 +315,6 @@ void main() {
 
         expect(entryNames(folder), <String>[
           'cave.th',
-          'cave.th2',
           'cave.thconfig',
           'notes.txt',
           'photos',
@@ -363,6 +344,24 @@ void main() {
       },
     );
 
+    test('uses a folder that already has <name>.th2 and keeps it', () async {
+      final Directory directory = tempDirectory();
+      final String folder = p.join(directory.path, 'cave');
+      final String th2 = p.join(folder, 'cave.th2');
+
+      Directory(folder).createSync();
+      File(th2).writeAsStringSync('mine');
+
+      await MPNewProjectAux.createProject(folder);
+
+      expect(entryNames(folder), <String>[
+        'cave.th',
+        'cave.th2',
+        'cave.thconfig',
+      ]);
+      expect(File(th2).readAsStringSync(), 'mine');
+    });
+
     test('refuses a folder whose name isn\'t a valid project name', () async {
       final Directory directory = tempDirectory();
       final String folder = p.join(directory.path, 'my cave');
@@ -388,7 +387,7 @@ void main() {
         MPNewProjectAux.createProject(
           folder,
           beforeWriteForTesting: (String path) {
-            if (path.endsWith('.th2')) {
+            if (path.endsWith('.th')) {
               throw const FileSystemException('disk full');
             }
           },
@@ -397,7 +396,7 @@ void main() {
           isA<MPNewProjectException>().having(
             (MPNewProjectException exception) => exception.path,
             'path',
-            p.join(folder, 'cave.th2'),
+            p.join(folder, 'cave.th'),
           ),
         ),
       );
@@ -407,7 +406,7 @@ void main() {
     test('a file that appeared meanwhile is never overwritten', () async {
       final Directory directory = tempDirectory();
       final String folder = p.join(directory.path, 'cave');
-      final String th2 = p.join(folder, 'cave.th2');
+      final String th = p.join(folder, 'cave.th');
 
       Directory(folder).createSync();
 
@@ -415,15 +414,15 @@ void main() {
         MPNewProjectAux.createProject(
           folder,
           beforeWriteForTesting: (String path) {
-            if (path == th2) {
-              File(th2).writeAsStringSync('theirs');
+            if (path == th) {
+              File(th).writeAsStringSync('theirs');
             }
           },
         ),
         throwsA(isA<MPNewProjectException>()),
       );
-      expect(File(th2).readAsStringSync(), 'theirs');
-      expect(entryNames(folder), <String>['cave.th2']);
+      expect(File(th).readAsStringSync(), 'theirs');
+      expect(entryNames(folder), <String>['cave.th']);
     });
   });
 }

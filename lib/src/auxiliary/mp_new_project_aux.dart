@@ -68,13 +68,7 @@ class MPNewProjectAux {
   static String thContent(String name) =>
       'encoding UTF-8\n'
       'survey $name\n'
-      '  input $name$mpTH2FileExtension\n'
       'endsurvey\n';
-
-  static String th2Content(String name) =>
-      'encoding UTF-8\n'
-      'scrap $name$mpNewProjectScrapIDSuffix\n'
-      'endscrap\n';
 
   /// The project's name: its folder's name.
   static String projectName(String folder) => p.basename(folder);
@@ -92,14 +86,14 @@ class MPNewProjectAux {
     return validateName(name);
   }
 
-  /// The configuration, data and drawing files in [folder].
+  /// The configuration and data files in [folder]. No drawing (`.th2`) file
+  /// is created: the user adds one from the project tree.
   static List<String> plannedPaths(String folder) {
     final String name = projectName(folder);
 
     return <String>[
       p.join(folder, '$name$mpTherionConfigFileExtension'),
       p.join(folder, '$name$mpTherionDataFileExtension'),
-      p.join(folder, '$name$mpTH2FileExtension'),
     ];
   }
 
@@ -115,7 +109,7 @@ class MPNewProjectAux {
         : MPNewProjectFolderState.clashes;
   }
 
-  /// The starter files' names (configuration, data, drawing) that already
+  /// The starter files' names (configuration, data) that already
   /// exist in [folder], as files, folders or links.
   static List<String> clashingNames(String folder) {
     return plannedPaths(folder)
@@ -163,7 +157,7 @@ class MPNewProjectAux {
     return folder;
   }
 
-  /// Writes the three starter files in [folder], which must exist, named
+  /// Writes the two starter files in [folder], which must exist, named
   /// after it, and returns the configuration file's path. Never creates a
   /// folder.
   ///
@@ -187,7 +181,6 @@ class MPNewProjectAux {
     final List<String> contents = <String>[
       thconfigContent(name),
       thContent(name),
-      th2Content(name),
     ];
     final List<File> written = <File>[];
     String currentPath = folder;

@@ -6,13 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
-import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
-import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
@@ -58,43 +56,31 @@ void main() {
   }
 
   group('the starter project', () {
-    test('loads with its three files and the survey, without errors', () async {
-      final Directory location = TH2TextModeTestAux.tempDirectory();
-      final String configPath = await MPNewProjectAux.createProject(
-        MPNewProjectAux.createFolder(location.path, 'cave'),
-      );
-      final THProjectLoadResult result = THProjectParser.loadProject(
-        configPath,
-        expectedShape: THProjectShape.config,
-      );
-      final List<THProjectNode> nodes = allNodes(result.rootNode);
+    test(
+      'loads with its two files and the survey, no drawing, without errors',
+      () async {
+        final Directory location = TH2TextModeTestAux.tempDirectory();
+        final String configPath = await MPNewProjectAux.createProject(
+          MPNewProjectAux.createFolder(location.path, 'cave'),
+        );
+        final THProjectLoadResult result = THProjectParser.loadProject(
+          configPath,
+          expectedShape: THProjectShape.config,
+        );
+        final List<THProjectNode> nodes = allNodes(result.rootNode);
 
-      expect(result.projectErrors, isEmpty);
-      expect(nodes.where((THProjectNode node) => node.hasErrors), isEmpty);
-      expect(nodes.whereType<THDataFileNode>(), hasLength(1));
-      expect(nodes.whereType<TH2FileNode>(), hasLength(1));
-      expect(
-        nodes.whereType<THSurveyNode>().map((THSurveyNode node) => node.label),
-        <String>['cave'],
-      );
-    });
-
-    test('its drawing parses without errors', () async {
-      final Directory location = TH2TextModeTestAux.tempDirectory();
-      final String configPath = await MPNewProjectAux.createProject(
-        MPNewProjectAux.createFolder(location.path, 'cave'),
-      );
-      final (
-        TH2File file,
-        bool isSuccessful,
-        List<String> errors,
-      ) = await TH2FileParser().parse(
-        p.join(p.dirname(configPath), 'cave.th2'),
-      );
-
-      expect(isSuccessful, isTrue, reason: '$errors');
-      expect(file.getScraps().single.thID, 'cave-s1');
-    });
+        expect(result.projectErrors, isEmpty);
+        expect(nodes.where((THProjectNode node) => node.hasErrors), isEmpty);
+        expect(nodes.whereType<THDataFileNode>(), hasLength(1));
+        expect(nodes.whereType<TH2FileNode>(), isEmpty);
+        expect(
+          nodes.whereType<THSurveyNode>().map(
+            (THSurveyNode node) => node.label,
+          ),
+          <String>['cave'],
+        );
+      },
+    );
   });
 
   group('MPDialogAux.newProject', () {

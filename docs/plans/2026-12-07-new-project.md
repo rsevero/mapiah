@@ -9,6 +9,8 @@
 
 **Changed again on 2026-12-13:** Mapiah no longer makes the project's folder by itself. The dialog asks for the _Project folder_, not a name and a location: _Browse..._ picks an existing folder and _Create folder_ asks for a name and creates a folder inside the chosen one (or inside the start folder while none is chosen) and chooses it. No folder is chosen when it opens. The project goes in the chosen folder and the folder's name is the project's name, checked as in decision 5. Decisions 2, 3, 5 and 7 and section 4.1 describe this; sections 4.2 to 6 still give the first design's details where they don't conflict.
 
+**Changed on 2026-12-13, third time:** no `.th2` file is created. The starter set is `<name>.thconfig` and `<name>.th`, whose survey is empty (no `input` line); the user adds a drawing from the project tree (_Include new file inside_ › _.th2 file…_ on the survey). Only `<name>.thconfig` and `<name>.th` can clash; an existing `<name>.th2` is left alone. `th2Content` went away. Decisions 1, 2 and 4 and section 4.1 describe this; mentions of three files or of `<name>.th2` in sections 4.2 to 7 belong to the first design.
+
 ## 1. Goal
 
 The project tree's _New project_ button creates a small, working Therion project in a folder the user chooses and opens it, so the user can start drawing at once and run Therion on it.
@@ -30,7 +32,7 @@ The button isn't broken: it is a placeholder that was never implemented. Its `on
 
 ## 3. Decisions
 
-1. **What is created** (confirmed on 2026-12-07): a starter set of three files, all in UTF-8 with LF line endings, named after the project folder `<name>`. Each starts with the line `encoding UTF-8`:
+1. **What is created** (changed on 2026-12-13): a starter set of two files, all in UTF-8 with LF line endings, named after the project folder `<name>`. Each starts with the line `encoding UTF-8`:
    * `<name>.thconfig`:
      ```
      encoding UTF-8
@@ -41,16 +43,11 @@ The button isn't broken: it is a placeholder that was never implemented. Its `on
      ```
      encoding UTF-8
      survey <name>
-       input <name>.th2
      endsurvey
      ```
-   * `<name>.th2`, with one empty scrap and no options, so Therion's defaults apply (plan projection):
-     ```
-     encoding UTF-8
-     scrap <name>-s1
-     endscrap
-     ```
-2. **Where** (changed on 2026-12-13): the user chooses the project folder, an existing one or one made with the dialog's _Create folder_; `createProject` never creates a folder. Mapiah puts the three files in it. The folder may hold any other files and subfolders, which are left in place; it can't be used only when it already has an entry, of any kind, named `<name>.thconfig`, `<name>.th` or `<name>.th2`. The folder's name is the base of every file name and id above, and the configuration file is `<name>.thconfig`.
+
+   No `<name>.th2` is created (until 2026-12-13 it was, with one empty scrap `<name>-s1`, and the survey had `input <name>.th2`).
+2. **Where** (changed on 2026-12-13): the user chooses the project folder, an existing one or one made with the dialog's _Create folder_; `createProject` never creates a folder. Mapiah puts the two files in it. The folder may hold any other files and subfolders, which are left in place, an existing `<name>.th2` included; it can't be used only when it already has an entry, of any kind, named `<name>.thconfig` or `<name>.th`. The folder's name is the base of every file name and id above, and the configuration file is `<name>.thconfig`.
 3. **How the folder is chosen** (changed on 2026-12-13): a small Mapiah dialog, _New project_:
    * _Project folder_: the chosen folder, shown as a path, or _No folder chosen…_ when the dialog opens.
    * _Browse..._ opens the system folder picker (`FilePicker.getDirectoryPath`) at the chosen folder, or, while none is chosen, at the start folder: `lastAccessedDirectory` (through `MPDirectoryAux.pickerInitialDirectory`), or the home folder when that is empty.
@@ -59,7 +56,7 @@ The button isn't broken: it is a placeholder that was never implemented. Its `on
    * _Create_ and _Cancel_ in an `MPDialogBottomWidget`. _Create_ is enabled only with a chosen folder that can be used.
 
    The system save dialog isn't used: it is made for files. On Linux it writes an empty file at the chosen path (as `bytes: Uint8List(0)` does today) and offers to replace an existing entry, and on all three systems it can't refuse a name that isn't a valid Therion id. A Mapiah dialog validates the folder's name and is the same on Linux, macOS and Windows.
-4. **Then it opens** (confirmed on 2026-12-07): after writing the files, Mapiah sets `lastAccessedDirectory` to the parent folder and calls `openProject(<folder>/<name>.thconfig, forceConfigShape: true)`, as _Open project_ does. No tab is opened: the project tree shows the three files, and clicking `<name>.th2` opens it for drawing, as for any project.
+4. **Then it opens** (confirmed on 2026-12-07): after writing the files, Mapiah sets `lastAccessedDirectory` to the parent folder and calls `openProject(<folder>/<name>.thconfig, forceConfigShape: true)`, as _Open project_ does. No tab is opened: the project tree shows the two files and the empty survey; the user adds a drawing with _Include new file inside_ › _.th2 file…_ on the survey.
 5. **Valid names** (confirmed on 2026-12-07): the name is used as a file name and as Therion survey and scrap ids, so it must be a valid Therion keyword: ASCII letters, digits, `_` and `-` (`mpKeywordRegex`), not starting with `-`, at most `mpNewProjectNameMaxLength` (64) characters. A name typed in _Create folder_ is trimmed; a chosen folder's name isn't, so surrounding spaces in it are invalid characters (`validateFolderName`). The checks are pure functions, `MPNewProjectAux.validateName(String name)` and `validateFolderName(String folder)`, so they can be tested without widgets.
 6. **Unsaved changes** (confirmed on 2026-12-07): the button is only offered while no project is open, so there is no project to discard. Standalone `.th2` tabs stay open, as they do when opening a project. The guard is still asked first (`confirmDiscardProject`), as in `pickProjectFile`, so the action stays correct if it is ever offered with a project open; with no project it returns `true` at once.
 7. **Failures** (confirmed on 2026-12-07): if writing a file fails (no permission, disk full, a file appeared in the folder meanwhile), Mapiah shows the error in the dialog, which stays open, and removes the files it wrote in this attempt. The folder is never removed, and nothing that was there before is overwritten or deleted. Just before writing, the folder is checked again: it must exist and still have no entry named like a starter file (decision 2). _Create folder_ creates its folder with `Directory.createSync()` (not `recursive`) and shows a failure in its own dialog. Each file is created exclusively (check that it doesn't exist, then open with `FileMode.writeOnly`), so a file that appeared meanwhile makes the attempt fail instead of being overwritten.
@@ -73,13 +70,13 @@ The button isn't broken: it is a placeholder that was never implemented. Its `on
 New `lib/src/auxiliary/mp_new_project_aux.dart`:
 
 * `static MPNewProjectNameProblem? validateName(String name)`: returns `null` for a valid name, otherwise an enum value (`empty`, `invalidCharacters`, `startsWithDash`, `tooLong`); the dialog maps it to a localized message. (Returning an enum keeps localization out of the pure function.)
-* `static String thconfigContent(String name)`, `thContent(String name)`, `th2Content(String name)`: the texts of decision 1, with `\n` line endings and a final newline.
+* `static String thconfigContent(String name)`, `thContent(String name)`: the texts of decision 1, with `\n` line endings and a final newline.
 * `static String projectName(String folder)` and `static MPNewProjectNameProblem? validateFolderName(String folder)`: the folder's name and its check.
-* `static List<String> plannedPaths(String folder)`: the three file paths, for the dialog's preview.
+* `static List<String> plannedPaths(String folder)`: the two file paths, for the dialog's preview.
 * `static MPNewProjectFolderState folderState(String folder)`: `missing` (not a folder), `usable` or `clashes` (the folder has an entry named like a starter file). Used by the dialog and by `createProject`.
 * `static List<String> clashingNames(String folder)`: the starter file names already taken in the folder, by a file, folder or link, for the dialog's message.
 * `static bool nameTaken(String parent, String name)` and `static String createFolder(String parent, String name)`: for _Create folder_; `createFolder` checks the name, refuses one already taken and returns the new folder's path.
-* `static Future<String> createProject(String folder)`: checks the folder's name and that the folder is `usable` (`folderState`), writes the three files, and returns the `.thconfig` path. On any failure it removes the files it wrote (decision 7) and rethrows an `MPNewProjectException` holding the failed path and the `FileSystemException` message.
+* `static Future<String> createProject(String folder)`: checks the folder's name and that the folder is `usable` (`folderState`), writes the two files, and returns the `.thconfig` path. On any failure it removes the files it wrote (decision 7) and rethrows an `MPNewProjectException` holding the failed path and the `FileSystemException` message.
 * Literal file extensions, the default scrap suffix `-s1` and the maximum name length go in `mp_constants.dart` (`mpNewProjectNameMaxLength`, `mpNewProjectScrapIDSuffix`; reuse the existing `.th2`/`.th`/`.thconfig` extension constants if present, otherwise add them).
 
 ### 4.2 Dialog
