@@ -3,7 +3,7 @@
 # Text Editor Autocomplete
 
 **Date:** 2026-12-13
-**Status:** Plan. Not implemented. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
+**Status:** Phase 1 implemented on 2026-12-13 (see [its notes](#phase-1-notes)); phases 2 to 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
 
 ## 1. Goal
 
@@ -144,7 +144,7 @@ The engine must not grow its own copy of the Therion vocabulary that drifts away
 
 * Element types, options per type and option values come from the existing enums and `MPCommandOptionAux`, as listed in [section 2](#2-what-exists-today).
 * A new table `THCommandOptionType` → Therion spelling (for example a `thName` getter, or a `const Map` next to the enum) becomes the one place for option spellings. `th2_grammar.dart` and `th2_file_parser.dart` may start using it later; this plan doesn't require that, but a test checks that every spelling in the table is one the parser reads.
-* The `.th` and `thconfig` keyword lists move into one new file, `lib/src/auxiliary/th_text_completion_vocabulary.dart`, organized by block. A test feeds each command keyword to the matching grammar (`THGrammar`, `THConfigGrammar`) inside its block and checks that it parses, so a keyword that the grammar doesn't know can't be suggested. Keywords the Therion book lists but Mapiah's grammars don't read are left out, until the grammars read them.
+* The `.th` and `thconfig` keyword lists move into one new file, `lib/src/auxiliary/th_text_completion_vocabulary.dart`, organized by block. A test checks it against the grammars (`THGrammar`, `THConfigGrammar`): see [the phase 1 notes](#phase-1-notes) for what it can check.
 * The highlighter's `_thTextEditorKeywords` keeps its own list; joining the two is left for later.
 
 ## 5. Phases
@@ -184,6 +184,16 @@ Each phase is its own branch and merge, with tests written before the code. `.th
 * Works on `\n` line breaks and keeps a `\r` before them out of the word, as `_outsideLineEnding` does for Enter (needed from phase 3, since `.th2` text can have CRLF endings).
 
 No UI in this phase: it is unit tested only.
+
+#### Phase 1 notes
+
+As implemented, unlike or beyond what this plan first said:
+
+* **Where the words come from.** The vocabulary was taken from the keyword tables of the Therion sources (`thdata.h`, `thdataleg.h`, `thdataobject.h`, `thsurvey.h`, `thmap.h`, `thscrap.h`, `thsurface.h`, `thimport.h`, `thjoin.h`, `thinput.cxx`, `thconfig.cxx`, `thlayout.h`, `thexporter.h`, `thexp*.h`, `thselector.cxx`, `thtflength.h`, `thtfangle.h`), not from memory of the Therion book. So, for example, `-namespace` takes only `on` and `off`, and the export formats are exactly those each export type reads. Where Therion accepts several spellings of one word (`metre`/`meter`, `shp`/`shapefile`/`esri`), only the usual ones are offered.
+* **The grammar check.** Both grammars end in a general command that reads any word, so "every keyword parses" can't reject anything. The test (`t4086`) checks instead that every block and statement keyword with a rule of its own (`survey`, `endsurvey`, `centreline`, `map`, `equate`, `source`, `export`, `select`, …) parses with that rule, and that every setting keyword of the grammars is offered. `layout` is left out of the first check, since `THConfigFileParser` finds `layout` blocks by their lines, not with the statement grammar. The grammar tries `station` before `station-names`, so a `station-names` line parses as a general command; both give the same element, so the test lets it be.
+* **Code.** `THTextCompletionAux` (`th_text_completion_aux.dart`), its types (`th_text_completion_types.dart`) and `THTextCompletionVocabulary` (`th_text_completion_vocabulary.dart`), as [above](#phase-1-the-engine-for-th-and-thconfig). `THTextEditorBuffer.completionDialect` is implemented by both buffers: `TH2TextEditController` gives `th2`, for which `complete` returns `null` until phase 3; `THTextEditorController` gives `thConfig` for a configuration file of the project and `thData` for a data file, and, outside a project, goes by the file name.
+* **Values insert no space.** Only commands and options that take something after them add a space; an inserted value doesn't, since what follows it is free.
+* **Blocks.** A `source` line opens a block only when nothing follows `source` on it (the multi-line form), and that block offers the `.th` commands. A block word counts only where it can open a block (`line` and `area` only inside a `scrap`, `code` only inside a `layout`).
 
 ### Phase 2: the popup in the editor
 
@@ -269,7 +279,7 @@ The suggested words themselves are Therion syntax and are never translated.
 
 ## 8. Tests
 
-Written before the code, in each phase. Use the next free numbers when each phase starts (the highest was `t4083` when this plan was written).
+Written before the code, in each phase. Use the next free numbers when each phase starts (the highest was `t4083` when this plan was written; phase 1 took `t4086`).
 
 **Unit tests of `THTextCompletionAux`**, phase 1 (`.th` and `thconfig`):
 
@@ -282,7 +292,7 @@ Written before the code, in each phase. Use the next free numbers when each phas
 7. Nothing in a comment, in a quoted string, or with a selection.
 8. `apply` replaces only the word up to the caret, adds a space after a command or an option that takes a value, and puts the caret after it; applying with a case-different prefix inserts the canonical spelling.
 9. Matching is case-insensitive; prefix matches rank before contains matches.
-10. Every `.th` and `thconfig` keyword in the vocabulary parses in its block.
+10. The vocabulary and the grammars agree, as [the phase 1 notes](#phase-1-notes) describe.
 11. Performance on a large generated file ([section 6.1](#61-performance)).
 
 Phase 3 (`.th2`):
