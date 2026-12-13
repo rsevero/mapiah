@@ -1642,36 +1642,56 @@ abstract class THProjectControllerBase with Store {
     required String rootPath,
     required String filePath,
   }) async {
-    if (!_isCurrent(epoch, rootPath)) {
+    if (!await _applyIncludingFileEdit(
+      plan.includingFilePath,
+      plan.newContent,
+      epoch: epoch,
+      rootPath: rootPath,
+    )) {
       return const THProjectAddFileResult(
         THProjectAddFileStatus.projectChanged,
       );
     }
 
-    final String includingPath = plan.includingFilePath;
+    return THProjectAddFileResult(
+      THProjectAddFileStatus.added,
+      newFilePath: filePath,
+    );
+  }
+
+  /// Replaces the content of the project file [includingPath] with
+  /// [newContent] as an unsaved edit, through its open text tab when there
+  /// is one (so Undo there reverts it), then reparses the project keeping
+  /// every unsaved edit. False when the project changed meanwhile.
+  Future<bool> _applyIncludingFileEdit(
+    String includingPath,
+    String newContent, {
+    required int epoch,
+    required String rootPath,
+  }) async {
+    if (!_isCurrent(epoch, rootPath)) {
+      return false;
+    }
+
     final THTextEditorController? editor = mpLocator.mpGeneralController
         .getTextEditorControllerIfExists(includingPath);
 
     if ((editor != null) && editor.matchesCurrentProject()) {
-      if (!editor.setContent(plan.newContent)) {
-        return const THProjectAddFileResult(
-          THProjectAddFileStatus.projectChanged,
-        );
+      if (!editor.setContent(newContent)) {
+        return false;
       }
 
       await editor.flushPendingReparse();
     } else {
       final int revision = registerTextContentChange(
         canonicalPath: includingPath,
-        content: plan.newContent,
+        content: newContent,
         expectedProjectEpoch: epoch,
         expectedRootPath: rootPath,
       );
 
       if (revision == -1) {
-        return const THProjectAddFileResult(
-          THProjectAddFileStatus.projectChanged,
-        );
+        return false;
       }
 
       await flushPendingReparse(
@@ -1682,10 +1702,100 @@ abstract class THProjectControllerBase with Store {
       );
     }
 
-    return THProjectAddFileResult(
-      THProjectAddFileStatus.added,
-      newFilePath: filePath,
+    return true;
+  }
+
+  /// Comments out the `source` or `input` line of [node]'s row, as an
+  /// unsaved edit of the including file, and reparses the project. The file
+  /// stays on disk. See `docs/plans/2026-12-13-remove-from-project.md`.
+  Future<THProjectRemoveFileResult> removeFileFromProject(
+    THProjectNode node,
+  ) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final THProjectRemovalPlan? plan = THProjectNewFileAux.removalPlan(
+      this as THProjectController,
+      node,
     );
+
+    if ((plan == null) || (node is! THProjectFileNode)) {
+      return const THProjectRemoveFileResult(THProjectRemoveFileStatus.failed);
+    }
+
+    final String targetPath = THProjectPathResolver.canonicalize(
+      node.absolutePath,
+    );
+
+    if (!await _applyIncludingFileEdit(
+      plan.includingFilePath,
+      plan.newContent,
+      epoch: epoch,
+      rootPath: rootPath,
+    )) {
+      return const THProjectRemoveFileResult(
+        THProjectRemoveFileStatus.projectChanged,
+      );
+    }
+
+    if (!_isCurrent(epoch, rootPath)) {
+      return const THProjectRemoveFileResult(
+        THProjectRemoveFileStatus.projectChanged,
+      );
+    }
+
+    for (final String reader in (dependentsOf(targetPath).toList()..sort())) {
+      final List<THProjectIncludeSite> sites =
+          THProjectNewFileAux.includeSitesIn(
+            this as THProjectController,
+            includingPath: reader,
+            targetPath: targetPath,
+          );
+
+      if (sites.isNotEmpty) {
+        return THProjectRemoveFileResult(
+          THProjectRemoveFileStatus.stillIncluded,
+          includingFilePath: plan.includingFilePath,
+          stillReadBy: reader,
+          stillReadAtLine: sites.first.firstLine,
+        );
+      }
+    }
+
+    return THProjectRemoveFileResult(
+      THProjectRemoveFileStatus.removed,
+      includingFilePath: plan.includingFilePath,
+    );
+  }
+
+  /// The existing files that leave the project with [canonicalPath] when its
+  /// include line goes: those every reader of which leaves too. Missing
+  /// files are left out.
+  Set<String> filesReadOnlyThrough(String canonicalPath) {
+    final Set<String> leaving = <String>{canonicalPath};
+    bool changed = true;
+
+    while (changed) {
+      changed = false;
+
+      for (final String path in List<String>.of(leaving)) {
+        for (final String read in dependenciesOf(path)) {
+          if (!leaving.contains(read) &&
+              dependentsOf(read).every(leaving.contains)) {
+            leaving.add(read);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    leaving.remove(canonicalPath);
+    leaving.removeWhere((String path) {
+      final THProjectFileNode? node = nodeByCanonicalPath(path);
+
+      return (node == null) || (node is THMissingFileNode);
+    });
+
+    return leaving;
   }
 
   /// Writes the `.th` or `.th2` file a missing-file row stands for, with

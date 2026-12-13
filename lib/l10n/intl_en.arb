@@ -2882,6 +2882,71 @@
     "description": "Tooltip of the project tree header button that opens the recent projects/files menu. Used on: THProjectTreeRecentProjectsButton",
     "type": "text"
   },
+  "projectTreeRemoveFromProject": "Remove from project",
+  "@projectTreeRemoveFromProject": {
+    "description": "Project tree row menu entry that comments out the row's include line."
+  },
+  "projectTreeRemoveFromProjectMessage": "Therion will no longer read {file}. The file stays on disk, and its line is commented out.",
+  "@projectTreeRemoveFromProjectMessage": {
+    "description": "Text of the question asked before removing a .th file from the project.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "projectTreeRemoveFromProjectMessageWithFiles": "Therion will no longer read {file}, nor {count, plural, =1{the file it reads} other{the {count} files it reads}}. The files stay on disk, and the line is commented out.",
+  "@projectTreeRemoveFromProjectMessageWithFiles": {
+    "description": "Text of the question asked before removing a .th file that reads other files from the project.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectTreeRemoveFromProjectNoLine": "This row has no include line to comment out.",
+  "@projectTreeRemoveFromProjectNoLine": {
+    "description": "Message when a file can't be removed from the project."
+  },
+  "projectTreeRemoveFromProjectRemove": "Remove",
+  "@projectTreeRemoveFromProjectRemove": {
+    "description": "Button that removes a file from the project."
+  },
+  "projectTreeRemoveFromProjectSaveAndRemove": "Save and remove",
+  "@projectTreeRemoveFromProjectSaveAndRemove": {
+    "description": "Button that saves the files leaving the project, then removes the file from it."
+  },
+  "projectTreeRemoveFromProjectStillRead": "{file} is still read by {includingFile}, line {line}.",
+  "@projectTreeRemoveFromProjectStillRead": {
+    "description": "Message after removing a file that another line still reads.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "includingFile": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "projectTreeRemoveFromProjectTitle": "Remove from the project?",
+  "@projectTreeRemoveFromProjectTitle": {
+    "description": "Title of the question asked before removing a .th file from the project."
+  },
+  "projectTreeRemoveFromProjectUnsaved": "Unsaved changes in {files} are saved first.",
+  "@projectTreeRemoveFromProjectUnsaved": {
+    "description": "Added to the removal question when files leaving the project have unsaved changes.",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
   "projectTreeRunTherionButton": "Run Therion",
   "@projectTreeRunTherionButton": {
     "description": "Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",

@@ -1954,6 +1954,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeRecentProjectsTooltip => 'Open recent project/file';
 
   @override
+  String get projectTreeRemoveFromProject => 'Remove from project';
+
+  @override
+  String projectTreeRemoveFromProjectMessage(String file) {
+    return 'Therion will no longer read $file. The file stays on disk, and its line is commented out.';
+  }
+
+  @override
+  String projectTreeRemoveFromProjectMessageWithFiles(String file, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'the $count files it reads',
+      one: 'the file it reads',
+    );
+    return 'Therion will no longer read $file, nor $_temp0. The files stay on disk, and the line is commented out.';
+  }
+
+  @override
+  String get projectTreeRemoveFromProjectNoLine =>
+      'This row has no include line to comment out.';
+
+  @override
+  String get projectTreeRemoveFromProjectRemove => 'Remove';
+
+  @override
+  String get projectTreeRemoveFromProjectSaveAndRemove => 'Save and remove';
+
+  @override
+  String projectTreeRemoveFromProjectStillRead(
+    String file,
+    String includingFile,
+    int line,
+  ) {
+    return '$file is still read by $includingFile, line $line.';
+  }
+
+  @override
+  String get projectTreeRemoveFromProjectTitle => 'Remove from the project?';
+
+  @override
+  String projectTreeRemoveFromProjectUnsaved(String files) {
+    return 'Unsaved changes in $files are saved first.';
+  }
+
+  @override
   String get projectTreeRunTherionButton => 'Run Therion';
 
   @override

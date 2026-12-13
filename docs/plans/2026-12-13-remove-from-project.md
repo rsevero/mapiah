@@ -3,7 +3,7 @@
 # Remove a File From the Project
 
 **Date:** 2026-12-13
-**Status:** Proposed; all decisions in [section 3](#3-decisions) confirmed by the user on 2026-12-13, decision 2 (comment the include line) set by the user. Checked against `main` at `de30ab4f`.
+**Status:** Implemented on 2026-12-13. Differences from the plan: `_addIncludeLine` keeps its name and calls the new shared `_applyIncludingFileEdit`; `includeSitesIn` (public) finds every line that reads a file, and `_includeLineNumber` uses it; decision 8 selects the including file's row but doesn't scroll its text tab to the line; a failed save in _Save and remove_ stops before anything is removed. All decisions in [section 3](#3-decisions) confirmed by the user on 2026-12-13, decision 2 (comment the include line) set by the user. Checked against `main` at `de30ab4f`.
 
 ## 1. Goal
 

@@ -1980,6 +1980,52 @@ class AppLocalizationsPt extends AppLocalizations {
       'Abrir projeto/arquivo recente';
 
   @override
+  String get projectTreeRemoveFromProject => 'Remover do projeto';
+
+  @override
+  String projectTreeRemoveFromProjectMessage(String file) {
+    return 'O Therion não vai mais ler $file. O arquivo continua no disco, e a sua linha fica comentada.';
+  }
+
+  @override
+  String projectTreeRemoveFromProjectMessageWithFiles(String file, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'os $count arquivos que ele lê',
+      one: 'o arquivo que ele lê',
+    );
+    return 'O Therion não vai mais ler $file, nem $_temp0. Os arquivos continuam no disco, e a linha fica comentada.';
+  }
+
+  @override
+  String get projectTreeRemoveFromProjectNoLine =>
+      'Esta linha não tem linha de inclusão para comentar.';
+
+  @override
+  String get projectTreeRemoveFromProjectRemove => 'Remover';
+
+  @override
+  String get projectTreeRemoveFromProjectSaveAndRemove => 'Salvar e remover';
+
+  @override
+  String projectTreeRemoveFromProjectStillRead(
+    String file,
+    String includingFile,
+    int line,
+  ) {
+    return '$file ainda é lido por $includingFile, linha $line.';
+  }
+
+  @override
+  String get projectTreeRemoveFromProjectTitle => 'Remover do projeto?';
+
+  @override
+  String projectTreeRemoveFromProjectUnsaved(String files) {
+    return 'As mudanças não salvas em $files são salvas antes.';
+  }
+
+  @override
   String get projectTreeRunTherionButton => 'Executar Therion';
 
   @override

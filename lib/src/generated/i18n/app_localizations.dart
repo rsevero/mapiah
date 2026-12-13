@@ -3342,6 +3342,64 @@ abstract class AppLocalizations {
   /// **'Open recent project/file'**
   String get projectTreeRecentProjectsTooltip;
 
+  /// Project tree row menu entry that comments out the row's include line.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from project'**
+  String get projectTreeRemoveFromProject;
+
+  /// Text of the question asked before removing a .th file from the project.
+  ///
+  /// In en, this message translates to:
+  /// **'Therion will no longer read {file}. The file stays on disk, and its line is commented out.'**
+  String projectTreeRemoveFromProjectMessage(String file);
+
+  /// Text of the question asked before removing a .th file that reads other files from the project.
+  ///
+  /// In en, this message translates to:
+  /// **'Therion will no longer read {file}, nor {count, plural, =1{the file it reads} other{the {count} files it reads}}. The files stay on disk, and the line is commented out.'**
+  String projectTreeRemoveFromProjectMessageWithFiles(String file, int count);
+
+  /// Message when a file can't be removed from the project.
+  ///
+  /// In en, this message translates to:
+  /// **'This row has no include line to comment out.'**
+  String get projectTreeRemoveFromProjectNoLine;
+
+  /// Button that removes a file from the project.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get projectTreeRemoveFromProjectRemove;
+
+  /// Button that saves the files leaving the project, then removes the file from it.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and remove'**
+  String get projectTreeRemoveFromProjectSaveAndRemove;
+
+  /// Message after removing a file that another line still reads.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is still read by {includingFile}, line {line}.'**
+  String projectTreeRemoveFromProjectStillRead(
+    String file,
+    String includingFile,
+    int line,
+  );
+
+  /// Title of the question asked before removing a .th file from the project.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the project?'**
+  String get projectTreeRemoveFromProjectTitle;
+
+  /// Added to the removal question when files leaving the project have unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes in {files} are saved first.'**
+  String projectTreeRemoveFromProjectUnsaved(String files);
+
   /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:

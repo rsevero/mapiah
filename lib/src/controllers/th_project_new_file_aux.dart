@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_toggle_comment_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_project_content_snapshot.dart';
@@ -89,6 +90,70 @@ class THProjectIncludePlan {
     required this.takenScrapIDs,
   });
 }
+
+/// How removing a file from the project ended. See
+/// `docs/plans/2026-12-13-remove-from-project.md`.
+enum THProjectRemoveFileStatus {
+  /// The include line was commented out and the file left the project.
+  removed,
+
+  /// The include line was commented out, but another line still reads the
+  /// file.
+  stillIncluded,
+
+  /// Nothing was changed: the row has no include line of its own.
+  failed,
+
+  /// The project changed meanwhile; nothing was changed.
+  projectChanged,
+}
+
+class THProjectRemoveFileResult {
+  final THProjectRemoveFileStatus status;
+
+  /// The canonical path of the file whose line was commented out.
+  final String? includingFilePath;
+
+  /// When [status] is [THProjectRemoveFileStatus.stillIncluded]: a file
+  /// that still reads it, and the line there.
+  final String? stillReadBy;
+  final int? stillReadAtLine;
+
+  const THProjectRemoveFileResult(
+    this.status, {
+    this.includingFilePath,
+    this.stillReadBy,
+    this.stillReadAtLine,
+  });
+}
+
+/// The include line of a project file, ready to be commented out.
+class THProjectRemovalPlan {
+  /// The canonical path of the file holding the line.
+  final String includingFilePath;
+
+  /// The 1-based first and last line of the directive, continuation lines
+  /// included.
+  final int firstLine;
+  final int lastLine;
+
+  /// The including file's content with those lines commented out.
+  final String newContent;
+
+  /// Whether some other line, in this file or another, reads the file too.
+  final bool hasOtherReaders;
+
+  const THProjectRemovalPlan({
+    required this.includingFilePath,
+    required this.firstLine,
+    required this.lastLine,
+    required this.newContent,
+    required this.hasOtherReaders,
+  });
+}
+
+/// The lines of one include directive.
+typedef THProjectIncludeSite = ({int firstLine, int lastLine});
 
 /// Where the include line of a new file goes for a project tree row and an
 /// anchor. See `docs/plans/2026-12-11-new-files-in-project.md`, decisions 1
@@ -273,14 +338,53 @@ class THProjectNewFileAux {
     THConfigFile? configFile,
     THDataFile? dataFile,
   }) {
-    final String target = THProjectPathResolver.canonicalize(node.absolutePath);
-    final List<int> found = <int>[];
+    final THProjectIncludeSite? site = _preferredSite(
+      node,
+      _includeSites(
+        targetPath: node.absolutePath,
+        includingPath: includingPath,
+        rootConfigPath: rootConfigPath,
+        configFile: configFile,
+        dataFile: dataFile,
+      ),
+    );
+
+    return site?.firstLine ?? node.lineNumber;
+  }
+
+  /// The site at [node]'s line number, otherwise the first one.
+  static THProjectIncludeSite? _preferredSite(
+    THProjectNode node,
+    List<THProjectIncludeSite> sites,
+  ) {
+    for (final THProjectIncludeSite site in sites) {
+      if (site.firstLine == node.lineNumber) {
+        return site;
+      }
+    }
+
+    return sites.isEmpty ? null : sites.first;
+  }
+
+  /// Every one-line or continued `source`/`input` directive of the including
+  /// file that reads [targetPath], in order. Lines of a multi-line `source`
+  /// block are not include lines and are left out.
+  static List<THProjectIncludeSite> _includeSites({
+    required String targetPath,
+    required String includingPath,
+    required String rootConfigPath,
+    THConfigFile? configFile,
+    THDataFile? dataFile,
+  }) {
+    final String target = THProjectPathResolver.canonicalize(targetPath);
+    final List<THProjectIncludeSite> found = <THProjectIncludeSite>[];
 
     void check(
       String rawPath,
       String directory,
       String? defaultExtension,
       int line,
+      int endLine,
     ) {
       final String resolved = THProjectPathResolver.canonicalize(
         THProjectPathResolver.resolveInDirectory(
@@ -291,7 +395,10 @@ class THProjectNewFileAux {
       );
 
       if (resolved == target) {
-        found.add(line);
+        found.add((
+          firstLine: line,
+          lastLine: (endLine < line) ? line : endLine,
+        ));
       }
     }
 
@@ -303,6 +410,7 @@ class THProjectNewFileAux {
             p.dirname(rootConfigPath),
             mpTherionDataFileExtension,
             element.lineNumber,
+            element.endLineNumber,
           );
         } else if (element is THConfigInput) {
           check(
@@ -310,6 +418,7 @@ class THProjectNewFileAux {
             p.dirname(includingPath),
             null,
             element.lineNumber,
+            element.endLineNumber,
           );
         }
       }
@@ -323,6 +432,7 @@ class THProjectNewFileAux {
             p.dirname(includingPath),
             mpTherionDataFileExtension,
             element.lineNumber,
+            element.endLineNumber,
           );
         } else if (element is THSurvey) {
           visit(element.children);
@@ -334,11 +444,108 @@ class THProjectNewFileAux {
       visit(dataFile.elements);
     }
 
-    if (found.isEmpty || found.contains(node.lineNumber)) {
-      return node.lineNumber;
+    return found;
+  }
+
+  /// The include sites of [targetPath] in the project file [includingPath],
+  /// parsed from its current content, unsaved edits included. Empty when
+  /// the file isn't a configuration or `.th` file of the project.
+  static List<THProjectIncludeSite> includeSitesIn(
+    THProjectController controller, {
+    required String includingPath,
+    required String targetPath,
+  }) {
+    final String canonical = THProjectPathResolver.canonicalize(includingPath);
+    final THProjectFileNode? includingNode = controller.nodeByCanonicalPath(
+      canonical,
+    );
+
+    if ((includingNode is! THConfigFileNode) &&
+        (includingNode is! THDataFileNode)) {
+      return const <THProjectIncludeSite>[];
     }
 
-    return found.first;
+    final THTextProjectContentSnapshot snapshot = controller
+        .textContentSnapshot(canonical);
+
+    if (!snapshot.isProjectTracked) {
+      return const <THProjectIncludeSite>[];
+    }
+
+    final bool isConfig = includingNode is THConfigFileNode;
+
+    return _includeSites(
+      targetPath: targetPath,
+      includingPath: canonical,
+      rootConfigPath: controller.rootConfigPath,
+      configFile: isConfig
+          ? THConfigFileParser().parseString(
+              snapshot.content,
+              filename: canonical,
+            )
+          : null,
+      dataFile: isConfig
+          ? null
+          : THFileParser().parseString(snapshot.content, filename: canonical),
+    );
+  }
+
+  /// The include line of [node]'s row, ready to be commented out, or null
+  /// when the row has none: the root file, a block such as a survey, or a
+  /// file read inside a multi-line `source` block. See
+  /// `docs/plans/2026-12-13-remove-from-project.md`, decisions 1 to 3.
+  static THProjectRemovalPlan? removalPlan(
+    THProjectController controller,
+    THProjectNode node,
+  ) {
+    if (node is! THProjectFileNode) {
+      return null;
+    }
+
+    final String includingPath = THProjectPathResolver.canonicalize(
+      node.sourceFilePath,
+    );
+    final THProjectFileNode? includingNode = controller.nodeByCanonicalPath(
+      includingPath,
+    );
+
+    if (identical(includingNode, node) ||
+        (THProjectPathResolver.canonicalize(node.absolutePath) ==
+            includingPath)) {
+      // The root file: no line of its own.
+      return null;
+    }
+
+    final List<THProjectIncludeSite> sites = includeSitesIn(
+      controller,
+      includingPath: includingPath,
+      targetPath: node.absolutePath,
+    );
+    final THProjectIncludeSite? site = _preferredSite(node, sites);
+
+    if (site == null) {
+      return null;
+    }
+
+    final String targetPath = THProjectPathResolver.canonicalize(
+      node.absolutePath,
+    );
+
+    return THProjectRemovalPlan(
+      includingFilePath: includingPath,
+      firstLine: site.firstLine,
+      lastLine: site.lastLine,
+      newContent: THTextToggleCommentAux.commentLines(
+        controller.textContentSnapshot(includingPath).content,
+        site.firstLine,
+        site.lastLine,
+      ),
+      hasOtherReaders:
+          (sites.length > 1) ||
+          controller
+              .dependentsOf(targetPath)
+              .any((String reader) => reader != includingPath),
+    );
   }
 
   /// The canonical path of the file the include line goes into, or null

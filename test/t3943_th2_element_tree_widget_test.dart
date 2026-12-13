@@ -833,8 +833,15 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Only the new file submenus are left: Reload went stale.
-      expect(find.byType(MenuItemButton), findsNothing);
+      // Only the new file submenus and Remove from project are left: Reload
+      // went stale.
+      expect(find.byType(MenuItemButton), findsOneWidget);
+      expect(
+        find.byKey(
+          ValueKey('THProjectTreeRowContextMenuRemoveFromProject|${bNode.id}'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.byKey(ValueKey('THProjectTreeRowContextMenuReload|${bNode.id}')),
         findsNothing,

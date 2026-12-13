@@ -22,7 +22,10 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
+import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
@@ -1510,6 +1513,162 @@ class MPDialogAux {
     );
   }
 
+  /// _Remove from project_ on a project tree row: comments out its include
+  /// line. A `.th` file asks first, saving the unsaved files that would
+  /// leave the project when the user chooses so, and its text tab closes.
+  /// See `docs/plans/2026-12-13-remove-from-project.md`, decisions 3 to 8.
+  static Future<void> removeFileFromProject(
+    BuildContext context,
+    THProjectNode node,
+  ) async {
+    if (node is! THProjectFileNode) {
+      return;
+    }
+
+    final THProjectController controller = mpLocator.thProjectController;
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final String path = THProjectPathResolver.canonicalize(node.absolutePath);
+    final String name = p.basename(path);
+    final bool isTextFile =
+        (node is THDataFileNode) || (node is THConfigFileNode);
+    final List<String> leavingTextFiles = <String>[];
+
+    if (isTextFile) {
+      final Set<String> readOnlyThrough = controller.filesReadOnlyThrough(path);
+
+      leavingTextFiles.addAll(
+        <String>[path, ...readOnlyThrough].where((String leaving) {
+          final THProjectFileNode? leavingNode = controller.nodeByCanonicalPath(
+            leaving,
+          );
+
+          return (leavingNode is THDataFileNode) ||
+              (leavingNode is THConfigFileNode);
+        }),
+      );
+
+      final List<String> dirty = leavingTextFiles
+          .where(controller.isFileDirty)
+          .toList();
+      final _MPRemoveFromProjectChoice choice = await _confirmRemoveFromProject(
+        context,
+        name: name,
+        readCount: readOnlyThrough.length,
+        dirtyNames: dirty.map(p.basename).toList()..sort(),
+      );
+
+      if (choice == _MPRemoveFromProjectChoice.cancel) {
+        return;
+      }
+
+      for (final String dirtyPath in dirty) {
+        final THProjectFileSaveResult saved = await controller.saveProjectFile(
+          dirtyPath,
+        );
+
+        if (!saved.isComplete) {
+          showMessage(
+            appLocalizations.unsavedChangesSaveFailedMessage(
+              p.basename(dirtyPath),
+            ),
+          );
+
+          return;
+        }
+      }
+    }
+
+    final THProjectRemoveFileResult result = await controller
+        .removeFileFromProject(node);
+
+    switch (result.status) {
+      case THProjectRemoveFileStatus.removed:
+      case THProjectRemoveFileStatus.stillIncluded:
+        if (result.status == THProjectRemoveFileStatus.removed) {
+          for (final String leaving in leavingTextFiles) {
+            if (mpLocator.mpGeneralController.allOpenFiles.contains(leaving)) {
+              mpLocator.mpGeneralController.removeFileTab(filename: leaving);
+            }
+          }
+        } else {
+          showMessage(
+            appLocalizations.projectTreeRemoveFromProjectStillRead(
+              name,
+              p.basename(result.stillReadBy!),
+              result.stillReadAtLine!,
+            ),
+          );
+        }
+
+        final THProjectFileNode? including = controller.nodeByCanonicalPath(
+          result.includingFilePath!,
+        );
+
+        if (including != null) {
+          mpLocator.thProjectTreeUIController.expandAncestorsOf(including);
+          controller.selectNode(including.id);
+          mpLocator.thProjectTreeUIController.revealRows(<String>[
+            including.id,
+          ]);
+        }
+      case THProjectRemoveFileStatus.failed:
+        showMessage(appLocalizations.projectTreeRemoveFromProjectNoLine);
+      case THProjectRemoveFileStatus.projectChanged:
+        showMessage(appLocalizations.projectTreeNewFileProjectChanged);
+    }
+  }
+
+  static Future<_MPRemoveFromProjectChoice> _confirmRemoveFromProject(
+    BuildContext context, {
+    required String name,
+    required int readCount,
+    required List<String> dirtyNames,
+  }) async {
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final String message = (readCount == 0)
+        ? appLocalizations.projectTreeRemoveFromProjectMessage(name)
+        : appLocalizations.projectTreeRemoveFromProjectMessageWithFiles(
+            name,
+            readCount,
+          );
+    final bool hasDirty = dirtyNames.isNotEmpty;
+    final _MPRemoveFromProjectChoice?
+    choice = await showDialog<_MPRemoveFromProjectChoice>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(appLocalizations.projectTreeRemoveFromProjectTitle),
+        content: Text(
+          hasDirty
+              ? '$message '
+                    '${appLocalizations.projectTreeRemoveFromProjectUnsaved(dirtyNames.join(', '))}'
+              : message,
+        ),
+        actions: <Widget>[
+          TextButton(
+            key: const ValueKey<String>('MPRemoveFromProjectCancel'),
+            onPressed: () =>
+                Navigator.of(dialogContext)
+                    .pop(_MPRemoveFromProjectChoice.cancel),
+            child: Text(appLocalizations.mpButtonCancel),
+          ),
+          TextButton(
+            key: const ValueKey<String>('MPRemoveFromProjectConfirm'),
+            onPressed: () =>
+                Navigator.of(dialogContext)
+                    .pop(_MPRemoveFromProjectChoice.remove),
+            child: Text(
+              hasDirty
+                  ? appLocalizations.projectTreeRemoveFromProjectSaveAndRemove
+                  : appLocalizations.projectTreeRemoveFromProjectRemove,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return choice ?? _MPRemoveFromProjectChoice.cancel;
+  }
+
   static Future<bool> _confirmScrapClash(
     BuildContext context,
     String name,
@@ -2046,3 +2205,6 @@ class PickImageFileReturn {
     this.filename,
   });
 }
+
+/// The answer to the question of _Remove from project_.
+enum _MPRemoveFromProjectChoice { cancel, remove }

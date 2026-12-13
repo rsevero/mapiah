@@ -125,4 +125,24 @@ class THTextToggleCommentAux {
 
   static int _lineStartOf(String text, int offset) =>
       (offset == 0) ? 0 : text.lastIndexOf(_lineBreak, offset - 1) + 1;
+
+  /// [text] with lines [firstLine] to [lastLine] (1-based, inclusive)
+  /// commented the way [toggle] comments them: [mpCommentChar] at column 0
+  /// of each non-blank line, nothing else changed, so [toggle] gives them
+  /// back.
+  static String commentLines(String text, int firstLine, int lastLine) {
+    final List<String> lines = text.split(_lineBreak);
+
+    for (
+      int index = firstLine - 1;
+      (index < lastLine) && (index < lines.length);
+      index++
+    ) {
+      if ((index >= 0) && lines[index].trim().isNotEmpty) {
+        lines[index] = '$mpCommentChar${lines[index]}';
+      }
+    }
+
+    return lines.join(_lineBreak);
+  }
 }

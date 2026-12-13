@@ -140,6 +140,33 @@ class THProjectTreeNodeWidget extends StatelessWidget {
 
     children.addAll(newFileChildren);
 
+    /// _Remove from project_, on rows with an include line of their own. See
+    /// `docs/plans/2026-12-13-remove-from-project.md`, decisions 1 and 9.
+    if (!currentNode.id.startsWith('standalone:') &&
+        (THProjectNewFileAux.removalPlan(
+              mpLocator.thProjectController,
+              currentNode,
+            ) !=
+            null)) {
+      if (children.isNotEmpty) {
+        children.add(const Divider());
+      }
+
+      children.add(
+        MenuItemButton(
+          key: ValueKey(
+            'THProjectTreeRowContextMenuRemoveFromProject|${node.id}',
+          ),
+          onPressed: mpLocator.thProjectController.isParsing
+              ? null
+              : () => unawaited(
+                  MPDialogAux.removeFileFromProject(context, currentNode),
+                ),
+          child: Text(l10n.projectTreeRemoveFromProject),
+        ),
+      );
+    }
+
     return children;
   }
 
