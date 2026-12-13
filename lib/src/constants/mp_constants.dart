@@ -749,7 +749,7 @@ const double mpDefaultSelectionTolerance = 7.0;
 const double mpDefaultNudgeFactor = 2.0;
 const double mpDefaultPointRadius = 7.0;
 const double mpDefaultLineThickness = 2.0;
-const double mpLinePointRadiusToLineThicknessFactor = 0.75;
+const double mpLinePointRadiusToLineThicknessFactor = 2.0;
 
 /// How much of the drawing outside the screen a reused recording of the
 /// canvas (see `THElementsPainter`'s `reuseRecording`) also holds, on each
@@ -764,7 +764,7 @@ const double mpCanvasCullingElementMarginOnScreen = 256.0;
 
 /// How many XVI segments share a bounding box for culling.
 const int mpXVISegmentsPerCullingChunk = 256;
-const double mpTherionLabelAnchorRadiusToLinePointRadiusFactor = 2.0;
+const double mpTherionLabelAnchorRadiusToLinePointRadiusFactor = 0.75;
 const double mpDefaultSnapAngle = 15.0;
 
 /// The symbol unit Therion's point symbols and labels use, in logical screen
