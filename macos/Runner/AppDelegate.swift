@@ -57,7 +57,7 @@ class AppDelegate: FlutterAppDelegate {
   /// Finder sends the files to open here, both at launch and while Mapiah
   /// runs, instead of passing them as command line arguments. Mapiah
   /// registers no URL scheme, so only file URLs are handled.
-  func application(_ application: NSApplication, open urls: [URL]) {
+  override func application(_ application: NSApplication, open urls: [URL]) {
     let paths = urls.filter { $0.isFileURL }.map { $0.path }
 
     if paths.isEmpty {
