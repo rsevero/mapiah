@@ -1239,6 +1239,7 @@ abstract class TH2FileEditControllerBase
 
         _isEditLineMode =
             ((state is MPTH2FileEditStateEditSingleLine) ||
+            (state is MPTH2FileEditStateMovingBezierCurve) ||
             (state is MPTH2FileEditStateMovingEndControlPoints) ||
             (state is MPTH2FileEditStateMovingSingleControlPoint));
       }),

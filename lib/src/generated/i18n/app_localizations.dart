@@ -1439,6 +1439,12 @@ abstract class AppLocalizations {
   /// **'More actions'**
   String get mpMoreActionsTooltip;
 
+  /// The label for the moving Bézier curve status bar message, shown while dragging a Bézier curve line segment by a point on the curve. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_bezier_curve.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Moving Bézier curve'**
+  String get mpMovingBezierCurveStateBarMessage;
+
   /// The label for points, lines, and areas moving status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart
   ///
   /// In en, this message translates to:

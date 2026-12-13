@@ -34,6 +34,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Criar linha de conexão de mapa de ponto Corte para Base                                       | Ctrl+Alt+X                               |
 | Criar ponto                                                                                   | P                                        |
 | Criar segmento de linha entre segmentos de linha selecionados                                 | /                                        |
+| Curvar segmento Bézier pelo cursor na edição de linha                                         | Arrastar a curva                         |
 | Desfazer                                                                                      | Ctrl+Z                                   |
 | Desselecionar tudo                                                                            | Esc                                      |
 | Desselecionar todos os pontos de linha na edição de linha                                     | Esc                                      |

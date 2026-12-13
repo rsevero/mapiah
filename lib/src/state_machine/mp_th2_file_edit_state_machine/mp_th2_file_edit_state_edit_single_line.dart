@@ -15,12 +15,14 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         MPTH2FileEditStateKeyDownMixin,
         MPTH2FileEditStateOptionsEditMixin {
   bool _dragShouldMovePoints = false;
+  bool _dragShouldMoveBezierCurve = false;
   bool _isLSizeOrientationEdit = false;
   MPLSizeOrientationDragStartState? _lSizeOrientationDragStartState;
   MPLSizeOrientationDragUpdateResult? _lastLSizeOrientationDragUpdateResult;
 
   static const Set<MPTH2FileEditStateType> singleLineEditModes = {
     MPTH2FileEditStateType.editSingleLine,
+    MPTH2FileEditStateType.movingBezierCurve,
     MPTH2FileEditStateType.movingEndControlPoints,
     MPTH2FileEditStateType.movingSingleControlPoint,
   };
@@ -349,6 +351,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         );
 
     _dragShouldMovePoints = false;
+    _dragShouldMoveBezierCurve = false;
     setClickedElementAtSingleLineEditPointerDown(null);
 
     if (clickedEndControlPoints.isNotEmpty) {
@@ -506,6 +509,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         );
 
     _dragShouldMovePoints = false;
+    _dragShouldMoveBezierCurve = false;
 
     if (clickedEndControlPoints.length == 1) {
       final MPSelectableEndControlPoint clickedEndControlPoint =
@@ -551,9 +555,82 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       setClickedElementAtSingleLineEditPointerDown(
         selectedEndControlPoint.originalLineSegmentClone,
       );
+    } else if (!altPressed && !shiftPressed) {
+      _dragShouldMoveBezierCurve = await _prepareBezierCurveDrag(
+        event.localPosition,
+      );
     }
 
     th2FileEditController.triggerEditLineRedraw();
+  }
+
+  /// Checks whether [screenCoordinates] is on one of the Bézier curve line
+  /// segments of the line being edited and, if so, prepares dragging the
+  /// closest one by that point of the curve.
+  Future<bool> _prepareBezierCurveDrag(Offset screenCoordinates) async {
+    final THLine currentLine = selectionController.getSelectedLine();
+    final Map<int, THElement> clickedLineSegments = await selectionController
+        .getSelectableLineSegmentsOfLineClickedWithDialog(
+          screenCoordinates: screenCoordinates,
+          referenceLineMPID: currentLine.mpID,
+          canBeMultiple: true,
+          presentMultipleElementsClickedWidget: false,
+        );
+    final Offset canvasCoordinates = th2FileEditController.offsetScreenToCanvas(
+      screenCoordinates,
+    );
+    THBezierCurveLineSegment? closestLineSegment;
+    Offset closestStartPoint = Offset.zero;
+    double closestT = mpHalfBezierArcPart;
+    double closestDistanceSquared = double.infinity;
+
+    for (final THElement clickedElement in clickedLineSegments.values) {
+      if (clickedElement is! THBezierCurveLineSegment) {
+        continue;
+      }
+
+      final THLineSegment? previousLineSegment = currentLine
+          .getPreviousLineSegment(clickedElement, th2File);
+
+      if (previousLineSegment == null) {
+        continue;
+      }
+
+      final Offset startPoint = previousLineSegment.endPoint.coordinates;
+      final List<Offset> controlPoints = <Offset>[
+        startPoint,
+        clickedElement.controlPoint1.coordinates,
+        clickedElement.controlPoint2.coordinates,
+        clickedElement.endPoint.coordinates,
+      ];
+      final double t = MPNumericAux.closestBezierT(
+        controlPoints: controlPoints,
+        point: canvasCoordinates,
+      );
+      final double distanceSquared =
+          (MPNumericAux.deCasteljau(controlPoints, t) - canvasCoordinates)
+              .distanceSquared;
+
+      if (distanceSquared < closestDistanceSquared) {
+        closestLineSegment = clickedElement;
+        closestStartPoint = startPoint;
+        closestT = t;
+        closestDistanceSquared = distanceSquared;
+      }
+    }
+
+    if (closestLineSegment == null) {
+      return false;
+    }
+
+    th2FileEditController.moveScaleRotateElementController.startBezierCurveDrag(
+      lineSegmentMPID: closestLineSegment.mpID,
+      t: closestT,
+      startPoint: closestStartPoint,
+    );
+    setClickedElementAtSingleLineEditPointerDown(closestLineSegment);
+
+    return true;
   }
 
   @override
@@ -564,7 +641,12 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       return;
     }
 
-    if (_dragShouldMovePoints) {
+    if (_dragShouldMoveBezierCurve) {
+      _dragShouldMoveBezierCurve = false;
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.movingBezierCurve,
+      );
+    } else if (_dragShouldMovePoints) {
       _dragShouldMovePoints = false;
 
       switch (selectionController

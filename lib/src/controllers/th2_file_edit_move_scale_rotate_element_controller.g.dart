@@ -74,6 +74,25 @@ mixin _$TH2FileEditMoveScaleRotateElementController
   }
 
   @override
+  void moveBezierCurveToCanvasCoordinates(
+    Offset canvasCoordinatesFinalPosition,
+  ) {
+    final _$actionInfo =
+        _$TH2FileEditMoveScaleRotateElementControllerBaseActionController
+            .startAction(
+              name: 'TH2FileEditMoveScaleRotateElementControllerBase.moveBezierCurveToCanvasCoordinates',
+            );
+    try {
+      return super.moveBezierCurveToCanvasCoordinates(
+        canvasCoordinatesFinalPosition,
+      );
+    } finally {
+      _$TH2FileEditMoveScaleRotateElementControllerBaseActionController
+          .endAction(_$actionInfo);
+    }
+  }
+
+  @override
   String toString() {
     return '''
 

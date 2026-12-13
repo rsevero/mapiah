@@ -42,6 +42,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Join lines at coincident start/end line points                                   | Ctrl+J                                     |
 | Keyboard shortcuts                                                               | Ctrl+K                                     |
 | Leave line edit (no line point selected)                                         | Esc                                        |
+| Line edit: bend a Bézier line segment through the cursor                         | Drag the curve                             |
 | Line or line segment: enter line edit                                            | Double-click                               |
 | Node/line edit                                                                   | N                                          |
 | Merge areas                                                                      | Ctrl+Alt+M                                 |

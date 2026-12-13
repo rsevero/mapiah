@@ -706,6 +706,103 @@ class MPNumericAux {
     return deCasteljau(innerLevelPoints, t);
   }
 
+  /// Returns the parameter t, in [0, 1], of the point of the cubic Bézier curve
+  /// defined by [controlPoints] that is closest to [point].
+  static double closestBezierT({
+    required List<Offset> controlPoints,
+    required Offset point,
+  }) {
+    double bestT = 0.0;
+    double bestDistanceSquared = double.infinity;
+
+    for (int i = 0; i <= mpBezierClosestTSamples; i++) {
+      final double t = i / mpBezierClosestTSamples;
+      final double distanceSquared =
+          (deCasteljau(controlPoints, t) - point).distanceSquared;
+
+      if (distanceSquared < bestDistanceSquared) {
+        bestDistanceSquared = distanceSquared;
+        bestT = t;
+      }
+    }
+
+    double step = 1.0 / mpBezierClosestTSamples;
+
+    for (int i = 0; i < mpBezierClosestTRefineIterations; i++) {
+      step /= 2.0;
+
+      for (final double candidateT in <double>[bestT - step, bestT + step]) {
+        final double t = candidateT.clamp(0.0, 1.0);
+        final double distanceSquared =
+            (deCasteljau(controlPoints, t) - point).distanceSquared;
+
+        if (distanceSquared < bestDistanceSquared) {
+          bestDistanceSquared = distanceSquared;
+          bestT = t;
+        }
+      }
+    }
+
+    return bestT;
+  }
+
+  /// Returns the new control points of the cubic Bézier curve defined by
+  /// [controlPoints] after its point at parameter [t] is dragged by [delta],
+  /// keeping both end points fixed.
+  ///
+  /// The point at t moves exactly by [delta]. How the move is shared between
+  /// the two control points depends on t: near the start only the first
+  /// control point moves, near the end only the second one, and in between
+  /// both, smoothly. t is kept inside [mpBezierCurveDragMinT,
+  /// mpBezierCurveDragMaxT], as the control point offsets grow without bound
+  /// near the end points.
+  static (Offset, Offset) bezierControlPointsForCurveDrag({
+    required List<Offset> controlPoints,
+    required double t,
+    required Offset delta,
+  }) {
+    final double limitedT = t.clamp(
+      mpBezierCurveDragMinT,
+      mpBezierCurveDragMaxT,
+    );
+    final double oneMinusT = 1.0 - limitedT;
+    final double secondControlPointWeight;
+
+    if (limitedT <= mpBezierCurveDragOnlyFirstControlPointT) {
+      secondControlPointWeight = 0.0;
+    } else if (limitedT <= mpHalfBezierArcPart) {
+      final double rampPart =
+          (limitedT - mpBezierCurveDragOnlyFirstControlPointT) /
+          (mpHalfBezierArcPart - mpBezierCurveDragOnlyFirstControlPointT);
+
+      secondControlPointWeight =
+          mpHalfBezierArcPart * rampPart * rampPart * rampPart;
+    } else if (limitedT <= mpBezierCurveDragOnlySecondControlPointT) {
+      final double rampPart =
+          (mpBezierCurveDragOnlySecondControlPointT - limitedT) /
+          (mpBezierCurveDragOnlySecondControlPointT - mpHalfBezierArcPart);
+
+      secondControlPointWeight =
+          1.0 - (mpHalfBezierArcPart * rampPart * rampPart * rampPart);
+    } else {
+      secondControlPointWeight = 1.0;
+    }
+
+    final Offset controlPoint1Offset =
+        delta *
+        ((1.0 - secondControlPointWeight) /
+            (mpCubicBezierDegree * limitedT * oneMinusT * oneMinusT));
+    final Offset controlPoint2Offset =
+        delta *
+        (secondControlPointWeight /
+            (mpCubicBezierDegree * limitedT * limitedT * oneMinusT));
+
+    return (
+      controlPoints[1] + controlPoint1Offset,
+      controlPoints[2] + controlPoint2Offset,
+    );
+  }
+
   static double estimateBezierLength(List<Offset> controlPoints) {
     double length = 0;
 

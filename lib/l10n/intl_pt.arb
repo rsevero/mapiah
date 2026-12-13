@@ -251,6 +251,7 @@
   "mpLineSegmentTypeTypesTitle": "Tipo de segmento de linha",
   "mpMarkTextLabel": "Identificador",
   "mpMoreActionsTooltip": "Mais ações",
+  "mpMovingBezierCurveStateBarMessage": "Movendo curva Bézier",
   "mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": "Movendo {pointsAmount} ponto(s), {linesAmount} linha(s), e {areaAmount} área(s)",
   "mpMovingEndControlPointsStateBarMessage": "Movendo {endPointsAmount} pontos de controle",
   "mpMovingSingleControlPointStateBarMessage": "Movendo ponto de controle",

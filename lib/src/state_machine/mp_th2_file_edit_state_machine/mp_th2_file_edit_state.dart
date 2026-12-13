@@ -69,6 +69,7 @@ part 'mp_th2_file_edit_state_element_rotate.dart';
 part 'mp_th2_file_edit_state_image_move_scale.dart';
 part 'mp_th2_file_edit_state_image_operation.dart';
 part 'mp_th2_file_edit_state_image_rotate.dart';
+part 'mp_th2_file_edit_state_moving_bezier_curve.dart';
 part 'mp_th2_file_edit_state_moving_elements.dart';
 part 'mp_th2_file_edit_state_moving_end_control_points.dart';
 part 'mp_th2_file_edit_state_moving_single_control_point.dart';
@@ -174,6 +175,10 @@ abstract class MPTH2FileEditState {
         return MPTH2FileEditStateImageRotate(
           th2FileEditController: th2FileEditController,
           imageMPID: imageMPID!,
+        );
+      case MPTH2FileEditStateType.movingBezierCurve:
+        return MPTH2FileEditStateMovingBezierCurve(
+          th2FileEditController: th2FileEditController,
         );
       case MPTH2FileEditStateType.movingElements:
         return MPTH2FileEditStateMovingElements(

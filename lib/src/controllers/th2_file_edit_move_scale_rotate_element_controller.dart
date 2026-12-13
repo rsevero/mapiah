@@ -2,10 +2,12 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
 import 'dart:math';
+
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_image_transform_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
@@ -45,6 +47,16 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
       _th2File = th2FileEditController.th2File;
 
   late MPMoveControlPointSmoothInfo moveControlPointSmoothInfo;
+
+  int? _bezierCurveDragLineSegmentMPID;
+  double _bezierCurveDragT = mpHalfBezierArcPart;
+  Offset _bezierCurveDragStartPoint = Offset.zero;
+  late MPMoveControlPointSmoothInfo _bezierCurveDragControlPoint1SmoothInfo;
+  late MPMoveControlPointSmoothInfo _bezierCurveDragControlPoint2SmoothInfo;
+
+  /// MPID of the Bézier curve line segment being dragged by a point on the
+  /// curve, or null when there is no such drag.
+  int? get bezierCurveDragLineSegmentMPID => _bezierCurveDragLineSegmentMPID;
 
   TH2FileEditSelectionController get _selectionController =>
       _th2FileEditController.selectionController;
@@ -1050,6 +1062,212 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
         .updateControllersAfterElementEditFinal();
   }
 
+  /// Prepares dragging the Bézier curve line segment [lineSegmentMPID] of the
+  /// selected line by its point at curve parameter [t]. [startPoint] is the
+  /// segment's start point: the end point of the previous line segment.
+  void startBezierCurveDrag({
+    required int lineSegmentMPID,
+    required double t,
+    required Offset startPoint,
+  }) {
+    final THBezierCurveLineSegment originalLineSegment =
+        _selectionController
+                .getMPSelectedLine()
+                .originalLineSegmentsMapClone[lineSegmentMPID]
+            as THBezierCurveLineSegment;
+
+    _bezierCurveDragLineSegmentMPID = lineSegmentMPID;
+    _bezierCurveDragT = t;
+    _bezierCurveDragStartPoint = startPoint;
+    _bezierCurveDragControlPoint1SmoothInfo = _controlPointSmoothInfo(
+      controlPointLineSegment: originalLineSegment,
+      originalControlPointLineSegment: originalLineSegment,
+      controlPointType: MPEndControlPointType.controlPoint1,
+    );
+    _bezierCurveDragControlPoint2SmoothInfo = _controlPointSmoothInfo(
+      controlPointLineSegment: originalLineSegment,
+      originalControlPointLineSegment: originalLineSegment,
+      controlPointType: MPEndControlPointType.controlPoint2,
+    );
+  }
+
+  /// Bends the Bézier curve line segment prepared by [startBezierCurveDrag]
+  /// so its dragged point follows [canvasCoordinatesFinalPosition], keeping
+  /// its end points fixed and its smooth junctions smooth.
+  @action
+  void moveBezierCurveToCanvasCoordinates(
+    Offset canvasCoordinatesFinalPosition,
+  ) {
+    final int? lineSegmentMPID = _bezierCurveDragLineSegmentMPID;
+
+    if (lineSegmentMPID == null) {
+      return;
+    }
+
+    final THBezierCurveLineSegment originalLineSegment =
+        _selectionController
+                .getMPSelectedLine()
+                .originalLineSegmentsMapClone[lineSegmentMPID]
+            as THBezierCurveLineSegment;
+    final Offset delta =
+        canvasCoordinatesFinalPosition -
+        _selectionController.dragStartCanvasCoordinates;
+    final (
+      Offset draggedControlPoint1,
+      Offset draggedControlPoint2,
+    ) = MPNumericAux.bezierControlPointsForCurveDrag(
+      controlPoints: <Offset>[
+        _bezierCurveDragStartPoint,
+        originalLineSegment.controlPoint1.coordinates,
+        originalLineSegment.controlPoint2.coordinates,
+        originalLineSegment.endPoint.coordinates,
+      ],
+      t: _bezierCurveDragT,
+      delta: delta,
+    );
+    final LinkedHashMap<int, THLineSegment> modifiedLineSegments =
+        LinkedHashMap<int, THLineSegment>();
+    final int currentDecimalPositions =
+        _th2FileEditController.currentDecimalPositions;
+    final Offset newControlPoint1 = _smoothControlPointForBezierCurveDrag(
+      smoothInfo: _bezierCurveDragControlPoint1SmoothInfo,
+      controlPointPosition: draggedControlPoint1,
+      modifiedLineSegments: modifiedLineSegments,
+      decimalPositions: currentDecimalPositions,
+    );
+    final Offset newControlPoint2 = _smoothControlPointForBezierCurveDrag(
+      smoothInfo: _bezierCurveDragControlPoint2SmoothInfo,
+      controlPointPosition: draggedControlPoint2,
+      modifiedLineSegments: modifiedLineSegments,
+      decimalPositions: currentDecimalPositions,
+    );
+
+    modifiedLineSegments[lineSegmentMPID] = originalLineSegment.copyWith(
+      controlPoint1: THPositionPart(
+        coordinates: newControlPoint1,
+        decimalPositions: currentDecimalPositions,
+      ),
+      controlPoint2: THPositionPart(
+        coordinates: newControlPoint2,
+        decimalPositions: currentDecimalPositions,
+      ),
+      originalLineInTH2File: '',
+    );
+
+    _th2FileEditController.elementEditController.substituteLineSegments(
+      modifiedLineSegments,
+    );
+    _selectionController.updateSelectableEndAndControlPoints();
+    _th2FileEditController.triggerSelectedElementsRedraw();
+    _th2FileEditController.triggerEditLineRedraw();
+  }
+
+  /// Returns where the dragged control point goes, given [smoothInfo]: on the
+  /// adjacent straight line segment's direction when that one is straight.
+  /// When the adjacent line segment is a Bézier curve, its control point at
+  /// the junction is mirrored and added to [modifiedLineSegments].
+  Offset _smoothControlPointForBezierCurveDrag({
+    required MPMoveControlPointSmoothInfo smoothInfo,
+    required Offset controlPointPosition,
+    required LinkedHashMap<int, THLineSegment> modifiedLineSegments,
+    required int decimalPositions,
+  }) {
+    if (!smoothInfo.shouldSmooth) {
+      return controlPointPosition;
+    }
+
+    if (smoothInfo.isAdjacentStraight!) {
+      return MPElementEditAux.moveControlPointInLine(
+        smoothInfo,
+        controlPointPosition,
+      );
+    }
+
+    final THBezierCurveLineSegment adjacentLineSegment =
+        smoothInfo.adjacentLineSegment!;
+    final Offset? mirroredPosition = MPElementEditAux.moveMirrorControlPoint(
+      smoothInfo,
+      controlPointPosition,
+    );
+
+    if (mirroredPosition == null) {
+      modifiedLineSegments[adjacentLineSegment.mpID] = adjacentLineSegment;
+
+      return controlPointPosition;
+    }
+
+    final THPositionPart mirroredPositionPart = THPositionPart(
+      coordinates: mirroredPosition,
+      decimalPositions: decimalPositions,
+    );
+
+    modifiedLineSegments[adjacentLineSegment.mpID] =
+        (smoothInfo.controlPointType == MPEndControlPointType.controlPoint1)
+        ? adjacentLineSegment.copyWith(
+            controlPoint2: mirroredPositionPart,
+            originalLineInTH2File: '',
+          )
+        : adjacentLineSegment.copyWith(
+            controlPoint1: mirroredPositionPart,
+            originalLineInTH2File: '',
+          );
+
+    return controlPointPosition;
+  }
+
+  /// Saves the Bézier curve drag as one undoable command.
+  void finalizeBezierCurveMove() {
+    final int? lineSegmentMPID = _bezierCurveDragLineSegmentMPID;
+
+    if (lineSegmentMPID == null) {
+      return;
+    }
+
+    final MPSelectedLine mpSelectedLine = _selectionController
+        .getMPSelectedLine();
+    final THLine selectedLine = _selectionController.getSelectedLine();
+    final LinkedHashMap<int, THLineSegment> originalLineSegmentsMapClone =
+        mpSelectedLine.originalLineSegmentsMapClone;
+    final Set<int> changedLineSegmentMPIDs = <int>{lineSegmentMPID};
+
+    for (final MPMoveControlPointSmoothInfo smoothInfo
+        in <MPMoveControlPointSmoothInfo>[
+          _bezierCurveDragControlPoint1SmoothInfo,
+          _bezierCurveDragControlPoint2SmoothInfo,
+        ]) {
+      if (smoothInfo.shouldSmooth && !smoothInfo.isAdjacentStraight!) {
+        changedLineSegmentMPIDs.add(smoothInfo.adjacentLineSegment!.mpID);
+      }
+    }
+
+    final LinkedHashMap<int, THLineSegment> modifiedLineSegmentsMap =
+        LinkedHashMap<int, THLineSegment>();
+    final LinkedHashMap<int, THLineSegment> originalLineSegmentsMap =
+        LinkedHashMap<int, THLineSegment>();
+
+    for (final int changedLineSegmentMPID in changedLineSegmentMPIDs) {
+      modifiedLineSegmentsMap[changedLineSegmentMPID] = _th2File
+          .lineSegmentByMPID(changedLineSegmentMPID);
+      originalLineSegmentsMap[changedLineSegmentMPID] =
+          originalLineSegmentsMapClone[changedLineSegmentMPID]!;
+    }
+
+    _bezierCurveDragLineSegmentMPID = null;
+
+    final MPCommand lineEditCommand = MPMoveLineCommand(
+      lineMPID: selectedLine.mpID,
+      fromLineSegmentsMap: originalLineSegmentsMap,
+      toLineSegmentsMap: modifiedLineSegmentsMap,
+      descriptionType: MPCommandDescriptionType.editBezierCurve,
+    );
+
+    _th2FileEditController.execute(lineEditCommand);
+    _th2FileEditController.elementEditController
+        .updateControllersAfterElementEditPartial();
+    _th2FileEditController.elementEditController
+        .updateControllersAfterElementEditFinal();
+  }
+
   void nudgeSelectedLinePointByDeltaOnCanvas(Offset deltaOnCanvas) {
     switch (_selectionController.getCurrentSelectedEndControlPointPointType()) {
       case MPSelectedEndControlPointPointType.endPoint:
@@ -1119,9 +1337,25 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
     final THBezierCurveLineSegment originalControlPointLineSegment =
         originalLineSegments[controlPointLineSegmentMPID]
             as THBezierCurveLineSegment;
+
+    moveControlPointSmoothInfo = _controlPointSmoothInfo(
+      controlPointLineSegment: controlPointLineSegment,
+      originalControlPointLineSegment: originalControlPointLineSegment,
+      controlPointType: selectedControlPoint.type,
+    );
+  }
+
+  /// How moving the [controlPointType] control point of
+  /// [controlPointLineSegment] should change the adjacent line segment to keep
+  /// a smooth junction smooth.
+  MPMoveControlPointSmoothInfo _controlPointSmoothInfo({
+    required THBezierCurveLineSegment controlPointLineSegment,
+    required THBezierCurveLineSegment originalControlPointLineSegment,
+    required MPEndControlPointType controlPointType,
+  }) {
     final THLine line = _th2File.lineByMPID(controlPointLineSegment.parentMPID);
 
-    switch (selectedControlPoint.type) {
+    switch (controlPointType) {
       case MPEndControlPointType.controlPoint1:
         final THLineSegment? originalPreviousLineSegment = line
             .getPreviousLineSegment(controlPointLineSegment, _th2File);
@@ -1137,7 +1371,7 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
                 .getPreviousLineSegment(originalPreviousLineSegment, _th2File);
 
             if (originalSecondPreviousLineSegment == null) {
-              moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+              return MPMoveControlPointSmoothInfo(
                 shouldSmooth: false,
                 lineSegment: originalControlPointLineSegment,
                 controlPointType: MPEndControlPointType.controlPoint1,
@@ -1147,7 +1381,7 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
                   originalSecondPreviousLineSegment.endPoint.coordinates;
               final Offset segment = junction - segmentStart;
 
-              moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+              return MPMoveControlPointSmoothInfo(
                 shouldSmooth: true,
                 isAdjacentStraight: true,
                 lineSegment: originalControlPointLineSegment,
@@ -1164,13 +1398,13 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
                     .distance;
 
             if (currentLengthMirrorControlPoint == 0) {
-              moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+              return MPMoveControlPointSmoothInfo(
                 shouldSmooth: false,
                 lineSegment: originalControlPointLineSegment,
                 controlPointType: MPEndControlPointType.controlPoint1,
               );
             } else {
-              moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+              return MPMoveControlPointSmoothInfo(
                 shouldSmooth: true,
                 isAdjacentStraight: false,
                 lineSegment: originalControlPointLineSegment,
@@ -1182,7 +1416,7 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
             }
           }
         } else {
-          moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+          return MPMoveControlPointSmoothInfo(
             shouldSmooth: false,
             lineSegment: originalControlPointLineSegment,
             controlPointType: MPEndControlPointType.controlPoint1,
@@ -1200,7 +1434,7 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
                 originalNextLineSegment.endPoint.coordinates;
             final Offset segment = junction - segmentStart;
 
-            moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+            return MPMoveControlPointSmoothInfo(
               shouldSmooth: true,
               isAdjacentStraight: true,
               lineSegment: originalControlPointLineSegment,
@@ -1215,13 +1449,13 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
                     .distance;
 
             if (currentLengthMirrorControlPoint == 0) {
-              moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+              return MPMoveControlPointSmoothInfo(
                 shouldSmooth: false,
                 lineSegment: originalControlPointLineSegment,
                 controlPointType: MPEndControlPointType.controlPoint2,
               );
             } else {
-              moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+              return MPMoveControlPointSmoothInfo(
                 shouldSmooth: true,
                 isAdjacentStraight: false,
                 lineSegment: originalControlPointLineSegment,
@@ -1233,14 +1467,21 @@ abstract class TH2FileEditMoveScaleRotateElementControllerBase with Store {
             }
           }
         } else {
-          moveControlPointSmoothInfo = MPMoveControlPointSmoothInfo(
+          return MPMoveControlPointSmoothInfo(
             shouldSmooth: false,
             lineSegment: originalControlPointLineSegment,
             controlPointType: MPEndControlPointType.controlPoint2,
           );
         }
       default:
+        break;
     }
+
+    return MPMoveControlPointSmoothInfo(
+      shouldSmooth: false,
+      lineSegment: originalControlPointLineSegment,
+      controlPointType: controlPointType,
+    );
   }
 
   void _updateTHPointPosition(

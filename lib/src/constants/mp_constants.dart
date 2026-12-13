@@ -215,6 +215,30 @@ const int mpArcBezierLengthSteps = 5;
 const int mpSplitBezierCurveAtHalfLengthIterations = 5;
 const double mpConvertBezierToStraightFactor = 10.0;
 
+/// Number of evenly spaced samples used to find the Bézier curve parameter t
+/// closest to a point before refining it.
+const int mpBezierClosestTSamples = 50;
+
+/// Number of halving steps used to refine the Bézier curve parameter t closest
+/// to a point after sampling.
+const int mpBezierClosestTRefineIterations = 20;
+
+/// Limits of the curve parameter t used when dragging a Bézier curve by a
+/// point on it: near the end points the control point offsets grow without
+/// bound, so t is kept inside [mpBezierCurveDragMinT, mpBezierCurveDragMaxT].
+const double mpBezierCurveDragMinT = 0.05;
+const double mpBezierCurveDragMaxT = 0.95;
+
+/// Curve parameter t below which a Bézier curve drag moves only the first
+/// control point, and above which ([mpBezierCurveDragOnlySecondControlPointT])
+/// it moves only the second one.
+const double mpBezierCurveDragOnlyFirstControlPointT = 1.0 / 6.0;
+const double mpBezierCurveDragOnlySecondControlPointT = 5.0 / 6.0;
+
+/// Degree of the cubic Bézier curves used by Therion: the factor 3 in the
+/// Bernstein polynomial terms 3t(1-t)² and 3t²(1-t).
+const double mpCubicBezierDegree = 3.0;
+
 /// Maximum element nesting depth walked when checking which multiline
 /// command is still open at the end of a parsed TH2 file.
 const int mpMaxParseNestingDepth = 64;

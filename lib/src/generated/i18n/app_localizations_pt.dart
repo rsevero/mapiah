@@ -768,6 +768,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpMoreActionsTooltip => 'Mais ações';
 
   @override
+  String get mpMovingBezierCurveStateBarMessage => 'Movendo curva Bézier';
+
+  @override
   String mpMovingElementsStateAreasLinesAndPointsStatusBarMessage(
     Object pointsAmount,
     Object linesAmount,

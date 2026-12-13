@@ -7,6 +7,7 @@ mixin MPTH2FileEditStateClearSelectionOnExitMixin on MPTH2FileEditState {
     MPTH2FileEditStateType.addLineToArea,
     MPTH2FileEditStateType.editSingleLine,
     MPTH2FileEditStateType.elementRotate,
+    MPTH2FileEditStateType.movingBezierCurve,
     MPTH2FileEditStateType.movingElements,
     MPTH2FileEditStateType.movingEndControlPoints,
     MPTH2FileEditStateType.movingSingleControlPoint,
