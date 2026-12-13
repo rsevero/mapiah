@@ -44,8 +44,20 @@ Mostra o tempo decorrido desde o início da execução. Atualiza ao vivo a cada 
 
 Quando o Therion reporta avisos ou erros, eles aparecem como uma lista rolável abaixo da área de saída. Clicar em qualquer item rola a saída até aquela linha.
 
+## Abrir arquivos gerados
+
+Após uma execução, **Abrir arquivos gerados** abre os arquivos que essa execução gravou, cada um com o aplicativo padrão do seu sistema para o tipo dele: o mapa em PDF no seu leitor de PDF, o modelo `.lox` no Loch, e assim por diante.
+
+* Os arquivos são as saídas dos comandos `export` do arquivo de configuração executado e dos arquivos de configuração que ele lê com `input`: o arquivo de `-o`/`-output` ou, quando não há, o nome padrão do Therion (`cave.pdf` para um mapa, `cave.lox` para um modelo…).
+* Só são abertos os arquivos que esta execução gravou ou regravou. Um arquivo que sobrou de uma execução anterior, ou que esta execução não conseguiu gravar, não é aberto.
+* Arquivos de log, como o `therion.log`, nunca são abertos, nem pastas, como a de uma exportação para shapefile.
+* Com mais de 5 arquivos, o Mapiah os lista e pergunta antes de abri-los.
+* Um arquivo que o sistema não consegue abrir, por exemplo por não haver aplicativo definido para o tipo dele, é informado na parte de baixo da janela; os outros são abertos mesmo assim.
+* O botão fica desabilitado enquanto o Therion executa e após uma execução que não gravou nenhum arquivo; sua dica lista os arquivos que ele abre.
+
 ## Botões e atalhos de teclado
 
+* **Abrir arquivos gerados** (teclado: **O**) — abre os arquivos que a última execução gravou, como descrito acima.
 * **Reexecutar Therion** (teclado: **T**) — executa o Therion novamente com o mesmo THConfig e os parâmetros de execução atuais. Habilitado somente quando o Therion não está em execução.
 * **Fechar** (teclado: **Escape**) — interrompe qualquer execução em andamento e fecha a caixa de diálogo.
 * **Ctrl/Cmd+T** — quando nenhum projeto está carregado, abre um projeto e inicia o Therion. Não fica disponível para trocar de projeto depois que um projeto é carregado ou enquanto esta caixa de diálogo está ativa.

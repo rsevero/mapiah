@@ -207,8 +207,38 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get mapiahTherionRunNoGeneratedFilesTooltip =>
+      'O Therion não gerou arquivos nesta execução';
+
+  @override
   String get mapiahTherionRunNoTherionOutputFound =>
       'Saída do Therion não encontrada';
+
+  @override
+  String get mapiahTherionRunOpenGeneratedFilesButtonLabel =>
+      'Abrir arquivos gerados';
+
+  @override
+  String mapiahTherionRunOpenGeneratedFilesButtonTooltip(String files) {
+    return 'Abrir $files com seus aplicativos padrão (O)';
+  }
+
+  @override
+  String get mapiahTherionRunOpenGeneratedFilesConfirmButton => 'Abrir';
+
+  @override
+  String get mapiahTherionRunOpenGeneratedFilesConfirmMessage =>
+      'Estes arquivos serão abertos com seus aplicativos padrão:';
+
+  @override
+  String mapiahTherionRunOpenGeneratedFilesConfirmTitle(int count) {
+    return 'Abrir $count arquivos gerados?';
+  }
+
+  @override
+  String mapiahTherionRunOpenGeneratedFilesFailed(String files) {
+    return 'Não foi possível abrir $files.';
+  }
 
   @override
   String get mapiahTherionRunOutputLabel => 'Saída:';

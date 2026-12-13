@@ -29,8 +29,14 @@ void main() {
 
       expect(result.elements.length, 4);
       expect(result.elements[0], isA<THConfigComment>());
-      expect((result.elements[0] as THConfigComment).commentText, '# Top level comment');
-      expect((result.elements[1] as THConfigComment).commentText, '# Indented comment');
+      expect(
+        (result.elements[0] as THConfigComment).commentText,
+        '# Top level comment',
+      );
+      expect(
+        (result.elements[1] as THConfigComment).commentText,
+        '# Indented comment',
+      );
       expect((result.elements[2] as THConfigComment).isEmptyLine, isTrue);
       expect(result.parseErrors, isEmpty);
     });
@@ -64,7 +70,8 @@ endsource''';
       final THConfigFile result = parser.parseString(content);
 
       expect(result.elements.length, 1);
-      final THConfigSource multiSource = result.elements.single as THConfigSource;
+      final THConfigSource multiSource =
+          result.elements.single as THConfigSource;
       expect(multiSource.isMultiLine, isTrue);
       expect(multiSource.inlineCommands, <String>['  input cave.th']);
       expect(result.inputFilePaths, isEmpty);
@@ -78,7 +85,10 @@ input "shared/common_config.cfg"''';
       final THConfigFile result = parser.parseString(content);
 
       expect(result.elements.length, 2);
-      expect(result.inputFilePaths, ['layouts.cfg', 'shared/common_config.cfg']);
+      expect(result.inputFilePaths, [
+        'layouts.cfg',
+        'shared/common_config.cfg',
+      ]);
       expect(result.elements[0], isA<THConfigInput>());
       expect((result.elements[0] as THConfigInput).filePath, 'layouts.cfg');
       expect(result.parseErrors, isEmpty);
@@ -169,7 +179,8 @@ endlayout''';
     });
 
     test('parses export commands with options', () {
-      const String content = '''export map -output "cave_plan.pdf" -layout my_layout
+      const String content =
+          '''export map -output "cave_plan.pdf" -layout my_layout
 export model -o cave.lox
 export atlas -projection plan -layout atlas_layout''';
 
@@ -206,14 +217,17 @@ export atlas -projection plan -layout atlas_layout''';
       final THConfigExport export = result.exports.single;
       expect(export.outputFilePath, 'a #1.pdf');
       expect(export.layoutId, 'my #layout');
-      expect(
-        export.rawOptions,
-        <String>['-o', '"a #1.pdf"', '-layout', '[my #layout]'],
-      );
-      expect(
-        result.selects.single.rawOptions,
-        <String>['-map', '"a #b"', 'x#y'],
-      );
+      expect(export.rawOptions, <String>[
+        '-o',
+        '"a #1.pdf"',
+        '-layout',
+        '[my #layout]',
+      ]);
+      expect(result.selects.single.rawOptions, <String>[
+        '-map',
+        '"a #b"',
+        'x#y',
+      ]);
       expect(
         result.elements.whereType<THConfigSetting>().single.arguments,
         <String>['en', '"a # b"'],
@@ -239,6 +253,21 @@ export atlas -projection plan -layout atlas_layout''';
       expect(result.exports[1].projection, isNull);
       expect(result.exports[2].projection, 'plan');
       expect(result.exports[2].outputFilePath, 'x y.pdf');
+    });
+
+    // Every Therion exporter's option table has -fmt/-format, matched
+    // case-sensitively, the last one winning.
+    test('reads the export format as Therion does', () {
+      const String content =
+          'export model -fmt survex -format "loch"\n'
+          'export map -FMT svg\n'
+          'export database -o x.sql\n';
+
+      final THConfigFile result = parser.parseString(content);
+
+      expect(result.exports[0].format, 'loch');
+      expect(result.exports[1].format, isNull);
+      expect(result.exports[2].format, isNull);
     });
 
     test('parses select and unselect directives', () {

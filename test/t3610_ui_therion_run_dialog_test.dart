@@ -81,6 +81,13 @@ const String _validTH2Contents =
     'scrap s1 -projection plan\n'
     'endscrap\n';
 
+/// A window large enough for the dialog's 900×600 size, as on desktop.
+void _useDesktopSurface(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(1280, 900);
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -105,6 +112,8 @@ void main() {
         mpLocator.appLocalizations = AppLocalizationsEn();
 
         final _FakeTherionRunner fakeRunner = _FakeTherionRunner();
+
+        _useDesktopSurface(tester);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -177,6 +186,8 @@ void main() {
 
       final _FakeTherionRunner fakeRunner = _FakeTherionRunner();
 
+      _useDesktopSurface(tester);
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -218,6 +229,8 @@ void main() {
         mpLocator.thProjectController.rootConfigPath = '/tmp/dummy';
 
         final _FakeTherionRunner fakeRunner = _FakeTherionRunner();
+
+        _useDesktopSurface(tester);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -459,7 +472,10 @@ void main() {
       );
       expect(warningPaths(tester), <String>[brokenPath]);
       expect(
-        find.descendant(of: warningFinder, matching: find.byType(SelectionArea)),
+        find.descendant(
+          of: warningFinder,
+          matching: find.byType(SelectionArea),
+        ),
         findsOneWidget,
       );
 
@@ -723,9 +739,8 @@ void main() {
           );
           expect(warningFinder, findsNothing);
 
-          Navigator.of(
-            tester.element(find.byType(MPRunTherionDialogWidget)),
-          ).pop();
+          Navigator.of(tester.element(find.byType(MPRunTherionDialogWidget)))
+              .pop();
           await tester.pumpAndSettle();
         }
 

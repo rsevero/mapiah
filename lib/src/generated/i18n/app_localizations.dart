@@ -389,11 +389,53 @@ abstract class AppLocalizations {
   /// **'End: {time}'**
   String mapiahTherionRunEndTime(Object time);
 
+  /// Tooltip of the disabled Open generated files button of the Run Therion dialog, when the last run wrote no file to open. Used on: _MPRunTherionDialogWidgetState
+  ///
+  /// In en, this message translates to:
+  /// **'Therion generated no files in this run'**
+  String get mapiahTherionRunNoGeneratedFilesTooltip;
+
   /// Message shown when no acceptable therion.log can be appended. Used on: lib/src/widgets/mp_run_therion_dialog_widget.dart
   ///
   /// In en, this message translates to:
   /// **'No Therion output found'**
   String get mapiahTherionRunNoTherionOutputFound;
+
+  /// Label of the button of the Run Therion dialog that opens the files the last run wrote with their default applications. Used on: _MPRunTherionDialogWidgetState
+  ///
+  /// In en, this message translates to:
+  /// **'Open generated files'**
+  String get mapiahTherionRunOpenGeneratedFilesButtonLabel;
+
+  /// Tooltip of the Open generated files button of the Run Therion dialog. {files} is the comma-separated list of the file names. O is its keyboard shortcut. Used on: _MPRunTherionDialogWidgetState
+  ///
+  /// In en, this message translates to:
+  /// **'Open {files} with their default applications (O)'**
+  String mapiahTherionRunOpenGeneratedFilesButtonTooltip(String files);
+
+  /// Button of the question asked before opening many generated files that opens them all. Used on: _MPRunTherionDialogWidgetState
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get mapiahTherionRunOpenGeneratedFilesConfirmButton;
+
+  /// Text of the question asked before opening many generated files, followed by the list of their paths. Used on: _MPRunTherionDialogWidgetState
+  ///
+  /// In en, this message translates to:
+  /// **'These files will open with their default applications:'**
+  String get mapiahTherionRunOpenGeneratedFilesConfirmMessage;
+
+  /// Title of the question the Run Therion dialog asks before opening more generated files than its limit at once. Used on: _MPRunTherionDialogWidgetState
+  ///
+  /// In en, this message translates to:
+  /// **'Open {count} generated files?'**
+  String mapiahTherionRunOpenGeneratedFilesConfirmTitle(int count);
+
+  /// Snack bar shown when some generated files could not be opened with a default application. {files} is the comma-separated list of their names. Used on: _MPRunTherionDialogWidgetState
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open {files}.'**
+  String mapiahTherionRunOpenGeneratedFilesFailed(String files);
 
   /// Label for Therion output area. Used on: _MPRunTherionDialogWidgetState.build
   ///

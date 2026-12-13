@@ -291,10 +291,60 @@
       "time": {}
     }
   },
+  "mapiahTherionRunNoGeneratedFilesTooltip": "Therion generated no files in this run",
+  "@mapiahTherionRunNoGeneratedFilesTooltip": {
+    "description": "Tooltip of the disabled Open generated files button of the Run Therion dialog, when the last run wrote no file to open. Used on: _MPRunTherionDialogWidgetState",
+    "type": "text"
+  },
   "mapiahTherionRunNoTherionOutputFound": "No Therion output found",
   "@mapiahTherionRunNoTherionOutputFound": {
     "description": "Message shown when no acceptable therion.log can be appended. Used on: lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
+  },
+  "mapiahTherionRunOpenGeneratedFilesButtonLabel": "Open generated files",
+  "@mapiahTherionRunOpenGeneratedFilesButtonLabel": {
+    "description": "Label of the button of the Run Therion dialog that opens the files the last run wrote with their default applications. Used on: _MPRunTherionDialogWidgetState",
+    "type": "text"
+  },
+  "mapiahTherionRunOpenGeneratedFilesButtonTooltip": "Open {files} with their default applications (O)",
+  "@mapiahTherionRunOpenGeneratedFilesButtonTooltip": {
+    "description": "Tooltip of the Open generated files button of the Run Therion dialog. {files} is the comma-separated list of the file names. O is its keyboard shortcut. Used on: _MPRunTherionDialogWidgetState",
+    "type": "text",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "mapiahTherionRunOpenGeneratedFilesConfirmButton": "Open",
+  "@mapiahTherionRunOpenGeneratedFilesConfirmButton": {
+    "description": "Button of the question asked before opening many generated files that opens them all. Used on: _MPRunTherionDialogWidgetState",
+    "type": "text"
+  },
+  "mapiahTherionRunOpenGeneratedFilesConfirmMessage": "These files will open with their default applications:",
+  "@mapiahTherionRunOpenGeneratedFilesConfirmMessage": {
+    "description": "Text of the question asked before opening many generated files, followed by the list of their paths. Used on: _MPRunTherionDialogWidgetState",
+    "type": "text"
+  },
+  "mapiahTherionRunOpenGeneratedFilesConfirmTitle": "Open {count} generated files?",
+  "@mapiahTherionRunOpenGeneratedFilesConfirmTitle": {
+    "description": "Title of the question the Run Therion dialog asks before opening more generated files than its limit at once. Used on: _MPRunTherionDialogWidgetState",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapiahTherionRunOpenGeneratedFilesFailed": "Couldn't open {files}.",
+  "@mapiahTherionRunOpenGeneratedFilesFailed": {
+    "description": "Snack bar shown when some generated files could not be opened with a default application. {files} is the comma-separated list of their names. Used on: _MPRunTherionDialogWidgetState",
+    "type": "text",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
   },
   "mapiahTherionRunOutputLabel": "Output:",
   "@mapiahTherionRunOutputLabel": {

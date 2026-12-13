@@ -21,4 +21,12 @@ These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in te
 | Save the active text file                | Ctrl+S   |
 | Toggle comment of the selected lines     | Ctrl+/   |
 
+### Run Therion dialog
+
+| Function             | Shortcut |
+| -------------------- | -------- |
+| Close the dialog     | Esc      |
+| Open generated files | O        |
+| Rerun Therion        | T        |
+
 `Ctrl/Cmd+T` is unavailable for switching projects once a project is loaded.

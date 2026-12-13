@@ -623,6 +623,16 @@ final Duration mpTherionLogOlderLimitDuration = Duration(
   milliseconds: mpTherionLogOlderLimitInMilliseconds,
 );
 
+/// The Run Therion dialog asks before opening more generated files than this
+/// at once.
+const int mpTherionGeneratedFilesConfirmThreshold = 5;
+
+/// The extension of log files, never opened as generated files.
+const String mpLogFileExtension = '.log';
+
+/// Separates the file names the Run Therion dialog lists in its messages.
+const String mpGeneratedFileNamesSeparator = ', ';
+
 /// How long a file picker waits to learn whether its initial directory exists
 /// before opening in the operating system's default directory instead. A
 /// directory on an unreachable network share can take much longer to answer.

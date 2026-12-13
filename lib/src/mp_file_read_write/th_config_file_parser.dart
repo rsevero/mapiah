@@ -276,14 +276,20 @@ class THConfigFileParser {
       case 'export':
         final String exportType = data['exportType'] as String? ?? 'map';
         final String rawOpts = data['rawOptions'] as String? ?? '';
-        final ({String? output, String? layout, String? projection}) parsed =
-            _parseExportOptions(exportType, rawOpts);
+        final ({
+          String? output,
+          String? layout,
+          String? projection,
+          String? format,
+        })
+        parsed = _parseExportOptions(exportType, rawOpts);
 
         return THConfigExport(
           exportType: exportType,
           outputFilePath: parsed.output,
           layoutId: parsed.layout,
           projection: parsed.projection,
+          format: parsed.format,
           rawOptions: rawOpts.isNotEmpty
               ? GrammarUtils.splitArguments(rawOpts)
               : null,
@@ -332,21 +338,21 @@ class THConfigFileParser {
     }
   }
 
-  /// The output file, layout and projection an `export` command of
+  /// The output file, layout, projection and format an `export` command of
   /// [exportType] with [rawOptions] sets, read as Therion reads them: its
-  /// option tables (`thexport.h`, `thexpmap.h`) give `-o`/`-output` to every
-  /// export and `-layout` and `-proj`/`-projection` to `map` and `atlas`
-  /// exports, matched case-sensitively; options are read in order, each with
-  /// the word after it as its value, so a later one wins.
-  ({String? output, String? layout, String? projection}) _parseExportOptions(
-    String exportType,
-    String rawOptions,
-  ) {
+  /// option tables (`thexport.h`, `thexpmap.h` and the other `thexp*.h`)
+  /// give `-o`/`-output` and `-fmt`/`-format` to every export and `-layout`
+  /// and `-proj`/`-projection` to `map` and `atlas` exports, matched
+  /// case-sensitively; options are read in order, each with the word after
+  /// it as its value, so a later one wins.
+  ({String? output, String? layout, String? projection, String? format})
+  _parseExportOptions(String exportType, String rawOptions) {
     final List<String> words = GrammarUtils.splitArguments(rawOptions);
     final bool isMapExport = (exportType == 'map') || (exportType == 'atlas');
     String? output;
     String? layout;
     String? projection;
+    String? format;
 
     for (int i = 0; i < (words.length - 1); i++) {
       final String option = words[i];
@@ -356,6 +362,9 @@ class THConfigFileParser {
         case '-o':
         case '-output':
           output = value;
+        case '-fmt':
+        case '-format':
+          format = value;
         case '-layout' when isMapExport:
           layout = value;
         case '-proj' when isMapExport:
@@ -368,6 +377,11 @@ class THConfigFileParser {
       i++;
     }
 
-    return (output: output, layout: layout, projection: projection);
+    return (
+      output: output,
+      layout: layout,
+      projection: projection,
+      format: format,
+    );
   }
 }

@@ -68,6 +68,13 @@ class _RerunnableFakeTherionRunner extends MPTherionRunner {
   }
 }
 
+/// A window large enough for the dialog's 900×600 size, as on desktop.
+void _useDesktopSurface(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(1280, 900);
+  addTearDown(tester.view.reset);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -81,117 +88,125 @@ void main() {
   });
 
   group('MPRunTherionDialogWidget diagnostics bridge', () {
-    testWidgets(
-      "populates THProjectController.compilerErrors when the run's "
-      'thConfigFilePath matches the loaded project',
-      (WidgetTester tester) async {
-        const String thConfigFilePath = '/tmp/mapiah_bridge_test/thconfig';
-        final String canonicalRootConfigPath =
-            THProjectPathResolver.canonicalize(p.absolute(thConfigFilePath));
+    testWidgets("populates THProjectController.compilerErrors when the run's "
+        'thConfigFilePath matches the loaded project', (
+      WidgetTester tester,
+    ) async {
+      const String thConfigFilePath = '/tmp/mapiah_bridge_test/thconfig';
+      final String canonicalRootConfigPath = THProjectPathResolver.canonicalize(
+        p.absolute(thConfigFilePath),
+      );
 
-        mpLocator.thProjectController.rootConfigPath = canonicalRootConfigPath;
+      mpLocator.thProjectController.rootConfigPath = canonicalRootConfigPath;
 
-        final _FakeTherionRunner fakeRunner = _FakeTherionRunner(
-          thConfigFilePath,
-          <String>['therion: error -- cave.th [line 3] -- bad syntax'],
-        );
+      final _FakeTherionRunner fakeRunner = _FakeTherionRunner(
+        thConfigFilePath,
+        <String>['therion: error -- cave.th [line 3] -- bad syntax'],
+      );
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: MPRunTherionDialogWidget(
-                therionExecutablePath: 'therion',
-                thConfigFilePath: thConfigFilePath,
-                therionRunner: fakeRunner,
-              ),
+      _useDesktopSurface(tester);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MPRunTherionDialogWidget(
+              therionExecutablePath: 'therion',
+              thConfigFilePath: thConfigFilePath,
+              therionRunner: fakeRunner,
             ),
           ),
-        );
-        await tester.pumpAndSettle();
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-        await tester.pump();
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pump();
 
-        expect(mpLocator.thProjectController.compilerErrors, hasLength(1));
+      expect(mpLocator.thProjectController.compilerErrors, hasLength(1));
 
-        final THProjectParseError diagnostic =
-            mpLocator.thProjectController.compilerErrors.single;
+      final THProjectParseError diagnostic =
+          mpLocator.thProjectController.compilerErrors.single;
 
-        expect(diagnostic.severity, THProjectParseErrorSeverity.error);
-        expect(diagnostic.lineNumber, 3);
-        expect(
-          diagnostic.filePath,
+      expect(diagnostic.severity, THProjectParseErrorSeverity.error);
+      expect(diagnostic.lineNumber, 3);
+      expect(
+        diagnostic.filePath,
+        THProjectPathResolver.canonicalize(
+          p.join(p.dirname(p.absolute(thConfigFilePath)), 'cave.th'),
+        ),
+      );
+    });
+
+    testWidgets('leaves compilerErrors empty when no project is loaded', (
+      WidgetTester tester,
+    ) async {
+      const String thConfigFilePath = '/tmp/mapiah_bridge_test2/thconfig';
+
+      expect(mpLocator.thProjectController.rootConfigPath, isEmpty);
+
+      final _FakeTherionRunner fakeRunner = _FakeTherionRunner(
+        thConfigFilePath,
+        <String>['therion: error -- cave.th [line 3] -- bad syntax'],
+      );
+
+      _useDesktopSurface(tester);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MPRunTherionDialogWidget(
+              therionExecutablePath: 'therion',
+              thConfigFilePath: thConfigFilePath,
+              therionRunner: fakeRunner,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pump();
+
+      expect(mpLocator.thProjectController.compilerErrors, isEmpty);
+    });
+
+    testWidgets('leaves compilerErrors empty when the run targets a different '
+        'project than the loaded one', (WidgetTester tester) async {
+      const String thConfigFilePath = '/tmp/mapiah_bridge_test3/thconfig';
+
+      mpLocator.thProjectController.rootConfigPath =
           THProjectPathResolver.canonicalize(
-            p.join(p.dirname(p.absolute(thConfigFilePath)), 'cave.th'),
-          ),
-        );
-      },
-    );
+            p.absolute('/tmp/some/other/thconfig'),
+          );
 
-    testWidgets(
-      'leaves compilerErrors empty when no project is loaded',
-      (WidgetTester tester) async {
-        const String thConfigFilePath = '/tmp/mapiah_bridge_test2/thconfig';
+      final _FakeTherionRunner fakeRunner = _FakeTherionRunner(
+        thConfigFilePath,
+        <String>['therion: error -- cave.th [line 3] -- bad syntax'],
+      );
 
-        expect(mpLocator.thProjectController.rootConfigPath, isEmpty);
+      _useDesktopSurface(tester);
 
-        final _FakeTherionRunner fakeRunner = _FakeTherionRunner(
-          thConfigFilePath,
-          <String>['therion: error -- cave.th [line 3] -- bad syntax'],
-        );
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: MPRunTherionDialogWidget(
-                therionExecutablePath: 'therion',
-                thConfigFilePath: thConfigFilePath,
-                therionRunner: fakeRunner,
-              ),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MPRunTherionDialogWidget(
+              therionExecutablePath: 'therion',
+              thConfigFilePath: thConfigFilePath,
+              therionRunner: fakeRunner,
             ),
           ),
-        );
-        await tester.pumpAndSettle();
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-        await tester.pump();
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pump();
 
-        expect(mpLocator.thProjectController.compilerErrors, isEmpty);
-      },
-    );
-
-    testWidgets(
-      'leaves compilerErrors empty when the run targets a different '
-      'project than the loaded one',
-      (WidgetTester tester) async {
-        const String thConfigFilePath = '/tmp/mapiah_bridge_test3/thconfig';
-
-        mpLocator.thProjectController.rootConfigPath =
-            THProjectPathResolver.canonicalize(
-              p.absolute('/tmp/some/other/thconfig'),
-            );
-
-        final _FakeTherionRunner fakeRunner = _FakeTherionRunner(
-          thConfigFilePath,
-          <String>['therion: error -- cave.th [line 3] -- bad syntax'],
-        );
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: MPRunTherionDialogWidget(
-                therionExecutablePath: 'therion',
-                thConfigFilePath: thConfigFilePath,
-                therionRunner: fakeRunner,
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-        await tester.pump();
-
-        expect(mpLocator.thProjectController.compilerErrors, isEmpty);
-      },
-    );
+      expect(mpLocator.thProjectController.compilerErrors, isEmpty);
+    });
 
     testWidgets(
       'a second run with different diagnostics fully replaces the first '
@@ -208,6 +223,8 @@ void main() {
           <String>['therion: error -- cave.th [line 3] -- first error'],
         );
 
+        _useDesktopSurface(tester);
+
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -220,7 +237,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
         await tester.pump();
 
         expect(mpLocator.thProjectController.compilerErrors, hasLength(1));
@@ -231,10 +250,10 @@ void main() {
 
         final _FakeTherionRunner secondRunner = _FakeTherionRunner(
           thConfigFilePath,
-          <String>[
-            'therion: warning -- cave.th [line 4] -- second warning',
-          ],
+          <String>['therion: warning -- cave.th [line 4] -- second warning'],
         );
+
+        _useDesktopSurface(tester);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -249,7 +268,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
         await tester.pump();
 
         expect(mpLocator.thProjectController.compilerErrors, hasLength(1));
@@ -275,6 +296,8 @@ void main() {
 
         final _RerunnableFakeTherionRunner fakeRunner =
             _RerunnableFakeTherionRunner(thConfigFilePath);
+
+        _useDesktopSurface(tester);
 
         await tester.pumpWidget(
           MaterialApp(

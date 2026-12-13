@@ -5,4 +5,8 @@ import 'package:mapiah/src/auxiliary/mp_url_launcher_stub.dart'
 
 class MPUrlLauncher {
   static Future<bool> openUrl(Uri uri) => openUrlImpl(uri);
+
+  /// Opens the file at [path] with the operating system's default
+  /// application for its type.
+  static Future<bool> openFile(String path) => openUrlImpl(Uri.file(path));
 }

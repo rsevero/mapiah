@@ -44,8 +44,20 @@ Shows the time elapsed since the run started. Updates live every second while Th
 
 When Therion reports warnings or errors, they appear as a scrollable list below the output area. Clicking any item scrolls the output to that line.
 
+## Open generated files
+
+After a run, **Open generated files** opens the files that run wrote, each with your system's default application for its type: the PDF map in your PDF viewer, the `.lox` model in Loch, and so on.
+
+* The files are the outputs of the `export` commands of the configuration file that was run, and of the configuration files it reads with `input`: the `-o`/`-output` file, or Therion's default name (`cave.pdf` for a map, `cave.lox` for a model…) when there is none.
+* Only files this run wrote or rewrote are opened. A file left over from an earlier run, or one this run failed to write, is not.
+* Log files, such as `therion.log`, are never opened, and neither are folders, such as a shapefile export.
+* With more than 5 files, Mapiah lists them and asks before opening them.
+* A file the system can't open, for example because no application is set for its type, is reported at the bottom of the window; the others still open.
+* The button is disabled while Therion runs and after a run that wrote no file; its tooltip lists the files it opens.
+
 ## Buttons and keyboard shortcuts
 
+* **Open generated files** (keyboard: **O**) — opens the files the last run wrote, as described above.
 * **Rerun Therion** (keyboard: **T**) — runs Therion again with the same THConfig and current run parameters. Only enabled when Therion is not running.
 * **Close** (keyboard: **Escape**) — stops any in-progress Therion run and closes the dialog.
 * **Ctrl/Cmd+T** — when no project is loaded, opens a project and starts Therion. It is unavailable for switching projects once a project is loaded or while this run dialog is active.

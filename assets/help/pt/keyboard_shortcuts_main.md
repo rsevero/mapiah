@@ -21,4 +21,12 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | Localizar e substituir no arquivo de texto ativo | Ctrl+F |
 | Salvar o arquivo de texto ativo                  | Ctrl+S |
 
+### Caixa de diálogo de execução do Therion
+
+| Ação                            | Atalho |
+| ------------------------------- | ------ |
+| Abrir arquivos gerados          | O      |
+| Fechar a caixa de diálogo       | Esc    |
+| Reexecutar Therion              | T      |
+
 `Ctrl/Cmd+T` não fica disponível para trocar de projeto depois que um projeto é carregado.

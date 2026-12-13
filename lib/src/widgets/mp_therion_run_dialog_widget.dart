@@ -7,7 +7,9 @@ import 'dart:io';
 import 'package:charset/charset.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_therion_generated_files_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
+import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_therion_diagnostics_aux.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -23,15 +25,28 @@ class _RerunTherionIntent extends Intent {
   const _RerunTherionIntent();
 }
 
+class _OpenGeneratedFilesIntent extends Intent {
+  const _OpenGeneratedFilesIntent();
+}
+
+/// Opens the file at a path with its default application, telling whether it
+/// could.
+typedef MPGeneratedFileOpener = Future<bool> Function(String path);
+
 class MPRunTherionDialogWidget extends StatefulWidget {
   final String therionExecutablePath;
   final String thConfigFilePath;
   final MPTherionRunner? therionRunner;
 
+  /// Opens a generated file; `MPUrlLauncher.openFile` when `null`. Tests
+  /// replace it.
+  final MPGeneratedFileOpener? fileOpener;
+
   const MPRunTherionDialogWidget({
     required this.therionExecutablePath,
     required this.thConfigFilePath,
     this.therionRunner,
+    this.fileOpener,
     super.key,
   });
 
@@ -46,6 +61,12 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     Duration.zero,
   );
   late final TextEditingController _runParametersController;
+
+  /// The files the last run wrote, to open with their default applications;
+  /// empty while a run is going on. See
+  /// `docs/plans/2026-12-13-open-generated-files.md`.
+  final ValueNotifier<List<String>> _generatedFilesNotifier =
+      ValueNotifier<List<String>>(const <String>[]);
 
   late final MPTherionRunner _therionRunner;
   StreamSubscription<String>? _outputSubscription;
@@ -185,6 +206,136 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     _therionRunner.appendOutputLines(postRunOutputLines);
 
     _syncElapsedWithNow();
+
+    await _detectGeneratedFiles();
+  }
+
+  Future<void> _detectGeneratedFiles() async {
+    final DateTime? startTime = _startTime;
+
+    if (startTime == null) {
+      return;
+    }
+
+    List<String> generatedFiles;
+
+    try {
+      generatedFiles = await MPTherionGeneratedFilesAux.detect(
+        thConfigFilePath: widget.thConfigFilePath,
+        since: startTime,
+      );
+    } on Object catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        'Failed to find the files Therion generated',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      generatedFiles = const <String>[];
+    }
+
+    if (mounted) {
+      _generatedFilesNotifier.value = generatedFiles;
+    }
+  }
+
+  bool get _canOpenGeneratedFiles =>
+      !_therionRunner.isRunningNotifier.value &&
+      _generatedFilesNotifier.value.isNotEmpty;
+
+  Future<void> _openGeneratedFiles() async {
+    final List<String> files = List<String>.of(_generatedFilesNotifier.value);
+
+    if (files.isEmpty) {
+      return;
+    }
+
+    if (files.length > mpTherionGeneratedFilesConfirmThreshold) {
+      final bool confirmed = await _confirmOpenGeneratedFiles(files);
+
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    final MPGeneratedFileOpener opener =
+        widget.fileOpener ?? MPUrlLauncher.openFile;
+    final List<String> failedFileNames = <String>[];
+
+    for (final String file in files) {
+      bool opened;
+
+      try {
+        opened = await opener(file);
+      } on Object catch (error, stackTrace) {
+        mpLocator.mpLog.e(
+          'Failed to open generated file $file',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        opened = false;
+      }
+
+      if (!opened) {
+        failedFileNames.add(p.basename(file));
+      }
+    }
+
+    if (failedFileNames.isNotEmpty && mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            mpLocator.appLocalizations.mapiahTherionRunOpenGeneratedFilesFailed(
+              failedFileNames.join(mpGeneratedFileNamesSeparator),
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<bool> _confirmOpenGeneratedFiles(List<String> files) async {
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(
+          appLocalizations.mapiahTherionRunOpenGeneratedFilesConfirmTitle(
+            files.length,
+          ),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                appLocalizations
+                    .mapiahTherionRunOpenGeneratedFilesConfirmMessage,
+              ),
+              for (final String file in files) SelectableText(file),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            key: const ValueKey<String>('MPRunTherionOpenGeneratedFilesCancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(appLocalizations.mpButtonCancel),
+          ),
+          TextButton(
+            key: const ValueKey<String>(
+              'MPRunTherionOpenGeneratedFilesConfirm',
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              appLocalizations.mapiahTherionRunOpenGeneratedFilesConfirmButton,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return confirmed ?? false;
   }
 
   List<String> _buildSectionLines({
@@ -344,6 +495,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
       );
     }
 
+    _generatedFilesNotifier.value = const <String>[];
     _startElapsedTimer();
     await _therionRunner.start();
     _stopElapsedTimer();
@@ -375,6 +527,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
   void dispose() {
     _elapsedTimer?.cancel();
     _elapsedNotifier.dispose();
+    _generatedFilesNotifier.dispose();
     _runParametersController.dispose();
     _outputSubscription?.cancel();
 
@@ -422,6 +575,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     return Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.keyT): _RerunTherionIntent(),
+        SingleActivator(LogicalKeyboardKey.keyO): _OpenGeneratedFilesIntent(),
         SingleActivator(LogicalKeyboardKey.escape): ActivateIntent(),
       },
       child: Actions(
@@ -430,6 +584,15 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
             onInvoke: (_RerunTherionIntent intent) {
               if (!_therionRunner.isRunningNotifier.value) {
                 _rerunTherion();
+              }
+
+              return null;
+            },
+          ),
+          _OpenGeneratedFilesIntent: CallbackAction<_OpenGeneratedFilesIntent>(
+            onInvoke: (_OpenGeneratedFilesIntent intent) {
+              if (_canOpenGeneratedFiles) {
+                unawaited(_openGeneratedFiles());
               }
 
               return null;
@@ -693,34 +856,83 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                           mpHelpPageRunTherion,
                           appLocalizations.mapiahRunTherionHelpDialogTitle,
                         ),
-                        const Spacer(),
-                        ValueListenableBuilder<bool>(
-                          valueListenable: _therionRunner.isRunningNotifier,
-                          builder:
-                              (
-                                BuildContext context,
-                                bool isRunning,
-                                Widget? child,
-                              ) {
-                                return Tooltip(
-                                  message: appLocalizations
-                                      .mapiahRunTherionButtonTooltip,
-                                  child: TextButton(
-                                    onPressed: isRunning ? null : _rerunTherion,
-                                    child: Text(
-                                      appLocalizations
-                                          .mapiahRunTherionButtonLabel,
+                        Expanded(
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: <Widget>[
+                              ListenableBuilder(
+                                listenable: Listenable.merge(<Listenable>[
+                                  _therionRunner.isRunningNotifier,
+                                  _generatedFilesNotifier,
+                                ]),
+                                builder: (BuildContext context, Widget? child) {
+                                  final List<String> generatedFiles =
+                                      _generatedFilesNotifier.value;
+                                  final bool canOpen = _canOpenGeneratedFiles;
+                                  final String tooltip = canOpen
+                                      ? appLocalizations
+                                            .mapiahTherionRunOpenGeneratedFilesButtonTooltip(
+                                              generatedFiles
+                                                  .map(p.basename)
+                                                  .join(
+                                                    mpGeneratedFileNamesSeparator,
+                                                  ),
+                                            )
+                                      : appLocalizations
+                                            .mapiahTherionRunNoGeneratedFilesTooltip;
+
+                                  return Tooltip(
+                                    message: tooltip,
+                                    child: TextButton(
+                                      key: const ValueKey<String>(
+                                        'MPRunTherionOpenGeneratedFilesButton',
+                                      ),
+                                      onPressed: canOpen
+                                          ? () =>
+                                                unawaited(_openGeneratedFiles())
+                                          : null,
+                                      child: Text(
+                                        appLocalizations
+                                            .mapiahTherionRunOpenGeneratedFilesButtonLabel,
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                        ),
-                        Tooltip(
-                          message: appLocalizations
-                              .mapiahTherionRunCloseButtonTooltip,
-                          child: TextButton(
-                            onPressed: _closeDialog,
-                            child: Text(appLocalizations.buttonClose),
+                                  );
+                                },
+                              ),
+                              ValueListenableBuilder<bool>(
+                                valueListenable:
+                                    _therionRunner.isRunningNotifier,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      bool isRunning,
+                                      Widget? child,
+                                    ) {
+                                      return Tooltip(
+                                        message: appLocalizations
+                                            .mapiahRunTherionButtonTooltip,
+                                        child: TextButton(
+                                          onPressed: isRunning
+                                              ? null
+                                              : _rerunTherion,
+                                          child: Text(
+                                            appLocalizations
+                                                .mapiahRunTherionButtonLabel,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                              ),
+                              Tooltip(
+                                message: appLocalizations
+                                    .mapiahTherionRunCloseButtonTooltip,
+                                child: TextButton(
+                                  onPressed: _closeDialog,
+                                  child: Text(appLocalizations.buttonClose),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
