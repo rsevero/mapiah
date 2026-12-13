@@ -15,9 +15,11 @@
 # files, and are not committed (.gitignore). Their names don't end in
 # _test.dart, so a plain "flutter test" doesn't run them as well.
 #
-# Each run stores how long each test file took in
-# .dart_tool/test_fast/durations.json, and the next run uses it to spread the
-# files so the shards take about the same time. A run with flutter test args
+# Each run stores how long each test file took in test_fast_durations.json,
+# in the git folder the main checkout and its worktrees share (.git/), so
+# every checkout, a new worktree too, uses the durations of the latest runs in
+# any of them to spread the files so the shards take about the same time. A
+# test file without a duration yet counts as an average one. A run with flutter test args
 # (such as --name) may run only part of each file, and a failed run may have
 # stopped early or waited for timeouts, so neither stores them.
 #
@@ -27,6 +29,13 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPORT="${ROOT}/.dart_tool/test_fast/last_run.json"
+
+# Outside a git checkout, the durations stay in the checkout's .dart_tool/.
+if GIT_COMMON_DIR="$(git -C "${ROOT}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+  DURATIONS="${GIT_COMMON_DIR}/test_fast_durations.json"
+else
+  DURATIONS="${ROOT}/.dart_tool/test_fast/durations.json"
+fi
 
 SHARDS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
 if [[ $# -gt 0 && "$1" =~ ^[0-9]+$ ]]; then
@@ -43,7 +52,7 @@ cd "${ROOT}"
 SHARD_FILES=()
 while IFS= read -r shard_file; do
   SHARD_FILES+=("${shard_file}")
-done < <(dart scripts/test_fast_shards.dart generate "${SHARDS}")
+done < <(dart scripts/test_fast_shards.dart generate "${SHARDS}" "${DURATIONS}")
 
 mkdir -p "$(dirname "${REPORT}")"
 rm -f "${REPORT}"
@@ -53,7 +62,7 @@ nice flutter test --concurrency="${SHARDS}" --file-reporter "json:${REPORT}" \
   "$@" "${SHARD_FILES[@]}" || STATUS=$?
 
 if [[ $# -eq 0 && "${STATUS}" -eq 0 ]]; then
-  dart scripts/test_fast_shards.dart record "${REPORT}"
+  dart scripts/test_fast_shards.dart record "${REPORT}" "${DURATIONS}"
 fi
 
 exit "${STATUS}"

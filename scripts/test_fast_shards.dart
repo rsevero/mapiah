@@ -3,15 +3,22 @@
 
 /// Helper of scripts/test_fast.sh.
 ///
-/// `dart scripts/test_fast_shards.dart generate SHARDS` writes
+/// `dart scripts/test_fast_shards.dart generate SHARDS DURATIONS` writes
 /// `test/all_tests_shard_N.dart` and prints their paths, one per line. The
 /// test files are spread so the shards take about the same time: the slowest
 /// first, each into the shard with the least work so far, using the durations
-/// of earlier runs.
+/// of earlier runs stored in the DURATIONS file. A file without one, such as a
+/// new test file, counts as an average one.
 ///
-/// `dart scripts/test_fast_shards.dart record REPORT` reads the report of
-/// `flutter test --file-reporter json:REPORT` and stores how long each test
-/// file took, for the next generate.
+/// `dart scripts/test_fast_shards.dart record REPORT DURATIONS` reads the
+/// report of `flutter test --file-reporter json:REPORT` and stores how long
+/// each test file took in the DURATIONS file, for the next generate.
+///
+/// The DURATIONS file may be shared by several checkouts (see
+/// scripts/test_fast.sh), so it is replaced in one step, by renaming a
+/// complete new file over it: a run never reads a half-written one. Two runs
+/// that record at the same time may lose one of their updates, which only
+/// costs a less balanced next run.
 library;
 
 import 'dart:convert';
@@ -19,22 +26,21 @@ import 'dart:io';
 
 const String _testDirectory = 'test';
 const String _shardPrefix = 'all_tests_shard_';
-const String _durationsPath = '.dart_tool/test_fast/durations.json';
 
 /// Assumed for every file when no earlier run has a duration for any.
 const int _defaultDurationMs = 1000;
 
 void main(List<String> arguments) {
-  if ((arguments.length == 2) && (arguments[0] == 'generate')) {
+  if ((arguments.length == 3) && (arguments[0] == 'generate')) {
     final int? shards = int.tryParse(arguments[1]);
 
     if ((shards == null) || (shards < 1)) {
       _usage();
     }
 
-    _generate(shards);
-  } else if ((arguments.length == 2) && (arguments[0] == 'record')) {
-    _record(arguments[1]);
+    _generate(shards, arguments[2]);
+  } else if ((arguments.length == 3) && (arguments[0] == 'record')) {
+    _record(arguments[1], arguments[2]);
   } else {
     _usage();
   }
@@ -42,14 +48,14 @@ void main(List<String> arguments) {
 
 Never _usage() {
   stderr.writeln(
-    'Usage: dart scripts/test_fast_shards.dart generate <shards>\n'
-    '       dart scripts/test_fast_shards.dart record <json report>',
+    'Usage: dart scripts/test_fast_shards.dart generate <shards> <durations>\n'
+    '       dart scripts/test_fast_shards.dart record <json report> <durations>',
   );
   exit(64);
 }
 
-Map<String, int> _readDurations() {
-  final File file = File(_durationsPath);
+Map<String, int> _readDurations(String durationsPath) {
+  final File file = File(durationsPath);
 
   if (!file.existsSync()) {
     return <String, int>{};
@@ -69,7 +75,7 @@ Map<String, int> _readDurations() {
   }
 }
 
-void _generate(int shards) {
+void _generate(int shards, String durationsPath) {
   final Directory testDirectory = Directory(_testDirectory);
 
   for (final FileSystemEntity entity in testDirectory.listSync()) {
@@ -90,7 +96,7 @@ void _generate(int shards) {
           .toList()
         ..sort();
 
-  final Map<String, int> durations = _readDurations();
+  final Map<String, int> durations = _readDurations(durationsPath);
   final Iterable<int> known = testFiles
       .where(durations.containsKey)
       .map((String name) => durations[name]!);
@@ -241,7 +247,7 @@ String _shardSource(List<String> files) {
 /// Adds up, per test file, the time between the start and the end of each of
 /// its tests, setUpAll and tearDownAll included. A test's name starts with
 /// the name of its file's group.
-void _record(String reportPath) {
+void _record(String reportPath, String durationsPath) {
   final File report = File(reportPath);
 
   if (!report.existsSync()) {
@@ -302,11 +308,13 @@ void _record(String reportPath) {
     return;
   }
 
-  final Map<String, int> durations = _readDurations()..addAll(measured);
-  final File file = File(_durationsPath);
+  final Map<String, int> durations = _readDurations(durationsPath)
+    ..addAll(measured);
+  final File file = File(durationsPath);
+  final File newFile = File('$durationsPath.$pid.tmp');
 
   file.parent.createSync(recursive: true);
-  file.writeAsStringSync(
+  newFile.writeAsStringSync(
     const JsonEncoder.withIndent('  ').convert(
       Map<String, int>.fromEntries(
         durations.entries.toList()..sort(
@@ -316,4 +324,5 @@ void _record(String reportPath) {
       ),
     ),
   );
+  newFile.renameSync(durationsPath);
 }
