@@ -1887,7 +1887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeNewProjectChooseLocationDialogTitle =>
-      'Choose where to create the project';
+      'Choose the project folder';
 
   @override
   String projectTreeNewProjectCreateFailed(Object error) {
@@ -1895,24 +1895,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get projectTreeNewProjectCreateFolder => 'Create folder';
+
+  @override
+  String projectTreeNewProjectCreateFolderFailed(Object error) {
+    return 'Couldn\'t create the folder: $error';
+  }
+
+  @override
+  String projectTreeNewProjectCreateFolderIn(Object folder) {
+    return 'Inside $folder';
+  }
+
+  @override
   String get projectTreeNewProjectFilesToBeCreated => 'Files to be created:';
 
   @override
-  String projectTreeNewProjectFolderClashes(Object name, Object files) {
-    return 'The folder \"$name\" already exists here and has $files.';
+  String projectTreeNewProjectFolderClashes(Object files) {
+    return 'The folder already has $files.';
   }
 
   @override
-  String get projectTreeNewProjectFolderIsFile =>
-      'A file with this name already exists here.';
+  String get projectTreeNewProjectFolderLabel => 'Project folder';
 
   @override
-  String projectTreeNewProjectFolderWillBeUsed(Object name) {
-    return 'The existing folder \"$name\" will be used.';
-  }
+  String get projectTreeNewProjectFolderMissing => 'The folder doesn\'t exist.';
 
   @override
-  String get projectTreeNewProjectLocationLabel => 'Location';
+  String get projectTreeNewProjectFolderNameHelper =>
+      'The folder\'s name is also the project\'s name.';
+
+  @override
+  String get projectTreeNewProjectFolderNameLabel => 'Folder name';
+
+  @override
+  String get projectTreeNewProjectFolderNameTaken =>
+      'A file or folder with this name already exists here.';
 
   @override
   String get projectTreeNewProjectNameEmpty => 'Enter a name.';
@@ -1932,6 +1950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectTreeNewProjectNameTooLong(Object max) {
     return 'At most $max characters.';
   }
+
+  @override
+  String get projectTreeNewProjectNoFolder =>
+      'No folder chosen. Choose one with Browse... or Create folder.';
 
   @override
   String get projectTreeNewTH2File => '.th2 file…';

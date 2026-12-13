@@ -61,8 +61,7 @@ void main() {
     test('loads with its three files and the survey, without errors', () async {
       final Directory location = TH2TextModeTestAux.tempDirectory();
       final String configPath = await MPNewProjectAux.createProject(
-        location.path,
-        'cave',
+        MPNewProjectAux.createFolder(location.path, 'cave'),
       );
       final THProjectLoadResult result = THProjectParser.loadProject(
         configPath,
@@ -83,8 +82,7 @@ void main() {
     test('its drawing parses without errors', () async {
       final Directory location = TH2TextModeTestAux.tempDirectory();
       final String configPath = await MPNewProjectAux.createProject(
-        location.path,
-        'cave',
+        MPNewProjectAux.createFolder(location.path, 'cave'),
       );
       final (
         TH2File file,
@@ -120,7 +118,9 @@ void main() {
       final Directory location = TH2TextModeTestAux.tempDirectory();
       final BuildContext context = await pumpAndGetContext(tester);
       final String configPath = (await tester.runAsync(
-        () => MPNewProjectAux.createProject(location.path, 'cave'),
+        () => MPNewProjectAux.createProject(
+          MPNewProjectAux.createFolder(location.path, 'cave'),
+        ),
       ))!;
       final List<String> dialogStarts = <String>[];
 

@@ -3228,10 +3228,10 @@ abstract class AppLocalizations {
   /// **'New project'**
   String get projectTreeNewProjectButton;
 
-  /// Title of the folder picker that chooses the new project's location. Used on: MPNewProjectDialogWidget
+  /// Title of the folder picker that chooses the new project's folder. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'Choose where to create the project'**
+  /// **'Choose the project folder'**
   String get projectTreeNewProjectChooseLocationDialogTitle;
 
   /// Shown in the New project dialog when creating the folder or a file failed. Used on: MPNewProjectDialogWidget
@@ -3240,35 +3240,65 @@ abstract class AppLocalizations {
   /// **'Couldn\'t create the project: {error}'**
   String projectTreeNewProjectCreateFailed(Object error);
 
+  /// Button of the New project dialog that creates a folder and chooses it as the project folder, and title of the dialog that asks for its name. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Create folder'**
+  String get projectTreeNewProjectCreateFolder;
+
+  /// Shown in the Create folder dialog when creating the folder failed. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the folder: {error}'**
+  String projectTreeNewProjectCreateFolderFailed(Object error);
+
+  /// Says in which folder Create folder makes the new folder. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Inside {folder}'**
+  String projectTreeNewProjectCreateFolderIn(Object folder);
+
   /// Caption above the paths a new project will create. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
   /// **'Files to be created:'**
   String get projectTreeNewProjectFilesToBeCreated;
 
-  /// Shown when the new project's folder exists and already has entries named like the starter files. files: their names, separated by commas. Used on: MPNewProjectDialogWidget
+  /// Shown when the chosen project folder already has entries named like the starter files. files: their names, separated by commas. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'The folder \"{name}\" already exists here and has {files}.'**
-  String projectTreeNewProjectFolderClashes(Object name, Object files);
+  /// **'The folder already has {files}.'**
+  String projectTreeNewProjectFolderClashes(Object files);
 
-  /// Shown when the new project's folder path is an existing file. Used on: MPNewProjectDialogWidget
+  /// Label of the chosen project folder; its name is the project's name. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'A file with this name already exists here.'**
-  String get projectTreeNewProjectFolderIsFile;
+  /// **'Project folder'**
+  String get projectTreeNewProjectFolderLabel;
 
-  /// Note shown when the new project's folder already exists and will be used. Used on: MPNewProjectDialogWidget
+  /// Shown when the chosen project folder doesn't exist any more. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'The existing folder \"{name}\" will be used.'**
-  String projectTreeNewProjectFolderWillBeUsed(Object name);
+  /// **'The folder doesn\'t exist.'**
+  String get projectTreeNewProjectFolderMissing;
 
-  /// Label of the folder where the new project's folder is created. Used on: MPNewProjectDialogWidget
+  /// Helper text under the folder name field of the Create folder dialog. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'Location'**
-  String get projectTreeNewProjectLocationLabel;
+  /// **'The folder\'s name is also the project\'s name.'**
+  String get projectTreeNewProjectFolderNameHelper;
+
+  /// Label of the name field of the Create folder dialog. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get projectTreeNewProjectFolderNameLabel;
+
+  /// Shown in the Create folder dialog when the name is already taken in the parent folder. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'A file or folder with this name already exists here.'**
+  String get projectTreeNewProjectFolderNameTaken;
 
   /// Shown when the new project name is empty. Used on: MPNewProjectDialogWidget
   ///
@@ -3282,7 +3312,7 @@ abstract class AppLocalizations {
   /// **'Use only unaccented letters, digits, \"_\" and \"-\".'**
   String get projectTreeNewProjectNameInvalidCharacters;
 
-  /// Label of the new project name field; the name names the folder and the files. Used on: MPNewProjectDialogWidget
+  /// Label of the new project's name, which is the chosen folder's name. Used on: MPNewProjectDialogWidget
   ///
   /// In en, this message translates to:
   /// **'Project name'**
@@ -3299,6 +3329,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'At most {max} characters.'**
   String projectTreeNewProjectNameTooLong(Object max);
+
+  /// Shown in the New project dialog before a folder is chosen. Used on: MPNewProjectDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No folder chosen. Choose one with Browse... or Create folder.'**
+  String get projectTreeNewProjectNoFolder;
 
   /// Item of the Include new file submenus that creates a .th2 file. Used on: THProjectTreeNodeWidget
   ///

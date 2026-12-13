@@ -15,16 +15,18 @@ typedef MPNewProjectDirectoryPicker = Future<String?> Function(
   String initialDirectory,
 );
 
-/// Creates a new project's files and returns its configuration file path.
-typedef MPNewProjectCreator = Future<String> Function(
-  String location,
-  String name,
-);
+/// Creates a new project's files in the given folder and returns its
+/// configuration file path.
+typedef MPNewProjectCreator = Future<String> Function(String folder);
 
-/// Asks for a new project's name and location and creates it. Closes with
-/// the configuration file's path, or `null` when cancelled. See
+/// Asks for a new project's folder, which names the project, and creates the
+/// project in it. The folder is picked with _Browse..._ or made with _Create
+/// folder_; none is chosen at first. Closes with the configuration file's
+/// path, or `null` when cancelled. See
 /// `docs/plans/2026-12-07-new-project.md`, §3 decision 3.
 class MPNewProjectDialogWidget extends StatefulWidget {
+  /// Where _Browse..._ starts and where _Create folder_ makes the folder
+  /// while no folder is chosen.
   final String initialLocation;
   final MPNewProjectDirectoryPicker pickDirectory;
   final MPNewProjectCreator createProject;
@@ -60,18 +62,342 @@ class MPNewProjectDialogWidget extends StatefulWidget {
 }
 
 class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
-  final TextEditingController _nameController = TextEditingController();
-
-  late String _location;
+  /// The project folder; `null` until one is chosen.
+  String? _folder;
 
   String? _createError;
 
   bool _isBusy = false;
 
+  /// Where _Browse..._ starts and _Create folder_ makes its folder.
+  String get _startFolder => _folder ?? widget.initialLocation;
+
+  /// Why the project can't be created in the chosen folder, or `null` if it
+  /// can or no folder is chosen.
+  String? _problem(AppLocalizations appLocalizations) {
+    final String? folder = _folder;
+
+    if (folder == null) {
+      return null;
+    }
+
+    final String? nameProblem = _nameProblemText(
+      appLocalizations,
+      MPNewProjectAux.validateFolderName(folder),
+    );
+
+    if (nameProblem != null) {
+      return nameProblem;
+    }
+
+    switch (_folderState(folder)) {
+      case MPNewProjectFolderState.missing:
+        return appLocalizations.projectTreeNewProjectFolderMissing;
+      case MPNewProjectFolderState.clashes:
+        return appLocalizations.projectTreeNewProjectFolderClashes(
+          _clashingNames(folder).join(', '),
+        );
+      case MPNewProjectFolderState.usable:
+        return null;
+    }
+  }
+
+  MPNewProjectFolderState _folderState(String folder) {
+    try {
+      return MPNewProjectAux.folderState(folder);
+    } catch (_) {
+      /// A folder that can't be checked isn't used.
+      return MPNewProjectFolderState.missing;
+    }
+  }
+
+  List<String> _clashingNames(String folder) {
+    try {
+      return MPNewProjectAux.clashingNames(folder);
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
+  Future<void> _browse() async {
+    final String? picked = await widget.pickDirectory(_startFolder);
+
+    if (!mounted || (picked == null) || picked.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      _folder = picked;
+      _createError = null;
+    });
+  }
+
+  Future<void> _createFolder() async {
+    final String? created = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) =>
+          _MPNewProjectCreateFolderDialog(parent: _startFolder),
+    );
+
+    if (!mounted || (created == null)) {
+      return;
+    }
+
+    setState(() {
+      _folder = created;
+      _createError = null;
+    });
+  }
+
+  Future<void> _create() async {
+    final String? folder = _folder;
+
+    if (_isBusy ||
+        (folder == null) ||
+        (_problem(MPLocator().appLocalizations) != null)) {
+      return;
+    }
+
+    setState(() {
+      _isBusy = true;
+      _createError = null;
+    });
+
+    try {
+      final String configPath = await widget.createProject(folder);
+
+      if (mounted) {
+        Navigator.of(context).pop(configPath);
+      }
+    } catch (error) {
+      MPLocator().mpLog.e(
+        'Creating the project in $folder failed',
+        error: error,
+      );
+
+      if (mounted) {
+        setState(() {
+          _isBusy = false;
+          _createError = MPLocator().appLocalizations
+              .projectTreeNewProjectCreateFailed('$error');
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+    final ThemeData theme = Theme.of(context);
+    final String? folder = _folder;
+    final String? problem = _problem(appLocalizations);
+    final List<String> paths = ((folder != null) && (problem == null))
+        ? MPNewProjectAux.plannedPaths(folder)
+        : const <String>[];
+    final bool canCreate = (folder != null) && (problem == null) && !_isBusy;
+
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).pop(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: AlertDialog(
+          contentPadding: EdgeInsets.zero,
+          content: SizedBox(
+            width: mpNewProjectDialogWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          appLocalizations.projectTreeNewProjectButton,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: mpButtonSpace),
+                        Text(
+                          appLocalizations.projectTreeNewProjectFolderLabel,
+                          style: theme.textTheme.labelMedium,
+                        ),
+                        Text(
+                          folder ??
+                              appLocalizations.projectTreeNewProjectNoFolder,
+                          key: const ValueKey<String>(
+                            'MPNewProjectDialogFolder',
+                          ),
+                          style: (folder == null)
+                              ? TextStyle(color: theme.hintColor)
+                              : null,
+                        ),
+                        const SizedBox(height: mpButtonSpace),
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: mpButtonSpace,
+                          runSpacing: mpButtonSpace,
+                          children: [
+                            OutlinedButton(
+                              key: const ValueKey<String>(
+                                'MPNewProjectDialogBrowse',
+                              ),
+                              onPressed: _isBusy
+                                  ? null
+                                  : () => unawaited(_browse()),
+                              child: Text(
+                                appLocalizations.projectTreeNewProjectBrowse,
+                              ),
+                            ),
+                            OutlinedButton(
+                              key: const ValueKey<String>(
+                                'MPNewProjectDialogCreateFolder',
+                              ),
+                              onPressed: _isBusy
+                                  ? null
+                                  : () => unawaited(_createFolder()),
+                              child: Text(
+                                appLocalizations
+                                    .projectTreeNewProjectCreateFolder,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (folder != null) ...[
+                          const SizedBox(height: mpButtonSpace),
+                          Text(
+                            appLocalizations.projectTreeNewProjectNameLabel,
+                            style: theme.textTheme.labelMedium,
+                          ),
+                          Text(
+                            MPNewProjectAux.projectName(folder),
+                            key: const ValueKey<String>(
+                              'MPNewProjectDialogName',
+                            ),
+                          ),
+                        ],
+                        if (problem != null) ...[
+                          const SizedBox(height: mpButtonSpace),
+                          Text(
+                            problem,
+                            key: const ValueKey<String>(
+                              'MPNewProjectDialogProblem',
+                            ),
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                        ],
+                        if (paths.isNotEmpty) ...[
+                          const SizedBox(height: mpButtonSpace),
+                          Text(
+                            appLocalizations
+                                .projectTreeNewProjectFilesToBeCreated,
+                            style: theme.textTheme.labelMedium,
+                          ),
+                          Column(
+                            key: const ValueKey<String>(
+                              'MPNewProjectDialogPreview',
+                            ),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final String path in paths)
+                                SelectableText(
+                                  path,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                            ],
+                          ),
+                        ],
+                        if (_createError != null) ...[
+                          const SizedBox(height: mpButtonSpace),
+                          Text(
+                            _createError!,
+                            key: const ValueKey<String>(
+                              'MPNewProjectDialogError',
+                            ),
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                MPDialogBottomWidget(
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: mpButtonSpace,
+                    runSpacing: mpButtonSpace,
+                    children: [
+                      TextButton(
+                        key: const ValueKey<String>('MPNewProjectDialogCancel'),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(appLocalizations.mpButtonCancel),
+                      ),
+                      ElevatedButton(
+                        key: const ValueKey<String>('MPNewProjectDialogCreate'),
+                        onPressed: canCreate
+                            ? () => unawaited(_create())
+                            : null,
+                        child: Text(appLocalizations.mpButtonCreate),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The localized text for a name problem, or `null` for none.
+String? _nameProblemText(
+  AppLocalizations appLocalizations,
+  MPNewProjectNameProblem? problem,
+) {
+  switch (problem) {
+    case MPNewProjectNameProblem.empty:
+      return appLocalizations.projectTreeNewProjectNameEmpty;
+    case MPNewProjectNameProblem.startsWithDash:
+      return appLocalizations.projectTreeNewProjectNameStartsWithDash;
+    case MPNewProjectNameProblem.invalidCharacters:
+      return appLocalizations.projectTreeNewProjectNameInvalidCharacters;
+    case MPNewProjectNameProblem.tooLong:
+      return appLocalizations.projectTreeNewProjectNameTooLong(
+        mpNewProjectNameMaxLength,
+      );
+    case null:
+      return null;
+  }
+}
+
+/// Asks for a folder name and creates the folder inside [parent]. Closes
+/// with the new folder's path, or `null` when cancelled.
+class _MPNewProjectCreateFolderDialog extends StatefulWidget {
+  final String parent;
+
+  const _MPNewProjectCreateFolderDialog({required this.parent});
+
+  @override
+  State<_MPNewProjectCreateFolderDialog> createState() =>
+      _MPNewProjectCreateFolderDialogState();
+}
+
+class _MPNewProjectCreateFolderDialogState
+    extends State<_MPNewProjectCreateFolderDialog> {
+  final TextEditingController _nameController = TextEditingController();
+
+  String? _createError;
+
   @override
   void initState() {
     super.initState();
-    _location = widget.initialLocation;
     _nameController.addListener(_onNameChanged);
   }
 
@@ -90,100 +416,45 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
 
   String get _name => MPNewProjectAux.normalizeName(_nameController.text);
 
-  /// Why the project can't be created now, or `null` if it can.
   String? _problem(AppLocalizations appLocalizations) {
-    final MPNewProjectNameProblem? nameProblem = MPNewProjectAux.validateName(
-      _name,
+    final String? nameProblem = _nameProblemText(
+      appLocalizations,
+      MPNewProjectAux.validateName(_name),
     );
 
-    switch (nameProblem) {
-      case MPNewProjectNameProblem.empty:
-        return appLocalizations.projectTreeNewProjectNameEmpty;
-      case MPNewProjectNameProblem.startsWithDash:
-        return appLocalizations.projectTreeNewProjectNameStartsWithDash;
-      case MPNewProjectNameProblem.invalidCharacters:
-        return appLocalizations.projectTreeNewProjectNameInvalidCharacters;
-      case MPNewProjectNameProblem.tooLong:
-        return appLocalizations.projectTreeNewProjectNameTooLong(
-          mpNewProjectNameMaxLength,
-        );
-      case null:
-        break;
+    if (nameProblem != null) {
+      return nameProblem;
     }
-
-    switch (_folderState()) {
-      case MPNewProjectFolderState.clashes:
-        return appLocalizations.projectTreeNewProjectFolderClashes(
-          _name,
-          _clashingNames().join(', '),
-        );
-      case MPNewProjectFolderState.file:
-        return appLocalizations.projectTreeNewProjectFolderIsFile;
-      case MPNewProjectFolderState.missing:
-      case MPNewProjectFolderState.usable:
-        return null;
-    }
-  }
-
-  MPNewProjectFolderState _folderState() {
-    try {
-      return MPNewProjectAux.folderState(_location, _name);
-    } catch (_) {
-      /// A folder that can't be checked isn't used.
-      return MPNewProjectFolderState.clashes;
-    }
-  }
-
-  List<String> _clashingNames() {
-    try {
-      return MPNewProjectAux.clashingNames(_location, _name);
-    } catch (_) {
-      return const <String>[];
-    }
-  }
-
-  Future<void> _browse() async {
-    final String? picked = await widget.pickDirectory(_location);
-
-    if (!mounted || (picked == null) || picked.isEmpty) {
-      return;
-    }
-
-    setState(() {
-      _location = picked;
-      _createError = null;
-    });
-  }
-
-  Future<void> _create() async {
-    if (_isBusy || (_problem(MPLocator().appLocalizations) != null)) {
-      return;
-    }
-
-    setState(() {
-      _isBusy = true;
-      _createError = null;
-    });
 
     try {
-      final String configPath = await widget.createProject(_location, _name);
-
-      if (mounted) {
-        Navigator.of(context).pop(configPath);
+      if (MPNewProjectAux.nameTaken(widget.parent, _name)) {
+        return appLocalizations.projectTreeNewProjectFolderNameTaken;
       }
+    } catch (_) {
+      /// Checked again when creating.
+    }
+
+    return null;
+  }
+
+  void _create() {
+    if (_problem(MPLocator().appLocalizations) != null) {
+      return;
+    }
+
+    try {
+      final String folder = MPNewProjectAux.createFolder(widget.parent, _name);
+
+      Navigator.of(context).pop(folder);
     } catch (error) {
       MPLocator().mpLog.e(
-        'Creating the project $_name in $_location failed',
+        'Creating the folder $_name in ${widget.parent} failed',
         error: error,
       );
-
-      if (mounted) {
-        setState(() {
-          _isBusy = false;
-          _createError = MPLocator().appLocalizations
-              .projectTreeNewProjectCreateFailed('$error');
-        });
-      }
+      setState(() {
+        _createError = MPLocator().appLocalizations
+            .projectTreeNewProjectCreateFolderFailed('$error');
+      });
     }
   }
 
@@ -194,12 +465,6 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
     final String? problem = _problem(appLocalizations);
     final bool showsProblem =
         (problem != null) && _nameController.text.isNotEmpty;
-    final bool usesExistingFolder =
-        (problem == null) && (_folderState() == MPNewProjectFolderState.usable);
-    final List<String> paths = (problem == null)
-        ? MPNewProjectAux.plannedPaths(_location, _name)
-        : const <String>[];
-    final bool canCreate = (problem == null) && !_isBusy;
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -222,83 +487,40 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        appLocalizations.projectTreeNewProjectButton,
+                        appLocalizations.projectTreeNewProjectCreateFolder,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: mpButtonSpace),
+                      Text(
+                        appLocalizations.projectTreeNewProjectCreateFolderIn(
+                          widget.parent,
+                        ),
+                        key: const ValueKey<String>(
+                          'MPNewProjectCreateFolderParent',
+                        ),
+                      ),
+                      const SizedBox(height: mpButtonSpace),
                       TextField(
-                        key: const ValueKey<String>('MPNewProjectDialogName'),
+                        key: const ValueKey<String>(
+                          'MPNewProjectCreateFolderName',
+                        ),
                         controller: _nameController,
                         autofocus: true,
                         decoration: InputDecoration(
-                          labelText:
-                              appLocalizations.projectTreeNewProjectNameLabel,
+                          labelText: appLocalizations
+                              .projectTreeNewProjectFolderNameLabel,
                           errorText: showsProblem ? problem : null,
-                          helperText: usesExistingFolder
-                              ? appLocalizations
-                                    .projectTreeNewProjectFolderWillBeUsed(
-                                      _name,
-                                    )
-                              : null,
+                          helperText: appLocalizations
+                              .projectTreeNewProjectFolderNameHelper,
                         ),
-                        onSubmitted: (_) => unawaited(_create()),
+                        onSubmitted: (_) => _create(),
                       ),
-                      const SizedBox(height: mpButtonSpace),
-                      Text(
-                        appLocalizations.projectTreeNewProjectLocationLabel,
-                        style: theme.textTheme.labelMedium,
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _location,
-                              key: const ValueKey<String>(
-                                'MPNewProjectDialogLocation',
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: mpButtonSpace),
-                          OutlinedButton(
-                            key: const ValueKey<String>(
-                              'MPNewProjectDialogBrowse',
-                            ),
-                            onPressed: _isBusy
-                                ? null
-                                : () => unawaited(_browse()),
-                            child: Text(
-                              appLocalizations.projectTreeNewProjectBrowse,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (paths.isNotEmpty) ...[
-                        const SizedBox(height: mpButtonSpace),
-                        Text(
-                          appLocalizations
-                              .projectTreeNewProjectFilesToBeCreated,
-                          style: theme.textTheme.labelMedium,
-                        ),
-                        Column(
-                          key: const ValueKey<String>(
-                            'MPNewProjectDialogPreview',
-                          ),
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final String path in paths.skip(1))
-                              SelectableText(
-                                path,
-                                style: theme.textTheme.bodySmall,
-                              ),
-                          ],
-                        ),
-                      ],
                       if (_createError != null) ...[
                         const SizedBox(height: mpButtonSpace),
                         Text(
                           _createError!,
                           key: const ValueKey<String>(
-                            'MPNewProjectDialogError',
+                            'MPNewProjectCreateFolderError',
                           ),
                           style: TextStyle(color: theme.colorScheme.error),
                         ),
@@ -314,13 +536,17 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
                   runSpacing: mpButtonSpace,
                   children: [
                     TextButton(
-                      key: const ValueKey<String>('MPNewProjectDialogCancel'),
+                      key: const ValueKey<String>(
+                        'MPNewProjectCreateFolderCancel',
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(appLocalizations.mpButtonCancel),
                     ),
                     ElevatedButton(
-                      key: const ValueKey<String>('MPNewProjectDialogCreate'),
-                      onPressed: canCreate ? () => unawaited(_create()) : null,
+                      key: const ValueKey<String>(
+                        'MPNewProjectCreateFolderCreate',
+                      ),
+                      onPressed: (problem == null) ? _create : null,
                       child: Text(appLocalizations.mpButtonCreate),
                     ),
                   ],

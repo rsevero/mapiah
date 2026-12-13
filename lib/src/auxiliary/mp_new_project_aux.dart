@@ -13,9 +13,10 @@ enum MPNewProjectNameProblem {
   tooLong,
 }
 
-/// What is at a new project's folder path. A folder is [usable] when none of
-/// its entries has the name of a starter file; [clashes] otherwise.
-enum MPNewProjectFolderState { missing, usable, clashes, file }
+/// What is at a new project's folder path: [missing] when it isn't a folder;
+/// a folder is [usable] when none of its entries has the name of a starter
+/// file, [clashes] otherwise.
+enum MPNewProjectFolderState { missing, usable, clashes }
 
 /// Creating a new project failed at [path].
 class MPNewProjectException implements Exception {
@@ -28,8 +29,8 @@ class MPNewProjectException implements Exception {
   String toString() => '$path: $message';
 }
 
-/// Creates the starter files of a new Therion project in a new folder, or in
-/// an existing one that has no entries with the starter files' names. See `docs/plans/2026-12-07-new-project.md`.
+/// Creates the starter files of a new Therion project in a chosen folder,
+/// named after it, when it has no entries with the starter files' names. See `docs/plans/2026-12-07-new-project.md`.
 class MPNewProjectAux {
   /// The name as it is used: without surrounding spaces.
   static String normalizeName(String name) => name.trim();
@@ -75,40 +76,49 @@ class MPNewProjectAux {
       'scrap $name$mpNewProjectScrapIDSuffix\n'
       'endscrap\n';
 
-  /// The project folder, then the configuration, data and drawing files.
-  static List<String> plannedPaths(String location, String name) {
-    final String folder = p.join(location, name);
+  /// The project's name: its folder's name.
+  static String projectName(String folder) => p.basename(folder);
+
+  /// Returns `null` when [folder]'s name can be a project name, otherwise
+  /// why not. Unlike a typed name, it isn't trimmed: surrounding spaces in a
+  /// folder's name are invalid characters.
+  static MPNewProjectNameProblem? validateFolderName(String folder) {
+    final String name = projectName(folder);
+
+    if (name.isNotEmpty && (name != normalizeName(name))) {
+      return MPNewProjectNameProblem.invalidCharacters;
+    }
+
+    return validateName(name);
+  }
+
+  /// The configuration, data and drawing files in [folder].
+  static List<String> plannedPaths(String folder) {
+    final String name = projectName(folder);
 
     return <String>[
-      folder,
       p.join(folder, '$name$mpTherionConfigFileExtension'),
       p.join(folder, '$name$mpTherionDataFileExtension'),
       p.join(folder, '$name$mpTH2FileExtension'),
     ];
   }
 
-  /// What is at `<location>/<name>`. Entries in an existing folder don't
-  /// matter unless they have a starter file's name ([clashingNames]).
-  static MPNewProjectFolderState folderState(String location, String name) {
-    final String folder = plannedPaths(location, normalizeName(name))[0];
-
-    switch (FileSystemEntity.typeSync(folder)) {
-      case FileSystemEntityType.notFound:
-        return MPNewProjectFolderState.missing;
-      case FileSystemEntityType.directory:
-        return clashingNames(location, name).isEmpty
-            ? MPNewProjectFolderState.usable
-            : MPNewProjectFolderState.clashes;
-      default:
-        return MPNewProjectFolderState.file;
+  /// What is at [folder]. Entries in it don't matter unless they have a
+  /// starter file's name ([clashingNames]).
+  static MPNewProjectFolderState folderState(String folder) {
+    if (FileSystemEntity.typeSync(folder) != FileSystemEntityType.directory) {
+      return MPNewProjectFolderState.missing;
     }
+
+    return clashingNames(folder).isEmpty
+        ? MPNewProjectFolderState.usable
+        : MPNewProjectFolderState.clashes;
   }
 
   /// The starter files' names (configuration, data, drawing) that already
-  /// exist in `<location>/<name>`, as files, folders or links.
-  static List<String> clashingNames(String location, String name) {
-    return plannedPaths(location, normalizeName(name))
-        .skip(1)
+  /// exist in [folder], as files, folders or links.
+  static List<String> clashingNames(String folder) {
+    return plannedPaths(folder)
         .where(
           (String path) =>
               FileSystemEntity.typeSync(path, followLinks: false) !=
@@ -118,57 +128,85 @@ class MPNewProjectAux {
         .toList();
   }
 
-  /// Creates `<location>/<name>` if it doesn't exist, or uses it if it has
-  /// no entries with the starter files' names, writes the three starter files in it and returns the
-  /// configuration file's path.
+  /// Whether [parent] already has an entry called [name], trimmed.
+  static bool nameTaken(String parent, String name) {
+    return FileSystemEntity.typeSync(
+          p.join(parent, normalizeName(name)),
+          followLinks: false,
+        ) !=
+        FileSystemEntityType.notFound;
+  }
+
+  /// Creates the folder [name], trimmed, inside [parent] and returns its
+  /// path. The name must be a valid project name, since the folder's name
+  /// is the project's. Throws an [MPNewProjectException] when the name is
+  /// invalid or already taken, or the folder can't be created.
+  static String createFolder(String parent, String name) {
+    final String normalized = normalizeName(name);
+    final String folder = p.join(parent, normalized);
+
+    if (validateName(normalized) != null) {
+      throw MPNewProjectException(folder, 'invalid folder name');
+    }
+
+    if (nameTaken(parent, normalized)) {
+      throw MPNewProjectException(folder, 'the name is already taken');
+    }
+
+    try {
+      /// Not recursive: [parent] must exist.
+      Directory(folder).createSync();
+    } on FileSystemException catch (error) {
+      throw MPNewProjectException(folder, _describe(error));
+    }
+
+    return folder;
+  }
+
+  /// Writes the three starter files in [folder], which must exist, named
+  /// after it, and returns the configuration file's path. Never creates a
+  /// folder.
   ///
   /// Nothing that existed before is overwritten or removed. On failure the
-  /// files written by this call are removed, and so is the folder if this
-  /// call created it, and an [MPNewProjectException] is thrown.
+  /// files written by this call are removed and an [MPNewProjectException]
+  /// is thrown.
   ///
   /// [beforeWriteForTesting] is called with each file's path just before it
   /// is created.
   static Future<String> createProject(
-    String location,
-    String name, {
+    String folder, {
     void Function(String path)? beforeWriteForTesting,
   }) async {
-    final String normalized = normalizeName(name);
-    final List<String> paths = plannedPaths(location, normalized);
-    final String folder = paths[0];
+    final String name = projectName(folder);
+    final List<String> paths = plannedPaths(folder);
 
-    if (validateName(normalized) != null) {
+    if (validateFolderName(folder) != null) {
       throw MPNewProjectException(folder, 'invalid project name');
     }
 
     final List<String> contents = <String>[
-      thconfigContent(normalized),
-      thContent(normalized),
-      th2Content(normalized),
+      thconfigContent(name),
+      thContent(name),
+      th2Content(name),
     ];
     final List<File> written = <File>[];
-    bool createdFolder = false;
     String currentPath = folder;
 
     try {
-      switch (folderState(location, normalized)) {
+      switch (folderState(folder)) {
         case MPNewProjectFolderState.missing:
-          Directory(folder).createSync();
-          createdFolder = true;
+          throw MPNewProjectException(folder, 'the folder doesn\'t exist');
         case MPNewProjectFolderState.usable:
           break;
         case MPNewProjectFolderState.clashes:
           throw MPNewProjectException(
             folder,
-            'the folder already has '
-            '${clashingNames(location, normalized).join(', ')}',
+            'the folder already has ${clashingNames(folder).join(', ')}',
           );
-        case MPNewProjectFolderState.file:
-          throw MPNewProjectException(folder, 'a file has this name');
       }
 
       for (int index = 0; index < contents.length; index++) {
-        currentPath = paths[index + 1];
+        currentPath = paths[index];
         beforeWriteForTesting?.call(currentPath);
 
         final File file = File(currentPath);
@@ -180,15 +218,15 @@ class MPNewProjectAux {
         file.writeAsStringSync(contents[index], flush: true);
       }
     } on MPNewProjectException {
-      _removeCreated(written, createdFolder ? folder : null);
+      _removeWritten(written);
       rethrow;
     } on FileSystemException catch (error) {
-      _removeCreated(written, createdFolder ? folder : null);
+      _removeWritten(written);
 
       throw MPNewProjectException(currentPath, _describe(error));
     }
 
-    return paths[1];
+    return paths[0];
   }
 
   static String _describe(FileSystemException error) {
@@ -199,9 +237,9 @@ class MPNewProjectAux {
         : error.message;
   }
 
-  /// Removes [files] and then [folder], if given and empty. Errors are
-  /// ignored: the original failure is the one reported.
-  static void _removeCreated(List<File> files, String? folder) {
+  /// Removes [files]. Errors are ignored: the original failure is the one
+  /// reported.
+  static void _removeWritten(List<File> files) {
     for (final File file in files) {
       try {
         if (file.existsSync()) {
@@ -210,20 +248,6 @@ class MPNewProjectAux {
       } on FileSystemException {
         // Keep removing the others.
       }
-    }
-
-    if (folder == null) {
-      return;
-    }
-
-    try {
-      final Directory directory = Directory(folder);
-
-      if (directory.existsSync() && directory.listSync().isEmpty) {
-        directory.deleteSync();
-      }
-    } on FileSystemException {
-      // The folder stays.
     }
   }
 }

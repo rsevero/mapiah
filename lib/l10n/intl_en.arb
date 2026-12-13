@@ -2778,9 +2778,9 @@
     "description": "Label for the button that creates a new project, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
     "type": "text"
   },
-  "projectTreeNewProjectChooseLocationDialogTitle": "Choose where to create the project",
+  "projectTreeNewProjectChooseLocationDialogTitle": "Choose the project folder",
   "@projectTreeNewProjectChooseLocationDialogTitle": {
-    "description": "Title of the folder picker that chooses the new project's location. Used on: MPNewProjectDialogWidget",
+    "description": "Title of the folder picker that chooses the new project's folder. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
   "projectTreeNewProjectCreateFailed": "Couldn't create the project: {error}",
@@ -2791,36 +2791,63 @@
       "error": {}
     }
   },
+  "projectTreeNewProjectCreateFolder": "Create folder",
+  "@projectTreeNewProjectCreateFolder": {
+    "description": "Button of the New project dialog that creates a folder and chooses it as the project folder, and title of the dialog that asks for its name. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectCreateFolderFailed": "Couldn't create the folder: {error}",
+  "@projectTreeNewProjectCreateFolderFailed": {
+    "description": "Shown in the Create folder dialog when creating the folder failed. Used on: MPNewProjectDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "projectTreeNewProjectCreateFolderIn": "Inside {folder}",
+  "@projectTreeNewProjectCreateFolderIn": {
+    "description": "Says in which folder Create folder makes the new folder. Used on: MPNewProjectDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "folder": {}
+    }
+  },
   "projectTreeNewProjectFilesToBeCreated": "Files to be created:",
   "@projectTreeNewProjectFilesToBeCreated": {
     "description": "Caption above the paths a new project will create. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
-  "projectTreeNewProjectFolderClashes": "The folder \"{name}\" already exists here and has {files}.",
+  "projectTreeNewProjectFolderClashes": "The folder already has {files}.",
   "@projectTreeNewProjectFolderClashes": {
-    "description": "Shown when the new project's folder exists and already has entries named like the starter files. files: their names, separated by commas. Used on: MPNewProjectDialogWidget",
+    "description": "Shown when the chosen project folder already has entries named like the starter files. files: their names, separated by commas. Used on: MPNewProjectDialogWidget",
     "type": "text",
     "placeholders": {
-      "name": {},
       "files": {}
     }
   },
-  "projectTreeNewProjectFolderIsFile": "A file with this name already exists here.",
-  "@projectTreeNewProjectFolderIsFile": {
-    "description": "Shown when the new project's folder path is an existing file. Used on: MPNewProjectDialogWidget",
+  "projectTreeNewProjectFolderLabel": "Project folder",
+  "@projectTreeNewProjectFolderLabel": {
+    "description": "Label of the chosen project folder; its name is the project's name. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
-  "projectTreeNewProjectFolderWillBeUsed": "The existing folder \"{name}\" will be used.",
-  "@projectTreeNewProjectFolderWillBeUsed": {
-    "description": "Note shown when the new project's folder already exists and will be used. Used on: MPNewProjectDialogWidget",
-    "type": "text",
-    "placeholders": {
-      "name": {}
-    }
+  "projectTreeNewProjectFolderMissing": "The folder doesn't exist.",
+  "@projectTreeNewProjectFolderMissing": {
+    "description": "Shown when the chosen project folder doesn't exist any more. Used on: MPNewProjectDialogWidget",
+    "type": "text"
   },
-  "projectTreeNewProjectLocationLabel": "Location",
-  "@projectTreeNewProjectLocationLabel": {
-    "description": "Label of the folder where the new project's folder is created. Used on: MPNewProjectDialogWidget",
+  "projectTreeNewProjectFolderNameHelper": "The folder's name is also the project's name.",
+  "@projectTreeNewProjectFolderNameHelper": {
+    "description": "Helper text under the folder name field of the Create folder dialog. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectFolderNameLabel": "Folder name",
+  "@projectTreeNewProjectFolderNameLabel": {
+    "description": "Label of the name field of the Create folder dialog. Used on: MPNewProjectDialogWidget",
+    "type": "text"
+  },
+  "projectTreeNewProjectFolderNameTaken": "A file or folder with this name already exists here.",
+  "@projectTreeNewProjectFolderNameTaken": {
+    "description": "Shown in the Create folder dialog when the name is already taken in the parent folder. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
   "projectTreeNewProjectNameEmpty": "Enter a name.",
@@ -2835,7 +2862,7 @@
   },
   "projectTreeNewProjectNameLabel": "Project name",
   "@projectTreeNewProjectNameLabel": {
-    "description": "Label of the new project name field; the name names the folder and the files. Used on: MPNewProjectDialogWidget",
+    "description": "Label of the new project's name, which is the chosen folder's name. Used on: MPNewProjectDialogWidget",
     "type": "text"
   },
   "projectTreeNewProjectNameStartsWithDash": "The name can't start with \"-\".",
@@ -2850,6 +2877,11 @@
     "placeholders": {
       "max": {}
     }
+  },
+  "projectTreeNewProjectNoFolder": "No folder chosen. Choose one with Browse... or Create folder.",
+  "@projectTreeNewProjectNoFolder": {
+    "description": "Shown in the New project dialog before a folder is chosen. Used on: MPNewProjectDialogWidget",
+    "type": "text"
   },
   "projectTreeNewTH2File": ".th2 file…",
   "@projectTreeNewTH2File": {

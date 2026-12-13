@@ -39,14 +39,14 @@ void main() {
     dialogResult = 'not closed';
   });
 
-  Future<String> fakeCreate(String where, String name) async {
-    created.add(p.join(where, name));
+  Future<String> fakeCreate(String folder) async {
+    created.add(folder);
 
     if (createFailure != null) {
       throw createFailure!;
     }
 
-    return p.join(where, name, '$name.thconfig');
+    return p.join(folder, '${p.basename(folder)}.thconfig');
   }
 
   Future<String?> fakePicker(String initialDirectory) async {
@@ -87,154 +87,243 @@ void main() {
   bool createEnabled(WidgetTester tester) =>
       tester.widget<ElevatedButton>(byKey('MPNewProjectDialogCreate')).enabled;
 
-  Future<void> typeName(WidgetTester tester, String name) async {
-    await tester.enterText(byKey('MPNewProjectDialogName'), name);
+  /// Chooses [folder] through Browse, with the fake picker.
+  Future<void> browseTo(WidgetTester tester, String folder) async {
+    pickerResult = folder;
+    await tester.tap(byKey('MPNewProjectDialogBrowse'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openCreateFolder(WidgetTester tester) async {
+    await tester.tap(byKey('MPNewProjectDialogCreateFolder'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> typeFolderName(WidgetTester tester, String name) async {
+    await tester.enterText(byKey('MPNewProjectCreateFolderName'), name);
     await tester.pump();
   }
 
-  testWidgets('Create is disabled until a valid name is typed', (
+  bool createFolderEnabled(WidgetTester tester) => tester
+      .widget<ElevatedButton>(byKey('MPNewProjectCreateFolderCreate'))
+      .enabled;
+
+  testWidgets('starts with no folder chosen and Create disabled', (
     WidgetTester tester,
   ) async {
     await openDialog(tester);
 
     expect(find.text('New project'), findsOneWidget);
-    expect(find.text(location.path), findsOneWidget);
+    expect(
+      find.text(
+        'No folder chosen. Choose one with Browse... or Create folder.',
+      ),
+      findsOneWidget,
+    );
+    expect(byKey('MPNewProjectDialogCreateFolder'), findsOneWidget);
     expect(createEnabled(tester), isFalse);
+    expect(byKey('MPNewProjectDialogName'), findsNothing);
     expect(byKey('MPNewProjectDialogPreview'), findsNothing);
+  });
 
-    await typeName(tester, 'my cave');
+  testWidgets('Browse chooses the project folder, which names the project', (
+    WidgetTester tester,
+  ) async {
+    final String folder = p.join(location.path, 'cave');
+
+    Directory(folder).createSync();
+
+    await openDialog(tester);
+    await browseTo(tester, folder);
+
+    expect(pickerStarts, <String>[location.path]);
+    expect(find.text(folder), findsOneWidget);
+    expect(tester.widget<Text>(byKey('MPNewProjectDialogName')).data, 'cave');
+    expect(createEnabled(tester), isTrue);
+
+    for (final String path in MPNewProjectAux.plannedPaths(folder)) {
+      expect(find.text(path), findsOneWidget);
+    }
+
+    await browseTo(tester, location.path);
+    expect(pickerStarts.last, folder);
+  });
+
+  testWidgets('a folder whose name isn\'t a valid project name can\'t be '
+      'used', (WidgetTester tester) async {
+    final String folder = p.join(location.path, 'my cave');
+
+    Directory(folder).createSync();
+
+    await openDialog(tester);
+    await browseTo(tester, folder);
+
     expect(createEnabled(tester), isFalse);
     expect(
       find.text('Use only unaccented letters, digits, "_" and "-".'),
       findsOneWidget,
     );
-
-    await typeName(tester, '-cave');
-    expect(find.text('The name can\'t start with "-".'), findsOneWidget);
-
-    await typeName(tester, 'a' * 65);
-    expect(find.text('At most 64 characters.'), findsOneWidget);
-
-    await typeName(tester, '   ');
-    expect(find.text('Enter a name.'), findsOneWidget);
-
-    await typeName(tester, 'cave');
-    expect(createEnabled(tester), isTrue);
-    expect(byKey('MPNewProjectDialogPreview'), findsOneWidget);
-
-    for (final String path in MPNewProjectAux.plannedPaths(
-      location.path,
-      'cave',
-    ).skip(1)) {
-      expect(find.text(path), findsOneWidget);
-    }
+    expect(byKey('MPNewProjectDialogPreview'), findsNothing);
   });
 
-  testWidgets('a folder with clashing files or a file can\'t be used', (
-    WidgetTester tester,
-  ) async {
-    Directory(p.join(location.path, 'full')).createSync();
-    File(p.join(location.path, 'full', 'full.th')).writeAsStringSync('x');
-    File(p.join(location.path, 'full', 'full.th2')).writeAsStringSync('x');
-    File(p.join(location.path, 'file')).writeAsStringSync('x');
+  testWidgets('a folder with clashing entries can\'t be used, one with other '
+      'entries can', (WidgetTester tester) async {
+    final String full = p.join(location.path, 'full');
+    final String others = p.join(location.path, 'others');
+
+    Directory(full).createSync();
+    File(p.join(full, 'full.th')).writeAsStringSync('x');
+    File(p.join(full, 'full.th2')).writeAsStringSync('x');
+    Directory(p.join(others, 'photos')).createSync(recursive: true);
+    File(p.join(others, 'notes.txt')).writeAsStringSync('x');
 
     await openDialog(tester);
 
-    await typeName(tester, 'full');
+    await browseTo(tester, full);
     expect(createEnabled(tester), isFalse);
     expect(
-      find.text(
-        'The folder "full" already exists here and has full.th, full.th2.',
-      ),
+      find.text('The folder already has full.th, full.th2.'),
       findsOneWidget,
     );
 
-    await typeName(tester, 'file');
-    expect(createEnabled(tester), isFalse);
-    expect(
-      find.text('A file with this name already exists here.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('an existing folder with other entries can be used, with a '
-      'note', (WidgetTester tester) async {
-    Directory(p.join(location.path, 'cave', 'photos'))
-        .createSync(recursive: true);
-    File(p.join(location.path, 'cave', 'notes.txt')).writeAsStringSync('x');
-
-    await openDialog(tester);
-    await typeName(tester, 'cave');
-
+    await browseTo(tester, others);
     expect(createEnabled(tester), isTrue);
+    expect(byKey('MPNewProjectDialogProblem'), findsNothing);
+  });
+
+  testWidgets('a folder that no longer exists can\'t be used', (
+    WidgetTester tester,
+  ) async {
+    await openDialog(tester);
+    await browseTo(tester, p.join(location.path, 'gone'));
+
+    expect(createEnabled(tester), isFalse);
+    expect(find.text('The folder doesn\'t exist.'), findsOneWidget);
+  });
+
+  testWidgets('cancelling Browse keeps the chosen folder', (
+    WidgetTester tester,
+  ) async {
+    final String folder = p.join(location.path, 'cave');
+
+    Directory(folder).createSync();
+
+    await openDialog(tester);
+    await browseTo(tester, folder);
+    await browseTo(tester, '');
+
+    expect(find.text(folder), findsOneWidget);
+  });
+
+  testWidgets('Create folder creates the folder in the start folder and '
+      'chooses it', (WidgetTester tester) async {
+    await openDialog(tester);
+    await openCreateFolder(tester);
+
+    expect(find.text('Inside ${location.path}'), findsOneWidget);
     expect(
-      find.text('The existing folder "cave" will be used.'),
+      find.text('The folder\'s name is also the project\'s name.'),
       findsOneWidget,
     );
-  });
+    expect(createFolderEnabled(tester), isFalse);
 
-  testWidgets('Browse uses the picker and updates the location', (
-    WidgetTester tester,
-  ) async {
-    final Directory other = Directory(p.join(location.path, 'other'))
-      ..createSync();
-
-    pickerResult = other.path;
-
-    await openDialog(tester);
-    await typeName(tester, 'cave');
-    await tester.tap(byKey('MPNewProjectDialogBrowse'));
-    await tester.pumpAndSettle();
-
-    expect(pickerStarts, <String>[location.path]);
-    expect(find.text(other.path), findsOneWidget);
+    await typeFolderName(tester, 'my cave');
+    expect(createFolderEnabled(tester), isFalse);
     expect(
-      find.text(p.join(other.path, 'cave', 'cave.thconfig')),
+      find.text('Use only unaccented letters, digits, "_" and "-".'),
       findsOneWidget,
     );
-  });
 
-  testWidgets('cancelling Browse keeps the location', (
-    WidgetTester tester,
-  ) async {
-    await openDialog(tester);
-    await tester.tap(byKey('MPNewProjectDialogBrowse'));
+    await typeFolderName(tester, ' cave ');
+    expect(createFolderEnabled(tester), isTrue);
+    await tester.tap(byKey('MPNewProjectCreateFolderCreate'));
     await tester.pumpAndSettle();
 
-    expect(find.text(location.path), findsOneWidget);
+    final String folder = p.join(location.path, 'cave');
+
+    expect(Directory(folder).existsSync(), isTrue);
+    expect(byKey('MPNewProjectCreateFolderName'), findsNothing);
+    expect(find.text(folder), findsOneWidget);
+    expect(createEnabled(tester), isTrue);
   });
 
-  testWidgets('Create creates the project and returns its path', (
+  testWidgets('Create folder makes the folder inside the chosen one', (
     WidgetTester tester,
   ) async {
-    await openDialog(tester);
-    await typeName(tester, ' cave ');
-    await tester.tap(byKey('MPNewProjectDialogCreate'));
-    await tester.pumpAndSettle();
+    final String parent = p.join(location.path, 'caves');
 
-    expect(created, <String>[p.join(location.path, 'cave')]);
-    expect(dialogResult, p.join(location.path, 'cave', 'cave.thconfig'));
-    expect(find.byType(MPNewProjectDialogWidget), findsNothing);
-  });
+    Directory(parent).createSync();
 
-  testWidgets('Enter in the name field creates the project', (
-    WidgetTester tester,
-  ) async {
     await openDialog(tester);
-    await typeName(tester, 'cave');
+    await browseTo(tester, parent);
+    await openCreateFolder(tester);
+
+    expect(find.text('Inside $parent'), findsOneWidget);
+
+    await typeFolderName(tester, 'cave');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    expect(dialogResult, p.join(location.path, 'cave', 'cave.thconfig'));
+    expect(Directory(p.join(parent, 'cave')).existsSync(), isTrue);
+    expect(find.text(p.join(parent, 'cave')), findsOneWidget);
+  });
+
+  testWidgets('Create folder refuses a name already taken', (
+    WidgetTester tester,
+  ) async {
+    File(p.join(location.path, 'cave')).writeAsStringSync('mine');
+
+    await openDialog(tester);
+    await openCreateFolder(tester);
+    await typeFolderName(tester, 'cave');
+
+    expect(createFolderEnabled(tester), isFalse);
+    expect(
+      find.text('A file or folder with this name already exists here.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('cancelling Create folder creates and chooses nothing', (
+    WidgetTester tester,
+  ) async {
+    await openDialog(tester);
+    await openCreateFolder(tester);
+    await typeFolderName(tester, 'cave');
+    await tester.tap(byKey('MPNewProjectCreateFolderCancel'));
+    await tester.pumpAndSettle();
+
+    expect(Directory(p.join(location.path, 'cave')).existsSync(), isFalse);
+    expect(byKey('MPNewProjectDialogName'), findsNothing);
+    expect(createEnabled(tester), isFalse);
+  });
+
+  testWidgets('Create creates the project in the chosen folder and returns '
+      'its path', (WidgetTester tester) async {
+    final String folder = p.join(location.path, 'cave');
+
+    Directory(folder).createSync();
+
+    await openDialog(tester);
+    await browseTo(tester, folder);
+    await tester.tap(byKey('MPNewProjectDialogCreate'));
+    await tester.pumpAndSettle();
+
+    expect(created, <String>[folder]);
+    expect(dialogResult, p.join(folder, 'cave.thconfig'));
+    expect(find.byType(MPNewProjectDialogWidget), findsNothing);
   });
 
   testWidgets('a failure is shown and the dialog stays open', (
     WidgetTester tester,
   ) async {
+    final String folder = p.join(location.path, 'cave');
+
+    Directory(folder).createSync();
     createFailure = const MPNewProjectException('/x/cave', 'disk full');
 
     await openDialog(tester);
-    await typeName(tester, 'cave');
+    await browseTo(tester, folder);
     await tester.tap(byKey('MPNewProjectDialogCreate'));
     await tester.pumpAndSettle();
 

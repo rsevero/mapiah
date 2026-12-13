@@ -1911,7 +1911,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeNewProjectChooseLocationDialogTitle =>
-      'Escolha onde criar o projeto';
+      'Escolha a pasta do projeto';
 
   @override
   String projectTreeNewProjectCreateFailed(Object error) {
@@ -1919,25 +1919,43 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectTreeNewProjectCreateFolder => 'Criar pasta';
+
+  @override
+  String projectTreeNewProjectCreateFolderFailed(Object error) {
+    return 'Não foi possível criar a pasta: $error';
+  }
+
+  @override
+  String projectTreeNewProjectCreateFolderIn(Object folder) {
+    return 'Dentro de $folder';
+  }
+
+  @override
   String get projectTreeNewProjectFilesToBeCreated =>
       'Arquivos que serão criados:';
 
   @override
-  String projectTreeNewProjectFolderClashes(Object name, Object files) {
-    return 'A pasta \"$name\" já existe aqui e tem $files.';
+  String projectTreeNewProjectFolderClashes(Object files) {
+    return 'A pasta já tem $files.';
   }
 
   @override
-  String get projectTreeNewProjectFolderIsFile =>
-      'Já existe um arquivo com este nome aqui.';
+  String get projectTreeNewProjectFolderLabel => 'Pasta do projeto';
 
   @override
-  String projectTreeNewProjectFolderWillBeUsed(Object name) {
-    return 'A pasta existente \"$name\" será usada.';
-  }
+  String get projectTreeNewProjectFolderMissing => 'A pasta não existe.';
 
   @override
-  String get projectTreeNewProjectLocationLabel => 'Local';
+  String get projectTreeNewProjectFolderNameHelper =>
+      'O nome da pasta é também o nome do projeto.';
+
+  @override
+  String get projectTreeNewProjectFolderNameLabel => 'Nome da pasta';
+
+  @override
+  String get projectTreeNewProjectFolderNameTaken =>
+      'Já existe um arquivo ou pasta com este nome aqui.';
 
   @override
   String get projectTreeNewProjectNameEmpty => 'Digite um nome.';
@@ -1957,6 +1975,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String projectTreeNewProjectNameTooLong(Object max) {
     return 'No máximo $max caracteres.';
   }
+
+  @override
+  String get projectTreeNewProjectNoFolder =>
+      'Nenhuma pasta escolhida. Escolha uma com Procurar... ou Criar pasta.';
 
   @override
   String get projectTreeNewTH2File => 'Arquivo .th2…';
