@@ -25,7 +25,8 @@
 [X] - Create a small window that remains over the drawing area with a zoomed in version of the drawing. This small window should have the cursor centered all the time.
 [X] - Check if th2 files can load faster.
 [X] - Make XVI files load faster: a 1.8 MB XVI file takes about 350 ms to parse.
-[ ] - Make the drawing faster on big th2 files: each frame of a file with about 74,000 elements takes about 0.5 s to draw, so its first view and every pan or zoom are slow.
+[X] - Make the drawing faster on big th2 files: each frame of a file with about 74,000 elements takes about 0.5 s to draw, so its first view and every pan or zoom are slow.
+[ ] - Pan big th2 files faster at the zoom that fits the whole file: a frame of a file with about 74,000 elements and its xvi sketch still takes about 0.3 s, mostly GPU drawing (the xvi sketch about 80 ms, the line points about 40 ms). Draw the reused recording into an image (Picture.toImageSync) while the zoom and the drawing stay the same, so a pan only moves the image.
 [X] - Check why the pre-commit hook is taking so long to run.
 [X] - Check if settings page can appear faster.
 [X] - Check if XVI image loading can be faster.

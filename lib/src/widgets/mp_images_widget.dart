@@ -18,7 +18,7 @@ class MPImagesWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Observer(
       builder: (_) {
-        th2FileEditController.redrawTriggerAllElements;
+        th2FileEditController.redrawTriggerAllElementsExceptPan;
         th2FileEditController.redrawTriggerImages;
 
         if (!th2FileEditController.showImages) {

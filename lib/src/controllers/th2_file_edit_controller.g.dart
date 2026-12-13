@@ -1600,6 +1600,31 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     );
   }
 
+  late final _$_redrawTriggerAllElementsExceptPanAtom = Atom(
+    name: 'TH2FileEditControllerBase._redrawTriggerAllElementsExceptPan',
+    context: context,
+  );
+
+  int get redrawTriggerAllElementsExceptPan {
+    _$_redrawTriggerAllElementsExceptPanAtom.reportRead();
+    return super._redrawTriggerAllElementsExceptPan;
+  }
+
+  @override
+  int get _redrawTriggerAllElementsExceptPan =>
+      redrawTriggerAllElementsExceptPan;
+
+  @override
+  set _redrawTriggerAllElementsExceptPan(int value) {
+    _$_redrawTriggerAllElementsExceptPanAtom.reportWrite(
+      value,
+      super._redrawTriggerAllElementsExceptPan,
+      () {
+        super._redrawTriggerAllElementsExceptPan = value;
+      },
+    );
+  }
+
   late final _$_redrawTriggerImagesAtom = Atom(
     name: 'TH2FileEditControllerBase._redrawTriggerImages',
     context: context,
@@ -2051,13 +2076,13 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void triggerAllElementsRedraw() {
+  void triggerAllElementsRedraw({bool isPan = false}) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(
           name: 'TH2FileEditControllerBase.triggerAllElementsRedraw',
         );
     try {
-      return super.triggerAllElementsRedraw();
+      return super.triggerAllElementsRedraw(isPan: isPan);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

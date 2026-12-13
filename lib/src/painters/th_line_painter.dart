@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:collection/collection.dart';
@@ -15,10 +16,11 @@ import 'package:mapiah/src/painters/helpers/mp_line_path_painter.dart';
 import 'package:mapiah/src/painters/helpers/mp_selection_tint.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
 import 'package:mapiah/src/painters/th_line_painter_line_segment.dart';
+import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
 import 'package:mapiah/src/widgets/auxiliary/th_line_painter_line_info.dart';
 import 'package:material_ui/material_ui.dart';
 
-class THLinePainter extends CustomPainter {
+class THLinePainter extends CustomPainter implements MPCullablePainter {
   final THLinePainterLineInfo lineInfo;
   final LinkedHashMap<int, THLinePainterLineSegment> lineSegmentsMap;
   final THLinePaint linePaint;
@@ -247,14 +249,75 @@ class THLinePainter extends CustomPainter {
           th2FileEditController.lineThicknessOnCanvas *
           mpLinePointRadiusToLineThicknessFactor;
 
+      final Float32List linePoints = Float32List(lineSegmentsCount * 2);
+      int coordinateIndex = 0;
+
       for (final THLinePainterLineSegment lineSegment in lineSegments) {
-        canvas.drawCircle(
-          Offset(lineSegment.x, lineSegment.y),
-          linePointRadius,
-          mpLinePointPaint,
-        );
+        linePoints[coordinateIndex++] = lineSegment.x;
+        linePoints[coordinateIndex++] = lineSegment.y;
+      }
+
+      /// One call for all the line's points: round points as wide as the
+      /// circles they replace draw the same dots, much faster than one
+      /// circle per point on big files.
+      canvas.drawRawPoints(
+        PointMode.points,
+        linePoints,
+        Paint()
+          ..color = mpLinePointPaint.color
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = linePointRadius * 2,
+      );
+    }
+  }
+
+  @override
+  void paintWithin(Canvas canvas, Size size, Rect cullArea) {
+    if (!_bounds.overlaps(cullArea)) {
+      return;
+    }
+
+    paint(canvas, size);
+  }
+
+  /// The area of the line's points and control points, widened by the
+  /// largest `l-size` a slope may draw at.
+  late final Rect _bounds = _getBounds();
+
+  Rect _getBounds() {
+    double left = double.infinity;
+    double top = double.infinity;
+    double right = double.negativeInfinity;
+    double bottom = double.negativeInfinity;
+    double largestLSize = mpSlopeLinePointDefaultLSize;
+
+    void addPoint(double x, double y) {
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+
+    for (final THLinePainterLineSegment lineSegment in lineSegmentsMap.values) {
+      addPoint(lineSegment.x, lineSegment.y);
+      if (lineSegment is THLinePainterBezierCurveLineSegment) {
+        addPoint(lineSegment.controlPoint1X, lineSegment.controlPoint1Y);
+        addPoint(lineSegment.controlPoint2X, lineSegment.controlPoint2Y);
+      }
+
+      final double? lSize = lineSegment.lSize;
+
+      if ((lSize != null) && (lSize.abs() > largestLSize)) {
+        largestLSize = lSize.abs();
       }
     }
+
+    if (left > right) {
+      return Rect.zero;
+    }
+
+    return Rect.fromLTRB(left, top, right, bottom).inflate(largestLSize);
   }
 
   @override

@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:mapiah/src/controllers/auxiliary/th_line_paint.dart';
+import 'package:mapiah/src/painters/helpers/mp_segments_culling_aux.dart';
+import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Draws XVI segments, pairs of points (x1, y1, x2, y2), with one canvas call
 /// per paint of [linePaint].
-class XVISegmentsPainter extends CustomPainter {
+class XVISegmentsPainter extends CustomPainter implements MPCullablePainter {
   final Float32List segments;
   final THLinePaint linePaint;
 
@@ -19,14 +20,21 @@ class XVISegmentsPainter extends CustomPainter {
     drawSegments(canvas, segments, linePaint);
   }
 
+  @override
+  void paintWithin(Canvas canvas, Size size, Rect cullArea) {
+    drawSegments(canvas, segments, linePaint, cullArea: cullArea);
+  }
+
   /// Draws [segments] with the fill, secondary and primary paints of
   /// [linePaint], in that order, as each segment drawn with
-  /// `Canvas.drawLine` would be.
+  /// `Canvas.drawLine` would be. With [cullArea], leaves out segments that
+  /// lie outside it.
   static void drawSegments(
     Canvas canvas,
     Float32List segments,
-    THLinePaint linePaint,
-  ) {
+    THLinePaint linePaint, {
+    Rect? cullArea,
+  }) {
     if (segments.isEmpty) {
       return;
     }
@@ -37,7 +45,12 @@ class XVISegmentsPainter extends CustomPainter {
       linePaint.primaryPaint,
     ]) {
       if (paint != null) {
-        canvas.drawRawPoints(ui.PointMode.lines, segments, paint);
+        MPSegmentsCullingAux.drawSegments(
+          canvas: canvas,
+          segments: segments,
+          paint: paint,
+          cullArea: cullArea,
+        );
       }
     }
   }

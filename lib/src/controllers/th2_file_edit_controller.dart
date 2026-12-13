@@ -744,6 +744,22 @@ abstract class TH2FileEditControllerBase
   @readonly
   int _redrawTriggerAllElements = mpMinimumInt;
 
+  /// Like [redrawTriggerAllElements], but not bumped by a pan: a canvas
+  /// move that keeps the zoom changes where the elements are drawn, not how
+  /// they look. Widgets whose drawing `THElementsPainter` reuses on pans
+  /// (its `reuseRecording`) observe it instead, so a pan doesn't rebuild
+  /// their painters.
+  @readonly
+  int _redrawTriggerAllElementsExceptPan = mpMinimumInt;
+
+  /// The canvas scale of the last [_changedCanvasTransform], to tell a pan
+  /// from a zoom.
+  double _lastTransformCanvasScale = 0.0;
+
+  /// Changes on every canvas move or zoom. A `THElementsPainter` with
+  /// `reuseRecording` repaints with it, since a pan doesn't rebuild it.
+  final ValueNotifier<int> canvasTransformNotifier = ValueNotifier<int>(0);
+
   @readonly
   int _redrawTriggerImages = mpMinimumInt;
 
@@ -1782,11 +1798,16 @@ abstract class TH2FileEditControllerBase
     _isTrackpadZooming = false;
   }
 
+  /// Redraws all elements. [isPan] is true for a canvas move that keeps the
+  /// zoom: it leaves [redrawTriggerAllElementsExceptPan] as it is.
   @action
-  void triggerAllElementsRedraw() {
+  void triggerAllElementsRedraw({bool isPan = false}) {
     selectionController
         .clearSelectedElementsBoundingBoxAndSelectionHandleCenters();
     _redrawTriggerAllElements++;
+    if (!isPan) {
+      _redrawTriggerAllElementsExceptPan++;
+    }
   }
 
   @action
@@ -2008,8 +2029,19 @@ abstract class TH2FileEditControllerBase
     selectionController.warmSelectableElementsCanvasScaleChanged();
     selectionController
         .clearSelectedElementsBoundingBoxAndSelectionHandleCenters();
-    triggerAllElementsRedraw();
+
+    final bool isPan = (_canvasScale == _lastTransformCanvasScale);
+
+    _lastTransformCanvasScale = _canvasScale;
+    triggerAllElementsRedraw(isPan: isPan);
+    canvasTransformNotifier.value++;
   }
+
+  /// The part of the canvas shown on the screen, in canvas coordinates.
+  Rect get visibleCanvasArea => Rect.fromPoints(
+    offsetScreenToCanvas(Offset.zero),
+    offsetScreenToCanvas(Offset(_screenSize.width, _screenSize.height)),
+  );
 
   /// Closes this file's tab. The reactions stay alive: the controller may be
   /// kept tab-less for the sidebar tree, and [dispose] disposes them when the

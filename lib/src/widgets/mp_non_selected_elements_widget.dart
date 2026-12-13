@@ -36,7 +36,7 @@ class MPNonSelectedElementsWidget extends StatelessWidget
   Widget build(BuildContext context) {
     return Observer(
       builder: (_) {
-        th2FileEditController.redrawTriggerAllElements;
+        th2FileEditController.redrawTriggerAllElementsExceptPan;
         th2FileEditController.redrawTriggerNonSelectedElements;
         th2FileEditController.redrawTriggerSelectedElementsListChanged;
         final int activeScrapID = th2FileEditController.activeScrapID;
@@ -62,6 +62,7 @@ class MPNonSelectedElementsWidget extends StatelessWidget
             painter: THElementsPainter(
               painters: painters,
               th2FileEditController: th2FileEditController,
+              reuseRecording: true,
             ),
             size: th2FileEditController.screenSize,
           ),

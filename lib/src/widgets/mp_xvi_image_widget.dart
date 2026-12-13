@@ -43,6 +43,7 @@ class MPXVIImageWidget extends StatelessWidget {
           painter: THElementsPainter(
             painters: painters,
             th2FileEditController: th2FileEditController,
+            reuseRecording: true,
           ),
           size: th2FileEditController.screenSize,
         );

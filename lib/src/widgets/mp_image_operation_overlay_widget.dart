@@ -35,6 +35,11 @@ class MPImageOperationOverlayWidget extends StatelessWidget {
       builder: (_) {
         final Offset hoverScreenPosition = th2FileEditController.mousePosition;
 
+        /// The parent MPImagesWidget doesn't rebuild on pans, so the overlay
+        /// follows the canvas itself.
+        th2FileEditController.canvasScale;
+        th2FileEditController.canvasTranslation;
+
         return IgnorePointer(
           child: CustomPaint(
             painter: MPImageOperationOverlayPainter(

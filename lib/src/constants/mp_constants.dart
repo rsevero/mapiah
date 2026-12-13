@@ -750,6 +750,20 @@ const double mpDefaultNudgeFactor = 2.0;
 const double mpDefaultPointRadius = 7.0;
 const double mpDefaultLineThickness = 2.0;
 const double mpLinePointRadiusToLineThicknessFactor = 0.75;
+
+/// How much of the drawing outside the screen a reused recording of the
+/// canvas (see `THElementsPainter`'s `reuseRecording`) also holds, on each
+/// side, as a fraction of the screen's width or height: pans within it
+/// reuse the recording.
+const double mpCanvasRecordingMarginFactor = 0.5;
+
+/// How far, in logical pixels, an element's drawing may reach beyond its
+/// points (symbols, decorations, labels) and still be drawn when its points
+/// are outside a reused recording's area.
+const double mpCanvasCullingElementMarginOnScreen = 256.0;
+
+/// How many XVI segments share a bounding box for culling.
+const int mpXVISegmentsPerCullingChunk = 256;
 const double mpTherionLabelAnchorRadiusToLinePointRadiusFactor = 2.0;
 const double mpDefaultSnapAngle = 15.0;
 

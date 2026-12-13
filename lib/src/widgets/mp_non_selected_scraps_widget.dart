@@ -35,7 +35,7 @@ class MPNonSelectedScrapsWidget extends StatelessWidget
     return Observer(
       builder: (_) {
         th2FileEditController.activeScrapID;
-        th2FileEditController.redrawTriggerAllElements;
+        th2FileEditController.redrawTriggerAllElementsExceptPan;
         th2FileEditController.redrawTriggerNonSelectedElements;
 
         final List<CustomPainter> painters = [];
@@ -53,6 +53,7 @@ class MPNonSelectedScrapsWidget extends StatelessWidget
                   painter: THElementsPainter(
                     painters: painters,
                     th2FileEditController: th2FileEditController,
+                    reuseRecording: true,
                   ),
                   size: th2FileEditController.screenSize,
                 ),

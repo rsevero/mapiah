@@ -4,9 +4,10 @@ import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/controllers/auxiliary/th_point_paint.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/painters/helpers/mp_symbol_unit.dart';
+import 'package:mapiah/src/painters/types/mp_cullable_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
-class THPointPainter extends CustomPainter {
+class THPointPainter extends CustomPainter implements MPCullablePainter {
   final Offset position;
   final THPointPaint pointPaint;
   final TH2FileEditController th2FileEditController;
@@ -38,6 +39,15 @@ class THPointPainter extends CustomPainter {
         scrapLengthUnitType: th2FileEditController.scrapLengthUnitType,
       ),
     );
+  }
+
+  @override
+  void paintWithin(Canvas canvas, Size size, Rect cullArea) {
+    if (!cullArea.contains(position)) {
+      return;
+    }
+
+    paint(canvas, size);
   }
 
   @override
