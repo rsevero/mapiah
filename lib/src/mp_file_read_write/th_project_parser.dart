@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/th_command_case_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -157,11 +158,9 @@ class THProjectParser {
   final Map<String, THProjectFileNode> _reuseCache =
       <String, THProjectFileNode>{};
 
-  final Map<String, Set<String>> _forwardDependencies =
-      <String, Set<String>>{};
+  final Map<String, Set<String>> _forwardDependencies = <String, Set<String>>{};
 
-  final Map<String, Set<String>> _reverseDependencies =
-      <String, Set<String>>{};
+  final Map<String, Set<String>> _reverseDependencies = <String, Set<String>>{};
 
   final List<THProjectParseError> _projectErrors = <THProjectParseError>[];
 
@@ -366,7 +365,15 @@ class THProjectParser {
 
     parser._projectRootCanonical = canonicalPath;
     parser._projectRootDirectory = projectRootDirectory;
-    parser._reuseCache.addAll(reuseByCanonicalPath);
+    // A missing file is never reused: it may exist by now, and when it
+    // doesn't, loading it again puts its "file not found" error back on
+    // the including file's fresh node.
+    for (final MapEntry<String, THProjectFileNode> entry
+        in reuseByCanonicalPath.entries) {
+      if (entry.value is! THMissingFileNode) {
+        parser._reuseCache[entry.key] = entry.value;
+      }
+    }
     parser._searchFolders.addAll(searchFolders);
     parser._visited[canonicalPath] = targetNode;
     parser._forwardDependencies[canonicalPath] = <String>{};
@@ -412,7 +419,9 @@ class THProjectParser {
     _THIncludeSite? includeSite,
   }) {
     final String absolutePath = p.absolute(filePath);
-    final String canonicalPath = THProjectPathResolver.canonicalize(absolutePath);
+    final String canonicalPath = THProjectPathResolver.canonicalize(
+      absolutePath,
+    );
 
     final THProjectFileNode? reusedNode = _reuseCache[canonicalPath];
     if (reusedNode != null) {
@@ -527,8 +536,7 @@ class THProjectParser {
 
   THProjectShape _detectRootShape(String content, String rootPath) {
     if ((p.basename(rootPath).toLowerCase() == 'thconfig') ||
-        (p.extension(rootPath).toLowerCase() ==
-            mpTherionConfigFileExtension)) {
+        (p.extension(rootPath).toLowerCase() == mpTherionConfigFileExtension)) {
       return THProjectShape.config;
     }
 
@@ -611,7 +619,9 @@ class THProjectParser {
     required String requestedPath,
     required _THIncludeSite? includeSite,
   }) {
-    final String canonicalPath = THProjectPathResolver.canonicalize(absolutePath);
+    final String canonicalPath = THProjectPathResolver.canonicalize(
+      absolutePath,
+    );
     final String errorFilePath = includeSite?.filePath ?? canonicalPath;
     final int errorLineNumber = includeSite?.lineNumber ?? 0;
     final THMissingFileNode missingNode = _createMissingFileNode(
@@ -621,8 +631,9 @@ class THProjectParser {
       sourceFilePath: errorFilePath,
       lineNumber: errorLineNumber,
     );
-    final THProjectNode errorNode =
-        (includeSite == null) ? missingNode : (_visited[errorFilePath] ?? missingNode);
+    final THProjectNode errorNode = (includeSite == null)
+        ? missingNode
+        : (_visited[errorFilePath] ?? missingNode);
 
     _addErrorToNode(
       errorNode,
@@ -656,8 +667,8 @@ class THProjectParser {
   }
 
   void _buildConfigChildren(THConfigFileNode node, String canonicalPath) {
-    for (final THConfigSource source in node.configFile.elements
-        .whereType<THConfigSource>()) {
+    for (final THConfigSource source
+        in node.configFile.elements.whereType<THConfigSource>()) {
       if (source.isMultiLine) {
         _buildInlineSourceChildren(node, source, canonicalPath);
         continue;
@@ -692,7 +703,9 @@ class THProjectParser {
       final String resolvedPath = searchedPath ?? localPath;
 
       if ((searchedPath != null) || source.filePath.contains('/')) {
-        _namesWithDirectory.add(THProjectPathResolver.canonicalize(resolvedPath));
+        _namesWithDirectory.add(
+          THProjectPathResolver.canonicalize(resolvedPath),
+        );
       }
 
       final THProjectFileNode childNode = _loadFileNode(
@@ -706,11 +719,14 @@ class THProjectParser {
       );
 
       node.addChild(childNode);
-      _addDependency(canonicalPath, THProjectPathResolver.canonicalize(resolvedPath));
+      _addDependency(
+        canonicalPath,
+        THProjectPathResolver.canonicalize(resolvedPath),
+      );
     }
 
-    for (final THConfigInput input in node.configFile.elements
-        .whereType<THConfigInput>()) {
+    for (final THConfigInput input
+        in node.configFile.elements.whereType<THConfigInput>()) {
       _warnIfLineEndDropsPathEnd(
         node: node,
         rawPath: input.filePath,
@@ -736,13 +752,16 @@ class THProjectParser {
       );
 
       node.addChild(childNode);
-      _addDependency(canonicalPath, THProjectPathResolver.canonicalize(resolvedPath));
+      _addDependency(
+        canonicalPath,
+        THProjectPathResolver.canonicalize(resolvedPath),
+      );
     }
 
     // Lines no `source` or `input` rule matched, as `input a b` or `input`
     // alone, are kept as settings.
-    for (final THConfigSetting setting in node.configFile.elements
-        .whereType<THConfigSetting>()) {
+    for (final THConfigSetting setting
+        in node.configFile.elements.whereType<THConfigSetting>()) {
       _warnIfFileCommandWithoutFileName(
         node: node,
         command: setting.keyword,
@@ -913,9 +932,8 @@ class THProjectParser {
         _warnIfMissingArguments(
           node: parent,
           command: element.keyword,
-          argumentCount: GrammarUtils.splitArguments(
-            element.rawArguments,
-          ).length,
+          argumentCount: GrammarUtils.splitArguments(element.rawArguments)
+              .length,
           filePath: canonicalPath,
           lineNumber: element.lineNumber,
         );
@@ -1033,7 +1051,10 @@ class THProjectParser {
     }
 
     parent.addChild(childNode);
-    _addDependency(canonicalPath, THProjectPathResolver.canonicalize(resolvedPath));
+    _addDependency(
+      canonicalPath,
+      THProjectPathResolver.canonicalize(resolvedPath),
+    );
   }
 
   bool _isTH2Path(String path) {
@@ -1044,7 +1065,9 @@ class THProjectParser {
     required String resolvedPath,
     required _THIncludeSite includeSite,
   }) {
-    final String canonicalPath = THProjectPathResolver.canonicalize(resolvedPath);
+    final String canonicalPath = THProjectPathResolver.canonicalize(
+      resolvedPath,
+    );
 
     return TH2FileNode(
       id: 'file:$canonicalPath',
@@ -1189,8 +1212,9 @@ class THProjectParser {
   /// A command line: its words as written, without the surrounding
   /// whitespace and the trailing comment.
   static final Parser _commandLineWordsParser =
-      (GrammarUtils.thWhitespaceOptional() & GrammarUtils.rawArguments())
-          .pick(1);
+      (GrammarUtils.thWhitespaceOptional() & GrammarUtils.rawArguments()).pick(
+        1,
+      );
 
   /// Warns on [node] when [element] is a `survey`, `map`, `scrap`,
   /// `surface` or `centreline` whose command line has a word that isn't an
@@ -1313,9 +1337,7 @@ class THProjectParser {
     String content,
     String filePath,
   ) {
-    for (final THCommandCaseFinding finding in THCommandCaseAux.find(
-      content,
-    )) {
+    for (final THCommandCaseFinding finding in THCommandCaseAux.find(content)) {
       _addErrorToNode(
         node,
         kind: THProjectParseErrorKind.commandCase,
@@ -1365,7 +1387,9 @@ class THProjectParser {
       );
 
       if (searchedPath != null) {
-        _namesWithDirectory.add(THProjectPathResolver.canonicalize(searchedPath));
+        _namesWithDirectory.add(
+          THProjectPathResolver.canonicalize(searchedPath),
+        );
 
         return searchedPath;
       }
@@ -1482,7 +1506,9 @@ class THProjectParser {
   }
 
   String _relativePathToProjectRoot(String absolutePath) {
-    final String canonicalPath = THProjectPathResolver.canonicalize(absolutePath);
+    final String canonicalPath = THProjectPathResolver.canonicalize(
+      absolutePath,
+    );
 
     if (canonicalPath == _projectRootCanonical) {
       return p.basename(absolutePath);
@@ -1514,7 +1540,9 @@ class THProjectParser {
         continue;
       }
 
-      final RegExpMatch? match = _encodingDirectiveRegex.firstMatch(trimmedLine);
+      final RegExpMatch? match = _encodingDirectiveRegex.firstMatch(
+        trimmedLine,
+      );
       if (match != null) {
         return match.group(1)!.toUpperCase();
       }
@@ -1536,7 +1564,9 @@ class THProjectParser {
         continue;
       }
 
-      final RegExpMatch? match = _encodingDirectiveRegex.firstMatch(trimmedLine);
+      final RegExpMatch? match = _encodingDirectiveRegex.firstMatch(
+        trimmedLine,
+      );
       if (match != null) {
         return match.group(1)!.toUpperCase();
       }
@@ -1640,8 +1670,5 @@ class _THIncludeSite {
 
   final int lineNumber;
 
-  const _THIncludeSite({
-    required this.filePath,
-    required this.lineNumber,
-  });
+  const _THIncludeSite({required this.filePath, required this.lineNumber});
 }

@@ -49,7 +49,14 @@ Future<void> _initializeDesktopWindow() async {
   /// platforms the last window closing) don't reach the window's close
   /// handler. The listener registers itself with the binding, which keeps
   /// it for the app's lifetime.
-  AppLifecycleListener(onExitRequested: controller.handleExitRequest);
+  ///
+  /// When the window gets the focus back, a file the project misses may
+  /// have been created meanwhile, in another program.
+  AppLifecycleListener(
+    onExitRequested: controller.handleExitRequest,
+    onResume: () =>
+        unawaited(mpLocator.thProjectController.recheckMissingFiles()),
+  );
 
   try {
     await controller.initialize();

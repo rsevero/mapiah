@@ -1655,6 +1655,30 @@ abstract class THProjectControllerBase with Store {
     );
   }
 
+  /// Reparses the project, keeping every unsaved edit, when a file one of
+  /// its missing-file rows stands for exists by now, created outside
+  /// Mapiah, so its row and "file not found" error go away. Called when the
+  /// app's window gets the focus back. Does nothing while the project is
+  /// parsing, or when its root itself is missing.
+  Future<void> recheckMissingFiles() async {
+    final THProjectFileNode? root = projectRootNode;
+
+    if ((root == null) || (root is THMissingFileNode) || isParsing) {
+      return;
+    }
+
+    final bool anyMissingFileAppeared = _nodesByCanonicalPath.values.any(
+      (THProjectFileNode node) =>
+          (node is THMissingFileNode) && File(node.absolutePath).existsSync(),
+    );
+
+    if (!anyMissingFileAppeared) {
+      return;
+    }
+
+    await _reparsePreservingEdits(_projectEpoch, rootConfigPath);
+  }
+
   /// Reparses the whole project with every unsaved edit as an override, as
   /// after a change on disk that no text edit stands for.
   Future<void> _reparsePreservingEdits(int epoch, String rootPath) async {

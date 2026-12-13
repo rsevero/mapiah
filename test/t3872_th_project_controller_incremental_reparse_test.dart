@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -9,6 +10,7 @@ import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
@@ -60,18 +62,14 @@ void main() {
       'mapiah_th_project_controller_test_',
     );
 
-    File(
-      p.join(dir.path, 'thconfig'),
-    ).writeAsStringSync('encoding UTF-8\nsource outer.th\n');
-    File(p.join(dir.path, 'outer.th')).writeAsStringSync(
-      'input inner_a.th\ninput inner_b.th\n',
-    );
-    File(
-      p.join(dir.path, 'inner_a.th'),
-    ).writeAsStringSync('survey a\nendsurvey\n');
-    File(
-      p.join(dir.path, 'inner_b.th'),
-    ).writeAsStringSync('survey b\nendsurvey\n');
+    File(p.join(dir.path, 'thconfig'))
+        .writeAsStringSync('encoding UTF-8\nsource outer.th\n');
+    File(p.join(dir.path, 'outer.th'))
+        .writeAsStringSync('input inner_a.th\ninput inner_b.th\n');
+    File(p.join(dir.path, 'inner_a.th'))
+        .writeAsStringSync('survey a\nendsurvey\n');
+    File(p.join(dir.path, 'inner_b.th'))
+        .writeAsStringSync('survey b\nendsurvey\n');
 
     return dir;
   }
@@ -102,9 +100,7 @@ void main() {
         final THDataFileNode originalInnerB = originalOuter.children
             .whereType<THDataFileNode>()
             .firstWhere(
-              (THDataFileNode node) => node.absolutePath.endsWith(
-                'inner_b.th',
-              ),
+              (THDataFileNode node) => node.absolutePath.endsWith('inner_b.th'),
             );
         final String originalContent =
             controller.fileContentsCache[outerCanonical]!;
@@ -120,9 +116,7 @@ void main() {
         final THDataFileNode newInnerB = newOuter.children
             .whereType<THDataFileNode>()
             .firstWhere(
-              (THDataFileNode node) => node.absolutePath.endsWith(
-                'inner_b.th',
-              ),
+              (THDataFileNode node) => node.absolutePath.endsWith('inner_b.th'),
             );
 
         expect(identical(newOuter, originalOuter), isFalse);
@@ -138,9 +132,8 @@ void main() {
         final String outerCanonical = canonicalPath(
           p.join(tempDir!.path, 'outer.th'),
         );
-        File(
-          p.join(tempDir!.path, 'inner_c.th'),
-        ).writeAsStringSync('survey c\nendsurvey\n');
+        File(p.join(tempDir!.path, 'inner_c.th'))
+            .writeAsStringSync('survey c\nendsurvey\n');
 
         await controller.openProject(thconfigPath);
 
@@ -202,9 +195,8 @@ void main() {
         tempDir = Directory.systemTemp.createTempSync(
           'mapiah_th_project_controller_namespace_test_',
         );
-        File(
-          p.join(tempDir!.path, 'thconfig'),
-        ).writeAsStringSync('encoding UTF-8\nsource outer.th\n');
+        File(p.join(tempDir!.path, 'thconfig'))
+            .writeAsStringSync('encoding UTF-8\nsource outer.th\n');
         File(p.join(tempDir!.path, 'outer.th')).writeAsStringSync(
           'survey cave\n  survey passage\n  endsurvey\nendsurvey\n',
         );
@@ -233,123 +225,120 @@ void main() {
       },
     );
 
-    test(
-      'an added missing include creates a diagnostic without aborting the branch',
-      () async {
-        tempDir = buildThreeLevelProject();
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String outerCanonical = canonicalPath(
-          p.join(tempDir!.path, 'outer.th'),
-        );
-
-        await controller.openProject(thconfigPath);
-
-        await THProjectControllerTestAux.editAndFlush(
-          controller,
-          filePath: outerCanonical,
-          content: 'input inner_a.th\ninput inner_b.th\ninput ghost.th\n',
-        );
-
-        final List<THMissingFileNode> missingNodes = findAll<
-          THMissingFileNode
-        >(controller.projectRootNode!);
-
-        expect(
-          missingNodes.any(
-            (THMissingFileNode node) => node.requestedPath == 'ghost.th',
-          ),
-          isTrue,
-        );
-        expect(controller.projectErrors, isNotEmpty);
-
-        final String innerACanonical = canonicalPath(
-          p.join(tempDir!.path, 'inner_a.th'),
-        );
-        expect(controller.nodeByCanonicalPath(innerACanonical), isNotNull);
-      },
-    );
-
-    test(
-      'editing the project root file rebuilds from the in-memory override '
-      'without discarding the pending edit',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'multiple-sources',
-        );
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String thconfigCanonical = canonicalPath(thconfigPath);
-
-        await controller.openProject(thconfigPath);
-
-        await THProjectControllerTestAux.editAndFlush(
-          controller,
-          filePath: thconfigPath,
-          content: 'encoding UTF-8\nsource cave_one.th\n',
-        );
-
-        // The dirty-preserving full re-parse builds the root node from the
-        // pending in-memory content (one source now), and the pending edit is
-        // kept dirty until it is explicitly saved.
-        expect(controller.dirtyFilePaths, contains(thconfigCanonical));
-        expect(
-          (controller.projectRootNode! as THConfigFileNode).children
-              .whereType<THDataFileNode>(),
-          hasLength(1),
-        );
-      },
-    );
-
-    test('only the latest of rapid successive edits reaches the tree', () async {
+    test('an added missing include creates a diagnostic without aborting the branch', () async {
       tempDir = buildThreeLevelProject();
       final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-      final String innerACanonical = canonicalPath(
-        p.join(tempDir!.path, 'inner_a.th'),
+      final String outerCanonical = canonicalPath(
+        p.join(tempDir!.path, 'outer.th'),
       );
 
       await controller.openProject(thconfigPath);
 
-      // Register three edits back-to-back; the project controller allocates a
-      // fresh revision for each and always re-parses from the latest pending
-      // record.
-      controller.registerTextContentChange(
-        canonicalPath: innerACanonical,
-        content: 'survey alpha\nendsurvey\n',
-        expectedProjectEpoch: controller.projectEpoch,
-        expectedRootPath: controller.rootConfigPath,
-      );
-      controller.registerTextContentChange(
-        canonicalPath: innerACanonical,
-        content: 'survey beta\nendsurvey\n',
-        expectedProjectEpoch: controller.projectEpoch,
-        expectedRootPath: controller.rootConfigPath,
-      );
-      final int latestRevision = controller.registerTextContentChange(
-        canonicalPath: innerACanonical,
-        content: 'survey gamma\nendsurvey\n',
-        expectedProjectEpoch: controller.projectEpoch,
-        expectedRootPath: controller.rootConfigPath,
+      await THProjectControllerTestAux.editAndFlush(
+        controller,
+        filePath: outerCanonical,
+        content: 'input inner_a.th\ninput inner_b.th\ninput ghost.th\n',
       );
 
-      await controller.flushPendingReparse(
-        canonicalPath: innerACanonical,
-        expectedRevision: latestRevision,
-        expectedProjectEpoch: controller.projectEpoch,
-        expectedRootPath: controller.rootConfigPath,
-      );
-
-      final List<THSurveyNode> surveyNodes = findAll<THSurveyNode>(
+      final List<THMissingFileNode> missingNodes = findAll<THMissingFileNode>(
         controller.projectRootNode!,
       );
 
       expect(
-        surveyNodes.map((THSurveyNode node) => node.survey.surveyId),
-        contains('gamma'),
+        missingNodes.any(
+          (THMissingFileNode node) => node.requestedPath == 'ghost.th',
+        ),
+        isTrue,
       );
+      expect(controller.projectErrors, isNotEmpty);
+
+      final String innerACanonical = canonicalPath(
+        p.join(tempDir!.path, 'inner_a.th'),
+      );
+      expect(controller.nodeByCanonicalPath(innerACanonical), isNotNull);
+    });
+
+    test('editing the project root file rebuilds from the in-memory override '
+        'without discarding the pending edit', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String thconfigCanonical = canonicalPath(thconfigPath);
+
+      await controller.openProject(thconfigPath);
+
+      await THProjectControllerTestAux.editAndFlush(
+        controller,
+        filePath: thconfigPath,
+        content: 'encoding UTF-8\nsource cave_one.th\n',
+      );
+
+      // The dirty-preserving full re-parse builds the root node from the
+      // pending in-memory content (one source now), and the pending edit is
+      // kept dirty until it is explicitly saved.
+      expect(controller.dirtyFilePaths, contains(thconfigCanonical));
       expect(
-        surveyNodes.map((THSurveyNode node) => node.survey.surveyId),
-        isNot(anyOf(contains('alpha'), contains('beta'))),
+        (controller.projectRootNode! as THConfigFileNode).children
+            .whereType<THDataFileNode>(),
+        hasLength(1),
       );
     });
+
+    test(
+      'only the latest of rapid successive edits reaches the tree',
+      () async {
+        tempDir = buildThreeLevelProject();
+        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+        final String innerACanonical = canonicalPath(
+          p.join(tempDir!.path, 'inner_a.th'),
+        );
+
+        await controller.openProject(thconfigPath);
+
+        // Register three edits back-to-back; the project controller allocates a
+        // fresh revision for each and always re-parses from the latest pending
+        // record.
+        controller.registerTextContentChange(
+          canonicalPath: innerACanonical,
+          content: 'survey alpha\nendsurvey\n',
+          expectedProjectEpoch: controller.projectEpoch,
+          expectedRootPath: controller.rootConfigPath,
+        );
+        controller.registerTextContentChange(
+          canonicalPath: innerACanonical,
+          content: 'survey beta\nendsurvey\n',
+          expectedProjectEpoch: controller.projectEpoch,
+          expectedRootPath: controller.rootConfigPath,
+        );
+        final int latestRevision = controller.registerTextContentChange(
+          canonicalPath: innerACanonical,
+          content: 'survey gamma\nendsurvey\n',
+          expectedProjectEpoch: controller.projectEpoch,
+          expectedRootPath: controller.rootConfigPath,
+        );
+
+        await controller.flushPendingReparse(
+          canonicalPath: innerACanonical,
+          expectedRevision: latestRevision,
+          expectedProjectEpoch: controller.projectEpoch,
+          expectedRootPath: controller.rootConfigPath,
+        );
+
+        final List<THSurveyNode> surveyNodes = findAll<THSurveyNode>(
+          controller.projectRootNode!,
+        );
+
+        expect(
+          surveyNodes.map((THSurveyNode node) => node.survey.surveyId),
+          contains('gamma'),
+        );
+        expect(
+          surveyNodes.map((THSurveyNode node) => node.survey.surveyId),
+          isNot(anyOf(contains('alpha'), contains('beta'))),
+        );
+      },
+    );
 
     test('preserves a linked .th2 leaf across an unrelated re-parse', () async {
       tempDir = THProjectControllerTestAux.copyFixtureToTemp('two-level');
@@ -362,9 +351,7 @@ void main() {
       );
       final THDataFileNode originalCave =
           controller.nodeByCanonicalPath(caveCanonical)! as THDataFileNode;
-      final TH2FileNode originalTH2 = findAll<TH2FileNode>(
-        originalCave,
-      ).single;
+      final TH2FileNode originalTH2 = findAll<TH2FileNode>(originalCave).single;
       final String originalContent =
           controller.fileContentsCache[caveCanonical]!;
 
@@ -391,12 +378,10 @@ void main() {
       );
 
       Directory(p.join(dir.path, 'sub')).createSync();
-      File(
-        p.join(dir.path, 'thconfig'),
-      ).writeAsStringSync('source data.th\ninput sub/part.thconfig\n');
-      File(
-        p.join(dir.path, 'sub', 'part.thconfig'),
-      ).writeAsStringSync(partContent);
+      File(p.join(dir.path, 'thconfig'))
+          .writeAsStringSync('source data.th\ninput sub/part.thconfig\n');
+      File(p.join(dir.path, 'sub', 'part.thconfig'))
+          .writeAsStringSync(partContent);
       File(p.join(dir.path, 'sub', 'other.th')).writeAsStringSync('');
       File(p.join(dir.path, 'sub', 'common.th')).writeAsStringSync('');
 
@@ -425,31 +410,179 @@ void main() {
       );
     });
 
-    test('editing a source line of a configuration file re-parses all', () async {
-      tempDir = buildSearchPathProject(partContent: '');
-      final String dataCanonical = canonicalPath(
-        p.join(tempDir!.path, 'data.th'),
+    test(
+      'editing a source line of a configuration file re-parses all',
+      () async {
+        tempDir = buildSearchPathProject(partContent: '');
+        final String dataCanonical = canonicalPath(
+          p.join(tempDir!.path, 'data.th'),
+        );
+        final String commonCanonical = canonicalPath(
+          p.join(tempDir!.path, 'sub', 'common.th'),
+        );
+        File(dataCanonical).writeAsStringSync('input common\n');
+
+        await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+        expect(controller.nodeByCanonicalPath(commonCanonical), isNull);
+
+        await THProjectControllerTestAux.editAndFlush(
+          controller,
+          filePath: canonicalPath(
+            p.join(tempDir!.path, 'sub', 'part.thconfig'),
+          ),
+          content: 'source other.th\n',
+        );
+
+        expect(
+          controller.nodeByCanonicalPath(commonCanonical),
+          isA<THDataFileNode>(),
+        );
+      },
+    );
+  });
+
+  group('THProjectController missing include files', () {
+    const String caveWithXSection =
+        'survey cave\n  input plan.th2\n  input xs.th2\nendsurvey\n';
+
+    /// A project (thconfig -> cave.th -> plan.th2, xs.th2) whose x-section
+    /// `xs.th2` doesn't exist yet.
+    Directory buildMissingXSectionProject() {
+      final Directory dir = Directory.systemTemp.createTempSync(
+        'mapiah_th_project_controller_test_',
       );
-      final String commonCanonical = canonicalPath(
-        p.join(tempDir!.path, 'sub', 'common.th'),
+
+      File(p.join(dir.path, 'thconfig')).writeAsStringSync('source cave.th\n');
+      File(p.join(dir.path, 'cave.th')).writeAsStringSync(caveWithXSection);
+      File(p.join(dir.path, 'plan.th2')).writeAsStringSync('encoding utf-8\n');
+
+      return dir;
+    }
+
+    List<THProjectParseError> fileNotFoundErrors() => controller.projectErrors
+        .where(
+          (THProjectParseError error) =>
+              error.kind == THProjectParseErrorKind.fileNotFound,
+        )
+        .toList();
+
+    test(
+      'a still missing include keeps its error when its includer is edited',
+      () async {
+        tempDir = buildMissingXSectionProject();
+        final String caveCanonical = canonicalPath(
+          p.join(tempDir!.path, 'cave.th'),
+        );
+
+        await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+
+        expect(fileNotFoundErrors(), hasLength(1));
+
+        await THProjectControllerTestAux.editAndFlush(
+          controller,
+          filePath: caveCanonical,
+          content: '$caveWithXSection\n',
+        );
+
+        expect(fileNotFoundErrors(), hasLength(1));
+        expect(
+          controller.nodeByCanonicalPath(
+            canonicalPath(p.join(tempDir!.path, 'xs.th2')),
+          ),
+          isA<THMissingFileNode>(),
+        );
+      },
+    );
+
+    test(
+      'a missing include created on disk loads when its includer is edited',
+      () async {
+        tempDir = buildMissingXSectionProject();
+        final String caveCanonical = canonicalPath(
+          p.join(tempDir!.path, 'cave.th'),
+        );
+
+        await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+        File(p.join(tempDir!.path, 'xs.th2'))
+            .writeAsStringSync('encoding utf-8\n');
+
+        await THProjectControllerTestAux.editAndFlush(
+          controller,
+          filePath: caveCanonical,
+          content: '$caveWithXSection\n',
+        );
+
+        expect(fileNotFoundErrors(), isEmpty);
+        expect(
+          controller.nodeByCanonicalPath(
+            canonicalPath(p.join(tempDir!.path, 'xs.th2')),
+          ),
+          isA<TH2FileNode>(),
+        );
+      },
+    );
+
+    test(
+      'recheckMissingFiles loads a missing include created on disk',
+      () async {
+        tempDir = buildMissingXSectionProject();
+
+        await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+
+        expect(fileNotFoundErrors(), hasLength(1));
+
+        File(p.join(tempDir!.path, 'xs.th2'))
+            .writeAsStringSync('encoding utf-8\n');
+
+        await controller.recheckMissingFiles();
+
+        expect(fileNotFoundErrors(), isEmpty);
+        expect(
+          controller.nodeByCanonicalPath(
+            canonicalPath(p.join(tempDir!.path, 'xs.th2')),
+          ),
+          isA<TH2FileNode>(),
+        );
+      },
+    );
+
+    test('recheckMissingFiles keeps unsaved edits', () async {
+      tempDir = buildMissingXSectionProject();
+      final String caveCanonical = canonicalPath(
+        p.join(tempDir!.path, 'cave.th'),
       );
-      File(dataCanonical).writeAsStringSync('input common\n');
+      const String editedContent = '$caveWithXSection# edited\n';
 
       await controller.openProject(p.join(tempDir!.path, 'thconfig'));
-      expect(controller.nodeByCanonicalPath(commonCanonical), isNull);
-
       await THProjectControllerTestAux.editAndFlush(
         controller,
-        filePath: canonicalPath(
-          p.join(tempDir!.path, 'sub', 'part.thconfig'),
-        ),
-        content: 'source other.th\n',
+        filePath: caveCanonical,
+        content: editedContent,
       );
+      File(p.join(tempDir!.path, 'xs.th2'))
+          .writeAsStringSync('encoding utf-8\n');
 
-      expect(
-        controller.nodeByCanonicalPath(commonCanonical),
-        isA<THDataFileNode>(),
-      );
+      await controller.recheckMissingFiles();
+
+      expect(fileNotFoundErrors(), isEmpty);
+      expect(controller.dirtyFilePaths, contains(caveCanonical));
+      expect(controller.fileContentsCache[caveCanonical], editedContent);
     });
+
+    test(
+      'recheckMissingFiles leaves the tree alone when nothing appeared',
+      () async {
+        tempDir = buildMissingXSectionProject();
+
+        await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+
+        final THProjectNode? rootBefore = controller.projectRootNode;
+
+        await controller.recheckMissingFiles();
+
+        expect(identical(controller.projectRootNode, rootBefore), isTrue);
+        expect(fileNotFoundErrors(), hasLength(1));
+      },
+    );
   });
 }
