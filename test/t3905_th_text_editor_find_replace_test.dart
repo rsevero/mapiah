@@ -81,9 +81,7 @@ void main() {
     });
 
     test('finds non-overlapping, left-to-right matches', () {
-      final THTextEditorController controller = buildController(
-        'aaaa',
-      );
+      final THTextEditorController controller = buildController('aaaa');
 
       controller.setFindQuery('aa');
 
@@ -112,7 +110,10 @@ void main() {
       controller.setFindCaseSensitive(true);
 
       expect(controller.findMatches, hasLength(1));
-      expect(controller.findMatches.single, const TextRange(start: 14, end: 20));
+      expect(
+        controller.findMatches.single,
+        const TextRange(start: 14, end: 20),
+      );
     });
   });
 
@@ -315,9 +316,87 @@ void main() {
       expect(find.text('1/2'), findsOneWidget);
     });
 
-    testWidgets('closing the find bar clears it', (
+    TextEditingController mainFieldController(WidgetTester tester) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(const ValueKey('THTextEditorWidget|TextField')),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller;
+
+    testWidgets('typing the find term selects its first match', (
       WidgetTester tester,
     ) async {
+      final THTextEditorController controller = buildWidgetTestController(
+        'xa.ab.ab',
+      );
+
+      controller.openFindBar();
+      await tester.pumpWidget(buildTestApp(controller));
+      await tester.pump();
+
+      final Finder findField = find.byKey(
+        const ValueKey('THTextEditorWidget|FindField'),
+      );
+
+      await tester.enterText(findField, 'a');
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        mainFieldController(tester).selection,
+        const TextSelection(baseOffset: 1, extentOffset: 2),
+      );
+
+      // The active match stays the first one, but it moved.
+      await tester.enterText(findField, 'ab');
+      await tester.pump();
+      await tester.pump();
+
+      expect(controller.activeMatchIndex, 0);
+      expect(
+        mainFieldController(tester).selection,
+        const TextSelection(baseOffset: 3, extentOffset: 5),
+      );
+    });
+
+    testWidgets('changing the find term goes back to its first match', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = buildWidgetTestController(
+        'ab.a.ab',
+      );
+
+      controller.openFindBar();
+      await tester.pumpWidget(buildTestApp(controller));
+      await tester.pump();
+
+      final Finder findField = find.byKey(
+        const ValueKey('THTextEditorWidget|FindField'),
+      );
+
+      await tester.enterText(findField, 'a');
+      await tester.pump();
+      controller.findNext();
+      controller.findNext();
+      await tester.pump();
+      await tester.pump();
+
+      expect(controller.activeMatchIndex, 2);
+
+      await tester.enterText(findField, 'ab');
+      await tester.pump();
+      await tester.pump();
+
+      expect(controller.activeMatchIndex, 0);
+      expect(
+        mainFieldController(tester).selection,
+        const TextSelection(baseOffset: 0, extentOffset: 2),
+      );
+    });
+
+    testWidgets('closing the find bar clears it', (WidgetTester tester) async {
       final THTextEditorController controller = buildWidgetTestController(
         'survey one\nendsurvey',
       );

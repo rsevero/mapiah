@@ -18,6 +18,7 @@ import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -1162,6 +1163,72 @@ class MPDialogAux {
     return true;
   }
 
+  /// Opens [paths], files the operating system asks Mapiah to open while it
+  /// runs (on macOS, a double-click in Finder), as [openPickedFile] does: as
+  /// at startup, each `.th2` opens as a tab and only the first other file as
+  /// the project, after asking about the open project's unsaved files,
+  /// without running Therion. See
+  /// `docs/plans/2026-12-13-file-associations.md`, decisions 8, 10 and 11.
+  ///
+  /// A `.th` or `thconfig` of the open project doesn't replace it: it opens
+  /// in a text tab, as from the project tree, and the project's own root
+  /// leaves it as it is (decision 12).
+  static Future<void> openSystemFiles(List<String> paths) async {
+    final List<String> otherPaths = <String>[
+      for (final String path in paths)
+        if ((MPOpenFileAux.kindOf(path) == MPOpenFileKind.th2) ||
+            !_openInOpenProject(path))
+          path,
+    ];
+    final MPStartupFiles files = MPOpenFileAux.startupFilesFrom(otherPaths);
+
+    for (final String th2Path in files.th2Paths) {
+      await openPickedFile(th2Path);
+    }
+
+    for (final String skippedPath in files.skippedProjectPaths) {
+      mpLocator.mpLog.i(
+        'Not opening $skippedPath, ${files.projectPath} is the project.',
+      );
+    }
+
+    final String? projectPath = files.projectPath;
+
+    if (projectPath != null) {
+      await openPickedFile(projectPath);
+    }
+  }
+
+  /// Opens [path] inside the open project, if it is one of its files: in a
+  /// text tab, as from the project tree; the project's own root needs
+  /// nothing, as it is open already. Returns whether [path] is a file of
+  /// the open project.
+  static bool _openInOpenProject(String path) {
+    final THProjectController projectController = mpLocator.thProjectController;
+    final String rootPath = projectController.rootConfigPath;
+
+    if (rootPath.isEmpty) {
+      return false;
+    }
+
+    final String canonicalPath = THProjectPathResolver.canonicalize(
+      p.absolute(path),
+    );
+
+    if (canonicalPath == rootPath) {
+      return true;
+    }
+
+    if (!projectController.isProjectFile(canonicalPath)) {
+      return false;
+    }
+
+    mpLocator.mpGeneralController.getTextEditorController(canonicalPath);
+    mpLocator.mpGeneralController.addFileTab(canonicalPath);
+
+    return true;
+  }
+
   /// Shows [message] in a snack bar of the app's root page. Tests replace
   /// it to read the message.
   @visibleForTesting
@@ -1431,12 +1498,38 @@ class MPDialogAux {
     required THProjectNode node,
     required MPIncludeAnchor anchor,
     required String path,
+  }) => includeExistingProjectFiles(
+    context,
+    node: node,
+    anchor: anchor,
+    paths: <String>[path],
+  );
+
+  /// Includes the existing files at [paths] next to or inside [node], as
+  /// [anchor] says, one line each, in that order, in one edit. Asks first,
+  /// file by file, about each `.th2` file whose scrap ids are already used
+  /// there, or by a file included before it; a file the user declines is
+  /// left out. Then selects the last file included and reveals them all.
+  /// Refusals are shown in snack bars. See
+  /// `docs/plans/2026-12-13-include-several-unincluded-files.md`.
+  static Future<void> includeExistingProjectFiles(
+    BuildContext context, {
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required List<String> paths,
   }) async {
     final THProjectController controller = mpLocator.thProjectController;
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
-    final String name = p.basename(path);
+    final List<String> accepted = <String>[];
+    final Set<String> taken = <String>{};
+    bool hasPlan = false;
 
-    if (MPNewProjectFileAux.typeOfPath(path) == MPNewProjectFileType.th2) {
+    for (final String path in paths) {
+      if (MPNewProjectFileAux.typeOfPath(path) != MPNewProjectFileType.th2) {
+        accepted.add(path);
+        continue;
+      }
+
       final THProjectIncludePlan? plan = THProjectNewFileAux.plan(
         controller: controller,
         node: node,
@@ -1444,41 +1537,60 @@ class MPDialogAux {
         newFilePath: path,
       );
 
-      if (plan != null) {
-        final List<String> clashes = THProjectNewFileAux.scrapIDsIn(
-          path,
-        ).intersection(plan.takenScrapIDs).toList()..sort();
-
-        if (clashes.isNotEmpty &&
-            !await _confirmScrapClash(context, name, clashes)) {
-          return;
-        }
+      if (plan == null) {
+        accepted.add(path);
+        continue;
       }
+
+      if (!hasPlan) {
+        taken.addAll(plan.takenScrapIDs);
+        hasPlan = true;
+      }
+
+      final Set<String> scrapIDs = THProjectNewFileAux.scrapIDsIn(path);
+      final List<String> clashes = scrapIDs.intersection(taken).toList()
+        ..sort();
+
+      if (clashes.isNotEmpty &&
+          (!context.mounted ||
+              !await _confirmScrapClash(context, p.basename(path), clashes))) {
+        continue;
+      }
+
+      taken.addAll(scrapIDs);
+      accepted.add(path);
     }
 
-    final THProjectAddFileResult result = await controller.includeExistingFile(
-      node: node,
-      anchor: anchor,
-      filePath: path,
-    );
+    if (accepted.isEmpty) {
+      return;
+    }
+
+    final THProjectIncludeFilesResult result = await controller
+        .includeExistingFiles(node: node, anchor: anchor, filePaths: accepted);
+
+    for (final String path in result.alreadyIncludedPaths) {
+      showMessage(
+        appLocalizations.projectTreeIncludeAlreadyIncluded(p.basename(path)),
+      );
+    }
+
+    if (result.missingPaths.isNotEmpty) {
+      for (final String path in result.missingPaths) {
+        mpLocator.thProjectUnincludedFilesController.forget(path);
+        showMessage(
+          appLocalizations.projectTreeIncludeFileMissing(p.basename(path)),
+        );
+      }
+
+      unawaited(mpLocator.thProjectUnincludedFilesController.refresh());
+    }
 
     switch (result.status) {
       case THProjectAddFileStatus.added:
-        final THProjectFileNode? included = controller.nodeByCanonicalPath(
-          result.newFilePath!,
-        );
-
-        if (included != null) {
-          mpLocator.thProjectTreeUIController.expandAncestorsOf(included);
-          controller.selectNode(included.id);
-          mpLocator.thProjectTreeUIController.revealRows(<String>[included.id]);
-        }
+        _selectIncludedFiles(result.includedPaths);
       case THProjectAddFileStatus.alreadyIncluded:
-        showMessage(appLocalizations.projectTreeIncludeAlreadyIncluded(name));
       case THProjectAddFileStatus.fileMissing:
-        mpLocator.thProjectUnincludedFilesController.forget(path);
-        showMessage(appLocalizations.projectTreeIncludeFileMissing(name));
-        unawaited(mpLocator.thProjectUnincludedFilesController.refresh());
+        break;
       case THProjectAddFileStatus.failed:
         showMessage(appLocalizations.projectTreeNewFileNoPlace);
       case THProjectAddFileStatus.projectChanged:
@@ -1486,30 +1598,112 @@ class MPDialogAux {
     }
   }
 
+  /// Includes each of the not-included files at [paths] at its default
+  /// place ([THProjectUnincludedFilesAux.defaultIncludeTarget]), the files
+  /// that share a place in one edit. A file without a default place is left
+  /// out and named in a snack bar. See
+  /// `docs/plans/2026-12-13-include-several-unincluded-files.md`.
+  static Future<void> includeExistingProjectFilesAtDefaultPlaces(
+    BuildContext context,
+    List<String> paths,
+  ) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final List<String> remaining = List<String>.of(paths);
+    final List<String> included = <String>[];
+
+    while (remaining.isNotEmpty && context.mounted) {
+      final String first = remaining.removeAt(0);
+
+      /// Each include reparses the project and rebuilds its nodes, so the
+      /// places are looked up again on the current tree.
+      final THProjectNode? target =
+          THProjectUnincludedFilesAux.defaultIncludeTarget(controller, first);
+
+      if (target == null) {
+        showMessage(
+          mpLocator.appLocalizations.projectTreeIncludeNoDefaultPlace(
+            p.basename(first),
+          ),
+        );
+        continue;
+      }
+
+      final List<String> group = <String>[
+        first,
+        ...remaining.where(
+          (String path) =>
+              THProjectUnincludedFilesAux.defaultIncludeTarget(
+                controller,
+                path,
+              )?.id ==
+              target.id,
+        ),
+      ];
+
+      remaining.removeWhere(group.contains);
+      await includeExistingProjectFiles(
+        context,
+        node: target,
+        anchor: MPIncludeAnchor.inside,
+        paths: group,
+      );
+      included.addAll(
+        group.where(
+          (String path) => controller.nodeByCanonicalPath(path) != null,
+        ),
+      );
+    }
+
+    _selectIncludedFiles(included);
+  }
+
+  /// Selects the last of the included files at [paths] and reveals them
+  /// all.
+  static void _selectIncludedFiles(List<String> paths) {
+    final THProjectController controller = mpLocator.thProjectController;
+    final List<THProjectFileNode> nodes = paths
+        .map(controller.nodeByCanonicalPath)
+        .whereType<THProjectFileNode>()
+        .toList();
+
+    if (nodes.isEmpty) {
+      return;
+    }
+
+    for (final THProjectFileNode node in nodes) {
+      mpLocator.thProjectTreeUIController.expandAncestorsOf(node);
+    }
+
+    controller.selectNode(nodes.last.id);
+    mpLocator.thProjectTreeUIController.revealRows(<String>[
+      for (final THProjectFileNode node in nodes) node.id,
+    ]);
+  }
+
   /// The _More…_ entry of an _Include existing file_ submenu: lists [paths],
   /// the files the project doesn't read that can go there, and includes the
-  /// one picked.
+  /// ones picked.
   static Future<void> pickAndIncludeExistingProjectFile(
     BuildContext context, {
     required THProjectNode node,
     required MPIncludeAnchor anchor,
     required List<String> paths,
   }) async {
-    final String? path = await MPUnincludedFilePickerDialogWidget.show(
+    final List<String>? picked = await MPUnincludedFilePickerDialogWidget.show(
       context,
       paths: paths,
       projectFolder: mpLocator.thProjectUnincludedFilesController.projectFolder,
     );
 
-    if ((path == null) || !context.mounted) {
+    if ((picked == null) || picked.isEmpty || !context.mounted) {
       return;
     }
 
-    await includeExistingProjectFile(
+    await includeExistingProjectFiles(
       context,
       node: node,
       anchor: anchor,
-      path: path,
+      paths: picked,
     );
   }
 

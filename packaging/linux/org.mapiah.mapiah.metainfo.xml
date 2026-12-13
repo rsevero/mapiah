@@ -35,6 +35,11 @@
   </branding>
 
   <launchable type="desktop-id">org.mapiah.mapiah.desktop</launchable>
+  <provides>
+    <mediatype>text/x-therion-th</mediatype>
+    <mediatype>text/x-therion-th2</mediatype>
+    <mediatype>text/x-therion-thconfig</mediatype>
+  </provides>
   <screenshots>
     <screenshot type="default">
       <image>https://github.com/rsevero/mapiah/raw/main/auxiliary/screenshots/mapiah-initial.png</image>

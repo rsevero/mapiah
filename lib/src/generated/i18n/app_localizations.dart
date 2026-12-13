@@ -3098,6 +3098,12 @@ abstract class AppLocalizations {
   /// **'Include anyway'**
   String get projectTreeIncludeAnyway;
 
+  /// Last entry of an Include existing file submenu when it lists every file: opens a list of them with checkboxes to include several at once. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Choose several…'**
+  String get projectTreeIncludeExistingChooseSeveral;
+
   /// Project tree row submenu listing not-included files to include with a line right after the row's element. Used on: THProjectTreeNodeWidget
   ///
   /// In en, this message translates to:
@@ -3127,6 +3133,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filter'**
   String get projectTreeIncludeExistingPickerFilterHint;
+
+  /// Button of the dialog that lists the not-included files: includes the checked files. Used on: MPUnincludedFilePickerDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Include} =1{Include 1 file} other{Include {count} files}}'**
+  String projectTreeIncludeExistingPickerInclude(int count);
+
+  /// Tooltip of the checkbox above the list of not-included files that checks or unchecks every file the filter shows. Used on: MPUnincludedFilePickerDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Select all shown'**
+  String get projectTreeIncludeExistingPickerSelectAll;
 
   /// Title of the dialog that lists every not-included file to choose one. Used on: MPUnincludedFilePickerDialogWidget
   ///
@@ -3170,6 +3188,12 @@ abstract class AppLocalizations {
   /// **'Include new file inside'**
   String get projectTreeIncludeNewFileInside;
 
+  /// Shown when several not-included files are included at their default places and one of them has none. Used on: MPDialogAux.includeExistingProjectFilesAtDefaultPlaces
+  ///
+  /// In en, this message translates to:
+  /// **'{file} has no default place in the project: use Include in….'**
+  String projectTreeIncludeNoDefaultPlace(Object file);
+
   /// Question asked before including a .th2 file whose scrap ids are already used where it would be included; ids is a comma separated list. Used on: MPDialogAux.includeExistingProjectFile
   ///
   /// In en, this message translates to:
@@ -3181,6 +3205,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scrap ids already used'**
   String get projectTreeIncludeScrapClashTitle;
+
+  /// Menu entry and button tooltip that includes the selected not-included files, each at its own default place, when those places differ. Used on: THProjectUnincludedFileRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include {count} files, each at its default place'**
+  String projectTreeIncludeSeveralAtDefaultPlaces(int count);
+
+  /// Menu entry and button tooltip that includes the selected not-included files in the file or survey named, their common default place or the one chosen. Used on: THProjectUnincludedFileRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Include {count} files in {file}'**
+  String projectTreeIncludeSeveralIn(int count, Object file);
 
   /// A survey as a place to include a file in: "survey" is the Therion keyword, then the survey name and the file it is in. Used on: THProjectUnincludedFileRowWidget
   ///

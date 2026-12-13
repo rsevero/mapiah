@@ -6,6 +6,7 @@ Comment=User friendly Therion map editor
 Categories=Graphics;
 
 Icon=org.mapiah.mapiah
-Exec=mapiah
+Exec=mapiah %F
+MimeType=text/x-therion-th;text/x-therion-th2;text/x-therion-thconfig;
 Terminal=false
 StartupWMClass=Org.mapiah.mapiah

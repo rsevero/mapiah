@@ -64,11 +64,74 @@ mixin _$THProjectUnincludedFilesController
     });
   }
 
+  late final _$selectedPathsAtom = Atom(
+    name: 'THProjectUnincludedFilesControllerBase.selectedPaths',
+    context: context,
+  );
+
+  @override
+  ObservableSet<String> get selectedPaths {
+    _$selectedPathsAtom.reportRead();
+    return super.selectedPaths;
+  }
+
+  @override
+  set selectedPaths(ObservableSet<String> value) {
+    _$selectedPathsAtom.reportWrite(value, super.selectedPaths, () {
+      super.selectedPaths = value;
+    });
+  }
+
   late final _$THProjectUnincludedFilesControllerBaseActionController =
       ActionController(
         name: 'THProjectUnincludedFilesControllerBase',
         context: context,
       );
+
+  @override
+  void selectOnly(String path) {
+    final _$actionInfo =
+        _$THProjectUnincludedFilesControllerBaseActionController.startAction(
+          name: 'THProjectUnincludedFilesControllerBase.selectOnly',
+        );
+    try {
+      return super.selectOnly(path);
+    } finally {
+      _$THProjectUnincludedFilesControllerBaseActionController.endAction(
+        _$actionInfo,
+      );
+    }
+  }
+
+  @override
+  void toggleSelected(String path) {
+    final _$actionInfo =
+        _$THProjectUnincludedFilesControllerBaseActionController.startAction(
+          name: 'THProjectUnincludedFilesControllerBase.toggleSelected',
+        );
+    try {
+      return super.toggleSelected(path);
+    } finally {
+      _$THProjectUnincludedFilesControllerBaseActionController.endAction(
+        _$actionInfo,
+      );
+    }
+  }
+
+  @override
+  void selectRange(String path, List<String> shownPaths) {
+    final _$actionInfo =
+        _$THProjectUnincludedFilesControllerBaseActionController.startAction(
+          name: 'THProjectUnincludedFilesControllerBase.selectRange',
+        );
+    try {
+      return super.selectRange(path, shownPaths);
+    } finally {
+      _$THProjectUnincludedFilesControllerBaseActionController.endAction(
+        _$actionInfo,
+      );
+    }
+  }
 
   @override
   void toggleSectionCollapsed() {
@@ -135,7 +198,8 @@ mixin _$THProjectUnincludedFilesController
     return '''
 paths: ${paths},
 truncated: ${truncated},
-isSectionCollapsed: ${isSectionCollapsed}
+isSectionCollapsed: ${isSectionCollapsed},
+selectedPaths: ${selectedPaths}
     ''';
   }
 }

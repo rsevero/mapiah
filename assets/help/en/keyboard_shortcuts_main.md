@@ -21,6 +21,13 @@ These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in te
 | Save the active text file                | Ctrl+S   |
 | Toggle comment of the selected lines     | Ctrl+/   |
 
+### Project tree
+
+| Function                                                                    | Shortcut    |
+| --------------------------------------------------------------------------- | ----------- |
+| Files not included in the project: add a file to the selection or remove it | Ctrl+click  |
+| Files not included in the project: select a range of files                  | Shift+click |
+
 ### Run Therion dialog
 
 | Function             | Shortcut |

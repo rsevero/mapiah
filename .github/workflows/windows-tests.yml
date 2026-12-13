@@ -23,6 +23,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      # The windows-latest image no longer has unzip, which
+      # subosito/flutter-action's setup script needs to unpack the Flutter
+      # SDK ("unzip: command not found", 2026-12-13).
+      - name: Install unzip
+        run: choco install unzip -y --no-progress
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:

@@ -342,7 +342,10 @@ class THProjectTreeNodeWidget extends StatelessWidget {
               THProjectUnincludedFilesAux.relativeLabel(folder, path),
             ),
           ),
-        if (paths.length > mpProjectUnincludedMenuMaxItems)
+
+        /// The list dialog: for the files past the limit, or to include
+        /// several at once.
+        if (paths.length > 1)
           MenuItemButton(
             key: ValueKey(
               'THProjectTreeRowContextMenu${existingKey}More|${node.id}',
@@ -357,7 +360,11 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                       paths: paths,
                     ),
                   ),
-            child: Text(l10n.projectTreeIncludeExistingMore),
+            child: Text(
+              (paths.length > mpProjectUnincludedMenuMaxItems)
+                  ? l10n.projectTreeIncludeExistingMore
+                  : l10n.projectTreeIncludeExistingChooseSeveral,
+            ),
           ),
       ],
       child: Text(label),

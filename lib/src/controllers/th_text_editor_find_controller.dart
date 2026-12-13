@@ -34,6 +34,12 @@ abstract class THTextEditorFindControllerBase with Store {
   @observable
   int? activeMatchIndex;
 
+  /// Changes each time [findQuery] or [findCaseSensitive] changes, so the
+  /// editor moves its selection to the active match even when
+  /// [activeMatchIndex] stays the same but now names another range.
+  @observable
+  int findQueryRevision = 0;
+
   /// Non-overlapping, left-to-right occurrences of [findQuery] in the
   /// buffer's content. A plain substring scan — no regex support. Delegates to
   /// the shared [findPlainTextMatches] helper so single-file and multi-file
@@ -63,14 +69,17 @@ abstract class THTextEditorFindControllerBase with Store {
     activeMatchIndex = null;
   }
 
+  /// Sets [findQuery] and makes its first match the active one, so typing
+  /// the search term jumps to its first occurrence.
   @action
   void setFindQuery(String query) {
-    findQuery = query;
-    _clampActiveMatchIndex();
-
-    if (activeMatchIndex == null && findMatches.isNotEmpty) {
-      activeMatchIndex = 0;
+    if (query == findQuery) {
+      return;
     }
+
+    findQuery = query;
+    findQueryRevision++;
+    activeMatchIndex = findMatches.isEmpty ? null : 0;
   }
 
   @action
@@ -81,6 +90,7 @@ abstract class THTextEditorFindControllerBase with Store {
   @action
   void setFindCaseSensitive(bool value) {
     findCaseSensitive = value;
+    findQueryRevision++;
     _clampActiveMatchIndex();
   }
 
@@ -183,7 +193,8 @@ abstract class THTextEditorFindControllerBase with Store {
 
     if (matches.isEmpty) {
       activeMatchIndex = null;
-    } else if (activeMatchIndex != null && activeMatchIndex! >= matches.length) {
+    } else if (activeMatchIndex != null &&
+        activeMatchIndex! >= matches.length) {
       activeMatchIndex = matches.length - 1;
     }
   }

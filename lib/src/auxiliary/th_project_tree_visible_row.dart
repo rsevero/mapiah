@@ -60,7 +60,16 @@ final class THProjectUnincludedHeaderRow extends THProjectTreeVisibleRow {
 }
 
 /// The row id of a file the project doesn't read.
-String unincludedFileRowId(String path) => 'unincluded:$path';
+String unincludedFileRowId(String path) => '$_unincludedFileRowIdPrefix$path';
+
+/// The path of the not-included file whose row is [rowId], or null when
+/// [rowId] is another kind of row.
+String? unincludedPathOfRowId(String rowId) =>
+    rowId.startsWith(_unincludedFileRowIdPrefix)
+    ? rowId.substring(_unincludedFileRowIdPrefix.length)
+    : null;
+
+const String _unincludedFileRowIdPrefix = 'unincluded:';
 
 /// A `.th` or `.th2` file in the project folder that the project doesn't
 /// read.

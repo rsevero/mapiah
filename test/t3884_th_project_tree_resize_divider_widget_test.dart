@@ -9,12 +9,18 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   final MPLocator mpLocator = MPLocator();
 
-  setUp(() {
+  void resetSidebar() {
     mpLocator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
     mpLocator.mpGeneralController.mainWindow.setSidebarWidth(
       mpProjectTreeSidebarDefaultWidth,
     );
-  });
+  }
+
+  setUp(resetSidebar);
+
+  /// A test file run after this one in the same `scripts/test_fast.sh`
+  /// shard would otherwise find the sidebar collapsed or resized.
+  tearDown(resetSidebar);
 
   Widget buildTestApp() {
     return MaterialApp(

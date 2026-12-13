@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Therion file types Mapiah opens, installed as
+     share/mime/packages/org.mapiah.mapiah.xml.
+     See docs/plans/2026-12-13-file-associations.md, decision 1. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-therion-th">
+    <comment>Therion data file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.th"/>
+  </mime-type>
+  <mime-type type="text/x-therion-th2">
+    <comment>Therion scrap file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.th2"/>
+  </mime-type>
+  <mime-type type="text/x-therion-thconfig">
+    <comment>Therion configuration file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.thconfig"/>
+    <glob pattern="thconfig"/>
+  </mime-type>
+</mime-info>

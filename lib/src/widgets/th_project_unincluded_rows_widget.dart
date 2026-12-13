@@ -4,11 +4,13 @@ import 'dart:async';
 
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/controllers/th_project_unincluded_files_controller.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
@@ -108,19 +110,30 @@ class THProjectUnincludedTruncatedWidget extends StatelessWidget {
 /// A `.th` or `.th2` file the project doesn't read: dimmed and italic, with
 /// a tooltip. A tap opens a `.th2` file in a canvas tab; a `.th` file only
 /// gets selected, since an editor outside the project couldn't save it.
-/// The `+` button, shown on hover and on the selected row, and the first
-/// menu entry include it at its default place; _Include in…_ lists the
-/// others. See `docs/plans/2026-12-13-unincluded-project-files.md`,
-/// decisions 4 to 7.
+/// Ctrl+click (Cmd+click on macOS) adds the row to the selection or takes
+/// it out, and Shift+click selects a range, without opening anything.
+/// The `+` button, shown on hover and on the selected rows, and the first
+/// menu entry include the file at its default place; _Include in…_ lists
+/// the others. On a row of a selection of several files, they act on all
+/// of them. See `docs/plans/2026-12-13-unincluded-project-files.md`,
+/// decisions 4 to 7, and
+/// `docs/plans/2026-12-13-include-several-unincluded-files.md`.
 class THProjectUnincludedFileRowWidget extends StatefulWidget {
   final THProjectUnincludedFileRow row;
 
-  final bool isSelected;
+  /// The selected files of the section, in list order
+  /// ([THProjectUnincludedFilesController.selectedPathsFor]).
+  final List<String> selection;
+
+  /// The files of the section the tree shows, in order, for Shift+click
+  /// ranges.
+  final List<String> shownPaths;
 
   const THProjectUnincludedFileRowWidget({
     super.key,
     required this.row,
-    required this.isSelected,
+    required this.selection,
+    required this.shownPaths,
   });
 
   @override
@@ -128,11 +141,37 @@ class THProjectUnincludedFileRowWidget extends StatefulWidget {
       _THProjectUnincludedFileRowWidgetState();
 }
 
+/// What the `+` button and the first menu entry of a row do: include
+/// [paths] in [target], or each at its own default place when [target] is
+/// null. [label] names it; null when no file has a default place.
+class _THProjectUnincludedDefaultInclude {
+  final List<String> paths;
+
+  final THProjectNode? target;
+
+  final String? label;
+
+  const _THProjectUnincludedDefaultInclude({
+    required this.paths,
+    required this.target,
+    required this.label,
+  });
+}
+
 class _THProjectUnincludedFileRowWidgetState
     extends State<THProjectUnincludedFileRowWidget> {
   bool _isHovered = false;
 
   THProjectUnincludedFileRow get row => widget.row;
+
+  bool get _isSelected => widget.selection.contains(row.path);
+
+  /// The files the row's actions act on: the whole selection when the row
+  /// is one of several selected, otherwise the row's file alone.
+  List<String> get _actionPaths =>
+      ((widget.selection.length > 1) && _isSelected)
+      ? widget.selection
+      : <String>[row.path];
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +182,7 @@ class _THProjectUnincludedFileRowWidgetState
     );
     final bool isTH2 =
         MPNewProjectFileAux.typeOfPath(row.path) == MPNewProjectFileType.th2;
-    final bool showsButton = _isHovered || widget.isSelected;
+    final bool showsButton = _isHovered || _isSelected;
 
     return THProjectTreeRowContextMenuWidget(
       key: ValueKey('THProjectTreeRowContextMenu|${row.rowId}'),
@@ -154,7 +193,7 @@ class _THProjectUnincludedFileRowWidgetState
         onExit: (_) => setState(() => _isHovered = false),
         child: Material(
           key: ValueKey('THProjectUnincludedFileRow|${row.path}'),
-          color: widget.isSelected
+          color: _isSelected
               ? colorScheme.secondaryContainer
               : Colors.transparent,
           child: InkWell(
@@ -219,13 +258,11 @@ class _THProjectUnincludedFileRowWidgetState
   }
 
   Widget _buildIncludeButton(AppLocalizations appLocalizations) {
-    final THProjectController controller = mpLocator.thProjectController;
-    final THProjectNode? target = controller.isParsing
+    final _THProjectUnincludedDefaultInclude? include =
+        mpLocator.thProjectController.isParsing
         ? null
-        : THProjectUnincludedFilesAux.defaultIncludeTarget(
-            controller,
-            row.path,
-          );
+        : _defaultInclude(appLocalizations);
+    final String? label = include?.label;
 
     return IconButton(
       key: ValueKey('THProjectUnincludedIncludeButton|${row.path}'),
@@ -236,36 +273,102 @@ class _THProjectUnincludedFileRowWidgetState
         minWidth: mpProjectTreeRowHeight,
         minHeight: mpProjectTreeRowHeight,
       ),
-      tooltip: (target == null)
-          ? null
-          : appLocalizations.projectTreeIncludeIn(_targetLabel(target)),
-      onPressed: (target == null) ? null : () => _include(target),
+      tooltip: label,
+      onPressed: (label == null) ? null : () => _includeAtDefault(include!),
     );
+  }
+
+  /// The `+` button's and the first menu entry's action for
+  /// [_actionPaths]: all into their common default place, or, when the
+  /// places differ, each into its own.
+  _THProjectUnincludedDefaultInclude _defaultInclude(
+    AppLocalizations appLocalizations,
+  ) {
+    final THProjectController controller = mpLocator.thProjectController;
+    final List<String> paths = _actionPaths;
+    final List<THProjectNode?> targets = paths
+        .map(
+          (String path) => THProjectUnincludedFilesAux.defaultIncludeTarget(
+            controller,
+            path,
+          ),
+        )
+        .toList();
+    final THProjectNode? first = targets.first;
+    final bool isOnePlace =
+        (first != null) &&
+        targets.every((THProjectNode? target) => target?.id == first.id);
+
+    if (isOnePlace) {
+      return _THProjectUnincludedDefaultInclude(
+        paths: paths,
+        target: first,
+        label: (paths.length == 1)
+            ? appLocalizations.projectTreeIncludeIn(_targetLabel(first))
+            : appLocalizations.projectTreeIncludeSeveralIn(
+                paths.length,
+                _targetLabel(first),
+              ),
+      );
+    }
+
+    final bool hasAnyPlace = targets.any(
+      (THProjectNode? target) => target != null,
+    );
+
+    return _THProjectUnincludedDefaultInclude(
+      paths: paths,
+      target: null,
+      label: hasAnyPlace
+          ? appLocalizations.projectTreeIncludeSeveralAtDefaultPlaces(
+              paths.length,
+            )
+          : null,
+    );
+  }
+
+  /// The places every one of [paths] can go inside, in tree order.
+  List<THProjectNode> _commonInsideTargets(List<String> paths) {
+    final THProjectController controller = mpLocator.thProjectController;
+    List<THProjectNode> common = THProjectUnincludedFilesAux.insideTargets(
+      controller,
+      paths.first,
+    );
+
+    for (final String path in paths.skip(1)) {
+      final Set<String> ids = THProjectUnincludedFilesAux.insideTargets(
+        controller,
+        path,
+      ).map((THProjectNode node) => node.id).toSet();
+
+      common = common
+          .where((THProjectNode node) => ids.contains(node.id))
+          .toList();
+    }
+
+    return common;
   }
 
   List<Widget> _menuChildren(
     BuildContext context,
     AppLocalizations appLocalizations,
   ) {
-    final THProjectController controller = mpLocator.thProjectController;
-    final bool isParsing = controller.isParsing;
-    final THProjectNode? target =
-        THProjectUnincludedFilesAux.defaultIncludeTarget(controller, row.path);
-    final List<THProjectNode> targets =
-        THProjectUnincludedFilesAux.insideTargets(controller, row.path);
+    final bool isParsing = mpLocator.thProjectController.isParsing;
+    final List<String> paths = _actionPaths;
+    final _THProjectUnincludedDefaultInclude include = _defaultInclude(
+      appLocalizations,
+    );
+    final String? label = include.label;
+    final List<THProjectNode> targets = _commonInsideTargets(paths);
 
     return <Widget>[
       MenuItemButton(
         key: ValueKey('THProjectTreeRowContextMenuIncludeDefault|${row.rowId}'),
         leadingIcon: const Icon(Icons.add),
-        onPressed: (isParsing || (target == null))
+        onPressed: (isParsing || (label == null))
             ? null
-            : () => _include(target),
-        child: Text(
-          (target == null)
-              ? appLocalizations.projectTreeIncludeInMenu
-              : appLocalizations.projectTreeIncludeIn(_targetLabel(target)),
-        ),
+            : () => _includeAtDefault(include),
+        child: Text(label ?? appLocalizations.projectTreeIncludeInMenu),
       ),
       SubmenuButton(
         key: ValueKey('THProjectTreeRowContextMenuIncludeIn|${row.rowId}'),
@@ -275,8 +378,15 @@ class _THProjectUnincludedFileRowWidgetState
               key: ValueKey(
                 'THProjectTreeRowContextMenuIncludeIn|${row.rowId}|${node.id}',
               ),
-              onPressed: isParsing ? null : () => _include(node),
-              child: Text(_targetLabel(node)),
+              onPressed: isParsing ? null : () => _include(node, paths),
+              child: Text(
+                (paths.length == 1)
+                    ? _targetLabel(node)
+                    : appLocalizations.projectTreeIncludeSeveralIn(
+                        paths.length,
+                        _targetLabel(node),
+                      ),
+              ),
             ),
         ],
         child: Text(appLocalizations.projectTreeIncludeInMenu),
@@ -291,19 +401,51 @@ class _THProjectUnincludedFileRowWidgetState
         mpLocator.appLocalizations,
       );
 
-  void _include(THProjectNode target) {
+  void _includeAtDefault(_THProjectUnincludedDefaultInclude include) {
+    final THProjectNode? target = include.target;
+
+    if (target != null) {
+      _include(target, include.paths);
+
+      return;
+    }
+
     unawaited(
-      MPDialogAux.includeExistingProjectFile(
+      MPDialogAux.includeExistingProjectFilesAtDefaultPlaces(
+        context,
+        include.paths,
+      ),
+    );
+  }
+
+  void _include(THProjectNode target, List<String> paths) {
+    unawaited(
+      MPDialogAux.includeExistingProjectFiles(
         context,
         node: target,
         anchor: MPIncludeAnchor.inside,
-        path: row.path,
+        paths: paths,
       ),
     );
   }
 
   void _onTap(BuildContext context) {
-    mpLocator.thProjectController.selectNode(row.rowId);
+    final THProjectUnincludedFilesController unincluded =
+        mpLocator.thProjectUnincludedFilesController;
+
+    if (MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed()) {
+      unincluded.toggleSelected(row.path);
+
+      return;
+    }
+
+    if (MPInteractionAux.isShiftPressed()) {
+      unincluded.selectRange(row.path, widget.shownPaths);
+
+      return;
+    }
+
+    unincluded.selectOnly(row.path);
 
     if (MPNewProjectFileAux.typeOfPath(row.path) != MPNewProjectFileType.th2) {
       return;

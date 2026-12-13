@@ -37,6 +37,18 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
   @observable
   bool isSectionCollapsed = false;
 
+  /// The files selected together in the section, for the actions that take
+  /// several. They count as selected only while the project tree's selected
+  /// row ([THProjectController.activeSelectedNodeId]) is one of them: see
+  /// [selectedPathsFor]. See
+  /// `docs/plans/2026-12-13-include-several-unincluded-files.md`.
+  @observable
+  ObservableSet<String> selectedPaths = ObservableSet<String>();
+
+  /// The file a Shift+click range starts from: the last one clicked without
+  /// Shift.
+  String? _rangeAnchorPath;
+
   /// What scans the project folder. Tests replace it.
   @visibleForTesting
   THProjectUnincludedScanner scanner = THProjectUnincludedFilesAux.scan;
@@ -131,6 +143,8 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
     _found = <String>[];
     _scannedFolder = '';
     _fileSetKey = '';
+    selectedPaths = ObservableSet<String>();
+    _rangeAnchorPath = null;
   }
 
   /// Scans the project folder again and updates the list, unless the
@@ -195,6 +209,89 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
   String rowIdForFileOutsideTree(String path) => paths.contains(path)
       ? unincludedFileRowId(path)
       : standaloneTH2FileRowId(path);
+
+  /// The selected files of the section, in list order, given the project
+  /// tree's selected row [activeSelectedNodeId]: none when that row isn't a
+  /// file of the section, only it when it isn't among [selectedPaths].
+  List<String> selectedPathsFor(String? activeSelectedNodeId) {
+    final String? activePath = (activeSelectedNodeId == null)
+        ? null
+        : unincludedPathOfRowId(activeSelectedNodeId);
+
+    if ((activePath == null) || !paths.contains(activePath)) {
+      return const <String>[];
+    }
+
+    if (!selectedPaths.contains(activePath)) {
+      return <String>[activePath];
+    }
+
+    return paths.where(selectedPaths.contains).toList();
+  }
+
+  /// A click on the row of [path] without Ctrl, Cmd or Shift: it alone is
+  /// selected, and Shift+click ranges start from it.
+  @action
+  void selectOnly(String path) {
+    selectedPaths = ObservableSet<String>.of(<String>[path]);
+    _rangeAnchorPath = path;
+    _projectController.selectNode(unincludedFileRowId(path));
+  }
+
+  /// Ctrl+click (Cmd+click on macOS) on the row of [path]: adds it to the
+  /// files selected or takes it out. Shift+click ranges start from it.
+  @action
+  void toggleSelected(String path) {
+    final Set<String> selection = selectedPathsFor(
+      _projectController.activeSelectedNodeId,
+    ).toSet();
+
+    _rangeAnchorPath = path;
+
+    if (selection.remove(path)) {
+      selectedPaths = ObservableSet<String>.of(selection);
+
+      final String? remaining = paths
+          .where(selection.contains)
+          .toList()
+          .lastOrNull;
+
+      if (remaining == null) {
+        _projectController.clearSelection();
+      } else {
+        _projectController.selectNode(unincludedFileRowId(remaining));
+      }
+
+      return;
+    }
+
+    selection.add(path);
+    selectedPaths = ObservableSet<String>.of(selection);
+    _projectController.selectNode(unincludedFileRowId(path));
+  }
+
+  /// Shift+click on the row of [path]: selects the files from the last one
+  /// clicked without Shift to [path], as they are shown in [shownPaths].
+  @action
+  void selectRange(String path, List<String> shownPaths) {
+    final String? anchor = _rangeAnchorPath;
+    final int anchorIndex = (anchor == null) ? -1 : shownPaths.indexOf(anchor);
+    final int index = shownPaths.indexOf(path);
+
+    if ((anchorIndex < 0) || (index < 0)) {
+      selectOnly(path);
+
+      return;
+    }
+
+    final int first = (anchorIndex < index) ? anchorIndex : index;
+    final int last = (anchorIndex < index) ? index : anchorIndex;
+
+    selectedPaths = ObservableSet<String>.of(
+      shownPaths.sublist(first, last + 1),
+    );
+    _projectController.selectNode(unincludedFileRowId(path));
+  }
 
   @action
   void toggleSectionCollapsed() {
@@ -262,6 +359,8 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
     _scannedFolder = '';
     _fileSetKey = '';
     isSectionCollapsed = false;
+    selectedPaths = ObservableSet<String>();
+    _rangeAnchorPath = null;
     _setResult(const <String>[], truncated: false);
   }
 }

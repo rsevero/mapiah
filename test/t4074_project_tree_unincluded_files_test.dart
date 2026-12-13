@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -450,6 +451,10 @@ void main() {
     );
 
     await tester.tap(extra);
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('MPUnincludedFilePickerInclude')),
+    );
     await settle(tester);
 
     expect(
@@ -458,6 +463,266 @@ void main() {
           .content,
       contains('input sections/extra.th'),
     );
+  });
+
+  testWidgets('the list dialog includes every checked file, in list order, '
+      'in one edit', (WidgetTester tester) async {
+    await openTree(tester);
+
+    final THProjectNode cave = caveNode();
+
+    await rightClick(
+      tester,
+      find.byKey(ValueKey('THProjectTreeNodeWidget|${cave.id}')),
+    );
+    await tester.tap(menuEntry('IncludeExistingInside|${cave.id}'));
+    await tester.pump();
+
+    expect(find.text('Choose several…'), findsOneWidget);
+
+    await tester.tap(menuEntry('IncludeExistingInsideMore|${cave.id}'));
+    await tester.pump();
+    await tester.pump();
+
+    final Finder include = find.byKey(
+      const ValueKey<String>('MPUnincludedFilePickerInclude'),
+    );
+
+    expect(tester.widget<ElevatedButton>(include).onPressed, isNull);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('MPUnincludedFilePickerSelectAll')),
+    );
+    await tester.pump();
+
+    expect(find.text('Include 2 files'), findsOneWidget);
+
+    await tester.tap(include);
+    await settle(tester);
+
+    expect(
+      locator.thProjectController
+          .textContentSnapshot(pathOf('cave.th'))
+          .content,
+      'survey cave\n  input a.th2\n  input b.th2\n  input loose.th2\n'
+      '  input sections/extra.th\nendsurvey\n',
+    );
+    expect(fileRow('loose.th2'), findsNothing);
+    expect(fileRow(p.join('sections', 'extra.th')), findsNothing);
+  });
+
+  testWidgets('Ctrl+click adds rows to the selection and takes them out; '
+      'neither opens a tab', (WidgetTester tester) async {
+    await openTree(tester);
+
+    final String loose = pathOf('loose.th2');
+    final String extra = pathOf(p.join('sections', 'extra.th'));
+
+    await tester.tap(fileRow(p.join('sections', 'extra.th')));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(fileRow('loose.th2'));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+
+    expect(
+      unincluded.selectedPathsFor(
+        locator.thProjectController.activeSelectedNodeId,
+      ),
+      <String>[loose, extra],
+    );
+    expect(locator.mpGeneralController.allOpenFiles, isEmpty);
+    expect(
+      tester.widget<Material>(fileRow(p.join('sections', 'extra.th'))).color,
+      isNot(Colors.transparent),
+    );
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(fileRow(p.join('sections', 'extra.th')));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+
+    expect(
+      unincluded.selectedPathsFor(
+        locator.thProjectController.activeSelectedNodeId,
+      ),
+      <String>[loose],
+    );
+    expect(
+      tester.widget<Material>(fileRow(p.join('sections', 'extra.th'))).color,
+      Colors.transparent,
+    );
+  });
+
+  testWidgets('Shift+click selects a range; a plain click selects one row', (
+    WidgetTester tester,
+  ) async {
+    project.write('middle.th2', '');
+    await openTree(tester);
+
+    await tester.tap(fileRow('loose.th2'));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.tap(fileRow(p.join('sections', 'extra.th')));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+
+    expect(
+      unincluded.selectedPathsFor(
+        locator.thProjectController.activeSelectedNodeId,
+      ),
+      <String>[
+        pathOf('loose.th2'),
+        pathOf('middle.th2'),
+        pathOf(p.join('sections', 'extra.th')),
+      ],
+    );
+
+    await tester.tap(fileRow('middle.th2'));
+    await tester.pump();
+
+    expect(
+      unincluded.selectedPathsFor(
+        locator.thProjectController.activeSelectedNodeId,
+      ),
+      <String>[pathOf('middle.th2')],
+    );
+  });
+
+  testWidgets('the + button of a selected row includes every selected file '
+      'that shares its default place in one edit', (WidgetTester tester) async {
+    await openTree(tester);
+
+    await tester.tap(fileRow('loose.th2'));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(fileRow(p.join('sections', 'extra.th')));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+
+    expect(find.byTooltip('Include 2 files in cave.th'), findsNWidgets(2));
+
+    await tester.tap(
+      find.byKey(
+        ValueKey('THProjectUnincludedIncludeButton|${pathOf('loose.th2')}'),
+      ),
+    );
+    await settle(tester);
+
+    expect(
+      locator.thProjectController
+          .textContentSnapshot(pathOf('cave.th'))
+          .content,
+      'survey cave\n  input a.th2\n  input b.th2\n  input loose.th2\n'
+      '  input sections/extra.th\nendsurvey\n',
+    );
+    expect(
+      find.byKey(const ValueKey('THProjectUnincludedHeaderRow')),
+      findsNothing,
+    );
+    expect(
+      locator.thProjectController.activeSelectedNodeId,
+      locator.thProjectController
+          .nodeByCanonicalPath(pathOf(p.join('sections', 'extra.th')))!
+          .id,
+    );
+  });
+
+  testWidgets('the menu of a selected row includes each selected file at its '
+      'own default place when the places differ', (WidgetTester tester) async {
+    project.write(
+      'cave.th',
+      'survey cave\n  input a.th2\n  input b.th2\n'
+          '  input sections/inner.th\nendsurvey\n',
+    );
+    project.write(p.join('sections', 'inner.th'), 'survey inner\nendsurvey\n');
+    project.write(p.join('sections', 'near.th2'), '');
+    await openTree(tester);
+
+    await tester.tap(fileRow('loose.th2'));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(fileRow(p.join('sections', 'near.th2')));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    await rightClick(tester, fileRow(p.join('sections', 'near.th2')));
+
+    expect(
+      find.text('Include 2 files, each at its default place'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Include 2 files, each at its default place'));
+    await settle(tester);
+
+    expect(
+      locator.thProjectController
+          .textContentSnapshot(pathOf('cave.th'))
+          .content,
+      contains('input loose.th2'),
+    );
+    expect(
+      locator.thProjectController
+          .textContentSnapshot(pathOf(p.join('sections', 'inner.th')))
+          .content,
+      'survey inner\n  input near.th2\nendsurvey\n',
+    );
+    expect(fileRow('loose.th2'), findsNothing);
+    expect(fileRow(p.join('sections', 'near.th2')), findsNothing);
+  });
+
+  testWidgets('Include in… of a selected row lists the places every '
+      'selected file can go and includes them all there', (
+    WidgetTester tester,
+  ) async {
+    await openTree(tester);
+
+    final String rowId = unincludedFileRowId(
+      pathOf(p.join('sections', 'extra.th')),
+    );
+    final THProjectNode root = locator.thProjectController.projectRootNode!;
+    final THProjectNode cave = caveNode();
+
+    await tester.tap(fileRow('loose.th2'));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(fileRow(p.join('sections', 'extra.th')));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    await rightClick(tester, fileRow(p.join('sections', 'extra.th')));
+    await tester.tap(menuEntry('IncludeIn|$rowId'));
+    await tester.pump();
+
+    /// The .th2 file of the selection never goes into the configuration
+    /// file, so no file of it does.
+    expect(menuEntry('IncludeIn|$rowId|${root.id}'), findsNothing);
+    expect(find.text('Include 2 files in cave.th'), findsWidgets);
+
+    await tester.tap(menuEntry('IncludeIn|$rowId|${cave.id}'));
+    await settle(tester);
+
+    expect(
+      locator.thProjectController
+          .textContentSnapshot(pathOf('cave.th'))
+          .content,
+      contains('  input loose.th2\n  input sections/extra.th\n'),
+    );
+  });
+
+  testWidgets('the menu of a row outside the selection acts on that row '
+      'only', (WidgetTester tester) async {
+    project.write('other.th2', '');
+    await openTree(tester);
+
+    await tester.tap(fileRow('loose.th2'));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.tap(fileRow('other.th2'));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    await rightClick(tester, fileRow(p.join('sections', 'extra.th')));
+
+    expect(find.text('Include in cave.th'), findsOneWidget);
   });
 
   testWidgets('a drawing whose scrap ids are taken asks first; Cancel '
