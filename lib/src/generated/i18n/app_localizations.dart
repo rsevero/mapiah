@@ -2167,6 +2167,24 @@ abstract class AppLocalizations {
   /// **'Right button'**
   String get mpSettingsEnumPanMouseButtonRight;
 
+  /// Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get mpSettingsEnumTextEditorAutocompleteAutomatic;
+
+  /// Value of the text editor autocomplete setting: the list opens only with Ctrl+Space. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Only with Ctrl+Space'**
+  String get mpSettingsEnumTextEditorAutocompleteManual;
+
+  /// Value of the text editor autocomplete setting: the list never opens. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get mpSettingsEnumTextEditorAutocompleteOff;
+
   /// No description provided for @mpSettingsEnumVisualizationMethodMapiahPlaceholder.
   ///
   /// In en, this message translates to:
@@ -2461,6 +2479,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visualization method'**
   String get mpSettingsSettingTH2EditVisualizationMethod;
+
+  /// Label for the setting that chooses when the text editor autocomplete list opens. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete'**
+  String get mpSettingsSettingTextEditorAutocomplete;
 
   /// Label for the setting that chooses the font of the file text in the text editors. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -3735,6 +3759,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share anonymous usage data'**
   String get telemetrySettingsToggleLabel;
+
+  /// Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'keyword'**
+  String get textEditorCompletionKindKeyword;
+
+  /// Kind shown next to a suggested Therion option, such as -title, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'option'**
+  String get textEditorCompletionKindOption;
+
+  /// Kind shown next to a suggested value of a Therion option or argument in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'value'**
+  String get textEditorCompletionKindValue;
 
   /// Hint text shown in the text editor when the file has no content. Used on: THTextEditorWidget.build
   ///

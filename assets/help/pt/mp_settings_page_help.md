@@ -14,6 +14,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Intervalo do backup automático (minutos)](#intervalo-do-backup-automático-minutos)
   - [Projetos/arquivos recentes](#projetosarquivos-recentes)
 - [Seção Editor de texto](#seção-editor-de-texto)
+  - [Autocompletar](#autocompletar)
   - [Fonte](#fonte)
   - [Tamanho da fonte](#tamanho-da-fonte)
 - [Seção Edição TH2](#seção-edição-th2)
@@ -68,6 +69,9 @@ Com que frequência o Mapiah faz backup dos arquivos com alterações não salva
 Quantos projetos e arquivos a lista de projetos/arquivos recentes guarda, de 1 a 20; o padrão é 5. O campo é um seletor numérico: digite o número, ou mude-o de um em um com seus botões para cima e para baixo ou, enquanto o campo tem o foco, com as setas para cima e para baixo do teclado ou com a roda do mouse. Diminuir o valor tira da lista os itens mais antigos quando as configurações são aplicadas; aumentá-lo de novo não os traz de volta. Veja **Projetos/arquivos recentes** na ajuda da página inicial do Mapiah.
 
 ## Seção Editor de texto
+
+### Autocompletar
+Quando a lista de autocompletar dos editores de texto `.th` e `thconfig` abre: _Automático_ (o padrão), enquanto você digita e com _Ctrl+Espaço_; _Só com Ctrl+Espaço_; ou _Desligado_, nunca. Veja **Editor de texto do projeto** na ajuda da página de edição de arquivos TH2.
 
 ### Fonte
 Escolhe a fonte do texto dos arquivos nos editores de texto usados para arquivos `.th`, `thconfig` e `.th2`. Os números de linha e o resto do Mapiah continuam com a fonte embutida. O padrão é _Noto Sans Mono (embutida)_, a fonte que vem com o Mapiah.

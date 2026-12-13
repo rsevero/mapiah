@@ -5,6 +5,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_new_line_creation_method.dart';
 import 'package:mapiah/src/controllers/types/mp_pan_mouse_button.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_enum_definition.dart';
+import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/controllers/types/mp_th2_edit_visualization_method.dart';
 
 enum MPSettingID {
@@ -53,6 +54,7 @@ enum MPSettingID {
   TH2Edit_SnapAngle,
   TH2Edit_TwoFingerDragSpeed,
   TH2Edit_VisualizationMethod,
+  TextEditor_Autocomplete,
   TextEditor_FontFamily,
   TextEditor_FontSize,
   Therion_DebugLog1,
@@ -109,6 +111,7 @@ enum MPSettingID {
     MPSettingID.TH2Edit_SnapAngle: MPSettingType.double,
     MPSettingID.TH2Edit_TwoFingerDragSpeed: MPSettingType.double,
     MPSettingID.TH2Edit_VisualizationMethod: MPSettingType.enumeration,
+    MPSettingID.TextEditor_Autocomplete: MPSettingType.enumeration,
     MPSettingID.TextEditor_FontFamily: MPSettingType.string,
     MPSettingID.TextEditor_FontSize: MPSettingType.double,
     MPSettingID.Therion_DebugLog1: MPSettingType.bool,
@@ -160,6 +163,32 @@ enum MPSettingID {
                   case MPNewLineCreationMethod.xTherionCubicSmooth:
                     return appLocalizations
                         .mpSettingsEnumNewLineCreationMethodXTherionCubicSmooth;
+                }
+              },
+        ),
+    MPSettingID.TextEditor_Autocomplete:
+        MPSettingEnumDefinitionImpl<MPTextEditorAutocomplete>(
+          enumValues: MPTextEditorAutocomplete.values,
+          explicitDefaultValue: MPTextEditorAutocomplete.automatic,
+          parser: (String storedValue) {
+            try {
+              return MPTextEditorAutocomplete.values.byName(storedValue);
+            } on ArgumentError {
+              return null;
+            }
+          },
+          localizedLabelBuilder:
+              (appLocalizations, MPTextEditorAutocomplete value) {
+                switch (value) {
+                  case MPTextEditorAutocomplete.automatic:
+                    return appLocalizations
+                        .mpSettingsEnumTextEditorAutocompleteAutomatic;
+                  case MPTextEditorAutocomplete.manual:
+                    return appLocalizations
+                        .mpSettingsEnumTextEditorAutocompleteManual;
+                  case MPTextEditorAutocomplete.off:
+                    return appLocalizations
+                        .mpSettingsEnumTextEditorAutocompleteOff;
                 }
               },
         ),

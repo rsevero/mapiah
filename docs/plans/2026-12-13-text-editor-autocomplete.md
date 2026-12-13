@@ -3,7 +3,7 @@
 # Text Editor Autocomplete
 
 **Date:** 2026-12-13
-**Status:** Phase 1 implemented on 2026-12-13 (see [its notes](#phase-1-notes)); phases 2 to 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
+**Status:** Phases 1 and 2 implemented on 2026-12-13 (see the [phase 1](#phase-1-notes) and [phase 2](#phase-2-notes) notes); phases 3 to 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
 
 ## 1. Goal
 
@@ -208,6 +208,18 @@ As implemented, unlike or beyond what this plan first said:
   * closing on blur, on external text changes (`build` resynchronizing `content`, `_onBaselineChanged`), and on scrolling (`_onTextScrolled`).
 * The setting of [section 6.4](#64-setting).
 * Help, shortcuts page and CHANGELOG ([section 7](#7-help-and-changelog)), for `.th` and `thconfig` tabs.
+
+#### Phase 2 notes
+
+As implemented, unlike or beyond what this plan first said:
+
+* **Where the list is drawn.** It is a `Positioned` child of the editor's own `Stack` (the one holding the syntax overlay and the field), not an `OverlayPortal`: the list then never leaves the text area, and the flip above the line and the shift at the right edge keep it inside. It is wrapped in `ExcludeFocus`, so the field keeps the focus.
+* **Its place.** It comes from the field's own layout: `RenderEditable.getLocalRectForCaret` at the start of the word, reached from the field's focus node, measured after the frame that opens the list. Wrapped lines and any font, proportional or not, place it right, so no font-specific test is needed; `t4087` checks it against the same caret rectangle, below the word and, at the bottom of the editor, above it.
+* **What closes it.** Any caret move that isn't typing at the word's end (arrow keys included), any change that isn't one character typed or deleted (a paste, undo, Enter's line break), a refused edit, the field losing the focus, scrolling the text, and a change from outside (revert, a new baseline). Backspace back past the word's start closes it, since there is then nothing to complete.
+* **Kinds.** Only the kinds phase 1 produces have labels (`keyword`, `option`, `value`); the others come with the phases that produce them.
+* **Accessibility.** Each row is a `Semantics` button with its word and kind; the highlighted one is `selected` and a live region, instead of a `SemanticsService.announce` call.
+* **The setting** is an enumeration setting, `MPTextEditorAutocomplete` (`automatic`, `manual`, `off`), shown in the settings page's text editor section like the other enumeration settings.
+* **Tests.** `t4087`. Typing in widget tests goes through `TestTextInput.updateEditingValue`, one character at a time; the Enter key doesn't type a line break there, so the test checks that the list doesn't take Enter and then types the line break.
 
 ### Phase 3: `.th2` text mode
 

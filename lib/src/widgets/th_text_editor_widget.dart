@@ -2,11 +2,13 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -15,7 +17,9 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mapiah/src/controllers/th_text_editor_find_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
@@ -126,6 +130,32 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// The last value the buffer accepted or that was synced from it.
   late TextEditingValue _lastAcceptedValue;
 
+  /// The open autocomplete list's suggestions, or `null` while it is closed.
+  THTextCompletionResult? _completion;
+
+  /// The highlighted suggestion of [_completion].
+  int _completionIndex = 0;
+
+  /// Whether [_completion] was asked for (Ctrl+Space, or inserting an item
+  /// whose next word has suggestions), so it keeps an empty word and an
+  /// exact match open.
+  bool _isCompletionExplicit = false;
+
+  /// Where the completed word starts, as the caret rectangle there, in the
+  /// coordinates of [_editorStackKey]'s stack: the list's anchor. `null`
+  /// until measured after the frame that opens the list.
+  Rect? _completionAnchor;
+
+  /// The main field's scroll offset when the list opened: scrolling the text
+  /// closes it.
+  double _completionScrollOffset = 0;
+
+  /// Set while an inserted item changes the field, so the change doesn't
+  /// close or recompute the list.
+  bool _isApplyingCompletion = false;
+
+  final GlobalKey _editorStackKey = GlobalKey();
+
   /// The text scaler of the main field, which the overlay shares.
   TextScaler _textScaler = TextScaler.noScaling;
 
@@ -171,6 +201,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
     _lastAcceptedValue = _textEditingController.value;
     _textEditingController.addListener(_onTextEditingChanged);
+    _buffer.textFieldFocusNode.addListener(_onTextFieldFocusChanged);
     _textScrollController = ScrollController(
       initialScrollOffset: _buffer.lastScrollOffset,
     );
@@ -194,6 +225,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   @override
   void dispose() {
     _textEditingController.removeListener(_onTextEditingChanged);
+    _buffer.textFieldFocusNode.removeListener(_onTextFieldFocusChanged);
     _textEditingController.dispose();
     _textScrollController.removeListener(_onTextScrolled);
     _textScrollController.dispose();
@@ -238,6 +270,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     TextEditingValue value = _textEditingController.value;
     final String previousText = _buffer.content;
+    final TextEditingValue previousValue = _lastAcceptedValue;
 
     /// Project editors infer Enter from a single inserted LF. TH2 editors
     /// handle Enter with an action instead, so a pasted LF keeps its own
@@ -281,12 +314,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       /// one back, so the field and the buffer stay equal.
       if (!isAccepted) {
         _setFieldValueSilently(_lastAcceptedValue);
+        _closeCompletion();
 
         return;
       }
     }
 
     _lastAcceptedValue = value;
+    _updateCompletionAfterChange(previousValue, value);
 
     if (value.selection.isValid) {
       final _LineColumn position = _lineColumnAt(
@@ -418,6 +453,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if ((_completion != null) &&
+        ((event is KeyDownEvent) || (event is KeyRepeatEvent)) &&
+        _handleCompletionKey(event.logicalKey)) {
+      return KeyEventResult.handled;
+    }
+
     if (event is! KeyDownEvent) {
       return KeyEventResult.ignored;
     }
@@ -615,6 +656,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     _buffer.lastScrollOffset = _textScrollController.offset;
     _syncScrollFollowers();
+
+    if ((_completion != null) &&
+        ((_textScrollController.offset - _completionScrollOffset).abs() >
+            mpDoubleComparisonEpsilon)) {
+      _closeCompletion();
+    }
   }
 
   /// Moves the gutter, the syntax overlay and the diagnostic markers to the
@@ -808,6 +855,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// history in this build, so nothing touches its scroll controller until
   /// the post-frame callback, when only the new field is attached.
   void _onBaselineChanged() {
+    _completion = null;
+    _completionAnchor = null;
     final double recordedOffset = (_textScrollController.positions.length == 1)
         ? _textScrollController.offset
         : _buffer.lastScrollOffset;
@@ -931,6 +980,11 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           final TextSelection previousSelection =
               _textEditingController.selection;
 
+          /// The text changed from outside, as on revert: the list's word
+          /// is gone.
+          _completion = null;
+          _completionAnchor = null;
+
           _setFieldValueSilently(
             TextEditingValue(
               text: content,
@@ -1013,39 +1067,44 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 fontSize: _fontSize,
               ),
               Expanded(
-                child: Stack(
-                  children: <Widget>[
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: SingleChildScrollView(
-                          key: const ValueKey(
-                            'THTextEditorWidget|SyntaxOverlay',
-                          ),
-                          controller: _overlayScrollController,
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: Stack(
-                            children: <Widget>[
-                              ..._buildDiagnosticMarkers(diagnostics),
-                              _buildSyntaxOverlay(
-                                content,
-                                tokens,
-                                findMatches,
-                                activeMatchIndex,
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) =>
+                      Stack(
+                        key: _editorStackKey,
+                        children: <Widget>[
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: SingleChildScrollView(
+                                key: const ValueKey(
+                                  'THTextEditorWidget|SyntaxOverlay',
+                                ),
+                                controller: _overlayScrollController,
+                                physics: const NeverScrollableScrollPhysics(),
+                                child: Stack(
+                                  children: <Widget>[
+                                    ..._buildDiagnosticMarkers(diagnostics),
+                                    _buildSyntaxOverlay(
+                                      content,
+                                      tokens,
+                                      findMatches,
+                                      activeMatchIndex,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                          KeyedSubtree(
+                            key: ValueKey<int>(baselineRevision),
+                            child: _buildMainTextField(
+                              context,
+                              appLocalizations,
+                              isReadOnly,
+                            ),
+                          ),
+                          ?_buildCompletionPopup(constraints.biggest),
+                        ],
                       ),
-                    ),
-                    KeyedSubtree(
-                      key: ValueKey<int>(baselineRevision),
-                      child: _buildMainTextField(
-                        context,
-                        appLocalizations,
-                        isReadOnly,
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ],
@@ -1057,6 +1116,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         }
 
         mainEditor = _wrapWithToggleCommentShortcut(mainEditor);
+        mainEditor = _wrapWithCompletionShortcut(mainEditor);
 
         return Shortcuts(
           shortcuts: <ShortcutActivator, Intent>{
@@ -1234,6 +1294,326 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           ),
         },
         child: child,
+      ),
+    );
+  }
+
+  /// Ctrl+Space opens the autocomplete list in the main editor (gutter and
+  /// field), not in the find and replace fields.
+  Widget _wrapWithCompletionShortcut(Widget child) {
+    return Shortcuts(
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.space, control: true):
+            _THTextEditorShowCompletionIntent(),
+      },
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          _THTextEditorShowCompletionIntent:
+              CallbackAction<_THTextEditorShowCompletionIntent>(
+                onInvoke: (_) {
+                  _showCompletion(isExplicit: true);
+
+                  return null;
+                },
+              ),
+        },
+        child: child,
+      ),
+    );
+  }
+
+  /// Opens, updates or closes the autocomplete list after the field changed
+  /// from [previous] to [value].
+  void _updateCompletionAfterChange(
+    TextEditingValue previous,
+    TextEditingValue value,
+  ) {
+    if (_isApplyingCompletion) {
+      return;
+    }
+
+    if (_isComposing()) {
+      _closeCompletion();
+
+      return;
+    }
+
+    final TextSelection selection = value.selection;
+
+    if (previous.text == value.text) {
+      /// The caret moved: the list stays only while it is at the word's end.
+      final THTextCompletionResult? completion = _completion;
+
+      if ((completion != null) &&
+          (!selection.isValid ||
+              !selection.isCollapsed ||
+              (selection.baseOffset != completion.replaceRange.end))) {
+        _closeCompletion();
+      }
+
+      return;
+    }
+
+    final int caret = selection.isValid ? selection.baseOffset : -1;
+    final bool isOneCharacterTyped =
+        selection.isCollapsed &&
+        (caret > 0) &&
+        (value.text.length == previous.text.length + 1) &&
+        (value.text.replaceRange(caret - 1, caret, '') == previous.text);
+
+    if (isOneCharacterTyped) {
+      final bool isWordCharacter = THTextCompletionAux.isWordCharacter(
+        value.text.codeUnitAt(caret - 1),
+      );
+
+      if (!isWordCharacter) {
+        _closeCompletion();
+      } else if (_completion != null) {
+        _showCompletion(isExplicit: _isCompletionExplicit);
+      } else if (mpLocator.mpSettingsController.textEditorAutocomplete ==
+          MPTextEditorAutocomplete.automatic) {
+        _showCompletion(isExplicit: false);
+      }
+
+      return;
+    }
+
+    final THTextCompletionResult? completion = _completion;
+    final bool isOneCharacterDeleted =
+        (completion != null) &&
+        selection.isCollapsed &&
+        (caret >= completion.replaceRange.start) &&
+        (value.text.length == previous.text.length - 1) &&
+        (previous.text.replaceRange(caret, caret + 1, '') == value.text);
+
+    if (isOneCharacterDeleted) {
+      _showCompletion(isExplicit: _isCompletionExplicit);
+
+      return;
+    }
+
+    _closeCompletion();
+  }
+
+  /// Opens or updates the autocomplete list for the caret, or closes it when
+  /// there is nothing to suggest.
+  void _showCompletion({required bool isExplicit}) {
+    if (_buffer.isReadOnly ||
+        _isComposing() ||
+        (mpLocator.mpSettingsController.textEditorAutocomplete ==
+            MPTextEditorAutocomplete.off)) {
+      _closeCompletion();
+
+      return;
+    }
+
+    final THTextCompletionResult? result = THTextCompletionAux.complete(
+      value: _textEditingController.value,
+      dialect: _buffer.completionDialect,
+      isExplicit: isExplicit,
+    );
+
+    if (result == null) {
+      _closeCompletion();
+
+      return;
+    }
+
+    final bool isSameWordStart =
+        (_completion != null) &&
+        (_completion!.replaceRange.start == result.replaceRange.start);
+
+    setState(() {
+      _completion = result;
+      _completionIndex = 0;
+      _isCompletionExplicit = isExplicit;
+
+      if (!isSameWordStart) {
+        _completionAnchor = null;
+      }
+
+      if (_textScrollController.positions.length == 1) {
+        _completionScrollOffset = _textScrollController.offset;
+      }
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _updateCompletionAnchor();
+      }
+    });
+  }
+
+  void _closeCompletion() {
+    if ((_completion == null) && (_completionAnchor == null)) {
+      return;
+    }
+
+    setState(() {
+      _completion = null;
+      _completionAnchor = null;
+    });
+  }
+
+  void _onTextFieldFocusChanged() {
+    if (!_buffer.textFieldFocusNode.hasFocus) {
+      _closeCompletion();
+    }
+  }
+
+  /// Measures where the completed word starts, from the field's own layout,
+  /// so wrapped lines and any font place the list right.
+  void _updateCompletionAnchor() {
+    final THTextCompletionResult? completion = _completion;
+    final BuildContext? fieldContext = _buffer.textFieldFocusNode.context;
+    final RenderObject? stackObject = _editorStackKey.currentContext
+        ?.findRenderObject();
+
+    if ((completion == null) ||
+        (fieldContext == null) ||
+        (stackObject is! RenderBox) ||
+        !stackObject.attached) {
+      return;
+    }
+
+    final EditableTextState? editableTextState = fieldContext
+        .findAncestorStateOfType<EditableTextState>();
+
+    if (editableTextState == null) {
+      return;
+    }
+
+    final RenderEditable renderEditable = editableTextState.renderEditable;
+    final Rect caretRect = renderEditable.getLocalRectForCaret(
+      TextPosition(offset: completion.replaceRange.start),
+    );
+    final Offset topLeft = stackObject.globalToLocal(
+      renderEditable.localToGlobal(caretRect.topLeft),
+    );
+    final Rect anchor = topLeft & caretRect.size;
+
+    if (anchor != _completionAnchor) {
+      setState(() {
+        _completionAnchor = anchor;
+      });
+    }
+  }
+
+  /// The autocomplete list's keys. Returns whether [key] was handled.
+  bool _handleCompletionKey(LogicalKeyboardKey key) {
+    final THTextCompletionResult? completion = _completion;
+
+    if (completion == null) {
+      return false;
+    }
+
+    final int lastIndex = completion.items.length - 1;
+
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _highlightCompletion(
+        (_completionIndex >= lastIndex) ? 0 : _completionIndex + 1,
+      );
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      _highlightCompletion(
+        (_completionIndex <= 0) ? lastIndex : _completionIndex - 1,
+      );
+    } else if (key == LogicalKeyboardKey.pageDown) {
+      _highlightCompletion(
+        (_completionIndex + mpTextEditorCompletionMaxVisibleItems).clamp(
+          0,
+          lastIndex,
+        ),
+      );
+    } else if (key == LogicalKeyboardKey.pageUp) {
+      _highlightCompletion(
+        (_completionIndex - mpTextEditorCompletionMaxVisibleItems).clamp(
+          0,
+          lastIndex,
+        ),
+      );
+    } else if ((key == LogicalKeyboardKey.tab) &&
+        !HardwareKeyboard.instance.isShiftPressed) {
+      _acceptCompletion(_completionIndex);
+    } else if (key == LogicalKeyboardKey.escape) {
+      _closeCompletion();
+    } else {
+      return false;
+    }
+
+    return true;
+  }
+
+  void _highlightCompletion(int index) {
+    setState(() {
+      _completionIndex = index;
+    });
+  }
+
+  /// Inserts the suggestion at [index], as one undo step, and opens the list
+  /// again when the next word has suggestions too.
+  void _acceptCompletion(int index) {
+    final THTextCompletionResult? completion = _completion;
+
+    if ((completion == null) || _buffer.isReadOnly) {
+      return;
+    }
+
+    final THTextCompletionItem item = completion.items[index];
+
+    _isApplyingCompletion = true;
+
+    try {
+      _textEditingController.value = THTextCompletionAux.apply(
+        _textEditingController.value,
+        completion,
+        item,
+      );
+    } finally {
+      _isApplyingCompletion = false;
+    }
+
+    _closeCompletion();
+    _buffer.textFieldFocusNode.requestFocus();
+
+    if (item.reopensCompletion) {
+      _showCompletion(isExplicit: true);
+    }
+  }
+
+  /// The autocomplete list, below the completed word, or above it when
+  /// there is no room below, kept inside the editor's [size].
+  Widget? _buildCompletionPopup(Size size) {
+    final THTextCompletionResult? completion = _completion;
+    final Rect? anchor = _completionAnchor;
+
+    if ((completion == null) || (anchor == null)) {
+      return null;
+    }
+
+    final double rowHeight =
+        _lineHeight + (mpTextEditorCompletionRowPadding * 2);
+    final double height = THTextEditorCompletionPopupWidget.heightFor(
+      completion.items.length,
+      rowHeight,
+    );
+    final bool fitsBelow = anchor.bottom + height <= size.height;
+    final bool fitsAbove = anchor.top - height >= 0;
+    final double top = (fitsBelow || !fitsAbove)
+        ? anchor.bottom
+        : anchor.top - height;
+    final double maxLeft = size.width - mpTextEditorCompletionPopupWidth;
+    final double left = (anchor.left > maxLeft) ? maxLeft : anchor.left;
+
+    return Positioned(
+      key: const ValueKey<String>('THTextEditorWidget|CompletionPopup'),
+      left: (left < 0) ? 0 : left,
+      top: top,
+      child: THTextEditorCompletionPopupWidget(
+        items: completion.items,
+        highlightedIndex: _completionIndex,
+        textStyle: _thTextEditorTextStyle,
+        rowHeight: rowHeight,
+        onSelected: _acceptCompletion,
       ),
     );
   }
@@ -1515,6 +1895,10 @@ class _THTextEditorFindIntent extends Intent {
 
 class _THTextEditorEnterIntent extends Intent {
   const _THTextEditorEnterIntent();
+}
+
+class _THTextEditorShowCompletionIntent extends Intent {
+  const _THTextEditorShowCompletionIntent();
 }
 
 class _THTextEditorToggleCommentIntent extends Intent {

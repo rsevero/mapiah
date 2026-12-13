@@ -1329,6 +1329,14 @@ const double mpTextEditorFontSize = 13.0;
 const double mpTextEditorMinFontSize = 6.0;
 const double mpTextEditorMaxFontSize = 48.0;
 
+/// The text editor autocomplete list: its width, the most rows it shows at
+/// once (it scrolls for more, and Page Up/Down move by this many) and the
+/// room around each row's text.
+const double mpTextEditorCompletionPopupWidth = 320.0;
+const int mpTextEditorCompletionMaxVisibleItems = 10;
+const double mpTextEditorCompletionRowPadding = 4.0;
+const double mpTextEditorCompletionKindFontScale = 0.85;
+
 // Monospaced font bundled in assets/fonts (see pubspec.yaml) so text editors
 // render with fixed-width glyphs on every platform. The generic 'monospace'
 // family is only resolved on Linux, so it is kept as a last-resort fallback.

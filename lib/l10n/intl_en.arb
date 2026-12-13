@@ -1809,6 +1809,21 @@
     "description": "Label for the right mouse button as the button that pans the TH2 drawing. Used on: enum-backed settings UI",
     "type": "text"
   },
+  "mpSettingsEnumTextEditorAutocompleteAutomatic": "Automatic",
+  "@mpSettingsEnumTextEditorAutocompleteAutomatic": {
+    "description": "Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI",
+    "type": "text"
+  },
+  "mpSettingsEnumTextEditorAutocompleteManual": "Only with Ctrl+Space",
+  "@mpSettingsEnumTextEditorAutocompleteManual": {
+    "description": "Value of the text editor autocomplete setting: the list opens only with Ctrl+Space. Used on: enum-backed settings UI",
+    "type": "text"
+  },
+  "mpSettingsEnumTextEditorAutocompleteOff": "Off",
+  "@mpSettingsEnumTextEditorAutocompleteOff": {
+    "description": "Value of the text editor autocomplete setting: the list never opens. Used on: enum-backed settings UI",
+    "type": "text"
+  },
   "mpSettingsEnumVisualizationMethodMapiahPlaceholder": "Mapiah placeholder",
   "mpSettingsEnumVisualizationMethodTherionASF": "Therion ASF",
   "mpSettingsEnumVisualizationMethodTherionAUT": "Therion AUT",
@@ -2014,6 +2029,11 @@
   "mpSettingsSettingTH2EditVisualizationMethod": "Visualization method",
   "@mpSettingsSettingTH2EditVisualizationMethod": {
     "description": "Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingTextEditorAutocomplete": "Autocomplete",
+  "@mpSettingsSettingTextEditorAutocomplete": {
+    "description": "Label for the setting that chooses when the text editor autocomplete list opens. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSettingTextEditorFontFamily": "Font",
@@ -3285,6 +3305,21 @@
   "telemetrySettingsToggleLabel": "Share anonymous usage data",
   "@telemetrySettingsToggleLabel": {
     "description": "Label for the telemetry consent toggle on the settings page. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindKeyword": "keyword",
+  "@textEditorCompletionKindKeyword": {
+    "description": "Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindOption": "option",
+  "@textEditorCompletionKindOption": {
+    "description": "Kind shown next to a suggested Therion option, such as -title, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindValue": "value",
+  "@textEditorCompletionKindValue": {
+    "description": "Kind shown next to a suggested value of a Therion option or argument in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
   "textEditorEmptyHint": "Empty file",

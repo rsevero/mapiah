@@ -50,7 +50,7 @@ abstract final class THTextCompletionAux {
     int wordStart = caret;
 
     while ((wordStart > lineStart) &&
-        _isWordChar(text.codeUnitAt(wordStart - 1))) {
+        isWordCharacter(text.codeUnitAt(wordStart - 1))) {
       wordStart--;
     }
 
@@ -173,7 +173,7 @@ abstract final class THTextCompletionAux {
   }
 
   /// Letters, digits and `_ - . / @ :`, as Therion words use them.
-  static bool _isWordChar(int char) {
+  static bool isWordCharacter(int char) {
     return ((char >= 0x61) && (char <= 0x7A)) ||
         ((char >= 0x41) && (char <= 0x5A)) ||
         ((char >= 0x30) && (char <= 0x39)) ||
@@ -282,7 +282,7 @@ abstract final class THTextCompletionAux {
 
       int wordEnd = wordStart;
 
-      while ((wordEnd < lineEnd) && _isWordChar(text.codeUnitAt(wordEnd))) {
+      while ((wordEnd < lineEnd) && isWordCharacter(text.codeUnitAt(wordEnd))) {
         wordEnd++;
       }
 

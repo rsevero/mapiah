@@ -6,6 +6,7 @@ import 'package:mapiah/src/auxiliary/mp_therion_cache.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/controllers/types/mp_th2_edit_visualization_method.dart';
 import 'package:mapiah/src/controllers/types/mp_window_placement.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,6 +165,12 @@ abstract class MPSettingsControllerBase with Store {
   int get autosaveIntervalMinutes {
     return getIntWithDefault(MPSettingID.Main_AutoSaveIntervalMinutes)
         .clamp(mpAutosaveMinIntervalMinutes, mpAutosaveMaxIntervalMinutes);
+  }
+
+  /// When the text editors' autocomplete list opens.
+  MPTextEditorAutocomplete get textEditorAutocomplete {
+    return getEnumWithDefault(MPSettingID.TextEditor_Autocomplete)
+        as MPTextEditorAutocomplete;
   }
 
   /// The font family of the file text in the text editors: the stored

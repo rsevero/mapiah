@@ -14,6 +14,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Language](#language)
   - [Recent projects/files](#recent-projectsfiles)
 - [Text editor section](#text-editor-section)
+  - [Autocomplete](#autocomplete)
   - [Font](#font)
   - [Font size](#font-size)
 - [TH2 edit section](#th2-edit-section)
@@ -68,6 +69,9 @@ Selects the language used throughout the app interface. The default option follo
 How many projects and files the recent projects/files list keeps, from 1 to 20; the default is 5. The field is a spin box: type the number, or step it by one with its up and down buttons, or, while the field has focus, with the up and down arrow keys or the mouse wheel. Lowering it drops the oldest entries from the list when the settings are applied; raising it again doesn't bring them back. See **Recent projects/files** in the Mapiah home help.
 
 ## Text editor section
+
+### Autocomplete
+When the autocomplete list of the `.th` and `thconfig` text editors opens: _Automatic_ (the default), while you type and with _Ctrl+Space_; _Only with Ctrl+Space_; or _Off_, never. See **Project text editor** in the help of the TH2 file edit page.
 
 ### Font
 Chooses the font of the file text in the text editors used for `.th`, `thconfig` and `.th2` files. Line numbers and the rest of Mapiah keep the built-in font. The default is _Noto Sans Mono (built in)_, the font that comes with Mapiah.

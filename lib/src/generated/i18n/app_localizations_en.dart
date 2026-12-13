@@ -1162,6 +1162,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSettingsEnumPanMouseButtonRight => 'Right button';
 
   @override
+  String get mpSettingsEnumTextEditorAutocompleteAutomatic => 'Automatic';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteManual =>
+      'Only with Ctrl+Space';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteOff => 'Off';
+
+  @override
   String get mpSettingsEnumVisualizationMethodMapiahPlaceholder =>
       'Mapiah placeholder';
 
@@ -1331,6 +1341,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mpSettingsSettingTH2EditVisualizationMethod =>
       'Visualization method';
+
+  @override
+  String get mpSettingsSettingTextEditorAutocomplete => 'Autocomplete';
 
   @override
   String get mpSettingsSettingTextEditorFontFamily => 'Font';
@@ -2221,6 +2234,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telemetrySettingsToggleLabel => 'Share anonymous usage data';
+
+  @override
+  String get textEditorCompletionKindKeyword => 'keyword';
+
+  @override
+  String get textEditorCompletionKindOption => 'option';
+
+  @override
+  String get textEditorCompletionKindValue => 'value';
 
   @override
   String get textEditorEmptyHint => 'Empty file';
