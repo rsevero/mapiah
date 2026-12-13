@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+
+/// A station a centreline names: in a data reading, a `station` line or a
+/// `fix` line, with its `station-names` prefix and suffix. Stations of
+/// other surveys (`1@side`) and splay ends (`.`, `-`) aren't included.
+class THCentrelineStation {
+  final String name;
+
+  /// The 1-based line where the centreline first names it: the first line
+  /// of a line continued with a backslash.
+  final int lineNumber;
+
+  const THCentrelineStation({required this.name, required this.lineNumber});
+}
+
+/// A `fix` line of a centreline, with the `cs` in effect for it.
+class THCentrelineFix {
+  /// The fixed station as Therion reads it, with its `station-names` prefix
+  /// and suffix; it may name a station of another survey (`1@side`).
+  final String station;
+
+  final int lineNumber;
+
+  /// The coordinate system of the `cs` line or `-cs` option in effect for
+  /// this `fix`, as written; null when there is none.
+  final String? cs;
+
+  /// The line of that `cs`, which is the `centreline` line for a `-cs`
+  /// option; null when there is none.
+  final int? csLineNumber;
+
+  const THCentrelineFix({
+    required this.station,
+    required this.lineNumber,
+    this.cs,
+    this.csLineNumber,
+  });
+}
+
+/// A `cs` line, or `-cs` option, of a centreline.
+class THCentrelineCs {
+  final String system;
+
+  final int lineNumber;
+
+  const THCentrelineCs({required this.system, required this.lineNumber});
+}
+
+/// An `equate` line of a centreline.
+class THCentrelineEquate {
+  /// The equated stations as Therion reads them, with the `station-names`
+  /// prefix and suffix.
+  final List<String> stations;
+
+  final int lineNumber;
+
+  const THCentrelineEquate({required this.stations, required this.lineNumber});
+}
+
+/// What a centreline says about stations and location data, as
+/// `THCentrelineAux.read` finds it, in the order of its lines.
+class THCentrelineContent {
+  final List<THCentrelineStation> stations;
+
+  final List<THCentrelineFix> fixes;
+
+  final List<THCentrelineCs> csLines;
+
+  final List<THCentrelineEquate> equates;
+
+  const THCentrelineContent({
+    required this.stations,
+    required this.fixes,
+    required this.csLines,
+    required this.equates,
+  });
+}

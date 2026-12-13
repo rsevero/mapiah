@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -28,6 +29,7 @@ import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
+import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
@@ -116,6 +118,17 @@ abstract class THProjectControllerBase with Store {
 
   @computed
   bool get hasUnsavedChanges => dirtyFilePaths.isNotEmpty;
+
+  /// The index of [projectRootNode], built when first asked for after each
+  /// parse; null when out of date.
+  THStationIndex? _stationIndex;
+
+  /// The project's stations and location data (see
+  /// `docs/plans/2026-12-13-project-commands-equate-and-cs.md`, section
+  /// 4.1), empty with no project open. Built on first use after each parse,
+  /// which drops it, so it always matches the current tree.
+  THStationIndex get stationIndex =>
+      _stationIndex ??= THStationIndexAux.build(projectRootNode);
 
   /// Whether a project is open whose root is a configuration file, which
   /// Therion needs to run: anything but a data root, the root of a project
@@ -328,6 +341,7 @@ abstract class THProjectControllerBase with Store {
   void _clearProjectState() {
     rootConfigPath = '';
     projectRootNode = null;
+    _stationIndex = null;
     projectErrors = ObservableList<THProjectParseError>();
     compilerErrors = ObservableList<THProjectParseError>();
     activeSelectedNodeId = null;
@@ -2314,6 +2328,7 @@ abstract class THProjectControllerBase with Store {
       ..clear()
       ..addAll(result.reverseDependencies);
 
+    _stationIndex = null;
     rebuildProjectIndexes(
       root: result.rootNode,
       nodesByCanonicalPath: _nodesByCanonicalPath,
@@ -2397,6 +2412,7 @@ abstract class THProjectControllerBase with Store {
       ..clear()
       ..addAll(result.reverseDependencies);
 
+    _stationIndex = null;
     rebuildProjectIndexes(
       root: result.rootNode,
       nodesByCanonicalPath: _nodesByCanonicalPath,
@@ -2494,6 +2510,7 @@ abstract class THProjectControllerBase with Store {
   ) {
     final THProjectFileNode root = projectRootNode!;
 
+    _stationIndex = null;
     rebuildProjectIndexes(
       root: root,
       nodesByCanonicalPath: _nodesByCanonicalPath,

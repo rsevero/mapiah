@@ -34,6 +34,12 @@ class THFileParser {
 
   late final Parser _statementParser;
 
+  /// The survey option that says whether the survey makes a namespace.
+  static const String _namespaceOption = '-namespace';
+
+  /// The value of an on/off option that turns it off.
+  static const String _offValue = 'off';
+
   THFileParser() {
     _statementParser = _grammar.buildFrom(_grammar.thDataStatement());
   }
@@ -83,6 +89,27 @@ class THFileParser {
     }
 
     return lineIndex;
+  }
+
+  /// Whether a survey with the options [rawOptions] makes a namespace: it
+  /// does unless they say `-namespace off`.
+  static bool _createsNamespace(String rawOptions) {
+    final List<String> words = GrammarUtils.splitArguments(rawOptions);
+
+    for (int index = 0; index < (words.length - 1); index++) {
+      final bool isNamespaceOption =
+          words[index].toLowerCase() == _namespaceOption;
+
+      if (!isNamespaceOption) {
+        continue;
+      }
+
+      final String value = GrammarUtils.argumentValue(words[index + 1]);
+
+      return value.toLowerCase() != _offValue;
+    }
+
+    return true;
   }
 
   /// Parses .th file content from a raw string.
@@ -155,6 +182,10 @@ class THFileParser {
         final List<String> blockLines = <String>[];
         final List<THCentrelineShot> shots = <THCentrelineShot>[];
         final int blockStart = startLineNumber - 1;
+        final String headerOptions = GrammarUtils.lineWords(trimmed)
+            .skip(1)
+            .join(' ');
+        final int firstDataLineNumber = lineIndex + 2;
         lineIndex++;
 
         while (lineIndex < lines.length) {
@@ -199,6 +230,8 @@ class THFileParser {
             .join(lineEnding);
 
         final THCentreline centreline = THCentreline(
+          headerOptions: headerOptions,
+          firstDataLineNumber: firstDataLineNumber,
           shots: shots,
           rawDataLines: blockLines,
           lineNumber: startLineNumber,
@@ -357,6 +390,9 @@ class THFileParser {
           final String surveyId = data['surveyId'] as String? ?? '';
           final THSurvey survey = THSurvey(
             surveyId: surveyId,
+            createsNamespace: _createsNamespace(
+              data['rawOptions'] as String? ?? '',
+            ),
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );
