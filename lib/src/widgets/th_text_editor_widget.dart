@@ -118,6 +118,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   bool _isReplaceRowExpanded = false;
   bool _isNavigationScheduled = false;
   int? _lastAppliedActiveMatchIndex;
+  int? _lastAppliedFindQueryRevision;
   late int _lastBaselineRevision;
 
   /// The last value the buffer accepted or that was synced from it.
@@ -731,10 +732,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       }
 
       final int? activeMatchIndex = _find.activeMatchIndex;
+      final int findQueryRevision = _find.findQueryRevision;
 
       if (_find.isFindBarVisible &&
-          (activeMatchIndex != _lastAppliedActiveMatchIndex)) {
+          ((activeMatchIndex != _lastAppliedActiveMatchIndex) ||
+              (findQueryRevision != _lastAppliedFindQueryRevision))) {
         _lastAppliedActiveMatchIndex = activeMatchIndex;
+        _lastAppliedFindQueryRevision = findQueryRevision;
         _applyActiveMatch(_find.findMatches, activeMatchIndex);
       }
 
@@ -921,6 +925,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
             ? _find.findMatches
             : const <TextRange>[];
         final int? activeMatchIndex = _find.activeMatchIndex;
+        final int findQueryRevision = _find.findQueryRevision;
         final bool isReadOnly = _buffer.isReadOnly;
 
         /// Scrolling sends scroll notifications up the tree, where an
@@ -930,7 +935,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         /// [_onBaselineChanged]'s own post-frame callback handles them.
         final bool hasActiveMatchChanged =
             isFindBarVisible &&
-            (activeMatchIndex != _lastAppliedActiveMatchIndex);
+            ((activeMatchIndex != _lastAppliedActiveMatchIndex) ||
+                (findQueryRevision != _lastAppliedFindQueryRevision));
         final bool hasPendingNavigation =
             (_buffer.pendingSelectionRange != null) ||
             (_buffer.pendingScrollToLine != null);

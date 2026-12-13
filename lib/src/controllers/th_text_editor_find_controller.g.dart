@@ -108,6 +108,24 @@ mixin _$THTextEditorFindController on THTextEditorFindControllerBase, Store {
     });
   }
 
+  late final _$findQueryRevisionAtom = Atom(
+    name: 'THTextEditorFindControllerBase.findQueryRevision',
+    context: context,
+  );
+
+  @override
+  int get findQueryRevision {
+    _$findQueryRevisionAtom.reportRead();
+    return super.findQueryRevision;
+  }
+
+  @override
+  set findQueryRevision(int value) {
+    _$findQueryRevisionAtom.reportWrite(value, super.findQueryRevision, () {
+      super.findQueryRevision = value;
+    });
+  }
+
   late final _$THTextEditorFindControllerBaseActionController =
       ActionController(
         name: 'THTextEditorFindControllerBase',
@@ -247,6 +265,7 @@ replaceQuery: ${replaceQuery},
 findCaseSensitive: ${findCaseSensitive},
 isFindBarVisible: ${isFindBarVisible},
 activeMatchIndex: ${activeMatchIndex},
+findQueryRevision: ${findQueryRevision},
 findMatches: ${findMatches}
     ''';
   }
