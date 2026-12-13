@@ -128,9 +128,6 @@ void main() {
     matching: find.byType(EditableText),
   );
 
-  TextEditingController fieldController(WidgetTester tester) =>
-      tester.widget<EditableText>(editableText()).controller;
-
   /// Pretends the clipboard holds text, so the menu offers Paste.
   void mockClipboardWithText(WidgetTester tester) {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -164,8 +161,17 @@ void main() {
     await tester.pump(_historyWindow);
   }
 
+  /// Selects [selection] as a user does, so the field creates the selection
+  /// overlay that [openMenu]'s `showToolbar` needs.
   Future<void> select(WidgetTester tester, TextSelection selection) async {
-    fieldController(tester).selection = selection;
+    final EditableTextState editableTextState = tester.state<EditableTextState>(
+      editableText(),
+    );
+
+    editableTextState.userUpdateTextEditingValue(
+      editableTextState.textEditingValue.copyWith(selection: selection),
+      SelectionChangedCause.keyboard,
+    );
     await tester.pump();
     await tester.pump(_historyWindow);
   }

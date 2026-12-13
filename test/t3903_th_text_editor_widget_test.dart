@@ -221,5 +221,36 @@ void main() {
         'survey renamed\nendsurvey\n',
       );
     });
+
+    testWidgets('a newly opened file gets its cursor at the top on focus', (
+      WidgetTester tester,
+    ) async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
+
+      final THTextEditorController controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+      );
+
+      activeController = controller;
+
+      await controller.loadFile(p.join(tempDir!.path, 'cave_one.th'));
+      await tester.pumpWidget(buildTestApp(controller));
+      await tester.pump();
+
+      controller.textFieldFocusNode.requestFocus();
+      await tester.pump();
+
+      final TextField textField = tester.widget<TextField>(
+        find.byKey(const ValueKey('THTextEditorWidget|TextField')),
+      );
+
+      expect(controller.content, isNotEmpty);
+      expect(
+        textField.controller!.selection,
+        const TextSelection.collapsed(offset: 0),
+      );
+    });
   });
 }

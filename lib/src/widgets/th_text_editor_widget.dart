@@ -157,7 +157,15 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   @override
   void initState() {
     super.initState();
-    _textEditingController = TextEditingController(text: _buffer.content);
+
+    /// A valid selection from the start: focusing a field whose selection
+    /// is invalid puts the cursor at the end of the text.
+    _textEditingController = TextEditingController.fromValue(
+      TextEditingValue(
+        text: _buffer.content,
+        selection: const TextSelection.collapsed(offset: 0),
+      ),
+    );
     _lastAcceptedValue = _textEditingController.value;
     _textEditingController.addListener(_onTextEditingChanged);
     _textScrollController = ScrollController(
@@ -875,7 +883,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           _setFieldValueSilently(
             TextEditingValue(
               text: content,
-              selection: previousSelection.end <= content.length
+              selection: !previousSelection.isValid
+                  ? const TextSelection.collapsed(offset: 0)
+                  : previousSelection.end <= content.length
                   ? previousSelection
                   : TextSelection.collapsed(offset: content.length),
             ),
