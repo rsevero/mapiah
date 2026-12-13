@@ -113,6 +113,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot split a line that is part of an area border';
 
   @override
+  String get equateStationsAddStation => 'Add station';
+
+  @override
+  String get equateStationsDialogTitle => 'Equate stations';
+
+  @override
+  String get equateStationsDuplicate => 'The same station is named twice.';
+
+  @override
+  String get equateStationsEquateButton => 'Equate';
+
+  @override
+  String get equateStationsNoPlace =>
+      'No place in the project can hold this equate.';
+
+  @override
+  String equateStationsPlaceInsideSurvey(Object survey, Object file) {
+    return 'Inside survey $survey ($file)';
+  }
+
+  @override
+  String get equateStationsPlaceLabel => 'Place';
+
+  @override
+  String equateStationsPlaceTopLevel(Object file) {
+    return 'Top level of $file, outside any survey';
+  }
+
+  @override
+  String get equateStationsRemoveStation => 'Remove station';
+
+  @override
+  String equateStationsStationLabel(int number) {
+    return 'Station $number';
+  }
+
+  @override
+  String get equateStationsTooFew => 'Fill in at least two stations.';
+
+  @override
+  String get equateStationsUnknownStation =>
+      'Not found in the project\'s centrelines: written as typed.';
+
+  @override
+  String equateStationsUnsaved(Object file) {
+    return '$file must then be saved for Therion to read the equate.';
+  }
+
+  @override
   String get fileEditWindowWindowTitle => 'File edit';
 
   @override
@@ -1805,6 +1854,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeEmptyState => 'No project open';
+
+  @override
+  String get projectTreeEquateStations => 'Equate stations…';
 
   @override
   String projectTreeErrorSummary(int count) {

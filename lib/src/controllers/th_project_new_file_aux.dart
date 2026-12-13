@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_toggle_comment_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -355,7 +356,7 @@ class THProjectNewFileAux {
     final String keyword = isConfig
         ? mpTherionSourceCommand
         : mpTherionInputCommand;
-    final String lineEnding = content.contains('\r\n') ? '\r\n' : '\n';
+    final String lineEnding = THProjectTextEditAux.lineEndingOf(content);
     final String referencePath = isConfig
         ? controller.rootConfigPath
         : includingPath;
@@ -369,17 +370,17 @@ class THProjectNewFileAux {
           return '${placement.indentation}$keyword $argument';
         })
         .join(lineEnding);
-    final int lineCount = _lineCount(content);
     final int? beforeLine = placement.beforeLine;
-    final int lineNumber = ((beforeLine != null) && (beforeLine <= lineCount))
-        ? beforeLine
-        : (lineCount + 1);
+    final int lineNumber = THProjectTextEditAux.insertedLineNumber(
+      content,
+      beforeLine,
+    );
 
     return THProjectIncludePlan(
       includingFilePath: includingPath,
       line: line,
       lineNumber: lineNumber,
-      newContent: MPNewProjectFileAux.insertLine(
+      newContent: THProjectTextEditAux.insertLine(
         content: content,
         line: line,
         beforeLine: beforeLine,
@@ -715,15 +716,5 @@ class THProjectNewFileAux {
     }
 
     return ids;
-  }
-
-  static int _lineCount(String content) {
-    if (content.isEmpty) {
-      return 0;
-    }
-
-    final int newlines = '\n'.allMatches(content).length;
-
-    return content.endsWith('\n') ? newlines : (newlines + 1);
   }
 }

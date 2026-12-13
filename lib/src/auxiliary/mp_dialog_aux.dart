@@ -22,7 +22,9 @@ import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
+import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
+import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -34,6 +36,9 @@ import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
@@ -43,6 +48,7 @@ import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_file_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_equate_stations_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_unincluded_file_picker_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
@@ -1546,6 +1552,39 @@ class MPDialogAux {
     } finally {
       _isFilePickerOpen[MPFilePickerType.newProjectFile] = false;
     }
+  }
+
+  /// _Equate stations…_ on a project tree row: the dialog that writes an
+  /// `equate` line, suggesting the stations of [node]'s survey first when it
+  /// is a survey or a centreline. See
+  /// `docs/plans/2026-12-13-project-commands-equate-and-cs.md`, decision 3.
+  static Future<void> equateStations(
+    BuildContext context, {
+    required THProjectNode node,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final THSurveyNode? preferredSurvey = (node is THSurveyNode)
+        ? node
+        : THStationIndexAux.namespaceSurveysOf(node).firstOrNull;
+
+    await MPEquateStationsDialogWidget.show(
+      context,
+      index: controller.stationIndex,
+      preferredSurvey: preferredSurvey,
+      placesFor:
+          (
+            List<THStationIndexEntry> stations, {
+            required bool hasTypedStations,
+          }) => THEquateAux.candidatePlaces(
+            stations: stations,
+            root: controller.projectRootNode,
+            hasTypedStations: hasTypedStations,
+          ),
+      planFor: (List<THEquateStation> stations, THEquatePlace place) =>
+          controller.planEquate(stations: stations, place: place),
+      apply: (List<THEquateStation> stations, THEquatePlace place) =>
+          controller.addEquate(stations: stations, place: place),
+    );
   }
 
   /// A missing file row's _Create file_: writes the file and opens it, or

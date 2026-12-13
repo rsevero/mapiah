@@ -1141,6 +1141,18 @@ const double mpOpenAnotherProjectDialogWidth = 720;
 // New files inside a project (docs/plans/2026-12-11-new-files-in-project.md).
 const String mpNewProjectFileScrapIDPrefix = '-s';
 const String mpNewProjectFileChildIndentation = '  ';
+
+/// Most suggestions an _Equate stations_ field lists at once. See
+/// `docs/plans/2026-12-13-project-commands-equate-and-cs.md`, decision 3.
+const int mpEquateMaxSuggestions = 50;
+
+/// Fewest stations an `equate` joins.
+const int mpEquateMinStations = 2;
+
+const double mpEquateStationsDialogWidth = 560;
+
+/// Height of the suggestion list under an _Equate stations_ field.
+const double mpEquateSuggestionsMaxHeight = 240;
 const String mpNewProjectFileEncodingLine = 'encoding UTF-8';
 const String mpTherionSourceCommand = 'source';
 const String mpTherionInputCommand = 'input';

@@ -114,6 +114,55 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não é possível dividir uma linha que faz parte da borda de uma área';
 
   @override
+  String get equateStationsAddStation => 'Adicionar estação';
+
+  @override
+  String get equateStationsDialogTitle => 'Equiparar estações';
+
+  @override
+  String get equateStationsDuplicate => 'A mesma estação aparece duas vezes.';
+
+  @override
+  String get equateStationsEquateButton => 'Equiparar';
+
+  @override
+  String get equateStationsNoPlace =>
+      'Nenhum lugar do projeto pode receber este equate.';
+
+  @override
+  String equateStationsPlaceInsideSurvey(Object survey, Object file) {
+    return 'Dentro da topografia $survey ($file)';
+  }
+
+  @override
+  String get equateStationsPlaceLabel => 'Local';
+
+  @override
+  String equateStationsPlaceTopLevel(Object file) {
+    return 'Nível principal de $file, fora de qualquer topografia';
+  }
+
+  @override
+  String get equateStationsRemoveStation => 'Remover estação';
+
+  @override
+  String equateStationsStationLabel(int number) {
+    return 'Estação $number';
+  }
+
+  @override
+  String get equateStationsTooFew => 'Preencha pelo menos duas estações.';
+
+  @override
+  String get equateStationsUnknownStation =>
+      'Não encontrada nas poligonais do projeto: será escrita como digitada.';
+
+  @override
+  String equateStationsUnsaved(Object file) {
+    return '$file precisa ser salvo depois para que o Therion leia o equate.';
+  }
+
+  @override
   String get fileEditWindowWindowTitle => 'Edição de arquivo';
 
   @override
@@ -1829,6 +1878,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeEmptyState => 'Nenhum projeto aberto';
+
+  @override
+  String get projectTreeEquateStations => 'Equiparar estações…';
 
   @override
   String projectTreeErrorSummary(int count) {

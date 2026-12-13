@@ -257,6 +257,84 @@ abstract class AppLocalizations {
   /// **'Cannot split a line that is part of an area border'**
   String get cannotSplitAreaBorderLine;
 
+  /// Button that adds a station field. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Add station'**
+  String get equateStationsAddStation;
+
+  /// Title of the Equate stations dialog. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Equate stations'**
+  String get equateStationsDialogTitle;
+
+  /// Why Equate is disabled: two fields name the same station. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The same station is named twice.'**
+  String get equateStationsDuplicate;
+
+  /// Button that writes the equate line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Equate'**
+  String get equateStationsEquateButton;
+
+  /// Why Equate is disabled, or failed: no survey or file can hold the line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No place in the project can hold this equate.'**
+  String get equateStationsNoPlace;
+
+  /// Place inside a survey, before its endsurvey line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Inside survey {survey} ({file})'**
+  String equateStationsPlaceInsideSurvey(Object survey, Object file);
+
+  /// Label of the dropdown choosing where the equate line goes. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get equateStationsPlaceLabel;
+
+  /// Place at the end of a file, outside any survey. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Top level of {file}, outside any survey'**
+  String equateStationsPlaceTopLevel(Object file);
+
+  /// Tooltip of the button that removes a station field. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Remove station'**
+  String get equateStationsRemoveStation;
+
+  /// Label of a station field of the Equate stations dialog. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Station {number}'**
+  String equateStationsStationLabel(int number);
+
+  /// Why Equate is disabled: fewer than two stations. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in at least two stations.'**
+  String get equateStationsTooFew;
+
+  /// Warning under a station field whose text names no station of the project. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in the project\'s centrelines: written as typed.'**
+  String get equateStationsUnknownStation;
+
+  /// Note under the preview of the equate line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} must then be saved for Therion to read the equate.'**
+  String equateStationsUnsaved(Object file);
+
   /// The title for the file edit window. Used on: _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
@@ -3097,6 +3175,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No project open'**
   String get projectTreeEmptyState;
+
+  /// Project tree row menu entry that opens the Equate stations dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Equate stations…'**
+  String get projectTreeEquateStations;
 
   /// Summary text for project parse errors. Used on: _THProjectTreeErrorSummaryState.build
   ///

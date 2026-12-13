@@ -47,15 +47,15 @@ From _The Therion Book_ (2026-12-05 edition: chapters _Data files_, _Coordinate 
 3. **Equate dialog** (the user's choice: free text with autocompletion):
    * Two station fields at the start, and an _Add station_ button for more; each row can be removed while more than two remain.
    * Each field autocompletes from the project's station index (4.1). A suggestion shows the station's full name from the top (`2@first.main`), its survey and its file and line (`main.th:42`). Typing matches the station name and any part of the survey path, so `2@fi` and `first` both find `2@first.main`.
-   * Text that matches no known station is accepted with a warning under the field (the station may come from data Mapiah doesn't read, such as an `.xvi`-only or a `source … endsource` block): Therion reports it if it's really wrong.
+   * Text that matches no known station is accepted with a warning under the field (the station may come from data Mapiah doesn't read, such as an `.xvi`-only or a `source … endsource` block): Therion reports it if it's really wrong. Such text is read as a full name from the top, since it can't be made relative to a survey, so the line then goes at the top level of a `.th` file: _Place_ offers only those (found while implementing phase 2).
    * _Equate_ is disabled, with the reason, when fewer than two stations are filled in or two fields name the same station.
-   * Stations of the same survey are allowed (Therion allows them, e.g. to close a loop); the dialog says nothing about it.
+   * Stations of the same survey are allowed (Therion allows them, e.g. to close a loop); the dialog says nothing about it (confirmed by the user on 2026-12-13).
    * Below the fields, a preview: the line that will be written, with references made relative to its place (decision 4), and where: file, line and enclosing survey, e.g. `equate 2@first 1@second` → `index.th`, inside survey `main`, before line 57.
    * Opened from a survey or centreline row, the first field starts filled with nothing, but the autocompletion lists that survey's stations first.
    * _Equate_ and _Cancel_ sit in an `MPDialogBottomWidget`.
 4. **Where the `equate` line goes**: in the lowest survey that contains every station's survey (their deepest common ancestor in the survey tree), as the book's `INDEX.th` convention does:
    * the line goes right before that survey's `endsurvey`, in the file that holds the `endsurvey` (the survey's `sourceFilePath`), indented like the survey's children (the _inside survey_ rule of `docs/plans/2026-12-11-new-files-in-project.md`, decision 2);
-   * if the stations have no common survey (they sit in different top-level surveys), the line goes at the top level of the `.th` file that `input`s or `source`s those surveys' files, when one `.th` file includes them all; otherwise at the top level, at the end, of the first `.th` file read by the configuration file. The preview shows it, and a _Place_ dropdown lets the user choose another valid place: any survey that contains all the stations, or the top level of any `.th` file in the project;
+   * if the stations have no common survey (they sit in different top-level surveys), the line goes (confirmed by the user on 2026-12-13) at the top level of the `.th` file that `input`s or `source`s those surveys' files, when one `.th` file includes them all; otherwise at the top level, at the end, of the first `.th` file read by the configuration file. The preview shows it, and a _Place_ dropdown lets the user choose another valid place: any survey that contains all the stations, or the top level of any `.th` file in the project;
    * a survey whose `endsurvey` is missing is not offered;
    * a survey with `-namespace off` is skipped when building references (4.1), never chosen as the place unless it's the only one.
 5. **Station references** are written relative to the chosen place: `st` for a station of the place's own survey, `st@a` for one of its subsurvey `a`, `st@b.a` for one of `a`'s subsurvey `b`, and the full path from the top for a top-level place. Arguments go through `THDirectiveLineAux.argument`.
@@ -155,7 +155,13 @@ Each phase is its own branch and commit, testable on its own:
    * The model (`th_station_index.dart`): `THStationIndexEntry` (name, full name, survey, centreline, file, line), `THFixedStationGroup` (centreline, `cs`, its line, fixed stations), `THLocationCs` (kind, system, file, line) for `outputCsLines` and `otherLocationCs` (layouts, surfaces, imports). `cs` of `.th2` and inline scraps is left for phase 3.
    * `THProjectController.stationIndex` is built on first use and dropped at each parse and when the project closes, instead of a MobX computed value: the tree's nodes aren't observable.
    * The shared text-edit helper of 4.2 moved to phase 2, which first uses it.
-2. **Equate stations** (the equate parts of 4.2–4.6, and the shared text-edit helper of 4.2, which phase 1 left for its first user).
+2. **Equate stations** (the equate parts of 4.2–4.6, and the shared text-edit helper of 4.2, which phase 1 left for its first user). Implemented on 2026-12-13, with these changes:
+   * The helper is `THProjectTextEditAux` (`th_project_text_edit_aux.dart`): `insertLine`, moved from `MPNewProjectFileAux`, `lineCount` and `insertedLineNumber`, moved from `THProjectNewFileAux`, and `lineEndingOf`. `replaceLine` waits for phase 3, its first user.
+   * `THEquateAux` (`th_equate_aux.dart`) has `commonSurvey`, `reference`, `candidatePlaces`, `resolve` (the plan's `parseTypedStation`), `suggestions`, `equateLine` and `plan`; the model (`th_equate_place.dart`) has `THEquatePlace`, `THEquateStation` (a project station or typed text), `THEquatePlan` and `THEquateStatus`.
+   * The controller has `planEquate` and `addEquate`, which apply the line through the same path as _Include new file_ (`_applyIncludingFileEdit`), so an open text tab gets it and its Undo removes it.
+   * Typed text that names no project station allows only top-level places (decision 3).
+   * The entry is on survey, centreline and root rows only: the project tree's header has buttons, no menu, to put it in.
+   * Places inside a survey count only surveys that make a namespace, and a survey's `endsurvey` must be known.
 3. **Coordinate systems** (the `cs` parts of 4.2–4.6).
 
 ## 7. Documentation

@@ -41,5 +41,7 @@
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
 [X] - Run Therion using the opened thconfig file.
+[X] - Equate stations of different surveys from the project tree.
+[ ] - Set the input and output coordinate systems (cs) of the project.
 [X] - Show Therion output log while running Therion from Mapiah.
 [X] - Show points, lines and areas using Therion symbology [requested by Marco Corvi]

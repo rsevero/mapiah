@@ -160,6 +160,77 @@
     "description": "Error message shown when the user tries to split a line that belongs to an area border. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
     "type": "text"
   },
+  "equateStationsAddStation": "Add station",
+  "@equateStationsAddStation": {
+    "description": "Button that adds a station field. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsDialogTitle": "Equate stations",
+  "@equateStationsDialogTitle": {
+    "description": "Title of the Equate stations dialog. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsDuplicate": "The same station is named twice.",
+  "@equateStationsDuplicate": {
+    "description": "Why Equate is disabled: two fields name the same station. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsEquateButton": "Equate",
+  "@equateStationsEquateButton": {
+    "description": "Button that writes the equate line. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsNoPlace": "No place in the project can hold this equate.",
+  "@equateStationsNoPlace": {
+    "description": "Why Equate is disabled, or failed: no survey or file can hold the line. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsPlaceInsideSurvey": "Inside survey {survey} ({file})",
+  "@equateStationsPlaceInsideSurvey": {
+    "description": "Place inside a survey, before its endsurvey line. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "survey": {},
+      "file": {}
+    }
+  },
+  "equateStationsPlaceLabel": "Place",
+  "@equateStationsPlaceLabel": {
+    "description": "Label of the dropdown choosing where the equate line goes. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsPlaceTopLevel": "Top level of {file}, outside any survey",
+  "@equateStationsPlaceTopLevel": {
+    "description": "Place at the end of a file, outside any survey. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "equateStationsRemoveStation": "Remove station",
+  "@equateStationsRemoveStation": {
+    "description": "Tooltip of the button that removes a station field. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsStationLabel": "Station {number}",
+  "@equateStationsStationLabel": {
+    "description": "Label of a station field of the Equate stations dialog. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "equateStationsTooFew": "Fill in at least two stations.",
+  "@equateStationsTooFew": {
+    "description": "Why Equate is disabled: fewer than two stations. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsUnknownStation": "Not found in the project's centrelines: written as typed.",
+  "@equateStationsUnknownStation": {
+    "description": "Warning under a station field whose text names no station of the project. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsUnsaved": "{file} must then be saved for Therion to read the equate.",
+  "@equateStationsUnsaved": {
+    "description": "Note under the preview of the equate line. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
   "fileEditWindowWindowTitle": "File edit",
   "@fileEditWindowWindowTitle": {
     "description": "The title for the file edit window. Used on: _TH2FileEditPageState.build",
@@ -2656,6 +2727,10 @@
   "@projectTreeEmptyState": {
     "description": "Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState",
     "type": "text"
+  },
+  "projectTreeEquateStations": "Equate stations…",
+  "@projectTreeEquateStations": {
+    "description": "Project tree row menu entry that opens the Equate stations dialog. Used on: THProjectTreeNodeWidget"
   },
   "projectTreeErrorSummary": "Project errors: {count}",
   "@projectTreeErrorSummary": {
