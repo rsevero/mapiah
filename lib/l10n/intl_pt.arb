@@ -778,7 +778,7 @@
   "th2FileEditPageDeselectAllElements": "Desselecionar todos os elementos (Esc)",
   "th2FileEditPageDeselectAllEndPoints": "Desselecionar todos os pontos finais (Esc)",
   "th2FileEditPageDisableImageEditModeButton": "Parar de editar imagem",
-  "th2FileEditPageDuplicateElements": "Duplicar elementos (Ctrl+Shift+D)",
+  "th2FileEditPageDuplicateElements": "Duplicar elementos (Ctrl+D)",
   "th2FileEditPageDuplicateScrapButton": "Duplicar croqui",
   "th2FileEditPageElementRotateStatusBarMessage": "Modo de girar elementos",
   "th2FileEditPageEmptySelectionStatusBarMessage": "Nenhum elemento selecionado",

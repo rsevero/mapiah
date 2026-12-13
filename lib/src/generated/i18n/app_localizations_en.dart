@@ -2511,8 +2511,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageDisableImageEditModeButton => 'Stop editing image';
 
   @override
-  String get th2FileEditPageDuplicateElements =>
-      'Duplicate elements (Ctrl+Shift+D)';
+  String get th2FileEditPageDuplicateElements => 'Duplicate elements (Ctrl+D)';
 
   @override
   String get th2FileEditPageDuplicateScrapButton => 'Duplicate scrap';

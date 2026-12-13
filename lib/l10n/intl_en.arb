@@ -3697,7 +3697,7 @@
     "description": "Tooltip for disabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageDuplicateElements": "Duplicate elements (Ctrl+Shift+D)",
+  "th2FileEditPageDuplicateElements": "Duplicate elements (Ctrl+D)",
   "@th2FileEditPageDuplicateElements": {
     "description": "Tooltip for the duplicate elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"

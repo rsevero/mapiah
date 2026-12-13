@@ -2545,8 +2545,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Parar de editar imagem';
 
   @override
-  String get th2FileEditPageDuplicateElements =>
-      'Duplicar elementos (Ctrl+Shift+D)';
+  String get th2FileEditPageDuplicateElements => 'Duplicar elementos (Ctrl+D)';
 
   @override
   String get th2FileEditPageDuplicateScrapButton => 'Duplicar croqui';

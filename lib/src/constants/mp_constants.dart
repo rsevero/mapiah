@@ -1400,6 +1400,13 @@ const double mpTextEditorLineNumberGutterPadding = 8.0;
 const double mpTextEditorDiagnosticMarkerSize = 8.0;
 const double mpTextEditorFoldToggleSize = 14.0;
 
+/// The text editor's context menu items, as Flutter's desktop text selection
+/// toolbar buttons draw their labels, with the item's shortcut after a gap.
+const double mpTextEditorContextMenuFontSize = 14.0;
+const double mpTextEditorContextMenuLetterSpacing = -0.15;
+const double mpTextEditorContextMenuShortcutGap = 16.0;
+const double mpTextEditorContextMenuShortcutOpacity = 0.6;
+
 /// The idle delay before a TH2 text buffer is validated after a change.
 const int mpTH2TextValidationIdleMilliseconds = 500;
 

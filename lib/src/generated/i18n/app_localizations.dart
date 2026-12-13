@@ -4177,7 +4177,7 @@ abstract class AppLocalizations {
   /// Tooltip for the duplicate elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Duplicate elements (Ctrl+Shift+D)'**
+  /// **'Duplicate elements (Ctrl+D)'**
   String get th2FileEditPageDuplicateElements;
 
   /// The tooltip for the duplicate scrap button. Used on: TH2ElementTreeRowWidget._menuItems
