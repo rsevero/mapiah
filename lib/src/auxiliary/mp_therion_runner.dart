@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:mapiah/src/auxiliary/mp_flatpak_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_linux_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -15,8 +16,10 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
-typedef MPTherionRunnerErrorCallback =
-    void Function(Object error, StackTrace stackTrace);
+typedef MPTherionRunnerErrorCallback = void Function(
+  Object error,
+  StackTrace stackTrace,
+);
 
 enum MPTherionRunStatus { running, ok, warning, error }
 
@@ -64,6 +67,10 @@ class MPTherionRunner {
       return true;
     }
 
+    // A clear while this check runs makes its result out of date: then it
+    // doesn't cache it.
+    final int generation = MPTherionCache.generation;
+
     Future<bool> validateExecutable(String executable) async {
       try {
         final ProcessResult result;
@@ -85,7 +92,10 @@ class MPTherionRunner {
 
         final bool success = result.exitCode == mpProcessExitCodeSuccess;
         if (success) {
-          MPTherionCache.cacheSearchedTherionExecutablePath(executable);
+          MPTherionCache.cacheSearchedTherionExecutablePath(
+            executable,
+            generation: generation,
+          );
         }
 
         return success;

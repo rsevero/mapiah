@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_therion_cache.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -253,16 +254,22 @@ abstract class MPSettingsControllerBase with Store {
   }
 
   Future<void> _updateTherionAvailability() async {
+    // A change of the executable path while this check runs starts a newer
+    // one, whose result is the one that counts.
+    final int generation = MPTherionCache.generation;
+
     try {
       final bool available = await MPTherionRunner.isTherionAvailable();
 
-      if (_isTherionAvailabilityOverriddenForTesting) {
+      if (_isTherionAvailabilityOverriddenForTesting ||
+          (generation != MPTherionCache.generation)) {
         return;
       }
 
       _isTherionAvailable = available;
     } on Object {
-      if (_isTherionAvailabilityOverriddenForTesting) {
+      if (_isTherionAvailabilityOverriddenForTesting ||
+          (generation != MPTherionCache.generation)) {
         return;
       }
 
