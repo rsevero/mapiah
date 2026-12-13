@@ -1483,16 +1483,18 @@ class MPDialogAux {
     }
   }
 
-  /// The _More…_ entry of an _Include existing file_ submenu: lists every
-  /// file the project doesn't read and includes the one picked.
+  /// The _More…_ entry of an _Include existing file_ submenu: lists [paths],
+  /// the files the project doesn't read that can go there, and includes the
+  /// one picked.
   static Future<void> pickAndIncludeExistingProjectFile(
     BuildContext context, {
     required THProjectNode node,
     required MPIncludeAnchor anchor,
+    required List<String> paths,
   }) async {
     final String? path = await MPUnincludedFilePickerDialogWidget.show(
       context,
-      paths: mpLocator.thProjectUnincludedFilesController.paths.toList(),
+      paths: paths,
       projectFolder: mpLocator.thProjectUnincludedFilesController.projectFolder,
     );
 

@@ -296,6 +296,84 @@ void main() {
       );
     });
 
+    test('a .th2 never goes into the configuration file', () async {
+      write(<String>['loose.th2'], 'encoding UTF-8\n');
+      await openProject();
+
+      final THProjectAddFileResult inside = await controller
+          .includeExistingFile(
+            node: controller.projectRootNode!,
+            anchor: MPIncludeAnchor.inside,
+            filePath: inTemp(<String>['loose.th2']),
+          );
+      final THProjectAddFileResult after = await controller.includeExistingFile(
+        node: caveNode(),
+        anchor: MPIncludeAnchor.after,
+        filePath: inTemp(<String>['loose.th2']),
+      );
+
+      expect(inside.status, THProjectAddFileStatus.failed);
+      expect(after.status, THProjectAddFileStatus.failed);
+      expect(controller.dirtyFilePaths, isEmpty);
+      expect(
+        projectContent(<String>['thconfig']),
+        'encoding UTF-8\nsource cave.th\n',
+      );
+    });
+
+    test('a new .th2 is never added to the configuration file', () async {
+      await openProject();
+
+      final THProjectAddFileResult result = await controller.addFileToProject(
+        node: controller.projectRootNode!,
+        anchor: MPIncludeAnchor.inside,
+        newFilePath: inTemp(<String>['new.th2']),
+        newFileContent: 'encoding UTF-8\n',
+      );
+
+      expect(result.status, THProjectAddFileStatus.failed);
+      expect(File(inTemp(<String>['new.th2'])).existsSync(), isFalse);
+      expect(controller.dirtyFilePaths, isEmpty);
+    });
+
+    test('the anchors for a .th2 leave out those whose line would go into '
+        'the configuration file', () async {
+      await openProject();
+
+      expect(
+        THProjectNewFileAux.anchorsForType(
+          controller,
+          controller.projectRootNode!,
+          MPNewProjectFileType.th2,
+        ),
+        isEmpty,
+      );
+      expect(
+        THProjectNewFileAux.anchorsForType(
+          controller,
+          controller.projectRootNode!,
+          MPNewProjectFileType.th,
+        ),
+        <MPIncludeAnchor>{MPIncludeAnchor.inside},
+      );
+      expect(
+        THProjectNewFileAux.anchorsForType(
+          controller,
+          caveNode(),
+          MPNewProjectFileType.th2,
+        ),
+        <MPIncludeAnchor>{MPIncludeAnchor.inside},
+      );
+      expect(
+        THProjectNewFileAux.anchorsForType(
+          controller,
+          caveNode(),
+          MPNewProjectFileType.th,
+        ),
+        MPIncludeAnchor.values.toSet(),
+      );
+    });
+
     test('after an included file, at its indentation', () async {
       write(<String>['loose.th2'], 'encoding UTF-8\n');
       await openProject();

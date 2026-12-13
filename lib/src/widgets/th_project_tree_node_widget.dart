@@ -158,14 +158,27 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     }
 
     final bool isParsing = mpLocator.thProjectController.isParsing;
-    final Set<MPIncludeAnchor> anchors = THProjectNewFileAux.anchorsFor(
-      mpLocator.thProjectController,
-      currentNode,
-    );
+
+    /// A `.th2` file has no anchor whose line would go into a configuration
+    /// file, so such a submenu offers only `.th` files.
+    final Map<MPNewProjectFileType, Set<MPIncludeAnchor>> anchorsByType =
+        <MPNewProjectFileType, Set<MPIncludeAnchor>>{
+          for (final MPNewProjectFileType type in MPNewProjectFileType.values)
+            type: THProjectNewFileAux.anchorsForType(
+              mpLocator.thProjectController,
+              currentNode,
+              type,
+            ),
+        };
     final List<Widget> children = <Widget>[];
 
     for (final MPIncludeAnchor anchor in MPIncludeAnchor.values) {
-      if (!anchors.contains(anchor)) {
+      final Set<MPNewProjectFileType> types = <MPNewProjectFileType>{
+        for (final MPNewProjectFileType type in MPNewProjectFileType.values)
+          if (anchorsByType[type]!.contains(anchor)) type,
+      };
+
+      if (types.isEmpty) {
         continue;
       }
 
@@ -203,8 +216,10 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         SubmenuButton(
           key: ValueKey('THProjectTreeRowContextMenu$keyName|${node.id}'),
           menuChildren: <Widget>[
-            item(MPNewProjectFileType.th, 'TH', l10n.projectTreeNewTHFile),
-            item(MPNewProjectFileType.th2, 'TH2', l10n.projectTreeNewTH2File),
+            if (types.contains(MPNewProjectFileType.th))
+              item(MPNewProjectFileType.th, 'TH', l10n.projectTreeNewTHFile),
+            if (types.contains(MPNewProjectFileType.th2))
+              item(MPNewProjectFileType.th2, 'TH2', l10n.projectTreeNewTH2File),
           ],
           child: Text(label),
         ),
@@ -216,6 +231,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         anchor: anchor,
         keyName: keyName,
         isParsing: isParsing,
+        types: types,
       );
 
       if (existing != null) {
@@ -252,10 +268,15 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     required MPIncludeAnchor anchor,
     required String keyName,
     required bool isParsing,
+    required Set<MPNewProjectFileType> types,
   }) {
     final THProjectUnincludedFilesController unincluded =
         mpLocator.thProjectUnincludedFilesController;
-    final List<String> paths = unincluded.paths.toList();
+    final List<String> paths = unincluded.paths
+        .where(
+          (String path) => types.contains(MPNewProjectFileAux.typeOfPath(path)),
+        )
+        .toList();
 
     if (paths.isEmpty) {
       return null;
@@ -306,6 +327,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                       context,
                       node: node,
                       anchor: anchor,
+                      paths: paths,
                     ),
                   ),
             child: Text(l10n.projectTreeIncludeExistingMore),

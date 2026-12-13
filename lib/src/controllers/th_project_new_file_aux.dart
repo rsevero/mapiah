@@ -99,14 +99,27 @@ class THProjectNewFileAux {
     multiLine: true,
   );
 
-  /// The anchors [node]'s row offers: those with a place for the line.
+  /// The anchors [node]'s row offers: those with a place for the line of
+  /// a `.th` or a `.th2` file.
   static Set<MPIncludeAnchor> anchorsFor(
     THProjectController controller,
     THProjectNode node,
+  ) => <MPIncludeAnchor>{
+    for (final MPNewProjectFileType type in MPNewProjectFileType.values)
+      ...anchorsForType(controller, node, type),
+  };
+
+  /// The anchors [node]'s row offers for a file of [type]: those with a
+  /// place for its line. A `.th2` file has none whose line would go into a
+  /// configuration file.
+  static Set<MPIncludeAnchor> anchorsForType(
+    THProjectController controller,
+    THProjectNode node,
+    MPNewProjectFileType type,
   ) {
     final String probe = p.join(
       _probeFolder(node),
-      'new$mpTherionDataFileExtension',
+      'new${MPNewProjectFileAux.extensionOf(type)}',
     );
 
     return MPIncludeAnchor.values
@@ -170,6 +183,14 @@ class THProjectNewFileAux {
     }
 
     final bool isConfig = includingNode is THConfigFileNode;
+
+    if (isConfig &&
+        (MPNewProjectFileAux.typeOfPath(newFilePath) ==
+            MPNewProjectFileType.th2)) {
+      /// A `.th2` file is read through a `.th` file, never sourced straight
+      /// from the configuration file.
+      return null;
+    }
     final THConfigFile? configFile = isConfig
         ? THConfigFileParser().parseString(content, filename: includingPath)
         : null;

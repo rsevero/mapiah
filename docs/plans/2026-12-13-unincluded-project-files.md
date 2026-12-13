@@ -9,6 +9,7 @@
 * Decision 5: a `.th` row only gets selected on tap. A text editor outside the project can't save (`THTextEditorController.save` returns `unknownPath` when unbound), so opening one would invite edits that can't be kept.
 * The section's collapsed state is in the new controller (`isSectionCollapsed`), not in `THProjectTreeUIController`; `THProjectTreeUIController.revealRows` was added to scroll to the included file.
 * The `.th2` file rows reuse the tree's chevron and element rows only while the file is open (it has a controller); a closed drawing's row has no chevron.
+* Changed on 2026-12-13 at the user's request, after the merge: a `.th2` file never goes into a configuration file. Decision 6's root-file fallback holds only for `.th` files; a `.th2` file without a `.th` file in its folder or above has no default place (the `+` button is disabled). _Include in…_ and the _Include existing file_ submenus leave configuration-file places out for `.th2` files.
 * `THProjectAddFileStatus` gained `alreadyIncluded` and `fileMissing`; refusals are shown with `MPDialogAux.showMessage`.
 * A `.th2` file listed in the section that is opened in a tab is expanded and selected in the section (`THProjectUnincludedFilesController.rowIdForFileOutsideTree`), where it used to be among the open files outside the project. `t3943`'s test of a file outside the project now puts that file outside the project folder.
 

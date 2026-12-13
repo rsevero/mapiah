@@ -154,6 +154,39 @@ void main() {
     await closeMenu(tester);
   });
 
+  testWidgets('no .th2 item where the line would go into the configuration '
+      'file', (WidgetTester tester) async {
+    await openTree(tester);
+
+    final THProjectNode root = locator.thProjectController.projectRootNode!;
+    final THProjectNode cave = locator.thProjectController.nodeByCanonicalPath(
+      project.pathOf('cave.th'),
+    )!;
+
+    await rightClick(tester, root);
+    await tester.tap(entry('IncludeInside', root));
+    await tester.pump();
+    expect(entry('IncludeInsideTH', root), findsOneWidget);
+    expect(entry('IncludeInsideTH2', root), findsNothing);
+    await closeMenu(tester);
+    await closeMenu(tester);
+
+    await rightClick(tester, cave);
+    await tester.tap(entry('IncludeAfter', cave));
+    await tester.pump();
+    expect(entry('IncludeAfterTH', cave), findsOneWidget);
+    expect(entry('IncludeAfterTH2', cave), findsNothing);
+    await closeMenu(tester);
+    await closeMenu(tester);
+
+    await rightClick(tester, cave);
+    await tester.tap(entry('IncludeInside', cave));
+    await tester.pump();
+    expect(entry('IncludeInsideTH2', cave), findsOneWidget);
+    await closeMenu(tester);
+    await closeMenu(tester);
+  });
+
   testWidgets('a submenu item opens the New file dialog for its type', (
     WidgetTester tester,
   ) async {

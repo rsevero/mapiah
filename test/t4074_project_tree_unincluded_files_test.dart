@@ -304,10 +304,37 @@ void main() {
     await tester.pump();
 
     final THProjectNode root = locator.thProjectController.projectRootNode!;
+    final THProjectNode cave = caveNode();
 
-    expect(menuEntry('IncludeIn|$rowId|${root.id}'), findsOneWidget);
+    /// A .th2 file never goes into the configuration file.
+    expect(menuEntry('IncludeIn|$rowId|${root.id}'), findsNothing);
+    expect(menuEntry('IncludeIn|$rowId|${cave.id}'), findsOneWidget);
     expect(find.text('survey cave (cave.th)'), findsOneWidget);
 
+    await tester.tap(menuEntry('IncludeIn|$rowId|${cave.id}'));
+    await settle(tester);
+
+    expect(
+      locator.thProjectController
+          .textContentSnapshot(pathOf('cave.th'))
+          .content,
+      contains('input loose.th2'),
+    );
+  });
+
+  testWidgets('a .th file can go into the configuration file', (
+    WidgetTester tester,
+  ) async {
+    await openTree(tester);
+
+    final String rowId = unincludedFileRowId(
+      pathOf(p.join('sections', 'extra.th')),
+    );
+    final THProjectNode root = locator.thProjectController.projectRootNode!;
+
+    await rightClick(tester, fileRow(p.join('sections', 'extra.th')));
+    await tester.tap(menuEntry('IncludeIn|$rowId'));
+    await tester.pump();
     await tester.tap(menuEntry('IncludeIn|$rowId|${root.id}'));
     await settle(tester);
 
@@ -315,7 +342,33 @@ void main() {
       locator.thProjectController
           .textContentSnapshot(pathOf('thconfig'))
           .content,
-      'source loose.th2\nsource cave.th\n',
+      'source sections/extra.th\nsource cave.th\n',
+    );
+  });
+
+  testWidgets('Include existing file submenus whose line would go into the '
+      'configuration file list only .th files', (WidgetTester tester) async {
+    await openTree(tester);
+
+    final THProjectNode root = locator.thProjectController.projectRootNode!;
+
+    await rightClick(
+      tester,
+      find.byKey(ValueKey('THProjectTreeNodeWidget|${root.id}')),
+    );
+    await tester.tap(menuEntry('IncludeExistingInside|${root.id}'));
+    await tester.pump();
+
+    expect(
+      menuEntry(
+        'IncludeExistingInside|${root.id}|'
+        '${pathOf(p.join('sections', 'extra.th'))}',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      menuEntry('IncludeExistingInside|${root.id}|${pathOf('loose.th2')}'),
+      findsNothing,
     );
   });
 

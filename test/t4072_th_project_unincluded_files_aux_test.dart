@@ -269,6 +269,30 @@ void main() {
       expect(node, isA<THConfigFileNode>());
     });
 
+    test('a .th2 never goes into the configuration file: no default place '
+        'without a .th file', () async {
+      write(<String>['thconfig'], 'encoding UTF-8\n');
+      await controller.openProject(
+        inTemp(<String>['thconfig']),
+        rootShape: THProjectShape.config,
+      );
+
+      expect(
+        THProjectUnincludedFilesAux.defaultIncludeTarget(
+          controller,
+          inTemp(<String>['a.th2']),
+        ),
+        isNull,
+      );
+      expect(
+        THProjectUnincludedFilesAux.insideTargets(
+          controller,
+          inTemp(<String>['a.th2']),
+        ),
+        isEmpty,
+      );
+    });
+
     test('insideTargets lists the files and surveys in tree order', () async {
       await openProject();
 
@@ -278,8 +302,16 @@ void main() {
             inTemp(<String>['a.th2']),
           );
 
-      expect(targets.first, isA<THConfigFileNode>());
+      expect(targets.whereType<THConfigFileNode>(), isEmpty);
+      expect(targets.first, isA<THDataFileNode>());
       expect(targets.whereType<THDataFileNode>().length, 4);
+      expect(
+        THProjectUnincludedFilesAux.insideTargets(
+          controller,
+          inTemp(<String>['a.th']),
+        ).first,
+        isA<THConfigFileNode>(),
+      );
       expect(
         targets
             .whereType<THSurveyNode>()
