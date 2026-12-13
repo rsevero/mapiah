@@ -144,7 +144,7 @@ Run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and
 
 **Finishing (ccm)**, after the commit:
 
-Run `scripts/task_finish.sh <branch>`. It does steps 1 to 4 below and stops on any rebase conflict, leaving the rebase in progress: resolve it as in step 1, run `git rebase --continue` in the worktree and run the script again. The manual steps are:
+Run `scripts/task_finish.sh <branch>`. It does steps 1 to 4 below and stops on any rebase conflict, leaving the rebase in progress: resolve it as in step 1, run `git rebase --continue` in the worktree and run the script again. It skips `flutter analyze` and `flutter test` when they already passed on the branch's current commit: to run them after a rebase without merging, use `scripts/task_finish.sh <branch> check`, which records the pass, not `flutter analyze`/`flutter test` by hand. The manual steps are:
 1. Bring the branch up to date: `git -C <worktree> rebase main`. On a conflict:
    * `CHANGELOG.md`: keep both entries.
    * `TODO.md`: keep both sides' changes: the items either side added, and an item marked done (`[X]`) on either side stays done. If both sides rewrote the same item differently, stop and ask.

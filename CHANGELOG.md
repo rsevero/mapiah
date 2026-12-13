@@ -61,6 +61,7 @@
   * Upgraded the dependencies to their latest compatible versions, among them `file_picker` 13.6.1, which `pubspec.yaml` now requires. Its `saveFile` gained the `allowedExtensions` and `darwinOptions` parameters, so the fake file pickers of `th2_text_mode_test_aux.dart` and `t3944` declare them too: without them, 29 test files didn't compile.
   * `AGENTS.md`: a rebase conflict in `TODO.md` is now resolved without asking, like one in `CHANGELOG.md`: both sides' changes are kept, and an item marked done on either side stays done. Only when both sides rewrote the same item differently does the agent stop and ask.
   * Commit messages name the AI agent that helped in a single `Co-Authored-By:` line, before `Signed-off-by:`, instead of an `Assisted_By:` line: `AGENTS.md` and `coding-guidelines.md` now say so, and forbid any other line that also names the agent.
+  * `scripts/task_finish.sh` skips `flutter analyze` and `flutter test` when they already passed on the branch's current commit, instead of running them again after a rebase conflict. The new `scripts/task_finish.sh <branch> check` runs them without merging and records the pass; `AGENTS.md` says to use it instead of running them by hand.
 
 ## 1.4.0 - 2026-12-09 - The [macOS](https://en.wikipedia.org/wiki/MacOS) release
 
