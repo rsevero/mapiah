@@ -65,7 +65,7 @@ MPMultipleElementsCommand wraps multiple commands into one undoable unit.
 ### File Parsing (lib/src/mp_file_read_write/)
 
 * th_grammar.dart / th_file_parser.dart — PetitParser for .th2
-* xvi_grammar.dart / xvi_file_parser.dart — Parser for .xvi files
+* xvi_file_parser.dart — Single-pass parser for .xvi files (no grammar)
 * th_file_writer.dart — Preserves original formatting, only changed lines modified
 
 ### State Machine (lib/src/state_machine/mp_th2_file_edit_state_machine/)

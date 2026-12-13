@@ -5,17 +5,13 @@ import 'package:mapiah/src/controllers/auxiliary/th_line_paint.dart';
 import 'package:mapiah/src/controllers/auxiliary/th_point_paint.dart';
 import 'package:mapiah/src/controllers/mp_visual_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
-import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/xvi/xvi_canvas_geometry.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
-import 'package:mapiah/src/elements/xvi/xvi_grid.dart';
-import 'package:mapiah/src/elements/xvi/xvi_shot.dart';
-import 'package:mapiah/src/elements/xvi/xvi_sketchline.dart';
-import 'package:mapiah/src/elements/xvi/xvi_station.dart';
 import 'package:mapiah/src/painters/th_elements_painter.dart';
 import 'package:mapiah/src/painters/th_point_painter.dart';
-import 'package:mapiah/src/painters/xvi_line_painter.dart';
-import 'package:mapiah/src/painters/xvi_sketchline_painter.dart';
+import 'package:mapiah/src/painters/xvi_segments_painter.dart';
+import 'package:mapiah/src/painters/xvi_sketch_lines_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPXVIImageWidget extends StatelessWidget {
@@ -64,159 +60,62 @@ class MPXVIImageWidget extends StatelessWidget {
       return;
     }
 
-    final double xx = image.xviRootedXX;
-    final double yy = image.xviRootedYY;
-    final Offset imageGridOffset = Offset(xx, yy);
     // Understaing xTherion variables:
     // shx: The horizontal offset between the image’s position (px) and the grid origin (gx).
     // shy: The vertical offset between the image’s position (py) and the grid origin (gy).
     // These original xTherion variables are used to calculate imageGridOffset.
-    final Offset imageOffset =
-        imageGridOffset - Offset(xviFile.grid.gx.value, xviFile.grid.gy.value);
-
-    if (image.isGridVisible) {
-      setXVIGridPainters(
-        xviFile: xviFile,
-        imageOffset: imageGridOffset,
-        painters: painters,
-      );
-    }
-    setXVIShotsPainters(
-      xviFile: xviFile,
-      imageGridOffset: imageOffset,
-      painters: painters,
+    final Offset imageGridOffset = Offset(image.xviRootedXX, image.xviRootedYY);
+    final XVICanvasGeometry geometry = xviFile.getCanvasGeometry(
+      imageGridOffset: imageGridOffset,
+      transformPoint: image.transformWorldPointFromBaseWorldPoint,
     );
-    setXVIStationsPainters(
-      xviFile: xviFile,
-      imageGridOffset: imageOffset,
-      painters: painters,
-    );
-    setXVISketchLinesPainters(
-      xviFile: xviFile,
-      imageGridOffset: imageOffset,
-      painters: painters,
-    );
-  }
-
-  void setXVISketchLinesPainters({
-    required XVIFile xviFile,
-    required Offset imageGridOffset,
-    required List<CustomPainter> painters,
-  }) {
-    final Map<String, THLinePaint> xviSketchLinesPaints = {};
-    final Map<String, THPointPaint> xviSketchPointsPaints = {};
     final MPVisualController visualController =
         th2FileEditController.visualController;
 
-    for (final XVISketchLine sketchLine in xviFile.sketchLines) {
-      final List<Offset> coordinates = [
-        _transformCanvasPoint(sketchLine.start.coordinates + imageGridOffset),
-      ];
-      THLinePaint sketchLinePaint;
-      THPointPaint pointPaint;
-
-      for (final THPositionPart point in sketchLine.points) {
-        coordinates.add(
-          _transformCanvasPoint(point.coordinates + imageGridOffset),
-        );
-      }
-
-      if (xviSketchLinesPaints.containsKey(sketchLine.color)) {
-        sketchLinePaint = xviSketchLinesPaints[sketchLine.color]!;
-      } else {
-        sketchLinePaint = visualController.getXVISketchLinePaint(
-          sketchLine.color,
-        );
-        xviSketchLinesPaints[sketchLine.color] = sketchLinePaint;
-      }
-
-      if (xviSketchPointsPaints.containsKey(sketchLine.color)) {
-        pointPaint = xviSketchPointsPaints[sketchLine.color]!;
-      } else {
-        pointPaint = visualController.getXVISketchPointPaint(sketchLine.color);
-        xviSketchPointsPaints[sketchLine.color] = pointPaint;
-      }
-
+    if (image.isGridVisible) {
       painters.add(
-        XVISketchLinePainter(
-          coordinates: coordinates,
-          linePaint: sketchLinePaint,
-          pointPaint: pointPaint,
+        XVISegmentsPainter(
+          segments: geometry.gridSegments,
+          linePaint: visualController.getXVIGridLinePaint(),
         ),
       );
     }
-  }
 
-  void setXVIStationsPainters({
-    required XVIFile xviFile,
-    required Offset imageGridOffset,
-    required List<CustomPainter> painters,
-  }) {
-    final THPointPaint xviStationPaint = th2FileEditController.visualController
+    painters.add(
+      XVISegmentsPainter(
+        segments: geometry.shotSegments,
+        linePaint: visualController.getXVIShotLinePaint(),
+      ),
+    );
+
+    final THPointPaint stationPaint = visualController
         .getXVIStationPointPaint();
 
-    for (final XVIStation station in xviFile.stations) {
-      final Offset stationPosition = _transformCanvasPoint(
-        station.position.coordinates + imageGridOffset,
-      );
-
+    for (final Offset stationPosition in geometry.stationPositions) {
       painters.add(
         THPointPainter(
           position: stationPosition,
-          pointPaint: xviStationPaint,
+          pointPaint: stationPaint,
           th2FileEditController: th2FileEditController,
         ),
       );
     }
-  }
 
-  void setXVIShotsPainters({
-    required XVIFile xviFile,
-    required Offset imageGridOffset,
-    required List<CustomPainter> painters,
-  }) {
-    final THLinePaint xviShotPaint = th2FileEditController.visualController
-        .getXVIShotLinePaint();
+    final Map<String, THLinePaint> sketchLinePaints = {};
+    final Map<String, THPointPaint> sketchPointPaints = {};
 
-    for (final XVIShot shot in xviFile.shots) {
-      final Offset start = _transformCanvasPoint(
-        shot.start.coordinates + imageGridOffset,
-      );
-      final Offset end = _transformCanvasPoint(
-        shot.end.coordinates + imageGridOffset,
-      );
-
-      painters.add(
-        XVILinePainter(start: start, end: end, linePaint: xviShotPaint),
-      );
-    }
-  }
-
-  void setXVIGridPainters({
-    required XVIFile xviFile,
-    required Offset imageOffset,
-    required List<CustomPainter> painters,
-  }) {
-    final XVIGrid grid = xviFile.grid;
-    final THLinePaint xviGridLinePaint = th2FileEditController.visualController
-        .getXVIGridLinePaint();
-
-    final List<({Offset end, Offset start})> lines = grid.calculateGridLines(
-      origin: imageOffset,
-    );
-
-    for (final ({Offset end, Offset start}) line in lines) {
-      painters.add(
-        XVILinePainter(
-          start: _transformCanvasPoint(line.start),
-          end: _transformCanvasPoint(line.end),
-          linePaint: xviGridLinePaint,
+    painters.add(
+      XVISketchLinesPainter(
+        runs: geometry.sketchLineRuns,
+        linePaintForColor: (String color) => sketchLinePaints.putIfAbsent(
+          color,
+          () => visualController.getXVISketchLinePaint(color),
         ),
-      );
-    }
-  }
-
-  Offset _transformCanvasPoint(Offset canvasPoint) {
-    return image.transformWorldPointFromBaseWorldPoint(canvasPoint);
+        pointPaintForColor: (String color) => sketchPointPaints.putIfAbsent(
+          color,
+          () => visualController.getXVISketchPointPaint(color),
+        ),
+      ),
+    );
   }
 }

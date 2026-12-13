@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:ui';
+
 import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -10,6 +11,7 @@ import 'package:mapiah/src/elements/mixins/mp_thfile_reference_mixin.dart';
 import 'package:mapiah/src/elements/parts/th_length_unit_part.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/parts/types/th_length_unit_type.dart';
+import 'package:mapiah/src/elements/xvi/xvi_canvas_geometry.dart';
 import 'package:mapiah/src/elements/xvi/xvi_grid.dart';
 import 'package:mapiah/src/elements/xvi/xvi_shot.dart';
 import 'package:mapiah/src/elements/xvi/xvi_sketchline.dart';
@@ -28,6 +30,10 @@ class XVIFile with MPTH2FileReferenceMixin, MPBoundingBoxMixin {
   /// When false, the grid is excluded from bounding box calculations.
   /// Not serialized — restored by syncing with the image config on load.
   bool isGridVisible = true;
+
+  /// Runtime-only cache of the canvas geometry for the last image position
+  /// and transform it was asked for. Not serialized.
+  XVICanvasGeometry? _canvasGeometry;
 
   static const _listEquality = ListEquality();
 
@@ -140,6 +146,35 @@ class XVIFile with MPTH2FileReferenceMixin, MPBoundingBoxMixin {
     _listEquality.hash(sketchLines),
     grid,
   );
+
+  /// The canvas geometry of this file drawn from [imageGridOffset] through
+  /// [transformPoint], which must be affine. It is built on the first call and
+  /// reused while the offset and transform stay the same, as on pan and zoom.
+  XVICanvasGeometry getCanvasGeometry({
+    required Offset imageGridOffset,
+    required Offset Function(Offset) transformPoint,
+  }) {
+    final XVICanvasGeometry? cachedGeometry = _canvasGeometry;
+
+    if ((cachedGeometry != null) &&
+        (cachedGeometry.key ==
+            XVICanvasGeometry.keyFor(
+              imageGridOffset: imageGridOffset,
+              transformPoint: transformPoint,
+            ))) {
+      return cachedGeometry;
+    }
+
+    final XVICanvasGeometry geometry = XVICanvasGeometry.build(
+      xviFile: this,
+      imageGridOffset: imageGridOffset,
+      transformPoint: transformPoint,
+    );
+
+    _canvasGeometry = geometry;
+
+    return geometry;
+  }
 
   Rect calculateBoundingBoxWithoutGrid(
     TH2FileEditController th2FileEditController,
