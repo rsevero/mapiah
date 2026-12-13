@@ -296,6 +296,41 @@ void main() {
       );
     });
 
+    test(
+      'a .th included by a .th file opens with its content, not empty',
+      () async {
+        const String extraContent =
+            'encoding UTF-8\nsurvey extra\n  centreline\n  endcentreline\n'
+            'endsurvey\n';
+
+        write(<String>['extra.th'], extraContent);
+        await openProject();
+
+        final THProjectAddFileResult result = await controller
+            .includeExistingFile(
+              node: caveNode(),
+              anchor: MPIncludeAnchor.inside,
+              filePath: inTemp(<String>['extra.th']),
+            );
+
+        expect(result.status, THProjectAddFileStatus.added);
+        expect(
+          controller.nodeByCanonicalPath(inTemp(<String>['extra.th'])),
+          isA<THDataFileNode>(),
+        );
+        expect(projectContent(<String>['extra.th']), extraContent);
+
+        final THTextEditorController editor = THTextEditorController(
+          projectController: controller,
+        );
+
+        await editor.loadFile(inTemp(<String>['extra.th']));
+
+        expect(editor.content, extraContent);
+        expect(editor.isDirty, isFalse);
+      },
+    );
+
     test('a .th2 never goes into the configuration file', () async {
       write(<String>['loose.th2'], 'encoding UTF-8\n');
       await openProject();

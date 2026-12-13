@@ -2506,6 +2506,11 @@ abstract class THProjectControllerBase with Store {
       reverseDependencies: _reverseDependencies,
     );
 
+    // A splice can bring in files the project didn't read before, such as
+    // one a new `input` line includes: their text comes from disk, or their
+    // text tab would open empty.
+    _fillMissingWritableCacheEntriesFromDisk();
+
     final List<THProjectParseError> treeErrors = collectTreeErrors(root);
     final List<THProjectParseError> newLooseErrors = looseProjectErrors(
       resultProjectErrors: newSpliceProjectErrors,
