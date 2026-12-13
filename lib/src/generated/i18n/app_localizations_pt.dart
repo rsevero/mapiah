@@ -1980,6 +1980,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Abrir projeto/arquivo recente';
 
   @override
+  String get projectTreeRefreshProjectTooltip => 'Atualizar projeto';
+
+  @override
   String get projectTreeRemoveFromProject => 'Remover do projeto';
 
   @override

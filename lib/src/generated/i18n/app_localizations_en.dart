@@ -1954,6 +1954,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeRecentProjectsTooltip => 'Open recent project/file';
 
   @override
+  String get projectTreeRefreshProjectTooltip => 'Refresh project';
+
+  @override
   String get projectTreeRemoveFromProject => 'Remove from project';
 
   @override

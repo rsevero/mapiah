@@ -1827,8 +1827,8 @@ class MPDialogAux {
   }
 
   /// Reloads whichever project is currently loaded from disk, asking first
-  /// about its unsaved files. No-ops if no project is open. No UI calls it
-  /// yet; it is the guarded way for one to reload the project.
+  /// about its unsaved files. No-ops if no project is open. The project
+  /// tree's _Refresh project_ button calls it.
   static Future<void> reloadOpenProject(BuildContext context) async {
     if (mpLocator.thProjectController.rootConfigPath.isEmpty) {
       return;

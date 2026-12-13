@@ -184,6 +184,7 @@ class _THProjectTreeRecentProjectsButtonState
             icon: const Icon(Icons.history),
             iconSize: mpSmallIconSize,
             padding: EdgeInsets.zero,
+            style: mpProjectTreeHeaderIconButtonStyle,
             constraints: const BoxConstraints(
               minWidth: mpProjectTreeRowHeight,
               minHeight: mpProjectTreeRowHeight,

@@ -2882,6 +2882,11 @@
     "description": "Tooltip of the project tree header button that opens the recent projects/files menu. Used on: THProjectTreeRecentProjectsButton",
     "type": "text"
   },
+  "projectTreeRefreshProjectTooltip": "Refresh project",
+  "@projectTreeRefreshProjectTooltip": {
+    "description": "Tooltip for the button that reloads the currently loaded project from disk. Used on: THProjectTreeWidget._buildHeader",
+    "type": "text"
+  },
   "projectTreeRemoveFromProject": "Remove from project",
   "@projectTreeRemoveFromProject": {
     "description": "Project tree row menu entry that comments out the row's include line."

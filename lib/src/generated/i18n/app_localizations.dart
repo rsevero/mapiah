@@ -3342,6 +3342,12 @@ abstract class AppLocalizations {
   /// **'Open recent project/file'**
   String get projectTreeRecentProjectsTooltip;
 
+  /// Tooltip for the button that reloads the currently loaded project from disk. Used on: THProjectTreeWidget._buildHeader
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh project'**
+  String get projectTreeRefreshProjectTooltip;
+
   /// Project tree row menu entry that comments out the row's include line.
   ///
   /// In en, this message translates to:

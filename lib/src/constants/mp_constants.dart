@@ -1193,6 +1193,13 @@ const int mpProjectTreeDragHoverExpandDelayMilliseconds = 700;
 const double mpProjectTreeDragAutoScrollEdgeExtent = 24.0;
 const double mpProjectTreeDragAutoScrollVelocityScalar = 20.0;
 const double mpProjectTreeRowHeight = 28.0;
+
+/// The project tree header's icon buttons keep their 28-pixel size on every
+/// platform, instead of the 48-pixel tap target Material gives them on
+/// touch platforms (and in tests), which would overflow a narrow sidebar.
+const ButtonStyle mpProjectTreeHeaderIconButtonStyle = ButtonStyle(
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+);
 const double mpProjectTreeOutsideProjectHeaderHeight = 36.0;
 const double mpProjectTreeOutsideProjectHeaderPadding = 8.0;
 const int mpTreeCanvasOverlayMaxWaitFrames = 3;

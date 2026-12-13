@@ -547,6 +547,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
             icon: const Icon(Icons.chevron_left),
             iconSize: mpSmallIconSize,
             padding: EdgeInsets.zero,
+            style: mpProjectTreeHeaderIconButtonStyle,
             constraints: const BoxConstraints(
               minWidth: mpProjectTreeRowHeight,
               minHeight: mpProjectTreeRowHeight,
@@ -580,6 +581,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
             icon: const Icon(Icons.search),
             iconSize: mpSmallIconSize,
             padding: EdgeInsets.zero,
+            style: mpProjectTreeHeaderIconButtonStyle,
             constraints: const BoxConstraints(
               minWidth: mpProjectTreeRowHeight,
               minHeight: mpProjectTreeRowHeight,
@@ -592,10 +594,26 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
           ),
           if (hasProject)
             IconButton(
+              key: const ValueKey('THProjectTreeRefreshProjectButton'),
+              icon: const Icon(Icons.refresh),
+              iconSize: mpSmallIconSize,
+              padding: EdgeInsets.zero,
+              style: mpProjectTreeHeaderIconButtonStyle,
+              constraints: const BoxConstraints(
+                minWidth: mpProjectTreeRowHeight,
+                minHeight: mpProjectTreeRowHeight,
+              ),
+              onPressed: () =>
+                  unawaited(MPDialogAux.reloadOpenProject(context)),
+              tooltip: appLocalizations.projectTreeRefreshProjectTooltip,
+            ),
+          if (hasProject)
+            IconButton(
               key: const ValueKey('THProjectTreeCloseProjectButton'),
               icon: const Icon(Icons.close),
               iconSize: mpSmallIconSize,
               padding: EdgeInsets.zero,
+              style: mpProjectTreeHeaderIconButtonStyle,
               constraints: const BoxConstraints(
                 minWidth: mpProjectTreeRowHeight,
                 minHeight: mpProjectTreeRowHeight,
