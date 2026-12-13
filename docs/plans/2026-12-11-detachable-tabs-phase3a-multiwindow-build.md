@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 (see [section 7](#7-implementation-notes)); steps 2 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -15,6 +15,7 @@ Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](202
 * [4. Tests](#4-tests)
 * [5. Risks and open questions](#5-risks-and-open-questions)
 * [6. Files](#6-files)
+* [7. Implementation notes](#7-implementation-notes)
 
 ## 1. Starting point
 
@@ -307,3 +308,18 @@ Changed:
 * `linux/CMakeLists.txt`, `linux/my_application.cc`, `windows/CMakeLists.txt`, `windows/runner/CMakeLists.txt`, `windows/runner/main.cpp`, `macos/Runner/AppDelegate.swift`, `macos/Runner/Info.plist`, `macos/Runner/Configs/*`.
 * `.github/workflows/linux.yml`, `windows.yml`, `macos.yml`, `windows-tests.yml`, `macos-tests.yml`, `codemagic.yaml`, `packaging/windows/mapiah.iss`.
 * `release-targets.md`, `packaging/README.md`, `CHANGELOG.md`.
+
+## 7. Implementation notes
+
+Where the implementation differs from the steps above, or adds to them.
+
+**Step 1** (2026-12-13):
+
+* `mpRunMultiWindowApp` keeps both handlers of the regular build's `AppLifecycleListener`: `onExitRequested`, and `onResume`, which rechecks the project's missing files and reached `main` after this plan was written.
+* Until step 3, the main window's quit goes through a small handler in `mp_multi_window_main.dart`: it asks `MPUnsavedChangesGuard.confirmDiscardAll` once, however the quit comes, then ends the auto save session. The window always opens at `mpMultiWindowMainWindowSize`, and its size isn't saved.
+* The main window's `WindowController` is created without a title; the tabs page sets it on its first build, so no title is hardcoded.
+* `MapiahApp`'s `MaterialApp` is the widget `MPMaterialAppWidget` (`lib/src/widgets/mp_material_app_widget.dart`), not a function in `main.dart`, so it can be tested.
+* The X11 check is `MPMultiWindowAux.canShowMultipleWindows`; `MPMultiWindowAux.isSingleWindowFallback` tells the tabs page to show the notice.
+* `flutter test --flavor multiwindow` gives the flavor to Dart (`appFlavor`), checked on Linux.
+* Checked on Linux only: the Multiwindow release builds, with the runner's `MAPIAH_MULTI_WINDOW` code. The Windows runner and the macOS project, edited by hand, are still to build.
+* The About dialog doesn't say "experimental" yet.

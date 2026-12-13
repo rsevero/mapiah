@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+
+// Flutter's multi-window API is experimental: see
+// `docs/plans/2026-12-07-detachable-tabs.md`, section 3.2.
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: implementation_imports
+
+import 'package:flutter/src/widgets/_window.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
+import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The root widget of the Mapiah Multiwindow build: every window [host]
+/// shows, each in its own view, with the widget [buildWindow] gives for it.
+class MPMultiWindowRoot extends StatelessWidget {
+  final MPFlutterWindowHost host;
+  final Widget Function(MPWorkspaceWindowController window) buildWindow;
+
+  const MPMultiWindowRoot({
+    super.key,
+    required this.host,
+    required this.buildWindow,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: host,
+      builder: (BuildContext context, Widget? child) {
+        return ViewCollection(
+          views: <Widget>[
+            for (final MPFlutterWindow shown in host.windows)
+              Window(
+                key: ValueKey<int>(shown.window.windowID),
+                controller: shown.controller,
+                child: buildWindow(shown.window),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

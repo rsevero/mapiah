@@ -74,7 +74,21 @@ void main() {
     ).allMatches(project).map((RegExpMatch m) => m.group(1)!).toList();
 
     expect(projectIDs, isNotEmpty);
-    expect(projectIDs, everyElement('$mpApplicationID.RunnerTests'));
+
+    /// The Mapiah Multiwindow build's configurations have their own bundle
+    /// ID, so it installs next to the regular app with its own settings
+    /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`,
+    /// decision 2).
+    expect(
+      projectIDs,
+      everyElement(
+        isIn(<String>[
+          '$mpApplicationID.RunnerTests',
+          '$mpApplicationID.$mpMultiWindowFlavor',
+        ]),
+      ),
+    );
+    expect(projectIDs, contains('$mpApplicationID.$mpMultiWindowFlavor'));
   });
 
   /// GTK sets the X11 window class to the program name with its first

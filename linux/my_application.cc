@@ -14,6 +14,15 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+#ifdef MAPIAH_MULTI_WINDOW
+// The Multiwindow build shows the implicit window only when Flutter draws
+// into it. Through runWidget it never does, since every window comes from
+// Dart; under X11 the build runs through runApp, which draws into it.
+static void first_frame_cb(MyApplication* self, FlView* view) {
+  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+}
+#endif
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -55,7 +64,13 @@ static void my_application_activate(GApplication* application) {
   FlView* view = fl_view_new(project);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
+#ifdef MAPIAH_MULTI_WINDOW
+  g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
+                           self);
+  gtk_widget_realize(GTK_WIDGET(view));
+#else
   gtk_widget_show(GTK_WIDGET(window));
+#endif
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 

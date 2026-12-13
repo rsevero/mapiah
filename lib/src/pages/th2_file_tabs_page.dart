@@ -11,6 +11,7 @@ import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:mapiah/src/widgets/mp_telemetry_consent_dialog.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +54,14 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
       /// The startup dialogs may have taken the focus.
       mpLocator.mpGeneralController.mainWindow.requestTabFocus();
+
+      /// The Multiwindow build says once that it runs as a single window
+      /// under Linux X11.
+      if (mpMultiWindowBuild && MPMultiWindowAux.isSingleWindowFallback) {
+        MPDialogAux.showSnackBar(
+          mpLocator.appLocalizations.multiWindowSingleWindowNotice,
+        );
+      }
 
       if (!mpDebugTelemetrySkipConsent &&
           (mpDebugTelemetryAlwaysShowConsent ||
@@ -231,7 +240,9 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
     mpLocator.mpWindowHost.setTitle(
       mpLocator.mpGeneralController.mainWindow,
-      appLocalizations.appTitle,
+      mpMultiWindowBuild
+          ? appLocalizations.appTitleMultiWindow
+          : appLocalizations.appTitle,
     );
 
     return MPWorkspaceWindowWidget(

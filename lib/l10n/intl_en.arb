@@ -50,6 +50,11 @@
     "description": "The title of the application. Used on: MapiahApp.build, TH2FileTabsPage.build",
     "type": "text"
   },
+  "appTitleMultiWindow": "Mapiah Multiwindow (experimental)",
+  "@appTitleMultiWindow": {
+    "description": "The window title of the experimental Mapiah Multiwindow build. Used on: TH2FileTabsPage.build",
+    "type": "text"
+  },
   "autosaveRecoveryBackupTime": "Backup from {time}",
   "@autosaveRecoveryBackupTime": {
     "description": "When a file's backup was taken, in the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart",
@@ -2301,6 +2306,11 @@
   "mpZoomPercentageTooltip": "Click to type a zoom percentage",
   "@mpZoomPercentageTooltip": {
     "description": "The tooltip of the zoom percentage in the TH2 edit status bar, which the user clicks to type a new zoom. Used on: lib/src/widgets/mp_zoom_percentage_widget.dart",
+    "type": "text"
+  },
+  "multiWindowSingleWindowNotice": "Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.",
+  "@multiWindowSingleWindowNotice": {
+    "description": "Shown once at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11. Used on: TH2FileTabsPage",
     "type": "text"
   },
   "noCoincidingLineExtremitiesFound": "No coinciding extremities found between selected lines",

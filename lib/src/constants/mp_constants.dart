@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:mapiah/src/elements/parts/th_angle_unit_part.dart';
 import 'package:mapiah/src/elements/parts/types/th_length_unit_type.dart';
 import 'package:mapiah/src/elements/types/th_area_type.dart';
@@ -34,6 +35,18 @@ const bool mpIsAppImage = bool.fromEnvironment(
   'isAppImage',
   defaultValue: false,
 );
+
+/// The build flavor of the experimental Mapiah Multiwindow build
+/// (`flutter build <platform> --flavor multiwindow`). See
+/// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
+const String mpMultiWindowFlavor = 'multiwindow';
+
+/// Whether this is the Mapiah Multiwindow build. A compile-time constant, so
+/// the regular build doesn't contain the multi-window code.
+const bool mpMultiWindowBuild = appFlavor == mpMultiWindowFlavor;
+
+/// The main window's size when the Multiwindow build starts.
+const Size mpMultiWindowMainWindowSize = Size(1280, 720);
 
 // Debug compile-time flag to force showing the new version dialog even
 // when the remote version is not newer. Set with

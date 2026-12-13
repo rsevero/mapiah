@@ -143,6 +143,12 @@ abstract class AppLocalizations {
   /// **'Mapiah'**
   String get appTitle;
 
+  /// The window title of the experimental Mapiah Multiwindow build. Used on: TH2FileTabsPage.build
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah Multiwindow (experimental)'**
+  String get appTitleMultiWindow;
+
   /// When a file's backup was taken, in the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
   ///
   /// In en, this message translates to:
@@ -2773,6 +2779,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Click to type a zoom percentage'**
   String get mpZoomPercentageTooltip;
+
+  /// Shown once at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.'**
+  String get multiWindowSingleWindowNotice;
 
   /// Snackbar message shown when joining lines at coinciding extremities finds no joinable extremities. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
   ///

@@ -1,0 +1,4 @@
+// The Mapiah Multiwindow build (`--flavor multiwindow`). See
+// docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md.
+#include "../../Flutter/Flutter-Release-multiwindow.xcconfig"
+#include "Warnings.xcconfig"

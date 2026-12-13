@@ -70,6 +70,13 @@ add_executable(${BINARY_NAME}
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
 
+# The Mapiah Multiwindow build (`--flavor multiwindow`) starts its windows
+# from Dart, through Flutter's multi-window API. See
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md.
+if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
+  target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_MULTI_WINDOW)
+endif()
+
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)

@@ -30,6 +30,13 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTT
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 
+# The Mapiah Multiwindow build (`--flavor multiwindow`) starts its windows
+# from Dart, through Flutter's multi-window API. See
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md.
+if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
+  target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_MULTI_WINDOW)
+endif()
+
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)

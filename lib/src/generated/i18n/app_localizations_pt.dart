@@ -40,6 +40,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appTitle => 'Mapiah';
 
   @override
+  String get appTitleMultiWindow => 'Mapiah Multiwindow (experimental)';
+
+  @override
   String autosaveRecoveryBackupTime(Object time) {
     return 'Backup de $time';
   }
@@ -1536,6 +1539,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mpZoomPercentageTooltip =>
       'Clique para digitar uma porcentagem de zoom';
+
+  @override
+  String get multiWindowSingleWindowNotice =>
+      'O Mapiah Multiwindow funciona aqui com uma só janela: várias janelas precisam de uma sessão Wayland.';
 
   @override
   String get noCoincidingLineExtremitiesFound =>
