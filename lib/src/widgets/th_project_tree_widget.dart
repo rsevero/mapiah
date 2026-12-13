@@ -113,6 +113,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
             .toSet();
         final String? activeSelectedNodeId =
             projectController.activeSelectedNodeId;
+        final List<String> unincludedSelection = mpLocator
+            .thProjectUnincludedFilesController
+            .selectedPathsFor(activeSelectedNodeId);
         final bool filterActive =
             mpLocator.thProjectTreeUIController.filterText.isNotEmpty;
         final Set<String> pathsNeedingLoad = <String>{};
@@ -123,6 +126,11 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
         );
 
         _visibleRows = visibleRows;
+
+        final List<String> shownUnincludedPaths = visibleRows
+            .whereType<THProjectUnincludedFileRow>()
+            .map((THProjectUnincludedFileRow row) => row.path)
+            .toList();
         _hasLeadingEmptyState = root == null;
 
         if (pathsNeedingLoad.isNotEmpty && !filterActive && !isParsing) {
@@ -181,6 +189,8 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
                         visibleRows[index - (root == null ? 1 : 0)],
                         activeSelectedNodeId: activeSelectedNodeId,
                         dirtyFilePaths: dirtyFilePaths,
+                        unincludedSelection: unincludedSelection,
+                        shownUnincludedPaths: shownUnincludedPaths,
                       );
                     },
                   ),
@@ -197,6 +207,8 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
     THProjectTreeVisibleRow row, {
     required String? activeSelectedNodeId,
     required Set<String> dirtyFilePaths,
+    required List<String> unincludedSelection,
+    required List<String> shownUnincludedPaths,
   }) {
     return switch (row) {
       THProjectTreeNodeRow nodeRow => THProjectTreeNodeWidget(
@@ -220,7 +232,8 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
       THProjectUnincludedFileRow fileRow => THProjectUnincludedFileRowWidget(
         key: ValueKey<String>(fileRow.rowId),
         row: fileRow,
-        isSelected: fileRow.rowId == activeSelectedNodeId,
+        selection: unincludedSelection,
+        shownPaths: shownUnincludedPaths,
       ),
       THProjectUnincludedTruncatedRow truncatedRow =>
         THProjectUnincludedTruncatedWidget(row: truncatedRow),

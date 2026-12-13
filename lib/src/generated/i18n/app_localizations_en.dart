@@ -1796,6 +1796,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeIncludeAnyway => 'Include anyway';
 
   @override
+  String get projectTreeIncludeExistingChooseSeveral => 'Choose several…';
+
+  @override
   String get projectTreeIncludeExistingFileAfter =>
       'Include existing file after';
 
@@ -1812,6 +1815,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeIncludeExistingPickerFilterHint => 'Filter';
+
+  @override
+  String projectTreeIncludeExistingPickerInclude(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Include $count files',
+      one: 'Include 1 file',
+      zero: 'Include',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectTreeIncludeExistingPickerSelectAll => 'Select all shown';
 
   @override
   String get projectTreeIncludeExistingPickerTitle => 'Include existing file';
@@ -1839,12 +1857,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeIncludeNewFileInside => 'Include new file inside';
 
   @override
+  String projectTreeIncludeNoDefaultPlace(Object file) {
+    return '$file has no default place in the project: use Include in….';
+  }
+
+  @override
   String projectTreeIncludeScrapClashMessage(Object file, Object ids) {
     return '$file has scraps whose ids are already used where it would be included: $ids. Therion will report an error until they are renamed. Include it anyway?';
   }
 
   @override
   String get projectTreeIncludeScrapClashTitle => 'Scrap ids already used';
+
+  @override
+  String projectTreeIncludeSeveralAtDefaultPlaces(int count) {
+    return 'Include $count files, each at its default place';
+  }
+
+  @override
+  String projectTreeIncludeSeveralIn(int count, Object file) {
+    return 'Include $count files in $file';
+  }
 
   @override
   String projectTreeIncludeTargetSurvey(Object survey, Object file) {

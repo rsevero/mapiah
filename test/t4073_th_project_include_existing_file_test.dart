@@ -509,4 +509,104 @@ void main() {
       expect(MPNewProjectFileAux.typeOfPath('A.TH2'), MPNewProjectFileType.th2);
     });
   });
+
+  group('includeExistingFiles', () {
+    test('several files get one line each, in order, in one edit', () async {
+      write(<String>['loose.th2'], 'encoding UTF-8\n');
+      write(<String>['sections', 'other.th2'], 'encoding UTF-8\n');
+      write(<String>['extra.th'], 'encoding UTF-8\n');
+      await openProject();
+
+      final THProjectIncludeFilesResult result = await controller
+          .includeExistingFiles(
+            node: controller.nodeByCanonicalPath(
+              inTemp(<String>['entrance.th2']),
+            )!,
+            anchor: MPIncludeAnchor.after,
+            filePaths: <String>[
+              inTemp(<String>['sections', 'other.th2']),
+              inTemp(<String>['loose.th2']),
+              inTemp(<String>['extra.th']),
+            ],
+          );
+
+      expect(result.status, THProjectAddFileStatus.added);
+      expect(result.includedPaths, <String>[
+        inTemp(<String>['sections', 'other.th2']),
+        inTemp(<String>['loose.th2']),
+        inTemp(<String>['extra.th']),
+      ]);
+      expect(
+        projectContent(<String>['cave.th']),
+        'encoding UTF-8\n'
+        'survey cave\n'
+        '  input entrance.th2\n'
+        '  input sections/other.th2\n'
+        '  input loose.th2\n'
+        '  input extra.th\n'
+        '  survey north\n'
+        '  endsurvey\n'
+        'endsurvey\n',
+      );
+      expect(
+        controller.nodeByCanonicalPath(inTemp(<String>['loose.th2'])),
+        isA<TH2FileNode>(),
+      );
+      expect(unincluded.paths, isEmpty);
+    });
+
+    test(
+      'files already read or gone are left out, the others included',
+      () async {
+        write(<String>['loose.th2'], 'encoding UTF-8\n');
+        await openProject();
+
+        final THProjectIncludeFilesResult result = await controller
+            .includeExistingFiles(
+              node: caveNode(),
+              anchor: MPIncludeAnchor.inside,
+              filePaths: <String>[
+                inTemp(<String>['entrance.th2']),
+                inTemp(<String>['gone.th2']),
+                inTemp(<String>['loose.th2']),
+              ],
+            );
+
+        expect(result.status, THProjectAddFileStatus.added);
+        expect(result.includedPaths, <String>[
+          inTemp(<String>['loose.th2']),
+        ]);
+        expect(result.alreadyIncludedPaths, <String>[
+          inTemp(<String>['entrance.th2']),
+        ]);
+        expect(result.missingPaths, <String>[
+          inTemp(<String>['gone.th2']),
+        ]);
+        expect(
+          'input loose.th2'.allMatches(projectContent(<String>['cave.th'])),
+          hasLength(1),
+        );
+      },
+    );
+
+    test('refused for every file when one is a .th2 file and the line would '
+        'go into the configuration file', () async {
+      write(<String>['loose.th2'], 'encoding UTF-8\n');
+      write(<String>['extra.th'], 'encoding UTF-8\n');
+      await openProject();
+
+      final THProjectIncludeFilesResult result = await controller
+          .includeExistingFiles(
+            node: controller.projectRootNode!,
+            anchor: MPIncludeAnchor.inside,
+            filePaths: <String>[
+              inTemp(<String>['extra.th']),
+              inTemp(<String>['loose.th2']),
+            ],
+          );
+
+      expect(result.status, THProjectAddFileStatus.failed);
+      expect(controller.dirtyFilePaths, isEmpty);
+    });
+  });
 }

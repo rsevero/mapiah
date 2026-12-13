@@ -1594,42 +1594,111 @@ abstract class THProjectControllerBase with Store {
     required MPIncludeAnchor anchor,
     required String filePath,
   }) async {
+    final THProjectIncludeFilesResult result = await includeExistingFiles(
+      node: node,
+      anchor: anchor,
+      filePaths: <String>[filePath],
+    );
+    final String? path = <String>[
+      ...result.includedPaths,
+      ...result.alreadyIncludedPaths,
+      ...result.missingPaths,
+    ].firstOrNull;
+
+    return THProjectAddFileResult(result.status, newFilePath: path);
+  }
+
+  /// Includes the existing files at [filePaths] next to or inside [node], as
+  /// [anchor] says, with one line each, in that order, added in one edit of
+  /// the including file and one reparse. Files that no longer exist or that
+  /// the including file already reads are left out. See
+  /// `docs/plans/2026-12-13-include-several-unincluded-files.md`.
+  Future<THProjectIncludeFilesResult> includeExistingFiles({
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required List<String> filePaths,
+  }) async {
     final int epoch = _projectEpoch;
     final String rootPath = rootConfigPath;
-    final String path = THProjectPathResolver.canonicalize(
-      p.absolute(filePath),
-    );
+    final List<String> missing = <String>[];
+    final List<String> existing = <String>[];
 
-    if (!File(path).existsSync()) {
-      return THProjectAddFileResult(
-        THProjectAddFileStatus.fileMissing,
-        newFilePath: path,
+    for (final String filePath in filePaths) {
+      final String path = THProjectPathResolver.canonicalize(
+        p.absolute(filePath),
+      );
+
+      if (existing.contains(path) || missing.contains(path)) {
+        continue;
+      }
+
+      if (File(path).existsSync()) {
+        existing.add(path);
+      } else {
+        missing.add(path);
+      }
+    }
+
+    if (existing.isEmpty) {
+      return THProjectIncludeFilesResult(
+        missing.isEmpty
+            ? THProjectAddFileStatus.failed
+            : THProjectAddFileStatus.fileMissing,
+        missingPaths: missing,
       );
     }
 
-    final THProjectIncludePlan? plan = THProjectNewFileAux.plan(
+    final THProjectIncludePlan? probe = THProjectNewFileAux.planSeveral(
       controller: this as THProjectController,
       node: node,
       anchor: anchor,
-      newFilePath: path,
+      newFilePaths: existing,
     );
 
-    if (plan == null) {
-      return const THProjectAddFileResult(THProjectAddFileStatus.failed);
-    }
-
-    if (plan.includedCanonicalPaths.contains(path)) {
-      return THProjectAddFileResult(
-        THProjectAddFileStatus.alreadyIncluded,
-        newFilePath: path,
+    if (probe == null) {
+      return THProjectIncludeFilesResult(
+        THProjectAddFileStatus.failed,
+        missingPaths: missing,
       );
     }
 
-    return _addIncludeLine(
+    final List<String> alreadyIncluded = existing
+        .where(probe.includedCanonicalPaths.contains)
+        .toList();
+    final List<String> toInclude = existing
+        .where((String path) => !alreadyIncluded.contains(path))
+        .toList();
+
+    if (toInclude.isEmpty) {
+      return THProjectIncludeFilesResult(
+        THProjectAddFileStatus.alreadyIncluded,
+        alreadyIncludedPaths: alreadyIncluded,
+        missingPaths: missing,
+      );
+    }
+
+    final THProjectIncludePlan plan = (toInclude.length == existing.length)
+        ? probe
+        : THProjectNewFileAux.planSeveral(
+            controller: this as THProjectController,
+            node: node,
+            anchor: anchor,
+            newFilePaths: toInclude,
+          )!;
+    final THProjectAddFileResult added = await _addIncludeLine(
       plan,
       epoch: epoch,
       rootPath: rootPath,
-      filePath: path,
+      filePath: toInclude.first,
+    );
+
+    return THProjectIncludeFilesResult(
+      added.status,
+      includedPaths: (added.status == THProjectAddFileStatus.added)
+          ? toInclude
+          : const <String>[],
+      alreadyIncludedPaths: alreadyIncluded,
+      missingPaths: missing,
     );
   }
 

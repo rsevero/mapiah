@@ -61,12 +61,41 @@ class THProjectAddFileResult {
   const THProjectAddFileResult(this.status, {this.newFilePath, this.message});
 }
 
+/// How including several existing files at one place ended: which were
+/// included and which were left out, and why. See
+/// `docs/plans/2026-12-13-include-several-unincluded-files.md`.
+class THProjectIncludeFilesResult {
+  /// [THProjectAddFileStatus.added] when [includedPaths] got their lines;
+  /// [THProjectAddFileStatus.alreadyIncluded] or
+  /// [THProjectAddFileStatus.fileMissing] when every file was left out for
+  /// that reason; otherwise why nothing was included.
+  final THProjectAddFileStatus status;
+
+  /// The canonical paths that got a line, in the order of their lines.
+  final List<String> includedPaths;
+
+  /// The canonical paths the including file already reads.
+  final List<String> alreadyIncludedPaths;
+
+  /// The canonical paths whose files no longer exist.
+  final List<String> missingPaths;
+
+  const THProjectIncludeFilesResult(
+    this.status, {
+    this.includedPaths = const <String>[],
+    this.alreadyIncludedPaths = const <String>[],
+    this.missingPaths = const <String>[],
+  });
+}
+
 /// The include line of a new project file, ready to be added.
 class THProjectIncludePlan {
   /// The canonical path of the file the line goes into.
   final String includingFilePath;
 
-  /// The line, indentation included, without its line ending.
+  /// The line, indentation included, without its line ending. For several
+  /// files ([THProjectNewFileAux.planSeveral]), their lines joined by the
+  /// including file's line ending.
   final String line;
 
   /// The 1-based number the line has in [newContent].
@@ -219,7 +248,28 @@ class THProjectNewFileAux {
     required THProjectNode node,
     required MPIncludeAnchor anchor,
     required String newFilePath,
+  }) => planSeveral(
+    controller: controller,
+    node: node,
+    anchor: anchor,
+    newFilePaths: <String>[newFilePath],
+  );
+
+  /// The include lines for the files at [newFilePaths], one each, in that
+  /// order, at the place [plan] gives one of them: [THProjectIncludePlan.line]
+  /// holds them all, joined by the including file's line ending. Null when
+  /// [newFilePaths] is empty or there is no place for any of them, as for a
+  /// `.th2` file in a configuration file.
+  static THProjectIncludePlan? planSeveral({
+    required THProjectController controller,
+    required THProjectNode node,
+    required MPIncludeAnchor anchor,
+    required List<String> newFilePaths,
   }) {
+    if (newFilePaths.isEmpty) {
+      return null;
+    }
+
     if (node.parent is THMapNode) {
       // A map listed inside another map: its own row is elsewhere.
       return null;
@@ -250,8 +300,10 @@ class THProjectNewFileAux {
     final bool isConfig = includingNode is THConfigFileNode;
 
     if (isConfig &&
-        (MPNewProjectFileAux.typeOfPath(newFilePath) ==
-            MPNewProjectFileType.th2)) {
+        newFilePaths.any(
+          (String path) =>
+              MPNewProjectFileAux.typeOfPath(path) == MPNewProjectFileType.th2,
+        )) {
       /// A `.th2` file is read through a `.th` file, never sourced straight
       /// from the configuration file.
       return null;
@@ -300,14 +352,23 @@ class THProjectNewFileAux {
 
     /// Therion reads `source` paths from the root configuration file's
     /// folder and `input` paths from the including file's.
-    final String argument = MPNewProjectFileAux.includeArgument(
-      referencePath: isConfig ? controller.rootConfigPath : includingPath,
-      newFilePath: newFilePath,
-    );
     final String keyword = isConfig
         ? mpTherionSourceCommand
         : mpTherionInputCommand;
-    final String line = '${placement.indentation}$keyword $argument';
+    final String lineEnding = content.contains('\r\n') ? '\r\n' : '\n';
+    final String referencePath = isConfig
+        ? controller.rootConfigPath
+        : includingPath;
+    final String line = newFilePaths
+        .map((String newFilePath) {
+          final String argument = MPNewProjectFileAux.includeArgument(
+            referencePath: referencePath,
+            newFilePath: newFilePath,
+          );
+
+          return '${placement.indentation}$keyword $argument';
+        })
+        .join(lineEnding);
     final int lineCount = _lineCount(content);
     final int? beforeLine = placement.beforeLine;
     final int lineNumber = ((beforeLine != null) && (beforeLine <= lineCount))

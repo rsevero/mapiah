@@ -21,6 +21,13 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | Localizar e substituir no arquivo de texto ativo | Ctrl+F |
 | Salvar o arquivo de texto ativo                  | Ctrl+S |
 
+### Árvore do projeto
+
+| Ação                                                                           | Atalho       |
+| ------------------------------------------------------------------------------ | ------------ |
+| Arquivos não incluídos no projeto: acrescentar um arquivo à seleção ou tirá-lo | Ctrl+clique  |
+| Arquivos não incluídos no projeto: selecionar um intervalo de arquivos         | Shift+clique |
+
 ### Caixa de diálogo de execução do Therion
 
 | Ação                            | Atalho |
