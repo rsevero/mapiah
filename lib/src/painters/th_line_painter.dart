@@ -264,12 +264,25 @@ class THLinePainter extends CustomPainter implements MPCullablePainter {
         PointMode.points,
         linePoints,
         Paint()
-          ..color = mpLinePointPaint.color
+          ..color = _linePointColor()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
           ..strokeWidth = linePointRadius * 2,
       );
     }
+  }
+
+  /// Black line points don't show on a dark line: they get a lighter color
+  /// there.
+  Color _linePointColor() {
+    final Color? lineColor = linePaint.primaryPaint?.color;
+    final bool isDarkLine =
+        (lineColor != null) &&
+        (lineColor.computeLuminance() < mpDarkLineLuminanceThreshold);
+
+    return isDarkLine
+        ? mpLinePointOnDarkLinePaint.color
+        : mpLinePointPaint.color;
   }
 
   @override

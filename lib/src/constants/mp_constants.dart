@@ -796,6 +796,16 @@ final Paint mpSelectionHandleFillPaint = Paint()
 final Paint mpLinePointPaint = Paint()
   ..color = Colors.black
   ..style = PaintingStyle.fill;
+
+/// Line points of a dark line, such as a black one, where
+/// [mpLinePointPaint]'s black points wouldn't show.
+final Paint mpLinePointOnDarkLinePaint = Paint()
+  ..color = Colors.blue
+  ..style = PaintingStyle.fill;
+
+/// A line whose color's luminance is below this is dark: its line points use
+/// [mpLinePointOnDarkLinePaint].
+const double mpDarkLineLuminanceThreshold = 0.2;
 final Paint mpTherionLabelAnchorPaint = Paint()
   ..color = Colors.orange
   ..style = PaintingStyle.fill;
