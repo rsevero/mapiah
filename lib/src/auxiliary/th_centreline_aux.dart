@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_centreline_commands.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_station_index/th_centreline_content.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
@@ -86,40 +87,6 @@ class _THDataSettings {
 
 /// The state of one centreline's reading.
 class _THCentrelineReader {
-  static const Set<String> _commands = <String>{
-    'attr',
-    'author',
-    'break',
-    'calibrate',
-    'copyright',
-    'cs',
-    'data',
-    'date',
-    'declination',
-    'endgroup',
-    'equate',
-    'explo-date',
-    'explo-team',
-    'extend',
-    'fix',
-    'flags',
-    'grade',
-    'grid-angle',
-    'group',
-    'id',
-    'infer',
-    'instrument',
-    'mark',
-    'sd',
-    'station',
-    'station-names',
-    'team',
-    'title',
-    'units',
-    'vthreshold',
-    'walls',
-  };
-
   static const Set<String> _splayStations = <String>{'.', '-'};
 
   static const String _commentStart = 'comment';
@@ -194,7 +161,7 @@ class _THCentrelineReader {
       _isInComment = (keyword != _commentEnd);
     } else if (keyword == _commentStart) {
       _isInComment = true;
-    } else if (_commands.contains(keyword)) {
+    } else if (thCentrelineCommands.contains(keyword)) {
       _readCommand(keyword, words, lineNumber);
     } else {
       _readData(words, lineNumber);

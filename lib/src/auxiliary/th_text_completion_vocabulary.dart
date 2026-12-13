@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_centreline_commands.dart';
 
 /// What may follow one command the text editor completes: its options, the
 /// values of its options and the values of its positional arguments.
@@ -474,38 +475,7 @@ abstract final class THTextCompletionVocabulary {
       <String, List<String>>{
         '': <String>[..._thDataBlockStarts, 'encoding', 'require'],
         'survey': _thDataBlockStarts,
-        'centreline': <String>[
-          'data',
-          'units',
-          'calibrate',
-          'sd',
-          'instrument',
-          'date',
-          'explo-date',
-          'team',
-          'explo-team',
-          'author',
-          'copyright',
-          'title',
-          'station',
-          'fix',
-          'equate',
-          'flags',
-          'extend',
-          'declination',
-          'grade',
-          'grid-angle',
-          'cs',
-          'infer',
-          'mark',
-          'station-names',
-          'walls',
-          'vthreshold',
-          'shape',
-          'group',
-          'endgroup',
-          'break',
-        ],
+        'centreline': <String>[...thCentrelineCommands],
         'map': <String>['break', 'preview'],
         'scrap': <String>['point', 'line', 'area'],
         'surface': <String>['cs', 'bitmap', 'grid', 'grid-units', 'grid-flip'],

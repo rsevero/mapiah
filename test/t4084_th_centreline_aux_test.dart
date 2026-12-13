@@ -224,6 +224,17 @@ void main() {
       expect(stationNames(content), <String>['1', '2']);
     });
 
+    test('shape is a command, not data', () {
+      final THCentrelineContent content = readFirstCentreline(
+        'centreline\n'
+        '  shape tunnel\n'
+        '  1 2 10 90 0\n'
+        'endcentreline\n',
+      );
+
+      expect(stationNames(content), <String>['1', '2']);
+    });
+
     test('group and endgroup restore the data order', () {
       final THCentrelineContent content = readFirstCentreline(
         'centreline\n'
