@@ -3,6 +3,9 @@
 #include "my_application.h"
 
 // See docs/plans/2026-12-13-file-associations.md, decisions 16 to 20.
+// Only release builds read it: elsewhere it would be unused, which -Wall
+// -Werror turns into an error.
+#ifdef MAPIAH_SINGLE_INSTANCE
 static gboolean has_argument(int argc, char** argv, const char* argument) {
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], argument) == 0) {
@@ -12,6 +15,7 @@ static gboolean has_argument(int argc, char** argv, const char* argument) {
 
   return FALSE;
 }
+#endif
 
 // Whether a Mapiah that receives files already runs: whether the session
 // bus has an owner for its application ID.
