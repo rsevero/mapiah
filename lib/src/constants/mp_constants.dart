@@ -1135,6 +1135,9 @@ const String mpNewProjectScrapIDSuffix = '-s1';
 const String mpNewProjectExportExtension = '.pdf';
 const double mpNewProjectDialogWidth = 520;
 
+/// Width of `MPOpenAnotherProjectDialog`.
+const double mpOpenAnotherProjectDialogWidth = 720;
+
 // New files inside a project (docs/plans/2026-12-11-new-files-in-project.md).
 const String mpNewProjectFileScrapIDPrefix = '-s';
 const String mpNewProjectFileChildIndentation = '  ';

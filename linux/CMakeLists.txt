@@ -70,6 +70,12 @@ add_executable(${BINARY_NAME}
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
 
+# Release builds hand the files of a later launch to the running Mapiah;
+# debug and profile builds always run on their own. See
+# docs/plans/2026-12-13-file-associations.md, decisions 17 and 20.
+target_compile_definitions(${BINARY_NAME} PRIVATE
+  "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
+
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)

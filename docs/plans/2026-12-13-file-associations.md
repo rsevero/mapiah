@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # File associations: `.th`, `.th2` and `.thconfig` open in Mapiah
 
-**Status:** Phase 1 implemented on 2026-12-13 (tests `t4081` and `t4053`), except its manual checks (section 5) and a first macOS build. Phase 2 planned (section 6), not started: the full version, with a question when the double-clicked file is another project, chosen by the user on 2026-12-13, as were decisions 18 and 24. Decisions 10 and 11 confirmed by the user on 2026-12-13.
+**Status:** Phase 1 implemented on 2026-12-13 (tests `t4081` and `t4053`), except its manual checks (section 5) and a first macOS build. Phase 2 in progress (section 6): steps 1 to 3 implemented on 2026-12-13: the Dart side (test `t4082`), Linux (`linux/main.cc`, `linux/my_application.cc`) and Windows (`windows/runner/single_instance.cpp`, `main.cpp`, `flutter_window.cpp`). Linux checked by hand on a release build (section 6.6); the Windows code compiles without warnings in a release build (the _Mapiah Windows build_ workflow, run 49162429826, on 2026-12-13), but hasn't run on Windows yet. Phase 2 is the full version, with a question when the double-clicked file is another project, chosen by the user on 2026-12-13, as were decisions 18 and 24. Decisions 10 and 11 confirmed by the user on 2026-12-13.
 
 ## 1. Goal
 
@@ -111,7 +111,7 @@ In every case, the running Mapiah's main window comes to the front (decision 19)
 20. **Linux: `GApplication`'s own uniqueness.** `my_application.cc` creates its `GtkApplication` with `G_APPLICATION_NON_UNIQUE`, which turns this off. Release builds use `G_APPLICATION_HANDLES_COMMAND_LINE` instead, without `NON_UNIQUE`. A second launch then finds the running Mapiah's DBus name, `org.mapiah.mapiah` on the session bus, and `GApplication` sends it the command line and the working directory, then exits. In the running Mapiah, the `command-line` signal sends `openCommandLine` to Dart (or keeps it until Dart asks, as on macOS) and presents the window. The first launch handles its own command line in `activate`, as today. `main.cc` reads `--new-instance` before creating the application and then keeps `NON_UNIQUE`. A launch without arguments (decision 18) registers without `NON_UNIQUE` too, so it owns the name when it is the first; when `g_application_get_is_remote` says another Mapiah owns it, `main.cc` drops that application and runs a new one with `NON_UNIQUE` instead of sending anything. Without a session bus, `GApplication` runs the launch on its own, as today. Flatpak lets an app own the DBus names under its own ID, so the Flatpak needs no new permission. The AppImage, the Flatpak and a native install of the same release share the name: whichever runs first receives the files of the others. That's fine, since all are the same Mapiah.
 21. **Windows: a named mutex and `WM_COPYDATA`.** In `windows/runner/main.cpp`, before the Flutter engine starts, a release build creates the mutex `Local\org.mapiah.mapiah`, scoped to the user's session. If it was created, this Mapiah is the running one and its main window gets the property below. If it already existed and the launch has no arguments (decision 18), Mapiah starts on its own, without the property. If it already existed and the launch has arguments:
     * find the running Mapiah's main window: the top-level window that has the window property `org.mapiah.mapiah.main`, which the main window sets on itself when created. The Flutter window class name is shared by every Flutter app, so it can't be used;
-    * send it `WM_COPYDATA` with `{cwd, arguments}` as UTF-8 JSON, after `AllowSetForegroundWindow` (decision 19);
+    * send it `WM_COPYDATA`, with `dwData` `0x4D50434C` (`MPCL`) and the working directory and each argument in UTF-8, each ending with a NUL byte, after `AllowSetForegroundWindow` (decision 19). Paths can't hold a NUL, so nothing needs escaping;
     * exit.
 
     If the window isn't found, because the first Mapiah is still starting, retry every 100 ms for up to 5 s, then start on its own. In the running Mapiah, `FlutterWindow::MessageHandler` handles `WM_COPYDATA`: it sends `openCommandLine` to Dart (or keeps it until Dart asks) and brings the window to the front. This also gives Explorer's multi-file open (one process per file with `"%1"`) a single Mapiah.
@@ -130,7 +130,7 @@ Each step is a commit of its own, with tests, and leaves Mapiah working: before 
 ### 6.5 Tests
 
 * `MPCommandLineAux.parse`: every flag, relative paths against `cwd`, `--new-instance`, the errors `main()` gives today.
-* `MPOpenFileAux.actionFor`: every cell of the section 6.2 table, with paths that differ only by `..`, symbolic links or (Windows, macOS) case.
+* `MPOpenFileAux.actionFor`: every cell of the section 6.2 table, with paths that differ only by `..` or `.`. Paths are compared after `THProjectPathResolver.canonicalize`, which normalizes them but doesn't resolve symbolic links or case; a file reached through a link or with a different case counts as another file, as it does in the project tree.
 * `MPSystemOpenFilesAux`: `openCommandLine` and `takePendingFiles` with command lines, through a mocked channel, as `t4081` does.
 * Widget tests: the question (each button; `Esc`; no _Open in a new Mapiah window_ on macOS; unsaved changes asked after _Replace the open project_); a received command line opening each kind of file, with and without a project; `--thconfig` received runs Therion after the question.
 * Starting the second Mapiah (decision 16): the executable and arguments for each package, through an injected process starter.
@@ -155,6 +155,13 @@ For each package, Linux on both X11 and Wayland:
 | Linux AppImage | |
 | Windows installer | |
 | macOS (the question only) | |
+
+### 6.6.1 Checked on 2026-12-13
+
+Linux, native release build, KDE Plasma on Wayland:
+* With no session bus display (`dbus-run-session`, no `DISPLAY`) and a stand-in for the running Mapiah owning `org.mapiah.mapiah`: a launch with files sends its arguments and working directory and exits with code 0, without opening a display; `XDG_ACTIVATION_TOKEN` arrives as `desktop-startup-id`; a launch with `--new-instance`, and one without arguments, run on their own. `GApplication` passes Mapiah's own flags, such as `--thconfig`, through untouched.
+* On the desktop: `mapiah cave/cave.thconfig` opens the project; then, from another folder, `mapiah loose.th2 ../cave/cave.th` exits in about 30 ms and the running Mapiah opens `loose.th2` (the relative path taken from the sender's folder) in a canvas tab and `cave.th` in a text tab, keeping the project; `mapiah other/other.thconfig` shows the _Open another project?_ question in the running Mapiah. _Open in a new Mapiah window_ starts a second Mapiah with `--new-instance` and `other.thconfig` (clicked by the user). A `.th2` sent next goes to the first Mapiah, the only owner of the bus name. Quitting the first leaves the second running and frees the name.
+* Not yet seen: the running Mapiah coming to the front. Launched from a terminal, which gives no activation token, KWin's focus stealing prevention keeps it behind, as expected; a double-click in the file manager gives a token. To check with the installed packages (section 6.6, check 1).
 
 ### 6.7 Not in phase 2
 

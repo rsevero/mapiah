@@ -113,10 +113,11 @@ Mapiah suporta argumentos de linha de comando para abrir arquivos diretamente ao
 
 ```bash
 mapiah /caminho/para/arquivo.th2          # Abre desenho TH2 independente
-mapiah /caminho/para/therion.cfg          # Carrega o projeto e executa Therion
+mapiah /caminho/para/therion.cfg          # Abre o projeto, sem executar o Therion
+mapiah a.th2 b.th2 caverna.thconfig       # Abre os dois desenhos e o projeto
 ```
 
-O Mapiah detecta arquivos TH2 pela extensão `.th2` e trata qualquer outro arquivo como uma configuração de projeto. A configuração selecionada torna-se a raiz da árvore do projeto.
+O Mapiah detecta arquivos TH2 pela extensão `.th2` e abre cada um em uma aba de desenho. Um arquivo `.th` abre como um projeto sem arquivo de configuração, e qualquer outro arquivo como uma configuração de projeto, que se torna a raiz da árvore do projeto. Só um projeto pode estar aberto: quando vários são indicados, o primeiro é aberto.
 
 ### Argumentos Nomeados
 
@@ -148,3 +149,27 @@ mapiah --thconfig projeto.cfg --therion_run_parameters "-d"
 ```
 
 Se faltar o valor de uma opção obrigatória, ou se mais de um `--thconfig` for fornecido, o Mapiah sairá com um erro.
+
+#### --new-instance: Iniciar um Mapiah próprio
+
+Inicia um novo Mapiah mesmo quando um já está em execução, em vez de enviar os arquivos para ele (veja **Abrir arquivos pelo gerenciador de arquivos** abaixo).
+
+```bash
+mapiah --new-instance /caminho/para/outro.thconfig
+```
+
+## Abrir arquivos pelo gerenciador de arquivos
+
+O Mapiah abre os arquivos `.th`, `.th2` e `.thconfig` em que você clica duas vezes no gerenciador de arquivos (Linux), no Explorer (Windows) ou no Finder (macOS), e é oferecido como o aplicativo padrão para eles. No Linux, o AppImage precisa de um integrador de AppImage, como o Gear Lever ou o AppImageLauncher, para isso. No Windows, se outro aplicativo já abre esses arquivos, o Windows pergunta uma vez qual usar.
+
+Quando o Mapiah já está em execução, os arquivos vão para ele em vez de iniciar outro Mapiah, e a janela dele vem para a frente:
+
+* um arquivo `.th2` abre em uma aba de desenho, ou a aba dele vem para a frente;
+* um arquivo `.th` ou de configuração do projeto aberto abre em uma aba de texto, como quando você clica nele na árvore do projeto; o próprio arquivo de configuração do projeto aberto não muda nada;
+* sem projeto aberto, um arquivo `.th` ou de configuração abre como o projeto;
+* um arquivo `.th` ou de configuração de outro projeto pergunta o que fazer, no diálogo _Abrir outro projeto?_:
+  * _Substituir o projeto aberto_ fecha o projeto aberto, perguntando antes sobre os arquivos dele não salvos, e abre o novo;
+  * _Abrir em uma nova janela do Mapiah_ inicia um segundo Mapiah com o novo projeto (não no macOS);
+  * _Cancelar_ (ou Esc) não abre nada.
+
+Um arquivo que não existe mais não é aberto; uma mensagem diz o nome dele. Iniciar o Mapiah sem um arquivo, pelo menu de aplicativos ou pelo menu Iniciar, continua iniciando um segundo Mapiah quando um já está em execução. Os arquivos abertos depois vão para o primeiro Mapiah. Versões de desenvolvimento (`flutter run`) sempre iniciam por conta própria.

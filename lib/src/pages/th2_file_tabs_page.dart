@@ -48,10 +48,20 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
 
     /// Before the startup takes the pending files: from then on macOS sends
     /// new ones at once.
-    MPSystemOpenFilesAux.listen(MPDialogAux.openSystemFiles);
+    MPSystemOpenFilesAux.listen(
+      MPDialogAux.openSystemFiles,
+      onOpenCommandLine: MPDialogAux.openReceivedCommandLine,
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _runStartupFileActions();
+
+      /// Command lines later launches sent while this Mapiah was starting:
+      /// see `docs/plans/2026-12-13-file-associations.md`, decision 13.
+      for (final MPReceivedCommandLine commandLine
+          in await MPSystemOpenFilesAux.takePendingCommandLines()) {
+        await MPDialogAux.openReceivedCommandLine(commandLine);
+      }
 
       if (!mounted) {
         return;

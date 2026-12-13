@@ -113,10 +113,11 @@ Mapiah supports command-line arguments to open files directly when starting.
 
 ```bash
 mapiah /path/to/file.th2          # Opens a standalone TH2 canvas
-mapiah /path/to/therion.cfg       # Loads the project and runs Therion
+mapiah /path/to/therion.cfg       # Opens the project, without running Therion
+mapiah a.th2 b.th2 cave.thconfig  # Opens both drawings and the project
 ```
 
-Mapiah detects TH2 files by their `.th2` extension and treats any other file as a project configuration. The selected configuration becomes the root of the project tree.
+Mapiah detects TH2 files by their `.th2` extension and opens each in a canvas tab. A `.th` file opens as a project without a configuration file, and any other file as a project configuration, which becomes the root of the project tree. Only one project can be open: when several are given, the first one opens.
 
 ### Named Arguments
 
@@ -148,3 +149,27 @@ mapiah --thconfig project.cfg --therion_run_parameters "-d"
 ```
 
 If a required flag value is missing, or more than one `--thconfig` is provided, Mapiah exits with an error.
+
+#### --new-instance: Start a Mapiah of its own
+
+Starts a new Mapiah even when one is already running, instead of sending the files to it (see **Opening files from the file manager** below).
+
+```bash
+mapiah --new-instance /path/to/other.thconfig
+```
+
+## Opening files from the file manager
+
+Mapiah opens `.th`, `.th2` and `.thconfig` files you double-click in the file manager (Linux), Explorer (Windows) or Finder (macOS), and is offered as their default application. On Linux the AppImage needs an AppImage integrator, such as Gear Lever or AppImageLauncher, for this. On Windows, if another application already opens these files, Windows asks once which one to use.
+
+When Mapiah is already running, the files go to it instead of starting another Mapiah, and its window comes to the front:
+
+* a `.th2` file opens in a canvas tab, or its tab comes to the front;
+* a `.th` or configuration file of the open project opens in a text tab, as when you click it in the project tree; the open project's own configuration file changes nothing;
+* without an open project, a `.th` or configuration file opens as the project;
+* a `.th` or configuration file of another project asks what to do, in the _Open another project?_ dialog:
+  * _Replace the open project_ closes it, asking first about its unsaved files, and opens the new one;
+  * _Open in a new Mapiah window_ starts a second Mapiah with the new project (not on macOS);
+  * _Cancel_ (or Esc) opens nothing.
+
+A file that doesn't exist any more isn't opened; a message names it. Starting Mapiah without a file, from the application menu or the Start menu, still starts a second Mapiah when one is running. Files opened later go to the first Mapiah. Development builds (`flutter run`) always start on their own.
