@@ -607,6 +607,15 @@ const String mpRecentProjectsHomeFolderAbbreviation = '~';
 const double mpTherionRunDialogWidth = 900;
 const double mpTherionRunDialogHeight = 600;
 const double mpTherionRunDialogSpacing = 12;
+
+/// The Run Therion dialog's content padding, AlertDialog's default except at
+/// the bottom, where MPDialogBottomWidget spans the dialog's full width.
+const EdgeInsets mpTherionRunDialogContentPadding = EdgeInsets.fromLTRB(
+  24,
+  16,
+  24,
+  0,
+);
 const double mpTherionRunStatusBoxMinWidth = 120;
 const double mpTherionRunOutputBorderWidth = 1;
 const double mpTherionRunIssuesListHeight = 120;

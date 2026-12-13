@@ -94,7 +94,7 @@ void main() {
     String inTemp(String name) => p.join(tempDir.path, name);
 
     bool isEnabled(WidgetTester tester) =>
-        tester.widget<TextButton>(buttonFinder).onPressed != null;
+        tester.widget<ElevatedButton>(buttonFinder).onPressed != null;
 
     String tooltipOf(WidgetTester tester) => tester
         .widget<Tooltip>(

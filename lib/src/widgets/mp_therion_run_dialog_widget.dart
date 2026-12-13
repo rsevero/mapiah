@@ -609,6 +609,8 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
         child: Focus(
           autofocus: true,
           child: AlertDialog(
+            contentPadding: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -630,222 +632,219 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ValueListenableBuilder<bool>(
-                          valueListenable: _therionRunner.isRunningNotifier,
-                          builder:
-                              (
-                                BuildContext context,
-                                bool isRunning,
-                                Widget? child,
-                              ) {
-                                return ValueListenableBuilder<
-                                  MPTherionRunStatus
-                                >(
-                                  valueListenable:
-                                      _therionRunner.statusNotifier,
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        MPTherionRunStatus runStatus,
-                                        Widget? child,
-                                      ) {
-                                        final MPTherionRunStatus displayStatus =
-                                            isRunning
-                                            ? MPTherionRunStatus.running
-                                            : runStatus;
-                                        final String statusText = _statusText(
-                                          appLocalizations,
-                                          displayStatus,
-                                        );
-                                        final Color statusBackgroundColor =
-                                            _statusBackgroundColor(
-                                              displayStatus,
-                                            );
+                    child: Padding(
+                      padding: mpTherionRunDialogContentPadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ValueListenableBuilder<bool>(
+                            valueListenable: _therionRunner.isRunningNotifier,
+                            builder: (BuildContext context, bool isRunning, Widget? child) {
+                              return ValueListenableBuilder<MPTherionRunStatus>(
+                                valueListenable: _therionRunner.statusNotifier,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      MPTherionRunStatus runStatus,
+                                      Widget? child,
+                                    ) {
+                                      final MPTherionRunStatus displayStatus =
+                                          isRunning
+                                          ? MPTherionRunStatus.running
+                                          : runStatus;
+                                      final String statusText = _statusText(
+                                        appLocalizations,
+                                        displayStatus,
+                                      );
+                                      final Color statusBackgroundColor =
+                                          _statusBackgroundColor(displayStatus);
 
-                                        return Row(
-                                          children: [
-                                            Text(
-                                              appLocalizations
-                                                  .mapiahTherionRunStatusLabel,
+                                      return Row(
+                                        children: [
+                                          Text(
+                                            appLocalizations
+                                                .mapiahTherionRunStatusLabel,
+                                          ),
+                                          const SizedBox(
+                                            width: mpTherionRunDialogSpacing,
+                                          ),
+                                          Container(
+                                            constraints: const BoxConstraints(
+                                              minWidth:
+                                                  mpTherionRunStatusBoxMinWidth,
                                             ),
-                                            const SizedBox(
-                                              width: mpTherionRunDialogSpacing,
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical:
+                                                  mpSettingsPageFieldSpacing,
+                                              horizontal:
+                                                  mpSettingsPageCardPadding,
                                             ),
-                                            Container(
-                                              constraints: const BoxConstraints(
-                                                minWidth:
-                                                    mpTherionRunStatusBoxMinWidth,
+                                            decoration: BoxDecoration(
+                                              color: statusBackgroundColor,
+                                              border: Border.all(
+                                                color:
+                                                    theme.colorScheme.outline,
+                                                width:
+                                                    mpTherionRunOutputBorderWidth,
                                               ),
-                                              padding: const EdgeInsets.symmetric(
-                                                vertical:
-                                                    mpSettingsPageFieldSpacing,
-                                                horizontal:
-                                                    mpSettingsPageCardPadding,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: statusBackgroundColor,
-                                                border: Border.all(
-                                                  color:
-                                                      theme.colorScheme.outline,
-                                                  width:
-                                                      mpTherionRunOutputBorderWidth,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      mpDefaultButtonRadius,
-                                                    ),
-                                              ),
-                                              child: Text(statusText),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    mpDefaultButtonRadius,
+                                                  ),
                                             ),
-                                          ],
-                                        );
-                                      },
-                                );
-                              },
-                        ),
-                        const SizedBox(height: mpTherionRunDialogSpacing),
-                        Text(appLocalizations.mapiahTherionRunParametersLabel),
-                        const SizedBox(height: mpSettingsPageFieldSpacing),
-                        TextField(
-                          controller: _runParametersController,
-                          decoration: const InputDecoration(
-                            isDense: true,
-                            border: OutlineInputBorder(),
+                                            child: Text(statusText),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                              );
+                            },
                           ),
-                          onChanged: (String value) {
-                            mpLocator.mpSettingsController.setString(
-                              MPSettingID.Therion_RunParameters,
-                              value,
-                            );
-                          },
-                        ),
-                        const SizedBox(height: mpTherionRunDialogSpacing),
-                        if (_brokenTH2FilePaths.isNotEmpty) ...<Widget>[
-                          _buildBrokenFilesWarning(appLocalizations, theme),
                           const SizedBox(height: mpTherionRunDialogSpacing),
-                        ],
-                        Text(appLocalizations.mapiahTherionRunOutputLabel),
-                        const SizedBox(height: mpSettingsPageFieldSpacing),
-                        Expanded(
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(
-                              mpSettingsPageCardPadding,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: theme.colorScheme.outline,
-                                width: mpTherionRunOutputBorderWidth,
-                              ),
-                              borderRadius: BorderRadius.circular(
-                                mpDefaultButtonRadius,
-                              ),
-                            ),
-                            child: ValueListenableBuilder<List<String>>(
-                              valueListenable:
-                                  _therionRunner.outputLinesNotifier,
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    List<String> outputLines,
-                                    Widget? child,
-                                  ) {
-                                    final TextSpan outputTextSpan =
-                                        _buildOutputTextSpan(
-                                          outputLines: outputLines,
-                                          baseStyle: theme.textTheme.bodyMedium,
-                                        );
-
-                                    return SingleChildScrollView(
-                                      controller: _scrollController,
-                                      child: SelectionArea(
-                                        child: Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text.rich(
-                                            outputTextSpan,
-                                            textAlign: TextAlign.left,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                            ),
+                          Text(
+                            appLocalizations.mapiahTherionRunParametersLabel,
                           ),
-                        ),
-                        const SizedBox(height: mpTherionRunDialogSpacing),
-                        ValueListenableBuilder<Duration>(
-                          valueListenable: _elapsedNotifier,
-                          builder:
-                              (
-                                BuildContext context,
-                                Duration elapsed,
-                                Widget? child,
-                              ) {
-                                return Text(
-                                  appLocalizations.mapiahTherionRunElapsedLabel(
-                                    _formatDuration(elapsed),
-                                  ),
-                                );
-                              },
-                        ),
-                        const SizedBox(height: mpTherionRunDialogSpacing),
-                        ValueListenableBuilder<List<MPTherionIssue>>(
-                          valueListenable: _therionRunner.issuesNotifier,
-                          builder:
-                              (
-                                BuildContext context,
-                                List<MPTherionIssue> issues,
-                                Widget? child,
-                              ) {
-                                if (issues.isEmpty) {
-                                  return const SizedBox.shrink();
-                                }
+                          const SizedBox(height: mpSettingsPageFieldSpacing),
+                          TextField(
+                            controller: _runParametersController,
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: (String value) {
+                              mpLocator.mpSettingsController.setString(
+                                MPSettingID.Therion_RunParameters,
+                                value,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: mpTherionRunDialogSpacing),
+                          if (_brokenTH2FilePaths.isNotEmpty) ...<Widget>[
+                            _buildBrokenFilesWarning(appLocalizations, theme),
+                            const SizedBox(height: mpTherionRunDialogSpacing),
+                          ],
+                          Text(appLocalizations.mapiahTherionRunOutputLabel),
+                          const SizedBox(height: mpSettingsPageFieldSpacing),
+                          Expanded(
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(
+                                mpSettingsPageCardPadding,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: theme.colorScheme.outline,
+                                  width: mpTherionRunOutputBorderWidth,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  mpDefaultButtonRadius,
+                                ),
+                              ),
+                              child: ValueListenableBuilder<List<String>>(
+                                valueListenable:
+                                    _therionRunner.outputLinesNotifier,
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      List<String> outputLines,
+                                      Widget? child,
+                                    ) {
+                                      final TextSpan outputTextSpan =
+                                          _buildOutputTextSpan(
+                                            outputLines: outputLines,
+                                            baseStyle:
+                                                theme.textTheme.bodyMedium,
+                                          );
 
-                                return SizedBox(
-                                  height: mpTherionRunIssuesListHeight,
-                                  child: ListView.builder(
-                                    itemCount: issues.length,
-                                    itemBuilder: (BuildContext context, int index) {
-                                      final MPTherionIssue issue =
-                                          issues[index];
-                                      final bool isError =
-                                          issue.kind ==
-                                          MPTherionIssueKind.error;
-                                      final String issuePrefix = isError
-                                          ? appLocalizations
-                                                .mapiahTherionRunStatusError
-                                          : appLocalizations
-                                                .mapiahTherionRunStatusWarning;
-                                      final Color issueColor = isError
-                                          ? mpTherionRunOutputErrorColor
-                                          : mpTherionRunOutputWarningColor;
-
-                                      return InkWell(
-                                        onTap: () =>
-                                            _jumpToLine(issue.lineIndex),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical:
-                                                mpSettingsPageFieldSpacing,
-                                          ),
-                                          child: Text(
-                                            '$issuePrefix: ${issue.lineText}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: theme.textTheme.bodySmall
-                                                ?.copyWith(color: issueColor),
+                                      return SingleChildScrollView(
+                                        controller: _scrollController,
+                                        child: SelectionArea(
+                                          child: Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: Text.rich(
+                                              outputTextSpan,
+                                              textAlign: TextAlign.left,
+                                            ),
                                           ),
                                         ),
                                       );
                                     },
-                                  ),
-                                );
-                              },
-                        ),
-                      ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: mpTherionRunDialogSpacing),
+                          ValueListenableBuilder<Duration>(
+                            valueListenable: _elapsedNotifier,
+                            builder:
+                                (
+                                  BuildContext context,
+                                  Duration elapsed,
+                                  Widget? child,
+                                ) {
+                                  return Text(
+                                    appLocalizations
+                                        .mapiahTherionRunElapsedLabel(
+                                          _formatDuration(elapsed),
+                                        ),
+                                  );
+                                },
+                          ),
+                          const SizedBox(height: mpTherionRunDialogSpacing),
+                          ValueListenableBuilder<List<MPTherionIssue>>(
+                            valueListenable: _therionRunner.issuesNotifier,
+                            builder:
+                                (
+                                  BuildContext context,
+                                  List<MPTherionIssue> issues,
+                                  Widget? child,
+                                ) {
+                                  if (issues.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return SizedBox(
+                                    height: mpTherionRunIssuesListHeight,
+                                    child: ListView.builder(
+                                      itemCount: issues.length,
+                                      itemBuilder: (BuildContext context, int index) {
+                                        final MPTherionIssue issue =
+                                            issues[index];
+                                        final bool isError =
+                                            issue.kind ==
+                                            MPTherionIssueKind.error;
+                                        final String issuePrefix = isError
+                                            ? appLocalizations
+                                                  .mapiahTherionRunStatusError
+                                            : appLocalizations
+                                                  .mapiahTherionRunStatusWarning;
+                                        final Color issueColor = isError
+                                            ? mpTherionRunOutputErrorColor
+                                            : mpTherionRunOutputWarningColor;
+
+                                        return InkWell(
+                                          onTap: () =>
+                                              _jumpToLine(issue.lineIndex),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical:
+                                                  mpSettingsPageFieldSpacing,
+                                            ),
+                                            child: Text(
+                                              '$issuePrefix: ${issue.lineText}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: theme.textTheme.bodySmall
+                                                  ?.copyWith(color: issueColor),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   MPDialogBottomWidget(
@@ -860,6 +859,8 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                           child: Wrap(
                             alignment: WrapAlignment.end,
                             crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: mpButtonSpace,
+                            runSpacing: mpButtonSpace,
                             children: <Widget>[
                               ListenableBuilder(
                                 listenable: Listenable.merge(<Listenable>[
@@ -884,7 +885,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
 
                                   return Tooltip(
                                     message: tooltip,
-                                    child: TextButton(
+                                    child: ElevatedButton(
                                       key: const ValueKey<String>(
                                         'MPRunTherionOpenGeneratedFilesButton',
                                       ),
@@ -912,7 +913,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                                       return Tooltip(
                                         message: appLocalizations
                                             .mapiahRunTherionButtonTooltip,
-                                        child: TextButton(
+                                        child: ElevatedButton(
                                           onPressed: isRunning
                                               ? null
                                               : _rerunTherion,
@@ -927,7 +928,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                               Tooltip(
                                 message: appLocalizations
                                     .mapiahTherionRunCloseButtonTooltip,
-                                child: TextButton(
+                                child: ElevatedButton(
                                   onPressed: _closeDialog,
                                   child: Text(appLocalizations.buttonClose),
                                 ),
