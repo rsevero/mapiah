@@ -325,7 +325,7 @@ class _MPEquateStationsDialogWidgetState
                         _buildField(appLocalizations, index),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
+                        child: FilledButton.tonalIcon(
                           key: const ValueKey<String>(
                             'MPEquateStationsDialogAddStation',
                           ),
@@ -351,14 +351,14 @@ class _MPEquateStationsDialogWidgetState
                   spacing: mpButtonSpace,
                   runSpacing: mpButtonSpace,
                   children: [
-                    TextButton(
+                    OutlinedButton(
                       key: const ValueKey<String>(
                         'MPEquateStationsDialogCancel',
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(appLocalizations.mpButtonCancel),
                     ),
-                    ElevatedButton(
+                    FilledButton(
                       key: const ValueKey<String>(
                         'MPEquateStationsDialogEquate',
                       ),
@@ -440,6 +440,14 @@ class _MPEquateStationsDialogWidgetState
                 'MPEquateStationsDialogRemoveStation|$index',
               ),
               tooltip: appLocalizations.equateStationsRemoveStation,
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .secondaryContainer,
+                foregroundColor: Theme.of(context)
+                    .colorScheme
+                    .onSecondaryContainer,
+              ),
               onPressed: _isBusy ? null : () => _removeField(index),
               icon: const Icon(Icons.remove_circle_outline),
             ),

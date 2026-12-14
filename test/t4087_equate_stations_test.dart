@@ -236,7 +236,7 @@ void main() {
         find.byKey(const ValueKey<String>('MPEquateStationsDialogEquate'));
 
     bool isEquateEnabled(WidgetTester tester) =>
-        tester.widget<ElevatedButton>(equateButton()).onPressed != null;
+        tester.widget<ButtonStyleButton>(equateButton()).onPressed != null;
 
     Future<void> type(WidgetTester tester, int index, String text) async {
       await tester.enterText(field(index), text);
@@ -395,6 +395,49 @@ void main() {
       expect(
         tester.widget<TextField>(field(0)).controller!.text,
         '1@first.main',
+      );
+    });
+
+    testWidgets('its buttons stand out: Equate filled, Add station tonal, '
+        'Cancel outlined, Remove tonal', (WidgetTester tester) async {
+      await showDialogUnderTest(tester);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('MPEquateStationsDialogAddStation')),
+      );
+      await tester.pump();
+
+      expect(
+        find.byWidgetPredicate(
+          (Widget widget) =>
+              (widget is FilledButton) &&
+              (widget.key ==
+                  const ValueKey<String>('MPEquateStationsDialogEquate')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget(
+          find.byKey(
+            const ValueKey<String>('MPEquateStationsDialogAddStation'),
+          ),
+        ),
+        isA<FilledButton>(),
+      );
+      expect(
+        tester.widget(
+          find.byKey(const ValueKey<String>('MPEquateStationsDialogCancel')),
+        ),
+        isA<OutlinedButton>(),
+      );
+      expect(
+        tester
+            .widget<IconButton>(
+              find.byKey(
+                const ValueKey<String>('MPEquateStationsDialogRemoveStation|2'),
+              ),
+            )
+            .style,
+        isNotNull,
       );
     });
 
