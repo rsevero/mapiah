@@ -143,13 +143,20 @@ void main() {
   });
 
   group('MPOpenFileAux.actionFor (section 6.2)', () {
-    const String root = '/caves/cave.thconfig';
-    final Set<String> projectFiles = <String>{root, '/caves/cave.th'};
+    // Canonical, as the paths actionFor compares them with: on Windows
+    // that turns the '/' separators into '\\'.
+    final String root = THProjectPathResolver.canonicalize(
+      '/caves/cave.thconfig',
+    );
+    final Set<String> projectFiles = <String>{
+      root,
+      THProjectPathResolver.canonicalize('/caves/cave.th'),
+    };
 
-    MPOpenFileAction actionFor(String path, {String rootConfigPath = root}) =>
+    MPOpenFileAction actionFor(String path, {String? rootConfigPath}) =>
         MPOpenFileAux.actionFor(
           THProjectPathResolver.canonicalize(path),
-          rootConfigPath: rootConfigPath,
+          rootConfigPath: rootConfigPath ?? root,
           isProjectFile: projectFiles.contains,
         );
 

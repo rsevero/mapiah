@@ -15,6 +15,8 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'th_test_aux.dart';
+
 const String th2TreeValidContents =
     'encoding utf-8\n'
     'scrap s1 -projection plan\n'
@@ -85,9 +87,7 @@ class TH2TreeTestProject {
   }
 
   void delete() {
-    if (directory.existsSync()) {
-      directory.deleteSync(recursive: true);
-    }
+    THTestAux.deleteTempDirectory(directory);
   }
 }
 

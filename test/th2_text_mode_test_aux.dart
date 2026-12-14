@@ -15,6 +15,8 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path/path.dart' as p;
 
+import 'th_test_aux.dart';
+
 /// A file picker whose Save As answer the test controls: [result] at once,
 /// or whatever completes [pending]. Like the Linux picker, it writes the
 /// given bytes (empty) to the chosen path when [emptiesTarget] is set.
@@ -101,11 +103,7 @@ class TH2TextModeTestAux {
       'mapiah_th2_text_mode_',
     );
 
-    addTearDown(() {
-      if (directory.existsSync()) {
-        directory.deleteSync(recursive: true);
-      }
-    });
+    addTearDown(() => THTestAux.deleteTempDirectory(directory));
 
     return directory;
   }

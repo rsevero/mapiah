@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
@@ -29,6 +30,34 @@ class THTestAux {
     // pump the settings page without settling.
     MPFontAux.waitBeforeEachCheck = () async {};
     return true;
+  }
+
+  /// Deletes [directory] and everything in it, if it exists. On Windows a
+  /// folder can't be deleted while anything still has it open, such as the
+  /// project folder scan for unincluded files, which runs in an isolate of
+  /// its own and may still be listing the folder when a test ends: there the
+  /// deletion is tried again for a while before its error is rethrown.
+  static void deleteTempDirectory(Directory directory) {
+    const int maxAttempts = 50;
+    const Duration waitBetweenAttempts = Duration(milliseconds: 100);
+
+    for (int attempt = 1; ; attempt++) {
+      if (!directory.existsSync()) {
+        return;
+      }
+
+      try {
+        directory.deleteSync(recursive: true);
+
+        return;
+      } on FileSystemException {
+        if (!Platform.isWindows || (attempt >= maxAttempts)) {
+          rethrow;
+        }
+
+        sleep(waitBetweenAttempts);
+      }
+    }
   }
 
   static String testPath(String filename) {

@@ -2,6 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.5.1 - not yet released
+
+* Infrastructure maintenance:
+  * Tests pass on Windows again; 8 failed in the v1.5.0 Windows release workflow. `t4082` compared a canonical path with one that wasn't, which differ on Windows, where canonical paths use `\`: it now canonicalizes both. 7 tests of `t4064`, `t4074`, `t4076` and `t4082` couldn't delete their temporary project folder, still open on Windows by the project folder scan for unincluded files, which runs in an isolate of its own: the new `THTestAux.deleteTempDirectory`, used by `TH2TreeTestProject` and `TH2TextModeTestAux.tempDirectory`, tries again for up to 5 seconds on Windows before failing.
+
 ## 1.5.0 - 2026-12-13 - The [Base camp](https://en.wikipedia.org/wiki/Base_camp) release
 
 _A base camp: Mapiah now organizes the whole project, not only its drawings._
