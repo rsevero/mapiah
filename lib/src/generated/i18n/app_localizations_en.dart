@@ -113,6 +113,83 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot split a line that is part of an area border';
 
   @override
+  String get coordinateSystemsDialogTitle => 'Coordinate systems';
+
+  @override
+  String get coordinateSystemsFailed =>
+      'A file no longer has the lines shown here. Close the dialog and open it again.';
+
+  @override
+  String get coordinateSystemsInputTitle => 'Fixed stations';
+
+  @override
+  String get coordinateSystemsLocalHint => 'Local (none)';
+
+  @override
+  String get coordinateSystemsNoFixedStations =>
+      'No centreline of the project has fix lines.';
+
+  @override
+  String get coordinateSystemsNotForOutput =>
+      'Therion can\'t write its output in this coordinate system.';
+
+  @override
+  String coordinateSystemsOther(
+    String block,
+    String system,
+    String file,
+    int line,
+  ) {
+    return '$block: $system ($file, line $line)';
+  }
+
+  @override
+  String get coordinateSystemsOtherTitle => 'Other location data';
+
+  @override
+  String get coordinateSystemsOutputHelper =>
+      'Empty: Therion uses the first input coordinate system it finds.';
+
+  @override
+  String get coordinateSystemsOutputLabel => 'Output coordinate system';
+
+  @override
+  String coordinateSystemsRowPlace(String file, int line) {
+    return '$file, line $line';
+  }
+
+  @override
+  String get coordinateSystemsSetAllButton => 'Set all';
+
+  @override
+  String get coordinateSystemsSetAllLabel => 'Set all to';
+
+  @override
+  String get coordinateSystemsUnknown =>
+      'Not a coordinate system Therion knows.';
+
+  @override
+  String get coordinateSystemsUnsaved =>
+      'Changed files must then be saved for Therion to read the changes.';
+
+  @override
+  String get coordinateSystemsWarningInputOnly =>
+      'Location data have a coordinate system, but there is no output one: Therion uses the first input one it finds.';
+
+  @override
+  String get coordinateSystemsWarningMixed =>
+      'Some location data have a coordinate system and others don\'t: once any has one, Therion requires one for all.';
+
+  @override
+  String get coordinateSystemsWarningOutputOnly =>
+      'An output coordinate system is set, but no location data has one.';
+
+  @override
+  String coordinateSystemsWarningSeveralOutput(int count) {
+    return 'The configuration file has $count top-level cs lines: Therion uses only the last one, the one edited here.';
+  }
+
+  @override
   String get equateStationsAddStation => 'Add station';
 
   @override
@@ -1856,6 +1933,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeCollapseSidebarTooltip => 'Collapse project tree';
+
+  @override
+  String get projectTreeCoordinateSystems => 'Coordinate systems…';
 
   @override
   String get projectTreeCreateMissingFile => 'Create file';

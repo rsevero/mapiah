@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_coordinate_system_aux.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -30,6 +31,7 @@ import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
+import 'package:mapiah/src/elements/th_station_index/th_coordinate_systems_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
@@ -1839,6 +1841,67 @@ abstract class THProjectControllerBase with Store {
     );
 
     return isApplied ? THEquateStatus.added : THEquateStatus.projectChanged;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Coordinate systems
+  // (docs/plans/2026-12-13-project-commands-equate-and-cs.md)
+  // ---------------------------------------------------------------------------
+
+  /// The file changes that make [outputCs] Therion's output `cs` (null
+  /// leaves it alone) and each of [inputCs] the `cs` of its group's `fix`
+  /// lines, on the files' current content, pending edits included. Null
+  /// when a file isn't a project text file or no longer has the lines the
+  /// station index found.
+  THCoordinateSystemsPlan? planCoordinateSystems({
+    required String? outputCs,
+    required Map<THFixedStationGroup, String?> inputCs,
+  }) {
+    return THCoordinateSystemAux.plan(
+      index: stationIndex,
+      outputCs: outputCs,
+      rootConfigPath: rootConfigPath,
+      inputCs: inputCs,
+      contentOf: (String filePath) {
+        final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+          filePath,
+        );
+
+        return snapshot.isProjectTracked ? snapshot.content : null;
+      },
+    );
+  }
+
+  /// Writes the changes of [planCoordinateSystems] as unsaved edits of their
+  /// files, each through its open text tab when there is one (so Undo there
+  /// reverts it), reparsing the project after each file.
+  Future<THCoordinateSystemsStatus> setCoordinateSystems({
+    required String? outputCs,
+    required Map<THFixedStationGroup, String?> inputCs,
+  }) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final THCoordinateSystemsPlan? plan = planCoordinateSystems(
+      outputCs: outputCs,
+      inputCs: inputCs,
+    );
+
+    if (plan == null) {
+      return THCoordinateSystemsStatus.failed;
+    }
+
+    for (final MapEntry<String, String> change in plan.newContents.entries) {
+      if (!await _applyIncludingFileEdit(
+        change.key,
+        change.value,
+        epoch: epoch,
+        rootPath: rootPath,
+      )) {
+        return THCoordinateSystemsStatus.projectChanged;
+      }
+    }
+
+    return THCoordinateSystemsStatus.applied;
   }
 
   /// Comments out the `source` or `input` line of [node]'s row, as an

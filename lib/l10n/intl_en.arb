@@ -160,6 +160,109 @@
     "description": "Error message shown when the user tries to split a line that belongs to an area border. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
     "type": "text"
   },
+  "coordinateSystemsDialogTitle": "Coordinate systems",
+  "@coordinateSystemsDialogTitle": {
+    "description": "Title of the coordinate systems dialog."
+  },
+  "coordinateSystemsFailed": "A file no longer has the lines shown here. Close the dialog and open it again.",
+  "@coordinateSystemsFailed": {
+    "description": "Error when the cs edits can't be applied."
+  },
+  "coordinateSystemsInputTitle": "Fixed stations",
+  "@coordinateSystemsInputTitle": {
+    "description": "Heading of the list of centrelines with fix lines."
+  },
+  "coordinateSystemsLocalHint": "Local (none)",
+  "@coordinateSystemsLocalHint": {
+    "description": "Hint of an empty input cs field."
+  },
+  "coordinateSystemsNoFixedStations": "No centreline of the project has fix lines.",
+  "@coordinateSystemsNoFixedStations": {
+    "description": "Shown when there are no fixed stations."
+  },
+  "coordinateSystemsNotForOutput": "Therion can't write its output in this coordinate system.",
+  "@coordinateSystemsNotForOutput": {
+    "description": "Error under the output cs field."
+  },
+  "coordinateSystemsOther": "{block}: {system} ({file}, line {line})",
+  "@coordinateSystemsOther": {
+    "description": "A read-only cs of a layout, surface or import block; block is the Therion keyword.",
+    "placeholders": {
+      "block": {
+        "type": "String"
+      },
+      "system": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "coordinateSystemsOtherTitle": "Other location data",
+  "@coordinateSystemsOtherTitle": {
+    "description": "Heading of the read-only list of other cs lines."
+  },
+  "coordinateSystemsOutputHelper": "Empty: Therion uses the first input coordinate system it finds.",
+  "@coordinateSystemsOutputHelper": {
+    "description": "Helper under the output cs field."
+  },
+  "coordinateSystemsOutputLabel": "Output coordinate system",
+  "@coordinateSystemsOutputLabel": {
+    "description": "Field for the configuration file's top-level cs."
+  },
+  "coordinateSystemsRowPlace": "{file}, line {line}",
+  "@coordinateSystemsRowPlace": {
+    "description": "Where a group of fixed stations is.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "coordinateSystemsSetAllButton": "Set all",
+  "@coordinateSystemsSetAllButton": {
+    "description": "Button that copies the Set all to field to every row."
+  },
+  "coordinateSystemsSetAllLabel": "Set all to",
+  "@coordinateSystemsSetAllLabel": {
+    "description": "Field that fills every fixed station row."
+  },
+  "coordinateSystemsUnknown": "Not a coordinate system Therion knows.",
+  "@coordinateSystemsUnknown": {
+    "description": "Error under a cs field."
+  },
+  "coordinateSystemsUnsaved": "Changed files must then be saved for Therion to read the changes.",
+  "@coordinateSystemsUnsaved": {
+    "description": "Note in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningInputOnly": "Location data have a coordinate system, but there is no output one: Therion uses the first input one it finds.",
+  "@coordinateSystemsWarningInputOnly": {
+    "description": "Warning in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningMixed": "Some location data have a coordinate system and others don't: once any has one, Therion requires one for all.",
+  "@coordinateSystemsWarningMixed": {
+    "description": "Warning in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningOutputOnly": "An output coordinate system is set, but no location data has one.",
+  "@coordinateSystemsWarningOutputOnly": {
+    "description": "Warning in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningSeveralOutput": "The configuration file has {count} top-level cs lines: Therion uses only the last one, the one edited here.",
+  "@coordinateSystemsWarningSeveralOutput": {
+    "description": "Warning in the coordinate systems dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "equateStationsAddStation": "Add station",
   "@equateStationsAddStation": {
     "description": "Button that adds a station field. Used on: MPEquateStationsDialogWidget"
@@ -2728,6 +2831,10 @@
   "@projectTreeCollapseSidebarTooltip": {
     "description": "Tooltip for the button that collapses the project tree sidebar. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
+  },
+  "projectTreeCoordinateSystems": "Coordinate systems…",
+  "@projectTreeCoordinateSystems": {
+    "description": "Project tree right-click entry that opens the coordinate systems dialog."
   },
   "projectTreeCreateMissingFile": "Create file",
   "@projectTreeCreateMissingFile": {

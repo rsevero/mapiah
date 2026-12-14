@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/elements/th_station_index/th_line_edit.dart';
 
 /// Line edits on the text of a project file, shared by the commands that
 /// write Therion lines into `.th` and configuration files: _Include new
@@ -60,6 +61,101 @@ class THProjectTextEditAux {
 
     return count + 1;
   }
+
+  /// The 1-based line [lineNumber] of [content], without its line ending;
+  /// null past the last line.
+  static String? lineAt(String content, int lineNumber) {
+    final List<String> lines = _splitLines(content);
+
+    if ((lineNumber < 1) || (lineNumber > lines.length)) {
+      return null;
+    }
+
+    return _withoutCarriageReturn(lines[lineNumber - 1]);
+  }
+
+  /// [content] with every one of [edits] applied, each by its line number in
+  /// [content] as given. Lines are changed from the bottom up, and on the
+  /// same line a replacement or removal comes before an insertion, so no
+  /// edit moves another's line. The file's own line ending is used; an
+  /// insertion past the last line goes at the end.
+  static String applyLineEdits(String content, List<THLineEdit> edits) {
+    if (edits.isEmpty) {
+      return content;
+    }
+
+    final String lineEnding = lineEndingOf(content);
+    final String carriageReturn = (lineEnding == '\r\n') ? '\r' : '';
+    final List<String> lines = _splitLines(content);
+    final List<THLineEdit> ordered = List<THLineEdit>.of(edits)
+      ..sort(_bottomUp);
+
+    for (final THLineEdit edit in ordered) {
+      final int index = edit.lineNumber - 1;
+
+      switch (edit.kind) {
+        case THLineEditKind.insert:
+          lines.insert(
+            index.clamp(0, lines.length),
+            '${edit.line}$carriageReturn',
+          );
+        case THLineEditKind.replace:
+          if ((index >= 0) && (index < lines.length)) {
+            final String ending = lines[index].endsWith('\r') ? '\r' : '';
+
+            lines[index] = '${edit.line}$ending';
+          }
+        case THLineEditKind.remove:
+          if ((index >= 0) && (index < lines.length)) {
+            lines.removeAt(index);
+          }
+      }
+    }
+
+    if (lines.isEmpty) {
+      return '';
+    }
+
+    final String tail =
+        (carriageReturn.isNotEmpty && !lines.last.endsWith('\r'))
+        ? lineEnding
+        : '\n';
+
+    return '${lines.join('\n')}$tail';
+  }
+
+  /// Orders edits by line, the last first; on the same line, an insertion
+  /// after the replacement or removal.
+  static int _bottomUp(THLineEdit a, THLineEdit b) {
+    if (a.lineNumber != b.lineNumber) {
+      return b.lineNumber.compareTo(a.lineNumber);
+    }
+
+    final int aInsert = (a.kind == THLineEditKind.insert) ? 1 : 0;
+    final int bInsert = (b.kind == THLineEditKind.insert) ? 1 : 0;
+
+    return aInsert.compareTo(bInsert);
+  }
+
+  /// The lines of [content], each with its `\r` if it had one; a final
+  /// newline doesn't start a line. A last line without a newline gets one
+  /// when [applyLineEdits] joins them again.
+  static List<String> _splitLines(String content) {
+    if (content.isEmpty) {
+      return <String>[];
+    }
+
+    final List<String> lines = content.split('\n');
+
+    if (content.endsWith('\n')) {
+      lines.removeLast();
+    }
+
+    return lines;
+  }
+
+  static String _withoutCarriageReturn(String line) =>
+      line.endsWith('\r') ? line.substring(0, line.length - 1) : line;
 
   /// The offset where the 1-based [lineNumber] starts in [content], or null
   /// when [content] has fewer lines.

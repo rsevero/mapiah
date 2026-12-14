@@ -257,6 +257,125 @@ abstract class AppLocalizations {
   /// **'Cannot split a line that is part of an area border'**
   String get cannotSplitAreaBorderLine;
 
+  /// Title of the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate systems'**
+  String get coordinateSystemsDialogTitle;
+
+  /// Error when the cs edits can't be applied.
+  ///
+  /// In en, this message translates to:
+  /// **'A file no longer has the lines shown here. Close the dialog and open it again.'**
+  String get coordinateSystemsFailed;
+
+  /// Heading of the list of centrelines with fix lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed stations'**
+  String get coordinateSystemsInputTitle;
+
+  /// Hint of an empty input cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Local (none)'**
+  String get coordinateSystemsLocalHint;
+
+  /// Shown when there are no fixed stations.
+  ///
+  /// In en, this message translates to:
+  /// **'No centreline of the project has fix lines.'**
+  String get coordinateSystemsNoFixedStations;
+
+  /// Error under the output cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Therion can\'t write its output in this coordinate system.'**
+  String get coordinateSystemsNotForOutput;
+
+  /// A read-only cs of a layout, surface or import block; block is the Therion keyword.
+  ///
+  /// In en, this message translates to:
+  /// **'{block}: {system} ({file}, line {line})'**
+  String coordinateSystemsOther(
+    String block,
+    String system,
+    String file,
+    int line,
+  );
+
+  /// Heading of the read-only list of other cs lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Other location data'**
+  String get coordinateSystemsOtherTitle;
+
+  /// Helper under the output cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: Therion uses the first input coordinate system it finds.'**
+  String get coordinateSystemsOutputHelper;
+
+  /// Field for the configuration file's top-level cs.
+  ///
+  /// In en, this message translates to:
+  /// **'Output coordinate system'**
+  String get coordinateSystemsOutputLabel;
+
+  /// Where a group of fixed stations is.
+  ///
+  /// In en, this message translates to:
+  /// **'{file}, line {line}'**
+  String coordinateSystemsRowPlace(String file, int line);
+
+  /// Button that copies the Set all to field to every row.
+  ///
+  /// In en, this message translates to:
+  /// **'Set all'**
+  String get coordinateSystemsSetAllButton;
+
+  /// Field that fills every fixed station row.
+  ///
+  /// In en, this message translates to:
+  /// **'Set all to'**
+  String get coordinateSystemsSetAllLabel;
+
+  /// Error under a cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a coordinate system Therion knows.'**
+  String get coordinateSystemsUnknown;
+
+  /// Note in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed files must then be saved for Therion to read the changes.'**
+  String get coordinateSystemsUnsaved;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Location data have a coordinate system, but there is no output one: Therion uses the first input one it finds.'**
+  String get coordinateSystemsWarningInputOnly;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Some location data have a coordinate system and others don\'t: once any has one, Therion requires one for all.'**
+  String get coordinateSystemsWarningMixed;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'An output coordinate system is set, but no location data has one.'**
+  String get coordinateSystemsWarningOutputOnly;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'The configuration file has {count} top-level cs lines: Therion uses only the last one, the one edited here.'**
+  String coordinateSystemsWarningSeveralOutput(int count);
+
   /// Button that adds a station field. Used on: MPEquateStationsDialogWidget
   ///
   /// In en, this message translates to:
@@ -3181,6 +3300,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Collapse project tree'**
   String get projectTreeCollapseSidebarTooltip;
+
+  /// Project tree right-click entry that opens the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate systems…'**
+  String get projectTreeCoordinateSystems;
 
   /// Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget
   ///

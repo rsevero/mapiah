@@ -18,6 +18,7 @@ import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_instance_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
+import 'package:mapiah/src/widgets/mp_coordinate_systems_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
@@ -1584,6 +1585,28 @@ class MPDialogAux {
           controller.planEquate(stations: stations, place: place),
       apply: (List<THEquateStation> stations, THEquatePlace place) =>
           controller.addEquate(stations: stations, place: place),
+    );
+  }
+
+  /// _Coordinate systems…_ of the project tree's root row: shows the
+  /// project's coordinate systems and writes the changes as unsaved edits.
+  /// See `docs/plans/2026-12-13-project-commands-equate-and-cs.md`,
+  /// decision 6.
+  static Future<void> coordinateSystems(BuildContext context) async {
+    final THProjectController controller = mpLocator.thProjectController;
+
+    await MPCoordinateSystemsDialogWidget.show(
+      context,
+      index: controller.stationIndex,
+      showOutput: controller.hasConfigRoot,
+      apply:
+          ({
+            required String? outputCs,
+            required Map<THFixedStationGroup, String?> inputCs,
+          }) => controller.setCoordinateSystems(
+            outputCs: outputCs,
+            inputCs: inputCs,
+          ),
     );
   }
 

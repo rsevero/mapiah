@@ -3,7 +3,7 @@
 # Project Commands: `equate` and Coordinate Systems (`cs`)
 
 **Date:** 2026-12-13
-**Status:** Proposed. The user chose on 2026-12-13: the coordinate system command handles both the input `cs` (next to the location data) and the output `cs` (in the configuration file), and stations to equate are typed in a free-text field with autocompletion. The other decisions in [section 3](#3-decisions) still need the user's confirmation. Checked against `main` at `7b467ba6`. Phase 1 (the station index, section 4.1) implemented on 2026-12-13; see section 6 for how it differs from 4.1.
+**Status:** Implemented. The user chose on 2026-12-13: the coordinate system command handles both the input `cs` (next to the location data) and the output `cs` (in the configuration file), and stations to equate are typed in a free-text field with autocompletion. Checked against `main` at `7b467ba6`. All 3 phases implemented on 2026-12-13; section 6 says how each differs from section 4.
 
 ## 1. Goal
 
@@ -30,7 +30,7 @@ From _The Therion Book_ (2026-12-05 edition: chapters _Data files_, _Coordinate 
 
 ### 2.2 `cs`
 
-* Supported systems: `UTM1`–`UTM60` (and `UTM1N`–`UTM60N`, `UTM1S`–`UTM60S`), `lat-long`, `long-lat`, `EPSG:<number>`, `ESRI:<number>`, `ETRS`, `ETRS28`–`ETRS37`, `JTSK`, `iJTSK`, `JTSK03`, `iJTSK03`, `OSGB:<H, N, O, S or T><A–Z except I>`, `S-MERC`, and `local` (no coordinate system). Not supported on output, as the book says: `lat-long`, `long-lat`, `ETRS`, `JTSK`. The book says nothing about `JTSK03` on output, so Mapiah accepts it until Therion's sources show otherwise (phase 3, section 8).
+* Supported systems: `UTM1`–`UTM60` (and `UTM1N`–`UTM60N`, `UTM1S`–`UTM60S`), `lat-long`, `long-lat`, `EPSG:<number>`, `ESRI:<number>`, `ETRS`, `ETRS28`–`ETRS37`, `JTSK`, `iJTSK`, `JTSK03`, `iJTSK03`, `OSGB:<H, N, O, S or T><A–Z except I>`, `S-MERC`, `EUR79Z30` (in Therion's sources, not in the book), and `local` (no coordinate system). Not supported on output: `lat-long`, `long-lat`, `ETRS`, `JTSK` and `JTSK03`, and `local`. Checked in phase 3 against Therion's sources: `thcsdata.tcl` gives the `output` flag to every system but these (`JTSK03` included, as the book doesn't say), `thconfig.cxx` refuses the output `cs` without it, and `cs local` there finds no data for `TTCS_LOCAL` (`thcs_get_data` returns null).
 * **Input `cs`**: an option of `centreline`, `surface`, `import`, `scrap` and `layout`. In a centreline it sets the coordinate system of the following `fix` lines: "cs applies to all subsequent location data until other cs is specified or until the end of the current object, whichever comes first".
 * "If you do not specify any cs in your dataset, it is assumed you are working in local coordinate system, and no conversions are done. If you specify cs anywhere in the data, you have to specify it for all location data (fix, origin in layout etc.)."
 * **Output `cs`**: a top-level `cs <coordinate system>` line of the configuration file (outside any `layout`). "It is not possible to specify more coordinate systems for different outputs (the last occurrence of cs is used for all output files). If no cs is defined in the configuration file, the first cs Therion encounters in the data files is used as an output cs."
@@ -162,7 +162,13 @@ Each phase is its own branch and commit, testable on its own:
    * Typed text that names no project station allows only top-level places (decision 3).
    * The entry is on survey, centreline and root rows only: the project tree's header has buttons, no menu, to put it in.
    * Places inside a survey count only surveys that make a namespace, and a survey's `endsurvey` must be known.
-3. **Coordinate systems** (the `cs` parts of 4.2–4.6).
+3. **Coordinate systems** (the `cs` parts of 4.2–4.6). Implemented on 2026-12-13, with these changes:
+   * `THCoordinateSystemAux` (`th_coordinate_system_aux.dart`) has `problemOf` (refuses unknown systems and, for the output, those Therion can't output), `suggestions`, `inputCsEdits`, `outputCsEdits` and `plan`. Its lists come from Therion's sources (section 2.2), kept in the helper with constants in `mp_constants.dart` for the zone ranges.
+   * `THProjectTextEditAux` gained `lineAt` and `applyLineEdits`, which applies `THLineEdit`s (`th_line_edit.dart`: insert, replace, remove) bottom-up; `replaceLine` became a `THLineEdit.replace`.
+   * The controller has `planCoordinateSystems` and `setCoordinateSystems`; it applies each changed file in turn through `_applyIncludingFileEdit`, one reparse per file, not one for all.
+   * The input rows are the index's `fixedStationGroups`, grouped by the `cs` line in effect (`group … endgroup` blocks aside, one row per `cs` line).
+   * The dialog checks only fields that changed, so a `cs-def` system already in the files (out of scope, decision 9) doesn't block the others.
+   * `cs` of `.th2` and inline scraps are not listed.
 
 ## 7. Documentation
 

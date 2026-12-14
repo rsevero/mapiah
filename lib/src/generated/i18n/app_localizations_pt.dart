@@ -114,6 +114,83 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não é possível dividir uma linha que faz parte da borda de uma área';
 
   @override
+  String get coordinateSystemsDialogTitle => 'Sistemas de coordenadas';
+
+  @override
+  String get coordinateSystemsFailed =>
+      'Um arquivo não tem mais as linhas mostradas aqui. Feche o diálogo e abra-o de novo.';
+
+  @override
+  String get coordinateSystemsInputTitle => 'Estações fixas';
+
+  @override
+  String get coordinateSystemsLocalHint => 'Local (nenhum)';
+
+  @override
+  String get coordinateSystemsNoFixedStations =>
+      'Nenhuma poligonal do projeto tem linhas fix.';
+
+  @override
+  String get coordinateSystemsNotForOutput =>
+      'O Therion não consegue gerar saída neste sistema de coordenadas.';
+
+  @override
+  String coordinateSystemsOther(
+    String block,
+    String system,
+    String file,
+    int line,
+  ) {
+    return '$block: $system ($file, linha $line)';
+  }
+
+  @override
+  String get coordinateSystemsOtherTitle => 'Outros dados de localização';
+
+  @override
+  String get coordinateSystemsOutputHelper =>
+      'Vazio: o Therion usa o primeiro sistema de coordenadas de entrada que encontrar.';
+
+  @override
+  String get coordinateSystemsOutputLabel => 'Sistema de coordenadas de saída';
+
+  @override
+  String coordinateSystemsRowPlace(String file, int line) {
+    return '$file, linha $line';
+  }
+
+  @override
+  String get coordinateSystemsSetAllButton => 'Definir todos';
+
+  @override
+  String get coordinateSystemsSetAllLabel => 'Definir todos como';
+
+  @override
+  String get coordinateSystemsUnknown =>
+      'Não é um sistema de coordenadas que o Therion conheça.';
+
+  @override
+  String get coordinateSystemsUnsaved =>
+      'Os arquivos alterados precisam então ser salvos para o Therion ler as mudanças.';
+
+  @override
+  String get coordinateSystemsWarningInputOnly =>
+      'Os dados de localização têm sistema de coordenadas, mas não há um de saída: o Therion usa o primeiro de entrada que encontrar.';
+
+  @override
+  String get coordinateSystemsWarningMixed =>
+      'Alguns dados de localização têm sistema de coordenadas e outros não: quando algum tem, o Therion exige um para todos.';
+
+  @override
+  String get coordinateSystemsWarningOutputOnly =>
+      'Há um sistema de coordenadas de saída, mas nenhum dado de localização tem um.';
+
+  @override
+  String coordinateSystemsWarningSeveralOutput(int count) {
+    return 'O arquivo de configuração tem $count linhas cs no nível principal: o Therion usa só a última, a editada aqui.';
+  }
+
+  @override
   String get equateStationsAddStation => 'Adicionar estação';
 
   @override
@@ -1879,6 +1956,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeCollapseSidebarTooltip => 'Recolher árvore do projeto';
+
+  @override
+  String get projectTreeCoordinateSystems => 'Sistemas de coordenadas…';
 
   @override
   String get projectTreeCreateMissingFile => 'Criar arquivo';

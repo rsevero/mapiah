@@ -151,6 +151,12 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(equate);
     }
 
+    final Widget? coordinateSystems = _coordinateSystemsMenuItem(context, l10n);
+
+    if (coordinateSystems != null) {
+      children.add(coordinateSystems);
+    }
+
     /// _Remove from project_, on rows with an include line of their own. See
     /// `docs/plans/2026-12-13-remove-from-project.md`, decisions 1 and 9.
     if (!currentNode.id.startsWith('standalone:') &&
@@ -208,6 +214,32 @@ class THProjectTreeNodeWidget extends StatelessWidget {
               MPDialogAux.equateStations(context, node: currentNode),
             ),
       child: Text(l10n.projectTreeEquateStations),
+    );
+  }
+
+  /// _Coordinate systems…_, on the project's root row only; null on other
+  /// rows. See `docs/plans/2026-12-13-project-commands-equate-and-cs.md`,
+  /// decision 1.
+  Widget? _coordinateSystemsMenuItem(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final THProjectNode currentNode = node;
+
+    if (currentNode.id.startsWith('standalone:') ||
+        !identical(
+          currentNode,
+          mpLocator.thProjectController.projectRootNode,
+        )) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuCoordinateSystems|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () => unawaited(MPDialogAux.coordinateSystems(context)),
+      child: Text(l10n.projectTreeCoordinateSystems),
     );
   }
 

@@ -1153,6 +1153,15 @@ const double mpEquateStationsDialogWidth = 560;
 
 /// Height of the suggestion list under an _Equate stations_ field.
 const double mpEquateSuggestionsMaxHeight = 240;
+
+/// Coordinate systems (docs/plans/2026-12-13-project-commands-equate-and-cs.md,
+/// decision 6). The zones are those of Therion's `thcsdata.tcl`.
+const int mpCoordinateSystemMaxSuggestions = 50;
+const int mpCoordinateSystemUtmMaxZone = 60;
+const int mpCoordinateSystemEtrsMinZone = 28;
+const int mpCoordinateSystemEtrsMaxZone = 37;
+const double mpCoordinateSystemsDialogWidth = 640;
+
 const String mpNewProjectFileEncodingLine = 'encoding UTF-8';
 const String mpTherionSourceCommand = 'source';
 const String mpTherionInputCommand = 'input';
