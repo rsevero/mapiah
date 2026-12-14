@@ -346,12 +346,12 @@ class _MPCoordinateSystemsDialogWidgetState
         spacing: mpButtonSpace,
         runSpacing: mpButtonSpace,
         children: [
-          TextButton(
+          OutlinedButton(
             key: const ValueKey<String>('MPCoordinateSystemsDialogCancel'),
             onPressed: () => Navigator.of(context).pop(),
             child: Text(appLocalizations.mpButtonCancel),
           ),
-          ElevatedButton(
+          FilledButton(
             key: const ValueKey<String>('MPCoordinateSystemsDialogApply'),
             onPressed: canApply ? () => unawaited(_apply()) : null,
             child: Text(appLocalizations.mpButtonApply),
@@ -418,7 +418,7 @@ class _MPCoordinateSystemsDialogWidgetState
             ),
           ),
           const SizedBox(width: mpButtonSpace),
-          TextButton(
+          FilledButton.tonal(
             key: const ValueKey<String>(
               'MPCoordinateSystemsDialogSetAllButton',
             ),

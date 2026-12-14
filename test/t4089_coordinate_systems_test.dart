@@ -224,7 +224,7 @@ void main() {
 
     bool isApplyEnabled(WidgetTester tester) =>
         tester
-            .widget<ElevatedButton>(byKey('MPCoordinateSystemsDialogApply'))
+            .widget<ButtonStyleButton>(byKey('MPCoordinateSystemsDialogApply'))
             .onPressed !=
         null;
 
@@ -365,6 +365,24 @@ void main() {
       await tester.pump();
 
       expect(textOf(tester, 'MPCoordinateSystemsDialogOutput'), 'iJTSK03');
+    });
+
+    testWidgets('its buttons stand out: Apply filled, Set all tonal, Cancel '
+        'outlined', (WidgetTester tester) async {
+      await showDialogUnderTest(tester);
+
+      expect(
+        tester.widget(byKey('MPCoordinateSystemsDialogApply')),
+        isA<FilledButton>(),
+      );
+      expect(
+        tester.widget(byKey('MPCoordinateSystemsDialogSetAllButton')),
+        isA<FilledButton>(),
+      );
+      expect(
+        tester.widget(byKey('MPCoordinateSystemsDialogCancel')),
+        isA<OutlinedButton>(),
+      );
     });
 
     testWidgets('hides the output field for a .th root', (
