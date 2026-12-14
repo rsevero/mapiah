@@ -498,7 +498,7 @@ void main() {
       mpLocator.mpGeneralController.reset();
 
       final (TH2File file, bool isSuccessful, List<String> errors) =
-          await TH2FileParser().parse('t4088.th2', contents: contents);
+          await TH2FileParser().parse('t4092.th2', contents: contents);
 
       expect(errors, isEmpty, reason: contents);
       expect(isSuccessful, isTrue, reason: contents);

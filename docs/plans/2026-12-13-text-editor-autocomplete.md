@@ -190,7 +190,7 @@ No UI in this phase: it is unit tested only.
 As implemented, unlike or beyond what this plan first said:
 
 * **Where the words come from.** The vocabulary was taken from the keyword tables of the Therion sources (`thdata.h`, `thdataleg.h`, `thdataobject.h`, `thsurvey.h`, `thmap.h`, `thscrap.h`, `thsurface.h`, `thimport.h`, `thjoin.h`, `thinput.cxx`, `thconfig.cxx`, `thlayout.h`, `thexporter.h`, `thexp*.h`, `thselector.cxx`, `thtflength.h`, `thtfangle.h`), not from memory of the Therion book. So, for example, `-namespace` takes only `on` and `off`, and the export formats are exactly those each export type reads. Where Therion accepts several spellings of one word (`metre`/`meter`, `shp`/`shapefile`/`esri`), only the usual ones are offered.
-* **The grammar check.** Both grammars end in a general command that reads any word, so "every keyword parses" can't reject anything. The test (`t4086`) checks instead that every block and statement keyword with a rule of its own (`survey`, `endsurvey`, `centreline`, `map`, `equate`, `source`, `export`, `select`, …) parses with that rule, and that every setting keyword of the grammars is offered. `layout` is left out of the first check, since `THConfigFileParser` finds `layout` blocks by their lines, not with the statement grammar. The grammar tries `station` before `station-names`, so a `station-names` line parses as a general command; both give the same element, so the test lets it be.
+* **The grammar check.** Both grammars end in a general command that reads any word, so "every keyword parses" can't reject anything. The test (`t4090`) checks instead that every block and statement keyword with a rule of its own (`survey`, `endsurvey`, `centreline`, `map`, `equate`, `source`, `export`, `select`, …) parses with that rule, and that every setting keyword of the grammars is offered. `layout` is left out of the first check, since `THConfigFileParser` finds `layout` blocks by their lines, not with the statement grammar. The grammar tries `station` before `station-names`, so a `station-names` line parses as a general command; both give the same element, so the test lets it be.
 * **Code.** `THTextCompletionAux` (`th_text_completion_aux.dart`), its types (`th_text_completion_types.dart`) and `THTextCompletionVocabulary` (`th_text_completion_vocabulary.dart`), as [above](#phase-1-the-engine-for-th-and-thconfig). `THTextEditorBuffer.completionDialect` is implemented by both buffers: `TH2TextEditController` gives `th2`, for which `complete` returns `null` until phase 3; `THTextEditorController` gives `thConfig` for a configuration file of the project and `thData` for a data file, and, outside a project, goes by the file name.
 * **One list of centreline commands.** `thCentrelineCommands` (`th_centreline_commands.dart`) is shared with `THCentrelineAux`, the station index's centreline reader, which kept its own copy without `shape`, and so read a `shape` line as data.
 * **Values insert no space.** Only commands and options that take something after them add a space; an inserted value doesn't, since what follows it is free.
@@ -214,12 +214,12 @@ As implemented, unlike or beyond what this plan first said:
 As implemented, unlike or beyond what this plan first said:
 
 * **Where the list is drawn.** It is a `Positioned` child of the editor's own `Stack` (the one holding the syntax overlay and the field), not an `OverlayPortal`: the list then never leaves the text area, and the flip above the line and the shift at the right edge keep it inside. It is wrapped in `ExcludeFocus`, so the field keeps the focus.
-* **Its place.** It comes from the field's own layout: `RenderEditable.getLocalRectForCaret` at the start of the word, reached from the field's focus node, measured after the frame that opens the list. Wrapped lines and any font, proportional or not, place it right, so no font-specific test is needed; `t4087` checks it against the same caret rectangle, below the word and, at the bottom of the editor, above it.
+* **Its place.** It comes from the field's own layout: `RenderEditable.getLocalRectForCaret` at the start of the word, reached from the field's focus node, measured after the frame that opens the list. Wrapped lines and any font, proportional or not, place it right, so no font-specific test is needed; `t4091` checks it against the same caret rectangle, below the word and, at the bottom of the editor, above it.
 * **What closes it.** Any caret move that isn't typing at the word's end (arrow keys included), any change that isn't one character typed or deleted (a paste, undo, Enter's line break), a refused edit, the field losing the focus, scrolling the text, and a change from outside (revert, a new baseline). Backspace back past the word's start closes it, since there is then nothing to complete.
 * **Kinds.** Only the kinds phase 1 produces have labels (`keyword`, `option`, `value`); the others come with the phases that produce them.
 * **Accessibility.** Each row is a `Semantics` button with its word and kind; the highlighted one is `selected` and a live region, instead of a `SemanticsService.announce` call.
 * **The setting** is an enumeration setting, `MPTextEditorAutocomplete` (`automatic`, `manual`, `off`), shown in the settings page's text editor section like the other enumeration settings.
-* **Tests.** `t4087`. Typing in widget tests goes through `TestTextInput.updateEditingValue`, one character at a time; the Enter key doesn't type a line break there, so the test checks that the list doesn't take Enter and then types the line break.
+* **Tests.** `t4091`. Typing in widget tests goes through `TestTextInput.updateEditingValue`, one character at a time; the Enter key doesn't type a line break there, so the test checks that the list doesn't take Enter and then types the line break.
 
 ### Phase 3: `.th2` text mode
 
@@ -236,10 +236,10 @@ As implemented, unlike or beyond what this plan first said:
 * **`point` doesn't reopen the list**, unlike test 15 above: its coordinates come next, which have no suggestions. `line` and `area` reopen it with their types. Types and values insert no space; options and `point`/`line`/`area`/`scrap` do.
 * **`encoding`** is offered at the top level only before any command (comments and `##XTHERION##` lines don't count), with its values.
 * **Options Therion doesn't read on the command line are left out**, though `MPCommandOptionAux` lists them for the element: `-subtype` on areas (an area's subtype is written `u:subtype`, and Therion has no `-subtype` area option) and `-altitude` on `line wall` (Therion's `thline::parse_altitude` needs a line point, so it is offered as the line point option `altitude`).
-* **The parser check** (test 20) goes further than the spellings table: `t4088` builds, for every point, line and area type and for the scrap, a line with every option the list offers there and the first value it offers (or a sample), parses it with `TH2FileParser` and checks each option was read with that spelling; and, in a `line` block, every line point option. It found two mismatches: the two above, and a grammar bug, fixed here: a line point's `gradient` read `begin/end/both/none/point` instead of Therion's `none/center/point`.
+* **The parser check** (test 20) goes further than the spellings table: `t4092` builds, for every point, line and area type and for the scrap, a line with every option the list offers there and the first value it offers (or a sample), parses it with `TH2FileParser` and checks each option was read with that spelling; and, in a `line` block, every line point option. It found two mismatches: the two above, and a grammar bug, fixed here: a line point's `gradient` read `begin/end/both/none/point` instead of Therion's `none/center/point`.
 * **Read-only.** The list closes when the buffer becomes read-only (Mapiah applying or saving the text), not only when it is asked for while read-only.
 * **Kinds.** `point type`, `line type` and `area type` labels were added.
-* **Tests.** `t4088` (engine) and `t4089` (`.th2` text tab: `po` → `point `, `line ` reopening with the types, an option reopening with its values, Enter through `_THTextEditorEnterAction` keeping CRLF, one Ctrl+Z, read-only, a canvas change).
+* **Tests.** `t4092` (engine) and `t4093` (`.th2` text tab: `po` → `point `, `line ` reopening with the types, an option reopening with its values, Enter through `_THTextEditorEnterAction` keeping CRLF, one Ctrl+Z, read-only, a canvas change).
 
 ### Phase 4: names from the file and the project
 
@@ -305,7 +305,7 @@ The suggested words themselves are Therion syntax and are never translated.
 
 ## 8. Tests
 
-Written before the code, in each phase. Use the next free numbers when each phase starts (the highest was `t4083` when this plan was written; phase 1 took `t4086`).
+Written before the code, in each phase. Use the next free numbers when each phase starts (the highest was `t4083` when this plan was written; phase 1 took `t4090`).
 
 **Unit tests of `THTextCompletionAux`**, phase 1 (`.th` and `thconfig`):
 
