@@ -282,7 +282,7 @@ void main() {
           'scrap s1\n  point 0 0 station -name 1|\nendscrap\n',
           dialect: _th2,
         ),
-        <String>['1@first.main', '1@second.main', 'h1@main', 'x1@other'],
+        <String>['1@first.main', '1@second.main'],
       );
     });
 
@@ -590,9 +590,6 @@ void main() {
     test('unselect too, and select reopens the list', () {
       expect(_labels('unselect fir|\n', dialect: _thConfig), <String>[
         'first.main',
-        'deep.first.main',
-        'mf@first.main',
-        's1@first.main',
       ]);
       expect(
         _item('sel|\n', 'select', dialect: _thConfig).reopensCompletion,
@@ -695,7 +692,7 @@ void main() {
         }),
       );
 
-      /// The other names only contain a `.`, so they come after it.
+      /// The other names don't start with a `.`, so they are left out.
       expect(
         _labels('input .|\n', dialect: _th, names: names).first,
         '.hidden.th',

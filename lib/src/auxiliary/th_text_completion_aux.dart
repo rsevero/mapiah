@@ -678,17 +678,16 @@ abstract final class THTextCompletionAux {
     ];
   }
 
-  /// The [candidates] that match [lowerWord]: those that start with it, then
-  /// those that only contain it, each group by sort group, then in
+  /// The [candidates] that start with [lowerWord], by sort group, then in
   /// alphabetical order, except that a block's `end…`, which comes first in
-  /// [candidates], stays first.
+  /// [candidates], stays first. Candidates that only contain [lowerWord]
+  /// elsewhere are left out.
   static List<THTextCompletionItem> _filter(
     List<THTextCompletionItem> candidates,
     String lowerWord,
   ) {
     final Set<String> seen = <String>{};
     final List<THTextCompletionItem> prefixMatches = <THTextCompletionItem>[];
-    final List<THTextCompletionItem> containsMatches = <THTextCompletionItem>[];
     THTextCompletionItem? blockEnd;
 
     for (int index = 0; index < candidates.length; index++) {
@@ -703,14 +702,14 @@ abstract final class THTextCompletionAux {
           (index == 0) &&
           THTextCompletionVocabulary.blockEnds.containsValue(label);
 
-      if (label.startsWith(lowerWord)) {
-        if (isBlockEnd) {
-          blockEnd = item;
-        } else {
-          prefixMatches.add(item);
-        }
-      } else if (label.contains(lowerWord)) {
-        containsMatches.add(item);
+      if (!label.startsWith(lowerWord)) {
+        continue;
+      }
+
+      if (isBlockEnd) {
+        blockEnd = item;
+      } else {
+        prefixMatches.add(item);
       }
     }
 
@@ -721,13 +720,8 @@ abstract final class THTextCompletionAux {
     }
 
     prefixMatches.sort(byLabel);
-    containsMatches.sort(byLabel);
 
-    return <THTextCompletionItem>[
-      ?blockEnd,
-      ...prefixMatches,
-      ...containsMatches,
-    ];
+    return <THTextCompletionItem>[?blockEnd, ...prefixMatches];
   }
 }
 

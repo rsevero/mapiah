@@ -235,8 +235,8 @@ void main() {
     ) async {
       await pumpEditor(tester, content: 'centreline\n');
 
-      /// data, date, explo-date.
-      await type(tester, 'da');
+      /// data, date, declination.
+      await type(tester, 'd');
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -245,16 +245,16 @@ void main() {
       expect(fieldText(tester), 'centreline\ndate ');
 
       await pumpEditor(tester, content: 'centreline\n');
-      await type(tester, 'da');
+      await type(tester, 'd');
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
 
-      expect(fieldText(tester), 'centreline\nexplo-date ');
+      expect(fieldText(tester), 'centreline\ndeclination ');
 
       await pumpEditor(tester, content: 'centreline\n');
-      await type(tester, 'da');
+      await type(tester, 'd');
       await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);

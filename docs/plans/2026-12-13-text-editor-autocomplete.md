@@ -79,7 +79,7 @@ Every other key goes to the field as now. When the popup is closed, Tab and Esc 
 
 ### 3.5 Ranking
 
-1. Items that start with the typed text, before items that only contain it.
+1. Only items that start with the typed text; items that only contain it elsewhere are left out (changed on 2026-12-14).
 2. In each group, the most likely first: for `end…`, the one that closes the innermost open block; for options, those the element doesn't have yet before those it has; otherwise alphabetical order.
 3. Options already on the line that can't be repeated are left out.
 

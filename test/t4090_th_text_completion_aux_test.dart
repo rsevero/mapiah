@@ -115,6 +115,12 @@ void main() {
       expect(_labels('su|'), contains('survey'));
     });
 
+    test('only words that start with the typed text are offered', () {
+      expect(_labels('put|'), isEmpty);
+      expect(_labels('in|'), <String>['input']);
+      expect(_labels('survey cave\n  centreline\n    units pass|'), isEmpty);
+    });
+
     test('only the British spelling of centreline is offered', () {
       expect(_labels('|', isExplicit: true), isNot(contains('centerline')));
       expect(
@@ -491,10 +497,11 @@ void main() {
       expect(_labels('SURV|'), contains('survey'));
     });
 
-    test('prefix matches come before contains matches', () {
-      final List<String> labels = _labels('centreline\n  date|');
+    test('contains matches are left out', () {
+      /// Not `explo-date`, which only contains `dat`.
+      final List<String> labels = _labels('centreline\n  dat|');
 
-      expect(labels, <String>['date', 'explo-date']);
+      expect(labels, <String>['data', 'date']);
     });
 
     test('a CRLF text keeps the CR out of the word', () {
