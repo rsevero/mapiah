@@ -2,7 +2,20 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.5.0 - not yet released
+## 1.5.0 - 2026-12-13 - The [Base camp](https://en.wikipedia.org/wiki/Base_camp) release
+
+_A base camp: Mapiah now organizes the whole project, not only its drawings._
+
+* Highlights:
+  * Mapiah now works on whole projects, not only on drawings. From the project tree's right-click menu you can create new `.th` and `.th2` files and include them in the project, remove a file from the project, write an `equate` line with _Equate stations…_, and set coordinate systems with _Coordinate systems…_. The tree also lists the `.th` and `.th2` files in the project folder that the project doesn't read, under _Not included in the project_, so you can include them. A new _Refresh project_ button reads the project again from disk.
+  * You can open `.th`, `.th2` and `.thconfig` files from the file manager, Explorer or Finder, and Mapiah is offered as their default app. While Mapiah runs, these files open in the running Mapiah instead of starting another one.
+  * A loupe over the drawing shows the area around the mouse cursor magnified. You can drag it anywhere over the drawing, turn it on and off with the new _Loupe_ button (Ctrl+Alt+Z), and change its magnification in the settings.
+  * After a run, the new _Open generated files_ button of the _Run Therion_ dialog opens each file the run wrote, such as the PDF map or the `.lox` model, in the system's default application for it.
+  * Mapiah can be linked with an IDE or text editor that edits the same Therion files (`--ide_bridge`). The IDE can open files in Mapiah, see what is selected, select and highlight elements, and reload files it changed.
+  * In line edit, you can bend a Bézier curve segment by dragging a point on the curve itself, as in Inkscape.
+  * _New project_ now creates the project in a folder you choose, with the new _Create folder_ button, and writes only `<name>.thconfig` and `<name>.th`. You add drawings from the project tree.
+  * Big files are faster. Large `.th2` files load about a third faster. `.xvi` sketches load about 4 times faster, in the background, and panning and zooming over them is much faster. Zooming with snapping on is fast again.
+  * On Linux, a two-finger trackpad drag moves the drawing about as far as your fingers move, instead of about 5 times as far. The new _Two-finger drag speed_ setting adjusts it on all platforms.
 * New features:
   * The _Equate stations…_ dialog's buttons stand out more: _Equate_ is filled, _Add station_ and the remove buttons are tonal, and _Cancel_ is outlined. `t4087` checks it.
   * The _Coordinate systems…_ dialog's buttons match: _Apply_ is filled, _Set all_ tonal and _Cancel_ outlined. `t4089` checks it.
