@@ -95,6 +95,11 @@ void main() {
 
     expandAll(locator.thProjectController.projectRootNode!);
     await tester.pump();
+
+    // Expanding a .th2 row loads its file: let the loads finish, or their
+    // files stay open and Windows can't delete the project folder.
+    await settleTH2Load(tester, project.pathOf('a.th2'));
+    await settleTH2Load(tester, project.pathOf('b.th2'));
   }
 
   Finder rowOf(THProjectNode node) =>

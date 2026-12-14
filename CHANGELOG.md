@@ -5,7 +5,7 @@
 ## 1.5.1 - not yet released
 
 * Infrastructure maintenance:
-  * Tests pass on Windows again; 8 failed in the v1.5.0 Windows release workflow. `t4082` compared a canonical path with one that wasn't, which differ on Windows, where canonical paths use `\`: it now canonicalizes both. 7 tests of `t4064`, `t4074`, `t4076` and `t4082` couldn't delete their temporary project folder, still open on Windows by the project folder scan for unincluded files, which runs in an isolate of its own: the new `THTestAux.deleteTempDirectory`, used by `TH2TreeTestProject` and `TH2TextModeTestAux.tempDirectory`, tries again for up to 5 seconds on Windows before failing.
+  * Tests pass on Windows again; 8 failed in the v1.5.0 Windows release workflow. `t4082` compared a canonical path with one that wasn't, which differ on Windows, where canonical paths use `\`: it now canonicalizes both. 7 tests of `t4064`, `t4074`, `t4076` and `t4082` couldn't delete their temporary project folder on Windows, which refuses to delete a folder with a file still open: they opened `.th2` files, by expanding or clicking their tree rows or opening them from the system, and ended before the loads finished, so the reads, started inside the widget test's fake clock, stalled with their files open. They now wait for the loads with the new `settleTH2Loads`, or `settleTH2Load`. The new `THTestAux.deleteTempDirectory`, used by `TH2TreeTestProject` and `TH2TextModeTestAux.tempDirectory`, catches such a test on Linux too: before deleting the folder, it looks in `/proc/self/fd` for files of it the test process still has open and fails, listing them.
 
 ## 1.5.0 - 2026-12-13 - The [Base camp](https://en.wikipedia.org/wiki/Base_camp) release
 

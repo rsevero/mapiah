@@ -157,6 +157,22 @@ Future<TH2FileEditController?> settleTH2Load(
   return mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path);
 }
 
+/// Waits until every open `.th2` controller finished loading or failed.
+///
+/// A widget test that opens a `.th2` file, by expanding its tree row or
+/// clicking it, starts a real read inside its fake clock: let it finish
+/// before the test ends, or the file stays open and Windows can't delete
+/// the test folder.
+Future<void> settleTH2Loads(WidgetTester tester) async {
+  bool isSettled() =>
+      mpLocator.mpGeneralController.th2FileEditControllers.every(
+        (TH2FileEditController controller) =>
+            controller.isFileLoaded || (controller.loadError != null),
+      );
+
+  await settleTH2Tree(tester, until: isSettled);
+}
+
 /// Opens [project] with real I/O inside a widget test.
 Future<void> openTH2TreeProject(
   WidgetTester tester,

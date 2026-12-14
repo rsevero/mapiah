@@ -32,32 +32,71 @@ class THTestAux {
     return true;
   }
 
-  /// Deletes [directory] and everything in it, if it exists. On Windows a
-  /// folder can't be deleted while anything still has it open, such as the
-  /// project folder scan for unincluded files, which runs in an isolate of
-  /// its own and may still be listing the folder when a test ends: there the
-  /// deletion is tried again for a while before its error is rethrown.
+  /// Deletes [directory] and everything in it, if it exists.
+  ///
+  /// On Windows a folder can't be deleted while it or a file in it is still
+  /// open. A widget test leaves a file open when it starts a real read, such
+  /// as loading a `.th2` file, inside its fake clock and ends before letting
+  /// it finish: the read stalls with its file open. Linux deletes the
+  /// folder anyway, so there the files of [directory] this process still has open are
+  /// looked up first and reported as the failure Windows would give. Let
+  /// such reads finish before the test ends, as `settleTH2Loads` and
+  /// `settleTH2Load` (`th2_element_tree_test_aux.dart`) do.
   static void deleteTempDirectory(Directory directory) {
-    const int maxAttempts = 50;
-    const Duration waitBetweenAttempts = Duration(milliseconds: 100);
+    if (!directory.existsSync()) {
+      return;
+    }
 
-    for (int attempt = 1; ; attempt++) {
-      if (!directory.existsSync()) {
-        return;
-      }
+    final List<String> openPaths = openPathsInside(directory);
+
+    if (openPaths.isNotEmpty) {
+      throw StateError(
+        'Files or folders still open in ${directory.path}, which Windows '
+        'would refuse to delete; let the reads that opened them finish before the test '
+        'ends: ${openPaths.join(', ')}',
+      );
+    }
+
+    directory.deleteSync(recursive: true);
+  }
+
+  /// The paths in [directory] this process has open, as `/proc/self/fd`
+  /// lists them on Linux; none elsewhere.
+  static List<String> openPathsInside(Directory directory) {
+    final Directory descriptors = Directory('/proc/self/fd');
+
+    if (!Platform.isLinux || !descriptors.existsSync()) {
+      return const <String>[];
+    }
+
+    final String folder = directory.resolveSymbolicLinksSync();
+    final List<String> openPaths = <String>[];
+
+    /// Not following links: each entry is a link to an open file, and one
+    /// may close while the folder is listed, as the listing's own does.
+    final List<FileSystemEntity> entries;
+
+    try {
+      entries = descriptors.listSync(followLinks: false);
+    } on FileSystemException {
+      return const <String>[];
+    }
+
+    for (final FileSystemEntity descriptor in entries) {
+      final String target;
 
       try {
-        directory.deleteSync(recursive: true);
-
-        return;
+        target = Link(descriptor.path).targetSync();
       } on FileSystemException {
-        if (!Platform.isWindows || (attempt >= maxAttempts)) {
-          rethrow;
-        }
+        continue;
+      }
 
-        sleep(waitBetweenAttempts);
+      if ((target == folder) || target.startsWith('$folder/')) {
+        openPaths.add(target);
       }
     }
+
+    return openPaths;
   }
 
   static String testPath(String filename) {

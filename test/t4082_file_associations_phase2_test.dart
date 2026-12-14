@@ -21,6 +21,7 @@ import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'th2_element_tree_test_aux.dart';
 import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -482,6 +483,9 @@ void main() {
         general.mainWindow.openFileOrder,
         unorderedEquals(<String>[project.th, project.th2]),
       );
+
+      // Opening the .th2 file loads it: let the load finish.
+      await settleTH2Loads(tester);
     });
 
     testWidgets('another project: Cancel leaves the open project', (
