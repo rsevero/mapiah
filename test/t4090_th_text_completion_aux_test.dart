@@ -115,6 +115,19 @@ void main() {
       expect(_labels('su|'), contains('survey'));
     });
 
+    test('only the British spelling of centreline is offered', () {
+      expect(_labels('|', isExplicit: true), isNot(contains('centerline')));
+      expect(
+        _labels('survey cave\n  |', isExplicit: true),
+        isNot(contains('centerline')),
+      );
+      expect(_labels('cen|'), <String>['centreline']);
+      expect(
+        _labels('survey cave\n  centerline\n    |', isExplicit: true),
+        isNot(contains('endcentreline')),
+      );
+    });
+
     test('inside survey', () {
       final List<String> labels = _labels('survey cave\n  |', isExplicit: true);
 
@@ -123,7 +136,6 @@ void main() {
         containsAll(<String>[
           'survey',
           'centreline',
-          'centerline',
           'map',
           'scrap',
           'surface',
@@ -537,14 +549,23 @@ void main() {
         'input file.th': 'input',
       };
 
+      /// Read, but not offered: autocomplete offers only the British
+      /// `centreline`.
+      const Set<String> readOnlyKeywords = <String>{
+        'centerline',
+        'endcenterline',
+      };
+
       for (final MapEntry<String, String> entry in thLines.entries) {
         final String keyword = entry.key.split(' ').first;
 
-        expect(
-          THTextCompletionVocabulary.allTHDataKeywords,
-          contains(keyword),
-          reason: keyword,
-        );
+        if (!readOnlyKeywords.contains(keyword)) {
+          expect(
+            THTextCompletionVocabulary.allTHDataKeywords,
+            contains(keyword),
+            reason: keyword,
+          );
+        }
         expect(typeOf(thParser, entry.key), entry.value, reason: entry.key);
       }
     });

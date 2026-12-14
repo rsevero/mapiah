@@ -371,7 +371,7 @@ void main() {
       expect(find.byKey(_popupKey), findsOneWidget);
 
       /// The first of the .th commands; the list scrolls for the others.
-      expect(_item('centerline'), findsOneWidget);
+      expect(_item('centreline'), findsOneWidget);
       expect(fieldText(tester), '');
     });
 

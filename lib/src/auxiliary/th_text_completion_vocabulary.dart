@@ -453,10 +453,12 @@ abstract final class THTextCompletionVocabulary {
     'endgroup': THTextCompletionCommand.bare,
   };
 
+  /// Only the British `centreline` is offered: `centerline` is still read
+  /// as a block (see [blockEnds]), and `endcenterline` is offered to close
+  /// one.
   static const List<String> _thDataBlockStarts = <String>[
     'survey',
     'centreline',
-    'centerline',
     'map',
     'scrap',
     'surface',
