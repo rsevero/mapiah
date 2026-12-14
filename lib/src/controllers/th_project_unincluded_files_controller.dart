@@ -68,6 +68,10 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
 
   Future<void>? _refreshInFlight;
 
+  /// The [refresh] calls not finished yet, those waiting for an earlier
+  /// scan included.
+  int _pendingRefreshCount = 0;
+
   THProjectUnincludedFilesControllerBase({
     THProjectController? projectController,
   }) : _projectControllerOverride = projectController;
@@ -140,6 +144,7 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
     scanner = THProjectUnincludedFilesAux.scan;
     _refreshInFlight = null;
     _isRefreshScheduled = false;
+    _pendingRefreshCount = 0;
     _found = <String>[];
     _scannedFolder = '';
     _fileSetKey = '';
@@ -151,22 +156,40 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
   /// project changed meanwhile. A call while a scan runs waits for it and
   /// then scans again.
   Future<void> refresh() async {
-    final Future<void>? running = _refreshInFlight;
-
-    if (running != null) {
-      await running;
-    }
-
-    final Future<void> scan = _scan();
-
-    _refreshInFlight = scan;
+    _pendingRefreshCount++;
 
     try {
-      await scan;
-    } finally {
-      if (identical(_refreshInFlight, scan)) {
-        _refreshInFlight = null;
+      final Future<void>? running = _refreshInFlight;
+
+      if (running != null) {
+        await running;
       }
+
+      final Future<void> scan = _scan();
+
+      _refreshInFlight = scan;
+
+      try {
+        await scan;
+      } finally {
+        if (identical(_refreshInFlight, scan)) {
+          _refreshInFlight = null;
+        }
+      }
+    } finally {
+      _pendingRefreshCount--;
+    }
+  }
+
+  /// Completes once no scan runs or is scheduled. A test that opens a
+  /// project in a temporary folder waits for it before deleting the folder:
+  /// a scan still listing it keeps it open, and Windows refuses to delete
+  /// an open folder. Not for widget tests, whose fake clock never lets a
+  /// scan started inside it finish.
+  @visibleForTesting
+  Future<void> scansFinished() async {
+    while (_isRefreshScheduled || (_pendingRefreshCount > 0)) {
+      await Future<void>.delayed(Duration.zero);
     }
   }
 
