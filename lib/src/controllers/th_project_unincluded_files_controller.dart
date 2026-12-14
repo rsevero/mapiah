@@ -49,9 +49,18 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
   /// Shift.
   String? _rangeAnchorPath;
 
+  /// What [scanner] starts as, and what [resetForTesting] restores. The
+  /// tests (`test/flutter_test_config.dart`) make it
+  /// [THProjectUnincludedFilesAux.scanSync], in the test's own isolate: a
+  /// scan in another isolate can still be listing a test's temporary folder
+  /// when the test deletes it, which Windows refuses.
+  @visibleForTesting
+  static THProjectUnincludedScanner defaultScanner =
+      THProjectUnincludedFilesAux.scan;
+
   /// What scans the project folder. Tests replace it.
   @visibleForTesting
-  THProjectUnincludedScanner scanner = THProjectUnincludedFilesAux.scan;
+  THProjectUnincludedScanner scanner = defaultScanner;
 
   THProjectController? _projectControllerOverride;
 
@@ -135,13 +144,13 @@ abstract class THProjectUnincludedFilesControllerBase with Store {
     });
   }
 
-  /// Forgets any scan in flight or scheduled and restores the real
-  /// [scanner]. A scan started inside a widget test's fake clock never
+  /// Forgets any scan in flight or scheduled and restores [scanner] to
+  /// [defaultScanner]. A scan started inside a widget test's fake clock never
   /// finishes once that test ends, so without this every later [refresh] in
   /// the same test process would wait for it forever.
   @visibleForTesting
   void resetForTesting() {
-    scanner = THProjectUnincludedFilesAux.scan;
+    scanner = defaultScanner;
     _refreshInFlight = null;
     _isRefreshScheduled = false;
     _pendingRefreshCount = 0;
