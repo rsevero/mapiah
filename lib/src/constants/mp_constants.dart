@@ -1167,6 +1167,11 @@ const double mpEquateStationsDialogWidth = 560;
 /// Height of the suggestion list under an _Equate stations_ field.
 const double mpEquateSuggestionsMaxHeight = 240;
 
+/// Suggestion lists under autocomplete fields: their elevation, and where
+/// the highlighted suggestion is scrolled to (0.5: the middle of the list).
+const double mpAutocompleteOptionsElevation = 4;
+const double mpAutocompleteHighlightAlignment = 0.5;
+
 /// Coordinate systems (docs/plans/2026-12-13-project-commands-equate-and-cs.md,
 /// decision 6). The zones are those of Therion's `thcsdata.tcl`.
 const int mpCoordinateSystemMaxSuggestions = 50;

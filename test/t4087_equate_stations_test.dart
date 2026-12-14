@@ -365,6 +365,39 @@ void main() {
       );
     });
 
+    testWidgets('arrow keys move the highlighted suggestion and Enter picks '
+        'it', (WidgetTester tester) async {
+      await showDialogUnderTest(tester, preferredSurveyId: 'second');
+      await type(tester, 0, '1@');
+
+      bool isHighlighted(String fullName) => tester
+          .widget<ListTile>(
+            find.byKey(
+              ValueKey<String>('MPEquateStationsDialogSuggestion|$fullName'),
+            ),
+          )
+          .selected;
+
+      expect(isHighlighted('1@second.main'), isTrue);
+      expect(isHighlighted('1@first.main'), isFalse);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+
+      expect(isHighlighted('1@second.main'), isFalse);
+      expect(isHighlighted('1@first.main'), isTrue);
+
+      /// Enter, as a desktop text field gets it: the text input's done
+      /// action, which submits the field.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+
+      expect(
+        tester.widget<TextField>(field(0)).controller!.text,
+        '1@first.main',
+      );
+    });
+
     testWidgets('stations can be added and removed, down to two', (
       WidgetTester tester,
     ) async {

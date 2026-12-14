@@ -11,6 +11,7 @@ import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -448,45 +449,33 @@ class _MPEquateStationsDialogWidgetState
   }
 
   /// The suggestions under a field: each station's full name, with its file
-  /// and line.
+  /// and line; the arrow keys move the highlight and Enter picks it.
   Widget _buildSuggestions(
     BuildContext context,
     AutocompleteOnSelected<THStationIndexEntry> onSelected,
     Iterable<THStationIndexEntry> options,
   ) {
-    final List<THStationIndexEntry> stations = options.toList();
-
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      child: Material(
-        elevation: 4,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxHeight: mpEquateSuggestionsMaxHeight,
-            maxWidth: mpEquateStationsDialogWidth,
+    return MPAutocompleteOptionsWidget<THStationIndexEntry>(
+      options: options,
+      maxHeight: mpEquateSuggestionsMaxHeight,
+      maxWidth: mpEquateStationsDialogWidth,
+      optionBuilder:
+          (
+            BuildContext context,
+            THStationIndexEntry station,
+            bool isHighlighted,
+          ) => ListTile(
+            key: ValueKey<String>(
+              'MPEquateStationsDialogSuggestion|${station.fullName}',
+            ),
+            dense: true,
+            selected: isHighlighted,
+            title: Text(station.fullName),
+            subtitle: Text(
+              '${p.basename(station.filePath)}:${station.lineNumber}',
+            ),
+            onTap: () => onSelected(station),
           ),
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            itemCount: stations.length,
-            itemBuilder: (BuildContext context, int index) {
-              final THStationIndexEntry station = stations[index];
-
-              return ListTile(
-                key: ValueKey<String>(
-                  'MPEquateStationsDialogSuggestion|${station.fullName}',
-                ),
-                dense: true,
-                title: Text(station.fullName),
-                subtitle: Text(
-                  '${p.basename(station.filePath)}:${station.lineNumber}',
-                ),
-                onTap: () => onSelected(station),
-              );
-            },
-          ),
-        ),
-      ),
     );
   }
 

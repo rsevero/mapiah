@@ -23,6 +23,14 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | Mostrar sugestões de autocompletar               | Ctrl+Espaço |
 | Salvar o arquivo de texto ativo                  | Ctrl+S      |
 
+### Diálogos Equiparar estações e Sistemas de coordenadas
+
+| Ação                                     | Atalho                    |
+| ---------------------------------------- | ------------------------- |
+| Escolher a sugestão destacada            | Enter                     |
+| Fechar o diálogo                         | Esc                       |
+| Ir para a sugestão seguinte ou anterior  | Para baixo ou Para cima   |
+
 ### Árvore do projeto
 
 | Ação                                                                           | Atalho       |

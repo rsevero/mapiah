@@ -340,6 +340,33 @@ void main() {
       expect(textOf(tester, 'MPCoordinateSystemsDialogOutput'), 'iJTSK03');
     });
 
+    testWidgets('arrow keys move the highlighted suggestion and Enter picks '
+        'it', (WidgetTester tester) async {
+      await showDialogUnderTest(tester);
+      await type(tester, 'MPCoordinateSystemsDialogOutput', 'jtsk');
+
+      bool isHighlighted(String system) => tester
+          .widget<ListTile>(
+            byKey('MPCoordinateSystemsDialogSuggestion|$system'),
+          )
+          .selected;
+
+      expect(isHighlighted('iJTSK'), isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+
+      expect(isHighlighted('iJTSK'), isFalse);
+      expect(isHighlighted('iJTSK03'), isTrue);
+
+      /// Enter, as a desktop text field gets it: the text input's done
+      /// action, which submits the field.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+
+      expect(textOf(tester, 'MPCoordinateSystemsDialogOutput'), 'iJTSK03');
+    });
+
     testWidgets('hides the output field for a .th root', (
       WidgetTester tester,
     ) async {

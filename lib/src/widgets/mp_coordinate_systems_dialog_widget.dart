@@ -9,6 +9,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_station_index/th_coordinate_systems_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -571,37 +572,27 @@ class _MPCoordinateSystemsDialogWidgetState
     );
   }
 
+  /// The suggested systems under a field; the arrow keys move the
+  /// highlight and Enter picks it.
   Widget _buildSuggestions(
     BuildContext context,
     AutocompleteOnSelected<String> onSelected,
     Iterable<String> options,
   ) {
-    final List<String> systems = options.toList();
-
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      child: Material(
-        elevation: 4,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxHeight: mpEquateSuggestionsMaxHeight,
-            maxWidth: mpCoordinateSystemsDialogWidth,
-          ),
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            itemCount: systems.length,
-            itemBuilder: (BuildContext context, int index) => ListTile(
-              key: ValueKey<String>(
-                'MPCoordinateSystemsDialogSuggestion|${systems[index]}',
-              ),
-              dense: true,
-              title: Text(systems[index]),
-              onTap: () => onSelected(systems[index]),
+    return MPAutocompleteOptionsWidget<String>(
+      options: options,
+      maxHeight: mpEquateSuggestionsMaxHeight,
+      maxWidth: mpCoordinateSystemsDialogWidth,
+      optionBuilder:
+          (BuildContext context, String system, bool isHighlighted) => ListTile(
+            key: ValueKey<String>(
+              'MPCoordinateSystemsDialogSuggestion|$system',
             ),
+            dense: true,
+            selected: isHighlighted,
+            title: Text(system),
+            onTap: () => onSelected(system),
           ),
-        ),
-      ),
     );
   }
 }
