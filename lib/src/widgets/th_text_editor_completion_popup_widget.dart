@@ -99,6 +99,12 @@ class _THTextEditorCompletionPopupWidgetState
         return appLocalizations.textEditorCompletionKindOption;
       case THTextCompletionKind.value:
         return appLocalizations.textEditorCompletionKindValue;
+      case THTextCompletionKind.pointType:
+        return appLocalizations.textEditorCompletionKindPointType;
+      case THTextCompletionKind.lineType:
+        return appLocalizations.textEditorCompletionKindLineType;
+      case THTextCompletionKind.areaType:
+        return appLocalizations.textEditorCompletionKindAreaType;
     }
   }
 

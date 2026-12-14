@@ -3414,14 +3414,29 @@
     "description": "Label for the telemetry consent toggle on the settings page. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "textEditorCompletionKindAreaType": "area type",
+  "@textEditorCompletionKindAreaType": {
+    "description": "Kind shown next to a suggested area type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
   "textEditorCompletionKindKeyword": "keyword",
   "@textEditorCompletionKindKeyword": {
     "description": "Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
+  "textEditorCompletionKindLineType": "line type",
+  "@textEditorCompletionKindLineType": {
+    "description": "Kind shown next to a suggested line type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
   "textEditorCompletionKindOption": "option",
   "@textEditorCompletionKindOption": {
     "description": "Kind shown next to a suggested Therion option, such as -title, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindPointType": "point type",
+  "@textEditorCompletionKindPointType": {
+    "description": "Kind shown next to a suggested point type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
   "textEditorCompletionKindValue": "value",

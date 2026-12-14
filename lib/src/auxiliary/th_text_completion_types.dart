@@ -8,7 +8,14 @@ import 'dart:ui' show TextRange;
 enum THTextCompletionDialect { th2, thData, thConfig }
 
 /// What a suggested word is, shown next to it.
-enum THTextCompletionKind { keyword, option, value }
+enum THTextCompletionKind {
+  keyword,
+  option,
+  value,
+  pointType,
+  lineType,
+  areaType,
+}
 
 /// One suggested word.
 class THTextCompletionItem {

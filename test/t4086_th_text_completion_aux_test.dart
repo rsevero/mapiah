@@ -422,17 +422,6 @@ void main() {
       );
     });
 
-    test('in .th2 text, until phase 3', () {
-      expect(
-        _complete(
-          'scrap s1\n|',
-          dialect: THTextCompletionDialect.th2,
-          isExplicit: true,
-        ),
-        isNull,
-      );
-    });
-
     test('when the word is the only match and complete', () {
       expect(_complete('survey cave\nendsurvey|'), isNull);
       expect(_complete('survey cave\nendsurvey|', isExplicit: true), isNotNull);

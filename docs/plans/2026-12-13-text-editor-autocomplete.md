@@ -3,7 +3,7 @@
 # Text Editor Autocomplete
 
 **Date:** 2026-12-13
-**Status:** Phases 1 and 2 implemented on 2026-12-13 (see the [phase 1](#phase-1-notes) and [phase 2](#phase-2-notes) notes); phases 3 to 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
+**Status:** Phases 1 to 3 implemented on 2026-12-13 (see the [phase 1](#phase-1-notes), [phase 2](#phase-2-notes) and [phase 3](#phase-3-notes) notes); phases 4 and 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
 
 ## 1. Goal
 
@@ -227,6 +227,19 @@ As implemented, unlike or beyond what this plan first said:
 * The `.th2` rules of [section 4.1](#41-th2-files), except names.
 * The popup in `.th2` text tabs. There Enter is handled by `_THTextEditorEnterAction`: it must close the popup and then break the line as today.
 * Help and CHANGELOG updated to say it works in `.th2` text mode too.
+
+#### Phase 3 notes
+
+As implemented, unlike or beyond what this plan first said:
+
+* **Where the code is.** `TH2TextCompletionVocabulary` (`th2_text_completion_vocabulary.dart`) holds the `.th2` rules; `THTextCompletionAux` keeps the shared reading of the text (word, logical line, open blocks, comments and quotes) and hands `.th2` lines to it. It has no word lists of its own: types from `THPointType`/`THLineType`/`THAreaType`, options from `MPCommandOptionAux`, spellings from the new `THCommandOptionType.thName`, values from the `THOptionChoices*Type` enums (`inChoice` → `in`, `defaultChoice` → `default`, camelCase → hyphenated), `THProjectionModeType` and `MPCommandOptionAux.supportedSubtypes`, plus the named `-scale` sizes from the grammar.
+* **`point` doesn't reopen the list**, unlike test 15 above: its coordinates come next, which have no suggestions. `line` and `area` reopen it with their types. Types and values insert no space; options and `point`/`line`/`area`/`scrap` do.
+* **`encoding`** is offered at the top level only before any command (comments and `##XTHERION##` lines don't count), with its values.
+* **Options Therion doesn't read on the command line are left out**, though `MPCommandOptionAux` lists them for the element: `-subtype` on areas (an area's subtype is written `u:subtype`, and Therion has no `-subtype` area option) and `-altitude` on `line wall` (Therion's `thline::parse_altitude` needs a line point, so it is offered as the line point option `altitude`).
+* **The parser check** (test 20) goes further than the spellings table: `t4088` builds, for every point, line and area type and for the scrap, a line with every option the list offers there and the first value it offers (or a sample), parses it with `TH2FileParser` and checks each option was read with that spelling; and, in a `line` block, every line point option. It found two mismatches: the two above, and a grammar bug, fixed here: a line point's `gradient` read `begin/end/both/none/point` instead of Therion's `none/center/point`.
+* **Read-only.** The list closes when the buffer becomes read-only (Mapiah applying or saving the text), not only when it is asked for while read-only.
+* **Kinds.** `point type`, `line type` and `area type` labels were added.
+* **Tests.** `t4088` (engine) and `t4089` (`.th2` text tab: `po` → `point `, `line ` reopening with the types, an option reopening with its values, Enter through `_THTextEditorEnterAction` keeping CRLF, one Ctrl+Z, read-only, a canvas change).
 
 ### Phase 4: names from the file and the project
 

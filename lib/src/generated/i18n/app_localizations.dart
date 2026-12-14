@@ -3885,17 +3885,35 @@ abstract class AppLocalizations {
   /// **'Share anonymous usage data'**
   String get telemetrySettingsToggleLabel;
 
+  /// Kind shown next to a suggested area type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'area type'**
+  String get textEditorCompletionKindAreaType;
+
   /// Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
   /// In en, this message translates to:
   /// **'keyword'**
   String get textEditorCompletionKindKeyword;
 
+  /// Kind shown next to a suggested line type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'line type'**
+  String get textEditorCompletionKindLineType;
+
   /// Kind shown next to a suggested Therion option, such as -title, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
   /// In en, this message translates to:
   /// **'option'**
   String get textEditorCompletionKindOption;
+
+  /// Kind shown next to a suggested point type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'point type'**
+  String get textEditorCompletionKindPointType;
 
   /// Kind shown next to a suggested value of a Therion option or argument in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///

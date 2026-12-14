@@ -2345,10 +2345,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Compartilhar dados de uso anônimos';
 
   @override
+  String get textEditorCompletionKindAreaType => 'tipo de área';
+
+  @override
   String get textEditorCompletionKindKeyword => 'palavra-chave';
 
   @override
+  String get textEditorCompletionKindLineType => 'tipo de linha';
+
+  @override
   String get textEditorCompletionKindOption => 'opção';
+
+  @override
+  String get textEditorCompletionKindPointType => 'tipo de ponto';
 
   @override
   String get textEditorCompletionKindValue => 'valor';

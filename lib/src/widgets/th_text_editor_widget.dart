@@ -1029,6 +1029,15 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         final int findQueryRevision = _find.findQueryRevision;
         final bool isReadOnly = _buffer.isReadOnly;
 
+        /// While Mapiah applies or saves the text, nothing can be inserted.
+        if (isReadOnly && (_completion != null)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _buffer.isReadOnly) {
+              _closeCompletion();
+            }
+          });
+        }
+
         /// Scrolling sends scroll notifications up the tree, where an
         /// ancestor AppBar calls setState on them: so pending navigation and
         /// active-match scrolling never run during the build, only in a
@@ -1586,7 +1595,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final THTextCompletionResult? completion = _completion;
     final Rect? anchor = _completionAnchor;
 
-    if ((completion == null) || (anchor == null)) {
+    if ((completion == null) || (anchor == null) || _buffer.isReadOnly) {
       return null;
     }
 

@@ -2316,10 +2316,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get telemetrySettingsToggleLabel => 'Share anonymous usage data';
 
   @override
+  String get textEditorCompletionKindAreaType => 'area type';
+
+  @override
   String get textEditorCompletionKindKeyword => 'keyword';
 
   @override
+  String get textEditorCompletionKindLineType => 'line type';
+
+  @override
   String get textEditorCompletionKindOption => 'option';
+
+  @override
+  String get textEditorCompletionKindPointType => 'point type';
 
   @override
   String get textEditorCompletionKindValue => 'value';
