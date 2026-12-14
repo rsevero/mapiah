@@ -2319,16 +2319,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textEditorCompletionKindAreaType => 'area type';
 
   @override
+  String get textEditorCompletionKindFile => 'file';
+
+  @override
+  String get textEditorCompletionKindFolder => 'folder';
+
+  @override
   String get textEditorCompletionKindKeyword => 'keyword';
 
   @override
+  String get textEditorCompletionKindLayout => 'layout';
+
+  @override
+  String get textEditorCompletionKindLineId => 'line ID';
+
+  @override
   String get textEditorCompletionKindLineType => 'line type';
+
+  @override
+  String get textEditorCompletionKindMap => 'map';
 
   @override
   String get textEditorCompletionKindOption => 'option';
 
   @override
   String get textEditorCompletionKindPointType => 'point type';
+
+  @override
+  String get textEditorCompletionKindScrap => 'scrap';
+
+  @override
+  String get textEditorCompletionKindStation => 'station';
+
+  @override
+  String get textEditorCompletionKindSurvey => 'survey';
 
   @override
   String get textEditorCompletionKindValue => 'value';

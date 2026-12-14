@@ -1129,6 +1129,19 @@ const String mpTherionConfigFileExtension = '.thconfig';
 const String mpTherionDataFileExtension = '.th';
 const String mpTH2FileExtension = '.th2';
 
+/// The name of a configuration file without an extension.
+const String mpTherionConfigFileName = 'thconfig';
+
+// Autocomplete names (docs/plans/2026-12-13-text-editor-autocomplete.md,
+// phase 4).
+
+/// How long a folder listing or a drawing's scrap IDs are kept before they
+/// are read again.
+const int mpTextCompletionDiskCacheSeconds = 5;
+
+/// The most entries of a folder the autocomplete list offers.
+const int mpTextCompletionFolderMaximumEntries = 1000;
+
 // New project (docs/plans/2026-12-07-new-project.md).
 const int mpNewProjectNameMaxLength = 64;
 const String mpNewProjectScrapIDSuffix = '-s1';

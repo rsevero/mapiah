@@ -213,6 +213,9 @@ abstract class THTextEditorControllerBase
   }
 
   @override
+  String get completionFilePath => canonicalPath;
+
+  @override
   String get lineEnding => mpUnixLineBreak;
 
   @override

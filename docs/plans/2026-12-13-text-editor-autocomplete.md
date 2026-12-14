@@ -3,7 +3,7 @@
 # Text Editor Autocomplete
 
 **Date:** 2026-12-13
-**Status:** Phases 1 to 3 implemented on 2026-12-13 (see the [phase 1](#phase-1-notes), [phase 2](#phase-2-notes) and [phase 3](#phase-3-notes) notes); phases 4 and 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
+**Status:** Phases 1 to 4 implemented on 2026-12-13 (see the [phase 1](#phase-1-notes), [phase 2](#phase-2-notes), [phase 3](#phase-3-notes) and [phase 4](#phase-4-notes) notes); phase 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
 
 ## 1. Goal
 
@@ -251,6 +251,21 @@ As implemented, unlike or beyond what this plan first said:
 
 The names are computed when the popup opens, not on every keystroke, and not kept in the buffer controllers.
 
+#### Phase 4 notes
+
+As implemented, unlike or beyond what this plan first said:
+
+* **Where the code is.** `THTextCompletionNameRules` (`th_text_completion_name_rules.dart`) decides where names go and reads the names of the text itself; `THTextCompletionNamesAux` builds `THTextCompletionNames` from the project tree and the station index (`THProjectController.stationIndex`, from the equate and `cs` plan); `THTextCompletionDiskCache` reads folders and `.th2` files without blocking. `THTextEditorBuffer.completionFilePath` gives the widget the edited file.
+* **Lazy names.** Each list of `THTextCompletionNames` is built the first time the engine reads it, so typing where no names go costs nothing. The widget builds a new `THTextCompletionNames` when the list opens and keeps it while the list stays open.
+* **Full and relative names.** The names hold full names (`1@first.main`; surveys as `first.main`, as Therion's `select` resolves them). The engine names them from the survey at the caret: the surveys open in the text before it (except those with `-namespace off`), then those around the file in the project (`THStationIndexAux.namespaceOf`). A name outside those surveys is left out, since Therion names resolve downward only. `select` and `unselect` take full names.
+* **Where names go.** `.th`: after `input` paths; after `equate` stations; after `join` scraps; inside a `map` block, maps and scraps as first words (the plan's `-map` matches no Therion option, so this replaces it); inside a `centreline`, stations after `fix` and `station` (first argument) and `equate`, `extend` and `mark` (any). `thconfig`: after `input` and `source` paths; after `select` and `unselect` surveys, maps and scraps; after `export … -layout` the layouts of the text and of the project (section 4.3, which needed names). `.th2`: inside an `area` block, line IDs; after `-name` (a `station` point) and `-from` (an `extra` point) stations; after `-scrap` (a `section` point) the file's and the project's scraps. These commands and options now reopen the list.
+* **Line IDs** come from the whole scrap, also after the area (Therion reads an area's lines wherever they are in the scrap), and leave out the IDs the area already lists. `endarea` stays first, as every block's `end…` does, unlike the table of section 4.1.
+* **A centreline's stations** come from its data lines, in the columns of its last `data` line (`from`, `to`, `station`; Therion's default `from to` before any), or, for interleaved data (`newline`), from the station lines; `-` and `.` don't count.
+* **`.th2` scraps.** The project tree doesn't hold the scraps of `.th2` files, so their `scrap` lines are read from disk, in the background, as folders are.
+* **Disk reads.** Folders and `.th2` files are read asynchronously and kept for 5 seconds (`mpTextCompletionDiskCacheSeconds`), at most 1000 entries a folder (`mpTextCompletionFolderMaximumEntries`). While a read goes on the list shows what it has; when it arrives, the list is shown again if the text and the caret are still the same. Hidden entries are listed only when the name typed starts with `.`; the edited file itself is left out.
+* **Kinds.** `line ID`, `station`, `survey`, `map`, `scrap`, `layout`, `file` and `folder` labels were added (PT: `topografia` and `croqui`, as Mapiah's other PT strings say).
+* **Tests.** `t4094` (engine, with fake names and folders), `t4095` (names from a real project, the disk cache) and `t4096` (a `.th` tab listing files after the read arrives, a folder reopening the list, a stale read opening nothing; a `.th2` area offering line IDs).
+
 ### Phase 5: block snippets
 
 Inserting a block opener from the popup also adds the matching `end…` line below it, with the caret back on the opener's line after the inserted word and its space, so the user can go on with the block's arguments; the empty line between them gets the block's indentation, as Enter's auto-indent would give it. It is one undo step, on by default ([decision 5](#9-decisions)).
@@ -333,7 +348,7 @@ Phase 3 (`.th2`):
 19. CRLF text: the word never includes the `\r`.
 20. Every option spelling in the `THCommandOptionType` table is read by `TH2FileParser`.
 
-Phase 4: line IDs in an `area` block, scrap IDs after `-scrap`, survey names after `select`, file paths after `input` using a temporary folder.
+Phase 4: line IDs in an `area` block, scrap IDs after `-scrap`, survey names after `select`, file paths after `input` using a temporary folder (done in `t4094` to `t4096`, see the [phase 4 notes](#phase-4-notes)).
 
 **Widget tests**, phase 2 (`.th` and `thconfig` tabs):
 

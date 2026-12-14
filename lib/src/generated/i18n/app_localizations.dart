@@ -3891,17 +3891,47 @@ abstract class AppLocalizations {
   /// **'area type'**
   String get textEditorCompletionKindAreaType;
 
+  /// Kind shown next to a suggested file path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'file'**
+  String get textEditorCompletionKindFile;
+
+  /// Kind shown next to a suggested folder path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'folder'**
+  String get textEditorCompletionKindFolder;
+
   /// Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
   /// In en, this message translates to:
   /// **'keyword'**
   String get textEditorCompletionKindKeyword;
 
+  /// Kind shown next to a suggested layout name, after -layout in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'layout'**
+  String get textEditorCompletionKindLayout;
+
+  /// Kind shown next to a suggested line ID inside a .th2 area block in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'line ID'**
+  String get textEditorCompletionKindLineId;
+
   /// Kind shown next to a suggested line type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
   /// In en, this message translates to:
   /// **'line type'**
   String get textEditorCompletionKindLineType;
+
+  /// Kind shown next to a suggested map name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'map'**
+  String get textEditorCompletionKindMap;
 
   /// Kind shown next to a suggested Therion option, such as -title, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
@@ -3914,6 +3944,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'point type'**
   String get textEditorCompletionKindPointType;
+
+  /// Kind shown next to a suggested scrap name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'scrap'**
+  String get textEditorCompletionKindScrap;
+
+  /// Kind shown next to a suggested survey station name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'station'**
+  String get textEditorCompletionKindStation;
+
+  /// Kind shown next to a suggested survey name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'survey'**
+  String get textEditorCompletionKindSurvey;
 
   /// Kind shown next to a suggested value of a Therion option or argument in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///

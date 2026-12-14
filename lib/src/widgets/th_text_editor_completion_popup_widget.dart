@@ -105,6 +105,22 @@ class _THTextEditorCompletionPopupWidgetState
         return appLocalizations.textEditorCompletionKindLineType;
       case THTextCompletionKind.areaType:
         return appLocalizations.textEditorCompletionKindAreaType;
+      case THTextCompletionKind.id:
+        return appLocalizations.textEditorCompletionKindLineId;
+      case THTextCompletionKind.station:
+        return appLocalizations.textEditorCompletionKindStation;
+      case THTextCompletionKind.survey:
+        return appLocalizations.textEditorCompletionKindSurvey;
+      case THTextCompletionKind.map:
+        return appLocalizations.textEditorCompletionKindMap;
+      case THTextCompletionKind.scrap:
+        return appLocalizations.textEditorCompletionKindScrap;
+      case THTextCompletionKind.layout:
+        return appLocalizations.textEditorCompletionKindLayout;
+      case THTextCompletionKind.file:
+        return appLocalizations.textEditorCompletionKindFile;
+      case THTextCompletionKind.folder:
+        return appLocalizations.textEditorCompletionKindFolder;
     }
   }
 

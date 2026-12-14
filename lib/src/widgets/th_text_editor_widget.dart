@@ -9,6 +9,8 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_disk_cache.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_names_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_fold_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
@@ -23,7 +25,9 @@ import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 final RegExp _thTextEditorLeadingWhitespaceRegExp = RegExp(r'^[ \t]*');
 final RegExp _thTextEditorFirstWordRegExp = RegExp(r'^([a-z]+)');
@@ -146,6 +150,29 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// until measured after the frame that opens the list.
   Rect? _completionAnchor;
 
+  /// The project names of the open list, built when it opens and kept
+  /// while it stays open.
+  THTextCompletionNames? _completionNames;
+
+  /// Whether the list being computed was asked for, for a read from disk
+  /// it waits on.
+  bool _isCompletionRequestExplicit = false;
+
+  /// The field's value when the list waited on a read from disk, so it is
+  /// shown when the read arrives, unless the text or the caret changed
+  /// meanwhile.
+  TextEditingValue? _diskWaitValue;
+
+  bool _isDiskWaitExplicit = false;
+
+  late final THTextCompletionDiskCache<List<THTextCompletionPathEntry>>
+  _completionFolders = THTextCompletionDiskCache.folders(
+    onLoaded: _onCompletionDiskRead,
+  );
+
+  late final THTextCompletionDiskCache<List<String>> _completionTH2ScrapIds =
+      THTextCompletionDiskCache.th2ScrapIds(onLoaded: _onCompletionDiskRead);
+
   /// The main field's scroll offset when the list opened: scrolling the text
   /// closes it.
   double _completionScrollOffset = 0;
@@ -237,6 +264,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController.dispose();
     _findFieldFocusNode.dispose();
     _undoHistoryController.dispose();
+    _completionFolders.dispose();
+    _completionTH2ScrapIds.dispose();
     super.dispose();
   }
 
@@ -1416,9 +1445,16 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       return;
     }
 
+    final THTextCompletionNames names =
+        ((_completion != null) ? _completionNames : null) ??
+        _buildCompletionNames();
+
+    _isCompletionRequestExplicit = isExplicit;
+
     final THTextCompletionResult? result = THTextCompletionAux.complete(
       value: _textEditingController.value,
       dialect: _buffer.completionDialect,
+      names: names,
       isExplicit: isExplicit,
     );
 
@@ -1427,6 +1463,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
       return;
     }
+
+    _completionNames = names;
 
     final bool isSameWordStart =
         (_completion != null) &&
@@ -1451,6 +1489,82 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         _updateCompletionAnchor();
       }
     });
+  }
+
+  /// The names of the project for the list, read only where the list
+  /// suggests them.
+  THTextCompletionNames _buildCompletionNames() {
+    final THProjectController project = mpLocator.thProjectController;
+    final String filePath = _buffer.completionFilePath;
+
+    return THTextCompletionNamesAux.build(
+      root: project.projectRootNode,
+      fileNode: filePath.isEmpty ? null : project.nodeByCanonicalPath(filePath),
+      stationIndex: () => project.stationIndex,
+      th2ScrapIds: (String path) =>
+          _readForCompletion(_completionTH2ScrapIds, path),
+      listFolder: _listCompletionFolder,
+    );
+  }
+
+  /// The entries of [folder], as typed after `input` or `source`, relative
+  /// to the edited file's folder; without the edited file itself.
+  List<THTextCompletionPathEntry>? _listCompletionFolder(String folder) {
+    final String filePath = _buffer.completionFilePath;
+
+    if (filePath.isEmpty) {
+      return const <THTextCompletionPathEntry>[];
+    }
+
+    final String fileFolder = p.dirname(filePath);
+    final String absolute = p.normalize(p.join(fileFolder, folder));
+    final List<THTextCompletionPathEntry>? entries = _readForCompletion(
+      _completionFolders,
+      absolute,
+    );
+
+    if ((entries == null) || !p.equals(absolute, fileFolder)) {
+      return entries;
+    }
+
+    final String fileName = p.basename(filePath);
+
+    return <THTextCompletionPathEntry>[
+      for (final THTextCompletionPathEntry entry in entries)
+        if (entry.name != fileName) entry,
+    ];
+  }
+
+  /// [cache]'s value of [key]; when it is not read yet, the list waits for
+  /// it.
+  T? _readForCompletion<T>(THTextCompletionDiskCache<T> cache, String key) {
+    final T? value = cache.value(key);
+
+    if (value == null) {
+      _diskWaitValue = _textEditingController.value;
+      _isDiskWaitExplicit = _isCompletionRequestExplicit;
+    }
+
+    return value;
+  }
+
+  /// Shows the list again with what was just read from disk, if it waited
+  /// for it and the text and the caret are the same.
+  void _onCompletionDiskRead(String key) {
+    final TextEditingValue? waitValue = _diskWaitValue;
+
+    if (!mounted ||
+        (waitValue == null) ||
+        (waitValue != _textEditingController.value) ||
+        !_buffer.textFieldFocusNode.hasFocus) {
+      return;
+    }
+
+    _diskWaitValue = null;
+
+    /// Built again, with what was read.
+    _completionNames = null;
+    _showCompletion(isExplicit: _isDiskWaitExplicit);
   }
 
   void _closeCompletion() {

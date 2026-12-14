@@ -701,20 +701,35 @@ class THProjectNewFileAux {
   /// The scrap ids of the `.th2` file at [path], as its `scrap` lines name
   /// them; none when it can't be read as UTF-8.
   static Set<String> scrapIDsIn(String path) {
-    final Set<String> ids = <String>{};
-
     try {
-      final String content = File(path).readAsStringSync();
-
-      for (final RegExpMatch match in _scrapLineRegExp.allMatches(content)) {
-        ids.add(match.group(1)!);
-      }
+      return scrapIDsInContent(File(path).readAsStringSync());
     } on FileSystemException {
       // An unreadable drawing has no ids to avoid.
     } on FormatException {
       // Neither has one in another encoding than UTF-8.
     }
 
-    return ids;
+    return <String>{};
+  }
+
+  /// [scrapIDsIn], reading the file without blocking.
+  static Future<Set<String>> scrapIDsInAsync(String path) async {
+    try {
+      return scrapIDsInContent(await File(path).readAsString());
+    } on FileSystemException {
+      // An unreadable drawing has no ids.
+    } on FormatException {
+      // Neither has one in another encoding than UTF-8.
+    }
+
+    return <String>{};
+  }
+
+  /// The scrap ids the `scrap` lines of the `.th2` [content] name.
+  static Set<String> scrapIDsInContent(String content) {
+    return <String>{
+      for (final RegExpMatch match in _scrapLineRegExp.allMatches(content))
+        match.group(1)!,
+    };
   }
 }

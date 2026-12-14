@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/th2_text_completion_vocabulary.dart';
+import 'package:mapiah/src/auxiliary/th_text_completion_name_rules.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_vocabulary.dart';
 
@@ -22,11 +23,11 @@ abstract final class THTextCompletionAux {
   ///
   /// [isExplicit] is a request by the user (Ctrl+Space): it also suggests
   /// with no word typed yet, and when the only suggestion is the word
-  /// already typed.
+  /// already typed. [names] are read only where names are suggested.
   static THTextCompletionResult? complete({
     required TextEditingValue value,
     required THTextCompletionDialect dialect,
-    THTextCompletionNames names = THTextCompletionNames.empty,
+    THTextCompletionNames? names,
     bool isExplicit = false,
   }) {
     final TextSelection selection = value.selection;
@@ -99,7 +100,13 @@ abstract final class THTextCompletionAux {
     final String context = (innermostBlock == null)
         ? ''
         : _contextOf(innermostBlock);
-    final List<THTextCompletionItem> candidates;
+    final List<THTextCompletionItem> candidates = <THTextCompletionItem>[];
+    final THTextCompletionNames projectNames =
+        names ?? THTextCompletionNames.empty;
+    final List<THTextCompletionBlock> nameBlocks = <THTextCompletionBlock>[
+      for (final _THTextCompletionOpenBlock block in blocks)
+        (word: block.word, lineStart: block.lineStart),
+    ];
 
     if (words.isEmpty && lowerWord.startsWith('-')) {
       return null;
@@ -110,32 +117,62 @@ abstract final class THTextCompletionAux {
           ? _th2LineTypeAt(text, blocks.last.lineStart)
           : '';
 
-      candidates = words.isEmpty
-          ? <THTextCompletionItem>[
-              if (innermostBlock != null) _blockEndItem(innermostBlock),
-              ...TH2TextCompletionVocabulary.firstWords(
+      candidates.addAll(
+        words.isEmpty
+            ? <THTextCompletionItem>[
+                if (innermostBlock != null) _blockEndItem(innermostBlock),
+                ...TH2TextCompletionVocabulary.firstWords(
+                  context: context,
+                  lineType: lineType,
+                  allowsEncoding:
+                      (innermostBlock == null) &&
+                      !_hasCommandBefore(text, logicalStart),
+                ),
+              ]
+            : TH2TextCompletionVocabulary.following(
                 context: context,
                 lineType: lineType,
-                allowsEncoding:
-                    (innermostBlock == null) &&
-                    !_hasCommandBefore(text, logicalStart),
+                words: words,
+                lowerWord: lowerWord,
+                isOption: lowerWord.startsWith('-'),
               ),
-            ]
-          : TH2TextCompletionVocabulary.following(
-              context: context,
-              lineType: lineType,
-              words: words,
-              lowerWord: lowerWord,
-              isOption: lowerWord.startsWith('-'),
-            );
+      );
     } else if (words.isEmpty) {
-      candidates = _firstWords(dialect, innermostBlock, context);
+      candidates.addAll(_firstWords(dialect, innermostBlock, context));
     } else {
-      candidates = _following(
-        dialect,
-        context,
-        words,
-        isOption: lowerWord.startsWith('-'),
+      candidates.addAll(
+        _following(
+          dialect,
+          context,
+          words,
+          isOption: lowerWord.startsWith('-'),
+        ),
+      );
+    }
+
+    if (words.isEmpty) {
+      candidates.addAll(
+        THTextCompletionNameRules.firstWords(
+          dialect: dialect,
+          context: context,
+          text: text,
+          logicalStart: logicalStart,
+          blocks: nameBlocks,
+          names: projectNames,
+        ),
+      );
+    } else {
+      candidates.addAll(
+        THTextCompletionNameRules.following(
+          dialect: dialect,
+          context: context,
+          text: text,
+          logicalStart: logicalStart,
+          blocks: nameBlocks,
+          words: words,
+          word: word,
+          names: projectNames,
+        ),
       );
     }
 
@@ -218,9 +255,16 @@ abstract final class THTextCompletionAux {
         !_thTextCompletionNegativeNumberRegExp.hasMatch(word);
   }
 
+  /// The words of [line] before any comment, a quoted or bracketed value
+  /// counting as one.
+  static List<String> lineWords(String line) {
+    return _splitWords(line, stopsAtComment: true)!;
+  }
+
   /// The words of [line], a quoted or bracketed value counting as one, or
-  /// `null` when [line] ends in a comment or inside such a value.
-  static List<String>? _splitWords(String line) {
+  /// `null` when [line] ends in a comment or inside such a value, unless
+  /// [stopsAtComment], which gives the words before them.
+  static List<String>? _splitWords(String line, {bool stopsAtComment = false}) {
     final List<String> words = <String>[];
     final StringBuffer current = StringBuffer();
     bool isInQuote = false;
@@ -258,7 +302,13 @@ abstract final class THTextCompletionAux {
 
       switch (char) {
         case '#':
-          return null;
+          if (!stopsAtComment) {
+            return null;
+          }
+
+          endWord();
+
+          return words;
         case '"':
           isInQuote = true;
           current.write(char);
@@ -274,7 +324,7 @@ abstract final class THTextCompletionAux {
       }
     }
 
-    if (isInQuote || isInBracket) {
+    if ((isInQuote || isInBracket) && !stopsAtComment) {
       return null;
     }
 
@@ -513,7 +563,12 @@ abstract final class THTextCompletionAux {
           addsSpace: spec?.takesArguments ?? true,
           reopensCompletion: (command == 'export')
               ? (dialect == THTextCompletionDialect.thConfig)
-              : (spec?.argumentValuesAt(0).isNotEmpty ?? false),
+              : ((spec?.argumentValuesAt(0).isNotEmpty ?? false) ||
+                    THTextCompletionNameRules.commandTakesNames(
+                      dialect,
+                      context,
+                      command,
+                    )),
         ),
       );
     }
@@ -584,7 +639,9 @@ abstract final class THTextCompletionAux {
               label: option,
               kind: THTextCompletionKind.option,
               addsSpace: true,
-              reopensCompletion: optionValuesOf(option).isNotEmpty,
+              reopensCompletion:
+                  optionValuesOf(option).isNotEmpty ||
+                  (isExport && (option == '-layout')),
             ),
       ];
     }
@@ -622,8 +679,9 @@ abstract final class THTextCompletionAux {
   }
 
   /// The [candidates] that match [lowerWord]: those that start with it, then
-  /// those that only contain it, each group in alphabetical order, except
-  /// that a block's `end…`, which comes first in [candidates], stays first.
+  /// those that only contain it, each group by sort group, then in
+  /// alphabetical order, except that a block's `end…`, which comes first in
+  /// [candidates], stays first.
   static List<THTextCompletionItem> _filter(
     List<THTextCompletionItem> candidates,
     String lowerWord,
@@ -656,8 +714,11 @@ abstract final class THTextCompletionAux {
       }
     }
 
-    int byLabel(THTextCompletionItem a, THTextCompletionItem b) =>
-        a.label.compareTo(b.label);
+    int byLabel(THTextCompletionItem a, THTextCompletionItem b) {
+      final int byGroup = a.sortGroup.compareTo(b.sortGroup);
+
+      return (byGroup != 0) ? byGroup : a.label.compareTo(b.label);
+    }
 
     prefixMatches.sort(byLabel);
     containsMatches.sort(byLabel);

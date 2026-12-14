@@ -2348,16 +2348,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorCompletionKindAreaType => 'tipo de área';
 
   @override
+  String get textEditorCompletionKindFile => 'arquivo';
+
+  @override
+  String get textEditorCompletionKindFolder => 'pasta';
+
+  @override
   String get textEditorCompletionKindKeyword => 'palavra-chave';
 
   @override
+  String get textEditorCompletionKindLayout => 'layout';
+
+  @override
+  String get textEditorCompletionKindLineId => 'ID de linha';
+
+  @override
   String get textEditorCompletionKindLineType => 'tipo de linha';
+
+  @override
+  String get textEditorCompletionKindMap => 'mapa';
 
   @override
   String get textEditorCompletionKindOption => 'opção';
 
   @override
   String get textEditorCompletionKindPointType => 'tipo de ponto';
+
+  @override
+  String get textEditorCompletionKindScrap => 'croqui';
+
+  @override
+  String get textEditorCompletionKindStation => 'estação';
+
+  @override
+  String get textEditorCompletionKindSurvey => 'topografia';
 
   @override
   String get textEditorCompletionKindValue => 'valor';

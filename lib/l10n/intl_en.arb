@@ -3419,14 +3419,39 @@
     "description": "Kind shown next to a suggested area type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
+  "textEditorCompletionKindFile": "file",
+  "@textEditorCompletionKindFile": {
+    "description": "Kind shown next to a suggested file path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindFolder": "folder",
+  "@textEditorCompletionKindFolder": {
+    "description": "Kind shown next to a suggested folder path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
   "textEditorCompletionKindKeyword": "keyword",
   "@textEditorCompletionKindKeyword": {
     "description": "Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
+  "textEditorCompletionKindLayout": "layout",
+  "@textEditorCompletionKindLayout": {
+    "description": "Kind shown next to a suggested layout name, after -layout in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindLineId": "line ID",
+  "@textEditorCompletionKindLineId": {
+    "description": "Kind shown next to a suggested line ID inside a .th2 area block in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
   "textEditorCompletionKindLineType": "line type",
   "@textEditorCompletionKindLineType": {
     "description": "Kind shown next to a suggested line type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindMap": "map",
+  "@textEditorCompletionKindMap": {
+    "description": "Kind shown next to a suggested map name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
   "textEditorCompletionKindOption": "option",
@@ -3437,6 +3462,21 @@
   "textEditorCompletionKindPointType": "point type",
   "@textEditorCompletionKindPointType": {
     "description": "Kind shown next to a suggested point type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindScrap": "scrap",
+  "@textEditorCompletionKindScrap": {
+    "description": "Kind shown next to a suggested scrap name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindStation": "station",
+  "@textEditorCompletionKindStation": {
+    "description": "Kind shown next to a suggested survey station name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindSurvey": "survey",
+  "@textEditorCompletionKindSurvey": {
+    "description": "Kind shown next to a suggested survey name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
   "textEditorCompletionKindValue": "value",

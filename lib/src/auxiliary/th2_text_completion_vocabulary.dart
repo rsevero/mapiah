@@ -134,6 +134,14 @@ abstract final class TH2TextCompletionVocabulary {
   /// its options when [isOption], or an option's values. [lowerWord] is the
   /// word being typed, in lowercase; [lineType] is the type of the line
   /// whose block the caret is in.
+  /// The options whose values are names of the project, which
+  /// `THTextCompletionNameRules` suggests.
+  static const Set<THCommandOptionType> _nameOptions = <THCommandOptionType>{
+    THCommandOptionType.station,
+    THCommandOptionType.from,
+    THCommandOptionType.scrap,
+  };
+
   static List<THTextCompletionItem> following({
     required String context,
     required String lineType,
@@ -231,11 +239,13 @@ abstract final class TH2TextCompletionVocabulary {
               label: '-${type.thName}',
               kind: THTextCompletionKind.option,
               addsSpace: true,
-              reopensCompletion: _values(
-                type,
-                kind: kind,
-                typeName: _typeName(kind, typeWord),
-              ).isNotEmpty,
+              reopensCompletion:
+                  _nameOptions.contains(type) ||
+                  _values(
+                    type,
+                    kind: kind,
+                    typeName: _typeName(kind, typeWord),
+                  ).isNotEmpty,
             ),
       ];
     }
