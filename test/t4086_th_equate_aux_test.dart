@@ -302,6 +302,55 @@ void main() {
         <String>['2@second.main', '2@first.main', 's2@p1', 't2@p2'],
       );
     });
+
+    test('suggestions list stations whose name starts with the text before '
+        'those that match only through a survey name', () {
+      /// `a` is in every full name through `main`; the station `a` must
+      /// still come first, as `2R1` must in a survey named `…-2R1-3R1`.
+      expect(
+        THEquateAux.suggestions(
+          'a',
+          index,
+        ).map((THStationIndexEntry s) => s.fullName).first,
+        'a@deep.first.main',
+      );
+    });
+  });
+
+  test('a station named as typed comes before stations whose full name '
+      'only starts with it', () {
+    /// Like a cave whose survey `b-2R1` has a tie-in station `1R1` to the
+    /// survey `a-1R1`, after `a-1R1`'s own `1R10`.
+    final Directory tieDir = Directory.systemTemp.createTempSync(
+      'mapiah_equate_tie_test_',
+    );
+
+    addTearDown(() => tieDir.deleteSync(recursive: true));
+    File(p.join(tieDir.path, 'thconfig')).writeAsStringSync('source cave.th\n');
+    File(p.join(tieDir.path, 'cave.th')).writeAsStringSync(
+      'survey a-1R1\n'
+      '  centreline\n'
+      '    1R10 1R11 1 0 0\n'
+      '  endcentreline\n'
+      'endsurvey\n'
+      'survey b-2R1\n'
+      '  centreline\n'
+      '    1R1 2R1 1 0 0\n'
+      '  endcentreline\n'
+      'endsurvey\n',
+    );
+
+    final THStationIndex tieIndex = THStationIndexAux.build(
+      THProjectParser.loadProject(p.join(tieDir.path, 'thconfig')).rootNode,
+    );
+
+    expect(
+      THEquateAux.suggestions(
+        '1R1',
+        tieIndex,
+      ).map((THStationIndexEntry s) => s.fullName),
+      <String>['1R1@b-2R1', '1R10@a-1R1', '1R11@a-1R1'],
+    );
   });
 
   group('plan', () {

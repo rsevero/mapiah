@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
@@ -197,7 +198,7 @@ class _MPEquateStationsDialogWidgetState
     );
     final THEquatePlace? place = places.contains(_chosenPlace)
         ? _chosenPlace
-        : places.firstOrNull;
+        : (_preferredPlaceIn(places) ?? places.firstOrNull);
     final Set<String> identities = stations
         .map((THEquateStation s) => s.identity)
         .toSet();
@@ -219,6 +220,21 @@ class _MPEquateStationsDialogWidgetState
       place: place,
       plan: plan,
       problem: problem,
+    );
+  }
+
+  /// The place inside the survey the dialog was opened from, when it is
+  /// among [places] (it holds every station): the user's own choice of
+  /// survey comes before the deepest common one.
+  THEquatePlace? _preferredPlaceIn(List<THEquatePlace> places) {
+    final THSurveyNode? preferredSurvey = widget.preferredSurvey;
+
+    if (preferredSurvey == null) {
+      return null;
+    }
+
+    return places.firstWhereOrNull(
+      (THEquatePlace place) => identical(place.survey, preferredSurvey),
     );
   }
 

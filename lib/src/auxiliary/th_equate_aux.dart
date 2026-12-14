@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -257,30 +258,93 @@ class THEquateAux {
         : null;
   }
 
-  /// The stations whose full name contains [query], case ignored, those of
-  /// [preferredSurvey] first, at most [mpEquateMaxSuggestions].
+  /// The stations matching [query], case ignored, at most
+  /// [mpEquateMaxSuggestions], best first: a station named [query], then
+  /// one whose full name starts with it, then one whose name starts with it, then
+  /// one whose name contains it, then one that matches only through its
+  /// surveys' names (a survey `cave-2R1` holds every station for `2R1`).
+  /// In each group, stations of [preferredSurvey] come first, then those
+  /// of its subsurveys, then the others, each in project order.
   static List<THStationIndexEntry> suggestions(
     String query,
     THStationIndex index, {
     THSurveyNode? preferredSurvey,
   }) {
     final String lowerQuery = query.trim().toLowerCase();
-    final List<THStationIndexEntry> matches = index.stations
-        .where(
-          (THStationIndexEntry station) =>
-              station.fullName.toLowerCase().contains(lowerQuery),
-        )
-        .toList();
-    final List<THStationIndexEntry> ordered = <THStationIndexEntry>[
-      ...matches.where(
-        (THStationIndexEntry s) => identical(s.survey, preferredSurvey),
-      ),
-      ...matches.where(
-        (THStationIndexEntry s) => !identical(s.survey, preferredSurvey),
-      ),
-    ];
+    final List<(int, THStationIndexEntry)> ranked =
+        <(int, THStationIndexEntry)>[];
 
-    return ordered.take(mpEquateMaxSuggestions).toList();
+    for (final THStationIndexEntry station in index.stations) {
+      final int? tier = _suggestionTier(station, lowerQuery);
+
+      if (tier != null) {
+        ranked.add((
+          (tier * _suggestionTierSpan) +
+              _preferenceRank(station, preferredSurvey),
+          station,
+        ));
+      }
+    }
+
+    /// A stable sort, so each rank keeps project order.
+    mergeSort(
+      ranked,
+      compare: ((int, THStationIndexEntry) a, (int, THStationIndexEntry) b) =>
+          a.$1.compareTo(b.$1),
+    );
+
+    return ranked
+        .take(mpEquateMaxSuggestions)
+        .map(((int, THStationIndexEntry) entry) => entry.$2)
+        .toList();
+  }
+
+  /// Ranks within a suggestion group: the number of preference ranks.
+  static const int _suggestionTierSpan = 3;
+
+  /// How well [station] matches [lowerQuery], 0 the best; null when it
+  /// doesn't.
+  static int? _suggestionTier(THStationIndexEntry station, String lowerQuery) {
+    final String name = station.name.toLowerCase();
+    final String fullName = station.fullName.toLowerCase();
+
+    if (name == lowerQuery) {
+      return 0;
+    }
+
+    if (fullName.startsWith(lowerQuery)) {
+      return 1;
+    }
+
+    if (name.startsWith(lowerQuery)) {
+      return 2;
+    }
+
+    if (name.contains(lowerQuery)) {
+      return 3;
+    }
+
+    return fullName.contains(lowerQuery) ? 4 : null;
+  }
+
+  /// 0 for a station of [preferredSurvey], 1 for one of its subsurveys,
+  /// 2 for any other.
+  static int _preferenceRank(
+    THStationIndexEntry station,
+    THSurveyNode? preferredSurvey,
+  ) {
+    if (preferredSurvey == null) {
+      return _suggestionTierSpan - 1;
+    }
+
+    if (identical(station.survey, preferredSurvey)) {
+      return 0;
+    }
+
+    return THStationIndexAux.namespaceSurveysOf(station.centreline)
+            .any((THSurveyNode survey) => identical(survey, preferredSurvey))
+        ? 1
+        : 2;
   }
 
   /// The `equate` command for [references], without indentation.

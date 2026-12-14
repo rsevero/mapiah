@@ -176,13 +176,19 @@ void main() {
       index = THStationIndexAux.build(root);
       applied = <(List<THEquateStation>, THEquatePlace)>[];
 
-      final THSurveyNode? preferredSurvey = (preferredSurveyId == null)
-          ? null
-          : index.stations
-                .map((THStationIndexEntry s) => s.survey)
-                .firstWhere(
-                  (THSurveyNode? s) => s?.survey.surveyId == preferredSurveyId,
-                );
+      THSurveyNode? preferredSurvey;
+
+      void findPreferred(THProjectNode node) {
+        if ((node is THSurveyNode) &&
+            (node.survey.surveyId == preferredSurveyId)) {
+          preferredSurvey ??= node;
+        }
+        node.children.forEach(findPreferred);
+      }
+
+      if (preferredSurveyId != null) {
+        findPreferred(root);
+      }
 
       await tester.pumpWidget(
         MaterialApp(
@@ -236,6 +242,24 @@ void main() {
       await tester.enterText(field(index), text);
       await tester.pump();
     }
+
+    testWidgets('the survey the dialog was opened from is the default place '
+        'when it holds every station', (WidgetTester tester) async {
+      await showDialogUnderTest(tester, preferredSurveyId: 'main');
+
+      await type(tester, 0, '1@first');
+      await type(tester, 1, '2@first');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      expect(
+        find.textContaining(
+          'Adds "equate 1@first 2@first" to index.th, '
+          'on line 4.',
+        ),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('two known stations preview the line inside their common '
         'survey and equate it', (WidgetTester tester) async {
