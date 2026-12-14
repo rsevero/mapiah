@@ -48,7 +48,7 @@ void main() {
   group('MPCommandLineAux.parse (decision 14)', () {
     test('reads every flag', () {
       final MPCommandLine commandLine = MPCommandLineAux.parse(<String>[
-        '--new-instance',
+        '--new_instance',
         '--thconfig',
         '/a/cave.thconfig',
         '--therion_run_parameters',
@@ -74,6 +74,21 @@ void main() {
 
       expect(commandLine.positionalFiles, isEmpty);
       expect(commandLine.th2Files, <String>['b.th2', 'c.th2']);
+    });
+
+    test('the IDE bridge endpoint is not taken for a file', () {
+      final MPCommandLine twoTokens = MPCommandLineAux.parse(<String>[
+        '--ide_bridge',
+        '127.0.0.1:41234',
+        'a.th2',
+      ]);
+      final MPCommandLine oneToken = MPCommandLineAux.parse(<String>[
+        '--ide_bridge=127.0.0.1:41234',
+        'a.th2',
+      ]);
+
+      expect(twoTokens.positionalFiles, <String>['a.th2']);
+      expect(oneToken.positionalFiles, <String>['a.th2']);
     });
 
     test('without a working directory, relative paths stay as given', () {
@@ -193,7 +208,7 @@ void main() {
     );
 
     const List<String> mapiahArguments = <String>[
-      '--new-instance',
+      '--new_instance',
       '/caves/cave.thconfig',
     ];
 
@@ -528,7 +543,7 @@ void main() {
         expect(
           startedCommands.single.arguments,
           containsAllInOrder(<String>[
-            '--new-instance',
+            '--new_instance',
             '--thconfig',
             other.config,
           ]),

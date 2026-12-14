@@ -10,6 +10,7 @@ Mapiah knows files, lines and elements; the IDE does all the semantics (station 
 
 * The IDE listens on TCP, on a loopback address, on a port the operating system picks. It starts Mapiah with `--ide_bridge=127.0.0.1:<port>` and a token it made for this start in the environment variable `MAPIAH_IDE_BRIDGE_TOKEN`.
 * The single-token form with `=` is recommended: a Mapiah without the link ignores it, as it ignores any argument starting with `-`. `--ide_bridge 127.0.0.1:<port>` (two tokens) works too.
+* A Mapiah started with `--ide_bridge` always runs on its own, as with `--new_instance`: it neither hands its files to a Mapiah already running nor receives files from later launches, so the link always belongs to the Mapiah the IDE started. Each start of Mapiah by the IDE is a new Mapiah with its own link.
 * Only loopback hosts are accepted: `localhost`, `127.0.0.0/8`, `::1`, plain or in brackets. Anything else is logged and ignored.
 * The token goes in the environment, never in the arguments, which other local users can read.
 * Mapiah connects after its window first shows (5 s timeout). If the connection fails or drops, Mapiah works as without the link and only logs it. There is no reconnection: a new link needs a new start of Mapiah.

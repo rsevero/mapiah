@@ -15,6 +15,26 @@ static gboolean has_argument(int argc, char** argv, const char* argument) {
 
   return FALSE;
 }
+
+// Whether an argument is the IDE bridge option, `--ide_bridge host:port` or
+// `--ide_bridge=host:port`. The link belongs to the Mapiah the IDE started,
+// so such a launch always runs on its own, as with `--new_instance`:
+// handing it to the running Mapiah would leave the IDE without a link. See
+// docs/ide_bridge_protocol.md, section 1.
+static gboolean has_ide_bridge_argument(int argc, char** argv) {
+  const char* option = "--ide_bridge";
+  const size_t option_length = strlen(option);
+
+  for (int i = 1; i < argc; i++) {
+    if ((strncmp(argv[i], option, option_length) == 0) &&
+        ((argv[i][option_length] == '\0') ||
+         (argv[i][option_length] == '='))) {
+      return TRUE;
+    }
+  }
+
+  return FALSE;
+}
 #endif
 
 // Whether a Mapiah that receives files already runs: whether the session
@@ -43,7 +63,8 @@ static gboolean is_receiving_mapiah_running() {
 
 int main(int argc, char** argv) {
 #ifdef MAPIAH_SINGLE_INSTANCE
-  gboolean unique = !has_argument(argc, argv, "--new-instance");
+  gboolean unique = !has_argument(argc, argv, "--new_instance") &&
+                    !has_ide_bridge_argument(argc, argv);
 #else
   gboolean unique = FALSE;
 #endif

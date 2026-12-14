@@ -154,7 +154,7 @@ mapiah --thconfig project.cfg --therion_run_parameters "-d"
 
 #### --ide_bridge: Link with an IDE
 
-An IDE (a Therion editor) that starts Mapiah can link with it while both run: `--ide_bridge=127.0.0.1:<port>` (or `--ide_bridge 127.0.0.1:<port>`) makes Mapiah connect to the IDE listening on that port of the same computer, using the one-time key the IDE puts in the `MAPIAH_IDE_BRIDGE_TOKEN` environment variable. Only `127.0.0.1`, `::1` and `localhost` are accepted. You don't type this option yourself: the IDE adds it.
+An IDE (a Therion editor) that starts Mapiah can link with it while both run: `--ide_bridge=127.0.0.1:<port>` (or `--ide_bridge 127.0.0.1:<port>`) makes Mapiah connect to the IDE listening on that port of the same computer, using the one-time key the IDE puts in the `MAPIAH_IDE_BRIDGE_TOKEN` environment variable. Only `127.0.0.1`, `::1` and `localhost` are accepted. A Mapiah started this way always runs on its own, as with `--new_instance`, even when another Mapiah is already running. You don't type this option yourself: the IDE adds it.
 
 While linked, the status bar of a `.th2` drawing shows _Linked to_ and the IDE's name, and:
 
@@ -172,12 +172,12 @@ MAPIAH_IDE_BRIDGE_TOKEN=<key> mapiah --ide_bridge=127.0.0.1:41234 cave.th2
 
 If a required flag value is missing, or more than one `--thconfig` is provided, Mapiah exits with an error.
 
-#### --new-instance: Start a Mapiah of its own
+#### --new_instance: Start a Mapiah of its own
 
 Starts a new Mapiah even when one is already running, instead of sending the files to it (see **Opening files from the file manager** below).
 
 ```bash
-mapiah --new-instance /path/to/other.thconfig
+mapiah --new_instance /path/to/other.thconfig
 ```
 
 ## Opening files from the file manager

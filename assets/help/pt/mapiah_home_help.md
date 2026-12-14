@@ -154,7 +154,7 @@ mapiah --thconfig projeto.cfg --therion_run_parameters "-d"
 
 #### --ide_bridge: Conectar a uma IDE
 
-Uma IDE (um editor para o Therion) que inicia o Mapiah pode se conectar a ele enquanto os dois estão abertos: `--ide_bridge=127.0.0.1:<porta>` (ou `--ide_bridge 127.0.0.1:<porta>`) faz o Mapiah se conectar à IDE que espera nessa porta do mesmo computador, usando a chave de uso único que a IDE coloca na variável de ambiente `MAPIAH_IDE_BRIDGE_TOKEN`. Só `127.0.0.1`, `::1` e `localhost` são aceitos. Você não digita essa opção: a IDE a acrescenta.
+Uma IDE (um editor para o Therion) que inicia o Mapiah pode se conectar a ele enquanto os dois estão abertos: `--ide_bridge=127.0.0.1:<porta>` (ou `--ide_bridge 127.0.0.1:<porta>`) faz o Mapiah se conectar à IDE que espera nessa porta do mesmo computador, usando a chave de uso único que a IDE coloca na variável de ambiente `MAPIAH_IDE_BRIDGE_TOKEN`. Só `127.0.0.1`, `::1` e `localhost` são aceitos. Um Mapiah iniciado assim sempre roda por conta própria, como com `--new_instance`, mesmo quando outro Mapiah já está aberto. Você não digita essa opção: a IDE a acrescenta.
 
 Enquanto conectado, a barra de status de um desenho `.th2` mostra _Conectado a_ e o nome da IDE, e:
 
@@ -172,12 +172,12 @@ MAPIAH_IDE_BRIDGE_TOKEN=<chave> mapiah --ide_bridge=127.0.0.1:41234 caverna.th2
 
 Se faltar o valor de uma opção obrigatória, ou se mais de um `--thconfig` for fornecido, o Mapiah sairá com um erro.
 
-#### --new-instance: Iniciar um Mapiah próprio
+#### --new_instance: Iniciar um Mapiah próprio
 
 Inicia um novo Mapiah mesmo quando um já está em execução, em vez de enviar os arquivos para ele (veja **Abrir arquivos pelo gerenciador de arquivos** abaixo).
 
 ```bash
-mapiah --new-instance /caminho/para/outro.thconfig
+mapiah --new_instance /caminho/para/outro.thconfig
 ```
 
 ## Abrir arquivos pelo gerenciador de arquivos
