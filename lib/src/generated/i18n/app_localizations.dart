@@ -2160,6 +2160,12 @@ abstract class AppLocalizations {
   /// **'Plan'**
   String get mpProjectionModePlan;
 
+  /// Tooltip and menu entry that saves every file with unsaved changes, with or without a tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all'**
+  String get mpSaveAllTooltip;
+
   /// The label for the free text scrap type. Used on: lib/src/widgets/options/mp_scrap_option_widget.dart
   ///
   /// In en, this message translates to:

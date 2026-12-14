@@ -1189,6 +1189,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpProjectionModePlan => 'Planta baixa';
 
   @override
+  String get mpSaveAllTooltip => 'Salvar todos';
+
+  @override
   String get mpScrapFreeText => 'Texto livre';
 
   @override

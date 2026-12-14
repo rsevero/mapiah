@@ -2267,6 +2267,37 @@ abstract class THProjectControllerBase with Store {
     );
   }
 
+  /// Saves the project text file [canonicalPath] with its unsaved edits,
+  /// for a file that has no tab, as after _Equate stations…_. True when its
+  /// current content is on disk.
+  Future<bool> saveProjectTextFile(String canonicalPath) async {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(canonicalPath),
+    );
+    final int epoch = _projectEpoch;
+    final String root = rootConfigPath;
+    final int revision = _currentRevision[path] ?? 0;
+    final THProjectReparseFlushResult flush = await flushPendingReparse(
+      canonicalPath: path,
+      expectedRevision: revision,
+      expectedProjectEpoch: epoch,
+      expectedRootPath: root,
+    );
+
+    if (!flush.canProceedToSave) {
+      return false;
+    }
+
+    final THTextFileSaveResult result = await saveTextProjectFile(
+      canonicalPath: path,
+      requestedRevision: revision,
+      expectedProjectEpoch: epoch,
+      expectedRootPath: root,
+    );
+
+    return result.isCurrentRevisionSaved;
+  }
+
   @action
   Future<THSaveAllModifiedFilesResult> saveAllModifiedFiles() async {
     final int epoch = _projectEpoch;

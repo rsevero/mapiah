@@ -1816,6 +1816,10 @@
     "description": "The label for the plan projection mode. Used on: MPTextToUser._initializeProjectionModeTypeAsString",
     "type": "text"
   },
+  "mpSaveAllTooltip": "Save all",
+  "@mpSaveAllTooltip": {
+    "description": "Tooltip and menu entry that saves every file with unsaved changes, with or without a tab."
+  },
   "mpScrapFreeText": "Free text",
   "@mpScrapFreeText": {
     "description": "The label for the free text scrap type. Used on: lib/src/widgets/options/mp_scrap_option_widget.dart",

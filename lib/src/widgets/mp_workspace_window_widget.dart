@@ -34,6 +34,7 @@ import 'package:mobx/mobx.dart' hide Listener;
 enum _MPWorkspaceWindowAction {
   save,
   saveAs,
+  saveAll,
   runTherion,
   closeProject,
   settings,
@@ -187,10 +188,14 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             builder: (_) {
               final List<String> openFileOrder = widget.window.openFileOrder;
               final int activeTabIndex = widget.window.activeTabIndex;
+              final Widget? saveAll = _buildSaveAllButton(
+                appLocalizations,
+                colorScheme,
+              );
 
               if (openFileOrder.isEmpty ||
                   activeTabIndex >= openFileOrder.length) {
-                return SizedBox.shrink();
+                return saveAll ?? const SizedBox.shrink();
               }
 
               final String activeFilename = openFileOrder[activeTabIndex];
@@ -243,6 +248,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                         ? appLocalizations.th2FileEditPageSaveAs
                         : appLocalizations.textEditorTabSaveAs,
                   ),
+                  ?saveAll,
                 ],
               );
             },
@@ -530,6 +536,40 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     );
   }
 
+  /// _Save all_, shown while any file has unsaved changes, with or without
+  /// a tab: a project command such as _Equate stations…_ changes files
+  /// that have none. Null otherwise.
+  Widget? _buildSaveAllButton(
+    AppLocalizations appLocalizations,
+    ColorScheme colorScheme,
+  ) {
+    if (mpLocator.mpGeneralController.unsavedFiles().isEmpty) {
+      return null;
+    }
+
+    return IconButton(
+      key: const ValueKey<String>('MPWorkspaceWindowSaveAllButton'),
+      icon: Icon(
+        Icons.save_alt_outlined,
+        color: colorScheme.onSecondaryContainer,
+      ),
+      onPressed: () => unawaited(_saveAll()),
+      tooltip: appLocalizations.mpSaveAllTooltip,
+    );
+  }
+
+  Future<void> _saveAll() async {
+    try {
+      await mpLocator.mpUnsavedChangesGuard.saveAll();
+    } catch (error, stackTrace) {
+      mpLocator.mpLog.e(
+        '[MPWorkspaceWindowWidget] _saveAll failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Creates the file-related entries for the compact app bar menu. [controller]
   /// backs the active tab when it is a `.th2` tab; [textController] backs it
   /// when it is a `thconfig`/`.th` text-editor tab. Save and Save As act on
@@ -557,6 +597,11 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                 (!controller.isBroken ||
                     (controller.editMode == TH2EditMode.text))) ||
             (textController != null),
+      ),
+      _overflowMenuItem(
+        action: _MPWorkspaceWindowAction.saveAll,
+        label: appLocalizations.mpSaveAllTooltip,
+        enabled: mpLocator.mpGeneralController.unsavedFiles().isNotEmpty,
       ),
     ];
   }
@@ -667,6 +712,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         } else {
           unawaited(textController?.saveAs());
         }
+      case _MPWorkspaceWindowAction.saveAll:
+        unawaited(_saveAll());
       case _MPWorkspaceWindowAction.runTherion:
         _rerunTherionForOpenProject();
       case _MPWorkspaceWindowAction.closeProject:
