@@ -369,7 +369,7 @@
   "mpProjectionModeExtended": "Retificada",
   "mpProjectionModeNone": "Nenhuma",
   "mpProjectionModePlan": "Planta baixa",
-  "mpSaveAllTooltip": "Salvar todos",
+  "mpSaveAllTooltip": "Salvar todos (Ctrl+Alt+S)",
   "mpScrapFreeText": "Texto livre",
   "mpScrapFromFile": "Deste arquivo",
   "mpScrapLabel": "ID de croqui",

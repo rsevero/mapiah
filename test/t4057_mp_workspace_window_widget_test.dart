@@ -194,6 +194,36 @@ void main() {
     expect(inMain.hasUnsavedChanges, isTrue);
   });
 
+  testWidgets('Ctrl+Alt+S saves every file with unsaved changes, not only '
+      'the active tab', (WidgetTester tester) async {
+    final TH2FileEditController first = await editedTH2(tester, 'a.th2');
+    final TH2FileEditController second = await editedTH2(tester, 'b.th2');
+
+    general.addFileTab(first.filename, window: main);
+    general.addFileTab(second.filename, window: main);
+
+    await pumpWindow(tester, main);
+    await pumpFocus(tester);
+
+    expect(
+      find.byKey(const ValueKey<String>('MPWorkspaceWindowSaveAllButton')),
+      findsOneWidget,
+    );
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(first.hasUnsavedChanges, isFalse);
+    expect(second.hasUnsavedChanges, isFalse);
+  });
+
   testWidgets('the app bar Save button is enabled for a text tab with '
       'unsaved changes', (WidgetTester tester) async {
     final String beta = textFile('beta.th');

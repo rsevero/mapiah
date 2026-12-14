@@ -10,6 +10,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Atalhos de teclado                                          | Ctrl+K                 |
 | Criar arquivo                                               | Ctrl+N ou Ctrl+Shift+N |
 | Executar novamente o Therion para o projeto atual           | T                      |
+| Salvar todos os arquivos com alterações não salvas          | Ctrl+Alt+S             |
 
 ### Editor de texto
 

@@ -1816,7 +1816,7 @@
     "description": "The label for the plan projection mode. Used on: MPTextToUser._initializeProjectionModeTypeAsString",
     "type": "text"
   },
-  "mpSaveAllTooltip": "Save all",
+  "mpSaveAllTooltip": "Save all (Ctrl+Alt+S)",
   "@mpSaveAllTooltip": {
     "description": "Tooltip and menu entry that saves every file with unsaved changes, with or without a tab."
   },

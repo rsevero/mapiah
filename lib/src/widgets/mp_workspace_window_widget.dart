@@ -1000,6 +1000,19 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             shift: true,
           ): () =>
               unawaited(_saveActiveTabAs(generalController)),
+          // Save all files with unsaved changes, with or without a tab
+          const SingleActivator(
+            LogicalKeyboardKey.keyS,
+            control: true,
+            alt: true,
+          ): () =>
+              unawaited(_saveAll()),
+          const SingleActivator(
+            LogicalKeyboardKey.keyS,
+            meta: true,
+            alt: true,
+          ): () =>
+              unawaited(_saveAll()),
           // Help
           // Canvas/text mode of the active TH2 tab
           const SingleActivator(LogicalKeyboardKey.f2): () =>

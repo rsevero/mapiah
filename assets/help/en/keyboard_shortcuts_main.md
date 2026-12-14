@@ -10,6 +10,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Open project and run Therion when no project is loaded | Ctrl+T                 |
 | Open project/file                                      | Ctrl+O or Ctrl+Shift+O |
 | Run/rerun Therion for the current project              | T                      |
+| Save all files with unsaved changes                    | Ctrl+Alt+S             |
 
 ### Text editor
 

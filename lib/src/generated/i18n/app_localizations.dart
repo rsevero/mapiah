@@ -2163,7 +2163,7 @@ abstract class AppLocalizations {
   /// Tooltip and menu entry that saves every file with unsaved changes, with or without a tab.
   ///
   /// In en, this message translates to:
-  /// **'Save all'**
+  /// **'Save all (Ctrl+Alt+S)'**
   String get mpSaveAllTooltip;
 
   /// The label for the free text scrap type. Used on: lib/src/widgets/options/mp_scrap_option_widget.dart

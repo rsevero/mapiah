@@ -1179,7 +1179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpProjectionModePlan => 'Plan';
 
   @override
-  String get mpSaveAllTooltip => 'Save all';
+  String get mpSaveAllTooltip => 'Save all (Ctrl+Alt+S)';
 
   @override
   String get mpScrapFreeText => 'Free text';
