@@ -265,7 +265,7 @@ Inserting a block opener from the popup also adds the matching `end…` line bel
 
 ### 6.1 Performance
 
-* `complete` reads only the caret's logical line and, for the open blocks, the text before the caret. The open-block scan reuses the buffer's tokens or fold regions when they are current, and otherwise scans backwards for block keywords only, so typing in a large `.th2` file stays instant. A unit test runs it on a 20 000-line generated file and checks the time stays well below one frame.
+* `complete` reads only the caret's logical line and, for the open blocks, the text before the caret. The open-block scan reuses the buffer's tokens or fold regions when they are current, and otherwise scans backwards for block keywords only, so typing in a large `.th2` file stays instant. A unit test runs it on a 20 000-line generated file and checks the median time stays below 500 ms: a guard against a blow-up, such as a scan that grows with the square of the file, not a check of the one-frame goal, which a test sharing the processor with the other test shards can't measure reliably.
 * Phase 4 names come from data that already exists (project tree, text) or from a cached, asynchronous folder listing.
 
 ### 6.2 Undo
