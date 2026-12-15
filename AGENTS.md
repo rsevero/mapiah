@@ -164,6 +164,7 @@ Run `scripts/task_finish.sh <branch>`. It does steps 1 to 4 below and stops on a
 3. Merge: `git -C /home/rodrigo/devel/mapiah merge --ff-only <branch>`. If it fails because `main` moved (another agent merged first), go back to step 1. If it fails because of the user's uncommitted changes in the main checkout, stop and ask. Never use a merge commit, `--force` or `reset` to get past it.
 4. Clean up: `git worktree remove ../mapiah-worktrees/<branch>`, then `git branch -d <branch>`. If either refuses (uncommitted or unmerged work), stop and ask. Never use `--force` or `-D`.
 * Never push unless asked.
+* Push over HTTPS: `GIT_TERMINAL_PROMPT=0 git push https://github.com/rsevero/mapiah.git main`, then `git fetch origin` to update `origin/main`. git uses the `gh` login as its credential helper for github.com, so this needs no prompt. Don't run `git push origin`: the push URL of `origin` is SSH, whose key needs a passphrase an agent can't type.
 
 ### Canvas Orientation
 
