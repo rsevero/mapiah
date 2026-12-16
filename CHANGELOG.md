@@ -15,6 +15,7 @@
   * Autocomplete offers only the words that start with what you typed. Before, words that only contained it, such as `explo-date` for `dat`, came after them. The help pages (EN/PT) and the autocomplete plan say so. Added a test to `t4090`; `t4091` and `t4094` now expect only those words.
 * Infrastructure maintenance:
   * Plan for an undo history of each text file (`docs/plans/2026-12-16-text-file-undo-history.md`), kept by Mapiah rather than by the tab's text field, so a project command's change to a file without a tab can be undone, and the history survives closing the tab. The first part of the project undo stack item of `TODO.md`.
+  * Step 1 of the text file undo history plan: `MPTextUndoHistory`, the undo history of one text file, keeping only the changed piece of each step. Added `t4123`.
   * Plan for a _Rename station…_ command (`docs/plans/2026-12-16-rename-station.md`): it renames a station in every `.th` and `.th2` file of the project, after listing every change, from the project tree and from a `station` point.
   * Step 1A of the _Rename station…_ plan: `THStationReferencesAux` finds the words of `.th` files that name a station, for renaming and other uses, and `THCentrelineAux.read` also gives every word of a centreline that names a station. Added `t4118`.
   * Step 1B of the _Rename station…_ plan: `THStationReferencesAux` also finds where `.th2` files name a station (`-name`, `-from`, a scrap's `-stations`, with its `-station-names`), and `findAll` gives the references of both kinds of files together. Added `t4119`.

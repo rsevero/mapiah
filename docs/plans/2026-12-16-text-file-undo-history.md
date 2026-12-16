@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Undo history of text files
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; step 1 done the same day.
 
 ## 1. Goal
 
@@ -49,4 +49,8 @@ This is the first part of the `TODO.md` item "A project undo stack". The user ch
 
 ## 6. Implementation notes
 
-Filled in as the steps are done.
+**Step 1** (2026-12-16):
+
+* `MPTextUndoHistory` (`lib/src/auxiliary/mp_text_undo_history.dart`): each `MPTextUndoStep` keeps the offset, the text removed and inserted, the selections before and after, `groupID` and `isCommand`. Typing at the step's end, Backspace at its end (also past its start) and Delete after a deletion join the last step within `mpTextUndoGroupMilliseconds` (500, as Flutter's history); a command, a `groupID`, a jump elsewhere, an undo or redo, or a longer pause start a new one. Undo and redo check the text still holds the step, and drop the history otherwise. A clock can be given, for tests.
+* The existing tests of Ctrl+Z in tabs (`t3956`, `t3975`, `t4014`, `t4091`, `t4093`) test Flutter's history today; steps 3 and 4 keep them passing on the new one.
+* Tests: `t4123`.

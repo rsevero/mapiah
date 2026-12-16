@@ -1368,6 +1368,10 @@ const int mpProjectTreeUIPersistDebounceMilliseconds = 250;
 // constants.
 const int mpTextEditorReparseDebounceMilliseconds = 300;
 
+/// The longest pause between two typed changes that still makes them one
+/// undo step, as Flutter's text field history does.
+const int mpTextUndoGroupMilliseconds = 500;
+
 /// Default of the `TextEditor_FontSize` setting.
 const double mpTextEditorFontSize = 13.0;
 const double mpTextEditorMinFontSize = 6.0;
