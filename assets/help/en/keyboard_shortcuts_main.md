@@ -25,11 +25,12 @@ These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in te
 
 ### Equate stations, Fix station, Rename station and Coordinate systems dialogs
 
-| Function                                 | Shortcut   |
-| ---------------------------------------- | ---------- |
-| Close the dialog                         | Esc        |
-| Move to the next or previous suggestion  | Down or Up |
-| Pick the highlighted suggestion          | Enter      |
+| Function                                           | Shortcut   |
+| -------------------------------------------------- | ---------- |
+| Close the dialog                                   | Esc        |
+| Move to the next or previous suggestion            | Down or Up |
+| Pick the highlighted suggestion                    | Enter      |
+| Rename station: rename, in the _New name_ field    | Enter      |
 
 ### Project tree
 

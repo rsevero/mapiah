@@ -25,11 +25,12 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 
 ### Diálogos Equiparar estações, Fixar estação, Renomear estação e Sistemas de coordenadas
 
-| Ação                                     | Atalho                    |
-| ---------------------------------------- | ------------------------- |
-| Escolher a sugestão destacada            | Enter                     |
-| Fechar o diálogo                         | Esc                       |
-| Ir para a sugestão seguinte ou anterior  | Para baixo ou Para cima   |
+| Ação                                                  | Atalho                    |
+| ----------------------------------------------------- | ------------------------- |
+| Escolher a sugestão destacada                         | Enter                     |
+| Fechar o diálogo                                      | Esc                       |
+| Ir para a sugestão seguinte ou anterior               | Para baixo ou Para cima   |
+| Renomear estação: renomear, no campo _Novo nome_      | Enter                     |
 
 ### Árvore do projeto
 

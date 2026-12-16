@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A to 6 done the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; all steps done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -99,4 +99,6 @@ A _Rename station…_ command that renames one station of the project everywhere
 * A station point's station: `THStationReferencesAux.fullNameOfPoint` (its `-name`, with the scrap's `-station-names` prefix and suffix, in the file's namespace) and `THProjectController.stationOfTH2Point`. The element tree offers _Rename station…_ for a single point that names a station of the project; the options window shows a _Rename station…_ button for one.
 * Help (EN/PT): a _Rename station…_ paragraph in the home help, `.th` file rows for _Equate stations…_ and _Fix station…_, and the dialogs' shortcuts heading.
 * Tests: `t4122`.
+
+**Step 7** (2026-12-16): the texts reviewed. The strings (EN/PT), the help paragraph and the _New features_ entry came with their steps; this step adds the _New name_ field's Enter to the dialogs' shortcuts table (EN/PT).
 

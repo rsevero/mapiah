@@ -21,6 +21,7 @@
   * Step 3 of the _Rename station…_ plan: `THProjectController.renameStation` renames a station in the whole project: each `.th` file as one unsaved edit and each `.th2` file as one undoable _Rename station_ command, loading the `.th2` files not open and leaving and going back to text mode in those using it. Added `t4121`.
   * Step 4 of the _Rename station…_ plan: the _Rename station_ dialog, with the station, the new name, the list of changes and the confirmation of a name already used; not reachable yet. Tests in `t4121`.
   * Step 6 of the _Rename station…_ plan: its entry points and help. Added `t4122`.
+  * Step 7 of the _Rename station…_ plan: the texts reviewed; the dialog's Enter added to the keyboard shortcuts (EN/PT).
   * `TODO.md`: the find and replace item is marked done, saying how to reach it.
   * `TODO.md`: new items to rename a station and to rename a survey in the whole project.
   * `TODO.md`: new item to rename a scrap in the whole project.
