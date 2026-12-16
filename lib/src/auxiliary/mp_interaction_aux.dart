@@ -17,6 +17,7 @@ import 'package:mapiah/src/painters/therion_uis/mp_therion_symbol_paints.dart';
 import 'package:mapiah/src/painters/types/mp_point_shape_type.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_block_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -106,10 +107,21 @@ class MPInteractionAux {
     );
   }
 
+  /// The rect of [widgetContext]'s widget, relative to [ancestorGlobalKey]'s
+  /// widget or, without it, to the screen. Null for a widget in a popped-out
+  /// overlay window (phase 3A, step 7C), which is in another native window,
+  /// so not under the ancestor: its callers then fall back to the drawing
+  /// area's center.
   static Rect? getWidgetRectFromContext({
     required BuildContext widgetContext,
     GlobalKey? ancestorGlobalKey,
   }) {
+    if (widgetContext
+            .getInheritedWidgetOfExactType<MPPoppedOutOverlayWindowScope>() !=
+        null) {
+      return null;
+    }
+
     final RenderObject? ancestor = ancestorGlobalKey?.currentContext
         ?.findRenderObject();
 

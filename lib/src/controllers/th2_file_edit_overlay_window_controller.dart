@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_window_host.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_global_key_widget_type.dart';
@@ -8,6 +11,7 @@ import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/widgets/factories/mp_overlay_window_factory.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart';
@@ -81,6 +85,122 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
 
   THElementType? _currentPLATypeShown;
 
+  /// The overlay windows that can pop out of the drawing area into a panel,
+  /// a native window of their own (phase 3A, steps 7A to 7F of
+  /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`,
+  /// question 1): the option panels, not the quick pickers opened at the
+  /// click nor the second-level option choices.
+  static const Set<MPWindowType> poppableOverlayWindowTypes = <MPWindowType>{
+    MPWindowType.changeImage,
+    MPWindowType.commandOptions,
+    MPWindowType.defaultOptions,
+    MPWindowType.lineSegmentOptions,
+    MPWindowType.lineSegmentTypes,
+    MPWindowType.plaTypes,
+    MPWindowType.scrapOptions,
+    MPWindowType.snapTargets,
+  };
+
+  /// The popped-out overlay windows and their panels. A type stays here,
+  /// with a null panel, from the moment its panel goes away by itself until
+  /// the overlay window is hidden: its `OverlayEntry` isn't in the drawing
+  /// area's `Overlay` then either.
+  final Map<MPWindowType, MPPanelHandle?> _poppedOutPanels =
+      <MPWindowType, MPPanelHandle?>{};
+
+  /// Whether [type]'s overlay window is shown in a panel.
+  bool isPoppedOut(MPWindowType type) => _poppedOutPanels.containsKey(type);
+
+  /// Whether [type]'s overlay window can pop out now: the host shows panels
+  /// (the Multiwindow build where it shows several windows), the type is one
+  /// of [poppableOverlayWindowTypes], and its window is shown in the drawing
+  /// area.
+  bool canPopOut(MPWindowType type) =>
+      MPLocator().mpWindowHost.supportsDetachedPanels &&
+      poppableOverlayWindowTypes.contains(type) &&
+      _overlayWindows.containsKey(type) &&
+      !isPoppedOut(type);
+
+  /// Moves [type]'s overlay window out of the drawing area into a panel
+  /// titled [title], opened at [rect], where the overlay window was, in the
+  /// workspace window's coordinates. The panel shows the same widget, which
+  /// fills it (`MPPoppedOutOverlayWindowScope`). The overlay window still
+  /// closes by itself as before (question 2), closing its panel.
+  void popOutOverlayWindow(
+    MPWindowType type, {
+    required Rect rect,
+    required String title,
+  }) {
+    if (!canPopOut(type)) {
+      return;
+    }
+
+    final OverlayEntry entry = _overlayWindows[type]!;
+    final MPLocator locator = MPLocator();
+    final MPWorkspaceWindowController owner =
+        locator.mpGeneralController.windowForFile(
+          _th2FileEditController.filename,
+        ) ??
+        locator.mpGeneralController.activeWindow;
+
+    entry.remove();
+    _poppedOutPanels[type] = locator.mpWindowHost.openPanel(
+      owner: owner,
+      title: title,
+      size: rect.size,
+      anchorRect: rect,
+      builder: (BuildContext context) => MPPoppedOutOverlayWindowScope(
+        type: type,
+        child: entry.builder(context),
+      ),
+      onClosed: () => _onPanelClosed(type),
+    );
+  }
+
+  /// Moves [type]'s popped-out overlay window back into the drawing area,
+  /// where it first opened, and closes its panel.
+  void putBackOverlayWindow(MPWindowType type) {
+    if (!isPoppedOut(type)) {
+      return;
+    }
+
+    _poppedOutPanels.remove(type)?.close();
+
+    final OverlayEntry? entry = _overlayWindows[type];
+    final BuildContext? context = _th2FileEditController
+        .getTH2FileWidgetGlobalKey()
+        .currentContext;
+
+    if ((entry == null) || (context == null)) {
+      return;
+    }
+
+    Overlay.of(context, rootOverlay: true).insert(entry);
+  }
+
+  /// A panel gone by itself (its window or the system closed it) hides its
+  /// overlay window.
+  void _onPanelClosed(MPWindowType type) {
+    if (!isPoppedOut(type)) {
+      return;
+    }
+
+    _poppedOutPanels[type] = null;
+    setShowOverlayWindow(type, false);
+  }
+
+  /// Takes [type]'s overlay window off the screen: out of the drawing
+  /// area's `Overlay`, or its panel closed.
+  void _removeOverlayWindowView(MPWindowType type) {
+    if (isPoppedOut(type)) {
+      _poppedOutPanels.remove(type)?.close();
+
+      return;
+    }
+
+    _overlayWindows[type]?.remove();
+  }
+
   void setSecondLevelOptionOpenedOverlayWindow(
     MPWindowType? secondLevelOptionOpenedOverlayWindow,
   ) {
@@ -108,6 +228,13 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   }) {
     if (autoDismissOverlayWindowTypes.contains(type)) {
       _isAutoDismissWindowOpen = true;
+    }
+
+    if (_overlayWindows.containsKey(type) && isPoppedOut(type)) {
+      /// Already shown, in its panel.
+      _activeWindow = type;
+
+      return;
     }
 
     if (_overlayWindows.containsKey(type)) {
@@ -213,7 +340,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     /// we only restore focus to the canvas when a real overlay was dismissed.
     final bool wasOpen = _overlayWindows.containsKey(type);
 
-    _overlayWindows[type]?.remove();
+    _removeOverlayWindowView(type);
     if (type == MPWindowType.optionChoices) {
       _th2FileEditController.optionEditController.clearCurrentOptionType();
     }
@@ -394,6 +521,12 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   }) {
     const MPWindowType overlayWindowType = MPWindowType.plaTypes;
 
+    if (isPoppedOut(overlayWindowType)) {
+      /// The types of another element replace the popped-out ones, in the
+      /// drawing area.
+      _removeOverlayWindowView(overlayWindowType);
+    }
+
     if (_overlayWindows.containsKey(overlayWindowType)) {
       _overlayWindows.remove(overlayWindowType);
     }
@@ -435,8 +568,9 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
       setShowOverlayWindow(MPWindowType.scrapOptions, false);
     }
     _th2FileEditController.optionEditController.setOptionsScrapMPID(scrapMPID);
-    _th2FileEditController.optionEditController
-        .updateElementOptionMapByMPID(scrapMPID);
+    _th2FileEditController.optionEditController.updateElementOptionMapByMPID(
+      scrapMPID,
+    );
     setShowOverlayWindow(
       MPWindowType.scrapOptions,
       true,

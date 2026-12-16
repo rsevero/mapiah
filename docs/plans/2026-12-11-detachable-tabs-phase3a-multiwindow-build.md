@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A and 7B on 2026-12-16 too; steps 7C to 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B and 7C on 2026-12-16 too; steps 7C2 to 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -260,10 +260,11 @@ A **"pop out" button** in the overlay window's title moves that overlay window o
 
 #### Questions, answered by the user on 2026-12-16
 
-1. **Which overlay windows can pop out?** Answer: as proposed: the option panels, which stay open while the user works: `defaultOptions`, `commandOptions`, `scrapOptions`, `lineSegmentOptions`, `lineSegmentTypes`, `plaTypes`, `changeImage` and `snapTargets`. Not the quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`) nor the second-level `optionChoices`, which open inside the panel's own window when their panel is popped out.
+1. **Which overlay windows can pop out?** Answer: as proposed: the option panels, which stay open while the user works: `defaultOptions`, `commandOptions`, `scrapOptions`, `lineSegmentOptions`, `lineSegmentTypes`, `plaTypes`, `changeImage` and `snapTargets`. Not the quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`) nor the second-level `optionChoices`, which open next to their panel when it is popped out (question 5).
 2. **Does a popped-out panel still close by itself** (canvas click, tab switch)? Answer: yes, as today; "pinned" panels that stay open and follow the selection are a larger change, for later.
 3. **Should Mapiah remember** that a type was popped out, so it opens popped out the next time? Answer: **no**: an overlay window always opens in the drawing area, and pops out only when asked. No setting.
 4. **Keys in the panel:** answer: as proposed above (unhandled keys go to the canvas). The other choice, not taken, is to give the focus back to the workspace window after each click in the panel, which flickers the title bars.
+5. **Second-level windows of a popped-out panel** (an option's choices, the point, line or area types, opened from a row of the panel; asked while doing step 7C): they open **with the panel**, never in the workspace window, next to the clicked row as they do in the drawing area today. Answer, after the choices below were explained: on Windows, a satellite window of the panel, anchored at the row, which the user can move; on macOS and Linux Wayland, a popup window (`PopupWindowController`, implemented on both), anchored at the row, which closes on a click outside it, as these windows close by themselves today. The open risk is typing in a popup (some second-level windows have text fields, such as altitude and author: Wayland gives popups the keyboard only through a grab): step 7C2 adds a popup to the test panel to check it, and a platform where typing fails shows the second-level window inside the panel's own window instead, to the right of its content, the panel's window growing to fit it and shrinking back when it closes. Rejected: opening it in the workspace window where the panel was (the user's first idea, dropped once its effect was clear), and a modeless dialog window, which Linux can't place next to the row.
 
 #### Step 7A: check the window kinds by hand
 
@@ -288,8 +289,17 @@ If a platform fails, that platform keeps today's overlay windows (`supportsDetac
 * `TH2FileEditOverlayWindowController` keeps, per type, where its window is shown: in the drawing area (an `OverlayEntry`, as today) or popped out (an `MPPanelHandle`).
 * `popOutOverlayWindow(type)` removes the `OverlayEntry` and opens a panel with the same content; `putBackOverlayWindow(type)` closes the panel and inserts the entry again at its last place. `_hideOverlayWindow`, `clearOverlayWindows`, a tab moved to another window and a file closed close the panel as they remove the entry.
 * `MPOverlayWindowWidget` gets the content without its frame (a `MPOverlayWindowContentWidget`, or a flag), so the panel and the overlay window share it.
-* Second-level windows (`optionChoices`) opened from a panel go into the panel's own `Overlay`.
-* Tests: `t4114`, which step 7A started, with the fake host: pop out, put back, auto-dismiss, a tab moved, a file closed, second-level windows.
+* Second-level windows opened from a popped-out panel are step 7C2's: until then they open in the drawing area at the fallback anchor (`screenBoundingBox.center`), since their row isn't in the workspace window.
+* Tests: `t4114`, which step 7A started, with the fake host: pop out, put back, auto-dismiss, a tab moved, a file closed.
+
+#### Step 7C2: second-level windows of a popped-out panel
+
+Question 5:
+* `MPWindowHost` gets `openSubPanel(parent: MPPanelHandle, anchorRect, builder, onClosed)`: a satellite window of the panel on Windows, a `PopupWindowController` of the panel on macOS and Linux, both anchored at `anchorRect` in the panel's coordinates (the clicked row's right edge, as today). `supportsSubPanels` is false on a platform where step 7A's popup check fails; there the panel shows the second-level window to the right of its content instead and its window grows to fit (`setSize`), shrinking back when it closes.
+* The row's position: a popped-out panel's content knows it is in a panel (an inherited widget around it, also giving its `MPPanelHandle`), so `MPInteractionAux.getWidgetRectFromContext` measures the row within the panel, not against the drawing area, and the overlay window controller opens the second-level window as a sub-panel of that panel instead of an `OverlayEntry`.
+* Its widget (an `MPOverlayWindowWidget`) shows without its frame's `Positioned`, as in a panel; it closes by itself as today (a canvas click, its panel or the opener's option closing), and a popup also closes on a click outside it.
+* The test panel of step 7A gets _Test popup_, a popup with a text field next to its button, to check typing in a popup on each platform; its result decides `supportsSubPanels` per platform.
+* Tests (`t4110`, `t4114`): sub-panels in the host, with fake popup and satellite controllers; second-level windows of a popped-out panel open as sub-panels, or inside the panel where sub-panels aren't supported.
 
 #### Step 7D: the buttons
 
@@ -521,3 +531,14 @@ Where the implementation differs from the steps above, or adds to them.
 * **Where a satellite opens:** with an `anchorRect` (step 7C gives the overlay window's place in the drawing area), its top left corner at the anchor's; without one (the test panel), to the right of its owner window. A modeless dialog window opens where the system puts it.
 * **Quitting** destroys the panels with the secondary windows, before the main window (`MPWindowControllerPlatform.closeApplication`, now over `BaseWindowController`s).
 * Tests: `t4058` (the single window host), `t4110` (`openPanel`, the kinds, `onClosed`), `t4112` (quitting with a panel).
+
+**Step 7C** (2026-12-16):
+
+* `TH2FileEditOverlayWindowController` gets `poppableOverlayWindowTypes` (question 1's eight types; a static of `TH2FileEditOverlayWindowControllerBase`, since MobX's class alias doesn't expose statics), `canPopOut(type)`, `isPoppedOut(type)`, `popOutOverlayWindow(type, rect:, title:)` and `putBackOverlayWindow(type)`. Step 7D's button gives `rect` (the overlay window's place in the workspace window) and `title`.
+* **One widget, two places:** popping out removes the type's `OverlayEntry` from the drawing area's `Overlay` and opens a panel whose builder calls the same entry's builder inside an `MPPoppedOutOverlayWindowScope`. The `OverlayEntry` stays in `_overlayWindows`, so everything that looks at the open overlay windows (auto-dismiss, `overlayWindows`, the active window) sees no difference. In that scope `MPOverlayWindowWidget` builds its content filling the panel (title and children, scrolling), with no `Positioned`, clamping or right-button drag; the system's title bar moves the panel.
+* **Closing:** `_hideOverlayWindow` takes the window off the screen through `_removeOverlayWindowView`, which closes the panel of a popped-out one instead of removing its entry, so the auto-dismiss, `clearOverlayWindows` (a tab switch, a tab moved to another window, a file closed) and the other hides close the panel. A panel gone by itself (`onClosed`, e.g. its workspace window closed) hides its overlay window. The next show opens it in the drawing area again (question 3); showing it while popped out only makes it active.
+* **Putting back** closes the panel and inserts the entry in the drawing area again: a new `MPOverlayWindowWidget` state, so it opens where the overlay window first opened, not where it was before popping out.
+* `plaTypes` opened for another element replaces a popped-out one in the drawing area.
+* **Second-level windows** (step 7C2) opened from a row of a popped-out panel: `MPInteractionAux.getWidgetRectFromContext` returns null for a widget in the scope, as it isn't under the drawing area, so they open at the drawing area's center for now.
+* Nothing calls `popOutOverlayWindow` yet: step 7D adds the button.
+* Tests: `t4115` (new): which types pop out, popping out and putting back, the panel's content without the frame, auto-dismiss, `clearOverlayWindows`, a panel closed by itself, the next show in the drawing area.

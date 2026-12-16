@@ -7,6 +7,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_type.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,6 +62,15 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   }
 
   void _updateCoordinates() {
+    if (!mounted ||
+        (context
+                .getInheritedWidgetOfExactType<
+                  MPPoppedOutOverlayWindowScope
+                >() !=
+            null)) {
+      return;
+    }
+
     if (!_initialPositionSet) {
       final RenderBox? renderBox =
           _windowKey.currentContext?.findRenderObject() as RenderBox?;
@@ -244,6 +254,24 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
 
   @override
   Widget build(BuildContext context) {
+    /// In a panel (phase 3A, step 7C), the window fills it: the system's
+    /// title bar moves it, so it has no place, clamping or right-button drag.
+    if (MPPoppedOutOverlayWindowScope.maybeOf(context) != null) {
+      return Material(
+        color: Theme.of(context).colorScheme.primaryFixed,
+        child: Padding(
+          padding: const EdgeInsets.all(mpOverlayWindowPadding),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[_buildTitle(context)] + widget.children,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Positioned(
       left: position.dx,
       top: position.dy,
@@ -278,21 +306,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                               onPointerMove: _onPointerMove,
                               onPointerUp: (_) => _stopRightDrag(),
                               onPointerCancel: (_) => _stopRightDrag(),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
-                                child: Text(
-                                  widget.title,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onPrimaryFixed,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                ),
-                              ),
+                              child: _buildTitle(context),
                             ),
                           ),
                         ] +
@@ -302,6 +316,19 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTitle(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Text(
+        widget.title,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: Theme.of(context).colorScheme.onPrimaryFixed,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );
