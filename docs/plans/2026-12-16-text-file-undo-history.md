@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Undo history of text files
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 3 done the same day.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 4 done the same day.
 
 ## 1. Goal
 
@@ -73,4 +73,12 @@ This is the first part of the `TODO.md` item "A project undo stack". The user ch
 * The user's bug (typing in the first half second after the tab opened was lost by undo, as Flutter's history started late) is gone: the first change is a step.
 * The help of text tabs (EN/PT) describes the history.
 * Tests: `t4125`.
+
+**Step 4** (2026-12-16):
+
+* `TH2TextEditController` keeps an `MPTextUndoHistory` for its session, cleared by `installBaseline` and `endSession`, and records in `setContent`. `_handleHistory` gives the drawing's history the undo until the first text edit, then `_handleBufferHistory`, as in text tabs. The field's `UndoHistoryController` is gone.
+* The user asked whether leaving text mode should still make the session one drawing step, now that the text has its own steps. Kept, agreed by voice: the drawing's history works on elements, and keeping each text step after leaving would mean parsing every intermediate text, which can fail midway. A command that leaves and re-enters text mode, such as _Rename station…_, makes the edits before it one drawing step, undone with the drawing's history after the new session's first Ctrl+Z.
+* `t3975` showed two things the old history did: pauses in widget tests' fake time separated steps, and an input method's composing text was not recorded. The history now reads the time from the `clock` package (a direct dependency now, agreed by the user; it was a transitive one), and `MPTextUndoMode.composing` records nothing until the composition ends, then one step from the text before it.
+* The help of text mode (EN/PT) describes the history.
+* Tests: `t4126`; `t4123` gained the composition.
 

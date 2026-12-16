@@ -98,8 +98,8 @@ const Color _thTextEditorActiveFindMatchColor = Color(0x99FFB300);
 /// Reads and writes go through [controller]; this widget owns only local
 /// text-field wiring (scroll sync, cursor tracking and keyboard shortcuts).
 /// Undo and redo go to the buffer's history
-/// (`docs/plans/2026-12-16-text-file-undo-history.md`); only `.th2` text
-/// mode still uses the field's own history, until step 4 of that plan.
+/// (`docs/plans/2026-12-16-text-file-undo-history.md`), never to the field's
+/// own.
 class THTextEditorWidget extends StatefulWidget {
   final THTextEditorBuffer controller;
 
@@ -124,7 +124,6 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   late final TextEditingController _findEditingController;
   late final TextEditingController _replaceEditingController;
   late final FocusNode _findFieldFocusNode;
-  late UndoHistoryController _undoHistoryController;
   bool _isSyncingFromController = false;
   bool _isSyncingFindFromController = false;
   bool _isSyncingReplaceFromController = false;
@@ -243,7 +242,6 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController = TextEditingController(text: _find.replaceQuery);
     _replaceEditingController.addListener(_onReplaceEditingChanged);
     _findFieldFocusNode = FocusNode();
-    _undoHistoryController = UndoHistoryController();
     _lastBaselineRevision = _buffer.baselineRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -266,7 +264,6 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController.removeListener(_onReplaceEditingChanged);
     _replaceEditingController.dispose();
     _findFieldFocusNode.dispose();
-    _undoHistoryController.dispose();
     _completionFolders.dispose();
     _completionTH2ScrapIds.dispose();
     super.dispose();
@@ -382,12 +379,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     if (value.text != _buffer.content) {
       final TextSelection selectionBefore = previousValue.selection;
+      final bool isComposing =
+          value.composing.isValid && !value.composing.isCollapsed;
       final bool isAccepted = _buffer.setContent(
         value.text,
         cursorOffset: value.selection.isValid
             ? value.selection.extentOffset
             : null,
-        undoMode: _nextChangeUndoMode,
+        undoMode: isComposing ? MPTextUndoMode.composing : _nextChangeUndoMode,
         selectionBefore: selectionBefore.isValid
             ? (start: selectionBefore.start, end: selectionBefore.end)
             : null,
@@ -511,11 +510,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
 
     if (_buffer.hasTextEdits) {
-      if (redo) {
-        _undoHistoryController.redo();
-      } else {
-        _undoHistoryController.undo();
-      }
+      _handleBufferHistory(redo: redo);
 
       return;
     }
@@ -936,9 +931,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _buffer.clearPendingScrollToLine();
   }
 
-  /// Handles a new baseline: the main field remounts with a fresh native
-  /// history in this build, so nothing touches its scroll controller until
-  /// the post-frame callback, when only the new field is attached.
+  /// Handles a new baseline: the main field remounts in this build, so
+  /// nothing touches its scroll controller until the post-frame callback,
+  /// when only the new field is attached.
   void _onBaselineChanged() {
     _completion = null;
     _completionAnchor = null;
@@ -946,14 +941,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         ? _textScrollController.offset
         : _buffer.lastScrollOffset;
     final bool hadFocus = _buffer.textFieldFocusNode.hasFocus;
-    final UndoHistoryController previousUndoHistoryController =
-        _undoHistoryController;
-
-    _undoHistoryController = UndoHistoryController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      previousUndoHistoryController.dispose();
-
       if (!mounted) {
         return;
       }
@@ -1293,7 +1282,6 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       key: const ValueKey('THTextEditorWidget|TextField'),
       controller: _textEditingController,
       focusNode: _buffer.textFieldFocusNode,
-      undoController: _isTH2 ? _undoHistoryController : null,
       scrollController: _textScrollController,
       readOnly: isReadOnly,
       onTapOutside: _keepFocusOnTapOutside,

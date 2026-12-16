@@ -421,6 +421,7 @@ abstract class THTextEditorControllerBase
           selectionAfter: selectionAfter,
           isCommand: undoMode == MPTextUndoMode.command,
           groupID: undoGroupID,
+          isComposing: undoMode == MPTextUndoMode.composing,
         );
       }
 

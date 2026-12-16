@@ -102,7 +102,8 @@ abstract interface class THTextEditorBuffer {
 
   Future<void> revert();
 
-  /// Changes whenever the text field's native history must start over.
+  /// Changes whenever a new text session starts, as on a new `.th2` text
+  /// mode baseline: the field remounts.
   int get baselineRevision;
 
   /// Whether the buffer changed since its baseline, even when undo restored

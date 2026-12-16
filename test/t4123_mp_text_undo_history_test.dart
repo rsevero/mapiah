@@ -162,4 +162,20 @@ void main() {
 
     expect(text, 'survey a\n');
   });
+
+  test('an input method composition is one step from the text before it '
+      'to the committed one', () {
+    history.record(oldText: text, newText: '${text}k', isComposing: true);
+    history.record(
+      oldText: '${text}k',
+      newText: '${text}ka',
+      isComposing: true,
+    );
+    history.record(oldText: '${text}ka', newText: '$textか');
+
+    expect(history.undoCount, 1);
+    expect(history.undoSteps.single.removed, '');
+    expect(history.undoSteps.single.inserted, 'か');
+    expect(history.undo('$textか')!.text, text);
+  });
 }

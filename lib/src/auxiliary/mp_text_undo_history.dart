@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:clock/clock.dart' as package_clock;
 import 'package:mapiah/src/constants/mp_constants.dart';
 
 /// How a change of a text file enters its undo history.
@@ -9,6 +10,10 @@ enum MPTextUndoMode {
 
   /// A command's change: a step of its own.
   command,
+
+  /// Text still being composed by an input method: not recorded; the step
+  /// goes from the text before the composition to the committed one.
+  composing,
 
   /// Not recorded: an undo or redo itself.
   none,
@@ -75,8 +80,17 @@ class MPTextUndoHistory {
   /// redo.
   bool _isSealed = false;
 
+  /// The text and selection before an input method's composition, while it
+  /// lasts.
+  String? _textBeforeComposing;
+
+  MPTextSelection? _selectionBeforeComposing;
+
+  /// [clock] defaults to the `clock` package's, read at each change: the
+  /// real time in the app, the fake time in widget tests, so their pauses
+  /// separate steps.
   MPTextUndoHistory({DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? (() => package_clock.clock.now());
 
   bool get canUndo => _undoSteps.isNotEmpty;
 
@@ -94,12 +108,16 @@ class MPTextUndoHistory {
     _undoSteps.clear();
     _redoSteps.clear();
     _isSealed = false;
+    _textBeforeComposing = null;
+    _selectionBeforeComposing = null;
   }
 
   /// Records the change of [oldText] into [newText]. Typing, Backspace and
   /// Delete join the previous step while they touch it and come within
   /// [mpTextUndoGroupMilliseconds] of it; [isCommand] makes a step of its
   /// own (decision 4). A change drops the steps that could be redone.
+  /// While [isComposing], nothing is recorded: the change that ends the
+  /// composition is recorded from the text before it began.
   void record({
     required String oldText,
     required String newText,
@@ -107,7 +125,26 @@ class MPTextUndoHistory {
     MPTextSelection? selectionAfter,
     bool isCommand = false,
     int? groupID,
+    bool isComposing = false,
   }) {
+    if (isComposing) {
+      if (_textBeforeComposing == null) {
+        _textBeforeComposing = oldText;
+        _selectionBeforeComposing = selectionBefore;
+      }
+
+      return;
+    }
+
+    final String? textBeforeComposing = _textBeforeComposing;
+
+    if (textBeforeComposing != null) {
+      oldText = textBeforeComposing;
+      selectionBefore = _selectionBeforeComposing;
+      _textBeforeComposing = null;
+      _selectionBeforeComposing = null;
+    }
+
     if (oldText == newText) {
       return;
     }
@@ -225,6 +262,9 @@ class MPTextUndoHistory {
   /// when [currentText] no longer holds what the step inserted, which drops
   /// the history.
   MPTextUndoResult? undo(String currentText) {
+    _textBeforeComposing = null;
+    _selectionBeforeComposing = null;
+
     if (_undoSteps.isEmpty) {
       return null;
     }
@@ -257,6 +297,9 @@ class MPTextUndoHistory {
   /// or when [currentText] no longer holds what it removed, which drops the
   /// history.
   MPTextUndoResult? redo(String currentText) {
+    _textBeforeComposing = null;
+    _selectionBeforeComposing = null;
+
     if (_redoSteps.isEmpty) {
       return null;
     }

@@ -265,6 +265,7 @@ abstract class TH2TextEditControllerBase
     _validationCache = baseline._validationCache;
     _diagnostics = const <THTextEditorDiagnostic>[];
     _hasTextEdits = false;
+    _undoHistory.clear();
     _cursorLine = baseline.cursorLine;
     _cursorColumn = baseline.cursorColumn;
     _pendingScrollToLine = null;
@@ -293,6 +294,7 @@ abstract class TH2TextEditControllerBase
     _validationCache = TH2TextValidationCache();
     _diagnostics = const <THTextEditorDiagnostic>[];
     _hasTextEdits = false;
+    _undoHistory.clear();
     _editGeneration = 0;
     _cursorLine = 0;
     _cursorColumn = 0;
@@ -317,24 +319,42 @@ abstract class TH2TextEditControllerBase
     _publishDiagnostics(diagnostics);
   }
 
-  /// The session's own history comes in step 4 of
-  /// `docs/plans/2026-12-16-text-file-undo-history.md`.
-  @override
-  bool get canUndo => false;
+  /// The text history of the session (decision 6 of
+  /// `docs/plans/2026-12-16-text-file-undo-history.md`): it starts empty with
+  /// each baseline, and the drawing's history answers undo until the first
+  /// text edit.
+  final MPTextUndoHistory _undoHistory = MPTextUndoHistory();
 
   @override
-  bool get canRedo => false;
+  bool get canUndo => _undoHistory.canUndo;
 
   @override
-  MPTextUndoResult? undo() => null;
+  bool get canRedo => _undoHistory.canRedo;
 
   @override
-  MPTextUndoResult? redo() => null;
+  MPTextUndoResult? undo() => _applyHistory(redo: false);
 
-  /// [undoMode], [undoGroupID] and [selectionBefore] are ignored until the
-  /// session keeps its own history (step 4 of
-  /// `docs/plans/2026-12-16-text-file-undo-history.md`): until then the text
-  /// field's own history undoes text mode edits.
+  @override
+  MPTextUndoResult? redo() => _applyHistory(redo: true);
+
+  MPTextUndoResult? _applyHistory({required bool redo}) {
+    if (_isDisposed || !_isOpen || isReadOnly) {
+      return null;
+    }
+
+    final MPTextUndoResult? result = redo
+        ? _undoHistory.redo(_content)
+        : _undoHistory.undo(_content);
+
+    if ((result == null) ||
+        !setContent(result.text, undoMode: MPTextUndoMode.none)) {
+      return null;
+    }
+
+    return result;
+  }
+
+  /// The change enters the session's history as [undoMode] says.
   @override
   @action
   bool setContent(
@@ -350,6 +370,20 @@ abstract class TH2TextEditControllerBase
 
     if (newContent == _content) {
       return true;
+    }
+
+    if (undoMode != MPTextUndoMode.none) {
+      _undoHistory.record(
+        oldText: _content,
+        newText: newContent,
+        selectionBefore: selectionBefore,
+        selectionAfter: (cursorOffset == null)
+            ? null
+            : (start: cursorOffset, end: cursorOffset),
+        isCommand: undoMode == MPTextUndoMode.command,
+        groupID: undoGroupID,
+        isComposing: undoMode == MPTextUndoMode.composing,
+      );
     }
 
     _lineTracker?.recordChange(

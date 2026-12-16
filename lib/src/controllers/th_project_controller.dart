@@ -476,6 +476,7 @@ abstract class THProjectControllerBase with Store {
         selectionAfter: selectionAfter,
         isCommand: undoMode == MPTextUndoMode.command,
         groupID: undoGroupID,
+        isComposing: undoMode == MPTextUndoMode.composing,
       );
     }
 
