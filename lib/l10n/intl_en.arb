@@ -6979,5 +6979,33 @@
   "@updateCheckFailedTitle": {
     "description": "Title for the update check failure dialog. Used on: lib/src/auxiliary/mp_dialog_aux.dart",
     "type": "text"
+  },
+  "mpTherionFailsToRun": "Therion fails to run",
+  "@mpTherionFailsToRun": {
+    "description": "Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage",
+    "type": "text"
+  },
+  "mpTherionFailsToRunMessage": "Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion's message:",
+  "@mpTherionFailsToRunMessage": {
+    "description": "First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "executable": {
+        "type": "String"
+      },
+      "exitCode": {
+        "type": "int"
+      }
+    }
+  },
+  "mpTherionFailsToRunNoOutput": "Therion gave no message.",
+  "@mpTherionFailsToRunNoOutput": {
+    "description": "Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text"
+  },
+  "mpTherionFailsToRunAdvice": "Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system's libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.",
+  "@mpTherionFailsToRunAdvice": {
+    "description": "Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text"
   }
 }

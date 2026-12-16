@@ -19,6 +19,7 @@ import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_instance_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
 import 'package:mapiah/src/widgets/mp_coordinate_systems_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
@@ -53,6 +54,7 @@ import 'package:mapiah/src/widgets/mp_new_project_file_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_equate_stations_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_fix_station_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_unincluded_file_picker_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_therion_fails_to_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
@@ -2244,12 +2246,7 @@ class MPDialogAux {
     MPProjectLauncher? launch,
   }) async {
     if (!mpLocator.mpSettingsController.isTherionAvailable) {
-      MPDialogAux.showHelpDialog(
-        context,
-        'no_therion_found',
-        mpLocator.appLocalizations.mpNoTherionFound,
-        compact: true,
-      );
+      showTherionUnavailableDialog(context);
 
       return;
     }
@@ -2475,12 +2472,7 @@ class MPDialogAux {
 
       await startRun(context, thConfigFilePath: rootConfigPath);
     } else {
-      MPDialogAux.showHelpDialog(
-        context,
-        'no_therion_found',
-        mpLocator.appLocalizations.mpNoTherionFound,
-        compact: true,
-      );
+      showTherionUnavailableDialog(context);
     }
   }
 
@@ -2536,12 +2528,7 @@ class MPDialogAux {
       return startRun(context, thConfigFilePath: thConfigFilePath);
     }
 
-    MPDialogAux.showHelpDialog(
-      context,
-      'no_therion_found',
-      mpLocator.appLocalizations.mpNoTherionFound,
-      compact: true,
-    );
+    showTherionUnavailableDialog(context);
 
     return Future<void>.value();
   }
@@ -2591,6 +2578,34 @@ class MPDialogAux {
     } finally {
       _isFilePickerOpen[MPFilePickerType.executable] = false;
     }
+  }
+
+  /// Tells why Therion can't be run: the executable found fails to run, with
+  /// Therion's own message, or no Therion was found.
+  static void showTherionUnavailableDialog(BuildContext context) {
+    final MPTherionRunFailure? failure =
+        mpLocator.mpSettingsController.therionRunFailure;
+
+    if (failure == null) {
+      showHelpDialog(
+        context,
+        mpHelpPageNoTherionFound,
+        mpLocator.appLocalizations.mpNoTherionFound,
+        compact: true,
+      );
+
+      return;
+    }
+
+    MPModalOverlayWidget.show(
+      context: context,
+      scrollChild: false,
+      childBuilder: (VoidCallback onPressedClose) =>
+          MPTherionFailsToRunDialogWidget(
+            failure: failure,
+            onPressedClose: onPressedClose,
+          ),
+    );
   }
 
   static void showHelpDialog(

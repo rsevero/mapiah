@@ -37,6 +37,49 @@ class MPTherionIssue {
   });
 }
 
+/// A Therion executable that starts but fails its availability check:
+/// `therion --version` exits with an error, for example because a shared
+/// library it was built with is missing.
+class MPTherionRunFailure {
+  final String executable;
+  final int exitCode;
+
+  /// What Therion wrote to stderr and stdout, trimmed.
+  final String output;
+
+  const MPTherionRunFailure({
+    required this.executable,
+    required this.exitCode,
+    required this.output,
+  });
+
+  @override
+  bool operator ==(Object other) {
+    return (other is MPTherionRunFailure) &&
+        (other.executable == executable) &&
+        (other.exitCode == exitCode) &&
+        (other.output == output);
+  }
+
+  @override
+  int get hashCode => Object.hash(executable, exitCode, output);
+}
+
+/// The result of [MPTherionRunner.checkTherionAvailability]. When Therion
+/// isn't available, [failure] tells a Therion that fails to run from one that
+/// wasn't found, which leaves it null.
+class MPTherionAvailability {
+  final bool isAvailable;
+  final MPTherionRunFailure? failure;
+
+  const MPTherionAvailability.available()
+    : isAvailable = true,
+      failure = null;
+
+  const MPTherionAvailability.unavailable({this.failure})
+    : isAvailable = false;
+}
+
 class MPTherionRunner {
   /// The configuration file as given to Therion, which runs in its
   /// directory: its name. Therion puts the directory of the file it was
@@ -55,21 +98,34 @@ class MPTherionRunner {
 
   /// Checks whether a viable Therion executable is available.
   ///
+  /// See [checkTherionAvailability].
+  static Future<bool> isTherionAvailable() async {
+    return (await checkTherionAvailability()).isAvailable;
+  }
+
+  /// Checks whether a viable Therion executable is available, and when it
+  /// isn't, whether one was found that fails to run.
+  ///
   /// The check prefers a cached path from a previous successful check (via
   /// `MPTherionCache`), then checks the user-configured setting (via
   /// `mpLocator`), and finally attempts an automatic probe (default executable
   /// name / platform probes). Results are cached for the process lifetime; call
   /// `clearSearchedTherionExecutablePathCache()` to force a re-check.
-  static Future<bool> isTherionAvailable() async {
+  ///
+  /// An executable that can't be started counts as not found. One that starts
+  /// but whose `--version` exits with an error is a [MPTherionRunFailure]; the
+  /// configured executable's failure is the one reported when both fail.
+  static Future<MPTherionAvailability> checkTherionAvailability() async {
     final String? cached = MPTherionCache.cachedSearchedTherionExecutablePath;
 
     if ((cached != null) && cached.isNotEmpty) {
-      return true;
+      return const MPTherionAvailability.available();
     }
 
     // A clear while this check runs makes its result out of date: then it
     // doesn't cache it.
     final int generation = MPTherionCache.generation;
+    MPTherionRunFailure? firstFailure;
 
     Future<bool> validateExecutable(String executable) async {
       try {
@@ -96,10 +152,20 @@ class MPTherionRunner {
             executable,
             generation: generation,
           );
+        } else {
+          firstFailure ??= MPTherionRunFailure(
+            executable: executable,
+            exitCode: result.exitCode,
+            output: <String>[
+              result.stderr.toString().trim(),
+              result.stdout.toString().trim(),
+            ].where((String text) => text.isNotEmpty).join('\n'),
+          );
         }
 
         return success;
       } on Object {
+        // The executable couldn't be started: not found.
         return false;
       }
     }
@@ -111,7 +177,7 @@ class MPTherionRunner {
       final bool configuredOk = await validateExecutable(configured);
 
       if (configuredOk) {
-        return true;
+        return const MPTherionAvailability.available();
       }
     }
 
@@ -131,7 +197,11 @@ class MPTherionRunner {
       candidate = MPLinuxTherionRunner.probeForTherionExecutablePath();
     }
 
-    return validateExecutable(candidate);
+    if (await validateExecutable(candidate)) {
+      return const MPTherionAvailability.available();
+    }
+
+    return MPTherionAvailability.unavailable(failure: firstFailure);
   }
 
   final String therionExecutablePath;

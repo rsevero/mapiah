@@ -7871,6 +7871,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update check failed'**
   String get updateCheckFailedTitle;
+
+  /// Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion fails to run'**
+  String get mpTherionFailsToRun;
+
+  /// First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion\'s message:'**
+  String mpTherionFailsToRunMessage(String executable, int exitCode);
+
+  /// Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion gave no message.'**
+  String get mpTherionFailsToRunNoOutput;
+
+  /// Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system\'s libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.'**
+  String get mpTherionFailsToRunAdvice;
 }
 
 class _AppLocalizationsDelegate

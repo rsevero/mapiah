@@ -24,6 +24,11 @@ abstract class MPSettingsControllerBase with Store {
   @readonly
   bool _isTherionAvailable = true;
 
+  /// Set when Therion isn't available because the executable found fails to
+  /// run; null when none was found.
+  @readonly
+  MPTherionRunFailure? _therionRunFailure;
+
   /// Set by [setTherionAvailableForTesting], so a later availability probe
   /// does not overwrite the test's value.
   bool _isTherionAvailabilityOverriddenForTesting = false;
@@ -31,9 +36,15 @@ abstract class MPSettingsControllerBase with Store {
   /// Overrides [isTherionAvailable] for tests, which must not depend on a
   /// Therion executable being installed.
   @visibleForTesting
-  void setTherionAvailableForTesting(bool isAvailable) {
+  void setTherionAvailableForTesting(
+    bool isAvailable, {
+    MPTherionRunFailure? failure,
+  }) {
     _isTherionAvailabilityOverriddenForTesting = true;
-    runInAction(() => _isTherionAvailable = isAvailable);
+    runInAction(() {
+      _isTherionAvailable = isAvailable;
+      _therionRunFailure = isAvailable ? null : failure;
+    });
   }
 
   Locale get locale {
@@ -273,21 +284,28 @@ abstract class MPSettingsControllerBase with Store {
     final int generation = MPTherionCache.generation;
 
     try {
-      final bool available = await MPTherionRunner.isTherionAvailable();
+      final MPTherionAvailability availability =
+          await MPTherionRunner.checkTherionAvailability();
 
       if (_isTherionAvailabilityOverriddenForTesting ||
           (generation != MPTherionCache.generation)) {
         return;
       }
 
-      _isTherionAvailable = available;
+      runInAction(() {
+        _isTherionAvailable = availability.isAvailable;
+        _therionRunFailure = availability.failure;
+      });
     } on Object {
       if (_isTherionAvailabilityOverriddenForTesting ||
           (generation != MPTherionCache.generation)) {
         return;
       }
 
-      _isTherionAvailable = false;
+      runInAction(() {
+        _isTherionAvailable = false;
+        _therionRunFailure = null;
+      });
     }
   }
 

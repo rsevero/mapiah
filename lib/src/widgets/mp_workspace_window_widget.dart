@@ -272,7 +272,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                     : mpTherionRunStatusBackgroundErrorColor,
                 onPressed: onPressed,
                 tooltip: !therionAvailable
-                    ? appLocalizations.mpNoTherionFound
+                    ? ((mpSettingsController.therionRunFailure == null)
+                          ? appLocalizations.mpNoTherionFound
+                          : appLocalizations.mpTherionFailsToRun)
                     : (isLooseFile
                           ? appLocalizations.mapiahRunTherionLooseFileTooltip
                           : appLocalizations.mapiahRunTherionButtonTooltip),

@@ -1034,6 +1034,7 @@ const String mpAddAreaButtonImagePath = 'assets/icons/add_element-addArea.png';
 // Help page identifiers (match files under assets/help/<lang>/)
 const String mpHelpPageKeyboardShortcutsMain = 'keyboard_shortcuts_main';
 const String mpHelpPageKeyboardShortcutsEdit = 'keyboard_shortcuts_edit';
+const String mpHelpPageNoTherionFound = 'no_therion_found';
 const String mpHelpPageMapiahHome = 'mapiah_home_help';
 const String mpHelpPageRunTherion = 'run_therion_help';
 const String mpHelpPageSettings = 'mp_settings_page_help';

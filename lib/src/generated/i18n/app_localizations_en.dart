@@ -4610,4 +4610,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateCheckFailedTitle => 'Update check failed';
+
+  @override
+  String get mpTherionFailsToRun => 'Therion fails to run';
+
+  @override
+  String mpTherionFailsToRunMessage(String executable, int exitCode) {
+    return 'Mapiah found Therion at $executable, but it stops with error code $exitCode when started. Therion\'s message:';
+  }
+
+  @override
+  String get mpTherionFailsToRunNoOutput => 'Therion gave no message.';
+
+  @override
+  String get mpTherionFailsToRunAdvice =>
+      'Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system\'s libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.';
 }

@@ -4656,4 +4656,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateCheckFailedTitle => 'Falha ao verificar atualização';
+
+  @override
+  String get mpTherionFailsToRun => 'O Therion não funciona';
+
+  @override
+  String mpTherionFailsToRunMessage(String executable, int exitCode) {
+    return 'O Mapiah encontrou o Therion em $executable, mas ele para com o código de erro $exitCode ao ser iniciado. Mensagem do Therion:';
+  }
+
+  @override
+  String get mpTherionFailsToRunNoOutput =>
+      'O Therion não deu nenhuma mensagem.';
+
+  @override
+  String get mpTherionFailsToRunAdvice =>
+      'O Mapiah pode usar o Therion assim que ele funcionar em um terminal. Uma mensagem sobre uma biblioteca compartilhada (.so ou .dll) ausente geralmente significa que o Therion foi compilado para versões mais antigas das bibliotecas do seu sistema: reinstale-o, ou compile-o de novo se foi você quem o compilou. Para usar outro executável do Therion, informe o caminho dele nas configurações do Mapiah.';
 }
