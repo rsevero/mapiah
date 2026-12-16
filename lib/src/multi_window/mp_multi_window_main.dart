@@ -7,16 +7,15 @@
 // ignore_for_file: implementation_imports
 
 import 'dart:async';
-import 'dart:ui' show AppExitResponse, AppExitType;
 
-import 'package:flutter/services.dart' show ServicesBinding;
 import 'package:flutter/src/foundation/_features.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
-import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_root.dart';
+import 'package:mapiah/src/multi_window/mp_window_controller_platform.dart';
 import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +30,7 @@ void mpEnableWindowing() {
 /// of Flutter's multi-window API, started through `runWidget`, with
 /// [buildMainWindowHome] as the home of its `MaterialApp`. See
 /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`,
-/// step 1.
+/// steps 1 to 3.
 void mpRunMultiWindowApp({
   required Widget Function() buildMainWindowHome,
   required VoidCallback onResume,
@@ -40,25 +39,51 @@ void mpRunMultiWindowApp({
   final MPWorkspaceWindowController mainWindow =
       locator.mpGeneralController.mainWindow;
   final MPFlutterWindowHost host = MPFlutterWindowHost();
-  final _MPMultiWindowQuit quit = _MPMultiWindowQuit();
+  final MPWindowControllerPlatform platformWindow = MPWindowControllerPlatform(
+    secondaryControllers: () => <WindowController>[
+      for (final MPFlutterWindow shown in host.windows)
+        if (!shown.window.isMainWindow) shown.controller,
+    ],
+  );
+  final MPWindowPlacementController placement = MPWindowPlacementController(
+    settingsController: locator.mpSettingsController,
+    platformWindow: platformWindow,
+    onError: (String message, Object error, StackTrace stackTrace) {
+      locator.mpLog.e(message, error: error, stackTrace: stackTrace);
+    },
+  );
 
   locator.mpWindowHost = host;
+
+  /// Quitting asks about every file with unsaved changes first, in every
+  /// window, however the quit comes, as in the regular build.
+  placement.confirmClose = locator.mpUnsavedChangesGuard.confirmDiscardAll;
+
+  /// A confirmed quit no longer needs the auto save backups.
+  placement.onQuitConfirmed = locator.mpAutosaveController.endSession;
 
   /// App exit requests (Cmd+Q and the Dock's Quit on macOS, Alt+F4) ask
   /// about unsaved files as the main window's close button does. The
   /// listener registers itself with the binding, which keeps it for the
   /// app's lifetime.
   AppLifecycleListener(
-    onExitRequested: quit.handleExitRequest,
+    onExitRequested: placement.handleExitRequest,
     onResume: onResume,
   );
 
+  /// The saved size goes into the constructor, so the window doesn't
+  /// change size after it shows; `initialize` then maximizes it when it was
+  /// maximized.
   final WindowController controller = WindowController(
-    size: mpMultiWindowMainWindowSize,
-    delegate: _MPMainWindowDelegate(quit),
+    size: MPWindowControllerPlatform.initialSizeFor(
+      locator.mpSettingsController.windowPlacement,
+    ),
+    delegate: MPMainWindowDelegate(platformWindow),
   );
 
+  platformWindow.mainController = controller;
   host.addMainWindow(mainWindow, controller);
+  unawaited(_initializePlacement(placement));
 
   runWidget(
     MPMultiWindowRoot(
@@ -73,85 +98,14 @@ void mpRunMultiWindowApp({
   );
 }
 
-/// Asks about unsaved files once, however the quit comes, then ends the
-/// auto save session. Phase 3A, step 3 moves this into
-/// `MPWindowPlacementController`, which also saves the window's size.
-class _MPMultiWindowQuit {
-  bool _isAsking = false;
-  bool _isQuitConfirmed = false;
-
-  Future<bool> _confirmQuit() async {
-    if (_isQuitConfirmed) {
-      return true;
-    }
-
-    if (_isAsking) {
-      return false;
-    }
-
-    _isAsking = true;
-
-    try {
-      final MPLocator locator = MPLocator();
-      bool isConfirmed;
-
-      try {
-        isConfirmed = await locator.mpUnsavedChangesGuard.confirmDiscardAll();
-      } on Object catch (error, stackTrace) {
-        locator.mpLog.e(
-          'Failed to ask whether to quit',
-          error: error,
-          stackTrace: stackTrace,
-        );
-        isConfirmed = false;
-      }
-
-      if (!isConfirmed) {
-        return false;
-      }
-
-      _isQuitConfirmed = true;
-
-      try {
-        await locator.mpAutosaveController.endSession();
-      } on Object catch (error, stackTrace) {
-        locator.mpLog.e(
-          'Failed to end the auto save session',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-
-      return true;
-    } finally {
-      _isAsking = false;
-    }
-  }
-
-  Future<AppExitResponse> handleExitRequest() async =>
-      await _confirmQuit() ? AppExitResponse.exit : AppExitResponse.cancel;
-
-  Future<void> handleCloseRequested(WindowController controller) async {
-    if (await _confirmQuit()) {
-      controller.destroy();
-    }
-  }
-}
-
-/// Closing the main window quits Mapiah, after asking about unsaved files.
-class _MPMainWindowDelegate with WindowControllerDelegate {
-  final _MPMultiWindowQuit quit;
-
-  _MPMainWindowDelegate(this.quit);
-
-  @override
-  void onWindowCloseRequested(WindowController controller) {
-    unawaited(quit.handleCloseRequested(controller));
-  }
-
-  @override
-  void onWindowDestroyed() {
-    super.onWindowDestroyed();
-    unawaited(ServicesBinding.instance.exitApplication(AppExitType.required));
+Future<void> _initializePlacement(MPWindowPlacementController placement) async {
+  try {
+    await placement.initialize();
+  } on Object catch (error, stackTrace) {
+    MPLocator().mpLog.e(
+      'Failed to restore the main window placement',
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 }

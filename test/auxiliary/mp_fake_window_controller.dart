@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+
+// Flutter's multi-window API is experimental: see
+// `docs/plans/2026-12-07-detachable-tabs.md`, section 3.2.
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: implementation_imports
+
+import 'dart:ui' show Display, Size;
+
+import 'package:flutter/rendering.dart' show BoxConstraints;
+import 'package:flutter/src/widgets/_window.dart';
+
+/// A native window that exists only in the test, recording what is asked
+/// of it in [calls].
+class MPFakeWindowController extends WindowController {
+  Size _size;
+  String _title;
+  bool _isMaximized = false;
+  bool isFullscreenValue = false;
+  final WindowControllerDelegate? delegate;
+  bool _isDestroyed = false;
+  int destroyCount = 0;
+  final List<String> calls = <String>[];
+
+  /// Shared by several fakes, to see the order windows are destroyed in.
+  final List<MPFakeWindowController>? destroyOrder;
+
+  MPFakeWindowController({
+    required Size size,
+    String? title,
+    this.delegate,
+    this.destroyOrder,
+  }) : _size = size,
+       _title = title ?? '',
+       super.empty();
+
+  @override
+  Size get contentSize => _size;
+
+  @override
+  void destroy() {
+    destroyCount++;
+
+    if (_isDestroyed) {
+      return;
+    }
+
+    _isDestroyed = true;
+    destroyOrder?.add(this);
+    delegate?.onWindowDestroyed();
+  }
+
+  @override
+  bool get isDestroyed => _isDestroyed;
+
+  @override
+  String get title => _title;
+
+  @override
+  bool get isActivated => false;
+
+  @override
+  bool get isMaximized => _isMaximized;
+
+  @override
+  bool get isMinimized => false;
+
+  @override
+  bool get isFullscreen => isFullscreenValue;
+
+  @override
+  void setSize(Size size) {
+    calls.add('setSize $size');
+    _size = size;
+  }
+
+  @override
+  void setConstraints(BoxConstraints constraints) {}
+
+  @override
+  void setTitle(String title) {
+    _title = title;
+  }
+
+  @override
+  void activate() {
+    calls.add('activate');
+  }
+
+  @override
+  void setMaximized(bool maximized) {
+    calls.add('setMaximized $maximized');
+    _isMaximized = maximized;
+  }
+
+  @override
+  void setMinimized(bool minimized) {}
+
+  @override
+  void setFullscreen(bool fullscreen, {Display? display}) {}
+}

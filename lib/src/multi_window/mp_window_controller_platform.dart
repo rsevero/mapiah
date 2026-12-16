@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+
+// Flutter's multi-window API is experimental: see
+// `docs/plans/2026-12-07-detachable-tabs.md`, section 3.2.
+// ignore_for_file: invalid_use_of_internal_member
+// ignore_for_file: implementation_imports
+
+import 'dart:async';
+import 'dart:ui' show AppExitType, Display, PlatformDispatcher;
+
+import 'package:flutter/services.dart' show ServicesBinding;
+import 'package:flutter/src/widgets/_window.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_window_placement.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The Mapiah Multiwindow build's main window as `MPWindowPlacementController`
+/// sees it: a [WindowController] of Flutter's multi-window API, which has a
+/// size and a maximized state but no position. See
+/// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`,
+/// decision 5 and step 3.
+class MPWindowControllerPlatform implements MPPlatformWindow {
+  /// The secondary windows, destroyed before the main one on quit.
+  final List<WindowController> Function() _secondaryControllers;
+  final List<Rect> Function() _displayBounds;
+  final Future<void> Function() _exitApplication;
+
+  /// The main window, set once it is created with a [MPMainWindowDelegate]
+  /// of this platform.
+  late WindowController mainController;
+
+  Future<void> Function()? _closeHandler;
+  bool _isExiting = false;
+
+  /// [displayBounds] and [exitApplication] replace Flutter's displays and
+  /// the application exit in tests.
+  MPWindowControllerPlatform({
+    required List<WindowController> Function() secondaryControllers,
+    List<Rect> Function()? displayBounds,
+    Future<void> Function()? exitApplication,
+  }) : _secondaryControllers = secondaryControllers,
+       _displayBounds = displayBounds ?? _flutterDisplayBounds,
+       _exitApplication = exitApplication ?? _exitApplicationNow;
+
+  /// The main window's size at startup: the saved one, or the default when
+  /// the window was maximized, which [MPWindowPlacementController.initialize]
+  /// then maximizes.
+  static Size initialSizeFor(MPWindowPlacement placement) {
+    return placement.bounds?.size ?? mpMultiWindowMainWindowSize;
+  }
+
+  /// The displays Flutter knows, in logical pixels, at the origin: their
+  /// positions aren't known, and only the size of a window is restored.
+  static List<Rect> _flutterDisplayBounds() {
+    return <Rect>[
+      for (final Display display in PlatformDispatcher.instance.displays)
+        Offset.zero & (display.size / display.devicePixelRatio),
+    ];
+  }
+
+  static Future<void> _exitApplicationNow() async {
+    await ServicesBinding.instance.exitApplication(AppExitType.required);
+  }
+
+  /// `WindowController` can't set or read a position.
+  @override
+  bool get canSetPosition => false;
+
+  @override
+  Future<void> ensureInitialized() async {}
+
+  @override
+  Future<void> maximize() async => mainController.setMaximized(true);
+
+  @override
+  Future<void> unmaximize() async => mainController.setMaximized(false);
+
+  @override
+  Future<bool> isMaximized() async => mainController.isMaximized;
+
+  @override
+  Future<bool> isFullScreen() async => mainController.isFullscreen;
+
+  @override
+  Future<Rect> getBounds() async => Offset.zero & mainController.contentSize;
+
+  @override
+  Future<List<Rect>> getDisplayBounds() async => _displayBounds();
+
+  @override
+  Future<void> setBounds(Rect bounds) async =>
+      mainController.setSize(bounds.size);
+
+  @override
+  Future<void> setSize(Size size) async => mainController.setSize(size);
+
+  /// The main window's delegate always intercepts its close button.
+  @override
+  Future<void> setPreventClose(bool preventClose) async {}
+
+  /// `WindowController` can't hide a window; closing follows at once.
+  @override
+  Future<void> hide() async {}
+
+  /// Destroys every secondary window, then the main one, then exits. The
+  /// secondary windows go first: on macOS a window left to take the focus
+  /// while the engine shuts down crashes it.
+  @override
+  Future<void> closeApplication() async {
+    for (final WindowController controller in List<WindowController>.of(
+      _secondaryControllers(),
+    )) {
+      controller.destroy();
+    }
+
+    mainController.destroy();
+    await _exit();
+  }
+
+  @override
+  void setCloseHandler(Future<void> Function() closeHandler) {
+    _closeHandler = closeHandler;
+  }
+
+  /// The main window's close button: asks the close handler, which quits
+  /// only when the quit is confirmed.
+  void requestClose() {
+    final Future<void> Function()? closeHandler = _closeHandler;
+
+    if (closeHandler != null) {
+      unawaited(closeHandler());
+    }
+  }
+
+  /// The main window is gone, by [closeApplication] or the system: the
+  /// application exits, once.
+  void onMainWindowDestroyed() {
+    unawaited(_exit());
+  }
+
+  Future<void> _exit() async {
+    if (_isExiting) {
+      return;
+    }
+
+    _isExiting = true;
+    await _exitApplication();
+  }
+}
+
+/// The main window's delegate: its close button goes to the window
+/// placement controller's close handler, through [platform], instead of
+/// closing the window.
+class MPMainWindowDelegate with WindowControllerDelegate {
+  final MPWindowControllerPlatform platform;
+
+  MPMainWindowDelegate(this.platform);
+
+  @override
+  void onWindowCloseRequested(WindowController controller) {
+    platform.requestClose();
+  }
+
+  @override
+  void onWindowDestroyed() {
+    platform.onMainWindowDestroyed();
+  }
+}

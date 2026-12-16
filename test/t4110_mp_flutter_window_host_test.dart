@@ -8,7 +8,6 @@
 
 import 'dart:collection';
 import 'dart:io';
-import 'dart:ui' show Display;
 
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,80 +23,9 @@ import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'auxiliary/mp_fake_window_controller.dart';
 import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
-
-/// A native window that exists only in the test.
-class _FakeWindowController extends WindowController {
-  Size _size;
-  String _title;
-  final WindowControllerDelegate? delegate;
-  bool _isDestroyed = false;
-  int destroyCount = 0;
-
-  _FakeWindowController({required Size size, String? title, this.delegate})
-    : _size = size,
-      _title = title ?? '',
-      super.empty();
-
-  @override
-  Size get contentSize => _size;
-
-  @override
-  void destroy() {
-    destroyCount++;
-
-    if (_isDestroyed) {
-      return;
-    }
-
-    _isDestroyed = true;
-    delegate?.onWindowDestroyed();
-  }
-
-  @override
-  bool get isDestroyed => _isDestroyed;
-
-  @override
-  String get title => _title;
-
-  @override
-  bool get isActivated => false;
-
-  @override
-  bool get isMaximized => false;
-
-  @override
-  bool get isMinimized => false;
-
-  @override
-  bool get isFullscreen => false;
-
-  @override
-  void setSize(Size size) {
-    _size = size;
-  }
-
-  @override
-  void setConstraints(BoxConstraints constraints) {}
-
-  @override
-  void setTitle(String title) {
-    _title = title;
-  }
-
-  @override
-  void activate() {}
-
-  @override
-  void setMaximized(bool maximized) {}
-
-  @override
-  void setMinimized(bool minimized) {}
-
-  @override
-  void setFullscreen(bool fullscreen, {Display? display}) {}
-}
 
 /// Detachable file tabs, phase 3A, step 2
 /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`):
@@ -119,9 +47,9 @@ void main() {
   final Future<void> Function() originalWaitForFrame = guard.waitForFrame;
 
   late Directory tempDir;
-  late List<_FakeWindowController> created;
+  late List<MPFakeWindowController> created;
   late MPFlutterWindowHost host;
-  late _FakeWindowController mainController;
+  late MPFakeWindowController mainController;
   late MPWorkspaceWindowController main;
   late Queue<MPUnsavedChangesDecision> answers;
   late int notifications;
@@ -130,7 +58,7 @@ void main() {
     await TH2TextModeTestAux.setUp();
     locator.appLocalizations = AppLocalizationsEn();
     tempDir = TH2TextModeTestAux.tempDirectory();
-    created = <_FakeWindowController>[];
+    created = <MPFakeWindowController>[];
     host = MPFlutterWindowHost(
       createController:
           ({
@@ -138,7 +66,7 @@ void main() {
             String? title,
             required WindowControllerDelegate delegate,
           }) {
-            final _FakeWindowController controller = _FakeWindowController(
+            final MPFakeWindowController controller = MPFakeWindowController(
               size: size,
               title: title,
               delegate: delegate,
@@ -153,7 +81,7 @@ void main() {
     host.addListener(() => notifications++);
     locator.mpWindowHost = host;
     main = general.mainWindow;
-    mainController = _FakeWindowController(size: mainSize);
+    mainController = MPFakeWindowController(size: mainSize);
     host.addMainWindow(main, mainController);
     answers = Queue<MPUnsavedChangesDecision>();
     guard.waitForFrame = () async {};
@@ -235,7 +163,7 @@ void main() {
               String? title,
               required WindowControllerDelegate delegate,
             }) {
-              final _FakeWindowController controller = _FakeWindowController(
+              final MPFakeWindowController controller = MPFakeWindowController(
                 size: size,
                 title: title,
                 delegate: delegate,
@@ -261,7 +189,7 @@ void main() {
         final MPWorkspaceWindowController window = (await general.detachFileTab(
           a,
         ))!;
-        final _FakeWindowController controller = created.single;
+        final MPFakeWindowController controller = created.single;
 
         controller.delegate!.onWindowCloseRequested(controller);
         await pumpEventQueue();
@@ -280,7 +208,7 @@ void main() {
       final MPWorkspaceWindowController window = (await general.detachFileTab(
         a,
       ))!;
-      final _FakeWindowController controller = created.single;
+      final MPFakeWindowController controller = created.single;
 
       answers.add(MPUnsavedChangesDecision.cancel);
       controller.delegate!.onWindowCloseRequested(controller);
@@ -310,7 +238,7 @@ void main() {
       final MPWorkspaceWindowController window = (await general.detachFileTab(
         a,
       ))!;
-      final _FakeWindowController controller = created.single;
+      final MPFakeWindowController controller = created.single;
 
       controller.destroy();
 

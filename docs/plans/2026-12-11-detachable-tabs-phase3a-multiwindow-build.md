@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and step 2 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 3 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 and 3 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 4 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -244,6 +244,27 @@ Run the checklist of [section 4](#4-tests) on the CI builds of the workflows' ma
 
 Write the results into this plan, as phase 2 did. A platform that fails gets no Multiwindow build in the release workflows until it is fixed (parent plan, phase 3A step 6).
 
+#### Checks of earlier steps the user hasn't done yet
+
+The user asked (2026-12-16) for this list, to do these checks here at the end. Keep it current: add each step's checks when they are skipped, and tick them (`[X]`) when done.
+
+* Step 1, the single window, through `runWidget`:
+  * [ ] Windows: the Multiwindow build runs as one window and works as the regular build does (built in CI, not run by hand yet).
+  * [ ] macOS: the same (built in CI, not run by hand yet).
+* Step 2, secondary windows (with the debug-only _Move to new window_ button, in a debug build: `flutter run --flavor multiwindow`):
+  * [ ] a tab moves into a new window, the size of the window it came from;
+  * [ ] in the new window: the canvas, dialogs, overlay windows and the file picker work;
+  * [ ] closing the new window closes its tabs, asking about unsaved files, and _Cancel_ keeps the window and its tabs;
+  * [ ] moving or closing the new window's last tab closes it;
+  * [ ] the main window keeps working.
+  * On Linux Wayland, Windows and macOS.
+* Step 3, the main window's placement, close and quit:
+  * [ ] closing the main window with unsaved files in a secondary window asks about them, and _Cancel_ keeps everything;
+  * [ ] Cmd+Q and the Dock's Quit (macOS) and Alt+F4 (Windows) ask the same way;
+  * [ ] the main window's size and maximized state come back at the next start;
+  * [ ] no crash on quitting with secondary windows open.
+  * On Linux Wayland, Windows and macOS.
+
 ## 4. Tests
 
 Test first, per fix and per behavior, as in phase 1.
@@ -333,3 +354,12 @@ Where the implementation differs from the steps above, or adds to them.
 * The temporary _Move to new window_ is in the app bar too, not only in the compact menu, since the compact menu shows only in narrow windows. Both show in debug builds whose host shows several windows, with a tab. Its string, `mpMoveToNewWindow`, is the one step 5's menu item uses.
 * Merging `main` brought the IDE bridge: it starts in the Multiwindow build too, but there its `window/focus` doesn't raise the window, since `window_manager` isn't initialized. Step 4 can raise it through `MPWindowHost.activate`.
 * Not checked by hand by the user on any platform yet: on 2026-12-16 the user couldn't test it and asked to go on, leaving the check of step 2 to step 8's manual checklist.
+
+**Step 3** (2026-12-16):
+
+* `MPWindowControllerPlatform` (`lib/src/multi_window/mp_window_controller_platform.dart`) gets its display bounds from Flutter's `PlatformDispatcher.displays`, at the origin and in logical pixels, not from `screen_retriever`, so the Multiwindow build uses no window plugin. Only their sizes matter, since `canSetPosition` is false.
+* `hide` does nothing: `WindowController` can't hide a window, and the windows are destroyed right after.
+* The main window's delegate, `MPMainWindowDelegate`, sends its close button to the placement controller's close handler, and its `onWindowDestroyed` exits the application once, also when the system destroys the window.
+* The saved size goes into the main `WindowController`'s constructor (`initialSizeFor`); a maximized window starts at `mpMultiWindowMainWindowSize` and `initialize` maximizes it. The step 1 quit handler is gone.
+* The tests use a shared fake, `test/auxiliary/mp_fake_window_controller.dart`.
+* Not checked by hand by the user yet, as step 2.
