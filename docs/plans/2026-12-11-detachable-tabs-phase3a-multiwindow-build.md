@@ -280,7 +280,8 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
   * [ ] dragging a tab and releasing it outside the window moves it into a new window;
   * [ ] Wayland: the release outside the window is reported at all (section 5's open question); if it isn't, drag out is left out on Wayland and the menu covers it;
   * [ ] releasing it on the tab bar still reorders, and releasing it elsewhere inside the window does nothing;
-  * [ ] the only tab of a secondary window doesn't move when dragged out.
+  * [ ] the only tab of a secondary window doesn't move when dragged out;
+  * [ ] the known limitation of section 5: releasing a tab over another Mapiah window opens a new window, and doesn't move it into that one.
   * On Linux Wayland, Windows and macOS.
 
 ## 4. Tests
@@ -320,6 +321,7 @@ Test first, per fix and per behavior, as in phase 1.
 
 ## 5. Risks and open questions
 
+* **No drag between windows (known limitation, 2026-12-16).** A tab can't be dragged from one window into another. A Flutter drag belongs to the view it started in: the other windows' tab bars never see it. Worse, releasing a tab over another Mapiah window counts as a release outside its own window, so it opens a new window instead of joining that one. Moving a tab into an existing window goes through the tab context menu (_Move to main window_, _Move to window ▸_). Fixing it needs each window's place on the screen, which `WindowController` doesn't give and Wayland doesn't tell at all. **To do later:** study whether there is any way to do it (for example a drag the platform carries between windows, or the windows' positions where the platform gives them, Windows, macOS and X11), and whether a release over another window can at least be told apart from one over the desktop.
 * **Drag out on Wayland.** Whether Flutter reports the release of a drag that left the window depends on the compositor's implicit pointer grab. Step 6 checks it; the menu works either way.
 * **The macOS main menu nib.** Pointing `NSMainNibFile` at a build setting is the plan; if Xcode doesn't expand it in `Info.plist`, the fallback is a second `Info.plist` for the `multiwindow` configurations (`INFOPLIST_FILE`).
 * **Codemagic build minutes.** The second macOS build roughly doubles the release job's time.
