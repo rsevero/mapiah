@@ -14,6 +14,7 @@
 * Infrastructure maintenance:
   * Plan for a _Rename station…_ command (`docs/plans/2026-12-16-rename-station.md`): it renames a station in every `.th` and `.th2` file of the project, after listing every change, from the project tree and from a `station` point.
   * Step 1A of the _Rename station…_ plan: `THStationReferencesAux` finds the words of `.th` files that name a station, for renaming and other uses, and `THCentrelineAux.read` also gives every word of a centreline that names a station. Added `t4118`.
+  * Step 1B of the _Rename station…_ plan: `THStationReferencesAux` also finds where `.th2` files name a station (`-name`, `-from`, a scrap's `-stations`, with its `-station-names`), and `findAll` gives the references of both kinds of files together. Added `t4119`.
   * `TODO.md`: the find and replace item is marked done, saying how to reach it.
   * `TODO.md`: new items to rename a station and to rename a survey in the whole project.
   * Plan for a _Fix station…_ project command (`docs/plans/2026-12-16-fix-station-dialog.md`): a dialog that writes or edits a station's `fix` line in the station's centreline, always with a `cs` line right before it.

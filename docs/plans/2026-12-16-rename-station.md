@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; step 1A implemented the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A and 1B implemented the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -31,6 +31,12 @@ A _Rename station…_ command that renames one station of the project everywhere
 * **Prefix and suffix:** a data line of a centreline with `station-names p s` names `p1s` as `1`; renaming `p1s` to `p10s` writes `10`. A new name without that prefix and suffix can't be written in that centreline: _Rename_ is disabled with the reason.
 * **`.th2` files not open:** they are loaded into their edit controller, as opening a tab does, and their changes stay unsaved, shown as such in the project tree, as for other unsaved edits without a tab.
 * **No keyboard shortcut.**
+* **References are found again on each query** (agreed with the user): the finder reads each file's current text, pending edits included, and the `.th2` files' current elements, and keeps nothing, so it is never out of date. A cache invalidated when the project changes, as the station index has, can come later if a feature needs frequent queries.
+
+## 4a. Later, from the user (2026-12-16)
+
+* A version of the finder for surveys, for _Rename survey…_ (the other new `TODO.md` item).
+* Check whether existing code, such as the autocomplete's station names and the station index, can use the new finder instead of its own reading.
 
 ## 5. Steps
 
@@ -49,3 +55,10 @@ A _Rename station…_ command that renames one station of the project everywhere
 * `THCentrelineAux.read` also gives `nameOccurrences`: each word of the centreline that names a station (`THCentrelineNameOccurrence`: the name as Therion reads it, with the `station-names` prefix and suffix, the word as written, its line and its index among the line's words, the prefix and suffix, and its `THStationNameKind`: data, `fix`, `station`, `equate`, `extend` or `mark`). `extend` skips its first argument (the spec), `mark` its last when it is a type (`fixed`, `painted`, `temporary`, `natural`); `.`, `-`, `..` and `...` are left out. The doc comment of `THCentrelineContent` was moved back above its class.
 * `THStationReferencesAux.find(fullName:, files:)` (`th_station_references_aux.dart`), with `THStationReferenceFile` (a file's path, current content and namespace, nearest survey first) and `THStationReference` (file, line, columns, word, kind, prefix, suffix) in `th_station_reference.dart`. It parses each file, walks its surveys (adding those that make a namespace), reads its centrelines and its survey-level and top-level `equate` lines, and keeps the words whose full name (`THStationIndexAux.fullName`) is the station's. `locateWord` finds a word's physical line and columns, following continued lines; a word split by a continuation isn't found, and is left out.
 * Tests: `t4118`.
+
+**Step 1B** (2026-12-16), `.th2` files:
+
+* `THStationReferencesAux.findInTH2` reads a parsed `TH2File`: the `-name` of points (`THStationNameCommandOption`), their `-from` (`THFromCommandOption`) and each station of a scrap's `-stations` (`THStationsCommandOption`), giving `TH2StationReference`s (file, element MPID, option type, list index, the word as written, the scrap's prefix and suffix). The scrap's `-station-names` adds its prefix and suffix to every station of the scrap, as the Therion Book says. The options keep their values as written, so quotes and brackets (`""`, `[]`) are dropped before comparing.
+* `THStationReferencesAux.findAll` is the single entry (the user's request): it takes the `.th` files (`THStationReferenceFile`) and the `.th2` files (`TH2StationReferenceFile`: path, `TH2File`, namespace) and gives one `THStationReferences` with both lists.
+* Tests: `t4119`.
+
