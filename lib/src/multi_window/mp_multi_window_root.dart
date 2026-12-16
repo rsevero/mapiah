@@ -51,6 +51,11 @@ class MPMultiWindowRoot extends StatelessWidget {
                   controller: panel.controller as SatelliteWindowController,
                   child: buildPanel(panel),
                 ),
+                MPPanelKind.popup => PopupWindow(
+                  key: ValueKey<String>('MPPanel${panel.panelID}'),
+                  controller: panel.controller as PopupWindowController,
+                  child: buildPanel(panel),
+                ),
               },
           ],
         );

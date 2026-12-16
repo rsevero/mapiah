@@ -220,6 +220,7 @@ void main() {
 
     expect(find.text('File: b.th'), findsOneWidget);
     expect(find.text('Type here'), findsOneWidget);
+    expect(find.text('Test popup'), findsOneWidget);
     expect(find.text('Close'), findsOneWidget);
   });
 }

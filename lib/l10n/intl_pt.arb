@@ -516,6 +516,7 @@
   "mpTestPanelDialogWindow": "Painel de teste: janela de diálogo",
   "mpTestPanelFile": "Arquivo: {fileName}",
   "mpTestPanelNoFile": "Nenhum arquivo",
+  "mpTestPanelPopup": "Testar popup",
   "mpTestPanelSatelliteWindow": "Painel de teste: janela satélite",
   "mpTestPanelSelectedElements": "Elementos selecionados: {count}",
   "mpTestPanelTitle": "Painel de teste",

@@ -55,8 +55,9 @@ abstract class TH2FileEditOptionEditControllerBase with Store {
 
   @action
   void updateOptionStateMap() {
-    if (_th2FileEditController.overlayWindowController
-        .getIsOverlayWindowShown(MPWindowType.scrapOptions)) {
+    if (_th2FileEditController.overlayWindowController.getIsOverlayWindowShown(
+      MPWindowType.scrapOptions,
+    )) {
       updateElementOptionMapByMPID(_optionsScrapMPID);
       return;
     }
@@ -310,10 +311,13 @@ abstract class TH2FileEditOptionEditControllerBase with Store {
     _optionsScrapMPID = mpID;
   }
 
+  /// [fromPoppedOutType]: the popped-out overlay window whose row was
+  /// tapped, if any (phase 3A, step 7C2).
   @action
   void performToggleOptionShownStatus({
     required THCommandOptionType optionType,
     required Offset outerAnchorPosition,
+    MPWindowType? fromPoppedOutType,
   }) {
     if (_currentOptionType == optionType) {
       _th2FileEditController.overlayWindowController.setShowOverlayWindow(
@@ -335,6 +339,7 @@ abstract class TH2FileEditOptionEditControllerBase with Store {
           .showOptionChoicesOverlayWindow(
             outerAnchorPosition: outerAnchorPosition,
             optionInfo: optionInfo,
+            fromPoppedOutType: fromPoppedOutType,
           );
     }
   }

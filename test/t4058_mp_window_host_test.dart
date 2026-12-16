@@ -65,6 +65,19 @@ class _FakeWindowHost implements MPWindowHost {
   }) {
     throw UnimplementedError();
   }
+
+  @override
+  bool get supportsSubPanels => false;
+
+  @override
+  MPPanelHandle openSubPanel({
+    required MPPanelHandle parent,
+    required Rect anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    throw UnimplementedError();
+  }
 }
 
 /// Detachable file tabs, phase 1, step 5
@@ -178,6 +191,7 @@ void main() {
         ),
         throwsUnsupportedError,
       );
+      expect(single.supportsSubPanels, isFalse);
     });
   });
 

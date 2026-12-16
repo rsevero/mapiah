@@ -108,22 +108,19 @@ class MPInteractionAux {
   }
 
   /// The rect of [widgetContext]'s widget, relative to [ancestorGlobalKey]'s
-  /// widget or, without it, to the screen. Null for a widget in a popped-out
-  /// overlay window (phase 3A, step 7C), which is in another native window,
-  /// so not under the ancestor: its callers then fall back to the drawing
-  /// area's center.
+  /// widget or, without it, to its window. A widget in a popped-out overlay
+  /// window (phase 3A, step 7C) is in a native window of its own, not under
+  /// the ancestor: its rect is relative to that window, where its
+  /// second-level windows open (step 7C2).
   static Rect? getWidgetRectFromContext({
     required BuildContext widgetContext,
     GlobalKey? ancestorGlobalKey,
   }) {
-    if (widgetContext
-            .getInheritedWidgetOfExactType<MPPoppedOutOverlayWindowScope>() !=
-        null) {
-      return null;
-    }
-
-    final RenderObject? ancestor = ancestorGlobalKey?.currentContext
-        ?.findRenderObject();
+    final bool isInPanel =
+        MPPoppedOutOverlayWindowScope.typeOf(widgetContext) != null;
+    final RenderObject? ancestor = isInPanel
+        ? null
+        : ancestorGlobalKey?.currentContext?.findRenderObject();
 
     final RenderBox renderBox = widgetContext.findRenderObject() as RenderBox;
     final Offset position = renderBox.localToGlobal(

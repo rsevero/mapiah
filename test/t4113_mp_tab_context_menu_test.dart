@@ -64,6 +64,19 @@ class _FakeMultiWindowHost implements MPWindowHost {
   }) {
     throw UnimplementedError();
   }
+
+  @override
+  bool get supportsSubPanels => false;
+
+  @override
+  MPPanelHandle openSubPanel({
+    required MPPanelHandle parent,
+    required Rect anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    throw UnimplementedError();
+  }
 }
 
 /// Detachable file tabs, phase 3A, step 5

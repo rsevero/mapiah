@@ -12,6 +12,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_option_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/mp_tile_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_block_type.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_type.dart';
@@ -130,6 +131,7 @@ class _MPScrapOptionsEditWidgetState extends State<MPScrapOptionsEditWidget> {
     th2FileEditController.optionEditController.performToggleOptionShownStatus(
       optionType: type,
       outerAnchorPosition: anchorPosition,
+      fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
     );
   }
 }

@@ -53,6 +53,7 @@ void main() {
   late List<MPFakeWindowController> created;
   late List<MPFakeDialogWindowController> dialogs;
   late List<MPFakeSatelliteWindowController> satellites;
+  late List<MPFakePopupWindowController> popups;
   late MPFlutterWindowHost host;
   late MPFakeWindowController mainController;
   late MPWorkspaceWindowController main;
@@ -66,7 +67,29 @@ void main() {
     created = <MPFakeWindowController>[];
     dialogs = <MPFakeDialogWindowController>[];
     satellites = <MPFakeSatelliteWindowController>[];
+    popups = <MPFakePopupWindowController>[];
     host = MPFlutterWindowHost(
+      createPopup:
+          ({
+            required BaseWindowController parent,
+            required Rect anchorRect,
+            required WindowPositioner positioner,
+            required BoxConstraints constraints,
+            required PopupWindowControllerDelegate delegate,
+          }) {
+            final MPFakePopupWindowController controller =
+                MPFakePopupWindowController(
+                  parent: parent,
+                  anchorRect: anchorRect,
+                  positioner: positioner,
+                  constraints: constraints,
+                  delegate: delegate,
+                );
+
+            popups.add(controller);
+
+            return controller;
+          },
       createDialog:
           ({
             required Size size,
@@ -603,6 +626,113 @@ void main() {
 
       expect(ownerClosed, 1);
       expect(host.panels, isEmpty);
+    });
+  });
+
+  group('sub-panels (phase 3A, step 7C2)', () {
+    const Size panelSize = Size(320, 240);
+    const Rect rowAnchor = Rect.fromLTWH(300, 80, 0, 0);
+
+    Widget panelContent(BuildContext context) => const SizedBox();
+
+    MPPanelHandle openParent() => host.openPanel(
+      owner: main,
+      title: 'Options',
+      size: panelSize,
+      builder: panelContent,
+      onClosed: () {},
+    );
+
+    test('the host shows sub-panels', () {
+      expect(host.supportsSubPanels, isTrue);
+    });
+
+    test('a sub-panel is a popup of its panel off Windows, at the row', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      openParent();
+      host.openSubPanel(
+        parent: host.panels.single,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(popups, hasLength(1));
+      expect(popups.single.parent, same(dialogs.single));
+      expect(popups.single.anchorRect, rowAnchor);
+      expect(
+        popups.single.positioner.parentAnchor,
+        WindowPositionerAnchor.center,
+      );
+      expect(popups.single.positioner.childAnchor, WindowPositionerAnchor.left);
+      expect(popups.single.constraints.hasBoundedHeight, isTrue);
+      expect(host.panels.last.kind, MPPanelKind.popup);
+      expect(host.panels.last.owner, main);
+    });
+
+    test('a sub-panel is a satellite of its panel on Windows, at the row', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      openParent();
+      host.openSubPanel(
+        parent: host.panels.single,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(satellites, hasLength(2));
+      expect(satellites.last.parent, same(satellites.first));
+      expect(satellites.last.initialAnchorRect, rowAnchor);
+      expect(
+        satellites.last.initialPositioner.childAnchor,
+        WindowPositionerAnchor.left,
+      );
+      expect(popups, isEmpty);
+    });
+
+    test('closing its panel closes the sub-panel first, calling its '
+        'onClosed', () {
+      final List<String> closed = <String>[];
+      final MPPanelHandle parent = host.openPanel(
+        owner: main,
+        title: 'Options',
+        size: panelSize,
+        builder: panelContent,
+        onClosed: () => closed.add('panel'),
+      );
+
+      host.openSubPanel(
+        parent: parent,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () => closed.add('sub-panel'),
+      );
+      dialogs.single.destroy();
+
+      expect(closed, <String>['sub-panel', 'panel']);
+      expect(popups.single.isDestroyed, isTrue);
+      expect(host.panels, isEmpty);
+    });
+
+    test('a sub-panel closed by itself leaves its panel open', () {
+      int closedCount = 0;
+
+      openParent();
+      host.openSubPanel(
+        parent: host.panels.single,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () => closedCount++,
+      );
+      popups.single.destroy();
+
+      expect(closedCount, 1);
+      expect(host.panels, hasLength(1));
+      expect(dialogs.single.isDestroyed, isFalse);
     });
   });
 }

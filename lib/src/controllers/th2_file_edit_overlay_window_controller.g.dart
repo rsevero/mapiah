@@ -271,6 +271,7 @@ mixin _$TH2FileEditOverlayWindowController
   void showOptionChoicesOverlayWindow({
     required Offset outerAnchorPosition,
     required MPOptionInfo optionInfo,
+    MPWindowType? fromPoppedOutType,
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
@@ -280,6 +281,7 @@ mixin _$TH2FileEditOverlayWindowController
       return super.showOptionChoicesOverlayWindow(
         outerAnchorPosition: outerAnchorPosition,
         optionInfo: optionInfo,
+        fromPoppedOutType: fromPoppedOutType,
       );
     } finally {
       _$TH2FileEditOverlayWindowControllerBaseActionController.endAction(
@@ -348,6 +350,7 @@ mixin _$TH2FileEditOverlayWindowController
     required Offset outerAnchorPosition,
     required THElementType elementType,
     required String? selectedPLAType,
+    MPWindowType? fromPoppedOutType,
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
@@ -358,6 +361,7 @@ mixin _$TH2FileEditOverlayWindowController
         outerAnchorPosition: outerAnchorPosition,
         elementType: elementType,
         selectedPLAType: selectedPLAType,
+        fromPoppedOutType: fromPoppedOutType,
       );
     } finally {
       _$TH2FileEditOverlayWindowControllerBaseActionController.endAction(
@@ -371,6 +375,7 @@ mixin _$TH2FileEditOverlayWindowController
     required Offset outerAnchorPosition,
     required THElementType elementType,
     required String? selectedPLAType,
+    MPWindowType? fromPoppedOutType,
   }) {
     final _$actionInfo =
         _$TH2FileEditOverlayWindowControllerBaseActionController.startAction(
@@ -382,6 +387,7 @@ mixin _$TH2FileEditOverlayWindowController
         outerAnchorPosition: outerAnchorPosition,
         elementType: elementType,
         selectedPLAType: selectedPLAType,
+        fromPoppedOutType: fromPoppedOutType,
       );
     } finally {
       _$TH2FileEditOverlayWindowControllerBaseActionController.endAction(

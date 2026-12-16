@@ -6,7 +6,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 // ignore_for_file: implementation_imports
 
-import 'dart:ui' show Display, Rect, Size;
+import 'dart:ui' show Display, Offset, Rect, Size;
 
 import 'package:flutter/rendering.dart' show BoxConstraints;
 import 'package:flutter/src/widgets/_window.dart';
@@ -245,4 +245,59 @@ class MPFakeSatelliteWindowController extends SatelliteWindowController {
   void activate() {
     calls.add('activate');
   }
+}
+
+/// A popup window that is never shown: it records its parent, anchor,
+/// positioner and constraints (phase 3A, step 7C2).
+class MPFakePopupWindowController extends PopupWindowController {
+  final BaseWindowController _parent;
+  Rect anchorRect;
+  WindowPositioner positioner;
+  BoxConstraints constraints;
+  final PopupWindowControllerDelegate? delegate;
+  bool _isDestroyed = false;
+  final List<String> calls = <String>[];
+
+  MPFakePopupWindowController({
+    required BaseWindowController parent,
+    required this.anchorRect,
+    required this.positioner,
+    this.constraints = const BoxConstraints(),
+    this.delegate,
+  }) : _parent = parent,
+       super.empty();
+
+  @override
+  Size get contentSize => constraints.biggest;
+
+  @override
+  void destroy() {
+    if (_isDestroyed) {
+      return;
+    }
+
+    _isDestroyed = true;
+    calls.add('destroy');
+    delegate?.onWindowDestroyed();
+  }
+
+  @override
+  bool get isDestroyed => _isDestroyed;
+
+  @override
+  BaseWindowController get parent => _parent;
+
+  @override
+  void setConstraints(BoxConstraints constraints) {
+    this.constraints = constraints;
+  }
+
+  @override
+  void updatePosition({Rect? anchorRect, WindowPositioner? positioner}) {
+    this.anchorRect = anchorRect ?? this.anchorRect;
+    this.positioner = positioner ?? this.positioner;
+  }
+
+  @override
+  Offset get offsetFromParent => Offset.zero;
 }

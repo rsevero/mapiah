@@ -1697,6 +1697,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpTestPanelNoFile => 'No file';
 
   @override
+  String get mpTestPanelPopup => 'Test popup';
+
+  @override
   String get mpTestPanelSatelliteWindow => 'Test panel: satellite window';
 
   @override

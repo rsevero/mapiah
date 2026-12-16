@@ -733,6 +733,11 @@ const EdgeInsets mpOverlayWindowBlockEdgeInsets = EdgeInsets.only(
 const double mpOverlayWindowBlockExtraLeftPadding = 8.0;
 const double mpOverlayWindowBlockExtraBottomPadding = 8.0;
 const double mpOverlayWindowMinWidth = 180;
+
+/// The largest second-level window of a popped-out overlay window (phase 3A,
+/// step 7C2): a popup fits its content up to it; a satellite window, which
+/// can't fit its content, has this size.
+const Size mpSubPanelMaxSize = Size(320, 480);
 const double mpSettingsPageOuterPadding = 16;
 const double mpSettingsPageSectionSpacing = 12;
 const double mpSettingsPageCardPadding = 12;

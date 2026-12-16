@@ -13,6 +13,7 @@ import 'package:mapiah/src/widgets/mp_line_segment_type_widget.dart';
 import 'package:mapiah/src/widgets/mp_option_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_block_type.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_type.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
@@ -128,6 +129,7 @@ class _MPLineSegmentOptionsEditOverlayWindowWidgetState
     th2FileEditController.optionEditController.performToggleOptionShownStatus(
       optionType: type,
       outerAnchorPosition: outerAnchorPosition,
+      fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
     );
   }
 }

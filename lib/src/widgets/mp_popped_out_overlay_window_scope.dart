@@ -21,6 +21,12 @@ class MPPoppedOutOverlayWindowScope extends InheritedWidget {
   static MPPoppedOutOverlayWindowScope? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<MPPoppedOutOverlayWindowScope>();
 
+  /// The type of the popped-out overlay window [context] is in, or null in
+  /// the drawing area. Without a dependency: for event handlers.
+  static MPWindowType? typeOf(BuildContext context) => context
+      .getInheritedWidgetOfExactType<MPPoppedOutOverlayWindowScope>()
+      ?.type;
+
   @override
   bool updateShouldNotify(MPPoppedOutOverlayWindowScope oldWidget) =>
       type != oldWidget.type;

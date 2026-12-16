@@ -13,7 +13,7 @@ import 'package:flutter/foundation.dart'
     show ChangeNotifier, TargetPlatform, VoidCallback, defaultTargetPlatform;
 import 'package:flutter/src/widgets/_window_positioner.dart';
 import 'package:flutter/widgets.dart'
-    show GlobalKey, NavigatorState, WidgetBuilder;
+    show BoxConstraints, GlobalKey, NavigatorState, WidgetBuilder;
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -53,6 +53,29 @@ typedef MPSatelliteControllerFactory = SatelliteWindowController Function({
   required SatelliteWindowControllerDelegate delegate,
 });
 
+/// Creates the native window of a popup sub-panel. Tests give a fake one.
+typedef MPPopupControllerFactory = PopupWindowController Function({
+  required BaseWindowController parent,
+  required Rect anchorRect,
+  required WindowPositioner positioner,
+  required BoxConstraints constraints,
+  required PopupWindowControllerDelegate delegate,
+});
+
+PopupWindowController _mpCreatePopupController({
+  required BaseWindowController parent,
+  required Rect anchorRect,
+  required WindowPositioner positioner,
+  required BoxConstraints constraints,
+  required PopupWindowControllerDelegate delegate,
+}) => PopupWindowController(
+  parent: parent,
+  anchorRect: anchorRect,
+  positioner: positioner,
+  constraints: constraints,
+  delegate: delegate,
+);
+
 /// A modeless dialog window: no parent.
 DialogWindowController _mpCreateDialogController({
   required Size size,
@@ -77,9 +100,9 @@ SatelliteWindowController _mpCreateSatelliteController({
 );
 
 /// The kinds of native window a panel can be (phase 3A, steps 7A to 7F):
-/// a modeless dialog window, on every platform, or a satellite window, only
-/// on Windows so far.
-enum MPPanelKind { dialog, satellite }
+/// a modeless dialog window, on every platform, a satellite window, only on
+/// Windows so far, or a popup, a sub-panel off Windows (step 7C2).
+enum MPPanelKind { dialog, satellite, popup }
 
 /// A panel shown by [MPFlutterWindowHost] in a native window of its own,
 /// next to its [owner] workspace window.
@@ -89,6 +112,9 @@ class MPFlutterPanel implements MPPanelHandle {
   final MPWorkspaceWindowController owner;
   final MPPanelKind kind;
   final BaseWindowController controller;
+
+  /// The panel this one is a sub-panel of (step 7C2), or null.
+  final MPFlutterPanel? parentPanel;
   final WidgetBuilder builder;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -103,6 +129,7 @@ class MPFlutterPanel implements MPPanelHandle {
     required this.kind,
     required this.controller,
     required this.builder,
+    this.parentPanel,
     this.onClosed,
   });
 
@@ -153,6 +180,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   final MPWindowControllerFactory _createController;
   final MPDialogControllerFactory _createDialog;
   final MPSatelliteControllerFactory _createSatellite;
+  final MPPopupControllerFactory _createPopup;
 
   final Map<int, MPFlutterPanel> _panels = <int, MPFlutterPanel>{};
   int _nextPanelID = 1;
@@ -161,9 +189,11 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPWindowControllerFactory? createController,
     MPDialogControllerFactory? createDialog,
     MPSatelliteControllerFactory? createSatellite,
+    MPPopupControllerFactory? createPopup,
   }) : _createController = createController ?? _mpCreateWindowController,
        _createDialog = createDialog ?? _mpCreateDialogController,
-       _createSatellite = createSatellite ?? _mpCreateSatelliteController;
+       _createSatellite = createSatellite ?? _mpCreateSatelliteController,
+       _createPopup = createPopup ?? _mpCreatePopupController;
 
   /// The panels shown, in the order they were opened.
   List<MPFlutterPanel> get panels =>
@@ -249,21 +279,89 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         title: title,
         delegate: _MPSatellitePanelDelegate(host: this, panelID: panelID),
       ),
+      MPPanelKind.popup => throw ArgumentError.value(
+        kind,
+        'kind',
+        'A popup is only a sub-panel: see openSubPanel.',
+      ),
     };
-    final MPFlutterPanel panel = MPFlutterPanel(
-      host: this,
-      panelID: panelID,
-      owner: owner,
-      kind: kind,
-      controller: controller,
-      builder: builder,
-      onClosed: onClosed,
-    );
 
-    _panels[panelID] = panel;
+    return _addPanel(
+      MPFlutterPanel(
+        host: this,
+        panelID: panelID,
+        owner: owner,
+        kind: kind,
+        controller: controller,
+        builder: builder,
+        onClosed: onClosed,
+      ),
+    );
+  }
+
+  MPFlutterPanel _addPanel(MPFlutterPanel panel) {
+    _panels[panel.panelID] = panel;
     notifyListeners();
 
     return panel;
+  }
+
+  @override
+  bool get supportsSubPanels => true;
+
+  /// A satellite window of [parent] on Windows, where it can be moved; a
+  /// popup of [parent] elsewhere, fitting its content, which closes on a
+  /// click outside it.
+  @override
+  MPPanelHandle openSubPanel({
+    required MPPanelHandle parent,
+    required Rect anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    final MPFlutterPanel parentPanel = parent as MPFlutterPanel;
+    final int panelID = _nextPanelID++;
+
+    /// The sub-panel's left edge's middle at the anchor's center: the
+    /// clicked row's edge, as the second-level window opens in the drawing
+    /// area.
+    const WindowPositioner positioner = WindowPositioner(
+      parentAnchor: WindowPositionerAnchor.center,
+      childAnchor: WindowPositionerAnchor.left,
+    );
+    final MPPanelKind kind = supportsSatellitePanels
+        ? MPPanelKind.satellite
+        : MPPanelKind.popup;
+    final BaseWindowController controller = switch (kind) {
+      MPPanelKind.satellite => _createSatellite(
+        parent: parentPanel.controller,
+        initialPositioner: positioner,
+        initialAnchorRect: anchorRect,
+        size: mpSubPanelMaxSize,
+        title: '',
+        delegate: _MPSatellitePanelDelegate(host: this, panelID: panelID),
+      ),
+      _ => _createPopup(
+        parent: parentPanel.controller,
+        anchorRect: anchorRect,
+        positioner: positioner,
+        constraints: BoxConstraints.loose(mpSubPanelMaxSize),
+        delegate: _MPPopupPanelDelegate(host: this, panelID: panelID),
+      ),
+    };
+
+    return _addPanel(
+      MPFlutterPanel(
+        host: this,
+        panelID: panelID,
+        owner: parentPanel.owner,
+        kind: kind,
+        controller: controller,
+        builder: builder,
+        parentPanel: parentPanel,
+        onClosed: onClosed,
+      ),
+    );
   }
 
   /// Closes [panel] and its native window, calling its `onClosed` unless
@@ -276,24 +374,43 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     }
   }
 
-  /// Closes the panel shown in [controller]'s window, if any: for a
-  /// panel's own close button, which knows its window from `WindowScope`.
-  void closePanelShownIn(BaseWindowController controller) {
+  /// The panel shown in [controller]'s window, if any: for a panel's own
+  /// widgets, which know their window from `WindowScope`.
+  MPFlutterPanel? panelShownIn(BaseWindowController controller) {
     for (final MPFlutterPanel panel in panels) {
       if (panel.controller == controller) {
-        closePanel(panel);
-
-        return;
+        return panel;
       }
+    }
+
+    return null;
+  }
+
+  /// Closes the panel shown in [controller]'s window, if any: for a
+  /// panel's own close button.
+  void closePanelShownIn(BaseWindowController controller) {
+    final MPFlutterPanel? panel = panelShownIn(controller);
+
+    if (panel != null) {
+      closePanel(panel);
     }
   }
 
   void _forgetPanel(int panelID) {
-    final MPFlutterPanel? panel = _panels.remove(panelID);
+    final MPFlutterPanel? panel = _panels[panelID];
 
     if (panel == null) {
       return;
     }
+
+    /// Its sub-panels go first, as a child window can't outlive its parent.
+    for (final MPFlutterPanel subPanel in panels) {
+      if (subPanel.parentPanel == panel) {
+        closePanel(subPanel);
+      }
+    }
+
+    _panels.remove(panelID);
 
     final VoidCallback? onClosed = panel.onClosed;
 
@@ -515,6 +632,20 @@ class _MPDialogPanelDelegate with DialogWindowControllerDelegate {
   void onWindowCloseRequested(DialogWindowController controller) {
     controller.destroy();
   }
+
+  @override
+  void onWindowDestroyed() {
+    host._forgetPanel(panelID);
+  }
+}
+
+/// A popup sub-panel's native window: the host forgets it once it is gone,
+/// such as after a click outside it.
+class _MPPopupPanelDelegate with PopupWindowControllerDelegate {
+  final MPFlutterWindowHost host;
+  final int panelID;
+
+  _MPPopupPanelDelegate({required this.host, required this.panelID});
 
   @override
   void onWindowDestroyed() {

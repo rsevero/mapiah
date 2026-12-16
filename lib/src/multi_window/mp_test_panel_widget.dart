@@ -140,6 +140,14 @@ class MPTestPanelWidget extends StatelessWidget {
                 hintText: appLocalizations.mpTestPanelTypeHere,
               ),
             ),
+            const SizedBox(height: 12),
+            Builder(
+              builder: (BuildContext buttonContext) => OutlinedButton(
+                key: const ValueKey<String>('MPTestPanelPopupButton'),
+                onPressed: () => _openTestPopup(buttonContext),
+                child: Text(appLocalizations.mpTestPanelPopup),
+              ),
+            ),
             const Spacer(),
             Align(
               alignment: Alignment.centerRight,
@@ -152,6 +160,47 @@ class MPTestPanelWidget extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /// Opens, next to [buttonContext]'s button, a sub-panel with a text field
+  /// (phase 3A, step 7C2): a popup off Windows, to check typing in a popup
+  /// on each platform; a satellite window on Windows.
+  void _openTestPopup(BuildContext buttonContext) {
+    final MPFlutterPanel? panel = host.panelShownIn(
+      WindowScope.of(buttonContext),
+    );
+    final RenderBox? button = buttonContext.findRenderObject() as RenderBox?;
+
+    if ((panel == null) || (button == null)) {
+      return;
+    }
+
+    final Offset buttonEdge = button.localToGlobal(
+      button.size.centerRight(Offset.zero),
+    );
+    final AppLocalizations appLocalizations = AppLocalizations.of(
+      buttonContext,
+    );
+
+    host.openSubPanel(
+      parent: panel,
+      anchorRect: Rect.fromPoints(buttonEdge, buttonEdge),
+      builder: (BuildContext context) => Material(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: SizedBox(
+            width: 200,
+            child: TextField(
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: appLocalizations.mpTestPanelTypeHere,
+              ),
+            ),
+          ),
+        ),
+      ),
+      onClosed: () {},
     );
   }
 }

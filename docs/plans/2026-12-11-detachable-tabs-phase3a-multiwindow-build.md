@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B and 7C on 2026-12-16 too; steps 7C2 to 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B, 7C and 7C2 on 2026-12-16 too; steps 7D to 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -330,42 +330,44 @@ Write the results into this plan, as phase 2 did. A platform that fails gets no 
 
 The user asked (2026-12-16) for this list, to do these checks here at the end. Keep it current: add each step's checks when they are skipped, and tick them (`[X]`) when done.
 
-* Step 1, the single window, through `runWidget`:
+Each step names the commit to check it on (asked by the user on 2026-12-16): its own commit, where the step is as it was written. A later commit of the branch has the step too, but later steps may change it: step 7D removes the test panel, so the checks of steps 7A, 7B and 7C2's _Test popup_ need a commit before it. A step's own commit can't name itself: the next commit adds its hash here. To try a commit without touching the task's worktree: `git worktree add --detach ../mapiah-worktrees/check_<hash> <hash>`, then `flutter pub get` and `flutter run -d <platform> --flavor multiwindow` in it, and `git worktree remove` it afterwards.
+
+* Step 1, the single window, through `runWidget` (commit 3985cf78):
   * [ ] Windows: the Multiwindow build runs as one window and works as the regular build does (built in CI, not run by hand yet).
   * [ ] macOS: the same (built in CI, not run by hand yet).
-* Step 2, secondary windows (_Move to new window_ in the tab context menu, since step 5):
+* Step 2, secondary windows (_Move to new window_ in the tab context menu, since step 5) (commit 4832727d; _Move to new window_ from 9f9b9e98 on):
   * [ ] a tab moves into a new window, the size of the window it came from;
   * [ ] in the new window: the canvas, dialogs, overlay windows and the file picker work;
   * [ ] closing the new window closes its tabs, asking about unsaved files, and _Cancel_ keeps the window and its tabs;
   * [ ] moving or closing the new window's last tab closes it;
   * [ ] the main window keeps working.
   * On Linux Wayland, Windows and macOS.
-* Step 3, the main window's placement, close and quit:
+* Step 3, the main window's placement, close and quit (commit 63e40ba6):
   * [ ] closing the main window with unsaved files in a secondary window asks about them, and _Cancel_ keeps everything;
   * [ ] Cmd+Q and the Dock's Quit (macOS) and Alt+F4 (Windows) ask the same way;
   * [ ] the main window's size and maximized state come back at the next start;
   * [ ] no crash on quitting with secondary windows open.
   * On Linux Wayland, Windows and macOS.
-* Step 4, activation, focus and titles:
+* Step 4, activation, focus and titles (commit 6dd775b9):
   * [ ] clicking a file in the main window's tree that is open in a secondary window brings that window to the front, with its tab focused;
   * [ ] clicking into a window makes the next key act on that window's file (on macOS the first key used to go to the old window);
   * [ ] each window's title shows its active file, and only "Mapiah Multiwindow (experimental)" with no tab;
   * [ ] with `--ide_bridge`, the IDE's request to show a file brings Mapiah's window up.
   * On Linux Wayland, Windows and macOS.
-* Step 5, the tab context menu (right click on a tab):
+* Step 5, the tab context menu (right click on a tab) (commit 9f9b9e98):
   * [ ] _Move to new window_, _Move to main window_ (secondary windows only) and _Move to window ▸_ (more than two windows) do what they say;
   * [ ] _Move to new window_ is disabled on the only tab of a secondary window;
   * [ ] `.th` and `.thconfig` tabs move between windows as `.th2` ones do, with their text, unsaved edits and undo history (`TODO.md`'s "th and thconfig files should also be detachable as the th2 ones");
   * [ ] the menu and the _Move to window ▸_ list open where the tab was clicked, in the right window;
   * [ ] the regular build, and the Multiwindow build under X11, open no menu.
   * On Linux Wayland, Windows and macOS (X11 for the last item).
-* Step 6, drag out to detach:
+* Step 6, drag out to detach (commit b8ebab5d):
   * [ ] dragging a tab and releasing it outside the window moves it into a new window;
   * [ ] Wayland: the release outside the window is reported at all (section 5's open question); if it isn't, drag out is left out on Wayland and the menu covers it;
   * [ ] releasing it on the tab bar still reorders, and releasing it elsewhere inside the window does nothing;
   * [ ] the only tab of a secondary window doesn't move when dragged out;
   * [ ] the known limitation of section 5: releasing a tab over another Mapiah window opens a new window, and doesn't move it into that one.
-* Step 7A, the test panel (debug build of the Multiwindow build: `scripts/task_run.sh feat_detachable_tabs_phase3a_step1_multiwindow_flavor run --flavor multiwindow`; the picture-in-picture button in a window's app bar):
+* Step 7A, the test panel (debug build of the Multiwindow build: `scripts/task_run.sh feat_detachable_tabs_phase3a_step1_multiwindow_flavor run --flavor multiwindow`; the picture-in-picture button in a window's app bar; commit 6554f646):
   * [ ] _Test panel: dialog window_ opens a window showing the active file and its selected elements count, which update when the tab or the selection changes in the workspace window;
   * [ ] its title bar moves it anywhere, another monitor included; whether its own close button is disabled, and that _Close_ closes it;
   * [ ] where it opens, and whether it stays above the workspace window when that one is clicked;
@@ -373,10 +375,15 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
   * [ ] typing in _Type here_, and where the focus goes when it closes;
   * [ ] Windows only: the same with _Test panel: satellite window_, which should open to the right of the workspace window and move with it;
   * On Linux Wayland, Windows and macOS; the X11 fallback and the regular build show no button. Write the results into this plan: they decide step 7B's details, and a platform where they fail keeps today's overlay windows.
-* Step 7B, panels on quit (with the test panel of step 7A open):
+* Step 7B, panels on quit (with the test panel of step 7A open) (commit e0ce9f7f):
   * [ ] quitting Mapiah, by the main window's close button and by Ctrl+Q/Cmd+Q, closes the panel without a crash (macOS crashed when a window outlived the main one).
   * On Linux Wayland, Windows and macOS.
-* Step 7, release workflows (none has run yet):
+* Step 7C2, second-level windows of a popped-out panel (no button pops a panel out before step 7D; until then only the test popup can be checked; _Test popup_ on step 7C2's own commit, "feat: second-level windows of popped-out panels", whose hash the next commit adds here; the rest on step 7D's commit or later):
+  * [ ] _Test popup_ in the test panel: a popup opens next to the button (a satellite window on Windows); typing in its text field works; a click outside it closes it (popup); closing the test panel closes it too.
+  * [ ] Where typing in the popup fails, write it here: that platform's `supportsSubPanels` becomes false and its second-level windows open inside the panel, which grows to fit them (not implemented yet; see question 5).
+  * [ ] After step 7D: an option's choices and the element types opened from a row of a popped-out panel open next to that row, choosing one works, and they close with their panel, on a canvas click and when the option is tapped again; an option's text field (altitude, author) takes typing.
+  * On Linux Wayland, Windows and macOS.
+* Step 7, release workflows (none has run yet) (commit d3dc796e; run the workflows on the branch's latest commit, which has it):
   * [ ] _Mapiah Linux_ by hand on the branch, with _Test only_: the `mapiah-appimage-…` artifact has both AppImages, and `Mapiah-multiwindow-…` starts the Multiwindow build and shows "Mapiah Multiwindow" in the menu once integrated;
   * [ ] Codemagic _Build MacOS test_ on the branch: both DMGs, each checked by `scripts/verify_dmg.sh`; `Mapiah Multiwindow.app` sits next to `Mapiah.app` in Applications;
   * [ ] _Mapiah Windows release_ (it publishes even when started by hand, to the release of its simulated tag: delete that release and tag afterwards): both installers; installed together, each has its own folder, Start menu entry and uninstaller, and uninstalling the Multiwindow one leaves Mapiah's file associations;
@@ -542,3 +549,12 @@ Where the implementation differs from the steps above, or adds to them.
 * **Second-level windows** (step 7C2) opened from a row of a popped-out panel: `MPInteractionAux.getWidgetRectFromContext` returns null for a widget in the scope, as it isn't under the drawing area, so they open at the drawing area's center for now.
 * Nothing calls `popOutOverlayWindow` yet: step 7D adds the button.
 * Tests: `t4115` (new): which types pop out, popping out and putting back, the panel's content without the frame, auto-dismiss, `clearOverlayWindows`, a panel closed by itself, the next show in the drawing area.
+
+**Step 7C2** (2026-12-16, question 5):
+
+* `MPWindowHost` gets `supportsSubPanels` and `openSubPanel(parent, anchorRect, builder, onClosed)`; `MPSingleWindowHost`: false, and it throws. `MPFlutterWindowHost` opens a satellite window of the parent panel's window on Windows (of `mpSubPanelMaxSize`, as a satellite can't fit its content) and a `PopupWindowController` elsewhere (new `MPPanelKind.popup`, shown with `PopupWindow`, constraints up to `mpSubPanelMaxSize`, fitting its content). Both are placed with the sub-panel's left edge's middle at the anchor (`WindowPositioner(parentAnchor: center, childAnchor: left)` on a zero-size rect at the row's edge), as the second-level windows open in the drawing area (`centerLeft`).
+* A sub-panel is an `MPFlutterPanel` with a `parentPanel`; forgetting a panel closes its sub-panels first, calling their `onClosed`, so a panel closed by any path takes its second-level window along.
+* **The opener:** `MPPoppedOutOverlayWindowScope.typeOf(context)` (no dependency, for tap handlers) tells a row of a popped-out panel; the four places that open second-level windows (`MPOptionsListBuilderMixin.onOptionSelected`, the scrap and line segment options widgets, `MPPLATypeWidget`) pass it as `fromPoppedOutType` to `performToggleOptionShownStatus`/`performToggleShowPLATypeOverlayWindow`, down to `showOptionChoicesOverlayWindow`/`showPLATypeOverlayWindow`. `MPInteractionAux.getWidgetRectFromContext` measures a widget in that scope in its own window, ignoring the drawing area ancestor, so the anchor is in the panel's window.
+* The overlay window controller opens the second-level window as a sub-panel of `fromPoppedOutType`'s panel (`_showSecondLevelOverlayWindow`), kept in `_poppedOutPanels` like a popped-out panel, so hiding it closes the sub-panel and a sub-panel gone by itself (a popup clicked outside) hides it. Where the host shows no sub-panels, it opens in the drawing area at its center, since the row's position is in the panel's window; the panel growing to fit it (question 5's fallback) waits for a platform where step 7A's popup check fails.
+* The test panel gets _Test popup_ (`MPTestPanelPopupButton`, string `mpTestPanelPopup`, removed with the test panel in step 7D), which opens a sub-panel with a text field next to it.
+* Tests: `t4058` (the single window host has no sub-panels), `t4110` (sub-panels: popup off Windows, satellite on Windows, closed with their panel, closed by themselves), `t4114` (the _Test popup_ button), `t4115` (second-level windows opened from a popped-out panel: as a sub-panel at the row, hidden and closed together, in the drawing area without sub-panels or when opened from it).

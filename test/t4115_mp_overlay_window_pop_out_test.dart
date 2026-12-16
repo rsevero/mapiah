@@ -13,7 +13,9 @@ import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/mp_default_options_overlay_window_widget.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
+import 'package:mapiah/src/widgets/mp_pla_type_options_overlay_window_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
@@ -53,9 +55,23 @@ class _FakePanel implements MPPanelHandle {
   }
 }
 
+/// A sub-panel opened by [_FakePanelHost] (step 7C2).
+class _FakeSubPanel extends _FakePanel {
+  final MPPanelHandle parent;
+
+  _FakeSubPanel({
+    required this.parent,
+    required super.anchorRect,
+    required super.builder,
+    required super.onClosed,
+  }) : super(owner: (parent as _FakePanel).owner, title: '', size: Size.zero);
+}
+
 /// A host that shows several windows and panels, recording the panels.
 class _FakePanelHost implements MPWindowHost {
   final List<_FakePanel> panels = <_FakePanel>[];
+  final List<_FakeSubPanel> subPanels = <_FakeSubPanel>[];
+  bool showsSubPanels = true;
 
   @override
   bool get supportsMultipleWindows => true;
@@ -100,6 +116,28 @@ class _FakePanelHost implements MPWindowHost {
 
     return panel;
   }
+
+  @override
+  bool get supportsSubPanels => showsSubPanels;
+
+  @override
+  MPPanelHandle openSubPanel({
+    required MPPanelHandle parent,
+    required Rect anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    final _FakeSubPanel subPanel = _FakeSubPanel(
+      parent: parent,
+      anchorRect: anchorRect,
+      builder: builder,
+      onClosed: onClosed,
+    );
+
+    subPanels.add(subPanel);
+
+    return subPanel;
+  }
 }
 
 /// Detachable file tabs, phase 3A, step 7C
@@ -113,6 +151,7 @@ void main() {
   final MPLocator mpLocator = MPLocator();
 
   late _FakePanelHost host;
+  late TH2FileEditController fileController;
   late TH2FileEditOverlayWindowController overlayWindowController;
 
   const Rect panelRect = Rect.fromLTWH(300, 120, 260, 340);
@@ -150,6 +189,7 @@ void main() {
           encoding: mpDefaultEncoding,
         );
 
+    fileController = th2Controller;
     overlayWindowController = th2Controller.overlayWindowController;
 
     await tester.pumpWidget(
@@ -263,15 +303,16 @@ void main() {
 
     expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsOneWidget);
 
-    /// Its rows aren't under the drawing area, so the second-level windows
-    /// they open fall back to the drawing area's center until step 7C2.
+    /// Its rows aren't under the drawing area: they are measured in the
+    /// panel's window, where their second-level windows open (step 7C2).
     expect(
       MPInteractionAux.getWidgetRectFromContext(
         widgetContext: tester.element(
           find.byType(MPDefaultOptionsOverlayWindowWidget),
         ),
+        ancestorGlobalKey: fileController.getTH2FileWidgetGlobalKey(),
       ),
-      isNull,
+      isNotNull,
     );
     expect(
       find.descendant(
@@ -385,5 +426,127 @@ void main() {
       overlayWindowController.isPoppedOut(MPWindowType.defaultOptions),
       isFalse,
     );
+  });
+
+  group('second-level windows of a popped-out panel (step 7C2)', () {
+    const Offset rowEdge = Offset(240, 60);
+
+    void showPLATypesFromPanel() =>
+        overlayWindowController.showPLATypeOverlayWindow(
+          outerAnchorPosition: rowEdge,
+          elementType: THElementType.point,
+          selectedPLAType: null,
+          fromPoppedOutType: MPWindowType.defaultOptions,
+        );
+
+    testWidgets('open as a sub-panel of the panel, at the clicked row', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+
+      showPLATypesFromPanel();
+      await tester.pumpAndSettle();
+
+      expect(host.subPanels, hasLength(1));
+      expect(host.subPanels.single.parent, same(host.panels.single));
+      expect(
+        host.subPanels.single.anchorRect,
+        Rect.fromPoints(rowEdge, rowEdge),
+      );
+      expect(
+        find.byType(MPPLATypeOptionsOverlayWindowWidget),
+        findsNothing,
+        reason: 'not in the drawing area',
+      );
+      expect(
+        overlayWindowController.isPoppedOut(MPWindowType.plaTypes),
+        isTrue,
+      );
+      expect(
+        overlayWindowController.getIsOverlayWindowShown(MPWindowType.plaTypes),
+        isTrue,
+      );
+    });
+
+    testWidgets('hiding it closes the sub-panel', (WidgetTester tester) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      showPLATypesFromPanel();
+      await tester.pumpAndSettle();
+
+      overlayWindowController.setShowOverlayWindow(
+        MPWindowType.plaTypes,
+        false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(host.subPanels.single.closeCount, 1);
+      expect(host.panels.first.closeCount, 0);
+      expect(
+        overlayWindowController.isPoppedOut(MPWindowType.plaTypes),
+        isFalse,
+      );
+    });
+
+    testWidgets('a sub-panel closed by itself hides it', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      showPLATypesFromPanel();
+      await tester.pumpAndSettle();
+
+      host.subPanels.single.onClosed();
+      await tester.pumpAndSettle();
+
+      expect(
+        overlayWindowController.getIsOverlayWindowShown(MPWindowType.plaTypes),
+        isFalse,
+      );
+      expect(
+        overlayWindowController.getIsOverlayWindowShown(
+          MPWindowType.defaultOptions,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('where the host shows no sub-panels, it opens in the drawing '
+        'area', (WidgetTester tester) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      host.showsSubPanels = false;
+
+      showPLATypesFromPanel();
+      await tester.pumpAndSettle();
+
+      expect(host.subPanels, isEmpty);
+      expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsOneWidget);
+      expect(
+        overlayWindowController.isPoppedOut(MPWindowType.plaTypes),
+        isFalse,
+      );
+    });
+
+    testWidgets('opened from the drawing area, it stays there', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+
+      overlayWindowController.showPLATypeOverlayWindow(
+        outerAnchorPosition: rowEdge,
+        elementType: THElementType.point,
+        selectedPLAType: null,
+      );
+      await tester.pumpAndSettle();
+
+      expect(host.subPanels, isEmpty);
+      expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsOneWidget);
+    });
   });
 }

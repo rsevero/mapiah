@@ -3055,6 +3055,12 @@ abstract class AppLocalizations {
   /// **'No file'**
   String get mpTestPanelNoFile;
 
+  /// Button of the test panel that opens a popup with a text field next to it, to check typing in a popup window. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'Test popup'**
+  String get mpTestPanelPopup;
+
   /// Debug-only menu item, on Windows: opens a test panel in a satellite window. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
   ///
   /// In en, this message translates to:

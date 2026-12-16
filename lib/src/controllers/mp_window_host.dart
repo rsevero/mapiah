@@ -48,6 +48,22 @@ abstract interface class MPWindowHost {
     required WidgetBuilder builder,
     required VoidCallback onClosed,
   });
+
+  /// Whether [openSubPanel] can show a second-level window of a panel
+  /// (phase 3A, step 7C2).
+  bool get supportsSubPanels;
+
+  /// Shows [builder]'s widget in a native window of its own, a child of
+  /// [parent], with its left edge's middle at [anchorRect]'s center, in
+  /// [parent]'s coordinates: a second-level window (an option's choices,
+  /// the element types) opened from a row of a popped-out overlay window.
+  /// It closes with [parent]; [onClosed] as in [openPanel].
+  MPPanelHandle openSubPanel({
+    required MPPanelHandle parent,
+    required Rect anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  });
 }
 
 /// A panel shown by [MPWindowHost.openPanel].
@@ -92,6 +108,19 @@ class MPSingleWindowHost implements MPWindowHost {
     required String title,
     required Size size,
     Rect? anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    throw UnsupportedError('A single window host shows no panel.');
+  }
+
+  @override
+  bool get supportsSubPanels => false;
+
+  @override
+  MPPanelHandle openSubPanel({
+    required MPPanelHandle parent,
+    required Rect anchorRect,
     required WidgetBuilder builder,
     required VoidCallback onClosed,
   }) {

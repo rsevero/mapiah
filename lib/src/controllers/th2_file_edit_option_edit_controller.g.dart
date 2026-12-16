@@ -198,6 +198,7 @@ mixin _$TH2FileEditOptionEditController
   void performToggleOptionShownStatus({
     required THCommandOptionType optionType,
     required Offset outerAnchorPosition,
+    MPWindowType? fromPoppedOutType,
   }) {
     final _$actionInfo = _$TH2FileEditOptionEditControllerBaseActionController
         .startAction(
@@ -207,6 +208,7 @@ mixin _$TH2FileEditOptionEditController
       return super.performToggleOptionShownStatus(
         optionType: optionType,
         outerAnchorPosition: outerAnchorPosition,
+        fromPoppedOutType: fromPoppedOutType,
       );
     } finally {
       _$TH2FileEditOptionEditControllerBaseActionController.endAction(

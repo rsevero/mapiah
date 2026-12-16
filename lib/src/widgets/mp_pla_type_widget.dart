@@ -4,6 +4,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/mp_tile_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,6 +70,7 @@ class MPPLATypeWidget extends StatelessWidget {
           elementType: elementType,
           outerAnchorPosition: outerAnchorPosition,
           selectedPLAType: selectedPLAType,
+          fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
         );
   }
 }

@@ -275,15 +275,23 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     Overlay.of(context, rootOverlay: true).insert(_overlayWindows[type]!);
   }
 
+  /// [fromPoppedOutType]: the popped-out overlay window whose row opened
+  /// it, if any, with [outerAnchorPosition] in that panel's window (phase
+  /// 3A, step 7C2).
   @action
   void showOptionChoicesOverlayWindow({
     required Offset outerAnchorPosition,
     required MPOptionInfo optionInfo,
+    MPWindowType? fromPoppedOutType,
   }) {
     const MPWindowType overlayWindowType = MPWindowType.optionChoices;
 
     if (_secondLevelOptionOpenedOverlayWindow != null) {
       setShowOverlayWindow(_secondLevelOptionOpenedOverlayWindow!, false);
+    }
+
+    if (isPoppedOut(overlayWindowType)) {
+      _removeOverlayWindowView(overlayWindowType);
     }
 
     if (_overlayWindows.containsKey(overlayWindowType)) {
@@ -293,7 +301,10 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     _overlayWindows[overlayWindowType] =
         MPOverlayWindowFactory.createOptionChoices(
           th2FileEditController: _th2FileEditController,
-          outerAnchorPosition: outerAnchorPosition,
+          outerAnchorPosition: _secondLevelAnchor(
+            outerAnchorPosition,
+            fromPoppedOutType,
+          ),
           optionInfo: optionInfo,
         );
 
@@ -302,20 +313,77 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     _isOverlayWindowShown[overlayWindowType] = true;
     _secondLevelOptionOpenedOverlayWindow = overlayWindowType;
 
-    BuildContext? context = _th2FileEditController
+    _showSecondLevelOverlayWindow(
+      overlayWindowType,
+      outerAnchorPosition: outerAnchorPosition,
+      fromPoppedOutType: fromPoppedOutType,
+    );
+  }
+
+  /// The popped-out overlay window [fromPoppedOutType]'s panel, when a
+  /// second-level window opened from it can be its sub-panel (phase 3A,
+  /// step 7C2).
+  MPPanelHandle? _subPanelParent(MPWindowType? fromPoppedOutType) {
+    if ((fromPoppedOutType == null) ||
+        !MPLocator().mpWindowHost.supportsSubPanels) {
+      return null;
+    }
+
+    return _poppedOutPanels[fromPoppedOutType];
+  }
+
+  /// Where a second-level window opens in the drawing area: at
+  /// [outerAnchorPosition], or at the drawing area's center when it was
+  /// opened from a popped-out overlay window but can't be its sub-panel,
+  /// as [outerAnchorPosition] is then in the panel's window.
+  Offset _secondLevelAnchor(
+    Offset outerAnchorPosition,
+    MPWindowType? fromPoppedOutType,
+  ) {
+    if ((fromPoppedOutType == null) ||
+        (_subPanelParent(fromPoppedOutType) != null)) {
+      return outerAnchorPosition;
+    }
+
+    return _th2FileEditController.screenBoundingBox.center;
+  }
+
+  /// Shows [type]'s second-level overlay window, just created: as a
+  /// sub-panel of [fromPoppedOutType]'s panel, at [outerAnchorPosition],
+  /// where it can be one, or in the drawing area.
+  void _showSecondLevelOverlayWindow(
+    MPWindowType type, {
+    required Offset outerAnchorPosition,
+    required MPWindowType? fromPoppedOutType,
+  }) {
+    final OverlayEntry entry = _overlayWindows[type]!;
+    final MPPanelHandle? parent = _subPanelParent(fromPoppedOutType);
+
+    if (parent != null) {
+      _poppedOutPanels[type] = MPLocator().mpWindowHost.openSubPanel(
+        parent: parent,
+        anchorRect: Rect.fromPoints(outerAnchorPosition, outerAnchorPosition),
+        builder: (BuildContext context) => MPPoppedOutOverlayWindowScope(
+          type: type,
+          child: entry.builder(context),
+        ),
+        onClosed: () => _onPanelClosed(type),
+      );
+
+      return;
+    }
+
+    final BuildContext? context = _th2FileEditController
         .getTH2FileWidgetGlobalKey()
         .currentContext;
 
     if (context == null) {
       throw StateError(
-        "The context of the TH2FileWidget is null. Can't create options overlay window in TH2FileEditOverlayWindowController.showOptionChoicesOverlayWindow().",
+        "The context of the TH2FileWidget is null. Can't create the ${type.name} overlay window in TH2FileEditOverlayWindowController._showSecondLevelOverlayWindow().",
       );
     }
 
-    Overlay.of(
-      context,
-      rootOverlay: true,
-    ).insert(_overlayWindows[overlayWindowType]!);
+    Overlay.of(context, rootOverlay: true).insert(entry);
   }
 
   void _hideOverlayWindow(MPWindowType type) {
@@ -494,11 +562,13 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     clearOverlayWindows();
   }
 
+  /// [fromPoppedOutType]: as in [showOptionChoicesOverlayWindow].
   @action
   void performToggleShowPLATypeOverlayWindow({
     required Offset outerAnchorPosition,
     required THElementType elementType,
     required String? selectedPLAType,
+    MPWindowType? fromPoppedOutType,
   }) {
     if (elementType == _currentPLATypeShown) {
       _currentPLATypeShown = null;
@@ -509,21 +579,23 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
         outerAnchorPosition: outerAnchorPosition,
         elementType: elementType,
         selectedPLAType: selectedPLAType,
+        fromPoppedOutType: fromPoppedOutType,
       );
     }
   }
 
+  /// [fromPoppedOutType]: as in [showOptionChoicesOverlayWindow].
   @action
   void showPLATypeOverlayWindow({
     required Offset outerAnchorPosition,
     required THElementType elementType,
     required String? selectedPLAType,
+    MPWindowType? fromPoppedOutType,
   }) {
     const MPWindowType overlayWindowType = MPWindowType.plaTypes;
 
     if (isPoppedOut(overlayWindowType)) {
-      /// The types of another element replace the popped-out ones, in the
-      /// drawing area.
+      /// The types of another element replace the popped-out ones.
       _removeOverlayWindowView(overlayWindowType);
     }
 
@@ -534,7 +606,10 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     _overlayWindows[overlayWindowType] =
         MPOverlayWindowFactory.createPLATypeOptions(
           th2FileEditController: _th2FileEditController,
-          outerAnchorPosition: outerAnchorPosition,
+          outerAnchorPosition: _secondLevelAnchor(
+            outerAnchorPosition,
+            fromPoppedOutType,
+          ),
           elementType: elementType,
           selectedPLAType: selectedPLAType,
         );
@@ -543,20 +618,11 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     _isAutoDismissWindowOpen = true;
     _isOverlayWindowShown[overlayWindowType] = true;
 
-    BuildContext? context = _th2FileEditController
-        .getTH2FileWidgetGlobalKey()
-        .currentContext;
-
-    if (context == null) {
-      throw StateError(
-        "The context of the TH2FileWidget is null. Can't create options overlay window in TH2FileEditOverlayWindowController.showPLATypeOverlayWindow().",
-      );
-    }
-
-    Overlay.of(
-      context,
-      rootOverlay: true,
-    ).insert(_overlayWindows[overlayWindowType]!);
+    _showSecondLevelOverlayWindow(
+      overlayWindowType,
+      outerAnchorPosition: outerAnchorPosition,
+      fromPoppedOutType: fromPoppedOutType,
+    );
   }
 
   void performShowScrapOptionsOverlayWindow({
