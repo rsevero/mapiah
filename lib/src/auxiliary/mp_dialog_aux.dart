@@ -20,6 +20,7 @@ import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_instance_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
+import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/widgets/mp_coordinate_systems_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
@@ -2245,8 +2246,10 @@ class MPDialogAux {
     MPProjectFilePicker? pickFile,
     MPProjectLauncher? launch,
   }) async {
-    if (!mpLocator.mpSettingsController.isTherionAvailable) {
-      showTherionUnavailableDialog(context);
+    if (!await isTherionAvailableRechecked()) {
+      if (context.mounted) {
+        showTherionUnavailableDialog(context);
+      }
 
       return;
     }
@@ -2463,11 +2466,15 @@ class MPDialogAux {
       return;
     }
 
-    final MPTherionAvailabilityChecker isTherionAvailable =
-        therionAvailabilityChecker ??
-        () => mpLocator.mpSettingsController.isTherionAvailable;
+    final bool isTherionAvailable = (therionAvailabilityChecker != null)
+        ? therionAvailabilityChecker()
+        : await isTherionAvailableRechecked();
 
-    if (isTherionAvailable()) {
+    if (!context.mounted) {
+      return;
+    }
+
+    if (isTherionAvailable) {
       final MPRunTherionStarter startRun = runTherionStarter ?? runTherion;
 
       await startRun(context, thConfigFilePath: rootConfigPath);
@@ -2524,13 +2531,40 @@ class MPDialogAux {
     // the load completes.
     unawaited(loadProject(thConfigFilePath, rootShape: THProjectShape.config));
 
-    if (mpLocator.mpSettingsController.isTherionAvailable) {
-      return startRun(context, thConfigFilePath: thConfigFilePath);
+    return _runTherionIfAvailable(context, thConfigFilePath, startRun);
+  }
+
+  static Future<void> _runTherionIfAvailable(
+    BuildContext context,
+    String thConfigFilePath,
+    MPRunTherionStarter startRun,
+  ) async {
+    if (!await isTherionAvailableRechecked()) {
+      if (context.mounted) {
+        showTherionUnavailableDialog(context);
+      }
+
+      return;
     }
 
-    showTherionUnavailableDialog(context);
+    if (!context.mounted) {
+      return;
+    }
 
-    return Future<void>.value();
+    await startRun(context, thConfigFilePath: thConfigFilePath);
+  }
+
+  /// Whether Therion is available, checking again when it wasn't: the user
+  /// may have installed or fixed it since the last check.
+  static Future<bool> isTherionAvailableRechecked() async {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    if (settingsController.isTherionAvailable) {
+      return true;
+    }
+
+    return settingsController.recheckTherionAvailability();
   }
 
   static Future<String?> pickExecutableFilePath(

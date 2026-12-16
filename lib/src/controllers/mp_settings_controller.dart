@@ -47,6 +47,13 @@ abstract class MPSettingsControllerBase with Store {
     });
   }
 
+  /// Undoes [setTherionAvailableForTesting], so availability checks count
+  /// again.
+  @visibleForTesting
+  void clearTherionAvailabilityOverrideForTesting() {
+    _isTherionAvailabilityOverriddenForTesting = false;
+  }
+
   Locale get locale {
     final String localIDSetting = getStringWithDefault(
       MPSettingID.Main_LocaleID,
@@ -276,6 +283,21 @@ abstract class MPSettingsControllerBase with Store {
     } on Object {
       // ignore
     }
+  }
+
+  /// Checks again whether Therion is available, forgetting the result of the
+  /// earlier check, and returns the new [isTherionAvailable]. Called when the
+  /// user asks to run Therion while it is unavailable, so a Therion installed
+  /// or fixed since the last check is found without restarting Mapiah.
+  Future<bool> recheckTherionAvailability() async {
+    if (_isTherionAvailabilityOverriddenForTesting) {
+      return _isTherionAvailable;
+    }
+
+    MPTherionRunner.clearSearchedTherionExecutablePathCache();
+    await _updateTherionAvailability();
+
+    return _isTherionAvailable;
   }
 
   Future<void> _updateTherionAvailability() async {
