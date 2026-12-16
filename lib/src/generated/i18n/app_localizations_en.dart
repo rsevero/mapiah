@@ -938,13 +938,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpLineSegmentTypeTypesTitle => 'Line segment type';
 
   @override
+  String get mpMainWindow => 'Main window';
+
+  @override
   String get mpMarkTextLabel => 'Mark';
 
   @override
   String get mpMoreActionsTooltip => 'More actions';
 
   @override
+  String get mpMoveToMainWindow => 'Move to main window';
+
+  @override
   String get mpMoveToNewWindow => 'Move to new window';
+
+  @override
+  String get mpMoveToWindow => 'Move to window';
 
   @override
   String get mpMovingBezierCurveStateBarMessage => 'Moving Bézier curve';

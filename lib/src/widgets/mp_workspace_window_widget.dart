@@ -2,7 +2,6 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -31,12 +30,14 @@ import 'package:mapiah/src/widgets/th_project_tree_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_tab_body_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobx/mobx.dart' hide Listener;
+import 'package:path/path.dart' as p;
+
+enum _MPTabMenuAction { moveToNewWindow, moveToMainWindow, moveToWindow }
 
 enum _MPWorkspaceWindowAction {
   save,
   saveAs,
   saveAll,
-  moveToNewWindow,
   runTherion,
   closeProject,
   settings,
@@ -251,7 +252,6 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                         : appLocalizations.textEditorTabSaveAs,
                   ),
                   ?saveAll,
-                  ?_buildMoveToNewWindowButton(appLocalizations, colorScheme),
                 ],
               );
             },
@@ -561,43 +561,6 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     );
   }
 
-  /// Whether the temporary _Move to new window_ action shows: in debug
-  /// builds whose host shows several windows, with a tab. Phase 3A step 5
-  /// replaces it with the tab context menu. See
-  /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
-  bool get _canMoveToNewWindow =>
-      kDebugMode &&
-      mpLocator.mpWindowHost.supportsMultipleWindows &&
-      (widget.window.activeFilename != null);
-
-  /// The temporary _Move to new window_ button, or null when it doesn't
-  /// show.
-  Widget? _buildMoveToNewWindowButton(
-    AppLocalizations appLocalizations,
-    ColorScheme colorScheme,
-  ) {
-    if (!_canMoveToNewWindow) {
-      return null;
-    }
-
-    return IconButton(
-      key: const ValueKey<String>('MPWorkspaceWindowMoveToNewWindowButton'),
-      icon: Icon(Icons.open_in_new, color: colorScheme.onSecondaryContainer),
-      onPressed: () => unawaited(_moveActiveTabToNewWindow()),
-      tooltip: appLocalizations.mpMoveToNewWindow,
-    );
-  }
-
-  Future<void> _moveActiveTabToNewWindow() async {
-    final String? filename = widget.window.activeFilename;
-
-    if (filename == null) {
-      return;
-    }
-
-    await mpLocator.mpGeneralController.detachFileTab(filename);
-  }
-
   Future<void> _saveAll() async {
     try {
       await mpLocator.mpUnsavedChangesGuard.saveAll();
@@ -643,11 +606,6 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         label: appLocalizations.mpSaveAllTooltip,
         enabled: mpLocator.mpGeneralController.unsavedFiles().isNotEmpty,
       ),
-      if (_canMoveToNewWindow)
-        _overflowMenuItem(
-          action: _MPWorkspaceWindowAction.moveToNewWindow,
-          label: appLocalizations.mpMoveToNewWindow,
-        ),
     ];
   }
 
@@ -759,8 +717,6 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         }
       case _MPWorkspaceWindowAction.saveAll:
         unawaited(_saveAll());
-      case _MPWorkspaceWindowAction.moveToNewWindow:
-        unawaited(_moveActiveTabToNewWindow());
       case _MPWorkspaceWindowAction.runTherion:
         _rerunTherionForOpenProject();
       case _MPWorkspaceWindowAction.closeProject:
@@ -880,6 +836,102 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     }
   }
 
+  /// The tab context menu, which moves [filename]'s tab between windows
+  /// (phase 3A, step 5). Only where several windows can show: none opens
+  /// with `MPSingleWindowHost`.
+  Future<void> _showTabContextMenu(String filename, Offset position) async {
+    if (!mpLocator.mpWindowHost.supportsMultipleWindows) {
+      return;
+    }
+
+    final AppLocalizations appLocalizations = AppLocalizations.of(context);
+    final MPGeneralController general = mpLocator.mpGeneralController;
+    final MPWorkspaceWindowController window = widget.window;
+    final List<MPWorkspaceWindowController> otherWindows = general.windows
+        .where((MPWorkspaceWindowController other) => other != window)
+        .toList();
+    final RelativeRect menuPosition = _menuPositionAt(position);
+    final _MPTabMenuAction? action = await showMenu<_MPTabMenuAction>(
+      context: context,
+      position: menuPosition,
+      items: <PopupMenuEntry<_MPTabMenuAction>>[
+        PopupMenuItem<_MPTabMenuAction>(
+          value: _MPTabMenuAction.moveToNewWindow,
+          enabled: window.isMainWindow || (window.openFileOrder.length > 1),
+          child: Text(appLocalizations.mpMoveToNewWindow),
+        ),
+        if (!window.isMainWindow)
+          PopupMenuItem<_MPTabMenuAction>(
+            value: _MPTabMenuAction.moveToMainWindow,
+            child: Text(appLocalizations.mpMoveToMainWindow),
+          ),
+        if (general.windows.length > 2)
+          PopupMenuItem<_MPTabMenuAction>(
+            value: _MPTabMenuAction.moveToWindow,
+            child: Text('${appLocalizations.mpMoveToWindow} ▸'),
+          ),
+      ],
+    );
+
+    switch (action) {
+      case null:
+        return;
+      case _MPTabMenuAction.moveToNewWindow:
+        await general.detachFileTab(filename);
+      case _MPTabMenuAction.moveToMainWindow:
+        general.moveFileTab(
+          filename: filename,
+          targetWindow: general.mainWindow,
+        );
+      case _MPTabMenuAction.moveToWindow:
+        if (!mounted) {
+          return;
+        }
+
+        final MPWorkspaceWindowController? target =
+            await showMenu<MPWorkspaceWindowController>(
+              context: context,
+              position: menuPosition,
+              items: <PopupMenuEntry<MPWorkspaceWindowController>>[
+                for (final MPWorkspaceWindowController other in otherWindows)
+                  PopupMenuItem<MPWorkspaceWindowController>(
+                    value: other,
+                    child: Text(_windowLabel(other, appLocalizations)),
+                  ),
+              ],
+            );
+
+        if ((target != null) && general.windows.contains(target)) {
+          general.moveFileTab(filename: filename, targetWindow: target);
+        }
+    }
+  }
+
+  /// A window in the _Move to window_ list: the main window by that name,
+  /// the others by their active file, as their titles show them.
+  String _windowLabel(
+    MPWorkspaceWindowController window,
+    AppLocalizations appLocalizations,
+  ) {
+    final String? activeFilename = window.activeFilename;
+
+    if (window.isMainWindow || (activeFilename == null)) {
+      return appLocalizations.mpMainWindow;
+    }
+
+    return p.basename(activeFilename);
+  }
+
+  RelativeRect _menuPositionAt(Offset position) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
+
+    return RelativeRect.fromRect(
+      position & Size.zero,
+      Offset.zero & overlay.size,
+    );
+  }
+
   Widget _buildDraggableTab({
     required String filename,
     required int tabIndex,
@@ -962,6 +1014,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                     window: widget.window,
                   );
                 },
+                onSecondaryTapUp: (TapUpDetails details) => unawaited(
+                  _showTabContextMenu(filename, details.globalPosition),
+                ),
                 child: Observer(
                   builder: (_) => MPFileTabWidget(
                     filename: filename,

@@ -1714,6 +1714,12 @@ abstract class AppLocalizations {
   /// **'Line segment type'**
   String get mpLineSegmentTypeTypesTitle;
 
+  /// The main window of the Mapiah Multiwindow build, in the list of windows a file tab can move to. Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Main window'**
+  String get mpMainWindow;
+
   /// The label for the mark text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
   /// In en, this message translates to:
@@ -1726,11 +1732,23 @@ abstract class AppLocalizations {
   /// **'More actions'**
   String get mpMoreActionsTooltip;
 
-  /// Moves the active file tab into a new window of its own. Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  /// File tab context menu item, in a secondary window: moves the tab back into the main window. Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Move to main window'**
+  String get mpMoveToMainWindow;
+
+  /// File tab context menu item: moves the tab into a new window of its own. Used on: lib/src/widgets/mp_workspace_window_widget.dart
   ///
   /// In en, this message translates to:
   /// **'Move to new window'**
   String get mpMoveToNewWindow;
+
+  /// File tab context menu item, with more than two windows: opens the list of the other windows the tab can move to. Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Move to window'**
+  String get mpMoveToWindow;
 
   /// The label for the moving Bézier curve status bar message, shown while dragging a Bézier curve line segment by a point on the curve. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_bezier_curve.dart
   ///

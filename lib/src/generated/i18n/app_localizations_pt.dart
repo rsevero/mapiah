@@ -950,13 +950,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpLineSegmentTypeTypesTitle => 'Tipo de segmento de linha';
 
   @override
+  String get mpMainWindow => 'Janela principal';
+
+  @override
   String get mpMarkTextLabel => 'Identificador';
 
   @override
   String get mpMoreActionsTooltip => 'Mais ações';
 
   @override
+  String get mpMoveToMainWindow => 'Mover para a janela principal';
+
+  @override
   String get mpMoveToNewWindow => 'Mover para nova janela';
+
+  @override
+  String get mpMoveToWindow => 'Mover para a janela';
 
   @override
   String get mpMovingBezierCurveStateBarMessage => 'Movendo curva Bézier';

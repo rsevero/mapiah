@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -49,14 +50,9 @@ class _FakeMultiWindowHost implements MPWindowHost {
   void destroy(MPWorkspaceWindowController window) {}
 }
 
-const ValueKey<String> _buttonKey = ValueKey<String>(
-  'MPWorkspaceWindowMoveToNewWindowButton',
-);
-
-/// Detachable file tabs, phase 3A, step 2
+/// Detachable file tabs, phase 3A, step 5
 /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`):
-/// the temporary _Move to new window_ action of debug builds, until step 5
-/// adds the tab context menu. Tests run as debug builds.
+/// the tab context menu, which moves tabs between windows.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   PathProviderPlatform.instance = _FakePathProviderPlatform();
@@ -77,7 +73,7 @@ void main() {
       MPSettingID.Main_TelemetryConsent,
       false,
     );
-    tempDir = Directory.systemTemp.createTempSync('mapiah_t4111_');
+    tempDir = Directory.systemTemp.createTempSync('mapiah_t4113_');
     main = general.mainWindow;
     host = _FakeMultiWindowHost();
     mpLocator.mpWindowHost = host;
@@ -93,23 +89,23 @@ void main() {
 
   /// A text file with a registered editor controller, opened in the main
   /// window.
-  String openTextFile(String name) {
+  String openTextFile(String name, {MPWorkspaceWindowController? window}) {
     final String path = THProjectPathResolver.canonicalize(
       p.absolute(p.join(tempDir.path, name)),
     );
 
     File(path).writeAsStringSync('survey $name\nendsurvey\n');
     general.getTextEditorController(path);
-    general.addFileTab(path, window: main);
+    general.addFileTab(path, window: window ?? main);
 
     return path;
   }
 
-  Future<void> pumpMainWindow(
+  Future<void> pumpWindow(
     WidgetTester tester, {
-    double width = 1280,
+    MPWorkspaceWindowController? window,
   }) async {
-    tester.view.physicalSize = Size(width, 720);
+    tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
       tester.view.resetPhysicalSize();
@@ -121,24 +117,42 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        home: MPWorkspaceWindowWidget(window: main),
+        home: MPWorkspaceWindowWidget(window: window ?? main),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the app bar button moves the active tab to a new window', (
+  /// Right-clicks the tab labeled [label].
+  Future<void> rightClickTab(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+  }
+
+  PopupMenuItem<Object?> menuItem(WidgetTester tester, String text) =>
+      tester.widget<PopupMenuItem<Object?>>(
+        find.ancestor(
+          of: find.text(text),
+          matching: find.byWidgetPredicate(
+            (Widget widget) => widget is PopupMenuItem,
+          ),
+        ),
+      );
+
+  testWidgets('in the main window: Move to new window detaches the tab', (
     WidgetTester tester,
   ) async {
     final String a = openTextFile('a.th');
     final String b = openTextFile('b.th');
 
-    await pumpMainWindow(tester);
+    await pumpWindow(tester);
+    await rightClickTab(tester, 'b');
 
-    expect(find.byKey(_buttonKey), findsOneWidget);
-    expect(find.byTooltip('Move to new window'), findsOneWidget);
+    expect(find.text('Move to new window'), findsOneWidget);
+    expect(find.text('Move to main window'), findsNothing);
+    expect(find.text('Move to window ▸'), findsNothing);
 
-    await tester.tap(find.byKey(_buttonKey));
+    await tester.tap(find.text('Move to new window'));
     await tester.pumpAndSettle();
 
     expect(general.windows, hasLength(2));
@@ -147,32 +161,71 @@ void main() {
     expect(host.opened, <MPWorkspaceWindowController>[general.windows.last]);
   });
 
-  testWidgets('the compact menu has it too', (WidgetTester tester) async {
-    final String a = openTextFile('a.th');
-
-    await pumpMainWindow(tester, width: 500);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('TH2FileTabsPageMoreActionsButton')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Move to new window'));
-    await tester.pumpAndSettle();
-
-    expect(general.windows, hasLength(2));
-    expect(general.windows.last.openFileOrder, <String>[a]);
-  });
-
-  testWidgets('not shown with a single window host, nor without a tab', (
+  testWidgets('in a secondary window: Move to main window brings the tab '
+      'back; its only tab can\'t move to a new window', (
     WidgetTester tester,
   ) async {
-    await pumpMainWindow(tester);
+    final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+    final String a = openTextFile('a.th');
+    final String b = openTextFile('b.th', window: second);
 
-    expect(find.byKey(_buttonKey), findsNothing);
+    await pumpWindow(tester, window: second);
+    await rightClickTab(tester, 'b');
 
+    expect(menuItem(tester, 'Move to new window').enabled, isFalse);
+    expect(find.text('Move to window ▸'), findsNothing);
+
+    await tester.tap(find.text('Move to main window'));
+    await tester.pumpAndSettle();
+
+    expect(main.openFileOrder, <String>[a, b]);
+    expect(general.windows, <MPWorkspaceWindowController>[main]);
+  });
+
+  testWidgets('with more than two windows: Move to window lists the others', (
+    WidgetTester tester,
+  ) async {
+    final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+    final MPWorkspaceWindowController third = general.addWorkspaceWindow();
+
+    openTextFile('a.th');
+
+    final String b = openTextFile('b.th', window: second);
+    final String c = openTextFile('c.th', window: third);
+
+    await pumpWindow(tester, window: second);
+    await rightClickTab(tester, 'b');
+    await tester.tap(find.text('Move to window ▸'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Main window'), findsOneWidget);
+    expect(find.text('c.th'), findsOneWidget);
+    expect(find.text('b.th'), findsNothing);
+
+    await tester.tap(find.text('c.th'));
+    await tester.pumpAndSettle();
+
+    expect(third.openFileOrder, <String>[c, b]);
+    expect(general.windows, <MPWorkspaceWindowController>[main, third]);
+  });
+
+  testWidgets('no menu with a single window host, and no debug button', (
+    WidgetTester tester,
+  ) async {
     mpLocator.mpWindowHost = const MPSingleWindowHost();
     openTextFile('a.th');
-    await pumpMainWindow(tester);
+    openTextFile('b.th');
 
-    expect(find.byKey(_buttonKey), findsNothing);
+    await pumpWindow(tester);
+    await rightClickTab(tester, 'b');
+
+    expect(find.text('Move to new window'), findsNothing);
+    expect(find.byType(PopupMenuItem<Object?>), findsNothing);
+    expect(
+      find.byKey(
+        const ValueKey<String>('MPWorkspaceWindowMoveToNewWindowButton'),
+      ),
+      findsNothing,
+    );
   });
 }

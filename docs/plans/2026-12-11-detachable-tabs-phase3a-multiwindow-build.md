@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 4 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 5 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 5 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 6 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -251,7 +251,7 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
 * Step 1, the single window, through `runWidget`:
   * [ ] Windows: the Multiwindow build runs as one window and works as the regular build does (built in CI, not run by hand yet).
   * [ ] macOS: the same (built in CI, not run by hand yet).
-* Step 2, secondary windows (with the debug-only _Move to new window_ button, in a debug build: `flutter run --flavor multiwindow`):
+* Step 2, secondary windows (_Move to new window_ in the tab context menu, since step 5):
   * [ ] a tab moves into a new window, the size of the window it came from;
   * [ ] in the new window: the canvas, dialogs, overlay windows and the file picker work;
   * [ ] closing the new window closes its tabs, asking about unsaved files, and _Cancel_ keeps the window and its tabs;
@@ -270,6 +270,12 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
   * [ ] each window's title shows its active file, and only "Mapiah Multiwindow (experimental)" with no tab;
   * [ ] with `--ide_bridge`, the IDE's request to show a file brings Mapiah's window up.
   * On Linux Wayland, Windows and macOS.
+* Step 5, the tab context menu (right click on a tab):
+  * [ ] _Move to new window_, _Move to main window_ (secondary windows only) and _Move to window ▸_ (more than two windows) do what they say;
+  * [ ] _Move to new window_ is disabled on the only tab of a secondary window;
+  * [ ] the menu and the _Move to window ▸_ list open where the tab was clicked, in the right window;
+  * [ ] the regular build, and the Multiwindow build under X11, open no menu.
+  * On Linux Wayland, Windows and macOS (X11 for the last item).
 
 ## 4. Tests
 
@@ -376,4 +382,12 @@ Where the implementation differs from the steps above, or adds to them.
 * `MPFlutterWindowHost` listens to each shown `WindowController` and acts when `isActivated` turns true; the listener and the title reaction go when the window is forgotten.
 * Titles: the new string `appTitleMultiWindowWithFile` ("`{fileName}` — Mapiah Multiwindow (experimental)"), with the file name and its extension, since a `.th` and a `.th2` file can share a name. `MPLocator.appLocalizations` is only set by the main window page's first build, so the host starts following titles at the page's first `setTitle` call, whose title it doesn't use; each later call refreshes that window's title, so the main window follows a language change at once, and a secondary window at its next tab change.
 * The IDE bridge's `window/focus` raises the active window through `MPWindowHost.activate` in the Multiwindow build (step 1's merge of `main` left it doing nothing there).
+* Not checked by hand by the user yet; its checks are in step 8's list.
+
+**Step 5** (2026-12-16):
+
+* The menu is a `showMenu` on the tab's `onSecondaryTapUp`. _Move to window ▸_ opens a second `showMenu` at the same place with the other windows, since `showMenu` has no submenus.
+* The windows in that list: the main window as "Main window" (new string `mpMainWindow`), the others by their active file's name, as their titles show them.
+* New strings `mpMoveToMainWindow`, `mpMoveToWindow` and `mpMainWindow`, EN/PT; step 2's `mpMoveToNewWindow` is the first item.
+* Step 2's debug-only button and compact menu item are gone, and `t4111`, which tested them, became `t4113`, the context menu's test.
 * Not checked by hand by the user yet; its checks are in step 8's list.
