@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Undo history of text files
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 4 done the same day.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; all 5 steps done the same day.
 
 ## 1. Goal
 
@@ -81,4 +81,9 @@ This is the first part of the `TODO.md` item "A project undo stack". The user ch
 * `t3975` showed two things the old history did: pauses in widget tests' fake time separated steps, and an input method's composing text was not recorded. The history now reads the time from the `clock` package (a direct dependency now, agreed by the user; it was a transitive one), and `MPTextUndoMode.composing` records nothing until the composition ends, then one step from the text before it.
 * The help of text mode (EN/PT) describes the history.
 * Tests: `t4126`; `t4123` gained the composition.
+
+**Step 5** (2026-12-16):
+
+* Review of the texts. Added to the _Text editor_ table of the main keyboard shortcuts (EN/PT) the Ctrl+Z and Ctrl+Shift+Z rows, which it lacked, and to the help of _Remove from project_ (EN/PT) that Ctrl+Z in the including file's tab undoes it. The _New features_ and _Fixes_ entries of `CHANGELOG.md` were already written by steps 3 and 4.
+* Next: undoing a project command's steps in all its files at once (decision 7), the rest of the project undo stack item of `TODO.md`.
 

@@ -16,12 +16,14 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 
 Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba `.th2` em modo texto, está ativa.
 
-| Ação                                             | Atalho      |
-| ------------------------------------------------ | ----------- |
-| Alternar comentário das linhas selecionadas      | Ctrl+/      |
-| Localizar e substituir no arquivo de texto ativo | Ctrl+F      |
-| Mostrar sugestões de autocompletar               | Ctrl+Espaço |
-| Salvar o arquivo de texto ativo                  | Ctrl+S      |
+| Ação                                             | Atalho       |
+| ------------------------------------------------ | ------------ |
+| Alternar comentário das linhas selecionadas      | Ctrl+/       |
+| Desfazer a última edição do texto                | Ctrl+Z       |
+| Localizar e substituir no arquivo de texto ativo | Ctrl+F       |
+| Mostrar sugestões de autocompletar               | Ctrl+Espaço  |
+| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |
+| Salvar o arquivo de texto ativo                  | Ctrl+S       |
 
 ### Diálogos Equiparar estações, Fixar estação, Renomear estação e Sistemas de coordenadas
 

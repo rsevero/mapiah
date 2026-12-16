@@ -16,12 +16,14 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 
 These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in text mode, is active.
 
-| Function                                 | Shortcut   |
-| ---------------------------------------- | ---------- |
-| Find and replace in the active text file | Ctrl+F     |
-| Save the active text file                | Ctrl+S     |
-| Show autocomplete suggestions            | Ctrl+Space |
-| Toggle comment of the selected lines     | Ctrl+/     |
+| Function                                 | Shortcut     |
+| ---------------------------------------- | ------------ |
+| Find and replace in the active text file | Ctrl+F       |
+| Redo the last undone text edit           | Ctrl+Shift+Z |
+| Save the active text file                | Ctrl+S       |
+| Show autocomplete suggestions            | Ctrl+Space   |
+| Toggle comment of the selected lines     | Ctrl+/       |
+| Undo the last text edit                  | Ctrl+Z       |
 
 ### Equate stations, Fix station, Rename station and Coordinate systems dialogs
 
