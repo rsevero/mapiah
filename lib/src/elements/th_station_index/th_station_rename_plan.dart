@@ -21,6 +21,31 @@ enum THStationRenameProblem {
   noReferences,
 }
 
+/// How applying a rename ended.
+enum THStationRenameStatus {
+  renamed,
+
+  /// The plan had a problem, or a file no longer has the lines read.
+  failed,
+
+  projectChanged,
+
+  /// A `.th2` file in text mode has text with problems, so it can't leave
+  /// text mode to be renamed ([THStationRenameResult.filePath]).
+  th2TextHasProblems,
+
+  /// A `.th2` file couldn't be read ([THStationRenameResult.filePath]).
+  th2NotLoaded,
+}
+
+class THStationRenameResult {
+  final THStationRenameStatus status;
+
+  final String? filePath;
+
+  const THStationRenameResult(this.status, {this.filePath});
+}
+
 /// A word of a `.th` file to rewrite: [oldWord] at [start]–[end] of line
 /// [lineNumber] becomes [newWord]; [newLine] is the line after every edit
 /// on it.

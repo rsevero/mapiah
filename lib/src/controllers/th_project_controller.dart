@@ -5,6 +5,15 @@ import 'dart:io';
 import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
+import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
+import 'package:mapiah/src/commands/mp_command.dart';
+import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
+import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
@@ -1934,6 +1943,341 @@ abstract class THProjectControllerBase with Store {
     }
 
     return plan.isUpdate ? THFixStatus.updated : THFixStatus.added;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rename station (docs/plans/2026-12-16-rename-station.md)
+  // ---------------------------------------------------------------------------
+
+  /// The `.th` files of the project, each once, with their current content
+  /// (pending edits included) and namespace.
+  List<THStationReferenceFile> _stationReferenceTHFiles() {
+    final List<THStationReferenceFile> files = <THStationReferenceFile>[];
+
+    for (final MapEntry<String, THProjectFileNode> entry
+        in _nodesByCanonicalPath.entries) {
+      if (entry.value is! THDataFileNode) {
+        continue;
+      }
+
+      final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+        entry.key,
+      );
+
+      if (!snapshot.isProjectTracked) {
+        continue;
+      }
+
+      files.add(
+        THStationReferenceFile(
+          filePath: snapshot.canonicalPath,
+          content: snapshot.content,
+          namespace: THStationIndexAux.namespaceOf(entry.value),
+        ),
+      );
+    }
+
+    return files;
+  }
+
+  /// The `.th2` files of the project with their edit controllers, loading
+  /// those not loaded yet, as opening a tab does. A file that can't be read
+  /// gives its path in `failedPath`.
+  Future<
+    ({List<(TH2FileNode, TH2FileEditController)> files, String? failedPath})
+  >
+  _loadedTH2Files() async {
+    final List<(TH2FileNode, TH2FileEditController)> files =
+        <(TH2FileNode, TH2FileEditController)>[];
+
+    for (final THProjectFileNode node in _nodesByCanonicalPath.values) {
+      if (node is! TH2FileNode) {
+        continue;
+      }
+
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: node.absolutePath);
+      final TH2FileEditControllerCreateResult result = await controller.load();
+
+      if (!result.isSuccessful) {
+        return (files: files, failedPath: node.absolutePath);
+      }
+
+      files.add((node, controller));
+    }
+
+    return (files: files, failedPath: null);
+  }
+
+  /// Every place of the project that names [station], in `.th` and `.th2`
+  /// files. Loads the `.th2` files not loaded yet; null when one of them
+  /// can't be read.
+  Future<THStationReferences?> stationReferences(
+    THStationIndexEntry station,
+  ) async {
+    final ({
+      List<(TH2FileNode, TH2FileEditController)> files,
+      String? failedPath,
+    })
+    th2 = await _loadedTH2Files();
+
+    if (th2.failedPath != null) {
+      return null;
+    }
+
+    return THStationReferencesAux.findAll(
+      fullName: station.fullName,
+      thFiles: _stationReferenceTHFiles(),
+      th2Files: <TH2StationReferenceFile>[
+        for (final (TH2FileNode node, TH2FileEditController controller)
+            in th2.files)
+          TH2StationReferenceFile(
+            filePath: node.absolutePath,
+            th2File: controller.th2File,
+            namespace: THStationIndexAux.namespaceOf(node),
+          ),
+      ],
+    );
+  }
+
+  /// What renaming [station] to [newName] changes, on the current content
+  /// of the project's files; failed with [THStationRenameProblem.noReferences]
+  /// when a `.th2` file can't be read.
+  Future<THStationRenamePlan> planStationRename({
+    required THStationIndexEntry station,
+    required String newName,
+  }) async {
+    final THStationReferences? references = await stationReferences(station);
+
+    if (references == null) {
+      return const THStationRenamePlan.failed(
+        THStationRenameProblem.noReferences,
+      );
+    }
+
+    return THStationRenameAux.plan(
+      fullName: station.fullName,
+      newName: newName,
+      references: references,
+      contents: <String, String>{
+        for (final THStationReferenceFile file in _stationReferenceTHFiles())
+          file.filePath: file.content,
+      },
+      existingFullNames: <String>{
+        for (final THStationIndexEntry entry in stationIndex.stations)
+          entry.fullName,
+      },
+    );
+  }
+
+  /// Renames [station] to [newName] in every file of the project: each
+  /// `.th` file as one unsaved edit, through its open text tab when there is
+  /// one, and each `.th2` file as one undoable command. A `.th2` file in text
+  /// mode leaves it first, applying its text, and goes back to it after
+  /// (the user's choice); text with problems stops the rename before any
+  /// change.
+  Future<THStationRenameResult> renameStation({
+    required THStationIndexEntry station,
+    required String newName,
+  }) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final ({
+      List<(TH2FileNode, TH2FileEditController)> files,
+      String? failedPath,
+    })
+    th2 = await _loadedTH2Files();
+
+    if (th2.failedPath != null) {
+      return THStationRenameResult(
+        THStationRenameStatus.th2NotLoaded,
+        filePath: th2.failedPath,
+      );
+    }
+
+    final List<TH2FileEditController> leftTextMode = <TH2FileEditController>[];
+
+    for (final (TH2FileNode node, TH2FileEditController controller)
+        in th2.files) {
+      if (controller.editMode != TH2EditMode.text) {
+        continue;
+      }
+
+      await controller.leaveTextMode();
+
+      if (controller.editMode == TH2EditMode.text) {
+        await _reenterTextMode(leftTextMode);
+
+        return THStationRenameResult(
+          THStationRenameStatus.th2TextHasProblems,
+          filePath: node.absolutePath,
+        );
+      }
+
+      leftTextMode.add(controller);
+    }
+
+    try {
+      final THStationRenamePlan plan = await planStationRename(
+        station: station,
+        newName: newName,
+      );
+
+      if (!plan.canRename) {
+        return const THStationRenameResult(THStationRenameStatus.failed);
+      }
+
+      for (final MapEntry<String, String> file in plan.newContents.entries) {
+        if (!await _applyIncludingFileEdit(
+          file.key,
+          file.value,
+          epoch: epoch,
+          rootPath: rootPath,
+        )) {
+          return const THStationRenameResult(
+            THStationRenameStatus.projectChanged,
+          );
+        }
+      }
+
+      _applyTH2Renames(plan.th2Edits, th2.files);
+
+      return const THStationRenameResult(THStationRenameStatus.renamed);
+    } finally {
+      await _reenterTextMode(leftTextMode);
+    }
+  }
+
+  Future<void> _reenterTextMode(List<TH2FileEditController> controllers) async {
+    for (final TH2FileEditController controller in controllers) {
+      await controller.enterTextMode();
+    }
+  }
+
+  /// Executes [edits] as one command per `.th2` file: the options of each
+  /// element changed together, `-stations` lists with every renamed entry.
+  void _applyTH2Renames(
+    List<TH2StationRenameEdit> edits,
+    List<(TH2FileNode, TH2FileEditController)> files,
+  ) {
+    final Map<String, TH2FileEditController> controllers =
+        <String, TH2FileEditController>{
+          for (final (TH2FileNode node, TH2FileEditController controller)
+              in files)
+            node.absolutePath: controller,
+        };
+    final Map<
+      String,
+      Map<(int, THCommandOptionType), List<TH2StationRenameEdit>>
+    >
+    byFile =
+        <String, Map<(int, THCommandOptionType), List<TH2StationRenameEdit>>>{};
+
+    for (final TH2StationRenameEdit edit in edits) {
+      final TH2StationReference reference = edit.reference;
+
+      byFile
+          .putIfAbsent(
+            reference.filePath,
+            () => <(int, THCommandOptionType), List<TH2StationRenameEdit>>{},
+          )
+          .putIfAbsent((
+            reference.elementMPID,
+            reference.optionType,
+          ), () => <TH2StationRenameEdit>[])
+          .add(edit);
+    }
+
+    for (final MapEntry<
+          String,
+          Map<(int, THCommandOptionType), List<TH2StationRenameEdit>>
+        >
+        file
+        in byFile.entries) {
+      final TH2FileEditController? controller = controllers[file.key];
+
+      if (controller == null) {
+        continue;
+      }
+
+      final List<MPCommand> commands = <MPCommand>[];
+
+      for (final MapEntry<
+            (int, THCommandOptionType),
+            List<TH2StationRenameEdit>
+          >
+          option
+          in file.value.entries) {
+        final THCommandOption? renamed = _renamedOption(
+          controller.th2File.elementByMPID(option.key.$1),
+          option.key.$2,
+          option.value,
+        );
+
+        if (renamed != null) {
+          commands.add(
+            MPSetOptionToElementCommand(
+              toOption: renamed,
+              descriptionType: MPCommandDescriptionType.renameStation,
+            ),
+          );
+        }
+      }
+
+      if (commands.isEmpty) {
+        continue;
+      }
+
+      controller.execute(
+        (commands.length == 1)
+            ? commands.single
+            : MPMultipleElementsCommand.forCWJM(
+                commandsList: commands,
+                completionType:
+                    MPMultipleElementsCommandCompletionType.optionsEdited,
+                descriptionType: MPCommandDescriptionType.renameStation,
+              ),
+      );
+    }
+  }
+
+  /// The option [type] of [element] with the stations of [edits] renamed.
+  THCommandOption? _renamedOption(
+    THElement element,
+    THCommandOptionType type,
+    List<TH2StationRenameEdit> edits,
+  ) {
+    if (element is! THHasOptionsMixin) {
+      return null;
+    }
+
+    final THCommandOption? option = element.getOption(type);
+
+    return switch (option) {
+      THStationNameCommandOption() => option.copyWith(
+        name: edits.first.newWord,
+        originalLineInTH2File: '',
+      ),
+      THFromCommandOption() => option.copyWith(
+        station: edits.first.newWord,
+        originalLineInTH2File: '',
+      ),
+      THStationsCommandOption() => option.copyWith(
+        stations: <String>[
+          for (int index = 0; index < option.stations.length; index++)
+            edits
+                    .where(
+                      (TH2StationRenameEdit edit) =>
+                          edit.reference.index == index,
+                    )
+                    .firstOrNull
+                    ?.newWord ??
+                option.stations[index],
+        ],
+        originalLineInTH2File: '',
+      ),
+      _ => null,
+    };
   }
 
   // ---------------------------------------------------------------------------

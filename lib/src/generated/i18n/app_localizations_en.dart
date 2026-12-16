@@ -786,6 +786,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove image';
 
   @override
+  String get mpCommandDescriptionRenameStation => 'Rename station';
+
+  @override
   String get mpCommandDescriptionReorderImages => 'Reorder images';
 
   @override

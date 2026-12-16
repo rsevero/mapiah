@@ -245,6 +245,7 @@
   "mpCommandDescriptionRemovePoint": "Apagar ponto",
   "mpCommandDescriptionRemoveScrap": "Remover croqui",
   "mpCommandDescriptionRemoveXTherionImageInsertConfig": "Remover imagem",
+  "mpCommandDescriptionRenameStation": "Renomear estação",
   "mpCommandDescriptionReorderImages": "Reordenar imagens",
   "mpCommandDescriptionReorderScraps": "Reordenar croquis",
   "mpCommandDescriptionReplaceTH2FileContents": "Edição de texto",

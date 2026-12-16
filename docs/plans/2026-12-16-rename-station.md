@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A, 1B and 2 implemented the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A, 1B, 2 and 3 implemented the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -31,6 +31,7 @@ A _Rename station…_ command that renames one station of the project everywhere
 * **Prefix and suffix:** a data line of a centreline with `station-names p s` names `p1s` as `1`; renaming `p1s` to `p10s` writes `10`. A new name without that prefix and suffix can't be written in that centreline: _Rename_ is disabled with the reason.
 * **`.th2` files not open:** they are loaded into their edit controller, as opening a tab does, and their changes stay unsaved, shown as such in the project tree, as for other unsaved edits without a tab.
 * **No keyboard shortcut.**
+* **`.th2` files in text mode** (the user's choice): the rename leaves text mode, applying its text as the _Back to the drawing_ button does, renames, and goes back to text mode, with the new names in its text. Text with problems can't leave text mode: the rename stops before any change and names the file, since a rename this wide needs files without problems.
 * **References are found again on each query** (agreed with the user): the finder reads each file's current text, pending edits included, and the `.th2` files' current elements, and keeps nothing, so it is never out of date. A cache invalidated when the project changes, as the station index has, can come later if a feature needs frequent queries.
 
 ## 4a. Later, from the user (2026-12-16)
@@ -68,4 +69,12 @@ A _Rename station…_ command that renames one station of the project everywhere
 * `isValidName` follows Therion's `th_is_extkeyword` (`thparse.cxx`): letters, digits, `_`, `-` and `/` anywhere, and `'`, `*`, `+`, `,` and `.` after the first character; splay ends and `@` are refused.
 * Each new word keeps the reference's survey part (`2@cave` → `20@cave`) and quotes, and drops the `station-names` prefix and suffix of its centreline or scrap; a new name without them is `prefixMismatch`.
 * Tests: `t4120`.
+
+**Step 3** (2026-12-16):
+
+* `THProjectController` gains `stationReferences` (the finder's single entry, on the project's files: `.th` content with pending edits, and the `.th2` files' elements, loading those not loaded yet), `planStationRename` and `renameStation`, which gives a `THStationRenameResult` (`renamed`, `failed`, `projectChanged`, `th2TextHasProblems` or `th2NotLoaded`, with the file).
+* Each `.th` file goes through `_applyIncludingFileEdit`, as _Fix station…_ does: one unsaved edit, through its open text tab when there is one; a project changed meanwhile stops there (`projectChanged`).
+* Each `.th2` file gets one command, `MPSetOptionToElementCommand` per changed option, in an `MPMultipleElementsCommand` when there are several, with the new description _Rename station_ (EN/PT), so its undo button names it. A `-stations` list is replaced whole, with every renamed entry.
+* `.th2` files in text mode: see section 4.
+* Tests: `t4121`.
 
