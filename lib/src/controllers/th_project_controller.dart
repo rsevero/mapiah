@@ -1880,6 +1880,24 @@ abstract class THProjectControllerBase with Store {
     );
   }
 
+  /// What [station]'s centreline says about fixing it, on the current
+  /// content of its file; null when the file isn't a project text file.
+  THFixStationInfo? fixInfo(THStationIndexEntry station) {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      station.filePath,
+    );
+
+    if (!snapshot.isProjectTracked) {
+      return null;
+    }
+
+    return THFixAux.info(
+      centreline: station.centreline.centreline,
+      station: station.name,
+      content: snapshot.content,
+    );
+  }
+
   /// Writes the lines of [planFix] as an unsaved edit of the station's file,
   /// through its open text tab when there is one (so Undo there reverts
   /// it), and reparses the project keeping every unsaved edit.

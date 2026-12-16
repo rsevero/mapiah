@@ -26,5 +26,32 @@ class THFixPlan {
   });
 }
 
+/// What the _Fix station…_ dialog shows for a station: its `fix` line, when
+/// it has one, and the coordinate system in effect where its lines go.
+class THFixStationInfo {
+  /// The station's first `fix` line; null when it has none.
+  final int? fixLineNumber;
+
+  /// The number of `fix` lines of the station in its centreline.
+  final int fixCount;
+
+  /// The coordinates written on [fixLineNumber]; null without a readable
+  /// one.
+  final ({String x, String y, String z})? values;
+
+  /// The `cs` in effect for the station's `fix` line, or where a new one
+  /// goes; null when there is none.
+  final String? cs;
+
+  const THFixStationInfo({
+    required this.fixLineNumber,
+    required this.fixCount,
+    required this.values,
+    required this.cs,
+  });
+
+  bool get isFixed => fixLineNumber != null;
+}
+
 /// How writing a `fix` line ended.
 enum THFixStatus { added, updated, projectChanged, failed }

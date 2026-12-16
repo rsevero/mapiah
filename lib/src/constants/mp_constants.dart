@@ -1167,6 +1167,20 @@ const double mpEquateStationsDialogWidth = 560;
 /// Height of the suggestion list under an _Equate stations_ field.
 const double mpEquateSuggestionsMaxHeight = 240;
 
+/// The width of the _Fix station…_ dialog.
+const double mpFixStationDialogWidth = 560;
+
+/// The coordinate system the _Fix station…_ dialog starts with when neither
+/// the centreline nor the project's `fix` lines give one: Therion's default.
+const String mpFixStationLocalSystem = 'local';
+
+/// The lines an error under a field of the _Fix station…_ dialog may take.
+const int mpFixStationErrorMaxLines = 3;
+
+/// The space above the helper under the coordinates of the _Fix station…_
+/// dialog.
+const double mpFixStationHelperSpace = 4;
+
 /// Suggestion lists under autocomplete fields: their elevation, and where
 /// the highlighted suggestion is scrolled to (0.5: the middle of the list).
 const double mpAutocompleteOptionsElevation = 4;

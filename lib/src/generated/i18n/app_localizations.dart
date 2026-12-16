@@ -472,6 +472,120 @@ abstract class AppLocalizations {
   /// **'File dialog error'**
   String get filePickerErrorTitle;
 
+  /// Notice of the fix station dialog when the station already has a fix line. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{station} is already fixed on line {line} of {file}. Update edits that line.'**
+  String fixStationAlreadyFixed(Object station, Object file, int line);
+
+  /// Helper under the coordinate fields of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'In the centreline\'s length units: meters unless its units command says otherwise.'**
+  String get fixStationCoordinatesHelper;
+
+  /// Title of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fix station'**
+  String get fixStationDialogTitle;
+
+  /// Error of the fix station dialog when the fix can't be written. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The station\'s file no longer has the lines read from it. Close the dialog and open it again.'**
+  String get fixStationFailed;
+
+  /// Button that writes a new fix line. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get fixStationFixButton;
+
+  /// Notice of the fix station dialog when the station has several fix lines. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'It has {count} fix lines: the first one is edited.'**
+  String fixStationFixedMoreTimes(int count);
+
+  /// Error under a coordinate field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not a number.'**
+  String get fixStationNotANumber;
+
+  /// Preview of the cs and fix lines and where they go. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Writes these lines in {file}, from line {line}:'**
+  String fixStationPreview(Object file, int line);
+
+  /// Label of the station field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Station'**
+  String get fixStationStationLabel;
+
+  /// Error under the coordinate system field of the fix station dialog when it is empty. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a coordinate system.'**
+  String get fixStationSystemEmpty;
+
+  /// Label of the coordinate system field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate system'**
+  String get fixStationSystemLabel;
+
+  /// Error under the station field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No station of the project has this name: a fix goes in the centreline of a known station.'**
+  String get fixStationUnknownStation;
+
+  /// Note under the preview of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} must then be saved for Therion to read the fix.'**
+  String fixStationUnsaved(Object file);
+
+  /// Button that edits an existing fix line. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get fixStationUpdateButton;
+
+  /// Warning of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Other fix lines of the project use a local system and this one a geographic one, or the reverse: Therion can\'t place them together.'**
+  String get fixStationWarningMixed;
+
+  /// Warning of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Other fix lines of the project have no cs line: when one has, Therion needs one for all of them.'**
+  String get fixStationWarningNoCs;
+
+  /// Label of the X field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'X (easting)'**
+  String get fixStationXLabel;
+
+  /// Label of the Y field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Y (northing)'**
+  String get fixStationYLabel;
+
+  /// Label of the Z field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Z (altitude)'**
+  String get fixStationZLabel;
+
   /// The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build
   ///
   /// In en, this message translates to:

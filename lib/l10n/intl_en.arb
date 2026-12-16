@@ -352,6 +352,122 @@
     "description": "Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog",
     "type": "text"
   },
+  "fixStationAlreadyFixed": "{station} is already fixed on line {line} of {file}. Update edits that line.",
+  "@fixStationAlreadyFixed": {
+    "description": "Notice of the fix station dialog when the station already has a fix line. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "station": {},
+      "file": {},
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "fixStationCoordinatesHelper": "In the centreline's length units: meters unless its units command says otherwise.",
+  "@fixStationCoordinatesHelper": {
+    "description": "Helper under the coordinate fields of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationDialogTitle": "Fix station",
+  "@fixStationDialogTitle": {
+    "description": "Title of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationFailed": "The station's file no longer has the lines read from it. Close the dialog and open it again.",
+  "@fixStationFailed": {
+    "description": "Error of the fix station dialog when the fix can't be written. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationFixButton": "Fix",
+  "@fixStationFixButton": {
+    "description": "Button that writes a new fix line. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationFixedMoreTimes": "It has {count} fix lines: the first one is edited.",
+  "@fixStationFixedMoreTimes": {
+    "description": "Notice of the fix station dialog when the station has several fix lines. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fixStationNotANumber": "Not a number.",
+  "@fixStationNotANumber": {
+    "description": "Error under a coordinate field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationPreview": "Writes these lines in {file}, from line {line}:",
+  "@fixStationPreview": {
+    "description": "Preview of the cs and fix lines and where they go. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {},
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "fixStationStationLabel": "Station",
+  "@fixStationStationLabel": {
+    "description": "Label of the station field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationSystemEmpty": "Choose a coordinate system.",
+  "@fixStationSystemEmpty": {
+    "description": "Error under the coordinate system field of the fix station dialog when it is empty. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationSystemLabel": "Coordinate system",
+  "@fixStationSystemLabel": {
+    "description": "Label of the coordinate system field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationUnknownStation": "No station of the project has this name: a fix goes in the centreline of a known station.",
+  "@fixStationUnknownStation": {
+    "description": "Error under the station field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationUnsaved": "{file} must then be saved for Therion to read the fix.",
+  "@fixStationUnsaved": {
+    "description": "Note under the preview of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "fixStationUpdateButton": "Update",
+  "@fixStationUpdateButton": {
+    "description": "Button that edits an existing fix line. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationWarningMixed": "Other fix lines of the project use a local system and this one a geographic one, or the reverse: Therion can't place them together.",
+  "@fixStationWarningMixed": {
+    "description": "Warning of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationWarningNoCs": "Other fix lines of the project have no cs line: when one has, Therion needs one for all of them.",
+  "@fixStationWarningNoCs": {
+    "description": "Warning of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationXLabel": "X (easting)",
+  "@fixStationXLabel": {
+    "description": "Label of the X field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationYLabel": "Y (northing)",
+  "@fixStationYLabel": {
+    "description": "Label of the Y field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationZLabel": "Z (altitude)",
+  "@fixStationZLabel": {
+    "description": "Label of the Z field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
   "helpDialogFailureToLoad": "Failed to load help content",
   "@helpDialogFailureToLoad": {
     "description": "The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build",

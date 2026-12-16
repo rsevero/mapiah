@@ -38,6 +38,45 @@ class THFixAux {
       THCentrelineAux.read(centreline).fixes
           .firstWhereOrNull((THCentrelineFix fix) => fix.station == station);
 
+  /// What [centreline] says about fixing [station] (as it names it), on
+  /// [content], its file's current text: its first `fix` line and values,
+  /// how many it has, and the `cs` in effect for that line or where a new
+  /// pair goes.
+  static THFixStationInfo info({
+    required THCentreline centreline,
+    required String station,
+    required String content,
+  }) {
+    final THCentrelineContent read = THCentrelineAux.read(centreline);
+    final List<THCentrelineFix> fixes = read.fixes
+        .where((THCentrelineFix fix) => fix.station == station)
+        .toList();
+    final THCentrelineFix? existing = fixes.firstOrNull;
+
+    if (existing != null) {
+      return THFixStationInfo(
+        fixLineNumber: existing.lineNumber,
+        fixCount: fixes.length,
+        values: values(content, existing),
+        cs: existing.cs,
+      );
+    }
+
+    final int? beforeLine = _addPosition(centreline, read, content)?.beforeLine;
+    final THCentrelineCs? csInEffect = (beforeLine == null)
+        ? null
+        : read.csLines.lastWhereOrNull(
+            (THCentrelineCs csLine) => csLine.lineNumber < beforeLine,
+          );
+
+    return THFixStationInfo(
+      fixLineNumber: null,
+      fixCount: 0,
+      values: null,
+      cs: csInEffect?.system,
+    );
+  }
+
   /// The coordinates written on [fix]'s line in [content], or null when that
   /// line isn't a `fix` with three coordinates.
   static ({String x, String y, String z})? values(

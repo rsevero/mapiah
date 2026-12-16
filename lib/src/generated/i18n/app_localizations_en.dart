@@ -250,6 +250,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filePickerErrorTitle => 'File dialog error';
 
   @override
+  String fixStationAlreadyFixed(Object station, Object file, int line) {
+    return '$station is already fixed on line $line of $file. Update edits that line.';
+  }
+
+  @override
+  String get fixStationCoordinatesHelper =>
+      'In the centreline\'s length units: meters unless its units command says otherwise.';
+
+  @override
+  String get fixStationDialogTitle => 'Fix station';
+
+  @override
+  String get fixStationFailed =>
+      'The station\'s file no longer has the lines read from it. Close the dialog and open it again.';
+
+  @override
+  String get fixStationFixButton => 'Fix';
+
+  @override
+  String fixStationFixedMoreTimes(int count) {
+    return 'It has $count fix lines: the first one is edited.';
+  }
+
+  @override
+  String get fixStationNotANumber => 'Not a number.';
+
+  @override
+  String fixStationPreview(Object file, int line) {
+    return 'Writes these lines in $file, from line $line:';
+  }
+
+  @override
+  String get fixStationStationLabel => 'Station';
+
+  @override
+  String get fixStationSystemEmpty => 'Choose a coordinate system.';
+
+  @override
+  String get fixStationSystemLabel => 'Coordinate system';
+
+  @override
+  String get fixStationUnknownStation =>
+      'No station of the project has this name: a fix goes in the centreline of a known station.';
+
+  @override
+  String fixStationUnsaved(Object file) {
+    return '$file must then be saved for Therion to read the fix.';
+  }
+
+  @override
+  String get fixStationUpdateButton => 'Update';
+
+  @override
+  String get fixStationWarningMixed =>
+      'Other fix lines of the project use a local system and this one a geographic one, or the reverse: Therion can\'t place them together.';
+
+  @override
+  String get fixStationWarningNoCs =>
+      'Other fix lines of the project have no cs line: when one has, Therion needs one for all of them.';
+
+  @override
+  String get fixStationXLabel => 'X (easting)';
+
+  @override
+  String get fixStationYLabel => 'Y (northing)';
+
+  @override
+  String get fixStationZLabel => 'Z (altitude)';
+
+  @override
   String get helpDialogFailureToLoad => 'Failed to load help content';
 
   @override

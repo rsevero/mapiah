@@ -251,6 +251,76 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filePickerErrorTitle => 'Erro na janela de arquivos';
 
   @override
+  String fixStationAlreadyFixed(Object station, Object file, int line) {
+    return '$station já está fixa na linha $line de $file. Atualizar edita essa linha.';
+  }
+
+  @override
+  String get fixStationCoordinatesHelper =>
+      'Nas unidades de comprimento da poligonal: metros, a não ser que o comando units dela diga outra coisa.';
+
+  @override
+  String get fixStationDialogTitle => 'Fixar estação';
+
+  @override
+  String get fixStationFailed =>
+      'O arquivo da estação não tem mais as linhas lidas dele. Feche o diálogo e abra-o de novo.';
+
+  @override
+  String get fixStationFixButton => 'Fixar';
+
+  @override
+  String fixStationFixedMoreTimes(int count) {
+    return 'Ela tem $count linhas fix: a primeira é a editada.';
+  }
+
+  @override
+  String get fixStationNotANumber => 'Não é um número.';
+
+  @override
+  String fixStationPreview(Object file, int line) {
+    return 'Escreve estas linhas em $file, a partir da linha $line:';
+  }
+
+  @override
+  String get fixStationStationLabel => 'Estação';
+
+  @override
+  String get fixStationSystemEmpty => 'Escolha um sistema de coordenadas.';
+
+  @override
+  String get fixStationSystemLabel => 'Sistema de coordenadas';
+
+  @override
+  String get fixStationUnknownStation =>
+      'Nenhuma estação do projeto tem este nome: um fix vai na poligonal de uma estação conhecida.';
+
+  @override
+  String fixStationUnsaved(Object file) {
+    return '$file precisa então ser salvo para o Therion ler o fix.';
+  }
+
+  @override
+  String get fixStationUpdateButton => 'Atualizar';
+
+  @override
+  String get fixStationWarningMixed =>
+      'Outras linhas fix do projeto usam um sistema local e esta um geográfico, ou o contrário: o Therion não consegue posicioná-las juntas.';
+
+  @override
+  String get fixStationWarningNoCs =>
+      'Outras linhas fix do projeto não têm linha cs: quando alguma tem, o Therion exige uma para todas.';
+
+  @override
+  String get fixStationXLabel => 'X (leste)';
+
+  @override
+  String get fixStationYLabel => 'Y (norte)';
+
+  @override
+  String get fixStationZLabel => 'Z (altitude)';
+
+  @override
   String get helpDialogFailureToLoad => 'Falha ao carregar o conteúdo de ajuda';
 
   @override

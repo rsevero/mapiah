@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Project Command: Fix a Station (`fix` with its `cs`)
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 and 2 implemented the same day (see [section 6](#6-implementation-notes)), steps 3 to 5 to do.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 3 implemented the same day (see [section 6](#6-implementation-notes)), steps 4 and 5 to do.
 
 ## 1. Goal
 
@@ -71,4 +71,14 @@ From the Therion Book (`thbook/ch02.tex`, _centreline_ and _Coordinate systems_)
 * `THProjectController.planFix` and `setFix` take the station's `THStationIndexEntry` (its centreline node, its name as the centreline reads it, its file), the three coordinates as text and the system, and work on the file's current content, pending edits included, as `planEquate`/`addEquate` do. `setFix` returns `THFixStatus.added` or `updated` (from `THFixPlan.isUpdate`), `failed` when there is no plan, `projectChanged` when the project changed while writing.
 * The text tab's Undo is the text field's own, so the tests check that an open text tab gets the lines, as the _Include new file_ tests do, not the Undo itself. A project changed during the write isn't tested, as for `addEquate`; a file changed since the index was read is (`failed`).
 * Tests: `t4117`.
+
+**Step 3** (2026-12-16):
+
+* `MPFixStationDialogWidget` (`mp_fix_station_dialog_widget.dart`) takes the station index, a preferred survey (its stations suggested first, as in the Equate dialog) and three functions, `infoFor`, `planFor` and `apply`, which the menu of step 4 binds to the controller's new `fixInfo`, `planFix` and `setFix`.
+* `THFixAux.info` / `THProjectController.fixInfo` give a `THFixStationInfo`: the station's first `fix` line and its values, how many `fix` lines it has, and the `cs` in effect for that line, or where a new pair goes (the last `cs` line, or `-cs` option, before it).
+* Fields: _Station_ (unknown text shows an error and disables _Fix_), _X (easting)_, _Y (northing)_, _Z (altitude)_ (each a number, as `double.tryParse` reads it, written as typed), with a helper about the centreline's length units (the simple version of the open point: the reader doesn't read `units`), and _Coordinate system_ (empty or unknown text shows an error and disables _Fix_).
+* Choosing a station sets the system to decision 3's starting value; a station already fixed also fills X, Y and Z from its line, shows the notice (and the "has N fix lines" one), and the button becomes _Update_. Choosing another station afterwards clears those values.
+* Warnings (decision 6), against the `fix` lines of `index.fixedStationGroups` other than the station's own: some without a `cs`; or a `local` choice among geographic ones, or the reverse.
+* Preview: "Writes these lines in <file>, from line <n>:" and the lines, then the unsaved note.
+* Tests: `t4117`, group `MPFixStationDialogWidget`.
 
