@@ -1041,6 +1041,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpOptionsEditTitle => 'Options';
 
   @override
+  String get mpOverlayWindowPopOut => 'Pop out to its own window';
+
+  @override
+  String get mpOverlayWindowPutBack => 'Put back in the drawing area';
+
+  @override
   String get mpPLATypeAll => 'All';
 
   @override
@@ -1684,34 +1690,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String mpTH2FileEditPageMousePosition(Object x, Object y) {
     return 'x: $x, y: $y';
   }
-
-  @override
-  String get mpTestPanelDialogWindow => 'Test panel: dialog window';
-
-  @override
-  String mpTestPanelFile(String fileName) {
-    return 'File: $fileName';
-  }
-
-  @override
-  String get mpTestPanelNoFile => 'No file';
-
-  @override
-  String get mpTestPanelPopup => 'Test popup';
-
-  @override
-  String get mpTestPanelSatelliteWindow => 'Test panel: satellite window';
-
-  @override
-  String mpTestPanelSelectedElements(int count) {
-    return 'Selected elements: $count';
-  }
-
-  @override
-  String get mpTestPanelTitle => 'Test panel';
-
-  @override
-  String get mpTestPanelTypeHere => 'Type here';
 
   @override
   String get mpTextTextLabel => 'Text';

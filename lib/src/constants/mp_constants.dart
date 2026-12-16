@@ -713,6 +713,10 @@ const String mpZoomPercentageSuffix = '%';
 const double mpResponsiveAppBarExpandedActionsMinWidth = 600;
 const double mpResponsiveAppBarOverflowMenuMinWidth = kMinInteractiveDimension;
 const double mpOverlayWindowPadding = 16;
+
+/// The icons of the pop out, put back and close buttons in an overlay
+/// window's title (detachable tabs phase 3A, step 7D).
+const double mpOverlayWindowTitleButtonIconSize = 18;
 const double mpOverlayWindowCornerRadius = 18;
 const double mpOverlayWindowBlockPadding = 12;
 const double mpOverlayWindowBlockCornerRadius = 14;

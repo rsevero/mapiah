@@ -3,9 +3,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_type.dart';
 import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
@@ -265,7 +267,8 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[_buildTitle(context)] + widget.children,
+              children:
+                  <Widget>[_buildPanelTitleRow(context)] + widget.children,
             ),
           ),
         ),
@@ -306,7 +309,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                               onPointerMove: _onPointerMove,
                               onPointerUp: (_) => _stopRightDrag(),
                               onPointerCancel: (_) => _stopRightDrag(),
-                              child: _buildTitle(context),
+                              child: _buildTitleRow(context),
                             ),
                           ),
                         ] +
@@ -318,6 +321,100 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           ),
         ),
       ),
+    );
+  }
+
+  /// The title in the drawing area, with the pop out button for the
+  /// overlay windows that can pop out (phase 3A, step 7D).
+  Widget _buildTitleRow(BuildContext context) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
+    final bool canPopOut =
+        (type != null) &&
+        TH2FileEditOverlayWindowControllerBase.poppableOverlayWindowTypes
+            .contains(type) &&
+        MPLocator().mpWindowHost.supportsDetachedPanels;
+
+    if (!canPopOut) {
+      return _buildTitle(context);
+    }
+
+    return Row(
+      children: <Widget>[
+        Expanded(child: _buildTitle(context)),
+        _buildTitleButton(
+          context,
+          key: const ValueKey<String>('MPOverlayWindowPopOutButton'),
+          icon: Icons.open_in_new,
+          tooltip: MPLocator().appLocalizations.mpOverlayWindowPopOut,
+          onPressed: () => _popOut(type),
+        ),
+      ],
+    );
+  }
+
+  /// The title in a panel, with the put back button, but in a second-level
+  /// window, and the close button.
+  Widget _buildPanelTitleRow(BuildContext context) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
+
+    if (type == null) {
+      return _buildTitle(context);
+    }
+
+    return Row(
+      children: <Widget>[
+        Expanded(child: _buildTitle(context)),
+        if (!overlayWindowController.isSubPanel(type))
+          _buildTitleButton(
+            context,
+            key: const ValueKey<String>('MPOverlayWindowPutBackButton'),
+            icon: Icons.input,
+            tooltip: MPLocator().appLocalizations.mpOverlayWindowPutBack,
+            onPressed: () => overlayWindowController.putBackOverlayWindow(type),
+          ),
+        _buildTitleButton(
+          context,
+          key: const ValueKey<String>('MPOverlayWindowCloseButton'),
+          icon: Icons.close,
+          tooltip: MPLocator().appLocalizations.buttonClose,
+          onPressed: () =>
+              overlayWindowController.setShowOverlayWindow(type, false),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTitleButton(
+    BuildContext context, {
+    required Key key,
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      key: key,
+      icon: Icon(icon),
+      iconSize: mpOverlayWindowTitleButtonIconSize,
+      visualDensity: VisualDensity.compact,
+      color: Theme.of(context).colorScheme.onPrimaryFixed,
+      tooltip: tooltip,
+      onPressed: onPressed,
+    );
+  }
+
+  /// Moves this overlay window into a panel of its own, opened where it is.
+  void _popOut(MPWindowType type) {
+    final RenderBox? renderBox =
+        _windowKey.currentContext?.findRenderObject() as RenderBox?;
+
+    if (renderBox == null) {
+      return;
+    }
+
+    overlayWindowController.popOutOverlayWindow(
+      type,
+      rect: renderBox.localToGlobal(Offset.zero) & renderBox.size,
+      title: widget.title,
     );
   }
 

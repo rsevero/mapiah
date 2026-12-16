@@ -549,4 +549,143 @@ void main() {
       expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsOneWidget);
     });
   });
+
+  group('the buttons (step 7D)', () {
+    const ValueKey<String> popOutKey = ValueKey<String>(
+      'MPOverlayWindowPopOutButton',
+    );
+    const ValueKey<String> putBackKey = ValueKey<String>(
+      'MPOverlayWindowPutBackButton',
+    );
+    const ValueKey<String> closeKey = ValueKey<String>(
+      'MPOverlayWindowCloseButton',
+    );
+
+    Future<void> pumpPanel(WidgetTester tester, _FakePanel panel) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Builder(builder: panel.builder),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('pop out shows in the title where the host shows panels', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+
+      expect(find.byKey(popOutKey), findsOneWidget);
+      expect(find.byTooltip('Pop out to its own window'), findsOneWidget);
+    });
+
+    testWidgets('no pop out with the regular build\'s host', (
+      WidgetTester tester,
+    ) async {
+      mpLocator.mpWindowHost = const MPSingleWindowHost();
+      await pumpPageWithDefaultOptions(tester);
+
+      expect(find.byKey(popOutKey), findsNothing);
+    });
+
+    testWidgets('pop out opens a panel where the overlay window was, with its '
+        'title', (WidgetTester tester) async {
+      await pumpPageWithDefaultOptions(tester);
+
+      final Rect overlayRect = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(MPOverlayWindowWidget),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+
+      await tester.tap(find.byKey(popOutKey));
+      await tester.pumpAndSettle();
+
+      expect(host.panels, hasLength(1));
+      expect(host.panels.single.anchorRect, overlayRect);
+      expect(host.panels.single.size, overlayRect.size);
+      expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
+    });
+
+    testWidgets('the panel has put back and close, not pop out', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      await pumpPanel(tester, host.panels.single);
+
+      expect(find.byKey(popOutKey), findsNothing);
+      expect(find.byTooltip('Put back in the drawing area'), findsOneWidget);
+      expect(find.byTooltip('Close'), findsOneWidget);
+    });
+
+    testWidgets('put back moves it back into the drawing area', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      await pumpPanel(tester, host.panels.single);
+
+      await tester.tap(find.byKey(putBackKey));
+      await tester.pump();
+
+      expect(host.panels.single.isClosed, isTrue);
+      expect(
+        overlayWindowController.isPoppedOut(MPWindowType.defaultOptions),
+        isFalse,
+      );
+      expect(
+        overlayWindowController.getIsOverlayWindowShown(
+          MPWindowType.defaultOptions,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('close hides it', (WidgetTester tester) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      await pumpPanel(tester, host.panels.single);
+
+      await tester.tap(find.byKey(closeKey));
+      await tester.pump();
+
+      expect(host.panels.single.isClosed, isTrue);
+      expect(
+        overlayWindowController.getIsOverlayWindowShown(
+          MPWindowType.defaultOptions,
+        ),
+        isFalse,
+      );
+    });
+
+    testWidgets('a second-level window has close, not put back', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      overlayWindowController.showPLATypeOverlayWindow(
+        outerAnchorPosition: const Offset(240, 60),
+        elementType: THElementType.point,
+        selectedPLAType: null,
+        fromPoppedOutType: MPWindowType.defaultOptions,
+      );
+      await tester.pumpAndSettle();
+      await pumpPanel(tester, host.subPanels.single);
+
+      expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsOneWidget);
+      expect(find.byKey(putBackKey), findsNothing);
+      expect(find.byKey(closeKey), findsOneWidget);
+    });
+  });
 }

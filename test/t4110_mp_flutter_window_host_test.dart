@@ -400,7 +400,7 @@ void main() {
     });
   });
 
-  group('test panels (phase 3A, step 7A)', () {
+  group('panel windows (phase 3A, steps 7A and 7B)', () {
     const Size panelSize = Size(320, 240);
 
     Widget panelContent(BuildContext context) => const SizedBox();
@@ -423,13 +423,13 @@ void main() {
 
     test('a dialog panel is a modeless dialog window', () {
       final int notificationsBefore = notifications;
-      final MPFlutterPanel panel = host.openTestPanel(
+      final MPFlutterPanel panel = host.openPanel(
         owner: main,
-        kind: MPPanelKind.dialog,
         title: 'Test',
         size: panelSize,
         builder: panelContent,
-      );
+        onClosed: () {},
+      ) as MPFlutterPanel;
 
       expect(dialogs, hasLength(1));
       expect(dialogs.single.parent, isNull);
@@ -442,12 +442,15 @@ void main() {
     });
 
     test('a satellite panel is a child of its owner window', () {
-      host.openTestPanel(
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      host.openPanel(
         owner: main,
-        kind: MPPanelKind.satellite,
         title: 'Test',
         size: panelSize,
         builder: panelContent,
+        onClosed: () {},
       );
 
       expect(satellites, hasLength(1));
@@ -456,13 +459,13 @@ void main() {
     });
 
     test('closing a panel destroys its window and forgets it', () {
-      final MPFlutterPanel panel = host.openTestPanel(
+      final MPFlutterPanel panel = host.openPanel(
         owner: main,
-        kind: MPPanelKind.dialog,
         title: 'Test',
         size: panelSize,
         builder: panelContent,
-      );
+        onClosed: () {},
+      ) as MPFlutterPanel;
 
       host.closePanel(panel);
 
@@ -471,12 +474,12 @@ void main() {
     });
 
     test('closePanelShownIn closes the panel of that window', () {
-      host.openTestPanel(
+      host.openPanel(
         owner: main,
-        kind: MPPanelKind.dialog,
         title: 'Test',
         size: panelSize,
         builder: panelContent,
+        onClosed: () {},
       );
 
       host.closePanelShownIn(dialogs.single);
@@ -486,12 +489,12 @@ void main() {
     });
 
     test('a panel destroyed by the system is forgotten', () {
-      host.openTestPanel(
+      host.openPanel(
         owner: main,
-        kind: MPPanelKind.dialog,
         title: 'Test',
         size: panelSize,
         builder: panelContent,
+        onClosed: () {},
       );
 
       dialogs.single.destroy();
@@ -508,19 +511,19 @@ void main() {
 
       final MPWorkspaceWindowController second = general.windows.last;
 
-      host.openTestPanel(
+      host.openPanel(
         owner: second,
-        kind: MPPanelKind.dialog,
         title: 'Test',
         size: panelSize,
         builder: panelContent,
+        onClosed: () {},
       );
-      host.openTestPanel(
+      host.openPanel(
         owner: main,
-        kind: MPPanelKind.dialog,
         title: 'Main',
         size: panelSize,
         builder: panelContent,
+        onClosed: () {},
       );
 
       host.destroy(second);

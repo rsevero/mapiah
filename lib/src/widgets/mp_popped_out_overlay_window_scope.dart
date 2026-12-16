@@ -31,3 +31,24 @@ class MPPoppedOutOverlayWindowScope extends InheritedWidget {
   bool updateShouldNotify(MPPoppedOutOverlayWindowScope oldWidget) =>
       type != oldWidget.type;
 }
+
+/// Tells an overlay window's widget which overlay window it is: the factory
+/// puts it around every overlay window it creates, for the pop out, put back
+/// and close buttons of `MPOverlayWindowWidget` (phase 3A, step 7D).
+class MPOverlayWindowTypeScope extends InheritedWidget {
+  final MPWindowType type;
+
+  const MPOverlayWindowTypeScope({
+    super.key,
+    required this.type,
+    required super.child,
+  });
+
+  /// The type of the overlay window [context] is in, or null.
+  static MPWindowType? typeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<MPOverlayWindowTypeScope>()?.type;
+
+  @override
+  bool updateShouldNotify(MPOverlayWindowTypeScope oldWidget) =>
+      type != oldWidget.type;
+}

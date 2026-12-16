@@ -1602,6 +1602,16 @@
     "description": "The title for the options edit dialog. Used on: _MPScrapOptionsEditWidgetState.build, lib/src/widgets/mp_line_segment_options_edit_overlay_window_widget.dart, lib/src/widgets/mp_options_edit_overlay_window_widget.dart",
     "type": "text"
   },
+  "mpOverlayWindowPopOut": "Pop out to its own window",
+  "@mpOverlayWindowPopOut": {
+    "description": "Tooltip of the button in an overlay window's title that moves it out of the drawing area into a window of its own. Used on: lib/src/widgets/mp_overlay_window_widget.dart (Mapiah Multiwindow build only)",
+    "type": "text"
+  },
+  "mpOverlayWindowPutBack": "Put back in the drawing area",
+  "@mpOverlayWindowPutBack": {
+    "description": "Tooltip of the button in a popped-out overlay window that moves it back into the drawing area. Used on: lib/src/widgets/mp_overlay_window_widget.dart (Mapiah Multiwindow build only)",
+    "type": "text"
+  },
   "mpPLATypeAll": "All",
   "@mpPLATypeAll": {
     "description": "The label for the all type. Used on: _MPSnapTargetsWidgetState._buildLinePointTargetGroup, _MPSnapTargetsWidgetState._buildPointTargetGroup, lib/src/widgets/mp_pla_type_options_overlay_window_widget.dart",
@@ -2539,56 +2549,6 @@
       "x": {},
       "y": {}
     }
-  },
-  "mpTestPanelDialogWindow": "Test panel: dialog window",
-  "@mpTestPanelDialogWindow": {
-    "description": "Debug-only menu item: opens a test panel in a modeless dialog window, to check the window kind (phase 3A, step 7A). Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "type": "text"
-  },
-  "mpTestPanelFile": "File: {fileName}",
-  "@mpTestPanelFile": {
-    "description": "The active file of the window that opened the test panel. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "placeholders": {
-      "fileName": {
-        "type": "String"
-      }
-    },
-    "type": "text"
-  },
-  "mpTestPanelNoFile": "No file",
-  "@mpTestPanelNoFile": {
-    "description": "The test panel's window has no tab open. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "type": "text"
-  },
-  "mpTestPanelPopup": "Test popup",
-  "@mpTestPanelPopup": {
-    "description": "Button of the test panel that opens a popup with a text field next to it, to check typing in a popup window. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "type": "text"
-  },
-  "mpTestPanelSatelliteWindow": "Test panel: satellite window",
-  "@mpTestPanelSatelliteWindow": {
-    "description": "Debug-only menu item, on Windows: opens a test panel in a satellite window. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "type": "text"
-  },
-  "mpTestPanelSelectedElements": "Selected elements: {count}",
-  "@mpTestPanelSelectedElements": {
-    "description": "How many elements are selected in the active file, updated as the selection changes. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    },
-    "type": "text"
-  },
-  "mpTestPanelTitle": "Test panel",
-  "@mpTestPanelTitle": {
-    "description": "Title of the debug-only test panel window and tooltip of the button that opens it. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "type": "text"
-  },
-  "mpTestPanelTypeHere": "Type here",
-  "@mpTestPanelTypeHere": {
-    "description": "Hint of the test panel's text field, to check typing in a panel window. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)",
-    "type": "text"
   },
   "mpTextTextLabel": "Text",
   "@mpTextTextLabel": {

@@ -17,7 +17,6 @@ import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
-import 'package:mapiah/src/multi_window/mp_test_panel_widget.dart';
 import 'package:mapiah/src/pages/mp_settings_page.dart';
 import 'package:mapiah/src/pages/th2_file_properties_page.dart';
 import 'package:mapiah/src/widgets/help_button_widget.dart';
@@ -254,10 +253,6 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                         : appLocalizations.textEditorTabSaveAs,
                   ),
                   ?saveAll,
-                  MPTestPanelButton(
-                    window: widget.window,
-                    color: colorScheme.onSecondaryContainer,
-                  ),
                 ],
               );
             },

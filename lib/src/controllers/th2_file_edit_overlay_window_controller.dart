@@ -108,8 +108,16 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   final Map<MPWindowType, MPPanelHandle?> _poppedOutPanels =
       <MPWindowType, MPPanelHandle?>{};
 
+  /// The popped-out overlay windows that are second-level windows of
+  /// another one's panel (step 7C2), not panels of their own.
+  final Set<MPWindowType> _subPanelTypes = <MPWindowType>{};
+
   /// Whether [type]'s overlay window is shown in a panel.
   bool isPoppedOut(MPWindowType type) => _poppedOutPanels.containsKey(type);
+
+  /// Whether [type]'s overlay window is shown as a second-level window of
+  /// another one's panel: it has no put back button.
+  bool isSubPanel(MPWindowType type) => _subPanelTypes.contains(type);
 
   /// Whether [type]'s overlay window can pop out now: the host shows panels
   /// (the Multiwindow build where it shows several windows), the type is one
@@ -165,6 +173,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     }
 
     _poppedOutPanels.remove(type)?.close();
+    _subPanelTypes.remove(type);
 
     final OverlayEntry? entry = _overlayWindows[type];
     final BuildContext? context = _th2FileEditController
@@ -194,6 +203,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   void _removeOverlayWindowView(MPWindowType type) {
     if (isPoppedOut(type)) {
       _poppedOutPanels.remove(type)?.close();
+      _subPanelTypes.remove(type);
 
       return;
     }
@@ -360,6 +370,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     final MPPanelHandle? parent = _subPanelParent(fromPoppedOutType);
 
     if (parent != null) {
+      _subPanelTypes.add(type);
       _poppedOutPanels[type] = MPLocator().mpWindowHost.openSubPanel(
         parent: parent,
         anchorRect: Rect.fromPoints(outerAnchorPosition, outerAnchorPosition),

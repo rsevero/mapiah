@@ -204,24 +204,6 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   bool get supportsSatellitePanels =>
       defaultTargetPlatform == TargetPlatform.windows;
 
-  /// Opens a panel showing [builder]'s widget, next to [owner], in a
-  /// window of [kind]: step 7A's test panel, to check the window kinds by
-  /// hand before overlay windows can pop out
-  /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`).
-  MPFlutterPanel openTestPanel({
-    required MPWorkspaceWindowController owner,
-    required MPPanelKind kind,
-    required String title,
-    required Size size,
-    required WidgetBuilder builder,
-  }) => _openPanel(
-    owner: owner,
-    kind: kind,
-    title: title,
-    size: size,
-    builder: builder,
-  );
-
   @override
   bool get supportsDetachedPanels => true;
 

@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B, 7C and 7C2 on 2026-12-16 too; steps 7D to 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B, 7C, 7C2 and 7D on 2026-12-16 too; steps 7E and 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -378,10 +378,17 @@ Each step names the commit to check it on (asked by the user on 2026-12-16): its
 * Step 7B, panels on quit (with the test panel of step 7A open) (commit e0ce9f7f):
   * [ ] quitting Mapiah, by the main window's close button and by Ctrl+Q/Cmd+Q, closes the panel without a crash (macOS crashed when a window outlived the main one).
   * On Linux Wayland, Windows and macOS.
-* Step 7C2, second-level windows of a popped-out panel (no button pops a panel out before step 7D; until then only the test popup can be checked; _Test popup_ on step 7C2's own commit, "feat: second-level windows of popped-out panels", whose hash the next commit adds here; the rest on step 7D's commit or later):
+* Step 7C2, second-level windows of a popped-out panel (no button pops a panel out before step 7D; until then only the test popup can be checked; _Test popup_ on step 7C2's own commit, dde0178c; the rest on step 7D's commit, "feat: pop out and put back buttons for overlay windows", whose hash the next commit adds here, or later):
   * [ ] _Test popup_ in the test panel: a popup opens next to the button (a satellite window on Windows); typing in its text field works; a click outside it closes it (popup); closing the test panel closes it too.
   * [ ] Where typing in the popup fails, write it here: that platform's `supportsSubPanels` becomes false and its second-level windows open inside the panel, which grows to fit them (not implemented yet; see question 5).
   * [ ] After step 7D: an option's choices and the element types opened from a row of a popped-out panel open next to that row, choosing one works, and they close with their panel, on a canvas click and when the option is tapped again; an option's text field (altitude, author) takes typing.
+  * On Linux Wayland, Windows and macOS.
+* Step 7D, the buttons (on step 7D's commit, "feat: pop out and put back buttons for overlay windows", whose hash the next commit adds here):
+  * [ ] the option windows of question 1 have _Pop out to its own window_ in their title, the quick pickers and an option's choices don't; the regular build and Linux X11 show none;
+  * [ ] popping out opens the window where the overlay window was (Windows) or where the system puts it (Linux Wayland, macOS), with the same title and content, which keeps working: choosing options, typing values, scrolling a long one;
+  * [ ] _Put back in the drawing area_ returns it where it first opened; _Close_ closes it; a canvas click, Esc, a tab switch, moving the tab to another window and closing the file close it too;
+  * [ ] its title bar moves it to another monitor; resizing it;
+  * [ ] the help page's new section, EN and PT.
   * On Linux Wayland, Windows and macOS.
 * Step 7, release workflows (none has run yet) (commit d3dc796e; run the workflows on the branch's latest commit, which has it):
   * [ ] _Mapiah Linux_ by hand on the branch, with _Test only_: the `mapiah-appimage-…` artifact has both AppImages, and `Mapiah-multiwindow-…` starts the Multiwindow build and shows "Mapiah Multiwindow" in the menu once integrated;
@@ -558,3 +565,13 @@ Where the implementation differs from the steps above, or adds to them.
 * The overlay window controller opens the second-level window as a sub-panel of `fromPoppedOutType`'s panel (`_showSecondLevelOverlayWindow`), kept in `_poppedOutPanels` like a popped-out panel, so hiding it closes the sub-panel and a sub-panel gone by itself (a popup clicked outside) hides it. Where the host shows no sub-panels, it opens in the drawing area at its center, since the row's position is in the panel's window; the panel growing to fit it (question 5's fallback) waits for a platform where step 7A's popup check fails.
 * The test panel gets _Test popup_ (`MPTestPanelPopupButton`, string `mpTestPanelPopup`, removed with the test panel in step 7D), which opens a sub-panel with a text field next to it.
 * Tests: `t4058` (the single window host has no sub-panels), `t4110` (sub-panels: popup off Windows, satellite on Windows, closed with their panel, closed by themselves), `t4114` (the _Test popup_ button), `t4115` (second-level windows opened from a popped-out panel: as a sub-panel at the row, hidden and closed together, in the drawing area without sub-panels or when opened from it).
+
+**Step 7D** (2026-12-16):
+
+* **Which window:** the factory puts every overlay window it creates inside an `MPOverlayWindowTypeScope` with its `MPWindowType`, so `MPOverlayWindowWidget`, which didn't know its type, can offer the buttons without a change in its 36 callers.
+* **In the drawing area:** the title row gets _Pop out to its own window_ (`Icons.open_in_new`, key `MPOverlayWindowPopOutButton`) for `poppableOverlayWindowTypes` where `mpWindowHost.supportsDetachedPanels`. It pops out with the overlay window's rect in the workspace window (its `Material`'s `localToGlobal`) and its title. The right-button drag stays on the title text only.
+* **In a panel:** the title row gets _Put back in the drawing area_ (`Icons.input`, `MPOverlayWindowPutBackButton`), but in a second-level window (the controller's new `isSubPanel(type)`, from `_subPanelTypes`), and _Close_ (`Icons.close`, `MPOverlayWindowCloseButton`, string `buttonClose`), which hides the overlay window: it stands in for the modeless dialog's disabled close button.
+* New strings `mpOverlayWindowPopOut` and `mpOverlayWindowPutBack` (EN/PT); constant `mpOverlayWindowTitleButtonIconSize`.
+* **The test panel is gone:** `mp_test_panel_widget.dart`, its app bar button, its eight `mpTestPanel…` strings, `MPFlutterWindowHost.openTestPanel` and `t4114`. The host tests of step 7A's panel kinds now open panels through `openPanel`.
+* Help pages (EN/PT): _Options in a window of their own_, under _Element options_. The help has no Multiwindow part, so the section names the build.
+* Tests (`t4115`, not `t4114` as planned, since its fake host already shows panels): the pop out button only where the host shows panels, popping out at the overlay window's rect, the panel's put back and close buttons and what they do, and a second-level window without put back.

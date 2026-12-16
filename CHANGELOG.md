@@ -28,6 +28,7 @@
   * Step 7B of phase 3A of detachable file tabs: `MPWindowHost.openPanel` shows a widget in a native window of its own, a satellite window on Windows and a modeless dialog window elsewhere in the Multiwindow build, with `onClosed` when it goes away by itself; the regular build's host shows none. Quitting closes the panels before the main window. Added tests to `t4058`, `t4110` and `t4112`.
   * Step 7C of phase 3A of detachable file tabs: an option overlay window can pop out of the drawing area into a panel and back, showing the same widget, which fills the panel; it still closes by itself as before, closing its panel, and opens in the drawing area again the next time. No button calls it yet. Added `t4115`.
   * Step 7C2 of phase 3A of detachable file tabs: the second-level windows of a popped-out overlay window (an option's choices, the element types) open next to its clicked row, as a popup window of the panel on Linux and macOS and a satellite window on Windows, and close with it. The test panel gets a _Test popup_ button to check typing in a popup. Added tests to `t4058`, `t4110`, `t4114` and `t4115`.
+  * Step 7D of phase 3A of detachable file tabs: an option overlay window has a _Pop out to its own window_ button in its title in the Multiwindow build; its window has _Put back in the drawing area_ and _Close_. The test panel of step 7A is removed. Help pages updated. Added tests to `t4115`; removed `t4114`.
 
 ## 1.5.0 - 2026-12-13 - The [Base camp](https://en.wikipedia.org/wiki/Base_camp) release
 
