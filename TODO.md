@@ -46,3 +46,5 @@
 [X] - Set the input and output coordinate systems (cs) of the project.
 [X] - Show Therion output log while running Therion from Mapiah.
 [X] - Show points, lines and areas using Therion symbology [requested by Marco Corvi]
+[ ] - Rename a station in the whole project: its data lines, `fix`, `equate`, `station`, `extend` and `mark` lines, and the station points (`-name`) of the drawings.
+[ ] - Rename a survey in the whole project: its `survey` line and every reference to it, such as the stations named `name@survey`, `equate` lines, `select`/`unselect` and the `-scrap`/`-survey` references in the drawings.
