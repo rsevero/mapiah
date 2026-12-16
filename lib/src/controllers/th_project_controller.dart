@@ -10,6 +10,7 @@ import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th_coordinate_system_aux.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
+import 'package:mapiah/src/auxiliary/th_fix_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -33,6 +34,7 @@ import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/elements/th_station_index/th_coordinate_systems_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
@@ -1841,6 +1843,79 @@ abstract class THProjectControllerBase with Store {
     );
 
     return isApplied ? THEquateStatus.added : THEquateStatus.projectChanged;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fix station (docs/plans/2026-12-16-fix-station-dialog.md)
+  // ---------------------------------------------------------------------------
+
+  /// The `cs` and `fix` lines fixing [station] at [x], [y] and [z] in
+  /// [system], on the current content of its file, pending edits included:
+  /// added, or its `fix` line edited when it has one. Null when the file
+  /// isn't a project text file or no longer has the lines the index read.
+  THFixPlan? planFix({
+    required THStationIndexEntry station,
+    required String x,
+    required String y,
+    required String z,
+    required String system,
+  }) {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      station.filePath,
+    );
+
+    if (!snapshot.isProjectTracked) {
+      return null;
+    }
+
+    return THFixAux.plan(
+      centreline: station.centreline.centreline,
+      station: station.name,
+      x: x,
+      y: y,
+      z: z,
+      system: system,
+      content: snapshot.content,
+      filePath: snapshot.canonicalPath,
+    );
+  }
+
+  /// Writes the lines of [planFix] as an unsaved edit of the station's file,
+  /// through its open text tab when there is one (so Undo there reverts
+  /// it), and reparses the project keeping every unsaved edit.
+  Future<THFixStatus> setFix({
+    required THStationIndexEntry station,
+    required String x,
+    required String y,
+    required String z,
+    required String system,
+  }) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final THFixPlan? plan = planFix(
+      station: station,
+      x: x,
+      y: y,
+      z: z,
+      system: system,
+    );
+
+    if (plan == null) {
+      return THFixStatus.failed;
+    }
+
+    final bool isApplied = await _applyIncludingFileEdit(
+      plan.filePath,
+      plan.newContent,
+      epoch: epoch,
+      rootPath: rootPath,
+    );
+
+    if (!isApplied) {
+      return THFixStatus.projectChanged;
+    }
+
+    return plan.isUpdate ? THFixStatus.updated : THFixStatus.added;
   }
 
   // ---------------------------------------------------------------------------

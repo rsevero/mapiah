@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Project Command: Fix a Station (`fix` with its `cs`)
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; step 1 implemented the same day (see [section 6](#6-implementation-notes)), steps 2 to 5 to do.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 and 2 implemented the same day (see [section 6](#6-implementation-notes)), steps 3 to 5 to do.
 
 ## 1. Goal
 
@@ -65,4 +65,10 @@ From the Therion Book (`thbook/ch02.tex`, _centreline_ and _Coordinate systems_)
 * Editing: the `fix` line is rebuilt with the new coordinates, keeping its station word as written, its standard deviations and its trailing comment (a `#` inside quotes doesn't count). The line before it is edited in place when it is a `cs` line (never the `centreline` line's `-cs` option), otherwise a `cs` line is inserted. A `fix` right after it, with no `cs` line between, gets the system it had (`local` without one) back right after the edited line, unless it equals the new one.
 * Not handled: a `group … endgroup` around the last `fix` (the new pair would go inside the group; Therion's `endgroup` restores the `cs` anyway, so the other `fix` lines aren't affected).
 * Tests: `t4116` (new; the multiwindow branch uses `t4110` to `t4115`).
+
+**Step 2** (2026-12-16):
+
+* `THProjectController.planFix` and `setFix` take the station's `THStationIndexEntry` (its centreline node, its name as the centreline reads it, its file), the three coordinates as text and the system, and work on the file's current content, pending edits included, as `planEquate`/`addEquate` do. `setFix` returns `THFixStatus.added` or `updated` (from `THFixPlan.isUpdate`), `failed` when there is no plan, `projectChanged` when the project changed while writing.
+* The text tab's Undo is the text field's own, so the tests check that an open text tab gets the lines, as the _Include new file_ tests do, not the Undo itself. A project changed during the write isn't tested, as for `addEquate`; a file changed since the index was read is (`failed`).
+* Tests: `t4117`.
 
