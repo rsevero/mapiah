@@ -1690,6 +1690,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         _textEditingController.value,
         completion,
         item,
+        addsBlockEnd:
+            mpLocator.mpSettingsController.textEditorAutocompleteBlockEnds,
+        lineEnding: _buffer.lineEnding,
       );
     } finally {
       _isApplyingCompletion = false;

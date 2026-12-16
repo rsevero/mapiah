@@ -63,6 +63,7 @@ abstract class MPSettingsControllerBase with Store {
     MPSettingID.TH2Edit_ShowLastUsedPLATypeButtons: true,
     MPSettingID.TH2Edit_ShowLinePoints: true,
     MPSettingID.TH2Edit_ShowLoupe: true,
+    MPSettingID.TextEditor_AutocompleteBlockEnds: true,
   };
 
   bool get isTherionDebugLog1Enabled {
@@ -171,6 +172,12 @@ abstract class MPSettingsControllerBase with Store {
   MPTextEditorAutocomplete get textEditorAutocomplete {
     return getEnumWithDefault(MPSettingID.TextEditor_Autocomplete)
         as MPTextEditorAutocomplete;
+  }
+
+  /// Whether inserting a block opener from the autocomplete list also adds
+  /// the block's `end…` below it.
+  bool get textEditorAutocompleteBlockEnds {
+    return getBoolWithDefault(MPSettingID.TextEditor_AutocompleteBlockEnds);
   }
 
   /// The font family of the file text in the text editors: the stored

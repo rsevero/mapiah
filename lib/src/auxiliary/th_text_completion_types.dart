@@ -47,6 +47,10 @@ class THTextCompletionItem {
   /// way, such as Therion files before other files.
   final int sortGroup;
 
+  /// The `end…` that closes the block this word opens, added below it when
+  /// it is inserted with block ends on; `null` for a word that opens none.
+  final String? blockEnd;
+
   const THTextCompletionItem({
     required this.label,
     required this.kind,
@@ -54,7 +58,21 @@ class THTextCompletionItem {
     this.addsSpace = false,
     this.reopensCompletion = false,
     this.sortGroup = 0,
+    this.blockEnd,
   }) : insertText = insertText ?? label;
+
+  /// This item, opening the block [blockEnd] closes.
+  THTextCompletionItem withBlockEnd(String blockEnd) {
+    return THTextCompletionItem(
+      label: label,
+      kind: kind,
+      insertText: insertText,
+      addsSpace: addsSpace,
+      reopensCompletion: reopensCompletion,
+      sortGroup: sortGroup,
+      blockEnd: blockEnd,
+    );
+  }
 
   @override
   String toString() => 'THTextCompletionItem($label, $kind)';

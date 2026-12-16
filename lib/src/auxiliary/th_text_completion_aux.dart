@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/auxiliary/th2_text_completion_vocabulary.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_name_rules.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
@@ -176,7 +177,10 @@ abstract final class THTextCompletionAux {
       );
     }
 
-    final List<THTextCompletionItem> items = _filter(candidates, lowerWord);
+    final List<THTextCompletionItem> items = _filter(
+      words.isEmpty ? _withBlockEnds(candidates, dialect, context) : candidates,
+      lowerWord,
+    );
 
     if (items.isEmpty) {
       return null;
@@ -196,11 +200,19 @@ abstract final class THTextCompletionAux {
 
   /// [value] with [item] inserted in place of [result]'s word, the caret
   /// after it.
+  ///
+  /// With [addsBlockEnd], a word that opens a block also gets the block's
+  /// `end…` below its line, at the line's indentation, with an empty line
+  /// one level deeper between them, the lines broken with [lineEnding];
+  /// unless the block is already closed below. The caret stays after the
+  /// word.
   static TextEditingValue apply(
     TextEditingValue value,
     THTextCompletionResult result,
-    THTextCompletionItem item,
-  ) {
+    THTextCompletionItem item, {
+    bool addsBlockEnd = false,
+    String lineEnding = mpUnixLineBreak,
+  }) {
     final TextRange range = result.replaceRange;
     String text = value.text.replaceRange(
       range.start,
@@ -221,10 +233,138 @@ abstract final class THTextCompletionAux {
       caret++;
     }
 
+    final String? blockEnd = item.blockEnd;
+
+    if (addsBlockEnd && (blockEnd != null)) {
+      text = _withBlockEnd(text, caret, blockEnd, lineEnding);
+    }
+
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: caret),
     );
+  }
+
+  /// [candidates], the ones that open a block in [context] with their
+  /// `end…`. `source` is left out: it mostly names a file on its own line,
+  /// without an `endsource`.
+  static List<THTextCompletionItem> _withBlockEnds(
+    List<THTextCompletionItem> candidates,
+    THTextCompletionDialect dialect,
+    String context,
+  ) {
+    final Set<String> openers = _nestedBlocks(dialect, context);
+
+    return <THTextCompletionItem>[
+      for (final THTextCompletionItem item in candidates)
+        ((item.kind == THTextCompletionKind.keyword) &&
+                (item.label != 'source') &&
+                openers.contains(item.label))
+            ? item.withBlockEnd(
+                THTextCompletionVocabulary.blockEnds[item.label]!,
+              )
+            : item,
+    ];
+  }
+
+  /// [text] with [blockEnd] added below the line of [caret], which opens
+  /// the block it closes, unless that block is already closed below.
+  static String _withBlockEnd(
+    String text,
+    int caret,
+    String blockEnd,
+    String lineEnding,
+  ) {
+    final int lineStart = _lineStartOf(text, caret);
+    int lineEnd = text.indexOf('\n', caret);
+
+    if (lineEnd == -1) {
+      lineEnd = text.length;
+    }
+
+    final String indent = text.substring(
+      lineStart,
+      _indentEnd(text, lineStart, lineEnd),
+    );
+
+    if (_isClosedBelow(text, lineEnd, blockEnd, indent)) {
+      return text;
+    }
+
+    if ((lineEnd > lineStart) && (text[lineEnd - 1] == '\r')) {
+      lineEnd--;
+    }
+
+    return text.replaceRange(
+      lineEnd,
+      lineEnd,
+      '$lineEnding$indent$mpIndentation$lineEnding$indent$blockEnd',
+    );
+  }
+
+  /// Where the blanks that start the line from [lineStart] to [lineEnd]
+  /// end.
+  static int _indentEnd(String text, int lineStart, int lineEnd) {
+    int indentEnd = lineStart;
+
+    while ((indentEnd < lineEnd) &&
+        ((text[indentEnd] == ' ') || (text[indentEnd] == '\t'))) {
+      indentEnd++;
+    }
+
+    return indentEnd;
+  }
+
+  /// Whether a line after [from] already holds the [blockEnd] that closes
+  /// the block opened at [indent]: the first `end…` below that closes no
+  /// block opened after [from] is [blockEnd], at [indent]. One at another
+  /// indentation closes a block around it, such as a survey in a survey.
+  static bool _isClosedBelow(
+    String text,
+    int from,
+    String blockEnd,
+    String indent,
+  ) {
+    final List<String> innerBlocks = <String>[];
+    int lineStart = from + 1;
+
+    while (lineStart <= text.length) {
+      int lineEnd = text.indexOf('\n', lineStart);
+
+      if (lineEnd == -1) {
+        lineEnd = text.length;
+      }
+
+      final int wordStart = _indentEnd(text, lineStart, lineEnd);
+      int wordEnd = wordStart;
+
+      while ((wordEnd < lineEnd) && isWordCharacter(text.codeUnitAt(wordEnd))) {
+        wordEnd++;
+      }
+
+      final String firstWord = text.substring(wordStart, wordEnd).toLowerCase();
+
+      if (THTextCompletionVocabulary.blockEnds.containsValue(firstWord)) {
+        final int closedIndex = innerBlocks.lastIndexWhere(
+          (String block) =>
+              THTextCompletionVocabulary.blockEnds[block] == firstWord,
+        );
+
+        if (closedIndex != -1) {
+          innerBlocks.removeRange(closedIndex, innerBlocks.length);
+        } else {
+          return (firstWord == blockEnd) &&
+              (text.substring(lineStart, wordStart) == indent);
+        }
+      } else if (THTextCompletionVocabulary.blockEnds.containsKey(firstWord) &&
+          ((firstWord != 'source') || _isRestBlank(text, wordEnd, lineEnd))) {
+        innerBlocks.add(firstWord);
+      }
+
+      lineStart = lineEnd + 1;
+    }
+
+    return false;
   }
 
   static int _lineStartOf(String text, int offset) {

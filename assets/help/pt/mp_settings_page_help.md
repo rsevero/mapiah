@@ -15,6 +15,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Projetos/arquivos recentes](#projetosarquivos-recentes)
 - [Seção Editor de texto](#seção-editor-de-texto)
   - [Autocompletar](#autocompletar)
+  - [Autocompletar acrescenta fins de bloco](#autocompletar-acrescenta-fins-de-bloco)
   - [Fonte](#fonte)
   - [Tamanho da fonte](#tamanho-da-fonte)
 - [Seção Edição TH2](#seção-edição-th2)
@@ -72,6 +73,9 @@ Quantos projetos e arquivos a lista de projetos/arquivos recentes guarda, de 1 a
 
 ### Autocompletar
 Quando a lista de autocompletar dos editores de texto `.th` e `thconfig` abre: _Automático_ (o padrão), enquanto você digita e com _Ctrl+Espaço_; _Só com Ctrl+Espaço_; ou _Desligado_, nunca. Veja **Editor de texto do projeto** na ajuda da página de edição de arquivos TH2.
+
+### Autocompletar acrescenta fins de bloco
+Quando ligada (o padrão), escolher na lista de autocompletar uma palavra que abre um bloco, como `survey`, `scrap`, `line` ou `layout`, também acrescenta abaixo o `end…` que o fecha, como `endsurvey`. Desligue-a para inserir só a palavra. Não pode ser alterada enquanto _Autocompletar_ estiver _Desligado_.
 
 ### Fonte
 Escolhe a fonte do texto dos arquivos nos editores de texto usados para arquivos `.th`, `thconfig` e `.th2`. Os números de linha e o resto do Mapiah continuam com a fonte embutida. O padrão é _Noto Sans Mono (embutida)_, a fonte que vem com o Mapiah.

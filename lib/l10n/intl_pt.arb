@@ -450,6 +450,7 @@
   "mpSettingsSettingTH2EditTwoFingerDragSpeed": "Velocidade do arrasto com dois dedos",
   "mpSettingsSettingTH2EditVisualizationMethod": "Método de visualização",
   "mpSettingsSettingTextEditorAutocomplete": "Autocompletar",
+  "mpSettingsSettingTextEditorAutocompleteBlockEnds": "Autocompletar acrescenta fins de bloco",
   "mpSettingsSettingTextEditorFontFamily": "Fonte",
   "mpSettingsSettingTextEditorFontSize": "Tamanho da fonte",
   "mpSettingsSettingTherionDebugLog1": "Debug log 1",

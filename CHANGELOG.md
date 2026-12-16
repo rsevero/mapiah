@@ -2,8 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.5.1 - not yet released
+## 1.6.0 - not yet released
 
+* New features:
+  * Choosing a word that opens a block from the autocomplete list also adds the `end…` that closes it, below an empty line at the block's indentation, with the cursor staying after the word: `survey`, `centreline`, `map`, `scrap`, `surface`, `line` and `area` in `.th` tabs, `layout` and `code` in `thconfig` tabs, and `scrap`, `line` and `area` in `.th2` text mode. Nothing is added when the block is already closed below. `source` gets no `endsource`, since it mostly names a file on its own line. It is one undo step. The new _Autocomplete adds block ends_ setting, on by default, turns it off; it can't be changed while _Autocomplete_ is _Off_. The help pages (EN/PT) describe it. Plan: `docs/plans/2026-12-13-text-editor-autocomplete.md`, phase 5. Added `t4108` and `t4109`; `t4091` and `t4093` now expect the block ends.
 * Fixes:
   * Autocomplete in `.th` and `thconfig` tabs offers only `centreline`, Therion's main (British) spelling, instead of both `centreline` and `centerline`. Files that use `centerline` are still read, and in a `centerline` block autocomplete still offers `endcenterline` to close it. Added a test to `t4090`.
   * Autocomplete offers only the words that start with what you typed. Before, words that only contained it, such as `explo-date` for `dat`, came after them. The help pages (EN/PT) and the autocomplete plan say so. Added a test to `t4090`; `t4091` and `t4094` now expect only those words.

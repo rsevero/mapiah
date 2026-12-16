@@ -2647,6 +2647,12 @@ abstract class AppLocalizations {
   /// **'Autocomplete'**
   String get mpSettingsSettingTextEditorAutocomplete;
 
+  /// Label for the setting that makes choosing a block opener, such as survey or scrap, from the text editor autocomplete list also add the block's end line below it. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete adds block ends'**
+  String get mpSettingsSettingTextEditorAutocompleteBlockEnds;
+
   /// Label for the setting that chooses the font of the file text in the text editors. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

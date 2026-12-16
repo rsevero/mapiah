@@ -2182,6 +2182,11 @@
     "description": "Label for the setting that chooses when the text editor autocomplete list opens. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTextEditorAutocompleteBlockEnds": "Autocomplete adds block ends",
+  "@mpSettingsSettingTextEditorAutocompleteBlockEnds": {
+    "description": "Label for the setting that makes choosing a block opener, such as survey or scrap, from the text editor autocomplete list also add the block's end line below it. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTextEditorFontFamily": "Font",
   "@mpSettingsSettingTextEditorFontFamily": {
     "description": "Label for the setting that chooses the font of the file text in the text editors. Used on: lib/src/pages/mp_settings_page.dart",

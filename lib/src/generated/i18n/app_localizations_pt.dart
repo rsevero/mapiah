@@ -1465,6 +1465,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpSettingsSettingTextEditorAutocomplete => 'Autocompletar';
 
   @override
+  String get mpSettingsSettingTextEditorAutocompleteBlockEnds =>
+      'Autocompletar acrescenta fins de bloco';
+
+  @override
   String get mpSettingsSettingTextEditorFontFamily => 'Fonte';
 
   @override

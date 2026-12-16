@@ -180,7 +180,12 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
 
-      expect(fieldText(tester), 'survey ');
+      /// A block opener gets its end below, the caret after the word.
+      expect(fieldText(tester), 'survey \n  \nendsurvey');
+      expect(
+        editableState(tester).textEditingValue.selection,
+        const TextSelection.collapsed(offset: 7),
+      );
       expect(controller.isDirty, isTrue);
       expect(find.byKey(_popupKey), findsNothing);
     });
@@ -315,7 +320,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump(_historyWindow);
 
-      expect(fieldText(tester), 'survey ');
+      expect(fieldText(tester), 'survey \n  \nendsurvey');
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
@@ -532,6 +537,38 @@ void main() {
       await pressCtrlSpace(tester);
 
       expect(find.byKey(_popupKey), findsNothing);
+    });
+
+    testWidgets('block ends off inserts only the word', (
+      WidgetTester tester,
+    ) async {
+      mpLocator.mpSettingsController.setBool(
+        MPSettingID.TextEditor_AutocompleteBlockEnds,
+        false,
+      );
+      addTearDown(
+        () => mpLocator.mpSettingsController.resetBool(
+          MPSettingID.TextEditor_AutocompleteBlockEnds,
+        ),
+      );
+
+      await pumpEditor(tester);
+      await type(tester, 'surv');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      expect(fieldText(tester), 'survey ');
+    });
+
+    testWidgets('an opener already closed below gets no second end', (
+      WidgetTester tester,
+    ) async {
+      await pumpEditor(tester, content: '\nendsurvey', caret: 0);
+      await type(tester, 'surv');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      expect(fieldText(tester), 'survey \nendsurvey');
     });
   });
 

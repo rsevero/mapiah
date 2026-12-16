@@ -169,7 +169,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(fieldText(tester), 'scrap s1\n  line \nendscrap\n');
+    expect(fieldText(tester), 'scrap s1\n  line \n    \n  endline\nendscrap\n');
     expect(find.byKey(_popupKey), findsOneWidget);
     expect(_item('arrow'), findsOneWidget);
 
@@ -218,6 +218,39 @@ void main() {
 
     expect(fieldText(tester), 'scrap s1\r\n  po\r\n  \r\nendscrap\r\n');
     expect(find.byKey(_popupKey), findsNothing);
+
+    await tester.pump(_idle);
+  });
+
+  testWidgets('area gets endarea with CRLF; one Ctrl+Z undoes both', (
+    WidgetTester tester,
+  ) async {
+    const String content = 'scrap s1\r\n\r\nendscrap\r\n';
+
+    await pumpEditor(
+      tester,
+      content: content,
+      caret: 10,
+      owner: TH2TextEditFakeOwner(defaultLineEnding: '\r\n'),
+    );
+    await type(tester, 'are');
+    await tester.pump(_historyWindow);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.pump(_historyWindow);
+
+    expect(
+      fieldText(tester),
+      'scrap s1\r\narea \r\n  \r\nendarea\r\nendscrap\r\n',
+    );
+    expect(
+      editableState(tester).textEditingValue.selection,
+      const TextSelection.collapsed(offset: 15),
+    );
+
+    await pressCtrl(tester, LogicalKeyboardKey.keyZ);
+
+    expect(fieldText(tester), 'scrap s1\r\nare\r\nendscrap\r\n');
 
     await tester.pump(_idle);
   });

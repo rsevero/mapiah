@@ -15,6 +15,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Recent projects/files](#recent-projectsfiles)
 - [Text editor section](#text-editor-section)
   - [Autocomplete](#autocomplete)
+  - [Autocomplete adds block ends](#autocomplete-adds-block-ends)
   - [Font](#font)
   - [Font size](#font-size)
 - [TH2 edit section](#th2-edit-section)
@@ -72,6 +73,9 @@ How many projects and files the recent projects/files list keeps, from 1 to 20; 
 
 ### Autocomplete
 When the autocomplete list of the `.th` and `thconfig` text editors opens: _Automatic_ (the default), while you type and with _Ctrl+Space_; _Only with Ctrl+Space_; or _Off_, never. See **Project text editor** in the help of the TH2 file edit page.
+
+### Autocomplete adds block ends
+When on (the default), choosing a word that opens a block, such as `survey`, `scrap`, `line` or `layout`, from the autocomplete list also adds the `end…` that closes it below, such as `endsurvey`. Turn it off to insert only the word. It can't be changed while _Autocomplete_ is _Off_.
 
 ### Font
 Chooses the font of the file text in the text editors used for `.th`, `thconfig` and `.th2` files. Line numbers and the rest of Mapiah keep the built-in font. The default is _Noto Sans Mono (built in)_, the font that comes with Mapiah.

@@ -3,7 +3,7 @@
 # Text Editor Autocomplete
 
 **Date:** 2026-12-13
-**Status:** Phases 1 to 4 implemented on 2026-12-13 (see the [phase 1](#phase-1-notes), [phase 2](#phase-2-notes), [phase 3](#phase-3-notes) and [phase 4](#phase-4-notes) notes); phase 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
+**Status:** Phases 1 to 4 implemented on 2026-12-13 and phase 5 on 2026-12-16 (see the [phase 1](#phase-1-notes), [phase 2](#phase-2-notes), [phase 3](#phase-3-notes), [phase 4](#phase-4-notes) and [phase 5](#phase-5-notes) notes). Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
 
 ## 1. Goal
 
@@ -275,6 +275,16 @@ Inserting a block opener from the popup also adds the matching `end…` line bel
 * Only when inserting from the popup: typing the word by hand adds nothing.
 * A second setting, `MPSettingID.TextEditor_AutocompleteBlockEnds` (on by default), turns it off; it is shown under the autocomplete setting and disabled when autocomplete is _Off_.
 * Tests: each opener in each dialect gets its `end…` and the caret ends where described; one Ctrl+Z removes both lines' changes; an existing `end…` below is not duplicated; with the setting off, only the word is inserted.
+
+#### Phase 5 notes
+
+Implemented on 2026-12-16, with these changes from the above, confirmed by the user:
+
+* **Openers.** The words that open a block where they are offered: in `.th`, `survey`, `centreline`, `map`, `scrap`, `surface`, and `line` and `area` in a scrap (`centerline` and `source` aren't offered there); in `thconfig`, `layout` and also `code` in a layout, which the list above left out; in `.th2`, `scrap`, `line` and `area`. `source` gets no `endsource` in `thconfig`: it mostly names a file on its own line, and the popup can't tell which form the user is starting.
+* **No space after words that take no arguments.** `centreline` and `surface` are inserted without a space, as before, and the caret stays right after them.
+* **Already closed.** Instead of only the next non-empty line at the same indentation, the lines below are scanned for the first `end…` that closes no block opened below the opener's line. When it is the opener's `end…` at the opener's indentation, the block is already closed and nothing is added; another `end…`, or the same one at another indentation, closes a block around it (a survey in a survey), so the `end…` is added. Unindented `.th2` files work, since their `end…` lines are at the opener's indentation too.
+* **Code.** `THTextCompletionItem.blockEnd`, set by `complete` for first words that open a block; `THTextCompletionAux.apply` adds it when its `addsBlockEnd` is set, breaking lines with the buffer's `lineEnding` and inserting after the end of the opener's line, before a `\r`. `THTextEditorWidget._acceptCompletion` passes `MPSettingsController.textEditorAutocompleteBlockEnds`. The settings page disables the switch while the autocomplete draft value is _Off_.
+* **Tests.** `t4108` (`apply` for each dialect, CRLF, existing ends, the setting off) and `t4109` (the setting and its switch); `t4091` and `t4093` check the caret, one Ctrl+Z, CRLF and the setting off in the editors.
 
 ## 6. Details
 
