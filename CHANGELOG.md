@@ -17,6 +17,7 @@
   * Step 1B of the _Rename station…_ plan: `THStationReferencesAux` also finds where `.th2` files name a station (`-name`, `-from`, a scrap's `-stations`, with its `-station-names`), and `findAll` gives the references of both kinds of files together. Added `t4119`.
   * Step 2 of the _Rename station…_ plan: `THStationRenameAux` plans a rename: the new text of each reference, Therion's check of the new name, the `station-names` prefix and suffix, and the station the new name may already belong to. Added `t4120`.
   * Step 3 of the _Rename station…_ plan: `THProjectController.renameStation` renames a station in the whole project: each `.th` file as one unsaved edit and each `.th2` file as one undoable _Rename station_ command, loading the `.th2` files not open and leaving and going back to text mode in those using it. Added `t4121`.
+  * Step 4 of the _Rename station…_ plan: the _Rename station_ dialog, with the station, the new name, the list of changes and the confirmation of a name already used; not reachable yet. Tests in `t4121`.
   * `TODO.md`: the find and replace item is marked done, saying how to reach it.
   * `TODO.md`: new items to rename a station and to rename a survey in the whole project.
   * Plan for a _Fix station…_ project command (`docs/plans/2026-12-16-fix-station-dialog.md`): a dialog that writes or edits a station's `fix` line in the station's centreline, always with a `cs` line right before it.

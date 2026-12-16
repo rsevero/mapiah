@@ -3547,6 +3547,108 @@
     "description": "Last row of the not-included section when the project folder was too big to search completely. Used on: THProjectTreeWidget",
     "type": "text"
   },
+  "renameStationConfirmMerge": "Rename anyway",
+  "@renameStationConfirmMerge": {
+    "description": "Checkbox confirming a rename to a name already used. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationDialogTitle": "Rename station",
+  "@renameStationDialogTitle": {
+    "description": "Title of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationFailed": "The station couldn't be renamed.",
+  "@renameStationFailed": {
+    "description": "Error of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationInvalidName": "Therion doesn't accept this name: use letters, digits, _, - and /, and, after the first character, also ', *, +, comma and period.",
+  "@renameStationInvalidName": {
+    "description": "Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationMerges": "{station} already exists: renaming makes the two one station.",
+  "@renameStationMerges": {
+    "description": "Warning of the rename station dialog when the new name is already used. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "station": {}
+    }
+  },
+  "renameStationNewNameHelper": "Without the survey: the station stays in its survey.",
+  "@renameStationNewNameHelper": {
+    "description": "Helper under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationNewNameLabel": "New name",
+  "@renameStationNewNameLabel": {
+    "description": "Label of the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationNoReferences": "No file of the project names this station.",
+  "@renameStationNoReferences": {
+    "description": "Error of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationPrefixMismatch": "{file} adds a station-names prefix or suffix this name doesn't have.",
+  "@renameStationPrefixMismatch": {
+    "description": "Error of the rename station dialog when a centreline or scrap adds a prefix or suffix the new name lacks. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "renameStationPreview": "{count, plural, =1{1 change:} other{{count} changes:}}",
+  "@renameStationPreview": {
+    "description": "Heading of the list of changes of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameStationRenameButton": "Rename",
+  "@renameStationRenameButton": {
+    "description": "Button of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationSameName": "This is already the station's name.",
+  "@renameStationSameName": {
+    "description": "Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationStationLabel": "Station",
+  "@renameStationStationLabel": {
+    "description": "Label of the station field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationTH2NotLoaded": "{file} couldn't be read.",
+  "@renameStationTH2NotLoaded": {
+    "description": "Error of the rename station dialog when a .th2 file can't be loaded. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "renameStationTH2TextHasProblems": "{file} is in text mode, with problems: fix them, then rename again.",
+  "@renameStationTH2TextHasProblems": {
+    "description": "Error of the rename station dialog when a .th2 file in text mode can't leave it. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "renameStationUnknownStation": "No station of the project has this name.",
+  "@renameStationUnknownStation": {
+    "description": "Error under the station field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationUnsaved": "The changed files stay unsaved.",
+  "@renameStationUnsaved": {
+    "description": "Notice under the list of changes of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
   "telemetryConsentDialogAccept": "Yes, participate",
   "@telemetryConsentDialogAccept": {
     "description": "Accept button label in the telemetry consent dialog. Used on: lib/src/widgets/mp_telemetry_consent_dialog.dart",

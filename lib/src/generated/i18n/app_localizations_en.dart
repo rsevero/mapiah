@@ -2396,6 +2396,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeUnincludedTruncated => 'Not every folder was searched';
 
   @override
+  String get renameStationConfirmMerge => 'Rename anyway';
+
+  @override
+  String get renameStationDialogTitle => 'Rename station';
+
+  @override
+  String get renameStationFailed => 'The station couldn\'t be renamed.';
+
+  @override
+  String get renameStationInvalidName =>
+      'Therion doesn\'t accept this name: use letters, digits, _, - and /, and, after the first character, also \', *, +, comma and period.';
+
+  @override
+  String renameStationMerges(Object station) {
+    return '$station already exists: renaming makes the two one station.';
+  }
+
+  @override
+  String get renameStationNewNameHelper =>
+      'Without the survey: the station stays in its survey.';
+
+  @override
+  String get renameStationNewNameLabel => 'New name';
+
+  @override
+  String get renameStationNoReferences =>
+      'No file of the project names this station.';
+
+  @override
+  String renameStationPrefixMismatch(Object file) {
+    return '$file adds a station-names prefix or suffix this name doesn\'t have.';
+  }
+
+  @override
+  String renameStationPreview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes:',
+      one: '1 change:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get renameStationRenameButton => 'Rename';
+
+  @override
+  String get renameStationSameName => 'This is already the station\'s name.';
+
+  @override
+  String get renameStationStationLabel => 'Station';
+
+  @override
+  String renameStationTH2NotLoaded(Object file) {
+    return '$file couldn\'t be read.';
+  }
+
+  @override
+  String renameStationTH2TextHasProblems(Object file) {
+    return '$file is in text mode, with problems: fix them, then rename again.';
+  }
+
+  @override
+  String get renameStationUnknownStation =>
+      'No station of the project has this name.';
+
+  @override
+  String get renameStationUnsaved => 'The changed files stay unsaved.';
+
+  @override
   String get telemetryConsentDialogAccept => 'Yes, participate';
 
   @override

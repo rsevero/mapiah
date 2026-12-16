@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
@@ -13,8 +14,11 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'th2_text_mode_test_aux.dart';
@@ -38,7 +42,7 @@ const String th2Content =
     'endscrap\n';
 
 /// _Rename station…_, step 3 (`docs/plans/2026-12-16-rename-station.md`):
-/// the project controller's `renameStation`.
+/// the project controller's `renameStation`; step 4: the dialog.
 void main() {
   if (!THTestAux.ensureTestEnvironment()) {
     throw StateError('The test environment could not be initialized.');
@@ -197,5 +201,158 @@ void main() {
       controller.textContentSnapshot(pathOf('cave.th')).content,
       caveContent,
     );
+  });
+
+  group('MPRenameStationDialogWidget', () {
+    late List<String> applied;
+    late THStationRenameResult applyResult;
+
+    setUp(() async {
+      /// Loads the .th2 file now, in real time, so the dialog's plans don't
+      /// wait for file I/O.
+      await controller.stationReferences(station('2@cave'));
+      applyResult = const THStationRenameResult(THStationRenameStatus.renamed);
+    });
+
+    Future<void> showDialogUnderTest(
+      WidgetTester tester, {
+      THStationIndexEntry? initialStation,
+    }) async {
+      applied = <String>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: MPRenameStationDialogWidget(
+              index: controller.stationIndex,
+              initialStation: initialStation,
+              planFor: (THStationIndexEntry station, String newName) =>
+                  controller.planStationRename(
+                    station: station,
+                    newName: newName,
+                  ),
+              apply: (THStationIndexEntry station, String newName) async {
+                applied.add('${station.fullName} $newName');
+
+                return applyResult;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    Finder field(String name) =>
+        find.byKey(ValueKey<String>('MPRenameStationDialog$name'));
+
+    bool isRenameEnabled(WidgetTester tester) =>
+        tester.widget<ButtonStyleButton>(field('Rename')).onPressed != null;
+
+    /// Types [text] and lets the dialog's plan arrive: planning reads the
+    /// project's files, so it runs in real time.
+    Future<void> type(WidgetTester tester, String name, String text) async {
+      await tester.enterText(field(name), text);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opened on a station, lists every change and renames it', (
+      WidgetTester tester,
+    ) async {
+      await showDialogUnderTest(tester, initialStation: station('2@cave'));
+
+      expect(
+        tester.widget<TextField>(field('Station')).controller!.text,
+        '2@cave',
+      );
+      expect(isRenameEnabled(tester), isFalse);
+
+      await type(tester, 'NewName', '20');
+
+      expect(find.text('5 changes:'), findsOneWidget);
+      expect(find.text('cave.th:4  fix 20 0 0 0'), findsOneWidget);
+      expect(find.text('cave.th:6  20 3 10 90 0'), findsOneWidget);
+      expect(find.text('cave.th2  -name 2 → 20'), findsOneWidget);
+      expect(find.text('cave.th2  -stations 2 → 20'), findsOneWidget);
+      expect(isRenameEnabled(tester), isTrue);
+
+      await tester.tap(field('Rename'));
+      await tester.pumpAndSettle();
+
+      expect(applied, <String>['2@cave 20']);
+    });
+
+    testWidgets('an unknown station or a name Therion refuses disables '
+        'Rename, with the reason', (WidgetTester tester) async {
+      await showDialogUnderTest(tester);
+
+      await type(tester, 'Station', 'nowhere');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No station of the project has this name.'),
+        findsOneWidget,
+      );
+
+      await type(tester, 'Station', '2@cave');
+      await type(tester, 'NewName', 'a b');
+
+      expect(find.textContaining("Therion doesn't accept"), findsOneWidget);
+      expect(isRenameEnabled(tester), isFalse);
+
+      await type(tester, 'NewName', '2');
+
+      expect(find.text("This is already the station's name."), findsOneWidget);
+      expect(isRenameEnabled(tester), isFalse);
+    });
+
+    testWidgets('a name already used warns and needs confirming', (
+      WidgetTester tester,
+    ) async {
+      await showDialogUnderTest(tester, initialStation: station('2@cave'));
+      await type(tester, 'NewName', '3');
+
+      expect(
+        find.text('3@cave already exists: renaming makes the two one station.'),
+        findsOneWidget,
+      );
+      expect(isRenameEnabled(tester), isFalse);
+
+      await tester.tap(field('ConfirmMerge'));
+      await tester.pumpAndSettle();
+
+      expect(isRenameEnabled(tester), isTrue);
+    });
+
+    testWidgets('a rename that fails shows why and keeps the dialog', (
+      WidgetTester tester,
+    ) async {
+      applyResult = THStationRenameResult(
+        THStationRenameStatus.th2TextHasProblems,
+        filePath: pathOf('cave.th2'),
+      );
+      await showDialogUnderTest(tester, initialStation: station('2@cave'));
+      await type(tester, 'NewName', '20');
+      await tester.tap(field('Rename'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'cave.th2 is in text mode, with problems: fix them, then rename '
+          'again.',
+        ),
+        findsOneWidget,
+      );
+      expect(field('Rename'), findsOneWidget);
+    });
   });
 }

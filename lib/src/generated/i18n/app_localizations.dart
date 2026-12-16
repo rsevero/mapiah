@@ -4011,6 +4011,108 @@ abstract class AppLocalizations {
   /// **'Not every folder was searched'**
   String get projectTreeUnincludedTruncated;
 
+  /// Checkbox confirming a rename to a name already used. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename anyway'**
+  String get renameStationConfirmMerge;
+
+  /// Title of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station'**
+  String get renameStationDialogTitle;
+
+  /// Error of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The station couldn\'t be renamed.'**
+  String get renameStationFailed;
+
+  /// Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept this name: use letters, digits, _, - and /, and, after the first character, also \', *, +, comma and period.'**
+  String get renameStationInvalidName;
+
+  /// Warning of the rename station dialog when the new name is already used. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{station} already exists: renaming makes the two one station.'**
+  String renameStationMerges(Object station);
+
+  /// Helper under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Without the survey: the station stays in its survey.'**
+  String get renameStationNewNameHelper;
+
+  /// Label of the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'New name'**
+  String get renameStationNewNameLabel;
+
+  /// Error of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No file of the project names this station.'**
+  String get renameStationNoReferences;
+
+  /// Error of the rename station dialog when a centreline or scrap adds a prefix or suffix the new name lacks. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} adds a station-names prefix or suffix this name doesn\'t have.'**
+  String renameStationPrefixMismatch(Object file);
+
+  /// Heading of the list of changes of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change:} other{{count} changes:}}'**
+  String renameStationPreview(int count);
+
+  /// Button of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameStationRenameButton;
+
+  /// Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the station\'s name.'**
+  String get renameStationSameName;
+
+  /// Label of the station field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Station'**
+  String get renameStationStationLabel;
+
+  /// Error of the rename station dialog when a .th2 file can't be loaded. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} couldn\'t be read.'**
+  String renameStationTH2NotLoaded(Object file);
+
+  /// Error of the rename station dialog when a .th2 file in text mode can't leave it. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is in text mode, with problems: fix them, then rename again.'**
+  String renameStationTH2TextHasProblems(Object file);
+
+  /// Error under the station field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No station of the project has this name.'**
+  String get renameStationUnknownStation;
+
+  /// Notice under the list of changes of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The changed files stay unsaved.'**
+  String get renameStationUnsaved;
+
   /// Accept button label in the telemetry consent dialog. Used on: lib/src/widgets/mp_telemetry_consent_dialog.dart
   ///
   /// In en, this message translates to:

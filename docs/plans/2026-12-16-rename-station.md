@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A, 1B, 2 and 3 implemented the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A, 1B, 2, 3 and 4 implemented the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -77,4 +77,11 @@ A _Rename station…_ command that renames one station of the project everywhere
 * Each `.th2` file gets one command, `MPSetOptionToElementCommand` per changed option, in an `MPMultipleElementsCommand` when there are several, with the new description _Rename station_ (EN/PT), so its undo button names it. A `-stations` list is replaced whole, with every renamed entry.
 * `.th2` files in text mode: see section 4.
 * Tests: `t4121`.
+
+**Step 4** (2026-12-16):
+
+* `MPRenameStationDialogWidget`: the station field as _Fix station…_'s (the user's choice, after comparing it with _Equate stations…_'s: a station that doesn't exist can't be renamed, so it is an error, not a hint), prefilled and with the focus on the new name when opened from a point; the new name, with why it can't be used under it; the warning of a name already used, with a _Rename anyway_ checkbox _Rename_ needs (decision 2); the list of changes, one per line changed in a `.th` file (`file:line` and the new line) and per option changed in a `.th2` file (`-name 2 → 20`); the error of a failed rename, which keeps the dialog open.
+* The plan is asked again on each change of the fields, asynchronously, since it may load `.th2` files; only the latest answer is shown.
+* 17 `renameStation*` strings (EN/PT) and `mpRenameStationDialogWidth`. Help comes with the entry points, in step 6.
+* Tests: 4 more in `t4121`.
 
