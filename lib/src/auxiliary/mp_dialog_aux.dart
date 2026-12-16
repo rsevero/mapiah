@@ -2248,6 +2248,7 @@ class MPDialogAux {
         context,
         'no_therion_found',
         mpLocator.appLocalizations.mpNoTherionFound,
+        compact: true,
       );
 
       return;
@@ -2478,6 +2479,7 @@ class MPDialogAux {
         context,
         'no_therion_found',
         mpLocator.appLocalizations.mpNoTherionFound,
+        compact: true,
       );
     }
   }
@@ -2538,6 +2540,7 @@ class MPDialogAux {
       context,
       'no_therion_found',
       mpLocator.appLocalizations.mpNoTherionFound,
+      compact: true,
     );
 
     return Future<void>.value();
@@ -2596,15 +2599,18 @@ class MPDialogAux {
     String title, {
     MPHelpPageSource source = MPHelpPageSource.asset,
     VoidCallback? onDismissed,
+    bool compact = false,
   }) {
     MPModalOverlayWidget.show(
       context: context,
       onDismissed: onDismissed,
+      scrollChild: !compact,
       childBuilder: (onPressedClose) => MPHelpDialogWidget(
         helpPage: helpPage,
         title: title,
         onPressedClose: onPressedClose,
         source: source,
+        compact: compact,
       ),
     );
   }

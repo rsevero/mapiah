@@ -720,6 +720,7 @@ const EdgeInsets mpOverlayWindowBlockEdgeInsets = EdgeInsets.only(
 const double mpOverlayWindowBlockExtraLeftPadding = 8.0;
 const double mpOverlayWindowBlockExtraBottomPadding = 8.0;
 const double mpOverlayWindowMinWidth = 180;
+const double mpCompactHelpDialogMaxWidth = 640;
 const double mpSettingsPageOuterPadding = 16;
 const double mpSettingsPageSectionSpacing = 12;
 const double mpSettingsPageCardPadding = 12;
