@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Project Command: Fix a Station (`fix` with its `cs`)
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 3 implemented the same day (see [section 6](#6-implementation-notes)), steps 4 and 5 to do.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 4 implemented the same day (see [section 6](#6-implementation-notes)), step 5 to do.
 
 ## 1. Goal
 
@@ -81,4 +81,10 @@ From the Therion Book (`thbook/ch02.tex`, _centreline_ and _Coordinate systems_)
 * Warnings (decision 6), against the `fix` lines of `index.fixedStationGroups` other than the station's own: some without a `cs`; or a `local` choice among geographic ones, or the reverse.
 * Preview: "Writes these lines in <file>, from line <n>:" and the lines, then the unsaved note.
 * Tests: `t4117`, group `MPFixStationDialogWidget`.
+
+**Step 4** (2026-12-16):
+
+* `THProjectTreeNodeWidget._fixStationMenuItem` adds _Fix station…_ (`THProjectTreeRowContextMenuFix|<rowId>`) right after _Equate stations…_, on the same rows (survey, centreline, root; not standalone rows), disabled while parsing. New string `projectTreeFixStation` (EN/PT).
+* `MPDialogAux.fixStation` opens the dialog with the controller's `stationIndex`, `fixInfo`, `planFix` and `setFix`, and with the survey of the row (a survey row itself, or the namespace survey around a centreline) as the preferred survey. A centreline row prefers its survey's stations, not only its own: the station index has no per-centreline ordering, and the survey's are the same in the usual one-centreline survey.
+* Tests: `t4117`, group `project tree entry`.
 

@@ -3038,6 +3038,10 @@
     "description": "Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body",
     "type": "text"
   },
+  "projectTreeFixStation": "Fix station…",
+  "@projectTreeFixStation": {
+    "description": "Project tree row menu entry that opens the Fix station dialog. Used on: THProjectTreeNodeWidget"
+  },
   "projectTreeIncludeAlreadyIncluded": "{file} is already included there.",
   "@projectTreeIncludeAlreadyIncluded": {
     "description": "Shown when the file to include is already read by the including file. Used on: MPDialogAux.includeExistingProjectFile",

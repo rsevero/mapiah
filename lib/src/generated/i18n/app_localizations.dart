@@ -3505,6 +3505,12 @@ abstract class AppLocalizations {
   /// **'Expand project tree'**
   String get projectTreeExpandSidebarTooltip;
 
+  /// Project tree row menu entry that opens the Fix station dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fix station…'**
+  String get projectTreeFixStation;
+
   /// Shown when the file to include is already read by the including file. Used on: MPDialogAux.includeExistingProjectFile
   ///
   /// In en, this message translates to:

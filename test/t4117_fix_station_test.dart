@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -9,11 +10,15 @@ import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
+import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:mapiah/src/widgets/mp_fix_station_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -30,7 +35,8 @@ const String caveContent =
     'endsurvey\n';
 
 /// _Fix station…_, step 2 (`docs/plans/2026-12-16-fix-station-dialog.md`):
-/// the controller's `planFix` and `setFix`; step 3: the dialog.
+/// the controller's `planFix` and `setFix`; step 3: the dialog; step 4:
+/// the project tree's entry.
 void main() {
   if (!THTestAux.ensureTestEnvironment()) {
     throw StateError('The test environment could not be initialized.');
@@ -52,6 +58,9 @@ void main() {
     MPTextToUser.initialize();
     controller.closeProject();
     locator.mpGeneralController.reset();
+    locator.thProjectTreeUIController.setFilterText('');
+    locator.thProjectTreeUIController.expandedNodeIds.clear();
+    locator.mpGeneralController.mainWindow.setSidebarCollapsed(false);
     locator.mpSettingsController.setBool(
       MPSettingID.Main_TelemetryConsent,
       false,
@@ -348,6 +357,147 @@ void main() {
 
       expect(field('Warning'), findsOneWidget);
       expect(isFixEnabled(tester), isTrue);
+    });
+  });
+
+  group('project tree entry', () {
+    Future<void> openTree(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const TH2FileTabsPage(),
+        ),
+      );
+      await tester.runAsync(
+        () => controller.openProject(p.join(dir.path, 'thconfig')),
+      );
+
+      void expandAll(THProjectNode node) {
+        locator.thProjectTreeUIController.expand(node.id);
+        node.children.forEach(expandAll);
+      }
+
+      expandAll(controller.projectRootNode!);
+      await tester.pump();
+    }
+
+    T findNode<T extends THProjectNode>() {
+      T? found;
+
+      void visit(THProjectNode node) {
+        if ((found == null) && (node is T)) {
+          found = node;
+        }
+        node.children.forEach(visit);
+      }
+
+      visit(controller.projectRootNode!);
+
+      return found!;
+    }
+
+    Finder rowOf(THProjectNode node) =>
+        find.byKey(ValueKey('THProjectTreeNodeWidget|${node.id}'));
+
+    Finder fixEntry(THProjectNode node) =>
+        find.byKey(ValueKey('THProjectTreeRowContextMenuFix|${node.id}'));
+
+    Future<void> rightClick(WidgetTester tester, THProjectNode node) async {
+      await tester.tap(rowOf(node).first, buttons: kSecondaryButton);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Future<void> closeMenu(WidgetTester tester) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+    }
+
+    testWidgets('on survey, centreline and root rows only', (
+      WidgetTester tester,
+    ) async {
+      await openTree(tester);
+
+      final THProjectNode root = controller.projectRootNode!;
+      final THProjectNode cave = findNode<THSurveyNode>();
+      final THProjectNode centreline = findNode<THCentrelineNode>();
+      final THProjectNode caveFile = controller.nodeByCanonicalPath(
+        pathOf('cave.th'),
+      )!;
+
+      for (final THProjectNode node in <THProjectNode>[
+        root,
+        cave,
+        centreline,
+      ]) {
+        await rightClick(tester, node);
+        expect(fixEntry(node), findsOneWidget);
+        expect(find.text('Fix station…'), findsOneWidget);
+        await closeMenu(tester);
+      }
+
+      await rightClick(tester, caveFile);
+      expect(fixEntry(caveFile), findsNothing);
+      await closeMenu(tester);
+    });
+
+    testWidgets('opens the dialog, which writes the lines into the project', (
+      WidgetTester tester,
+    ) async {
+      await openTree(tester);
+
+      final THProjectNode centreline = findNode<THCentrelineNode>();
+
+      await rightClick(tester, centreline);
+      await tester.tap(fixEntry(centreline));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('MPFixStationDialogStation')),
+        '2@cave',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      for (final (String key, String value) in <(String, String)>[
+        ('X', '10'),
+        ('Y', '20'),
+        ('Z', '30'),
+      ]) {
+        await tester.enterText(
+          find.byKey(ValueKey<String>('MPFixStationDialog$key')),
+          value,
+        );
+        await tester.pump();
+      }
+      await tester.tap(
+        find.byKey(const ValueKey<String>('MPFixStationDialogFix')),
+      );
+
+      for (int i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 1));
+      }
+
+      /// Lets the dialog's closing animation end.
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MPFixStationDialogWidget), findsNothing);
+      expect(
+        controller.textContentSnapshot(pathOf('cave.th')).content,
+        contains('    fix 1 1 2 3\n    cs UTM23S\n    fix 2 10 20 30\n'),
+      );
     });
   });
 }

@@ -151,6 +151,12 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(equate);
     }
 
+    final Widget? fixStation = _fixStationMenuItem(context, l10n);
+
+    if (fixStation != null) {
+      children.add(fixStation);
+    }
+
     final Widget? coordinateSystems = _coordinateSystemsMenuItem(context, l10n);
 
     if (coordinateSystems != null) {
@@ -214,6 +220,34 @@ class THProjectTreeNodeWidget extends StatelessWidget {
               MPDialogAux.equateStations(context, node: currentNode),
             ),
       child: Text(l10n.projectTreeEquateStations),
+    );
+  }
+
+  /// _Fix station…_, on the same rows as _Equate stations…_: survey and
+  /// centreline rows and the project's root row; null on other rows. See
+  /// `docs/plans/2026-12-16-fix-station-dialog.md`, decision 1.
+  Widget? _fixStationMenuItem(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+    final bool isRoot = identical(
+      currentNode,
+      mpLocator.thProjectController.projectRootNode,
+    );
+    final bool offersFix =
+        !currentNode.id.startsWith('standalone:') &&
+        (isRoot ||
+            (currentNode is THSurveyNode) ||
+            (currentNode is THCentrelineNode));
+
+    if (!offersFix) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuFix|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () => unawaited(MPDialogAux.fixStation(context, node: currentNode)),
+      child: Text(l10n.projectTreeFixStation),
     );
   }
 

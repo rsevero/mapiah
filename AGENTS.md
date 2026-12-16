@@ -99,6 +99,8 @@ Editing modes:
 
 .arb editable files in lib/l10n/ and generated files in lib/src/generated/i18n/ → Run flutter gen-l10n → Access via mpLocator.appLocalizations
 
+New `.arb` entries can go anywhere in the file: the pre-commit hook sorts `intl_en.arb` and `intl_pt.arb` by key (`scripts/sort_arb_files.dart`) and regenerates the localizations whenever an `.arb` file is staged, so don't spend effort placing them in alphabetical order.
+
 ### Service Locator
 
 MPLocator (global mpLocator) provides:

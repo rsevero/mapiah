@@ -591,6 +591,7 @@
   "projectTreeEquateStations": "Equiparar estações…",
   "projectTreeErrorSummary": "Erros do projeto: {count}",
   "projectTreeExpandSidebarTooltip": "Expandir árvore do projeto",
+  "projectTreeFixStation": "Fixar estação…",
   "projectTreeIncludeAlreadyIncluded": "{file} já está incluído ali.",
   "projectTreeIncludeAnyway": "Incluir mesmo assim",
   "projectTreeIncludeExistingChooseSeveral": "Escolher vários…",

@@ -755,12 +755,18 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      // The survey row offers the new file submenus and, as its only item,
-      // Equate stations….
-      expect(find.byType(MenuItemButton), findsOneWidget);
+      // The survey row offers the new file submenus and, as its only items,
+      // Equate stations… and Fix station….
+      expect(find.byType(MenuItemButton), findsNWidgets(2));
       expect(
         find.byKey(
           ValueKey('THProjectTreeRowContextMenuEquate|${aNode.parent!.id}'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey('THProjectTreeRowContextMenuFix|${aNode.parent!.id}'),
         ),
         findsOneWidget,
       );

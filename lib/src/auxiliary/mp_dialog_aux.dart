@@ -50,6 +50,7 @@ import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_file_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_equate_stations_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_fix_station_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_unincluded_file_picker_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
@@ -1585,6 +1586,55 @@ class MPDialogAux {
           controller.planEquate(stations: stations, place: place),
       apply: (List<THEquateStation> stations, THEquatePlace place) =>
           controller.addEquate(stations: stations, place: place),
+    );
+  }
+
+  /// _Fix station…_ on a project tree row: the dialog that writes or edits
+  /// a station's `fix` line with a `cs` line right before it, suggesting
+  /// the stations of [node]'s survey first when it is a survey or a
+  /// centreline. See `docs/plans/2026-12-16-fix-station-dialog.md`.
+  static Future<void> fixStation(
+    BuildContext context, {
+    required THProjectNode node,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final THSurveyNode? preferredSurvey = (node is THSurveyNode)
+        ? node
+        : THStationIndexAux.namespaceSurveysOf(node).firstOrNull;
+
+    await MPFixStationDialogWidget.show(
+      context,
+      index: controller.stationIndex,
+      preferredSurvey: preferredSurvey,
+      infoFor: controller.fixInfo,
+      planFor:
+          (
+            THStationIndexEntry station,
+            String x,
+            String y,
+            String z,
+            String system,
+          ) => controller.planFix(
+            station: station,
+            x: x,
+            y: y,
+            z: z,
+            system: system,
+          ),
+      apply:
+          (
+            THStationIndexEntry station,
+            String x,
+            String y,
+            String z,
+            String system,
+          ) => controller.setFix(
+            station: station,
+            x: x,
+            y: y,
+            z: z,
+            system: system,
+          ),
     );
   }
 

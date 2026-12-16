@@ -2061,6 +2061,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeExpandSidebarTooltip => 'Expand project tree';
 
   @override
+  String get projectTreeFixStation => 'Fix station…';
+
+  @override
   String projectTreeIncludeAlreadyIncluded(Object file) {
     return '$file is already included there.';
   }
