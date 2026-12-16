@@ -939,6 +939,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpMoreActionsTooltip => 'More actions';
 
   @override
+  String get mpMoveToNewWindow => 'Move to new window';
+
+  @override
   String get mpMovingBezierCurveStateBarMessage => 'Moving Bézier curve';
 
   @override

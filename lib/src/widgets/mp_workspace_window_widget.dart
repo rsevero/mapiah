@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -35,6 +36,7 @@ enum _MPWorkspaceWindowAction {
   save,
   saveAs,
   saveAll,
+  moveToNewWindow,
   runTherion,
   closeProject,
   settings,
@@ -249,6 +251,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                         : appLocalizations.textEditorTabSaveAs,
                   ),
                   ?saveAll,
+                  ?_buildMoveToNewWindowButton(appLocalizations, colorScheme),
                 ],
               );
             },
@@ -558,6 +561,43 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     );
   }
 
+  /// Whether the temporary _Move to new window_ action shows: in debug
+  /// builds whose host shows several windows, with a tab. Phase 3A step 5
+  /// replaces it with the tab context menu. See
+  /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
+  bool get _canMoveToNewWindow =>
+      kDebugMode &&
+      mpLocator.mpWindowHost.supportsMultipleWindows &&
+      (widget.window.activeFilename != null);
+
+  /// The temporary _Move to new window_ button, or null when it doesn't
+  /// show.
+  Widget? _buildMoveToNewWindowButton(
+    AppLocalizations appLocalizations,
+    ColorScheme colorScheme,
+  ) {
+    if (!_canMoveToNewWindow) {
+      return null;
+    }
+
+    return IconButton(
+      key: const ValueKey<String>('MPWorkspaceWindowMoveToNewWindowButton'),
+      icon: Icon(Icons.open_in_new, color: colorScheme.onSecondaryContainer),
+      onPressed: () => unawaited(_moveActiveTabToNewWindow()),
+      tooltip: appLocalizations.mpMoveToNewWindow,
+    );
+  }
+
+  Future<void> _moveActiveTabToNewWindow() async {
+    final String? filename = widget.window.activeFilename;
+
+    if (filename == null) {
+      return;
+    }
+
+    await mpLocator.mpGeneralController.detachFileTab(filename);
+  }
+
   Future<void> _saveAll() async {
     try {
       await mpLocator.mpUnsavedChangesGuard.saveAll();
@@ -603,6 +643,11 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         label: appLocalizations.mpSaveAllTooltip,
         enabled: mpLocator.mpGeneralController.unsavedFiles().isNotEmpty,
       ),
+      if (_canMoveToNewWindow)
+        _overflowMenuItem(
+          action: _MPWorkspaceWindowAction.moveToNewWindow,
+          label: appLocalizations.mpMoveToNewWindow,
+        ),
     ];
   }
 
@@ -714,6 +759,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         }
       case _MPWorkspaceWindowAction.saveAll:
         unawaited(_saveAll());
+      case _MPWorkspaceWindowAction.moveToNewWindow:
+        unawaited(_moveActiveTabToNewWindow());
       case _MPWorkspaceWindowAction.runTherion:
         _rerunTherionForOpenProject();
       case _MPWorkspaceWindowAction.closeProject:

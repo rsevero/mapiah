@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 (see [section 7](#7-implementation-notes)); steps 2 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and step 2 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 3 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -323,3 +323,13 @@ Where the implementation differs from the steps above, or adds to them.
 * `flutter test --flavor multiwindow` gives the flavor to Dart (`appFlavor`), checked on Linux.
 * Checked on Linux only: the Multiwindow release builds, with the runner's `MAPIAH_MULTI_WINDOW` code. The Windows runner and the macOS project, edited by hand, are still to build.
 * The About dialog doesn't say "experimental" yet.
+
+**Step 2** (2026-12-16):
+
+* `MPFlutterWindowHost` creates native windows through an injectable `MPWindowControllerFactory`, so `t4110` tests it with fake `WindowController`s, in the regular test suite.
+* A new window takes the active window's size, or the main window's when the active one isn't shown yet: `detachFileTab` makes the new window active before it asks the host to open it, so a tab detached from a secondary window takes the main window's size. The default is `mpMultiWindowMainWindowSize`.
+* The title is the fixed "Mapiah Multiwindow (experimental)" until step 4 adds the active file's name.
+* `destroy` forgets the window and destroys its native window unless the system already did; the secondary window delegate's `onWindowDestroyed` only forgets it, so a window destroyed by the system isn't destroyed twice. Such a window stays in the model.
+* The temporary _Move to new window_ is in the app bar too, not only in the compact menu, since the compact menu shows only in narrow windows. Both show in debug builds whose host shows several windows, with a tab. Its string, `mpMoveToNewWindow`, is the one step 5's menu item uses.
+* Merging `main` brought the IDE bridge: it starts in the Multiwindow build too, but there its `window/focus` doesn't raise the window, since `window_manager` isn't initialized. Step 4 can raise it through `MPWindowHost.activate`.
+* Not checked by hand by the user on any platform yet: on 2026-12-16 the user couldn't test it and asked to go on, leaving the check of step 2 to step 8's manual checklist.

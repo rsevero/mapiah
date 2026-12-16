@@ -18,6 +18,7 @@ import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_root.dart';
 import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Turns Flutter's multi-window code on. Must run before the widgets
@@ -64,7 +65,9 @@ void mpRunMultiWindowApp({
       host: host,
       buildWindow: (MPWorkspaceWindowController window) => MPMaterialAppWidget(
         navigatorKey: window.navigatorKey,
-        home: buildMainWindowHome(),
+        home: window.isMainWindow
+            ? buildMainWindowHome()
+            : MPWorkspaceWindowWidget(window: window),
       ),
     ),
   );
