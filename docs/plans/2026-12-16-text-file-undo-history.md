@@ -1,0 +1,52 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Undo history of text files
+
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice.
+
+## 1. Goal
+
+Each text file has one undo history of its own, kept by Mapiah rather than by its tab's text field, so that:
+
+* the changes the project commands make to a `.th` or `thconfig` file without a tab (_Include in project_, _Remove from project_, _Equate stations…_, _Fix station…_, _Coordinate systems…_, _Rename station…_) can be undone in that file, once its tab is opened;
+* a file's history survives closing and opening its tab again.
+
+This is the first part of the `TODO.md` item "A project undo stack". The user chose one undo line per file, as anything crossing files would be confusing: undoing in a file undoes only that file's part of a project command. One undo step for a project command across all its files stays in `TODO.md`, for later.
+
+## 2. Today
+
+* A `.th` text tab uses Flutter's `UndoHistoryController`, owned by `THTextEditorWidget`: it goes when the tab closes, and starts over whenever the buffer's `baselineRevision` changes (a reload, for instance).
+* A project command changes a `.th` file through `THProjectController._applyIncludingFileEdit`: with the file's tab open, through `THTextEditorController.setContent`, which the text field's history records; without it, through `registerTextContentChange`, with no undo at all, and opening the tab later doesn't bring it.
+* A `.th2` file in text mode (`TH2TextEditController`) uses the same widget: Ctrl+Z undoes the drawing's history before the first text edit, and the text field's history after it. Leaving text mode turns the whole text session into one drawing command.
+* `.th2` files on the canvas have their own `MPUndoRedoController`, which this plan doesn't change.
+
+## 3. Decisions (taken with the user on 2026-12-16)
+
+1. **One undo line per file.** Nothing crosses files.
+2. **Lifetime:** a project file's history lasts while the project is open, also across closing and opening its tab again. It goes when the project closes or is refreshed, and when the file is reloaded from disk.
+3. **Saving keeps the history.** Undoing after a save marks the file as unsaved again.
+4. **Steps as today:** typing makes one step until a short pause; each command is one step: _Replace all_, _Toggle comment_, an autocomplete pick, a project command's change.
+5. **No limit on the number of steps.** Each step keeps only the changed piece (its offset, the text removed and the text inserted) and the selection before and after, never the whole file, so the memory grows with what was edited, not with the file's size. Compressing the steps is left as a later improvement, should a file ever weigh: pieces this short gain little from it.
+6. **`.th2` files in text mode** use the same history during the text session; before the first text edit, Ctrl+Z still undoes the drawing's history; leaving text mode still makes the session one drawing command.
+7. **Ready for undo across files, as VS Code does it** (the user asked to look at VS Code): there each file has its own undo stack, and an edit of several files, such as renaming a symbol, is one element in the stack of each file it changed, knowing all of them; undoing it in one file asks whether to undo it in all those files or only in this one, and when another of them changed since, it is split and undone only in this file. Here, each step a project command makes carries the id of its command (`groupID`), unused for now, so that the later part of the `TODO.md` item can ask the same question.
+
+## 4. Open points, all confirmed by the user on 2026-12-16
+
+* **Files outside the project** (a text tab with no project, or a file the project doesn't include) keep their history in their editor controller, while the tab is open: the project can't hold it.
+* **Unsaved mark:** a file is marked unsaved whenever its text differs from the file on disk; undoing back to the saved text clears the mark, as in VS Code.
+* **Cursor:** undo and redo put the selection back where it was before the step (undo) or after it (redo), and scroll to it.
+* **Revert** (the toolbar's _Revert_) is a step too, so it can be undone, unlike a reload from disk, which drops the history (decision 2).
+* **_Save as_** moves the history with the file to its new path: it is the same text in the same tab, and most editors keep undo after _Save as_; the old file stays on disk as it was.
+* **No new toolbar buttons:** Ctrl+Z and Ctrl+Shift+Z (Cmd on macOS) as today.
+
+## 5. Steps
+
+1. **The history** (`MPTextUndoHistory`, pure Dart): records a change from the old and new text and the selections, as one piece (the common prefix and suffix left out), with an optional `groupID` (decision 7); groups typing into the previous step while the pieces touch and the pause is shorter than `mpTextUndoGroupMilliseconds`, unless the change is marked as a step of its own (decision 4); `undo`/`redo` give the new text and selection; a new change after undo drops the redo steps. Tests: grouping by time and by place, commands as steps, undo/redo of insertions, deletions and replacements, CRLF, a long history, redo dropped.
+2. **Project files** (`THProjectController`): one history per canonical path, recorded in `registerTextContentChange`, the single path of every project text change; project commands, _Replace all_ and the other commands mark their changes as steps of their own, the project commands with one `groupID` per command run. Undo and redo of a file go through the same path without recording. Dropped on close, refresh and reload from disk, moved on _Save as_. The unsaved mark of section 4. Tests: a project command without a tab undone after opening the tab, the history across closing and opening the tab, saving, reload, _Save as_.
+3. **Text tabs** (`THTextEditorWidget`): Ctrl+Z and Ctrl+Shift+Z go to the buffer's `undo`/`redo` for every buffer (they go through `_handleHistory` only for `.th2` today), and the text field's own history is no longer used. `THTextEditorBuffer` gains `canUndo`, `canRedo`, `undo()` and `redo()`; `THTextEditorController` takes the project's history, or its own outside the project. Tests: typing, undo and redo in a tab; a standalone file.
+4. **`.th2` text mode** (`TH2TextEditController`): its own history for the session (decision 6). Tests: the drawing's history before the first edit, the text's after it, leaving text mode.
+5. **Review of the texts:** each step writes its own help (EN/PT) and `CHANGELOG.md` entry (`AGENTS.md`, "Plans for new features"); this step only reviews them and adds what is missing, such as the _New features_ entry.
+
+## 6. Implementation notes
+
+Filled in as the steps are done.
