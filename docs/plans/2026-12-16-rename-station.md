@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; implementation not started.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; step 1A implemented the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -34,7 +34,7 @@ A _Rename station…_ command that renames one station of the project everywhere
 
 ## 5. Steps
 
-1. **Find the occurrences** (`THStationRenameAux.occurrences`): from the station's index entry and the project's files (their current text, pending edits included, and the `.th2` files' elements), every place of section 2 that names it, with file, line, column and the written word. Tests: data lines with several `data` orders, `group`/`endgroup`, `station-names`, interleaved data, `fix`/`station`/`extend`/`mark`, `equate` in the centreline and in parent surveys with `@`, a station of the same name in another survey left alone, `.th2` points and scrap options.
+1. **Find the occurrences**, in a finder not tied to renaming, so other features can use it (the user's request): `THStationReferencesAux.find`, split in 1A (`.th` files) and 1B (`.th2` files). From from the station's index entry and the project's files (their current text, pending edits included, and the `.th2` files' elements), every place of section 2 that names it, with file, line, column and the written word. Tests: data lines with several `data` orders, `group`/`endgroup`, `station-names`, interleaved data, `fix`/`station`/`extend`/`mark`, `equate` in the centreline and in parent surveys with `@`, a station of the same name in another survey left alone, `.th2` points and scrap options.
 2. **Plan the edits** (`THStationRenameAux.plan`): the new text of each occurrence, the name check, the prefix/suffix check, and the "already used" warning of decision 2. Tests for each.
 3. **Apply** (`THProjectController.renameStation`): `.th` files as one unsaved edit each, through their open text tab when there is one, the project reparsed once; `.th2` files as one command each (`MPMultipleElementsCommand` of option changes), loading the ones not open. Tests: unsaved edits, undo per file, a project changed meanwhile.
 4. **Dialog** (`MPRenameStationDialogWidget`): the station field (suggestions as in _Fix station…_, prefilled when opened from a point), the new name, the list of changes, the warning and its confirmation, _Rename_ and _Cancel_ in an `MPDialogBottomWidget`. New strings (EN/PT). Tests.
@@ -44,4 +44,8 @@ A _Rename station…_ command that renames one station of the project everywhere
 
 ## 6. Implementation notes
 
-None yet.
+**Step 1A** (2026-12-16), `.th` files:
+
+* `THCentrelineAux.read` also gives `nameOccurrences`: each word of the centreline that names a station (`THCentrelineNameOccurrence`: the name as Therion reads it, with the `station-names` prefix and suffix, the word as written, its line and its index among the line's words, the prefix and suffix, and its `THStationNameKind`: data, `fix`, `station`, `equate`, `extend` or `mark`). `extend` skips its first argument (the spec), `mark` its last when it is a type (`fixed`, `painted`, `temporary`, `natural`); `.`, `-`, `..` and `...` are left out. The doc comment of `THCentrelineContent` was moved back above its class.
+* `THStationReferencesAux.find(fullName:, files:)` (`th_station_references_aux.dart`), with `THStationReferenceFile` (a file's path, current content and namespace, nearest survey first) and `THStationReference` (file, line, columns, word, kind, prefix, suffix) in `th_station_reference.dart`. It parses each file, walks its surveys (adding those that make a namespace), reads its centrelines and its survey-level and top-level `equate` lines, and keeps the words whose full name (`THStationIndexAux.fullName`) is the station's. `locateWord` finds a word's physical line and columns, following continued lines; a word split by a continuation isn't found, and is left out.
+* Tests: `t4118`.
