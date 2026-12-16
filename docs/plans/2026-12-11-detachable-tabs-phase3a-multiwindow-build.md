@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 5 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 6 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 6 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7 and 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -276,6 +276,12 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
   * [ ] the menu and the _Move to window ▸_ list open where the tab was clicked, in the right window;
   * [ ] the regular build, and the Multiwindow build under X11, open no menu.
   * On Linux Wayland, Windows and macOS (X11 for the last item).
+* Step 6, drag out to detach:
+  * [ ] dragging a tab and releasing it outside the window moves it into a new window;
+  * [ ] Wayland: the release outside the window is reported at all (section 5's open question); if it isn't, drag out is left out on Wayland and the menu covers it;
+  * [ ] releasing it on the tab bar still reorders, and releasing it elsewhere inside the window does nothing;
+  * [ ] the only tab of a secondary window doesn't move when dragged out.
+  * On Linux Wayland, Windows and macOS.
 
 ## 4. Tests
 
@@ -390,4 +396,11 @@ Where the implementation differs from the steps above, or adds to them.
 * The windows in that list: the main window as "Main window" (new string `mpMainWindow`), the others by their active file's name, as their titles show them.
 * New strings `mpMoveToMainWindow`, `mpMoveToWindow` and `mpMainWindow`, EN/PT; step 2's `mpMoveToNewWindow` is the first item.
 * Step 2's debug-only button and compact menu item are gone, and `t4111`, which tested them, became `t4113`, the context menu's test.
+* Not checked by hand by the user yet; its checks are in step 8's list.
+
+**Step 6** (2026-12-16):
+
+* The tab's `Draggable` uses `onDraggableCanceled`, called when no `DragTarget` (the tab bar's) accepted the release; its offset is the drag feedback's top-left corner, in global coordinates, close enough to the pointer. A release outside `View.of(context)`'s logical size calls `detachFileTab`.
+* As the menu's _Move to new window_, the only tab of a secondary window doesn't move: it already has a window of its own.
+* Whether Wayland reports a release outside the window is still open (section 5); it is in step 8's list.
 * Not checked by hand by the user yet; its checks are in step 8's list.

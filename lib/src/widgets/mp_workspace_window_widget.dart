@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -836,6 +837,30 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     }
   }
 
+  /// A tab released outside this window's view, where no tab bar took it,
+  /// moves into a new window (phase 3A, step 6). Not with
+  /// `MPSingleWindowHost`, nor for the only tab of a secondary window,
+  /// which already has a window of its own.
+  void _detachIfReleasedOutside(String filename, Offset globalPosition) {
+    final MPWorkspaceWindowController window = widget.window;
+
+    if (!mounted ||
+        !mpLocator.mpWindowHost.supportsMultipleWindows ||
+        (!window.isMainWindow && (window.openFileOrder.length <= 1))) {
+      return;
+    }
+
+    final ui.FlutterView view = View.of(context);
+    final Rect viewRect =
+        Offset.zero & (view.physicalSize / view.devicePixelRatio);
+
+    if (viewRect.contains(globalPosition)) {
+      return;
+    }
+
+    unawaited(mpLocator.mpGeneralController.detachFileTab(filename));
+  }
+
   /// The tab context menu, which moves [filename]'s tab between windows
   /// (phase 3A, step 5). Only where several windows can show: none opens
   /// with `MPSingleWindowHost`.
@@ -940,6 +965,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   }) {
     return Draggable<String>(
       data: filename,
+      onDraggableCanceled: (Velocity _, Offset offset) =>
+          _detachIfReleasedOutside(filename, offset),
       feedback: ClipRRect(
         borderRadius: BorderRadius.circular(24.0),
         child: Material(

@@ -228,4 +228,65 @@ void main() {
       findsNothing,
     );
   });
+
+  group('dragging a tab out of the window (phase 3A, step 6)', () {
+    testWidgets('a release outside the window detaches the tab', (
+      WidgetTester tester,
+    ) async {
+      final String a = openTextFile('a.th');
+      final String b = openTextFile('b.th');
+
+      await pumpWindow(tester);
+      await tester.drag(find.text('b'), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+
+      expect(general.windows, hasLength(2));
+      expect(general.windows.last.openFileOrder, <String>[b]);
+      expect(main.openFileOrder, <String>[a]);
+    });
+
+    testWidgets('a release inside the window, off the tab bar, does nothing', (
+      WidgetTester tester,
+    ) async {
+      final String a = openTextFile('a.th');
+      final String b = openTextFile('b.th');
+
+      await pumpWindow(tester);
+      await tester.drag(find.text('b'), const Offset(0, 300));
+      await tester.pumpAndSettle();
+
+      expect(general.windows, <MPWorkspaceWindowController>[main]);
+      expect(main.openFileOrder, <String>[a, b]);
+    });
+
+    testWidgets('the only tab of a secondary window stays', (
+      WidgetTester tester,
+    ) async {
+      final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+      final String b = openTextFile('b.th', window: second);
+
+      await pumpWindow(tester, window: second);
+      await tester.drag(find.text('b'), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+
+      expect(general.windows, <MPWorkspaceWindowController>[main, second]);
+      expect(second.openFileOrder, <String>[b]);
+    });
+
+    testWidgets('with a single window host, nothing happens', (
+      WidgetTester tester,
+    ) async {
+      mpLocator.mpWindowHost = const MPSingleWindowHost();
+
+      final String a = openTextFile('a.th');
+      final String b = openTextFile('b.th');
+
+      await pumpWindow(tester);
+      await tester.drag(find.text('b'), const Offset(0, 2000));
+      await tester.pumpAndSettle();
+
+      expect(general.windows, <MPWorkspaceWindowController>[main]);
+      expect(main.openFileOrder, <String>[a, b]);
+    });
+  });
 }
