@@ -1,7 +1,12 @@
 name: Mapiah Windows release
 
 # Runs the tests, as windows-tests.yml does, then builds the Windows
-# installer and publishes it to the release. Failing tests stop the release.
+# installers and publishes them to the release: Mapiah's, and the one of the
+# experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), which
+# installs next to it. Failing tests stop the release, except the Multiwindow
+# build's own: a failure in its steps publishes Mapiah's installer without
+# the Multiwindow one (see packaging/README.md).
 
 on:
   push:
@@ -99,11 +104,25 @@ jobs:
             test/failures/
           if-no-files-found: warn
 
+      # The tests of the experimental Mapiah Multiwindow build, with its
+      # flavor: see scripts/test_multiwindow.sh.
+      - name: Run Multiwindow build tests
+        id: multiwindow_tests
+        continue-on-error: true
+        shell: bash
+        run: scripts/test_multiwindow.sh
+
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
 
       - name: Build Windows release
         run: flutter build windows --release
+
+      - name: Build Windows release of the Multiwindow build
+        id: multiwindow_build
+        if: steps.multiwindow_tests.outcome == 'success'
+        continue-on-error: true
+        run: flutter build windows --release --flavor multiwindow
 
       - name: Install Inno Setup
         run: choco install innosetup -y
@@ -130,6 +149,14 @@ jobs:
           # Compile the installer
           "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "%OUTPUT_DIR%\mapiah.iss"
 
+      # The Multiwindow build's installer: see packaging\windows\mapiah.iss.
+      - name: Create Inno Setup installer of the Multiwindow build
+        if: steps.multiwindow_build.outcome == 'success'
+        continue-on-error: true
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMultiWindow "/DBuildDir=%GITHUB_WORKSPACE%\build\windows\x64\multiwindow\runner\Release" "%GITHUB_WORKSPACE%\build\windows-installer\mapiah.iss"
+
       - name: Publish Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -138,6 +165,13 @@ jobs:
           TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
           TITLE="Mapiah $TAG"
           INSTALLER="build/windows-installer/Mapiah-$TAG-windows-x64.exe"
+          MULTIWINDOW_INSTALLER="build/windows-installer/Mapiah-multiwindow-$TAG-windows-x64.exe"
+          INSTALLERS=("$INSTALLER")
+          if [[ -f "$MULTIWINDOW_INSTALLER" ]]; then
+            INSTALLERS+=("$MULTIWINDOW_INSTALLER")
+          else
+            echo "::warning::The Multiwindow installer wasn't built; publishing without it."
+          fi
 
           # Store token in a different variable and unset GITHUB_TOKEN
           GH_TOKEN=$GITHUB_TOKEN
@@ -152,10 +186,10 @@ jobs:
             gh release create "$TAG" \
               --title "$TITLE" \
               --notes "Release $TAG" \
-              "$INSTALLER"
+              "${INSTALLERS[@]}"
           else
             echo "Release exists - uploading assets..."
             gh release upload "$TAG" \
               --clobber \
-              "$INSTALLER"
+              "${INSTALLERS[@]}"
           fi

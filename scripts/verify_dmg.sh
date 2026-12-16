@@ -19,8 +19,14 @@ ATTACH_OUT="$(hdiutil attach -nobrowse -readonly "${DMG_PATH}")"
 MOUNT_POINT="$(echo "${ATTACH_OUT}" | awk '/\/Volumes\// {print $3; exit}')"
 echo "Mounted at: ${MOUNT_POINT}"
 
-APP="${MOUNT_POINT}/Mapiah.app"
-test -d "${APP}"
+# Mapiah.app, or Mapiah Multiwindow.app in the Multiwindow build's DMG.
+APP="$(find "${MOUNT_POINT}" -maxdepth 1 -name '*.app' -print -quit)"
+if [[ -z "${APP}" || ! -d "${APP}" ]]; then
+  echo "ERROR: No app found in ${MOUNT_POINT}"
+  ls -la "${MOUNT_POINT}" || true
+  exit 1
+fi
+echo "App: ${APP}"
 
 echo "== Check /Applications link exists =="
 test -L "${MOUNT_POINT}/Applications" || test -e "${MOUNT_POINT}/Applications"

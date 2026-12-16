@@ -37,3 +37,9 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      # The tests of the experimental Mapiah Multiwindow build, with its
+      # flavor: see scripts/test_multiwindow.sh.
+      - name: Run Multiwindow build tests
+        shell: bash
+        run: scripts/test_multiwindow.sh

@@ -3,7 +3,11 @@ name: Mapiah macOS release
 # Runs the tests, as macos-tests.yml does, then builds the universal (Apple
 # silicon + Intel) app, packs it in a DMG, checks the DMG with
 # scripts/verify_dmg.sh and takes a screenshot of the running app. Failing
-# tests stop the build. The DMG, the screenshot and the logs are kept as
+# tests stop the build. It does the same, without the screenshot, for the
+# experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), whose
+# own DMG holds Mapiah Multiwindow.app; a failure in its steps doesn't hold
+# back Mapiah's DMG. The DMG, the screenshot and the logs are kept as
 # workflow artifacts on every run, so the macOS build can be tested without a
 # Mac: start the workflow by hand (Actions > Mapiah macOS release > Run
 # workflow) and download the "mapiah-macos" artifact.
@@ -58,6 +62,7 @@ jobs:
           TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "INSTALLER=build/macos/Mapiah-$TAG-macOS-universal.dmg" >> "$GITHUB_ENV"
+          echo "MULTIWINDOW_INSTALLER=build/macos/Mapiah-multiwindow-$TAG-macOS-universal.dmg" >> "$GITHUB_ENV"
 
       - name: Select latest stable Xcode
         uses: maxim-lobanov/setup-xcode@v1
@@ -115,51 +120,8 @@ jobs:
         shell: bash
         run: |
           set -e
-
-          APP_PATH="build/macos/Build/Products/Release/Mapiah.app"
-          if [ ! -d "$APP_PATH" ]; then
-            echo "::error::Expected app not found at $APP_PATH"
-            ls -la build/macos/Build/Products/Release || true
-            exit 1
-          fi
-
-          echo "== Architectures =="
-          lipo -archs "$APP_PATH/Contents/MacOS/Mapiah"
-
-          # appdmg expects an .icns for the DMG/volume icon (PNG won't work reliably in Finder).
-          ICONSET_DIR="build/dmg_icon.iconset"
-          ICNS_PATH="build/dmg_icon.icns"
-          ICON_SRC="macos/Runner/Assets.xcassets/AppIcon.appiconset"
-          rm -rf "$ICONSET_DIR" "$ICNS_PATH"
-          mkdir -p "$ICONSET_DIR"
-
-          cp "$ICON_SRC/m-16x16.png" "$ICONSET_DIR/icon_16x16.png"
-          cp "$ICON_SRC/m-32x32.png" "$ICONSET_DIR/icon_16x16@2x.png"
-          cp "$ICON_SRC/m-32x32.png" "$ICONSET_DIR/icon_32x32.png"
-          cp "$ICON_SRC/m-64x64.png" "$ICONSET_DIR/icon_32x32@2x.png"
-          cp "$ICON_SRC/m-128x128.png" "$ICONSET_DIR/icon_128x128.png"
-          cp "$ICON_SRC/m-256x256.png" "$ICONSET_DIR/icon_128x128@2x.png"
-          cp "$ICON_SRC/m-256x256.png" "$ICONSET_DIR/icon_256x256.png"
-          cp "$ICON_SRC/m-512x512.png" "$ICONSET_DIR/icon_256x256@2x.png"
-          cp "$ICON_SRC/m-512x512.png" "$ICONSET_DIR/icon_512x512.png"
-          cp "$ICON_SRC/m-1024x1024.png" "$ICONSET_DIR/icon_512x512@2x.png"
-
-          iconutil -c icns "$ICONSET_DIR" -o "$ICNS_PATH"
-
-          # Xcode builds the app icon from macos/Runner/Assets.xcassets into Assets.car.
-          # Don't change the app here: anything added to it after Xcode signed it breaks
-          # its signature.
-          RESOURCES="$APP_PATH/Contents/Resources"
-          if ! assetutil --info "$RESOURCES/Assets.car" | grep -Eq '"Name" *: *"AppIcon"'; then
-            echo "ERROR: The app icon is missing from $RESOURCES/Assets.car"
-            exit 1
-          fi
-          echo "CFBundleIconFile=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP_PATH/Contents/Info.plist" 2>&1)"
-          echo "CFBundleIconName=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$APP_PATH/Contents/Info.plist" 2>&1)"
-          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
-
           npm install -g appdmg
-          appdmg appdmg.json "$INSTALLER"
+          scripts/create_dmg.sh "build/macos/Build/Products/Release/Mapiah.app" "$INSTALLER"
 
       - name: Verify DMG (mount + checks + smoke)
         shell: bash
@@ -167,6 +129,24 @@ jobs:
           set -e
           chmod +x scripts/verify_dmg.sh
           scripts/verify_dmg.sh "$INSTALLER"
+
+      # The tests of the experimental Mapiah Multiwindow build, with its
+      # flavor: see scripts/test_multiwindow.sh.
+      - name: Run Multiwindow build tests
+        id: multiwindow_tests
+        continue-on-error: true
+        shell: bash
+        run: scripts/test_multiwindow.sh
+
+      - name: Build, pack and verify the Multiwindow build
+        if: steps.multiwindow_tests.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -e
+          flutter build macos --release --flavor multiwindow
+          scripts/create_dmg.sh "build/macos/Build/Products/Release-multiwindow/Mapiah Multiwindow.app" "$MULTIWINDOW_INSTALLER"
+          scripts/verify_dmg.sh "$MULTIWINDOW_INSTALLER"
 
       - name: Screenshot the running app
         shell: bash
@@ -233,3 +213,9 @@ jobs:
           fi
 
           gh release upload "$TAG" --clobber "$INSTALLER"
+
+          if [[ -f "$MULTIWINDOW_INSTALLER" ]]; then
+            gh release upload "$TAG" --clobber "$MULTIWINDOW_INSTALLER"
+          else
+            echo "::warning::The Multiwindow DMG wasn't built; publishing without it."
+          fi

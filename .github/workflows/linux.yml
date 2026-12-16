@@ -1,6 +1,11 @@
 name: Mapiah Linux
 
-# Builds and publishes the AppImage first; the Flatpak is built after it, and
+# Builds and publishes the AppImages first: Mapiah's, and the one of the
+# experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), which
+# has no Flatpak. A failure in the Multiwindow build's steps doesn't hold back
+# Mapiah's release: it is published without the Multiwindow AppImage (see
+# packaging/README.md). The Flatpak is built after them, and
 # its repository is then deployed to GitHub Pages. The Flatpak is built only
 # when the AppImage job got through its Flutter build of Mapiah: a failure up to
 # and including that build skips it, while a failure in the AppImage packaging
@@ -93,6 +98,14 @@ jobs:
         flutter config --enable-linux-desktop
         flutter build linux --release --dart-define=isAppImage=true
 
+    - name: Build Flutter Linux app of the Multiwindow build
+      id: multiwindow_build
+      continue-on-error: true
+      run: |
+        set -e
+        set -x
+        flutter build linux --release --flavor multiwindow --dart-define=isAppImage=true
+
     - name: Install appimage dependencies
       run: |
         set -e
@@ -128,6 +141,19 @@ jobs:
         echo "INSTALLER_APPIMAGE=$INSTALLER_APPIMAGE" >> $GITHUB_ENV
         mv "$ORIGINAL_APPIMAGE" "$INSTALLER_APPIMAGE"
 
+    - name: Build appimage of the Multiwindow build
+      if: steps.multiwindow_build.outcome == 'success'
+      continue-on-error: true
+      run: |
+        set -e
+        set -x
+        packaging/linux/appimage/make_multiwindow_recipe.sh
+        appimage-builder --recipe AppImageBuilder-multiwindow.yml --skip-test
+        ORIGINAL_APPIMAGE="Mapiah-multiwindow-$TAG_NUMBER-x86_64.AppImage"
+        MULTIWINDOW_APPIMAGE="Mapiah-multiwindow-$TAG_NUMBER-linux-x86_64.AppImage"
+        echo "MULTIWINDOW_APPIMAGE=$MULTIWINDOW_APPIMAGE" >> $GITHUB_ENV
+        mv "$ORIGINAL_APPIMAGE" "$MULTIWINDOW_APPIMAGE"
+
     - name: Upload AppImage artifact (test only)
       if: github.event_name == 'workflow_dispatch' && inputs.test_only
       uses: actions/upload-artifact@v7
@@ -135,6 +161,7 @@ jobs:
         name: mapiah-appimage-${{ env.TAG_NUMBER }}
         path: |
           ${{ env.INSTALLER_APPIMAGE }}
+          ${{ env.MULTIWINDOW_APPIMAGE || env.INSTALLER_APPIMAGE }}
           Mapiah-User-Guide-en.pdf
           Mapiah-Guia_do_usuario-pt.pdf
 
@@ -154,6 +181,14 @@ jobs:
 
         gh auth login --with-token <<< "$GH_TOKEN"
 
+        # Set only when the Multiwindow AppImage was built.
+        MULTIWINDOW_FILES=()
+        if [[ -n "${MULTIWINDOW_APPIMAGE:-}" && -f "$MULTIWINDOW_APPIMAGE" ]]; then
+          MULTIWINDOW_FILES=("$MULTIWINDOW_APPIMAGE")
+        else
+          echo "::warning::The Multiwindow AppImage wasn't built; publishing without it."
+        fi
+
         if ! gh release view "$TAG" 2>/dev/null; then
           if ! gh release create "$TAG" \
             --title "$TITLE" \
@@ -166,6 +201,7 @@ jobs:
         gh release upload "$TAG" \
             --clobber \
             "$INSTALLER_APPIMAGE" \
+            "${MULTIWINDOW_FILES[@]}" \
             Mapiah-User-Guide-en.pdf \
             Mapiah-Guia_do_usuario-pt.pdf
 

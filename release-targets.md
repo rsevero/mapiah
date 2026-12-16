@@ -8,4 +8,9 @@ Mapiah is released on:
 - macOS (DMG — built by Codemagic)
 - Windows
 
+Each release also has the experimental **Mapiah Multiwindow** build (`--flavor multiwindow`, see `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`), which installs next to Mapiah:
+- Linux: `Mapiah-multiwindow-<version>-linux-x86_64.AppImage` (no Flatpak)
+- macOS: `Mapiah-multiwindow-<tag>-macOS-universal.dmg`, with `Mapiah Multiwindow.app`
+- Windows: `Mapiah-multiwindow-<tag>-windows-x64.exe`, its own installer, without the file associations, which stay Mapiah's
+
 **Not supported**: web, Linux/Flathub

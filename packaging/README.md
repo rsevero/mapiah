@@ -8,6 +8,7 @@
 4. Update `TODO.md` with changes.
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
+   * If this release moves to a new Flutter version, check the experimental Mapiah Multiwindow build before releasing: it relies on Flutter's experimental multi-window API, which can change in any Flutter release. Run `scripts/test_multiwindow.sh`, build it (`flutter build <platform> --flavor multiwindow`) and go through the manual checklist of `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md` (section 4). If it fails, release anyway: the release workflows publish Mapiah's files without the Multiwindow ones when a Multiwindow step fails, with a warning in the run.
    * Obs: This also regenerates the English and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include both PDFs in the release commit.
 6. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
    ```bash
@@ -30,7 +31,8 @@
    ```
 8.  After the new release has been created in GitHub:
    1. update the release title to include the version number and the name of the release;
-   2. update the release description including the changelog for the release.
+   2. update the release description including the changelog for the release;
+   3. say in the release description which file to pick: each platform has Mapiah's file and the experimental Mapiah Multiwindow one (`Mapiah-multiwindow-…`), which installs next to Mapiah, opens file tabs in windows of their own and may still have rough edges. If a Multiwindow file is missing (see step 5), say so.
 
 ## Mapiah flatpak test release
 
@@ -60,7 +62,7 @@ Builds the macOS DMG without publishing anything: no tag, no GitHub release, and
 
 1. Push the commit to test (any branch).
 2. In Codemagic, _Start new build_ with the **Build MacOS test** workflow (`build-macos-test` in `codemagic.yaml`) on that branch. It runs the tests, builds the universal DMG and checks it exactly as the release build does.
-3. Download the DMG from the build's artifacts. It's named `Mapiah-test-<commit>-macOS-universal.dmg`; to name it otherwise, set the environment variable `MAPIAH_TAG_PARAM` (e.g. `v1.3.0-rc1`) when starting the build.
+3. Download the DMG from the build's artifacts. It's named `Mapiah-test-<commit>-macOS-universal.dmg`, next to the experimental Multiwindow build's `Mapiah-multiwindow-test-<commit>-macOS-universal.dmg`; to name them otherwise, set the environment variable `MAPIAH_TAG_PARAM` (e.g. `v1.3.0-rc1`) when starting the build.
 
 Don't use the **Build MacOS** workflow for this: started by hand, it attaches the DMG to the newest `vX.Y.Z` GitHub release, creating it if needed.
 
@@ -71,7 +73,7 @@ Builds the AppImage and the Flatpak without publishing anything: no GitHub relea
 1. Push the commit to test (any branch).
 2. In GitHub, **Actions → Mapiah Linux → Run workflow** on that branch, with _Test only_ ticked (the default). _Simulated tag for testing_ names the files (`v1.0.0-test` gives `Mapiah-1.0.0-test-linux-x86_64.AppImage`).
 3. Download the run's artifacts:
-   * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
+   * `mapiah-appimage-<tag number>`: the AppImage, the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`) and the user guides.
    * `org.mapiah.mapiah-x86_64`: the Flatpak bundle. Install it with `flatpak install --user org.mapiah.mapiah.flatpak`.
    * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository and its `.flatpakref`, as they would be deployed.
 

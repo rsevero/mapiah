@@ -25,6 +25,8 @@ definitions:
         export INSTALLER="build/macos/Mapiah-${MAPIAH_TAG}-macOS-universal.dmg"
         echo "INSTALLER=$INSTALLER" >> $CM_ENV
         echo "Defined INSTALLER as: $INSTALLER"
+        export MULTIWINDOW_INSTALLER="build/macos/Mapiah-multiwindow-${MAPIAH_TAG}-macOS-universal.dmg"
+        echo "MULTIWINDOW_INSTALLER=$MULTIWINDOW_INSTALLER" >> $CM_ENV
 
     - &enable_macos_build
       name: Enable MacOS build
@@ -53,53 +55,9 @@ definitions:
       name: Create DMG
       script: |
         set -e
-
-        APP_PATH="build/macos/Build/Products/Release/Mapiah.app"
-        if [ ! -d "$APP_PATH" ]; then
-          echo "Expected app not found at $APP_PATH; searching for *.app in build output..."
-          APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
-        fi
-        if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
-          echo "ERROR: Could not find built .app in build/macos/Build/Products/Release"
-          ls -la build/macos/Build/Products/Release || true
-          exit 1
-        fi
-        echo "Using app bundle: $APP_PATH"
-
-        # appdmg expects an .icns for the DMG/volume icon (PNG won't work reliably in Finder).
-        ICONSET_DIR="build/dmg_icon.iconset"
-        ICNS_PATH="build/dmg_icon.icns"
-        rm -rf "$ICONSET_DIR" "$ICNS_PATH"
-        mkdir -p "$ICONSET_DIR"
-
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-16x16.png "$ICONSET_DIR/icon_16x16.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-32x32.png "$ICONSET_DIR/icon_16x16@2x.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-32x32.png "$ICONSET_DIR/icon_32x32.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-64x64.png "$ICONSET_DIR/icon_32x32@2x.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-128x128.png "$ICONSET_DIR/icon_128x128.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-256x256.png "$ICONSET_DIR/icon_128x128@2x.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-256x256.png "$ICONSET_DIR/icon_256x256.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-512x512.png "$ICONSET_DIR/icon_256x256@2x.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-512x512.png "$ICONSET_DIR/icon_512x512.png"
-        cp macos/Runner/Assets.xcassets/AppIcon.appiconset/m-1024x1024.png "$ICONSET_DIR/icon_512x512@2x.png"
-
-        iconutil -c icns "$ICONSET_DIR" -o "$ICNS_PATH"
-
-        # Xcode builds the app icon from macos/Runner/Assets.xcassets into Assets.car.
-        # Don't change the app here: anything added to it after Xcode signed it breaks
-        # its signature.
-        RESOURCES="$APP_PATH/Contents/Resources"
-        if ! assetutil --info "$RESOURCES/Assets.car" | grep -Eq '"Name" *: *"AppIcon"'; then
-          echo "ERROR: The app icon is missing from $RESOURCES/Assets.car"
-          exit 1
-        fi
-        echo "CFBundleIconFile=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP_PATH/Contents/Info.plist" 2>&1)"
-        echo "CFBundleIconName=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$APP_PATH/Contents/Info.plist" 2>&1)"
-        codesign --verify --deep --strict --verbose=2 "$APP_PATH"
-
         brew install node
         npm install -g appdmg
-        appdmg appdmg.json "$INSTALLER"
+        scripts/create_dmg.sh "build/macos/Build/Products/Release/Mapiah.app" "$INSTALLER"
 
     - &verify_dmg
       name: Verify DMG (mount + checks + smoke)
@@ -107,6 +65,22 @@ definitions:
         set -e
         chmod +x scripts/verify_dmg.sh
         scripts/verify_dmg.sh "$INSTALLER"
+
+    # The experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
+    # docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md):
+    # its tests, then its app, in its own DMG, checked as Mapiah's is. Its
+    # failure doesn't hold back Mapiah's DMG, which is published without the
+    # Multiwindow one (see packaging/README.md). Expects MULTIWINDOW_INSTALLER,
+    # set by set_installer_path.
+    - &build_multiwindow_dmg
+      name: Test, build, pack and verify the Multiwindow build
+      ignore_failure: true
+      script: |
+        set -e
+        scripts/test_multiwindow.sh
+        flutter build macos --release --flavor multiwindow
+        scripts/create_dmg.sh "build/macos/Build/Products/Release-multiwindow/Mapiah Multiwindow.app" "$MULTIWINDOW_INSTALLER"
+        scripts/verify_dmg.sh "$MULTIWINDOW_INSTALLER"
 
     - &collect_macos_logs
       name: Collect macOS unified logs (last 5 minutes)
@@ -152,6 +126,10 @@ workflows:
     scripts:
       - *flutter_pub_get
       - *run_tests
+      - name: Run Multiwindow build tests
+        script: |
+          set -e
+          scripts/test_multiwindow.sh
 
     artifacts:
       - *test_results_artifact
@@ -220,6 +198,7 @@ workflows:
       - *build_macos_release
       - *create_dmg
       - *verify_dmg
+      - *build_multiwindow_dmg
       - *collect_macos_logs
 
     artifacts:
@@ -241,18 +220,25 @@ workflows:
           # Authenticate using the stored token
           gh auth login --with-token <<< "$GH_TOKEN"
 
+          INSTALLERS=("$INSTALLER")
+          if [ -f "$MULTIWINDOW_INSTALLER" ]; then
+            INSTALLERS+=("$MULTIWINDOW_INSTALLER")
+          else
+            echo "WARNING: The Multiwindow DMG wasn't built; publishing without it."
+          fi
+
           # Check if release exists and create if needed
           if ! gh release view "$MAPIAH_TAG" 2>/dev/null; then
             echo "Creating new release..."
             gh release create "$MAPIAH_TAG" \
               --title "$TITLE" \
               --notes "Release $MAPIAH_TAG" \
-              "$INSTALLER"
+              "${INSTALLERS[@]}"
           else
             echo "Release exists - uploading assets..."
             gh release upload "$MAPIAH_TAG" \
               --clobber \
-              "$INSTALLER"
+              "${INSTALLERS[@]}"
           fi
 
   build-macos-test:
@@ -291,6 +277,7 @@ workflows:
       - *build_macos_release
       - *create_dmg
       - *verify_dmg
+      - *build_multiwindow_dmg
       - *collect_macos_logs
 
     artifacts:

@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 6 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7 and 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -230,7 +230,7 @@ Each step builds and passes `flutter analyze` and `flutter test` in both builds 
 
   `mapiah.iss` reads them with `#ifndef` defaults, so today's command builds today's installer.
 * **`codemagic.yaml` and `macos.yml`:** `flutter build macos --release --flavor multiwindow`. Its own DMG, `Mapiah-multiwindow-<version>-macOS-universal.dmg`, made with the shared `create_dmg` steps and checked with `scripts/verify_dmg.sh`.
-* **Tests in CI:** `windows-tests.yml`, `macos-tests.yml`, `windows.yml` and `codemagic.yaml` also run `flutter test --flavor multiwindow test/t40*multi_window*` (the step 8 tests), after the full suite.
+* **Tests in CI:** `windows-tests.yml`, `macos-tests.yml`, `windows.yml`, `macos.yml` and `codemagic.yaml` also run `scripts/test_multiwindow.sh`, the tests that need `--flavor multiwindow`, after the full suite.
 * **Docs:**
   * `release-targets.md` lists the Multiwindow builds.
   * `packaging/README.md` describes them in the release steps. It adds an item: after a Flutter upgrade, build the Multiwindow version and run the manual checklist ([section 4](#4-tests)) before releasing. If that fails, release without the Multiwindow files.
@@ -282,6 +282,12 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
   * [ ] releasing it on the tab bar still reorders, and releasing it elsewhere inside the window does nothing;
   * [ ] the only tab of a secondary window doesn't move when dragged out;
   * [ ] the known limitation of section 5: releasing a tab over another Mapiah window opens a new window, and doesn't move it into that one.
+* Step 7, release workflows (none has run yet):
+  * [ ] _Mapiah Linux_ by hand on the branch, with _Test only_: the `mapiah-appimage-…` artifact has both AppImages, and `Mapiah-multiwindow-…` starts the Multiwindow build and shows "Mapiah Multiwindow" in the menu once integrated;
+  * [ ] Codemagic _Build MacOS test_ on the branch: both DMGs, each checked by `scripts/verify_dmg.sh`; `Mapiah Multiwindow.app` sits next to `Mapiah.app` in Applications;
+  * [ ] _Mapiah Windows release_ (it publishes even when started by hand, to the release of its simulated tag: delete that release and tag afterwards): both installers; installed together, each has its own folder, Start menu entry and uninstaller, and uninstalling the Multiwindow one leaves Mapiah's file associations;
+  * [ ] _Mapiah macOS release_ by hand: both DMGs in the `mapiah-macos` artifact;
+  * [ ] the test workflows (`windows-tests.yml`, `macos-tests.yml`, Codemagic _Test MacOS_) run `scripts/test_multiwindow.sh` after the suite.
   * On Linux Wayland, Windows and macOS.
 
 ## 4. Tests
@@ -406,3 +412,12 @@ Where the implementation differs from the steps above, or adds to them.
 * As the menu's _Move to new window_, the only tab of a secondary window doesn't move: it already has a window of its own.
 * Whether Wayland reports a release outside the window is still open (section 5); it is in step 8's list.
 * Not checked by hand by the user yet; its checks are in step 8's list.
+
+**Step 7** (2026-12-16):
+
+* **A Multiwindow failure doesn't hold back the release.** In the release workflows, the Multiwindow build's tests, build and packaging may fail (`continue-on-error` on GitHub, `ignore_failure` on Codemagic); the release is then published with Mapiah's files only, and a warning in the run. This automates `packaging/README.md`'s "release without the Multiwindow files". The test-only workflows still fail on a Multiwindow test failure.
+* **`scripts/test_multiwindow.sh`** runs the tests that need the flavor: `t4081_mp_multi_window_build_test`, `t4082_mp_multi_window_api_test`, `t4110` and `t4112`, listed by name, since the plan's `t40*multi_window*` pattern misses the last two.
+* **Linux:** `packaging/linux/appimage/make_multiwindow_recipe.sh` writes `AppImageBuilder-multiwindow.yml` from `AppImageBuilder.yml` during the workflow, instead of a second recipe in the repository that would drift apart: it changes the bundle folder, the name (`Mapiah-multiwindow`) and the `.desktop` file's `Name` ("Mapiah Multiwindow"), and fails if any of them isn't found exactly once. Both AppImages keep the application ID `org.mapiah.mapiah`, which the Multiwindow build's GTK application also uses.
+* **Windows:** `mapiah.iss` takes `/DMultiWindow` and `/DBuildDir`: the Multiwindow installer is named "Mapiah Multiwindow", which also makes its `AppId` (Inno Setup's default, the name), folder and Start menu group its own. It registers no file associations: both builds' executables are `mapiah.exe`, so their `Applications\mapiah.exe` keys would be shared, and uninstalling one would remove the other's. Its installer is a step of its own, so its failure doesn't stop Mapiah's.
+* **macOS:** `scripts/create_dmg.sh` makes either DMG, shared by `macos.yml` and `codemagic.yaml` (it writes appdmg's layout file itself, so `appdmg.json` is gone); `scripts/verify_dmg.sh` checks whichever app the DMG holds. Codemagic's _Test MacOS_ also runs the Multiwindow tests.
+* Not run yet: none of the workflows ran with these changes; their checks are in step 8's list.

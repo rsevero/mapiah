@@ -1,25 +1,43 @@
-   #define AppVersion GetStringFileInfo("C:\mapiah\build\windows\x64\runner\Release\mapiah.exe", "ProductVersion")
-   
+   ; ISCC /DMultiWindow /DBuildDir=<folder> builds the installer of the experimental
+   ; Mapiah Multiwindow build (docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md):
+   ; its own name, and so its own AppId, folder and Start menu group, so it installs
+   ; next to Mapiah, and no file associations, which stay Mapiah's. Without them,
+   ; this builds Mapiah's installer.
+   #ifndef BuildDir
+     #define BuildDir "C:\mapiah\build\windows\x64\runner\Release"
+   #endif
+   #ifdef MultiWindow
+     #define AppTitle "Mapiah Multiwindow"
+     #define OutputPrefix "Mapiah-multiwindow"
+   #else
+     #define AppTitle "Mapiah"
+     #define OutputPrefix "Mapiah"
+   #endif
+   #define AppVersion GetStringFileInfo(BuildDir + "\mapiah.exe", "ProductVersion")
+
    [Setup]
-   AppName=Mapiah
+   AppName={#AppTitle}
    AppVersion={#AppVersion}
    AppPublisher=Mapiah developers
    AppPublisherURL=https://mapiah.org
-   DefaultDirName={commonpf}\Mapiah
-   DefaultGroupName=Mapiah
+   DefaultDirName={commonpf}\{#AppTitle}
+   DefaultGroupName={#AppTitle}
    OutputDir=C:\mapiah\build\windows-installer
-   OutputBaseFilename=Mapiah-v{#AppVersion}-windows-x64
+   OutputBaseFilename={#OutputPrefix}-v{#AppVersion}-windows-x64
    Compression=lzma
    SolidCompression=yes
    ; Relative to this file's folder: packaging\windows\ here, build\windows-installer\
    ; in the windows.yml workflow, both two levels below the repository root.
    SetupIconFile=..\..\windows\runner\resources\app_icon.ico
+   #ifndef MultiWindow
    ; Refreshes Explorer after [Registry] changes the file associations.
    ChangesAssociations=yes
+   #endif
 
    [Files]
-   Source: "C:\mapiah\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+   Source: "{#BuildDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+   #ifndef MultiWindow
    [Registry]
    ; .th, .th2 and .thconfig open in Mapiah: see docs/plans/2026-12-13-file-associations.md,
    ; decision 6. HKA is HKLM for an admin install and HKCU otherwise. Windows keeps a
@@ -43,9 +61,11 @@
    Root: HKA; Subkey: "Software\Classes\Mapiah.thconfig\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\mapiah.exe"" ""%1"""
    Root: HKA; Subkey: "Software\Classes\Applications\mapiah.exe\SupportedTypes"; ValueType: string; ValueName: ".thconfig"; ValueData: ""; Flags: uninsdeletekey
 
+   #endif
+
    [Icons]
-   Name: "{group}\Mapiah"; Filename: "{app}\mapiah.exe"
-   Name: "{group}\Uninstall Mapiah"; Filename: "{uninstallexe}"
+   Name: "{group}\{#AppTitle}"; Filename: "{app}\mapiah.exe"
+   Name: "{group}\Uninstall {#AppTitle}"; Filename: "{uninstallexe}"
 
    [Run]
-   Filename: "{app}\mapiah.exe"; Description: "Launch Mapiah"; Flags: nowait postinstall skipifsilent
+   Filename: "{app}\mapiah.exe"; Description: "Launch {#AppTitle}"; Flags: nowait postinstall skipifsilent
