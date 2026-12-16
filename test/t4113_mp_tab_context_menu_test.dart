@@ -49,6 +49,21 @@ class _FakeMultiWindowHost implements MPWindowHost {
 
   @override
   void destroy(MPWorkspaceWindowController window) {}
+
+  @override
+  bool get supportsDetachedPanels => false;
+
+  @override
+  MPPanelHandle openPanel({
+    required MPWorkspaceWindowController owner,
+    required String title,
+    required Size size,
+    Rect? anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    throw UnimplementedError();
+  }
 }
 
 /// Detachable file tabs, phase 3A, step 5

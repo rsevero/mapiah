@@ -507,4 +507,102 @@ void main() {
       expect(host.panels.single.owner, main);
     });
   });
+
+  group('panels (phase 3A, step 7B)', () {
+    const Size panelSize = Size(320, 240);
+    const Rect anchor = Rect.fromLTWH(100, 50, 20, 10);
+
+    Widget panelContent(BuildContext context) => const SizedBox();
+
+    test('the host shows panels', () {
+      expect(host.supportsDetachedPanels, isTrue);
+    });
+
+    test('a panel is a modeless dialog window off Windows', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      host.openPanel(
+        owner: main,
+        title: 'Options',
+        size: panelSize,
+        anchorRect: anchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(dialogs, hasLength(1));
+      expect(dialogs.single.parent, isNull);
+      expect(dialogs.single.title, 'Options');
+      expect(dialogs.single.size, panelSize);
+      expect(satellites, isEmpty);
+      expect(host.panels.single.kind, MPPanelKind.dialog);
+    });
+
+    test('a panel is a satellite window on Windows, at its anchor', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      host.openPanel(
+        owner: main,
+        title: 'Options',
+        size: panelSize,
+        anchorRect: anchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(satellites, hasLength(1));
+      expect(satellites.single.parent, same(mainController));
+      expect(satellites.single.initialAnchorRect, anchor);
+      expect(dialogs, isEmpty);
+    });
+
+    test('closing it through its handle calls no onClosed', () {
+      int closedCount = 0;
+      final MPPanelHandle handle = host.openPanel(
+        owner: main,
+        title: 'Options',
+        size: panelSize,
+        builder: panelContent,
+        onClosed: () => closedCount++,
+      );
+
+      handle.close();
+      handle.close();
+
+      expect(dialogs.single.isDestroyed, isTrue);
+      expect(host.panels, isEmpty);
+      expect(closedCount, 0);
+    });
+
+    test('a panel closed by the system or its owner calls onClosed once', () {
+      int systemClosed = 0;
+      int ownerClosed = 0;
+
+      host.openPanel(
+        owner: main,
+        title: 'A',
+        size: panelSize,
+        builder: panelContent,
+        onClosed: () => systemClosed++,
+      );
+      host.openPanel(
+        owner: main,
+        title: 'B',
+        size: panelSize,
+        builder: panelContent,
+        onClosed: () => ownerClosed++,
+      );
+
+      dialogs.first.destroy();
+
+      expect(systemClosed, 1);
+
+      host.closePanelShownIn(dialogs.last);
+
+      expect(ownerClosed, 1);
+      expect(host.panels, isEmpty);
+    });
+  });
 }

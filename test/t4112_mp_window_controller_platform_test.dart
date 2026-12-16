@@ -5,6 +5,8 @@
 // `docs/plans/2026-12-07-detachable-tabs.md`, section 3.2.
 // ignore_for_file: invalid_use_of_internal_member
 
+// ignore_for_file: implementation_imports
+import 'package:flutter/src/widgets/_window.dart' show BaseWindowController;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
@@ -28,14 +30,14 @@ void main() {
   const Rect display = Rect.fromLTWH(0, 0, 1920, 1080);
 
   late List<MPFakeWindowController> destroyOrder;
-  late List<MPFakeWindowController> secondaries;
+  late List<BaseWindowController> secondaries;
   late int exitCount;
   late MPWindowControllerPlatform platform;
   late MPFakeWindowController mainController;
 
   setUp(() {
     destroyOrder = <MPFakeWindowController>[];
-    secondaries = <MPFakeWindowController>[];
+    secondaries = <BaseWindowController>[];
     exitCount = 0;
     platform = MPWindowControllerPlatform(
       secondaryControllers: () => secondaries,
@@ -115,6 +117,20 @@ void main() {
         third,
         mainController,
       ]);
+      expect(exitCount, 1);
+    });
+
+    test('closing the application destroys panels too, before the main '
+        'window', () async {
+      final MPFakeDialogWindowController panel = MPFakeDialogWindowController(
+        size: const Size(300, 200),
+      );
+
+      secondaries.add(panel);
+      await platform.closeApplication();
+
+      expect(panel.isDestroyed, isTrue);
+      expect(destroyOrder, <MPFakeWindowController>[mainController]);
       expect(exitCount, 1);
     });
 

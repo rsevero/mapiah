@@ -22,8 +22,9 @@ import 'package:material_ui/material_ui.dart';
 /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`,
 /// decision 5 and step 3.
 class MPWindowControllerPlatform implements MPPlatformWindow {
-  /// The secondary windows, destroyed before the main one on quit.
-  final List<WindowController> Function() _secondaryControllers;
+  /// The secondary windows and the panels, destroyed before the main one
+  /// on quit.
+  final List<BaseWindowController> Function() _secondaryControllers;
   final List<Rect> Function() _displayBounds;
   final Future<void> Function() _exitApplication;
 
@@ -37,7 +38,7 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
   /// [displayBounds] and [exitApplication] replace Flutter's displays and
   /// the application exit in tests.
   MPWindowControllerPlatform({
-    required List<WindowController> Function() secondaryControllers,
+    required List<BaseWindowController> Function() secondaryControllers,
     List<Rect> Function()? displayBounds,
     Future<void> Function()? exitApplication,
   }) : _secondaryControllers = secondaryControllers,
@@ -104,15 +105,17 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
   @override
   Future<void> hide() async {}
 
-  /// Destroys every secondary window, then the main one, then exits. The
-  /// secondary windows go first: on macOS a window left to take the focus
-  /// while the engine shuts down crashes it.
+  /// Destroys every panel and secondary window, then the main one, then
+  /// exits. They go first: on macOS a window left to take the focus while
+  /// the engine shuts down crashes it.
   @override
   Future<void> closeApplication() async {
-    for (final WindowController controller in List<WindowController>.of(
+    for (final BaseWindowController controller in List<BaseWindowController>.of(
       _secondaryControllers(),
     )) {
-      controller.destroy();
+      if (!controller.isDestroyed) {
+        controller.destroy();
+      }
     }
 
     mainController.destroy();

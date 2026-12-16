@@ -2,8 +2,10 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
 import 'dart:io';
-import 'dart:ui' show Size;
+import 'dart:ui' show Rect, Size, VoidCallback;
 
+import 'package:flutter/widgets.dart'
+    show BuildContext, SizedBox, WidgetBuilder;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -47,6 +49,21 @@ class _FakeWindowHost implements MPWindowHost {
   @override
   void destroy(MPWorkspaceWindowController window) {
     destroyed.add(window);
+  }
+
+  @override
+  bool get supportsDetachedPanels => false;
+
+  @override
+  MPPanelHandle openPanel({
+    required MPWorkspaceWindowController owner,
+    required String title,
+    required Size size,
+    Rect? anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) {
+    throw UnimplementedError();
   }
 }
 
@@ -143,6 +160,24 @@ void main() {
       expect(general.windows, <MPWorkspaceWindowController>[main]);
       expect(main.openFileOrder, <String>[a]);
       expect(host.opened, isEmpty);
+    });
+  });
+
+  group('panels (phase 3A, step 7B)', () {
+    test('a single window host shows no panel', () {
+      const MPSingleWindowHost single = MPSingleWindowHost();
+
+      expect(single.supportsDetachedPanels, isFalse);
+      expect(
+        () => single.openPanel(
+          owner: main,
+          title: 'Panel',
+          size: const Size(100, 100),
+          builder: (BuildContext context) => const SizedBox(),
+          onClosed: () {},
+        ),
+        throwsUnsupportedError,
+      );
     });
   });
 

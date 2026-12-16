@@ -83,7 +83,8 @@ enum MPPanelKind { dialog, satellite }
 
 /// A panel shown by [MPFlutterWindowHost] in a native window of its own,
 /// next to its [owner] workspace window.
-class MPFlutterPanel {
+class MPFlutterPanel implements MPPanelHandle {
+  final MPFlutterWindowHost host;
   final int panelID;
   final MPWorkspaceWindowController owner;
   final MPPanelKind kind;
@@ -91,13 +92,25 @@ class MPFlutterPanel {
   final WidgetBuilder builder;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Called once if the panel goes away by itself; see
+  /// [MPWindowHost.openPanel].
+  VoidCallback? onClosed;
+
   MPFlutterPanel({
+    required this.host,
     required this.panelID,
     required this.owner,
     required this.kind,
     required this.controller,
     required this.builder,
+    this.onClosed,
   });
+
+  @override
+  void close() {
+    onClosed = null;
+    host.closePanel(this);
+  }
 }
 
 /// A window shown by [MPFlutterWindowHost]: the model's window and the
@@ -171,6 +184,44 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     required String title,
     required Size size,
     required WidgetBuilder builder,
+  }) => _openPanel(
+    owner: owner,
+    kind: kind,
+    title: title,
+    size: size,
+    builder: builder,
+  );
+
+  @override
+  bool get supportsDetachedPanels => true;
+
+  /// A satellite window on Windows, a modeless dialog window elsewhere.
+  @override
+  MPPanelHandle openPanel({
+    required MPWorkspaceWindowController owner,
+    required String title,
+    required Size size,
+    Rect? anchorRect,
+    required WidgetBuilder builder,
+    required VoidCallback onClosed,
+  }) => _openPanel(
+    owner: owner,
+    kind: supportsSatellitePanels ? MPPanelKind.satellite : MPPanelKind.dialog,
+    title: title,
+    size: size,
+    anchorRect: anchorRect,
+    builder: builder,
+    onClosed: onClosed,
+  );
+
+  MPFlutterPanel _openPanel({
+    required MPWorkspaceWindowController owner,
+    required MPPanelKind kind,
+    required String title,
+    required Size size,
+    Rect? anchorRect,
+    required WidgetBuilder builder,
+    VoidCallback? onClosed,
   }) {
     final int panelID = _nextPanelID++;
     final BaseWindowController controller = switch (kind) {
@@ -181,21 +232,32 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
       ),
       MPPanelKind.satellite => _createSatellite(
         parent: _windows[owner.windowID]!.controller,
-        initialPositioner: const WindowPositioner(
-          parentAnchor: WindowPositionerAnchor.right,
-          childAnchor: WindowPositionerAnchor.left,
-        ),
+
+        /// At [anchorRect], where the overlay window was; without one, to
+        /// the right of the owner window.
+        initialPositioner: (anchorRect == null)
+            ? const WindowPositioner(
+                parentAnchor: WindowPositionerAnchor.right,
+                childAnchor: WindowPositionerAnchor.left,
+              )
+            : const WindowPositioner(
+                parentAnchor: WindowPositionerAnchor.topLeft,
+                childAnchor: WindowPositionerAnchor.topLeft,
+              ),
+        initialAnchorRect: anchorRect,
         size: size,
         title: title,
         delegate: _MPSatellitePanelDelegate(host: this, panelID: panelID),
       ),
     };
     final MPFlutterPanel panel = MPFlutterPanel(
+      host: this,
       panelID: panelID,
       owner: owner,
       kind: kind,
       controller: controller,
       builder: builder,
+      onClosed: onClosed,
     );
 
     _panels[panelID] = panel;
@@ -204,7 +266,8 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     return panel;
   }
 
-  /// Closes [panel] and its native window.
+  /// Closes [panel] and its native window, calling its `onClosed` unless
+  /// it was closed through [MPFlutterPanel.close].
   void closePanel(MPFlutterPanel panel) {
     _forgetPanel(panel.panelID);
 
@@ -226,9 +289,17 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   }
 
   void _forgetPanel(int panelID) {
-    if (_panels.remove(panelID) != null) {
-      notifyListeners();
+    final MPFlutterPanel? panel = _panels.remove(panelID);
+
+    if (panel == null) {
+      return;
     }
+
+    final VoidCallback? onClosed = panel.onClosed;
+
+    panel.onClosed = null;
+    notifyListeners();
+    onClosed?.call();
   }
 
   /// Closes [owner]'s panels: a modeless dialog window has no parent to
