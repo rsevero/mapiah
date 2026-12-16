@@ -117,6 +117,132 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não é possível dividir uma linha que faz parte da borda de uma área';
 
   @override
+  String get coordinateSystemsDialogTitle => 'Sistemas de coordenadas';
+
+  @override
+  String get coordinateSystemsFailed =>
+      'Um arquivo não tem mais as linhas mostradas aqui. Feche o diálogo e abra-o de novo.';
+
+  @override
+  String get coordinateSystemsInputTitle => 'Estações fixas';
+
+  @override
+  String get coordinateSystemsLocalHint => 'Local (nenhum)';
+
+  @override
+  String get coordinateSystemsNoFixedStations =>
+      'Nenhuma poligonal do projeto tem linhas fix.';
+
+  @override
+  String get coordinateSystemsNotForOutput =>
+      'O Therion não consegue gerar saída neste sistema de coordenadas.';
+
+  @override
+  String coordinateSystemsOther(
+    String block,
+    String system,
+    String file,
+    int line,
+  ) {
+    return '$block: $system ($file, linha $line)';
+  }
+
+  @override
+  String get coordinateSystemsOtherTitle => 'Outros dados de localização';
+
+  @override
+  String get coordinateSystemsOutputHelper =>
+      'Vazio: o Therion usa o primeiro sistema de coordenadas de entrada que encontrar.';
+
+  @override
+  String get coordinateSystemsOutputLabel => 'Sistema de coordenadas de saída';
+
+  @override
+  String coordinateSystemsRowPlace(String file, int line) {
+    return '$file, linha $line';
+  }
+
+  @override
+  String get coordinateSystemsSetAllButton => 'Definir todos';
+
+  @override
+  String get coordinateSystemsSetAllLabel => 'Definir todos como';
+
+  @override
+  String get coordinateSystemsUnknown =>
+      'Não é um sistema de coordenadas que o Therion conheça.';
+
+  @override
+  String get coordinateSystemsUnsaved =>
+      'Os arquivos alterados precisam então ser salvos para o Therion ler as mudanças.';
+
+  @override
+  String get coordinateSystemsWarningInputOnly =>
+      'Os dados de localização têm sistema de coordenadas, mas não há um de saída: o Therion usa o primeiro de entrada que encontrar.';
+
+  @override
+  String get coordinateSystemsWarningMixed =>
+      'Alguns dados de localização têm sistema de coordenadas e outros não: quando algum tem, o Therion exige um para todos.';
+
+  @override
+  String get coordinateSystemsWarningOutputOnly =>
+      'Há um sistema de coordenadas de saída, mas nenhum dado de localização tem um.';
+
+  @override
+  String coordinateSystemsWarningSeveralOutput(int count) {
+    return 'O arquivo de configuração tem $count linhas cs no nível principal: o Therion usa só a última, a editada aqui.';
+  }
+
+  @override
+  String get equateStationsAddStation => 'Adicionar estação';
+
+  @override
+  String get equateStationsDialogTitle => 'Equiparar estações';
+
+  @override
+  String get equateStationsDuplicate => 'A mesma estação aparece duas vezes.';
+
+  @override
+  String get equateStationsEquateButton => 'Equiparar';
+
+  @override
+  String get equateStationsNoPlace =>
+      'Nenhum lugar do projeto pode receber este equate.';
+
+  @override
+  String equateStationsPlaceInsideSurvey(Object survey, Object file) {
+    return 'Dentro da topografia $survey ($file)';
+  }
+
+  @override
+  String get equateStationsPlaceLabel => 'Local';
+
+  @override
+  String equateStationsPlaceTopLevel(Object file) {
+    return 'Nível principal de $file, fora de qualquer topografia';
+  }
+
+  @override
+  String get equateStationsRemoveStation => 'Remover estação';
+
+  @override
+  String equateStationsStationLabel(int number) {
+    return 'Estação $number';
+  }
+
+  @override
+  String get equateStationsTooFew => 'Preencha pelo menos duas estações.';
+
+  @override
+  String get equateStationsUnknownStation =>
+      'Não encontrada nas poligonais do projeto: será escrita como digitada.';
+
+  @override
+  String equateStationsUnsaved(Object file) {
+    return '$file precisa ser salvo depois para que o Therion leia o equate.';
+  }
+
+  @override
   String get fileEditWindowWindowTitle => 'Edição de arquivo';
 
   @override
@@ -132,6 +258,30 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpDialogTooltip => 'Ajuda (F1)';
+
+  @override
+  String get ideBridgeReloadDialogKeepMine => 'Manter minhas alterações';
+
+  @override
+  String get ideBridgeReloadDialogLoadFromDisk => 'Carregar do disco';
+
+  @override
+  String ideBridgeReloadDialogMessage(Object peerName) {
+    return '$peerName alterou este arquivo no disco, e ele tem alterações não salvas aqui. Carregá-lo do disco descarta suas alterações.';
+  }
+
+  @override
+  String ideBridgeReloadDialogTitle(Object fileName) {
+    return '\"$fileName\" foi alterado no disco';
+  }
+
+  @override
+  String ideBridgeStatusLinked(Object peerName) {
+    return 'Conectado a $peerName';
+  }
+
+  @override
+  String get ideBridgeStatusOff => 'Conexão com a IDE: desligada';
 
   @override
   String get initialPagePresentation =>
@@ -1042,6 +1192,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpProjectionModePlan => 'Planta baixa';
 
   @override
+  String get mpSaveAllTooltip => 'Salvar todos (Ctrl+Alt+S)';
+
+  @override
   String get mpScrapFreeText => 'Texto livre';
 
   @override
@@ -1127,6 +1280,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mpSettingsEnumPanMouseButtonRight => 'Botão direito';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteAutomatic => 'Automático';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteManual => 'Só com Ctrl+Espaço';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteOff => 'Desligado';
 
   @override
   String get mpSettingsEnumVisualizationMethodMapiahPlaceholder =>
@@ -1301,6 +1463,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mpSettingsSettingTH2EditVisualizationMethod =>
       'Método de visualização';
+
+  @override
+  String get mpSettingsSettingTextEditorAutocomplete => 'Autocompletar';
+
+  @override
+  String get mpSettingsSettingTextEditorAutocompleteBlockEnds =>
+      'Autocompletar acrescenta fins de bloco';
 
   @override
   String get mpSettingsSettingTextEditorFontFamily => 'Fonte';
@@ -1827,6 +1996,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeCollapseSidebarTooltip => 'Recolher árvore do projeto';
 
   @override
+  String get projectTreeCoordinateSystems => 'Sistemas de coordenadas…';
+
+  @override
   String get projectTreeCreateMissingFile => 'Criar arquivo';
 
   @override
@@ -1836,6 +2008,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeEmptyState => 'Nenhum projeto aberto';
+
+  @override
+  String get projectTreeEquateStations => 'Equiparar estações…';
 
   @override
   String projectTreeErrorSummary(int count) {
@@ -2206,6 +2381,48 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get telemetrySettingsToggleLabel =>
       'Compartilhar dados de uso anônimos';
+
+  @override
+  String get textEditorCompletionKindAreaType => 'tipo de área';
+
+  @override
+  String get textEditorCompletionKindFile => 'arquivo';
+
+  @override
+  String get textEditorCompletionKindFolder => 'pasta';
+
+  @override
+  String get textEditorCompletionKindKeyword => 'palavra-chave';
+
+  @override
+  String get textEditorCompletionKindLayout => 'layout';
+
+  @override
+  String get textEditorCompletionKindLineId => 'ID de linha';
+
+  @override
+  String get textEditorCompletionKindLineType => 'tipo de linha';
+
+  @override
+  String get textEditorCompletionKindMap => 'mapa';
+
+  @override
+  String get textEditorCompletionKindOption => 'opção';
+
+  @override
+  String get textEditorCompletionKindPointType => 'tipo de ponto';
+
+  @override
+  String get textEditorCompletionKindScrap => 'croqui';
+
+  @override
+  String get textEditorCompletionKindStation => 'estação';
+
+  @override
+  String get textEditorCompletionKindSurvey => 'topografia';
+
+  @override
+  String get textEditorCompletionKindValue => 'valor';
 
   @override
   String get textEditorEmptyHint => 'Arquivo vazio';

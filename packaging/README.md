@@ -14,6 +14,7 @@
    TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"
    git status
    git commit -a -m "$TAG"
+   git push
    ```
    In fish, set the variable with:
    ```fish

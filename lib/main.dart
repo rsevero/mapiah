@@ -5,18 +5,23 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_settings_migration_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_main.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
+import 'package:mapiah/src/widgets/mp_ide_bridge_reload_dialog.dart';
 import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:window_manager/window_manager.dart';
 
 // /// For mobx debugging with spy().
 // import 'package:mobx/mobx.dart';
@@ -82,6 +87,74 @@ Future<void> _initializeDesktopWindow() async {
       );
     }
   }
+}
+
+/// Raises Mapiah's window, for the IDE bridge's `window/focus`.
+Future<void> _raiseDesktopWindow() async {
+  final Window? window = WindowManager.instance.getCurrent();
+
+  if (window == null) {
+    return;
+  }
+
+  if (window.isMinimized) {
+    window.restore();
+  }
+  window.show();
+  window.focus();
+}
+
+/// Sets up the live link with an IDE when `--ide_bridge` names a loopback
+/// endpoint, before any file loads. Returns the endpoint, or `null` when
+/// there is no link. See `docs/plans/2026-12-10-ide-bridge.md`.
+///
+/// [raisesWithWindowManager] is false in the Multiwindow build, which
+/// doesn't initialize window_manager: there the IDE's `window/focus`
+/// doesn't raise the window yet (phase 3A step 4).
+MPIDEBridgeEndpoint? _prepareIDEBridge(
+  String? optionValue, {
+  required bool raisesWithWindowManager,
+}) {
+  if (optionValue == null) {
+    return null;
+  }
+
+  final MPIDEBridgeEndpoint? endpoint = MPIDEBridgeEndpoint.tryParse(
+    optionValue,
+  );
+
+  if (endpoint == null) {
+    mpLocator.mpLog.w(
+      'IDE bridge: ignoring "$optionValue": not a loopback host:port',
+    );
+
+    return null;
+  }
+
+  final MPIDEBridgeController bridge = mpLocator.mpIDEBridgeController;
+
+  bridge.confirmReload = MPIDEBridgeReloadDialog.prompt;
+  if (raisesWithWindowManager) {
+    bridge.raiseWindow = _raiseDesktopWindow;
+  }
+
+  return endpoint;
+}
+
+/// Connects to the IDE once the window shows. A failure is only logged.
+Future<void> _startIDEBridge(MPIDEBridgeEndpoint endpoint) async {
+  final MPIDEBridgeController bridge = mpLocator.mpIDEBridgeController;
+
+  try {
+    bridge.clientVersion = (await PackageInfo.fromPlatform()).version;
+  } on Object catch (error) {
+    mpLocator.mpLog.w('IDE bridge: no version to report', error: error);
+  }
+
+  await bridge.start(
+    endpoint: endpoint,
+    token: Platform.environment[mpIDEBridgeTokenEnvironmentVariable] ?? '',
+  );
 }
 
 void main(List<String> arguments) {
@@ -212,7 +285,13 @@ void main(List<String> arguments) {
         unawaited(MPFontAux.findMonospacedFamilies());
       });
 
-      if (mpMultiWindowBuild && isMultiWindow) {
+      final bool runsMultiWindow = mpMultiWindowBuild && isMultiWindow;
+      final MPIDEBridgeEndpoint? ideBridgeEndpoint = _prepareIDEBridge(
+        MPIDEBridgeEndpoint.optionValue(arguments),
+        raisesWithWindowManager: !runsMultiWindow,
+      );
+
+      if (runsMultiWindow) {
         mpRunMultiWindowApp(
           buildMainWindowHome: () => TH2FileTabsPage(
             positionalFilePaths: positionalFiles,
@@ -229,6 +308,12 @@ void main(List<String> arguments) {
             thConfigFilePath: thConfigFile,
           ),
         );
+      }
+
+      if (ideBridgeEndpoint != null) {
+        WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+          unawaited(_startIDEBridge(ideBridgeEndpoint));
+        });
       }
     },
     (Object error, StackTrace stack) {

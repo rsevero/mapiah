@@ -14,19 +14,18 @@ class TH2Grammar extends GrammarDefinition {
   Parser start() => th2FileStart().star();
 
   // .th file
-  Parser th2FileStart() => th2Structure().skip(before: leadingWhitespace()).end();
+  Parser th2FileStart() =>
+      th2Structure().skip(before: leadingWhitespace()).end();
 
   // scrap contents
   Parser scrapStart() =>
       scrapStructure().skip(before: leadingWhitespace()).end();
 
   // line contents
-  Parser lineStart() =>
-      lineStructure().skip(before: leadingWhitespace()).end();
+  Parser lineStart() => lineStructure().skip(before: leadingWhitespace()).end();
 
   // area contents
-  Parser areaStart() =>
-      areaStructure().skip(before: leadingWhitespace()).end();
+  Parser areaStart() => areaStructure().skip(before: leadingWhitespace()).end();
 
   // multiline commment
   Parser multiLineCommentStart() =>
@@ -104,9 +103,8 @@ class TH2Grammar extends GrammarDefinition {
   /// The option name [name], case-insensitively and as a whole word, as
   /// Therion reads it: whitespace or the end of the input must follow, so
   /// `-identity` is an unknown option, not `-id` followed by `entity`.
-  Parser optionName(String name) => stringIgnoreCase(
-    name,
-  ).skip(after: (whitespace() | endOfInput()).and());
+  Parser optionName(String name) =>
+      stringIgnoreCase(name).skip(after: (whitespace() | endOfInput()).and());
 
   /// Any string
   Parser anyString() =>
@@ -251,10 +249,9 @@ class TH2Grammar extends GrammarDefinition {
   /// thparse_length reads it: `10m`, `2450cm`. The unit must end the word, so
   /// `10metros` doesn't match as `10m` followed by `etros`.
   Parser numberWithAttachedLengthUnit() =>
-      (number() &
-              lengthUnitWord() &
-              (whitespace() | endOfInput()).and())
-          .map((values) => [values[0], values[1]]);
+      (number() & lengthUnitWord() & (whitespace() | endOfInput()).and()).map(
+        (values) => [values[0], values[1]],
+      );
 
   /// angle units
   Parser angleUnit() =>
@@ -427,8 +424,7 @@ class TH2Grammar extends GrammarDefinition {
   Parser authorOptions() => dateTimeAllVariations() & person();
 
   /// scrap -copyright
-  Parser copyrightOption() =>
-      optionName('copyright') & copyrightOptions();
+  Parser copyrightOption() => optionName('copyright') & copyrightOptions();
   Parser copyrightOptions() => dateTimeAllVariations() & anyString();
 
   /// scrap -cs
@@ -472,24 +468,24 @@ class TH2Grammar extends GrammarDefinition {
   Parser projectionSimpleSpec() =>
       // type: none
       (stringIgnoreCase('none') &
-          ((char(':') & keyword()).pick(
-            1,
-          )).optional().map((value) => value == null ? {} : {'index': value})) |
+          ((char(':') & keyword()).pick(1))
+              .optional()
+              .map((value) => value == null ? {} : {'index': value})) |
       // type: plan with optional index
       (stringIgnoreCase('plan') &
-          ((char(':') & keyword()).pick(
-            1,
-          )).optional().map((value) => value == null ? {} : {'index': value})) |
+          ((char(':') & keyword()).pick(1))
+              .optional()
+              .map((value) => value == null ? {} : {'index': value})) |
       // type: elevation with optional index without view direction
       (stringIgnoreCase('elevation') &
-          ((char(':') & keyword()).pick(
-            1,
-          )).optional().map((value) => value == null ? {} : {'index': value})) |
+          ((char(':') & keyword()).pick(1))
+              .optional()
+              .map((value) => value == null ? {} : {'index': value})) |
       // type: extended with optional index
       (stringIgnoreCase('extended') &
-          ((char(':') & keyword()).pick(
-            1,
-          )).optional().map((value) => value == null ? {} : {'index': value}));
+          ((char(':') & keyword()).pick(1))
+              .optional()
+              .map((value) => value == null ? {} : {'index': value}));
 
   Parser projectionElevationWithDirectionSpec() =>
       (stringIgnoreCase('elevation') &
@@ -518,8 +514,7 @@ class TH2Grammar extends GrammarDefinition {
                     .trim(),
               ))
           .trim();
-  Parser projectionOption() =>
-      optionName('projection') & projectionSpec();
+  Parser projectionOption() => optionName('projection') & projectionSpec();
 
   /// scrap -scale
   Parser scrapScaleOption() => optionName('scale') & scrapScaleSpec();
@@ -658,8 +653,7 @@ class TH2Grammar extends GrammarDefinition {
 
   /// point -name|-station
   Parser stationNameOption() =>
-      (optionName('name') | optionName('station')) &
-      stationNameOptions();
+      (optionName('name') | optionName('station')) & stationNameOptions();
   Parser stationNameOptions() =>
       quotedString().trim().map((value) => [value]) |
       reference().trim().map((value) => [value]);
@@ -816,16 +810,14 @@ class TH2Grammar extends GrammarDefinition {
           .map((value) => ['beziercurvelinesegment', value]);
 
   /// line -adjust
-  Parser adjustCommandLikeOption() =>
-      optionName('adjust') & adjustOptions();
+  Parser adjustCommandLikeOption() => optionName('adjust') & adjustOptions();
   Parser adjustOptions() =>
       (stringIgnoreCase('horizontal') | stringIgnoreCase('vertical'))
           .trim()
           .map((value) => [value]);
 
   /// line -altitude
-  Parser altitudeCommandLikeOption() =>
-      optionName('altitude') & valueOptions();
+  Parser altitudeCommandLikeOption() => optionName('altitude') & valueOptions();
   Parser altitudeOptions() =>
       (quotedString().trim() |
               bracketStringGeneral().trim() |
@@ -845,8 +837,7 @@ class TH2Grammar extends GrammarDefinition {
   Parser closeCommandLikeOption() => closeOption();
 
   /// line -direction
-  Parser directionOption() =>
-      optionName('direction') & directionOptions();
+  Parser directionOption() => optionName('direction') & directionOptions();
   Parser directionOptions() =>
       beginEndBothNoneOptions().trim().map((value) => [value]);
   Parser directionCommandLikeOption() =>
@@ -864,8 +855,11 @@ class TH2Grammar extends GrammarDefinition {
       gradientGeneralOptions().trim().map((value) => [value]);
   Parser gradientCommandLikeOption() =>
       optionName('gradient') & gradientLineSegmentOptions();
+
+  /// As Therion's `thline::parse_gradient`, which reads the line and the
+  /// line point forms alike.
   Parser gradientLineSegmentOptions() =>
-      (beginEndBothNoneOptions() | stringIgnoreCase('point')).trim().map(
+      (gradientGeneralOptions() | stringIgnoreCase('point')).trim().map(
         (value) => [value],
       );
 
@@ -882,9 +876,7 @@ class TH2Grammar extends GrammarDefinition {
 
   /// linepoint l-size/size
   Parser lsizeCommandLikeOption() =>
-      (optionName('l-size') | optionName('size')).map(
-        (value) => 'l-size',
-      ) &
+      (optionName('l-size') | optionName('size')).map((value) => 'l-size') &
       lsizeOptions();
   Parser lsizeOptions() => number().trim().map((value) => [value]);
 
@@ -911,8 +903,7 @@ class TH2Grammar extends GrammarDefinition {
   Parser reverseCommandLikeOption() => reverseOption();
 
   /// line -smooth
-  Parser smoothCommandLikeOption() =>
-      optionName('smooth') & onOffAutoOptions();
+  Parser smoothCommandLikeOption() => optionName('smooth') & onOffAutoOptions();
 
   /// area
   Parser area() => ref1(commandTemplate, areaCommand);

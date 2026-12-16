@@ -8,7 +8,22 @@ import 'dart:ui' show TextRange;
 enum THTextCompletionDialect { th2, thData, thConfig }
 
 /// What a suggested word is, shown next to it.
-enum THTextCompletionKind { keyword, option, value }
+enum THTextCompletionKind {
+  keyword,
+  option,
+  value,
+  pointType,
+  lineType,
+  areaType,
+  id,
+  station,
+  survey,
+  map,
+  scrap,
+  layout,
+  file,
+  folder,
+}
 
 /// One suggested word.
 class THTextCompletionItem {
@@ -28,13 +43,36 @@ class THTextCompletionItem {
   /// again at once.
   final bool reopensCompletion;
 
+  /// Items of a lower group come first among the items that match the same
+  /// way, such as Therion files before other files.
+  final int sortGroup;
+
+  /// The `end…` that closes the block this word opens, added below it when
+  /// it is inserted with block ends on; `null` for a word that opens none.
+  final String? blockEnd;
+
   const THTextCompletionItem({
     required this.label,
     required this.kind,
     String? insertText,
     this.addsSpace = false,
     this.reopensCompletion = false,
+    this.sortGroup = 0,
+    this.blockEnd,
   }) : insertText = insertText ?? label;
+
+  /// This item, opening the block [blockEnd] closes.
+  THTextCompletionItem withBlockEnd(String blockEnd) {
+    return THTextCompletionItem(
+      label: label,
+      kind: kind,
+      insertText: insertText,
+      addsSpace: addsSpace,
+      reopensCompletion: reopensCompletion,
+      sortGroup: sortGroup,
+      blockEnd: blockEnd,
+    );
+  }
 
   @override
   String toString() => 'THTextCompletionItem($label, $kind)';
@@ -54,10 +92,77 @@ class THTextCompletionResult {
   });
 }
 
-/// The names of the file and of the project that can be suggested, such as
-/// IDs, stations and surveys. Empty until phase 4 of the autocomplete plan.
-class THTextCompletionNames {
-  const THTextCompletionNames();
+/// A file or folder of a folder listing.
+class THTextCompletionPathEntry {
+  final String name;
 
-  static const THTextCompletionNames empty = THTextCompletionNames();
+  final bool isFolder;
+
+  const THTextCompletionPathEntry({required this.name, required this.isFolder});
+}
+
+/// The entries of [folder], as typed: relative to the edited file's folder,
+/// `''` for that folder itself, otherwise ending with `/`. `null` while the
+/// listing is not known yet.
+typedef THTextCompletionFolderLister =
+    List<THTextCompletionPathEntry>? Function(String folder);
+
+/// The names of the project that can be suggested, such as stations,
+/// surveys, maps and scraps.
+///
+/// Each list is built the first time it is read, so the names cost nothing
+/// where none are suggested.
+class THTextCompletionNames {
+  final List<String> Function()? _fileNamespace;
+
+  final List<String> Function()? _stations;
+
+  final List<String> Function()? _surveys;
+
+  final List<String> Function()? _maps;
+
+  final List<String> Function()? _scraps;
+
+  final List<String> Function()? _layouts;
+
+  /// Lists the folders paths are completed in; `null` for none.
+  final THTextCompletionFolderLister? listFolder;
+
+  THTextCompletionNames({
+    List<String> Function()? fileNamespace,
+    List<String> Function()? stations,
+    List<String> Function()? surveys,
+    List<String> Function()? maps,
+    List<String> Function()? scraps,
+    List<String> Function()? layouts,
+    this.listFolder,
+  }) : _fileNamespace = fileNamespace,
+       _stations = stations,
+       _surveys = surveys,
+       _maps = maps,
+       _scraps = scraps,
+       _layouts = layouts;
+
+  static final THTextCompletionNames empty = THTextCompletionNames();
+
+  /// The IDs of the surveys around the edited file in the project, nearest
+  /// first, that make a namespace.
+  late final List<String> fileNamespace =
+      _fileNamespace?.call() ?? const <String>[];
+
+  /// The stations, by their full names: `1@first.main`, or `1` outside any
+  /// survey.
+  late final List<String> stations = _stations?.call() ?? const <String>[];
+
+  /// The surveys that make a namespace, by their full names: `first.main`.
+  late final List<String> surveys = _surveys?.call() ?? const <String>[];
+
+  /// The maps, by their full names: `m1@main`.
+  late final List<String> maps = _maps?.call() ?? const <String>[];
+
+  /// The scraps, by their full names: `s1@first.main`.
+  late final List<String> scraps = _scraps?.call() ?? const <String>[];
+
+  /// The layouts of the configuration files.
+  late final List<String> layouts = _layouts?.call() ?? const <String>[];
 }

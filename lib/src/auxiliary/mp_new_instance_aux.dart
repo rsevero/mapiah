@@ -46,7 +46,7 @@ class MPNewInstanceAux {
   static MPNewInstanceStarter starter = defaultStarter;
 
   /// The command that starts a second Mapiah, which opens [arguments]
-  /// itself (`--new-instance` keeps it from sending them back here), or
+  /// itself (`--new_instance` keeps it from sending them back here), or
   /// `null` where none can be started (macOS, or an AppImage without its
   /// file's path).
   static MPNewInstanceCommand? commandFor(

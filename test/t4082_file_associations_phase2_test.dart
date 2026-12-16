@@ -21,6 +21,7 @@ import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'th2_element_tree_test_aux.dart';
 import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -48,7 +49,7 @@ void main() {
   group('MPCommandLineAux.parse (decision 14)', () {
     test('reads every flag', () {
       final MPCommandLine commandLine = MPCommandLineAux.parse(<String>[
-        '--new-instance',
+        '--new_instance',
         '--thconfig',
         '/a/cave.thconfig',
         '--therion_run_parameters',
@@ -74,6 +75,21 @@ void main() {
 
       expect(commandLine.positionalFiles, isEmpty);
       expect(commandLine.th2Files, <String>['b.th2', 'c.th2']);
+    });
+
+    test('the IDE bridge endpoint is not taken for a file', () {
+      final MPCommandLine twoTokens = MPCommandLineAux.parse(<String>[
+        '--ide_bridge',
+        '127.0.0.1:41234',
+        'a.th2',
+      ]);
+      final MPCommandLine oneToken = MPCommandLineAux.parse(<String>[
+        '--ide_bridge=127.0.0.1:41234',
+        'a.th2',
+      ]);
+
+      expect(twoTokens.positionalFiles, <String>['a.th2']);
+      expect(oneToken.positionalFiles, <String>['a.th2']);
     });
 
     test('without a working directory, relative paths stay as given', () {
@@ -128,13 +144,20 @@ void main() {
   });
 
   group('MPOpenFileAux.actionFor (section 6.2)', () {
-    const String root = '/caves/cave.thconfig';
-    final Set<String> projectFiles = <String>{root, '/caves/cave.th'};
+    // Canonical, as the paths actionFor compares them with: on Windows
+    // that turns the '/' separators into '\\'.
+    final String root = THProjectPathResolver.canonicalize(
+      '/caves/cave.thconfig',
+    );
+    final Set<String> projectFiles = <String>{
+      root,
+      THProjectPathResolver.canonicalize('/caves/cave.th'),
+    };
 
-    MPOpenFileAction actionFor(String path, {String rootConfigPath = root}) =>
+    MPOpenFileAction actionFor(String path, {String? rootConfigPath}) =>
         MPOpenFileAux.actionFor(
           THProjectPathResolver.canonicalize(path),
-          rootConfigPath: rootConfigPath,
+          rootConfigPath: rootConfigPath ?? root,
           isProjectFile: projectFiles.contains,
         );
 
@@ -193,7 +216,7 @@ void main() {
     );
 
     const List<String> mapiahArguments = <String>[
-      '--new-instance',
+      '--new_instance',
       '/caves/cave.thconfig',
     ];
 
@@ -460,6 +483,9 @@ void main() {
         general.mainWindow.openFileOrder,
         unorderedEquals(<String>[project.th, project.th2]),
       );
+
+      // Opening the .th2 file loads it: let the load finish.
+      await settleTH2Loads(tester);
     });
 
     testWidgets('another project: Cancel leaves the open project', (
@@ -528,7 +554,7 @@ void main() {
         expect(
           startedCommands.single.arguments,
           containsAllInOrder(<String>[
-            '--new-instance',
+            '--new_instance',
             '--thconfig',
             other.config,
           ]),

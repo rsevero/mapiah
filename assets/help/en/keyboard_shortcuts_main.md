@@ -10,16 +10,26 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Open project and run Therion when no project is loaded | Ctrl+T                 |
 | Open project/file                                      | Ctrl+O or Ctrl+Shift+O |
 | Run/rerun Therion for the current project              | T                      |
+| Save all files with unsaved changes                    | Ctrl+Alt+S             |
 
 ### Text editor
 
 These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in text mode, is active.
 
-| Function                                 | Shortcut |
-| ---------------------------------------- | -------- |
-| Find and replace in the active text file | Ctrl+F   |
-| Save the active text file                | Ctrl+S   |
-| Toggle comment of the selected lines     | Ctrl+/   |
+| Function                                 | Shortcut   |
+| ---------------------------------------- | ---------- |
+| Find and replace in the active text file | Ctrl+F     |
+| Save the active text file                | Ctrl+S     |
+| Show autocomplete suggestions            | Ctrl+Space |
+| Toggle comment of the selected lines     | Ctrl+/     |
+
+### Equate stations and Coordinate systems dialogs
+
+| Function                                 | Shortcut   |
+| ---------------------------------------- | ---------- |
+| Close the dialog                         | Esc        |
+| Move to the next or previous suggestion  | Down or Up |
+| Pick the highlighted suggestion          | Enter      |
 
 ### Project tree
 

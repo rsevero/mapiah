@@ -99,6 +99,28 @@ void main() {
     general.reset();
   });
 
+  /// Before [directory] is deleted, waits for the reads the test started
+  /// in it to finish: the scan of the project folder for files the project
+  /// doesn't include and the `.th2` loads started (a controller reads its
+  /// file only when asked to load it). Windows refuses to delete a
+  /// folder a read still holds open. Tear-downs added later run first, so
+  /// this runs before the deletion [TH2TextModeTestAux.tempDirectory] adds.
+  Directory tempDirectory() {
+    final Directory directory = TH2TextModeTestAux.tempDirectory();
+
+    addTearDown(() async {
+      await locator.thProjectUnincludedFilesController.scansFinished();
+
+      while (general.th2FileEditControllers.any(
+        (TH2FileEditController controller) => controller.isLoading,
+      )) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    });
+
+    return directory;
+  }
+
   String write(Directory directory, String name, String contents) {
     final String path = p.join(directory.path, name);
 
@@ -110,7 +132,7 @@ void main() {
   /// Writes a `.th` inputting `cave.th2`, without a configuration file;
   /// returns the paths of the `.th` and the `.th2`.
   (String, String) writeLooseTH() {
-    final Directory directory = TH2TextModeTestAux.tempDirectory();
+    final Directory directory = tempDirectory();
 
     return (
       write(directory, 'cave.th', _th),
@@ -121,7 +143,7 @@ void main() {
   /// Writes a project whose `thconfig` sources `cave.th`; returns the paths
   /// of the `thconfig` and of its `cave.th2`.
   (String, String) writeProject({String configName = 'thconfig'}) {
-    final Directory directory = TH2TextModeTestAux.tempDirectory();
+    final Directory directory = tempDirectory();
     final String config = write(
       directory,
       configName,
@@ -133,8 +155,7 @@ void main() {
     return (config, write(directory, 'cave.th2', _th2));
   }
 
-  String writeLooseTH2() =>
-      write(TH2TextModeTestAux.tempDirectory(), 'loose.th2', _th2);
+  String writeLooseTH2() => write(tempDirectory(), 'loose.th2', _th2);
 
   /// The nodes of the open project's tree, depth first.
   List<THProjectNode> allNodes() {
@@ -313,10 +334,7 @@ void main() {
     });
 
     test('a missing .th2 opened on its own is not recorded', () async {
-      final String missing = p.join(
-        TH2TextModeTestAux.tempDirectory().path,
-        'missing.th2',
-      );
+      final String missing = p.join(tempDirectory().path, 'missing.th2');
 
       general.openStandaloneTH2File(missing);
 

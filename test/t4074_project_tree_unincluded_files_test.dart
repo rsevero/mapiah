@@ -587,6 +587,9 @@ void main() {
       ),
       <String>[pathOf('middle.th2')],
     );
+
+    // A plain click on a .th2 row opens it: let its load finish.
+    await settleTH2Loads(tester);
   });
 
   testWidgets('the + button of a selected row includes every selected file '
@@ -723,6 +726,9 @@ void main() {
     await rightClick(tester, fileRow(p.join('sections', 'extra.th')));
 
     expect(find.text('Include in cave.th'), findsOneWidget);
+
+    // A plain click on a .th2 row opens it: let its load finish.
+    await settleTH2Loads(tester);
   });
 
   testWidgets('a drawing whose scrap ids are taken asks first; Cancel '

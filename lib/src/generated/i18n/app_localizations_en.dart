@@ -116,6 +116,132 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot split a line that is part of an area border';
 
   @override
+  String get coordinateSystemsDialogTitle => 'Coordinate systems';
+
+  @override
+  String get coordinateSystemsFailed =>
+      'A file no longer has the lines shown here. Close the dialog and open it again.';
+
+  @override
+  String get coordinateSystemsInputTitle => 'Fixed stations';
+
+  @override
+  String get coordinateSystemsLocalHint => 'Local (none)';
+
+  @override
+  String get coordinateSystemsNoFixedStations =>
+      'No centreline of the project has fix lines.';
+
+  @override
+  String get coordinateSystemsNotForOutput =>
+      'Therion can\'t write its output in this coordinate system.';
+
+  @override
+  String coordinateSystemsOther(
+    String block,
+    String system,
+    String file,
+    int line,
+  ) {
+    return '$block: $system ($file, line $line)';
+  }
+
+  @override
+  String get coordinateSystemsOtherTitle => 'Other location data';
+
+  @override
+  String get coordinateSystemsOutputHelper =>
+      'Empty: Therion uses the first input coordinate system it finds.';
+
+  @override
+  String get coordinateSystemsOutputLabel => 'Output coordinate system';
+
+  @override
+  String coordinateSystemsRowPlace(String file, int line) {
+    return '$file, line $line';
+  }
+
+  @override
+  String get coordinateSystemsSetAllButton => 'Set all';
+
+  @override
+  String get coordinateSystemsSetAllLabel => 'Set all to';
+
+  @override
+  String get coordinateSystemsUnknown =>
+      'Not a coordinate system Therion knows.';
+
+  @override
+  String get coordinateSystemsUnsaved =>
+      'Changed files must then be saved for Therion to read the changes.';
+
+  @override
+  String get coordinateSystemsWarningInputOnly =>
+      'Location data have a coordinate system, but there is no output one: Therion uses the first input one it finds.';
+
+  @override
+  String get coordinateSystemsWarningMixed =>
+      'Some location data have a coordinate system and others don\'t: once any has one, Therion requires one for all.';
+
+  @override
+  String get coordinateSystemsWarningOutputOnly =>
+      'An output coordinate system is set, but no location data has one.';
+
+  @override
+  String coordinateSystemsWarningSeveralOutput(int count) {
+    return 'The configuration file has $count top-level cs lines: Therion uses only the last one, the one edited here.';
+  }
+
+  @override
+  String get equateStationsAddStation => 'Add station';
+
+  @override
+  String get equateStationsDialogTitle => 'Equate stations';
+
+  @override
+  String get equateStationsDuplicate => 'The same station is named twice.';
+
+  @override
+  String get equateStationsEquateButton => 'Equate';
+
+  @override
+  String get equateStationsNoPlace =>
+      'No place in the project can hold this equate.';
+
+  @override
+  String equateStationsPlaceInsideSurvey(Object survey, Object file) {
+    return 'Inside survey $survey ($file)';
+  }
+
+  @override
+  String get equateStationsPlaceLabel => 'Place';
+
+  @override
+  String equateStationsPlaceTopLevel(Object file) {
+    return 'Top level of $file, outside any survey';
+  }
+
+  @override
+  String get equateStationsRemoveStation => 'Remove station';
+
+  @override
+  String equateStationsStationLabel(int number) {
+    return 'Station $number';
+  }
+
+  @override
+  String get equateStationsTooFew => 'Fill in at least two stations.';
+
+  @override
+  String get equateStationsUnknownStation =>
+      'Not found in the project\'s centrelines: written as typed.';
+
+  @override
+  String equateStationsUnsaved(Object file) {
+    return '$file must then be saved for Therion to read the equate.';
+  }
+
+  @override
   String get fileEditWindowWindowTitle => 'File edit';
 
   @override
@@ -131,6 +257,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpDialogTooltip => 'Help (F1)';
+
+  @override
+  String get ideBridgeReloadDialogKeepMine => 'Keep my changes';
+
+  @override
+  String get ideBridgeReloadDialogLoadFromDisk => 'Load from disk';
+
+  @override
+  String ideBridgeReloadDialogMessage(Object peerName) {
+    return '$peerName changed this file on disk, and it has unsaved changes here. Loading it from disk drops your changes.';
+  }
+
+  @override
+  String ideBridgeReloadDialogTitle(Object fileName) {
+    return '\"$fileName\" changed on disk';
+  }
+
+  @override
+  String ideBridgeStatusLinked(Object peerName) {
+    return 'Linked to $peerName';
+  }
+
+  @override
+  String get ideBridgeStatusOff => 'IDE link: off';
 
   @override
   String get initialPagePresentation =>
@@ -1032,6 +1182,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpProjectionModePlan => 'Plan';
 
   @override
+  String get mpSaveAllTooltip => 'Save all (Ctrl+Alt+S)';
+
+  @override
   String get mpScrapFreeText => 'Free text';
 
   @override
@@ -1114,6 +1267,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSettingsEnumPanMouseButtonRight => 'Right button';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteAutomatic => 'Automatic';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteManual =>
+      'Only with Ctrl+Space';
+
+  @override
+  String get mpSettingsEnumTextEditorAutocompleteOff => 'Off';
 
   @override
   String get mpSettingsEnumVisualizationMethodMapiahPlaceholder =>
@@ -1285,6 +1448,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mpSettingsSettingTH2EditVisualizationMethod =>
       'Visualization method';
+
+  @override
+  String get mpSettingsSettingTextEditorAutocomplete => 'Autocomplete';
+
+  @override
+  String get mpSettingsSettingTextEditorAutocompleteBlockEnds =>
+      'Autocomplete adds block ends';
 
   @override
   String get mpSettingsSettingTextEditorFontFamily => 'Font';
@@ -1803,6 +1973,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeCollapseSidebarTooltip => 'Collapse project tree';
 
   @override
+  String get projectTreeCoordinateSystems => 'Coordinate systems…';
+
+  @override
   String get projectTreeCreateMissingFile => 'Create file';
 
   @override
@@ -1812,6 +1985,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeEmptyState => 'No project open';
+
+  @override
+  String get projectTreeEquateStations => 'Equate stations…';
 
   @override
   String projectTreeErrorSummary(int count) {
@@ -2176,6 +2352,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get telemetrySettingsToggleLabel => 'Share anonymous usage data';
+
+  @override
+  String get textEditorCompletionKindAreaType => 'area type';
+
+  @override
+  String get textEditorCompletionKindFile => 'file';
+
+  @override
+  String get textEditorCompletionKindFolder => 'folder';
+
+  @override
+  String get textEditorCompletionKindKeyword => 'keyword';
+
+  @override
+  String get textEditorCompletionKindLayout => 'layout';
+
+  @override
+  String get textEditorCompletionKindLineId => 'line ID';
+
+  @override
+  String get textEditorCompletionKindLineType => 'line type';
+
+  @override
+  String get textEditorCompletionKindMap => 'map';
+
+  @override
+  String get textEditorCompletionKindOption => 'option';
+
+  @override
+  String get textEditorCompletionKindPointType => 'point type';
+
+  @override
+  String get textEditorCompletionKindScrap => 'scrap';
+
+  @override
+  String get textEditorCompletionKindStation => 'station';
+
+  @override
+  String get textEditorCompletionKindSurvey => 'survey';
+
+  @override
+  String get textEditorCompletionKindValue => 'value';
 
   @override
   String get textEditorEmptyHint => 'Empty file';

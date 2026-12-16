@@ -45,9 +45,15 @@ Clique num arquivo `.th2` ali para abri-lo para desenho; um arquivo `.th` só ab
 
 _Remover do projeto_, no menu do botão direito de um arquivo `.th` ou `.th2` incluído ou de um arquivo ausente, comenta a linha `source` ou `input` que o lê, pondo `#` no início de cada uma das suas linhas. O arquivo continua no disco e passa para _Não incluídos no projeto_. Como ao incluir, a mudança é uma edição não salva do arquivo que o inclui: salve-o para mantê-la, ou use _Alternar comentário_ (Ctrl+/) na linha para desfazê-la. Remover um arquivo `.th` também tira os arquivos que só ele lê, então o Mapiah pergunta antes, dizendo quantos; quando algum deles tem mudanças não salvas, _Salvar e remover_ os salva antes. Se outra linha ainda lê o arquivo, o Mapiah diz onde.
 
+_Equiparar estações…_, no menu do botão direito de uma topografia, de uma poligonal ou do arquivo raiz do projeto, escreve uma linha `equate`, que diz ao Therion que duas ou mais estações, geralmente de topografias diferentes, são o mesmo ponto. Digite cada estação no seu campo (_Adicionar estação_ adiciona mais): as sugestões listam as estações do projeto pelo nome completo, como `2@first.main`, com seu arquivo e linha, primeiro as com o nome digitado e depois as da topografia clicada, e basta parte do nome quando só uma estação corresponde. Para cima e Para baixo percorrem as sugestões, e Enter escolhe a destacada, como nos campos de _Sistemas de coordenadas…_. Um nome que não corresponde a nenhuma estação do projeto é escrito como digitado, com um aviso, e lido como nome completo a partir do topo, então a linha vai para o nível principal de um arquivo `.th`. O Mapiah põe a linha logo antes do `endsurvey` da topografia em que você clicou com o botão direito, quando ela contém todas as estações, senão da topografia mais interna que contém todas elas, e nomeia cada estação relativamente a ela (`equate 2@first 1@second` dentro de `main`); estações de topografias diferentes do nível principal recebem nomes completos no nível principal do arquivo `.th` que lê todas elas. _Local_ escolhe outra topografia que as contém, ou o nível principal de outro arquivo `.th`, e o diálogo mostra a linha e onde ela vai antes de escrever qualquer coisa. Como ao incluir, a linha é uma edição não salva do seu arquivo: salve-o para mantê-la.
+
+_Sistemas de coordenadas…_, no menu do botão direito do arquivo raiz do projeto, mostra e define os sistemas de coordenadas (`cs`) do projeto. _Sistema de coordenadas de saída_, mostrado quando a raiz é um arquivo de configuração, é o `cs` em que o Therion gera seus mapas: vazio, o Therion usa o primeiro de entrada que encontrar. Abaixo, cada poligonal com linhas `fix` tem uma linha com suas estações fixas, onde está o primeiro `fix` e o `cs` em que elas são lidas: vazio significa _local_, sem sistema de coordenadas. _Definir todos como_ preenche todas as linhas de uma vez. Os campos sugerem os sistemas que o Therion conhece (`UTM33S`, `EPSG:32733`, `lat-long`, `OSGB:SK`…), e um sistema que o Therion não conhece é recusado, assim como, para a saída, um em que ele não consegue gerar saída (`lat-long`, `long-lat`, `ETRS`, `JTSK`, `JTSK03`). Os `cs` de layouts, superfícies e importações aparecem só para leitura. O diálogo avisa quando alguns dados de localização têm `cs` e outros não, o que o Therion recusa, e quando o arquivo de configuração tem várias linhas `cs` no nível principal. O Mapiah edita no lugar a linha `cs` já em vigor, acrescenta `cs` antes do primeiro `fix` de uma poligonal que não tem, remove-o para _local_ e comenta a linha `cs` de saída quando esvaziada. Como ao incluir, as mudanças são edições não salvas dos seus arquivos: salve-os para mantê-las.
+
 **Atualizar projeto**: o botão _Atualizar projeto_ (seta circular) na linha superior da árvore do projeto, mostrado enquanto há um projeto aberto, lê o projeto novamente do disco, por exemplo depois que seus arquivos foram alterados por outro programa ou pelo Therion. As abas dos arquivos do projeto são fechadas, como quando o projeto é aberto de novo; os arquivos fora do projeto mantêm suas abas.
 
 Antes de abrir outro projeto, de atualizar o projeto carregado (_Atualizar projeto_) ou de fechá-lo (_Fechar projeto_), o Mapiah pergunta sobre cada arquivo do projeto com alterações não salvas, um de cada vez, na ordem da árvore do projeto. A aba de cada arquivo é mostrada enquanto se pergunta sobre ele; um arquivo editado pela árvore sem aba ganha uma. _Salvar_ salva o arquivo e segue, _Não salvar_ descarta suas alterações e segue, _Salvar todos_ salva esse e todos os arquivos restantes sem perguntar, e _Cancelar_ interrompe: o projeto e suas abas ficam como estavam e, ao abrir outro projeto, o diálogo de arquivo não abre. Se um salvamento falhar, o Mapiah interrompe como em _Cancelar_. Os arquivos fora do projeto não entram na pergunta, pois suas abas continuam abertas.
+
+Enquanto algum arquivo tiver alterações não salvas, com ou sem aba, a barra de ferramentas mostra _Salvar todos_ (Ctrl+Alt+S, também no seu menu _Mais ações_), mesmo sem nenhuma aba aberta. Ele salva todos esses arquivos sem perguntar, inclusive os arquivos `.th` e de configuração que _Equiparar estações…_, _Sistemas de coordenadas…_, _Incluir novo arquivo_ e _Remover do projeto_ alteram sem abri-los; só um arquivo novo é mostrado antes, para o Salvar como. Se um salvamento falhar, o Mapiah diz qual arquivo e para.
 
 Sair do Mapiah, fechando sua janela ou, no macOS, com Cmd+Q ou _Encerrar_ no Dock, pergunta da mesma forma sobre todos os arquivos com alterações não salvas, do projeto e de fora dele: primeiro os arquivos do projeto, na ordem da árvore do projeto, depois os outros arquivos na ordem das abas. _Cancelar_ mantém o Mapiah aberto.
 
@@ -148,14 +154,32 @@ mapiah --therion_run_parameters "-d -q"
 mapiah --thconfig projeto.cfg --therion_run_parameters "-d"
 ```
 
+#### --ide_bridge: Conectar a uma IDE
+
+Uma IDE (um editor para o Therion) que inicia o Mapiah pode se conectar a ele enquanto os dois estão abertos: `--ide_bridge=127.0.0.1:<porta>` (ou `--ide_bridge 127.0.0.1:<porta>`) faz o Mapiah se conectar à IDE que espera nessa porta do mesmo computador, usando a chave de uso único que a IDE coloca na variável de ambiente `MAPIAH_IDE_BRIDGE_TOKEN`. Só `127.0.0.1`, `::1` e `localhost` são aceitos. Um Mapiah iniciado assim sempre roda por conta própria, como com `--new_instance`, mesmo quando outro Mapiah já está aberto. Você não digita essa opção: a IDE a acrescenta.
+
+Enquanto conectado, a barra de status de um desenho `.th2` mostra _Conectado a_ e o nome da IDE, e:
+
+* selecionar elementos no desenho informa à IDE em que linhas do arquivo eles estão, para que ela possa mostrá-las;
+* a IDE pode abrir um arquivo `.th2` no Mapiah e trazer a janela do Mapiah para a frente;
+* a IDE pode selecionar os elementos das linhas que indica e mostrá-los no desenho;
+* a IDE pode destacar elementos com halos coloridos, com uma dica quando o mouse está sobre eles: por exemplo as alterações desde o último commit, estações que ela não encontrou, ou seus marcadores de erro e de aviso;
+* quando a IDE altera um arquivo no disco, o Mapiah o recarrega, mantendo o zoom e a posição. Se o arquivo tiver alterações não salvas, o Mapiah pergunta antes: _Manter minhas alterações_ ou _Carregar do disco_.
+
+Se o Mapiah não conseguir se conectar, ou se a conexão for encerrada, ele continua funcionando normalmente e a barra de status mostra _Conexão com a IDE: desligada_. Sem `--ide_bridge`, nada muda.
+
+```bash
+MAPIAH_IDE_BRIDGE_TOKEN=<chave> mapiah --ide_bridge=127.0.0.1:41234 caverna.th2
+```
+
 Se faltar o valor de uma opção obrigatória, ou se mais de um `--thconfig` for fornecido, o Mapiah sairá com um erro.
 
-#### --new-instance: Iniciar um Mapiah próprio
+#### --new_instance: Iniciar um Mapiah próprio
 
 Inicia um novo Mapiah mesmo quando um já está em execução, em vez de enviar os arquivos para ele (veja **Abrir arquivos pelo gerenciador de arquivos** abaixo).
 
 ```bash
-mapiah --new-instance /caminho/para/outro.thconfig
+mapiah --new_instance /caminho/para/outro.thconfig
 ```
 
 ## Abrir arquivos pelo gerenciador de arquivos

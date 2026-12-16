@@ -242,6 +242,29 @@ abstract class TH2FileEditControllerBase
   /// for [autosaveChangeKey]. A plain int: advancing it triggers nothing.
   int _autosaveModelRevision = 0;
 
+  /// Whether this controller keeps [diskLineMap], the map of the file's text
+  /// as it is on disk: only while the IDE bridge controller exists, which
+  /// `main` creates before any file loads when Mapiah is started with
+  /// `--ide_bridge`. Without it, loads and saves do no extra work. See
+  /// `docs/plans/2026-12-10-ide-bridge.md`.
+  bool get keepsDiskLineMaps =>
+      mpLocator.mpIDEBridgeControllerIfCreated != null;
+
+  /// The map of the file's text as it is on disk, when
+  /// [keepsDiskLineMaps]: the parser's map after a load, replaced by the
+  /// writer's map after each save. `null` before the first load, for a
+  /// broken file and for a file whose text can't have a line map. While the
+  /// file has unsaved changes, it still describes the text on disk: its
+  /// MPIDs of elements removed since then name nothing.
+  TH2TextLineMap? _diskLineMap;
+
+  TH2TextLineMap? get diskLineMap => _diskLineMap;
+
+  /// Advances every time Mapiah writes the file, after the bookkeeping of
+  /// the save.
+  @readonly
+  int _diskTextRevision = 0;
+
   /// For a new file, the path Save As suggests instead of `untitled.th2`:
   /// its name, in its folder when that folder exists. Set by auto save
   /// recovery for a `.th2` file whose original was deleted, which comes back
@@ -1062,6 +1085,27 @@ abstract class TH2FileEditControllerBase
       errors: errors,
       parsedProblems: parser.problems,
       sourceBytes: fileBytes,
+      diskLineMap: _parserDiskLineMap(
+        parser: parser,
+        isValid: isSuccessful && parser.problems.isEmpty,
+      ),
+    );
+  }
+
+  /// The parser's map of the text it read, when [keepsDiskLineMaps] and the
+  /// file is valid; otherwise `null`.
+  TH2TextLineMap? _parserDiskLineMap({
+    required TH2FileParser parser,
+    required bool isValid,
+  }) {
+    if (!keepsDiskLineMaps || !isValid) {
+      return null;
+    }
+
+    return TH2TextLineMap.fromParserStartLines(
+      lineStarts: parser.lineStarts,
+      lineCount: parser.parsedLineCount,
+      th2File: _th2File,
     );
   }
 
@@ -1074,6 +1118,7 @@ abstract class TH2FileEditControllerBase
     required List<String> errors,
     required List<TH2FileProblem> parsedProblems,
     Uint8List? sourceBytes,
+    TH2TextLineMap? diskLineMap,
   }) {
     final List<TH2FileProblem> loadedProblems =
         List<TH2FileProblem>.unmodifiable(parsedProblems);
@@ -1092,6 +1137,7 @@ abstract class TH2FileEditControllerBase
     _problems = loadedProblems;
     _isBroken = loadedIsBroken;
     _brokenSourceBytes = loadedIsBroken ? sourceBytes : null;
+    _diskLineMap = loadedIsBroken ? null : diskLineMap;
     _finalFilePreparations(parsedFile);
     _isFileLoaded = true;
 
@@ -2229,6 +2275,18 @@ abstract class TH2FileEditControllerBase
   void _setCanvasCenter(Offset center) {
     _canvasCenterX = center.dx;
     _canvasCenterY = center.dy;
+  }
+
+  /// Shows the canvas centered on [center], in canvas coordinates, at
+  /// [scale], as another controller of the same file showed it before a
+  /// reload. Before the first layout, the first layout keeps it instead of
+  /// zooming to the whole file.
+  @action
+  void setCanvasView({required Offset center, required double scale}) {
+    assert(scale > 0, 'A canvas scale must be positive.');
+
+    _setCanvasCenter(center);
+    setCanvasScale(scale);
   }
 
   Offset _calculateCanvasCenterForZoom({
@@ -3989,10 +4047,43 @@ abstract class TH2FileEditControllerBase
 
   /// Encodes the model and writes it to [file]. Changes nothing else.
   void _writeFile(File file) {
+    if (keepsDiskLineMaps) {
+      _writeFileKeepingLineMap(file);
+
+      return;
+    }
+
     final Uint8List encodedContent = _encodedFileContents();
 
     beforeWriteFileForTesting?.call();
     file.writeAsBytesSync(encodedContent, flush: true);
+  }
+
+  /// Writes the file as [_writeFile] does and keeps the writer's map of the
+  /// written text as [diskLineMap]. A text that can't have a line map (a
+  /// lone `\r` line ending) is written all the same, without a map.
+  void _writeFileKeepingLineMap(File file) {
+    final String lineEnding = _th2File.lineEnding;
+    final bool canMapLines =
+        (lineEnding == mpUnixLineBreak) || (lineEnding == mpWindowsLineBreak);
+    String? text;
+    TH2TextLineMap? lineMap;
+
+    if (canMapLines) {
+      try {
+        (text, lineMap) = serializeForTextMode();
+      } on TH2UnsupportedLineEndingException {
+        lineMap = null;
+      }
+    }
+
+    final Uint8List encodedContent = (text == null)
+        ? _encodedFileContents()
+        : MPEncodingAux.encode(text, _th2File.encoding);
+
+    beforeWriteFileForTesting?.call();
+    file.writeAsBytesSync(encodedContent, flush: true);
+    _diskLineMap = lineMap;
   }
 
   /// The bookkeeping of a successful write.
@@ -4001,6 +4092,7 @@ abstract class TH2FileEditControllerBase
     undoRedoController.clearUndoRedoStack();
     _hasUnsavedBaseline = false;
     updateUndoRedoStatus();
+    _diskTextRevision++;
   }
 
   File _localFile() {

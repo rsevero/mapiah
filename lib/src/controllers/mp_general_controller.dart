@@ -301,6 +301,19 @@ abstract class MPGeneralControllerBase with Store {
       }
     }
 
+    /// Project text files changed without a tab, as by _Equate stations…_
+    /// or _Include new file_.
+    for (final String path in MPLocator().thProjectController.dirtyFilePaths) {
+      final String filename = _normalizeFilename(path);
+
+      if (!filename.toLowerCase().endsWith(mpTH2FileExtension)) {
+        found.putIfAbsent(
+          filename,
+          () => MPUnsavedFile(filename: filename, isTH2: false),
+        );
+      }
+    }
+
     if (targets != null) {
       found.removeWhere((String filename, _) => !targets.contains(filename));
     }

@@ -115,6 +115,46 @@ class MPUnsavedChangesGuard {
   /// The same for every file with unsaved changes, with or without a tab.
   Future<bool> confirmDiscardAll() => _confirm();
 
+  /// _Save all_: saves every file with unsaved changes, with or without a
+  /// tab, without asking. Only a new file, which needs Save As, has its tab
+  /// shown first. Stops at the first file that isn't saved, after telling
+  /// the user which; returns whether all were saved.
+  Future<bool> saveAll() async {
+    if (_isRunning) {
+      return false;
+    }
+
+    _isRunning = true;
+
+    try {
+      for (final MPUnsavedFile file in _generalController.unsavedFiles()) {
+        if (!_hasUnsavedChanges(file)) {
+          continue;
+        }
+
+        if (_isNewFile(file)) {
+          await _show(file);
+        }
+
+        if (!await _save(file)) {
+          return false;
+        }
+      }
+
+      return true;
+    } finally {
+      _isRunning = false;
+    }
+  }
+
+  bool _isNewFile(MPUnsavedFile file) =>
+      file.isTH2 &&
+      (_generalController
+              .getTH2FileEditControllerIfExists(file.filename)
+              ?.th2File
+              .isNewFile ??
+          false);
+
   Future<bool> _confirm({List<String>? among}) async {
     /// Two dialogs never stack: a second guarded action is refused.
     if (_isRunning) {
@@ -268,10 +308,11 @@ class MPUnsavedChangesGuard {
           false;
     }
 
-    return _generalController
-            .getTextEditorControllerIfExists(file.filename)
-            ?.isDirty ??
-        false;
+    return (_generalController
+                .getTextEditorControllerIfExists(file.filename)
+                ?.isDirty ??
+            false) ||
+        MPLocator().thProjectController.dirtyFilePaths.contains(file.filename);
   }
 
   /// Activates the file's tab, opening one if it has none, and waits until
@@ -315,8 +356,15 @@ class MPUnsavedChangesGuard {
         final THTextEditorController? controller = _generalController
             .getTextEditorControllerIfExists(file.filename);
 
-        if ((controller != null) &&
-            (await controller.save()).isCurrentRevisionSaved) {
+        /// A project file changed without a tab, as by _Equate stations…_,
+        /// is saved from the project's own copy of its text.
+        final bool isSaved = (controller == null)
+            ? await MPLocator().thProjectController.saveProjectTextFile(
+                file.filename,
+              )
+            : (await controller.save()).isCurrentRevisionSaved;
+
+        if (isSaved) {
           return true;
         }
 

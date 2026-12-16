@@ -15,6 +15,8 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'th_test_aux.dart';
+
 const String th2TreeValidContents =
     'encoding utf-8\n'
     'scrap s1 -projection plan\n'
@@ -85,9 +87,7 @@ class TH2TreeTestProject {
   }
 
   void delete() {
-    if (directory.existsSync()) {
-      directory.deleteSync(recursive: true);
-    }
+    THTestAux.deleteTempDirectory(directory);
   }
 }
 
@@ -155,6 +155,22 @@ Future<TH2FileEditController?> settleTH2Load(
   await settleTH2Tree(tester, until: isSettled);
 
   return mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path);
+}
+
+/// Waits until every open `.th2` controller finished loading or failed.
+///
+/// A widget test that opens a `.th2` file, by expanding its tree row or
+/// clicking it, starts a real read inside its fake clock: let it finish
+/// before the test ends, or the file stays open and Windows can't delete
+/// the test folder.
+Future<void> settleTH2Loads(WidgetTester tester) async {
+  bool isSettled() =>
+      mpLocator.mpGeneralController.th2FileEditControllers.every(
+        (TH2FileEditController controller) =>
+            controller.isFileLoaded || (controller.loadError != null),
+      );
+
+  await settleTH2Tree(tester, until: isSettled);
 }
 
 /// Opens [project] with real I/O inside a widget test.

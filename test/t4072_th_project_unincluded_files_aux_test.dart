@@ -56,6 +56,27 @@ void main() {
     }
   });
 
+  test('the tests scan the project folder synchronously', () async {
+    final Directory directory = Directory.systemTemp.createTempSync(
+      'mapiah_synchronous_scan_',
+    );
+
+    File(p.join(directory.path, 'cave.th')).writeAsStringSync('');
+
+    /// `test/flutter_test_config.dart` makes the scan list the folder before
+    /// the scanner returns, so deleting the folder right after doesn't change
+    /// what it found. A scan in another isolate would list it only later.
+    final Future<THProjectUnincludedScanResult> scan = MPLocator()
+        .thProjectUnincludedFilesController
+        .scanner(directory.path);
+
+    directory.deleteSync(recursive: true);
+
+    final THProjectUnincludedScanResult result = await scan;
+
+    expect(result.paths.map(p.basename), <String>['cave.th']);
+  });
+
   group('scanSync', () {
     test('finds .th and .th2 files at any depth, in any case, sorted', () {
       write(<String>['b.th2']);

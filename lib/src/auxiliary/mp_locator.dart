@@ -5,6 +5,7 @@ import 'package:mapiah/src/painters/th2_element_type_icon_painter.dart';
 import 'package:mapiah/src/auxiliary/mp_log.dart';
 import 'package:mapiah/src/controllers/mp_autosave_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
+import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/mp_recent_projects_controller.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
@@ -59,6 +60,27 @@ class MPLocator {
         generalController: mpGeneralController,
         projectController: thProjectController,
       );
+
+  MPIDEBridgeController? _mpIDEBridgeController;
+
+  /// The live link with an IDE, created when Mapiah is started with
+  /// `--ide_bridge`; see `docs/plans/2026-12-10-ide-bridge.md`.
+  MPIDEBridgeController get mpIDEBridgeController =>
+      _mpIDEBridgeController ??= MPIDEBridgeController();
+
+  /// [mpIDEBridgeController] if it was created, without creating it: `null`
+  /// unless Mapiah was started with `--ide_bridge`.
+  MPIDEBridgeController? get mpIDEBridgeControllerIfCreated =>
+      _mpIDEBridgeController;
+
+  /// Makes [controller] the IDE bridge controller, as `main` does when
+  /// Mapiah is started with `--ide_bridge`, or removes it with `null`: for
+  /// tests that link a controller of their own. File edit controllers keep
+  /// their disk line maps only while one is set.
+  @visibleForTesting
+  void setIDEBridgeControllerForTesting(MPIDEBridgeController? controller) {
+    _mpIDEBridgeController = controller;
+  }
 
   THProjectTreeUIController get thProjectTreeUIController =>
       _thProjectTreeUIController ??= THProjectTreeUIController();

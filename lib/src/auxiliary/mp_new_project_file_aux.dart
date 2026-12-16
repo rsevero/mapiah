@@ -122,30 +122,6 @@ class MPNewProjectFileAux {
     return THDirectiveLineAux.argument(path);
   }
 
-  /// [content] with [line] inserted before its 1-based [beforeLine], or at
-  /// its end when [beforeLine] is null or past its last line. The file's own
-  /// line ending is used, and a missing final newline is added first.
-  static String insertLine({
-    required String content,
-    required String line,
-    int? beforeLine,
-  }) {
-    final String lineEnding = content.contains('\r\n') ? '\r\n' : '\n';
-
-    if (beforeLine != null) {
-      final int? offset = _lineStartOffset(content, beforeLine);
-
-      if ((offset != null) && (offset < content.length)) {
-        return '${content.substring(0, offset)}$line$lineEnding'
-            '${content.substring(offset)}';
-      }
-    }
-
-    final bool needsNewline = content.isNotEmpty && !content.endsWith('\n');
-
-    return '$content${needsNewline ? lineEnding : ''}$line$lineEnding';
-  }
-
   /// Where an include line goes in the `.th` file [file], parsed from
   /// [content]:
   /// * [MPIncludeAnchor.inside] without [elementLineNumber]: inside the
@@ -507,27 +483,5 @@ class MPNewProjectFileAux {
     }
 
     return GrammarUtils.leadingWhitespace(lines[lineNumber - 1]);
-  }
-
-  /// The offset where the 1-based [lineNumber] starts in [content], or null
-  /// when [content] has fewer lines.
-  static int? _lineStartOffset(String content, int lineNumber) {
-    if (lineNumber <= 1) {
-      return 0;
-    }
-
-    int found = 1;
-
-    for (int index = 0; index < content.length; index++) {
-      if (content.codeUnitAt(index) == mpLineFeedByte) {
-        found++;
-
-        if (found == lineNumber) {
-          return index + 1;
-        }
-      }
-    }
-
-    return null;
   }
 }

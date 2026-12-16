@@ -263,6 +263,203 @@ abstract class AppLocalizations {
   /// **'Cannot split a line that is part of an area border'**
   String get cannotSplitAreaBorderLine;
 
+  /// Title of the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate systems'**
+  String get coordinateSystemsDialogTitle;
+
+  /// Error when the cs edits can't be applied.
+  ///
+  /// In en, this message translates to:
+  /// **'A file no longer has the lines shown here. Close the dialog and open it again.'**
+  String get coordinateSystemsFailed;
+
+  /// Heading of the list of centrelines with fix lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed stations'**
+  String get coordinateSystemsInputTitle;
+
+  /// Hint of an empty input cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Local (none)'**
+  String get coordinateSystemsLocalHint;
+
+  /// Shown when there are no fixed stations.
+  ///
+  /// In en, this message translates to:
+  /// **'No centreline of the project has fix lines.'**
+  String get coordinateSystemsNoFixedStations;
+
+  /// Error under the output cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Therion can\'t write its output in this coordinate system.'**
+  String get coordinateSystemsNotForOutput;
+
+  /// A read-only cs of a layout, surface or import block; block is the Therion keyword.
+  ///
+  /// In en, this message translates to:
+  /// **'{block}: {system} ({file}, line {line})'**
+  String coordinateSystemsOther(
+    String block,
+    String system,
+    String file,
+    int line,
+  );
+
+  /// Heading of the read-only list of other cs lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Other location data'**
+  String get coordinateSystemsOtherTitle;
+
+  /// Helper under the output cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: Therion uses the first input coordinate system it finds.'**
+  String get coordinateSystemsOutputHelper;
+
+  /// Field for the configuration file's top-level cs.
+  ///
+  /// In en, this message translates to:
+  /// **'Output coordinate system'**
+  String get coordinateSystemsOutputLabel;
+
+  /// Where a group of fixed stations is.
+  ///
+  /// In en, this message translates to:
+  /// **'{file}, line {line}'**
+  String coordinateSystemsRowPlace(String file, int line);
+
+  /// Button that copies the Set all to field to every row.
+  ///
+  /// In en, this message translates to:
+  /// **'Set all'**
+  String get coordinateSystemsSetAllButton;
+
+  /// Field that fills every fixed station row.
+  ///
+  /// In en, this message translates to:
+  /// **'Set all to'**
+  String get coordinateSystemsSetAllLabel;
+
+  /// Error under a cs field.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a coordinate system Therion knows.'**
+  String get coordinateSystemsUnknown;
+
+  /// Note in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed files must then be saved for Therion to read the changes.'**
+  String get coordinateSystemsUnsaved;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Location data have a coordinate system, but there is no output one: Therion uses the first input one it finds.'**
+  String get coordinateSystemsWarningInputOnly;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Some location data have a coordinate system and others don\'t: once any has one, Therion requires one for all.'**
+  String get coordinateSystemsWarningMixed;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'An output coordinate system is set, but no location data has one.'**
+  String get coordinateSystemsWarningOutputOnly;
+
+  /// Warning in the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'The configuration file has {count} top-level cs lines: Therion uses only the last one, the one edited here.'**
+  String coordinateSystemsWarningSeveralOutput(int count);
+
+  /// Button that adds a station field. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Add station'**
+  String get equateStationsAddStation;
+
+  /// Title of the Equate stations dialog. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Equate stations'**
+  String get equateStationsDialogTitle;
+
+  /// Why Equate is disabled: two fields name the same station. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The same station is named twice.'**
+  String get equateStationsDuplicate;
+
+  /// Button that writes the equate line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Equate'**
+  String get equateStationsEquateButton;
+
+  /// Why Equate is disabled, or failed: no survey or file can hold the line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No place in the project can hold this equate.'**
+  String get equateStationsNoPlace;
+
+  /// Place inside a survey, before its endsurvey line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Inside survey {survey} ({file})'**
+  String equateStationsPlaceInsideSurvey(Object survey, Object file);
+
+  /// Label of the dropdown choosing where the equate line goes. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get equateStationsPlaceLabel;
+
+  /// Place at the end of a file, outside any survey. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Top level of {file}, outside any survey'**
+  String equateStationsPlaceTopLevel(Object file);
+
+  /// Tooltip of the button that removes a station field. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Remove station'**
+  String get equateStationsRemoveStation;
+
+  /// Label of a station field of the Equate stations dialog. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Station {number}'**
+  String equateStationsStationLabel(int number);
+
+  /// Why Equate is disabled: fewer than two stations. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in at least two stations.'**
+  String get equateStationsTooFew;
+
+  /// Warning under a station field whose text names no station of the project. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in the project\'s centrelines: written as typed.'**
+  String get equateStationsUnknownStation;
+
+  /// Note under the preview of the equate line. Used on: MPEquateStationsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} must then be saved for Therion to read the equate.'**
+  String equateStationsUnsaved(Object file);
+
   /// The title for the file edit window. Used on: _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
@@ -292,6 +489,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help (F1)'**
   String get helpDialogTooltip;
+
+  /// Button of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah: keeps Mapiah's changes and doesn't reload the file. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my changes'**
+  String get ideBridgeReloadDialogKeepMine;
+
+  /// Button of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah: drops Mapiah's changes and loads the file from disk. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Load from disk'**
+  String get ideBridgeReloadDialogLoadFromDisk;
+
+  /// Explanation under the title of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah. peerName is the IDE's name. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'{peerName} changed this file on disk, and it has unsaved changes here. Loading it from disk drops your changes.'**
+  String ideBridgeReloadDialogMessage(Object peerName);
+
+  /// Title of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah. Used on: MPIDEBridgeReloadDialog
+  ///
+  /// In en, this message translates to:
+  /// **'\"{fileName}\" changed on disk'**
+  String ideBridgeReloadDialogTitle(Object fileName);
+
+  /// Status bar text while Mapiah is linked with the IDE named peerName, which started it with --ide_bridge. Used on: MPIDEBridgeStatusWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {peerName}'**
+  String ideBridgeStatusLinked(Object peerName);
+
+  /// Status bar text when Mapiah was started with --ide_bridge but isn't linked with the IDE: it couldn't connect, or the link closed. Used on: MPIDEBridgeStatusWidget
+  ///
+  /// In en, this message translates to:
+  /// **'IDE link: off'**
+  String get ideBridgeStatusOff;
 
   /// The initial page presentation of the application. Used on: TH2FileTabsPage.build
   ///
@@ -1933,6 +2166,12 @@ abstract class AppLocalizations {
   /// **'Plan'**
   String get mpProjectionModePlan;
 
+  /// Tooltip and menu entry that saves every file with unsaved changes, with or without a tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all (Ctrl+Alt+S)'**
+  String get mpSaveAllTooltip;
+
   /// The label for the free text scrap type. Used on: lib/src/widgets/options/mp_scrap_option_widget.dart
   ///
   /// In en, this message translates to:
@@ -2094,6 +2333,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Right button'**
   String get mpSettingsEnumPanMouseButtonRight;
+
+  /// Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get mpSettingsEnumTextEditorAutocompleteAutomatic;
+
+  /// Value of the text editor autocomplete setting: the list opens only with Ctrl+Space. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Only with Ctrl+Space'**
+  String get mpSettingsEnumTextEditorAutocompleteManual;
+
+  /// Value of the text editor autocomplete setting: the list never opens. Used on: enum-backed settings UI
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get mpSettingsEnumTextEditorAutocompleteOff;
 
   /// No description provided for @mpSettingsEnumVisualizationMethodMapiahPlaceholder.
   ///
@@ -2389,6 +2646,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visualization method'**
   String get mpSettingsSettingTH2EditVisualizationMethod;
+
+  /// Label for the setting that chooses when the text editor autocomplete list opens. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete'**
+  String get mpSettingsSettingTextEditorAutocomplete;
+
+  /// Label for the setting that makes choosing a block opener, such as survey or scrap, from the text editor autocomplete list also add the block's end line below it. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Autocomplete adds block ends'**
+  String get mpSettingsSettingTextEditorAutocompleteBlockEnds;
 
   /// Label for the setting that chooses the font of the file text in the text editors. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -3092,6 +3361,12 @@ abstract class AppLocalizations {
   /// **'Collapse project tree'**
   String get projectTreeCollapseSidebarTooltip;
 
+  /// Project tree right-click entry that opens the coordinate systems dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate systems…'**
+  String get projectTreeCoordinateSystems;
+
   /// Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget
   ///
   /// In en, this message translates to:
@@ -3109,6 +3384,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No project open'**
   String get projectTreeEmptyState;
+
+  /// Project tree row menu entry that opens the Equate stations dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Equate stations…'**
+  String get projectTreeEquateStations;
 
   /// Summary text for project parse errors. Used on: _THProjectTreeErrorSummaryState.build
   ///
@@ -3663,6 +3944,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share anonymous usage data'**
   String get telemetrySettingsToggleLabel;
+
+  /// Kind shown next to a suggested area type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'area type'**
+  String get textEditorCompletionKindAreaType;
+
+  /// Kind shown next to a suggested file path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'file'**
+  String get textEditorCompletionKindFile;
+
+  /// Kind shown next to a suggested folder path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'folder'**
+  String get textEditorCompletionKindFolder;
+
+  /// Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'keyword'**
+  String get textEditorCompletionKindKeyword;
+
+  /// Kind shown next to a suggested layout name, after -layout in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'layout'**
+  String get textEditorCompletionKindLayout;
+
+  /// Kind shown next to a suggested line ID inside a .th2 area block in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'line ID'**
+  String get textEditorCompletionKindLineId;
+
+  /// Kind shown next to a suggested line type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'line type'**
+  String get textEditorCompletionKindLineType;
+
+  /// Kind shown next to a suggested map name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'map'**
+  String get textEditorCompletionKindMap;
+
+  /// Kind shown next to a suggested Therion option, such as -title, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'option'**
+  String get textEditorCompletionKindOption;
+
+  /// Kind shown next to a suggested point type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'point type'**
+  String get textEditorCompletionKindPointType;
+
+  /// Kind shown next to a suggested scrap name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'scrap'**
+  String get textEditorCompletionKindScrap;
+
+  /// Kind shown next to a suggested survey station name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'station'**
+  String get textEditorCompletionKindStation;
+
+  /// Kind shown next to a suggested survey name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'survey'**
+  String get textEditorCompletionKindSurvey;
+
+  /// Kind shown next to a suggested value of a Therion option or argument in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'value'**
+  String get textEditorCompletionKindValue;
 
   /// Hint text shown in the text editor when the file has no content. Used on: THTextEditorWidget.build
   ///

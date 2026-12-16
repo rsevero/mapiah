@@ -115,6 +115,25 @@ void main() {
       expect(_labels('su|'), contains('survey'));
     });
 
+    test('only words that start with the typed text are offered', () {
+      expect(_labels('put|'), isEmpty);
+      expect(_labels('in|'), <String>['input']);
+      expect(_labels('survey cave\n  centreline\n    units pass|'), isEmpty);
+    });
+
+    test('only the British spelling of centreline is offered', () {
+      expect(_labels('|', isExplicit: true), isNot(contains('centerline')));
+      expect(
+        _labels('survey cave\n  |', isExplicit: true),
+        isNot(contains('centerline')),
+      );
+      expect(_labels('cen|'), <String>['centreline']);
+      expect(
+        _labels('survey cave\n  centerline\n    |', isExplicit: true),
+        isNot(contains('endcentreline')),
+      );
+    });
+
     test('inside survey', () {
       final List<String> labels = _labels('survey cave\n  |', isExplicit: true);
 
@@ -123,7 +142,6 @@ void main() {
         containsAll(<String>[
           'survey',
           'centreline',
-          'centerline',
           'map',
           'scrap',
           'surface',
@@ -422,17 +440,6 @@ void main() {
       );
     });
 
-    test('in .th2 text, until phase 3', () {
-      expect(
-        _complete(
-          'scrap s1\n|',
-          dialect: THTextCompletionDialect.th2,
-          isExplicit: true,
-        ),
-        isNull,
-      );
-    });
-
     test('when the word is the only match and complete', () {
       expect(_complete('survey cave\nendsurvey|'), isNull);
       expect(_complete('survey cave\nendsurvey|', isExplicit: true), isNotNull);
@@ -490,10 +497,11 @@ void main() {
       expect(_labels('SURV|'), contains('survey'));
     });
 
-    test('prefix matches come before contains matches', () {
-      final List<String> labels = _labels('centreline\n  date|');
+    test('contains matches are left out', () {
+      /// Not `explo-date`, which only contains `dat`.
+      final List<String> labels = _labels('centreline\n  dat|');
 
-      expect(labels, <String>['date', 'explo-date']);
+      expect(labels, <String>['data', 'date']);
     });
 
     test('a CRLF text keeps the CR out of the word', () {
@@ -548,14 +556,23 @@ void main() {
         'input file.th': 'input',
       };
 
+      /// Read, but not offered: autocomplete offers only the British
+      /// `centreline`.
+      const Set<String> readOnlyKeywords = <String>{
+        'centerline',
+        'endcenterline',
+      };
+
       for (final MapEntry<String, String> entry in thLines.entries) {
         final String keyword = entry.key.split(' ').first;
 
-        expect(
-          THTextCompletionVocabulary.allTHDataKeywords,
-          contains(keyword),
-          reason: keyword,
-        );
+        if (!readOnlyKeywords.contains(keyword)) {
+          expect(
+            THTextCompletionVocabulary.allTHDataKeywords,
+            contains(keyword),
+            reason: keyword,
+          );
+        }
         expect(typeOf(thParser, entry.key), entry.value, reason: entry.key);
       }
     });
@@ -683,8 +700,16 @@ void main() {
 
     microseconds.sort();
 
-    /// The median, well below one 16 ms frame.
-    expect(microseconds[microseconds.length ~/ 2], lessThan(16000));
+    /// A guard against a blow-up, such as a scan that grows with the square
+    /// of the file: that would take seconds here. The design goal of staying
+    /// below one frame is not checked, since `scripts/test_fast.sh` runs this
+    /// while every other shard competes for the processor.
+    const int maximumMedianMicroseconds = 500000;
+
+    expect(
+      microseconds[microseconds.length ~/ 2],
+      lessThan(maximumMedianMicroseconds),
+    );
   });
 
   group('the dialect of a project text editor', () {

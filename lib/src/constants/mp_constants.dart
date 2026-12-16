@@ -12,8 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'macOS';
-const String mpReleaseURL = 'https://en.wikipedia.org/wiki/MacOS';
+const String mpReleaseName = 'Base camp';
+const String mpReleaseURL = 'https://en.wikipedia.org/wiki/Base_camp';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';
@@ -1142,6 +1142,19 @@ const String mpTherionConfigFileExtension = '.thconfig';
 const String mpTherionDataFileExtension = '.th';
 const String mpTH2FileExtension = '.th2';
 
+/// The name of a configuration file without an extension.
+const String mpTherionConfigFileName = 'thconfig';
+
+// Autocomplete names (docs/plans/2026-12-13-text-editor-autocomplete.md,
+// phase 4).
+
+/// How long a folder listing or a drawing's scrap IDs are kept before they
+/// are read again.
+const int mpTextCompletionDiskCacheSeconds = 5;
+
+/// The most entries of a folder the autocomplete list offers.
+const int mpTextCompletionFolderMaximumEntries = 1000;
+
 // New project (docs/plans/2026-12-07-new-project.md).
 const int mpNewProjectNameMaxLength = 64;
 const String mpNewProjectScrapIDSuffix = '-s1';
@@ -1154,6 +1167,32 @@ const double mpOpenAnotherProjectDialogWidth = 720;
 // New files inside a project (docs/plans/2026-12-11-new-files-in-project.md).
 const String mpNewProjectFileScrapIDPrefix = '-s';
 const String mpNewProjectFileChildIndentation = '  ';
+
+/// Most suggestions an _Equate stations_ field lists at once. See
+/// `docs/plans/2026-12-13-project-commands-equate-and-cs.md`, decision 3.
+const int mpEquateMaxSuggestions = 50;
+
+/// Fewest stations an `equate` joins.
+const int mpEquateMinStations = 2;
+
+const double mpEquateStationsDialogWidth = 560;
+
+/// Height of the suggestion list under an _Equate stations_ field.
+const double mpEquateSuggestionsMaxHeight = 240;
+
+/// Suggestion lists under autocomplete fields: their elevation, and where
+/// the highlighted suggestion is scrolled to (0.5: the middle of the list).
+const double mpAutocompleteOptionsElevation = 4;
+const double mpAutocompleteHighlightAlignment = 0.5;
+
+/// Coordinate systems (docs/plans/2026-12-13-project-commands-equate-and-cs.md,
+/// decision 6). The zones are those of Therion's `thcsdata.tcl`.
+const int mpCoordinateSystemMaxSuggestions = 50;
+const int mpCoordinateSystemUtmMaxZone = 60;
+const int mpCoordinateSystemEtrsMinZone = 28;
+const int mpCoordinateSystemEtrsMaxZone = 37;
+const double mpCoordinateSystemsDialogWidth = 640;
+
 const String mpNewProjectFileEncodingLine = 'encoding UTF-8';
 const String mpTherionSourceCommand = 'source';
 const String mpTherionInputCommand = 'input';
@@ -1330,6 +1369,14 @@ const double mpTextEditorFontSize = 13.0;
 const double mpTextEditorMinFontSize = 6.0;
 const double mpTextEditorMaxFontSize = 48.0;
 
+/// The text editor autocomplete list: its width, the most rows it shows at
+/// once (it scrolls for more, and Page Up/Down move by this many) and the
+/// room around each row's text.
+const double mpTextEditorCompletionPopupWidth = 320.0;
+const int mpTextEditorCompletionMaxVisibleItems = 10;
+const double mpTextEditorCompletionRowPadding = 4.0;
+const double mpTextEditorCompletionKindFontScale = 0.85;
+
 // Monospaced font bundled in assets/fonts (see pubspec.yaml) so text editors
 // render with fixed-width glyphs on every platform. The generic 'monospace'
 // family is only resolved on Linux, so it is kept as a last-resort fallback.
@@ -1474,3 +1521,49 @@ const double mpLoupeCrosshairHaloStrokeWidth = 3.0;
 const double mpLoupeDefaultMagnification = 4.0;
 const double mpLoupeMinMagnification = 2.0;
 const double mpLoupeMaxMagnification = 10.0;
+
+// IDE bridge: the live link with an IDE started with `--ide_bridge`. See
+// `docs/ide_bridge_protocol.md`.
+const String mpIDEBridgeOption = '--ide_bridge';
+const String mpIDEBridgeTokenEnvironmentVariable = 'MAPIAH_IDE_BRIDGE_TOKEN';
+const int mpIDEBridgeProtocolVersion = 1;
+const String mpIDEBridgeClientName = 'Mapiah';
+const List<String> mpIDEBridgeCapabilities = <String>[
+  'reveal',
+  'selection',
+  'overlay',
+  'documentEvents',
+  'open',
+  'reload',
+];
+const Duration mpIDEBridgeConnectTimeout = Duration(seconds: 5);
+const Duration mpIDEBridgeRequestTimeout = Duration(seconds: 10);
+const Duration mpIDEBridgeSelectionDebounce = Duration(milliseconds: 150);
+
+/// The largest message body accepted, in bytes.
+const int mpIDEBridgeMaxMessageBytes = 16 * 1024 * 1024;
+
+/// The largest message header accepted, in bytes.
+const int mpIDEBridgeMaxHeaderBytes = 4096;
+
+/// The most lines one reveal target or overlay item is mapped line by line.
+const int mpIDEBridgeMaxLinesPerRange = 100000;
+
+/// The most targets of one reveal and items of one overlay layer read.
+const int mpIDEBridgeMaxItemsPerMessage = 10000;
+
+/// Halo widths and marker radius, in screen pixels.
+const double mpIDEBridgeOverlayHaloWidth = 12.0;
+const double mpIDEBridgeOverlayHaloWidthStep = 4.0;
+const double mpIDEBridgeOverlayHaloMinimumWidth = 4.0;
+const double mpIDEBridgeOverlayPointHaloRadius = 9.0;
+const double mpIDEBridgeOverlayRemovedMarkerRadius = 5.0;
+const double mpIDEBridgeOverlayHaloOpacity = 0.45;
+const Color mpIDEBridgeOverlayAddedColor = Color(0xFF2E9E44);
+const Color mpIDEBridgeOverlayModifiedColor = Color(0xFF2F7FD8);
+const Color mpIDEBridgeOverlayRemovedColor = Color(0xFFD03030);
+const Color mpIDEBridgeOverlayErrorColor = Color(0xFFE02020);
+const Color mpIDEBridgeOverlayWarningColor = Color(0xFFF0A000);
+const Color mpIDEBridgeOverlayInfoColor = Color(0xFF20A0C0);
+const Color mpIDEBridgeOverlayEquatedColor = Color(0xFF9040C0);
+const double mpIDEBridgeStatusIconSize = 14.0;

@@ -755,8 +755,15 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      // The survey row offers only the new file submenus.
-      expect(find.byType(MenuItemButton), findsNothing);
+      // The survey row offers the new file submenus and, as its only item,
+      // Equate stations….
+      expect(find.byType(MenuItemButton), findsOneWidget);
+      expect(
+        find.byKey(
+          ValueKey('THProjectTreeRowContextMenuEquate|${aNode.parent!.id}'),
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(SubmenuButton), findsWidgets);
       // A tap outside closes the menu.
       await tester.tapAt(Offset.zero);

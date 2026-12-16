@@ -8,6 +8,7 @@ import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/help_button_widget.dart';
 import 'package:mapiah/src/widgets/inputs/mp_int_spin_box_widget.dart';
@@ -153,6 +154,18 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     );
   }
 
+  /// Whether [type] can't be changed, since another setting being changed
+  /// makes it useless: the block ends of an autocomplete that is off.
+  bool _isSettingDisabled(MPSettingID type) {
+    switch (type) {
+      case MPSettingID.TextEditor_AutocompleteBlockEnds:
+        return _draftValues[MPSettingID.TextEditor_Autocomplete] ==
+            MPTextEditorAutocomplete.off;
+      default:
+        return false;
+    }
+  }
+
   Widget _buildSettingField(
     AppLocalizations appLocalizations,
     MPSettingID type,
@@ -172,11 +185,13 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
             SwitchListTile(
               value: (_draftValues[type] as bool?) ?? false,
               title: Text(settingLabel, style: switchLabelStyle),
-              onChanged: (bool value) {
-                setState(() {
-                  _draftValues[type] = value;
-                });
-              },
+              onChanged: _isSettingDisabled(type)
+                  ? null
+                  : (bool value) {
+                      setState(() {
+                        _draftValues[type] = value;
+                      });
+                    },
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -996,6 +1011,11 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditLineSymbolUnit;
       case MPSettingID.TH2Edit_VisualizationMethod:
         return appLocalizations.mpSettingsSettingTH2EditVisualizationMethod;
+      case MPSettingID.TextEditor_Autocomplete:
+        return appLocalizations.mpSettingsSettingTextEditorAutocomplete;
+      case MPSettingID.TextEditor_AutocompleteBlockEnds:
+        return appLocalizations
+            .mpSettingsSettingTextEditorAutocompleteBlockEnds;
       case MPSettingID.TextEditor_FontFamily:
         return appLocalizations.mpSettingsSettingTextEditorFontFamily;
       case MPSettingID.TextEditor_FontSize:

@@ -165,6 +165,180 @@
     "description": "Error message shown when the user tries to split a line that belongs to an area border. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart",
     "type": "text"
   },
+  "coordinateSystemsDialogTitle": "Coordinate systems",
+  "@coordinateSystemsDialogTitle": {
+    "description": "Title of the coordinate systems dialog."
+  },
+  "coordinateSystemsFailed": "A file no longer has the lines shown here. Close the dialog and open it again.",
+  "@coordinateSystemsFailed": {
+    "description": "Error when the cs edits can't be applied."
+  },
+  "coordinateSystemsInputTitle": "Fixed stations",
+  "@coordinateSystemsInputTitle": {
+    "description": "Heading of the list of centrelines with fix lines."
+  },
+  "coordinateSystemsLocalHint": "Local (none)",
+  "@coordinateSystemsLocalHint": {
+    "description": "Hint of an empty input cs field."
+  },
+  "coordinateSystemsNoFixedStations": "No centreline of the project has fix lines.",
+  "@coordinateSystemsNoFixedStations": {
+    "description": "Shown when there are no fixed stations."
+  },
+  "coordinateSystemsNotForOutput": "Therion can't write its output in this coordinate system.",
+  "@coordinateSystemsNotForOutput": {
+    "description": "Error under the output cs field."
+  },
+  "coordinateSystemsOther": "{block}: {system} ({file}, line {line})",
+  "@coordinateSystemsOther": {
+    "description": "A read-only cs of a layout, surface or import block; block is the Therion keyword.",
+    "placeholders": {
+      "block": {
+        "type": "String"
+      },
+      "system": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "coordinateSystemsOtherTitle": "Other location data",
+  "@coordinateSystemsOtherTitle": {
+    "description": "Heading of the read-only list of other cs lines."
+  },
+  "coordinateSystemsOutputHelper": "Empty: Therion uses the first input coordinate system it finds.",
+  "@coordinateSystemsOutputHelper": {
+    "description": "Helper under the output cs field."
+  },
+  "coordinateSystemsOutputLabel": "Output coordinate system",
+  "@coordinateSystemsOutputLabel": {
+    "description": "Field for the configuration file's top-level cs."
+  },
+  "coordinateSystemsRowPlace": "{file}, line {line}",
+  "@coordinateSystemsRowPlace": {
+    "description": "Where a group of fixed stations is.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "coordinateSystemsSetAllButton": "Set all",
+  "@coordinateSystemsSetAllButton": {
+    "description": "Button that copies the Set all to field to every row."
+  },
+  "coordinateSystemsSetAllLabel": "Set all to",
+  "@coordinateSystemsSetAllLabel": {
+    "description": "Field that fills every fixed station row."
+  },
+  "coordinateSystemsUnknown": "Not a coordinate system Therion knows.",
+  "@coordinateSystemsUnknown": {
+    "description": "Error under a cs field."
+  },
+  "coordinateSystemsUnsaved": "Changed files must then be saved for Therion to read the changes.",
+  "@coordinateSystemsUnsaved": {
+    "description": "Note in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningInputOnly": "Location data have a coordinate system, but there is no output one: Therion uses the first input one it finds.",
+  "@coordinateSystemsWarningInputOnly": {
+    "description": "Warning in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningMixed": "Some location data have a coordinate system and others don't: once any has one, Therion requires one for all.",
+  "@coordinateSystemsWarningMixed": {
+    "description": "Warning in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningOutputOnly": "An output coordinate system is set, but no location data has one.",
+  "@coordinateSystemsWarningOutputOnly": {
+    "description": "Warning in the coordinate systems dialog."
+  },
+  "coordinateSystemsWarningSeveralOutput": "The configuration file has {count} top-level cs lines: Therion uses only the last one, the one edited here.",
+  "@coordinateSystemsWarningSeveralOutput": {
+    "description": "Warning in the coordinate systems dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "equateStationsAddStation": "Add station",
+  "@equateStationsAddStation": {
+    "description": "Button that adds a station field. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsDialogTitle": "Equate stations",
+  "@equateStationsDialogTitle": {
+    "description": "Title of the Equate stations dialog. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsDuplicate": "The same station is named twice.",
+  "@equateStationsDuplicate": {
+    "description": "Why Equate is disabled: two fields name the same station. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsEquateButton": "Equate",
+  "@equateStationsEquateButton": {
+    "description": "Button that writes the equate line. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsNoPlace": "No place in the project can hold this equate.",
+  "@equateStationsNoPlace": {
+    "description": "Why Equate is disabled, or failed: no survey or file can hold the line. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsPlaceInsideSurvey": "Inside survey {survey} ({file})",
+  "@equateStationsPlaceInsideSurvey": {
+    "description": "Place inside a survey, before its endsurvey line. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "survey": {},
+      "file": {}
+    }
+  },
+  "equateStationsPlaceLabel": "Place",
+  "@equateStationsPlaceLabel": {
+    "description": "Label of the dropdown choosing where the equate line goes. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsPlaceTopLevel": "Top level of {file}, outside any survey",
+  "@equateStationsPlaceTopLevel": {
+    "description": "Place at the end of a file, outside any survey. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "equateStationsRemoveStation": "Remove station",
+  "@equateStationsRemoveStation": {
+    "description": "Tooltip of the button that removes a station field. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsStationLabel": "Station {number}",
+  "@equateStationsStationLabel": {
+    "description": "Label of a station field of the Equate stations dialog. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "equateStationsTooFew": "Fill in at least two stations.",
+  "@equateStationsTooFew": {
+    "description": "Why Equate is disabled: fewer than two stations. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsUnknownStation": "Not found in the project's centrelines: written as typed.",
+  "@equateStationsUnknownStation": {
+    "description": "Warning under a station field whose text names no station of the project. Used on: MPEquateStationsDialogWidget"
+  },
+  "equateStationsUnsaved": "{file} must then be saved for Therion to read the equate.",
+  "@equateStationsUnsaved": {
+    "description": "Note under the preview of the equate line. Used on: MPEquateStationsDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
   "fileEditWindowWindowTitle": "File edit",
   "@fileEditWindowWindowTitle": {
     "description": "The title for the file edit window. Used on: _TH2FileEditPageState.build",
@@ -191,6 +365,45 @@
   "helpDialogTooltip": "Help (F1)",
   "@helpDialogTooltip": {
     "description": "The tooltip for the help dialog button. Used on: MPHelpButtonWidget.build",
+    "type": "text"
+  },
+  "ideBridgeReloadDialogKeepMine": "Keep my changes",
+  "@ideBridgeReloadDialogKeepMine": {
+    "description": "Button of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah: keeps Mapiah's changes and doesn't reload the file. Used on: MPIDEBridgeReloadDialog",
+    "type": "text"
+  },
+  "ideBridgeReloadDialogLoadFromDisk": "Load from disk",
+  "@ideBridgeReloadDialogLoadFromDisk": {
+    "description": "Button of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah: drops Mapiah's changes and loads the file from disk. Used on: MPIDEBridgeReloadDialog",
+    "type": "text"
+  },
+  "ideBridgeReloadDialogMessage": "{peerName} changed this file on disk, and it has unsaved changes here. Loading it from disk drops your changes.",
+  "@ideBridgeReloadDialogMessage": {
+    "description": "Explanation under the title of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah. peerName is the IDE's name. Used on: MPIDEBridgeReloadDialog",
+    "type": "text",
+    "placeholders": {
+      "peerName": {}
+    }
+  },
+  "ideBridgeReloadDialogTitle": "\"{fileName}\" changed on disk",
+  "@ideBridgeReloadDialogTitle": {
+    "description": "Title of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah. Used on: MPIDEBridgeReloadDialog",
+    "type": "text",
+    "placeholders": {
+      "fileName": {}
+    }
+  },
+  "ideBridgeStatusLinked": "Linked to {peerName}",
+  "@ideBridgeStatusLinked": {
+    "description": "Status bar text while Mapiah is linked with the IDE named peerName, which started it with --ide_bridge. Used on: MPIDEBridgeStatusWidget",
+    "type": "text",
+    "placeholders": {
+      "peerName": {}
+    }
+  },
+  "ideBridgeStatusOff": "IDE link: off",
+  "@ideBridgeStatusOff": {
+    "description": "Status bar text when Mapiah was started with --ide_bridge but isn't linked with the IDE: it couldn't connect, or the link closed. Used on: MPIDEBridgeStatusWidget",
     "type": "text"
   },
   "initialPagePresentation": "Mapiah: a user-friendly graphical interface for cave mapping with Therion.",
@@ -1608,6 +1821,10 @@
     "description": "The label for the plan projection mode. Used on: MPTextToUser._initializeProjectionModeTypeAsString",
     "type": "text"
   },
+  "mpSaveAllTooltip": "Save all (Ctrl+Alt+S)",
+  "@mpSaveAllTooltip": {
+    "description": "Tooltip and menu entry that saves every file with unsaved changes, with or without a tab."
+  },
   "mpScrapFreeText": "Free text",
   "@mpScrapFreeText": {
     "description": "The label for the free text scrap type. Used on: lib/src/widgets/options/mp_scrap_option_widget.dart",
@@ -1741,6 +1958,21 @@
   "mpSettingsEnumPanMouseButtonRight": "Right button",
   "@mpSettingsEnumPanMouseButtonRight": {
     "description": "Label for the right mouse button as the button that pans the TH2 drawing. Used on: enum-backed settings UI",
+    "type": "text"
+  },
+  "mpSettingsEnumTextEditorAutocompleteAutomatic": "Automatic",
+  "@mpSettingsEnumTextEditorAutocompleteAutomatic": {
+    "description": "Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI",
+    "type": "text"
+  },
+  "mpSettingsEnumTextEditorAutocompleteManual": "Only with Ctrl+Space",
+  "@mpSettingsEnumTextEditorAutocompleteManual": {
+    "description": "Value of the text editor autocomplete setting: the list opens only with Ctrl+Space. Used on: enum-backed settings UI",
+    "type": "text"
+  },
+  "mpSettingsEnumTextEditorAutocompleteOff": "Off",
+  "@mpSettingsEnumTextEditorAutocompleteOff": {
+    "description": "Value of the text editor autocomplete setting: the list never opens. Used on: enum-backed settings UI",
     "type": "text"
   },
   "mpSettingsEnumVisualizationMethodMapiahPlaceholder": "Mapiah placeholder",
@@ -1948,6 +2180,16 @@
   "mpSettingsSettingTH2EditVisualizationMethod": "Visualization method",
   "@mpSettingsSettingTH2EditVisualizationMethod": {
     "description": "Label for the TH2 visualization method setting. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingTextEditorAutocomplete": "Autocomplete",
+  "@mpSettingsSettingTextEditorAutocomplete": {
+    "description": "Label for the setting that chooses when the text editor autocomplete list opens. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSettingTextEditorAutocompleteBlockEnds": "Autocomplete adds block ends",
+  "@mpSettingsSettingTextEditorAutocompleteBlockEnds": {
+    "description": "Label for the setting that makes choosing a block opener, such as survey or scrap, from the text editor autocomplete list also add the block's end line below it. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSettingTextEditorFontFamily": "Font",
@@ -2648,6 +2890,10 @@
     "description": "Tooltip for the button that collapses the project tree sidebar. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
   },
+  "projectTreeCoordinateSystems": "Coordinate systems…",
+  "@projectTreeCoordinateSystems": {
+    "description": "Project tree right-click entry that opens the coordinate systems dialog."
+  },
   "projectTreeCreateMissingFile": "Create file",
   "@projectTreeCreateMissingFile": {
     "description": "Project tree row menu entry of a missing .th or .th2 file that creates it. Used on: THProjectTreeNodeWidget",
@@ -2666,6 +2912,10 @@
   "@projectTreeEmptyState": {
     "description": "Message shown in the project tree sidebar when no project is open. Used on: THProjectTreeWidget._buildEmptyState",
     "type": "text"
+  },
+  "projectTreeEquateStations": "Equate stations…",
+  "@projectTreeEquateStations": {
+    "description": "Project tree row menu entry that opens the Equate stations dialog. Used on: THProjectTreeNodeWidget"
   },
   "projectTreeErrorSummary": "Project errors: {count}",
   "@projectTreeErrorSummary": {
@@ -3220,6 +3470,76 @@
   "telemetrySettingsToggleLabel": "Share anonymous usage data",
   "@telemetrySettingsToggleLabel": {
     "description": "Label for the telemetry consent toggle on the settings page. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindAreaType": "area type",
+  "@textEditorCompletionKindAreaType": {
+    "description": "Kind shown next to a suggested area type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindFile": "file",
+  "@textEditorCompletionKindFile": {
+    "description": "Kind shown next to a suggested file path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindFolder": "folder",
+  "@textEditorCompletionKindFolder": {
+    "description": "Kind shown next to a suggested folder path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindKeyword": "keyword",
+  "@textEditorCompletionKindKeyword": {
+    "description": "Kind shown next to a suggested Therion command in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindLayout": "layout",
+  "@textEditorCompletionKindLayout": {
+    "description": "Kind shown next to a suggested layout name, after -layout in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindLineId": "line ID",
+  "@textEditorCompletionKindLineId": {
+    "description": "Kind shown next to a suggested line ID inside a .th2 area block in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindLineType": "line type",
+  "@textEditorCompletionKindLineType": {
+    "description": "Kind shown next to a suggested line type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindMap": "map",
+  "@textEditorCompletionKindMap": {
+    "description": "Kind shown next to a suggested map name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindOption": "option",
+  "@textEditorCompletionKindOption": {
+    "description": "Kind shown next to a suggested Therion option, such as -title, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindPointType": "point type",
+  "@textEditorCompletionKindPointType": {
+    "description": "Kind shown next to a suggested point type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindScrap": "scrap",
+  "@textEditorCompletionKindScrap": {
+    "description": "Kind shown next to a suggested scrap name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindStation": "station",
+  "@textEditorCompletionKindStation": {
+    "description": "Kind shown next to a suggested survey station name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindSurvey": "survey",
+  "@textEditorCompletionKindSurvey": {
+    "description": "Kind shown next to a suggested survey name in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
+    "type": "text"
+  },
+  "textEditorCompletionKindValue": "value",
+  "@textEditorCompletionKindValue": {
+    "description": "Kind shown next to a suggested value of a Therion option or argument in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart",
     "type": "text"
   },
   "textEditorEmptyHint": "Empty file",

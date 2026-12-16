@@ -3,7 +3,7 @@
 # Project Commands: `equate` and Coordinate Systems (`cs`)
 
 **Date:** 2026-12-13
-**Status:** Proposed. The user chose on 2026-12-13: the coordinate system command handles both the input `cs` (next to the location data) and the output `cs` (in the configuration file), and stations to equate are typed in a free-text field with autocompletion. The other decisions in [section 3](#3-decisions) still need the user's confirmation. Checked against `main` at `7b467ba6`. Phase 1 (the station index, section 4.1) implemented on 2026-12-13; see section 6 for how it differs from 4.1.
+**Status:** Implemented. The user chose on 2026-12-13: the coordinate system command handles both the input `cs` (next to the location data) and the output `cs` (in the configuration file), and stations to equate are typed in a free-text field with autocompletion. Checked against `main` at `7b467ba6`. All 3 phases implemented on 2026-12-13; section 6 says how each differs from section 4.
 
 ## 1. Goal
 
@@ -30,7 +30,7 @@ From _The Therion Book_ (2026-12-05 edition: chapters _Data files_, _Coordinate 
 
 ### 2.2 `cs`
 
-* Supported systems: `UTM1`–`UTM60` (and `UTM1N`–`UTM60N`, `UTM1S`–`UTM60S`), `lat-long`, `long-lat`, `EPSG:<number>`, `ESRI:<number>`, `ETRS`, `ETRS28`–`ETRS37`, `JTSK`, `iJTSK`, `JTSK03`, `iJTSK03`, `OSGB:<H, N, O, S or T><A–Z except I>`, `S-MERC`, and `local` (no coordinate system). Not supported on output, as the book says: `lat-long`, `long-lat`, `ETRS`, `JTSK`. The book says nothing about `JTSK03` on output, so Mapiah accepts it until Therion's sources show otherwise (phase 3, section 8).
+* Supported systems: `UTM1`–`UTM60` (and `UTM1N`–`UTM60N`, `UTM1S`–`UTM60S`), `lat-long`, `long-lat`, `EPSG:<number>`, `ESRI:<number>`, `ETRS`, `ETRS28`–`ETRS37`, `JTSK`, `iJTSK`, `JTSK03`, `iJTSK03`, `OSGB:<H, N, O, S or T><A–Z except I>`, `S-MERC`, `EUR79Z30` (in Therion's sources, not in the book), and `local` (no coordinate system). Not supported on output: `lat-long`, `long-lat`, `ETRS`, `JTSK` and `JTSK03`, and `local`. Checked in phase 3 against Therion's sources: `thcsdata.tcl` gives the `output` flag to every system but these (`JTSK03` included, as the book doesn't say), `thconfig.cxx` refuses the output `cs` without it, and `cs local` there finds no data for `TTCS_LOCAL` (`thcs_get_data` returns null).
 * **Input `cs`**: an option of `centreline`, `surface`, `import`, `scrap` and `layout`. In a centreline it sets the coordinate system of the following `fix` lines: "cs applies to all subsequent location data until other cs is specified or until the end of the current object, whichever comes first".
 * "If you do not specify any cs in your dataset, it is assumed you are working in local coordinate system, and no conversions are done. If you specify cs anywhere in the data, you have to specify it for all location data (fix, origin in layout etc.)."
 * **Output `cs`**: a top-level `cs <coordinate system>` line of the configuration file (outside any `layout`). "It is not possible to specify more coordinate systems for different outputs (the last occurrence of cs is used for all output files). If no cs is defined in the configuration file, the first cs Therion encounters in the data files is used as an output cs."
@@ -47,15 +47,15 @@ From _The Therion Book_ (2026-12-05 edition: chapters _Data files_, _Coordinate 
 3. **Equate dialog** (the user's choice: free text with autocompletion):
    * Two station fields at the start, and an _Add station_ button for more; each row can be removed while more than two remain.
    * Each field autocompletes from the project's station index (4.1). A suggestion shows the station's full name from the top (`2@first.main`), its survey and its file and line (`main.th:42`). Typing matches the station name and any part of the survey path, so `2@fi` and `first` both find `2@first.main`.
-   * Text that matches no known station is accepted with a warning under the field (the station may come from data Mapiah doesn't read, such as an `.xvi`-only or a `source … endsource` block): Therion reports it if it's really wrong.
+   * Text that matches no known station is accepted with a warning under the field (the station may come from data Mapiah doesn't read, such as an `.xvi`-only or a `source … endsource` block): Therion reports it if it's really wrong. Such text is read as a full name from the top, since it can't be made relative to a survey, so the line then goes at the top level of a `.th` file: _Place_ offers only those (found while implementing phase 2).
    * _Equate_ is disabled, with the reason, when fewer than two stations are filled in or two fields name the same station.
-   * Stations of the same survey are allowed (Therion allows them, e.g. to close a loop); the dialog says nothing about it.
+   * Stations of the same survey are allowed (Therion allows them, e.g. to close a loop); the dialog says nothing about it (confirmed by the user on 2026-12-13).
    * Below the fields, a preview: the line that will be written, with references made relative to its place (decision 4), and where: file, line and enclosing survey, e.g. `equate 2@first 1@second` → `index.th`, inside survey `main`, before line 57.
    * Opened from a survey or centreline row, the first field starts filled with nothing, but the autocompletion lists that survey's stations first.
    * _Equate_ and _Cancel_ sit in an `MPDialogBottomWidget`.
 4. **Where the `equate` line goes**: in the lowest survey that contains every station's survey (their deepest common ancestor in the survey tree), as the book's `INDEX.th` convention does:
    * the line goes right before that survey's `endsurvey`, in the file that holds the `endsurvey` (the survey's `sourceFilePath`), indented like the survey's children (the _inside survey_ rule of `docs/plans/2026-12-11-new-files-in-project.md`, decision 2);
-   * if the stations have no common survey (they sit in different top-level surveys), the line goes at the top level of the `.th` file that `input`s or `source`s those surveys' files, when one `.th` file includes them all; otherwise at the top level, at the end, of the first `.th` file read by the configuration file. The preview shows it, and a _Place_ dropdown lets the user choose another valid place: any survey that contains all the stations, or the top level of any `.th` file in the project;
+   * if the stations have no common survey (they sit in different top-level surveys), the line goes (confirmed by the user on 2026-12-13) at the top level of the `.th` file that `input`s or `source`s those surveys' files, when one `.th` file includes them all; otherwise at the top level, at the end, of the first `.th` file read by the configuration file. The preview shows it, and a _Place_ dropdown lets the user choose another valid place: any survey that contains all the stations, or the top level of any `.th` file in the project;
    * a survey whose `endsurvey` is missing is not offered;
    * a survey with `-namespace off` is skipped when building references (4.1), never chosen as the place unless it's the only one.
 5. **Station references** are written relative to the chosen place: `st` for a station of the place's own survey, `st@a` for one of its subsurvey `a`, `st@b.a` for one of `a`'s subsurvey `b`, and the full path from the top for a top-level place. Arguments go through `THDirectiveLineAux.argument`.
@@ -155,8 +155,21 @@ Each phase is its own branch and commit, testable on its own:
    * The model (`th_station_index.dart`): `THStationIndexEntry` (name, full name, survey, centreline, file, line), `THFixedStationGroup` (centreline, `cs`, its line, fixed stations), `THLocationCs` (kind, system, file, line) for `outputCsLines` and `otherLocationCs` (layouts, surfaces, imports). `cs` of `.th2` and inline scraps is left for phase 3.
    * `THProjectController.stationIndex` is built on first use and dropped at each parse and when the project closes, instead of a MobX computed value: the tree's nodes aren't observable.
    * The shared text-edit helper of 4.2 moved to phase 2, which first uses it.
-2. **Equate stations** (the equate parts of 4.2–4.6, and the shared text-edit helper of 4.2, which phase 1 left for its first user).
-3. **Coordinate systems** (the `cs` parts of 4.2–4.6).
+2. **Equate stations** (the equate parts of 4.2–4.6, and the shared text-edit helper of 4.2, which phase 1 left for its first user). Implemented on 2026-12-13, with these changes:
+   * The helper is `THProjectTextEditAux` (`th_project_text_edit_aux.dart`): `insertLine`, moved from `MPNewProjectFileAux`, `lineCount` and `insertedLineNumber`, moved from `THProjectNewFileAux`, and `lineEndingOf`. `replaceLine` waits for phase 3, its first user.
+   * `THEquateAux` (`th_equate_aux.dart`) has `commonSurvey`, `reference`, `candidatePlaces`, `resolve` (the plan's `parseTypedStation`), `suggestions`, `equateLine` and `plan`; the model (`th_equate_place.dart`) has `THEquatePlace`, `THEquateStation` (a project station or typed text), `THEquatePlan` and `THEquateStatus`.
+   * The controller has `planEquate` and `addEquate`, which apply the line through the same path as _Include new file_ (`_applyIncludingFileEdit`), so an open text tab gets it and its Undo removes it.
+   * Typed text that names no project station allows only top-level places (decision 3).
+   * After the user's first real project (2026-12-13): the default place is the survey the dialog was opened from (right-clicked survey, or a centreline's survey) when it holds every station, and the deepest common survey only otherwise. Suggestions rank stations named as typed (or whose full name starts with it), then those whose name starts with or contains it, and last those that match only through a survey name, since a survey named `Lapa_Doce-2R1-3R1` made every one of its stations match `2R1` and `3R1`, and the 50-suggestion cap hid the stations meant.
+   * The entry is on survey, centreline and root rows only: the project tree's header has buttons, no menu, to put it in.
+   * Places inside a survey count only surveys that make a namespace, and a survey's `endsurvey` must be known.
+3. **Coordinate systems** (the `cs` parts of 4.2–4.6). Implemented on 2026-12-13, with these changes:
+   * `THCoordinateSystemAux` (`th_coordinate_system_aux.dart`) has `problemOf` (refuses unknown systems and, for the output, those Therion can't output), `suggestions`, `inputCsEdits`, `outputCsEdits` and `plan`. Its lists come from Therion's sources (section 2.2), kept in the helper with constants in `mp_constants.dart` for the zone ranges.
+   * `THProjectTextEditAux` gained `lineAt` and `applyLineEdits`, which applies `THLineEdit`s (`th_line_edit.dart`: insert, replace, remove) bottom-up; `replaceLine` became a `THLineEdit.replace`.
+   * The controller has `planCoordinateSystems` and `setCoordinateSystems`; it applies each changed file in turn through `_applyIncludingFileEdit`, one reparse per file, not one for all.
+   * The input rows are the index's `fixedStationGroups`, grouped by the `cs` line in effect (`group … endgroup` blocks aside, one row per `cs` line).
+   * The dialog checks only fields that changed, so a `cs-def` system already in the files (out of scope, decision 9) doesn't block the others.
+   * `cs` of `.th2` and inline scraps are not listed.
 
 ## 7. Documentation
 

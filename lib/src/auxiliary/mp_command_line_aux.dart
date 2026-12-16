@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path/path.dart' as p;
 
 /// A command line Mapiah was started with, or that another launch sent to
@@ -19,7 +20,7 @@ class MPCommandLine {
   /// The value of `--therion_run_parameters`.
   final String? therionRunParameters;
 
-  /// Whether `--new-instance` was given: the native side then starts this
+  /// Whether `--new_instance` was given: the native side then starts this
   /// Mapiah on its own (decision 16). Dart only accepts it.
   final bool isNewInstance;
 
@@ -48,7 +49,7 @@ class MPCommandLineAux {
   static const String th2Flag = '--th2';
   static const String thConfigFlag = '--thconfig';
   static const String therionRunParametersFlag = '--therion_run_parameters';
-  static const String newInstanceFlag = '--new-instance';
+  static const String newInstanceFlag = '--new_instance';
 
   /// Reads [arguments]. With [cwd], relative paths are taken from it, as
   /// for a command line another launch sent (decision 14); without it they
@@ -104,6 +105,11 @@ class MPCommandLineAux {
           i++;
         case newInstanceFlag:
           isNewInstance = true;
+        case mpIDEBridgeOption:
+          // Its value, the IDE's endpoint, is read by
+          // MPIDEBridgeEndpoint.optionValue: skipped here so it isn't taken
+          // for a file. The native side runs such a launch on its own.
+          i++;
         default:
           if (!argument.startsWith('-')) {
             positionalFiles.add(resolve(argument));

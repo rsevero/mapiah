@@ -3,7 +3,7 @@
 # Text Editor Autocomplete
 
 **Date:** 2026-12-13
-**Status:** Phase 1 implemented on 2026-12-13 (see [its notes](#phase-1-notes)); phases 2 to 5 not yet. Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
+**Status:** Phases 1 to 4 implemented on 2026-12-13 and phase 5 on 2026-12-16 (see the [phase 1](#phase-1-notes), [phase 2](#phase-2-notes), [phase 3](#phase-3-notes), [phase 4](#phase-4-notes) and [phase 5](#phase-5-notes) notes). Decisions confirmed on 2026-12-13 (see [section 9](#9-decisions)).
 
 ## 1. Goal
 
@@ -79,7 +79,7 @@ Every other key goes to the field as now. When the popup is closed, Tab and Esc 
 
 ### 3.5 Ranking
 
-1. Items that start with the typed text, before items that only contain it.
+1. Only items that start with the typed text; items that only contain it elsewhere are left out (changed on 2026-12-14).
 2. In each group, the most likely first: for `end…`, the one that closes the innermost open block; for options, those the element doesn't have yet before those it has; otherwise alphabetical order.
 3. Options already on the line that can't be repeated are left out.
 
@@ -190,7 +190,7 @@ No UI in this phase: it is unit tested only.
 As implemented, unlike or beyond what this plan first said:
 
 * **Where the words come from.** The vocabulary was taken from the keyword tables of the Therion sources (`thdata.h`, `thdataleg.h`, `thdataobject.h`, `thsurvey.h`, `thmap.h`, `thscrap.h`, `thsurface.h`, `thimport.h`, `thjoin.h`, `thinput.cxx`, `thconfig.cxx`, `thlayout.h`, `thexporter.h`, `thexp*.h`, `thselector.cxx`, `thtflength.h`, `thtfangle.h`), not from memory of the Therion book. So, for example, `-namespace` takes only `on` and `off`, and the export formats are exactly those each export type reads. Where Therion accepts several spellings of one word (`metre`/`meter`, `shp`/`shapefile`/`esri`), only the usual ones are offered.
-* **The grammar check.** Both grammars end in a general command that reads any word, so "every keyword parses" can't reject anything. The test (`t4086`) checks instead that every block and statement keyword with a rule of its own (`survey`, `endsurvey`, `centreline`, `map`, `equate`, `source`, `export`, `select`, …) parses with that rule, and that every setting keyword of the grammars is offered. `layout` is left out of the first check, since `THConfigFileParser` finds `layout` blocks by their lines, not with the statement grammar. The grammar tries `station` before `station-names`, so a `station-names` line parses as a general command; both give the same element, so the test lets it be.
+* **The grammar check.** Both grammars end in a general command that reads any word, so "every keyword parses" can't reject anything. The test (`t4090`) checks instead that every block and statement keyword with a rule of its own (`survey`, `endsurvey`, `centreline`, `map`, `equate`, `source`, `export`, `select`, …) parses with that rule, and that every setting keyword of the grammars is offered. `layout` is left out of the first check, since `THConfigFileParser` finds `layout` blocks by their lines, not with the statement grammar. The grammar tries `station` before `station-names`, so a `station-names` line parses as a general command; both give the same element, so the test lets it be.
 * **Code.** `THTextCompletionAux` (`th_text_completion_aux.dart`), its types (`th_text_completion_types.dart`) and `THTextCompletionVocabulary` (`th_text_completion_vocabulary.dart`), as [above](#phase-1-the-engine-for-th-and-thconfig). `THTextEditorBuffer.completionDialect` is implemented by both buffers: `TH2TextEditController` gives `th2`, for which `complete` returns `null` until phase 3; `THTextEditorController` gives `thConfig` for a configuration file of the project and `thData` for a data file, and, outside a project, goes by the file name.
 * **One list of centreline commands.** `thCentrelineCommands` (`th_centreline_commands.dart`) is shared with `THCentrelineAux`, the station index's centreline reader, which kept its own copy without `shape`, and so read a `shape` line as data.
 * **Values insert no space.** Only commands and options that take something after them add a space; an inserted value doesn't, since what follows it is free.
@@ -209,12 +209,37 @@ As implemented, unlike or beyond what this plan first said:
 * The setting of [section 6.4](#64-setting).
 * Help, shortcuts page and CHANGELOG ([section 7](#7-help-and-changelog)), for `.th` and `thconfig` tabs.
 
+#### Phase 2 notes
+
+As implemented, unlike or beyond what this plan first said:
+
+* **Where the list is drawn.** It is a `Positioned` child of the editor's own `Stack` (the one holding the syntax overlay and the field), not an `OverlayPortal`: the list then never leaves the text area, and the flip above the line and the shift at the right edge keep it inside. It is wrapped in `ExcludeFocus`, so the field keeps the focus.
+* **Its place.** It comes from the field's own layout: `RenderEditable.getLocalRectForCaret` at the start of the word, reached from the field's focus node, measured after the frame that opens the list. Wrapped lines and any font, proportional or not, place it right, so no font-specific test is needed; `t4091` checks it against the same caret rectangle, below the word and, at the bottom of the editor, above it.
+* **What closes it.** Any caret move that isn't typing at the word's end (arrow keys included), any change that isn't one character typed or deleted (a paste, undo, Enter's line break), a refused edit, the field losing the focus, scrolling the text, and a change from outside (revert, a new baseline). Backspace back past the word's start closes it, since there is then nothing to complete.
+* **Kinds.** Only the kinds phase 1 produces have labels (`keyword`, `option`, `value`); the others come with the phases that produce them.
+* **Accessibility.** Each row is a `Semantics` button with its word and kind; the highlighted one is `selected` and a live region, instead of a `SemanticsService.announce` call.
+* **The setting** is an enumeration setting, `MPTextEditorAutocomplete` (`automatic`, `manual`, `off`), shown in the settings page's text editor section like the other enumeration settings.
+* **Tests.** `t4091`. Typing in widget tests goes through `TestTextInput.updateEditingValue`, one character at a time; the Enter key doesn't type a line break there, so the test checks that the list doesn't take Enter and then types the line break.
+
 ### Phase 3: `.th2` text mode
 
 * The `THCommandOptionType` spelling table of [section 4.4](#44-where-the-words-come-from).
 * The `.th2` rules of [section 4.1](#41-th2-files), except names.
 * The popup in `.th2` text tabs. There Enter is handled by `_THTextEditorEnterAction`: it must close the popup and then break the line as today.
 * Help and CHANGELOG updated to say it works in `.th2` text mode too.
+
+#### Phase 3 notes
+
+As implemented, unlike or beyond what this plan first said:
+
+* **Where the code is.** `TH2TextCompletionVocabulary` (`th2_text_completion_vocabulary.dart`) holds the `.th2` rules; `THTextCompletionAux` keeps the shared reading of the text (word, logical line, open blocks, comments and quotes) and hands `.th2` lines to it. It has no word lists of its own: types from `THPointType`/`THLineType`/`THAreaType`, options from `MPCommandOptionAux`, spellings from the new `THCommandOptionType.thName`, values from the `THOptionChoices*Type` enums (`inChoice` → `in`, `defaultChoice` → `default`, camelCase → hyphenated), `THProjectionModeType` and `MPCommandOptionAux.supportedSubtypes`, plus the named `-scale` sizes from the grammar.
+* **`point` doesn't reopen the list**, unlike test 15 above: its coordinates come next, which have no suggestions. `line` and `area` reopen it with their types. Types and values insert no space; options and `point`/`line`/`area`/`scrap` do.
+* **`encoding`** is offered at the top level only before any command (comments and `##XTHERION##` lines don't count), with its values.
+* **Options Therion doesn't read on the command line are left out**, though `MPCommandOptionAux` lists them for the element: `-subtype` on areas (an area's subtype is written `u:subtype`, and Therion has no `-subtype` area option) and `-altitude` on `line wall` (Therion's `thline::parse_altitude` needs a line point, so it is offered as the line point option `altitude`).
+* **The parser check** (test 20) goes further than the spellings table: `t4092` builds, for every point, line and area type and for the scrap, a line with every option the list offers there and the first value it offers (or a sample), parses it with `TH2FileParser` and checks each option was read with that spelling; and, in a `line` block, every line point option. It found two mismatches: the two above, and a grammar bug, fixed here: a line point's `gradient` read `begin/end/both/none/point` instead of Therion's `none/center/point`.
+* **Read-only.** The list closes when the buffer becomes read-only (Mapiah applying or saving the text), not only when it is asked for while read-only.
+* **Kinds.** `point type`, `line type` and `area type` labels were added.
+* **Tests.** `t4092` (engine) and `t4093` (`.th2` text tab: `po` → `point `, `line ` reopening with the types, an option reopening with its values, Enter through `_THTextEditorEnterAction` keeping CRLF, one Ctrl+Z, read-only, a canvas change).
 
 ### Phase 4: names from the file and the project
 
@@ -226,6 +251,21 @@ As implemented, unlike or beyond what this plan first said:
 
 The names are computed when the popup opens, not on every keystroke, and not kept in the buffer controllers.
 
+#### Phase 4 notes
+
+As implemented, unlike or beyond what this plan first said:
+
+* **Where the code is.** `THTextCompletionNameRules` (`th_text_completion_name_rules.dart`) decides where names go and reads the names of the text itself; `THTextCompletionNamesAux` builds `THTextCompletionNames` from the project tree and the station index (`THProjectController.stationIndex`, from the equate and `cs` plan); `THTextCompletionDiskCache` reads folders and `.th2` files without blocking. `THTextEditorBuffer.completionFilePath` gives the widget the edited file.
+* **Lazy names.** Each list of `THTextCompletionNames` is built the first time the engine reads it, so typing where no names go costs nothing. The widget builds a new `THTextCompletionNames` when the list opens and keeps it while the list stays open.
+* **Full and relative names.** The names hold full names (`1@first.main`; surveys as `first.main`, as Therion's `select` resolves them). The engine names them from the survey at the caret: the surveys open in the text before it (except those with `-namespace off`), then those around the file in the project (`THStationIndexAux.namespaceOf`). A name outside those surveys is left out, since Therion names resolve downward only. `select` and `unselect` take full names.
+* **Where names go.** `.th`: after `input` paths; after `equate` stations; after `join` scraps; inside a `map` block, maps and scraps as first words (the plan's `-map` matches no Therion option, so this replaces it); inside a `centreline`, stations after `fix` and `station` (first argument) and `equate`, `extend` and `mark` (any). `thconfig`: after `input` and `source` paths; after `select` and `unselect` surveys, maps and scraps; after `export … -layout` the layouts of the text and of the project (section 4.3, which needed names). `.th2`: inside an `area` block, line IDs; after `-name` (a `station` point) and `-from` (an `extra` point) stations; after `-scrap` (a `section` point) the file's and the project's scraps. These commands and options now reopen the list.
+* **Line IDs** come from the whole scrap, also after the area (Therion reads an area's lines wherever they are in the scrap), and leave out the IDs the area already lists. `endarea` stays first, as every block's `end…` does, unlike the table of section 4.1.
+* **A centreline's stations** come from its data lines, in the columns of its last `data` line (`from`, `to`, `station`; Therion's default `from to` before any), or, for interleaved data (`newline`), from the station lines; `-` and `.` don't count.
+* **`.th2` scraps.** The project tree doesn't hold the scraps of `.th2` files, so their `scrap` lines are read from disk, in the background, as folders are.
+* **Disk reads.** Folders and `.th2` files are read asynchronously and kept for 5 seconds (`mpTextCompletionDiskCacheSeconds`), at most 1000 entries a folder (`mpTextCompletionFolderMaximumEntries`). While a read goes on the list shows what it has; when it arrives, the list is shown again if the text and the caret are still the same. Hidden entries are listed only when the name typed starts with `.`; the edited file itself is left out.
+* **Kinds.** `line ID`, `station`, `survey`, `map`, `scrap`, `layout`, `file` and `folder` labels were added (PT: `topografia` and `croqui`, as Mapiah's other PT strings say).
+* **Tests.** `t4094` (engine, with fake names and folders), `t4095` (names from a real project, the disk cache) and `t4096` (a `.th` tab listing files after the read arrives, a folder reopening the list, a stale read opening nothing; a `.th2` area offering line IDs).
+
 ### Phase 5: block snippets
 
 Inserting a block opener from the popup also adds the matching `end…` line below it, with the caret back on the opener's line after the inserted word and its space, so the user can go on with the block's arguments; the empty line between them gets the block's indentation, as Enter's auto-indent would give it. It is one undo step, on by default ([decision 5](#9-decisions)).
@@ -236,11 +276,21 @@ Inserting a block opener from the popup also adds the matching `end…` line bel
 * A second setting, `MPSettingID.TextEditor_AutocompleteBlockEnds` (on by default), turns it off; it is shown under the autocomplete setting and disabled when autocomplete is _Off_.
 * Tests: each opener in each dialect gets its `end…` and the caret ends where described; one Ctrl+Z removes both lines' changes; an existing `end…` below is not duplicated; with the setting off, only the word is inserted.
 
+#### Phase 5 notes
+
+Implemented on 2026-12-16, with these changes from the above, confirmed by the user:
+
+* **Openers.** The words that open a block where they are offered: in `.th`, `survey`, `centreline`, `map`, `scrap`, `surface`, and `line` and `area` in a scrap (`centerline` and `source` aren't offered there); in `thconfig`, `layout` and also `code` in a layout, which the list above left out; in `.th2`, `scrap`, `line` and `area`. `source` gets no `endsource` in `thconfig`: it mostly names a file on its own line, and the popup can't tell which form the user is starting.
+* **No space after words that take no arguments.** `centreline` and `surface` are inserted without a space, as before, and the caret stays right after them.
+* **Already closed.** Instead of only the next non-empty line at the same indentation, the lines below are scanned for the first `end…` that closes no block opened below the opener's line. When it is the opener's `end…` at the opener's indentation, the block is already closed and nothing is added; another `end…`, or the same one at another indentation, closes a block around it (a survey in a survey), so the `end…` is added. Unindented `.th2` files work, since their `end…` lines are at the opener's indentation too.
+* **Code.** `THTextCompletionItem.blockEnd`, set by `complete` for first words that open a block; `THTextCompletionAux.apply` adds it when its `addsBlockEnd` is set, breaking lines with the buffer's `lineEnding` and inserting after the end of the opener's line, before a `\r`. `THTextEditorWidget._acceptCompletion` passes `MPSettingsController.textEditorAutocompleteBlockEnds`. The settings page disables the switch while the autocomplete draft value is _Off_.
+* **Tests.** `t4108` (`apply` for each dialect, CRLF, existing ends, the setting off) and `t4109` (the setting and its switch); `t4091` and `t4093` check the caret, one Ctrl+Z, CRLF and the setting off in the editors.
+
 ## 6. Details
 
 ### 6.1 Performance
 
-* `complete` reads only the caret's logical line and, for the open blocks, the text before the caret. The open-block scan reuses the buffer's tokens or fold regions when they are current, and otherwise scans backwards for block keywords only, so typing in a large `.th2` file stays instant. A unit test runs it on a 20 000-line generated file and checks the time stays well below one frame.
+* `complete` reads only the caret's logical line and, for the open blocks, the text before the caret. The open-block scan reuses the buffer's tokens or fold regions when they are current, and otherwise scans backwards for block keywords only, so typing in a large `.th2` file stays instant. A unit test runs it on a 20 000-line generated file and checks the median time stays below 500 ms: a guard against a blow-up, such as a scan that grows with the square of the file, not a check of the one-frame goal, which a test sharing the processor with the other test shards can't measure reliably.
 * Phase 4 names come from data that already exists (project tree, text) or from a cached, asynchronous folder listing.
 
 ### 6.2 Undo
@@ -280,7 +330,7 @@ The suggested words themselves are Therion syntax and are never translated.
 
 ## 8. Tests
 
-Written before the code, in each phase. Use the next free numbers when each phase starts (the highest was `t4083` when this plan was written; phase 1 took `t4086`).
+Written before the code, in each phase. Use the next free numbers when each phase starts (the highest was `t4083` when this plan was written; phase 1 took `t4090`).
 
 **Unit tests of `THTextCompletionAux`**, phase 1 (`.th` and `thconfig`):
 
@@ -308,7 +358,7 @@ Phase 3 (`.th2`):
 19. CRLF text: the word never includes the `\r`.
 20. Every option spelling in the `THCommandOptionType` table is read by `TH2FileParser`.
 
-Phase 4: line IDs in an `area` block, scrap IDs after `-scrap`, survey names after `select`, file paths after `input` using a temporary folder.
+Phase 4: line IDs in an `area` block, scrap IDs after `-scrap`, survey names after `select`, file paths after `input` using a temporary folder (done in `t4094` to `t4096`, see the [phase 4 notes](#phase-4-notes)).
 
 **Widget tests**, phase 2 (`.th` and `thconfig` tabs):
 

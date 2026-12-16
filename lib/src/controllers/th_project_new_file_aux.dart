@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_toggle_comment_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -355,7 +356,7 @@ class THProjectNewFileAux {
     final String keyword = isConfig
         ? mpTherionSourceCommand
         : mpTherionInputCommand;
-    final String lineEnding = content.contains('\r\n') ? '\r\n' : '\n';
+    final String lineEnding = THProjectTextEditAux.lineEndingOf(content);
     final String referencePath = isConfig
         ? controller.rootConfigPath
         : includingPath;
@@ -369,17 +370,17 @@ class THProjectNewFileAux {
           return '${placement.indentation}$keyword $argument';
         })
         .join(lineEnding);
-    final int lineCount = _lineCount(content);
     final int? beforeLine = placement.beforeLine;
-    final int lineNumber = ((beforeLine != null) && (beforeLine <= lineCount))
-        ? beforeLine
-        : (lineCount + 1);
+    final int lineNumber = THProjectTextEditAux.insertedLineNumber(
+      content,
+      beforeLine,
+    );
 
     return THProjectIncludePlan(
       includingFilePath: includingPath,
       line: line,
       lineNumber: lineNumber,
-      newContent: MPNewProjectFileAux.insertLine(
+      newContent: THProjectTextEditAux.insertLine(
         content: content,
         line: line,
         beforeLine: beforeLine,
@@ -700,30 +701,35 @@ class THProjectNewFileAux {
   /// The scrap ids of the `.th2` file at [path], as its `scrap` lines name
   /// them; none when it can't be read as UTF-8.
   static Set<String> scrapIDsIn(String path) {
-    final Set<String> ids = <String>{};
-
     try {
-      final String content = File(path).readAsStringSync();
-
-      for (final RegExpMatch match in _scrapLineRegExp.allMatches(content)) {
-        ids.add(match.group(1)!);
-      }
+      return scrapIDsInContent(File(path).readAsStringSync());
     } on FileSystemException {
       // An unreadable drawing has no ids to avoid.
     } on FormatException {
       // Neither has one in another encoding than UTF-8.
     }
 
-    return ids;
+    return <String>{};
   }
 
-  static int _lineCount(String content) {
-    if (content.isEmpty) {
-      return 0;
+  /// [scrapIDsIn], reading the file without blocking.
+  static Future<Set<String>> scrapIDsInAsync(String path) async {
+    try {
+      return scrapIDsInContent(await File(path).readAsString());
+    } on FileSystemException {
+      // An unreadable drawing has no ids.
+    } on FormatException {
+      // Neither has one in another encoding than UTF-8.
     }
 
-    final int newlines = '\n'.allMatches(content).length;
+    return <String>{};
+  }
 
-    return content.endsWith('\n') ? newlines : (newlines + 1);
+  /// The scrap ids the `scrap` lines of the `.th2` [content] name.
+  static Set<String> scrapIDsInContent(String content) {
+    return <String>{
+      for (final RegExpMatch match in _scrapLineRegExp.allMatches(content))
+        match.group(1)!,
+    };
   }
 }

@@ -21,7 +21,9 @@ import 'package:mapiah/src/controllers/th2_text_edit_owner.dart';
 import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mapiah/src/controllers/th_text_editor_find_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mobx/mobx.dart';
+import 'package:path/path.dart' as p;
 
 part 'th2_text_edit_controller.g.dart';
 
@@ -187,6 +189,11 @@ abstract class TH2TextEditControllerBase
 
   @override
   THTextCompletionDialect get completionDialect => THTextCompletionDialect.th2;
+
+  @override
+  String get completionFilePath => _owner.filename.isEmpty
+      ? ''
+      : THProjectPathResolver.canonicalize(p.absolute(_owner.filename));
 
   @override
   String get lineEnding => _owner.defaultLineEnding;

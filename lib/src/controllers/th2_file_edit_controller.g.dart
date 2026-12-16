@@ -666,6 +666,26 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
+  late final _$_diskTextRevisionAtom = Atom(
+    name: 'TH2FileEditControllerBase._diskTextRevision',
+    context: context,
+  );
+
+  int get diskTextRevision {
+    _$_diskTextRevisionAtom.reportRead();
+    return super._diskTextRevision;
+  }
+
+  @override
+  int get _diskTextRevision => diskTextRevision;
+
+  @override
+  set _diskTextRevision(int value) {
+    _$_diskTextRevisionAtom.reportWrite(value, super._diskTextRevision, () {
+      super._diskTextRevision = value;
+    });
+  }
+
   late final _$_loadErrorAtom = Atom(
     name: 'TH2FileEditControllerBase._loadError',
     context: context,
@@ -1892,6 +1912,7 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     required List<String> errors,
     required List<TH2FileProblem> parsedProblems,
     Uint8List? sourceBytes,
+    TH2TextLineMap? diskLineMap,
   }) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase._commitLoadResult');
@@ -1902,6 +1923,7 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         errors: errors,
         parsedProblems: parsedProblems,
         sourceBytes: sourceBytes,
+        diskLineMap: diskLineMap,
       );
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
@@ -2350,6 +2372,17 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         );
     try {
       return super.performPanToOtherLineEnd();
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void setCanvasView({required Offset center, required double scale}) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase.setCanvasView');
+    try {
+      return super.setCanvasView(center: center, scale: scale);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

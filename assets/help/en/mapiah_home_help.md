@@ -45,9 +45,15 @@ Click a `.th2` file there to open it for drawing; a `.th` file opens only once i
 
 _Remove from project_, in the right-click menu of an included `.th` or `.th2` file or of a missing file, comments out the `source` or `input` line that reads it, putting `#` at the start of each of its lines. The file stays on disk and moves to _Not included in the project_. As with including, the change is an unsaved edit of the including file: save it to keep it, or use _Toggle comment_ (Ctrl+/) on the line to undo it. Removing a `.th` file also drops the files only it reads, so Mapiah asks first, saying how many; when any of them has unsaved changes, _Save and remove_ saves them before. If another line still reads the file, Mapiah says where.
 
+_Equate stations…_, in the right-click menu of a survey, a centreline or the project's root file, writes an `equate` line, which tells Therion that two or more stations, usually of different surveys, are the same point. Type each station in its own field (_Add station_ adds more): suggestions list the project's stations by full name, such as `2@first.main`, with their file and line, stations named as typed first and then those of the clicked survey, and a part of the name is enough when only one station matches. Up and Down move through the suggestions, and Enter picks the highlighted one, as in the _Coordinate systems…_ fields. A name that matches no station of the project is written as typed, with a warning, and read as a full name from the top, so the line then goes at the top level of a `.th` file. Mapiah puts the line right before the `endsurvey` of the survey you right-clicked, when it holds every station, else of the deepest survey that holds them all, and names each station relative to it (`equate 2@first 1@second` inside `main`); stations of different top-level surveys get full names at the top level of the `.th` file that reads them all. _Place_ chooses another survey that holds them, or the top level of another `.th` file, and the dialog shows the line and where it goes before anything is written. As with including, the line is an unsaved edit of its file: save it to keep it.
+
+_Coordinate systems…_, in the right-click menu of the project's root file, shows and sets the project's coordinate systems (`cs`). _Output coordinate system_, shown when the root is a configuration file, is the `cs` Therion writes its maps in: empty, Therion uses the first input one it finds. Below it, each centreline with `fix` lines has a row with its fixed stations, where the first `fix` is, and the `cs` they are read in: empty means _local_, no coordinate system. _Set all to_ fills every row at once. The fields suggest the systems Therion knows (`UTM33S`, `EPSG:32733`, `lat-long`, `OSGB:SK`…), and a system Therion doesn't know is refused, as is, for the output, one it can't write in (`lat-long`, `long-lat`, `ETRS`, `JTSK`, `JTSK03`). The `cs` of layouts, surfaces and imports are listed read-only. The dialog warns when some location data have a `cs` and others don't, which Therion refuses, and when the configuration file has several top-level `cs` lines. Mapiah edits the `cs` line already in effect, in place, adds `cs` before a centreline's first `fix` when it has none, removes it for _local_, and comments out the output `cs` line when emptied. As with including, the changes are unsaved edits of their files: save them to keep them.
+
 **Refresh project**: the _Refresh project_ button (circular arrow) in the project tree's top row, shown while a project is open, reads the project again from disk, for instance after its files were changed by another program or by Therion. The tabs of the project's files are closed, as when the project is opened again; files outside the project keep their tabs.
 
 Before opening another project, refreshing the loaded one (_Refresh project_) or closing it (_Close project_), Mapiah asks about each of the project's files with unsaved changes, one at a time, in project tree order. Each file's tab is shown while it is asked about; a file edited from the tree without a tab gets one. _Save_ saves the file and goes on, _Don't save_ drops its changes and goes on, _Save all_ saves it and every remaining file without asking, and _Cancel_ stops: the project and its tabs stay as they were, and when opening another project the file dialog doesn't open. If a save fails, Mapiah stops as for _Cancel_. Files outside the project aren't asked about, since their tabs stay open.
+
+While any file has unsaved changes, with or without a tab, the toolbar shows _Save all_ (Ctrl+Alt+S, also in its _More actions_ menu), even with no tab open. It saves every such file without asking, including the `.th` and configuration files that _Equate stations…_, _Coordinate systems…_, _Include new file_ and _Remove from project_ change without opening them; only a new file is shown first, for Save As. If a save fails, Mapiah says which file and stops.
 
 Quitting Mapiah, by closing its window or, on macOS, with Cmd+Q or _Quit_ from the Dock, asks the same way about every file with unsaved changes, in the project and outside it: the project's files first, in project tree order, then the other files in tab order. _Cancel_ keeps Mapiah open.
 
@@ -148,14 +154,32 @@ mapiah --therion_run_parameters "-d -q"
 mapiah --thconfig project.cfg --therion_run_parameters "-d"
 ```
 
+#### --ide_bridge: Link with an IDE
+
+An IDE (a Therion editor) that starts Mapiah can link with it while both run: `--ide_bridge=127.0.0.1:<port>` (or `--ide_bridge 127.0.0.1:<port>`) makes Mapiah connect to the IDE listening on that port of the same computer, using the one-time key the IDE puts in the `MAPIAH_IDE_BRIDGE_TOKEN` environment variable. Only `127.0.0.1`, `::1` and `localhost` are accepted. A Mapiah started this way always runs on its own, as with `--new_instance`, even when another Mapiah is already running. You don't type this option yourself: the IDE adds it.
+
+While linked, the status bar of a `.th2` drawing shows _Linked to_ and the IDE's name, and:
+
+* selecting elements on the drawing tells the IDE which lines of the file they are on, so it can show them;
+* the IDE can open a `.th2` file in Mapiah and bring Mapiah's window to the front;
+* the IDE can select the elements of the lines it names and show them on the drawing;
+* the IDE can highlight elements with coloured halos, with a tooltip when the mouse is over them: for example the changes since the last commit, stations it couldn't find, or its error and warning markers;
+* when the IDE changes a file on disk, Mapiah reloads it, keeping the zoom and position. If the file has unsaved changes, Mapiah asks first: _Keep my changes_ or _Load from disk_.
+
+If Mapiah can't connect, or the link closes, it keeps working as usual and the status bar shows _IDE link: off_. Without `--ide_bridge`, nothing changes.
+
+```bash
+MAPIAH_IDE_BRIDGE_TOKEN=<key> mapiah --ide_bridge=127.0.0.1:41234 cave.th2
+```
+
 If a required flag value is missing, or more than one `--thconfig` is provided, Mapiah exits with an error.
 
-#### --new-instance: Start a Mapiah of its own
+#### --new_instance: Start a Mapiah of its own
 
 Starts a new Mapiah even when one is already running, instead of sending the files to it (see **Opening files from the file manager** below).
 
 ```bash
-mapiah --new-instance /path/to/other.thconfig
+mapiah --new_instance /path/to/other.thconfig
 ```
 
 ## Opening files from the file manager

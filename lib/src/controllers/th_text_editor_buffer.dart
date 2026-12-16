@@ -28,6 +28,10 @@ abstract interface class THTextEditorBuffer {
   /// The kind of file autocomplete suggests words for.
   THTextCompletionDialect get completionDialect;
 
+  /// The canonical path of the edited file, whose project names and
+  /// neighbouring files autocomplete suggests; empty when there is none.
+  String get completionFilePath;
+
   /// The tokens of [content], recomputed only when [content] changes.
   List<THTextEditorToken> get tokens;
 

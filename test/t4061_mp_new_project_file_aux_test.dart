@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
@@ -37,7 +38,7 @@ void main() {
 
   /// [content] with the include line placed by [placement].
   String apply(String content, MPIncludePlacement placement) =>
-      MPNewProjectFileAux.insertLine(
+      THProjectTextEditAux.insertLine(
         content: content,
         line: '${placement.indentation}input new.th2',
         beforeLine: placement.beforeLine,
@@ -130,7 +131,7 @@ void main() {
   group('insertLine', () {
     test('before a line, keeping LF', () {
       expect(
-        MPNewProjectFileAux.insertLine(
+        THProjectTextEditAux.insertLine(
           content: 'a\nb\n',
           line: 'x',
           beforeLine: 2,
@@ -141,7 +142,7 @@ void main() {
 
     test('CRLF files keep CRLF', () {
       expect(
-        MPNewProjectFileAux.insertLine(
+        THProjectTextEditAux.insertLine(
           content: 'a\r\nb\r\n',
           line: 'x',
           beforeLine: 2,
@@ -152,13 +153,16 @@ void main() {
 
     test('at the end, with and without a final newline', () {
       expect(
-        MPNewProjectFileAux.insertLine(content: 'a\n', line: 'x'),
+        THProjectTextEditAux.insertLine(content: 'a\n', line: 'x'),
         'a\nx\n',
       );
-      expect(MPNewProjectFileAux.insertLine(content: 'a', line: 'x'), 'a\nx\n');
-      expect(MPNewProjectFileAux.insertLine(content: '', line: 'x'), 'x\n');
       expect(
-        MPNewProjectFileAux.insertLine(
+        THProjectTextEditAux.insertLine(content: 'a', line: 'x'),
+        'a\nx\n',
+      );
+      expect(THProjectTextEditAux.insertLine(content: '', line: 'x'), 'x\n');
+      expect(
+        THProjectTextEditAux.insertLine(
           content: 'a\n',
           line: 'x',
           beforeLine: 9,
