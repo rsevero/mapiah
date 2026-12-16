@@ -23,7 +23,7 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | Mostrar sugestões de autocompletar               | Ctrl+Espaço |
 | Salvar o arquivo de texto ativo                  | Ctrl+S      |
 
-### Diálogos Equiparar estações, Fixar estação e Sistemas de coordenadas
+### Diálogos Equiparar estações, Fixar estação, Renomear estação e Sistemas de coordenadas
 
 | Ação                                     | Atalho                    |
 | ---------------------------------------- | ------------------------- |

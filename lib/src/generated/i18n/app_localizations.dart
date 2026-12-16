@@ -1974,6 +1974,12 @@ abstract class AppLocalizations {
   /// **'Line segments types'**
   String get mpOptionsEditLineSegmentTypes;
 
+  /// Button of the options window of a station point that opens the Rename station dialog. Used on: MPOptionsEditOverlayWindowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station…'**
+  String get mpOptionsEditRenameStation;
+
   /// The title for the options edit dialog. Used on: _MPScrapOptionsEditWidgetState.build, lib/src/widgets/mp_line_segment_options_edit_overlay_window_widget.dart, lib/src/widgets/mp_options_edit_overlay_window_widget.dart
   ///
   /// In en, this message translates to:
@@ -3963,6 +3969,12 @@ abstract class AppLocalizations {
   /// **'Unsaved changes in {files} are saved first.'**
   String projectTreeRemoveFromProjectUnsaved(String files);
 
+  /// Project tree row menu entry that opens the Rename station dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station…'**
+  String get projectTreeRenameStation;
+
   /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:
@@ -4568,6 +4580,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reload'**
   String get th2ElementTreeReload;
+
+  /// Element tree menu entry of a station point that opens the Rename station dialog. Used on: TH2ElementTreeRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station…'**
+  String get th2ElementTreeRenameStation;
 
   /// Tooltip and semantics label of the mark on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionMark
   ///

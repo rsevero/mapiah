@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
@@ -74,6 +78,7 @@ class _MPOptionsEditOverlayWindowWidgetState
         int countLines = 0;
         int countAreas = 0;
         THArea? singleSelectedArea;
+        THPoint? singleSelectedPoint;
 
         for (final MPSelectedElement mpSelectedElement in mpSelectedElements) {
           switch (mpSelectedElement) {
@@ -141,6 +146,7 @@ class _MPOptionsEditOverlayWindowWidgetState
 
               if (countPoints == 0) {
                 selectedPointSubtype = pointSubtype;
+                singleSelectedPoint = mpSelectedElement.originalPointClone;
               } else if (selectedPointSubtype != pointSubtype) {
                 selectedPointSubtype = null;
               }
@@ -303,6 +309,37 @@ class _MPOptionsEditOverlayWindowWidgetState
             MPOverlayWindowBlockWidget(
               children: plaTypeWidgets,
               overlayWindowBlockType: MPOverlayWindowBlockType.main,
+            ),
+          );
+        }
+
+        /// _Rename station…_ of a single station point: on the canvas, the
+        /// right click opens this window. See
+        /// `docs/plans/2026-12-16-rename-station.md`, decision 1.
+        final THStationIndexEntry? station =
+            ((countPoints == 1) &&
+                (countLines == 0) &&
+                (countAreas == 0) &&
+                (singleSelectedPoint != null))
+            ? mpLocator.thProjectController.stationOfTH2Point(
+                th2Path: th2FileEditController.th2File.filename,
+                point: singleSelectedPoint,
+                th2File: th2FileEditController.th2File,
+              )
+            : null;
+
+        if (station != null) {
+          MPInteractionAux.addWidgetWithTopSpace(
+            widgets,
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton(
+                key: const ValueKey<String>('MPOptionsEditRenameStation'),
+                onPressed: () => unawaited(
+                  MPDialogAux.renameStation(context, station: station),
+                ),
+                child: Text(appLocalizations.mpOptionsEditRenameStation),
+              ),
             ),
           );
         }

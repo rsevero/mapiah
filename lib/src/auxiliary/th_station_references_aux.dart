@@ -258,16 +258,7 @@ class THStationReferencesAux {
     final List<TH2StationReference> references = <TH2StationReference>[];
 
     for (final THElement element in th2File.elements.values) {
-      final THScrap? scrap = _scrapOf(element, th2File);
-      final THCommandOption? stationNames = scrap?.getOption(
-        THCommandOptionType.stationNames,
-      );
-      final String prefix = (stationNames is THStationNamesCommandOption)
-          ? GrammarUtils.argumentValue(stationNames.prefix)
-          : '';
-      final String suffix = (stationNames is THStationNamesCommandOption)
-          ? GrammarUtils.argumentValue(stationNames.suffix)
-          : '';
+      final (String prefix, String suffix) = _stationNamesOf(element, th2File);
 
       /// The options keep their words as written: quotes and brackets are
       /// dropped before comparing, as Therion reads them.
@@ -326,6 +317,47 @@ class THStationReferencesAux {
     }
 
     return references;
+  }
+
+  /// The full name of the station [point] names with its `-name` option,
+  /// with its scrap's `-station-names` prefix and suffix, read in
+  /// [namespace]; null when it names none.
+  static String? fullNameOfPoint({
+    required THPoint point,
+    required TH2File th2File,
+    required List<String> namespace,
+  }) {
+    final THCommandOption? name = point.getOption(THCommandOptionType.station);
+
+    if (name is! THStationNameCommandOption) {
+      return null;
+    }
+
+    final String value = GrammarUtils.argumentValue(name.name);
+
+    if (value.isEmpty) {
+      return null;
+    }
+
+    final (String prefix, String suffix) = _stationNamesOf(point, th2File);
+
+    return THStationIndexAux.fullName('$prefix$value$suffix', namespace);
+  }
+
+  /// The `-station-names` prefix and suffix of the scrap [element] is in,
+  /// as Therion reads them; empty when it has none.
+  static (String, String) _stationNamesOf(THElement element, TH2File th2File) {
+    final THCommandOption? stationNames = _scrapOf(
+      element,
+      th2File,
+    )?.getOption(THCommandOptionType.stationNames);
+
+    return (stationNames is THStationNamesCommandOption)
+        ? (
+            GrammarUtils.argumentValue(stationNames.prefix),
+            GrammarUtils.argumentValue(stationNames.suffix),
+          )
+        : ('', '');
   }
 
   /// The scrap [element] is in, or [element] itself when it is one.

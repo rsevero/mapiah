@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
+import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
@@ -1565,9 +1566,7 @@ class MPDialogAux {
     required THProjectNode node,
   }) async {
     final THProjectController controller = mpLocator.thProjectController;
-    final THSurveyNode? preferredSurvey = (node is THSurveyNode)
-        ? node
-        : THStationIndexAux.namespaceSurveysOf(node).firstOrNull;
+    final THSurveyNode? preferredSurvey = _preferredSurveyOf(node);
 
     await MPEquateStationsDialogWidget.show(
       context,
@@ -1598,9 +1597,7 @@ class MPDialogAux {
     required THProjectNode node,
   }) async {
     final THProjectController controller = mpLocator.thProjectController;
-    final THSurveyNode? preferredSurvey = (node is THSurveyNode)
-        ? node
-        : THStationIndexAux.namespaceSurveysOf(node).firstOrNull;
+    final THSurveyNode? preferredSurvey = _preferredSurveyOf(node);
 
     await MPFixStationDialogWidget.show(
       context,
@@ -1635,6 +1632,53 @@ class MPDialogAux {
             z: z,
             system: system,
           ),
+    );
+  }
+
+  /// The survey whose stations the project commands opened on [node]'s
+  /// row suggest first: the row's survey; on a `.th` file row, the first
+  /// survey of the file; otherwise the survey around the row.
+  static THSurveyNode? _preferredSurveyOf(THProjectNode node) {
+    if (node is THSurveyNode) {
+      return node;
+    }
+
+    if (node is THDataFileNode) {
+      final THSurveyNode? fileSurvey = node.children
+          .whereType<THSurveyNode>()
+          .firstOrNull;
+
+      if (fileSurvey != null) {
+        return fileSurvey;
+      }
+    }
+
+    return THStationIndexAux.namespaceSurveysOf(node).firstOrNull;
+  }
+
+  /// _Rename station…_: renames a station in the whole project. From a
+  /// project tree row ([node]), the row's surveys are suggested first; from
+  /// a station point ([station]), the dialog starts with its station. See
+  /// `docs/plans/2026-12-16-rename-station.md`.
+  static Future<void> renameStation(
+    BuildContext context, {
+    THProjectNode? node,
+    THStationIndexEntry? station,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final THSurveyNode? preferredSurvey = (node == null)
+        ? station?.survey
+        : _preferredSurveyOf(node);
+
+    await MPRenameStationDialogWidget.show(
+      context,
+      index: controller.stationIndex,
+      preferredSurvey: preferredSurvey,
+      initialStation: station,
+      planFor: (THStationIndexEntry station, String newName) =>
+          controller.planStationRename(station: station, newName: newName),
+      apply: (THStationIndexEntry station, String newName) =>
+          controller.renameStation(station: station, newName: newName),
     );
   }
 

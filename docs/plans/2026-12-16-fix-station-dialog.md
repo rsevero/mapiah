@@ -21,7 +21,7 @@ From the Therion Book (`thbook/ch02.tex`, _centreline_ and _Coordinate systems_)
 
 ## 3. Decisions (taken with the user on 2026-12-16)
 
-1. **Where it opens:** _Fix station…_ in the project tree's right-click menu of centreline rows, and also of survey rows and the root file row, as _Equate stations…_ is. The `fix` line always goes in a centreline (decision 4); from a survey or root row the menu only opens the dialog. Disabled while the project is parsing and when no project is open.
+1. **Where it opens:** _Fix station…_ in the project tree's right-click menu of centreline rows, and also of survey rows and the root file row, as _Equate stations…_ is; `.th` file rows were added later, with _Rename station…_ (2026-12-16, the user's request). The `fix` line always goes in a centreline (decision 4); from a survey or root row the menu only opens the dialog. Disabled while the project is parsing and when no project is open.
 2. **Fields:**
    * _Station_, autocompleted from the project's station index, as in the Equate dialog: a suggestion shows the full name, the survey and the file and line. Opened from a centreline or survey row, that centreline's or survey's stations come first.
    * _X_, _Y_ and _Z_, numbers.

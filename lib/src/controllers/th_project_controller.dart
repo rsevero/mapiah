@@ -11,6 +11,7 @@ import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
@@ -2007,6 +2008,36 @@ abstract class THProjectControllerBase with Store {
     }
 
     return (files: files, failedPath: null);
+  }
+
+  /// The project's `.th2` file node at [path], or null.
+  TH2FileNode? th2FileNodeAt(String path) {
+    final THProjectFileNode? node =
+        _nodesByCanonicalPath[THProjectPathResolver.canonicalize(path)];
+
+    return (node is TH2FileNode) ? node : null;
+  }
+
+  /// The station of the project the station point [point] of the `.th2`
+  /// file at [th2Path] names, or null.
+  THStationIndexEntry? stationOfTH2Point({
+    required String th2Path,
+    required THPoint point,
+    required TH2File th2File,
+  }) {
+    final TH2FileNode? node = th2FileNodeAt(th2Path);
+
+    if (node == null) {
+      return null;
+    }
+
+    final String? fullName = THStationReferencesAux.fullNameOfPoint(
+      point: point,
+      th2File: th2File,
+      namespace: THStationIndexAux.namespaceOf(node),
+    );
+
+    return (fullName == null) ? null : stationIndex.stationByFullName(fullName);
   }
 
   /// Every place of the project that names [station], in `.th` and `.th2`

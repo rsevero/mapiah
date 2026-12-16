@@ -1103,6 +1103,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpOptionsEditLineSegmentTypes => 'Tipos de segmentos de linha';
 
   @override
+  String get mpOptionsEditRenameStation => 'Renomear estação…';
+
+  @override
   String get mpOptionsEditTitle => 'Opções';
 
   @override
@@ -2395,6 +2398,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectTreeRenameStation => 'Renomear estação…';
+
+  @override
   String get projectTreeRunTherionButton => 'Executar Therion';
 
   @override
@@ -2779,6 +2785,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2ElementTreeReload => 'Recarregar';
+
+  @override
+  String get th2ElementTreeRenameStation => 'Renomear estação…';
 
   @override
   String get th2ElementTreeScrapContainsSelection =>

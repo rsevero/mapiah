@@ -423,7 +423,7 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('on survey, centreline and root rows only', (
+    testWidgets('on survey, centreline, .th file and root rows', (
       WidgetTester tester,
     ) async {
       await openTree(tester);
@@ -439,16 +439,13 @@ void main() {
         root,
         cave,
         centreline,
+        caveFile,
       ]) {
         await rightClick(tester, node);
         expect(fixEntry(node), findsOneWidget);
         expect(find.text('Fix station…'), findsOneWidget);
         await closeMenu(tester);
       }
-
-      await rightClick(tester, caveFile);
-      expect(fixEntry(caveFile), findsNothing);
-      await closeMenu(tester);
     });
 
     testWidgets('opens the dialog, which writes the lines into the project', (

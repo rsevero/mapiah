@@ -157,6 +157,12 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(fixStation);
     }
 
+    final Widget? renameStation = _renameStationMenuItem(context, l10n);
+
+    if (renameStation != null) {
+      children.add(renameStation);
+    }
+
     final Widget? coordinateSystems = _coordinateSystemsMenuItem(context, l10n);
 
     if (coordinateSystems != null) {
@@ -193,8 +199,9 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     return children;
   }
 
-  /// _Equate stations…_, on survey and centreline rows and on the project's
-  /// root row; null on other rows. See
+  /// _Equate stations…_, on survey, centreline and `.th` file rows and on
+  /// the project's root row (`.th` file rows asked by the user on
+  /// 2026-12-16); null on other rows. See
   /// `docs/plans/2026-12-13-project-commands-equate-and-cs.md`, decision 1.
   Widget? _equateMenuItem(BuildContext context, AppLocalizations l10n) {
     final THProjectNode currentNode = node;
@@ -206,7 +213,8 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         !currentNode.id.startsWith('standalone:') &&
         (isRoot ||
             (currentNode is THSurveyNode) ||
-            (currentNode is THCentrelineNode));
+            (currentNode is THCentrelineNode) ||
+            (currentNode is THDataFileNode));
 
     if (!offersEquate) {
       return null;
@@ -223,8 +231,9 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     );
   }
 
-  /// _Fix station…_, on the same rows as _Equate stations…_: survey and
-  /// centreline rows and the project's root row; null on other rows. See
+  /// _Fix station…_, on the same rows as _Equate stations…_: survey,
+  /// centreline and `.th` file rows and the project's root row; null on
+  /// other rows. See
   /// `docs/plans/2026-12-16-fix-station-dialog.md`, decision 1.
   Widget? _fixStationMenuItem(BuildContext context, AppLocalizations l10n) {
     final THProjectNode currentNode = node;
@@ -236,7 +245,8 @@ class THProjectTreeNodeWidget extends StatelessWidget {
         !currentNode.id.startsWith('standalone:') &&
         (isRoot ||
             (currentNode is THSurveyNode) ||
-            (currentNode is THCentrelineNode));
+            (currentNode is THCentrelineNode) ||
+            (currentNode is THDataFileNode));
 
     if (!offersFix) {
       return null;
@@ -248,6 +258,38 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           ? null
           : () => unawaited(MPDialogAux.fixStation(context, node: currentNode)),
       child: Text(l10n.projectTreeFixStation),
+    );
+  }
+
+  /// _Rename station…_, on survey, centreline, `.th` file and `.th2` file
+  /// rows and the project's root row; null on other rows. See
+  /// `docs/plans/2026-12-16-rename-station.md`, decision 1.
+  Widget? _renameStationMenuItem(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+    final bool isRoot = identical(
+      currentNode,
+      mpLocator.thProjectController.projectRootNode,
+    );
+    final bool offersRename =
+        !currentNode.id.startsWith('standalone:') &&
+        (isRoot ||
+            (currentNode is THSurveyNode) ||
+            (currentNode is THCentrelineNode) ||
+            (currentNode is THDataFileNode) ||
+            (currentNode is TH2FileNode));
+
+    if (!offersRename) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuRenameStation|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () => unawaited(
+              MPDialogAux.renameStation(context, node: currentNode),
+            ),
+      child: Text(l10n.projectTreeRenameStation),
     );
   }
 

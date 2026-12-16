@@ -541,7 +541,7 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('on survey, centreline and root rows only', (
+    testWidgets('on survey, centreline, .th file and root rows', (
       WidgetTester tester,
     ) async {
       await openTree(tester);
@@ -559,15 +559,12 @@ void main() {
         root,
         main,
         centreline,
+        first,
       ]) {
         await rightClick(tester, node);
         expect(equateEntry(node), findsOneWidget);
         await closeMenu(tester);
       }
-
-      await rightClick(tester, first);
-      expect(equateEntry(first), findsNothing);
-      await closeMenu(tester);
     });
 
     testWidgets('opens the dialog, which writes the line into the project', (

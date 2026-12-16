@@ -1682,6 +1682,10 @@
     "description": "The label for the line segment types in the options edit dialog. Used on: MPLineSegmentTypeWidget.build",
     "type": "text"
   },
+  "mpOptionsEditRenameStation": "Rename station…",
+  "@mpOptionsEditRenameStation": {
+    "description": "Button of the options window of a station point that opens the Rename station dialog. Used on: MPOptionsEditOverlayWindowWidget"
+  },
   "mpOptionsEditTitle": "Options",
   "@mpOptionsEditTitle": {
     "description": "The title for the options edit dialog. Used on: _MPScrapOptionsEditWidgetState.build, lib/src/widgets/mp_line_segment_options_edit_overlay_window_widget.dart, lib/src/widgets/mp_options_edit_overlay_window_widget.dart",
@@ -3502,6 +3506,10 @@
       }
     }
   },
+  "projectTreeRenameStation": "Rename station…",
+  "@projectTreeRenameStation": {
+    "description": "Project tree row menu entry that opens the Rename station dialog. Used on: THProjectTreeNodeWidget"
+  },
   "projectTreeRunTherionButton": "Run Therion",
   "@projectTreeRunTherionButton": {
     "description": "Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
@@ -4054,6 +4062,10 @@
   "@th2ElementTreeReload": {
     "description": "Context menu entry and broken-file body button that reload a broken or failed .th2 file from disk, also offered on the project tree after a broken file's fix was applied but not saved. Used on: THProjectTreeRowContextMenuWidget.reloadMenuItem, THProjectTreeNodeWidget._menuChildren, TH2BrokenFileBodyWidget.build",
     "type": "text"
+  },
+  "th2ElementTreeRenameStation": "Rename station…",
+  "@th2ElementTreeRenameStation": {
+    "description": "Element tree menu entry of a station point that opens the Rename station dialog. Used on: TH2ElementTreeRowWidget"
   },
   "th2ElementTreeScrapContainsSelection": "Contains selected elements",
   "@th2ElementTreeScrapContainsSelection": {

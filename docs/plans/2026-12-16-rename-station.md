@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A to 5 done the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A to 6 done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -18,8 +18,8 @@ A _Rename station…_ command that renames one station of the project everywhere
 ## 3. Decisions (taken with the user on 2026-12-16)
 
 1. **Where it opens:**
-   * the project tree's right-click menu of survey, centreline and root rows, as _Fix station…_, and of `.th2` file rows;
-   * the right-click of a `station` point, on the canvas and in the element tree; opened from a point, the dialog starts with that station.
+   * the project tree's right-click menu of survey, centreline and root rows, as _Fix station…_, and of `.th` and `.th2` file rows (`.th` rows added by the user during step 6, also for _Equate stations…_ and _Fix station…_);
+   * a `station` point: in the element tree's right-click menu, and on the canvas, where the right click opens the options window, a button in that window for a single selected station point (agreed with the user during step 6); opened from a point, the dialog starts with that station.
 2. **A new name already used** by another station of the same survey would make the two one station: the dialog says so, explaining it, and asks for confirmation; once confirmed, the rename goes ahead.
 3. **Preview:** before anything changes, the dialog lists every change: file, line, the text before and after. _Rename_ then applies them all at once, as unsaved edits of their files.
 4. **Undo:** as few undo steps as possible (the user's choice): at most one per file, and a single one for the whole rename if Mapiah can make it, which step 5 studies.
@@ -91,4 +91,12 @@ A _Rename station…_ command that renames one station of the project everywhere
 * One undo step for the whole rename needs a new project undo stack: each `.th` file's previous text and each `.th2` file's command, and a new _Undo rename_ entry that works only while none of those files changed since. That is a large change, so the rename keeps one undo step per `.th2` file, and the `.th` text tabs keep their own undo (decision 4: "if it can, without a large change to undo").
 * Renaming back with the same dialog undoes the whole rename at once.
 * The user agreed, and asked for the project undo stack as a `TODO.md` item, added.
+
+**Step 6** (2026-12-16):
+
+* Project tree: `_renameStationMenuItem` on survey, centreline, `.th`, `.th2` and root rows. `MPDialogAux.renameStation` opens the dialog; its preferred survey, shared now with _Equate stations…_ and _Fix station…_ (`_preferredSurveyOf`), is the row's survey, on a `.th` file row the file's first survey, else the survey around the row.
+* `.th` file rows also offer _Equate stations…_ and _Fix station…_ (the user's request).
+* A station point's station: `THStationReferencesAux.fullNameOfPoint` (its `-name`, with the scrap's `-station-names` prefix and suffix, in the file's namespace) and `THProjectController.stationOfTH2Point`. The element tree offers _Rename station…_ for a single point that names a station of the project; the options window shows a _Rename station…_ button for one.
+* Help (EN/PT): a _Rename station…_ paragraph in the home help, `.th` file rows for _Equate stations…_ and _Fix station…_, and the dialogs' shortcuts heading.
+* Tests: `t4122`.
 
