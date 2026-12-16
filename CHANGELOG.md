@@ -29,6 +29,7 @@
   * Step 7C of phase 3A of detachable file tabs: an option overlay window can pop out of the drawing area into a panel and back, showing the same widget, which fills the panel; it still closes by itself as before, closing its panel, and opens in the drawing area again the next time. No button calls it yet. Added `t4115`.
   * Step 7C2 of phase 3A of detachable file tabs: the second-level windows of a popped-out overlay window (an option's choices, the element types) open next to its clicked row, as a popup window of the panel on Linux and macOS and a satellite window on Windows, and close with it. The test panel gets a _Test popup_ button to check typing in a popup. Added tests to `t4058`, `t4110`, `t4114` and `t4115`.
   * Step 7D of phase 3A of detachable file tabs: an option overlay window has a _Pop out to its own window_ button in its title in the Multiwindow build; its window has _Put back in the drawing area_ and _Close_. The test panel of step 7A is removed. Help pages updated. Added tests to `t4115`; removed `t4114`.
+  * Step 7E of phase 3A of detachable file tabs: keys pressed in a popped-out overlay window that it doesn't use go to its file's drawing, so drawing shortcuts keep working; keys typed in its text fields stay there. Added tests to `t4115`.
 
 ## 1.5.0 - 2026-12-13 - The [Base camp](https://en.wikipedia.org/wiki/Base_camp) release
 

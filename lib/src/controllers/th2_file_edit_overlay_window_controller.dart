@@ -157,10 +157,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
       title: title,
       size: rect.size,
       anchorRect: rect,
-      builder: (BuildContext context) => MPPoppedOutOverlayWindowScope(
-        type: type,
-        child: entry.builder(context),
-      ),
+      builder: (BuildContext context) => _buildPanelContent(type, entry),
       onClosed: () => _onPanelClosed(type),
     );
   }
@@ -185,6 +182,19 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     }
 
     Overlay.of(context, rootOverlay: true).insert(entry);
+  }
+
+  /// What a panel of [type]'s overlay window shows: its [entry]'s widget,
+  /// filling the panel, with the keys it doesn't use going to the drawing
+  /// (step 7E).
+  Widget _buildPanelContent(MPWindowType type, OverlayEntry entry) {
+    return MPPoppedOutOverlayWindowScope(
+      type: type,
+      child: MPPanelKeyForwardingWidget(
+        actuator: _th2FileEditController.stateController,
+        child: Builder(builder: entry.builder),
+      ),
+    );
   }
 
   /// A panel gone by itself (its window or the system closed it) hides its
@@ -374,10 +384,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
       _poppedOutPanels[type] = MPLocator().mpWindowHost.openSubPanel(
         parent: parent,
         anchorRect: Rect.fromPoints(outerAnchorPosition, outerAnchorPosition),
-        builder: (BuildContext context) => MPPoppedOutOverlayWindowScope(
-          type: type,
-          child: entry.builder(context),
-        ),
+        builder: (BuildContext context) => _buildPanelContent(type, entry),
         onClosed: () => _onPanelClosed(type),
       );
 

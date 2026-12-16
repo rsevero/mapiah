@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
+import 'package:mapiah/src/widgets/interfaces/mp_actuator_interface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Marks an overlay window's widget as shown in a panel, a native window of
@@ -51,4 +54,49 @@ class MPOverlayWindowTypeScope extends InheritedWidget {
   @override
   bool updateShouldNotify(MPOverlayWindowTypeScope oldWidget) =>
       type != oldWidget.type;
+}
+
+/// Sends the keys a popped-out overlay window doesn't use to its file's
+/// drawing, as the drawing area's own key handling does (phase 3A, step 7E,
+/// question 4): drawing shortcuts keep working while a panel, a window of
+/// its own, has the keyboard. Keys typed in a text field stay there.
+class MPPanelKeyForwardingWidget extends StatelessWidget {
+  final MPActuatorInterface actuator;
+  final Widget child;
+
+  const MPPanelKeyForwardingWidget({
+    super.key,
+    required this.actuator,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (FocusNode node, KeyEvent event) {
+        if (MPInteractionAux.isTextInputFocused()) {
+          return KeyEventResult.ignored;
+        }
+
+        if (event is KeyDownEvent) {
+          actuator.onKeyDownEvent(event);
+        } else if (event is KeyRepeatEvent) {
+          actuator.onKeyRepeatEvent(event);
+        } else if (event is KeyUpEvent) {
+          actuator.onKeyUpEvent(event);
+        }
+
+        /// As in the drawing area: the arrow keys, which pan, stop here.
+        return switch (event.logicalKey) {
+          LogicalKeyboardKey.arrowLeft ||
+          LogicalKeyboardKey.arrowRight ||
+          LogicalKeyboardKey.arrowUp ||
+          LogicalKeyboardKey.arrowDown => KeyEventResult.handled,
+          _ => KeyEventResult.ignored,
+        };
+      },
+      child: child,
+    );
+  }
 }

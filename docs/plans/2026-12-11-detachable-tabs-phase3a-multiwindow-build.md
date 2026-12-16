@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B, 7C, 7C2 and 7D on 2026-12-16 too; steps 7E and 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B, 7C, 7C2, 7D and 7E on 2026-12-16 too; step 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -378,17 +378,22 @@ Each step names the commit to check it on (asked by the user on 2026-12-16): its
 * Step 7B, panels on quit (with the test panel of step 7A open) (commit e0ce9f7f):
   * [ ] quitting Mapiah, by the main window's close button and by Ctrl+Q/Cmd+Q, closes the panel without a crash (macOS crashed when a window outlived the main one).
   * On Linux Wayland, Windows and macOS.
-* Step 7C2, second-level windows of a popped-out panel (no button pops a panel out before step 7D; until then only the test popup can be checked; _Test popup_ on step 7C2's own commit, dde0178c; the rest on step 7D's commit, "feat: pop out and put back buttons for overlay windows", whose hash the next commit adds here, or later):
+* Step 7C2, second-level windows of a popped-out panel (no button pops a panel out before step 7D; until then only the test popup can be checked; _Test popup_ on step 7C2's own commit, dde0178c; the rest on step 7D's commit, b81ba9de, or later):
   * [ ] _Test popup_ in the test panel: a popup opens next to the button (a satellite window on Windows); typing in its text field works; a click outside it closes it (popup); closing the test panel closes it too.
   * [ ] Where typing in the popup fails, write it here: that platform's `supportsSubPanels` becomes false and its second-level windows open inside the panel, which grows to fit them (not implemented yet; see question 5).
   * [ ] After step 7D: an option's choices and the element types opened from a row of a popped-out panel open next to that row, choosing one works, and they close with their panel, on a canvas click and when the option is tapped again; an option's text field (altitude, author) takes typing.
   * On Linux Wayland, Windows and macOS.
-* Step 7D, the buttons (on step 7D's commit, "feat: pop out and put back buttons for overlay windows", whose hash the next commit adds here):
+* Step 7D, the buttons (commit b81ba9de):
   * [ ] the option windows of question 1 have _Pop out to its own window_ in their title, the quick pickers and an option's choices don't; the regular build and Linux X11 show none;
   * [ ] popping out opens the window where the overlay window was (Windows) or where the system puts it (Linux Wayland, macOS), with the same title and content, which keeps working: choosing options, typing values, scrolling a long one;
   * [ ] _Put back in the drawing area_ returns it where it first opened; _Close_ closes it; a canvas click, Esc, a tab switch, moving the tab to another window and closing the file close it too;
   * [ ] its title bar moves it to another monitor; resizing it;
   * [ ] the help page's new section, EN and PT.
+  * On Linux Wayland, Windows and macOS.
+* Step 7E, keys (on step 7E's commit, "feat: keys of popped-out overlay windows go to the drawing", whose hash the next commit adds here):
+  * [ ] with a popped-out panel active, drawing shortcuts act on its file: Escape, Delete, the zoom keys, the arrow keys panning, Ctrl+Z;
+  * [ ] typing in a text field of the panel (an option's value) stays in the field and runs no shortcut;
+  * [ ] keys typed in the workspace window after a click on the drawing go to the drawing as before.
   * On Linux Wayland, Windows and macOS.
 * Step 7, release workflows (none has run yet) (commit d3dc796e; run the workflows on the branch's latest commit, which has it):
   * [ ] _Mapiah Linux_ by hand on the branch, with _Test only_: the `mapiah-appimage-…` artifact has both AppImages, and `Mapiah-multiwindow-…` starts the Multiwindow build and shows "Mapiah Multiwindow" in the menu once integrated;
@@ -575,3 +580,11 @@ Where the implementation differs from the steps above, or adds to them.
 * **The test panel is gone:** `mp_test_panel_widget.dart`, its app bar button, its eight `mpTestPanel…` strings, `MPFlutterWindowHost.openTestPanel` and `t4114`. The host tests of step 7A's panel kinds now open panels through `openPanel`.
 * Help pages (EN/PT): _Options in a window of their own_, under _Element options_. The help has no Multiwindow part, so the section names the build.
 * Tests (`t4115`, not `t4114` as planned, since its fake host already shows panels): the pop out button only where the host shows panels, popping out at the overlay window's rect, the panel's put back and close buttons and what they do, and a second-level window without put back.
+
+**Step 7E** (2026-12-16, question 4):
+
+* A panel's content (popped-out panel or second-level window) is wrapped in `MPPanelKeyForwardingWidget`, a `Focus` with `autofocus` that sends the key events bubbling up to it to the file's `stateController`, as `MPListenerWidget` does in the drawing area: down, repeat and up events; nothing while a text field has the focus (`MPInteractionAux.isTextInputFocused`); the arrow keys marked handled, the rest ignored. Keys the panel's own widgets use (a text field, a focused button) stop there first, since they are below it.
+* Escape, forwarded, does what it does in the drawing area (deselect, back to the select state; the overlay windows close with the state change as there), so the panel needs no Escape of its own.
+* Nothing is remembered (question 3): step 7C already opens the next overlay window of the type in the drawing area.
+* The overlay windows' own `onKeyDownEvent`/`onKeyUpEvent` fields of `MPOverlayWindowWidget` are set by no caller, so there was nothing to call before the canvas handler.
+* Tests (`t4115`, not `t4114`, removed in step 7D): Escape pressed in a panel takes the file from adding points back to the select state; with a text field of the panel focused, it doesn't.

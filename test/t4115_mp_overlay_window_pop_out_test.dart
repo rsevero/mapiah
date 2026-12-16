@@ -15,6 +15,9 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/mp_default_options_overlay_window_widget.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
+import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
+import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
+import 'package:flutter/services.dart';
 import 'package:mapiah/src/widgets/mp_pla_type_options_overlay_window_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -686,6 +689,79 @@ void main() {
       expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsOneWidget);
       expect(find.byKey(putBackKey), findsNothing);
       expect(find.byKey(closeKey), findsOneWidget);
+    });
+  });
+
+  group('keys (step 7E)', () {
+    testWidgets('a key the panel doesn\'t use goes to the drawing', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      fileController.stateController.setState(MPTH2FileEditStateType.addPoint);
+      popOut();
+      await tester.pumpAndSettle();
+
+      final Widget content = Builder(builder: host.panels.single.builder);
+
+      /// The panel's own window, next to the workspace window.
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: content,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        fileController.stateController.state.type,
+        MPTH2FileEditStateType.addPoint,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(
+        fileController.stateController.state.type,
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
+    });
+
+    testWidgets('a key typed in a text field of the panel stays there', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      fileController.stateController.setState(MPTH2FileEditStateType.addPoint);
+
+      final FocusNode textFocus = FocusNode();
+
+      addTearDown(textFocus.dispose);
+
+      /// A text field inside the panel's key forwarding, as an option's
+      /// value editor is.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MPPanelKeyForwardingWidget(
+            actuator: fileController.stateController,
+            child: Material(child: TextField(focusNode: textFocus)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      /// The user clicks into the field to type.
+      textFocus.requestFocus();
+      await tester.pumpAndSettle();
+
+      expect(textFocus.hasPrimaryFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(
+        fileController.stateController.state.type,
+        MPTH2FileEditStateType.addPoint,
+      );
     });
   });
 }
