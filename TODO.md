@@ -37,7 +37,7 @@
 [X] - When a missing th2 file (a x-section) is included (input line uncommented), the error does not disappear from the project.
 [X] - When there are th and th2 files in the project folder and its subfolders, they should appear on the project tree in a distinct way and there should be an easy way to include then in the project.
 [X] - When the user clicks on a th file, the cursor should be at the top of the file.
-[ ] - Create a find/replace option in text editor mode.
+[X] - Create a find/replace option in text editor mode. Already there: Ctrl+F, or the magnifying glass of the text editor's toolbar, finds and replaces in the active file; Ctrl+Shift+F, or the magnifying glass at the top of the project tree, finds and replaces in all the project's files. In both, _Toggle replace_ shows the replace field.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
