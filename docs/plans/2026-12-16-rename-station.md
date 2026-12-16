@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A and 1B implemented the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A, 1B and 2 implemented the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -61,4 +61,11 @@ A _Rename station…_ command that renames one station of the project everywhere
 * `THStationReferencesAux.findInTH2` reads a parsed `TH2File`: the `-name` of points (`THStationNameCommandOption`), their `-from` (`THFromCommandOption`) and each station of a scrap's `-stations` (`THStationsCommandOption`), giving `TH2StationReference`s (file, element MPID, option type, list index, the word as written, the scrap's prefix and suffix). The scrap's `-station-names` adds its prefix and suffix to every station of the scrap, as the Therion Book says. The options keep their values as written, so quotes and brackets (`""`, `[]`) are dropped before comparing.
 * `THStationReferencesAux.findAll` is the single entry (the user's request): it takes the `.th` files (`THStationReferenceFile`) and the `.th2` files (`TH2StationReferenceFile`: path, `TH2File`, namespace) and gives one `THStationReferences` with both lists.
 * Tests: `t4119`.
+
+**Step 2** (2026-12-16):
+
+* `THStationRenameAux.plan` (`th_station_rename_aux.dart`) gives a `THStationRenamePlan` (`th_station_rename_plan.dart`): the `.th` edits (`THStationRenameTextEdit`: reference, new word, the line before and after every edit on it), the `.th2` edits (`TH2StationRenameEdit`), the new content of each `.th` file (line endings kept), and `mergesWith`, the full name the new name already has (decision 2); or a `THStationRenameProblem`: `empty`, `invalidName`, `sameName`, `prefixMismatch` (with the file) or `noReferences`.
+* `isValidName` follows Therion's `th_is_extkeyword` (`thparse.cxx`): letters, digits, `_`, `-` and `/` anywhere, and `'`, `*`, `+`, `,` and `.` after the first character; splay ends and `@` are refused.
+* Each new word keeps the reference's survey part (`2@cave` → `20@cave`) and quotes, and drops the `station-names` prefix and suffix of its centreline or scrap; a new name without them is `prefixMismatch`.
+* Tests: `t4120`.
 
