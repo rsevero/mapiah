@@ -49,3 +49,4 @@
 [ ] - Rename a station in the whole project: its data lines, `fix`, `equate`, `station`, `extend` and `mark` lines, and the station points (`-name`) of the drawings.
 [ ] - Rename a survey in the whole project: its `survey` line and every reference to it, such as the stations named `name@survey`, `equate` lines, `select`/`unselect` and the `-scrap`/`-survey` references in the drawings.
 [ ] - Rename a scrap in the whole project: its `scrap` line and every reference to it, such as the `map` blocks that list it, `join` lines, `select`/`unselect` and the `-scrap` option of section points.
+[ ] - A project undo stack: one undo step for a project command that changes several files, such as _Rename station…_, holding each `.th` file's previous text and each `.th2` file's command, and working only while none of those files changed since.

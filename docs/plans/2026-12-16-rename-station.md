@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename station
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A, 1B, 2, 3 and 4 implemented the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1A to 5 done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -84,4 +84,11 @@ A _Rename station…_ command that renames one station of the project everywhere
 * The plan is asked again on each change of the fields, asynchronously, since it may load `.th2` files; only the latest answer is shown.
 * 17 `renameStation*` strings (EN/PT) and `mpRenameStationDialogWidth`. Help comes with the entry points, in step 6.
 * Tests: 4 more in `t4121`.
+
+**Step 5** (2026-12-16), a study, with no code:
+
+* Mapiah has three kinds of undo today: each `.th2` file has its own `MPUndoRedoController`; a `.th` file's text tab uses its text field's `UndoHistoryController`, a Flutter one owned by the widget and created again when the file reloads; and a `.th` file without a tab, changed by a project command, has no undo at all.
+* One undo step for the whole rename needs a new project undo stack: each `.th` file's previous text and each `.th2` file's command, and a new _Undo rename_ entry that works only while none of those files changed since. That is a large change, so the rename keeps one undo step per `.th2` file, and the `.th` text tabs keep their own undo (decision 4: "if it can, without a large change to undo").
+* Renaming back with the same dialog undoes the whole rename at once.
+* The user agreed, and asked for the project undo stack as a `TODO.md` item, added.
 
