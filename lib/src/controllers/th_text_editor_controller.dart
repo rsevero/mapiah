@@ -7,6 +7,7 @@ import 'dart:ui' show TextRange;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart' show FocusNode, visibleForTesting;
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
@@ -354,7 +355,12 @@ abstract class THTextEditorControllerBase
   /// newer epoch or root.
   @override
   @action
-  bool setContent(String newContent, {int? cursorOffset}) {
+  bool setContent(
+    String newContent, {
+    int? cursorOffset,
+    MPTextUndoMode undoMode = MPTextUndoMode.typing,
+    int? undoGroupID,
+  }) {
     if (!isProjectBound) {
       // Unbound editor: local text buffer only, no project re-parse.
       content = newContent;
@@ -368,6 +374,8 @@ abstract class THTextEditorControllerBase
       content: newContent,
       expectedProjectEpoch: _ownedProjectEpoch!,
       expectedRootPath: _ownedRootPath!,
+      undoMode: undoMode,
+      undoGroupID: undoGroupID,
     );
 
     if (revision == -1) {

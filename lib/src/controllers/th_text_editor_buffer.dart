@@ -3,6 +3,7 @@
 import 'dart:ui' show TextRange;
 
 import 'package:flutter/widgets.dart' show FocusNode;
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
@@ -14,9 +15,16 @@ abstract interface class THTextEditorBuffer {
   String get content;
 
   /// Replaces the content. [cursorOffset] is the cursor offset in
-  /// [newContent] after the change, when known. Returns whether the change
-  /// was accepted.
-  bool setContent(String newContent, {int? cursorOffset});
+  /// [newContent] after the change, when known. [undoMode] and
+  /// [undoGroupID] say how the change enters the undo history (see
+  /// `docs/plans/2026-12-16-text-file-undo-history.md`). Returns whether the
+  /// change was accepted.
+  bool setContent(
+    String newContent, {
+    int? cursorOffset,
+    MPTextUndoMode undoMode = MPTextUndoMode.typing,
+    int? undoGroupID,
+  });
 
   bool get isDirty;
 

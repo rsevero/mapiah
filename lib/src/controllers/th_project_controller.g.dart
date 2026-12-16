@@ -388,6 +388,10 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     required String content,
     required int expectedProjectEpoch,
     required String expectedRootPath,
+    MPTextUndoMode undoMode = MPTextUndoMode.typing,
+    int? undoGroupID,
+    ({int end, int start})? selectionBefore,
+    ({int end, int start})? selectionAfter,
   }) {
     final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
       name: 'THProjectControllerBase.registerTextContentChange',
@@ -398,6 +402,10 @@ mixin _$THProjectController on THProjectControllerBase, Store {
         content: content,
         expectedProjectEpoch: expectedProjectEpoch,
         expectedRootPath: expectedRootPath,
+        undoMode: undoMode,
+        undoGroupID: undoGroupID,
+        selectionBefore: selectionBefore,
+        selectionAfter: selectionAfter,
       );
     } finally {
       _$THProjectControllerBaseActionController.endAction(_$actionInfo);

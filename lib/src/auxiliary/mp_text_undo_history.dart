@@ -2,6 +2,18 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/constants/mp_constants.dart';
 
+/// How a change of a text file enters its undo history.
+enum MPTextUndoMode {
+  /// Typing, Backspace, Delete: joins the step it continues.
+  typing,
+
+  /// A command's change: a step of its own.
+  command,
+
+  /// Not recorded: an undo or redo itself.
+  none,
+}
+
 /// A selection in a text, by code unit offsets: [start] is the anchor and
 /// [end] the caret.
 typedef MPTextSelection = ({int start, int end});

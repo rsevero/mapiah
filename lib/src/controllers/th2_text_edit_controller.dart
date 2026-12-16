@@ -5,6 +5,7 @@ import 'dart:ui' show TextRange;
 
 import 'package:flutter/widgets.dart'
     show FocusNode, WidgetsBinding, visibleForTesting;
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
@@ -316,9 +317,16 @@ abstract class TH2TextEditControllerBase
     _publishDiagnostics(diagnostics);
   }
 
+  /// [undoMode] and [undoGroupID] are ignored until the session keeps its
+  /// own history (step 4 of `docs/plans/2026-12-16-text-file-undo-history.md`).
   @override
   @action
-  bool setContent(String newContent, {int? cursorOffset}) {
+  bool setContent(
+    String newContent, {
+    int? cursorOffset,
+    MPTextUndoMode undoMode = MPTextUndoMode.typing,
+    int? undoGroupID,
+  }) {
     if (_isDisposed || !_isOpen || isReadOnly) {
       return false;
     }

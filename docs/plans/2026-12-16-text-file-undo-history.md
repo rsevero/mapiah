@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Undo history of text files
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; step 1 done the same day.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 and 2 done the same day.
 
 ## 1. Goal
 
@@ -43,7 +43,7 @@ This is the first part of the `TODO.md` item "A project undo stack". The user ch
 
 1. **The history** (`MPTextUndoHistory`, pure Dart): records a change from the old and new text and the selections, as one piece (the common prefix and suffix left out), with an optional `groupID` (decision 7); groups typing into the previous step while the pieces touch and the pause is shorter than `mpTextUndoGroupMilliseconds`, unless the change is marked as a step of its own (decision 4); `undo`/`redo` give the new text and selection; a new change after undo drops the redo steps. Tests: grouping by time and by place, commands as steps, undo/redo of insertions, deletions and replacements, CRLF, a long history, redo dropped.
 2. **Project files** (`THProjectController`): one history per canonical path, recorded in `registerTextContentChange`, the single path of every project text change; project commands, _Replace all_ and the other commands mark their changes as steps of their own, the project commands with one `groupID` per command run. Undo and redo of a file go through the same path without recording. Dropped on close, refresh and reload from disk, moved on _Save as_. The unsaved mark of section 4. Tests: a project command without a tab undone after opening the tab, the history across closing and opening the tab, saving, reload, _Save as_.
-3. **Text tabs** (`THTextEditorWidget`): Ctrl+Z and Ctrl+Shift+Z go to the buffer's `undo`/`redo` for every buffer (they go through `_handleHistory` only for `.th2` today), and the text field's own history is no longer used. `THTextEditorBuffer` gains `canUndo`, `canRedo`, `undo()` and `redo()`; `THTextEditorController` takes the project's history, or its own outside the project. Tests: typing, undo and redo in a tab; a standalone file.
+3. **Text tabs** (`THTextEditorWidget`): Ctrl+Z and Ctrl+Shift+Z go to the buffer's `undo`/`redo` for every buffer (they go through `_handleHistory` only for `.th2` today), and the text field's own history is no longer used. `THTextEditorBuffer` gains `canUndo`, `canRedo`, `undo()` and `redo()`; `THTextEditorController` takes the project's history, or its own outside the project. Tests: typing, undo and redo in a tab; a standalone file; the user's bug of typing in the first half second lost by undo (Flutter's history started late), undone now back to the text before it.
 4. **`.th2` text mode** (`TH2TextEditController`): its own history for the session (decision 6). Tests: the drawing's history before the first edit, the text's after it, leaving text mode.
 5. **Review of the texts:** each step writes its own help (EN/PT) and `CHANGELOG.md` entry (`AGENTS.md`, "Plans for new features"); this step only reviews them and adds what is missing, such as the _New features_ entry.
 
@@ -54,3 +54,14 @@ This is the first part of the `TODO.md` item "A project undo stack". The user ch
 * `MPTextUndoHistory` (`lib/src/auxiliary/mp_text_undo_history.dart`): each `MPTextUndoStep` keeps the offset, the text removed and inserted, the selections before and after, `groupID` and `isCommand`. Typing at the step's end, Backspace at its end (also past its start) and Delete after a deletion join the last step within `mpTextUndoGroupMilliseconds` (500, as Flutter's history); a command, a `groupID`, a jump elsewhere, an undo or redo, or a longer pause start a new one. Undo and redo check the text still holds the step, and drop the history otherwise. A clock can be given, for tests.
 * The existing tests of Ctrl+Z in tabs (`t3956`, `t3975`, `t4014`, `t4091`, `t4093`) test Flutter's history today; steps 3 and 4 keep them passing on the new one.
 * Tests: `t4123`.
+
+**Step 2** (2026-12-16):
+
+* `THProjectController` keeps `_textUndoHistories` by canonical path and records in `registerTextContentChange`, which takes `undoMode` (`MPTextUndoMode`: `typing`, `command`, `none`), `undoGroupID` and the selections. `THTextEditorBuffer.setContent` takes `undoMode` and `undoGroupID` too and passes them on (the `.th2` session ignores them until step 4).
+* `_applyIncludingFileEdit` records a command step with a new `groupID` (`nextUndoGroupID`), or the one given: _Rename station…_ and _Coordinate systems…_ share one per run over all their files; _Save as_ gives its rewritten dependents one.
+* `undoTextFile(path, redo:)` undoes or redoes a file without a tab, as an unsaved edit, parsing the project again; step 3 makes tabs use the history.
+* The unsaved mark: `_savedContent` holds each file's text on disk (read on load, from the disk and on reparse, written on save and revert); a file is dirty when its pending text differs from it. `_pendingContent` still holds every text the parse must read, so the parse is unchanged. `THTextProjectContentSnapshot.isDirty` follows `dirtyFilePaths`.
+* _Revert_ records a command step from the reverted text to the disk's; for text files it is the only reload of one file from disk, so the history goes only when the project closes or is refreshed.
+* _Save as_ moves the history to the new path.
+* Tests: `t4124`; `t3870` now expects no unsaved mark for a text equal to the disk's.
+

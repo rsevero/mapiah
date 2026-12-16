@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
@@ -202,9 +203,21 @@ abstract class THProjectControllerBase with Store {
   /// Revision represented by the currently parsed writable node per path.
   final Map<String, int> _parsedRevision = <String, int>{};
 
-  /// Pending (unsaved) content per canonical text path. Kept in lock-step with
-  /// [dirtyFilePaths]: a path is dirty iff it has a pending record.
+  /// Pending content per canonical text path: the text the next parse
+  /// reads instead of the disk's. A path is dirty when its pending text
+  /// differs from [_savedContent]'s, so undoing back to the saved text
+  /// clears the unsaved mark (`docs/plans/2026-12-16-text-file-undo-history.md`).
   final Map<String, String> _pendingContent = <String, String>{};
+
+  /// The text on disk of each project text file, as last read or saved.
+  final Map<String, String> _savedContent = <String, String>{};
+
+  /// The undo history of each project text file, while the project is open
+  /// (`docs/plans/2026-12-16-text-file-undo-history.md`, decision 2).
+  final Map<String, MPTextUndoHistory> _textUndoHistories =
+      <String, MPTextUndoHistory>{};
+
+  int _undoGroupCounter = 0;
 
   /// The shape the current project's root was opened with (`null`: detected
   /// from its content); carried into reloads and dirty-preserving full
@@ -373,6 +386,8 @@ abstract class THProjectControllerBase with Store {
     _currentRevision.clear();
     _parsedRevision.clear();
     _pendingContent.clear();
+    _savedContent.clear();
+    _textUndoHistories.clear();
     _rootShape = null;
     _updateIsParsing();
     _notifyProjectFilesChanged();
@@ -429,12 +444,19 @@ abstract class THProjectControllerBase with Store {
   /// [canonicalPath] and registration of its pending [content]. Returns the
   /// allocated revision, or `-1` when the captured project identity is stale
   /// (no project state is mutated in that case).
+  ///
+  /// The change enters the file's undo history as [undoMode] says, with
+  /// [undoGroupID] for a project command's run.
   @action
   int registerTextContentChange({
     required String canonicalPath,
     required String content,
     required int expectedProjectEpoch,
     required String expectedRootPath,
+    MPTextUndoMode undoMode = MPTextUndoMode.typing,
+    int? undoGroupID,
+    MPTextSelection? selectionBefore,
+    MPTextSelection? selectionAfter,
   }) {
     final String path = THProjectPathResolver.canonicalize(
       p.absolute(canonicalPath),
@@ -444,6 +466,19 @@ abstract class THProjectControllerBase with Store {
       return -1;
     }
 
+    final String? oldContent = fileContentsCache[path];
+
+    if ((undoMode != MPTextUndoMode.none) && (oldContent != null)) {
+      textUndoHistoryOf(path).record(
+        oldText: oldContent,
+        newText: content,
+        selectionBefore: selectionBefore,
+        selectionAfter: selectionAfter,
+        isCommand: undoMode == MPTextUndoMode.command,
+        groupID: undoGroupID,
+      );
+    }
+
     final int next = (_allocationCounter[path] ?? 0) + 1;
 
     _allocationCounter[path] = next;
@@ -451,6 +486,66 @@ abstract class THProjectControllerBase with Store {
     _setPending(path, content);
 
     return next;
+  }
+
+  /// The undo history of the project text file [canonicalPath].
+  MPTextUndoHistory textUndoHistoryOf(String canonicalPath) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(canonicalPath),
+    );
+
+    return _textUndoHistories.putIfAbsent(path, () => MPTextUndoHistory());
+  }
+
+  /// A new id for the steps of one project command run, in every file it
+  /// changes (decision 7).
+  int nextUndoGroupID() => ++_undoGroupCounter;
+
+  /// Undoes ([redo] false) or redoes the last step of the project text file
+  /// [canonicalPath] without a tab: the text changes as an unsaved edit, and
+  /// the project is parsed again. Null when there is nothing to undo or
+  /// redo, or the project changed.
+  Future<MPTextUndoResult?> undoTextFile(
+    String canonicalPath, {
+    bool redo = false,
+  }) async {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      canonicalPath,
+    );
+
+    if (!snapshot.isProjectTracked) {
+      return null;
+    }
+
+    final MPTextUndoHistory history = textUndoHistoryOf(snapshot.canonicalPath);
+    final MPTextUndoResult? result = redo
+        ? history.redo(snapshot.content)
+        : history.undo(snapshot.content);
+
+    if (result == null) {
+      return null;
+    }
+
+    final int revision = registerTextContentChange(
+      canonicalPath: snapshot.canonicalPath,
+      content: result.text,
+      expectedProjectEpoch: snapshot.projectEpoch,
+      expectedRootPath: snapshot.rootPath,
+      undoMode: MPTextUndoMode.none,
+    );
+
+    if (revision == -1) {
+      return null;
+    }
+
+    await flushPendingReparse(
+      canonicalPath: snapshot.canonicalPath,
+      expectedRevision: revision,
+      expectedProjectEpoch: snapshot.projectEpoch,
+      expectedRootPath: snapshot.rootPath,
+    );
+
+    return result;
   }
 
   /// One synchronous project-content snapshot for [canonicalPath]: content,
@@ -475,7 +570,7 @@ abstract class THProjectControllerBase with Store {
       canonicalPath: path,
       content: fileContentsCache[path] ?? '',
       currentRevision: _currentRevision[path] ?? 0,
-      isDirty: _pendingContent.containsKey(path),
+      isDirty: dirtyFilePaths.contains(path),
       projectEpoch: _projectEpoch,
       rootPath: rootConfigPath,
       isProjectTracked: true,
@@ -498,7 +593,18 @@ abstract class THProjectControllerBase with Store {
   void _setPending(String path, String content) {
     _pendingContent[path] = content;
     fileContentsCache[path] = content;
-    dirtyFilePaths.add(path);
+    _markDirtyIfChanged(path, content);
+  }
+
+  /// Marks [path] unsaved when [content] differs from its saved text.
+  void _markDirtyIfChanged(String path, String content) {
+    final String? saved = _savedContent[path];
+
+    if ((saved != null) && (saved == content)) {
+      dirtyFilePaths.remove(path);
+    } else {
+      dirtyFilePaths.add(path);
+    }
   }
 
   void _clearPending(String path) {
@@ -1034,7 +1140,21 @@ abstract class THProjectControllerBase with Store {
     // for the target only.
     _currentRevision[path] = reservedRevision;
     _parsedRevision[path] = reservedRevision;
+
+    /// Revert is an undo step (section 4 of
+    /// `docs/plans/2026-12-16-text-file-undo-history.md`).
+    final String? revertedContent = fileContentsCache[path];
+
+    if (revertedContent != null) {
+      textUndoHistoryOf(path).record(
+        oldText: revertedContent,
+        newText: disk.content,
+        isCommand: true,
+      );
+    }
+
     fileContentsCache[path] = disk.content;
+    _savedContent[path] = disk.content;
     _clearPending(path);
 
     return result(
@@ -1172,6 +1292,7 @@ abstract class THProjectControllerBase with Store {
 
     final int? latestRevision = _currentRevision[path];
     if (latestRevision == requestedRevision) {
+      _savedContent[path] = fileContentsCache[path] ?? '';
       _clearPending(path);
 
       return make(
@@ -1398,9 +1519,20 @@ abstract class THProjectControllerBase with Store {
     _pendingContent.remove(oldPath);
     dirtyFilePaths.remove(oldPath);
     fileContentsCache.remove(oldPath);
+    _savedContent.remove(oldPath);
+
+    /// _Save as_ moves the history with the file (section 4 of
+    /// `docs/plans/2026-12-16-text-file-undo-history.md`).
+    final MPTextUndoHistory? movedHistory = _textUndoHistories.remove(oldPath);
+
+    if (movedHistory != null) {
+      _textUndoHistories[newPath] = movedHistory;
+    }
 
     // Make every rewritten dependent visibly dirty, exactly like a normal
     // edit; the user still saves it explicitly through Save/Save All.
+    final int dependentsGroupID = nextUndoGroupID();
+
     for (final MapEntry<String, String> entry
         in plan.dependentRewrittenContent.entries) {
       registerTextContentChange(
@@ -1408,6 +1540,8 @@ abstract class THProjectControllerBase with Store {
         content: entry.value,
         expectedProjectEpoch: _projectEpoch,
         expectedRootPath: rootConfigPath,
+        undoMode: MPTextUndoMode.command,
+        undoGroupID: dependentsGroupID,
       );
     }
 
@@ -1762,12 +1896,19 @@ abstract class THProjectControllerBase with Store {
   /// [newContent] as an unsaved edit, through its open text tab when there
   /// is one (so Undo there reverts it), then reparses the project keeping
   /// every unsaved edit. False when the project changed meanwhile.
+  ///
+  /// The edit is one undo step of the file, in the command run
+  /// [undoGroupID], a new one when not given (decision 7 of
+  /// `docs/plans/2026-12-16-text-file-undo-history.md`).
   Future<bool> _applyIncludingFileEdit(
     String includingPath,
     String newContent, {
     required int epoch,
     required String rootPath,
+    int? undoGroupID,
   }) async {
+    final int groupID = undoGroupID ?? nextUndoGroupID();
+
     if (!_isCurrent(epoch, rootPath)) {
       return false;
     }
@@ -1776,7 +1917,11 @@ abstract class THProjectControllerBase with Store {
         .getTextEditorControllerIfExists(includingPath);
 
     if ((editor != null) && editor.matchesCurrentProject()) {
-      if (!editor.setContent(newContent)) {
+      if (!editor.setContent(
+        newContent,
+        undoMode: MPTextUndoMode.command,
+        undoGroupID: groupID,
+      )) {
         return false;
       }
 
@@ -1787,6 +1932,8 @@ abstract class THProjectControllerBase with Store {
         content: newContent,
         expectedProjectEpoch: epoch,
         expectedRootPath: rootPath,
+        undoMode: MPTextUndoMode.command,
+        undoGroupID: groupID,
       );
 
       if (revision == -1) {
@@ -2158,12 +2305,15 @@ abstract class THProjectControllerBase with Store {
         return const THStationRenameResult(THStationRenameStatus.failed);
       }
 
+      final int undoGroupID = nextUndoGroupID();
+
       for (final MapEntry<String, String> file in plan.newContents.entries) {
         if (!await _applyIncludingFileEdit(
           file.key,
           file.value,
           epoch: epoch,
           rootPath: rootPath,
+          undoGroupID: undoGroupID,
         )) {
           return const THStationRenameResult(
             THStationRenameStatus.projectChanged,
@@ -2358,12 +2508,15 @@ abstract class THProjectControllerBase with Store {
       return THCoordinateSystemsStatus.failed;
     }
 
+    final int undoGroupID = nextUndoGroupID();
+
     for (final MapEntry<String, String> change in plan.newContents.entries) {
       if (!await _applyIncludingFileEdit(
         change.key,
         change.value,
         epoch: epoch,
         rootPath: rootPath,
+        undoGroupID: undoGroupID,
       )) {
         return THCoordinateSystemsStatus.projectChanged;
       }
@@ -2997,10 +3150,13 @@ abstract class THProjectControllerBase with Store {
     _currentRevision.clear();
     _parsedRevision.clear();
     _pendingContent.clear();
+    _savedContent.clear();
+    _textUndoHistories.clear();
 
     for (final MapEntry<String, THProjectParsedContentSnapshot> entry
         in result.contentSnapshotsByCanonicalPath.entries) {
       fileContentsCache[entry.key] = entry.value.content;
+      _savedContent[entry.key] = entry.value.content;
       _allocationCounter[entry.key] = 0;
       _currentRevision[entry.key] = 0;
       _parsedRevision[entry.key] = 0;
@@ -3079,6 +3235,7 @@ abstract class THProjectControllerBase with Store {
 
         if (!_pendingContent.containsKey(path)) {
           fileContentsCache[path] = snapshot.content;
+          _savedContent[path] = snapshot.content;
         }
       }
     }
@@ -3087,7 +3244,7 @@ abstract class THProjectControllerBase with Store {
     // stay explicitly dirty until saved or reverted.
     for (final MapEntry<String, String> entry in _pendingContent.entries) {
       fileContentsCache[entry.key] = entry.value;
-      dirtyFilePaths.add(entry.key);
+      _markDirtyIfChanged(entry.key, entry.value);
     }
   }
 
@@ -3104,9 +3261,12 @@ abstract class THProjectControllerBase with Store {
       }
 
       try {
-        fileContentsCache[entry.key] = _operations
+        final String diskContent = _operations
             .readFileContent(entry.key)
             .content;
+
+        fileContentsCache[entry.key] = diskContent;
+        _savedContent[entry.key] = diskContent;
         _allocationCounter[entry.key] = 0;
         _currentRevision[entry.key] = 0;
         _parsedRevision[entry.key] = 0;

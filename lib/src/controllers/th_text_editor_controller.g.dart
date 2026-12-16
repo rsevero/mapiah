@@ -362,11 +362,21 @@ mixin _$THTextEditorController on THTextEditorControllerBase, Store {
   }
 
   @override
-  bool setContent(String newContent, {int? cursorOffset}) {
+  bool setContent(
+    String newContent, {
+    int? cursorOffset,
+    MPTextUndoMode undoMode = MPTextUndoMode.typing,
+    int? undoGroupID,
+  }) {
     final _$actionInfo = _$THTextEditorControllerBaseActionController
         .startAction(name: 'THTextEditorControllerBase.setContent');
     try {
-      return super.setContent(newContent, cursorOffset: cursorOffset);
+      return super.setContent(
+        newContent,
+        cursorOffset: cursorOffset,
+        undoMode: undoMode,
+        undoGroupID: undoGroupID,
+      );
     } finally {
       _$THTextEditorControllerBaseActionController.endAction(_$actionInfo);
     }
