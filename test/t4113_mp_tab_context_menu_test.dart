@@ -161,6 +161,24 @@ void main() {
     expect(host.opened, <MPWorkspaceWindowController>[general.windows.last]);
   });
 
+  /// TODO.md: "th and thconfig files should also be detachable as the th2
+  /// ones": the .th tabs of the other tests, and a .thconfig one here.
+  testWidgets('a .thconfig tab moves to a new window too', (
+    WidgetTester tester,
+  ) async {
+    final String a = openTextFile('a.th');
+    final String config = openTextFile('thconfig');
+
+    await pumpWindow(tester);
+    await rightClickTab(tester, 'thconfig');
+    await tester.tap(find.text('Move to new window'));
+    await tester.pumpAndSettle();
+
+    expect(general.windows, hasLength(2));
+    expect(general.windows.last.openFileOrder, <String>[config]);
+    expect(main.openFileOrder, <String>[a]);
+  });
+
   testWidgets('in a secondary window: Move to main window brings the tab '
       'back; its only tab can\'t move to a new window', (
     WidgetTester tester,

@@ -273,6 +273,7 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
 * Step 5, the tab context menu (right click on a tab):
   * [ ] _Move to new window_, _Move to main window_ (secondary windows only) and _Move to window ▸_ (more than two windows) do what they say;
   * [ ] _Move to new window_ is disabled on the only tab of a secondary window;
+  * [ ] `.th` and `.thconfig` tabs move between windows as `.th2` ones do, with their text, unsaved edits and undo history (`TODO.md`'s "th and thconfig files should also be detachable as the th2 ones");
   * [ ] the menu and the _Move to window ▸_ list open where the tab was clicked, in the right window;
   * [ ] the regular build, and the Multiwindow build under X11, open no menu.
   * On Linux Wayland, Windows and macOS (X11 for the last item).
