@@ -6,7 +6,7 @@
 [ ] - Raster images tracing.
 [X] - Freehand drawing tool. [requested by Edvard]
 [X] - Show shortcuts related to current state on status bar. [requested by Edvard]
-[ ] - Overlay dialogs should be draggable outside the main Mapiah Window.
+[X] - Overlay dialogs should be draggable outside the main Mapiah Window.
 [X] - Create text editor font settings
 [X] - "Add line segments" (/ keyboard shortcut) has no button when editing line segments.
 [X] - Create "unsaved-changes guard".

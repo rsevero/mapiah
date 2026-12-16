@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A, 7B, 7C, 7C2, 7D and 7E on 2026-12-16 too; step 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A to 7F on 2026-12-16 too (`TODO.md`'s overlay windows item done); overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -320,6 +320,8 @@ Question 5:
 
 ### Step 8: the manual checklist on every platform
 
+`CHANGELOG.md`: the Multiwindow build itself has entries only under _Infrastructure maintenance_, one per step; its _New features_ entry, describing the build for users (separate windows for file tabs, where to get it, Linux X11 running it as one window), is written in this step, as the user decided on 2026-12-16.
+
 Run the checklist of [section 4](#4-tests) on the CI builds of the workflows' manual runs:
 * on Linux Wayland, macOS and Windows;
 * on Linux X11, for the single-window fallback only.
@@ -390,10 +392,15 @@ Each step names the commit to check it on (asked by the user on 2026-12-16): its
   * [ ] its title bar moves it to another monitor; resizing it;
   * [ ] the help page's new section, EN and PT.
   * On Linux Wayland, Windows and macOS.
-* Step 7E, keys (on step 7E's commit, "feat: keys of popped-out overlay windows go to the drawing", whose hash the next commit adds here):
+* Step 7E, keys (commit 17d32393):
   * [ ] with a popped-out panel active, drawing shortcuts act on its file: Escape, Delete, the zoom keys, the arrow keys panning, Ctrl+Z;
   * [ ] typing in a text field of the panel (an option's value) stays in the field and runs no shortcut;
   * [ ] keys typed in the workspace window after a click on the drawing go to the drawing as before.
+  * On Linux Wayland, Windows and macOS.
+* Steps 7C to 7E together, overlay windows outside the window (step 7F's list; on step 7F's commit, "docs: finish overlay windows outside the window", whose hash the next commit adds here, or later):
+  * [ ] each of the eight types of question 1 pops out and back: element options, scrap options (from the project sidebar), line segment options and types, default options, the point, line and area types, images, snap targets;
+  * [ ] a popped-out panel while its workspace window closes (it closes too), is minimized and goes fullscreen; a panel of a file in a secondary window;
+  * [ ] the regular build and the Multiwindow build under Linux X11 show no _Pop out to its own window_ button.
   * On Linux Wayland, Windows and macOS.
 * Step 7, release workflows (none has run yet) (commit d3dc796e; run the workflows on the branch's latest commit, which has it):
   * [ ] _Mapiah Linux_ by hand on the branch, with _Test only_: the `mapiah-appimage-…` artifact has both AppImages, and `Mapiah-multiwindow-…` starts the Multiwindow build and shows "Mapiah Multiwindow" in the menu once integrated;
@@ -588,3 +595,5 @@ Where the implementation differs from the steps above, or adds to them.
 * Nothing is remembered (question 3): step 7C already opens the next overlay window of the type in the drawing area.
 * The overlay windows' own `onKeyDownEvent`/`onKeyUpEvent` fields of `MPOverlayWindowWidget` are set by no caller, so there was nothing to call before the canvas handler.
 * Tests (`t4115`, not `t4114`, removed in step 7D): Escape pressed in a panel takes the file from adding points back to the select state; with a text field of the panel focused, it doesn't.
+
+**Step 7F** (2026-12-16): `CHANGELOG.md` gets a _New features_ entry for popping option windows out in the Multiwindow build, `TODO.md`'s "Overlay dialogs should be draggable outside the main Mapiah Window" is done, and step 8's list gets the checks of steps 7C to 7E together. The grown panel of question 5's fallback is still to do, should a platform fail step 7C2's popup check.
