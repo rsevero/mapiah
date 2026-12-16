@@ -185,6 +185,7 @@ Full rules in coding-guidelines.md. Critical rules:
 * Each feature/bugfix gets its own branch and worktree (see Parallel Work).
 * Tests must also pass on Windows: see "Test-Specific Rules" in coding-guidelines.md.
 * Therion symbol work (`lib/src/painters/therion_*/` or the Therion dispatch in `MPVisualController`): update the Therion symbol docs in `docs/plans/` in the same commit, as each of them says in its "Keep these documents current" note.
+* Plans for new features (`docs/plans/`): each step writes its own texts with its code: user strings (EN/PT), help pages (EN/PT), keyboard shortcuts and its `CHANGELOG.md` entry. The plan's last step, for documentation and messages, only reviews them and adds what is still missing, such as the feature's _New features_ entry once it is usable.
 
 ### For every prompt:
 

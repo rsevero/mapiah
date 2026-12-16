@@ -23,7 +23,7 @@ These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in te
 | Show autocomplete suggestions            | Ctrl+Space |
 | Toggle comment of the selected lines     | Ctrl+/     |
 
-### Equate stations and Coordinate systems dialogs
+### Equate stations, Fix station and Coordinate systems dialogs
 
 | Function                                 | Shortcut   |
 | ---------------------------------------- | ---------- |

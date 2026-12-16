@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Project Command: Fix a Station (`fix` with its `cs`)
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 4 implemented the same day (see [section 6](#6-implementation-notes)), step 5 to do.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; all 5 steps implemented the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -87,4 +87,10 @@ From the Therion Book (`thbook/ch02.tex`, _centreline_ and _Coordinate systems_)
 * `THProjectTreeNodeWidget._fixStationMenuItem` adds _Fix station…_ (`THProjectTreeRowContextMenuFix|<rowId>`) right after _Equate stations…_, on the same rows (survey, centreline, root; not standalone rows), disabled while parsing. New string `projectTreeFixStation` (EN/PT).
 * `MPDialogAux.fixStation` opens the dialog with the controller's `stationIndex`, `fixInfo`, `planFix` and `setFix`, and with the survey of the row (a survey row itself, or the namespace survey around a centreline) as the preferred survey. A centreline row prefers its survey's stations, not only its own: the station index has no per-centreline ordering, and the survey's are the same in the usual one-centreline survey.
 * Tests: `t4117`, group `project tree entry`.
+
+**Step 5** (2026-12-16):
+
+* Help (EN/PT, `mapiah_home_help.md`): a _Fix station…_ paragraph after the _Coordinate systems…_ one. The keyboard shortcut pages' dialog section is now _Equate stations, Fix station and Coordinate systems dialogs_ (Esc, Up/Down, Enter work the same in the new dialog).
+* `CHANGELOG.md`: the _New features_ entry of 1.6.0, which this feature (a new command) keeps a MINOR release.
+* `AGENTS.md` (the user's request): each step of a feature plan writes its own texts, so a plan's last documentation step only reviews them and adds what is missing.
 
