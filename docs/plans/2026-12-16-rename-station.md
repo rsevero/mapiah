@@ -1,0 +1,47 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Rename station
+
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; implementation not started.
+
+## 1. Goal
+
+A _Rename station…_ command that renames one station of the project everywhere Therion reads its name, in `.th` and `.th2` files, after showing every change. From the `TODO.md` item "Rename a station in the whole project".
+
+## 2. Where a station's name appears
+
+* **`.th` files, in its centreline:** the data lines (the readings `from`, `to` and `station` of the `data` order in effect, as `THCentrelineAux.read` reads them), and the commands `fix`, `station`, `equate`, `extend` and `mark`. Names there are written without the prefix and suffix of the `station-names` in effect, which Therion adds.
+* **`.th` files, elsewhere:** `equate` lines of other centrelines or of surveys, which name the station relative to where they are (`1@cave`, `1@cave.main`); `extend` and `mark` lines of other centrelines may also name it with `@`.
+* **`.th2` files:** a `station` point's `-name`, an `extra` point's `-from`, and a scrap's `-stations` list, relative to the survey the scrap is in (`1`, `1@cave`). A scrap's `-station-names` prefix and suffix apply to its own stations' names.
+* Comments and strings, such as a `station` command's comment, are not changed.
+
+## 3. Decisions (taken with the user on 2026-12-16)
+
+1. **Where it opens:**
+   * the project tree's right-click menu of survey, centreline and root rows, as _Fix station…_, and of `.th2` file rows;
+   * the right-click of a `station` point, on the canvas and in the element tree; opened from a point, the dialog starts with that station.
+2. **A new name already used** by another station of the same survey would make the two one station: the dialog says so, explaining it, and asks for confirmation; once confirmed, the rename goes ahead.
+3. **Preview:** before anything changes, the dialog lists every change: file, line, the text before and after. _Rename_ then applies them all at once, as unsaved edits of their files.
+4. **Undo:** as few undo steps as possible (the user's choice): at most one per file, and a single one for the whole rename if Mapiah can make it, which step 5 studies.
+
+## 4. Open points, decided here unless the user says otherwise
+
+* **The new name** is checked as Therion checks a station name: not empty, no spaces, no `@`, and not `-` or `.`, which are splay ends. A name with the survey (`1@cave`) isn't accepted: the station stays in its survey.
+* **References keep their form:** a reference with `@` keeps its survey part (`1@cave` → `10@cave`), and one without keeps having none.
+* **Prefix and suffix:** a data line of a centreline with `station-names p s` names `p1s` as `1`; renaming `p1s` to `p10s` writes `10`. A new name without that prefix and suffix can't be written in that centreline: _Rename_ is disabled with the reason.
+* **`.th2` files not open:** they are loaded into their edit controller, as opening a tab does, and their changes stay unsaved, shown as such in the project tree, as for other unsaved edits without a tab.
+* **No keyboard shortcut.**
+
+## 5. Steps
+
+1. **Find the occurrences** (`THStationRenameAux.occurrences`): from the station's index entry and the project's files (their current text, pending edits included, and the `.th2` files' elements), every place of section 2 that names it, with file, line, column and the written word. Tests: data lines with several `data` orders, `group`/`endgroup`, `station-names`, interleaved data, `fix`/`station`/`extend`/`mark`, `equate` in the centreline and in parent surveys with `@`, a station of the same name in another survey left alone, `.th2` points and scrap options.
+2. **Plan the edits** (`THStationRenameAux.plan`): the new text of each occurrence, the name check, the prefix/suffix check, and the "already used" warning of decision 2. Tests for each.
+3. **Apply** (`THProjectController.renameStation`): `.th` files as one unsaved edit each, through their open text tab when there is one, the project reparsed once; `.th2` files as one command each (`MPMultipleElementsCommand` of option changes), loading the ones not open. Tests: unsaved edits, undo per file, a project changed meanwhile.
+4. **Dialog** (`MPRenameStationDialogWidget`): the station field (suggestions as in _Fix station…_, prefilled when opened from a point), the new name, the list of changes, the warning and its confirmation, _Rename_ and _Cancel_ in an `MPDialogBottomWidget`. New strings (EN/PT). Tests.
+5. **One undo for the whole rename:** study whether a project-level undo step can hold the edits of several files (the `.th` text tabs keep their text field's own undo, and each `.th2` file has its own `MPUndoRedoController`). If it can, without a large change to undo, do it; otherwise record why, and keep one step per file.
+6. **Entry points:** the project tree rows of decision 1, and the `station` point's right-click on the canvas and in the element tree. Tests.
+7. **Review of the texts:** each step writes its own strings, help (EN/PT) and `CHANGELOG.md` entry (`AGENTS.md`, "Plans for new features"); this step only reviews them and adds what is missing, such as the _New features_ entry once the command is usable.
+
+## 6. Implementation notes
+
+None yet.

@@ -12,6 +12,7 @@
   * Autocomplete in `.th` and `thconfig` tabs offers only `centreline`, Therion's main (British) spelling, instead of both `centreline` and `centerline`. Files that use `centerline` are still read, and in a `centerline` block autocomplete still offers `endcenterline` to close it. Added a test to `t4090`.
   * Autocomplete offers only the words that start with what you typed. Before, words that only contained it, such as `explo-date` for `dat`, came after them. The help pages (EN/PT) and the autocomplete plan say so. Added a test to `t4090`; `t4091` and `t4094` now expect only those words.
 * Infrastructure maintenance:
+  * Plan for a _Rename station…_ command (`docs/plans/2026-12-16-rename-station.md`): it renames a station in every `.th` and `.th2` file of the project, after listing every change, from the project tree and from a `station` point.
   * `TODO.md`: the find and replace item is marked done, saying how to reach it.
   * `TODO.md`: new items to rename a station and to rename a survey in the whole project.
   * Plan for a _Fix station…_ project command (`docs/plans/2026-12-16-fix-station-dialog.md`): a dialog that writes or edits a station's `fix` line in the station's centreline, always with a `cs` line right before it.
