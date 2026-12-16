@@ -20,6 +20,7 @@
   * Step 4 of the _Rename station…_ plan: the _Rename station_ dialog, with the station, the new name, the list of changes and the confirmation of a name already used; not reachable yet. Tests in `t4121`.
   * `TODO.md`: the find and replace item is marked done, saying how to reach it.
   * `TODO.md`: new items to rename a station and to rename a survey in the whole project.
+  * `TODO.md`: new item to rename a scrap in the whole project.
   * Plan for a _Fix station…_ project command (`docs/plans/2026-12-16-fix-station-dialog.md`): a dialog that writes or edits a station's `fix` line in the station's centreline, always with a `cs` line right before it.
   * Step 1 of the _Fix station…_ plan: `THFixAux` plans the `cs` and `fix` lines that fix a station in its centreline, added after its last `fix` or edited in place, and `THCentrelineAux.read` also gives the first data line and the `station-names` settings. Added `t4116`.
   * Step 2 of the _Fix station…_ plan: `THProjectController.planFix` and `setFix` write the lines as an unsaved edit of the station's file, through its open text tab when there is one. Added `t4117`.
