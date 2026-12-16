@@ -60,6 +60,21 @@ class THCentrelineEquate {
 
 /// What a centreline says about stations and location data, as
 /// `THCentrelineAux.read` finds it, in the order of its lines.
+/// A `station-names` setting, from the `centreline` line's option or a
+/// `station-names` line at [lineNumber]: the prefix and suffix Therion adds
+/// to every station name after it.
+class THCentrelineStationNames {
+  final String prefix;
+  final String suffix;
+  final int lineNumber;
+
+  const THCentrelineStationNames({
+    required this.prefix,
+    required this.suffix,
+    required this.lineNumber,
+  });
+}
+
 class THCentrelineContent {
   final List<THCentrelineStation> stations;
 
@@ -69,10 +84,19 @@ class THCentrelineContent {
 
   final List<THCentrelineEquate> equates;
 
+  /// The `station-names` settings, in the order of their lines.
+  final List<THCentrelineStationNames> stationNames;
+
+  /// The line of the first `data` command or data line, or null without
+  /// either: where a centreline's location data usually end.
+  final int? firstDataLineNumber;
+
   const THCentrelineContent({
     required this.stations,
     required this.fixes,
     required this.csLines,
     required this.equates,
+    this.stationNames = const <THCentrelineStationNames>[],
+    this.firstDataLineNumber,
   });
 }

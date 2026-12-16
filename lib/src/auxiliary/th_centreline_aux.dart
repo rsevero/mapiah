@@ -109,6 +109,11 @@ class _THCentrelineReader {
 
   final List<_THDataSettings> _groups = <_THDataSettings>[];
 
+  final List<THCentrelineStationNames> _stationNamesSettings =
+      <THCentrelineStationNames>[];
+
+  int? _firstDataLineNumber;
+
   _THDataSettings _settings = _THDataSettings.initial();
 
   String _prefix = '';
@@ -122,6 +127,8 @@ class _THCentrelineReader {
     fixes: _fixes,
     csLines: _csLines,
     equates: _equates,
+    stationNames: _stationNamesSettings,
+    firstDataLineNumber: _firstDataLineNumber,
   );
 
   /// Reads the `-station-names` and `-cs` options of the `centreline` line,
@@ -135,7 +142,7 @@ class _THCentrelineReader {
       final int valuesLeft = words.length - index - 1;
 
       if ((option == _stationNamesOption) && (valuesLeft >= 2)) {
-        _setStationNames(words[index + 1], words[index + 2]);
+        _setStationNames(words[index + 1], words[index + 2], lineNumber);
         index += 3;
       } else if ((option == _csOption) && (valuesLeft >= 1)) {
         _setCs(words[index + 1], lineNumber);
@@ -162,8 +169,13 @@ class _THCentrelineReader {
     } else if (keyword == _commentStart) {
       _isInComment = true;
     } else if (thCentrelineCommands.contains(keyword)) {
+      if (keyword == 'data') {
+        _firstDataLineNumber ??= lineNumber;
+      }
+
       _readCommand(keyword, words, lineNumber);
     } else {
+      _firstDataLineNumber ??= lineNumber;
       _readData(words, lineNumber);
     }
   }
@@ -191,7 +203,7 @@ class _THCentrelineReader {
         }
       case 'station-names':
         if (arguments.length >= 2) {
-          _setStationNames(arguments[0], arguments[1]);
+          _setStationNames(arguments[0], arguments[1], lineNumber);
         }
       case 'station':
         if (arguments.isNotEmpty) {
@@ -274,9 +286,16 @@ class _THCentrelineReader {
     _csLines.add(THCentrelineCs(system: system, lineNumber: lineNumber));
   }
 
-  void _setStationNames(String prefixWord, String suffixWord) {
+  void _setStationNames(String prefixWord, String suffixWord, int lineNumber) {
     _prefix = GrammarUtils.argumentValue(prefixWord);
     _suffix = GrammarUtils.argumentValue(suffixWord);
+    _stationNamesSettings.add(
+      THCentrelineStationNames(
+        prefix: _prefix,
+        suffix: _suffix,
+        lineNumber: lineNumber,
+      ),
+    );
   }
 
   /// The station [word] names, with the `station-names` prefix and suffix,

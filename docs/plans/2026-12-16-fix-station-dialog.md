@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Project Command: Fix a Station (`fix` with its `cs`)
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; implementation not started.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; step 1 implemented the same day (see [section 6](#6-implementation-notes)), steps 2 to 5 to do.
 
 ## 1. Goal
 
@@ -54,3 +54,15 @@ From the Therion Book (`thbook/ch02.tex`, _centreline_ and _Coordinate systems_)
 3. **Dialog** (`MPFixStationDialogWidget`): the fields of decision 2, the starting `cs` of decision 3, the edit mode of decision 5, the warnings of decision 6, the preview, _Fix_ and _Cancel_ in an `MPDialogBottomWidget`. New strings (EN/PT). Tests: autocompletion order from a centreline row, numbers refused, an unknown station disabling _Fix_, the warnings, the preview.
 4. **Menus:** _Fix station…_ on centreline, survey and root rows (`THProjectTreeRowContextMenuFix|<rowId>`), disabled while parsing. Tests in the project tree's menu tests.
 5. **Help and changelog:** the project tree's help (EN/PT) gets _Fix station…_; `CHANGELOG.md`, _New features_, in the unreleased version.
+
+## 6. Implementation notes
+
+**Step 1** (2026-12-16):
+
+* `THCentrelineAux.read` also gives `firstDataLineNumber` (the first `data` command or data line) and `stationNames` (each `station-names` setting, from the `centreline` line's option or a line, with its line number), in `THCentrelineContent`.
+* `THFixAux` (`th_fix_aux.dart`): `existingFix(centreline, station)`, `values(content, fix)` (the three coordinates written on a `fix` line) and `plan(...)`, which gives a `THFixPlan` (`th_fix_plan.dart`: the written lines, the `fix` line's new number, the new content, `isUpdate`), or null when the content no longer has the lines read or the `station-names` in effect can't name the station. `THFixStatus` is there for step 2.
+* Adding: the `cs` and `fix` pair goes after the last `fix` at its indentation; without one, before the first data line at its indentation; without data, before `endcentreline` at the first body line's indentation. The station is written without the prefix and suffix of the `station-names` in effect where the pair goes.
+* Editing: the `fix` line is rebuilt with the new coordinates, keeping its station word as written, its standard deviations and its trailing comment (a `#` inside quotes doesn't count). The line before it is edited in place when it is a `cs` line (never the `centreline` line's `-cs` option), otherwise a `cs` line is inserted. A `fix` right after it, with no `cs` line between, gets the system it had (`local` without one) back right after the edited line, unless it equals the new one.
+* Not handled: a `group … endgroup` around the last `fix` (the new pair would go inside the group; Therion's `endgroup` restores the `cs` anyway, so the other `fix` lines aren't affected).
+* Tests: `t4116` (new; the multiwindow branch uses `t4110` to `t4115`).
+
