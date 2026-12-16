@@ -22,6 +22,8 @@ class _FakeWindowHost implements MPWindowHost {
       <MPWorkspaceWindowController>[];
   final List<MPWorkspaceWindowController> destroyed =
       <MPWorkspaceWindowController>[];
+  final List<MPWorkspaceWindowController> activated =
+      <MPWorkspaceWindowController>[];
 
   @override
   bool get supportsMultipleWindows => true;
@@ -38,7 +40,9 @@ class _FakeWindowHost implements MPWindowHost {
   void setTitle(MPWorkspaceWindowController window, String title) {}
 
   @override
-  void activate(MPWorkspaceWindowController window) {}
+  void activate(MPWorkspaceWindowController window) {
+    activated.add(window);
+  }
 
   @override
   void destroy(MPWorkspaceWindowController window) {
@@ -287,5 +291,49 @@ void main() {
       same(second.navigatorKey),
     );
     expect(second.navigatorKey, isNot(same(main.navigatorKey)));
+  });
+
+  group('activating the file\'s window (phase 3A, step 4)', () {
+    test('addFileTab of a file open in another window activates that '
+        'window', () {
+      final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+      final String a = textFile('a.th');
+      final String b = textFile('b.th');
+
+      general.addFileTab(a, window: main);
+      general.addFileTab(b, window: second);
+      general.setActiveWindow(main);
+      host.activated.clear();
+
+      general.addFileTab(b);
+
+      expect(host.activated, <MPWorkspaceWindowController>[second]);
+      expect(general.activeWindow, same(second));
+    });
+
+    test('nothing is activated when the file\'s window is already the '
+        'active one', () {
+      final String a = textFile('a.th');
+      final String b = textFile('b.th');
+
+      general.addFileTab(a);
+      general.addFileTab(b);
+      general.setActiveTab(0);
+
+      expect(host.activated, isEmpty);
+    });
+
+    test('setActiveTab in another window activates it', () {
+      final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+
+      general.addFileTab(textFile('a.th'), window: main);
+      general.addFileTab(textFile('b.th'), window: second);
+      general.setActiveWindow(main);
+      host.activated.clear();
+
+      general.setActiveTab(0, window: second);
+
+      expect(host.activated, <MPWorkspaceWindowController>[second]);
+    });
   });
 }

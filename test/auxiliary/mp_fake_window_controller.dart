@@ -57,8 +57,17 @@ class MPFakeWindowController extends WindowController {
   @override
   String get title => _title;
 
+  bool _isActivated = false;
+
   @override
-  bool get isActivated => false;
+  bool get isActivated => _isActivated;
+
+  /// The system activating or deactivating the window, as the native
+  /// window reports it to its listeners.
+  void simulateActivation(bool isActivated) {
+    _isActivated = isActivated;
+    notifyListeners();
+  }
 
   @override
   bool get isMaximized => _isMaximized;

@@ -149,6 +149,12 @@ abstract class AppLocalizations {
   /// **'Mapiah Multiwindow (experimental)'**
   String get appTitleMultiWindow;
 
+  /// The window title of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPFlutterWindowHost
+  ///
+  /// In en, this message translates to:
+  /// **'{fileName} — Mapiah Multiwindow (experimental)'**
+  String appTitleMultiWindowWithFile(String fileName);
+
   /// When a file's backup was taken, in the recovery dialog. Used on: lib/src/widgets/mp_autosave_recovery_dialog.dart
   ///
   /// In en, this message translates to:

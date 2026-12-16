@@ -443,9 +443,21 @@ abstract class MPGeneralControllerBase with Store {
     }
 
     targetWindow.setActiveFilename(normalizedFilename);
-    _activeWindow = targetWindow;
+    _activateWindowIfInactive(targetWindow);
     _syncProjectTreeSelectionToActiveTab(normalizedFilename);
     targetWindow.requestTabFocus();
+  }
+
+  /// Makes [window] the active window and, when it wasn't, asks the host to
+  /// bring it to the front: a click on a file or tab shown in another window
+  /// activates that window (phase 3A, decision 7).
+  void _activateWindowIfInactive(MPWorkspaceWindowController window) {
+    if (window == _activeWindow) {
+      return;
+    }
+
+    _activeWindow = window;
+    MPLocator().mpWindowHost.activate(window);
   }
 
   @action
@@ -561,7 +573,7 @@ abstract class MPGeneralControllerBase with Store {
     }
 
     targetWindow.setActiveTabIndex(index);
-    _activeWindow = targetWindow;
+    _activateWindowIfInactive(targetWindow);
     _syncProjectTreeSelectionToActiveTab(targetWindow.activeFilename!);
     targetWindow.requestTabFocus();
   }

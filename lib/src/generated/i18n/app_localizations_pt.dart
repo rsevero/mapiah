@@ -43,6 +43,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appTitleMultiWindow => 'Mapiah Multiwindow (experimental)';
 
   @override
+  String appTitleMultiWindowWithFile(String fileName) {
+    return '$fileName — Mapiah Multiwindow (experimental)';
+  }
+
+  @override
   String autosaveRecoveryBackupTime(Object time) {
     return 'Backup de $time';
   }

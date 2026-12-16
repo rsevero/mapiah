@@ -250,4 +250,83 @@ void main() {
       expect(controller.destroyCount, 1);
     });
   });
+
+  group('activation', () {
+    test('a window the system activates becomes the active window, with its '
+        'tab focused', () async {
+      final String a = openTextFile('a.th');
+      final MPWorkspaceWindowController window = (await general.detachFileTab(
+        a,
+      ))!;
+      final MPFakeWindowController controller = created.single;
+
+      general.setActiveWindow(main);
+
+      final int focusRequestBefore = window.focusRequest;
+
+      controller.simulateActivation(true);
+
+      expect(general.activeWindow, same(window));
+      expect(window.focusRequest, focusRequestBefore + 1);
+
+      /// Deactivating changes nothing; the main window activated takes over.
+      controller.simulateActivation(false);
+
+      expect(general.activeWindow, same(window));
+
+      mainController.simulateActivation(true);
+
+      expect(general.activeWindow, same(main));
+    });
+
+    test('a forgotten window no longer reacts', () async {
+      final String a = openTextFile('a.th');
+
+      await general.detachFileTab(a);
+
+      final MPFakeWindowController controller = created.single;
+
+      general.moveFileTab(filename: a, targetWindow: main);
+      controller.simulateActivation(true);
+
+      expect(general.activeWindow, same(main));
+    });
+
+    test('activate brings the native window up', () async {
+      final String a = openTextFile('a.th');
+      final MPWorkspaceWindowController window = (await general.detachFileTab(
+        a,
+      ))!;
+
+      host.activate(window);
+
+      expect(created.single.calls, contains('activate'));
+    });
+  });
+
+  group('titles', () {
+    test('follow each window\'s active file, once the main window\'s page '
+        'sets its title', () async {
+      host.setTitle(main, 'Mapiah Multiwindow (experimental)');
+
+      expect(mainController.title, 'Mapiah Multiwindow (experimental)');
+
+      final String a = openTextFile('a.th');
+      final String b = openTextFile('b.th');
+
+      expect(mainController.title, 'b.th — Mapiah Multiwindow (experimental)');
+
+      final MPWorkspaceWindowController window = (await general.detachFileTab(
+        b,
+      ))!;
+
+      expect(created.single.title, 'b.th — Mapiah Multiwindow (experimental)');
+      expect(mainController.title, 'a.th — Mapiah Multiwindow (experimental)');
+
+      general.removeFileTab(filename: a);
+
+      expect(mainController.title, 'Mapiah Multiwindow (experimental)');
+      expect(window.activeFilename, b);
+    });
+  });
 }

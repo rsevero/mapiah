@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 and 3 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 4 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 4 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 5 to 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -264,6 +264,12 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
   * [ ] the main window's size and maximized state come back at the next start;
   * [ ] no crash on quitting with secondary windows open.
   * On Linux Wayland, Windows and macOS.
+* Step 4, activation, focus and titles:
+  * [ ] clicking a file in the main window's tree that is open in a secondary window brings that window to the front, with its tab focused;
+  * [ ] clicking into a window makes the next key act on that window's file (on macOS the first key used to go to the old window);
+  * [ ] each window's title shows its active file, and only "Mapiah Multiwindow (experimental)" with no tab;
+  * [ ] with `--ide_bridge`, the IDE's request to show a file brings Mapiah's window up.
+  * On Linux Wayland, Windows and macOS.
 
 ## 4. Tests
 
@@ -363,3 +369,11 @@ Where the implementation differs from the steps above, or adds to them.
 * The saved size goes into the main `WindowController`'s constructor (`initialSizeFor`); a maximized window starts at `mpMultiWindowMainWindowSize` and `initialize` maximizes it. The step 1 quit handler is gone.
 * The tests use a shared fake, `test/auxiliary/mp_fake_window_controller.dart`.
 * Not checked by hand by the user yet, as step 2.
+
+**Step 4** (2026-12-16):
+
+* `MPGeneralController.addFileTab` and `setActiveTab` share `_activateWindowIfInactive`, which calls `MPWindowHost.activate` only when the file's window wasn't the active one.
+* `MPFlutterWindowHost` listens to each shown `WindowController` and acts when `isActivated` turns true; the listener and the title reaction go when the window is forgotten.
+* Titles: the new string `appTitleMultiWindowWithFile` ("`{fileName}` — Mapiah Multiwindow (experimental)"), with the file name and its extension, since a `.th` and a `.th2` file can share a name. `MPLocator.appLocalizations` is only set by the main window page's first build, so the host starts following titles at the page's first `setTitle` call, whose title it doesn't use; each later call refreshes that window's title, so the main window follows a language change at once, and a secondary window at its next tab change.
+* The IDE bridge's `window/focus` raises the active window through `MPWindowHost.activate` in the Multiwindow build (step 1's merge of `main` left it doing nothing there).
+* Not checked by hand by the user yet; its checks are in step 8's list.

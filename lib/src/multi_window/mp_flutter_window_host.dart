@@ -9,12 +9,15 @@
 import 'dart:async';
 import 'dart:ui' show Size;
 
-import 'package:flutter/foundation.dart' show ChangeNotifier;
+import 'package:flutter/foundation.dart' show ChangeNotifier, VoidCallback;
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
+import 'package:mobx/mobx.dart';
+import 'package:path/path.dart' as p;
 
 /// Creates the native window of a secondary window. Tests give a fake one.
 typedef MPWindowControllerFactory = WindowController Function({
@@ -38,6 +41,19 @@ class MPFlutterWindow {
   const MPFlutterWindow({required this.window, required this.controller});
 }
 
+/// What the host keeps up for a shown window: its activation listener and
+/// its title reaction.
+class _MPWindowWatch {
+  final VoidCallback onControllerChanged;
+  bool wasActivated;
+  ReactionDisposer? disposeTitle;
+
+  _MPWindowWatch({
+    required this.onControllerChanged,
+    required this.wasActivated,
+  });
+}
+
 /// The Mapiah Multiwindow build's host: each of the model's windows is a
 /// native window, a [WindowController] of Flutter's multi-window API. See
 /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
@@ -45,6 +61,13 @@ class MPFlutterWindow {
 /// `MPMultiWindowRoot` listens to it to render the windows it shows.
 class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   final Map<int, MPFlutterWindow> _windows = <int, MPFlutterWindow>{};
+
+  final Map<int, _MPWindowWatch> _watches = <int, _MPWindowWatch>{};
+
+  /// Whether the windows' titles follow their active files: from the first
+  /// [setTitle], the main window page's first build, once the localized
+  /// strings are known.
+  bool _areTitlesFollowed = false;
 
   final MPWindowControllerFactory _createController;
 
@@ -60,11 +83,79 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPWorkspaceWindowController window,
     WindowController controller,
   ) {
+    _show(window, controller);
+  }
+
+  void _show(MPWorkspaceWindowController window, WindowController controller) {
     _windows[window.windowID] = MPFlutterWindow(
       window: window,
       controller: controller,
     );
+
+    final _MPWindowWatch watch = _MPWindowWatch(
+      onControllerChanged: () => _onControllerChanged(window),
+      wasActivated: controller.isActivated,
+    );
+
+    _watches[window.windowID] = watch;
+    controller.addListener(watch.onControllerChanged);
+
+    if (_areTitlesFollowed) {
+      _followTitle(window);
+    }
+
     notifyListeners();
+  }
+
+  /// A window the system activates becomes the active window, with its tab
+  /// focused, so the next key acts on it (decision 7).
+  void _onControllerChanged(MPWorkspaceWindowController window) {
+    final MPFlutterWindow? shown = _windows[window.windowID];
+    final _MPWindowWatch? watch = _watches[window.windowID];
+
+    if ((shown == null) || (watch == null)) {
+      return;
+    }
+
+    final bool isActivated = shown.controller.isActivated;
+
+    if (isActivated && !watch.wasActivated) {
+      MPLocator().mpGeneralController.setActiveWindow(window);
+      window.requestTabFocus();
+    }
+
+    watch.wasActivated = isActivated;
+  }
+
+  /// Keeps [window]'s title on its active file (decision 8).
+  void _followTitle(MPWorkspaceWindowController window) {
+    final _MPWindowWatch? watch = _watches[window.windowID];
+
+    if ((watch == null) || (watch.disposeTitle != null)) {
+      return;
+    }
+
+    watch.disposeTitle = reaction<String?>(
+      (_) => window.activeFilename,
+      (String? _) => _updateTitle(window),
+      fireImmediately: true,
+    );
+  }
+
+  void _updateTitle(MPWorkspaceWindowController window) {
+    _windows[window.windowID]?.controller.setTitle(
+      _titleFor(window.activeFilename),
+    );
+  }
+
+  /// "`<file name>` — Mapiah Multiwindow (experimental)", or the build's name
+  /// with no tab.
+  String _titleFor(String? filename) {
+    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+
+    return (filename == null)
+        ? appLocalizations.appTitleMultiWindow
+        : appLocalizations.appTitleMultiWindowWithFile(p.basename(filename));
   }
 
   @override
@@ -75,18 +166,15 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   /// tabs, asking about unsaved files; _Cancel_ keeps it.
   @override
   Future<void> openWindow(MPWorkspaceWindowController window, {Size? size}) {
-    final MPLocator locator = MPLocator();
     final WindowController controller = _createController(
       size: size ?? _activeWindowSize(),
-      title: locator.appLocalizations.appTitleMultiWindow,
+      title: _areTitlesFollowed
+          ? _titleFor(window.activeFilename)
+          : MPLocator().appLocalizations.appTitleMultiWindow,
       delegate: _MPSecondaryWindowDelegate(host: this, window: window),
     );
 
-    _windows[window.windowID] = MPFlutterWindow(
-      window: window,
-      controller: controller,
-    );
-    notifyListeners();
+    _show(window, controller);
 
     return Future<void>.value();
   }
@@ -103,9 +191,21 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         mpMultiWindowMainWindowSize;
   }
 
+  /// The host titles its windows itself, from their active files, so
+  /// [title] isn't used: the main window page's call, from its build, only
+  /// tells that the localized strings are ready, and updates [window]'s
+  /// title, also after a language change.
   @override
   void setTitle(MPWorkspaceWindowController window, String title) {
-    _windows[window.windowID]?.controller.setTitle(title);
+    if (!_areTitlesFollowed) {
+      _areTitlesFollowed = true;
+
+      for (final MPFlutterWindow shown in _windows.values) {
+        _followTitle(shown.window);
+      }
+    }
+
+    _updateTitle(window);
   }
 
   @override
@@ -125,6 +225,12 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
 
   MPFlutterWindow? _forget(MPWorkspaceWindowController window) {
     final MPFlutterWindow? shown = _windows.remove(window.windowID);
+    final _MPWindowWatch? watch = _watches.remove(window.windowID);
+
+    if (watch != null) {
+      shown?.controller.removeListener(watch.onControllerChanged);
+      watch.disposeTitle?.call();
+    }
 
     if (shown != null) {
       notifyListeners();

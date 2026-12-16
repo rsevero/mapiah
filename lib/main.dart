@@ -109,8 +109,8 @@ Future<void> _raiseDesktopWindow() async {
 /// there is no link. See `docs/plans/2026-12-10-ide-bridge.md`.
 ///
 /// [raisesWithWindowManager] is false in the Multiwindow build, which
-/// doesn't initialize window_manager: there the IDE's `window/focus`
-/// doesn't raise the window yet (phase 3A step 4).
+/// doesn't initialize window_manager: there the IDE's `window/focus` raises
+/// the active window through the window host.
 MPIDEBridgeEndpoint? _prepareIDEBridge(
   String? optionValue, {
   required bool raisesWithWindowManager,
@@ -134,9 +134,11 @@ MPIDEBridgeEndpoint? _prepareIDEBridge(
   final MPIDEBridgeController bridge = mpLocator.mpIDEBridgeController;
 
   bridge.confirmReload = MPIDEBridgeReloadDialog.prompt;
-  if (raisesWithWindowManager) {
-    bridge.raiseWindow = _raiseDesktopWindow;
-  }
+  bridge.raiseWindow = raisesWithWindowManager
+      ? _raiseDesktopWindow
+      : () async => mpLocator.mpWindowHost.activate(
+          mpLocator.mpGeneralController.activeWindow,
+        );
 
   return endpoint;
 }

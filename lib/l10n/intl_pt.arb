@@ -28,6 +28,7 @@
   "aboutMapiahDialogWindowTitle": "Sobre o Mapiah",
   "appTitle": "Mapiah",
   "appTitleMultiWindow": "Mapiah Multiwindow (experimental)",
+  "appTitleMultiWindowWithFile": "{fileName} — Mapiah Multiwindow (experimental)",
   "autosaveRecoveryBackupTime": "Backup de {time}",
   "autosaveRecoveryCommandLineProjectSkipped": "O projeto indicado na linha de comando não foi aberto, para que o trabalho recuperado não se perca: {path}",
   "autosaveRecoveryCopiesWritten": "Estes arquivos não puderam ser reabertos no seu projeto, por isso foram salvos como cópias recuperadas:\n{files}",
