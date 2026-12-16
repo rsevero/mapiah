@@ -9,7 +9,10 @@
 import 'dart:collection';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/src/widgets/_window.dart';
+import 'package:flutter/src/widgets/_window_positioner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -48,6 +51,8 @@ void main() {
 
   late Directory tempDir;
   late List<MPFakeWindowController> created;
+  late List<MPFakeDialogWindowController> dialogs;
+  late List<MPFakeSatelliteWindowController> satellites;
   late MPFlutterWindowHost host;
   late MPFakeWindowController mainController;
   late MPWorkspaceWindowController main;
@@ -59,7 +64,49 @@ void main() {
     locator.appLocalizations = AppLocalizationsEn();
     tempDir = TH2TextModeTestAux.tempDirectory();
     created = <MPFakeWindowController>[];
+    dialogs = <MPFakeDialogWindowController>[];
+    satellites = <MPFakeSatelliteWindowController>[];
     host = MPFlutterWindowHost(
+      createDialog:
+          ({
+            required Size size,
+            String? title,
+            required DialogWindowControllerDelegate delegate,
+          }) {
+            final MPFakeDialogWindowController controller =
+                MPFakeDialogWindowController(
+                  size: size,
+                  title: title,
+                  delegate: delegate,
+                );
+
+            dialogs.add(controller);
+
+            return controller;
+          },
+      createSatellite:
+          ({
+            required BaseWindowController parent,
+            required WindowPositioner initialPositioner,
+            Rect? initialAnchorRect,
+            required Size size,
+            String? title,
+            required SatelliteWindowControllerDelegate delegate,
+          }) {
+            final MPFakeSatelliteWindowController controller =
+                MPFakeSatelliteWindowController(
+                  parent: parent,
+                  initialPositioner: initialPositioner,
+                  initialAnchorRect: initialAnchorRect,
+                  size: size,
+                  title: title,
+                  delegate: delegate,
+                );
+
+            satellites.add(controller);
+
+            return controller;
+          },
       createController:
           ({
             required Size size,
@@ -327,6 +374,137 @@ void main() {
 
       expect(mainController.title, 'Mapiah Multiwindow (experimental)');
       expect(window.activeFilename, b);
+    });
+  });
+
+  group('test panels (phase 3A, step 7A)', () {
+    const Size panelSize = Size(320, 240);
+
+    Widget panelContent(BuildContext context) => const SizedBox();
+
+    test('satellite panels only on Windows', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      expect(host.supportsSatellitePanels, isTrue);
+
+      for (final TargetPlatform platform in <TargetPlatform>[
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+
+        expect(host.supportsSatellitePanels, isFalse, reason: '$platform');
+      }
+    });
+
+    test('a dialog panel is a modeless dialog window', () {
+      final int notificationsBefore = notifications;
+      final MPFlutterPanel panel = host.openTestPanel(
+        owner: main,
+        kind: MPPanelKind.dialog,
+        title: 'Test',
+        size: panelSize,
+        builder: panelContent,
+      );
+
+      expect(dialogs, hasLength(1));
+      expect(dialogs.single.parent, isNull);
+      expect(dialogs.single.size, panelSize);
+      expect(dialogs.single.title, 'Test');
+      expect(panel.controller, same(dialogs.single));
+      expect(panel.owner, main);
+      expect(host.panels, <MPFlutterPanel>[panel]);
+      expect(notifications, notificationsBefore + 1);
+    });
+
+    test('a satellite panel is a child of its owner window', () {
+      host.openTestPanel(
+        owner: main,
+        kind: MPPanelKind.satellite,
+        title: 'Test',
+        size: panelSize,
+        builder: panelContent,
+      );
+
+      expect(satellites, hasLength(1));
+      expect(satellites.single.parent, same(mainController));
+      expect(host.panels, hasLength(1));
+    });
+
+    test('closing a panel destroys its window and forgets it', () {
+      final MPFlutterPanel panel = host.openTestPanel(
+        owner: main,
+        kind: MPPanelKind.dialog,
+        title: 'Test',
+        size: panelSize,
+        builder: panelContent,
+      );
+
+      host.closePanel(panel);
+
+      expect(dialogs.single.isDestroyed, isTrue);
+      expect(host.panels, isEmpty);
+    });
+
+    test('closePanelShownIn closes the panel of that window', () {
+      host.openTestPanel(
+        owner: main,
+        kind: MPPanelKind.dialog,
+        title: 'Test',
+        size: panelSize,
+        builder: panelContent,
+      );
+
+      host.closePanelShownIn(dialogs.single);
+
+      expect(dialogs.single.isDestroyed, isTrue);
+      expect(host.panels, isEmpty);
+    });
+
+    test('a panel destroyed by the system is forgotten', () {
+      host.openTestPanel(
+        owner: main,
+        kind: MPPanelKind.dialog,
+        title: 'Test',
+        size: panelSize,
+        builder: panelContent,
+      );
+
+      dialogs.single.destroy();
+
+      expect(host.panels, isEmpty);
+    });
+
+    test('closing its owner window closes the panel first', () async {
+      openTextFile('a.th');
+
+      final String b = openTextFile('b.th');
+
+      await general.detachFileTab(b);
+
+      final MPWorkspaceWindowController second = general.windows.last;
+
+      host.openTestPanel(
+        owner: second,
+        kind: MPPanelKind.dialog,
+        title: 'Test',
+        size: panelSize,
+        builder: panelContent,
+      );
+      host.openTestPanel(
+        owner: main,
+        kind: MPPanelKind.dialog,
+        title: 'Main',
+        size: panelSize,
+        builder: panelContent,
+      );
+
+      host.destroy(second);
+
+      expect(dialogs.first.isDestroyed, isTrue);
+      expect(dialogs.last.isDestroyed, isFalse);
+      expect(host.panels.single.owner, main);
     });
   });
 }

@@ -12,15 +12,18 @@ import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The root widget of the Mapiah Multiwindow build: every window [host]
-/// shows, each in its own view, with the widget [buildWindow] gives for it.
+/// shows, each in its own view, with the widget [buildWindow] gives for it,
+/// then every panel, with [buildPanel]'s.
 class MPMultiWindowRoot extends StatelessWidget {
   final MPFlutterWindowHost host;
   final Widget Function(MPWorkspaceWindowController window) buildWindow;
+  final Widget Function(MPFlutterPanel panel) buildPanel;
 
   const MPMultiWindowRoot({
     super.key,
     required this.host,
     required this.buildWindow,
+    required this.buildPanel,
   });
 
   @override
@@ -36,6 +39,19 @@ class MPMultiWindowRoot extends StatelessWidget {
                 controller: shown.controller,
                 child: buildWindow(shown.window),
               ),
+            for (final MPFlutterPanel panel in host.panels)
+              switch (panel.kind) {
+                MPPanelKind.dialog => DialogWindow(
+                  key: ValueKey<String>('MPPanel${panel.panelID}'),
+                  controller: panel.controller as DialogWindowController,
+                  child: buildPanel(panel),
+                ),
+                MPPanelKind.satellite => SatelliteWindow(
+                  key: ValueKey<String>('MPPanel${panel.panelID}'),
+                  controller: panel.controller as SatelliteWindowController,
+                  child: buildPanel(panel),
+                ),
+              },
           ],
         );
       },

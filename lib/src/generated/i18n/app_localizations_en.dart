@@ -1686,6 +1686,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mpTestPanelDialogWindow => 'Test panel: dialog window';
+
+  @override
+  String mpTestPanelFile(String fileName) {
+    return 'File: $fileName';
+  }
+
+  @override
+  String get mpTestPanelNoFile => 'No file';
+
+  @override
+  String get mpTestPanelSatelliteWindow => 'Test panel: satellite window';
+
+  @override
+  String mpTestPanelSelectedElements(int count) {
+    return 'Selected elements: $count';
+  }
+
+  @override
+  String get mpTestPanelTitle => 'Test panel';
+
+  @override
+  String get mpTestPanelTypeHere => 'Type here';
+
+  @override
   String get mpTextTextLabel => 'Text';
 
   @override

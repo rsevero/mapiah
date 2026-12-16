@@ -94,6 +94,10 @@ void mpRunMultiWindowApp({
             ? buildMainWindowHome()
             : MPWorkspaceWindowWidget(window: window),
       ),
+      buildPanel: (MPFlutterPanel panel) => MPMaterialAppWidget(
+        navigatorKey: panel.navigatorKey,
+        home: Builder(builder: panel.builder),
+      ),
     ),
   );
 }

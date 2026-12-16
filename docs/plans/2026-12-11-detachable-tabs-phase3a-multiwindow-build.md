@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); steps 7A to 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** Step 1 implemented on 2026-12-13 and steps 2 to 7 on 2026-12-16 (see [section 7](#7-implementation-notes)); step 7A on 2026-12-16 too; steps 7B to 7F, overlay windows outside the window (planned on 2026-12-16, its questions answered the same day), and step 8 to do. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -289,7 +289,7 @@ If a platform fails, that platform keeps today's overlay windows (`supportsDetac
 * `popOutOverlayWindow(type)` removes the `OverlayEntry` and opens a panel with the same content; `putBackOverlayWindow(type)` closes the panel and inserts the entry again at its last place. `_hideOverlayWindow`, `clearOverlayWindows`, a tab moved to another window and a file closed close the panel as they remove the entry.
 * `MPOverlayWindowWidget` gets the content without its frame (a `MPOverlayWindowContentWidget`, or a flag), so the panel and the overlay window share it.
 * Second-level windows (`optionChoices`) opened from a panel go into the panel's own `Overlay`.
-* Tests: a new `t4114`, with the fake host: pop out, put back, auto-dismiss, a tab moved, a file closed, second-level windows.
+* Tests: `t4114`, which step 7A started, with the fake host: pop out, put back, auto-dismiss, a tab moved, a file closed, second-level windows.
 
 #### Step 7D: the buttons
 
@@ -355,6 +355,14 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
   * [ ] releasing it on the tab bar still reorders, and releasing it elsewhere inside the window does nothing;
   * [ ] the only tab of a secondary window doesn't move when dragged out;
   * [ ] the known limitation of section 5: releasing a tab over another Mapiah window opens a new window, and doesn't move it into that one.
+* Step 7A, the test panel (debug build of the Multiwindow build: `scripts/task_run.sh feat_detachable_tabs_phase3a_step1_multiwindow_flavor run --flavor multiwindow`; the picture-in-picture button in a window's app bar):
+  * [ ] _Test panel: dialog window_ opens a window showing the active file and its selected elements count, which update when the tab or the selection changes in the workspace window;
+  * [ ] its title bar moves it anywhere, another monitor included; whether its own close button is disabled, and that _Close_ closes it;
+  * [ ] where it opens, and whether it stays above the workspace window when that one is clicked;
+  * [ ] closing its workspace window closes it too; minimizing and fullscreen of the workspace window: what happens to it;
+  * [ ] typing in _Type here_, and where the focus goes when it closes;
+  * [ ] Windows only: the same with _Test panel: satellite window_, which should open to the right of the workspace window and move with it;
+  * On Linux Wayland, Windows and macOS; the X11 fallback and the regular build show no button. Write the results into this plan: they decide step 7B's details, and a platform where they fail keeps today's overlay windows.
 * Step 7, release workflows (none has run yet):
   * [ ] _Mapiah Linux_ by hand on the branch, with _Test only_: the `mapiah-appimage-…` artifact has both AppImages, and `Mapiah-multiwindow-…` starts the Multiwindow build and shows "Mapiah Multiwindow" in the menu once integrated;
   * [ ] Codemagic _Build MacOS test_ on the branch: both DMGs, each checked by `scripts/verify_dmg.sh`; `Mapiah Multiwindow.app` sits next to `Mapiah.app` in Applications;
@@ -494,3 +502,11 @@ Where the implementation differs from the steps above, or adds to them.
 * **Windows:** `mapiah.iss` takes `/DMultiWindow` and `/DBuildDir`: the Multiwindow installer is named "Mapiah Multiwindow", which also makes its `AppId` (Inno Setup's default, the name), folder and Start menu group its own. It registers no file associations: both builds' executables are `mapiah.exe`, so their `Applications\mapiah.exe` keys would be shared, and uninstalling one would remove the other's. Its installer is a step of its own, so its failure doesn't stop Mapiah's.
 * **macOS:** `scripts/create_dmg.sh` makes either DMG, shared by `macos.yml` and `codemagic.yaml` (it writes appdmg's layout file itself, so `appdmg.json` is gone); `scripts/verify_dmg.sh` checks whichever app the DMG holds. Codemagic's _Test MacOS_ also runs the Multiwindow tests.
 * Not run yet: none of the workflows ran with these changes; their checks are in step 8's list.
+
+**Step 7A** (2026-12-16):
+
+* `MPFlutterWindowHost` shows panels besides workspace windows: `openTestPanel`, `closePanel`, `closePanelShownIn` and `panels`; an `MPFlutterPanel` is a modeless `DialogWindowController` (no parent) or, on Windows (`supportsSatellitePanels`), a `SatelliteWindowController` whose parent is its owner's window, opened to its right. The native windows come from injectable factories, as the workspace windows' do, and tests give fakes (`MPFakeDialogWindowController`, `MPFakeSatelliteWindowController`). Closing the owner window closes its panels first.
+* `MPMultiWindowRoot` renders each panel with `DialogWindow` or `SatelliteWindow` around an `MPMaterialAppWidget` of its own.
+* **The test panel isn't the default options window**, as this step first said: an overlay window's widget is a `Positioned` panel placed in the drawing area's coordinates, which only step 7C separates from its content. The test panel (`MPTestPanelWidget`) checks the same things: content observed from another window (the active file and its selection), typing, focus and closing. The debug-only `MPTestPanelButton` in the workspace window's app bar opens it; step 7D removes both, with their `mpTestPanel…` strings.
+* Tests: `t4110` (panels in the host), new `t4114` (the button and the panel).
+* Not checked by hand by the user yet; its checks are in step 8's list.

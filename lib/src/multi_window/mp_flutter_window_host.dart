@@ -7,9 +7,13 @@
 // ignore_for_file: implementation_imports
 
 import 'dart:async';
-import 'dart:ui' show Size;
+import 'dart:ui' show Rect, Size;
 
-import 'package:flutter/foundation.dart' show ChangeNotifier, VoidCallback;
+import 'package:flutter/foundation.dart'
+    show ChangeNotifier, TargetPlatform, VoidCallback, defaultTargetPlatform;
+import 'package:flutter/src/widgets/_window_positioner.dart';
+import 'package:flutter/widgets.dart'
+    show GlobalKey, NavigatorState, WidgetBuilder;
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -31,6 +35,70 @@ WindowController _mpCreateWindowController({
   String? title,
   required WindowControllerDelegate delegate,
 }) => WindowController(size: size, title: title, delegate: delegate);
+
+/// Creates the native window of a dialog panel. Tests give a fake one.
+typedef MPDialogControllerFactory = DialogWindowController Function({
+  required Size size,
+  String? title,
+  required DialogWindowControllerDelegate delegate,
+});
+
+/// Creates the native window of a satellite panel. Tests give a fake one.
+typedef MPSatelliteControllerFactory = SatelliteWindowController Function({
+  required BaseWindowController parent,
+  required WindowPositioner initialPositioner,
+  Rect? initialAnchorRect,
+  required Size size,
+  String? title,
+  required SatelliteWindowControllerDelegate delegate,
+});
+
+/// A modeless dialog window: no parent.
+DialogWindowController _mpCreateDialogController({
+  required Size size,
+  String? title,
+  required DialogWindowControllerDelegate delegate,
+}) => DialogWindowController(size: size, title: title, delegate: delegate);
+
+SatelliteWindowController _mpCreateSatelliteController({
+  required BaseWindowController parent,
+  required WindowPositioner initialPositioner,
+  Rect? initialAnchorRect,
+  required Size size,
+  String? title,
+  required SatelliteWindowControllerDelegate delegate,
+}) => SatelliteWindowController(
+  parent: parent,
+  initialPositioner: initialPositioner,
+  initialAnchorRect: initialAnchorRect,
+  size: size,
+  title: title,
+  delegate: delegate,
+);
+
+/// The kinds of native window a panel can be (phase 3A, steps 7A to 7F):
+/// a modeless dialog window, on every platform, or a satellite window, only
+/// on Windows so far.
+enum MPPanelKind { dialog, satellite }
+
+/// A panel shown by [MPFlutterWindowHost] in a native window of its own,
+/// next to its [owner] workspace window.
+class MPFlutterPanel {
+  final int panelID;
+  final MPWorkspaceWindowController owner;
+  final MPPanelKind kind;
+  final BaseWindowController controller;
+  final WidgetBuilder builder;
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+  MPFlutterPanel({
+    required this.panelID,
+    required this.owner,
+    required this.kind,
+    required this.controller,
+    required this.builder,
+  });
+}
 
 /// A window shown by [MPFlutterWindowHost]: the model's window and the
 /// native window that shows it.
@@ -70,9 +138,108 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   bool _areTitlesFollowed = false;
 
   final MPWindowControllerFactory _createController;
+  final MPDialogControllerFactory _createDialog;
+  final MPSatelliteControllerFactory _createSatellite;
 
-  MPFlutterWindowHost({MPWindowControllerFactory? createController})
-    : _createController = createController ?? _mpCreateWindowController;
+  final Map<int, MPFlutterPanel> _panels = <int, MPFlutterPanel>{};
+  int _nextPanelID = 1;
+
+  MPFlutterWindowHost({
+    MPWindowControllerFactory? createController,
+    MPDialogControllerFactory? createDialog,
+    MPSatelliteControllerFactory? createSatellite,
+  }) : _createController = createController ?? _mpCreateWindowController,
+       _createDialog = createDialog ?? _mpCreateDialogController,
+       _createSatellite = createSatellite ?? _mpCreateSatelliteController;
+
+  /// The panels shown, in the order they were opened.
+  List<MPFlutterPanel> get panels =>
+      List<MPFlutterPanel>.unmodifiable(_panels.values);
+
+  /// Whether a panel can be a satellite window: Flutter implements them
+  /// only on Windows so far (Flutter 3.50.3).
+  bool get supportsSatellitePanels =>
+      defaultTargetPlatform == TargetPlatform.windows;
+
+  /// Opens a panel showing [builder]'s widget, next to [owner], in a
+  /// window of [kind]: step 7A's test panel, to check the window kinds by
+  /// hand before overlay windows can pop out
+  /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`).
+  MPFlutterPanel openTestPanel({
+    required MPWorkspaceWindowController owner,
+    required MPPanelKind kind,
+    required String title,
+    required Size size,
+    required WidgetBuilder builder,
+  }) {
+    final int panelID = _nextPanelID++;
+    final BaseWindowController controller = switch (kind) {
+      MPPanelKind.dialog => _createDialog(
+        size: size,
+        title: title,
+        delegate: _MPDialogPanelDelegate(host: this, panelID: panelID),
+      ),
+      MPPanelKind.satellite => _createSatellite(
+        parent: _windows[owner.windowID]!.controller,
+        initialPositioner: const WindowPositioner(
+          parentAnchor: WindowPositionerAnchor.right,
+          childAnchor: WindowPositionerAnchor.left,
+        ),
+        size: size,
+        title: title,
+        delegate: _MPSatellitePanelDelegate(host: this, panelID: panelID),
+      ),
+    };
+    final MPFlutterPanel panel = MPFlutterPanel(
+      panelID: panelID,
+      owner: owner,
+      kind: kind,
+      controller: controller,
+      builder: builder,
+    );
+
+    _panels[panelID] = panel;
+    notifyListeners();
+
+    return panel;
+  }
+
+  /// Closes [panel] and its native window.
+  void closePanel(MPFlutterPanel panel) {
+    _forgetPanel(panel.panelID);
+
+    if (!panel.controller.isDestroyed) {
+      panel.controller.destroy();
+    }
+  }
+
+  /// Closes the panel shown in [controller]'s window, if any: for a
+  /// panel's own close button, which knows its window from `WindowScope`.
+  void closePanelShownIn(BaseWindowController controller) {
+    for (final MPFlutterPanel panel in panels) {
+      if (panel.controller == controller) {
+        closePanel(panel);
+
+        return;
+      }
+    }
+  }
+
+  void _forgetPanel(int panelID) {
+    if (_panels.remove(panelID) != null) {
+      notifyListeners();
+    }
+  }
+
+  /// Closes [owner]'s panels: a modeless dialog window has no parent to
+  /// take it along when [owner] closes.
+  void _closePanelsOf(MPWorkspaceWindowController owner) {
+    for (final MPFlutterPanel panel in panels) {
+      if (panel.owner == owner) {
+        closePanel(panel);
+      }
+    }
+  }
 
   /// The windows shown, in the order they were opened.
   List<MPFlutterWindow> get windows =>
@@ -224,6 +391,8 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   }
 
   MPFlutterWindow? _forget(MPWorkspaceWindowController window) {
+    _closePanelsOf(window);
+
     final MPFlutterWindow? shown = _windows.remove(window.windowID);
     final _MPWindowWatch? watch = _watches.remove(window.windowID);
 
@@ -259,5 +428,43 @@ class _MPSecondaryWindowDelegate with WindowControllerDelegate {
   @override
   void onWindowDestroyed() {
     host._forget(window);
+  }
+}
+
+/// A dialog panel's native window: its close button (disabled for a
+/// modeless dialog, enabled where a platform doesn't disable it) closes it,
+/// and the host forgets it once it is gone.
+class _MPDialogPanelDelegate with DialogWindowControllerDelegate {
+  final MPFlutterWindowHost host;
+  final int panelID;
+
+  _MPDialogPanelDelegate({required this.host, required this.panelID});
+
+  @override
+  void onWindowCloseRequested(DialogWindowController controller) {
+    controller.destroy();
+  }
+
+  @override
+  void onWindowDestroyed() {
+    host._forgetPanel(panelID);
+  }
+}
+
+/// A satellite panel's native window, as [_MPDialogPanelDelegate].
+class _MPSatellitePanelDelegate with SatelliteWindowControllerDelegate {
+  final MPFlutterWindowHost host;
+  final int panelID;
+
+  _MPSatellitePanelDelegate({required this.host, required this.panelID});
+
+  @override
+  void onWindowCloseRequested(SatelliteWindowController controller) {
+    controller.destroy();
+  }
+
+  @override
+  void onWindowDestroyed() {
+    host._forgetPanel(panelID);
   }
 }

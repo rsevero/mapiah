@@ -3037,6 +3037,48 @@ abstract class AppLocalizations {
   /// **'x: {x}, y: {y}'**
   String mpTH2FileEditPageMousePosition(Object x, Object y);
 
+  /// Debug-only menu item: opens a test panel in a modeless dialog window, to check the window kind (phase 3A, step 7A). Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'Test panel: dialog window'**
+  String get mpTestPanelDialogWindow;
+
+  /// The active file of the window that opened the test panel. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'File: {fileName}'**
+  String mpTestPanelFile(String fileName);
+
+  /// The test panel's window has no tab open. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'No file'**
+  String get mpTestPanelNoFile;
+
+  /// Debug-only menu item, on Windows: opens a test panel in a satellite window. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'Test panel: satellite window'**
+  String get mpTestPanelSatelliteWindow;
+
+  /// How many elements are selected in the active file, updated as the selection changes. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'Selected elements: {count}'**
+  String mpTestPanelSelectedElements(int count);
+
+  /// Title of the debug-only test panel window and tooltip of the button that opens it. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'Test panel'**
+  String get mpTestPanelTitle;
+
+  /// Hint of the test panel's text field, to check typing in a panel window. Used on: lib/src/multi_window/mp_test_panel_widget.dart (debug builds of the Mapiah Multiwindow build only)
+  ///
+  /// In en, this message translates to:
+  /// **'Type here'**
+  String get mpTestPanelTypeHere;
+
   /// The label for the text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
   /// In en, this message translates to:

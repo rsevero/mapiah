@@ -6,10 +6,11 @@
 // ignore_for_file: invalid_use_of_internal_member
 // ignore_for_file: implementation_imports
 
-import 'dart:ui' show Display, Size;
+import 'dart:ui' show Display, Rect, Size;
 
 import 'package:flutter/rendering.dart' show BoxConstraints;
 import 'package:flutter/src/widgets/_window.dart';
+import 'package:flutter/src/widgets/_window_positioner.dart';
 
 /// A native window that exists only in the test, recording what is asked
 /// of it in [calls].
@@ -108,4 +109,140 @@ class MPFakeWindowController extends WindowController {
 
   @override
   void setFullscreen(bool fullscreen, {Display? display}) {}
+}
+
+/// A modeless (no parent) or modal dialog window that exists only in the
+/// test. See [MPFakeWindowController].
+class MPFakeDialogWindowController extends DialogWindowController {
+  final Size size;
+  String _title;
+  @override
+  final BaseWindowController? parent;
+  final DialogWindowControllerDelegate? delegate;
+  bool _isDestroyed = false;
+  final List<String> calls = <String>[];
+
+  MPFakeDialogWindowController({
+    required this.size,
+    String? title,
+    this.parent,
+    this.delegate,
+  }) : _title = title ?? '',
+       super.empty();
+
+  @override
+  Size get contentSize => size;
+
+  @override
+  void destroy() {
+    if (_isDestroyed) {
+      return;
+    }
+
+    _isDestroyed = true;
+    calls.add('destroy');
+    delegate?.onWindowDestroyed();
+  }
+
+  @override
+  bool get isDestroyed => _isDestroyed;
+
+  @override
+  String get title => _title;
+
+  @override
+  bool get isActivated => false;
+
+  @override
+  bool get isMinimized => false;
+
+  @override
+  void setSize(Size size) {}
+
+  @override
+  void setConstraints(BoxConstraints constraints) {}
+
+  @override
+  void setTitle(String title) {
+    _title = title;
+  }
+
+  @override
+  void activate() {
+    calls.add('activate');
+  }
+
+  @override
+  void setMinimized(bool minimized) {}
+}
+
+/// A satellite window that exists only in the test. See
+/// [MPFakeWindowController].
+class MPFakeSatelliteWindowController extends SatelliteWindowController {
+  final Size? size;
+  String _title;
+  BaseWindowController _parent;
+  final WindowPositioner initialPositioner;
+  final Rect? initialAnchorRect;
+  final SatelliteWindowControllerDelegate? delegate;
+  bool _isDestroyed = false;
+  final List<String> calls = <String>[];
+
+  MPFakeSatelliteWindowController({
+    required BaseWindowController parent,
+    required this.initialPositioner,
+    this.initialAnchorRect,
+    this.size,
+    String? title,
+    this.delegate,
+  }) : _parent = parent,
+       _title = title ?? '',
+       super.empty();
+
+  @override
+  Size get contentSize => size ?? Size.zero;
+
+  @override
+  void destroy() {
+    if (_isDestroyed) {
+      return;
+    }
+
+    _isDestroyed = true;
+    calls.add('destroy');
+    delegate?.onWindowDestroyed();
+  }
+
+  @override
+  bool get isDestroyed => _isDestroyed;
+
+  @override
+  BaseWindowController get parent => _parent;
+
+  @override
+  String get title => _title;
+
+  @override
+  bool get isActivated => false;
+
+  @override
+  void setParent(BaseWindowController parent) {
+    _parent = parent;
+  }
+
+  @override
+  void setSize(Size size) {}
+
+  @override
+  void setConstraints(BoxConstraints constraints) {}
+
+  @override
+  void setTitle(String title) {
+    _title = title;
+  }
+
+  @override
+  void activate() {
+    calls.add('activate');
+  }
 }

@@ -12,6 +12,7 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/widgets/mp_file_tab_widget.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -170,7 +171,17 @@ void main() {
     final String config = openTextFile('thconfig');
 
     await pumpWindow(tester);
-    await rightClickTab(tester, 'thconfig');
+
+    /// By the tab's file: an earlier test file in the same process can
+    /// leave other widgets labeled "thconfig".
+    await tester.tap(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            (widget is MPFileTabWidget) && (widget.filename == config),
+      ),
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Move to new window'));
     await tester.pumpAndSettle();
 
