@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io' show Directory, File, FileSystemEntity;
 import 'dart:ui' show TextRange;
 
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th_text_search_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -732,6 +733,10 @@ abstract class THProjectSearchControllerBase with Store {
                 a.canonicalPath.compareTo(b.canonicalPath),
           );
 
+      /// One undo group for the files of this replace (decision 7 of
+      /// `docs/plans/2026-12-16-text-file-undo-history.md`).
+      final int undoGroupID = _projectController.nextUndoGroupID();
+
       for (final THProjectSearchReplaceTarget target in ordered) {
         if (!_replaceIdentityCurrent(preflight)) {
           outcomes.add(
@@ -750,6 +755,7 @@ abstract class THProjectSearchControllerBase with Store {
         final _TargetApplication application = await _applyTarget(
           target,
           preflight,
+          undoGroupID,
         );
 
         outcomes.add(application.outcome);
@@ -798,6 +804,7 @@ abstract class THProjectSearchControllerBase with Store {
   Future<_TargetApplication> _applyTarget(
     THProjectSearchReplaceTarget target,
     THProjectSearchReplacePreflight preflight,
+    int undoGroupID,
   ) async {
     final bool reuseOpen =
         _generalController.getTextEditorControllerIfExists(
@@ -881,7 +888,11 @@ abstract class THProjectSearchControllerBase with Store {
         );
       }
 
-      controller.setContent(target.replacementContent);
+      controller.setContent(
+        target.replacementContent,
+        undoMode: MPTextUndoMode.command,
+        undoGroupID: undoGroupID,
+      );
 
       final THTextFileSaveResult saveResult = await controller.save();
 

@@ -308,6 +308,7 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
     int? cursorOffset,
     MPTextUndoMode undoMode = MPTextUndoMode.typing,
     int? undoGroupID,
+    ({int end, int start})? selectionBefore,
   }) {
     final _$actionInfo = _$TH2TextEditControllerBaseActionController
         .startAction(name: 'TH2TextEditControllerBase.setContent');
@@ -317,6 +318,7 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
         cursorOffset: cursorOffset,
         undoMode: undoMode,
         undoGroupID: undoGroupID,
+        selectionBefore: selectionBefore,
       );
     } finally {
       _$TH2TextEditControllerBaseActionController.endAction(_$actionInfo);

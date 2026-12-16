@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
@@ -95,8 +96,10 @@ const Color _thTextEditorActiveFindMatchColor = Color(0x99FFB300);
 /// markers.
 ///
 /// Reads and writes go through [controller]; this widget owns only local
-/// text-field wiring (scroll sync, cursor tracking, keyboard shortcuts and
-/// the main field's native undo history).
+/// text-field wiring (scroll sync, cursor tracking and keyboard shortcuts).
+/// Undo and redo go to the buffer's history
+/// (`docs/plans/2026-12-16-text-file-undo-history.md`); only `.th2` text
+/// mode still uses the field's own history, until step 4 of that plan.
 class THTextEditorWidget extends StatefulWidget {
   final THTextEditorBuffer controller;
 
@@ -285,6 +288,52 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _find.setReplaceQuery(_replaceEditingController.text);
   }
 
+  /// How the field's next change enters the undo history: typing, unless
+  /// [_applyEditAsStep] says otherwise.
+  MPTextUndoMode _nextChangeUndoMode = MPTextUndoMode.typing;
+
+  /// Puts [value] into the field as an edit that is an undo step of its own,
+  /// never joined to the typing around it: every editing command of the
+  /// field (toggle comment, Tab, autocomplete) goes through here.
+  void _applyEditAsStep(TextEditingValue value) {
+    _nextChangeUndoMode = MPTextUndoMode.command;
+
+    try {
+      _textEditingController.value = value;
+    } finally {
+      _nextChangeUndoMode = MPTextUndoMode.typing;
+    }
+  }
+
+  /// Undo ([redo] false) or redo of a text buffer: the buffer's history,
+  /// which the project keeps for its files. The selection comes back with
+  /// the text, scrolled into view.
+  void _handleBufferHistory({required bool redo}) {
+    if (_buffer.isReadOnly) {
+      return;
+    }
+
+    final MPTextUndoResult? result = redo ? _buffer.redo() : _buffer.undo();
+
+    if (result == null) {
+      return;
+    }
+
+    final int start = result.selection.start.clamp(0, result.text.length);
+    final int end = result.selection.end.clamp(0, result.text.length);
+    final TextEditingValue value = TextEditingValue(
+      text: result.text,
+      selection: TextSelection(baseOffset: start, extentOffset: end),
+    );
+    final _LineColumn position = _lineColumnAt(result.text, start);
+
+    _closeCompletion();
+    _setFieldValueSilently(value);
+    _lastAcceptedValue = value;
+    _buffer.setCursorPosition(line: position.line, column: position.column);
+    _jumpToLine(position.line);
+  }
+
   /// Puts [value] into the field without reporting it as an edit.
   void _setFieldValueSilently(TextEditingValue value) {
     _isSyncingFromController = true;
@@ -332,10 +381,15 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
 
     if (value.text != _buffer.content) {
+      final TextSelection selectionBefore = previousValue.selection;
       final bool isAccepted = _buffer.setContent(
         value.text,
         cursorOffset: value.selection.isValid
             ? value.selection.extentOffset
+            : null,
+        undoMode: _nextChangeUndoMode,
+        selectionBefore: selectionBefore.isValid
+            ? (start: selectionBefore.start, end: selectionBefore.end)
             : null,
       );
 
@@ -581,11 +635,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       newText.length,
     );
 
-    _textEditingController.value = TextEditingValue(
-      text: newText,
-      selection: TextSelection(
-        baseOffset: newSelectionStart,
-        extentOffset: newSelectionEnd,
+    _applyEditAsStep(
+      TextEditingValue(
+        text: newText,
+        selection: TextSelection(
+          baseOffset: newSelectionStart,
+          extentOffset: newSelectionEnd,
+        ),
       ),
     );
   }
@@ -599,7 +655,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       return;
     }
 
-    _textEditingController.value = THTextToggleCommentAux.toggle(value);
+    _applyEditAsStep(THTextToggleCommentAux.toggle(value));
     _buffer.textFieldFocusNode.requestFocus();
   }
 
@@ -1237,7 +1293,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       key: const ValueKey('THTextEditorWidget|TextField'),
       controller: _textEditingController,
       focusNode: _buffer.textFieldFocusNode,
-      undoController: _undoHistoryController,
+      undoController: _isTH2 ? _undoHistoryController : null,
       scrollController: _textScrollController,
       readOnly: isReadOnly,
       onTapOutside: _keepFocusOnTapOutside,
@@ -1256,24 +1312,29 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       cursorColor: Theme.of(context).colorScheme.primary,
     );
 
-    if (!_isTH2) {
-      return textField;
-    }
-
-    /// Standard undo/redo intents dispatched in the main field go through
-    /// the TH2 history handler too.
+    /// Undo/redo intents dispatched in the main field, from the keyboard or
+    /// the context menu, override the field's own history: they go to the
+    /// buffer's, or to the TH2 history handler.
     return Actions(
       actions: <Type, Action<Intent>>{
         UndoTextIntent: CallbackAction<UndoTextIntent>(
           onInvoke: (_) {
-            _handleHistory(redo: false);
+            if (_isTH2) {
+              _handleHistory(redo: false);
+            } else {
+              _handleBufferHistory(redo: false);
+            }
 
             return null;
           },
         ),
         RedoTextIntent: CallbackAction<RedoTextIntent>(
           onInvoke: (_) {
-            _handleHistory(redo: true);
+            if (_isTH2) {
+              _handleHistory(redo: true);
+            } else {
+              _handleBufferHistory(redo: true);
+            }
 
             return null;
           },
@@ -1686,13 +1747,15 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _isApplyingCompletion = true;
 
     try {
-      _textEditingController.value = THTextCompletionAux.apply(
-        _textEditingController.value,
-        completion,
-        item,
-        addsBlockEnd:
-            mpLocator.mpSettingsController.textEditorAutocompleteBlockEnds,
-        lineEnding: _buffer.lineEnding,
+      _applyEditAsStep(
+        THTextCompletionAux.apply(
+          _textEditingController.value,
+          completion,
+          item,
+          addsBlockEnd:
+              mpLocator.mpSettingsController.textEditorAutocompleteBlockEnds,
+          lineEnding: _buffer.lineEnding,
+        ),
       );
     } finally {
       _isApplyingCompletion = false;

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' show TextRange;
 
 import 'package:intl/intl.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_log.dart';
@@ -437,7 +438,7 @@ class MPAutosaveRecoverer {
         return false;
       }
 
-      return controller.setContent(text);
+      return controller.setContent(text, undoMode: MPTextUndoMode.command);
     } on Object catch (error, stackTrace) {
       _logFailure(row, error, stackTrace);
 

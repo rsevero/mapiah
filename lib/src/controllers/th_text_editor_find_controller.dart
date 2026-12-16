@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:ui' show TextRange;
 
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th_text_search_aux.dart';
 import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mobx/mobx.dart';
@@ -142,6 +143,7 @@ abstract class THTextEditorFindControllerBase with Store {
     _buffer.setContent(
       _buffer.content.replaceRange(match.start, match.end, replaceQuery),
       cursorOffset: match.start + replaceQuery.length,
+      undoMode: MPTextUndoMode.command,
     );
     _clampActiveMatchIndex();
   }
@@ -172,7 +174,11 @@ abstract class THTextEditorFindControllerBase with Store {
     final int lastReplacementEnd = buffer.length;
 
     buffer.write(content.substring(cursor));
-    _buffer.setContent(buffer.toString(), cursorOffset: lastReplacementEnd);
+    _buffer.setContent(
+      buffer.toString(),
+      cursorOffset: lastReplacementEnd,
+      undoMode: MPTextUndoMode.command,
+    );
     activeMatchIndex = null;
   }
 

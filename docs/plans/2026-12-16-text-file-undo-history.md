@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Undo history of text files
 
-**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 and 2 done the same day.
+**Status:** planned on 2026-12-16, its decisions taken with the user the same day by voice; steps 1 to 3 done the same day.
 
 ## 1. Goal
 
@@ -64,4 +64,13 @@ This is the first part of the `TODO.md` item "A project undo stack". The user ch
 * _Revert_ records a command step from the reverted text to the disk's; for text files it is the only reload of one file from disk, so the history goes only when the project closes or is refreshed.
 * _Save as_ moves the history to the new path.
 * Tests: `t4124`; `t3870` now expects no unsaved mark for a text equal to the disk's.
+
+**Step 3** (2026-12-16):
+
+* `THTextEditorBuffer` gained `canUndo`, `canRedo`, `undo()` and `redo()`, and `setContent` takes `selectionBefore`; `THTextEditorController` uses the project's history of its file, or its own for a file outside the project (its unsaved mark compares with the text it read or saved). Undo and redo go through `setContent` with `MPTextUndoMode.none`. The tab's `isDirty` follows the project's `isFileDirty`.
+* `THTextEditorWidget`: the field's `UndoTextIntent`/`RedoTextIntent` go to `_handleBufferHistory`, which puts the text and the selection back, closes the autocomplete list and scrolls to the change. The field's own `UndoHistoryController` is now used only by `.th2` text mode, until step 4.
+* As the user suggested, every editing command of the field (_Toggle comment_, Tab and Shift+Tab, an autocompleted word) goes through one method, `_applyEditAsStep`, which marks the change as a step of its own; _Replace_ and _Replace All_ (`THTextEditorFindController`), the project search's _Replace All_ (one group for all its files) and the auto save recovery pass `MPTextUndoMode.command`.
+* The user's bug (typing in the first half second after the tab opened was lost by undo, as Flutter's history started late) is gone: the first change is a step.
+* The help of text tabs (EN/PT) describes the history.
+* Tests: `t4125`.
 

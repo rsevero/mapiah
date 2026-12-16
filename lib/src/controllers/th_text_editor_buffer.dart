@@ -17,14 +17,29 @@ abstract interface class THTextEditorBuffer {
   /// Replaces the content. [cursorOffset] is the cursor offset in
   /// [newContent] after the change, when known. [undoMode] and
   /// [undoGroupID] say how the change enters the undo history (see
-  /// `docs/plans/2026-12-16-text-file-undo-history.md`). Returns whether the
+  /// `docs/plans/2026-12-16-text-file-undo-history.md`), and
+  /// [selectionBefore] is the selection undo gives back. Returns whether the
   /// change was accepted.
   bool setContent(
     String newContent, {
     int? cursorOffset,
     MPTextUndoMode undoMode = MPTextUndoMode.typing,
     int? undoGroupID,
+    MPTextSelection? selectionBefore,
   });
+
+  /// Whether [undo] has a step to undo.
+  bool get canUndo;
+
+  /// Whether [redo] has a step to redo.
+  bool get canRedo;
+
+  /// Undoes the last step of the text: the new text and the selection to
+  /// show, or null when nothing changed.
+  MPTextUndoResult? undo();
+
+  /// Redoes the last undone step, as [undo] does.
+  MPTextUndoResult? redo();
 
   bool get isDirty;
 

@@ -308,6 +308,8 @@ abstract class THTextEditorControllerBase
       } else {
         content = THProjectParser.readFileContent(resolvedCanonicalPath)
             .content;
+        _localSavedContent = content;
+        _localUndoHistory.clear();
         observedRevision = 0;
         isDirty = false;
       }
@@ -351,8 +353,49 @@ abstract class THTextEditorControllerBase
     pendingSelectionRequestsFocus = true;
   }
 
-  /// [cursorOffset] is ignored. Returns `false` when the project moved to a
-  /// newer epoch or root.
+  /// The history of a file outside the project; a project file's is the
+  /// project's, which outlives the tab.
+  final MPTextUndoHistory _localUndoHistory = MPTextUndoHistory();
+
+  /// The text on disk of a file outside the project, for its unsaved mark.
+  String _localSavedContent = '';
+
+  MPTextUndoHistory get _undoHistory => isProjectBound
+      ? _projectController.textUndoHistoryOf(canonicalPath)
+      : _localUndoHistory;
+
+  @override
+  bool get canUndo => _undoHistory.canUndo;
+
+  @override
+  bool get canRedo => _undoHistory.canRedo;
+
+  @override
+  MPTextUndoResult? undo() => _applyHistory(redo: false);
+
+  @override
+  MPTextUndoResult? redo() => _applyHistory(redo: true);
+
+  MPTextUndoResult? _applyHistory({required bool redo}) {
+    if (isReadOnly) {
+      return null;
+    }
+
+    final MPTextUndoHistory history = _undoHistory;
+    final MPTextUndoResult? result = redo
+        ? history.redo(content)
+        : history.undo(content);
+
+    if ((result == null) ||
+        !setContent(result.text, undoMode: MPTextUndoMode.none)) {
+      return null;
+    }
+
+    return result;
+  }
+
+  /// [cursorOffset] is the caret after the change, kept in the undo step.
+  /// Returns `false` when the project moved to a newer epoch or root.
   @override
   @action
   bool setContent(
@@ -360,11 +403,29 @@ abstract class THTextEditorControllerBase
     int? cursorOffset,
     MPTextUndoMode undoMode = MPTextUndoMode.typing,
     int? undoGroupID,
+    MPTextSelection? selectionBefore,
   }) {
+    final MPTextSelection? selectionAfter = (cursorOffset == null)
+        ? null
+        : (start: cursorOffset, end: cursorOffset);
+
     if (!isProjectBound) {
-      // Unbound editor: local text buffer only, no project re-parse.
+      // Unbound editor: local text buffer only, no project re-parse; its
+      // own history (decision of section 4 of
+      // `docs/plans/2026-12-16-text-file-undo-history.md`).
+      if (undoMode != MPTextUndoMode.none) {
+        _localUndoHistory.record(
+          oldText: content,
+          newText: newContent,
+          selectionBefore: selectionBefore,
+          selectionAfter: selectionAfter,
+          isCommand: undoMode == MPTextUndoMode.command,
+          groupID: undoGroupID,
+        );
+      }
+
       content = newContent;
-      isDirty = true;
+      isDirty = newContent != _localSavedContent;
 
       return true;
     }
@@ -376,6 +437,8 @@ abstract class THTextEditorControllerBase
       expectedRootPath: _ownedRootPath!,
       undoMode: undoMode,
       undoGroupID: undoGroupID,
+      selectionBefore: selectionBefore,
+      selectionAfter: selectionAfter,
     );
 
     if (revision == -1) {
@@ -385,7 +448,7 @@ abstract class THTextEditorControllerBase
     }
 
     content = newContent;
-    isDirty = true;
+    isDirty = _projectController.isFileDirty(canonicalPath);
     observedRevision = revision;
 
     final int capturedEpoch = _ownedProjectEpoch!;
@@ -763,6 +826,7 @@ abstract class THTextEditorControllerBase
       newFilename: destination,
     );
     canonicalPath = destination;
+    _localSavedContent = content;
     isDirty = false;
 
     return THTextFileSaveAsResult(
@@ -839,7 +903,17 @@ abstract class THTextEditorControllerBase
     }
 
     try {
-      content = THProjectParser.readFileContent(canonicalPath).content;
+      final String diskContent = THProjectParser.readFileContent(canonicalPath)
+          .content;
+
+      /// Revert is an undo step.
+      _localUndoHistory.record(
+        oldText: content,
+        newText: diskContent,
+        isCommand: true,
+      );
+      content = diskContent;
+      _localSavedContent = diskContent;
       observedRevision = 0;
       isDirty = false;
     } catch (error, stackTrace) {

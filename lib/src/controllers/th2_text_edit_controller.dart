@@ -317,8 +317,24 @@ abstract class TH2TextEditControllerBase
     _publishDiagnostics(diagnostics);
   }
 
-  /// [undoMode] and [undoGroupID] are ignored until the session keeps its
-  /// own history (step 4 of `docs/plans/2026-12-16-text-file-undo-history.md`).
+  /// The session's own history comes in step 4 of
+  /// `docs/plans/2026-12-16-text-file-undo-history.md`.
+  @override
+  bool get canUndo => false;
+
+  @override
+  bool get canRedo => false;
+
+  @override
+  MPTextUndoResult? undo() => null;
+
+  @override
+  MPTextUndoResult? redo() => null;
+
+  /// [undoMode], [undoGroupID] and [selectionBefore] are ignored until the
+  /// session keeps its own history (step 4 of
+  /// `docs/plans/2026-12-16-text-file-undo-history.md`): until then the text
+  /// field's own history undoes text mode edits.
   @override
   @action
   bool setContent(
@@ -326,6 +342,7 @@ abstract class TH2TextEditControllerBase
     int? cursorOffset,
     MPTextUndoMode undoMode = MPTextUndoMode.typing,
     int? undoGroupID,
+    MPTextSelection? selectionBefore,
   }) {
     if (_isDisposed || !_isOpen || isReadOnly) {
       return false;
