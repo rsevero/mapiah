@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
 import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
@@ -92,80 +93,9 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('fr'),
     Locale('pt'),
   ];
-
-  /// Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Add attribute'**
-  String get mpAttrAddButton;
-
-  /// Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Delete attribute'**
-  String get mpAttrDeleteTooltip;
-
-  /// Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Project tree'**
-  String get mpSettingsSectionProjectTree;
-
-  /// Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Snap targets'**
-  String get mpSnapTargetsWindowTitle;
-
-  /// Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid URL: {url}'**
-  String mpURLInvalid(String url);
-
-  /// Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot open URL: {url}'**
-  String mpURLCannotOpen(String url);
-
-  /// Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to open URL: {url}'**
-  String mpURLOpenFailed(String url);
-
-  /// Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog
-  ///
-  /// In en, this message translates to:
-  /// **'Unhandled error'**
-  String get mpUnhandledErrorTitle;
-
-  /// Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
-  ///
-  /// In en, this message translates to:
-  /// **'Unhandled exception:'**
-  String get mpUnhandledErrorException;
-
-  /// Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
-  ///
-  /// In en, this message translates to:
-  /// **'Stack trace:'**
-  String get mpUnhandledErrorStackTrace;
-
-  /// Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Modal barrier'**
-  String get mpModalBarrierSemanticsLabel;
-
-  /// Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart
-  ///
-  /// In en, this message translates to:
-  /// **'Controller not found'**
-  String get mpTabControllerNotFound;
 
   /// The label for the changelog section in the About dialog. Used on: TH2FileTabsPage
   ///
@@ -715,7 +645,7 @@ abstract class AppLocalizations {
   /// The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
-  /// **'{language, select, sys {System} en {English} pt {Português} other {Unknown}}'**
+  /// **'{language, select, sys {System} en {English} fr {Français} pt {Português} other {Unknown}}'**
   String languageName(String language);
 
   /// The label for the overflow-menu entry that closes the currently loaded project. Used on: TH2FileTabsPage, _TH2FileEditPageState.build
@@ -987,6 +917,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Area borders'**
   String get mpAreaBordersPanelTitle;
+
+  /// Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Add attribute'**
+  String get mpAttrAddButton;
+
+  /// Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete attribute'**
+  String get mpAttrDeleteTooltip;
 
   /// The error message for an empty attribute name. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
   ///
@@ -1900,6 +1842,12 @@ abstract class AppLocalizations {
   /// **'Mark'**
   String get mpMarkTextLabel;
 
+  /// Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Modal barrier'**
+  String get mpModalBarrierSemanticsLabel;
+
   /// Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build
   ///
   /// In en, this message translates to:
@@ -2646,6 +2594,12 @@ abstract class AppLocalizations {
   /// **'Main'**
   String get mpSettingsSectionMain;
 
+  /// Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Project tree'**
+  String get mpSettingsSectionProjectTree;
+
   /// Section title for TH2 edit settings. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -3007,6 +2961,12 @@ abstract class AppLocalizations {
   /// **'Stations'**
   String get mpSnapTargetXVIFileStation;
 
+  /// Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Snap targets'**
+  String get mpSnapTargetsWindowTitle;
+
   /// The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox
   ///
   /// In en, this message translates to:
@@ -3199,6 +3159,12 @@ abstract class AppLocalizations {
   /// **'x: {x}, y: {y}'**
   String mpTH2FileEditPageMousePosition(Object x, Object y);
 
+  /// Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Controller not found'**
+  String get mpTabControllerNotFound;
+
   /// The label for the text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
   /// In en, this message translates to:
@@ -3217,6 +3183,30 @@ abstract class AppLocalizations {
   /// **'Error executing command: {commandLine}'**
   String mpTherionCannotExecuteCommand(Object commandLine);
 
+  /// Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion fails to run'**
+  String get mpTherionFailsToRun;
+
+  /// Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system\'s libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.'**
+  String get mpTherionFailsToRunAdvice;
+
+  /// First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion\'s message:'**
+  String mpTherionFailsToRunMessage(String executable, int exitCode);
+
+  /// Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion gave no message.'**
+  String get mpTherionFailsToRunNoOutput;
+
   /// Message shown when a .th or .th2 file was opened through Open project and run Therion or the command line: Therion needs a configuration file, so it did not run. Used on: MPDialogAux.runTherionAndOpenProjectInBackground
   ///
   /// In en, this message translates to:
@@ -3228,6 +3218,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title'**
   String get mpTitleTextLabel;
+
+  /// Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open URL: {url}'**
+  String mpURLCannotOpen(String url);
+
+  /// Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid URL: {url}'**
+  String mpURLInvalid(String url);
+
+  /// Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open URL: {url}'**
+  String mpURLOpenFailed(String url);
+
+  /// Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Unhandled exception:'**
+  String get mpUnhandledErrorException;
+
+  /// Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Stack trace:'**
+  String get mpUnhandledErrorStackTrace;
+
+  /// Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Unhandled error'**
+  String get mpUnhandledErrorTitle;
 
   /// The label for the unrecognized command option. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
@@ -7943,30 +7969,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update check failed'**
   String get updateCheckFailedTitle;
-
-  /// Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage
-  ///
-  /// In en, this message translates to:
-  /// **'Therion fails to run'**
-  String get mpTherionFailsToRun;
-
-  /// First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion\'s message:'**
-  String mpTherionFailsToRunMessage(String executable, int exitCode);
-
-  /// Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Therion gave no message.'**
-  String get mpTherionFailsToRunNoOutput;
-
-  /// Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget
-  ///
-  /// In en, this message translates to:
-  /// **'Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system\'s libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.'**
-  String get mpTherionFailsToRunAdvice;
 }
 
 class _AppLocalizationsDelegate
@@ -7980,7 +7982,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'pt'].contains(locale.languageCode);
+      <String>['en', 'fr', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -7991,6 +7993,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
     case 'pt':
       return AppLocalizationsPt();
   }

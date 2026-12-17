@@ -1,80 +1,5 @@
 {
   "@@locale": "en",
-  "mpAttrAddButton": "Add attribute",
-  "@mpAttrAddButton": {
-    "description": "Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
-    "type": "text"
-  },
-  "mpAttrDeleteTooltip": "Delete attribute",
-  "@mpAttrDeleteTooltip": {
-    "description": "Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
-    "type": "text"
-  },
-  "mpSettingsSectionProjectTree": "Project tree",
-  "@mpSettingsSectionProjectTree": {
-    "description": "Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart",
-    "type": "text"
-  },
-  "mpSnapTargetsWindowTitle": "Snap targets",
-  "@mpSnapTargetsWindowTitle": {
-    "description": "Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart",
-    "type": "text"
-  },
-  "mpURLInvalid": "Invalid URL: {url}",
-  "@mpURLInvalid": {
-    "description": "Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart",
-    "type": "text",
-    "placeholders": {
-      "url": {
-        "type": "String"
-      }
-    }
-  },
-  "mpURLCannotOpen": "Cannot open URL: {url}",
-  "@mpURLCannotOpen": {
-    "description": "Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart",
-    "type": "text",
-    "placeholders": {
-      "url": {
-        "type": "String"
-      }
-    }
-  },
-  "mpURLOpenFailed": "Failed to open URL: {url}",
-  "@mpURLOpenFailed": {
-    "description": "Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart",
-    "type": "text",
-    "placeholders": {
-      "url": {
-        "type": "String"
-      }
-    }
-  },
-  "mpUnhandledErrorTitle": "Unhandled error",
-  "@mpUnhandledErrorTitle": {
-    "description": "Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog",
-    "type": "text"
-  },
-  "mpUnhandledErrorException": "Unhandled exception:",
-  "@mpUnhandledErrorException": {
-    "description": "Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
-    "type": "text"
-  },
-  "mpUnhandledErrorStackTrace": "Stack trace:",
-  "@mpUnhandledErrorStackTrace": {
-    "description": "Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
-    "type": "text"
-  },
-  "mpModalBarrierSemanticsLabel": "Modal barrier",
-  "@mpModalBarrierSemanticsLabel": {
-    "description": "Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart",
-    "type": "text"
-  },
-  "mpTabControllerNotFound": "Controller not found",
-  "@mpTabControllerNotFound": {
-    "description": "Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart",
-    "type": "text"
-  },
   "aboutMapiahDialogChangelog": "Changelog",
   "@aboutMapiahDialogChangelog": {
     "description": "The label for the changelog section in the About dialog. Used on: TH2FileTabsPage",
@@ -597,7 +522,7 @@
     "description": "The initial page presentation of the application. Used on: TH2FileTabsPage.build",
     "type": "text"
   },
-  "languageName": "{language, select, sys {System} en {English} pt {Português} other {Unknown}}",
+  "languageName": "{language, select, sys {System} en {English} fr {Français} pt {Português} other {Unknown}}",
   "@languageName": {
     "description": "The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text",
@@ -864,6 +789,16 @@
   "mpAreaBordersPanelTitle": "Area borders",
   "@mpAreaBordersPanelTitle": {
     "description": "Title for the area borders block listing area border THIDs. Used on: lib/src/widgets/mp_options_edit_overlay_window_widget.dart",
+    "type": "text"
+  },
+  "mpAttrAddButton": "Add attribute",
+  "@mpAttrAddButton": {
+    "description": "Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
+    "type": "text"
+  },
+  "mpAttrDeleteTooltip": "Delete attribute",
+  "@mpAttrDeleteTooltip": {
+    "description": "Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
     "type": "text"
   },
   "mpAttrNameEmpty": "Empty attribute name",
@@ -1629,6 +1564,11 @@
     "description": "The label for the mark text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
     "type": "text"
   },
+  "mpModalBarrierSemanticsLabel": "Modal barrier",
+  "@mpModalBarrierSemanticsLabel": {
+    "description": "Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart",
+    "type": "text"
+  },
   "mpMoreActionsTooltip": "More actions",
   "@mpMoreActionsTooltip": {
     "description": "Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build",
@@ -2219,6 +2159,11 @@
     "description": "Section title for main settings. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSectionProjectTree": "Project tree",
+  "@mpSettingsSectionProjectTree": {
+    "description": "Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
   "mpSettingsSectionTH2Edit": "TH2 edit",
   "@mpSettingsSectionTH2Edit": {
     "description": "Section title for TH2 edit settings. Used on: lib/src/pages/mp_settings_page.dart",
@@ -2514,6 +2459,11 @@
     "description": "The label for the station snap target option. Used on: MPTextToUser._initializeSnapXVIFileTargetAsString",
     "type": "text"
   },
+  "mpSnapTargetsWindowTitle": "Snap targets",
+  "@mpSnapTargetsWindowTitle": {
+    "description": "Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart",
+    "type": "text"
+  },
   "mpSnapToInactiveScraps": "Snap to inactive scraps",
   "@mpSnapToInactiveScraps": {
     "description": "The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox",
@@ -2704,6 +2654,11 @@
       "y": {}
     }
   },
+  "mpTabControllerNotFound": "Controller not found",
+  "@mpTabControllerNotFound": {
+    "description": "Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
   "mpTextTextLabel": "Text",
   "@mpTextTextLabel": {
     "description": "The label for the text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
@@ -2722,6 +2677,34 @@
       "commandLine": {}
     }
   },
+  "mpTherionFailsToRun": "Therion fails to run",
+  "@mpTherionFailsToRun": {
+    "description": "Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage",
+    "type": "text"
+  },
+  "mpTherionFailsToRunAdvice": "Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system's libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.",
+  "@mpTherionFailsToRunAdvice": {
+    "description": "Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text"
+  },
+  "mpTherionFailsToRunMessage": "Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion's message:",
+  "@mpTherionFailsToRunMessage": {
+    "description": "First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "executable": {
+        "type": "String"
+      },
+      "exitCode": {
+        "type": "int"
+      }
+    }
+  },
+  "mpTherionFailsToRunNoOutput": "Therion gave no message.",
+  "@mpTherionFailsToRunNoOutput": {
+    "description": "Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text"
+  },
   "mpTherionRunNeedsConfigFile": "Therion needs a configuration file to run. {fileName} was opened without running Therion.",
   "@mpTherionRunNeedsConfigFile": {
     "description": "Message shown when a .th or .th2 file was opened through Open project and run Therion or the command line: Therion needs a configuration file, so it did not run. Used on: MPDialogAux.runTherionAndOpenProjectInBackground",
@@ -2733,6 +2716,51 @@
   "mpTitleTextLabel": "Title",
   "@mpTitleTextLabel": {
     "description": "The label for the title type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
+    "type": "text"
+  },
+  "mpURLCannotOpen": "Cannot open URL: {url}",
+  "@mpURLCannotOpen": {
+    "description": "Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpURLInvalid": "Invalid URL: {url}",
+  "@mpURLInvalid": {
+    "description": "Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpURLOpenFailed": "Failed to open URL: {url}",
+  "@mpURLOpenFailed": {
+    "description": "Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpUnhandledErrorException": "Unhandled exception:",
+  "@mpUnhandledErrorException": {
+    "description": "Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
+    "type": "text"
+  },
+  "mpUnhandledErrorStackTrace": "Stack trace:",
+  "@mpUnhandledErrorStackTrace": {
+    "description": "Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
+    "type": "text"
+  },
+  "mpUnhandledErrorTitle": "Unhandled error",
+  "@mpUnhandledErrorTitle": {
+    "description": "Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog",
     "type": "text"
   },
   "mpUnrecognizedCommandOptionTextLabel": "Unrecognized option",
@@ -7053,34 +7081,6 @@
   "updateCheckFailedTitle": "Update check failed",
   "@updateCheckFailedTitle": {
     "description": "Title for the update check failure dialog. Used on: lib/src/auxiliary/mp_dialog_aux.dart",
-    "type": "text"
-  },
-  "mpTherionFailsToRun": "Therion fails to run",
-  "@mpTherionFailsToRun": {
-    "description": "Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage",
-    "type": "text"
-  },
-  "mpTherionFailsToRunMessage": "Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion's message:",
-  "@mpTherionFailsToRunMessage": {
-    "description": "First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget",
-    "type": "text",
-    "placeholders": {
-      "executable": {
-        "type": "String"
-      },
-      "exitCode": {
-        "type": "int"
-      }
-    }
-  },
-  "mpTherionFailsToRunNoOutput": "Therion gave no message.",
-  "@mpTherionFailsToRunNoOutput": {
-    "description": "Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget",
-    "type": "text"
-  },
-  "mpTherionFailsToRunAdvice": "Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system's libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.",
-  "@mpTherionFailsToRunAdvice": {
-    "description": "Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget",
     "type": "text"
   }
 }
