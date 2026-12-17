@@ -20,6 +20,7 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | ------------------------------------------------ | ------------ |
 | Alternar comentário das linhas selecionadas      | Ctrl+/       |
 | Desfazer a última edição do texto                | Ctrl+Z       |
+| Escolher a sugestão de autocompletar destacada   | Enter ou Tab |
 | Localizar e substituir no arquivo de texto ativo | Ctrl+F       |
 | Mostrar sugestões de autocompletar               | Ctrl+Espaço  |
 | Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |

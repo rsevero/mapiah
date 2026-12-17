@@ -214,7 +214,31 @@ void main() {
       expect(find.byKey(_popupKey), findsNothing);
     });
 
-    testWidgets('Enter closes the list and breaks the line', (
+    testWidgets('Enter and numpad Enter insert the highlighted item', (
+      WidgetTester tester,
+    ) async {
+      for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
+        LogicalKeyboardKey.enter,
+        LogicalKeyboardKey.numpadEnter,
+      ]) {
+        await pumpEditor(tester);
+        await type(tester, 'surv');
+
+        expect(find.byKey(_popupKey), findsOneWidget);
+
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+
+        expect(fieldText(tester), 'survey \n  \nendsurvey');
+        expect(
+          editableState(tester).textEditingValue.selection,
+          const TextSelection.collapsed(offset: 7),
+        );
+        expect(find.byKey(_popupKey), findsNothing);
+      }
+    });
+
+    testWidgets('Shift+Enter closes the list and breaks the line', (
       WidgetTester tester,
     ) async {
       await pumpEditor(tester);
@@ -222,11 +246,13 @@ void main() {
 
       expect(find.byKey(_popupKey), findsOneWidget);
 
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.pump();
 
-      /// Enter isn't taken by the list: the field gets its line break, which
-      /// the test text input doesn't type for it.
+      /// Shift+Enter isn't taken by the list: the field gets its line break,
+      /// which the test text input doesn't type for it.
       expect(fieldText(tester), 'su');
 
       await type(tester, '\n');

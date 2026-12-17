@@ -197,7 +197,32 @@ void main() {
     await tester.pump(_idle);
   });
 
-  testWidgets('Enter closes the list and breaks the line, keeping CRLF', (
+  testWidgets('Enter inserts the highlighted item', (
+    WidgetTester tester,
+  ) async {
+    const String content = 'scrap s1\r\n\r\nendscrap\r\n';
+
+    await pumpEditor(
+      tester,
+      content: content,
+      caret: 10,
+      owner: TH2TextEditFakeOwner(defaultLineEnding: '\r\n'),
+    );
+    await type(tester, '  poi');
+
+    expect(_item('point'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump();
+
+    expect(fieldText(tester), startsWith('scrap s1\r\n  point '));
+    expect(fieldText(tester), isNot(contains('poi\r\n')));
+
+    await tester.pump(_idle);
+  });
+
+  testWidgets('Shift+Enter closes the list and breaks the line, keeping CRLF', (
     WidgetTester tester,
   ) async {
     const String content = 'scrap s1\r\n\r\nendscrap\r\n';
@@ -212,7 +237,9 @@ void main() {
 
     expect(find.byKey(_popupKey), findsOneWidget);
 
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await tester.pump();
     await tester.pump();
 

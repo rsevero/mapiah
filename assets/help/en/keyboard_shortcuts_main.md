@@ -19,6 +19,7 @@ These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in te
 | Function                                 | Shortcut     |
 | ---------------------------------------- | ------------ |
 | Find and replace in the active text file | Ctrl+F       |
+| Pick the highlighted autocomplete suggestion | Enter or Tab |
 | Redo the last undone text edit           | Ctrl+Shift+Z |
 | Save the active text file                | Ctrl+S       |
 | Show autocomplete suggestions            | Ctrl+Space   |

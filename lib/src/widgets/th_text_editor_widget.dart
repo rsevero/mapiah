@@ -1703,7 +1703,10 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           lastIndex,
         ),
       );
-    } else if ((key == LogicalKeyboardKey.tab) &&
+    } else if (((key == LogicalKeyboardKey.tab) ||
+            (((key == LogicalKeyboardKey.enter) ||
+                    (key == LogicalKeyboardKey.numpadEnter)) &&
+                !_isComposing())) &&
         !HardwareKeyboard.instance.isShiftPressed) {
       _acceptCompletion(_completionIndex);
     } else if (key == LogicalKeyboardKey.escape) {
