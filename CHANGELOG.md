@@ -14,6 +14,7 @@
 * Fixes:
   * In a text tab, Ctrl+Z undoes the typing of the first half second after the tab opened or after an earlier undo, which it used to miss.
   * Asking to run Therion while it was unavailable checks for it again, so a Therion installed or fixed since Mapiah started, or since its path was set, runs without restarting Mapiah. Added a test to `t4127`.
+  * On Linux, the Mapiah window sets its own icon, in several sizes, so window managers that draw it in the title bar, such as XFCE's, show the whole icon at the right size instead of a large one cut by the title bar.
   * The _No Therion found_ window fits its short text, instead of taking almost the whole screen height, and shows its title once. Added `t4127`.
   * The help page of text tabs (EN/PT) said project-wide search wasn't available, and didn't say how to find and replace. It now says: _Ctrl+F_ or the editor's magnifying glass button finds in the active file, _Ctrl+Shift+F_ or the project tree's one finds in all the project's files, and _Toggle replace_ shows the replace field in both.
   * Autocomplete in `.th` and `thconfig` tabs offers only `centreline`, Therion's main (British) spelling, instead of both `centreline` and `centerline`. Files that use `centerline` are still read, and in a `centerline` block autocomplete still offers `endcenterline` to close it. Added a test to `t4090`.

@@ -144,6 +144,18 @@ install(CODE "
 install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}" COMPONENT Runtime)
 
+# The window icon in several sizes, for window managers that show the icon
+# the window sets (_NET_WM_ICON), such as xfwm4: see set_window_icon in
+# my_application.cc.
+set(WINDOW_ICON_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../assets/icons")
+install(FILES
+  "${WINDOW_ICON_DIR}/m-16x16.png"
+  "${WINDOW_ICON_DIR}/m-32x32.png"
+  "${WINDOW_ICON_DIR}/m-64x64.png"
+  "${WINDOW_ICON_DIR}/m-128x128.png"
+  "${WINDOW_ICON_DIR}/m-256x256.png"
+  DESTINATION "${INSTALL_BUNDLE_DATA_DIR}/icons" COMPONENT Runtime)
+
 # Install the AOT library on non-Debug builds only.
 if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
   install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

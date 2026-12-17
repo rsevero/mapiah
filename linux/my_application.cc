@@ -40,6 +40,39 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+// The sizes of the window icons installed in data/icons, next to the
+// executable (see linux/CMakeLists.txt).
+static const int kWindowIconSizes[] = {16, 32, 64, 128, 256};
+
+// Sets the window icon (_NET_WM_ICON) in several sizes, so each window
+// manager picks the size it draws. Without it, xfwm4 looks the icon up by
+// the window class and draws it too large, cut by its title bar. Falls back
+// to the icon theme's icon when the files aren't found.
+static void set_window_icon(GtkWindow* window) {
+  g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
+  GList* icons = nullptr;
+
+  if (executable != nullptr) {
+    g_autofree gchar* executable_dir = g_path_get_dirname(executable);
+    for (int size : kWindowIconSizes) {
+      g_autofree gchar* name = g_strdup_printf("m-%dx%d.png", size, size);
+      g_autofree gchar* path =
+          g_build_filename(executable_dir, "data", "icons", name, nullptr);
+      GdkPixbuf* icon = gdk_pixbuf_new_from_file(path, nullptr);
+      if (icon != nullptr) {
+        icons = g_list_append(icons, icon);
+      }
+    }
+  }
+
+  if (icons != nullptr) {
+    gtk_window_set_icon_list(window, icons);
+    g_list_free_full(icons, g_object_unref);
+  } else {
+    gtk_window_set_icon_name(window, APPLICATION_ID);
+  }
+}
+
 static void open_files_method_call_cb(FlMethodChannel* channel,
                                       FlMethodCall* method_call,
                                       gpointer user_data) {
@@ -103,6 +136,7 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "Mapiah");
   }
 
+  set_window_icon(window);
   gtk_window_set_default_size(window, 1280, 720);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
