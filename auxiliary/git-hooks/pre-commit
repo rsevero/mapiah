@@ -110,7 +110,7 @@ if [[ -n "$ARB_FILES" ]]; then
     exit 1
   }
   rm -f "$EMPTY_PACKAGE_CONFIG"
-  git add lib/l10n/intl_en.arb lib/l10n/intl_pt.arb lib/src/generated/i18n/
+  git add lib/l10n/intl_en.arb lib/l10n/intl_fr.arb lib/l10n/intl_pt.arb lib/src/generated/i18n/
 fi
 
 # Step 4: Format Dart files (after headers have been added)

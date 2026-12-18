@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_fr.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_pt.dart';
 
 void main() {
@@ -72,17 +73,14 @@ void main() {
       expect(english[key], isA<String>(), reason: 'EN $key');
       expect((english[key] as String).trim(), isNotEmpty, reason: 'EN $key');
       expect(portuguese[key], isA<String>(), reason: 'PT $key');
-      expect(
-        (portuguese[key] as String).trim(),
-        isNotEmpty,
-        reason: 'PT $key',
-      );
+      expect((portuguese[key] as String).trim(), isNotEmpty, reason: 'PT $key');
     }
   });
 
   test('text mode strings with placeholders render their arguments', () {
     for (final AppLocalizations localizations in <AppLocalizations>[
       AppLocalizationsEn(),
+      AppLocalizationsFr(),
       AppLocalizationsPt(),
     ]) {
       expect(
@@ -109,6 +107,10 @@ void main() {
 
     expect(en.th2ElementTreeBrokenFile, contains('Edit as text'));
     expect(pt.th2ElementTreeBrokenFile, contains('Editar como texto'));
+    expect(
+      AppLocalizationsFr().th2ElementTreeBrokenFile,
+      contains(AppLocalizationsFr().th2BrokenFileEditAsText),
+    );
     expect(pt.th2ActiveScrapCantBeHiddenTooltip, contains('croqui'));
     expect(
       en.th2TextEditorReopenFailedMessage.toLowerCase(),
@@ -161,15 +163,16 @@ void main() {
 
   test('keyboard shortcut pages list F2 in alphabetical position', () {
     for (final String locale in <String>['en', 'pt']) {
-      final List<String> functions = projectFile(
-        'assets/help/$locale/keyboard_shortcuts_edit.md',
-      ).split('\n').where((String line) => line.startsWith('| ')).map((
-        String line,
-      ) {
-        final List<String> cells = line.split('|');
+      final List<String> functions =
+          projectFile('assets/help/$locale/keyboard_shortcuts_edit.md')
+              .split('\n')
+              .where((String line) => line.startsWith('| '))
+              .map((String line) {
+                final List<String> cells = line.split('|');
 
-        return '${cells[1].trim()}|${cells[2].trim()}';
-      }).toList();
+                return '${cells[1].trim()}|${cells[2].trim()}';
+              })
+              .toList();
       final int index = functions.indexWhere(
         (String row) => row.endsWith('|F2'),
       );

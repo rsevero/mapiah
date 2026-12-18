@@ -14,12 +14,16 @@ import 'dart:io';
 /// the project's dependencies, as "dart run" does: these compile native code
 /// and can take about a minute. Keep the script using only dart: libraries.
 ///
-/// Sorts the entries of lib/l10n/intl_en.arb and lib/l10n/intl_pt.arb
+/// Sorts the entries of the ARB files of every language, [arbFiles],
 /// alphabetically by key. The @@locale entry is always kept first.
 /// In intl_en.arb, each entry's @key metadata block is kept immediately
 /// after the entry it belongs to.
 
-const List<String> arbFiles = ['lib/l10n/intl_en.arb', 'lib/l10n/intl_pt.arb'];
+const List<String> arbFiles = [
+  'lib/l10n/intl_en.arb',
+  'lib/l10n/intl_fr.arb',
+  'lib/l10n/intl_pt.arb',
+];
 
 void main() {
   bool anyChanged = false;
