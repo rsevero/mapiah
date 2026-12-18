@@ -17,6 +17,7 @@ import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_development_build_info.dart';
 import 'package:mapiah/src/auxiliary/mp_new_instance_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
@@ -2320,6 +2321,8 @@ class MPDialogAux {
 
   /// Shows the _About Mapiah_ dialog: the version, the release, the
   /// changelog and license links and, when there is one, the newer version.
+  /// A development build also shows the latest release it is based on and
+  /// its commit (see [MPDevelopmentBuildInfo]).
   static Future<void> showAboutDialog(BuildContext context) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
@@ -2331,6 +2334,8 @@ class MPDialogAux {
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
     final Future<MPNewVersionInfo?> newVersionInfoFuture =
         MPDialogAux.getNewVersionInfo();
+    final Future<MPDevelopmentBuildInfo?> developmentBuildInfoFuture =
+        MPDevelopmentBuildInfo.get();
 
     await showDialog<void>(
       context: context,
@@ -2344,6 +2349,56 @@ class MPDialogAux {
                 // Version
                 Text(appLocalizations.aboutMapiahDialogMapiahVersion(version)),
                 SizedBox(height: mpButtonSpace),
+                // Development build information: latest release and commit.
+                FutureBuilder<MPDevelopmentBuildInfo?>(
+                  future: developmentBuildInfoFuture,
+                  builder:
+                      (
+                        BuildContext context,
+                        AsyncSnapshot<MPDevelopmentBuildInfo?> snapshot,
+                      ) {
+                        final MPDevelopmentBuildInfo? info = snapshot.data;
+
+                        if (info == null) {
+                          return const SizedBox.shrink();
+                        }
+
+                        final String? latestRelease = info.latestRelease;
+
+                        return Column(
+                          key: const ValueKey(
+                            'TH2FileTabsPageAboutDialogDevelopmentBuildInfo',
+                          ),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              appLocalizations.aboutMapiahDialogDevelopmentBuild,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            if (latestRelease != null)
+                              Text(
+                                appLocalizations
+                                    .aboutMapiahDialogDevelopmentBuildLatestRelease(
+                                      latestRelease,
+                                    ),
+                              ),
+                            SelectableText(
+                              appLocalizations
+                                  .aboutMapiahDialogDevelopmentBuildCommit(
+                                    info.commitId,
+                                    info.formattedCommitDateTime,
+                                  ),
+                            ),
+                            if (info.hasUncommittedChanges)
+                              Text(
+                                appLocalizations
+                                    .aboutMapiahDialogDevelopmentBuildUncommittedChanges,
+                              ),
+                            SizedBox(height: mpButtonSpace),
+                          ],
+                        );
+                      },
+                ),
                 // Optional release information (handle name-only, url-only, and both)
                 if (mpReleaseName.isNotEmpty && mpReleaseURL.isNotEmpty) ...[
                   // Show localized release name and a clickable URL in parentheses

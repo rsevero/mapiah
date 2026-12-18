@@ -103,6 +103,33 @@ abstract class AppLocalizations {
   /// **'Changelog'**
   String get aboutMapiahDialogChangelog;
 
+  /// Heading of the development build information in the About dialog of debug and profile builds. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Development build'**
+  String get aboutMapiahDialogDevelopmentBuild;
+
+  /// The git commit a development build was made from, and its date and time, in the About dialog. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Commit {commitId} of {commitDateTime}'**
+  String aboutMapiahDialogDevelopmentBuildCommit(
+    Object commitId,
+    Object commitDateTime,
+  );
+
+  /// The latest release a development build is based on, such as v1.5.0, in the About dialog. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Based on release {release}'**
+  String aboutMapiahDialogDevelopmentBuildLatestRelease(Object release);
+
+  /// Shown in the About dialog of a development build made from a checkout with uncommitted changes. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'With uncommitted changes'**
+  String get aboutMapiahDialogDevelopmentBuildUncommittedChanges;
+
   /// The label for the license section in the About dialog. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:

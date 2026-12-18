@@ -5,6 +5,33 @@
     "description": "The label for the changelog section in the About dialog. Used on: TH2FileTabsPage",
     "type": "text"
   },
+  "aboutMapiahDialogDevelopmentBuild": "Development build",
+  "@aboutMapiahDialogDevelopmentBuild": {
+    "description": "Heading of the development build information in the About dialog of debug and profile builds. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogDevelopmentBuildCommit": "Commit {commitId} of {commitDateTime}",
+  "@aboutMapiahDialogDevelopmentBuildCommit": {
+    "description": "The git commit a development build was made from, and its date and time, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "commitId": {},
+      "commitDateTime": {}
+    }
+  },
+  "aboutMapiahDialogDevelopmentBuildLatestRelease": "Based on release {release}",
+  "@aboutMapiahDialogDevelopmentBuildLatestRelease": {
+    "description": "The latest release a development build is based on, such as v1.5.0, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "release": {}
+    }
+  },
+  "aboutMapiahDialogDevelopmentBuildUncommittedChanges": "With uncommitted changes",
+  "@aboutMapiahDialogDevelopmentBuildUncommittedChanges": {
+    "description": "Shown in the About dialog of a development build made from a checkout with uncommitted changes. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
   "aboutMapiahDialogLicense": "License",
   "@aboutMapiahDialogLicense": {
     "description": "The label for the license section in the About dialog. Used on: TH2FileTabsPage",

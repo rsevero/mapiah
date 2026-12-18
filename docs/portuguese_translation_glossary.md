@@ -49,8 +49,10 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | autocomplete | autocompletar | |
 | backup | backup | _salvar_ is for saving a file |
 | broken file | arquivo com problemas | |
+| commit (git) | commit | the git term, kept in English; only in the About dialog of development builds |
 | canvas | canvas | |
 | control point | ponto de controle | |
+| development build | versão de desenvolvimento | a debug or profile build, run from a checkout |
 | delete, remove (an element) | apagar | _remover_ for taking something out of a list or a selection, such as an option, a station, an image; a scrap is an element: _Apagar croqui_ |
 | discard | descartar | |
 | encoding | codificação | `encoding` when it means the Therion command |
@@ -61,6 +63,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | pan | mover a vista | |
 | project tree | árvore do projeto | |
 | redo | refazer | |
+| release (of Mapiah) | versão | as in _Versão {releaseName}_ |
 | reload | recarregar | |
 | reverse (a line) | inverter | |
 | run (Therion) | executar, execução | |

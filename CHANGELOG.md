@@ -14,6 +14,7 @@
   * In the _Equate stations…_ dialog, choosing a station from the suggestions, by click or Enter, moves the cursor to the next station field, or from the last one to _Equate_ when it can be pressed, and in the _Fix station…_ dialog, to _X_, as _Rename station…_ does with _New name_. The help pages (EN/PT) say so. Added tests to `t4087` and `t4117`.
   * In the autocomplete list of text tabs, Enter inserts the highlighted word, as Tab does. Shift+Enter closes the list and breaks the line. Updated `t4091` and `t4093`.
   * Mapiah's interface is also in French: choose _Français_ in the _Language_ setting, or leave it on the system's language. The names of the symbols follow Therion's own French legend. The help pages are still shown in English.
+  * The _About Mapiah_ window of a development (debug or profile) build, run from a git checkout, also shows the latest release it is based on, its commit ID with the commit's date and time, and whether the checkout had uncommitted changes, read from git when the window opens. Release builds are unchanged. The Portuguese glossary gets _versão de desenvolvimento_, _versão_ (release) and _commit_. Added `t3653`.
 * Fixes:
   * In a text tab, Ctrl+Z undoes the typing of the first half second after the tab opened or after an earlier undo, which it used to miss.
   * Asking to run Therion while it was unavailable checks for it again, so a Therion installed or fixed since Mapiah started, or since its path was set, runs without restarting Mapiah. Added a test to `t4127`.

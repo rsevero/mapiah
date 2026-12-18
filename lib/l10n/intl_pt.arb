@@ -1,6 +1,21 @@
 {
   "@@locale": "pt",
   "aboutMapiahDialogChangelog": "Alterações",
+  "aboutMapiahDialogDevelopmentBuild": "Versão de desenvolvimento",
+  "aboutMapiahDialogDevelopmentBuildCommit": "Commit {commitId} de {commitDateTime}",
+  "@aboutMapiahDialogDevelopmentBuildCommit": {
+    "placeholders": {
+      "commitId": {},
+      "commitDateTime": {}
+    }
+  },
+  "aboutMapiahDialogDevelopmentBuildLatestRelease": "Baseada na versão {release}",
+  "@aboutMapiahDialogDevelopmentBuildLatestRelease": {
+    "placeholders": {
+      "release": {}
+    }
+  },
+  "aboutMapiahDialogDevelopmentBuildUncommittedChanges": "Com alterações sem commit",
   "aboutMapiahDialogLicense": "Licença",
   "aboutMapiahDialogMapiahVersion": "Versão {version}",
   "aboutMapiahDialogRelease": "Versão {releaseName} ({releaseUrl})",

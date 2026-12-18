@@ -13,6 +13,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutMapiahDialogChangelog => 'Alterações';
 
   @override
+  String get aboutMapiahDialogDevelopmentBuild => 'Versão de desenvolvimento';
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildCommit(
+    Object commitId,
+    Object commitDateTime,
+  ) {
+    return 'Commit $commitId de $commitDateTime';
+  }
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildLatestRelease(Object release) {
+    return 'Baseada na versão $release';
+  }
+
+  @override
+  String get aboutMapiahDialogDevelopmentBuildUncommittedChanges =>
+      'Com alterações sem commit';
+
+  @override
   String get aboutMapiahDialogLicense => 'Licença';
 
   @override
