@@ -58,6 +58,7 @@
   * Step 3 of the _Fix station…_ plan: `MPFixStationDialogWidget`, with its new strings (EN/PT), and `THProjectController.fixInfo`. Tests in `t4117`.
   * Step 4 of the _Fix station…_ plan: the project tree's _Fix station…_ entry. Tests in `t4117`.
   * `AGENTS.md` says the pre-commit hook sorts the `.arb` files, so new entries needn't be placed in order.
+  * `AGENTS.md` says that a cc keeps the task's branch and worktree, so later changes go on them too, until a ccm merges and removes them; a new branch and worktree is created only when none is active.
   * `AGENTS.md` says each step of a feature plan writes its own texts (strings, help, changelog), so the plan's last documentation step only reviews them and adds what is missing.
   * Step 5 of the _Fix station…_ plan: help pages (EN/PT) and the _New features_ entry.
   * `AGENTS.md` tells AI agents to push over HTTPS, with the `gh` login, instead of to the SSH push URL of `origin`, whose key needs a passphrase they can't type.

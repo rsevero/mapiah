@@ -125,8 +125,8 @@ MPLocator (global mpLocator) provides:
 
 ### Prompt Abbreviations
 
-* cc: Update CHANGELOG.md + prepare commit on the task's branch, inside the task's worktree (see Parallel Work). Always asks for confirmation of commit message before actually commiting.
-* ccm: Like cc, then merges the branch into main, removes the worktree and deletes the branch (see Parallel Work, "Finishing").
+* cc: Update CHANGELOG.md + prepare commit on the task's branch, inside the task's worktree (see Parallel Work). Always asks for confirmation of commit message before actually commiting. The branch and worktree stay: further changes the user asks for afterwards go on the same branch, in the same worktree, until ccm.
+* ccm: Like cc, then merges the branch into main, removes the worktree and deletes the branch (see Parallel Work, "Finishing"). Only ccm ends a task's branch and worktree.
 * Commit messages should include Co-Authored-By/Signed-off-by (first Co-Authored-By: and then finish with Signed-off-by:) when appliable.
 * Name the AI agent in a single line, the `Co-Authored-By:` one: don't add another line that also names it, such as `Assisted_By:` or `Assisted-By:`, even when the agent's own instructions ask for one.
 * hpcc: Update help pages (EN/PT) + keyboard shortcuts + cc above
@@ -144,7 +144,9 @@ Several agents may work on different issues at the same time. Each one works in 
 
 **Starting a task that changes files**, before editing anything:
 
-Run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and 4 below, after checking the name and that the branch doesn't exist yet. The manual steps are:
+First check whether this conversation already has an active branch and worktree: one created earlier in it and not yet finished by ccm. If so, keep working there, even after a cc, for every further change the user asks for; don't create another. Create a new branch and worktree only when there is none active.
+
+To create one, run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and 4 below, after checking the name and that the branch doesn't exist yet. The manual steps are:
 1. Pick a branch name: `<type>_<issue>_<slug>` (type: `feat`, `fix`, `docs`, `refactor`, `test`), e.g. `fix_46_xtherion_image_format`. Without an issue: `<type>_<slug>`. Check it doesn't exist yet (`git branch --list <name>`).
 2. Create the worktree from the current `main`: `git worktree add -b <branch> ../mapiah-worktrees/<branch> main`.
 3. Work only inside that worktree: use its absolute path for every file edit and run every command there (`git -C <worktree> …`, or `cd` into it).
@@ -159,6 +161,7 @@ Run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and
 **Committing (cc):**
 * Run `git status` in the worktree first. Stage the task's files by path. `git add -A` is fine only when `git status` shows nothing but the task's files.
 * Ask authorization for staging and committing in the same step, after showing the complete commit message.
+* After the commit, the branch and worktree stay active: further changes the user asks for are made and committed there too, until ccm finishes them.
 
 **Finishing (ccm)**, after the commit:
 
