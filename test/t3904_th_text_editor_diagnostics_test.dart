@@ -5,7 +5,6 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
-import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -160,42 +159,42 @@ void main() {
       },
     );
 
-    test('diagnostics clear after a successful re-parse fixes the error', () async {
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp('missing-file');
+    test(
+      'diagnostics clear after a successful re-parse fixes the error',
+      () async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp('missing-file');
 
-      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
 
-      await mpLocator.thProjectController.openProject(thconfigPath);
+        await mpLocator.thProjectController.openProject(thconfigPath);
 
-      final THTextEditorController controller = THTextEditorController(
-        projectController: mpLocator.thProjectController,
-      );
+        final THTextEditorController controller = THTextEditorController(
+          projectController: mpLocator.thProjectController,
+        );
 
-      activeController = controller;
+        activeController = controller;
 
-      await controller.loadFile(thconfigPath);
-      expect(controller.diagnostics, isNotEmpty);
+        await controller.loadFile(thconfigPath);
+        expect(controller.diagnostics, isNotEmpty);
 
-      // The thconfig here is the project root, so reparsing it always falls
-      // back to a full reloadProject() that re-reads the file from disk
-      // (see shouldFullReloadForReparse). Write the fix to disk first so
-      // that reload actually observes it.
-      File(thconfigPath).writeAsStringSync('encoding UTF-8\nsource cave.th\n');
-      controller.setContent('encoding UTF-8\nsource cave.th\n');
-      await Future<void>.delayed(
-        const Duration(
-          milliseconds:
-              mpTextEditorReparseDebounceMilliseconds +
-              mpProjectReparseDebounceMilliseconds +
-              250,
-        ),
-      );
+        // The thconfig here is the project root, so reparsing it always falls
+        // back to a full reloadProject() that re-reads the file from disk
+        // (see shouldFullReloadForReparse). Write the fix to disk first so
+        // that reload actually observes it.
+        File(thconfigPath)
+            .writeAsStringSync('encoding UTF-8\nsource cave.th\n');
+        controller.setContent('encoding UTF-8\nsource cave.th\n');
 
-      expect(
-        mpLocator.thProjectController.projectErrors,
-        isEmpty,
-        reason: 'removing the "source missing.th" line should fix the error',
-      );
-    });
+        // Wait for the re-parse itself, not for a fixed time: on a busy
+        // machine the reload can outlast both debounce delays plus a margin.
+        await controller.flushPendingReparse();
+
+        expect(
+          mpLocator.thProjectController.projectErrors,
+          isEmpty,
+          reason: 'removing the "source missing.th" line should fix the error',
+        );
+      },
+    );
   });
 }
