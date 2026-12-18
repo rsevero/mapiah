@@ -17,6 +17,12 @@
   "aboutMapiahDialogSingleWindow": "janela única",
   "aboutMapiahDialogChangelog": "Alterações",
   "aboutMapiahDialogDevelopmentBuild": "Versão de desenvolvimento",
+  "aboutMapiahDialogDevelopmentBuildBranch": "Branch {branch}",
+  "@aboutMapiahDialogDevelopmentBuildBranch": {
+    "placeholders": {
+      "branch": {}
+    }
+  },
   "aboutMapiahDialogDevelopmentBuildCommit": "Commit {commitId} de {commitDateTime}",
   "@aboutMapiahDialogDevelopmentBuildCommit": {
     "placeholders": {

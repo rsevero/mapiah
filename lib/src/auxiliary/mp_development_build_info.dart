@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 /// What a Mapiah build that isn't exactly a release is made of: the latest
-/// release it is based on, its commit and whether the checkout had
+/// release it is based on, its commit and branch, and whether the checkout had
 /// uncommitted changes. Shown in the _About Mapiah_ dialog, since the
 /// `pubspec.yaml` version alone doesn't tell such builds apart.
 ///
@@ -24,6 +24,10 @@ class MPDevelopmentBuildInfo {
   /// The abbreviated commit ID.
   final String commitId;
 
+  /// The branch built, or null when the build couldn't tell (a detached
+  /// HEAD outside CI).
+  final String? branch;
+
   /// The commit's date and time.
   final DateTime commitDateTime;
 
@@ -33,6 +37,7 @@ class MPDevelopmentBuildInfo {
   const MPDevelopmentBuildInfo({
     required this.latestRelease,
     required this.commitId,
+    this.branch,
     required this.commitDateTime,
     required this.hasUncommittedChanges,
   });
@@ -112,6 +117,7 @@ class MPDevelopmentBuildInfo {
     }
 
     final Object? commitId = json['commit'];
+    final Object? branch = json['branch'];
     final Object? rawCommitDateTime = json['commitDateTime'];
     final Object? latestRelease = json['latestRelease'];
     final Object? exactReleaseTag = json['exactReleaseTag'];
@@ -140,6 +146,7 @@ class MPDevelopmentBuildInfo {
           ? latestRelease
           : null,
       commitId: commitId,
+      branch: ((branch is String) && branch.isNotEmpty) ? branch : null,
       commitDateTime: commitDateTime,
       hasUncommittedChanges: hasUncommittedChanges,
     );

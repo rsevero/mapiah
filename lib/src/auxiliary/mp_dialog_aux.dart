@@ -2324,7 +2324,7 @@ class MPDialogAux {
   /// changelog and license links and, when there is one, the newer version.
   /// It always shows the platform, package, window mode and build mode (see
   /// [MPBuildDescription]). A build that isn't exactly a release also shows the latest release it is
-  /// based on and its commit (see [MPDevelopmentBuildInfo]).
+  /// based on, its commit and its branch (see [MPDevelopmentBuildInfo]).
   static Future<void> showAboutDialog(BuildContext context) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
@@ -2406,6 +2406,13 @@ class MPDialogAux {
                                     info.formattedCommitDateTime,
                                   ),
                             ),
+                            if (info.branch != null)
+                              SelectableText(
+                                appLocalizations
+                                    .aboutMapiahDialogDevelopmentBuildBranch(
+                                      info.branch!,
+                                    ),
+                              ),
                             if (info.hasUncommittedChanges)
                               Text(
                                 appLocalizations

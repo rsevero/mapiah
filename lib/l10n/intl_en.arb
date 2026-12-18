@@ -41,6 +41,14 @@
     "description": "Heading of the development build information in the About dialog of builds that aren't exactly a release: any build mode, from a commit without a release tag or with uncommitted changes. Used on: TH2FileTabsPage",
     "type": "text"
   },
+  "aboutMapiahDialogDevelopmentBuildBranch": "Branch {branch}",
+  "@aboutMapiahDialogDevelopmentBuildBranch": {
+    "description": "The git branch a build that isn't exactly a release was made from, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "branch": {}
+    }
+  },
   "aboutMapiahDialogDevelopmentBuildCommit": "Commit {commitId} of {commitDateTime}",
   "@aboutMapiahDialogDevelopmentBuildCommit": {
     "description": "The git commit a development build was made from, and its date and time, in the About dialog. Used on: TH2FileTabsPage",

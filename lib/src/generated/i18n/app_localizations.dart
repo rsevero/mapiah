@@ -139,6 +139,12 @@ abstract class AppLocalizations {
   /// **'Development build'**
   String get aboutMapiahDialogDevelopmentBuild;
 
+  /// The git branch a build that isn't exactly a release was made from, in the About dialog. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Branch {branch}'**
+  String aboutMapiahDialogDevelopmentBuildBranch(Object branch);
+
   /// The git commit a development build was made from, and its date and time, in the About dialog. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:

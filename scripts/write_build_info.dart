@@ -11,6 +11,7 @@ import 'dart:io';
 /// ```json
 /// {
 ///   "commit": "f6277e7e",
+///   "branch": "feat_about_dialog_branch",
 ///   "commitDateTime": "2026-12-18T14:05:09-03:00",
 ///   "latestRelease": "v1.5.0",
 ///   "exactReleaseTag": null,
@@ -112,17 +113,28 @@ Future<Map<String, Object?>?> readBuildInfo(String checkout) async {
     statusOutput:
         await git(<String>['status', '--porcelain', '--untracked-files=no']) ??
         '',
+    branchOutput:
+        await git(<String>['rev-parse', '--abbrev-ref', 'HEAD']) ?? '',
+    environment: Platform.environment,
   );
 }
 
 /// Builds the information from the outputs of `git log -1 --format=%h%n%cI`,
 /// `git describe --tags --abbrev=0`, `git tag --points-at HEAD` and `git
 /// status --porcelain`. Returns null when [logOutput] can't be parsed.
+///
+/// The branch is [branchOutput], from `git rev-parse --abbrev-ref HEAD`. On
+/// a detached HEAD, as in CI checkouts, git says `HEAD`, so the branch comes
+/// from the CI's [environment] instead: GitHub Actions' `GITHUB_HEAD_REF`
+/// (pull requests) or `GITHUB_REF_NAME` (when `GITHUB_REF_TYPE` is
+/// `branch`), or Codemagic's `CM_BRANCH`. Null when none of them says.
 Map<String, Object?>? buildInfoFromGitOutputs({
   required String logOutput,
   required String describeOutput,
   required String pointsAtOutput,
   required String statusOutput,
+  String branchOutput = '',
+  Map<String, String> environment = const <String, String>{},
 }) {
   final List<String> logLines = logOutput.trim().split('\n');
 
@@ -146,9 +158,38 @@ Map<String, Object?>? buildInfoFromGitOutputs({
 
   return <String, Object?>{
     'commit': commit,
+    'branch': branchName(branchOutput: branchOutput, environment: environment),
     'commitDateTime': commitDateTime,
     'latestRelease': latestRelease.isEmpty ? null : latestRelease,
     'exactReleaseTag': exactReleaseTags.isEmpty ? null : exactReleaseTags.last,
     'uncommittedChanges': statusOutput.trim().isNotEmpty,
   };
+}
+
+/// The branch built: see [buildInfoFromGitOutputs].
+String? branchName({
+  required String branchOutput,
+  required Map<String, String> environment,
+}) {
+  final String gitBranch = branchOutput.trim();
+
+  if (gitBranch.isNotEmpty && (gitBranch != 'HEAD')) {
+    return gitBranch;
+  }
+
+  final List<String?> candidates = <String?>[
+    environment['GITHUB_HEAD_REF'],
+    (environment['GITHUB_REF_TYPE'] == 'branch')
+        ? environment['GITHUB_REF_NAME']
+        : null,
+    environment['CM_BRANCH'],
+  ];
+
+  for (final String? candidate in candidates) {
+    if ((candidate != null) && candidate.trim().isNotEmpty) {
+      return candidate.trim();
+    }
+  }
+
+  return null;
 }

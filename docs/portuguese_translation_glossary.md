@@ -48,6 +48,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 |---|---|---|
 | autocomplete | autocompletar | |
 | backup | backup | _salvar_ is for saving a file |
+| branch (git) | branch | the git term, kept in English as _commit_ is; only in the About dialog |
 | broken file | arquivo com problemas | |
 | build mode | modo de compilação | its values, `debug`, `profile` and `release`, are Flutter's names and stay in English |
 | commit (git) | commit | the git term, kept in English; only in the About dialog of development builds |

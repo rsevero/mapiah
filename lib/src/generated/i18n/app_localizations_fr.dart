@@ -35,6 +35,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutMapiahDialogDevelopmentBuild => 'Development build';
 
   @override
+  String aboutMapiahDialogDevelopmentBuildBranch(Object branch) {
+    return 'Branch $branch';
+  }
+
+  @override
   String aboutMapiahDialogDevelopmentBuildCommit(
     Object commitId,
     Object commitDateTime,

@@ -88,10 +88,12 @@ void main() {
         describeOutput: 'v1.5.0\n',
         pointsAtOutput: '',
         statusOutput: ' M lib/main.dart\n',
+        branchOutput: 'feat_about_dialog_branch\n',
       );
 
       expect(info, <String, Object?>{
         'commit': 'f6277e7e',
+        'branch': 'feat_about_dialog_branch',
         'commitDateTime': '2026-12-18T14:05:09-03:00',
         'latestRelease': 'v1.5.0',
         'exactReleaseTag': null,
@@ -109,6 +111,54 @@ void main() {
 
       expect(info!['exactReleaseTag'], 'v1.5.0');
       expect(info['uncommittedChanges'], isFalse);
+    });
+
+    test('on a detached HEAD, the branch comes from the CI', () {
+      expect(
+        branchName(
+          branchOutput: 'HEAD\n',
+          environment: <String, String>{
+            'GITHUB_REF_TYPE': 'branch',
+            'GITHUB_REF_NAME': 'main',
+          },
+        ),
+        'main',
+      );
+      expect(
+        branchName(
+          branchOutput: 'HEAD',
+          environment: <String, String>{
+            'GITHUB_HEAD_REF': 'fix_46_xtherion_image_format',
+            'GITHUB_REF_TYPE': 'branch',
+            'GITHUB_REF_NAME': '123/merge',
+          },
+        ),
+        'fix_46_xtherion_image_format',
+      );
+      expect(
+        branchName(
+          branchOutput: 'HEAD',
+          environment: <String, String>{'CM_BRANCH': 'main'},
+        ),
+        'main',
+      );
+    });
+
+    test('no branch on a detached HEAD outside CI or on a tag', () {
+      expect(
+        branchName(
+          branchOutput: 'HEAD',
+          environment: <String, String>{
+            'GITHUB_REF_TYPE': 'tag',
+            'GITHUB_REF_NAME': 'v1.5.0',
+          },
+        ),
+        isNull,
+      );
+      expect(
+        branchName(branchOutput: '', environment: <String, String>{}),
+        isNull,
+      );
     });
 
     test('nothing when the log output is not understood', () {
@@ -129,6 +179,7 @@ void main() {
       final MPDevelopmentBuildInfo? info = MPDevelopmentBuildInfo.fromJson(
         <String, Object?>{
           'commit': 'f6277e7e',
+          'branch': 'main',
           'commitDateTime': '2026-12-18T14:05:09-03:00',
           'latestRelease': 'v1.5.0',
           'exactReleaseTag': null,
@@ -139,6 +190,7 @@ void main() {
       expect(info, isNotNull);
       expect(info!.latestRelease, 'v1.5.0');
       expect(info.commitId, 'f6277e7e');
+      expect(info.branch, 'main');
       expect(
         info.commitDateTime.toUtc(),
         DateTime.utc(2026, 12, 18, 17, 5, 9),
@@ -210,6 +262,7 @@ void main() {
     final MPDevelopmentBuildInfo info = MPDevelopmentBuildInfo(
       latestRelease: 'v1.5.0',
       commitId: 'f6277e7e',
+      branch: 'feat_about_dialog_branch',
       commitDateTime: DateTime(2026, 12, 18, 14, 5),
       hasUncommittedChanges: true,
     );
@@ -227,6 +280,7 @@ void main() {
     expect(find.text('Development build'), findsOneWidget);
     expect(find.text('Based on release v1.5.0'), findsOneWidget);
     expect(find.text('Commit f6277e7e of 2026-12-18 14:05'), findsOneWidget);
+    expect(find.text('Branch feat_about_dialog_branch'), findsOneWidget);
     expect(find.text('With uncommitted changes'), findsOneWidget);
   });
 
