@@ -39,7 +39,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Desselecionar tudo                                                                            | Esc                                      |
 | Desselecionar todos os pontos de linha na edição de linha                                     | Esc                                      |
 | Enviar elementos selecionados para trás                                                       | Ctrl+Shift+[                             |
-| Excluir um caminho inacabado ao desenhar                                                      | Esc                                      |
+| Apagar um caminho inacabado ao desenhar                                                       | Esc                                      |
 | Dividir linha nos pontos de linha selecionados                                                | Ctrl+P                                   |
 | Dividir linhas selecionadas nos cruzamentos de linhas                                         | Ctrl+Shift+X                             |
 | Duplicar elementos selecionados                                                               | Ctrl+D                                   |
@@ -52,8 +52,8 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Localizar texto no arquivo de texto ativo                                                     | Ctrl+F                                   |
 | Abrir projeto e executar Therion quando não há projeto                                      | Ctrl+T                                   |
 | Esconder elementos selecionados / Mostrar todos os ocultos                                    | Ctrl+H                                   |
-| Excluir o último nó criado ao desenhar                                                        | Del ou Backspace                         |
-| Excluir ponto, linha, área ou segmento de linha                                               | Del ou Backspace                         |
+| Apagar o último nó criado ao desenhar                                                         | Del ou Backspace                         |
+| Apagar ponto, linha, área ou segmento de linha                                                | Del ou Backspace                         |
 | Ferramenta de seleção                                                                         | C                                        |
 | Forçar definição de opção em tipos não suportados                                             | Ctrl+clique na configuração da opção     |
 | Inverter visibilidade de todas as grades                                                      | Ctrl+G                                   |
@@ -69,17 +69,17 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Mover imagem / elementos / pontos finais-controle selecionados em 10 pixels de tela           | Alt+Shift+Seta                           |
 | Mover imagem / elementos / pontos finais-controle selecionados de qualquer lugar              | Alt+arrastar                             |
 | Mover imagem / elementos / pontos finais-controle selecionados com restrição                  | Ctrl+arrastar                            |
-| Mover imagem / elementos / pontos finais-controle selecionados sem snap                       | Shift+arrastar                           |
+| Mover imagem / elementos / pontos finais-controle selecionados sem ajuste                     | Shift+arrastar                           |
 | Mover imagem / elementos / pontos finais-controle selecionados pelo fator de ajuste           | Seta                                     |
 | Mover imagem / elementos / pontos finais-controle selecionados por 10 vezes o fator de ajuste | Shift+Seta                               |
 | Opções padrão (sem elementos selecionados)                                                    | O                                        |
 | Recortar elementos selecionados                                                               | Ctrl+X                                   |
 | Recuar elementos selecionados                                                                 | Ctrl+[                                   |
 | Rotacionar imagem                                                                             | arrastar alça de rotação da imagem       |
-| Rotacionar imagem com snap de ângulo                                                          | Ctrl+arrastar alça de rotação da imagem  |
+| Rotacionar imagem com ajuste de ângulo                                                        | Ctrl+arrastar alça de rotação da imagem  |
 | Rotacionar imagem mantendo o canto oposto fixo                                                | Shift+arrastar alça de rotação da imagem |
 | Rotacionar elementos selecionados                                                             | arrastar alça de canto da seleção        |
-| Rotacionar elementos selecionados com snap de ângulo                                          | Ctrl+arrastar alça de canto da seleção   |
+| Rotacionar elementos selecionados com ajuste de ângulo                                        | Ctrl+arrastar alça de canto da seleção   |
 | Rotacionar elementos selecionados mantendo o canto oposto fixo                                | Shift+arrastar alça de canto da seleção  |
 | Redimensionar imagem pela alça com controle fino                                              | Alt+arrastar alça da imagem              |
 | Redimensionar imagem pela alça de forma simétrica                                             | Shift+arrastar alça da imagem            |
@@ -88,8 +88,8 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Redimensionar elementos selecionados pela alça de forma simétrica                             | Shift+arrastar alça da seleção           |
 | Redimensionar elementos selecionados pela alça preservando a proporção                        | Ctrl+arrastar alça da seleção            |
 | Refazer                                                                                       | Ctrl+Shift+Z                             |
-| Restringir um novo ponto de controle ao ângulo de snap ao desenhar                            | Shift+arrastar                           |
-| Restringir um novo nó ao ângulo de snap ao desenhar                                           | Shift+clique                             |
+| Restringir um novo ponto de controle ao ângulo preferencial ao desenhar                       | Shift+arrastar                           |
+| Restringir um novo nó ao ângulo preferencial ao desenhar                                      | Shift+clique                             |
 | Rodar o Therion                                                                               | T                                        |
 | Sair da edição de linha (sem pontos de linha selecionados)                                    | Esc                                      |
 | Salvar arquivo                                                                                | Ctrl+S                                   |

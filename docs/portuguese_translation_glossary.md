@@ -24,21 +24,21 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | area | área | |
 | area border | borda de área | |
 | centreline | poligonal | `centreline` when it means the Therion command |
-| equate (stations) | equiparar (estações) | `equate` when it means the Therion command |
-| extended elevation | perfil retificado | the projection mode still says _Retificada_ |
-| fix (a station) | fixar (uma estação) | `fix` when it means the Therion command |
+| equate (stations) | equiparar (bases) | `equate` when it means the Therion command |
+| extended elevation | perfil retificado | |
+| fix (a station) | fixar (uma base) | `fix` when it means the Therion command |
 | line | linha | |
 | line point | ponto de linha | |
 | end point | ponto final | |
 | passage | passagem | as in _Altura da passagem_ |
 | plan | planta baixa | |
 | point | ponto | |
-| projected elevation | perfil projetado | the projection mode still says _Projeção_, which is _projection_ |
+| projected elevation | perfil projetado | |
 | projection | projeção | |
 | scrap | croqui | `scrap` when it means the Therion command |
 | shot | visada | |
 | sketch | esboço | the image under the drawing, not the scrap |
-| station | estação | |
+| station | base | the everyday term of Brazilian cavers, not _estação_ |
 | survey | topografia | `survey` when it means the Therion command, as in the project tree |
 | to survey, surveyed | topografar, topografado | |
 
@@ -51,7 +51,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | broken file | arquivo com problemas | |
 | canvas | canvas | |
 | control point | ponto de controle | |
-| delete, remove (an element) | apagar | _remover_ for taking something out of a list or a selection, such as an option, a station, an image |
+| delete, remove (an element) | apagar | _remover_ for taking something out of a list or a selection, such as an option, a station, an image; a scrap is an element: _Apagar croqui_ |
 | discard | descartar | |
 | encoding | codificação | `encoding` when it means the Therion command |
 | find | localizar | _pesquisar_ for the search across files |
@@ -66,7 +66,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | run (Therion) | executar, execução | |
 | save | salvar | |
 | settings | configurações | |
-| snap | ajuste | _ângulo preferencial_ for the snap angle |
+| snap | ajuste, ajustar | _ângulo preferencial_ for the snap angle |
 | split | dividir | |
 | text mode | modo texto | |
 | toggle | alternar | |
