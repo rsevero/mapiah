@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_export.dart';
@@ -108,7 +109,8 @@ class MPTherionGeneratedFilesAux {
       case _modelExportType:
         final String modelFormat = format ?? _modelDefaultFormat;
 
-        if ((modelFormat == _vrmlFormat) && (isWindows ?? Platform.isWindows)) {
+        if ((modelFormat == _vrmlFormat) &&
+            (isWindows ?? MPPlatform.isWindows)) {
           return _vrmlWindowsFileName;
         }
 

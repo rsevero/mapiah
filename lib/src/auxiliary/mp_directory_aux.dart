@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/auxiliary/mp_log.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
@@ -75,15 +76,15 @@ class MPDirectoryAux {
 
     final String applicationSupportPath =
         (await getApplicationSupportDirectory()).path;
-    final Map<String, String> environment = Platform.environment;
+    final Map<String, String> environment = MPPlatform.environment;
     final String base = autosaveBaseFor(
-      platform: Platform.operatingSystem,
+      platform: MPPlatform.operatingSystem,
       environment: environment,
       applicationSupportPath: applicationSupportPath,
       home: environment['HOME'] ?? environment['USERPROFILE'] ?? '',
     );
 
-    if (Platform.isWindows && (base == applicationSupportPath)) {
+    if (MPPlatform.isWindows && (base == applicationSupportPath)) {
       MPLog.instance.w(
         'Auto save backups in $applicationSupportPath: Local AppData not found',
       );
@@ -178,7 +179,7 @@ class MPDirectoryAux {
   }
 
   static String getDefaultLineEnding() {
-    if (Platform.isWindows) {
+    if (MPPlatform.isWindows) {
       return '\r\n';
     } else {
       return '\n'; // Linux and macOS

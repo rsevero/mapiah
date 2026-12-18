@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
@@ -2205,8 +2206,8 @@ class MPDialogAux {
 
   /// The user's home folder, or the current folder when it isn't known.
   static String _homeDirectory() {
-    final Map<String, String> environment = Platform.environment;
-    final String? home = Platform.isWindows
+    final Map<String, String> environment = MPPlatform.environment;
+    final String? home = MPPlatform.isWindows
         ? environment['USERPROFILE']
         : environment['HOME'];
 

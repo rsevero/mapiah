@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 
 /// Called with the files the operating system asks Mapiah to open.
 typedef MPSystemOpenFilesHandler = Future<void> Function(List<String> paths);
@@ -84,7 +83,7 @@ class MPSystemOpenFilesAux {
   /// it.
   @visibleForTesting
   static bool Function() isSupported = () =>
-      Platform.isMacOS || Platform.isLinux || Platform.isWindows;
+      MPPlatform.isMacOS || MPPlatform.isLinux || MPPlatform.isWindows;
 
   /// The files that arrived before Mapiah was ready for them; empty where
   /// the platform sends none or has no native side (tests).

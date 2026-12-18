@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 
 /// What a Mapiah build that isn't exactly a release is made of: the latest
 /// release it is based on, its commit and branch, and whether the checkout had
@@ -92,8 +93,8 @@ class MPDevelopmentBuildInfo {
     try {
       final File file = File(
         buildInfoFilePath(
-          executablePath: Platform.resolvedExecutable,
-          operatingSystem: Platform.operatingSystem,
+          executablePath: MPPlatform.resolvedExecutable,
+          operatingSystem: MPPlatform.operatingSystem,
         ),
       );
 

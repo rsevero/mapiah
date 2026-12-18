@@ -8,6 +8,7 @@ import 'package:mapiah/src/auxiliary/mp_flatpak_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_linux_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_macos_therion_runner.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/mp_platform_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_cache.dart';
 import 'package:mapiah/src/auxiliary/mp_windows_therion_runner.dart';
@@ -187,9 +188,9 @@ class MPTherionRunner {
     // subclass rather than hardcoded here.
     final String candidate;
 
-    if (Platform.isWindows) {
+    if (MPPlatform.isWindows) {
       candidate = MPWindowsTherionRunner.probeForTherionExecutablePath();
-    } else if (Platform.isMacOS) {
+    } else if (MPPlatform.isMacOS) {
       candidate = MPMacOSTherionRunner.probeForTherionExecutablePath();
     } else if (mpIsFlatpak) {
       candidate = MPFlatpakTherionRunner.probeForTherionExecutablePath();
@@ -342,7 +343,7 @@ class MPTherionRunner {
   }) {
     final List<String> diagnosticLines = <String>[
       '$mpTherionRunDebugPrefix attempt=$_runAttemptCount '
-          'platform=${Platform.operatingSystem}',
+          'platform=${MPPlatform.operatingSystem}',
       '$mpTherionRunDebugPrefix thConfigFilePath=$thConfigFilePath',
       '$mpTherionRunDebugPrefix absoluteThConfigFilePath='
           '$absoluteThConfigFilePath',
@@ -364,8 +365,8 @@ class MPTherionRunner {
   }
 
   MPPlatformTherionRunner _createPlatformRunner() {
-    final bool isWindowsPlatform = Platform.isWindows;
-    final bool isMacOSPlatform = Platform.isMacOS;
+    final bool isWindowsPlatform = MPPlatform.isWindows;
+    final bool isMacOSPlatform = MPPlatform.isMacOS;
     final String configFileExtension = p
         .extension(thConfigFilePath)
         .toLowerCase();
@@ -607,7 +608,7 @@ class _MPTherionRunnerWindowsShellProbe implements MPWindowsShellProbe {
   @override
   bool isCmdExeAvailable() {
     final String? systemRootDirectory =
-        Platform.environment[mpWindowsSystemRootEnvironmentVariable];
+        MPPlatform.environment[mpWindowsSystemRootEnvironmentVariable];
     if (systemRootDirectory == null) {
       return false;
     }

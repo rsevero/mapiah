@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:charset/charset.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_generated_files_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
@@ -391,7 +392,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     final List<String> decodingAttemptLines = <String>[];
     final Encoding? cp1252Encoding = Charset.getByName('cp1252');
 
-    if (Platform.isWindows && (cp1252Encoding == null)) {
+    if (MPPlatform.isWindows && (cp1252Encoding == null)) {
       decodingAttemptLines.add(
         'Mapiah: cp1252 decoder unavailable on Windows; skipping cp1252 '
         'fallback.',

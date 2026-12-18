@@ -10,6 +10,7 @@ import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/mp_settings_migration_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
@@ -31,7 +32,7 @@ MPLocator get mpLocator => _mpLocator ??= MPLocator();
 
 /// Restores the desktop window before building Mapiah's widget tree.
 Future<void> _initializeDesktopWindow() async {
-  if (!Platform.isLinux && !Platform.isMacOS && !Platform.isWindows) {
+  if (!MPPlatform.isLinux && !MPPlatform.isMacOS && !MPPlatform.isWindows) {
     return;
   }
 
@@ -140,7 +141,7 @@ Future<void> _startIDEBridge(MPIDEBridgeEndpoint endpoint) async {
 
   await bridge.start(
     endpoint: endpoint,
-    token: Platform.environment[mpIDEBridgeTokenEnvironmentVariable] ?? '',
+    token: MPPlatform.environment[mpIDEBridgeTokenEnvironmentVariable] ?? '',
   );
 }
 

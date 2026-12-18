@@ -9,6 +9,7 @@ import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_overlay.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/th2_text_element_locator.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -338,7 +339,7 @@ abstract class MPIDEBridgeControllerBase with Store {
       return true;
     }
 
-    if (Platform.isWindows && (a.toLowerCase() == b.toLowerCase())) {
+    if (MPPlatform.isWindows && (a.toLowerCase() == b.toLowerCase())) {
       return true;
     }
 
