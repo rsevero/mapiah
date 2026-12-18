@@ -187,8 +187,8 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom One to One button](assets/help/images/buttonZoomOneToOne.png "Zoom one to one")  _Zoom one to one_: zooms the TH2 file view to show the elements at their original size, i.e., each TH2 point corresponding to a screen pixel. (1)
   * ![Zoom to selection button](assets/help/images/buttonZoomSelection.png "Zoom to selection")  _Zoom to selection_: zooms the TH2 file view to show the currently selected elements. (2)
   * ![Zoom to selection window button](assets/help/images/buttonZoomSelectionWindow.png "Zoom to selection window")  _Zoom to selection window_: zooms the TH2 file view to show the window selected by the user with a mouse drag. (5)
-  * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file")  _Zoom to file_: zooms the TH2 file view to show all elements in the file. (3)
-  * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap")  _Zoom to scrap_: zooms the TH2 file view to show the currently selected scrap. (4)
+  * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file")  _Zoom to file_: zooms the TH2 file view to show all elements in the file. (4)
+  * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap")  _Zoom to scrap_: zooms the TH2 file view to show the currently selected scrap. (3)
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
 
 ### Loupe
@@ -220,7 +220,7 @@ Bézier Curves on Therion (and Mapiah) are cubic curves, i.e., they have 2 contr
 Observe that despite the fact that Mapiah is simulating the existance of only one control point, an actual cubic Bézier Curve is being created with two control points as expected.
 
 ### Map connection
-For selected X-Section points, on Ctrl+X, Mapiah searchs for a scrap option that ends on "-xs-STATION" where STATION is the station where the x-section was created. It searchs for a point type station with its name option set to STATION. If both are found, a line of type "map connection" is created between the x-section point and the station point.
+For selected X-Section points, on Ctrl+Alt+X, Mapiah searchs for a scrap option that ends on "-xs-STATION" where STATION is the station where the x-section was created. It searchs for a point type station with its name option set to STATION. If both are found, a line of type "map connection" is created between the x-section point and the station point.
 
 ## Selecting elements
 To select an element, click on it with the _Select element_ tool active. To select multiple elements, hold the _Shift_ key while clicking on them. To deselect an element, hold the _Shift_ key while clicking on it. To select all elements, use the _Select all_ option on the _Select element_ tool or use the keyboard shortcut _Ctrl+A_.
