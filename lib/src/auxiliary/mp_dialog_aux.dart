@@ -2323,8 +2323,8 @@ class MPDialogAux {
   /// Shows the _About Mapiah_ dialog: the version, the release, the
   /// changelog and license links and, when there is one, the newer version.
   /// It always shows the platform, package, window mode and build mode (see
-  /// [MPBuildDescription]). A development build also shows the latest release it is based on and
-  /// its commit (see [MPDevelopmentBuildInfo]).
+  /// [MPBuildDescription]). A build that isn't exactly a release also shows the latest release it is
+  /// based on and its commit (see [MPDevelopmentBuildInfo]).
   static Future<void> showAboutDialog(BuildContext context) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
 

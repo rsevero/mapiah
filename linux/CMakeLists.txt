@@ -156,6 +156,26 @@ install(FILES
   "${WINDOW_ICON_DIR}/m-256x256.png"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}/icons" COMPONENT Runtime)
 
+# The git information of the build (commit, its date and time, latest
+# release tag, uncommitted changes) for the About dialog, written by
+# scripts/write_build_info.dart at each install, that is, at each `flutter
+# run` and `flutter build`. FLUTTER_ROOT comes from Flutter's generated
+# configuration, read in a function so its variables stay out of this scope.
+function(mapiah_read_flutter_root)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/flutter/ephemeral/generated_config.cmake")
+  set(MAPIAH_FLUTTER_ROOT "${FLUTTER_ROOT}" PARENT_SCOPE)
+endfunction()
+mapiah_read_flutter_root()
+set(MAPIAH_DART "${MAPIAH_FLUTTER_ROOT}/bin/cache/dart-sdk/bin/dart")
+set(MAPIAH_BUILD_INFO_FILE "${INSTALL_BUNDLE_DATA_DIR}/build_info.json")
+install(CODE "
+  file(REMOVE \"${MAPIAH_BUILD_INFO_FILE}\")
+  execute_process(COMMAND
+    \"${MAPIAH_DART}\"
+    \"${CMAKE_CURRENT_SOURCE_DIR}/../scripts/write_build_info.dart\"
+    \"${MAPIAH_BUILD_INFO_FILE}\")
+  " COMPONENT Runtime)
+
 # Install the AOT library on non-Debug builds only.
 if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
   install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

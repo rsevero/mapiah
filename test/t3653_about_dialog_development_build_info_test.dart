@@ -10,7 +10,12 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+// The script is outside lib and therefore has no package import URI.
+// ignore: always_use_package_imports
+import '../scripts/write_build_info.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
   @override
@@ -76,14 +81,60 @@ void main() {
     );
   }
 
-  group('the development build information is read from git', () {
-    test('with a release, a commit and uncommitted changes', () {
-      final MPDevelopmentBuildInfo? info =
-          MPDevelopmentBuildInfo.fromGitOutputs(
-            logOutput: 'f6277e7e\n2026-12-18T14:05:09-03:00\n',
-            describeOutput: 'v1.5.0\n',
-            statusOutput: ' M lib/main.dart\n',
-          );
+  group('scripts/write_build_info.dart reads git', () {
+    test('a commit after a release, with uncommitted changes', () {
+      final Map<String, Object?>? info = buildInfoFromGitOutputs(
+        logOutput: 'f6277e7e\n2026-12-18T14:05:09-03:00\n',
+        describeOutput: 'v1.5.0\n',
+        pointsAtOutput: '',
+        statusOutput: ' M lib/main.dart\n',
+      );
+
+      expect(info, <String, Object?>{
+        'commit': 'f6277e7e',
+        'commitDateTime': '2026-12-18T14:05:09-03:00',
+        'latestRelease': 'v1.5.0',
+        'exactReleaseTag': null,
+        'uncommittedChanges': true,
+      });
+    });
+
+    test('a commit exactly on a release tag', () {
+      final Map<String, Object?>? info = buildInfoFromGitOutputs(
+        logOutput: 'abc1234\n2026-01-02T03:04:05Z',
+        describeOutput: 'v1.5.0\n',
+        pointsAtOutput: 'v1.5.0-rc1\nv1.5.0\n',
+        statusOutput: '',
+      );
+
+      expect(info!['exactReleaseTag'], 'v1.5.0');
+      expect(info['uncommittedChanges'], isFalse);
+    });
+
+    test('nothing when the log output is not understood', () {
+      expect(
+        buildInfoFromGitOutputs(
+          logOutput: 'fatal: not a git repository',
+          describeOutput: '',
+          pointsAtOutput: '',
+          statusOutput: '',
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('build_info.json is read by the About dialog', () {
+    test('a commit after a release, with uncommitted changes', () {
+      final MPDevelopmentBuildInfo? info = MPDevelopmentBuildInfo.fromJson(
+        <String, Object?>{
+          'commit': 'f6277e7e',
+          'commitDateTime': '2026-12-18T14:05:09-03:00',
+          'latestRelease': 'v1.5.0',
+          'exactReleaseTag': null,
+          'uncommittedChanges': true,
+        },
+      );
 
       expect(info, isNotNull);
       expect(info!.latestRelease, 'v1.5.0');
@@ -95,27 +146,60 @@ void main() {
       expect(info.hasUncommittedChanges, isTrue);
     });
 
-    test('without a release tag nor changes', () {
-      final MPDevelopmentBuildInfo? info =
-          MPDevelopmentBuildInfo.fromGitOutputs(
-            logOutput: 'abc1234\n2026-01-02T03:04:05Z',
-            describeOutput: '',
-            statusOutput: '',
-          );
-
-      expect(info, isNotNull);
-      expect(info!.latestRelease, isNull);
-      expect(info.hasUncommittedChanges, isFalse);
+    test('nothing for a build exactly on a release tag', () {
+      expect(
+        MPDevelopmentBuildInfo.fromJson(<String, Object?>{
+          'commit': 'abc1234',
+          'commitDateTime': '2026-01-02T03:04:05Z',
+          'latestRelease': 'v1.5.0',
+          'exactReleaseTag': 'v1.5.0',
+          'uncommittedChanges': false,
+        }),
+        isNull,
+      );
     });
 
-    test('nothing when the log output is not understood', () {
+    test('a release tag with uncommitted changes is still shown', () {
+      final MPDevelopmentBuildInfo? info = MPDevelopmentBuildInfo.fromJson(
+        <String, Object?>{
+          'commit': 'abc1234',
+          'commitDateTime': '2026-01-02T03:04:05Z',
+          'latestRelease': 'v1.5.0',
+          'exactReleaseTag': 'v1.5.0',
+          'uncommittedChanges': true,
+        },
+      );
+
+      expect(info, isNotNull);
+      expect(info!.hasUncommittedChanges, isTrue);
+    });
+
+    test('nothing when the file is empty or not understood', () {
+      expect(MPDevelopmentBuildInfo.fromJson(<String, Object?>{}), isNull);
+      expect(MPDevelopmentBuildInfo.fromJson(<Object?>[]), isNull);
       expect(
-        MPDevelopmentBuildInfo.fromGitOutputs(
-          logOutput: 'fatal: not a git repository',
-          describeOutput: '',
-          statusOutput: '',
-        ),
+        MPDevelopmentBuildInfo.fromJson(<String, Object?>{
+          'commit': 'abc1234',
+          'commitDateTime': 'yesterday',
+        }),
         isNull,
+      );
+    });
+
+    test('the file is next to the executable', () {
+      expect(
+        MPDevelopmentBuildInfo.buildInfoFilePath(
+          executablePath: p.join('bundle', 'mapiah'),
+          operatingSystem: 'linux',
+        ),
+        p.join('bundle', 'data', 'build_info.json'),
+      );
+      expect(
+        MPDevelopmentBuildInfo.buildInfoFilePath(
+          executablePath: p.join('Mapiah.app', 'Contents', 'MacOS', 'Mapiah'),
+          operatingSystem: 'macos',
+        ),
+        p.join('Mapiah.app', 'Contents', 'Resources', 'build_info.json'),
       );
     });
   });
@@ -146,7 +230,7 @@ void main() {
     expect(find.text('With uncommitted changes'), findsOneWidget);
   });
 
-  testWidgets('About dialog omits it outside development builds', (
+  testWidgets('About dialog omits it for a build exactly on a release', (
     WidgetTester tester,
   ) async {
     MPDevelopmentBuildInfo.setForTesting(info: null, isKnown: true);

@@ -239,6 +239,7 @@
 				33CC10EB2044A3C60003C045 /* Resources */,
 				33CC110E2044A8840003C045 /* Bundle Framework */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
+				4D41504941484255494C4431 /* Write build information */,
 				E7F65AAA121FB6D1EE78606C /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
@@ -381,6 +382,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"$FLUTTER_ROOT\"/packages/flutter_tools/bin/macos_assemble.sh && touch Flutter/ephemeral/tripwire";
+		};
+		4D41504941484255494C4431 /* Write build information */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Write build information";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The git information of the build for the About dialog: see scripts/write_build_info.dart.\n\"$FLUTTER_ROOT\"/bin/cache/dart-sdk/bin/dart \"$PROJECT_DIR\"/../scripts/write_build_info.dart \"$BUILT_PRODUCTS_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/build_info.json\" || true\n";
 		};
 		D423521A087108841684B5CF /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

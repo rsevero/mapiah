@@ -1,0 +1,147 @@
+#!/usr/bin/env dart
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+
+import 'dart:convert';
+import 'dart:io';
+
+/// Writes `build_info.json`, the git information of a Mapiah build, read by
+/// `MPDevelopmentBuildInfo` for the _About Mapiah_ dialog:
+///
+/// ```json
+/// {
+///   "commit": "f6277e7e",
+///   "commitDateTime": "2026-12-18T14:05:09-03:00",
+///   "latestRelease": "v1.5.0",
+///   "exactReleaseTag": null,
+///   "uncommittedChanges": true
+/// }
+/// ```
+///
+/// Usage: `dart scripts/write_build_info.dart <output file>`.
+///
+/// Every native build runs it, at each `flutter run` and `flutter build`:
+/// the install step of `linux/CMakeLists.txt` and `windows/CMakeLists.txt`
+/// writes `data/build_info.json` next to the executable, and the _Write build
+/// information_ build phase of `macos/Runner.xcodeproj` writes
+/// `Contents/Resources/build_info.json` in the app.
+///
+/// git runs in the checkout that holds this script. Without git, or outside
+/// a checkout (as in a Flatpak build), the file is `{}`. It never fails the
+/// build: it always exits with 0.
+Future<int> main(List<String> args) async {
+  if (args.length != 1) {
+    stderr.writeln('Usage: dart scripts/write_build_info.dart <output file>');
+
+    return 0;
+  }
+
+  final File output = File(args[0]);
+  Map<String, Object?> info = <String, Object?>{};
+
+  try {
+    final Directory checkout = File.fromUri(Platform.script).parent.parent;
+
+    info = await readBuildInfo(checkout.path) ?? <String, Object?>{};
+  } catch (e) {
+    stderr.writeln('write_build_info: no build information: $e');
+  }
+
+  try {
+    output.parent.createSync(recursive: true);
+    output.writeAsStringSync(
+      '${const JsonEncoder.withIndent('  ').convert(info)}\n',
+    );
+  } catch (e) {
+    stderr.writeln('write_build_info: could not write ${output.path}: $e');
+  }
+
+  return 0;
+}
+
+/// Runs git in [checkout] and returns the build information, or null when
+/// git can't tell.
+Future<Map<String, Object?>?> readBuildInfo(String checkout) async {
+  Future<String?> git(List<String> arguments) async {
+    final ProcessResult result = await Process.run(
+      'git',
+      arguments,
+      workingDirectory: checkout,
+    );
+
+    return (result.exitCode == 0) ? result.stdout.toString() : null;
+  }
+
+  final String? logOutput = await git(<String>[
+    'log',
+    '-1',
+    '--format=%h%n%cI',
+  ]);
+
+  if (logOutput == null) {
+    return null;
+  }
+
+  return buildInfoFromGitOutputs(
+    logOutput: logOutput,
+    describeOutput:
+        await git(<String>[
+          'describe',
+          '--tags',
+          '--abbrev=0',
+          '--match',
+          'v[0-9]*',
+        ]) ??
+        '',
+    pointsAtOutput:
+        await git(<String>[
+          'tag',
+          '--points-at',
+          'HEAD',
+          '--list',
+          'v[0-9]*',
+        ]) ??
+        '',
+    statusOutput:
+        await git(<String>['status', '--porcelain', '--untracked-files=no']) ??
+        '',
+  );
+}
+
+/// Builds the information from the outputs of `git log -1 --format=%h%n%cI`,
+/// `git describe --tags --abbrev=0`, `git tag --points-at HEAD` and `git
+/// status --porcelain`. Returns null when [logOutput] can't be parsed.
+Map<String, Object?>? buildInfoFromGitOutputs({
+  required String logOutput,
+  required String describeOutput,
+  required String pointsAtOutput,
+  required String statusOutput,
+}) {
+  final List<String> logLines = logOutput.trim().split('\n');
+
+  if (logLines.length < 2) {
+    return null;
+  }
+
+  final String commit = logLines[0].trim();
+  final String commitDateTime = logLines[1].trim();
+
+  if (commit.isEmpty || (DateTime.tryParse(commitDateTime) == null)) {
+    return null;
+  }
+
+  final String latestRelease = describeOutput.trim();
+  final List<String> exactReleaseTags = pointsAtOutput
+      .split('\n')
+      .map((String tag) => tag.trim())
+      .where((String tag) => tag.isNotEmpty)
+      .toList();
+
+  return <String, Object?>{
+    'commit': commit,
+    'commitDateTime': commitDateTime,
+    'latestRelease': latestRelease.isEmpty ? null : latestRelease,
+    'exactReleaseTag': exactReleaseTags.isEmpty ? null : exactReleaseTags.last,
+    'uncommittedChanges': statusOutput.trim().isNotEmpty,
+  };
+}

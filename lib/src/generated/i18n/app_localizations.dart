@@ -133,7 +133,7 @@ abstract class AppLocalizations {
   /// **'Changelog'**
   String get aboutMapiahDialogChangelog;
 
-  /// Heading of the development build information in the About dialog of debug and profile builds. Used on: TH2FileTabsPage
+  /// Heading of the development build information in the About dialog of builds that aren't exactly a release: any build mode, from a commit without a release tag or with uncommitted changes. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:
   /// **'Development build'**

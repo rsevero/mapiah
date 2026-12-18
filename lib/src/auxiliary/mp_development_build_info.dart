@@ -1,20 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 
-/// What a development (debug or profile) build of Mapiah is made of: the
-/// latest release it is based on, its commit and whether the checkout had
+/// What a Mapiah build that isn't exactly a release is made of: the latest
+/// release it is based on, its commit and whether the checkout had
 /// uncommitted changes. Shown in the _About Mapiah_ dialog, since the
-/// `pubspec.yaml` version alone doesn't tell development builds apart.
+/// `pubspec.yaml` version alone doesn't tell such builds apart.
 ///
-/// A development build runs from its source checkout (`flutter run`), so
-/// the information is read from git there, at runtime. Release builds never
-/// read it.
+/// The information is written at build time, by
+/// `scripts/write_build_info.dart`, to `build_info.json`: in `data/` next to
+/// the executable on Linux and Windows, in `Contents/Resources/` of the app
+/// on macOS. A build exactly on a release tag, without uncommitted changes,
+/// has none to show.
 class MPDevelopmentBuildInfo {
   /// The latest release tag the commit is based on, such as `v1.5.0`, or
-  /// null when git finds none.
+  /// null when git found none.
   final String? latestRelease;
 
   /// The abbreviated commit ID.
@@ -23,7 +27,7 @@ class MPDevelopmentBuildInfo {
   /// The commit's date and time.
   final DateTime commitDateTime;
 
-  /// Whether the checkout had uncommitted changes.
+  /// Whether the checkout had uncommitted changes when it was built.
   final bool hasUncommittedChanges;
 
   const MPDevelopmentBuildInfo({
@@ -33,20 +37,19 @@ class MPDevelopmentBuildInfo {
     required this.hasUncommittedChanges,
   });
 
+  static const String buildInfoFileName = 'build_info.json';
+
   static Future<MPDevelopmentBuildInfo?>? _cached;
 
-  /// The development build information, read from git once, or null in a
-  /// release build or when git can't tell (no git, not run from a checkout).
+  /// The build information, read once from `build_info.json`, or null for a
+  /// build exactly on a release tag, or without the file (a web build, a
+  /// build made without git).
   static Future<MPDevelopmentBuildInfo?> get() {
-    if (kReleaseMode) {
-      return Future<MPDevelopmentBuildInfo?>.value(null);
-    }
-
-    return _cached ??= _readFromGit();
+    return _cached ??= _readBuildInfoFile();
   }
 
   /// Replaces the information [get] returns, for tests. Null [info] with
-  /// [isKnown] false makes [get] read it from git again.
+  /// [isKnown] false makes [get] read the file again.
   @visibleForTesting
   static void setForTesting({
     required MPDevelopmentBuildInfo? info,
@@ -55,74 +58,90 @@ class MPDevelopmentBuildInfo {
     _cached = isKnown ? Future<MPDevelopmentBuildInfo?>.value(info) : null;
   }
 
-  static Future<MPDevelopmentBuildInfo?> _readFromGit() async {
-    try {
-      final ProcessResult logResult = await Process.run('git', <String>[
-        'log',
-        '-1',
-        '--format=%h%n%cI',
-      ]);
+  /// Where the build put `build_info.json` for [executablePath] on
+  /// [operatingSystem] (as in [Platform.operatingSystem]).
+  @visibleForTesting
+  static String buildInfoFilePath({
+    required String executablePath,
+    required String operatingSystem,
+  }) {
+    final String executableDirectory = p.dirname(executablePath);
 
-      if (logResult.exitCode != 0) {
+    if (operatingSystem == 'macos') {
+      // Contents/MacOS/Mapiah → Contents/Resources/build_info.json.
+      return p.join(
+        p.dirname(executableDirectory),
+        'Resources',
+        buildInfoFileName,
+      );
+    }
+
+    return p.join(executableDirectory, 'data', buildInfoFileName);
+  }
+
+  static Future<MPDevelopmentBuildInfo?> _readBuildInfoFile() async {
+    if (kIsWeb) {
+      return null;
+    }
+
+    try {
+      final File file = File(
+        buildInfoFilePath(
+          executablePath: Platform.resolvedExecutable,
+          operatingSystem: Platform.operatingSystem,
+        ),
+      );
+
+      if (!await file.exists()) {
         return null;
       }
 
-      final ProcessResult describeResult = await Process.run('git', <String>[
-        'describe',
-        '--tags',
-        '--abbrev=0',
-        '--match',
-        'v[0-9]*',
-      ]);
-      final ProcessResult statusResult = await Process.run('git', <String>[
-        'status',
-        '--porcelain',
-        '--untracked-files=no',
-      ]);
-
-      return fromGitOutputs(
-        logOutput: logResult.stdout.toString(),
-        describeOutput: (describeResult.exitCode == 0)
-            ? describeResult.stdout.toString()
-            : '',
-        statusOutput: (statusResult.exitCode == 0)
-            ? statusResult.stdout.toString()
-            : '',
-      );
+      return fromJson(jsonDecode(await file.readAsString()));
     } catch (_) {
       return null;
     }
   }
 
-  /// Builds the information from the outputs of `git log -1
-  /// --format=%h%n%cI`, `git describe --tags --abbrev=0` and `git status
-  /// --porcelain`. Returns null when [logOutput] can't be parsed.
+  /// Builds the information from the decoded `build_info.json`. Returns null
+  /// when it has none, or when the build was exactly on a release tag without
+  /// uncommitted changes.
   @visibleForTesting
-  static MPDevelopmentBuildInfo? fromGitOutputs({
-    required String logOutput,
-    required String describeOutput,
-    required String statusOutput,
-  }) {
-    final List<String> logLines = logOutput.trim().split('\n');
-
-    if (logLines.length < 2) {
+  static MPDevelopmentBuildInfo? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) {
       return null;
     }
 
-    final String commitId = logLines[0].trim();
-    final DateTime? commitDateTime = DateTime.tryParse(logLines[1].trim());
+    final Object? commitId = json['commit'];
+    final Object? rawCommitDateTime = json['commitDateTime'];
+    final Object? latestRelease = json['latestRelease'];
+    final Object? exactReleaseTag = json['exactReleaseTag'];
+    final bool hasUncommittedChanges = json['uncommittedChanges'] == true;
 
-    if (commitId.isEmpty || (commitDateTime == null)) {
+    if ((commitId is! String) ||
+        commitId.isEmpty ||
+        (rawCommitDateTime is! String)) {
       return null;
     }
 
-    final String latestRelease = describeOutput.trim();
+    final DateTime? commitDateTime = DateTime.tryParse(rawCommitDateTime);
+
+    if (commitDateTime == null) {
+      return null;
+    }
+
+    if ((exactReleaseTag is String) &&
+        exactReleaseTag.isNotEmpty &&
+        !hasUncommittedChanges) {
+      return null;
+    }
 
     return MPDevelopmentBuildInfo(
-      latestRelease: latestRelease.isEmpty ? null : latestRelease,
+      latestRelease: ((latestRelease is String) && latestRelease.isNotEmpty)
+          ? latestRelease
+          : null,
       commitId: commitId,
       commitDateTime: commitDateTime,
-      hasUncommittedChanges: statusOutput.trim().isNotEmpty,
+      hasUncommittedChanges: hasUncommittedChanges,
     );
   }
 
