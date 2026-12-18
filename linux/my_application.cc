@@ -6,6 +6,9 @@
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -112,16 +115,25 @@ static void my_application_activate(GApplication* application) {
   // Use a header bar when running in GNOME as this is the common style used
   // by applications and is the setup most users will be using (e.g. Ubuntu
   // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // If running on Wayland assume the header bar will work (may need changing
-  // if future cases occur).
+  // Anywhere else, use a traditional title bar drawn by the window manager or
+  // compositor, which shows the window's icon, as the other applications
+  // there do: on X, in case the window manager does more exotic layout, e.g.
+  // tiling; on Wayland, such as KDE Plasma's, whose title bar takes the icon
+  // from the application's desktop file (a GTK header bar shows none).
   gboolean use_header_bar = TRUE;
-#ifdef GDK_WINDOWING_X11
   GdkScreen* screen = gtk_window_get_screen(window);
+#ifdef GDK_WINDOWING_X11
   if (GDK_IS_X11_SCREEN(screen)) {
     const gchar* wm_name = gdk_x11_screen_get_window_manager_name(screen);
     if (g_strcmp0(wm_name, "GNOME Shell") != 0) {
+      use_header_bar = FALSE;
+    }
+  }
+#endif
+#ifdef GDK_WINDOWING_WAYLAND
+  if (GDK_IS_WAYLAND_DISPLAY(gdk_screen_get_display(screen))) {
+    const gchar* desktop = g_getenv("XDG_CURRENT_DESKTOP");
+    if ((desktop == nullptr) || (strstr(desktop, "GNOME") == nullptr)) {
       use_header_bar = FALSE;
     }
   }
