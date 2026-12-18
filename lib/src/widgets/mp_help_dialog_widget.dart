@@ -187,9 +187,9 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
     final bool isInternalFragment = trimmedUrl.startsWith('#');
 
     if (isInternalFragment && fragment.isNotEmpty) {
-      final String normalizedFragment = Uri.decodeComponent(
-        fragment,
-      ).toLowerCase();
+      final String normalizedFragment = mpSlugifyHelpHeading(
+        Uri.decodeComponent(fragment),
+      );
       final int? headingIndex = headingAnchorToIndex[normalizedFragment];
 
       if ((headingIndex != null) &&
