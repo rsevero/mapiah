@@ -277,6 +277,37 @@ void main() {
       expect(applied, <String>['2@cave 10 20 30 UTM23S']);
     });
 
+    testWidgets('choosing a suggested station goes on to X', (
+      WidgetTester tester,
+    ) async {
+      bool isXFocused() =>
+          tester.widget<TextField>(field('X')).focusNode!.hasFocus;
+
+      await showDialogUnderTest(tester);
+      await type(tester, 'Station', '2@ca');
+
+      expect(isXFocused(), isFalse);
+
+      await tester.tap(field('Suggestion|2@cave'));
+      await tester.pumpAndSettle();
+
+      expect(textOf(tester, 'Station'), '2@cave');
+      expect(isXFocused(), isTrue);
+
+      await tester.tap(field('Station'));
+      await type(tester, 'Station', '1@ca');
+
+      expect(isXFocused(), isFalse);
+
+      /// Enter, as a desktop text field gets it: the text input's done
+      /// action, which picks the highlighted suggestion.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(textOf(tester, 'Station'), '1@cave');
+      expect(isXFocused(), isTrue);
+    });
+
     testWidgets('a station already fixed fills the fields and is updated', (
       WidgetTester tester,
     ) async {

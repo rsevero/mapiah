@@ -243,6 +243,9 @@ void main() {
       await tester.pump();
     }
 
+    bool isFocused(WidgetTester tester, int index) =>
+        tester.widget<TextField>(field(index)).focusNode!.hasFocus;
+
     testWidgets('the survey the dialog was opened from is the default place '
         'when it holds every station', (WidgetTester tester) async {
       await showDialogUnderTest(tester, preferredSurveyId: 'main');
@@ -329,7 +332,9 @@ void main() {
     });
 
     testWidgets('suggestions list matching stations, the preferred survey '
-        'first, and a tap fills the field', (WidgetTester tester) async {
+        'first, and a tap fills the field and goes on to the next one', (
+      WidgetTester tester,
+    ) async {
       await showDialogUnderTest(tester, preferredSurveyId: 'second');
       await type(tester, 0, '1@');
 
@@ -363,10 +368,13 @@ void main() {
         tester.widget<TextField>(field(0)).controller!.text,
         '1@first.main',
       );
+      expect(isFocused(tester, 1), isTrue);
     });
 
     testWidgets('arrow keys move the highlighted suggestion and Enter picks '
-        'it', (WidgetTester tester) async {
+        'it and goes on to the next field, then to Equate', (
+      WidgetTester tester,
+    ) async {
       await showDialogUnderTest(tester, preferredSurveyId: 'second');
       await type(tester, 0, '1@');
 
@@ -396,6 +404,35 @@ void main() {
         tester.widget<TextField>(field(0)).controller!.text,
         '1@first.main',
       );
+      expect(isFocused(tester, 1), isTrue);
+
+      bool isEquateFocused() =>
+          tester.widget<FilledButton>(equateButton()).focusNode!.hasFocus;
+
+      /// The same station twice leaves _Equate_ disabled: the last field
+      /// keeps the cursor.
+      await type(tester, 1, '1@f');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(field(1)).controller!.text,
+        '1@first.main',
+      );
+      expect(isEquateEnabled(tester), isFalse);
+      expect(isFocused(tester, 1), isTrue);
+
+      /// From the last field, a station that enables _Equate_ goes on to it.
+      await type(tester, 1, '1@s');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(field(1)).controller!.text,
+        '1@second.main',
+      );
+      expect(isEquateEnabled(tester), isTrue);
+      expect(isEquateFocused(), isTrue);
     });
 
     testWidgets('its buttons stand out: Equate filled, Add station tonal, '

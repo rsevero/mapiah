@@ -100,6 +100,8 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
 
   final TextEditingController _xController = TextEditingController();
 
+  final FocusNode _xFocusNode = FocusNode();
+
   final TextEditingController _yController = TextEditingController();
 
   final TextEditingController _zController = TextEditingController();
@@ -139,6 +141,7 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
   void dispose() {
     _stationController.dispose();
     _stationFocusNode.dispose();
+    _xFocusNode.dispose();
     _xController.dispose();
     _yController.dispose();
     _zController.dispose();
@@ -424,6 +427,8 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
       textEditingController: _stationController,
       focusNode: _stationFocusNode,
       displayStringForOption: (THStationIndexEntry station) => station.fullName,
+      // Choosing a suggestion, by click or Enter, goes on to the coordinates.
+      onSelected: (THStationIndexEntry station) => _xFocusNode.requestFocus(),
       optionsBuilder: (TextEditingValue value) => value.text.trim().isEmpty
           ? const <THStationIndexEntry>[]
           : THEquateAux.suggestions(
@@ -516,11 +521,17 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
   }
 
   Widget _buildCoordinates(AppLocalizations appLocalizations) {
-    Widget field(String key, TextEditingController controller, String label) {
+    Widget field(
+      String key,
+      TextEditingController controller,
+      String label, {
+      FocusNode? focusNode,
+    }) {
       return Expanded(
         child: TextField(
           key: ValueKey<String>('MPFixStationDialog$key'),
           controller: controller,
+          focusNode: focusNode,
           enabled: !_isBusy,
           keyboardType: const TextInputType.numberWithOptions(
             signed: true,
@@ -540,7 +551,12 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            field('X', _xController, appLocalizations.fixStationXLabel),
+            field(
+              'X',
+              _xController,
+              appLocalizations.fixStationXLabel,
+              focusNode: _xFocusNode,
+            ),
             const SizedBox(width: mpButtonSpace),
             field('Y', _yController, appLocalizations.fixStationYLabel),
             const SizedBox(width: mpButtonSpace),
