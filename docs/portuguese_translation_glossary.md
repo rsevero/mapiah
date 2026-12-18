@@ -1,0 +1,74 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Portuguese translation glossary
+
+The Portuguese texts of Mapiah (`lib/l10n/intl_pt.arb` and the Portuguese help pages in `assets/help/pt/`) use one Portuguese term for each concept. Add a term here before using it, and change it everywhere at once.
+
+Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _ficheiro_, _guardar_, _ecrã_.
+
+## Rules
+
+* Address the user as _você_. Prefer short sentences and everyday words: many users are cavers who know surveying, not computing.
+* Buttons, menu entries and undo descriptions use the infinitive: _Adicionar ponto_. Instructions to the user use the imperative: _Selecione um tipo_, _Digite um nome_.
+* Use sentence case: _Salvar como_, not _Salvar Como_. This includes symbol names: _Coluna com cortinas_.
+* Therion keywords, file names, file extensions and option values stay as they are in the files: `survey`, `scrap`, `centreline`, `equate`, `fix`, `cs`, `thconfig`, `l-size`.
+* A label quoted in a help page is the label of the interface, character by character.
+* Typography: quotes are "…" (straight double quotes, as in the rest of the interface).
+* Keys keep their English names, as printed on Brazilian keyboards: _Shift_, _Esc_, _Del_, _Enter_, _Ctrl_, _Alt_. The exception is _Espaço_ (Space).
+* In plurals, Portuguese uses the `one` form only for 1, so it can show a fixed `1`; 0 uses `other`.
+
+## Surveying and Therion
+
+| English | Portuguese | Note |
+|---|---|---|
+| area | área | |
+| area border | borda de área | |
+| centreline | poligonal | `centreline` when it means the Therion command |
+| equate (stations) | equiparar (estações) | `equate` when it means the Therion command |
+| extended elevation | perfil retificado | the projection mode still says _Retificada_ |
+| fix (a station) | fixar (uma estação) | `fix` when it means the Therion command |
+| line | linha | |
+| line point | ponto de linha | |
+| end point | ponto final | |
+| passage | passagem | as in _Altura da passagem_ |
+| plan | planta baixa | |
+| point | ponto | |
+| projected elevation | perfil projetado | the projection mode still says _Projeção_, which is _projection_ |
+| projection | projeção | |
+| scrap | croqui | `scrap` when it means the Therion command |
+| shot | visada | |
+| sketch | esboço | the image under the drawing, not the scrap |
+| station | estação | |
+| survey | topografia | `survey` when it means the Therion command, as in the project tree |
+| to survey, surveyed | topografar, topografado | |
+
+## Mapiah
+
+| English | Portuguese | Note |
+|---|---|---|
+| autocomplete | autocompletar | |
+| backup | backup | _salvar_ is for saving a file |
+| broken file | arquivo com problemas | |
+| canvas | canvas | |
+| control point | ponto de controle | |
+| delete, remove (an element) | apagar | _remover_ for taking something out of a list or a selection, such as an option, a station, an image |
+| discard | descartar | |
+| encoding | codificação | `encoding` when it means the Therion command |
+| find | localizar | _pesquisar_ for the search across files |
+| freehand line | linha à mão livre | |
+| loupe | lupa | |
+| merge (areas) | mesclar | |
+| pan | mover a vista | |
+| project tree | árvore do projeto | |
+| redo | refazer | |
+| reload | recarregar | |
+| reverse (a line) | inverter | |
+| run (Therion) | executar, execução | |
+| save | salvar | |
+| settings | configurações | |
+| snap | ajuste | _ângulo preferencial_ for the snap angle |
+| split | dividir | |
+| text mode | modo texto | |
+| toggle | alternar | |
+| undo | desfazer | |
+| zoom in, zoom out | aproximar, afastar | |
