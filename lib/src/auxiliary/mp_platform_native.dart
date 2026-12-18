@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
+/// What [MPPlatform] answers on Linux, macOS and Windows: what `dart:io`'s
+/// [Platform] says.
+///
+/// Keep the names the same as in `mp_platform_web.dart`.
+const bool mpPlatformIsWeb = false;
+
+bool get mpPlatformIsLinux => Platform.isLinux;
+
+bool get mpPlatformIsMacOS => Platform.isMacOS;
+
+bool get mpPlatformIsWindows => Platform.isWindows;
+
+String get mpPlatformOperatingSystem => Platform.operatingSystem;
+
+String get mpPlatformOperatingSystemVersion => Platform.operatingSystemVersion;
+
+Map<String, String> get mpPlatformEnvironment => Platform.environment;
+
+String get mpPlatformResolvedExecutable => Platform.resolvedExecutable;
