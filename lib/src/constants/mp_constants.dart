@@ -9,6 +9,11 @@ import 'package:mapiah/src/elements/types/th_line_type.dart';
 import 'package:mapiah/src/elements/types/th_point_type.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// mpMinimumInt and mpMaximumInt: the Dart VM's 64-bit limits on Linux, macOS
+/// and Windows, and the smaller limits that are exact on the web.
+export 'package:mapiah/src/constants/mp_int_limits_native.dart'
+    if (dart.library.js_interop) 'mp_int_limits_web.dart';
+
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
 const String mpReleaseName = 'Base camp';
@@ -201,6 +206,14 @@ const double mpImageInsertXTherionRotationDegTolerance = 1e-3;
 const double mpDoubleNextEpsilon = 2.220446049250313e-16;
 const double mpDoubleUpEpsilonFactor = 1.0 + mpDoubleNextEpsilon;
 const double mpDoubleDownEpsilonFactor = 1.0 - mpDoubleNextEpsilon;
+
+/// Layout of an IEEE 754 double read as two big-endian unsigned 32-bit words,
+/// as `MPNextAfterWeb` reads it: 8 bytes, the high word (sign, exponent and
+/// top of the significand) first and the low word at byte 4.
+const int mpDoubleByteSize = 8;
+const int mpDoubleLowWordByteOffset = 4;
+const int mpUint32MaxValue = 0xFFFFFFFF;
+
 const double mpDoubleComparisonEpsilon = 1e-9;
 const double mpDoubleComparisonEpsilonSquared =
     mpDoubleComparisonEpsilon * mpDoubleComparisonEpsilon;
@@ -271,10 +284,6 @@ const double mpCatmullRomInteriorTangentFactor = 0.5;
 /// tolerance adapt to the data's geometric scale, enabling meaningful merging
 /// of segments regardless of coordinate magnitude.
 const double mpStraightToBezierFittingToleranceFraction = 0.1;
-
-/// Limits compatible with Dart VM (used on Linux, MacOS and Windows).
-const int mpMinimumInt = -0x7fffffffffffffff - 1;
-const int mpMaximumInt = 0x7fffffffffffffff;
 
 const double mpLogN10 = math.ln10;
 const double mp45DegreesInRad = math.pi / 4;

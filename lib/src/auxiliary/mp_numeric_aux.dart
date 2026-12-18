@@ -3,8 +3,10 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:mapiah/src/auxiliary/mp_bezier_curve.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_next_after_web.dart';
 import 'package:mapiah/src/auxiliary/mp_segment.dart';
 import 'package:mapiah/src/auxiliary/mp_straight_segment.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -820,8 +822,13 @@ class MPNumericAux {
     return (estimatedLength / desiredSegmentLength).ceil();
   }
 
-  static double nextUp(double x) => nextUpReal(x);
-  static double nextDown(double x) => nextDownReal(x);
+  /// The web build uses [MPNextAfterWeb]: [nextUpReal] and [nextDownReal]
+  /// need 64-bit integers. [kIsWeb] is a compile-time constant, so each build
+  /// keeps only its own version.
+  static double nextUp(double x) =>
+      kIsWeb ? MPNextAfterWeb.nextUp(x) : nextUpReal(x);
+  static double nextDown(double x) =>
+      kIsWeb ? MPNextAfterWeb.nextDown(x) : nextDownReal(x);
 
   static double normalizeAngle(double angle) {
     angle = angle % mpDegreesInCircle;
