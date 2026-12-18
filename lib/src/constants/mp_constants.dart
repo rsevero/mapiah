@@ -204,8 +204,6 @@ const double mpImageInsertXTherionScaleTolerance = 1e-4;
 const double mpImageInsertXTherionRotationDegTolerance = 1e-3;
 
 const double mpDoubleNextEpsilon = 2.220446049250313e-16;
-const double mpDoubleUpEpsilonFactor = 1.0 + mpDoubleNextEpsilon;
-const double mpDoubleDownEpsilonFactor = 1.0 - mpDoubleNextEpsilon;
 
 /// Layout of an IEEE 754 double read as two big-endian unsigned 32-bit words,
 /// as `MPNextAfterWeb` reads it: 8 bytes, the high word (sign, exponent and
