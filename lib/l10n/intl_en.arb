@@ -1,5 +1,36 @@
 {
   "@@locale": "en",
+  "aboutMapiahDialogBuildMode": "Build mode: {buildMode}",
+  "@aboutMapiahDialogBuildMode": {
+    "description": "The Flutter build mode in the About dialog: debug, profile or release, Flutter's own names, not translated. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "buildMode": {}
+    }
+  },
+  "aboutMapiahDialogMultipleWindows": "multiple windows",
+  "@aboutMapiahDialogMultipleWindows": {
+    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogPackageWindowsInstaller": "installer",
+  "@aboutMapiahDialogPackageWindowsInstaller": {
+    "description": "Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogPlatform": "Platform: {platform}",
+  "@aboutMapiahDialogPlatform": {
+    "description": "The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "aboutMapiahDialogSingleWindow": "single window",
+  "@aboutMapiahDialogSingleWindow": {
+    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
   "aboutMapiahDialogChangelog": "Changelog",
   "@aboutMapiahDialogChangelog": {
     "description": "The label for the changelog section in the About dialog. Used on: TH2FileTabsPage",

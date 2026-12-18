@@ -97,6 +97,36 @@ abstract class AppLocalizations {
     Locale('pt'),
   ];
 
+  /// The Flutter build mode in the About dialog: debug, profile or release, Flutter's own names, not translated. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Build mode: {buildMode}'**
+  String aboutMapiahDialogBuildMode(Object buildMode);
+
+  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'multiple windows'**
+  String get aboutMapiahDialogMultipleWindows;
+
+  /// Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'installer'**
+  String get aboutMapiahDialogPackageWindowsInstaller;
+
+  /// The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Platform: {platform}'**
+  String aboutMapiahDialogPlatform(Object platform);
+
+  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'single window'**
+  String get aboutMapiahDialogSingleWindow;
+
   /// The label for the changelog section in the About dialog. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:

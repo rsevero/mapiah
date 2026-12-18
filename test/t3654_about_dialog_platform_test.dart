@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_build_description.dart';
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+class _FakePathProviderPlatform extends PathProviderPlatform {
+  @override
+  Future<String?> getApplicationDocumentsPath() async {
+    return '/tmp';
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  PathProviderPlatform.instance = _FakePathProviderPlatform();
+
+  final MPLocator mpLocator = MPLocator();
+
+  setUp(() async {
+    MPDialogAux.setNewVersionInfoForTesting(
+      newVersionInfo: null,
+      isKnown: true,
+    );
+    PackageInfo.setMockInitialValues(
+      appName: 'Mapiah',
+      packageName: 'mapiah',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+    mpLocator.appLocalizations = AppLocalizationsEn();
+    mpLocator.mpGeneralController.reset();
+    mpLocator.thProjectController.closeProject();
+    await mpLocator.mpSettingsController.initialized;
+    mpLocator.mpSettingsController.setBool(
+      MPSettingID.Main_TelemetryConsent,
+      true,
+    );
+  });
+
+  tearDown(() {
+    MPDialogAux.setNewVersionInfoForTesting(
+      newVersionInfo: null,
+      isKnown: false,
+    );
+    mpLocator.thProjectController.closeProject();
+  });
+
+  Future<void> openAboutDialog(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const TH2FileTabsPage(),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('TH2FileTabsPageAboutButton')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('TH2FileTabsPageAboutDialog')),
+      findsOneWidget,
+    );
+  }
+
+  group('the platform line', () {
+    final AppLocalizations en = AppLocalizationsEn();
+
+    test('names the platform, the package and the window mode', () {
+      expect(
+        MPBuildDescription.platformDescription(
+          appLocalizations: en,
+          isWeb: false,
+          isWasm: false,
+          targetPlatform: TargetPlatform.linux,
+          package: MPBuildPackage.appImage,
+          supportsMultipleWindows: false,
+        ),
+        'Platform: Linux, AppImage, single window',
+      );
+      expect(
+        MPBuildDescription.platformDescription(
+          appLocalizations: en,
+          isWeb: false,
+          isWasm: false,
+          targetPlatform: TargetPlatform.windows,
+          package: MPBuildPackage.windowsInstaller,
+          supportsMultipleWindows: true,
+        ),
+        'Platform: Windows, installer, multiple windows',
+      );
+      expect(
+        MPBuildDescription.platformDescription(
+          appLocalizations: en,
+          isWeb: false,
+          isWasm: false,
+          targetPlatform: TargetPlatform.macOS,
+          package: MPBuildPackage.macOSDmg,
+          supportsMultipleWindows: false,
+        ),
+        'Platform: macOS, DMG, single window',
+      );
+    });
+
+    test('leaves the package out when there is none', () {
+      expect(
+        MPBuildDescription.platformDescription(
+          appLocalizations: en,
+          isWeb: false,
+          isWasm: false,
+          targetPlatform: TargetPlatform.linux,
+          package: null,
+          supportsMultipleWindows: false,
+        ),
+        'Platform: Linux, single window',
+      );
+    });
+
+    test('tells JavaScript and WebAssembly web builds apart', () {
+      expect(
+        MPBuildDescription.platformName(
+          isWeb: true,
+          isWasm: false,
+          targetPlatform: TargetPlatform.linux,
+        ),
+        'Web (JavaScript)',
+      );
+      expect(
+        MPBuildDescription.platformName(
+          isWeb: true,
+          isWasm: true,
+          targetPlatform: TargetPlatform.windows,
+        ),
+        'Web (WebAssembly)',
+      );
+    });
+  });
+
+  testWidgets('About dialog shows the platform and the build mode', (
+    WidgetTester tester,
+  ) async {
+    await openAboutDialog(tester);
+
+    expect(
+      find.byKey(const ValueKey<String>('TH2FileTabsPageAboutDialogPlatform')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        MPBuildDescription.currentPlatformDescription(
+          appLocalizations: AppLocalizationsEn(),
+          supportsMultipleWindows: false,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Build mode: debug'), findsOneWidget);
+  });
+}

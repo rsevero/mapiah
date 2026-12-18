@@ -40,6 +40,21 @@ const bool mpIsAppImage = bool.fromEnvironment(
   defaultValue: false,
 );
 
+// Compile-time flag to indicate we built the app for the Windows installer
+// (set with `--dart-define=isWindowsInstaller=true` when building). Defaults
+// to false.
+const bool mpIsWindowsInstaller = bool.fromEnvironment(
+  'isWindowsInstaller',
+  defaultValue: false,
+);
+
+// Compile-time flag to indicate we built the app for the macOS DMG (set with
+// `--dart-define=isMacOSDmg=true` when building). Defaults to false.
+const bool mpIsMacOSDmg = bool.fromEnvironment(
+  'isMacOSDmg',
+  defaultValue: false,
+);
+
 // Debug compile-time flag to force showing the new version dialog even
 // when the remote version is not newer. Set with
 // `--dart-define=debugAlwaysShowVersions=true` for debugging.

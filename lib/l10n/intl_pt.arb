@@ -1,5 +1,20 @@
 {
   "@@locale": "pt",
+  "aboutMapiahDialogBuildMode": "Modo de compilação: {buildMode}",
+  "@aboutMapiahDialogBuildMode": {
+    "placeholders": {
+      "buildMode": {}
+    }
+  },
+  "aboutMapiahDialogMultipleWindows": "várias janelas",
+  "aboutMapiahDialogPackageWindowsInstaller": "instalador",
+  "aboutMapiahDialogPlatform": "Plataforma: {platform}",
+  "@aboutMapiahDialogPlatform": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
+  "aboutMapiahDialogSingleWindow": "janela única",
   "aboutMapiahDialogChangelog": "Alterações",
   "aboutMapiahDialogDevelopmentBuild": "Versão de desenvolvimento",
   "aboutMapiahDialogDevelopmentBuildCommit": "Commit {commitId} de {commitDateTime}",

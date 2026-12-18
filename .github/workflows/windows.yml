@@ -103,7 +103,7 @@ jobs:
         run: flutter config --enable-windows-desktop
 
       - name: Build Windows release
-        run: flutter build windows --release
+        run: flutter build windows --release --dart-define=isWindowsInstaller=true
 
       - name: Install Inno Setup
         run: choco install innosetup -y

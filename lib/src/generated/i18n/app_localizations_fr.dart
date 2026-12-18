@@ -10,6 +10,25 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String aboutMapiahDialogBuildMode(Object buildMode) {
+    return 'Build mode: $buildMode';
+  }
+
+  @override
+  String get aboutMapiahDialogMultipleWindows => 'multiple windows';
+
+  @override
+  String get aboutMapiahDialogPackageWindowsInstaller => 'installer';
+
+  @override
+  String aboutMapiahDialogPlatform(Object platform) {
+    return 'Platform: $platform';
+  }
+
+  @override
+  String get aboutMapiahDialogSingleWindow => 'single window';
+
+  @override
   String get aboutMapiahDialogChangelog => 'Journal des modifications';
 
   @override

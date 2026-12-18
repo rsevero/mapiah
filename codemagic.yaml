@@ -47,7 +47,7 @@ definitions:
       name: Build MacOS release
       script: |
         set -e
-        flutter build macos --release
+        flutter build macos --release --dart-define=isMacOSDmg=true
 
     - &create_dmg
       name: Create DMG

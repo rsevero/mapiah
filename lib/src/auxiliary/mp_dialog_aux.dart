@@ -16,6 +16,7 @@ import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_development_build_info.dart';
 import 'package:mapiah/src/auxiliary/mp_new_instance_aux.dart';
@@ -2321,7 +2322,8 @@ class MPDialogAux {
 
   /// Shows the _About Mapiah_ dialog: the version, the release, the
   /// changelog and license links and, when there is one, the newer version.
-  /// A development build also shows the latest release it is based on and
+  /// It always shows the platform, package, window mode and build mode (see
+  /// [MPBuildDescription]). A development build also shows the latest release it is based on and
   /// its commit (see [MPDevelopmentBuildInfo]).
   static Future<void> showAboutDialog(BuildContext context) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -2348,6 +2350,21 @@ class MPDialogAux {
               children: <Widget>[
                 // Version
                 Text(appLocalizations.aboutMapiahDialogMapiahVersion(version)),
+                // Platform, package, window mode and build mode.
+                Text(
+                  MPBuildDescription.currentPlatformDescription(
+                    appLocalizations: appLocalizations,
+                    supportsMultipleWindows:
+                        mpLocator.mpWindowHost.supportsMultipleWindows,
+                  ),
+                  key: const ValueKey('TH2FileTabsPageAboutDialogPlatform'),
+                ),
+                Text(
+                  MPBuildDescription.currentBuildModeDescription(
+                    appLocalizations,
+                  ),
+                  key: const ValueKey('TH2FileTabsPageAboutDialogBuildMode'),
+                ),
                 SizedBox(height: mpButtonSpace),
                 // Development build information: latest release and commit.
                 FutureBuilder<MPDevelopmentBuildInfo?>(
