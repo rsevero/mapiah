@@ -290,6 +290,42 @@ void main() {
       expect(applied, <String>['2@cave 20']);
     });
 
+    testWidgets('choosing a suggested station moves to the new name', (
+      WidgetTester tester,
+    ) async {
+      bool isNewNameFocused() =>
+          tester.widget<TextField>(field('NewName')).focusNode!.hasFocus;
+
+      await showDialogUnderTest(tester);
+      await type(tester, 'Station', '2@ca');
+
+      expect(isNewNameFocused(), isFalse);
+
+      await tester.tap(field('Suggestion|2@cave'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(field('Station')).controller!.text,
+        '2@cave',
+      );
+      expect(isNewNameFocused(), isTrue);
+
+      await tester.tap(field('Station'));
+      await type(tester, 'Station', '2@ca');
+
+      expect(isNewNameFocused(), isFalse);
+
+      // Enter submits the field, which picks the highlighted suggestion.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(field('Station')).controller!.text,
+        '2@cave',
+      );
+      expect(isNewNameFocused(), isTrue);
+    });
+
     testWidgets('an unknown station or a name Therion refuses disables '
         'Rename, with the reason', (WidgetTester tester) async {
       await showDialogUnderTest(tester);

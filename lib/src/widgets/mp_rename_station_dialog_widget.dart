@@ -331,6 +331,9 @@ class _MPRenameStationDialogWidgetState
       textEditingController: _stationController,
       focusNode: _stationFocusNode,
       displayStringForOption: (THStationIndexEntry station) => station.fullName,
+      // Choosing a suggestion, by click or Enter, goes on to the new name.
+      onSelected: (THStationIndexEntry station) =>
+          _nameFocusNode.requestFocus(),
       optionsBuilder: (TextEditingValue value) => value.text.trim().isEmpty
           ? const <THStationIndexEntry>[]
           : THEquateAux.suggestions(
