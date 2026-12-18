@@ -101,7 +101,7 @@ Editing modes:
 
 New `.arb` entries can go anywhere in the file: the pre-commit hook sorts `intl_en.arb`, `intl_fr.arb` and `intl_pt.arb` by key (`scripts/sort_arb_files.dart`) and regenerates the localizations whenever an `.arb` file is staged, so don't spend effort placing them in alphabetical order.
 
-French (`intl_fr.arb`) may lag behind English and Portuguese: a message missing in French is shown in English, and `t4129` only checks the French messages that exist.
+English and Portuguese always have every message. Any other language, such as French (`intl_fr.arb`), may lag behind them: a message missing in it is shown in English, and its tests (`t4129` for French) only check the messages that exist.
 
 **Translation glossaries**: every language Mapiah is translated into has a glossary in `docs/`, `docs/<language>_translation_glossary.md`, like `docs/french_translation_glossary.md` and `docs/portuguese_translation_glossary.md`. A new language gets its glossary together with its first translations.
 * The glossary is authoritative: the language's `.arb` file and help pages use the glossary's term for each concept, and follow its rules.
