@@ -103,6 +103,10 @@ New `.arb` entries can go anywhere in the file: the pre-commit hook sorts `intl_
 
 French (`intl_fr.arb`) may lag behind English and Portuguese: a message missing in French is shown in English, and `t4129` only checks the French messages that exist.
 
+**Translation glossaries**: every language Mapiah is translated into has a glossary in `docs/`, `docs/<language>_translation_glossary.md`, like `docs/french_translation_glossary.md` and `docs/portuguese_translation_glossary.md`. A new language gets its glossary together with its first translations.
+* The glossary is authoritative: the language's `.arb` file and help pages use the glossary's term for each concept, and follow its rules.
+* A new term, a changed term and every exception to the glossary (a text that deliberately uses another term, or breaks one of its rules) are written in the glossary first, clearly stated, in the same change. A changed term is then changed everywhere at once.
+
 ### Service Locator
 
 MPLocator (global mpLocator) provides:
