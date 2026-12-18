@@ -315,7 +315,7 @@ class MPDialogAux {
     _isUnhandledErrorDialogOpen = true;
 
     final List<String> errorMessages = <String>[
-      'Unhandled exception:',
+      mpLocator.appLocalizations.mpUnhandledErrorException,
       error.toString(),
     ];
 
@@ -323,7 +323,7 @@ class MPDialogAux {
       final String stack = stackTrace.toString().trimRight();
       if (stack.isNotEmpty) {
         errorMessages.add('');
-        errorMessages.add('Stack trace:');
+        errorMessages.add(mpLocator.appLocalizations.mpUnhandledErrorStackTrace);
         errorMessages.addAll(stack.split('\n'));
       }
     }
@@ -346,7 +346,7 @@ class MPDialogAux {
         useRootNavigator: true,
         barrierDismissible: true,
         builder: (ctx2) => MPErrorDialog(
-          title: 'Unhandled error',
+          title: mpLocator.appLocalizations.mpUnhandledErrorTitle,
           errorMessages: errorMessages,
         ),
       ).whenComplete(() {

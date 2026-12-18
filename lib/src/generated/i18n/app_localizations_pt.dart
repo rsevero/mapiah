@@ -10,6 +10,48 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get mpAttrAddButton => 'Adicionar atributo';
+
+  @override
+  String get mpAttrDeleteTooltip => 'Apagar atributo';
+
+  @override
+  String get mpSettingsSectionProjectTree => 'Árvore do projeto';
+
+  @override
+  String get mpSnapTargetsWindowTitle => 'Alvos de ajuste';
+
+  @override
+  String mpURLInvalid(String url) {
+    return 'URL inválida: $url';
+  }
+
+  @override
+  String mpURLCannotOpen(String url) {
+    return 'Não foi possível abrir a URL: $url';
+  }
+
+  @override
+  String mpURLOpenFailed(String url) {
+    return 'Falha ao abrir a URL: $url';
+  }
+
+  @override
+  String get mpUnhandledErrorTitle => 'Erro não tratado';
+
+  @override
+  String get mpUnhandledErrorException => 'Exceção não tratada:';
+
+  @override
+  String get mpUnhandledErrorStackTrace => 'Pilha de chamadas:';
+
+  @override
+  String get mpModalBarrierSemanticsLabel => 'Barreira modal';
+
+  @override
+  String get mpTabControllerNotFound => 'Controlador não encontrado';
+
+  @override
   String get aboutMapiahDialogChangelog => 'Alterações';
 
   @override

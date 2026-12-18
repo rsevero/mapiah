@@ -45,7 +45,7 @@ class _MPSnapTargetsWidgetState extends State<MPSnapTargetsWidget> {
     appLocalizations = AppLocalizations.of(context);
 
     return MPOverlayWindowWidget(
-      title: 'Snap targets',
+      title: appLocalizations.mpSnapTargetsWindowTitle,
       overlayWindowType: MPOverlayWindowType.primary,
       outerAnchorPosition: widget.outerAnchorPosition,
       innerAnchorType: MPWidgetPositionType.centerRight,

@@ -926,6 +926,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSectionTH2Edit;
       case mpSettingsTextEditorSection:
         return appLocalizations.mpSettingsSectionTextEditor;
+      case mpSettingsProjectTreeSection:
+        return appLocalizations.mpSettingsSectionProjectTree;
       default:
         return _camelCaseToLabel(section);
     }

@@ -571,6 +571,7 @@ const String mpSettingsMainSection = 'Main';
 const String mpSettingsTherionSection = 'Therion';
 const String mpSettingsTH2EditSection = 'TH2Edit';
 const String mpSettingsTextEditorSection = 'TextEditor';
+const String mpSettingsProjectTreeSection = 'ProjectTree';
 const String mpSettingsInternalSection = 'Internal';
 const String mpSettingsStringListSeparator = ', ';
 

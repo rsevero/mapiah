@@ -750,7 +750,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
           .getTextEditorControllerIfExists(filename);
 
       if (textEditorController == null) {
-        return const Center(child: Text('Controller not found'));
+        return Center(
+          child: Text(mpLocator.appLocalizations.mpTabControllerNotFound),
+        );
       }
 
       return THTextEditorTabBodyWidget(
@@ -764,7 +766,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         .getTH2FileEditControllerIfExists(filename);
 
     if (controller == null) {
-      return const Center(child: Text('Controller not found'));
+      return Center(
+          child: Text(mpLocator.appLocalizations.mpTabControllerNotFound),
+        );
     }
 
     final _TH2FileLoad? existingLoad = _fileLoads[filename];

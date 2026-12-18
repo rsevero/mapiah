@@ -10,6 +10,48 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get mpAttrAddButton => 'Add attribute';
+
+  @override
+  String get mpAttrDeleteTooltip => 'Delete attribute';
+
+  @override
+  String get mpSettingsSectionProjectTree => 'Project tree';
+
+  @override
+  String get mpSnapTargetsWindowTitle => 'Snap targets';
+
+  @override
+  String mpURLInvalid(String url) {
+    return 'Invalid URL: $url';
+  }
+
+  @override
+  String mpURLCannotOpen(String url) {
+    return 'Cannot open URL: $url';
+  }
+
+  @override
+  String mpURLOpenFailed(String url) {
+    return 'Failed to open URL: $url';
+  }
+
+  @override
+  String get mpUnhandledErrorTitle => 'Unhandled error';
+
+  @override
+  String get mpUnhandledErrorException => 'Unhandled exception:';
+
+  @override
+  String get mpUnhandledErrorStackTrace => 'Stack trace:';
+
+  @override
+  String get mpModalBarrierSemanticsLabel => 'Modal barrier';
+
+  @override
+  String get mpTabControllerNotFound => 'Controller not found';
+
+  @override
   String get aboutMapiahDialogChangelog => 'Changelog';
 
   @override

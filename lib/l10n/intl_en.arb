@@ -1,5 +1,80 @@
 {
   "@@locale": "en",
+  "mpAttrAddButton": "Add attribute",
+  "@mpAttrAddButton": {
+    "description": "Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
+    "type": "text"
+  },
+  "mpAttrDeleteTooltip": "Delete attribute",
+  "@mpAttrDeleteTooltip": {
+    "description": "Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
+    "type": "text"
+  },
+  "mpSettingsSectionProjectTree": "Project tree",
+  "@mpSettingsSectionProjectTree": {
+    "description": "Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSnapTargetsWindowTitle": "Snap targets",
+  "@mpSnapTargetsWindowTitle": {
+    "description": "Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart",
+    "type": "text"
+  },
+  "mpURLInvalid": "Invalid URL: {url}",
+  "@mpURLInvalid": {
+    "description": "Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpURLCannotOpen": "Cannot open URL: {url}",
+  "@mpURLCannotOpen": {
+    "description": "Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpURLOpenFailed": "Failed to open URL: {url}",
+  "@mpURLOpenFailed": {
+    "description": "Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpUnhandledErrorTitle": "Unhandled error",
+  "@mpUnhandledErrorTitle": {
+    "description": "Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog",
+    "type": "text"
+  },
+  "mpUnhandledErrorException": "Unhandled exception:",
+  "@mpUnhandledErrorException": {
+    "description": "Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
+    "type": "text"
+  },
+  "mpUnhandledErrorStackTrace": "Stack trace:",
+  "@mpUnhandledErrorStackTrace": {
+    "description": "Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
+    "type": "text"
+  },
+  "mpModalBarrierSemanticsLabel": "Modal barrier",
+  "@mpModalBarrierSemanticsLabel": {
+    "description": "Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart",
+    "type": "text"
+  },
+  "mpTabControllerNotFound": "Controller not found",
+  "@mpTabControllerNotFound": {
+    "description": "Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
   "aboutMapiahDialogChangelog": "Changelog",
   "@aboutMapiahDialogChangelog": {
     "description": "The label for the changelog section in the About dialog. Used on: TH2FileTabsPage",

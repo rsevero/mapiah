@@ -95,6 +95,78 @@ abstract class AppLocalizations {
     Locale('pt'),
   ];
 
+  /// Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Add attribute'**
+  String get mpAttrAddButton;
+
+  /// Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete attribute'**
+  String get mpAttrDeleteTooltip;
+
+  /// Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Project tree'**
+  String get mpSettingsSectionProjectTree;
+
+  /// Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Snap targets'**
+  String get mpSnapTargetsWindowTitle;
+
+  /// Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid URL: {url}'**
+  String mpURLInvalid(String url);
+
+  /// Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open URL: {url}'**
+  String mpURLCannotOpen(String url);
+
+  /// Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open URL: {url}'**
+  String mpURLOpenFailed(String url);
+
+  /// Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Unhandled error'**
+  String get mpUnhandledErrorTitle;
+
+  /// Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Unhandled exception:'**
+  String get mpUnhandledErrorException;
+
+  /// Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Stack trace:'**
+  String get mpUnhandledErrorStackTrace;
+
+  /// Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Modal barrier'**
+  String get mpModalBarrierSemanticsLabel;
+
+  /// Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Controller not found'**
+  String get mpTabControllerNotFound;
+
   /// The label for the changelog section in the About dialog. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:
