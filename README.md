@@ -135,6 +135,17 @@ In Brazil, it is usually pronounced as _Vâmu mapiá?_
 
 As the internet doesn't deal well with accents, _mapiá_ became _mapiah_.
 
+## Translations
+
+Mapiah is written in English. Each translation is the responsibility of its translator, who decides its terms, recorded in the language's translation glossary.
+
+| Language | Translator | Glossary |
+|---|---|---|
+| French | Tristan Carel | [French translation glossary](docs/french_translation_glossary.md) |
+| Portuguese (Brazilian) | Rodrigo Severo | [Portuguese translation glossary](docs/portuguese_translation_glossary.md) |
+
+To translate Mapiah into another language, or to help with an existing translation, open an issue or a pull request.
+
 ## Meta
 
 Rodrigo Severo – rsev AT pm.me

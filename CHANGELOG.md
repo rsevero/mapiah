@@ -29,6 +29,7 @@
   * Added `docs/portuguese_translation_glossary.md`, with the terms and rules of the Portuguese (Brazilian) translation.
   * `AGENTS.md` says that each language of Mapiah has a translation glossary in `docs/`, authoritative for its terms, and that new terms, changes and exceptions are written in it first.
   * `AGENTS.md` says that any language besides English and Portuguese, not only French, may lag behind them, with missing messages shown in English.
+  * The new _Translations_ section of `README.md` lists each translated language with its translator, who is responsible for it, and its glossary; `AGENTS.md` points to it.
   * `t3904` waits for the re-parse with `flushPendingReparse()` instead of a fixed 850 ms, which a busy machine could outlast.
   * Plan for an undo history of each text file (`docs/plans/2026-12-16-text-file-undo-history.md`), kept by Mapiah rather than by the tab's text field, so a project command's change to a file without a tab can be undone, and the history survives closing the tab. The first part of the project undo stack item of `TODO.md`.
   * Step 1 of the text file undo history plan: `MPTextUndoHistory`, the undo history of one text file, keeping only the changed piece of each step. Added `t4123`.
