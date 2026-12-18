@@ -43,6 +43,10 @@ modules:
       - install -D $BUNDLE_PATH/mapiah /app/bin/mapiah
       - cp -r $BUNDLE_PATH/lib /app/bin/lib
       - cp -r $BUNDLE_PATH/data /app/bin/data
+      # The build information for the About dialog, written outside the
+      # sandbox, where git works, by scripts/write_build_info.dart: in CI, the
+      # AppImage job's. Without it, the one the sandbox build wrote stays.
+      - if [ -f build_info.json ]; then install -Dm644 build_info.json /app/bin/data/build_info.json; fi
       - install -Dm644 packaging/linux/org.mapiah.mapiah.metainfo.xml -t /app/share/metainfo
       - install -Dm644 packaging/linux/flatpak/org.mapiah.mapiah.desktop -t /app/share/applications
       - install -Dm644 packaging/linux/org.mapiah.mapiah.mime.xml /app/share/mime/packages/org.mapiah.mapiah.xml

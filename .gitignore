@@ -21,6 +21,8 @@ appimage-build/***
 generated/**
 
 # Flatpak build files
+# Build information for the Flatpak, see scripts/write_build_info.dart
+/build_info.json
 .tools/**
 
 build/**

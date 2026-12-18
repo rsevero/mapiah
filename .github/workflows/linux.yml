@@ -49,6 +49,10 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
+      with:
+        # The whole history and its tags, so scripts/write_build_info.dart
+        # finds the latest release a test build is based on.
+        fetch-depth: 0
 
     - name: Validate tag (automatic runs only)
       if: github.event_name == 'push'
@@ -92,6 +96,17 @@ jobs:
         flutter --version
         flutter config --enable-linux-desktop
         flutter build linux --release --dart-define=isAppImage=true
+
+    # The build information the Flutter build wrote on this runner with
+    # scripts/write_build_info.dart, for the Flatpak job: its own Flutter
+    # build runs in the flatpak-builder sandbox, which can't read git.
+    - name: Upload build information for the Flatpak
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-info
+        path: build/linux/x64/release/bundle/data/build_info.json
+        if-no-files-found: warn
+        retention-days: 1
 
     - name: Install appimage dependencies
       run: |
@@ -189,6 +204,16 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      # The AppImage job's build_info.json, written from the same commit,
+      # into the checkout's root, where the manifest installs it in the app.
+      # Without it, the Flatpak's About dialog just shows no commit.
+      - name: Download build information
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: build-info
+          path: .
 
       - name: Prepare build metadata
         id: meta

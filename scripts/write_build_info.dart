@@ -26,6 +26,13 @@ import 'dart:io';
 /// information_ build phase of `macos/Runner.xcodeproj` writes
 /// `Contents/Resources/build_info.json` in the app.
 ///
+/// The Flatpak's Flutter build runs in the flatpak-builder sandbox, where git
+/// can't read the checkout, so the Linux workflow passes the AppImage job's
+/// file, written on its runner from the same commit, to the Flatpak job,
+/// which puts it at the checkout's root (`/build_info.json`, ignored by git);
+/// the manifest installs it over the sandbox's. To build a Flatpak by hand,
+/// run `dart scripts/write_build_info.dart build_info.json` first.
+///
 /// git runs in the checkout that holds this script. Without git, or outside
 /// a checkout (as in a Flatpak build), the file is `{}`. It never fails the
 /// build: it always exits with 0.
