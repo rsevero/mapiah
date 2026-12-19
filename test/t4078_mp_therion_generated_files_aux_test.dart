@@ -57,7 +57,6 @@ void main() {
           thConfigFilePath: configPath,
           readContent: (String path) =>
               files[THProjectPathResolver.canonicalize(path)],
-          isWindows: false,
         );
 
     String inRoot(String relativePath) =>

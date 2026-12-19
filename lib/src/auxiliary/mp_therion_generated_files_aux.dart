@@ -129,7 +129,6 @@ class MPTherionGeneratedFilesAux {
   static String? _outputPathOf({
     required THConfigExport export,
     required String configFileAbsolutePath,
-    required bool? isWindows,
   }) {
     final String? writtenOutput = export.outputFilePath;
     final String? rawPath =
@@ -138,7 +137,6 @@ class MPTherionGeneratedFilesAux {
         : defaultOutputFileName(
             exportType: export.exportType,
             format: export.format,
-            isWindows: isWindows,
           );
 
     if (rawPath == null) {
@@ -168,7 +166,6 @@ class MPTherionGeneratedFilesAux {
   static List<String> candidatePaths({
     required String thConfigFilePath,
     required MPTherionConfigContentReader readContent,
-    bool? isWindows,
   }) {
     final List<String> paths = <String>[];
     final Set<String> seenPaths = <String>{};
@@ -209,7 +206,6 @@ class MPTherionGeneratedFilesAux {
           final String? outputPath = _outputPathOf(
             export: element,
             configFileAbsolutePath: canonicalPath,
-            isWindows: isWindows,
           );
 
           if ((outputPath != null) &&
