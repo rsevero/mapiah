@@ -153,7 +153,7 @@ Uma aba `.th2` pode mostrar seu arquivo como código-fonte do Therion e ser edit
 * **Alternar comentário**: _Alternar comentário_, no menu do botão direito, e Ctrl+/ funcionam como nas abas `thconfig` e `.th` (veja [Editor de texto do projeto](#editor-de-texto-do-projeto)). Linhas `##XTHERION##` não têm tratamento especial: descomentar uma a transforma em `#XTHERION##…`, que o XTherion não lê mais.
 
 ## Imagens
-A janela de imagens é aberta com o botão ![Botão imagens](assets/help/images/buttonImages.png "Imagens") (Alt+I) no canto inferior direito. Ela lista todas as imagens (fundos de levantamento XVI, imagens raster e imagens SVG exclusivas do Mapiah) inseridas no arquivo atual.
+A janela de imagens é aberta com o botão ![Botão imagens](assets/help/images/buttonImages.png "Imagens") (Alt+I) no canto inferior direito. Ela lista todas as imagens (fundos de topografia XVI, imagens raster e imagens SVG exclusivas do Mapiah) inseridas no arquivo atual.
 
 Imagens SVG são sempre armazenadas como inserções de imagem exclusivas do Mapiah. Para importar um SVG, o arquivo precisa definir um `viewBox` ou valores numéricos de `width` e `height`. Se nenhum deles estiver disponível, o Mapiah mostra um erro de importação e não insere a imagem.
 
@@ -163,7 +163,7 @@ Um botão _alternar todas_ aparece acima da lista quando há imagens presentes. 
 
 Cada linha de imagem contém:
 * Uma caixa de seleção de visibilidade para mostrar ou ocultar a imagem no canvas
-* Uma caixa de seleção de visibilidade da grade (somente imagens XVI) para mostrar ou ocultar a grade do levantamento independentemente da imagem
+* Uma caixa de seleção de visibilidade da grade (somente imagens XVI) para mostrar ou ocultar a grade da topografia independentemente da imagem
 * O nome do arquivo da imagem
 * Um botão de edição para entrar no modo de transformação da imagem no canvas
 * Um botão de redefinição para restaurar o deslocamento, a escala e a rotação da imagem aos valores padrão
@@ -226,7 +226,7 @@ No modo de rotação:
 Para imagens XVI com `xviRoot`, o marcador de pivô é mostrado, mas não pode ser movido.
 
 ### Visibilidade da grade
-Para imagens de fundo XVI, uma segunda caixa de seleção controla se a grade do levantamento é exibida. Ocultar a grade mantém as visadas, as bases e as linhas de esboço visíveis, removendo apenas as linhas da grade do canvas. O estado da visibilidade da grade é salvo com a sessão.
+Para imagens de fundo XVI, uma segunda caixa de seleção controla se a grade da topografia é exibida. Ocultar a grade mantém as visadas, as bases e as linhas de esboço visíveis, removendo apenas as linhas da grade do canvas. O estado da visibilidade da grade é salvo com a sessão.
 
 ### Reordenação de imagens
 Clique e arraste o identificador de arrasto (⣿) de qualquer linha de imagem para alterar sua posição na lista. A ordem das imagens nesta lista determina a ordem de renderização no canvas: imagens listadas antes são desenhadas abaixo das imagens listadas depois. A reordenação pode ser desfeita com _Ctrl+Z_.

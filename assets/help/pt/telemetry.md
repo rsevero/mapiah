@@ -29,7 +29,7 @@ A cada dia que você usa o Mapiah, um único registro agregado pode ser enviado 
 * Seu nome, e-mail ou qualquer informação de conta
 * Identificadores de dispositivo, endereços IP ou localização
 * Nomes ou caminhos de arquivos
-* O conteúdo de qualquer levantamento espeleológico ou arquivo TH2
+* O conteúdo de qualquer topografia espeleológica ou arquivo TH2
 * Qualquer informação que possa identificar você ou seu computador
 
 ## Como os dados são tratados

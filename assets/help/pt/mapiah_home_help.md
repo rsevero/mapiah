@@ -137,7 +137,7 @@ Esta opção pode aparecer várias vezes; cada arquivo abre em uma aba de desenh
 
 ```bash
 mapiah --th2 arquivo1.th2 --th2 arquivo2.th2
-mapiah --th2 /caminho/para/levantamento.th2
+mapiah --th2 /caminho/para/topografia.th2
 ```
 
 #### --thconfig: Carregar e executar um projeto
