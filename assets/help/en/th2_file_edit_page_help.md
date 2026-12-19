@@ -165,7 +165,7 @@ Second row, with the view and editing aids:
 * _Text_: shows the file as text (see [Text mode](#text-mode)). (F2)
 * _Loupe_: turns the loupe on and off. Drawn pressed while the loupe is on. (See [Loupe](#loupe)) (Ctrl+Alt+Z)
 * _Direction ticks_: turns on and off the direction ticks on lines that aren't selected, the same as the _Show direction ticks on non-selected lines_ setting. Drawn pressed while they are on. (Ctrl+Alt+R)
-* ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where are presented the snap options. (Ctrl+L)
+* ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where the snap options are presented.
 * _Default options_: opens the default options overlay window where default option values can be set for new points, lines, and areas. (O with no elements selected)
 
 In case there are available redoes when a new edit operation is performed, the redo stack is migrated to the undo stack making redoes still accessible.

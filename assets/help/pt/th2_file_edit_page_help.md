@@ -326,7 +326,7 @@ Segunda linha, com os auxílios de visualização e edição:
 * _Texto_: mostra o arquivo como texto (veja [Modo texto](#modo-texto)). (F2)
 * _Lupa_: liga e desliga a lupa. Aparece pressionado enquanto a lupa está ligada. (Ver [Lupa](#lupa)) (Ctrl+Alt+Z)
 * _Marcas de direção_: liga e desliga as marcas de direção nas linhas não selecionadas, como a configuração _Mostrar marcas de direção em linhas não selecionadas_. Aparece pressionado enquanto elas estão ligadas. (Ctrl+Alt+R)
-* ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos")  _Ajustar a pontos_: alterna a janela _Alvos de ajuste_, onde são apresentadas as opções de ajuste. (Ctrl+L)
+* ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos")  _Ajustar a pontos_: alterna a janela _Alvos de ajuste_, onde são apresentadas as opções de ajuste.
 * _Opções padrão_: abre a janela de opções padrão, onde é possível configurar valores padrão de opções para novos pontos, linhas e áreas. (O sem elementos selecionados)
 
 Caso existam operações na pilha de refazer e uma nova operação de edição seja executada, a pilha de refazer é migrada para a pilha de desfazer, mantendo os "refazer" acessíveis.
