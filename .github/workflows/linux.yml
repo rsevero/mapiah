@@ -151,6 +151,7 @@ jobs:
         path: |
           ${{ env.INSTALLER_APPIMAGE }}
           Mapiah-User-Guide-en.pdf
+          Mapiah-Guide_utilisateur-fr.pdf
           Mapiah-Guia_do_usuario-pt.pdf
 
     - name: Publish Release
@@ -182,6 +183,7 @@ jobs:
             --clobber \
             "$INSTALLER_APPIMAGE" \
             Mapiah-User-Guide-en.pdf \
+            Mapiah-Guide_utilisateur-fr.pdf \
             Mapiah-Guia_do_usuario-pt.pdf
 
   flatpak:

@@ -67,6 +67,15 @@ flutter:
     - assets/help/en/telemetry_consent.md
     - assets/help/en/telemetry.md
     - assets/help/en/th2_file_edit_page_help.md
+    - assets/help/fr/keyboard_shortcuts_edit.md
+    - assets/help/fr/keyboard_shortcuts_main.md
+    - assets/help/fr/mapiah_home_help.md
+    - assets/help/fr/mp_settings_page_help.md
+    - assets/help/fr/no_therion_found.md
+    - assets/help/fr/run_therion_help.md
+    - assets/help/fr/telemetry_consent.md
+    - assets/help/fr/telemetry.md
+    - assets/help/fr/th2_file_edit_page_help.md
     - assets/help/images/buttonAddArea.png
     - assets/help/images/buttonAddElement.png
     - assets/help/images/buttonAddLine.png

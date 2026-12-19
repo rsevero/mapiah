@@ -133,9 +133,10 @@ void main() {
     );
   });
 
-  test('TH2 help documents text mode in both locales', () {
+  test('TH2 help documents text mode in every locale', () {
     final Map<String, List<String>> expected = <String, List<String>>{
       'en': <String>['## Text mode', '](#text-mode)', 'Edit as text'],
+      'fr': <String>['## Mode texte', '](#mode-texte)', 'Modifier comme texte'],
       'pt': <String>['## Modo texto', '](#modo-texto)', 'Editar como texto'],
     };
     final Map<String, List<String>> forbidden = <String, List<String>>{
@@ -143,10 +144,11 @@ void main() {
         'Hiding the active scrap activates',
         'Mapiah cannot save it',
       ],
+      'fr': <String>[],
       'pt': <String>['Ao ocultar o croqui ativo', 'o Mapiah não pode salvá-lo'],
     };
 
-    for (final String locale in <String>['en', 'pt']) {
+    for (final String locale in <String>['en', 'fr', 'pt']) {
       final String help = projectFile(
         'assets/help/$locale/th2_file_edit_page_help.md',
       );
@@ -162,7 +164,7 @@ void main() {
   });
 
   test('keyboard shortcut pages list F2 in alphabetical position', () {
-    for (final String locale in <String>['en', 'pt']) {
+    for (final String locale in <String>['en', 'fr', 'pt']) {
       final List<String> functions =
           projectFile('assets/help/$locale/keyboard_shortcuts_edit.md')
               .split('\n')

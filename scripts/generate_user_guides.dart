@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-// Generates the English and Portuguese release PDFs from every help asset.
+// Generates the release PDF of each language from every help asset.
 // Run from the repository root: dart run scripts/generate_user_guides.dart
 import 'dart:io';
 
@@ -9,6 +9,7 @@ import 'package:markdown/markdown.dart' as markdown;
 
 const List<String> preferredOrder = <String>[
   'installation.md',
+  'installation_fr.md',
   'instalacao.md',
   'mapiah_home_help.md',
   'th2_file_edit_page_help.md',
@@ -50,13 +51,84 @@ const Map<String, String> portugueseTitles = <String, String>{
   'flathub_disabled.md': 'Informações sobre Flatpak',
 };
 
+const Map<String, String> frenchTitles = <String, String>{
+  'installation_fr.md': 'Installation',
+  'mapiah_home_help.md': 'Espace de travail et projets',
+  'th2_file_edit_page_help.md': 'Éditeur de dessin',
+  'keyboard_shortcuts_main.md': "Raccourcis de l'espace de travail",
+  'keyboard_shortcuts_edit.md': "Raccourcis de l'éditeur de dessin",
+  'mp_settings_page_help.md': 'Réglages',
+  'run_therion_help.md': 'Lancer Therion',
+  'telemetry.md': 'Télémétrie',
+  'telemetry_consent.md': 'Accord pour la télémétrie',
+  'no_therion_found.md': 'Installation de Therion',
+  'flathub_disabled.md': 'Informations sur Flatpak',
+};
+
+/// What the guide of one language needs besides its help pages.
+class MPGuideLanguage {
+  /// The language code, which is also the folder of its help pages.
+  final String code;
+
+  /// The PDF, in the repository root.
+  final String fileName;
+
+  /// The installation page, in `auxiliary/install_instructions/`.
+  final String installationName;
+
+  final String guideTitle;
+  final String contentsTitle;
+
+  /// The chapter title of each page.
+  final Map<String, String> titles;
+
+  const MPGuideLanguage({
+    required this.code,
+    required this.fileName,
+    required this.installationName,
+    required this.guideTitle,
+    required this.contentsTitle,
+    required this.titles,
+  });
+}
+
+/// The guides generated, in order. A new language needs only its entry here.
+const List<MPGuideLanguage> guideLanguages = <MPGuideLanguage>[
+  MPGuideLanguage(
+    code: 'en',
+    fileName: 'Mapiah-User-Guide-en.pdf',
+    installationName: 'installation.md',
+    guideTitle: 'User guide',
+    contentsTitle: 'Contents',
+    titles: englishTitles,
+  ),
+  MPGuideLanguage(
+    code: 'fr',
+    fileName: 'Mapiah-Guide_utilisateur-fr.pdf',
+    installationName: 'installation_fr.md',
+    guideTitle: "Guide de l'utilisateur",
+    contentsTitle: 'Sommaire',
+    titles: frenchTitles,
+  ),
+  MPGuideLanguage(
+    code: 'pt',
+    fileName: 'Mapiah-Guia_do_usuario-pt.pdf',
+    installationName: 'instalacao.md',
+    guideTitle: 'Guia do usuário',
+    contentsTitle: 'Sumário',
+    titles: portugueseTitles,
+  ),
+];
+
 Future<void> main() async {
   final Directory root = Directory.current;
 
   final File manifest = File('${root.path}/pubspec.yaml');
 
-  final RegExpMatch? versionMatch = RegExp(r'^version:\s*(\S+)', multiLine: true)
-      .firstMatch(await manifest.readAsString());
+  final RegExpMatch? versionMatch = RegExp(
+    r'^version:\s*(\S+)',
+    multiLine: true,
+  ).firstMatch(await manifest.readAsString());
 
   if (versionMatch == null) {
     throw StateError('Could not read the Mapiah version from pubspec.yaml.');
@@ -77,24 +149,21 @@ Future<void> main() async {
     );
   }
 
-  final Directory temporary = await Directory.systemTemp.createTemp('mapiah-guide-');
+  final Directory temporary = await Directory.systemTemp.createTemp(
+    'mapiah-guide-',
+  );
 
   try {
-    for (final String language in <String>['en', 'pt']) {
-      final Map<String, String> titles =
-          language == 'en' ? englishTitles : portugueseTitles;
+    for (final MPGuideLanguage language in guideLanguages) {
+      final String html = await buildGuideHtml(root, language, version);
 
-      final String html = await buildGuideHtml(root, language, version, titles);
-
-      final File htmlFile = File('${temporary.path}/guide-$language.html');
+      final File htmlFile = File(
+        '${temporary.path}/guide-${language.code}.html',
+      );
 
       await htmlFile.writeAsString(html);
 
-      final String fileName = language == 'pt'
-          ? 'Mapiah-Guia_do_usuario-pt.pdf'
-          : 'Mapiah-User-Guide-en.pdf';
-
-      final File generated = File('${temporary.path}/$fileName');
+      final File generated = File('${temporary.path}/${language.fileName}');
 
       final ProcessResult result = await Process.run(browser, <String>[
         '--headless',
@@ -108,16 +177,20 @@ Future<void> main() async {
       ]);
 
       if ((result.exitCode != 0) || !await generated.exists()) {
-        throw StateError('PDF generation failed for $language: ${result.stderr}');
+        throw StateError(
+          'PDF generation failed for ${language.code}: ${result.stderr}',
+        );
       }
 
       final List<int> signature = await generated.openRead(0, 5).first;
 
       if (String.fromCharCodes(signature) != '%PDF-') {
-        throw StateError('Chrome produced an invalid PDF for $language.');
+        throw StateError(
+          'Chrome produced an invalid PDF for ${language.code}.',
+        );
       }
 
-      final File destination = File('${root.path}/$fileName');
+      final File destination = File('${root.path}/${language.fileName}');
 
       await generated.copy(destination.path);
       stdout.writeln('Updated ${destination.path}');
@@ -183,11 +256,12 @@ bool isExecutableOnPath(String name) {
 /// Converts all Markdown help assets in one language into a printable guide.
 Future<String> buildGuideHtml(
   Directory root,
-  String language,
+  MPGuideLanguage language,
   String version,
-  Map<String, String> titles,
 ) async {
-  final Directory helpDirectory = Directory('${root.path}/assets/help/$language');
+  final Directory helpDirectory = Directory(
+    '${root.path}/assets/help/${language.code}',
+  );
 
   final List<File> files = helpDirectory
       .listSync()
@@ -195,10 +269,11 @@ Future<String> buildGuideHtml(
       .where((File file) => file.path.endsWith('.md'))
       .toList();
 
-  final String installationName =
-      language == 'en' ? 'installation.md' : 'instalacao.md';
-
-  files.add(File('${root.path}/auxiliary/install_instructions/$installationName'));
+  files.add(
+    File(
+      '${root.path}/auxiliary/install_instructions/${language.installationName}',
+    ),
+  );
 
   files.sort((File first, File second) {
     final String firstName = first.uri.pathSegments.last;
@@ -225,12 +300,8 @@ Future<String> buildGuideHtml(
   });
 
   if (files.isEmpty) {
-    throw StateError('No Markdown help assets found for $language.');
+    throw StateError('No Markdown help assets found for ${language.code}.');
   }
-
-  final String guideTitle = language == 'en' ? 'User guide' : 'Guia do usuário';
-
-  final String contentsTitle = language == 'en' ? 'Contents' : 'Sumário';
 
   final StringBuffer contents = StringBuffer();
 
@@ -241,10 +312,13 @@ Future<String> buildGuideHtml(
 
     final String id = name.substring(0, name.length - 3);
 
-    final String title = titles[name] ?? id.replaceAll('_', ' ');
+    final String title = language.titles[name] ?? id.replaceAll('_', ' ');
 
     final String source = (await file.readAsString()).replaceAll(
-      RegExp(r'<!-- SPDX-License-Identifier:.*?-->|<!-- Copyright.*?-->', dotAll: true),
+      RegExp(
+        r'<!-- SPDX-License-Identifier:.*?-->|<!-- Copyright.*?-->',
+        dotAll: true,
+      ),
       '',
     );
 
@@ -256,7 +330,8 @@ Future<String> buildGuideHtml(
     // Keep local section links within their source chapter.
     body = body.replaceAllMapped(
       RegExp(r'(id="|href="#)([^"]+)"'),
-      (Match match) => '${match.group(1)}$id-${match.group(2)}"',
+      (Match match) =>
+          '${match.group(1)}$id-${guideHeadingID(match.group(2)!)}"',
     );
 
     contents.writeln('<li><a href="#$id">${escapeHtml(title)}</a></li>');
@@ -268,8 +343,8 @@ Future<String> buildGuideHtml(
   final String base = root.uri.toString();
 
   return '''<!doctype html>
-<html lang="$language"><head><meta charset="utf-8"><base href="$base">
-<title>Mapiah $guideTitle $version</title>
+<html lang="${language.code}"><head><meta charset="utf-8"><base href="$base">
+<title>Mapiah ${language.guideTitle} $version</title>
 <style>
 @page { size: A4; margin: 18mm 16mm; }
 body { font-family: Arial, sans-serif; color: #202936; font-size: 10pt; line-height: 1.45; }
@@ -292,11 +367,16 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #edf3f5; paddi
 code { overflow-wrap: anywhere; }
 img { max-width: 100%; max-height: 22pt; vertical-align: middle; }
 </style></head><body>
-<header><h1>Mapiah</h1><p>$guideTitle</p><p>$version</p></header>
-<nav><h1>$contentsTitle</h1><ol>$contents</ol></nav>
+<header><h1>Mapiah</h1><p>${language.guideTitle}</p><p>$version</p></header>
+<nav><h1>${language.contentsTitle}</h1><ol>$contents</ol></nav>
 $chapters
 </body></html>''';
 }
+
+/// The id `package:markdown` gives to the heading a local link points to: it
+/// drops the letters with accents, which the links keep.
+String guideHeadingID(String fragment) =>
+    Uri.decodeComponent(fragment).replaceAll(RegExp('[^a-z0-9_-]'), '');
 
 /// Escapes chapter titles inserted into HTML text nodes.
 String escapeHtml(String text) => text
