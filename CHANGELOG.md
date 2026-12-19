@@ -35,6 +35,7 @@
   * In the settings help, the link of the index to _Area pattern opacity (%)_ did nothing. In the PDF user guides, the links to headings with accents, so most of those of the Portuguese guide, did nothing either. Added `t4130`.
   * Texts that were always shown in English are now translated: the title of the _Snap targets_ window, the _Project tree_ section of the settings, the _Add attribute_ and delete buttons of the custom attributes window, the messages about links that can't be opened, the unexpected error window, and a screen reader label. Added `t4128`, which fails when a text shown to users is written directly in the code instead of being translatable.
 * Infrastructure maintenance:
+  * Removed `MPTherionGeneratedFilesAux.outputPathsOf`, which nothing called.
   * Added `docs/french_translation_glossary.md`, with the terms and rules of the French translation, and `t4129`, which checks that each French message has the same arguments and plural branches as the English one. A message missing in French falls back to English.
   * Added `docs/portuguese_translation_glossary.md`, with the terms and rules of the Portuguese (Brazilian) translation.
   * `AGENTS.md` says that each language of Mapiah has a translation glossary in `docs/`, authoritative for its terms, and that new terms, changes and exceptions are written in it first.

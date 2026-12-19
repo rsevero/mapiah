@@ -126,33 +126,6 @@ class MPTherionGeneratedFilesAux {
     }
   }
 
-  /// The absolute paths [configFile]'s exports write, in file order. Therion
-  /// (`thexport::get_output`) keeps an absolute `-o` and puts the directory
-  /// of the configuration file holding the `export` line,
-  /// [configFileAbsolutePath], in front of a relative one and of the default
-  /// name.
-  static List<String> outputPathsOf({
-    required THConfigFile configFile,
-    required String configFileAbsolutePath,
-    bool? isWindows,
-  }) {
-    final List<String> paths = <String>[];
-
-    for (final THConfigExport export in configFile.exports) {
-      final String? outputPath = _outputPathOf(
-        export: export,
-        configFileAbsolutePath: configFileAbsolutePath,
-        isWindows: isWindows,
-      );
-
-      if (outputPath != null) {
-        paths.add(outputPath);
-      }
-    }
-
-    return paths;
-  }
-
   static String? _outputPathOf({
     required THConfigExport export,
     required String configFileAbsolutePath,
