@@ -4015,7 +4015,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLineSteps => 'Degraus';
 
   @override
-  String get thLineSurvey => 'Levantamento';
+  String get thLineSurvey => 'Topografia';
 
   @override
   String get thLineU => 'Usuário';
@@ -4643,7 +4643,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thSubtypeLineWallUnderlying => 'Galeria inferior';
 
   @override
-  String get thSubtypeLineWallUnsurveyed => 'Não levantada';
+  String get thSubtypeLineWallUnsurveyed => 'Não topografada';
 
   @override
   String get thSubtypeLineWaterFlowConjectural => 'Conjectural';
