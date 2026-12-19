@@ -453,7 +453,7 @@ When one or more end/control points are selected in line edit mode:
 * Hold _Shift_ while dragging to temporarily disable snapping
 
 ## Scraps
-The project sidebar lists each `.th2` file's scraps in file order: the top row is drawn first. The former scrap dialog listed them in the opposite order. Open a file row with its chevron to see its scraps. Open canvas tabs that are not in the loaded project appear under **Open files outside the project**, even when no project is open.
+The project sidebar lists each `.th2` file's scraps in file order: as in Therion, the top row is drawn last, on top of the scraps below it. The former scrap dialog listed them in the opposite order. Open a file row with its chevron to see its scraps. Open canvas tabs that are not in the loaded project appear under **Open files outside the project**, even when no project is open.
 
 Click a scrap row to make it active. You can also _Alt+click_ an inactive scrap on the canvas, or press _Alt+K_ to cycle through scraps. Right-click a scrap row for **Copy**, **Cut**, **Duplicate**, **Delete**, **Hide/Show**, **Options…**, and drawing-order actions. A selected scrap row's menu applies to all selected scraps; use _Ctrl+click_ to select several. Copy places the scraps on the clipboard for _Ctrl+V_; Cut removes them as one undoable action; Duplicate copies them in the file as one undoable action. Delete is also undoable.
 

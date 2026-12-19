@@ -273,7 +273,7 @@ Quando um ou mais pontos finais/controle estão selecionados no modo de edição
 * Mantenha _Shift_ pressionado enquanto arrasta para desativar temporariamente o ajuste
 
 ## Croquis
-A barra lateral do projeto lista os croquis de cada arquivo `.th2` na ordem do arquivo: a primeira linha é desenhada primeiro. A antiga caixa de diálogo mostrava a ordem inversa. Abra a linha do arquivo pela seta para ver seus croquis. Abas de arquivos fora do projeto aparecem em **Arquivos abertos fora do projeto**, mesmo quando nenhum projeto está aberto.
+A barra lateral do projeto lista os croquis de cada arquivo `.th2` na ordem do arquivo: como no Therion, a primeira linha é desenhada por último, em cima dos croquis abaixo dela. A antiga caixa de diálogo mostrava a ordem inversa. Abra a linha do arquivo pela seta para ver seus croquis. Abas de arquivos fora do projeto aparecem em **Arquivos abertos fora do projeto**, mesmo quando nenhum projeto está aberto.
 
 Clique na linha de um croqui para ativá-lo. Você também pode usar _Alt+clique_ em um croqui inativo no canvas ou pressionar _Alt+K_ para alternar entre croquis. Clique com o botão direito na linha do croqui para **Copiar**, **Recortar**, **Duplicar**, **Apagar**, **Ocultar/Mostrar**, **Opções…** e ações de ordem de desenho. Quando a linha pertence à seleção de croquis, o menu atua em todos os croquis selecionados; use _Ctrl+clique_ para selecionar vários. Copiar coloca os croquis na área de transferência para _Ctrl+V_; Recortar, Duplicar e Apagar são operações que podem ser desfeitas.
 
