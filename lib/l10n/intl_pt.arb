@@ -183,7 +183,7 @@
   "mapiahTherionRunStatusError": "erro",
   "mapiahTherionRunStatusLabel": "Situação:",
   "mapiahTherionRunStatusOk": "ok",
-  "mapiahTherionRunStatusRunning": "rodando",
+  "mapiahTherionRunStatusRunning": "executando",
   "mapiahTherionRunStatusWarning": "aviso",
   "mapiahTherionRunTHConfigFileLabel": "Arquivo THConfig: {fileName}",
   "mapiahTherionRunTherionLogBegin": "Início de therion.log",
@@ -321,7 +321,7 @@
   "mpDefaultOptionsToolbarTooltip": "Opções padrão",
   "mpDimensionsAboveLabel": "Acima",
   "mpDimensionsBelowLabel": "Abaixo",
-  "mpDimensionsInvalidValueErrorMessage": "Valor inválida",
+  "mpDimensionsInvalidValueErrorMessage": "Valor inválido",
   "mpDistDistanceLabel": "Distância",
   "mpDistInvalidValueErrorMessage": "Distância inválida",
   "mpDoubleValueInvalidValueErrorMessage": "Valor inválido",
@@ -617,11 +617,11 @@
   "projectSearchReplaceCompleteIncomplete": "{count, plural, one {1 arquivo não foi totalmente salvo} other {{count} arquivos não foram totalmente salvos}} porque edições mais recentes ou uma mudança de projeto interferiram.",
   "projectSearchReplaceCompleteMaterialized": "{count, plural, one {1 arquivo com substituições não salvas foi deixado aberto em uma aba de editor} other {{count} arquivos com substituições não salvas foram deixados abertos em abas de editor}} para recuperação.",
   "projectSearchReplaceCompleteSkipped": "{count, plural, one {1 arquivo foi ignorado} other {{count} arquivos foram ignorados}} porque seu conteúdo ou vínculo com o projeto mudou.",
-  "projectSearchReplaceCompleteSummary": "Salvas {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}.",
+  "projectSearchReplaceCompleteSummary": "{matchCount, plural, one {1 ocorrência salva} other {{matchCount} ocorrências salvas}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}.",
   "projectSearchReplaceCompleteTitle": "Substituição em massa concluída",
   "projectSearchReplaceConfirmBody": "Substituir {matchCount, plural, one {1 ocorrência} other {{matchCount} ocorrências}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}}? Os arquivos do projeto afetados serão salvos. Isso não pode ser desfeito como uma única ação.",
   "projectSearchReplaceConfirmButton": "Substituir todas",
-  "projectSearchReplaceConfirmExcluded": "{matchCount, plural, one {1 ocorrência somente de pesquisa} other {{matchCount} ocorrências somente de pesquisa}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}} não serão alteradas.",
+  "projectSearchReplaceConfirmExcluded": "{matchCount, plural, one {1 ocorrência somente de pesquisa} other {{matchCount} ocorrências somente de pesquisa}} em {fileCount, plural, one {1 arquivo} other {{fileCount} arquivos}} {matchCount, plural, one {não será alterada} other {não serão alteradas}}.",
   "projectSearchReplaceConfirmTitle": "Substituir todas",
   "projectSearchReplaceOnlyStandalone": "Todas as ocorrências estão em arquivos somente de pesquisa, portanto a substituição em massa não está disponível.",
   "projectSearchReplacePreflightFailed": "A substituição em massa não pôde iniciar porque um ou mais arquivos falharam nas verificações prévias. Nada foi modificado.",
@@ -964,7 +964,7 @@
   "th2FileEditPageInteractiveSimplifyLinesTitle": "Simplificar linhas interativamente",
   "th2FileEditPageJoinLinesAtCoincidingExtremities": "Juntar linhas em extremidades coincidentes (Ctrl+J)",
   "th2FileEditPageLoadImageButton": "Carregar imagem",
-  "th2FileEditPageLoadingFile": "Lendo arquivo {filename} ...",
+  "th2FileEditPageLoadingFile": "Lendo arquivo {filename}…",
   "th2FileEditPageMergeAreas": "Mesclar áreas (Ctrl+Alt+M)",
   "th2FileEditPageMirrorElementsHorizontally": "Espelhar elementos horizontalmente (Alt+M)",
   "th2FileEditPageMirrorElementsVertically": "Espelhar elementos verticalmente (Ctrl+M)",
@@ -1085,7 +1085,7 @@
     "description": "Rótulo do botão de fechar na página de propriedades do arquivo.",
     "type": "text"
   },
-  "th2FilePropertiesPageEncodingDescription": "A codificação de caracteres usada ao salvar o arquivo. Alterar isso não re-codifica o conteúdo existente; afeta apenas como o arquivo é escrito.",
+  "th2FilePropertiesPageEncodingDescription": "A codificação de caracteres usada ao salvar o arquivo. Alterar isso não recodifica o conteúdo existente; afeta apenas como o arquivo é escrito.",
   "@th2FilePropertiesPageEncodingDescription": {
     "description": "Descrição do campo de codificação na página de propriedades do arquivo.",
     "type": "text"
@@ -1169,7 +1169,7 @@
       }
     }
   },
-  "th2MoveRejectedMixedScrapsAndDrawables": "Scraps não podem ser movidos junto com pontos, linhas ou áreas",
+  "th2MoveRejectedMixedScrapsAndDrawables": "Croquis não podem ser movidos junto com pontos, linhas ou áreas",
   "@th2MoveRejectedMixedScrapsAndDrawables": {
     "description": "Used on: TH2ElementTreeAux.moveRejectionMessage"
   },
@@ -1526,7 +1526,7 @@
   "thPointPillarWithCurtains": "Pilar com cortinas",
   "thPointPillars": "Pilares",
   "thPointPillarsWithCurtains": "Pilares com cortinas",
-  "thPointPopcorn": "Coralóide",
+  "thPointPopcorn": "Coraloide",
   "thPointRaft": "Jangada",
   "thPointRaftCone": "Cone de jangada",
   "thPointRemark": "Observação",

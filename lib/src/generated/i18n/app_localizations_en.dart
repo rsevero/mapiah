@@ -1271,7 +1271,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpPointHeightValueChimneyObservation =>
-      'Chimeny height (treated as positive)';
+      'Chimney height (treated as positive)';
 
   @override
   String get mpPointHeightValuePitLabel => 'Depth';

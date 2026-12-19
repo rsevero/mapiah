@@ -4,7 +4,7 @@
 
 Newer versions of Mapiah are available, but this Flathub build is not upgraded anymore.
 
-Update instrcutions (on the terminal):
+Update instructions (on the terminal):
 
 ```
 # Remove this version of Mapiah.

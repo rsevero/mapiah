@@ -62,8 +62,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   * ![Save icon](assets/help/images/iconSave.png "Save")  _Save_: saves changes in same file. Only enabled if there are changes to be saved. (Ctrl+S)
   * ![Save As icon](assets/help/images/iconSaveAs.png "Save As")  _Save As_: saves changes in new file. (Shift+Ctrl+S)
   * _Run Therion_: when no project is loaded, opens a project and runs it; otherwise, reruns the loaded project.
-  * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion")" _Run Therion_: runs Therion with currently opened project.
-  * ![Help icon](assets/help/images/iconHelp.png "Help") _Help_: show this dialog box.
+  * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_: runs Therion with currently opened project.
+  * ![Help icon](assets/help/images/iconHelp.png "Help") _Help_: shows this dialog box.
 
 ## File tabs
 
@@ -158,7 +158,7 @@ A `.th2` tab can show its file as Therion source and be edited as text.
 The buttons are in two rows. First row:
 * _Search_: opens the search and select dialog. (See [Search and select](#search-and-select))
 * ![Delete button](assets/help/images/buttonDelete.png "Delete")  _Delete_: deletes the currently selected elements. Only enabled if there is at least one element selected. (Delete/Backspace)
-* ![Undo button](assets/help/images/buttonUndo.png "Undo")  _Undo_: undos the last executed edit operation. Only enabled if there is at elast one edit operation to be undone. (Ctrl+Z)
+* ![Undo button](assets/help/images/buttonUndo.png "Undo")  _Undo_: undoes the last executed edit operation. Only enabled if there is at least one edit operation to be undone. (Ctrl+Z)
 * ![Redo button](assets/help/images/buttonRedo.png "Redo")  _Redo_: redoes the last undone edit operation. Only enabled if there is at least one edit operation to be redone. (Ctrl+Shift+Z)
 
 Second row, with the view and editing aids:
@@ -172,12 +172,12 @@ In case there are available redoes when a new edit operation is performed, the r
 
 ### Bottom right corner
 * ![Images button](assets/help/images/buttonImages.png "Images")  _Images_: opens the images options overlay window. Shows all images inserted in the current file. Each image row has a visibility checkbox, a grid visibility checkbox (XVI images only), a delete button, and a drag handle for reordering. Also presents an "Add Image (I)" button. (Alt+I)
-* ![Select element button](assets/help/images/buttonSelectElement.png "Select element")  _Select element_: allows to select elements in the TH2 file. (C)
-* ![Line edit button](assets/help/images/buttonLineEdit.png "Line edit")  _Line edit_: allows to edit individual lines in the TH2 file. (N)
+* ![Select element button](assets/help/images/buttonSelectElement.png "Select element")  _Select element_: allows you to select elements in the TH2 file. (C)
+* ![Line edit button](assets/help/images/buttonLineEdit.png "Line edit")  _Line edit_: allows you to edit individual lines in the TH2 file. (N)
   * Double-clicking a line or one of its visible line segments while using the _Select element_ tool also enters _Line edit_ mode for that line.
   * Press _Esc_ to deselect the selected line points; with no line point selected, _Esc_ leaves _Line edit_ mode, and the line stays selected.
   * Drag a Bézier curve line segment by a point on the curve itself to bend it: the end points stay in place and the point you grabbed follows the cursor. Smooth junctions stay smooth. Afterwards, the segment's end points are selected. Hold _Ctrl_ while dragging to constrain the move to the dominant horizontal or vertical direction, or _Shift_ to temporarily disable snapping. Dragging a straight line segment still draws a selection window.
-* ![Add element button](assets/help/images/buttonAddElement.png "Add element")  _Add element_: allows to add new elements to the TH2 file. On mouse over the following buttons are shown:
+* ![Add element button](assets/help/images/buttonAddElement.png "Add element")  _Add element_: allows you to add new elements to the TH2 file. On mouse over the following buttons are shown:
   * ![Add point button](assets/help/images/buttonAddPoint.png "Add point")  _Add point_: adds a new point to the TH2 file. (P)
   * ![Add line button](assets/help/images/buttonAddLine.png "Add line")  _Add line_: adds a new line to the TH2 file. (L)
   * ![Add freehand line button](assets/help/images/buttonAddFreehandLine.png "Add freehand line")  _Add freehand line_: draws a new line by dragging the pointer; the stroke is simplified and stored as a series of straight segments. (F)
@@ -217,15 +217,15 @@ While drawing a line, you can also move the last created node with the keyboard:
 
 Bézier Curves on Therion (and Mapiah) are cubic curves, i.e., they have 2 control points for each segment. Just on line segment creation Mapiah pretends that the Bézier Curve being created is a quadratic Bézier Curve (with only one control point) so the user has flexibility to create the line segment.
 
-Observe that despite the fact that Mapiah is simulating the existance of only one control point, an actual cubic Bézier Curve is being created with two control points as expected.
+Observe that despite the fact that Mapiah is simulating the existence of only one control point, an actual cubic Bézier Curve is being created with two control points as expected.
 
 ### Map connection
-For selected X-Section points, on Ctrl+Alt+X, Mapiah searchs for a scrap option that ends on "-xs-STATION" where STATION is the station where the x-section was created. It searchs for a point type station with its name option set to STATION. If both are found, a line of type "map connection" is created between the x-section point and the station point.
+For selected X-Section points, on Ctrl+Alt+X, Mapiah searches for a scrap option that ends on "-xs-STATION" where STATION is the station where the x-section was created. It searches for a point type station with its name option set to STATION. If both are found, a line of type "map connection" is created between the x-section point and the station point.
 
 ## Selecting elements
 To select an element, click on it with the _Select element_ tool active. To select multiple elements, hold the _Shift_ key while clicking on them. To deselect an element, hold the _Shift_ key while clicking on it. To select all elements, use the _Select all_ option on the _Select element_ tool or use the keyboard shortcut _Ctrl+A_.
 
-Its also possible to select elements by dragging a selection window with the mouse. To do that, click and hold the left mouse button on an empty area of the canvas and drag the mouse. All elements that are fully or partially inside the selection window will be selected. To add elements to the selection, hold the _Shift_ key while dragging the selection window.
+It's also possible to select elements by dragging a selection window with the mouse. To do that, click and hold the left mouse button on an empty area of the canvas and drag the mouse. All elements that are fully or partially inside the selection window will be selected. To add elements to the selection, hold the _Shift_ key while dragging the selection window.
 
 When clicking on a line that defines an area border, the behavior depends on which modifier keys are held:
 
@@ -326,9 +326,9 @@ A **Reset** button at the top of the overlay clears all defaults for the current
 Mapiah preserves the original file formatting as much as possible when saving. However, some changes are made on file parsing that are reflected in the saved version even if the user did no editing at all:
 * Consecutive line points with identical end points are merged into a single line point.
 * Lines with zero or one line points are removed.
-* Non existing area border references are removed, i.e., the area mentions an area border ID but there is no line with the same ID on the file.
+* Non-existent area border references are removed, i.e., the area mentions an area border ID but there is no line with the same ID on the file.
 * Areas with no border references are removed.
-* Line options defined in [LINE DATA] area are moved to the line definition. Not to be confunded with line point options that are defined in [LINE DATA] area and are preserved there.
+* Line options defined in [LINE DATA] area are moved to the line definition. Not to be confused with line point options that are defined in [LINE DATA] area and are preserved there.
 * Subtype options defined before the first line point or on the first one are transformed to line subtype.
 * The settings section runs from the `encoding` line to the first element that isn't a setting, a comment or an empty line. Comments and empty lines between settings are kept. Settings found later in the file are moved up into the settings section, before its trailing empty lines; nothing else moves.
 
@@ -477,13 +477,13 @@ There are three line simplification methods available:
 The __Interactive simplify lines dialog (Ctrl+Alt+Shift+L)__ exposes the same parameters through a live preview. Use it to switch between the three methods and adjust the simplification intensity before committing the final result. Closing the dialog, saving it, or clicking outside the dialog keeps the current preview as a single undoable action. Cancelling restores the original selected lines without creating an undo entry.
 
 ### Bézier curve line segments
-Each _Ctrl+[Alt]+L_ press runs a round of line simplification. Mapiah uses an interactive algorithm to simplify Bézier curve line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
+Each _Ctrl+[Alt]+L_ press runs a round of line simplification. Mapiah uses an iterative algorithm to simplify Bézier curve line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
 
 ### Mixed line segments
 When a line contains both Bézier curve and straight line segments, Mapiah treats each part of the line separately. Each part containing only Bézier curve segments is simplified using the Bézier curve simplification algorithm. Each part containing only straight line segments is simplified using the straight line simplification algorithm.
 
 ### Straight line segments
-Each _Ctrl+[Shift]+L_ press runs a round of line simplification. Mapiah uses an interactive (non-recursive) version of the ![Ramer–Douglas–Peucker algorithm](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm) to simplify straight line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
+Each _Ctrl+[Shift]+L_ press runs a round of line simplification. Mapiah uses an iterative (non-recursive) version of the [Ramer–Douglas–Peucker algorithm](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm) to simplify straight line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
 
 ## Convert line segments
 
@@ -608,7 +608,7 @@ A status bar at the bottom shows the number of elements matching the current cri
 * **Reset**: resets all criteria without closing the dialog.
 
 ## Snap
-There are several snap options available that can be controled on the window presented when the button ![Snap button](assets/help/images/buttonSnap.png "Snap") is pressed:
+There are several snap options available that can be controlled on the window presented when the button ![Snap button](assets/help/images/buttonSnap.png "Snap") is pressed:
 
 * XVI file snap (zero or more options can be selected):
   * __Grid lines__: snap to grid lines.
@@ -617,14 +617,14 @@ There are several snap options available that can be controled on the window pre
   * __Sketch lines__: snap to sketch line line points on the XVI file.
   * __Stations__: snap to stations defined on the XVI file.
 * Point snap (single option):
-  * __None__: no snaping to points in the TH2 file.
+  * __None__: no snapping to points in the TH2 file.
   * __Points__: snap to all defined points in the TH2 file.
   * __Points by type__: snap only to the selected point types in the TH2 file.
   * __Snap to inactive scraps__: also use matching points from visible inactive scraps.
 * Line point snap (single option):
-  * __Lines point__: snap to all line points in the TH2 file.
-  * __Lines point by type__: snap only to the line points of the line types selcted.
-  * __None__: no snaping to line points.
+  * __Line points__: snap to all line points in the TH2 file.
+  * __Line points by line type__: snap only to the line points of the line types selected.
+  * __None__: no snapping to line points.
   * __Snap to inactive scraps__: also use matching line points from visible inactive scraps.
 
 ## Zoom and panning

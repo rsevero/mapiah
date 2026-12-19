@@ -43,7 +43,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Dividir linha nos pontos de linha selecionados                                                | Ctrl+P                                   |
 | Dividir linhas selecionadas nos cruzamentos de linhas                                         | Ctrl+Shift+X                             |
 | Duplicar elementos selecionados                                                               | Ctrl+D                                   |
-| Entrar em editar linha por linha ou segmento de linha                                         | Clique duplo                             |
+| Entrar na edição de linha a partir de uma linha ou segmento de linha                          | Clique duplo                             |
 | Espelhar imagem / elementos selecionados horizontalmente                                      | Alt+M                                    |
 | Espelhar imagem / elementos selecionados verticalmente                                        | Ctrl+M                                   |
 | Editar nó/linha                                                                               | N                                        |

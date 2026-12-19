@@ -526,7 +526,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapiahTherionRunStatusOk => 'ok';
 
   @override
-  String get mapiahTherionRunStatusRunning => 'rodando';
+  String get mapiahTherionRunStatusRunning => 'executando';
 
   @override
   String get mapiahTherionRunStatusWarning => 'aviso';
@@ -972,7 +972,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpDimensionsBelowLabel => 'Abaixo';
 
   @override
-  String get mpDimensionsInvalidValueErrorMessage => 'Valor inválida';
+  String get mpDimensionsInvalidValueErrorMessage => 'Valor inválido';
 
   @override
   String get mpDistDistanceLabel => 'Distância';
@@ -2049,8 +2049,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       matchCount,
       locale: localeName,
-      other: '$matchCount ocorrências',
-      one: '1 ocorrência',
+      other: '$matchCount ocorrências salvas',
+      one: '1 ocorrência salva',
     );
     String _temp1 = intl.Intl.pluralLogic(
       fileCount,
@@ -2058,7 +2058,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$fileCount arquivos',
       one: '1 arquivo',
     );
-    return 'Salvas $_temp0 em $_temp1.';
+    return '$_temp0 em $_temp1.';
   }
 
   @override
@@ -2099,7 +2099,13 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$fileCount arquivos',
       one: '1 arquivo',
     );
-    return '$_temp0 em $_temp1 não serão alteradas.';
+    String _temp2 = intl.Intl.pluralLogic(
+      matchCount,
+      locale: localeName,
+      other: 'não serão alteradas',
+      one: 'não será alterada',
+    );
+    return '$_temp0 em $_temp1 $_temp2.';
   }
 
   @override
@@ -3145,7 +3151,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String th2FileEditPageLoadingFile(Object filename) {
-    return 'Lendo arquivo $filename ...';
+    return 'Lendo arquivo $filename…';
   }
 
   @override
@@ -3466,7 +3472,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FilePropertiesPageEncodingDescription =>
-      'A codificação de caracteres usada ao salvar o arquivo. Alterar isso não re-codifica o conteúdo existente; afeta apenas como o arquivo é escrito.';
+      'A codificação de caracteres usada ao salvar o arquivo. Alterar isso não recodifica o conteúdo existente; afeta apenas como o arquivo é escrito.';
 
   @override
   String get th2FilePropertiesPageEncodingLabel => 'Codificação';
@@ -3533,7 +3539,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2MoveRejectedMixedScrapsAndDrawables =>
-      'Scraps não podem ser movidos junto com pontos, linhas ou áreas';
+      'Croquis não podem ser movidos junto com pontos, linhas ou áreas';
 
   @override
   String get th2MoveRejectedScrapPlacement =>
@@ -4336,7 +4342,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thPointPillarsWithCurtains => 'Pilares com cortinas';
 
   @override
-  String get thPointPopcorn => 'Coralóide';
+  String get thPointPopcorn => 'Coraloide';
 
   @override
   String get thPointRaft => 'Jangada';

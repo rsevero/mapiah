@@ -1647,7 +1647,7 @@
   },
   "mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": "Moving {pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s)",
   "@mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": {
-    "description": "The label for points, lines, and areas moving status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart",
+    "description": "The label for points, lines, and areas moving status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart",
     "type": "text",
     "placeholders": {
       "pointsAmount": {},
@@ -1750,7 +1750,7 @@
   },
   "mpNonEmptySelectionStateAreasLinesAndPointsStatusBarMessage": "{pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s) selected",
   "@mpNonEmptySelectionStateAreasLinesAndPointsStatusBarMessage": {
-    "description": "The label for points, lines, and areas selected status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart",
+    "description": "The label for points, lines, and areas selected status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart",
     "type": "text",
     "placeholders": {
       "pointsAmount": {},
@@ -1962,7 +1962,7 @@
     "description": "The label for the chimney height type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart",
     "type": "text"
   },
-  "mpPointHeightValueChimneyObservation": "Chimeny height (treated as positive)",
+  "mpPointHeightValueChimneyObservation": "Chimney height (treated as positive)",
   "@mpPointHeightValueChimneyObservation": {
     "description": "The label for the height observation type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart",
     "type": "text"

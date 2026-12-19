@@ -1923,7 +1923,7 @@ abstract class AppLocalizations {
   /// **'Moving Bézier curve'**
   String get mpMovingBezierCurveStateBarMessage;
 
-  /// The label for points, lines, and areas moving status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart
+  /// The label for points, lines, and areas moving status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart
   ///
   /// In en, this message translates to:
   /// **'Moving {pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s)'**
@@ -2041,7 +2041,7 @@ abstract class AppLocalizations {
   /// **'No Therion found'**
   String get mpNoTherionFound;
 
-  /// The label for points, lines, and areas selected status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart
+  /// The label for points, lines, and areas selected status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart
   ///
   /// In en, this message translates to:
   /// **'{pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s) selected'**
@@ -2300,7 +2300,7 @@ abstract class AppLocalizations {
   /// The label for the height observation type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Chimeny height (treated as positive)'**
+  /// **'Chimney height (treated as positive)'**
   String get mpPointHeightValueChimneyObservation;
 
   /// The label for the pit depth type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart

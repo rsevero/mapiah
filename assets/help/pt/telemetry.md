@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-# Telemetria — Dados de Uso Anônimos
+# Telemetria — Dados de uso anônimos
 
 O Mapiah pode opcionalmente coletar dados de uso anônimos e agregados para ajudar a priorizar o desenvolvimento e entender como o aplicativo é utilizado.
 
