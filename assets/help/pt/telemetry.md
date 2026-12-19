@@ -49,6 +49,6 @@ Ao optar por não participar, todos os dados de telemetria armazenados localment
 
 Como em todo software de código aberto, você pode revisar o código-fonte para ver exatamente como a telemetria funciona.
 
-O código relevante está em `src/telemetry/` e `src/controllers/MPTelemetryController.cpp`.
+O código relevante está em `lib/src/controllers/mp_telemetry_controller.dart` e `lib/src/widgets/mp_telemetry_consent_dialog.dart`.
 
-Os dados de telemetria são armazenados localmente no arquivo de configurações do Mapiah, e enviados ao servidor via solicitações HTTPS POST para `https://api.mapiah.org/telemetry`.
+Os dados de telemetria são armazenados localmente no arquivo de configurações do Mapiah, e enviados ao servidor via solicitações HTTPS POST para `https://api.mapiah.org/v1/telemetry`. As notificações de adesão e de saída vão para `https://api.mapiah.org/v1/telemetry/opt-in` e `https://api.mapiah.org/v1/telemetry/opt-out`.
