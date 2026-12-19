@@ -347,9 +347,9 @@ Caso existam operações na pilha de refazer e uma nova operação de edição s
   * ![Botão zoom in](assets/help/images/buttonZoomIn.png "Aproximar")  _Aproximar_: dá zoom in na visualização do arquivo TH2. (= ou +)
   * ![Botão zoom 1:1](assets/help/images/buttonZoomOneToOne.png "Zoom 1:1")  _Zoom 1:1_: ajusta a visualização para mostrar os elementos no tamanho original, isto é, cada ponto TH2 corresponde a um pixel de tela. (1)
   * ![Botão zoom na seleção](assets/help/images/buttonZoomSelection.png "Zoom na seleção")  _Zoom na seleção_: ajusta a visualização para mostrar os elementos atualmente selecionados. (2)
-  * ![Botão zoom na janela de seleção](assets/help/images/buttonZoomSelectionWindow.png "Zoom na janela de seleção")  _Zoom na janela de seleção_: ajusta a visualização para mostrar a área selecionada pelo usuário com um arrasto do mouse. (5)
-  * ![Botão zoom no arquivo](assets/help/images/buttonZoomFile.png "Zoom no arquivo")  _Zoom no arquivo_: ajusta a visualização para mostrar todos os elementos do arquivo. (4)
   * ![Botão zoom no croqui](assets/help/images/buttonZoomScrap.png "Zoom no croqui")  _Zoom no croqui_: ajusta a visualização para mostrar o croqui atualmente selecionado. (3)
+  * ![Botão zoom no arquivo](assets/help/images/buttonZoomFile.png "Zoom no arquivo")  _Zoom no arquivo_: ajusta a visualização para mostrar todos os elementos do arquivo. (4)
+  * ![Botão zoom na janela de seleção](assets/help/images/buttonZoomSelectionWindow.png "Zoom na janela de seleção")  _Zoom na janela de seleção_: ajusta a visualização para mostrar a área selecionada pelo usuário com um arrasto do mouse. (5)
   * ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar")  _Afastar_: dá zoom out na visualização do arquivo TH2. (- ou _)
 
 ### Lupa
@@ -629,6 +629,16 @@ Há várias opções de ajuste disponíveis que podem ser controladas na janela 
 
 ## Zoom e pan
 A visualização do arquivo TH2 pode ser aproximada e afastada usando os botões de zoom ou a roda do mouse.
+
+Os botões de zoom aparecem quando o mouse está sobre _Opções de zoom_, na ordem dos seus atalhos de teclado:
+* _Aproximar_ (= ou +)
+* _Zoom 1:1_ (1)
+* _Zoom na seleção_ (2)
+* _Zoom no croqui_ (3)
+* _Zoom no arquivo_ (4)
+* _Zoom na janela de seleção_ (5)
+* _Afastar_ (- ou _)
+
 O zoom atual é mostrado como porcentagem no canto inferior direito da barra de status. Clique nele para digitar uma nova porcentagem de zoom, como 150 ou 12,5, e pressione Enter, ou clique em outro lugar, para aplicá-la; Esc cancela. Como no _Zoom 1:1_, o zoom é em torno da seleção quando há uma; caso contrário, em torno do meio da área de desenho.
 A visualização também pode ser movida (pan) arrastando o mouse com o botão direito pressionado, ou com o botão do meio (roda do mouse), conforme a configuração _Botão do mouse que move o desenho_ (o botão direito por padrão).
 _Ctrl+roda do mouse_ move verticalmente, _Shift+roda do mouse_ move horizontalmente.

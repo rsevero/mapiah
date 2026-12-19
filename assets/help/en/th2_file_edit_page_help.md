@@ -186,9 +186,9 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom in button](assets/help/images/buttonZoomIn.png "Zoom in")  _Zoom in_: zooms in the TH2 file view. (= or +)
   * ![Zoom One to One button](assets/help/images/buttonZoomOneToOne.png "Zoom one to one")  _Zoom one to one_: zooms the TH2 file view to show the elements at their original size, i.e., each TH2 point corresponding to a screen pixel. (1)
   * ![Zoom to selection button](assets/help/images/buttonZoomSelection.png "Zoom to selection")  _Zoom to selection_: zooms the TH2 file view to show the currently selected elements. (2)
-  * ![Zoom to selection window button](assets/help/images/buttonZoomSelectionWindow.png "Zoom to selection window")  _Zoom to selection window_: zooms the TH2 file view to show the window selected by the user with a mouse drag. (5)
-  * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file")  _Zoom to file_: zooms the TH2 file view to show all elements in the file. (4)
   * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap")  _Zoom to scrap_: zooms the TH2 file view to show the currently selected scrap. (3)
+  * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file")  _Zoom to file_: zooms the TH2 file view to show all elements in the file. (4)
+  * ![Zoom to selection window button](assets/help/images/buttonZoomSelectionWindow.png "Zoom to selection window")  _Zoom to selection window_: zooms the TH2 file view to show the window selected by the user with a mouse drag. (5)
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
 
 ### Loupe
@@ -629,6 +629,16 @@ There are several snap options available that can be controlled on the window pr
 
 ## Zoom and panning
 The TH2 file view can be zoomed in and out using the zoom buttons or the mouse wheel.
+
+The zoom buttons appear when the mouse is over _Zoom options_, in the order of their keyboard shortcuts:
+* _Zoom in_ (= or +)
+* _Zoom one to one_ (1)
+* _Zoom to selection_ (2)
+* _Zoom to scrap_ (3)
+* _Zoom to file_ (4)
+* _Zoom to selection window_ (5)
+* _Zoom out_ (- or _)
+
 The current zoom is shown as a percentage in the bottom right corner of the status bar. Click it to type a new zoom percentage, such as 150 or 12.5, and press Enter, or click elsewhere, to apply it; Escape cancels. As with _Zoom one to one_, the zoom is around the selection when there is one, else around the middle of the drawing area.
 The view can also be panned by dragging the mouse with the right button pressed, or the middle button (mouse wheel), as chosen by the setting _Mouse button that pans the drawing_ (the right button by default).
 _Ctrl+mouse wheel_ pans vertically, _Shift+mouse wheel_ pans horizontally.
