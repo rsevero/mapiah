@@ -2,6 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.6.1 - not yet released
+
+* Infrastructure maintenance:
+  * `MPFileSystem`, the files and directories Mapiah reads and writes, for a future web version of Mapiah, where `dart:io`'s `File` and `Directory` don't work. It offers what Mapiah uses of them, each operation synchronous and asynchronous, with `dart:io`'s names, behavior and exceptions. `MPLocalFileSystem` uses the computer's disk through `dart:io`; `MPMemoryFileSystem` keeps everything in memory, for tests and the web. `MPLocator.mpFileSystem` holds the one Mapiah uses: the disk on Linux, macOS and Windows, an empty one in memory on the web. Nothing uses it yet: the parsers and controllers will, taking an optional file system that defaults to it. Added `t4133`, which runs the same tests on both.
+
 ## 1.6.0 - 2026-12-20 - The [French](https://en.wikipedia.org/wiki/French_language) release
 
 _The French release: Mapiah now speaks French, its interface, help pages and user guide._
@@ -91,7 +96,6 @@ _The French release: Mapiah now speaks French, its interface, help pages and use
   * Web versions of `mpMinimumInt`, `mpMaximumInt` and `MPNumericAux.nextUp()`/`nextDown()`, for a future web version of Mapiah; Linux, macOS and Windows keep theirs. `mp_constants.dart` exports ±(2^53 − 1), the integers exact in JavaScript, from `mp_int_limits_web.dart` on the web, when `dart:js_interop` exists, and the 64-bit limits from `mp_int_limits_native.dart` otherwise: the web compiler refuses the 64-bit literals. On the web, `nextUp()` and `nextDown()` use the new `MPNextAfterWeb`, which steps a double's bits as two 32-bit words, since the web supports neither `ByteData.getUint64()` nor 64-bit integers. Added tests to `t0900`.
   * Removed `mpDoubleUpEpsilonFactor` and `mpDoubleDownEpsilonFactor`, unused since the old web version of `nextUp()`/`nextDown()` was removed.
   * `MPPlatform` replaces the direct uses of `dart:io`'s `Platform`, whose members all throw on the web, for a future web version of Mapiah. On Linux, macOS and Windows it answers what `Platform` says; on the web, no desktop system is the current one, and there are no environment variables and no executable. Added `t4131`.
-  * `MPFileSystem`, the files and directories Mapiah reads and writes, for a future web version of Mapiah, where `dart:io`'s `File` and `Directory` don't work. It offers what Mapiah uses of them, each operation synchronous and asynchronous, with `dart:io`'s names, behavior and exceptions. `MPLocalFileSystem` uses the computer's disk through `dart:io`; `MPMemoryFileSystem` keeps everything in memory, for tests and the web. `MPLocator.mpFileSystem` holds the one Mapiah uses: the disk on Linux, macOS and Windows, an empty one in memory on the web. Nothing uses it yet: the parsers and controllers will, taking an optional file system that defaults to it. Added `t4132`, which runs the same tests on both.
 
 ## 1.5.0 - 2026-12-13 - The [Base camp](https://en.wikipedia.org/wiki/Base_camp) release
 
