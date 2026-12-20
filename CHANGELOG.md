@@ -2,8 +2,20 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.6.0 - not yet released
+## 1.6.0 - 2026-12-20 - The [French](https://en.wikipedia.org/wiki/French_language) release
 
+_The French release: Mapiah now speaks French, its interface, help pages and user guide._
+
+* Highlights:
+  * Mapiah's interface is now also in French, with French help pages, installation instructions and a PDF user guide. The symbol names follow Therion's own French legend.
+  * New _Rename station…_ renames a station in every `.th` and `.th2` file of the project, after listing every change. You find it in the project tree, in the element tree and in the options window of a station point.
+  * New _Fix station…_ in the project tree writes or updates a station's `fix` line, with its `cs` line, in the centreline that names the station.
+  * Each `thconfig` and `.th` file keeps its own undo history while the project is open, even after its tab closes or the file is saved. Changes made by project commands, such as _Rename station…_, can be undone with Ctrl+Z in the file's tab. The toolbar of text tabs has new _Undo_ and _Redo_ buttons.
+  * Autocomplete in text tabs adds the `end…` line that closes a block, such as `endscrap` or `endsurvey`, when you choose the word that opens it. You can turn this off with the new _Autocomplete adds block ends_ setting. Enter now inserts the highlighted word, and the list offers only words that start with what you typed.
+  * When Therion is installed but fails to start, Mapiah says so, with Therion's own error message, instead of saying that no Therion was found. A Therion installed or fixed while Mapiah runs is found without restarting Mapiah.
+  * The _About Mapiah_ window shows the platform, the package Mapiah came in and its build mode. On test builds it also shows the release and commit the build is based on.
+  * On Linux, the Mapiah window shows its icon correctly in more desktops, and on KDE Plasma and other Wayland desktops outside GNOME it uses the desktop's own title bar.
+  * The Portuguese interface and help pages now use one term for each concept, and many errors in the help pages of both languages are fixed.
 * New features:
   * Choosing a word that opens a block from the autocomplete list also adds the `end…` that closes it, below an empty line at the block's indentation, with the cursor staying after the word: `survey`, `centreline`, `map`, `scrap`, `surface`, `line` and `area` in `.th` tabs, `layout` and `code` in `thconfig` tabs, and `scrap`, `line` and `area` in `.th2` text mode. Nothing is added when the block is already closed below. `source` gets no `endsource`, since it mostly names a file on its own line. It is one undo step. The new _Autocomplete adds block ends_ setting, on by default, turns it off; it can't be changed while _Autocomplete_ is _Off_. The help pages (EN/PT) describe it. Plan: `docs/plans/2026-12-13-text-editor-autocomplete.md`, phase 5. Added `t4108` and `t4109`; `t4091` and `t4093` now expect the block ends.
   * New _Fix station…_ in the project tree's right-click menu of surveys, centrelines and the root file: it writes a station's `fix` line, with a `cs` line right before it, in the centreline that names the station. The station field suggests the project's stations, and the _Coordinate system_ field the systems Therion knows, starting with the `cs` in effect there, the one the project's `fix` lines share, or `local`. The lines go after the centreline's last `fix`, or before its first data line. For a station already fixed, the dialog fills the fields from its `fix` line and _Update_ edits it in place, keeping its standard deviations and comment, while a `fix` after it keeps its own system. The dialog warns when other `fix` lines have no `cs`, or when local and geographic systems are mixed, and shows the lines before writing them. They are an unsaved edit of their file. The help pages (EN/PT) describe it. Plan: `docs/plans/2026-12-16-fix-station-dialog.md`. Added `t4116` and `t4117`.

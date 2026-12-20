@@ -37,19 +37,22 @@
 [X] - When a missing th2 file (a x-section) is included (input line uncommented), the error does not disappear from the project.
 [X] - When there are th and th2 files in the project folder and its subfolders, they should appear on the project tree in a distinct way and there should be an easy way to include then in the project.
 [X] - When the user clicks on a th file, the cursor should be at the top of the file.
+[X] - Translate Mapiah to French: interface, help pages, installation instructions and user guide.
+[X] - Keep an undo history for each `thconfig` and `.th` file, also after its tab closes, with _Undo_ and _Redo_ buttons on the toolbar of text tabs.
 [X] - Create a find/replace option in text editor mode. Already there: Ctrl+F, or the magnifying glass of the text editor's toolbar, finds and replaces in the active file; Ctrl+Shift+F, or the magnifying glass at the top of the project tree, finds and replaces in all the project's files. In both, _Toggle replace_ shows the replace field.
 
 ## Version 2.0
 [X] - Open/edit/save thconfig files.
 [X] - Run Therion using the opened thconfig file.
 [X] - Equate stations of different surveys from the project tree.
+[X] - Fix a station (its `fix` line, with a `cs` line before it) from the project tree.
 [X] - Set the input and output coordinate systems (cs) of the project.
 [X] - Show Therion output log while running Therion from Mapiah.
 [X] - Show points, lines and areas using Therion symbology [requested by Marco Corvi]
-[ ] - Rename a station in the whole project: its data lines, `fix`, `equate`, `station`, `extend` and `mark` lines, and the station points (`-name`) of the drawings.
+[X] - Rename a station in the whole project: its data lines, `fix`, `equate`, `station`, `extend` and `mark` lines, and the station points (`-name`) of the drawings.
 [ ] - Rename a survey in the whole project: its `survey` line and every reference to it, such as the stations named `name@survey`, `equate` lines, `select`/`unselect` and the `-scrap`/`-survey` references in the drawings.
 [ ] - Rename a scrap in the whole project: its `scrap` line and every reference to it, such as the `map` blocks that list it, `join` lines, `select`/`unselect` and the `-scrap` option of section points.
 [ ] - A project undo stack: one undo step for a project command that changes several files, such as _Rename station…_, holding each `.th` file's previous text and each `.th2` file's command, and working only while none of those files changed since. Each text file already keeps its own undo history, with each project command's steps sharing a group id (`docs/plans/2026-12-16-text-file-undo-history.md`); what is left is undoing such a group in all its files at once.
 [ ] - On the text editor: create some kind of indication of the righ most column the points where there are texts selected or changed (and not saved). The available vertical space on the screen always represents the whole file and small colored dashes are included pointing to the positiojn where there are selected or changed lines (each of the 2 cases with a different color). Its like zed and vscode do.
 [ ] - The rename station command should be available on the right click options menu when the cursor is over a station.
-[ ] - On the rename, fix and equate station dialogs check for oportunities of enter also jumping to the next field as the tab key does.
+[X] - On the rename, fix and equate station dialogs check for oportunities of enter also jumping to the next field as the tab key does.
