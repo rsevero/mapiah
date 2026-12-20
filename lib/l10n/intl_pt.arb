@@ -779,6 +779,8 @@
   "textEditorReplaceAllButton": "Substituir todas",
   "textEditorReplaceButton": "Substituir",
   "textEditorReplaceHint": "Substituir",
+  "textEditorUndoTooltip": "Desfazer (Ctrl+Z)",
+  "textEditorRedoTooltip": "Refazer (Ctrl+Shift+Z)",
   "textEditorRevertTooltip": "Reverter alterações não salvas",
   "textEditorSaveTooltip": "Salvar arquivo",
   "textEditorTabLoadFailedMessage": "Falha ao carregar o arquivo",

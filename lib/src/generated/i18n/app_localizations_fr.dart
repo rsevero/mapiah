@@ -2743,6 +2743,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorReplaceHint => 'Remplacer';
 
   @override
+  String get textEditorUndoTooltip => 'Undo (Ctrl+Z)';
+
+  @override
+  String get textEditorRedoTooltip => 'Redo (Ctrl+Shift+Z)';
+
+  @override
   String get textEditorRevertTooltip =>
       'Abandonner les modifications non enregistrées';
 

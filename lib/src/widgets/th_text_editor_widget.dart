@@ -1845,6 +1845,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final bool isRevertEnabled = _buffer.isDirty && !_buffer.isReadOnly;
 
+    /// The history changes only with the text, which the build's [Observer]
+    /// reads, so these stay current. `.th2` text mode has none: before its
+    /// first text edit, Ctrl+Z goes to the drawing's history, whose own
+    /// buttons stay on the canvas.
+    final bool showHistoryButtons = !_isTH2;
+    final bool isUndoEnabled = !_buffer.isReadOnly && _buffer.canUndo;
+    final bool isRedoEnabled = !_buffer.isReadOnly && _buffer.canRedo;
+
     return Row(
       children: <Widget>[
         ...widget.leadingToolbarActions,
@@ -1856,11 +1864,29 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         ),
         IconButton(
           key: const ValueKey('THTextEditorWidget|RevertButton'),
-          icon: const Icon(Icons.undo),
+          icon: const Icon(Icons.restore),
           tooltip:
               _buffer.revertTooltip ?? appLocalizations.textEditorRevertTooltip,
           onPressed: isRevertEnabled ? _handleRevert : null,
         ),
+        if (showHistoryButtons) ...<Widget>[
+          IconButton(
+            key: const ValueKey('THTextEditorWidget|UndoButton'),
+            icon: const Icon(Icons.undo),
+            tooltip: appLocalizations.textEditorUndoTooltip,
+            onPressed: isUndoEnabled
+                ? () => _handleBufferHistory(redo: false)
+                : null,
+          ),
+          IconButton(
+            key: const ValueKey('THTextEditorWidget|RedoButton'),
+            icon: const Icon(Icons.redo),
+            tooltip: appLocalizations.textEditorRedoTooltip,
+            onPressed: isRedoEnabled
+                ? () => _handleBufferHistory(redo: true)
+                : null,
+          ),
+        ],
         IconButton(
           key: const ValueKey('THTextEditorWidget|FindButton'),
           icon: const Icon(Icons.search),

@@ -4490,6 +4490,18 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get textEditorReplaceHint;
 
+  /// Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Undo (Ctrl+Z)'**
+  String get textEditorUndoTooltip;
+
+  /// Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Redo (Ctrl+Shift+Z)'**
+  String get textEditorRedoTooltip;
+
   /// Tooltip for the text editor's revert button. Used on: THTextEditorWidget._buildToolbar
   ///
   /// In en, this message translates to:

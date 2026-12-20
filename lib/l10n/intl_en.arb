@@ -4004,6 +4004,16 @@
     "description": "Hint text for the text editor find bar's replacement field. Used on: THTextEditorWidget._buildFindBar",
     "type": "text"
   },
+  "textEditorUndoTooltip": "Undo (Ctrl+Z)",
+  "@textEditorUndoTooltip": {
+    "description": "Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
+  },
+  "textEditorRedoTooltip": "Redo (Ctrl+Shift+Z)",
+  "@textEditorRedoTooltip": {
+    "description": "Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
+  },
   "textEditorRevertTooltip": "Revert unsaved changes",
   "@textEditorRevertTooltip": {
     "description": "Tooltip for the text editor's revert button. Used on: THTextEditorWidget._buildToolbar",

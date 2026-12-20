@@ -2719,6 +2719,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorReplaceHint => 'Substituir';
 
   @override
+  String get textEditorUndoTooltip => 'Desfazer (Ctrl+Z)';
+
+  @override
+  String get textEditorRedoTooltip => 'Refazer (Ctrl+Shift+Z)';
+
+  @override
   String get textEditorRevertTooltip => 'Reverter alterações não salvas';
 
   @override
