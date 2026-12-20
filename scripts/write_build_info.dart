@@ -1,4 +1,5 @@
 #!/usr/bin/env dart
+
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
@@ -34,6 +35,14 @@ import 'dart:io';
 /// the manifest installs it over the sandbox's. To build a Flatpak by hand,
 /// run `dart scripts/write_build_info.dart build_info.json` first.
 ///
+/// CI builds run it twice. The workflow runs it first, right after checkout,
+/// while the checkout is still clean, and sets `MAPIAH_BUILD_INFO_FILE` to
+/// the file it wrote. The build's own run then copies that file instead of
+/// asking git again: by then the workflow's earlier steps (`flutter test`,
+/// `pod install`, Flutter's Xcode project migrations) may have changed
+/// tracked files, which made the macOS v1.6.0 release show "With uncommitted
+/// changes". See [preWrittenBuildInfo].
+///
 /// git runs in the checkout that holds this script. Without git, or outside
 /// a checkout (as in a Flatpak build), the file is `{}`. It never fails the
 /// build: it always exits with 0.
@@ -45,6 +54,22 @@ Future<int> main(List<String> args) async {
   }
 
   final File output = File(args[0]);
+  final String? preWritten = preWrittenBuildInfo(
+    outputPath: output.path,
+    environment: Platform.environment,
+  );
+
+  if (preWritten != null) {
+    try {
+      output.parent.createSync(recursive: true);
+      output.writeAsStringSync(preWritten);
+    } catch (e) {
+      stderr.writeln('write_build_info: could not write ${output.path}: $e');
+    }
+
+    return 0;
+  }
+
   Map<String, Object?> info = <String, Object?>{};
 
   try {
@@ -65,6 +90,35 @@ Future<int> main(List<String> args) async {
   }
 
   return 0;
+}
+
+/// The contents of the build information file the CI workflow wrote before
+/// the build, named by `MAPIAH_BUILD_INFO_FILE` in [environment], to be
+/// copied to [outputPath]. Null when the variable is not set, when it names
+/// [outputPath] itself (the workflow's own first run), or when the file
+/// can't be read: the build information then comes from git.
+String? preWrittenBuildInfo({
+  required String outputPath,
+  required Map<String, String> environment,
+}) {
+  final String preWrittenPath = (environment['MAPIAH_BUILD_INFO_FILE'] ?? '')
+      .trim();
+
+  if (preWrittenPath.isEmpty ||
+      (File(preWrittenPath).absolute.path == File(outputPath).absolute.path)) {
+    return null;
+  }
+
+  try {
+    return File(preWrittenPath).readAsStringSync();
+  } catch (e) {
+    stderr.writeln(
+      'write_build_info: could not read MAPIAH_BUILD_INFO_FILE '
+      '($preWrittenPath), asking git instead: $e',
+    );
+
+    return null;
+  }
 }
 
 /// Runs git in [checkout] and returns the build information, or null when

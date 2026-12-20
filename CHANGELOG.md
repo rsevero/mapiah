@@ -4,6 +4,8 @@
 
 ## 1.6.1 - not yet released
 
+* Fixes:
+  * The macOS release showed _Development build_ information, _With uncommitted changes_, in the _About Mapiah_ dialog, although it was built exactly from the `v1.6.0` tag: `scripts/write_build_info.dart` runs during the build, after the CI's earlier steps (`flutter test`, `pod install` or Flutter's Xcode project migrations) had changed tracked files. The release and build workflows (Codemagic's macOS ones and GitHub's `macos.yml`, `windows.yml`, `build-macos.yml`, `build-windows.yml` and `build-linux.yml`) now run it right after checkout, while the checkout is still clean, and the build's own run copies that file, named by `MAPIAH_BUILD_INFO_FILE`, instead of asking git again. Added a test to `t3653`.
 * Infrastructure maintenance:
   * `MPFileSystem`, the files and directories Mapiah reads and writes, for a future web version of Mapiah, where `dart:io`'s `File` and `Directory` don't work. It offers what Mapiah uses of them, each operation synchronous and asynchronous, with `dart:io`'s names, behavior and exceptions. `MPLocalFileSystem` uses the computer's disk through `dart:io`; `MPMemoryFileSystem` keeps everything in memory, for tests and the web. `MPLocator.mpFileSystem` holds the one Mapiah uses: the disk on Linux, macOS and Windows, an empty one in memory on the web. Nothing uses it yet: the parsers and controllers will, taking an optional file system that defaults to it. Added `t4133`, which runs the same tests on both.
 

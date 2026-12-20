@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_development_build_info.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
@@ -113,6 +115,70 @@ void main() {
       expect(info['uncommittedChanges'], isFalse);
     });
 
+    test('the build copies the file the CI wrote before it', () {
+      // A release built by Codemagic from the v1.6.0 tag showed "With
+      // uncommitted changes": the build's own run of the script saw the
+      // changes the workflow's earlier steps made. CI now runs the script
+      // first, on the clean checkout, and the build copies its file.
+      final Directory temp = Directory.systemTemp.createTempSync(
+        'mapiah_t3653_',
+      );
+      addTearDown(() => temp.deleteSync(recursive: true));
+
+      final String preWrittenPath = p.join(temp.path, 'build_info.json');
+      final String outputPath = p.join(
+        temp.path,
+        'Mapiah.app',
+        'Contents',
+        'Resources',
+        'build_info.json',
+      );
+      const String preWritten = '{"commit": "99f6c4fe"}\n';
+
+      File(preWrittenPath).writeAsStringSync(preWritten);
+
+      expect(
+        preWrittenBuildInfo(
+          outputPath: outputPath,
+          environment: <String, String>{
+            'MAPIAH_BUILD_INFO_FILE': preWrittenPath,
+          },
+        ),
+        preWritten,
+      );
+
+      // Not set: a local build asks git.
+      expect(
+        preWrittenBuildInfo(
+          outputPath: outputPath,
+          environment: <String, String>{},
+        ),
+        isNull,
+      );
+
+      // The workflow's own first run writes the file the variable names.
+      expect(
+        preWrittenBuildInfo(
+          outputPath: preWrittenPath,
+          environment: <String, String>{
+            'MAPIAH_BUILD_INFO_FILE': preWrittenPath,
+          },
+        ),
+        isNull,
+      );
+
+      // A missing file: ask git instead.
+      expect(
+        preWrittenBuildInfo(
+          outputPath: outputPath,
+          environment: <String, String>{
+            'MAPIAH_BUILD_INFO_FILE': p.join(temp.path, 'missing.json'),
+          },
+        ),
+        isNull,
+      );
+    });
+
     test('on a detached HEAD, the branch comes from the CI', () {
       expect(
         branchName(
@@ -191,10 +257,7 @@ void main() {
       expect(info!.latestRelease, 'v1.5.0');
       expect(info.commitId, 'f6277e7e');
       expect(info.branch, 'main');
-      expect(
-        info.commitDateTime.toUtc(),
-        DateTime.utc(2026, 12, 18, 17, 5, 9),
-      );
+      expect(info.commitDateTime.toUtc(), DateTime.utc(2026, 12, 18, 17, 5, 9));
       expect(info.hasUncommittedChanges, isTrue);
     });
 
@@ -273,7 +336,9 @@ void main() {
 
     expect(
       find.byKey(
-        const ValueKey<String>('TH2FileTabsPageAboutDialogDevelopmentBuildInfo'),
+        const ValueKey<String>(
+          'TH2FileTabsPageAboutDialogDevelopmentBuildInfo',
+        ),
       ),
       findsOneWidget,
     );
@@ -293,7 +358,9 @@ void main() {
 
     expect(
       find.byKey(
-        const ValueKey<String>('TH2FileTabsPageAboutDialogDevelopmentBuildInfo'),
+        const ValueKey<String>(
+          'TH2FileTabsPageAboutDialogDevelopmentBuildInfo',
+        ),
       ),
       findsNothing,
     );

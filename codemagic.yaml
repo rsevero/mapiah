@@ -16,6 +16,19 @@ definitions:
         flutter test --machine > test-results/flutter.json
       test_report: test-results/flutter.json
 
+    # The build information for the About dialog, written while the checkout
+    # is still clean: the next steps (flutter test, pod install, Flutter's
+    # Xcode project migrations) may change tracked files (see
+    # scripts/write_build_info.dart). The build's own run of the script, in
+    # the Xcode project's "Write build information" phase, copies this file
+    # instead of asking git again.
+    - &write_build_info
+      name: Write build information
+      script: |
+        set -e
+        dart scripts/write_build_info.dart "$CM_BUILD_DIR/build_info.json"
+        echo "MAPIAH_BUILD_INFO_FILE=$CM_BUILD_DIR/build_info.json" >> $CM_ENV
+
     # The macOS build, shared by build-macos and build-macos-test. Each
     # expects MAPIAH_TAG to be set, as both workflows' first step does.
     - &set_installer_path
@@ -212,6 +225,7 @@ workflows:
           echo "CM_TAG is: $CM_TAG"
           echo "MAPIAH_TAG_PARAM is: $MAPIAH_TAG_PARAM"
 
+      - *write_build_info
       - *set_installer_path
       - *enable_macos_build
       - *flutter_pub_get
@@ -283,6 +297,7 @@ workflows:
           echo "MAPIAH_TAG=$MAPIAH_TAG" >> $CM_ENV
           echo "MAPIAH_TAG is: $MAPIAH_TAG"
 
+      - *write_build_info
       - *set_installer_path
       - *enable_macos_build
       - *flutter_pub_get
