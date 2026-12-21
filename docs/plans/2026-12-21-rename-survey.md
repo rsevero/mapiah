@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename survey
 
-**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 to 5 done the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); all steps done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -94,3 +94,5 @@ A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamesp
 * New string `projectTreeRenameSurvey` (EN/PT).
 * Help (EN/PT): a _Rename survey…_ paragraph after _Rename station…_'s in the home help, and the dialog in the dialogs' shortcuts heading and table (Enter in _New name_ renames).
 * Tests: `t4137`; `t3943`'s survey row now counts 4 items.
+
+**Step 6** (2026-12-21): the texts reviewed. The 11 strings (EN/PT), the help paragraph, the shortcuts and the _New features_ entry came with their steps. This step adds _Rename survey…_ to the text tabs' undo help (EN/PT), among the project commands whose changes are undo steps of a file, aligns the Portuguese rows of the dialogs' shortcuts table, and marks the `TODO.md` item done. French is left to its translator: its 11 messages show in English until then.

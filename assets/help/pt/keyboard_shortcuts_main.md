@@ -33,8 +33,8 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | Escolher a sugestão destacada                         | Enter                     |
 | Fechar o diálogo                                      | Esc                       |
 | Ir para a sugestão seguinte ou anterior               | Para baixo ou Para cima   |
-| Renomear base: renomear, no campo _Novo nome_      | Enter                     |
-| Renomear topografia: renomear, no campo _Novo nome_ | Enter                    |
+| Renomear base: renomear, no campo _Novo nome_         | Enter                     |
+| Renomear topografia: renomear, no campo _Novo nome_   | Enter                     |
 
 ### Árvore do projeto
 

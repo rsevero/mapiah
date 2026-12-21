@@ -23,6 +23,7 @@
   * Step 3 of the _Rename survey…_ plan: `THProjectController.renameSurvey` renames a survey in the whole project: each `.th` and thconfig file as one unsaved edit and each `.th2` file as one undoable _Rename survey_ command, loading the `.th2` files not open and leaving and going back to text mode in those using it. The `.th2` part is shared with _Rename station…_. Added `t4136`.
   * Step 4 of the _Rename survey…_ plan: `MPRenameSurveyDialogWidget`, the dialog that asks for the survey and its new name, lists every change and renames it. Not reachable yet. Added tests to `t4136`.
   * Step 5 of the _Rename survey…_ plan: the project tree's entry points of _Rename survey…_, its help (EN/PT) and its shortcuts. Added `t4137`.
+  * Step 6 of the _Rename survey…_ plan: the review of its texts, which adds _Rename survey…_ to the text tabs' undo help (EN/PT).
 
 ## 1.6.0 - 2026-12-20 - The [French](https://en.wikipedia.org/wiki/French_language) release
 
