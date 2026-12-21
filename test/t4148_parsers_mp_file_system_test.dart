@@ -38,7 +38,7 @@ void main() {
 
   // A folder that doesn't exist on the disk: a parser that read the disk
   // instead of the given file system would not find the files.
-  final String root = p.absolute('t4134_project_only_in_memory');
+  final String root = p.absolute('t4148_project_only_in_memory');
 
   String inRoot(String name) => p.join(root, name);
 

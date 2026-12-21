@@ -58,7 +58,7 @@ void main() {
     mpLocator.appLocalizations = AppLocalizationsEn();
     mpLocator.mpGeneralController.reset();
     controller = mpLocator.mpGeneralController.getTH2FileEditController(
-      filename: p.join(Directory.systemTemp.path, 'mapiah-t4077.th2'),
+      filename: p.join(Directory.systemTemp.path, 'mapiah-t4144.th2'),
       fileBytes: Uint8List.fromList(utf8.encode(_fixture)),
     );
     await controller.load();
