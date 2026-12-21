@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename survey
 
-**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); step 1 done the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 and 2 done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -47,7 +47,7 @@ A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamesp
 ## 5. Steps
 
 1. **Find the references** (`THSurveyReferencesAux.find`, in a finder not tied to renaming, as the station one): from the survey's full path and the project's files (current text, pending edits included; the `.th2` files' elements; the thconfig files), every place of section 2 that names it, with file, line and the columns of the survey's component only (or, in `.th2` files, the element, option and list index). It shares the walk of `THStationReferencesAux` (surveys, namespaces, centrelines, `equate` lines, `locateWord`) rather than copying it: move the shared parts out where needed. Tests: `survey`/`endsurvey` lines, station references with paths of 1, 2 and 3 components, relative references from inside, outside and a sibling, a survey of the same name elsewhere left alone, `-namespace off`, `-entrance`, `map` items and `-survey`, `join`, `.th2` `-scrap`/`-name`/`-from`/`-stations`, thconfig `select`/`unselect`.
-2. **Plan the edits** (`THSurveyRenameAux.plan`): the new text of each reference, the name check, and the refusal of a sibling's name (`THSurveyRenameProblem`: `empty`, `invalidName`, `sameName`, `siblingExists`; unlike a station, a survey always has a reference, its `survey` line). Tests for each.
+2. **Plan the edits** (`THSurveyRenameAux.plan`): the new text of each reference, the name check, and the refusal of a sibling's name (`THSurveyRenameProblem`: `empty`, `invalidName`, `sameName`, `siblingExists`, and `noReferences` when the files read don't even have its `survey` line). Tests for each.
 3. **Apply** (`THProjectController.renameSurvey`): `.th` and thconfig files as one unsaved edit each, through `_applyIncludingFileEdit` as _Rename station…_ does, the project reparsed once; `.th2` files as one command each (`MPSetOptionToElementCommand`s in an `MPMultipleElementsCommand`, description _Rename survey_, EN/PT). Tests: unsaved edits, undo per `.th2` file, a project changed meanwhile, the station index and the project tree showing the new name after the reparse.
 4. **Dialog** (`MPRenameSurveyDialogWidget`): the survey field, prefilled from a survey row; the new name with why it can't be used; the list of changes; _Rename_ and _Cancel_ in an `MPDialogBottomWidget`. New strings (EN/PT). Tests.
 5. **Entry points:** the project tree rows of decision 1. Help (EN/PT): a _Rename survey…_ paragraph next to _Rename station…_'s, and the dialog in the dialogs' shortcuts table if it has a field Enter moves from. Tests.
@@ -64,3 +64,11 @@ A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamesp
 * Not read: commands inside a thconfig `source` block, inline `scrap` blocks of `.th` files, and the `.th2` `join` lines and point `-extend prev <station>`, which Mapiah's `.th2` grammar doesn't read.
 * Found while testing: Mapiah's `.th2` grammar refused `-from` with a survey (`extra -from 1@side`), which Therion reads as any station name; `-from` now reads its value as `-name` does. Added a case to `t0400`.
 * Tests: `t4134`.
+
+**Step 2** (2026-12-21):
+
+* `THSurveyRenameAux.plan` (`th_survey_rename_aux.dart`) gives a `THSurveyRenamePlan` (`th_survey_rename_plan.dart`): the `.th` and thconfig edits (`THSurveyRenameTextEdit`: reference, the line before and after every edit on it), the `.th2` edits (`TH2SurveyRenameEdit`: reference and new word), and the new content of each `.th` and thconfig file, line endings kept; or a `THSurveyRenameProblem`: `empty`, `invalidName`, `sameName`, `siblingExists` or `noReferences`. `noReferences` was kept, though a survey always has its `survey` line, for files that couldn't be read, as _Rename station…_ uses it.
+* Each edit replaces only the columns of the survey's id, so quotes, the rest of the path, `:end` of `join` and comments stay as written.
+* `isValidName` follows `th_is_keyword` (`thparse.cxx`), with which `thsurvey.cxx` checks a survey's id: ASCII letters, digits, `_` and `/`, and `-` after the first character.
+* `siblingExists` compares the renamed full name (`gallery.cave`) with `existingFullNames`, the full names of the project's surveys, as `fullNameOf` writes them. In step 3, `THSurveyNode.fullNamespace` gives them: it has every survey, `-namespace off` ones included, as Therion's full names do.
+* Tests: `t4135`.
