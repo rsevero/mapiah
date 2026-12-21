@@ -311,7 +311,7 @@ void main() {
         'survey',
       );
       await tester.pump(
-        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
       );
 
       expect(controller.findQuery, 'survey');
@@ -345,7 +345,7 @@ void main() {
       }
 
       await tester.pump(
-        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
       );
 
       expect(controller.findQuery, 'line');
@@ -390,7 +390,7 @@ void main() {
 
       await tester.enterText(findField, 'a');
       await tester.pump(
-        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
       );
       await tester.pump();
 
@@ -402,7 +402,7 @@ void main() {
       // The active match stays the first one, but it moved.
       await tester.enterText(findField, 'ab');
       await tester.pump(
-        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
       );
       await tester.pump();
 
@@ -430,7 +430,7 @@ void main() {
 
       await tester.enterText(findField, 'a');
       await tester.pump(
-        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
       );
       controller.findNext();
       controller.findNext();
@@ -441,7 +441,7 @@ void main() {
 
       await tester.enterText(findField, 'ab');
       await tester.pump(
-        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
       );
       await tester.pump();
 

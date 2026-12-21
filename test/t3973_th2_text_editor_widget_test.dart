@@ -435,7 +435,7 @@ void main() {
         'scrap',
       );
       await tester.pump(
-        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
       );
       expect(controller.find.activeMatchIndex, 0);
 

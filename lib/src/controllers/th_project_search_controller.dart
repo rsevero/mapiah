@@ -5,9 +5,9 @@ import 'dart:io' show Directory, File, FileSystemEntity;
 import 'dart:ui' show TextRange;
 
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th_text_search_aux.dart';
-import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
@@ -91,7 +91,7 @@ abstract class THProjectSearchControllerBase with Store {
 
   int _searchGeneration = 0;
   int _replaceGeneration = 0;
-  Timer? _debounceTimer;
+  final MPTypingPause _typingPause = MPTypingPause();
 
   int? _resultProjectEpoch;
   String? _resultRootPath;
@@ -184,18 +184,14 @@ abstract class THProjectSearchControllerBase with Store {
   }
 
   void _scheduleSearch() {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(
-      const Duration(milliseconds: mpProjectSearchQueryDebounceMilliseconds),
-      () => unawaited(runSearch()),
-    );
+    _typingPause.schedule(() => unawaited(runSearch()));
   }
 
   /// Runs the search immediately, cancelling any pending debounce. Bound to
   /// query submit and the refresh action.
   @action
   Future<void> submitQuery() async {
-    _debounceTimer?.cancel();
+    _typingPause.cancel();
     await runSearch();
   }
 
@@ -486,7 +482,7 @@ abstract class THProjectSearchControllerBase with Store {
 
   @action
   void clearForProjectChange() {
-    _debounceTimer?.cancel();
+    _typingPause.cancel();
     _searchGeneration++;
     _replaceGeneration++;
     results = ObservableList<THProjectSearchFileResult>();
@@ -1003,7 +999,7 @@ abstract class THProjectSearchControllerBase with Store {
   // ---------------------------------------------------------------------------
 
   void dispose() {
-    _debounceTimer?.cancel();
+    _typingPause.dispose();
     _lifecycleReaction();
   }
 }

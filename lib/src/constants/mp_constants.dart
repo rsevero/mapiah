@@ -1433,16 +1433,17 @@ const int mpTH2ElementTypeIconSyntheticMPID = 1;
 const int mpTH2ElementTypeIconCacheLimit = 256;
 const double mpProjectTreeRailWidth = 32.0;
 const double mpProjectTreeErrorSummaryMaxHeight = 120.0;
-const int mpProjectTreeFilterDebounceMilliseconds = 150;
 const int mpProjectTreeUIPersistDebounceMilliseconds = 250;
 
 // Therion text editor (thconfig/.th) sizing, debounce, and interaction
 // constants.
 const int mpTextEditorReparseDebounceMilliseconds = 300;
 
-/// The pause in typing in the text editor's find field after which it
-/// searches, so typing a word searches once, not once per letter.
-const int mpTextEditorFindQueryDebounceMilliseconds = 250;
+/// The pause in typing after which a search or filter field acts on what
+/// was typed, so typing a word acts once, not once per letter: the text
+/// editor's find bar, the project-wide search and the project tree's
+/// filter (`MPTypingPause`).
+const int mpTypingPauseMilliseconds = 250;
 
 /// The longest pause between two typed changes that still makes them one
 /// undo step, as Flutter's text field history does.
@@ -1520,8 +1521,7 @@ const List<String> mpFontconfigListMonospacedArguments = [
   'family',
 ];
 
-// Multi-file project search (Ctrl/Cmd+Shift+F) sizing and debounce constants.
-const int mpProjectSearchQueryDebounceMilliseconds = 300;
+// Multi-file project search (Ctrl/Cmd+Shift+F) sizing constants.
 const int mpProjectSearchPreviewMaxLength = 200;
 const double mpProjectSearchResultRowHeight = 24.0;
 const double mpProjectSearchGroupRowHeight = 28.0;

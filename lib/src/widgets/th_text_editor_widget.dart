@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
@@ -294,7 +295,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   @override
   void dispose() {
     _overviewRulerDiffTimer?.cancel();
-    _findQueryTimer?.cancel();
+    _findTypingPause.dispose();
     _textEditingController.removeListener(_onTextEditingChanged);
     _buffer.textFieldFocusNode.removeListener(_onTextFieldFocusChanged);
     _textEditingController.dispose();
@@ -313,37 +314,26 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   }
 
   /// Waits for a pause in typing in the find field before searching.
-  Timer? _findQueryTimer;
+  final MPTypingPause _findTypingPause = MPTypingPause();
 
   void _onFindEditingChanged() {
     if (_isSyncingFindFromController ||
         (_findEditingController.text == _find.findQuery)) {
-      _findQueryTimer?.cancel();
-      _findQueryTimer = null;
+      _findTypingPause.cancel();
 
       return;
     }
 
-    _findQueryTimer?.cancel();
+    _findTypingPause.schedule(_applyFindQuery);
 
     /// An emptied field clears the search at once: there is nothing to scan.
     if (_findEditingController.text.isEmpty) {
-      _applyFindQuery();
-
-      return;
+      _findTypingPause.flush();
     }
-
-    _findQueryTimer = Timer(
-      const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
-      _applyFindQuery,
-    );
   }
 
-  /// Searches for the find field's text now, without waiting for the pause.
+  /// Searches for the find field's text.
   void _applyFindQuery() {
-    _findQueryTimer?.cancel();
-    _findQueryTimer = null;
-
     if (!mounted) {
       return;
     }
@@ -353,17 +343,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
   /// Closes the find bar, dropping a search still waiting for a pause.
   void _closeFindBar() {
-    _findQueryTimer?.cancel();
-    _findQueryTimer = null;
+    _findTypingPause.cancel();
     _find.closeFindBar();
   }
 
   /// Runs [action] of the find bar on the find field's current text.
   void _withFindQueryApplied(VoidCallback action) {
-    if (_findQueryTimer != null) {
-      _applyFindQuery();
-    }
-
+    _findTypingPause.flush();
     action();
   }
 
@@ -1163,7 +1149,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           _lastAcceptedValue = _textEditingController.value;
         }
 
-        if ((_findQueryTimer == null) &&
+        if (!_findTypingPause.isPending &&
             (_findEditingController.text != _find.findQuery)) {
           _isSyncingFindFromController = true;
           _findEditingController.text = _find.findQuery;
