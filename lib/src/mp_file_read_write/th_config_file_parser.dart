@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
-
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/th_config/th_config_comment.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_export.dart';
@@ -23,15 +23,24 @@ class THConfigFileParser {
 
   late final Parser _statementParser;
 
-  THConfigFileParser() {
+  /// The file system [parseFile] reads from: the one given to the
+  /// constructor, or `MPLocator().mpFileSystem`.
+  final MPFileSystem? _fileSystemOverride;
+
+  MPFileSystem get _fileSystem =>
+      _fileSystemOverride ?? MPLocator().mpFileSystem;
+
+  /// [fileSystem] defaults to `MPLocator().mpFileSystem`.
+  THConfigFileParser({MPFileSystem? fileSystem})
+    : _fileSystemOverride = fileSystem {
     _statementParser = _grammar.buildFrom(_grammar.thConfigStatement());
   }
 
   /// Parses a thconfig file from the given file path.
   Future<THConfigFile> parseFile(String filePath) async {
-    final File file = File(filePath);
+    final MPFileSystem fileSystem = _fileSystem;
 
-    if (!await file.exists()) {
+    if (!await fileSystem.fileExists(filePath)) {
       return THConfigFile(
         filename: filePath,
         parseErrors: <THFileParseError>[
@@ -44,7 +53,7 @@ class THConfigFileParser {
       );
     }
 
-    final String content = await file.readAsString();
+    final String content = await fileSystem.readAsString(filePath);
 
     return parseString(content, filename: filePath);
   }
