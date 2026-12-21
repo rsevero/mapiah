@@ -326,7 +326,9 @@ class MPDialogAux {
       final String stack = stackTrace.toString().trimRight();
       if (stack.isNotEmpty) {
         errorMessages.add('');
-        errorMessages.add(mpLocator.appLocalizations.mpUnhandledErrorStackTrace);
+        errorMessages.add(
+          mpLocator.appLocalizations.mpUnhandledErrorStackTrace,
+        );
         errorMessages.addAll(stack.split('\n'));
       }
     }
@@ -414,12 +416,25 @@ class MPDialogAux {
     _isNewVersionInfoKnown = isKnown;
   }
 
+  /// Checks whether the package of this build, for the release [tagName] of
+  /// version [version], can already be downloaded. Replaced in tests.
+  @visibleForTesting
+  static Future<bool> Function({
+    required String tagName,
+    required String version,
+  })
+  isPackageReleaseAvailableCheck = _isPackageReleaseAvailable;
+
   /// Finds out the newer version available in [tags], the releases summary,
   /// and keeps it for [getNewVersionInfo] and the About dialog. Returns null
   /// when there is none. Any check that gets an answer replaces what an
   /// earlier one found, so the information about a newer version is cleared
   /// when there is no newer version anymore, or when the summary has no stable
   /// version to compare with. A failed check keeps it.
+  ///
+  /// A newer version whose release doesn't have the package of this build yet,
+  /// as its release workflow hasn't finished, is not reported: it is left
+  /// unknown, so that a later check finds it again.
   @visibleForTesting
   static Future<MPNewVersionInfo?> updateNewVersionInfoFromSummary(
     List<dynamic> tags,
@@ -445,6 +460,22 @@ class MPDialogAux {
     }
 
     final String tagName = versionCheckResult.latestStableTagName!;
+    final String latestVersion = versionCheckResult.latestStableVersion!;
+
+    // Only checked once the summary found a newer version.
+    if (!await isPackageReleaseAvailableCheck(
+      tagName: tagName,
+      version: latestVersion,
+    )) {
+      _isNewVersionInfoKnown = false;
+      mpLocator.mpLog.i(
+        'Mapiah $tagName is out, but its package for this build is not '
+        'available yet',
+      );
+
+      return null;
+    }
+
     final MPInstalledVersionAgeInfo? installedVersionAgeInfo =
         await _getInstalledVersionAgeInfoFromSummary(
           summary: tags,
@@ -454,7 +485,7 @@ class MPDialogAux {
 
     _newVersionInfo = MPNewVersionInfo(
       currentVersion: currentVersion,
-      latestVersion: versionCheckResult.latestStableVersion!,
+      latestVersion: latestVersion,
       tagName: tagName,
       releaseUrl: '$mpMapiahGithubReleasesURL$tagName',
       newerVersionCount: versionCheckResult.newerVersionCount,
@@ -693,6 +724,90 @@ class MPDialogAux {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Whether the package of this build, for the release [tagName] of version
+  /// [version], can already be downloaded:
+  /// * the AppImage, the DMG and the Windows installer, of Mapiah or of the
+  ///   Multiwindow build, when their file is on the GitHub release page;
+  /// * the Flatpak, when its repository's version marker
+  ///   ([mpMapiahFlatpakVersionMarkerURL]) names [version] or a later one;
+  /// * the web version, without a file there, when the release was published
+  ///   at least [mpSecondsMinimumReleaseAgeForWeb] ago.
+  ///
+  /// A build of no package, as one from a checkout, has nothing to wait for. A
+  /// failure of the check itself counts as not available: the new version is
+  /// reported only once a check confirms its package.
+  static Future<bool> _isPackageReleaseAvailable({
+    required String tagName,
+    required String version,
+  }) async {
+    final MPBuildPackage? package = MPBuildDescription.currentPackage;
+
+    try {
+      if (package == MPBuildPackage.flatpak) {
+        final http.Response response = await _getForReleaseCheck(
+          Uri.parse(mpMapiahFlatpakVersionMarkerURL),
+        );
+
+        return isFlatpakRepositoryUpToDate(
+          statusCode: response.statusCode,
+          body: response.body,
+          version: version,
+        );
+      }
+
+      final String? assetName = (package == null)
+          ? null
+          : releaseAssetNameForPackage(
+              package: package,
+              tagName: tagName,
+              version: version,
+              isMultiWindow: mpLocator.mpWindowHost.supportsMultipleWindows,
+            );
+
+      if (!kIsWeb && (assetName == null)) {
+        return true;
+      }
+
+      final http.Response response = await _getForReleaseCheck(
+        Uri.parse('$mpMapiahReleaseByTagAPIURL$tagName'),
+      );
+
+      if (kIsWeb) {
+        return isReleaseAvailableForWeb(
+          statusCode: response.statusCode,
+          body: response.body,
+          now: DateTime.now().toUtc(),
+        );
+      }
+
+      return isReleaseAssetAvailable(
+        statusCode: response.statusCode,
+        body: response.body,
+        assetName: assetName!,
+      );
+    } catch (e, st) {
+      mpLocator.mpLog.e(
+        'Check of the release package availability failed',
+        error: e,
+        stackTrace: st,
+      );
+
+      return false;
+    }
+  }
+
+  static Future<http.Response> _getForReleaseCheck(Uri url) {
+    return http
+        .get(
+          url,
+          headers: <String, String>{
+            mpHttpHeaderAccept: mpMapiahReleasesAPIHeaderAccept,
+            mpHttpHeaderUserAgent: mpHttpUserAgent,
+          },
+        )
+        .timeout(const Duration(seconds: 10));
   }
 
   static Future<MPInstalledVersionAgeInfo?>
@@ -2390,7 +2505,8 @@ class MPDialogAux {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              appLocalizations.aboutMapiahDialogDevelopmentBuild,
+                              appLocalizations
+                                  .aboutMapiahDialogDevelopmentBuild,
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             if (latestRelease != null)

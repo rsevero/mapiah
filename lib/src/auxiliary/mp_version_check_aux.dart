@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:convert';
+
+import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -400,6 +403,168 @@ MPInstalledVersionAgeInfo? summarizeInstalledVersionAge({
     commitsBehind: commitsBehind,
     daysOld: daysOld,
   );
+}
+
+/// The name of the asset of [package] on the GitHub release page of the
+/// release [tagName], whose version is [version], or null when [package]
+/// isn't published there, as the Flatpak, published in its own repository.
+/// [isMultiWindow] names the file of the Multiwindow build, which has an
+/// AppImage, a DMG and a Windows installer of its own.
+String? releaseAssetNameForPackage({
+  required MPBuildPackage package,
+  required String tagName,
+  required String version,
+  required bool isMultiWindow,
+}) {
+  final String prefix = isMultiWindow
+      ? '$mpMapiahReleaseAssetPrefix$mpMapiahReleaseAssetMultiWindowInfix'
+      : mpMapiahReleaseAssetPrefix;
+
+  return switch (package) {
+    MPBuildPackage.appImage =>
+      '$prefix$version$mpMapiahReleaseAssetAppImageSuffix',
+    MPBuildPackage.macOSDmg =>
+      '$prefix$tagName$mpMapiahReleaseAssetMacOSDmgSuffix',
+    MPBuildPackage.windowsInstaller =>
+      '$prefix$tagName$mpMapiahReleaseAssetWindowsInstallerSuffix',
+    MPBuildPackage.flatpak => null,
+  };
+}
+
+/// Whether the GitHub API answer about a release, with [statusCode] and
+/// [body], shows that its asset [assetName] can already be downloaded.
+///
+/// The release workflows of each package finish at different times, so a
+/// new release may be out before the asset of a package is uploaded. Only a
+/// release with the uploaded asset counts: a release not found, one without
+/// the asset, and any answer that can't be understood, like a rate limit or
+/// an unexpected body, mean it isn't available, so that a new version is
+/// reported only once the check confirms it.
+bool isReleaseAssetAvailable({
+  required int statusCode,
+  required String body,
+  required String assetName,
+}) {
+  final Map<String, dynamic>? release = _decodeJSONObjectAnswer(
+    statusCode: statusCode,
+    body: body,
+  );
+
+  if (release == null) {
+    return false;
+  }
+
+  final Object? assets = release['assets'];
+
+  if (assets is! List<dynamic>) {
+    return false;
+  }
+
+  for (final dynamic asset in assets) {
+    if (asset is! Map<String, dynamic>) {
+      continue;
+    }
+
+    if (asset['name'] != assetName) {
+      continue;
+    }
+
+    final Object? state = asset['state'];
+
+    return (state == null) || (state == mpGitHubReleaseAssetUploadedState);
+  }
+
+  return false;
+}
+
+/// Whether the GitHub API answer about a release, with [statusCode] and
+/// [body], shows that the web version of it is available at [now]: the web
+/// version has no asset on the release page, so the release must have been
+/// published at least [mpSecondsMinimumReleaseAgeForWeb] ago, for its
+/// deployment to finish. A release not found or not published yet, and any
+/// answer that can't be understood, mean it isn't available, as in
+/// [isReleaseAssetAvailable].
+bool isReleaseAvailableForWeb({
+  required int statusCode,
+  required String body,
+  required DateTime now,
+}) {
+  final Map<String, dynamic>? release = _decodeJSONObjectAnswer(
+    statusCode: statusCode,
+    body: body,
+  );
+
+  if (release == null) {
+    return false;
+  }
+
+  // Null for a draft, not published yet.
+  final DateTime? publishedAt = DateTime.tryParse(
+    release['published_at']?.toString() ?? '',
+  );
+
+  if (publishedAt == null) {
+    return false;
+  }
+
+  return now.toUtc().difference(publishedAt.toUtc()).inSeconds >=
+      mpSecondsMinimumReleaseAgeForWeb;
+}
+
+/// Whether the answer, with [statusCode] and [body], of the Flatpak
+/// repository's version marker ([mpMapiahFlatpakVersionMarkerURL]) shows that
+/// the repository already serves [version] or a later one. A marker not found
+/// or naming an earlier version, and any answer that can't be understood,
+/// mean it isn't available, as in [isReleaseAssetAvailable].
+bool isFlatpakRepositoryUpToDate({
+  required int statusCode,
+  required String body,
+  required String version,
+}) {
+  final Map<String, dynamic>? marker = _decodeJSONObjectAnswer(
+    statusCode: statusCode,
+    body: body,
+  );
+
+  if (marker == null) {
+    return false;
+  }
+
+  final _MPSemanticVersion? servedVersion = _MPSemanticVersion.tryParse(
+    input: marker[mpMapiahFlatpakVersionMarkerVersionField]?.toString() ?? '',
+    pattern: mpMapiahStableReleaseTagPattern,
+  );
+  final _MPSemanticVersion? wantedVersion = _MPSemanticVersion.tryParse(
+    input: version,
+    pattern: mpMapiahStableReleaseTagPattern,
+  );
+
+  if ((servedVersion == null) || (wantedVersion == null)) {
+    return false;
+  }
+
+  return servedVersion.compareTo(wantedVersion) >= 0;
+}
+
+/// The JSON object of a successful HTTP answer with [statusCode] and [body],
+/// or null when the answer failed or isn't a JSON object.
+Map<String, dynamic>? _decodeJSONObjectAnswer({
+  required int statusCode,
+  required String body,
+}) {
+  if (statusCode != mpHttpStatusOk) {
+    return null;
+  }
+
+  final Object? decoded;
+
+  try {
+    decoded = jsonDecode(body);
+  } on FormatException {
+    return null;
+  }
+
+  return (decoded is Map<String, dynamic>) ? decoded : null;
 }
 
 class _MPSemanticVersion implements Comparable<_MPSemanticVersion> {

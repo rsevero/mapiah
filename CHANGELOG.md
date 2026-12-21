@@ -2,8 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.6.1 - not yet released
+## 1.7.0 - not yet released
 
+* New features:
+  * When the check for new versions finds a newer release, Mapiah now also checks, on the release's GitHub page, that the package it came in is already there, as each package's release workflow finishes at its own time: the AppImage (`Mapiah-<version>-linux-x86_64.AppImage`), the macOS DMG (`Mapiah-<tag>-macOS-universal.dmg`) and the Windows installer (`Mapiah-<tag>-windows-x64.exe`), or, for the Multiwindow build, its own files, named with `Mapiah-multiwindow-` instead of `Mapiah-`. The web version, without a file there, waits until the release has been published for at least 1 hour. Until then the new version isn't reported, and a later check looks again. The Flatpak, published in its own repository, waits until that repository serves the new version: the Linux release workflow now writes `mapiah_version.json`, naming the version it deploys, to the Flatpak repository at flatpak.mapiah.org. Builds of no package don't wait. When this second check fails, for example because of GitHub's rate limit or no answer, the new version isn't reported either, until a later check confirms the package. Added tests to `t3650` and `t3652`.
 * Fixes:
   * The macOS release showed _Development build_ information, _With uncommitted changes_, in the _About Mapiah_ dialog, although it was built exactly from the `v1.6.0` tag: `scripts/write_build_info.dart` runs during the build, after the CI's earlier steps (`flutter test`, `pod install` or Flutter's Xcode project migrations) had changed tracked files. The release and build workflows (Codemagic's macOS ones and GitHub's `macos.yml`, `windows.yml`, `build-macos.yml`, `build-windows.yml` and `build-linux.yml`) now run it right after checkout, while the checkout is still clean, and the build's own run copies that file, named by `MAPIAH_BUILD_INFO_FILE`, instead of asking git again. Added a test to `t3653`.
 * Infrastructure maintenance:

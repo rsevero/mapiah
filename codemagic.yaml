@@ -35,6 +35,7 @@ definitions:
       name: Set INSTALLER path
       script: |
         set -e
+        # Mapiah's check for new versions looks for this name on the release page: keep it in step with mpMapiahReleaseAsset* in lib/src/constants/mp_constants.dart.
         export INSTALLER="build/macos/Mapiah-${MAPIAH_TAG}-macOS-universal.dmg"
         echo "INSTALLER=$INSTALLER" >> $CM_ENV
         echo "Defined INSTALLER as: $INSTALLER"

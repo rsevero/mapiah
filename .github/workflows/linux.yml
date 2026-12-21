@@ -139,6 +139,7 @@ jobs:
         set -x
         appimage-builder --recipe AppImageBuilder.yml --skip-test
         ORIGINAL_APPIMAGE="Mapiah-$TAG_NUMBER-x86_64.AppImage"
+        # Mapiah's check for new versions looks for this name on the release page: keep it in step with mpMapiahReleaseAsset* in lib/src/constants/mp_constants.dart.
         INSTALLER_APPIMAGE="Mapiah-$TAG_NUMBER-linux-x86_64.AppImage"
         echo "INSTALLER_APPIMAGE=$INSTALLER_APPIMAGE" >> $GITHUB_ENV
         mv "$ORIGINAL_APPIMAGE" "$INSTALLER_APPIMAGE"
@@ -298,6 +299,12 @@ jobs:
           # every object.
           flatpak build-update-repo --generate-static-deltas repo
           cp index.flatpakrepo "$FLATPAKREF_FILE" repo/
+          # Read by Mapiah's check for new versions: a Flatpak user is told
+          # about a new release only once the repository serves it. Keep its
+          # name and fields in step with mpMapiahFlatpakVersionMarker* in
+          # lib/src/constants/mp_constants.dart.
+          printf '{"tag": "%s", "version": "%s"}\n' "$TAG" "$TAG_NUMBER" \
+            > repo/mapiah_version.json
           if [[ -f CNAME ]]; then
             cp CNAME repo/
           fi

@@ -1080,11 +1080,36 @@ const String mpMapiahReleasesAPIURL =
 const String mpMapiahCommitsAPIURL =
     'https://api.github.com/repos/rsevero/mapiah/commits?per_page=$mpMapiahCommitsAPIPerPage';
 const String mpMapiahReleasesAPIHeaderAccept = 'application/vnd.github+json';
+const String mpHttpHeaderAccept = 'Accept';
 const String mpHttpHeaderAcceptEncoding = 'Accept-Encoding';
+const String mpHttpHeaderUserAgent = 'User-Agent';
 const String mpHttpHeaderAcceptEncodingGzip = 'gzip';
 const String mpHttpUserAgent = 'Mapiah';
 const String mpMapiahGithubReleasesURL =
     'https://github.com/rsevero/mapiah/releases/tag/';
+// The GitHub API address of a release, by its tag name, listing its assets.
+const String mpMapiahReleaseByTagAPIURL =
+    'https://api.github.com/repos/rsevero/mapiah/releases/tags/';
+const String mpGitHubReleaseAssetUploadedState = 'uploaded';
+// The web version has no release asset to wait for: a new release counts as
+// available to it once it was published at least this long ago, so its own
+// deployment had time to finish.
+const int mpSecondsMinimumReleaseAgeForWeb = 60 * 60; // 1 hour
+// The names of the release assets the release workflows upload, one for each
+// package published on the release page: keep them in step with
+// .github/workflows/linux.yml, macos.yml, windows.yml and codemagic.yaml. The
+// AppImage's name has the version without the "v" of its tag; the others have
+// the tag. The Multiwindow build's files add "multiwindow-" after the prefix.
+// The Flatpak isn't on the release page: the Linux release workflow deploys
+// it to its own repository, with this file naming the version it serves.
+const String mpMapiahFlatpakVersionMarkerURL =
+    'https://flatpak.mapiah.org/mapiah_version.json';
+const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
+const String mpMapiahReleaseAssetPrefix = 'Mapiah-';
+const String mpMapiahReleaseAssetMultiWindowInfix = 'multiwindow-';
+const String mpMapiahReleaseAssetAppImageSuffix = '-linux-x86_64.AppImage';
+const String mpMapiahReleaseAssetMacOSDmgSuffix = '-macOS-universal.dmg';
+const String mpMapiahReleaseAssetWindowsInstallerSuffix = '-windows-x64.exe';
 const String mpMapiahGithubRawContentURLPrefix =
     'https://raw.githubusercontent.com/rsevero/mapiah/main';
 // Relative path under the repository containing the releases summary JSON.

@@ -148,6 +148,7 @@ jobs:
         run: |
           TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
           TITLE="Mapiah $TAG"
+          # Mapiah's check for new versions looks for this name on the release page: keep it in step with mpMapiahReleaseAsset* in lib/src/constants/mp_constants.dart.
           INSTALLER="build/windows-installer/Mapiah-$TAG-windows-x64.exe"
 
           # Store token in a different variable and unset GITHUB_TOKEN
