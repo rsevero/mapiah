@@ -51,6 +51,24 @@ class THStationIndexAux {
           .map((THSurveyNode s) => s.survey.surveyId)
           .toList();
 
+  /// The ids of every survey around [node], nearest first, `-namespace off`
+  /// ones included, as Therion's full survey names have them, crossing the
+  /// files that include each other.
+  static List<String> surveyPathOf(THProjectNode node) {
+    final List<String> path = <String>[];
+    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
+    THProjectNode? current = node.parent;
+
+    while ((current != null) && visited.add(current)) {
+      if (current is THSurveyNode) {
+        path.add(current.survey.surveyId);
+      }
+      current = current.parent;
+    }
+
+    return path;
+  }
+
   /// The survey nodes around [node] that make a namespace, nearest first.
   /// The walk up the tree is bounded by its number of ancestors, as each
   /// node has one parent.

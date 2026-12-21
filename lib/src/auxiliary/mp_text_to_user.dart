@@ -460,6 +460,8 @@ class MPTextToUser {
         localizations.mpCommandDescriptionSetFileEncoding;
     _commandDescriptionTypeAsString[MPCommandDescriptionType.renameStation] =
         localizations.mpCommandDescriptionRenameStation;
+    _commandDescriptionTypeAsString[MPCommandDescriptionType.renameSurvey] =
+        localizations.mpCommandDescriptionRenameSurvey;
     _commandDescriptionTypeAsString[MPCommandDescriptionType
             .setOptionToElement] =
         localizations.mpCommandDescriptionSetOptionToElement;

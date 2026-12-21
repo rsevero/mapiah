@@ -861,6 +861,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpCommandDescriptionRenameStation => 'Renommer une station';
 
   @override
+  String get mpCommandDescriptionRenameSurvey => 'Rename survey';
+
+  @override
   String get mpCommandDescriptionReorderImages => 'Changer l\'ordre des images';
 
   @override

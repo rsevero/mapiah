@@ -75,3 +75,31 @@ class THSurveyRenamePlan {
 
   bool get canRename => problem == null;
 }
+
+/// How applying a survey rename ended.
+enum THSurveyRenameStatus {
+  renamed,
+
+  /// The plan had a problem.
+  failed,
+
+  projectChanged,
+
+  /// A `.th2` file in text mode has text with problems, so it can't leave
+  /// text mode to be renamed ([THSurveyRenameResult.filePath]).
+  th2TextHasProblems,
+
+  /// A `.th2` file couldn't be read ([THSurveyRenameResult.filePath]).
+  th2NotLoaded,
+}
+
+class THSurveyRenameResult {
+  final THSurveyRenameStatus status;
+
+  final String? filePath;
+
+  /// The plan's problem, when [status] is [THSurveyRenameStatus.failed].
+  final THSurveyRenameProblem? problem;
+
+  const THSurveyRenameResult(this.status, {this.filePath, this.problem});
+}

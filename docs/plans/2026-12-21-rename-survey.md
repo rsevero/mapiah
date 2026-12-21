@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename survey
 
-**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 and 2 done the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 to 3 done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -72,3 +72,11 @@ A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamesp
 * `isValidName` follows `th_is_keyword` (`thparse.cxx`), with which `thsurvey.cxx` checks a survey's id: ASCII letters, digits, `_` and `/`, and `-` after the first character.
 * `siblingExists` compares the renamed full name (`gallery.cave`) with `existingFullNames`, the full names of the project's surveys, as `fullNameOf` writes them. In step 3, `THSurveyNode.fullNamespace` gives them: it has every survey, `-namespace off` ones included, as Therion's full names do.
 * Tests: `t4135`.
+
+**Step 3** (2026-12-21):
+
+* `THProjectController` gains `surveyFullPathOf` (a `THSurveyNode`'s full path, from `THStationIndexAux.surveyPathOf`, new: every survey around a node, `-namespace off` ones included), `surveyReferences` (the finder's single entry, on the project's files: `.th` and thconfig content with pending edits, and the `.th2` files' elements, loading those not loaded yet), `planSurveyRename` and `renameSurvey`. The survey is given by its full path, not its node, since the node is replaced at each reparse.
+* `renameSurvey` gives a `THSurveyRenameResult` (`th_survey_rename_plan.dart`): `renamed`, `failed` (with the plan's problem), `projectChanged`, `th2TextHasProblems` or `th2NotLoaded`, with the file. The sibling check reads the full names of every survey node of the project tree.
+* Each `.th` and thconfig file goes through `_applyIncludingFileEdit`, as _Rename station…_ does: one unsaved edit, through its open text tab when there is one, all in one undo group.
+* Each `.th2` file gets one command, described as the new _Rename survey_ (EN/PT; French is left to its translator). The station rename's `.th2` part became shared: `_applyTH2Renames` takes the options to rewrite as records (`_TH2OptionRename`) and the command's description, and `_renamedOption` also rewrites `-scrap` and `-station-names` (prefix as index 0, suffix as index 1). Leaving text mode moved to `_leaveTH2TextMode`.
+* Tests: `t4136`; `t4121` still passes on the shared code.

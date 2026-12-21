@@ -846,6 +846,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpCommandDescriptionRenameStation => 'Renomear base';
 
   @override
+  String get mpCommandDescriptionRenameSurvey => 'Renomear topografia';
+
+  @override
   String get mpCommandDescriptionReorderImages => 'Reordenar imagens';
 
   @override

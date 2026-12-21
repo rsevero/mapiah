@@ -19,6 +19,7 @@
   * Plan for the text editor's overview ruler: a narrow strip at the editor's right edge, standing for the whole file, with colored dashes at the selected lines, the lines changed since the last save, the find matches and the lines with diagnostics, and a box for the visible part, which a click or drag scrolls to. Plan: `docs/plans/2026-12-21-text-editor-overview-ruler.md`.
   * Step 1 of the _Rename survey…_ plan: `THSurveyReferencesAux` finds where `.th`, thconfig and `.th2` files name a survey: its `survey` and `endsurvey` lines, and every station, scrap, map and `join` reference, `-entrance`, `station-names`, `map -survey` and `-preview`, `select`/`unselect`, `-scrap`, `-name`, `-from`, `-stations` and `-station-names` whose survey path passes through it, read from where it is written, as Therion does. Added `t4134`.
   * Step 2 of the _Rename survey…_ plan: `THSurveyRenameAux` plans a rename: the new text of each reference, changing only the survey's id, Therion's check of the new name, and the refusal of a name a sibling survey already has. Added `t4135`.
+  * Step 3 of the _Rename survey…_ plan: `THProjectController.renameSurvey` renames a survey in the whole project: each `.th` and thconfig file as one unsaved edit and each `.th2` file as one undoable _Rename survey_ command, loading the `.th2` files not open and leaving and going back to text mode in those using it. The `.th2` part is shared with _Rename station…_. Added `t4136`.
 
 ## 1.6.0 - 2026-12-20 - The [French](https://en.wikipedia.org/wiki/French_language) release
 

@@ -1491,6 +1491,12 @@ abstract class AppLocalizations {
   /// **'Rename station'**
   String get mpCommandDescriptionRenameStation;
 
+  /// The description for the command that renames a survey in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
+  ///
+  /// In en, this message translates to:
+  /// **'Rename survey'**
+  String get mpCommandDescriptionRenameSurvey;
+
   /// The description for the reorder images command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
   ///
   /// In en, this message translates to:
