@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
-import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/parts/th_length_unit_part.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
@@ -77,12 +78,35 @@ class XVIFileParser {
   /// the UI. Only [fileName] and [fileBytes] go to the isolate; the result
   /// comes back without being copied. An unexpected error, such as a file
   /// that can't be read, is returned as a failed parse.
+  ///
+  /// Without [fileBytes], reads [fileName] from [fileSystem], which defaults
+  /// to `MPLocator().mpFileSystem`, before the isolate starts: the isolate
+  /// has its own copy of [MPLocator], with the default file system.
   static Future<(XVIFile?, bool, List<String>)> parseInBackground(
     String fileName, {
     Uint8List? fileBytes,
-  }) {
+    MPFileSystem? fileSystem,
+  }) async {
+    Uint8List? bytes = fileBytes;
+
+    if (bytes == null) {
+      final MPFileSystem readFrom = fileSystem ?? MPLocator().mpFileSystem;
+
+      try {
+        if (!await readFrom.fileExists(fileName)) {
+          return (null, false, <String>["File '$fileName' not found."]);
+        }
+
+        bytes = await readFrom.readAsBytes(fileName);
+      } catch (e) {
+        return (null, false, <String>["Error reading '$fileName': $e"]);
+      }
+    }
+
+    final Uint8List isolateBytes = bytes;
+
     return Isolate.run(
-      () => _parseCatchingErrors(fileName, fileBytes),
+      () => _parseCatchingErrors(fileName, isolateBytes),
       debugName: 'XVI parse',
     );
   }
@@ -98,18 +122,22 @@ class XVIFileParser {
     }
   }
 
+  /// Parses [fileBytes] or, without them, the file [fileName] read from
+  /// [fileSystem], which defaults to `MPLocator().mpFileSystem`.
   (XVIFile?, bool, List<String>) parse(
     String fileName, {
     Uint8List? fileBytes,
+    MPFileSystem? fileSystem,
   }) {
-    final File file = File(fileName);
     final Uint8List bytes;
 
     _errors.clear();
 
     if (fileBytes == null) {
-      if (file.existsSync()) {
-        bytes = file.readAsBytesSync();
+      final MPFileSystem readFrom = fileSystem ?? MPLocator().mpFileSystem;
+
+      if (readFrom.fileExistsSync(fileName)) {
+        bytes = readFrom.readAsBytesSync(fileName);
       } else {
         _errors.add("File '$fileName' not found.");
 
@@ -119,7 +147,7 @@ class XVIFileParser {
       bytes = fileBytes;
     }
 
-    _xviFile = XVIFile(filename: file.path);
+    _xviFile = XVIFile(filename: fileName);
 
     try {
       _contents = utf8.decode(bytes);

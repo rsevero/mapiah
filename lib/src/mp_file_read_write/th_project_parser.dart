@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_command_case_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
@@ -216,7 +217,16 @@ class THProjectParser {
   /// data file.
   final List<String> _searchFolders = <String>[];
 
-  THProjectParser._();
+  /// The file system given to the entry point, if any.
+  final MPFileSystem? _fileSystemOverride;
+
+  /// The file system the project's files are read from: the one given to
+  /// the entry point, or `MPLocator().mpFileSystem`.
+  MPFileSystem get _fileSystem =>
+      _fileSystemOverride ?? MPLocator().mpFileSystem;
+
+  THProjectParser._({MPFileSystem? fileSystem})
+    : _fileSystemOverride = fileSystem;
 
   /// Loads a project starting from [rootFilePath].
   ///
@@ -225,18 +235,23 @@ class THProjectParser {
   ///
   /// [defaultSearchFolders] replaces Therion's default search folders
   /// ([THProjectSearchPath.systemDefaultFolders]).
+  ///
+  /// The files are read from [fileSystem], which defaults to
+  /// `MPLocator().mpFileSystem`. The other entry points take it too.
   static THProjectLoadResult loadProject(
     String rootFilePath, {
     THProjectShape? expectedShape,
     Map<String, THProjectContentOverride> contentOverrides =
         const <String, THProjectContentOverride>{},
     List<String>? defaultSearchFolders,
+    MPFileSystem? fileSystem,
   }) {
     return loadFileNode(
       rootFilePath,
       expectedShape: expectedShape,
       contentOverrides: contentOverrides,
       defaultSearchFolders: defaultSearchFolders,
+      fileSystem: fileSystem,
     );
   }
 
@@ -258,8 +273,9 @@ class THProjectParser {
     Map<String, THProjectContentOverride> contentOverrides =
         const <String, THProjectContentOverride>{},
     List<String>? defaultSearchFolders,
+    MPFileSystem? fileSystem,
   }) {
-    final THProjectParser parser = THProjectParser._();
+    final THProjectParser parser = THProjectParser._(fileSystem: fileSystem);
     final String absoluteRootPath = p.absolute(filePath);
 
     parser._projectRootCanonical = THProjectPathResolver.canonicalize(
@@ -298,9 +314,10 @@ class THProjectParser {
   /// Reads and decodes [absolutePath], detecting its declared Therion
   /// `encoding` directive the same way a full project load does.
   static ({String content, String encoding}) readFileContent(
-    String absolutePath,
-  ) {
-    final THProjectParser parser = THProjectParser._();
+    String absolutePath, {
+    MPFileSystem? fileSystem,
+  }) {
+    final THProjectParser parser = THProjectParser._(fileSystem: fileSystem);
 
     return parser._readContent(absolutePath);
   }
@@ -311,8 +328,9 @@ class THProjectParser {
     required THProjectShape shape,
     required String sourceFilePath,
     required int lineNumber,
+    MPFileSystem? fileSystem,
   }) {
-    final THProjectParser parser = THProjectParser._();
+    final THProjectParser parser = THProjectParser._(fileSystem: fileSystem);
     parser._projectRootCanonical = canonicalPath;
     parser._projectRootDirectory = p.dirname(canonicalPath);
 
@@ -360,8 +378,9 @@ class THProjectParser {
     Map<String, THProjectFileNode> reuseByCanonicalPath =
         const <String, THProjectFileNode>{},
     List<String> searchFolders = const <String>[],
+    MPFileSystem? fileSystem,
   }) {
-    final THProjectParser parser = THProjectParser._();
+    final THProjectParser parser = THProjectParser._(fileSystem: fileSystem);
 
     parser._projectRootCanonical = canonicalPath;
     parser._projectRootDirectory = projectRootDirectory;
@@ -452,7 +471,7 @@ class THProjectParser {
     final String errorFilePath = includeSite?.filePath ?? canonicalPath;
     final int errorLineNumber = includeSite?.lineNumber ?? 0;
 
-    if (!File(absolutePath).existsSync()) {
+    if (!_fileSystem.fileExistsSync(absolutePath)) {
       return _loadMissingFileNode(
         absolutePath: absolutePath,
         requestedPath: displayPath,
@@ -1029,7 +1048,7 @@ class THProjectParser {
 
       if (reusedTH2Node != null) {
         childNode = reusedTH2Node;
-      } else if (File(resolvedPath).existsSync()) {
+      } else if (_fileSystem.fileExistsSync(resolvedPath)) {
         childNode = _createTH2FileNode(
           resolvedPath: resolvedPath,
           includeSite: includeSite,
@@ -1100,7 +1119,7 @@ class THProjectParser {
       lineNumber: imp.lineNumber,
     );
 
-    if (!File(resolvedPath).existsSync()) {
+    if (!_fileSystem.fileExistsSync(resolvedPath)) {
       _addErrorToNode(
         parent,
         kind: THProjectParseErrorKind.importFileNotFound,
@@ -1439,7 +1458,7 @@ class THProjectParser {
 
     return _contentOverrides.containsKey(canonicalPath) ||
         _reuseCache.containsKey(canonicalPath) ||
-        File(path).existsSync();
+        _fileSystem.fileExistsSync(path);
   }
 
   /// Adds to [_searchFolders] the folders the single-line `source` lines of
@@ -1480,7 +1499,8 @@ class THProjectParser {
         final THProjectContentOverride? override =
             _contentOverrides[includedCanonicalPath];
 
-        if ((override == null) && !File(includedCanonicalPath).existsSync()) {
+        if ((override == null) &&
+            !_fileSystem.fileExistsSync(includedCanonicalPath)) {
           continue;
         }
 
@@ -1518,7 +1538,7 @@ class THProjectParser {
   }
 
   ({String content, String encoding}) _readContent(String absolutePath) {
-    final List<int> bytes = File(absolutePath).readAsBytesSync();
+    final List<int> bytes = _fileSystem.readAsBytesSync(absolutePath);
     final String encoding = _encodingNameFromBytes(bytes);
 
     return (
