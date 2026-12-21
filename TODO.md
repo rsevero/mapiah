@@ -56,3 +56,4 @@
 [ ] - On the text editor: create some kind of indication of the righ most column the points where there are texts selected or changed (and not saved). The available vertical space on the screen always represents the whole file and small colored dashes are included pointing to the positiojn where there are selected or changed lines (each of the 2 cases with a different color). Its like zed and vscode do.
 [ ] - The rename station command should be available on the right click options menu when the cursor is over a station.
 [X] - On the rename, fix and equate station dialogs check for oportunities of enter also jumping to the next field as the tab key does.
+[ ] - Fix "Mapiah's .th2 parser rejects -from, which Therion accepts".
