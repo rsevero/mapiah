@@ -398,6 +398,44 @@ void main() {
       expect(position.pixels, 0);
     });
 
+    testWidgets('the syntax overlay lays out only the lines around the view', (
+      WidgetTester tester,
+    ) async {
+      final String content = <String>[
+        for (int line = 0; line < 3000; line++) 'line $line',
+      ].join('\n');
+      final THTextEditorController controller = await textController(
+        tester,
+        content,
+      );
+
+      await pumpEditor(tester, controller);
+      await tester.pump();
+
+      final Finder overlayText = find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('THTextEditorWidget|SyntaxOverlay'),
+        ),
+        matching: find.byType(RichText),
+      );
+
+      String laidOut() =>
+          tester.widget<RichText>(overlayText).text.toPlainText();
+
+      expect(laidOut(), startsWith('line 0\n'));
+      expect(laidOut().length, lessThan(content.length ~/ 10));
+      expect(laidOut(), isNot(contains('line 2500')));
+
+      final ScrollPosition position = textScrollPosition(tester);
+
+      position.jumpTo(position.maxScrollExtent * 2500 / 3000);
+      await tester.pump();
+
+      expect(laidOut(), contains('line 2500\n'));
+      expect(laidOut(), isNot(startsWith('line 0\n')));
+      expect(laidOut().length, lessThan(content.length ~/ 10));
+    });
+
     testWidgets('places lines from the field layout, wrapped lines included', (
       WidgetTester tester,
     ) async {

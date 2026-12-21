@@ -173,15 +173,32 @@ void main() {
       .position;
 
   /// The overlay text's global top.
+  /// The top of the overlay's content, where its line 0 is: the overlay
+  /// lays out only a window of lines, placed on their rows below it.
   double overlayTop(WidgetTester tester) => tester
       .renderObject<RenderBox>(
         find.descendant(
           of: find.byKey(_overlayKey),
-          matching: find.byType(RichText),
+          matching: find.byKey(
+            const ValueKey<String>('THTextEditorWidget|SyntaxOverlayContent'),
+          ),
         ),
       )
       .localToGlobal(Offset.zero)
       .dy;
+
+  /// The overlay's laid-out text and its top.
+  (String, double) overlayWindow(WidgetTester tester) {
+    final Finder richText = find.descendant(
+      of: find.byKey(_overlayKey),
+      matching: find.byType(RichText),
+    );
+
+    return (
+      tester.widget<RichText>(richText).text.toPlainText(),
+      tester.renderObject<RenderBox>(richText).localToGlobal(Offset.zero).dy,
+    );
+  }
 
   /// The global caret rectangle at [offset].
   Rect caretRect(WidgetTester tester, int offset) {
@@ -639,10 +656,34 @@ void main() {
         expectCaretOnRow(0);
         expectCaretOnRow(5);
 
+        /// The overlay's window of lines sits on their rows and holds
+        /// their text.
+        void expectWindowOnItsRows() {
+          final (String windowText, double windowTop) = overlayWindow(tester);
+          final int firstLine = ((windowTop - overlayTop(tester)) / lineHeight)
+              .round();
+
+          expect(
+            windowTop,
+            moreOrLessEquals(overlayTop(tester) + firstLine * lineHeight),
+          );
+          expect(
+            windowText,
+            text.substring(
+              lineStart(firstLine),
+              lineStart(firstLine) + windowText.length,
+            ),
+          );
+        }
+
+        expectWindowOnItsRows();
+
         fieldScroll(tester).jumpTo(60 * lineHeight);
+        await tester.pump();
         await tester.pump();
 
         expect(overlayScroll(tester).pixels, fieldScroll(tester).pixels);
+        expectWindowOnItsRows();
         expectCaretOnRow(62);
         expectCaretOnRow(errorLine);
 

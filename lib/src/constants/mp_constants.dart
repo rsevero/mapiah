@@ -1524,6 +1524,10 @@ const double mpTextEditorLineNumberGutterPadding = 8.0;
 const double mpTextEditorDiagnosticMarkerSize = 8.0;
 const double mpTextEditorFoldToggleSize = 14.0;
 
+/// The least number of lines the text editor's syntax overlay lays out
+/// above and below the visible ones.
+const int mpTextEditorOverlayWindowMinMarginLines = 50;
+
 /// The text editor's overview ruler, at its right edge: its width, the
 /// space between its dashes and its sides, the least height of a dash and
 /// the opacity of the box of the visible part of the file.
