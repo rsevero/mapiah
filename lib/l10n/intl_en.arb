@@ -8,29 +8,6 @@
       "buildMode": {}
     }
   },
-  "aboutMapiahDialogMultipleWindows": "multiple windows",
-  "@aboutMapiahDialogMultipleWindows": {
-    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage",
-    "type": "text"
-  },
-  "aboutMapiahDialogPackageWindowsInstaller": "installer",
-  "@aboutMapiahDialogPackageWindowsInstaller": {
-    "description": "Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage",
-    "type": "text"
-  },
-  "aboutMapiahDialogPlatform": "Platform: {platform}",
-  "@aboutMapiahDialogPlatform": {
-    "description": "The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage",
-    "type": "text",
-    "placeholders": {
-      "platform": {}
-    }
-  },
-  "aboutMapiahDialogSingleWindow": "single window",
-  "@aboutMapiahDialogSingleWindow": {
-    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage",
-    "type": "text"
-  },
   "aboutMapiahDialogChangelog": "Changelog",
   "@aboutMapiahDialogChangelog": {
     "description": "The label for the changelog section in the About dialog. Used on: TH2FileTabsPage",
@@ -84,6 +61,24 @@
       "version": {}
     }
   },
+  "aboutMapiahDialogMultipleWindows": "multiple windows",
+  "@aboutMapiahDialogMultipleWindows": {
+    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogPackageWindowsInstaller": "installer",
+  "@aboutMapiahDialogPackageWindowsInstaller": {
+    "description": "Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogPlatform": "Platform: {platform}",
+  "@aboutMapiahDialogPlatform": {
+    "description": "The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "aboutMapiahDialogRelease": "The {releaseName} release ({releaseUrl})",
   "@aboutMapiahDialogRelease": {
     "description": "The release name and URL to show in the About dialog. Used on: TH2FileTabsPage",
@@ -104,6 +99,11 @@
   "aboutMapiahDialogReleaseUrlLabel": "Release page",
   "@aboutMapiahDialogReleaseUrlLabel": {
     "description": "Label for the release URL link in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogSingleWindow": "single window",
+  "@aboutMapiahDialogSingleWindow": {
+    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage",
     "type": "text"
   },
   "aboutMapiahDialogWindowTitle": "About Mapiah",
@@ -3989,6 +3989,11 @@
     "description": "Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
   },
+  "textEditorRedoTooltip": "Redo (Ctrl+Shift+Z)",
+  "@textEditorRedoTooltip": {
+    "description": "Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
+  },
   "textEditorReplaceAllButton": "Replace All",
   "@textEditorReplaceAllButton": {
     "description": "Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar",
@@ -4002,16 +4007,6 @@
   "textEditorReplaceHint": "Replace",
   "@textEditorReplaceHint": {
     "description": "Hint text for the text editor find bar's replacement field. Used on: THTextEditorWidget._buildFindBar",
-    "type": "text"
-  },
-  "textEditorUndoTooltip": "Undo (Ctrl+Z)",
-  "@textEditorUndoTooltip": {
-    "description": "Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar",
-    "type": "text"
-  },
-  "textEditorRedoTooltip": "Redo (Ctrl+Shift+Z)",
-  "@textEditorRedoTooltip": {
-    "description": "Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
   },
   "textEditorRevertTooltip": "Revert unsaved changes",
@@ -4047,6 +4042,11 @@
   "textEditorToggleComment": "Toggle comment",
   "@textEditorToggleComment": {
     "description": "Text editor context menu item that adds or removes # at the start of every non-empty line the selection touches; Ctrl+/ does the same. Used on: THTextEditorWidget._buildMainTextField"
+  },
+  "textEditorUndoTooltip": "Undo (Ctrl+Z)",
+  "@textEditorUndoTooltip": {
+    "description": "Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
   },
   "th2ActiveScrapCantBeHiddenTooltip": "The active scrap can't be hidden",
   "@th2ActiveScrapCantBeHiddenTooltip": {

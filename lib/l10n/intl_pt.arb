@@ -6,15 +6,6 @@
       "buildMode": {}
     }
   },
-  "aboutMapiahDialogMultipleWindows": "várias janelas",
-  "aboutMapiahDialogPackageWindowsInstaller": "instalador",
-  "aboutMapiahDialogPlatform": "Plataforma: {platform}",
-  "@aboutMapiahDialogPlatform": {
-    "placeholders": {
-      "platform": {}
-    }
-  },
-  "aboutMapiahDialogSingleWindow": "janela única",
   "aboutMapiahDialogChangelog": "Alterações",
   "aboutMapiahDialogDevelopmentBuild": "Versão de desenvolvimento",
   "aboutMapiahDialogDevelopmentBuildBranch": "Branch {branch}",
@@ -39,6 +30,14 @@
   "aboutMapiahDialogDevelopmentBuildUncommittedChanges": "Com alterações sem commit",
   "aboutMapiahDialogLicense": "Licença",
   "aboutMapiahDialogMapiahVersion": "Versão {version}",
+  "aboutMapiahDialogMultipleWindows": "várias janelas",
+  "aboutMapiahDialogPackageWindowsInstaller": "instalador",
+  "aboutMapiahDialogPlatform": "Plataforma: {platform}",
+  "@aboutMapiahDialogPlatform": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "aboutMapiahDialogRelease": "Versão {releaseName} ({releaseUrl})",
   "@aboutMapiahDialogRelease": {
     "description": "O nome da release e URL a mostrar na caixa Sobre. Usado em: TH2FileTabsPage",
@@ -61,6 +60,7 @@
     "description": "Rótulo para o link da release na caixa Sobre. Usado em: TH2FileTabsPage",
     "type": "text"
   },
+  "aboutMapiahDialogSingleWindow": "janela única",
   "aboutMapiahDialogWindowTitle": "Sobre o Mapiah",
   "appTitle": "Mapiah",
   "autosaveRecoveryBackupTime": "Backup de {time}",
@@ -776,11 +776,10 @@
   "textEditorFindPreviousTooltip": "Ocorrência anterior",
   "textEditorFindToggleReplaceTooltip": "Alternar substituição",
   "textEditorFindTooltip": "Localizar",
+  "textEditorRedoTooltip": "Refazer (Ctrl+Shift+Z)",
   "textEditorReplaceAllButton": "Substituir todas",
   "textEditorReplaceButton": "Substituir",
   "textEditorReplaceHint": "Substituir",
-  "textEditorUndoTooltip": "Desfazer (Ctrl+Z)",
-  "textEditorRedoTooltip": "Refazer (Ctrl+Shift+Z)",
   "textEditorRevertTooltip": "Reverter alterações não salvas",
   "textEditorSaveTooltip": "Salvar arquivo",
   "textEditorTabLoadFailedMessage": "Falha ao carregar o arquivo",
@@ -788,6 +787,7 @@
   "textEditorTabSaveAsDestinationCollision": "Este caminho já está aberto ou já faz parte do projeto.",
   "textEditorTabSaveAsDialogTitle": "Salvar arquivo como",
   "textEditorToggleComment": "Alternar comentário",
+  "textEditorUndoTooltip": "Desfazer (Ctrl+Z)",
   "th2ActiveScrapCantBeHiddenTooltip": "O croqui ativo não pode ser ocultado",
   "@th2ActiveScrapCantBeHiddenTooltip": {
     "description": "Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget"
