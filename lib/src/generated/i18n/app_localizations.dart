@@ -4142,6 +4142,12 @@ abstract class AppLocalizations {
   /// **'Rename station…'**
   String get projectTreeRenameStation;
 
+  /// Project tree row menu entry that opens the Rename survey dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename survey…'**
+  String get projectTreeRenameSurvey;
+
   /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:

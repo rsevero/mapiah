@@ -26,7 +26,7 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |
 | Salvar o arquivo de texto ativo                  | Ctrl+S       |
 
-### Diálogos Equiparar bases, Fixar base, Renomear base e Sistemas de coordenadas
+### Diálogos Equiparar bases, Fixar base, Renomear base, Renomear topografia e Sistemas de coordenadas
 
 | Ação                                                  | Atalho                    |
 | ----------------------------------------------------- | ------------------------- |
@@ -34,6 +34,7 @@ Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba
 | Fechar o diálogo                                      | Esc                       |
 | Ir para a sugestão seguinte ou anterior               | Para baixo ou Para cima   |
 | Renomear base: renomear, no campo _Novo nome_      | Enter                     |
+| Renomear topografia: renomear, no campo _Novo nome_ | Enter                    |
 
 ### Árvore do projeto
 

@@ -2513,6 +2513,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeRenameStation => 'Renomear base…';
 
   @override
+  String get projectTreeRenameSurvey => 'Renomear topografia…';
+
+  @override
   String get projectTreeRunTherionButton => 'Executar Therion';
 
   @override

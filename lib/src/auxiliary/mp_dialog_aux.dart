@@ -11,7 +11,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
 import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
@@ -46,6 +48,7 @@ import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
@@ -1800,6 +1803,34 @@ class MPDialogAux {
           controller.planStationRename(station: station, newName: newName),
       apply: (THStationIndexEntry station, String newName) =>
           controller.renameStation(station: station, newName: newName),
+    );
+  }
+
+  /// _Rename survey…_: renames a survey in the whole project. From a survey
+  /// row ([survey]), the dialog starts with that survey. See
+  /// `docs/plans/2026-12-21-rename-survey.md`.
+  static Future<void> renameSurvey(
+    BuildContext context, {
+    THSurveyNode? survey,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final List<THSurveyEntry> surveys = controller.projectSurveys();
+    final String? initialFullName = (survey == null)
+        ? null
+        : THSurveyRenameAux.fullNameOf(controller.surveyFullPathOf(survey));
+
+    await MPRenameSurveyDialogWidget.show(
+      context,
+      surveys: surveys,
+      initialSurvey: surveys
+          .where((THSurveyEntry entry) => entry.fullName == initialFullName)
+          .firstOrNull,
+      planFor: (THSurveyEntry survey, String newName) => controller
+          .planSurveyRename(surveyFullPath: survey.fullPath, newName: newName),
+      apply: (THSurveyEntry survey, String newName) => controller.renameSurvey(
+        surveyFullPath: survey.fullPath,
+        newName: newName,
+      ),
     );
   }
 

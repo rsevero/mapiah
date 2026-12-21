@@ -721,6 +721,7 @@
   "projectTreeRemoveFromProjectTitle": "Remover do projeto?",
   "projectTreeRemoveFromProjectUnsaved": "As mudanças não salvas em {files} são salvas antes.",
   "projectTreeRenameStation": "Renomear base…",
+  "projectTreeRenameSurvey": "Renomear topografia…",
   "projectTreeRunTherionButton": "Executar Therion",
   "projectTreeSearchHint": "Filtrar árvore",
   "projectTreeSelectProjectDialogTitle": "Selecionar projeto ou arquivo Therion",

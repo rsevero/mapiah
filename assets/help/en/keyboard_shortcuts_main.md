@@ -26,7 +26,7 @@ These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in te
 | Toggle comment of the selected lines     | Ctrl+/       |
 | Undo the last text edit                  | Ctrl+Z       |
 
-### Equate stations, Fix station, Rename station and Coordinate systems dialogs
+### Equate stations, Fix station, Rename station, Rename survey and Coordinate systems dialogs
 
 | Function                                           | Shortcut   |
 | -------------------------------------------------- | ---------- |
@@ -34,6 +34,7 @@ These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in te
 | Move to the next or previous suggestion            | Down or Up |
 | Pick the highlighted suggestion                    | Enter      |
 | Rename station: rename, in the _New name_ field    | Enter      |
+| Rename survey: rename, in the _New name_ field     | Enter      |
 
 ### Project tree
 

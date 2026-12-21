@@ -163,6 +163,12 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(renameStation);
     }
 
+    final Widget? renameSurvey = _renameSurveyMenuItem(context, l10n);
+
+    if (renameSurvey != null) {
+      children.add(renameSurvey);
+    }
+
     final Widget? coordinateSystems = _coordinateSystemsMenuItem(context, l10n);
 
     if (coordinateSystems != null) {
@@ -290,6 +296,39 @@ class THProjectTreeNodeWidget extends StatelessWidget {
               MPDialogAux.renameStation(context, node: currentNode),
             ),
       child: Text(l10n.projectTreeRenameStation),
+    );
+  }
+
+  /// _Rename survey…_, on survey and `.th` file rows and the project's root
+  /// row; null on other rows. From a survey row, the dialog starts with its
+  /// survey. See `docs/plans/2026-12-21-rename-survey.md`, decision 1.
+  Widget? _renameSurveyMenuItem(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+    final bool isRoot = identical(
+      currentNode,
+      mpLocator.thProjectController.projectRootNode,
+    );
+    final bool offersRename =
+        !currentNode.id.startsWith('standalone:') &&
+        (isRoot ||
+            (currentNode is THSurveyNode) ||
+            (currentNode is THDataFileNode));
+
+    if (!offersRename) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuRenameSurvey|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () => unawaited(
+              MPDialogAux.renameSurvey(
+                context,
+                survey: (currentNode is THSurveyNode) ? currentNode : null,
+              ),
+            ),
+      child: Text(l10n.projectTreeRenameSurvey),
     );
   }
 

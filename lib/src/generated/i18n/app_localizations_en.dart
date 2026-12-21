@@ -2479,6 +2479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeRenameStation => 'Rename station…';
 
   @override
+  String get projectTreeRenameSurvey => 'Rename survey…';
+
+  @override
   String get projectTreeRunTherionButton => 'Run Therion';
 
   @override

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename survey
 
-**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 to 4 done the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 to 5 done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -87,3 +87,10 @@ A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamesp
 * The surveys come from the new `THProjectController.projectSurveys` (`THSurveyEntry`, in `th_survey_reference.dart`: full path, file and line), which the sibling check now also reads.
 * 9 new `renameSurvey*` strings (EN/PT; French is left to its translator) and `mpRenameSurveyDialogWidth`. The station dialog's strings that fit any rename are shared (the _New name_ label, the list's heading, the unsaved note, _Rename_, and the `.th2` errors); their descriptions say so. Help comes with the entry points, in step 5.
 * Tests: 6 more in `t4136`.
+
+**Step 5** (2026-12-21):
+
+* Project tree: `_renameSurveyMenuItem` on survey, `.th` file and root rows, after _Rename station…_; not on centreline and `.th2` rows, which name no survey of their own. `MPDialogAux.renameSurvey` opens the dialog with the project's surveys, starting with the row's survey on a survey row.
+* New string `projectTreeRenameSurvey` (EN/PT).
+* Help (EN/PT): a _Rename survey…_ paragraph after _Rename station…_'s in the home help, and the dialog in the dialogs' shortcuts heading and table (Enter in _New name_ renames).
+* Tests: `t4137`; `t3943`'s survey row now counts 4 items.

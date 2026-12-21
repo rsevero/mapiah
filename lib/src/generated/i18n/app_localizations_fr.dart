@@ -2537,6 +2537,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectTreeRenameStation => 'Renommer une station…';
 
   @override
+  String get projectTreeRenameSurvey => 'Rename survey…';
+
+  @override
   String get projectTreeRunTherionButton => 'Lancer Therion';
 
   @override

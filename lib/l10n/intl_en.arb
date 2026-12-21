@@ -3684,6 +3684,10 @@
   "@projectTreeRenameStation": {
     "description": "Project tree row menu entry that opens the Rename station dialog. Used on: THProjectTreeNodeWidget"
   },
+  "projectTreeRenameSurvey": "Rename survey…",
+  "@projectTreeRenameSurvey": {
+    "description": "Project tree row menu entry that opens the Rename survey dialog. Used on: THProjectTreeNodeWidget"
+  },
   "projectTreeRunTherionButton": "Run Therion",
   "@projectTreeRunTherionButton": {
     "description": "Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
