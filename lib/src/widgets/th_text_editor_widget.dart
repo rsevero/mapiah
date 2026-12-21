@@ -203,6 +203,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// Delays the overview ruler's diff of a large file until typing pauses.
   Timer? _overviewRulerDiffTimer;
 
+  /// The overview ruler's line positions, with the text, field width and
+  /// line height they were measured for.
+  THTextEditorSampledLineGeometry? _rulerGeometry;
+  String? _rulerGeometryText;
+  double? _rulerGeometryWidth;
+  double? _rulerGeometryLineHeight;
+
   /// The lines the syntax overlay lays out, `[_overlayFirstLine,
   /// _overlayEndLine)`: the visible ones and a margin around them. Laying
   /// out every line of a large file took many seconds.
@@ -2337,7 +2344,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       end = math.min(lineCount, lastVisible + 1 + margin);
     }
 
-    final THTextEditorOverviewRulerGeometry geometry = _overviewRulerGeometry();
+    final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
     final double top = geometry.lineTop(first);
     final double contentHeight =
         _textScrollController.position.hasContentDimensions &&
@@ -2453,7 +2460,44 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
   }
 
+  /// The overview ruler's line positions: a few lines of the field's
+  /// layout, measured again only when the text, the field's width or the
+  /// line height change, so scrolling and repainting cost nothing.
   THTextEditorOverviewRulerGeometry _overviewRulerGeometry() {
+    final THTextEditorOverviewRulerGeometry exact = _fieldLineGeometry();
+
+    if (exact is! THTextEditorFieldLineGeometry) {
+      return exact;
+    }
+
+    final String text = _textEditingController.text;
+    final double width = exact.renderEditable.size.width;
+    final THTextEditorSampledLineGeometry? cached = _rulerGeometry;
+
+    if ((cached != null) &&
+        identical(text, _rulerGeometryText) &&
+        (width == _rulerGeometryWidth) &&
+        (_lineHeight == _rulerGeometryLineHeight)) {
+      return cached;
+    }
+
+    final THTextEditorSampledLineGeometry measured =
+        THTextEditorSampledLineGeometry.measure(
+          exact,
+          lineCount: _lineStartsOf(text).length,
+        );
+
+    _rulerGeometry = measured;
+    _rulerGeometryText = text;
+    _rulerGeometryWidth = width;
+    _rulerGeometryLineHeight = _lineHeight;
+
+    return measured;
+  }
+
+  /// The main field's line positions, measured line by line in its layout
+  /// when it has one.
+  THTextEditorOverviewRulerGeometry _fieldLineGeometry() {
     final String text = _textEditingController.text;
     final List<int> lineStarts = _lineStartsOf(text);
     final RenderEditable? renderEditable = _mainRenderEditable(text);

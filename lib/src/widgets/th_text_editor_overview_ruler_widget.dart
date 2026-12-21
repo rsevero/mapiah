@@ -137,6 +137,92 @@ class THTextEditorFieldLineGeometry
   double get textHeight => _rowTop(textLength) + lineHeight;
 }
 
+/// A few lines of another geometry, measured once, with the lines between
+/// them interpolated. Measuring a line in the text field's layout takes
+/// about a third of a millisecond in a large file, and a search can mark
+/// thousands of lines, while the ruler is only a few hundred pixels tall.
+class THTextEditorSampledLineGeometry
+    implements THTextEditorOverviewRulerGeometry {
+  /// The measured lines, ascending, from 0 to the line count, whose top is
+  /// the text's height.
+  final List<int> _lines;
+
+  final List<double> _tops;
+
+  THTextEditorSampledLineGeometry._(this._lines, this._tops);
+
+  /// Measures every line of [exact] when there are at most [maxSamples] of
+  /// them with the end of the text, otherwise [maxSamples] lines evenly
+  /// spread from the first line to the end of the text.
+  factory THTextEditorSampledLineGeometry.measure(
+    THTextEditorOverviewRulerGeometry exact, {
+    required int lineCount,
+    int maxSamples = mpTextEditorOverviewRulerMaxLineSamples,
+  }) {
+    final List<int> lines = <int>[];
+
+    if ((lineCount + 1) <= maxSamples) {
+      for (int line = 0; line <= lineCount; line++) {
+        lines.add(line);
+      }
+    } else {
+      for (int sample = 0; sample < maxSamples; sample++) {
+        final int line = ((sample * lineCount) / (maxSamples - 1)).round();
+
+        if (lines.isEmpty || (lines.last != line)) {
+          lines.add(line);
+        }
+      }
+    }
+
+    return THTextEditorSampledLineGeometry._(lines, <double>[
+      for (final int line in lines) exact.lineTop(line),
+    ]);
+  }
+
+  /// How many lines were measured, the end of the text included.
+  int get measuredLineCount => _lines.length;
+
+  @override
+  double lineTop(int line) {
+    if (line <= _lines.first) {
+      return _tops.first;
+    }
+
+    if (line >= _lines.last) {
+      return _tops.last;
+    }
+
+    int low = 0;
+    int high = _lines.length - 1;
+
+    /// The last measured line at or before [line].
+    while (low < high) {
+      final int middle = (low + high + 1) ~/ 2;
+
+      if (_lines[middle] <= line) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+
+    final int before = _lines[low];
+
+    if (before == line) {
+      return _tops[low];
+    }
+
+    final int after = _lines[low + 1];
+    final double fraction = (line - before) / (after - before);
+
+    return _tops[low] + ((_tops[low + 1] - _tops[low]) * fraction);
+  }
+
+  @override
+  double get textHeight => _tops.last;
+}
+
 /// The text editor's overview ruler: a narrow strip at its right edge whose
 /// height stands for the whole file, with dashes at the changed, matched,
 /// selected and diagnosed lines and a box for the visible part. A click or

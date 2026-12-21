@@ -1538,6 +1538,10 @@ const double mpTextEditorOverviewRulerRemovalDashHeight = 2.0;
 const double mpTextEditorOverviewRulerViewportOpacity = 0.12;
 const double mpTextEditorOverviewRulerSelectionOpacity = 0.55;
 
+/// The most lines of a file the overview ruler measures in the text field's
+/// layout; it interpolates the others.
+const int mpTextEditorOverviewRulerMaxLineSamples = 512;
+
 /// Above this many lines, the overview ruler compares the text with the
 /// saved one only after the text stops changing for
 /// [mpTextEditorReparseDebounceMilliseconds].

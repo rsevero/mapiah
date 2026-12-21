@@ -450,7 +450,8 @@ void main() {
       final THTextEditorOverviewRulerGeometry geometry = rulerWidget(tester)
           .geometry();
 
-      expect(geometry, isA<THTextEditorFieldLineGeometry>());
+      /// A small file has every line measured in the field's layout.
+      expect(geometry, isA<THTextEditorSampledLineGeometry>());
 
       final double lineHeight = geometry.lineTop(1);
 
@@ -510,4 +511,98 @@ void main() {
       expect(controller.savedContent, 'a\nb\n');
     });
   });
+
+  group('THTextEditorSampledLineGeometry', () {
+    /// Line `n` is `n * 10` from the top, except that line 5 wraps to 3 rows.
+    final THTextEditorOverviewRulerGeometry wrapped = _FakeLineGeometry(
+      lineCount: 12,
+      tallLine: 5,
+    );
+
+    test('with few lines, measures every one exactly', () {
+      final THTextEditorSampledLineGeometry geometry =
+          THTextEditorSampledLineGeometry.measure(
+            wrapped,
+            lineCount: 12,
+            maxSamples: 20,
+          );
+
+      for (int line = 0; line <= 12; line++) {
+        expect(geometry.lineTop(line), wrapped.lineTop(line), reason: '$line');
+      }
+      expect(geometry.textHeight, wrapped.textHeight);
+      expect(geometry.measuredLineCount, 13);
+    });
+
+    test('with many lines, measures a few and interpolates', () {
+      final _FakeLineGeometry uniform = _FakeLineGeometry(lineCount: 10000);
+      final THTextEditorSampledLineGeometry geometry =
+          THTextEditorSampledLineGeometry.measure(
+            uniform,
+            lineCount: 10000,
+            maxSamples: 64,
+          );
+
+      expect(geometry.measuredLineCount, lessThanOrEqualTo(66));
+      expect(uniform.measuredLines, geometry.measuredLineCount);
+
+      for (final int line in <int>[0, 1, 1234, 5000, 9998, 9999, 10000]) {
+        expect(
+          geometry.lineTop(line),
+          moreOrLessEquals(uniform.lineTop(line)),
+          reason: '$line',
+        );
+      }
+    });
+
+    test('interpolated tops never go backwards', () {
+      final _FakeLineGeometry tall = _FakeLineGeometry(
+        lineCount: 1000,
+        tallLine: 500,
+      );
+      final THTextEditorSampledLineGeometry geometry =
+          THTextEditorSampledLineGeometry.measure(
+            tall,
+            lineCount: 1000,
+            maxSamples: 16,
+          );
+      double previous = -1;
+
+      for (int line = 0; line <= 1000; line++) {
+        final double top = geometry.lineTop(line);
+
+        expect(top, greaterThanOrEqualTo(previous), reason: '$line');
+        previous = top;
+      }
+      expect(geometry.lineTop(1000), tall.textHeight);
+    });
+  });
+}
+
+/// Lines 10 high, except [tallLine], 30 high, as a line wrapped to 3 rows;
+/// counts the lines it measures.
+class _FakeLineGeometry implements THTextEditorOverviewRulerGeometry {
+  final int lineCount;
+
+  final int? tallLine;
+
+  int measuredLines = 0;
+
+  _FakeLineGeometry({required this.lineCount, this.tallLine});
+
+  double _top(int line) {
+    final int? tall = tallLine;
+
+    return (line * 10.0) + (((tall != null) && (line > tall)) ? 20.0 : 0.0);
+  }
+
+  @override
+  double lineTop(int line) {
+    measuredLines++;
+
+    return _top(line);
+  }
+
+  @override
+  double get textHeight => _top(lineCount);
 }
