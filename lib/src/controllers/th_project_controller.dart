@@ -3351,6 +3351,10 @@ abstract class THProjectControllerBase with Store {
   bool isFileDirty(String canonicalPath) =>
       dirtyFilePaths.contains(canonicalPath);
 
+  /// The text of [canonicalPath] as last loaded from or saved to disk, or
+  /// null when it has none, as a file not saved yet.
+  String? savedContentOf(String canonicalPath) => _savedContent[canonicalPath];
+
   // ---------------------------------------------------------------------------
   // Result application
   // ---------------------------------------------------------------------------

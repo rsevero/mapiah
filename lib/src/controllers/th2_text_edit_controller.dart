@@ -157,6 +157,9 @@ abstract class TH2TextEditControllerBase
   String get initialContent => _initialContent;
 
   @override
+  String get savedContent => _initialContent;
+
+  @override
   bool get isOpen => _isOpen;
 
   @override

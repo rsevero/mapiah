@@ -234,6 +234,11 @@ abstract class THTextEditorControllerBase
   @override
   bool get hasTextEdits => true;
 
+  @override
+  String get savedContent => isProjectBound
+      ? (_projectController.savedContentOf(canonicalPath) ?? '')
+      : _localSavedContent;
+
   /// Project tabs keep their scroll behavior: no offset is remembered.
   @override
   double get lastScrollOffset => 0;

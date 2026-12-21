@@ -1,0 +1,421 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart' show RenderEditable;
+import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
+import 'package:mapiah/src/auxiliary/th_text_line_diff_aux.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The color of the overview ruler's dashes for lines changed since the
+/// last save: distinct from the selection, find match and diagnostic colors.
+const Color thTextEditorChangedLineColor = Color(0xFF7E57C2);
+
+/// The color of the overview ruler's dashes for find matches: the syntax
+/// overlay's find match color, opaque.
+const Color thTextEditorOverviewRulerFindMatchColor = Color(0xFF4DB6AC);
+
+/// The color of the overview ruler's dash for the active find match: a
+/// deeper teal, since the overlay's amber is too close to the warning color.
+const Color thTextEditorOverviewRulerActiveFindMatchColor = Color(0xFF00796B);
+
+/// The color of the overview ruler's selection dashes: neutral, since the
+/// color scheme's primary is too close to its error color.
+Color thTextEditorOverviewRulerSelectionColor(ColorScheme colorScheme) =>
+    colorScheme.onSurface.withValues(
+      alpha: mpTextEditorOverviewRulerSelectionOpacity,
+    );
+
+/// What the overview ruler marks, in 0-based lines of a text of
+/// [lineCount] lines.
+class THTextEditorOverviewRulerMarks {
+  final int lineCount;
+
+  final List<THTextLineRange> changedLines;
+
+  /// Lines removed since the save were right before each of these lines.
+  final List<int> removalLines;
+
+  final List<THTextLineRange> findMatchLines;
+
+  final THTextLineRange? activeFindMatchLines;
+
+  final THTextLineRange? selectionLines;
+
+  /// Line → its most severe diagnostic severity.
+  final Map<int, THTextEditorDiagnosticSeverity> diagnosticLines;
+
+  const THTextEditorOverviewRulerMarks({
+    required this.lineCount,
+    this.changedLines = const <THTextLineRange>[],
+    this.removalLines = const <int>[],
+    this.findMatchLines = const <THTextLineRange>[],
+    this.activeFindMatchLines,
+    this.selectionLines,
+    this.diagnosticLines = const <int, THTextEditorDiagnosticSeverity>{},
+  });
+}
+
+/// Where lines are in the text field's content, in logical pixels from the
+/// top of the text, so wrapped lines are placed right.
+abstract interface class THTextEditorOverviewRulerGeometry {
+  /// The top of [line].
+  double lineTop(int line);
+
+  /// The height of the whole text.
+  double get textHeight;
+}
+
+/// Lines of the same height, with no wrapping.
+class THTextEditorUniformLineGeometry
+    implements THTextEditorOverviewRulerGeometry {
+  final int lineCount;
+
+  final double lineHeight;
+
+  const THTextEditorUniformLineGeometry({
+    required this.lineCount,
+    required this.lineHeight,
+  });
+
+  @override
+  double lineTop(int line) => line * lineHeight;
+
+  @override
+  double get textHeight => lineCount * lineHeight;
+}
+
+/// The lines as the main text field laid them out, wrapped lines included:
+/// a line's top is measured at the caret of its first character.
+class THTextEditorFieldLineGeometry
+    implements THTextEditorOverviewRulerGeometry {
+  final RenderEditable renderEditable;
+
+  /// The offset where each line starts.
+  final List<int> lineStarts;
+
+  final double lineHeight;
+
+  final int textLength;
+
+  const THTextEditorFieldLineGeometry({
+    required this.renderEditable,
+    required this.lineStarts,
+    required this.lineHeight,
+    required this.textLength,
+  });
+
+  /// The caret is centered on its row, so the row's top is half a line above
+  /// the caret's center. The caret's rectangle is measured from the visible
+  /// part of the field, so the field's scroll offset is added back.
+  double _rowTop(int offset) =>
+      renderEditable
+          .getLocalRectForCaret(
+            TextPosition(offset: offset.clamp(0, textLength)),
+          )
+          .center
+          .dy +
+      renderEditable.offset.pixels -
+      (lineHeight / 2);
+
+  @override
+  double lineTop(int line) {
+    if (line <= 0) {
+      return 0;
+    }
+
+    if (line >= lineStarts.length) {
+      return textHeight;
+    }
+
+    return _rowTop(lineStarts[line]);
+  }
+
+  @override
+  double get textHeight => _rowTop(textLength) + lineHeight;
+}
+
+/// The text editor's overview ruler: a narrow strip at its right edge whose
+/// height stands for the whole file, with dashes at the changed, matched,
+/// selected and diagnosed lines and a box for the visible part. A click or
+/// drag scrolls there. See
+/// `docs/plans/2026-12-21-text-editor-overview-ruler.md`.
+class THTextEditorOverviewRulerWidget extends StatelessWidget {
+  final THTextEditorOverviewRulerMarks marks;
+
+  /// Gives the current line positions; asked for at paint time, after the
+  /// text field's layout.
+  final THTextEditorOverviewRulerGeometry Function() geometry;
+
+  final ScrollController scrollController;
+
+  const THTextEditorOverviewRulerWidget({
+    super.key,
+    required this.marks,
+    required this.geometry,
+    required this.scrollController,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      key: const ValueKey('THTextEditorOverviewRulerWidget'),
+      width: mpTextEditorOverviewRulerWidth,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double height = constraints.maxHeight;
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (TapDownDetails details) =>
+                _scrollTo(details.localPosition.dy, height),
+            onVerticalDragStart: (DragStartDetails details) =>
+                _scrollTo(details.localPosition.dy, height),
+            onVerticalDragUpdate: (DragUpdateDetails details) =>
+                _scrollTo(details.localPosition.dy, height),
+            child: CustomPaint(
+              size: Size(mpTextEditorOverviewRulerWidth, height),
+              painter: THTextEditorOverviewRulerPainter(
+                marks: marks,
+                geometry: geometry,
+                scrollController: scrollController,
+                selectionColor: thTextEditorOverviewRulerSelectionColor(
+                  colorScheme,
+                ),
+                viewportColor: colorScheme.onSurface.withValues(
+                  alpha: mpTextEditorOverviewRulerViewportOpacity,
+                ),
+                colorScheme: colorScheme,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Scrolls the text so the part of the file at [y] of the ruler is in
+  /// the middle of the view.
+  void _scrollTo(double y, double rulerHeight) {
+    if ((rulerHeight <= 0) || (scrollController.positions.length != 1)) {
+      return;
+    }
+
+    final ScrollPosition position = scrollController.position;
+    final double textHeight = geometry().textHeight;
+    final double fraction = (y / rulerHeight).clamp(0.0, 1.0);
+    final double target =
+        (fraction * textHeight) - (position.viewportDimension / 2);
+
+    scrollController.jumpTo(
+      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+  }
+}
+
+/// Paints [THTextEditorOverviewRulerWidget]; repaints when the text scrolls.
+class THTextEditorOverviewRulerPainter extends CustomPainter {
+  final THTextEditorOverviewRulerMarks marks;
+
+  final THTextEditorOverviewRulerGeometry Function() geometry;
+
+  final ScrollController scrollController;
+
+  final Color selectionColor;
+
+  final Color viewportColor;
+
+  final ColorScheme colorScheme;
+
+  THTextEditorOverviewRulerPainter({
+    required this.marks,
+    required this.geometry,
+    required this.scrollController,
+    required this.selectionColor,
+    required this.viewportColor,
+    required this.colorScheme,
+  }) : super(repaint: scrollController);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if ((size.height <= 0) || (marks.lineCount <= 0)) {
+      return;
+    }
+
+    final THTextEditorOverviewRulerGeometry lines = geometry();
+    final double textHeight = lines.textHeight;
+
+    if (textHeight <= 0) {
+      return;
+    }
+
+    final double scale = size.height / textHeight;
+
+    _paintViewport(canvas, size, scale);
+
+    for (final THTextLineRange range in marks.changedLines) {
+      _paintRange(
+        canvas,
+        size,
+        lines,
+        scale,
+        range,
+        thTextEditorChangedLineColor,
+      );
+    }
+
+    for (final int line in marks.removalLines) {
+      _paintRemoval(canvas, size, lines, scale, line);
+    }
+
+    for (final THTextLineRange range in marks.findMatchLines) {
+      _paintRange(
+        canvas,
+        size,
+        lines,
+        scale,
+        range,
+        thTextEditorOverviewRulerFindMatchColor,
+      );
+    }
+
+    final THTextLineRange? activeFindMatchLines = marks.activeFindMatchLines;
+
+    if (activeFindMatchLines != null) {
+      _paintRange(
+        canvas,
+        size,
+        lines,
+        scale,
+        activeFindMatchLines,
+        thTextEditorOverviewRulerActiveFindMatchColor,
+      );
+    }
+
+    final THTextLineRange? selectionLines = marks.selectionLines;
+
+    if (selectionLines != null) {
+      _paintRange(canvas, size, lines, scale, selectionLines, selectionColor);
+    }
+
+    /// Least severe first, so the most severe is drawn on top.
+    for (final THTextEditorDiagnosticSeverity severity
+        in THTextEditorDiagnosticSeverity.values.reversed) {
+      final Color color = thTextEditorDiagnosticColor(severity, colorScheme);
+
+      for (final THTextLineRange range in thTextEditorOverviewRulerLineRuns(
+        marks.diagnosticLines.entries
+            .where(
+              (MapEntry<int, THTextEditorDiagnosticSeverity> entry) =>
+                  entry.value == severity,
+            )
+            .map(
+              (MapEntry<int, THTextEditorDiagnosticSeverity> entry) =>
+                  entry.key,
+            ),
+      )) {
+        _paintRange(canvas, size, lines, scale, range, color);
+      }
+    }
+  }
+
+  void _paintViewport(Canvas canvas, Size size, double scale) {
+    if (scrollController.positions.length != 1) {
+      return;
+    }
+
+    final ScrollPosition position = scrollController.position;
+
+    if (!position.hasPixels || !position.hasViewportDimension) {
+      return;
+    }
+
+    final double top = (position.pixels * scale).clamp(0.0, size.height);
+    final double bottom =
+        ((position.pixels + position.viewportDimension) * scale).clamp(
+          0.0,
+          size.height,
+        );
+
+    if (bottom <= top) {
+      return;
+    }
+
+    canvas.drawRect(
+      Rect.fromLTRB(0, top, size.width, bottom),
+      Paint()..color = viewportColor,
+    );
+  }
+
+  double _lineBottom(THTextEditorOverviewRulerGeometry lines, int end) =>
+      (end >= marks.lineCount) ? lines.textHeight : lines.lineTop(end);
+
+  void _paintRange(
+    Canvas canvas,
+    Size size,
+    THTextEditorOverviewRulerGeometry lines,
+    double scale,
+    THTextLineRange range,
+    Color color,
+  ) {
+    final int start = range.start.clamp(0, marks.lineCount - 1);
+    final int end = range.end.clamp(start + 1, marks.lineCount);
+    final double top = lines.lineTop(start) * scale;
+    final double bottom = _lineBottom(lines, end) * scale;
+    final double height = math.max(
+      bottom - top,
+      mpTextEditorOverviewRulerMinDashHeight,
+    );
+    final double clampedTop = math.min(top, size.height - height);
+
+    canvas.drawRect(
+      Rect.fromLTWH(
+        mpTextEditorOverviewRulerDashInset,
+        math.max(clampedTop, 0),
+        size.width - (mpTextEditorOverviewRulerDashInset * 2),
+        height,
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  void _paintRemoval(
+    Canvas canvas,
+    Size size,
+    THTextEditorOverviewRulerGeometry lines,
+    double scale,
+    int line,
+  ) {
+    final double y = _lineBottom(lines, line) * scale;
+    final double height = mpTextEditorOverviewRulerRemovalDashHeight;
+    final double top = (y - (height / 2)).clamp(0.0, size.height - height);
+
+    canvas.drawRect(
+      Rect.fromLTWH(0, top, size.width, height),
+      Paint()..color = thTextEditorChangedLineColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(THTextEditorOverviewRulerPainter oldDelegate) => true;
+}
+
+/// [lines] as ranges of consecutive lines, sorted.
+List<THTextLineRange> thTextEditorOverviewRulerLineRuns(Iterable<int> lines) {
+  final List<int> sorted = lines.toSet().toList()..sort();
+  final List<THTextLineRange> runs = <THTextLineRange>[];
+
+  for (final int line in sorted) {
+    if (runs.isNotEmpty && (runs.last.end == line)) {
+      runs[runs.length - 1] = THTextLineRange(runs.last.start, line + 1);
+    } else {
+      runs.add(THTextLineRange(line, line + 1));
+    }
+  }
+
+  return runs;
+}

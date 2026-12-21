@@ -1520,6 +1520,27 @@ const double mpTextEditorLineNumberGutterPadding = 8.0;
 const double mpTextEditorDiagnosticMarkerSize = 8.0;
 const double mpTextEditorFoldToggleSize = 14.0;
 
+/// The text editor's overview ruler, at its right edge: its width, the
+/// space between its dashes and its sides, the least height of a dash and
+/// the opacity of the box of the visible part of the file.
+const double mpTextEditorOverviewRulerWidth = 12.0;
+const double mpTextEditorOverviewRulerDashInset = 2.0;
+const double mpTextEditorOverviewRulerMinDashHeight = 3.0;
+const double mpTextEditorOverviewRulerRemovalDashHeight = 2.0;
+const double mpTextEditorOverviewRulerViewportOpacity = 0.12;
+const double mpTextEditorOverviewRulerSelectionOpacity = 0.55;
+
+/// Above this many lines, the overview ruler compares the text with the
+/// saved one only after the text stops changing for
+/// [mpTextEditorReparseDebounceMilliseconds].
+const int mpTextEditorOverviewRulerDiffDebounceLineCount = 5000;
+
+/// The line diff of the overview ruler marks every line between the common
+/// start and end as changed when they are more than this many lines on both
+/// sides, or need more than this many line insertions and removals.
+const int mpTextLineDiffMaxMiddleLines = 20000;
+const int mpTextLineDiffMaxEditDistance = 2000;
+
 /// The text editor's context menu items, as Flutter's desktop text selection
 /// toolbar buttons draw their labels, with the item's shortcut after a gap.
 const double mpTextEditorContextMenuFontSize = 14.0;

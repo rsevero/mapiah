@@ -62,6 +62,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | freehand line | linha à mão livre | |
 | installer (of Mapiah, on Windows) | instalador | |
 | loupe | lupa | |
+| overview ruler | régua de visão geral | the strip at the right edge of the text editor that stands for the whole file |
 | merge (areas) | mesclar | |
 | pan | mover a vista | |
 | project tree | árvore do projeto | |

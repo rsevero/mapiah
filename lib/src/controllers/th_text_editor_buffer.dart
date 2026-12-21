@@ -110,6 +110,11 @@ abstract interface class THTextEditorBuffer {
   /// it.
   bool get hasTextEdits;
 
+  /// The text the overview ruler compares [content] with to mark changed
+  /// lines: the file as last loaded or saved, or, in `.th2` text mode, the
+  /// text session's baseline.
+  String get savedContent;
+
   /// Undoes or redoes canvas history before the first text edit.
   Future<void> requestCanvasHistory({required bool redo});
 

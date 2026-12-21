@@ -3,7 +3,7 @@
 # Text Editor Overview Ruler
 
 **Date:** 2026-12-21
-**Status:** Proposed. The open decisions are in [section 7](#7-open-decisions).
+**Status:** Implemented on 2026-12-21, with every open decision of [section 7](#7-open-decisions) taken as proposed. Departures: the selection is gray and the active find match a deeper teal, since the color check of [section 3.9](#39-colors) found the theme's `primary` too close to `error` in the dark theme and the overlay's amber too close to the warning color; the changed-line color, `thTextEditorChangedLineColor`, is purple and lives in `th_text_editor_overview_ruler_widget.dart`; long lines do wrap, so the ruler places lines from the field's layout ([section 3.1](#31-mapping-lines-to-the-ruler)), adding back the field's scroll offset, since `getLocalRectForCaret` measures from its visible part; and a project file's saved text comes from the new `THProjectController.savedContentOf`.
 
 Source: `TODO.md`, item "On the text editor: create some kind of indication of the right most column the points where there are texts selected or changed (and not saved)…".
 
@@ -98,9 +98,9 @@ A click on the ruler scrolls the text so the clicked position is in the middle o
 
 Since the dashes share one strip, every kind needs a color of its own, readable against the editor's background in light and dark themes:
 
-* **selection**: `colorScheme.primary`;
-* **changed lines**: a new color constant, `thTextEditorChangedLineColor`, next to `thTextEditorInformationDiagnosticColor`. It can't be `colorScheme.tertiary`, which `thTextEditorDiagnosticColor` already uses for warnings;
-* **find matches** and **the active find match**: the colors the syntax overlay already uses for them (`findMatchColor` and `activeFindMatchColor`), drawn opaque enough to be seen in a narrow strip;
+* **selection**: `colorScheme.onSurface` at partial opacity, a neutral gray: `colorScheme.primary` was the first choice, but in the dark theme of Mapiah's seed it is almost the same salmon as `colorScheme.error`;
+* **changed lines**: a new color constant, `thTextEditorChangedLineColor`, purple, in the ruler's widget file. It can't be `colorScheme.tertiary`, which `thTextEditorDiagnosticColor` already uses for warnings;
+* **find matches**: the syntax overlay's find match teal, opaque; **the active find match**: a deeper teal, since the overlay's amber is too close to the warning yellow of the dark theme;
 * **diagnostics**: `thTextEditorDiagnosticColor`, as in the gutter: `colorScheme.error` for errors, `colorScheme.tertiary` for warnings and `thTextEditorInformationDiagnosticColor` for information;
 * **viewport box**: `colorScheme.onSurface` at low opacity.
 
