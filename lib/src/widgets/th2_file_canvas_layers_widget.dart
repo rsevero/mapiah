@@ -32,12 +32,18 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
   /// doesn't share keys with the drawing area's.
   final String keyPrefix;
 
+  /// Whether the layers that reuse a recording on pans draw it into an
+  /// image (see `THElementsPainter.rasterizeRecording`). Off in the zoom
+  /// loupe, which shows the layers magnified.
+  final bool rasterizeRecordings;
+
   late final int thFileMPID = th2FileEditController.th2FileMPID;
 
   TH2FileCanvasLayersWidget({
     super.key,
     required this.th2FileEditController,
     this.keyPrefix = '',
+    this.rasterizeRecordings = true,
   });
 
   @override
@@ -51,10 +57,12 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
         MPImagesWidget(
           key: ValueKey("${keyPrefix}MPImagesWidget|$thFileMPID"),
           th2FileEditController: th2FileEditController,
+          rasterizeRecordings: rasterizeRecordings,
         ),
         MPNonSelectedScrapsWidget(
           key: ValueKey("${keyPrefix}MPNonSelectedScrapsWidget|$thFileMPID"),
           th2FileEditController: th2FileEditController,
+          rasterizeRecording: rasterizeRecordings,
         ),
         if (ideBridgeController != null)
           MPIDEBridgeOverlayWidget(
@@ -65,6 +73,7 @@ class TH2FileCanvasLayersWidget extends StatelessWidget {
         MPNonSelectedElementsWidget(
           key: ValueKey("${keyPrefix}MPNonSelectedElementsWidget|$thFileMPID"),
           th2FileEditController: th2FileEditController,
+          rasterizeRecording: rasterizeRecordings,
         ),
         Observer(
           builder: (_) {

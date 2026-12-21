@@ -18,10 +18,14 @@ class MPXVIImageWidget extends StatelessWidget {
   final TH2FileEditController th2FileEditController;
   final MPRuntimeXVIImageInsertConfigMixin image;
 
+  /// See `THElementsPainter.rasterizeRecording`.
+  final bool rasterizeRecording;
+
   const MPXVIImageWidget({
     super.key,
     required this.th2FileEditController,
     required this.image,
+    this.rasterizeRecording = false,
   });
 
   @override
@@ -44,6 +48,7 @@ class MPXVIImageWidget extends StatelessWidget {
             painters: painters,
             th2FileEditController: th2FileEditController,
             reuseRecording: true,
+            rasterizeRecording: rasterizeRecording,
           ),
           size: th2FileEditController.screenSize,
         );

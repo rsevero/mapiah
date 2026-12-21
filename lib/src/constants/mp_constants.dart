@@ -800,6 +800,21 @@ const double mpLinePointRadiusToLineThicknessFactor = 2.0;
 /// reuse the recording.
 const double mpCanvasRecordingMarginFactor = 0.5;
 
+/// The largest width or height, in physical pixels, of the image a reused
+/// recording of the canvas is drawn into (see `THElementsPainter`'s
+/// `rasterizeRecording`). GPUs limit the size of an image: 8192 is
+/// supported by about all of them. The recording's margin shrinks to keep
+/// the image within it.
+const double mpCanvasRecordingImageMaxDimension = 8192.0;
+
+/// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
+/// recording of the canvas is drawn into an image for pans (see
+/// `THElementsPainter`'s `rasterizeRecording`). Lighter recordings draw
+/// about as fast as an image, without the cost of making it (about 0.1 s):
+/// the layers of small and medium files stay under about 250 KB, those of a
+/// file with about 74,000 elements and its XVI sketch reach 1 to 1.7 MB.
+const int mpCanvasRecordingRasterizeMinBytes = 512 * 1024;
+
 /// How far, in logical pixels, an element's drawing may reach beyond its
 /// points (symbols, decorations, labels) and still be drawn when its points
 /// are outside a reused recording's area.

@@ -12,7 +12,14 @@ import 'package:material_ui/material_ui.dart';
 class MPImagesWidget extends StatelessWidget {
   final TH2FileEditController th2FileEditController;
 
-  const MPImagesWidget({super.key, required this.th2FileEditController});
+  /// See `TH2FileCanvasLayersWidget.rasterizeRecordings`.
+  final bool rasterizeRecordings;
+
+  const MPImagesWidget({
+    super.key,
+    required this.th2FileEditController,
+    this.rasterizeRecordings = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +63,7 @@ class MPImagesWidget extends StatelessWidget {
                 key: ValueKey('xvi_image_${image.mpID}'),
                 th2FileEditController: th2FileEditController,
                 image: xviImage,
+                rasterizeRecording: rasterizeRecordings,
               ),
             );
           } else if (rasterImage != null) {

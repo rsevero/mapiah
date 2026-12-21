@@ -25,9 +25,13 @@ class MPNonSelectedElementsWidget extends StatelessWidget
   final MPVisualController visualController;
   final TH2File th2File;
 
+  /// See `THElementsPainter.rasterizeRecording`.
+  final bool rasterizeRecording;
+
   MPNonSelectedElementsWidget({
     required super.key,
     required this.th2FileEditController,
+    this.rasterizeRecording = false,
   }) : selectionController = th2FileEditController.selectionController,
        visualController = th2FileEditController.visualController,
        th2File = th2FileEditController.th2File;
@@ -63,6 +67,7 @@ class MPNonSelectedElementsWidget extends StatelessWidget
               painters: painters,
               th2FileEditController: th2FileEditController,
               reuseRecording: true,
+              rasterizeRecording: rasterizeRecording,
             ),
             size: th2FileEditController.screenSize,
           ),

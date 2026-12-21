@@ -43,6 +43,7 @@ class _MPLoupeWidgetState extends State<MPLoupeWidget> {
     key: ValueKey('TH2FileCanvasLayersWidget|loupe|$thFileMPID'),
     th2FileEditController: th2FileEditController,
     keyPrefix: 'loupe|',
+    rasterizeRecordings: false,
   );
 
   @override
