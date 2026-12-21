@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
+
 // markdown_widget still builds links with package:flutter/material.dart's
 // InkWell, which needs a Material ancestor from that same library.
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy
-    show Material, MaterialType;
+import 'package:flutter/material.dart' as legacy show Material, MaterialType;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:mapiah/main.dart';
@@ -371,9 +371,8 @@ Map<String, int> mpBuildHelpHeadingAnchorToIndexMap(String markdown) {
   int headingIndex = 0;
 
   for (final String line in lines) {
-    final RegExpMatch? match = RegExp(
-      r'^\s{0,3}#{1,6}\s+(.+?)\s*$',
-    ).firstMatch(line);
+    final RegExpMatch? match = RegExp(r'^\s{0,3}#{1,6}\s+(.+?)\s*$')
+        .firstMatch(line);
 
     if (match == null) {
       continue;

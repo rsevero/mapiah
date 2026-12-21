@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
@@ -32,13 +33,16 @@ void main() {
   Future<TH2File> parseScrap(String scrapContent) async {
     mpLocator.mpGeneralController.reset();
 
-    final (TH2File file, bool isSuccessful, List<String> errors) =
-        await TH2FileParser().parse(
-          '/tmp/t3995.th2',
-          fileBytes: utf8.encode(
-            'encoding UTF-8\nscrap s1\n${scrapContent}endscrap\n',
-          ),
-        );
+    final (
+      TH2File file,
+      bool isSuccessful,
+      List<String> errors,
+    ) = await TH2FileParser().parse(
+      '/tmp/t3995.th2',
+      fileBytes: utf8.encode(
+        'encoding UTF-8\nscrap s1\n${scrapContent}endscrap\n',
+      ),
+    );
 
     expect(isSuccessful, isTrue, reason: errors.join('\n'));
 
@@ -46,9 +50,9 @@ void main() {
   }
 
   String pointText(THPoint point) {
-    return (point.getOption(THCommandOptionType.text) as THTextCommandOption)
-        .text
-        .content;
+    return (point.getOption(
+      THCommandOptionType.text,
+    ) as THTextCommandOption).text.content;
   }
 
   group('comments', () {
@@ -87,9 +91,7 @@ void main() {
     });
 
     test('a hash inside a word is part of it', () async {
-      final TH2File file = await parseScrap(
-        '  point 1 1 label -text a#b\n',
-      );
+      final TH2File file = await parseScrap('  point 1 1 label -text a#b\n');
 
       expect(pointText(file.getPoints().single), 'a#b');
       expect(file.getPoints().single.sameLineComment, isNull);
@@ -106,9 +108,7 @@ void main() {
     });
 
     test('a double quote inside a word is part of it', () async {
-      final TH2File file = await parseScrap(
-        '  point 1 1 label -text a"b\n',
-      );
+      final TH2File file = await parseScrap('  point 1 1 label -text a"b\n');
 
       expect(pointText(file.getPoints().single), 'a"b');
     });

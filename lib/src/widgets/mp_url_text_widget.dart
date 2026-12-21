@@ -22,9 +22,9 @@ class MPURLTextWidget extends StatelessWidget {
           final Uri? uri = Uri.tryParse(url);
 
           if (uri == null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(appLocalizations.mpURLInvalid(url))));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(appLocalizations.mpURLInvalid(url))),
+            );
             return;
           }
 
@@ -32,14 +32,14 @@ class MPURLTextWidget extends StatelessWidget {
             final bool opened = await MPUrlLauncher.openUrl(uri);
 
             if (!opened) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(appLocalizations.mpURLCannotOpen(url))));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(appLocalizations.mpURLCannotOpen(url))),
+              );
             }
           } catch (_) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(appLocalizations.mpURLOpenFailed(url))));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(appLocalizations.mpURLOpenFailed(url))),
+            );
           }
         },
         child: Text(

@@ -170,8 +170,9 @@ void main() {
       test(name, () async {
         int scratches = 0;
 
-        TH2TextValidator.onScratchControllerCreatedForTesting =
-            (TH2FileEditController _) => scratches++;
+        TH2TextValidator.onScratchControllerCreatedForTesting = (
+          TH2FileEditController _,
+        ) => scratches++;
 
         final TH2TextValidationResult result = await validate(text);
 
@@ -259,16 +260,21 @@ void main() {
     expect(scratches.single.isDisposed, isTrue);
   });
 
-  test('loading a file with duplicate scrap ids still sets loadError', () async {
-    final TH2FileEditController controller = mpLocator.mpGeneralController
-        .getTH2FileEditController(
-          filename: '/tmp/t3969_duplicate.th2',
-          fileBytes: Uint8List.fromList(
-            utf8.encode('encoding utf-8\nscrap s1\nendscrap\nscrap s1\nendscrap\n'),
-          ),
-        );
+  test(
+    'loading a file with duplicate scrap ids still sets loadError',
+    () async {
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(
+            filename: '/tmp/t3969_duplicate.th2',
+            fileBytes: Uint8List.fromList(
+              utf8.encode(
+                'encoding utf-8\nscrap s1\nendscrap\nscrap s1\nendscrap\n',
+              ),
+            ),
+          );
 
-    await expectLater(controller.load(), throwsA(anything));
-    expect(controller.loadError, isNotNull);
-  });
+      await expectLater(controller.load(), throwsA(anything));
+      expect(controller.loadError, isNotNull);
+    },
+  );
 }

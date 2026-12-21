@@ -35,14 +35,16 @@ class TH2FileEditUserInteractionController = TH2FileEditUserInteractionControlle
 
 abstract class TH2FileEditUserInteractionControllerBase with Store {
   bool get _isLineSegmentOptionTarget =>
-      !_th2FileEditController.overlayWindowController
-          .getIsOverlayWindowShown(MPWindowType.scrapOptions) &&
+      !_th2FileEditController.overlayWindowController.getIsOverlayWindowShown(
+        MPWindowType.scrapOptions,
+      ) &&
       _th2FileEditController.optionEditController.currentOptionElementsType ==
           MPOptionElementType.lineSegment;
 
   Iterable<MPSelectedElement> _optionTargetElements() {
-    if (_th2FileEditController.overlayWindowController
-        .getIsOverlayWindowShown(MPWindowType.scrapOptions)) {
+    if (_th2FileEditController.overlayWindowController.getIsOverlayWindowShown(
+      MPWindowType.scrapOptions,
+    )) {
       final int scrapMPID =
           _th2FileEditController.optionEditController.optionsScrapMPID;
       return <MPSelectedElement>[
@@ -454,7 +456,8 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
     final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
     final List<THElement> candidateElementsForNewOption = [];
     final bool isLineSegmentOption = _isLineSegmentOptionTarget;
-    final Iterable<MPSelectedElement> selectedElements = _optionTargetElements();
+    final Iterable<MPSelectedElement> selectedElements =
+        _optionTargetElements();
 
     for (final MPSelectedElement selectedElement in selectedElements) {
       candidateElementsForNewOption.add(selectedElement.originalElementClone);
@@ -740,7 +743,8 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
   void prepareUnsetAttrOption({required String attrName}) {
     final List<THElement> candidateElementsForNewOption = [];
     final bool isLineSegmentOption = _isLineSegmentOptionTarget;
-    final Iterable<MPSelectedElement> selectedElements = _optionTargetElements();
+    final Iterable<MPSelectedElement> selectedElements =
+        _optionTargetElements();
 
     for (final MPSelectedElement selectedElement in selectedElements) {
       candidateElementsForNewOption.add(selectedElement.originalElementClone);
@@ -780,7 +784,8 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
   void _prepareUnsetOption(THCommandOptionType optionType) {
     final List<THElement> candidateElementsForNewOption = [];
     final bool isLineSegmentOption = _isLineSegmentOptionTarget;
-    final Iterable<MPSelectedElement> selectedElements = _optionTargetElements();
+    final Iterable<MPSelectedElement> selectedElements =
+        _optionTargetElements();
 
     for (final MPSelectedElement selectedElement in selectedElements) {
       candidateElementsForNewOption.add(selectedElement.originalElementClone);
@@ -866,7 +871,8 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
   ) {
     final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
     final bool isLineSegmentOption = _isLineSegmentOptionTarget;
-    final Iterable<MPSelectedElement> selectedElements = _optionTargetElements();
+    final Iterable<MPSelectedElement> selectedElements =
+        _optionTargetElements();
 
     List<MPCommand> addOptionCommands = [];
 
@@ -968,7 +974,8 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
 
   void _prepareUnsetMultipleOptionChoice(THCommandOptionType optionType) {
     final bool isLineSegmentOption = _isLineSegmentOptionTarget;
-    final Iterable<MPSelectedElement> selectedElements = _optionTargetElements();
+    final Iterable<MPSelectedElement> selectedElements =
+        _optionTargetElements();
 
     if (selectedElements.isEmpty) {
       if (_th2FileEditController.optionEditController.isDefaultOptionsMode) {

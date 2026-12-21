@@ -15,12 +15,11 @@ typedef TH2ElementRowsResult = ({
 
 /// Builds the rows below an expanded (or, while filtering, matching) `.th2`
 /// file row. [depth] is the depth of the file row itself.
-typedef TH2ElementRowsCallback =
-    TH2ElementRowsResult Function(
-      TH2FileNode node,
-      int depth, {
-      required bool filterActive,
-    });
+typedef TH2ElementRowsCallback = TH2ElementRowsResult Function(
+  TH2FileNode node,
+  int depth, {
+  required bool filterActive,
+});
 
 /// Flattens a project tree into the visible rows for [THProjectTreeWidget].
 ///
@@ -64,8 +63,7 @@ List<THProjectTreeVisibleRow> flattenVisibleNodes({
     matchesFilter,
     th2ResultFor,
   );
-  final List<THProjectTreeVisibleRow> visibleRows =
-      <THProjectTreeVisibleRow>[];
+  final List<THProjectTreeVisibleRow> visibleRows = <THProjectTreeVisibleRow>[];
 
   void visit(THProjectNode node, int depth) {
     if (subtreeMatches[node] != true) {
@@ -97,8 +95,7 @@ List<THProjectTreeVisibleRow> _flattenWithoutFilter({
   required bool Function(THProjectNode node) isExpanded,
   TH2ElementRowsCallback? th2ElementRowsFor,
 }) {
-  final List<THProjectTreeVisibleRow> visibleRows =
-      <THProjectTreeVisibleRow>[];
+  final List<THProjectTreeVisibleRow> visibleRows = <THProjectTreeVisibleRow>[];
 
   void visit(THProjectNode node, int depth) {
     visibleRows.add(THProjectTreeNodeRow(node: node, depth: depth));

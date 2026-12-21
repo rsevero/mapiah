@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -34,8 +35,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00261-scrap_with_author_option_with_fractional_seconds.th2',
+        'file': 'th_file_parser-00261-scrap_with_author_option_with_fractional_seconds.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -54,8 +54,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00263-scrap_with_author_option_with_quoted_name.th2',
+        'file': 'th_file_parser-00263-scrap_with_author_option_with_quoted_name.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -64,8 +63,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00264-scrap_with_author_option_with_date_range_without_spaces.th2',
+        'file': 'th_file_parser-00264-scrap_with_author_option_with_date_range_without_spaces.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -74,8 +72,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00265-scrap_with_author_option_with_empty_date_range.th2',
+        'file': 'th_file_parser-00265-scrap_with_author_option_with_empty_date_range.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -136,8 +133,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00271-scrap_with_copyright_option_with_embeded_quotes.th2',
+        'file': 'th_file_parser-00271-scrap_with_copyright_option_with_embeded_quotes.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -231,8 +227,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02101-scrap_with_multiple_identical_flip_options_failure.th2',
+        'file': 'th_file_parser-02101-scrap_with_multiple_identical_flip_options_failure.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -289,8 +284,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00071-scrap_and_endscrap_projection_elevation_complete.th2',
+        'file': 'th_file_parser-00071-scrap_and_endscrap_projection_elevation_complete.th2',
         'length': 2,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -299,8 +293,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00072-scrap_and_endscrap_projection_elevation_semi_complete.th2',
+        'file': 'th_file_parser-00072-scrap_and_endscrap_projection_elevation_semi_complete.th2',
         'length': 2,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -309,8 +302,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00073-scrap_and_endscrap_projection_extended_with_index.th2',
+        'file': 'th_file_parser-00073-scrap_and_endscrap_projection_extended_with_index.th2',
         'length': 2,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -338,8 +330,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00292-scrap_with_projection_option_with_elevation_with_direction.th2',
+        'file': 'th_file_parser-00292-scrap_with_projection_option_with_elevation_with_direction.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -348,8 +339,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            '2026-02-15-004-scrap_with_projection_value_in_brackets_extended.th2',
+        'file': '2026-02-15-004-scrap_with_projection_value_in_brackets_extended.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -507,40 +497,47 @@ endscrap
       });
     }
 
-    test('multiple sketches survive parsing, serialization, and model copy', () async {
-      final TH2FileParser parser = TH2FileParser();
-      final TH2FileWriter writer = TH2FileWriter();
+    test(
+      'multiple sketches survive parsing, serialization, and model copy',
+      () async {
+        final TH2FileParser parser = TH2FileParser();
+        final TH2FileWriter writer = TH2FileWriter();
 
-      mpLocator.mpGeneralController.reset();
+        mpLocator.mpGeneralController.reset();
 
-      final (TH2File file, bool isSuccessful, List<String> errors) =
-          await parser.parse(
-        THTestAux.testPath(
-          'th_file_parser-00301-scrap_with_multiple_sketch_options.th2',
-        ),
-      );
+        final (
+          TH2File file,
+          bool isSuccessful,
+          List<String> errors,
+        ) = await parser.parse(
+          THTestAux.testPath(
+            'th_file_parser-00301-scrap_with_multiple_sketch_options.th2',
+          ),
+        );
 
-      expect(isSuccessful, isTrue, reason: '$errors');
+        expect(isSuccessful, isTrue, reason: '$errors');
 
-      final THScrap scrap = file.getScraps().first;
-      final THSketchCommandOption sketch =
-          scrap.getOption(THCommandOptionType.sketch)! as THSketchCommandOption;
+        final THScrap scrap = file.getScraps().first;
+        final THSketchCommandOption sketch =
+            scrap.getOption(THCommandOptionType.sketch)!
+                as THSketchCommandOption;
 
-      expect(sketch.sketches.length, 2);
-      expect(sketch.sketches.first.filename.content, './first.png');
-      expect(sketch.sketches.last.filename.content, './second.png');
-      expect(sketch.sketches.last.point.x, 40);
-      expect(sketch.sketches.last.point.y, 50);
-      expect(THSketchCommandOption.fromMap(sketch.toMap()), sketch);
-      expect(scrap.copyWith().getOption(THCommandOptionType.sketch), sketch);
-      expect(
-        writer.serialize(file),
-        'encoding UTF-8\n'
-        'scrap araras15 -sketch ./first.png 12 32 '
-        '-sketch ./second.png 40 50\n'
-        'endscrap\n',
-      );
-    });
+        expect(sketch.sketches.length, 2);
+        expect(sketch.sketches.first.filename.content, './first.png');
+        expect(sketch.sketches.last.filename.content, './second.png');
+        expect(sketch.sketches.last.point.x, 40);
+        expect(sketch.sketches.last.point.y, 50);
+        expect(THSketchCommandOption.fromMap(sketch.toMap()), sketch);
+        expect(scrap.copyWith().getOption(THCommandOptionType.sketch), sketch);
+        expect(
+          writer.serialize(file),
+          'encoding UTF-8\n'
+          'scrap araras15 -sketch ./first.png 12 32 '
+          '-sketch ./second.png 40 50\n'
+          'endscrap\n',
+        );
+      },
+    );
   });
 
   group('scrap -station-names', () {
@@ -702,8 +699,7 @@ endscrap
   group('scrap MULTIPLE OPTIONS', () {
     const successes = [
       {
-        'file':
-            'th_file_parser-02075-scrap_and_endscrap_projection_flip_sketch.th2',
+        'file': 'th_file_parser-02075-scrap_and_endscrap_projection_flip_sketch.th2',
         'length': 3,
         'encoding': 'ISO8859-15',
         'asFile': r'''encoding ISO8859-15

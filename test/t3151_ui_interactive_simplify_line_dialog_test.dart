@@ -145,9 +145,8 @@ void main() {
       );
       final FloatingActionButton activeButton = tester
           .widget<FloatingActionButton>(buttonFinder);
-      final ColorScheme colorScheme = Theme.of(
-        tester.element(buttonFinder),
-      ).colorScheme;
+      final ColorScheme colorScheme = Theme.of(tester.element(buttonFinder))
+          .colorScheme;
 
       expect(
         find.text(

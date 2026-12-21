@@ -11,9 +11,9 @@ void main() {
     String source,
     THTextEditorTokenType type,
   ) {
-    return tokenizeTherionText(
-      source,
-    ).where((THTextEditorToken token) => token.type == type).toList();
+    return tokenizeTherionText(source)
+        .where((THTextEditorToken token) => token.type == type)
+        .toList();
   }
 
   group('tokenizeTherionText', () {

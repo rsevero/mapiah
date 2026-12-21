@@ -767,8 +767,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
 
     if (controller == null) {
       return Center(
-          child: Text(mpLocator.appLocalizations.mpTabControllerNotFound),
-        );
+        child: Text(mpLocator.appLocalizations.mpTabControllerNotFound),
+      );
     }
 
     final _TH2FileLoad? existingLoad = _fileLoads[filename];

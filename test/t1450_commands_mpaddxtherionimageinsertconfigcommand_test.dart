@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
@@ -14,6 +15,7 @@ import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -110,9 +112,8 @@ void main() {
                   svgIntrinsicSizeInfo:
                       (success['imageInsertFile'] as String).endsWith('.svg')
                       ? MPSVGAux.parseMetadataInfo(
-                          File(
-                            success['imageInsertFile']! as String,
-                          ).readAsStringSync(),
+                          File(success['imageInsertFile']! as String)
+                              .readAsStringSync(),
                         ).resolveIntrinsicSizeInfo()
                       : null,
                 );
@@ -139,34 +140,32 @@ void main() {
       );
     }
 
-    test(
-      'new unsaved file keeps inserted raster image path absolute until first save',
-      () {
-        final TH2FileEditController controller = mpLocator.mpGeneralController
-            .getTH2FileEditControllerForNewFile(
-              scrapTHID: 'scrap-1',
-              scrapOptions: const [],
-              encoding: 'utf-8',
-            );
-        final String imagePath = THTestAux.testPath('jpg/2025-10-07-001.jpg');
-        final MPCommand addImageCommand = MPCommandFactory.addImageInsertConfig(
-          imageFilename: imagePath,
-          th2FileEditController: controller,
-        );
+    test('new unsaved file keeps inserted raster image path absolute until first save', () {
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditControllerForNewFile(
+            scrapTHID: 'scrap-1',
+            scrapOptions: const [],
+            encoding: 'utf-8',
+          );
+      final String imagePath = THTestAux.testPath('jpg/2025-10-07-001.jpg');
+      final MPCommand addImageCommand = MPCommandFactory.addImageInsertConfig(
+        imageFilename: imagePath,
+        th2FileEditController: controller,
+      );
 
-        controller.execute(addImageCommand);
+      controller.execute(addImageCommand);
 
-        final List<MPRuntimeImageInsertConfigMixin> images = controller.th2File
-            .getImages()
-            .toList();
+      final List<MPRuntimeImageInsertConfigMixin> images = controller.th2File
+          .getImages()
+          .toList();
 
-        expect(images, hasLength(1));
-        /// TH2 files store image paths with '/' separators, Windows included.
-        expect(
-          images.first.filename,
-          p.absolute(imagePath).replaceAll(r'\', '/'),
-        );
-      },
-    );
+      expect(images, hasLength(1));
+
+      /// TH2 files store image paths with '/' separators, Windows included.
+      expect(
+        images.first.filename,
+        p.absolute(imagePath).replaceAll(r'\', '/'),
+      );
+    });
   });
 }

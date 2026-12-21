@@ -269,7 +269,10 @@ THTextSearchLinePreview buildLinePreview({
     }
 
     preview = preview.substring(windowStart, windowEnd);
-    matchStartInLine = (matchStartInLine - windowStart).clamp(0, preview.length);
+    matchStartInLine = (matchStartInLine - windowStart).clamp(
+      0,
+      preview.length,
+    );
     matchEndInLine = (matchEndInLine - windowStart).clamp(
       matchStartInLine,
       preview.length,

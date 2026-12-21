@@ -47,7 +47,8 @@ class THProjectSearchPath {
     if (isWindows) {
       final String? home = environment[mpEnvironmentHome];
       final String? homeDrive = environment[mpEnvironmentHomeDrive];
-      final String? homeBase = home ??
+      final String? homeBase =
+          home ??
           ((homeDrive == null)
               ? null
               : '$homeDrive${environment[mpEnvironmentHomePath] ?? ''}');

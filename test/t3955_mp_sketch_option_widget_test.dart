@@ -37,9 +37,8 @@ void main() {
     locator.appLocalizations = AppLocalizationsEn();
     locator.mpGeneralController.reset();
     tempDir = Directory.systemTemp.createTempSync('mapiah_t3955_');
-    File(
-      p.join(tempDir.path, 'sketch.png'),
-    ).writeAsBytesSync(base64Decode(_pngBase64));
+    File(p.join(tempDir.path, 'sketch.png'))
+        .writeAsBytesSync(base64Decode(_pngBase64));
   });
 
   tearDown(() {

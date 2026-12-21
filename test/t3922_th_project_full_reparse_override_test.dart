@@ -50,10 +50,11 @@ void main() {
 
         final THProjectLoadResult withoutOverrides =
             THProjectParser.loadProject(thconfig);
-        final THProjectLoadResult withEmptyOverrides = THProjectParser.loadProject(
-          thconfig,
-          contentOverrides: const <String, THProjectContentOverride>{},
-        );
+        final THProjectLoadResult withEmptyOverrides =
+            THProjectParser.loadProject(
+              thconfig,
+              contentOverrides: const <String, THProjectContentOverride>{},
+            );
 
         expect(
           withEmptyOverrides.rootNode.children.length,
@@ -153,9 +154,7 @@ void main() {
         );
         expect(controller.isFileDirty(caveTwo), isTrue);
         expect(
-          controller
-              .textContentSnapshot(caveTwo)
-              .currentRevision,
+          controller.textContentSnapshot(caveTwo).currentRevision,
           caveTwoRevision,
         );
       },

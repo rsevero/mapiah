@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th2_text_line_map_test_aux.dart';
 
 /// Fixtures whose parser and writer maps disagree because of parser behavior
@@ -34,8 +35,7 @@ void main() {
   }
 
   List<int> childrenOf(TH2File file, int mpID) {
-    return (file.elementByMPID(mpID) as THIsParentMixin).childrenMPIDs
-        .toList();
+    return (file.elementByMPID(mpID) as THIsParentMixin).childrenMPIDs.toList();
   }
 
   Future<TH2TextParsed> parseClean(String text) async {
@@ -88,8 +88,10 @@ void main() {
     );
   });
 
-  test('option lines, multi-line values and a final unterminated line', () async {
-    const String text = '''encoding UTF-8
+  test(
+    'option lines, multi-line values and a final unterminated line',
+    () async {
+      const String text = '''encoding UTF-8
 scrap s1 -scale [ 0 0 \\
 	96 0 0 0 200 0 in ]
   point 2 2 label -text "First line \\
@@ -105,31 +107,32 @@ Second line"
   endline
 endscrap
 # final comment''';
-    final TH2TextParsed parsed = await parseClean(text);
-    final TH2TextLineMap parserMap = parsed.parserMap;
-    final (String written, TH2TextLineMap writerMap) =
-        TH2TextLineMapTestAux.asSavedWithLineMap(parsed.file);
+      final TH2TextParsed parsed = await parseClean(text);
+      final TH2TextLineMap parserMap = parsed.parserMap;
+      final (String written, TH2TextLineMap writerMap) =
+          TH2TextLineMapTestAux.asSavedWithLineMap(parsed.file);
 
-    expect(written, text);
-    expect(parserMap.lineCount, 16);
-    for (int line = 0; line < 16; line++) {
-      expect(
-        parserMap.ownerOfLine(line),
-        writerMap.ownerOfLine(line),
-        reason: '$line',
-      );
-    }
+      expect(written, text);
+      expect(parserMap.lineCount, 16);
+      for (int line = 0; line < 16; line++) {
+        expect(
+          parserMap.ownerOfLine(line),
+          writerMap.ownerOfLine(line),
+          reason: '$line',
+        );
+      }
 
-    final TH2File file = parsed.file;
-    final int scrapMPID = file.getScraps().single.mpID;
-    final THLine line = file.getLines().single;
-    final int firstSegmentMPID = line.getLineSegmentMPIDs(file).first;
+      final TH2File file = parsed.file;
+      final int scrapMPID = file.getScraps().single.mpID;
+      final THLine line = file.getLines().single;
+      final int firstSegmentMPID = line.getLineSegmentMPIDs(file).first;
 
-    expect(parserMap.ownLinesOf(scrapMPID), <int>[1, 2]);
-    expect(parserMap.ownLinesOf(firstSegmentMPID), <int>[8, 9, 10, 11]);
-    expect(parserMap.ownerOfLine(15), file.childrenMPIDs.last);
-    expect(parserMap.ownerOfLine(16), isNull);
-  });
+      expect(parserMap.ownLinesOf(scrapMPID), <int>[1, 2]);
+      expect(parserMap.ownLinesOf(firstSegmentMPID), <int>[8, 9, 10, 11]);
+      expect(parserMap.ownerOfLine(15), file.childrenMPIDs.last);
+      expect(parserMap.ownerOfLine(16), isNull);
+    },
+  );
 
   test('removed lines', () async {
     const String text = '''encoding UTF-8
@@ -184,10 +187,7 @@ endscrap
 
     expect(file.hasElementByMPID(survivingAreaMPID), isTrue);
     expect(parserMap.ownerOfLine(18), startedAt[19]);
-    expect(
-      childrenOf(file, survivingAreaMPID).first,
-      startedAt[19],
-    );
+    expect(childrenOf(file, survivingAreaMPID).first, startedAt[19]);
 
     /// The lines around the duplicate point keep their owners.
     expect(parserMap.ownerOfLine(3), startedAt[4]);
@@ -285,8 +285,9 @@ endscrap
 ''';
     final TH2TextParsed parsed = await parseClean(text);
     final TH2File file = parsed.file;
-    final int secondSegmentMPID = file.getLines().single
-        .getLineSegmentMPIDs(file)[1];
+    final int secondSegmentMPID = file.getLines().single.getLineSegmentMPIDs(
+      file,
+    )[1];
     final (String written, TH2TextLineMap writerMap) =
         TH2TextLineMapTestAux.asSavedWithLineMap(file);
 

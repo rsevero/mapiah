@@ -11,6 +11,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -337,21 +338,19 @@ endscrap
     }
   });
 
-  group(
-    'command: MPRemoveLineSegmentCommand on all but one line segments removes line',
-    () {
-      setUp(() {
-        mpLocator.appLocalizations = AppLocalizationsEn();
-        mpLocator.mpGeneralController.reset();
-      });
+  group('command: MPRemoveLineSegmentCommand on all but one line segments removes line', () {
+    setUp(() {
+      mpLocator.appLocalizations = AppLocalizationsEn();
+      mpLocator.mpGeneralController.reset();
+    });
 
-      const successes = [
-        {
-          'file': '2025-11-22-001-line_with_empty_lines_inside.th2',
-          'length': 14,
-          'encoding': 'UTF-8',
-          'lineID': 'blaus',
-          'asFileOriginal': r'''encoding UTF-8
+    const successes = [
+      {
+        'file': '2025-11-22-001-line_with_empty_lines_inside.th2',
+        'length': 14,
+        'encoding': 'UTF-8',
+        'lineID': 'blaus',
+        'asFileOriginal': r'''encoding UTF-8
 scrap test
   line contour -id blaus
     2736.2 -808.5
@@ -366,97 +365,94 @@ scrap test
   endline
 endscrap
 ''',
-          'asFileChanged': r'''encoding UTF-8
+        'asFileChanged': r'''encoding UTF-8
 scrap test
 endscrap
 ''',
+      },
+    ];
+
+    for (var success in successes) {
+      test(
+        'apply and undo yields original state (equal by value, not identity) : ${success['file']}',
+        () async {
+          try {
+            final parser = TH2FileParser();
+            final writer = TH2FileWriter();
+            mpLocator.mpGeneralController.reset();
+            final String path = THTestAux.testPath(success['file']! as String);
+            final (parsedFile, isSuccessful, errors) = await parser.parse(
+              path,
+              forceNewController: true,
+            );
+            expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
+            expect(parsedFile, isA<TH2File>());
+            expect(parsedFile.encoding, (success['encoding'] as String));
+            expect(parsedFile.countElements(), success['length']);
+
+            final String asFile = writer.serialize(
+              parsedFile,
+              includeEmptyLines: true,
+            );
+            expect(asFile, success['asFileOriginal']);
+            final TH2FileEditController controller = mpLocator
+                .mpGeneralController
+                .getTH2FileEditController(filename: path);
+
+            // Snapshot original state (deep clone via toMap/fromMap)
+            final TH2File snapshotOriginal = TH2File.fromMap(
+              controller.th2File.toMap(),
+            );
+
+            /// Execution: taken from TH2FileEditElementEditController.getRemoveLineSegmentCommand()
+
+            final THLine line = parsedFile.getLines().first;
+            final List<int> lineSegmentMPIDs = line
+                .getLineSegmentMPIDs(parsedFile)
+                .skip(1)
+                .toList();
+            final MPCommand setCommand = MPCommandFactory.removeLineSegments(
+              lineSegmentMPIDs: lineSegmentMPIDs,
+              th2File: parsedFile,
+            );
+
+            controller.execute(setCommand);
+
+            final String asFileChanged = writer.serialize(
+              controller.th2File,
+              includeEmptyLines: true,
+            );
+            expect(asFileChanged, success['asFileChanged']);
+
+            // Undo the action
+            controller.undo();
+
+            final String asFileUndone = writer.serialize(
+              controller.th2File,
+              includeEmptyLines: true,
+            );
+            expect(asFileUndone, success['asFileOriginal']);
+
+            // Assert: final state equals original by value but is not the same object
+            expect(identical(controller.th2File, snapshotOriginal), isFalse);
+            expect(controller.th2File == snapshotOriginal, isTrue);
+          } catch (e, st) {
+            fail('Unexpected exception: $e\n$st');
+          }
         },
-      ];
+      );
+    }
+  });
 
-      for (var success in successes) {
-        test(
-          'apply and undo yields original state (equal by value, not identity) : ${success['file']}',
-          () async {
-            try {
-              final parser = TH2FileParser();
-              final writer = TH2FileWriter();
-              mpLocator.mpGeneralController.reset();
-              final String path = THTestAux.testPath(
-                success['file']! as String,
-              );
-              final (parsedFile, isSuccessful, errors) = await parser.parse(
-                path,
-                forceNewController: true,
-              );
-              expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
-              expect(parsedFile, isA<TH2File>());
-              expect(parsedFile.encoding, (success['encoding'] as String));
-              expect(parsedFile.countElements(), success['length']);
+  group(
+    'command: MPRemoveLineSegmentCommand preserves merged bezier shape',
+    () {
+      setUp(() {
+        mpLocator.appLocalizations = AppLocalizationsEn();
+        mpLocator.mpGeneralController.reset();
+      });
 
-              final String asFile = writer.serialize(
-                parsedFile,
-                includeEmptyLines: true,
-              );
-              expect(asFile, success['asFileOriginal']);
-              final TH2FileEditController controller = mpLocator
-                  .mpGeneralController
-                  .getTH2FileEditController(filename: path);
-
-              // Snapshot original state (deep clone via toMap/fromMap)
-              final TH2File snapshotOriginal = TH2File.fromMap(
-                controller.th2File.toMap(),
-              );
-
-              /// Execution: taken from TH2FileEditElementEditController.getRemoveLineSegmentCommand()
-
-              final THLine line = parsedFile.getLines().first;
-              final List<int> lineSegmentMPIDs = line
-                  .getLineSegmentMPIDs(parsedFile)
-                  .skip(1)
-                  .toList();
-              final MPCommand setCommand = MPCommandFactory.removeLineSegments(
-                lineSegmentMPIDs: lineSegmentMPIDs,
-                th2File: parsedFile,
-              );
-
-              controller.execute(setCommand);
-
-              final String asFileChanged = writer.serialize(
-                controller.th2File,
-                includeEmptyLines: true,
-              );
-              expect(asFileChanged, success['asFileChanged']);
-
-              // Undo the action
-              controller.undo();
-
-              final String asFileUndone = writer.serialize(
-                controller.th2File,
-                includeEmptyLines: true,
-              );
-              expect(asFileUndone, success['asFileOriginal']);
-
-              // Assert: final state equals original by value but is not the same object
-              expect(identical(controller.th2File, snapshotOriginal), isFalse);
-              expect(controller.th2File == snapshotOriginal, isTrue);
-            } catch (e, st) {
-              fail('Unexpected exception: $e\n$st');
-            }
-          },
-        );
-      }
-    },
-  );
-
-  group('command: MPRemoveLineSegmentCommand preserves merged bezier shape', () {
-    setUp(() {
-      mpLocator.appLocalizations = AppLocalizationsEn();
-      mpLocator.mpGeneralController.reset();
-    });
-
-    test(
-      'removing the first half of a split bezier restores the original tangents',
-      () async {
+      test('removing the first half of a split bezier restores the original tangents', () async {
         final TH2FileEditController controller = mpLocator.mpGeneralController
             .getTH2FileEditController(
               filename: THTestAux.testPath(
@@ -499,7 +495,7 @@ endscrap
         controller.undo();
 
         expect(writer.serialize(controller.th2File), serializedBefore);
-      },
-    );
-  });
+      });
+    },
+  );
 }

@@ -89,48 +89,52 @@ void main() {
       expect(locator.thProjectController.dirtyFilePaths, contains(path));
     });
 
-    test('Save All of an invalid edited buffer reports textHasProblems',
-        () async {
-      final (TH2FileEditController controller, _) = await enterBroken();
-      final String path = canonical(controller.th2File.filename);
+    test(
+      'Save All of an invalid edited buffer reports textHasProblems',
+      () async {
+        final (TH2FileEditController controller, _) = await enterBroken();
+        final String path = canonical(controller.th2File.filename);
 
-      TH2TextModeTestAux.edit(controller, _stillBroken);
+        TH2TextModeTestAux.edit(controller, _stillBroken);
 
-      final THSaveAllModifiedFilesResult result = await locator
-          .thProjectController
-          .saveAllModifiedFiles();
+        final THSaveAllModifiedFilesResult result = await locator
+            .thProjectController
+            .saveAllModifiedFiles();
 
-      expect(
-        (result.results.single as THProjectTH2FileSaveResult).status,
-        TH2FileSaveStatus.textHasProblems,
-      );
-      expect(TH2TextModeTestAux.readFile(controller), _broken);
-      expect(locator.thProjectController.dirtyFilePaths, contains(path));
-    });
+        expect(
+          (result.results.single as THProjectTH2FileSaveResult).status,
+          TH2FileSaveStatus.textHasProblems,
+        );
+        expect(TH2TextModeTestAux.readFile(controller), _broken);
+        expect(locator.thProjectController.dirtyFilePaths, contains(path));
+      },
+    );
 
-    test('Save As of an invalid buffer, edited or not, opens no picker',
-        () async {
-      final TH2TextModeFakeFilePicker picker =
-          TH2TextModeTestAux.installPicker();
-      final (TH2FileEditController controller, _) = await enterBroken();
+    test(
+      'Save As of an invalid buffer, edited or not, opens no picker',
+      () async {
+        final TH2TextModeFakeFilePicker picker =
+            TH2TextModeTestAux.installPicker();
+        final (TH2FileEditController controller, _) = await enterBroken();
 
-      /// Unchanged: the banner shows, unlike on a leave.
-      expect(
-        await controller.saveAsTH2File(),
-        TH2FileSaveStatus.textHasProblems,
-      );
-      expect(picker.saveFileCalls, 0);
-      expect(controller.showTextApplyRejection, isTrue);
+        /// Unchanged: the banner shows, unlike on a leave.
+        expect(
+          await controller.saveAsTH2File(),
+          TH2FileSaveStatus.textHasProblems,
+        );
+        expect(picker.saveFileCalls, 0);
+        expect(controller.showTextApplyRejection, isTrue);
 
-      TH2TextModeTestAux.edit(controller, _stillBroken);
-      expect(
-        await controller.saveAsTH2File(),
-        TH2FileSaveStatus.textHasProblems,
-      );
-      expect(picker.saveFileCalls, 0);
-      expect(controller.showTextApplyRejection, isTrue);
-      expect(TH2TextModeTestAux.readFile(controller), _broken);
-    });
+        TH2TextModeTestAux.edit(controller, _stillBroken);
+        expect(
+          await controller.saveAsTH2File(),
+          TH2FileSaveStatus.textHasProblems,
+        );
+        expect(picker.saveFileCalls, 0);
+        expect(controller.showTextApplyRejection, isTrue);
+        expect(TH2TextModeTestAux.readFile(controller), _broken);
+      },
+    );
 
     test('Save of an unchanged raw buffer is disabled', () async {
       final (TH2FileEditController controller, _) = await enterBroken();
@@ -182,8 +186,7 @@ void main() {
     expect(controller.isBroken, isFalse);
   });
 
-  test('leaving after a failed write shows the canvas, not the body',
-      () async {
+  test('leaving after a failed write shows the canvas, not the body', () async {
     final (TH2FileEditController controller, _) = await enterBroken();
 
     TH2TextModeTestAux.edit(controller, _fixed);

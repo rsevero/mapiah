@@ -40,89 +40,82 @@ void main() {
       mpLocator.mpGeneralController.reset();
     });
 
-    test(
-      'start and final samples snap to an existing point; intermediate '
-      'samples over the same target are left unsnapped',
-      () {
-        final TH2FileEditController controller = buildController();
-        const Offset startSnapCanvas = Offset(100, 100);
-        const Offset endSnapCanvas = Offset(400, 100);
-        final Offset startSnapScreen = controller.offsetCanvasToScreen(
-          startSnapCanvas,
+    test('start and final samples snap to an existing point; intermediate '
+        'samples over the same target are left unsnapped', () {
+      final TH2FileEditController controller = buildController();
+      const Offset startSnapCanvas = Offset(100, 100);
+      const Offset endSnapCanvas = Offset(400, 100);
+      final Offset startSnapScreen = controller.offsetCanvasToScreen(
+        startSnapCanvas,
+      );
+      final Offset endSnapScreen = controller.offsetCanvasToScreen(
+        endSnapCanvas,
+      );
+
+      for (final Offset target in [startSnapCanvas, endSnapCanvas]) {
+        controller.execute(
+          MPCommandFactory.addPoint(
+            screenPosition: controller.offsetCanvasToScreen(target),
+            pointTypeString: 'station',
+            pointSubtypeString: '',
+            th2FileEditController: controller,
+          ),
         );
-        final Offset endSnapScreen = controller.offsetCanvasToScreen(
-          endSnapCanvas,
-        );
+      }
+      controller.snapController.setSnapTargets(
+        pointTarget: MPSnapPointTarget.point,
+        linePointTarget: MPSnapLinePointTarget.none,
+      );
 
-        for (final Offset target in [startSnapCanvas, endSnapCanvas]) {
-          controller.execute(
-            MPCommandFactory.addPoint(
-              screenPosition: controller.offsetCanvasToScreen(target),
-              pointTypeString: 'station',
-              pointSubtypeString: '',
-              th2FileEditController: controller,
-            ),
-          );
-        }
-        controller.snapController.setSnapTargets(
-          pointTarget: MPSnapPointTarget.point,
-          linePointTarget: MPSnapLinePointTarget.none,
-        );
+      // Start a stroke slightly off the point: it must snap onto it.
+      final Offset nearStartScreen = startSnapScreen + const Offset(1.0, 1.0);
 
-        // Start a stroke slightly off the point: it must snap onto it.
-        final Offset nearStartScreen =
-            startSnapScreen + const Offset(1.0, 1.0);
+      controller.freehandLineCreationController.startStroke(nearStartScreen);
 
-        controller.freehandLineCreationController.startStroke(nearStartScreen);
+      expect(
+        controller.freehandLineCreationController.sampledCanvasPoints.first,
+        startSnapCanvas,
+      );
 
-        expect(
-          controller.freehandLineCreationController.sampledCanvasPoints.first,
-          startSnapCanvas,
-        );
+      // An intermediate sample within snapping distance of the start
+      // target must NOT be pulled onto it: only the first/final points
+      // are snapped. (Landing exactly on the target's screen position
+      // would make the raw conversion coincide with the snapped one, so
+      // offset slightly to make the distinction observable.)
+      final Offset nearIntermediateScreen =
+          startSnapScreen + const Offset(2.0, 0.0);
 
-        // An intermediate sample within snapping distance of the start
-        // target must NOT be pulled onto it: only the first/final points
-        // are snapped. (Landing exactly on the target's screen position
-        // would make the raw conversion coincide with the snapped one, so
-        // offset slightly to make the distinction observable.)
-        final Offset nearIntermediateScreen =
-            startSnapScreen + const Offset(2.0, 0.0);
+      controller.freehandLineCreationController.appendStrokeSample(
+        nearIntermediateScreen,
+      );
 
-        controller.freehandLineCreationController.appendStrokeSample(
-          nearIntermediateScreen,
-        );
+      final Offset intermediateSample =
+          controller.freehandLineCreationController.sampledCanvasPoints.last;
 
-        final Offset intermediateSample = controller
-            .freehandLineCreationController
-            .sampledCanvasPoints
-            .last;
+      expect(intermediateSample, isNot(startSnapCanvas));
+      expect(
+        intermediateSample,
+        controller.offsetScreenToCanvas(nearIntermediateScreen),
+      );
 
-        expect(intermediateSample, isNot(startSnapCanvas));
-        expect(
-          intermediateSample,
-          controller.offsetScreenToCanvas(nearIntermediateScreen),
-        );
+      // Move far enough away for a valid stroke length, then finish near
+      // the second point: the final point must snap onto it.
+      controller.freehandLineCreationController.appendStrokeSample(
+        endSnapScreen + const Offset(0, 40),
+      );
 
-        // Move far enough away for a valid stroke length, then finish near
-        // the second point: the final point must snap onto it.
-        controller.freehandLineCreationController.appendStrokeSample(
-          endSnapScreen + const Offset(0, 40),
-        );
+      final Offset nearEndScreen = endSnapScreen + const Offset(-1.0, -1.0);
 
-        final Offset nearEndScreen =
-            endSnapScreen + const Offset(-1.0, -1.0);
+      controller.freehandLineCreationController.finishStroke(nearEndScreen);
 
-        controller.freehandLineCreationController.finishStroke(nearEndScreen);
+      final THLine committedLine = controller.th2File.getLines().first;
+      final List<THStraightLineSegment> segments = committedLine
+          .getLineSegments(controller.th2File)
+          .cast<THStraightLineSegment>();
 
-        final THLine committedLine = controller.th2File.getLines().first;
-        final List<THStraightLineSegment> segments = committedLine
-            .getLineSegments(controller.th2File)
-            .cast<THStraightLineSegment>();
-
-        expect(segments.first.endPoint.coordinates, startSnapCanvas);
-        expect(segments.last.endPoint.coordinates, endSnapCanvas);
-      },
-    );
+      expect(segments.first.endPoint.coordinates, startSnapCanvas);
+      expect(segments.last.endPoint.coordinates, endSnapCanvas);
+    });
 
     test(
       'without an active snap target, samples use the raw canvas position',

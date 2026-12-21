@@ -14,6 +14,7 @@ import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -126,9 +127,9 @@ endscrap
 
             expect(MPCommandOptionAux.hasID(pointAfterSetOption), isTrue);
             expect(
-              (pointAfterSetOption.getOption(THCommandOptionType.id)
-                      as THIDCommandOption)
-                  .thID,
+              (pointAfterSetOption.getOption(
+                THCommandOptionType.id,
+              ) as THIDCommandOption).thID,
               'Test',
             );
 
@@ -151,9 +152,9 @@ endscrap
 
             expect(MPCommandOptionAux.hasID(pointSelectablePos), isTrue);
             expect(
-              (pointSelectablePos.getOption(THCommandOptionType.id)
-                      as THIDCommandOption)
-                  .thID,
+              (pointSelectablePos.getOption(
+                THCommandOptionType.id,
+              ) as THIDCommandOption).thID,
               'Test',
             );
 
@@ -175,9 +176,9 @@ endscrap
 
             expect(MPCommandOptionAux.hasID(selectedPoint), isTrue);
             expect(
-              (selectedPoint.getOption(THCommandOptionType.id)
-                      as THIDCommandOption)
-                  .thID,
+              (selectedPoint.getOption(
+                THCommandOptionType.id,
+              ) as THIDCommandOption).thID,
               'Test',
             );
 

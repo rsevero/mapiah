@@ -9,7 +9,8 @@ import 'package:mapiah/src/painters/therion_skbb/mp_evenly_dashed_skbb_line_deco
 /// dash pitch. Mapiah widens only the gap for this subtype so the tiny
 /// round-capped dashes read as a spaced row of dots, while chimney and
 /// border-temporary keep their original equal dash/gap spacing.
-class MPBorderPresumedSKBBLineDecorator extends MPEvenlyDashedSKBBLineDecorator {
+class MPBorderPresumedSKBBLineDecorator
+    extends MPEvenlyDashedSKBBLineDecorator {
   const MPBorderPresumedSKBBLineDecorator()
     : super(dashScaleFactor: 0.25, dashGapScaleFactor: 3.0);
 }

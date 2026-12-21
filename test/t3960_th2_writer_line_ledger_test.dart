@@ -11,6 +11,7 @@ import 'package:mapiah/src/exceptions/th2_unsupported_line_ending_exception.dart
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th2_text_line_map_test_aux.dart';
 
 void main() {
@@ -99,11 +100,13 @@ void main() {
 
         /// The ledger's contiguity, length and single-owner checks are
         /// assertions inside serializeWithLineMap.
-        final (String ledgerText, TH2TextLineMap lineMap) =
-            TH2TextLineMapTestAux.asSavedWithLineMap(
-              file,
-              useOriginalRepresentation: useOriginalRepresentation,
-            );
+        final (
+          String ledgerText,
+          TH2TextLineMap lineMap,
+        ) = TH2TextLineMapTestAux.asSavedWithLineMap(
+          file,
+          useOriginalRepresentation: useOriginalRepresentation,
+        );
 
         expect(ledgerText, text, reason: reason);
         expect(
@@ -176,11 +179,13 @@ endscrap
         file,
         useOriginalRepresentation: useOriginalRepresentation,
       );
-      final (String ledgerText, TH2TextLineMap lineMap) =
-          TH2TextLineMapTestAux.asSavedWithLineMap(
-            file,
-            useOriginalRepresentation: useOriginalRepresentation,
-          );
+      final (
+        String ledgerText,
+        TH2TextLineMap lineMap,
+      ) = TH2TextLineMapTestAux.asSavedWithLineMap(
+        file,
+        useOriginalRepresentation: useOriginalRepresentation,
+      );
 
       expect(ledgerText, written);
       expect(
@@ -197,8 +202,14 @@ endscrap
       /// The new setting moved up into the settings section.
       final int newSettingLine = lineMap.firstOwnLineOf(newSetting.mpID)!;
 
-      expect(lines[newSettingLine], startsWith('##XTHERION## xth_me_area_zoom_to'));
-      expect(newSettingLine, lessThan(lineMap.firstOwnLineOf(file.getScraps().first.mpID)!));
+      expect(
+        lines[newSettingLine],
+        startsWith('##XTHERION## xth_me_area_zoom_to'),
+      );
+      expect(
+        newSettingLine,
+        lessThan(lineMap.firstOwnLineOf(file.getScraps().first.mpID)!),
+      );
 
       /// Every wrapped part of the point line belongs to the point.
       final THPoint point = file.getPoints().single;

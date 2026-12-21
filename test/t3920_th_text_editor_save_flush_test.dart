@@ -149,111 +149,124 @@ void main() {
       },
     );
 
-    test('disk fallback for an untracked path uses revision 0 and clean', () async {
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp('multiple-sources');
-      final THProjectController controller = THProjectController();
-      final THTextEditorController editor = THTextEditorController(
-        projectController: controller,
-      );
-      addTearDown(editor.dispose);
-
-      await editor.loadFile(p.join(tempDir!.path, 'cave_one.th'));
-
-      expect(editor.content, 'survey one\nendsurvey\n');
-      expect(editor.isDirty, isFalse);
-      expect(editor.observedRevision, 0);
-      expect(editor.isProjectBound, isFalse);
-    });
-  });
-
-  group('flush before save across both debounce layers', () {
     test(
-      'editor edit then save reparses before serialization',
+      'disk fallback for an untracked path uses revision 0 and clean',
       () async {
-        final (THProjectController controller, _, String caveOne) =
-            await openMultipleSources();
-
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+          'multiple-sources',
+        );
+        final THProjectController controller = THProjectController();
         final THTextEditorController editor = THTextEditorController(
           projectController: controller,
         );
         addTearDown(editor.dispose);
-        await editor.loadFile(caveOne);
 
-        editor.setContent('survey renamed_immediately\nendsurvey\n');
-        // Do not wait for either debounce; save() must drain both.
-        final THTextFileSaveResult result = await editor.save();
+        await editor.loadFile(p.join(tempDir!.path, 'cave_one.th'));
+
+        expect(editor.content, 'survey one\nendsurvey\n');
+        expect(editor.isDirty, isFalse);
+        expect(editor.observedRevision, 0);
+        expect(editor.isProjectBound, isFalse);
+      },
+    );
+  });
+
+  group('flush before save across both debounce layers', () {
+    test('editor edit then save reparses before serialization', () async {
+      final (THProjectController controller, _, String caveOne) =
+          await openMultipleSources();
+
+      final THTextEditorController editor = THTextEditorController(
+        projectController: controller,
+      );
+      addTearDown(editor.dispose);
+      await editor.loadFile(caveOne);
+
+      editor.setContent('survey renamed_immediately\nendsurvey\n');
+      // Do not wait for either debounce; save() must drain both.
+      final THTextFileSaveResult result = await editor.save();
+
+      expect(result.status, THTextFileSaveStatus.saved);
+      expect(editor.isDirty, isFalse);
+      expect(
+        utf8.decode(File(caveOne).readAsBytesSync()),
+        contains('renamed_immediately'),
+      );
+    });
+
+    test(
+      'editing the root thconfig serializes the in-memory revision',
+      () async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+          'multiple-sources',
+        );
+        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+        final String thconfigCanonical = canonical(thconfigPath);
+        final THProjectController controller = THProjectController();
+        await controller.openProject(thconfigPath);
+
+        final THTextEditorController rootEditor = THTextEditorController(
+          projectController: controller,
+        );
+        final THTextEditorController otherEditor = THTextEditorController(
+          projectController: controller,
+        );
+        addTearDown(rootEditor.dispose);
+        addTearDown(otherEditor.dispose);
+
+        await otherEditor.loadFile(
+          canonical(p.join(tempDir!.path, 'cave_two.th')),
+        );
+        otherEditor.setContent('survey untouched_but_dirty\nendsurvey\n');
+
+        await rootEditor.loadFile(thconfigCanonical);
+        rootEditor.setContent('encoding UTF-8\nsource cave_one.th\n');
+
+        final THTextFileSaveResult result = await rootEditor.save();
 
         expect(result.status, THTextFileSaveStatus.saved);
-        expect(editor.isDirty, isFalse);
         expect(
-          utf8.decode(File(caveOne).readAsBytesSync()),
-          contains('renamed_immediately'),
+          utf8.decode(File(thconfigCanonical).readAsBytesSync()),
+          contains('source cave_one.th'),
+        );
+        expect(
+          (controller.projectRootNode! as THConfigFileNode).children
+              .whereType<THDataFileNode>(),
+          hasLength(1),
+        );
+        // The other editor's unsaved content survived the root rebuild.
+        expect(otherEditor.isDirty, isTrue);
+        expect(
+          controller.isFileDirty(
+            canonical(p.join(tempDir!.path, 'cave_two.th')),
+          ),
+          isTrue,
         );
       },
     );
-
-    test('editing the root thconfig serializes the in-memory revision', () async {
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp('multiple-sources');
-      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-      final String thconfigCanonical = canonical(thconfigPath);
-      final THProjectController controller = THProjectController();
-      await controller.openProject(thconfigPath);
-
-      final THTextEditorController rootEditor = THTextEditorController(
-        projectController: controller,
-      );
-      final THTextEditorController otherEditor = THTextEditorController(
-        projectController: controller,
-      );
-      addTearDown(rootEditor.dispose);
-      addTearDown(otherEditor.dispose);
-
-      await otherEditor.loadFile(
-        canonical(p.join(tempDir!.path, 'cave_two.th')),
-      );
-      otherEditor.setContent('survey untouched_but_dirty\nendsurvey\n');
-
-      await rootEditor.loadFile(thconfigCanonical);
-      rootEditor.setContent('encoding UTF-8\nsource cave_one.th\n');
-
-      final THTextFileSaveResult result = await rootEditor.save();
-
-      expect(result.status, THTextFileSaveStatus.saved);
-      expect(
-        utf8.decode(File(thconfigCanonical).readAsBytesSync()),
-        contains('source cave_one.th'),
-      );
-      expect(
-        (controller.projectRootNode! as THConfigFileNode).children
-            .whereType<THDataFileNode>(),
-        hasLength(1),
-      );
-      // The other editor's unsaved content survived the root rebuild.
-      expect(otherEditor.isDirty, isTrue);
-      expect(
-        controller.isFileDirty(canonical(p.join(tempDir!.path, 'cave_two.th'))),
-        isTrue,
-      );
-    });
   });
 
   group('explicit save statuses', () {
-    test('unchanged loaded revision returns alreadySaved without I/O', () async {
-      final fake = FakeProjectOperations();
-      final (THProjectController controller, String root, String caveOne) =
-          await openMultipleSources(fake: fake);
+    test(
+      'unchanged loaded revision returns alreadySaved without I/O',
+      () async {
+        final fake = FakeProjectOperations();
+        final (THProjectController controller, String root, String caveOne) =
+            await openMultipleSources(fake: fake);
 
-      final THTextFileSaveResult result = await controller.saveTextProjectFile(
-        canonicalPath: caveOne,
-        requestedRevision: 0,
-        expectedProjectEpoch: controller.projectEpoch,
-        expectedRootPath: root,
-      );
+        final THTextFileSaveResult result = await controller
+            .saveTextProjectFile(
+              canonicalPath: caveOne,
+              requestedRevision: 0,
+              expectedProjectEpoch: controller.projectEpoch,
+              expectedRootPath: root,
+            );
 
-      expect(result.status, THTextFileSaveStatus.alreadySaved);
-      expect(result.writtenRevision, isNull);
-      expect(fake.writeInvoked, isFalse);
-    });
+        expect(result.status, THTextFileSaveStatus.alreadySaved);
+        expect(result.writtenRevision, isNull);
+        expect(fake.writeInvoked, isFalse);
+      },
+    );
 
     test('unknown path returns unknownPath', () async {
       final (THProjectController controller, String root, _) =
@@ -355,129 +368,132 @@ void main() {
         final int staleEpoch = controller.projectEpoch;
         controller.closeProject();
 
-        final THTextFileSaveResult result = await controller.saveTextProjectFile(
-          canonicalPath: caveOne,
-          requestedRevision: revision,
-          expectedProjectEpoch: staleEpoch,
-          expectedRootPath: root,
-        );
+        final THTextFileSaveResult result = await controller
+            .saveTextProjectFile(
+              canonicalPath: caveOne,
+              requestedRevision: revision,
+              expectedProjectEpoch: staleEpoch,
+              expectedRootPath: root,
+            );
 
-        expect(
-          result.status,
-          THTextFileSaveStatus.projectChangedBeforeWrite,
-        );
+        expect(result.status, THTextFileSaveStatus.projectChangedBeforeWrite);
         expect(fake.writeInvoked, isFalse);
       },
     );
 
-    test(
-      'a write that started before a project change reports '
-      'writtenAfterProjectChange',
-      () async {
-        final fake = FakeProjectOperations();
-        final gate = MPAsyncGate();
-        fake.writeGate = gate;
-
-        final (THProjectController controller, String root, String caveOne) =
-            await openMultipleSources(fake: fake);
-
-        final int revision = controller.registerTextContentChange(
-          canonicalPath: caveOne,
-          content: 'survey inflight\nendsurvey\n',
-          expectedProjectEpoch: controller.projectEpoch,
-          expectedRootPath: root,
-        );
-        await controller.flushPendingReparse(
-          canonicalPath: caveOne,
-          expectedRevision: revision,
-          expectedProjectEpoch: controller.projectEpoch,
-          expectedRootPath: root,
-        );
-
-        final int epoch = controller.projectEpoch;
-        final Future<THTextFileSaveResult> pending = controller
-            .saveTextProjectFile(
-              canonicalPath: caveOne,
-              requestedRevision: revision,
-              expectedProjectEpoch: epoch,
-              expectedRootPath: root,
-            );
-
-        await gate.started;
-        controller.closeProject();
-        gate.release();
-
-        final THTextFileSaveResult result = await pending;
-
-        expect(
-          result.status,
-          THTextFileSaveStatus.writtenAfterProjectChange,
-        );
-        expect(result.writtenRevision, revision);
-        expect(fake.writeInvoked, isTrue);
-      },
-    );
-  });
-
-  group('revision-aware revert', () {
-    test('reverting a tracked dirty file publishes a fresh clean revision', () async {
-      final (THProjectController controller, String root, String caveOne) =
-          await openMultipleSources();
-
-      final int revision = controller.registerTextContentChange(
-        canonicalPath: caveOne,
-        content: 'survey dirty\nendsurvey\n',
-        expectedProjectEpoch: controller.projectEpoch,
-        expectedRootPath: root,
-      );
-
-      final THTextFileRevertResult result = await controller
-          .revertTextProjectFile(
-            canonicalPath: caveOne,
-            requestedRevision: revision,
-            expectedProjectEpoch: controller.projectEpoch,
-            expectedRootPath: root,
-          );
-
-      expect(result.status, THTextFileRevertStatus.reverted);
-      expect(result.reservedRevision, greaterThan(revision));
-      expect(result.snapshot!.isDirty, isFalse);
-      expect(result.snapshot!.content, 'survey one\nendsurvey\n');
-      expect(controller.isFileDirty(caveOne), isFalse);
-    });
-
-    test('revert preserves the pending edit when the disk read fails', () async {
+    test('a write that started before a project change reports '
+        'writtenAfterProjectChange', () async {
       final fake = FakeProjectOperations();
+      final gate = MPAsyncGate();
+      fake.writeGate = gate;
+
       final (THProjectController controller, String root, String caveOne) =
           await openMultipleSources(fake: fake);
 
       final int revision = controller.registerTextContentChange(
         canonicalPath: caveOne,
-        content: 'survey keep_me\nendsurvey\n',
+        content: 'survey inflight\nendsurvey\n',
+        expectedProjectEpoch: controller.projectEpoch,
+        expectedRootPath: root,
+      );
+      await controller.flushPendingReparse(
+        canonicalPath: caveOne,
+        expectedRevision: revision,
         expectedProjectEpoch: controller.projectEpoch,
         expectedRootPath: root,
       );
 
-      fake.readError = const FileSystemException('unreadable');
-
-      final THTextFileRevertResult result = await controller
-          .revertTextProjectFile(
+      final int epoch = controller.projectEpoch;
+      final Future<THTextFileSaveResult> pending = controller
+          .saveTextProjectFile(
             canonicalPath: caveOne,
             requestedRevision: revision,
-            expectedProjectEpoch: controller.projectEpoch,
+            expectedProjectEpoch: epoch,
             expectedRootPath: root,
           );
 
-      expect(result.status, THTextFileRevertStatus.readFailed);
-      expect(controller.isFileDirty(caveOne), isTrue);
-      expect(controller.fileContentsCache[caveOne], 'survey keep_me\nendsurvey\n');
+      await gate.started;
+      controller.closeProject();
+      gate.release();
+
+      final THTextFileSaveResult result = await pending;
+
+      expect(result.status, THTextFileSaveStatus.writtenAfterProjectChange);
+      expect(result.writtenRevision, revision);
+      expect(fake.writeInvoked, isTrue);
     });
+  });
+
+  group('revision-aware revert', () {
+    test(
+      'reverting a tracked dirty file publishes a fresh clean revision',
+      () async {
+        final (THProjectController controller, String root, String caveOne) =
+            await openMultipleSources();
+
+        final int revision = controller.registerTextContentChange(
+          canonicalPath: caveOne,
+          content: 'survey dirty\nendsurvey\n',
+          expectedProjectEpoch: controller.projectEpoch,
+          expectedRootPath: root,
+        );
+
+        final THTextFileRevertResult result = await controller
+            .revertTextProjectFile(
+              canonicalPath: caveOne,
+              requestedRevision: revision,
+              expectedProjectEpoch: controller.projectEpoch,
+              expectedRootPath: root,
+            );
+
+        expect(result.status, THTextFileRevertStatus.reverted);
+        expect(result.reservedRevision, greaterThan(revision));
+        expect(result.snapshot!.isDirty, isFalse);
+        expect(result.snapshot!.content, 'survey one\nendsurvey\n');
+        expect(controller.isFileDirty(caveOne), isFalse);
+      },
+    );
+
+    test(
+      'revert preserves the pending edit when the disk read fails',
+      () async {
+        final fake = FakeProjectOperations();
+        final (THProjectController controller, String root, String caveOne) =
+            await openMultipleSources(fake: fake);
+
+        final int revision = controller.registerTextContentChange(
+          canonicalPath: caveOne,
+          content: 'survey keep_me\nendsurvey\n',
+          expectedProjectEpoch: controller.projectEpoch,
+          expectedRootPath: root,
+        );
+
+        fake.readError = const FileSystemException('unreadable');
+
+        final THTextFileRevertResult result = await controller
+            .revertTextProjectFile(
+              canonicalPath: caveOne,
+              requestedRevision: revision,
+              expectedProjectEpoch: controller.projectEpoch,
+              expectedRootPath: root,
+            );
+
+        expect(result.status, THTextFileRevertStatus.readFailed);
+        expect(controller.isFileDirty(caveOne), isTrue);
+        expect(
+          controller.fileContentsCache[caveOne],
+          'survey keep_me\nendsurvey\n',
+        );
+      },
+    );
   });
 
   group('full reparse failure', () {
     test('a failed full reparse preserves the tree and dirty state', () async {
       final fake = FakeProjectOperations();
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp('multiple-sources');
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
       final String thconfigPath = p.join(tempDir!.path, 'thconfig');
       final String thconfigCanonical = canonical(thconfigPath);
       final THProjectController controller = THProjectController(

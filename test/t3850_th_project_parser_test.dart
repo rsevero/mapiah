@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
@@ -91,10 +92,12 @@ void main() {
       expect(dataNode.absolutePath, canonicalPath(dataPath));
       expect(dataNode.relativePathToProjectRoot, 'cave.th');
 
-      final THSurveyNode surveyNode =
-          dataNode.children.whereType<THSurveyNode>().single;
-      final TH2FileNode th2Node =
-          surveyNode.children.whereType<TH2FileNode>().single;
+      final THSurveyNode surveyNode = dataNode.children
+          .whereType<THSurveyNode>()
+          .single;
+      final TH2FileNode th2Node = surveyNode.children
+          .whereType<TH2FileNode>()
+          .single;
       expect(th2Node.absolutePath, canonicalPath(th2Path));
       expect(th2Node.isLoaded, isTrue);
       expect(result.projectErrors, isEmpty);
@@ -105,8 +108,9 @@ void main() {
         fixturePath('nested-surveys/cave.th'),
       );
 
-      final List<THSurveyNode> surveyNodes =
-          nodesOfType<THSurveyNode>(result.rootNode);
+      final List<THSurveyNode> surveyNodes = nodesOfType<THSurveyNode>(
+        result.rootNode,
+      );
 
       expect(surveyNodes.map((THSurveyNode node) => node.fullNamespace), [
         'cave',
@@ -179,9 +183,8 @@ void main() {
         );
 
         expect(
-          nodesOfType<TH2FileNode>(result.rootNode).map(
-            (TH2FileNode node) => node.label,
-          ),
+          nodesOfType<TH2FileNode>(result.rootNode)
+              .map((TH2FileNode node) => node.label),
           <String>['present.th2'],
         );
 
@@ -262,10 +265,7 @@ void main() {
         fixturePath('import-missing/cave.th'),
       );
 
-      expect(
-        result.rootNode.children.whereType<THProjectFileNode>(),
-        isEmpty,
-      );
+      expect(result.rootNode.children.whereType<THProjectFileNode>(), isEmpty);
       expect(result.rootNode.hasErrors, isTrue);
       expect(
         result.projectErrors.any(
@@ -324,12 +324,9 @@ void main() {
       );
       final String dataPath = p.join(tempDirectory.path, 'cave.th');
 
-      File(configPath).writeAsStringSync(
-        'encoding UTF-8\nsource cave.th\n',
-      );
-      File(dataPath).writeAsStringSync(
-        'encoding UTF-8\nsurvey cave\nendsurvey\n',
-      );
+      File(configPath).writeAsStringSync('encoding UTF-8\nsource cave.th\n');
+      File(dataPath)
+          .writeAsStringSync('encoding UTF-8\nsurvey cave\nendsurvey\n');
 
       final THProjectLoadResult result = THProjectParser.loadProject(
         configPath,
@@ -352,12 +349,9 @@ void main() {
       final String configPath = p.join(tempDirectory.path, 'showcase');
       final String dataPath = p.join(tempDirectory.path, 'cave.th');
 
-      File(configPath).writeAsStringSync(
-        'encoding UTF-8\nsource cave.th\n',
-      );
-      File(dataPath).writeAsStringSync(
-        'encoding UTF-8\nsurvey cave\nendsurvey\n',
-      );
+      File(configPath).writeAsStringSync('encoding UTF-8\nsource cave.th\n');
+      File(dataPath)
+          .writeAsStringSync('encoding UTF-8\nsurvey cave\nendsurvey\n');
 
       final THProjectLoadResult result = THProjectParser.loadProject(
         configPath,
@@ -372,7 +366,10 @@ void main() {
       expect(dataNode.absolutePath, canonicalPath(dataPath));
     });
 
-    for (final String sourceLine in <String>['source', 'source # inline data']) {
+    for (final String sourceLine in <String>[
+      'source',
+      'source # inline data',
+    ]) {
       test('loads the contents of a multi-line "$sourceLine" block', () async {
         final Directory tempDirectory = await Directory.systemTemp.createTemp(
           'mapiah_multi_line_source_',
@@ -401,8 +398,7 @@ void main() {
 
         expect(result.projectErrors, isEmpty);
 
-        final THConfigFileNode configNode =
-            result.rootNode as THConfigFileNode;
+        final THConfigFileNode configNode = result.rootNode as THConfigFileNode;
         expect(configNode.children, hasLength(2));
 
         final THDataFileNode dataNode =
@@ -410,8 +406,7 @@ void main() {
         expect(dataNode.absolutePath, canonicalPath(dataPath));
         expect(dataNode.lineNumber, 3);
 
-        final THSurveyNode surveyNode =
-            configNode.children[1] as THSurveyNode;
+        final THSurveyNode surveyNode = configNode.children[1] as THSurveyNode;
         expect(surveyNode.label, 'inline');
         expect(surveyNode.sourceFilePath, canonicalPath(configPath));
         expect(surveyNode.lineNumber, 4);
@@ -422,49 +417,45 @@ void main() {
       });
     }
 
-    test(
-      'reports a parse error in a multi-line source block on the configuration file',
-      () async {
-        final Directory tempDirectory = await Directory.systemTemp.createTemp(
-          'mapiah_multi_line_source_error_',
-        );
-        addTearDown(() => tempDirectory.delete(recursive: true));
+    test('reports a parse error in a multi-line source block on the configuration file', () async {
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_multi_line_source_error_',
+      );
+      addTearDown(() => tempDirectory.delete(recursive: true));
 
-        final String configPath = p.join(tempDirectory.path, 'thconfig');
-        final String dataPath = p.join(tempDirectory.path, 'cave.th');
+      final String configPath = p.join(tempDirectory.path, 'thconfig');
+      final String dataPath = p.join(tempDirectory.path, 'cave.th');
 
-        File(configPath).writeAsStringSync(
-          'encoding utf-8\n'
-          'source\n'
-          '  input cave.th\n'
-          '  "unclosed\n'
-          'endsource\n',
-        );
-        File(dataPath).writeAsStringSync('survey cave\nendsurvey\n');
+      File(configPath).writeAsStringSync(
+        'encoding utf-8\n'
+        'source\n'
+        '  input cave.th\n'
+        '  "unclosed\n'
+        'endsource\n',
+      );
+      File(dataPath).writeAsStringSync('survey cave\nendsurvey\n');
 
-        final THProjectLoadResult result = THProjectParser.loadProject(
-          configPath,
-        );
+      final THProjectLoadResult result = THProjectParser.loadProject(
+        configPath,
+      );
 
-        final THConfigFileNode configNode =
-            result.rootNode as THConfigFileNode;
-        expect(configNode.parseErrors, hasLength(1));
+      final THConfigFileNode configNode = result.rootNode as THConfigFileNode;
+      expect(configNode.parseErrors, hasLength(1));
 
-        final THProjectParseError error = configNode.parseErrors.single;
-        expect(error.severity, THProjectParseErrorSeverity.error);
-        expect(error.kind, THProjectParseErrorKind.syntaxError);
-        expect(error.arguments.first, '4');
-        expect(error.filePath, canonicalPath(configPath));
-        expect(error.lineNumber, 4);
-        expect(result.projectErrors, <THProjectParseError>[error]);
+      final THProjectParseError error = configNode.parseErrors.single;
+      expect(error.severity, THProjectParseErrorSeverity.error);
+      expect(error.kind, THProjectParseErrorKind.syntaxError);
+      expect(error.arguments.first, '4');
+      expect(error.filePath, canonicalPath(configPath));
+      expect(error.lineNumber, 4);
+      expect(result.projectErrors, <THProjectParseError>[error]);
 
-        // The rest of the block still loads.
-        final THDataFileNode dataNode =
-            configNode.children.single as THDataFileNode;
-        expect(dataNode.absolutePath, canonicalPath(dataPath));
-        expect(dataNode.parseErrors, isEmpty);
-      },
-    );
+      // The rest of the block still loads.
+      final THDataFileNode dataNode =
+          configNode.children.single as THDataFileNode;
+      expect(dataNode.absolutePath, canonicalPath(dataPath));
+      expect(dataNode.parseErrors, isEmpty);
+    });
 
     test('loads inputs and sources followed by trailing whitespace', () async {
       final Directory tempDirectory = await Directory.systemTemp.createTemp(
@@ -477,9 +468,8 @@ void main() {
       final String dataPath = p.join(tempDirectory.path, 't1.th');
       final String th2Path = p.join(tempDirectory.path, 't1.th2');
 
-      File(configPath).writeAsStringSync(
-        'encoding utf-8\r\nsource plan.th   \r\n',
-      );
+      File(configPath)
+          .writeAsStringSync('encoding utf-8\r\nsource plan.th   \r\n');
       File(planPath).writeAsStringSync(
         'encoding utf-8\r\n'
         'survey cave\r\n'
@@ -500,8 +490,7 @@ void main() {
           result.rootNode.children.single as THDataFileNode;
       expect(planNode.absolutePath, canonicalPath(planPath));
 
-      final THSurveyNode surveyNode =
-          planNode.children.single as THSurveyNode;
+      final THSurveyNode surveyNode = planNode.children.single as THSurveyNode;
       expect(surveyNode.children, hasLength(2));
       expect(surveyNode.children[0], isA<THDataFileNode>());
       expect(
@@ -804,12 +793,10 @@ void main() {
         'input dir/inc2.th\n',
       );
       File(p.join(root, 'inc.th')).writeAsStringSync('input $absoluteData\n');
-      File(
-        p.join(root, 'dir', 'inc2.th'),
-      ).writeAsStringSync('input $absoluteData\n');
-      File(
-        p.join(root, 'sub', 'other.th'),
-      ).writeAsStringSync('input $absoluteData\n');
+      File(p.join(root, 'dir', 'inc2.th'))
+          .writeAsStringSync('input $absoluteData\n');
+      File(p.join(root, 'sub', 'other.th'))
+          .writeAsStringSync('input $absoluteData\n');
 
       final THProjectLoadResult result = THProjectParser.loadProject(
         p.join(root, 'thconfig'),

@@ -435,8 +435,9 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
       setShowOverlayWindow(MPWindowType.scrapOptions, false);
     }
     _th2FileEditController.optionEditController.setOptionsScrapMPID(scrapMPID);
-    _th2FileEditController.optionEditController
-        .updateElementOptionMapByMPID(scrapMPID);
+    _th2FileEditController.optionEditController.updateElementOptionMapByMPID(
+      scrapMPID,
+    );
     setShowOverlayWindow(
       MPWindowType.scrapOptions,
       true,

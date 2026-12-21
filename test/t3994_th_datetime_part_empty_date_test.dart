@@ -7,6 +7,7 @@ import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -45,12 +46,15 @@ void main() {
     mpLocator.appLocalizations = AppLocalizationsEn();
     mpLocator.mpGeneralController.reset();
 
-    final (TH2File file, bool isSuccessful, List<String> errors) =
-        await TH2FileParser().parse(
-          THTestAux.testPath(
-            'th_file_parser-00265-scrap_with_author_option_with_empty_date_range.th2',
-          ),
-        );
+    final (
+      TH2File file,
+      bool isSuccessful,
+      List<String> errors,
+    ) = await TH2FileParser().parse(
+      THTestAux.testPath(
+        'th_file_parser-00265-scrap_with_author_option_with_empty_date_range.th2',
+      ),
+    );
 
     expect(isSuccessful, isTrue, reason: errors.join('\n'));
     expect(TH2File.fromMap(file.toMap()), file);

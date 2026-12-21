@@ -45,36 +45,29 @@ class THDataFile {
   }
 
   /// All top-level surveys.
-  List<THSurvey> get surveys =>
-      elements.whereType<THSurvey>().toList();
+  List<THSurvey> get surveys => elements.whereType<THSurvey>().toList();
 
   /// All input directives.
-  List<THDataInput> get inputs =>
-      elements.whereType<THDataInput>().toList();
+  List<THDataInput> get inputs => elements.whereType<THDataInput>().toList();
 
   /// All top-level centrelines.
   List<THCentreline> get centrelines =>
       elements.whereType<THCentreline>().toList();
 
   /// All top-level maps.
-  List<THMap> get maps =>
-      elements.whereType<THMap>().toList();
+  List<THMap> get maps => elements.whereType<THMap>().toList();
 
   /// All top-level equates.
-  List<THEquate> get equates =>
-      elements.whereType<THEquate>().toList();
+  List<THEquate> get equates => elements.whereType<THEquate>().toList();
 
   /// All top-level joins.
-  List<THJoin> get joins =>
-      elements.whereType<THJoin>().toList();
+  List<THJoin> get joins => elements.whereType<THJoin>().toList();
 
   /// All top-level imports.
-  List<THImport> get imports =>
-      elements.whereType<THImport>().toList();
+  List<THImport> get imports => elements.whereType<THImport>().toList();
 
   /// All top-level surfaces.
-  List<THSurface> get surfaces =>
-      elements.whereType<THSurface>().toList();
+  List<THSurface> get surfaces => elements.whereType<THSurface>().toList();
 
   /// All top-level inline scraps.
   List<THInlineScrap> get inlineScraps =>

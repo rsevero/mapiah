@@ -242,9 +242,7 @@ class TH2FileWarningAux {
       return station;
     }
 
-    final THCommandOption? scrap = element.getOption(
-      THCommandOptionType.scrap,
-    );
+    final THCommandOption? scrap = element.getOption(THCommandOptionType.scrap);
 
     if ((scrap is THScrapCommandOption) &&
         scrap.reference.contains(mpDoubleQuote)) {

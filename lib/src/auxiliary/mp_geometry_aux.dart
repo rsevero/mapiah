@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math';
 import 'dart:ui';
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 
 /// Geometric intersection result for two straight segments.
@@ -177,10 +178,8 @@ class MPGeometryAux {
 
     // Sort by t (travel order along Bézier curve)
     results.sort(
-      (
-        BezierStraightIntersection a,
-        BezierStraightIntersection b,
-      ) => a.tBezier.compareTo(b.tBezier),
+      (BezierStraightIntersection a, BezierStraightIntersection b) =>
+          a.tBezier.compareTo(b.tBezier),
     );
 
     return results;

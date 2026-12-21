@@ -7,6 +7,7 @@
 // differences (notably root finding and arclength inversion).
 
 import 'dart:math' as math;
+
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:material_ui/material_ui.dart';
@@ -669,9 +670,9 @@ void _fitToBezPathRec(
   final double mx = moment * math.pow(chord2Inv, 2);
 
   final double chord = math.sqrt(chord2);
-  final MPAffine aff = MPAffine.translate(
-    start.p.toVec2(),
-  ).then(MPAffine.rotate(th)).then(MPAffine.scale(chord));
+  final MPAffine aff = MPAffine.translate(start.p.toVec2())
+      .then(MPAffine.rotate(th))
+      .then(MPAffine.scale(chord));
   final MPCurveDist curveDist = MPCurveDist.fromCurve(source, range.copy());
 
   MPCubicBez? bestC;

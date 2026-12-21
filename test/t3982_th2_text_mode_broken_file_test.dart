@@ -143,27 +143,29 @@ void main() {
       expect(controller.canSave, isFalse);
     });
 
-    test('a file changed on disk after the load opens on its new text',
-        () async {
-      final TH2FileEditController controller = await openBroken();
+    test(
+      'a file changed on disk after the load opens on its new text',
+      () async {
+        final TH2FileEditController controller = await openBroken();
 
-      const String changed =
-          'encoding utf-8\n'
-          'scrap s1\n'
-          '  point 30 40 station -name 2\n'
-          'endscrap\n'
-          '  poin 1 1 station\n';
+        const String changed =
+            'encoding utf-8\n'
+            'scrap s1\n'
+            '  point 30 40 station -name 2\n'
+            'endscrap\n'
+            '  poin 1 1 station\n';
 
-      File(controller.th2File.filename).writeAsStringSync(changed);
+        File(controller.th2File.filename).writeAsStringSync(changed);
 
-      final TH2TextEditController session = await TH2TextModeTestAux.enter(
-        controller,
-      );
+        final TH2TextEditController session = await TH2TextModeTestAux.enter(
+          controller,
+        );
 
-      expect(session.content, changed);
-      expect(session.cursorLine, 4);
-      expect(errorLines(session), <int?>{4});
-    });
+        expect(session.content, changed);
+        expect(session.cursorLine, 4);
+        expect(errorLines(session), <int?>{4});
+      },
+    );
 
     test('a lone carriage return stays on the broken-file body', () async {
       final List<String> messages = TH2TextModeTestAux.captureUserMessages();
@@ -416,7 +418,10 @@ void main() {
       expect(controller.activeScrapID, controller.th2File.scrapMPIDs.first);
       expect(controller.currentScrapName, 's1');
       expect(controller.hasMultipleScraps, isTrue);
-      expect(controller.selectionController.getMPSelectableElements(), isNotEmpty);
+      expect(
+        controller.selectionController.getMPSelectableElements(),
+        isNotEmpty,
+      );
       expect(controller.undoRedoController.hasUndo, isFalse);
       expect(controller.hasUnsavedBaseline, isTrue);
       expect(controller.enableSaveButton, isTrue);
@@ -431,12 +436,18 @@ void main() {
       /// Not the broken model's stations.
       expect(stations, isNotEmpty);
       for (final MPStationPointNameCoordinateRecord record in stations) {
-        expect(controller.th2File.hasElementByMPID(record.elementMPID!), isTrue);
+        expect(
+          controller.th2File.hasElementByMPID(record.elementMPID!),
+          isTrue,
+        );
       }
 
       /// The leave's cursor selects the point on its line.
       final THPoint selected =
-          controller.selectionController.mpSelectedElementsLogical.values
+          controller
+                  .selectionController
+                  .mpSelectedElementsLogical
+                  .values
                   .single
                   .originalElementClone
               as THPoint;
@@ -449,51 +460,55 @@ void main() {
       expect(controller.isBroken, isFalse);
     });
 
-    test('the next text session after the baseline is one canvas step',
-        () async {
-      final TH2FileEditController controller = await openBroken();
+    test(
+      'the next text session after the baseline is one canvas step',
+      () async {
+        final TH2FileEditController controller = await openBroken();
 
-      await TH2TextModeTestAux.enter(controller);
-      TH2TextModeTestAux.edit(controller, _fixed);
-      await controller.leaveTextMode();
+        await TH2TextModeTestAux.enter(controller);
+        TH2TextModeTestAux.edit(controller, _fixed);
+        await controller.leaveTextMode();
 
-      /// The next text session is one canvas step, which undoes back to the
-      /// fixed text and no further.
-      await TH2TextModeTestAux.enter(controller);
-      TH2TextModeTestAux.edit(
-        controller,
-        _fixed.replaceFirst('point 1 1', 'point 7 7'),
-      );
-      await controller.leaveTextMode();
+        /// The next text session is one canvas step, which undoes back to the
+        /// fixed text and no further.
+        await TH2TextModeTestAux.enter(controller);
+        TH2TextModeTestAux.edit(
+          controller,
+          _fixed.replaceFirst('point 1 1', 'point 7 7'),
+        );
+        await controller.leaveTextMode();
 
-      expect(controller.undoRedoController.undoCount, 1);
-      controller.undo();
-      expect(controller.serializeForTextMode().$1, _fixed);
-      expect(controller.undoRedoController.hasUndo, isFalse);
-    });
+        expect(controller.undoRedoController.undoCount, 1);
+        controller.undo();
+        expect(controller.serializeForTextMode().$1, _fixed);
+        expect(controller.undoRedoController.hasUndo, isFalse);
+      },
+    );
 
-    test('a canvas edit after the baseline undoes back to the fixed text',
-        () async {
-      final TH2FileEditController controller = await openBroken();
+    test(
+      'a canvas edit after the baseline undoes back to the fixed text',
+      () async {
+        final TH2FileEditController controller = await openBroken();
 
-      await TH2TextModeTestAux.enter(controller);
-      TH2TextModeTestAux.edit(controller, _fixed);
-      await controller.leaveTextMode();
+        await TH2TextModeTestAux.enter(controller);
+        TH2TextModeTestAux.edit(controller, _fixed);
+        await controller.leaveTextMode();
 
-      final THPoint point = controller.th2File.getPoints().first;
+        final THPoint point = controller.th2File.getPoints().first;
 
-      controller.execute(
-        MPCommandFactory.removePointFromExisting(
-          existingPointMPID: point.mpID,
-          th2File: controller.th2File,
-        ),
-      );
-      expect(controller.serializeForTextMode().$1, isNot(_fixed));
-      controller.undo();
-      expect(controller.serializeForTextMode().$1, _fixed);
-      expect(controller.undoRedoController.hasUndo, isFalse);
-      expect(controller.isBroken, isFalse);
-    });
+        controller.execute(
+          MPCommandFactory.removePointFromExisting(
+            existingPointMPID: point.mpID,
+            th2File: controller.th2File,
+          ),
+        );
+        expect(controller.serializeForTextMode().$1, isNot(_fixed));
+        controller.undo();
+        expect(controller.serializeForTextMode().$1, _fixed);
+        expect(controller.undoRedoController.hasUndo, isFalse);
+        expect(controller.isBroken, isFalse);
+      },
+    );
 
     test('a Properties encoding change on the body is dropped by the '
         'baseline', () async {
@@ -512,8 +527,7 @@ void main() {
       expect(controller.th2File.encoding, 'UTF-8');
     });
 
-    test('Save writes the fixed text and leaves an ordinary session',
-        () async {
+    test('Save writes the fixed text and leaves an ordinary session', () async {
       final TH2FileEditController controller = await openBroken();
       final TH2TextEditController session = await TH2TextModeTestAux.enter(
         controller,
@@ -567,48 +581,49 @@ void main() {
   });
 
   group('Run Therion', () {
-    test('an unsaved fix is still listed as broken; a saved one is not',
-        () async {
-      final Directory directory = TH2TextModeTestAux.tempDirectory();
-      final String config = p.join(directory.path, 'thconfig');
+    test(
+      'an unsaved fix is still listed as broken; a saved one is not',
+      () async {
+        final Directory directory = TH2TextModeTestAux.tempDirectory();
+        final String config = p.join(directory.path, 'thconfig');
 
-      File(config).writeAsStringSync('source cave.th\n');
-      File(
-        p.join(directory.path, 'cave.th'),
-      ).writeAsStringSync('survey cave\n  input file.th2\nendsurvey\n');
-      File(p.join(directory.path, 'file.th2')).writeAsStringSync(_broken);
-      await locator.thProjectController.openProject(config);
+        File(config).writeAsStringSync('source cave.th\n');
+        File(p.join(directory.path, 'cave.th'))
+            .writeAsStringSync('survey cave\n  input file.th2\nendsurvey\n');
+        File(p.join(directory.path, 'file.th2')).writeAsStringSync(_broken);
+        await locator.thProjectController.openProject(config);
 
-      final TH2FileEditController controller = locator.mpGeneralController
-          .getTH2FileEditController(
-            filename: p.join(directory.path, 'file.th2'),
-          );
+        final TH2FileEditController controller = locator.mpGeneralController
+            .getTH2FileEditController(
+              filename: p.join(directory.path, 'file.th2'),
+            );
 
-      await controller.load();
-      locator.mpGeneralController.addFileTab(controller.th2File.filename);
+        await controller.load();
+        locator.mpGeneralController.addFileTab(controller.th2File.filename);
 
-      final String path = canonical(controller.th2File.filename);
+        final String path = canonical(controller.th2File.filename);
 
-      expect(
-        locator.mpGeneralController.loadedBrokenProjectTH2FilePaths(),
-        <String>[path],
-      );
+        expect(
+          locator.mpGeneralController.loadedBrokenProjectTH2FilePaths(),
+          <String>[path],
+        );
 
-      await TH2TextModeTestAux.enter(controller);
-      TH2TextModeTestAux.edit(controller, _fixed);
-      await controller.leaveTextMode();
-      expect(controller.isBroken, isFalse);
-      expect(
-        locator.mpGeneralController.loadedBrokenProjectTH2FilePaths(),
-        <String>[path],
-      );
+        await TH2TextModeTestAux.enter(controller);
+        TH2TextModeTestAux.edit(controller, _fixed);
+        await controller.leaveTextMode();
+        expect(controller.isBroken, isFalse);
+        expect(
+          locator.mpGeneralController.loadedBrokenProjectTH2FilePaths(),
+          <String>[path],
+        );
 
-      expect(await controller.saveTH2File(), TH2FileSaveStatus.saved);
-      expect(
-        locator.mpGeneralController.loadedBrokenProjectTH2FilePaths(),
-        isEmpty,
-      );
-    });
+        expect(await controller.saveTH2File(), TH2FileSaveStatus.saved);
+        expect(
+          locator.mpGeneralController.loadedBrokenProjectTH2FilePaths(),
+          isEmpty,
+        );
+      },
+    );
   });
 
   group('widgets', () {
@@ -656,8 +671,9 @@ void main() {
       const ValueKey<String>('TH2TextEditBodyWidget|CanvasButton'),
     );
 
-    testWidgets('Edit as text opens the raw session; F2 returns to the body',
-        (WidgetTester tester) async {
+    testWidgets('Edit as text opens the raw session; F2 returns to the body', (
+      WidgetTester tester,
+    ) async {
       final TH2FileEditController controller = await pumpBrokenTab(tester);
 
       expect(find.byType(TH2BrokenFileBodyWidget), findsOneWidget);
@@ -732,7 +748,8 @@ void main() {
       setViewSize(tester);
 
       final TH2FileEditController valid = (await tester.runAsync(
-        () => TH2TextModeTestAux.open(_fixed, name: 'valid.th2', openTab: false),
+        () =>
+            TH2TextModeTestAux.open(_fixed, name: 'valid.th2', openTab: false),
       ))!;
 
       await tester.pumpWidget(
@@ -751,8 +768,10 @@ void main() {
       await settle(tester);
 
       expect(broken.isBroken, isTrue);
-      expect(find.byType(TH2BrokenFileBodyWidget, skipOffstage: false),
-          findsOneWidget);
+      expect(
+        find.byType(TH2BrokenFileBodyWidget, skipOffstage: false),
+        findsOneWidget,
+      );
       expect(broken.th2FileFocusNode.hasFocus, isFalse);
       expect(valid.th2FileFocusNode.hasPrimaryFocus, isTrue);
     });
@@ -770,10 +789,7 @@ void main() {
       await settle(tester);
 
       expect(controller.isOperationBusy, isTrue);
-      expect(
-        tester.widget<ElevatedButton>(editAsText).onPressed,
-        isNull,
-      );
+      expect(tester.widget<ElevatedButton>(editAsText).onPressed, isNull);
       expect(
         find.descendant(
           of: editAsText,
@@ -831,7 +847,6 @@ void main() {
       expect(find.byType(TH2BrokenFileBodyWidget), findsNothing);
       expect(find.byType(TH2FileWidget), findsOneWidget);
     });
-
   });
 
   group('Save As', () {

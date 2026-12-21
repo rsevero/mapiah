@@ -85,74 +85,62 @@ void main() {
           matching: find.byType(IconButton),
         );
         expect(saveAsButton, findsOneWidget);
-        expect(
-          tester.widget<IconButton>(saveAsButton).onPressed,
-          isNotNull,
-        );
+        expect(tester.widget<IconButton>(saveAsButton).onPressed, isNotNull);
 
         // Switch to the .th2 tab: Save As stays enabled and routes through
         // the existing TH2 path.
         mpLocator.mpGeneralController.setActiveTab(0);
         await tester.pumpAndSettle();
 
-        expect(
-          tester.widget<IconButton>(saveAsButton).onPressed,
-          isNotNull,
-        );
+        expect(tester.widget<IconButton>(saveAsButton).onPressed, isNotNull);
       },
     );
 
-    testWidgets(
-      'the compact overflow menu Save As entry is enabled for a '
-      'thconfig/.th text tab',
-      (WidgetTester tester) async {
-        tester.view.physicalSize = const Size(360, 720);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() {
-          tester.view.resetPhysicalSize();
-          tester.view.resetDevicePixelRatio();
-        });
+    testWidgets('the compact overflow menu Save As entry is enabled for a '
+        'thconfig/.th text tab', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(360, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-        final String thFilename =
-            './test/auxiliary/th_project/multiple-sources/cave_one.th';
-        mpLocator.mpGeneralController.getTextEditorController(thFilename);
+      final String thFilename =
+          './test/auxiliary/th_project/multiple-sources/cave_one.th';
+      mpLocator.mpGeneralController.getTextEditorController(thFilename);
 
-        mpLocator.mpGeneralController.addFileTab(thFilename);
+      mpLocator.mpGeneralController.addFileTab(thFilename);
 
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: const TH2FileTabsPage(),
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const TH2FileTabsPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        final Finder overflowButton = find.byKey(
-          const ValueKey('TH2FileTabsPageMoreActionsButton'),
-        );
-        expect(overflowButton, findsOneWidget);
+      final Finder overflowButton = find.byKey(
+        const ValueKey('TH2FileTabsPageMoreActionsButton'),
+      );
+      expect(overflowButton, findsOneWidget);
 
-        await tester.tap(overflowButton);
-        await tester.pumpAndSettle();
+      await tester.tap(overflowButton);
+      await tester.pumpAndSettle();
 
-        final Finder saveAsMenuItem = find.ancestor(
-          of: find.text(mpLocator.appLocalizations.textEditorTabSaveAs),
-          matching: find.byWidgetPredicate(
-            (Widget widget) => widget is PopupMenuItem,
-          ),
-        );
-        expect(saveAsMenuItem, findsOneWidget);
-        expect(
-          (tester.widget(saveAsMenuItem) as PopupMenuItem).enabled,
-          isTrue,
-        );
+      final Finder saveAsMenuItem = find.ancestor(
+        of: find.text(mpLocator.appLocalizations.textEditorTabSaveAs),
+        matching: find.byWidgetPredicate(
+          (Widget widget) => widget is PopupMenuItem,
+        ),
+      );
+      expect(saveAsMenuItem, findsOneWidget);
+      expect((tester.widget(saveAsMenuItem) as PopupMenuItem).enabled, isTrue);
 
-        // Close the still-open popup route.
-        Navigator.of(tester.element(overflowButton)).pop();
-        await tester.pumpAndSettle();
-      },
-    );
+      // Close the still-open popup route.
+      Navigator.of(tester.element(overflowButton)).pop();
+      await tester.pumpAndSettle();
+    });
   });
 }

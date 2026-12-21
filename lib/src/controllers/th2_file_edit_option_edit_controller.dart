@@ -55,8 +55,9 @@ abstract class TH2FileEditOptionEditControllerBase with Store {
 
   @action
   void updateOptionStateMap() {
-    if (_th2FileEditController.overlayWindowController
-        .getIsOverlayWindowShown(MPWindowType.scrapOptions)) {
+    if (_th2FileEditController.overlayWindowController.getIsOverlayWindowShown(
+      MPWindowType.scrapOptions,
+    )) {
       updateElementOptionMapByMPID(_optionsScrapMPID);
       return;
     }

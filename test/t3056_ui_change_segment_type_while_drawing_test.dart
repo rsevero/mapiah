@@ -160,9 +160,9 @@ void main() {
         await _clickMouse(tester, mouse, p2);
         await _dragMouse(tester, mouse, p3, [dragPoint]);
 
-        final Offset endPointBefore = _getLastLineSegment(
-          editor.th2File,
-        ).endPoint.coordinates;
+        final Offset endPointBefore = _getLastLineSegment(editor.th2File)
+            .endPoint
+            .coordinates;
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();
@@ -173,9 +173,9 @@ void main() {
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();
 
-        final Offset endPointAfter = _getLastLineSegment(
-          editor.th2File,
-        ).endPoint.coordinates;
+        final Offset endPointAfter = _getLastLineSegment(editor.th2File)
+            .endPoint
+            .coordinates;
 
         expect(endPointAfter.dx, closeTo(endPointBefore.dx, 1e-9));
         expect(endPointAfter.dy, closeTo(endPointBefore.dy, 1e-9));
@@ -354,9 +354,9 @@ void main() {
         await _clickMouse(tester, mouse, p1);
         await _clickMouse(tester, mouse, p2);
 
-        final Offset endPointBefore = _getLastLineSegment(
-          editor.th2File,
-        ).endPoint.coordinates;
+        final Offset endPointBefore = _getLastLineSegment(editor.th2File)
+            .endPoint
+            .coordinates;
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();
@@ -367,9 +367,9 @@ void main() {
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();
 
-        final Offset endPointAfter = _getLastLineSegment(
-          editor.th2File,
-        ).endPoint.coordinates;
+        final Offset endPointAfter = _getLastLineSegment(editor.th2File)
+            .endPoint
+            .coordinates;
 
         expect(endPointAfter.dx, closeTo(endPointBefore.dx, 1e-9));
         expect(endPointAfter.dy, closeTo(endPointBefore.dy, 1e-9));
@@ -468,9 +468,9 @@ void main() {
           isFalse,
         );
 
-        final Offset endPointBefore = _getLastLineSegment(
-          editor.th2File,
-        ).endPoint.coordinates;
+        final Offset endPointBefore = _getLastLineSegment(editor.th2File)
+            .endPoint
+            .coordinates;
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();
@@ -524,9 +524,9 @@ void main() {
           isFalse,
         );
 
-        final Offset endPointBefore = _getLastLineSegment(
-          editor.th2File,
-        ).endPoint.coordinates;
+        final Offset endPointBefore = _getLastLineSegment(editor.th2File)
+            .endPoint
+            .coordinates;
 
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();

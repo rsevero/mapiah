@@ -127,41 +127,35 @@ void main() {
       expect(commandLine, isNot(contains(r'\Program Files\Therion')));
     });
 
-    test(
-      'buildCompilerCommand caches searched path for repeated calls without preferred executable',
-      () {
-        final _FakeWindowsRegistryReader registryReader =
-            _FakeWindowsRegistryReader(<String, String?>{
-              mpWindowsRegistryTherionMachinePath: r'C:\Program Files\Therion',
-            });
-        final MPWindowsTherionRunner firstWindowsTherionRunner =
-            MPWindowsTherionRunner(
-              mpLocator: MPLocator(),
-              registryReader: registryReader,
-              shellProbe: _FakeWindowsShellProbe(),
-              processRunner: _FakeTherionProcessRunner(),
-            );
-        final MPWindowsTherionRunner secondWindowsTherionRunner =
-            MPWindowsTherionRunner(
-              mpLocator: MPLocator(),
-              registryReader: registryReader,
-              shellProbe: _FakeWindowsShellProbe(),
-              processRunner: _FakeTherionProcessRunner(),
-            );
+    test('buildCompilerCommand caches searched path for repeated calls without preferred executable', () {
+      final _FakeWindowsRegistryReader registryReader =
+          _FakeWindowsRegistryReader(<String, String?>{
+            mpWindowsRegistryTherionMachinePath: r'C:\Program Files\Therion',
+          });
+      final MPWindowsTherionRunner firstWindowsTherionRunner =
+          MPWindowsTherionRunner(
+            mpLocator: MPLocator(),
+            registryReader: registryReader,
+            shellProbe: _FakeWindowsShellProbe(),
+            processRunner: _FakeTherionProcessRunner(),
+          );
+      final MPWindowsTherionRunner secondWindowsTherionRunner =
+          MPWindowsTherionRunner(
+            mpLocator: MPLocator(),
+            registryReader: registryReader,
+            shellProbe: _FakeWindowsShellProbe(),
+            processRunner: _FakeTherionProcessRunner(),
+          );
 
-        final String firstCommandLine = firstWindowsTherionRunner
-            .buildCompilerCommand();
-        final String secondCommandLine = secondWindowsTherionRunner
-            .buildCompilerCommand();
+      final String firstCommandLine = firstWindowsTherionRunner
+          .buildCompilerCommand();
+      final String secondCommandLine = secondWindowsTherionRunner
+          .buildCompilerCommand();
 
-        expect(
-          firstCommandLine,
-          contains(r'\Program Files\Therion\therion.exe'),
-        );
-        expect(secondCommandLine, firstCommandLine);
-        expect(registryReader.readString64BitCallCount, 1);
-        expect(registryReader.readString32BitCallCount, 0);
-      },
-    );
+      expect(firstCommandLine, contains(r'\Program Files\Therion\therion.exe'));
+      expect(secondCommandLine, firstCommandLine);
+      expect(registryReader.readString64BitCallCount, 1);
+      expect(registryReader.readString32BitCallCount, 0);
+    });
   });
 }

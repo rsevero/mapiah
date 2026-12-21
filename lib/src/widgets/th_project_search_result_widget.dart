@@ -28,7 +28,8 @@ class THProjectSearchResultWidget extends StatelessWidget {
 
     return Observer(
       builder: (_) {
-        final bool expanded = mpLocator.thProjectSearchController
+        final bool expanded = mpLocator
+            .thProjectSearchController
             .expandedResultPaths
             .contains(fileResult.canonicalPath);
 
@@ -109,8 +110,7 @@ class _MatchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
-    final TextStyle baseStyle =
-        theme.textTheme.bodySmall ?? const TextStyle();
+    final TextStyle baseStyle = theme.textTheme.bodySmall ?? const TextStyle();
     final int emphasisStart = match.previewMatchRange.start.clamp(
       0,
       match.linePreview.length,
@@ -149,13 +149,10 @@ class _MatchRow extends StatelessWidget {
                         ),
                         style: baseStyle.copyWith(
                           fontWeight: FontWeight.bold,
-                          backgroundColor: theme
-                              .colorScheme.primaryContainer,
+                          backgroundColor: theme.colorScheme.primaryContainer,
                         ),
                       ),
-                      TextSpan(
-                        text: match.linePreview.substring(emphasisEnd),
-                      ),
+                      TextSpan(text: match.linePreview.substring(emphasisEnd)),
                     ],
                   ),
                 ),

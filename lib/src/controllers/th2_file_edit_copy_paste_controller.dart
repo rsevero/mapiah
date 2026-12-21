@@ -338,7 +338,8 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
     final TH2FileEditSelectionController selectionController =
         _th2FileEditController.selectionController;
     selectionController.setSelectedElements(
-      scrapMPIDs.map(_th2File.scrapByMPID).toList());
+      scrapMPIDs.map(_th2File.scrapByMPID).toList(),
+    );
 
     final List<int> pastedMPIDs = duplicateSelectedElements();
 
@@ -361,7 +362,8 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
     final TH2FileEditSelectionController selectionController =
         _th2FileEditController.selectionController;
     selectionController.setSelectedElements(
-      scrapMPIDs.map(_th2File.scrapByMPID).toList());
+      scrapMPIDs.map(_th2File.scrapByMPID).toList(),
+    );
     copySelectedElements();
     selectionController.clearSelectedElements();
     _th2FileEditController.triggerSelectedListChanged();
@@ -377,7 +379,8 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
     final TH2FileEditSelectionController selectionController =
         _th2FileEditController.selectionController;
     selectionController.setSelectedElements(
-      scrapMPIDs.map(_th2File.scrapByMPID).toList());
+      scrapMPIDs.map(_th2File.scrapByMPID).toList(),
+    );
     cutSelectedElements();
     selectionController.clearSelectedElements();
     _th2FileEditController.triggerSelectedListChanged();

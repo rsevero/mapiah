@@ -100,61 +100,67 @@ void main() {
   ];
 
   group('isolation', () {
-    test('a detached validation registers, replaces and dirties nothing', () async {
-      final TH2FileEditController live = await TH2TextApplyTestAux.load(
-        _validText,
-      );
-      final TH2File liveFile = live.th2File;
-      final Map<String, dynamic> liveMap = liveFile.toMap();
-      final int controllersRevision =
-          mpLocator.mpGeneralController.th2ControllersRevision;
-      final int structureRevision = live.structureRevision;
-      final Set<String> dirtyPaths = mpLocator.thProjectController
-          .dirtyFilePaths
-          .toSet();
-
-      for (final String content in <String>[
-        _validText,
-        '${_validText}scrap s2\nendscrap\n',
-        _problemText,
-        _throwingText,
-      ]) {
-        await validate(
-          content,
-          filename: liveFile.filename,
-          th2FileMPID: liveFile.mpID,
-          lineEnding: liveFile.lineEnding,
+    test(
+      'a detached validation registers, replaces and dirties nothing',
+      () async {
+        final TH2FileEditController live = await TH2TextApplyTestAux.load(
+          _validText,
         );
-        await validate(content, filename: '/tmp/t3964_no_controller.th2');
-      }
+        final TH2File liveFile = live.th2File;
+        final Map<String, dynamic> liveMap = liveFile.toMap();
+        final int controllersRevision =
+            mpLocator.mpGeneralController.th2ControllersRevision;
+        final int structureRevision = live.structureRevision;
+        final Set<String> dirtyPaths = mpLocator
+            .thProjectController
+            .dirtyFilePaths
+            .toSet();
 
-      expect(
-        mpLocator.mpGeneralController.th2ControllersRevision,
-        controllersRevision,
-      );
-      expect(
-        mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
-          '/tmp/t3964_no_controller.th2',
-        ),
-        isNull,
-      );
-      expect(
-        mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
-          liveFile.filename,
-        ),
-        same(live),
-      );
-      expect(identical(live.th2File, liveFile), isTrue);
-      expect(liveFile.toMap(), liveMap);
-      expect(live.structureRevision, structureRevision);
-      expect(mpLocator.thProjectController.dirtyFilePaths.toSet(), dirtyPaths);
-    });
+        for (final String content in <String>[
+          _validText,
+          '${_validText}scrap s2\nendscrap\n',
+          _problemText,
+          _throwingText,
+        ]) {
+          await validate(
+            content,
+            filename: liveFile.filename,
+            th2FileMPID: liveFile.mpID,
+            lineEnding: liveFile.lineEnding,
+          );
+          await validate(content, filename: '/tmp/t3964_no_controller.th2');
+        }
+
+        expect(
+          mpLocator.mpGeneralController.th2ControllersRevision,
+          controllersRevision,
+        );
+        expect(
+          mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+            '/tmp/t3964_no_controller.th2',
+          ),
+          isNull,
+        );
+        expect(
+          mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+            liveFile.filename,
+          ),
+          same(live),
+        );
+        expect(identical(live.th2File, liveFile), isTrue);
+        expect(liveFile.toMap(), liveMap);
+        expect(live.structureRevision, structureRevision);
+        expect(
+          mpLocator.thProjectController.dirtyFilePaths.toSet(),
+          dirtyPaths,
+        );
+      },
+    );
 
     test('the scratch controller is disposed after every outcome', () async {
       final List<TH2FileEditController> scratches = <TH2FileEditController>[];
 
-      TH2TextValidator.onScratchControllerCreatedForTesting =
-          scratches.add;
+      TH2TextValidator.onScratchControllerCreatedForTesting = scratches.add;
 
       final TH2TextValidationResult valid = await validate(_validText);
       final TH2TextValidationResult rejected = await validate(_problemText);
@@ -273,8 +279,7 @@ void main() {
             '': (encoding: mpDefaultEncoding, lineEnding: null),
           };
 
-      for (final MapEntry<String, ({String encoding, String? lineEnding})>
-          entry
+      for (final MapEntry<String, ({String encoding, String? lineEnding})> entry
           in cases.entries) {
         expect(
           TH2FileParser.detectEncodingFromText(entry.key),
@@ -321,9 +326,7 @@ void main() {
 
         final Map<String, dynamic> bytesMap = fromBytes.file.toMap();
         final String encoding = fromBytes.file.encoding;
-        final List<(int, int)> bytesLineStarts = lineStartsOf(
-          fromBytes.parser,
-        );
+        final List<(int, int)> bytesLineStarts = lineStartsOf(fromBytes.parser);
         final int bytesLineCount = fromBytes.parser.parsedLineCount;
         final String text = MPEncodingAux.decode(
           bytes,
@@ -332,21 +335,19 @@ void main() {
 
         mpLocator.mpGeneralController.reset();
 
-        final (TH2File fromText, TH2FileParser textParser) =
-            await parseDetached(
-              text,
-              th2FileMPID: fromBytes.file.mpID,
-              lineEnding: fromBytes.file.lineEnding,
-              filename: fromBytes.file.filename,
-            );
+        final (
+          TH2File fromText,
+          TH2FileParser textParser,
+        ) = await parseDetached(
+          text,
+          th2FileMPID: fromBytes.file.mpID,
+          lineEnding: fromBytes.file.lineEnding,
+          filename: fromBytes.file.filename,
+        );
 
         expect(fromText.toMap(), bytesMap, reason: fixture.path);
         expect(fromText.encoding, encoding, reason: fixture.path);
-        expect(
-          lineStartsOf(textParser),
-          bytesLineStarts,
-          reason: fixture.path,
-        );
+        expect(lineStartsOf(textParser), bytesLineStarts, reason: fixture.path);
         expect(
           textParser.parsedLineCount,
           bytesLineCount,
@@ -403,27 +404,30 @@ void main() {
       expect(result.normalizedText, 'encoding $mpDefaultEncoding\n$text');
     });
 
-    test('the scratch file keeps the line ending it was created with', () async {
-      const Map<String, String> texts = <String, String>{
-        'crlf': 'encoding utf-8\r\nscrap s1\r\nendscrap\r\n',
-        'lf': 'encoding utf-8\nscrap s1\nendscrap\n',
-        'comment': '# a comment\r\nscrap s1\r\nendscrap\r\n',
-      };
+    test(
+      'the scratch file keeps the line ending it was created with',
+      () async {
+        const Map<String, String> texts = <String, String>{
+          'crlf': 'encoding utf-8\r\nscrap s1\r\nendscrap\r\n',
+          'lf': 'encoding utf-8\nscrap s1\nendscrap\n',
+          'comment': '# a comment\r\nscrap s1\r\nendscrap\r\n',
+        };
 
-      for (final MapEntry<String, String> entry in texts.entries) {
-        for (final String lineEnding in <String>[
-          mpUnixLineBreak,
-          mpWindowsLineBreak,
-        ]) {
-          final (TH2File file, _) = await parseDetached(
-            entry.value,
-            th2FileMPID: -1000,
-            lineEnding: lineEnding,
-          );
+        for (final MapEntry<String, String> entry in texts.entries) {
+          for (final String lineEnding in <String>[
+            mpUnixLineBreak,
+            mpWindowsLineBreak,
+          ]) {
+            final (TH2File file, _) = await parseDetached(
+              entry.value,
+              th2FileMPID: -1000,
+              lineEnding: lineEnding,
+            );
 
-          expect(file.lineEnding, lineEnding, reason: entry.key);
+            expect(file.lineEnding, lineEnding, reason: entry.key);
+          }
         }
-      }
-    });
+      },
+    );
   });
 }

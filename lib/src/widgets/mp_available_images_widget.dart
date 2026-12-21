@@ -218,307 +218,288 @@ class _MPAvailableImagesWidgetState extends State<MPAvailableImagesWidget> {
                                           displayedImages: displayedImages,
                                         );
                                       },
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        List<int?> candidateData,
-                                        List<dynamic> rejectedData,
-                                      ) {
-                                        return Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            AnimatedContainer(
-                                              duration: const Duration(
-                                                milliseconds: 150,
-                                              ),
-                                              height: isDragTarget
-                                                  ? mpDragDropIndicatorHeight
-                                                  : 0.0,
-                                              decoration: BoxDecoration(
-                                                color: colorScheme.secondary,
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      mpDragDropIndicatorHeight /
-                                                          2,
-                                                    ),
-                                              ),
+                                  builder: (BuildContext context, List<int?> candidateData, List<dynamic> rejectedData) {
+                                    return Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        AnimatedContainer(
+                                          duration: const Duration(
+                                            milliseconds: 150,
+                                          ),
+                                          height: isDragTarget
+                                              ? mpDragDropIndicatorHeight
+                                              : 0.0,
+                                          decoration: BoxDecoration(
+                                            color: colorScheme.secondary,
+                                            borderRadius: BorderRadius.circular(
+                                              mpDragDropIndicatorHeight / 2,
                                             ),
-                                            Stack(
-                                              children: [
-                                                Visibility(
-                                                  visible: !isDragged,
-                                                  maintainSize: true,
-                                                  maintainAnimation: true,
-                                                  maintainState: true,
-                                                  child: Row(
-                                                    children: [
-                                                      Tooltip(
-                                                        message: appLocalizations
-                                                            .th2FileEditPageImageVisibilityTooltip,
-                                                        child: Checkbox(
-                                                          value: isVisible,
-                                                          onChanged: (bool? value) {
-                                                            if (value == null) {
-                                                              return;
-                                                            }
-                                                            _imageVisibilityChanged(
-                                                              image.mpID,
-                                                              value,
-                                                            );
-                                                          },
-                                                          checkColor:
-                                                              colorScheme
-                                                                  .onSurface,
-                                                          side: BorderSide(
-                                                            color: colorScheme
-                                                                .onSurface,
-                                                            width: 2,
+                                          ),
+                                        ),
+                                        Stack(
+                                          children: [
+                                            Visibility(
+                                              visible: !isDragged,
+                                              maintainSize: true,
+                                              maintainAnimation: true,
+                                              maintainState: true,
+                                              child: Row(
+                                                children: [
+                                                  Tooltip(
+                                                    message: appLocalizations
+                                                        .th2FileEditPageImageVisibilityTooltip,
+                                                    child: Checkbox(
+                                                      value: isVisible,
+                                                      onChanged: (bool? value) {
+                                                        if (value == null) {
+                                                          return;
+                                                        }
+                                                        _imageVisibilityChanged(
+                                                          image.mpID,
+                                                          value,
+                                                        );
+                                                      },
+                                                      checkColor:
+                                                          colorScheme.onSurface,
+                                                      side: BorderSide(
+                                                        color: colorScheme
+                                                            .onSurface,
+                                                        width: 2,
+                                                      ),
+                                                      fillColor:
+                                                          WidgetStateProperty.all(
+                                                            colorScheme
+                                                                .surfaceContainerHighest,
                                                           ),
-                                                          fillColor:
-                                                              WidgetStateProperty.all(
-                                                                colorScheme
-                                                                    .surfaceContainerHighest,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                      if (image.asXVIImage !=
-                                                          null)
-                                                        Tooltip(
-                                                          message: appLocalizations
-                                                              .th2FileEditPageImageGridVisibilityTooltip,
-                                                          child: Checkbox(
-                                                            value:
-                                                                isGridVisible,
-                                                            onChanged:
-                                                                (bool? value) {
-                                                                  if (value ==
-                                                                      null) {
-                                                                    return;
-                                                                  }
-                                                                  _imageGridVisibilityChanged(
-                                                                    image.mpID,
-                                                                    value,
-                                                                  );
-                                                                },
-                                                            checkColor:
-                                                                colorScheme
-                                                                    .onSurface,
-                                                            side: BorderSide(
-                                                              color: colorScheme
-                                                                  .onSurface,
-                                                              width: 2,
-                                                            ),
-                                                            fillColor:
-                                                                WidgetStateProperty.all(
-                                                                  colorScheme
-                                                                      .surfaceContainerHighest,
-                                                                ),
-                                                          ),
-                                                        ),
-                                                      Expanded(
-                                                        child: InkWell(
-                                                          onTap: () =>
-                                                              _imageVisibilityChanged(
-                                                                image.mpID,
-                                                                !isVisible,
-                                                              ),
-                                                          child: Text(name),
-                                                        ),
-                                                      ),
-                                                      const SizedBox(
-                                                        width: mpButtonSpace,
-                                                      ),
-                                                      _buildImageEditButton(
-                                                        colorScheme:
-                                                            colorScheme,
-                                                        imageMPID: image.mpID,
-                                                        isEnabled: true,
-                                                        isImageEditing:
-                                                            isImageEditing,
-                                                      ),
-                                                      _buildResetImageButton(
-                                                        colorScheme:
-                                                            colorScheme,
-                                                        imageMPID: image.mpID,
-                                                        isEnabled: true,
-                                                      ),
-                                                      IconButton(
-                                                        icon: Icon(
-                                                          Icons
-                                                              .delete_outline_rounded,
-                                                          color: colorScheme
-                                                              .onSecondary,
-                                                        ),
-                                                        tooltip: appLocalizations
-                                                            .th2FileEditPageRemoveImageButton,
-                                                        onPressed: () =>
-                                                            _onPressedRemoveImage(
-                                                              image.mpID,
-                                                            ),
-                                                      ),
-                                                      Draggable<int>(
-                                                        data: image.mpID,
-                                                        dragAnchorStrategy:
-                                                            pointerDragAnchorStrategy,
-                                                        onDragStarted: () {
-                                                          setState(() {
-                                                            _draggedImageMPID =
-                                                                image.mpID;
-                                                          });
+                                                    ),
+                                                  ),
+                                                  if (image.asXVIImage != null)
+                                                    Tooltip(
+                                                      message: appLocalizations
+                                                          .th2FileEditPageImageGridVisibilityTooltip,
+                                                      child: Checkbox(
+                                                        value: isGridVisible,
+                                                        onChanged: (bool? value) {
+                                                          if (value == null) {
+                                                            return;
+                                                          }
+                                                          _imageGridVisibilityChanged(
+                                                            image.mpID,
+                                                            value,
+                                                          );
                                                         },
-                                                        onDragEnd: (_) {
+                                                        checkColor: colorScheme
+                                                            .onSurface,
+                                                        side: BorderSide(
+                                                          color: colorScheme
+                                                              .onSurface,
+                                                          width: 2,
+                                                        ),
+                                                        fillColor:
+                                                            WidgetStateProperty.all(
+                                                              colorScheme
+                                                                  .surfaceContainerHighest,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  Expanded(
+                                                    child: InkWell(
+                                                      onTap: () =>
+                                                          _imageVisibilityChanged(
+                                                            image.mpID,
+                                                            !isVisible,
+                                                          ),
+                                                      child: Text(name),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(
+                                                    width: mpButtonSpace,
+                                                  ),
+                                                  _buildImageEditButton(
+                                                    colorScheme: colorScheme,
+                                                    imageMPID: image.mpID,
+                                                    isEnabled: true,
+                                                    isImageEditing:
+                                                        isImageEditing,
+                                                  ),
+                                                  _buildResetImageButton(
+                                                    colorScheme: colorScheme,
+                                                    imageMPID: image.mpID,
+                                                    isEnabled: true,
+                                                  ),
+                                                  IconButton(
+                                                    icon: Icon(
+                                                      Icons
+                                                          .delete_outline_rounded,
+                                                      color: colorScheme
+                                                          .onSecondary,
+                                                    ),
+                                                    tooltip: appLocalizations
+                                                        .th2FileEditPageRemoveImageButton,
+                                                    onPressed: () =>
+                                                        _onPressedRemoveImage(
+                                                          image.mpID,
+                                                        ),
+                                                  ),
+                                                  Draggable<int>(
+                                                    data: image.mpID,
+                                                    dragAnchorStrategy:
+                                                        pointerDragAnchorStrategy,
+                                                    onDragStarted: () {
+                                                      setState(() {
+                                                        _draggedImageMPID =
+                                                            image.mpID;
+                                                      });
+                                                    },
+                                                    onDragEnd: (_) {
+                                                      _clearDragState();
+                                                    },
+                                                    onDraggableCanceled:
+                                                        (_, _) {
                                                           _clearDragState();
                                                         },
-                                                        onDraggableCanceled:
-                                                            (_, _) {
-                                                              _clearDragState();
-                                                            },
-                                                        feedback: Material(
-                                                          color: Colors
-                                                              .transparent,
-                                                          child: Opacity(
-                                                            opacity:
-                                                                mpDragFeedbackOpacity,
-                                                            child: Container(
-                                                              decoration: BoxDecoration(
-                                                                color: colorScheme
-                                                                    .surfaceContainerHighest,
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      mpDefaultButtonRadius,
-                                                                    ),
-                                                              ),
-                                                              child: IntrinsicWidth(
-                                                                child: Row(
-                                                                  children: [
-                                                                    Checkbox(
-                                                                      value:
-                                                                          isVisible,
-                                                                      onChanged:
-                                                                          null,
-                                                                      checkColor:
-                                                                          colorScheme
-                                                                              .onSurface,
-                                                                      side: BorderSide(
-                                                                        color: colorScheme
-                                                                            .onSurface,
-                                                                        width:
-                                                                            2,
-                                                                      ),
-                                                                      fillColor: WidgetStateProperty.all(
-                                                                        colorScheme
-                                                                            .surfaceContainerHighest,
-                                                                      ),
-                                                                    ),
-                                                                    if (image
-                                                                            .asXVIImage !=
-                                                                        null)
-                                                                      Checkbox(
-                                                                        value:
-                                                                            isGridVisible,
-                                                                        onChanged:
-                                                                            null,
-                                                                        checkColor:
-                                                                            colorScheme.onSurface,
-                                                                        side: BorderSide(
-                                                                          color:
-                                                                              colorScheme.onSurface,
-                                                                          width:
-                                                                              2,
-                                                                        ),
-                                                                        fillColor: WidgetStateProperty.all(
-                                                                          colorScheme
-                                                                              .surfaceContainerHighest,
-                                                                        ),
-                                                                      ),
-                                                                    Text(name),
-                                                                    const SizedBox(
-                                                                      width:
-                                                                          mpButtonSpace,
-                                                                    ),
-                                                                    _buildImageEditButton(
-                                                                      colorScheme:
-                                                                          colorScheme,
-                                                                      imageMPID:
-                                                                          image
-                                                                              .mpID,
-                                                                      isEnabled:
-                                                                          false,
-                                                                      isImageEditing:
-                                                                          isImageEditing,
-                                                                    ),
-                                                                    _buildResetImageButton(
-                                                                      colorScheme:
-                                                                          colorScheme,
-                                                                      imageMPID:
-                                                                          image
-                                                                              .mpID,
-                                                                      isEnabled:
-                                                                          false,
-                                                                    ),
-                                                                    IconButton(
-                                                                      icon: Icon(
-                                                                        Icons
-                                                                            .delete_outline_rounded,
-                                                                        color: colorScheme
-                                                                            .onSecondary,
-                                                                      ),
-                                                                      onPressed:
-                                                                          null,
-                                                                    ),
-                                                                    Icon(
-                                                                      Icons
-                                                                          .drag_indicator,
-                                                                      color: colorScheme
-                                                                          .onSecondary,
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        childWhenDragging: Icon(
-                                                          Icons.drag_indicator,
-                                                          color: colorScheme
-                                                              .onSecondary,
-                                                        ),
-                                                        child: MouseRegion(
-                                                          cursor:
-                                                              SystemMouseCursors
-                                                                  .grab,
-                                                          child: Icon(
-                                                            Icons
-                                                                .drag_indicator,
+                                                    feedback: Material(
+                                                      color: Colors.transparent,
+                                                      child: Opacity(
+                                                        opacity:
+                                                            mpDragFeedbackOpacity,
+                                                        child: Container(
+                                                          decoration: BoxDecoration(
                                                             color: colorScheme
-                                                                .onSecondary,
+                                                                .surfaceContainerHighest,
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  mpDefaultButtonRadius,
+                                                                ),
+                                                          ),
+                                                          child: IntrinsicWidth(
+                                                            child: Row(
+                                                              children: [
+                                                                Checkbox(
+                                                                  value:
+                                                                      isVisible,
+                                                                  onChanged:
+                                                                      null,
+                                                                  checkColor:
+                                                                      colorScheme
+                                                                          .onSurface,
+                                                                  side: BorderSide(
+                                                                    color: colorScheme
+                                                                        .onSurface,
+                                                                    width: 2,
+                                                                  ),
+                                                                  fillColor: WidgetStateProperty.all(
+                                                                    colorScheme
+                                                                        .surfaceContainerHighest,
+                                                                  ),
+                                                                ),
+                                                                if (image
+                                                                        .asXVIImage !=
+                                                                    null)
+                                                                  Checkbox(
+                                                                    value:
+                                                                        isGridVisible,
+                                                                    onChanged:
+                                                                        null,
+                                                                    checkColor:
+                                                                        colorScheme
+                                                                            .onSurface,
+                                                                    side: BorderSide(
+                                                                      color: colorScheme
+                                                                          .onSurface,
+                                                                      width: 2,
+                                                                    ),
+                                                                    fillColor: WidgetStateProperty.all(
+                                                                      colorScheme
+                                                                          .surfaceContainerHighest,
+                                                                    ),
+                                                                  ),
+                                                                Text(name),
+                                                                const SizedBox(
+                                                                  width:
+                                                                      mpButtonSpace,
+                                                                ),
+                                                                _buildImageEditButton(
+                                                                  colorScheme:
+                                                                      colorScheme,
+                                                                  imageMPID:
+                                                                      image
+                                                                          .mpID,
+                                                                  isEnabled:
+                                                                      false,
+                                                                  isImageEditing:
+                                                                      isImageEditing,
+                                                                ),
+                                                                _buildResetImageButton(
+                                                                  colorScheme:
+                                                                      colorScheme,
+                                                                  imageMPID:
+                                                                      image
+                                                                          .mpID,
+                                                                  isEnabled:
+                                                                      false,
+                                                                ),
+                                                                IconButton(
+                                                                  icon: Icon(
+                                                                    Icons
+                                                                        .delete_outline_rounded,
+                                                                    color: colorScheme
+                                                                        .onSecondary,
+                                                                  ),
+                                                                  onPressed:
+                                                                      null,
+                                                                ),
+                                                                Icon(
+                                                                  Icons
+                                                                      .drag_indicator,
+                                                                  color: colorScheme
+                                                                      .onSecondary,
+                                                                ),
+                                                              ],
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                if (isDragged)
-                                                  Positioned.fill(
-                                                    child: DecoratedBox(
-                                                      decoration: BoxDecoration(
+                                                    ),
+                                                    childWhenDragging: Icon(
+                                                      Icons.drag_indicator,
+                                                      color: colorScheme
+                                                          .onSecondary,
+                                                    ),
+                                                    child: MouseRegion(
+                                                      cursor: SystemMouseCursors
+                                                          .grab,
+                                                      child: Icon(
+                                                        Icons.drag_indicator,
                                                         color: colorScheme
-                                                            .secondary,
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              mpDragDropIndicatorHeight /
-                                                                  2,
-                                                            ),
+                                                            .onSecondary,
                                                       ),
                                                     ),
                                                   ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
+                                            if (isDragged)
+                                              Positioned.fill(
+                                                child: DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        colorScheme.secondary,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          mpDragDropIndicatorHeight /
+                                                              2,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
                                           ],
-                                        );
-                                      },
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 );
                               }),
                               DragTarget<int>(

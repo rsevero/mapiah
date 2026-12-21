@@ -93,40 +93,36 @@ void main() {
       skip: Platform.isWindows ? 'Uses shell scripts as executables' : false,
     );
 
-    test(
-      'asking to run Therion checks it again after it was fixed',
-      () async {
-        final File file = File(p.join(tempDirectory.path, 'fixed_therion'))
-          ..writeAsStringSync('#!/bin/sh\nexit 0\n');
+    test('asking to run Therion checks it again after it was fixed', () async {
+      final File file = File(p.join(tempDirectory.path, 'fixed_therion'))
+        ..writeAsStringSync('#!/bin/sh\nexit 0\n');
 
-        Process.runSync('chmod', <String>['+x', file.path]);
+      Process.runSync('chmod', <String>['+x', file.path]);
 
-        // Set first: a change of the path starts a check of its own.
-        mpLocator.mpSettingsController.setString(
-          MPSettingID.Therion_ExecutablePath,
-          file.path,
-        );
+      // Set first: a change of the path starts a check of its own.
+      mpLocator.mpSettingsController.setString(
+        MPSettingID.Therion_ExecutablePath,
+        file.path,
+      );
 
-        // What the last check said: Therion failed to run, before it was
-        // fixed.
-        mpLocator.mpSettingsController.setTherionAvailableForTesting(
-          false,
-          failure: MPTherionRunFailure(
-            executable: file.path,
-            exitCode: 127,
-            output: 'broken',
-          ),
-        );
-        mpLocator.mpSettingsController
-            .clearTherionAvailabilityOverrideForTesting();
-        MPTherionRunner.clearSearchedTherionExecutablePathCache();
+      // What the last check said: Therion failed to run, before it was
+      // fixed.
+      mpLocator.mpSettingsController.setTherionAvailableForTesting(
+        false,
+        failure: MPTherionRunFailure(
+          executable: file.path,
+          exitCode: 127,
+          output: 'broken',
+        ),
+      );
+      mpLocator.mpSettingsController
+          .clearTherionAvailabilityOverrideForTesting();
+      MPTherionRunner.clearSearchedTherionExecutablePathCache();
 
-        expect(await MPDialogAux.isTherionAvailableRechecked(), isTrue);
-        expect(mpLocator.mpSettingsController.isTherionAvailable, isTrue);
-        expect(mpLocator.mpSettingsController.therionRunFailure, isNull);
-      },
-      skip: Platform.isWindows ? 'Uses shell scripts as executables' : false,
-    );
+      expect(await MPDialogAux.isTherionAvailableRechecked(), isTrue);
+      expect(mpLocator.mpSettingsController.isTherionAvailable, isTrue);
+      expect(mpLocator.mpSettingsController.therionRunFailure, isNull);
+    }, skip: Platform.isWindows ? 'Uses shell scripts as executables' : false);
 
     test('a configured Therion that does not exist is not a failure', () async {
       final String missingPath = p.join(tempDirectory.path, 'no_therion');

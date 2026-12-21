@@ -79,7 +79,10 @@ void main() {
 
       // thconfig + cave_one.th + cave_two.th; "survey" appears in the two .th
       // files ("survey"/"endsurvey") and not in thconfig.
-      expect(results.map((r) => r.canonicalPath).toSet().length, results.length);
+      expect(
+        results.map((r) => r.canonicalPath).toSet().length,
+        results.length,
+      );
       expect(results.length, 2);
       expect(results.every((r) => r.isReplaceEligible), isTrue);
       expect(searchController!.totalMatchCount, 4);
@@ -132,7 +135,10 @@ void main() {
       await searchController!.submitQuery();
 
       expect(searchController!.results, hasLength(1));
-      expect(searchController!.results.single.canonicalPath, canonical(caveOne));
+      expect(
+        searchController!.results.single.canonicalPath,
+        canonical(caveOne),
+      );
       expect(searchController!.results.single.isReplaceEligible, isTrue);
     });
 

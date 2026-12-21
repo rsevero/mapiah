@@ -73,8 +73,7 @@ class TH2TextNormalizationAnalyzer {
     final List<TH2TextDiagnostic> markers = <TH2TextDiagnostic>[];
 
     /// 1. Removed lines.
-    final List<int> removedLines = parserMap.removedLines.keys.toList()
-      ..sort();
+    final List<int> removedLines = parserMap.removedLines.keys.toList()..sort();
 
     for (final int line in removedLines) {
       final int mpID = parserMap.removedLines[line]!;

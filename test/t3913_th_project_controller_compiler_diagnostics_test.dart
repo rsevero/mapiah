@@ -68,9 +68,7 @@ void main() {
         ],
       );
 
-      final List<String> messages = mpLocator
-          .thProjectController
-          .allDiagnostics
+      final List<String> messages = mpLocator.thProjectController.allDiagnostics
           .map((THProjectParseError error) => error.message)
           .toList();
 
@@ -96,8 +94,7 @@ void main() {
         ],
       );
 
-      final List<THProjectParseError> caveErrors = mpLocator
-          .thProjectController
+      final List<THProjectParseError> caveErrors = mpLocator.thProjectController
           .compilerErrorsForPath('/tmp/cave.th');
 
       expect(caveErrors, hasLength(1));

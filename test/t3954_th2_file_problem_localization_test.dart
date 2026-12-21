@@ -123,6 +123,7 @@ void main() {
           .getTH2FileEditController(filename: filename);
 
       await tester.runAsync(() => controller.load());
+
       /// Built like buildTH2FileTabsPageTestApp, plus the Material
       /// localizations the Portuguese locale needs.
       buildTH2FileTabsPageTestApp(th2FileEditController: controller);

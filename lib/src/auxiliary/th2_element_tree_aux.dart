@@ -20,16 +20,21 @@ final class TH2ElementTreeDragPayload {
   final TH2FileEditController controller;
   final List<int> elementMPIDs;
   final bool isScrap;
-  const TH2ElementTreeDragPayload({required this.th2FilePath,
-    required this.controller, required this.elementMPIDs,
-    required this.isScrap});
+  const TH2ElementTreeDragPayload({
+    required this.th2FilePath,
+    required this.controller,
+    required this.elementMPIDs,
+    required this.isScrap,
+  });
 }
 
 final class TH2ElementTreeDropRequest {
   final int parentMPID;
   final int? beforeSiblingMPID;
-  const TH2ElementTreeDropRequest({required this.parentMPID,
-    this.beforeSiblingMPID});
+  const TH2ElementTreeDropRequest({
+    required this.parentMPID,
+    this.beforeSiblingMPID,
+  });
 }
 
 /// Labels of one controller's rows, valid for one structure revision and one
@@ -59,7 +64,8 @@ class TH2ElementTreeAux {
     final TH2File file = payload.controller.th2File;
     final Set<int> moving = payload.elementMPIDs.toSet();
     if (targetMPID != null && moving.contains(targetMPID)) return null;
-    final THElement? target = targetMPID == null ? null
+    final THElement? target = targetMPID == null
+        ? null
         : file.tryElementByMPID(targetMPID);
     if (targetMPID != null && target == null) return null;
     int? firstMovableAfter(List<int> children, int start) {
@@ -71,39 +77,60 @@ class TH2ElementTreeAux {
       }
       return null;
     }
+
     if (target == null) {
-      return TH2ElementTreeDropRequest(parentMPID: file.mpID,
+      return TH2ElementTreeDropRequest(
+        parentMPID: file.mpID,
         beforeSiblingMPID: upper
-            ? firstMovableAfter(file.childrenMPIDs, 0) : null);
+            ? firstMovableAfter(file.childrenMPIDs, 0)
+            : null,
+      );
     }
     if (target is THScrap && !payload.isScrap) {
       final int? first = firstMovableAfter(target.childrenMPIDs, 0);
-      final int end = target.childrenMPIDs.firstWhere((int id) =>
-        file.elementByMPID(id).elementType == THElementType.endscrap);
-      return TH2ElementTreeDropRequest(parentMPID: target.mpID,
-        beforeSiblingMPID: upper ? first ?? end : end);
+      final int end = target.childrenMPIDs.firstWhere(
+        (int id) =>
+            file.elementByMPID(id).elementType == THElementType.endscrap,
+      );
+      return TH2ElementTreeDropRequest(
+        parentMPID: target.mpID,
+        beforeSiblingMPID: upper ? first ?? end : end,
+      );
     }
     final int parentID = target is THScrap ? file.mpID : target.parentMPID;
     final List<int> siblings = target is THScrap
-        ? file.childrenMPIDs : file.scrapByMPID(parentID).childrenMPIDs;
-    final int? next = firstMovableAfter(siblings,
-      siblings.indexOf(target.mpID) + 1);
-    final int? end = target is THScrap ? null : siblings.firstWhere(
-      (int id) => file.elementByMPID(id).elementType ==
-          THElementType.endscrap);
-    return TH2ElementTreeDropRequest(parentMPID: parentID,
-      beforeSiblingMPID: upper ? target.mpID : next ?? end);
+        ? file.childrenMPIDs
+        : file.scrapByMPID(parentID).childrenMPIDs;
+    final int? next = firstMovableAfter(
+      siblings,
+      siblings.indexOf(target.mpID) + 1,
+    );
+    final int? end = target is THScrap
+        ? null
+        : siblings.firstWhere(
+            (int id) =>
+                file.elementByMPID(id).elementType == THElementType.endscrap,
+          );
+    return TH2ElementTreeDropRequest(
+      parentMPID: parentID,
+      beforeSiblingMPID: upper ? target.mpID : next ?? end,
+    );
   }
 
   static bool isMovable(THElement element) =>
       TH2HierarchyAux.isMovable(element);
 
-  static String moveRejectionMessage(MPHierarchyMoveCheck check,
-      TH2File th2File, AppLocalizations appLocalizations) {
-    final String line = check.lineMPID == null ? '' : buildLabel(
-      th2File.elementByMPID(check.lineMPID!)).plainText;
-    final String area = check.areaMPID == null ? '' : buildLabel(
-      th2File.elementByMPID(check.areaMPID!)).plainText;
+  static String moveRejectionMessage(
+    MPHierarchyMoveCheck check,
+    TH2File th2File,
+    AppLocalizations appLocalizations,
+  ) {
+    final String line = check.lineMPID == null
+        ? ''
+        : buildLabel(th2File.elementByMPID(check.lineMPID!)).plainText;
+    final String area = check.areaMPID == null
+        ? ''
+        : buildLabel(th2File.elementByMPID(check.areaMPID!)).plainText;
     return switch (check.rejection) {
       MPHierarchyMoveRejection.crossFile =>
         appLocalizations.th2MoveRejectedCrossFile,
@@ -457,11 +484,9 @@ class TH2ElementTreeAux {
           break;
         }
 
-        final String name =
-            (point.getOption(THCommandOptionType.station)
-                    as THStationNameCommandOption)
-                .name
-                .trim();
+        final String name = (point.getOption(
+          THCommandOptionType.station,
+        ) as THStationNameCommandOption).name.trim();
 
         return (detail: name.isEmpty ? null : name, tooltipText: null);
       case THPointType.label:

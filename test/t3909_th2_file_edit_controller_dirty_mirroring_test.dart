@@ -40,51 +40,47 @@ void main() {
       mpLocator.thProjectController.closeProject();
     });
 
-    test(
-      'gains the canonical path when enableSaveButton becomes true, and '
-      'loses it when undone back to clean',
-      () async {
-        final String path = THTestAux.testPath('2025-10-05-001-line.th2');
-        final String canonicalPath = THProjectPathResolver.canonicalize(
-          p.absolute(path),
-        );
-        final TH2FileEditController controller = mpLocator
-            .mpGeneralController
-            .getTH2FileEditController(filename: path);
+    test('gains the canonical path when enableSaveButton becomes true, and '
+        'loses it when undone back to clean', () async {
+      final String path = THTestAux.testPath('2025-10-05-001-line.th2');
+      final String canonicalPath = THProjectPathResolver.canonicalize(
+        p.absolute(path),
+      );
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: path);
 
-        await controller.load();
+      await controller.load();
 
-        expect(controller.enableSaveButton, isFalse);
-        expect(
-          mpLocator.thProjectController.dirtyFilePaths,
-          isNot(contains(canonicalPath)),
-        );
+      expect(controller.enableSaveButton, isFalse);
+      expect(
+        mpLocator.thProjectController.dirtyFilePaths,
+        isNot(contains(canonicalPath)),
+      );
 
-        controller.setActiveScrap(controller.th2File.getScraps().first.mpID);
+      controller.setActiveScrap(controller.th2File.getScraps().first.mpID);
 
-        final THArea area = controller.areaLineCreationController.getNewArea();
-        final MPCommand addAreaCommand = MPCommandFactory.addAreaFromExisting(
-          existingArea: area,
-          th2File: controller.th2File,
-        );
+      final THArea area = controller.areaLineCreationController.getNewArea();
+      final MPCommand addAreaCommand = MPCommandFactory.addAreaFromExisting(
+        existingArea: area,
+        th2File: controller.th2File,
+      );
 
-        controller.execute(addAreaCommand);
+      controller.execute(addAreaCommand);
 
-        expect(controller.enableSaveButton, isTrue);
-        expect(
-          mpLocator.thProjectController.dirtyFilePaths,
-          contains(canonicalPath),
-        );
+      expect(controller.enableSaveButton, isTrue);
+      expect(
+        mpLocator.thProjectController.dirtyFilePaths,
+        contains(canonicalPath),
+      );
 
-        controller.undo();
+      controller.undo();
 
-        expect(controller.enableSaveButton, isFalse);
-        expect(
-          mpLocator.thProjectController.dirtyFilePaths,
-          isNot(contains(canonicalPath)),
-        );
-      },
-    );
+      expect(controller.enableSaveButton, isFalse);
+      expect(
+        mpLocator.thProjectController.dirtyFilePaths,
+        isNot(contains(canonicalPath)),
+      );
+    });
 
     test(
       'Save As moves the mark to the new path and clears it once saved',
@@ -103,8 +99,7 @@ void main() {
         final String newCanonicalPath = THProjectPathResolver.canonicalize(
           p.absolute(newPath),
         );
-        final TH2FileEditController controller = mpLocator
-            .mpGeneralController
+        final TH2FileEditController controller = mpLocator.mpGeneralController
             .getTH2FileEditController(filename: path);
 
         await controller.load();

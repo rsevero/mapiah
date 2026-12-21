@@ -195,10 +195,7 @@ void main() {
       expect(MPNextAfterWeb.nextUp(double.nan).isNaN, isTrue);
       expect(MPNextAfterWeb.nextDown(double.nan).isNaN, isTrue);
       expect(MPNextAfterWeb.nextUp(double.infinity), double.infinity);
-      expect(
-        MPNextAfterWeb.nextUp(double.negativeInfinity),
-        -double.maxFinite,
-      );
+      expect(MPNextAfterWeb.nextUp(double.negativeInfinity), -double.maxFinite);
       expect(MPNextAfterWeb.nextDown(double.infinity), double.maxFinite);
       expect(
         MPNextAfterWeb.nextDown(double.negativeInfinity),

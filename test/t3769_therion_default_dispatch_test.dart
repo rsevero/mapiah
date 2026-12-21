@@ -23,6 +23,7 @@ import 'package:mapiah/src/painters/therion_uis/mp_survey_cave_line_decorator.da
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -101,161 +102,141 @@ void main() {
       },
     );
 
-    test(
-      'set: null (therionDefault) resolves survey -subtype cave to the SKBB '
-      'decorator, while set: uis resolves it to the UIS decorator',
-      () {
-        final defaultDefinition = getTherionLineDefinition(
-          lineType: THLineType.survey,
-          subtype: 'cave',
-        );
-        final uisDefinition = getTherionLineDefinition(
-          set: MPTherionSymbolSet.uis,
-          lineType: THLineType.survey,
-          subtype: 'cave',
-        );
+    test('set: null (therionDefault) resolves survey -subtype cave to the SKBB '
+        'decorator, while set: uis resolves it to the UIS decorator', () {
+      final defaultDefinition = getTherionLineDefinition(
+        lineType: THLineType.survey,
+        subtype: 'cave',
+      );
+      final uisDefinition = getTherionLineDefinition(
+        set: MPTherionSymbolSet.uis,
+        lineType: THLineType.survey,
+        subtype: 'cave',
+      );
 
-        expect(
-          defaultDefinition?.decorator,
-          isA<MPSurveyCaveSKBBLineDecorator>(),
-        );
-        expect(uisDefinition?.decorator, isA<MPSurveyCaveLineDecorator>());
-      },
-    );
+      expect(
+        defaultDefinition?.decorator,
+        isA<MPSurveyCaveSKBBLineDecorator>(),
+      );
+      expect(uisDefinition?.decorator, isA<MPSurveyCaveLineDecorator>());
+    });
 
-    test(
-      'set: null (therionDefault) resolves arrow and border '
-      'temporary/presumed to their SKBB decorators',
-      () {
-        expect(
-          getTherionLineDefinition(
-            lineType: THLineType.arrow,
-          )?.decorator,
-          isA<MPArrowSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            lineType: THLineType.border,
-            subtype: 'temporary',
-          )?.decorator,
-          isA<MPBorderTemporarySKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            lineType: THLineType.border,
-            subtype: 'presumed',
-          )?.decorator,
-          isA<MPBorderPresumedSKBBLineDecorator>(),
-        );
-        expect(
-          getTherionLineDefinition(
-            lineType: THLineType.border,
-            subtype: 'visible',
-          ),
-          isNull,
-        );
-      },
-    );
+    test('set: null (therionDefault) resolves arrow and border '
+        'temporary/presumed to their SKBB decorators', () {
+      expect(
+        getTherionLineDefinition(lineType: THLineType.arrow)?.decorator,
+        isA<MPArrowSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          lineType: THLineType.border,
+          subtype: 'temporary',
+        )?.decorator,
+        isA<MPBorderTemporarySKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          lineType: THLineType.border,
+          subtype: 'presumed',
+        )?.decorator,
+        isA<MPBorderPresumedSKBBLineDecorator>(),
+      );
+      expect(
+        getTherionLineDefinition(
+          lineType: THLineType.border,
+          subtype: 'visible',
+        ),
+        isNull,
+      );
+    });
 
-    test(
-      'set: therionAUT still resolves survey -subtype surface via the SKBB '
-      'thTrans.mp default, because AUT has no macro of its own for it',
-      () {
-        final definition = getTherionLineDefinition(
-          set: MPTherionSymbolSet.aut,
-          lineType: THLineType.survey,
+    test('set: therionAUT still resolves survey -subtype surface via the SKBB '
+        'thTrans.mp default, because AUT has no macro of its own for it', () {
+      final definition = getTherionLineDefinition(
+        set: MPTherionSymbolSet.aut,
+        lineType: THLineType.survey,
+        subtype: 'surface',
+      );
+
+      expect(definition?.decorator, isA<MPSurveySurfaceSKBBLineDecorator>());
+    });
+
+    test('set: null (therionDefault) resolves area debris to the SKBB tile, '
+        'while set: uis resolves it to the UIS tile', () {
+      final defaultDefinition = getTherionAreaPatternDefinition(
+        areaType: THAreaType.debris,
+      );
+      final uisDefinition = getTherionAreaPatternDefinition(
+        set: MPTherionSymbolSet.uis,
+        areaType: THAreaType.debris,
+      );
+
+      expect(defaultDefinition, isNotNull);
+      expect(uisDefinition, isNotNull);
+    });
+
+    test('wall -subtype pit resolves to the AUT decorator under therionDefault '
+        'now that Phase 4C has ported l_wall_pit_AUT', () {
+      final definition = getTherionLineDefinition(
+        lineType: THLineType.wall,
+        subtype: 'pit',
+      );
+
+      expect(
+        getTherionDefaultLineSet(lineType: THLineType.wall, subtype: 'pit'),
+        MPTherionSymbolSet.aut,
+      );
+      expect(definition, isNotNull);
+    });
+
+    test('survey -subtype surface renders through the visual controller under '
+        'therionDefault', () async {
+      final TH2FileEditController th2Controller = await loadController(
+        '2025-05-24-point_narrow-end.th2',
+      );
+
+      mpLocator.mpSettingsController.setEnum(
+        MPSettingID.TH2Edit_VisualizationMethod,
+        MPTH2EditVisualizationMethod.therionDefault,
+      );
+
+      final MPVisualController visualController =
+          th2Controller.visualController;
+
+      expect(
+        visualController.getLineDecorator(
+          THLineType.survey,
           subtype: 'surface',
-        );
+        ),
+        isA<MPSurveySurfaceSKBBLineDecorator>(),
+      );
+    });
 
-        expect(definition?.decorator, isA<MPSurveySurfaceSKBBLineDecorator>());
-      },
-    );
+    test('the pattern cache keys therionDefault tiles separately from UIS '
+        'tiles', () async {
+      final TH2FileEditController th2Controller = await loadController(
+        '2025-05-24-point_narrow-end.th2',
+      );
+      final MPVisualController visualController =
+          th2Controller.visualController;
 
-    test(
-      'set: null (therionDefault) resolves area debris to the SKBB tile, '
-      'while set: uis resolves it to the UIS tile',
-      () {
-        final defaultDefinition = getTherionAreaPatternDefinition(
-          areaType: THAreaType.debris,
-        );
-        final uisDefinition = getTherionAreaPatternDefinition(
-          set: MPTherionSymbolSet.uis,
-          areaType: THAreaType.debris,
-        );
+      mpLocator.mpSettingsController.setEnum(
+        MPSettingID.TH2Edit_VisualizationMethod,
+        MPTH2EditVisualizationMethod.therionDefault,
+      );
+      visualController.getDefaultAreaPaint(areaType: THAreaType.water);
 
-        expect(defaultDefinition, isNotNull);
-        expect(uisDefinition, isNotNull);
-      },
-    );
-
-    test(
-      'wall -subtype pit resolves to the AUT decorator under therionDefault '
-      'now that Phase 4C has ported l_wall_pit_AUT',
-      () {
-        final definition = getTherionLineDefinition(
-          lineType: THLineType.wall,
-          subtype: 'pit',
-        );
-
-        expect(getTherionDefaultLineSet(lineType: THLineType.wall, subtype: 'pit'), MPTherionSymbolSet.aut);
-        expect(definition, isNotNull);
-      },
-    );
-
-    test(
-      'survey -subtype surface renders through the visual controller under '
-      'therionDefault',
-      () async {
-        final TH2FileEditController th2Controller = await loadController(
-          '2025-05-24-point_narrow-end.th2',
-        );
-
-        mpLocator.mpSettingsController.setEnum(
-          MPSettingID.TH2Edit_VisualizationMethod,
-          MPTH2EditVisualizationMethod.therionDefault,
-        );
-
-        final MPVisualController visualController =
-            th2Controller.visualController;
-
-        expect(
-          visualController.getLineDecorator(
-            THLineType.survey,
-            subtype: 'surface',
-          ),
-          isA<MPSurveySurfaceSKBBLineDecorator>(),
-        );
-      },
-    );
-
-    test(
-      'the pattern cache keys therionDefault tiles separately from UIS '
-      'tiles',
-      () async {
-        final TH2FileEditController th2Controller = await loadController(
-          '2025-05-24-point_narrow-end.th2',
-        );
-        final MPVisualController visualController =
-            th2Controller.visualController;
-
-        mpLocator.mpSettingsController.setEnum(
-          MPSettingID.TH2Edit_VisualizationMethod,
-          MPTH2EditVisualizationMethod.therionDefault,
-        );
-        visualController.getDefaultAreaPaint(areaType: THAreaType.water);
-
-        expect(
-          visualController.patternCache.contains(null, THAreaType.water),
-          isTrue,
-        );
-        expect(
-          visualController.patternCache.contains(
-            MPTherionSymbolSet.uis,
-            THAreaType.water,
-          ),
-          isFalse,
-        );
-      },
-    );
+      expect(
+        visualController.patternCache.contains(null, THAreaType.water),
+        isTrue,
+      );
+      expect(
+        visualController.patternCache.contains(
+          MPTherionSymbolSet.uis,
+          THAreaType.water,
+        ),
+        isFalse,
+      );
+    });
   });
 }

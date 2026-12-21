@@ -130,22 +130,25 @@ void main() {
       expect(result.isComplete, isFalse);
     });
 
-    test('a .th2 path with no open editor returns a TH2 noOpenEditor result', () async {
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp('two-level');
-      final THProjectController controller = THProjectController();
-      await controller.openProject(p.join(tempDir!.path, 'thconfig'));
+    test(
+      'a .th2 path with no open editor returns a TH2 noOpenEditor result',
+      () async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp('two-level');
+        final THProjectController controller = THProjectController();
+        await controller.openProject(p.join(tempDir!.path, 'thconfig'));
 
-      final THProjectFileSaveResult result = await controller.saveProjectFile(
-        p.join(tempDir!.path, 'passage.th2'),
-      );
+        final THProjectFileSaveResult result = await controller.saveProjectFile(
+          p.join(tempDir!.path, 'passage.th2'),
+        );
 
-      expect(result, isA<THProjectTH2FileSaveResult>());
-      expect(
-        (result as THProjectTH2FileSaveResult).status,
-        TH2FileSaveStatus.noOpenEditor,
-      );
-      expect(result.isComplete, isFalse);
-    });
+        expect(result, isA<THProjectTH2FileSaveResult>());
+        expect(
+          (result as THProjectTH2FileSaveResult).status,
+          TH2FileSaveStatus.noOpenEditor,
+        );
+        expect(result.isComplete, isFalse);
+      },
+    );
   });
 
   group('saveAllModifiedFiles', () {
@@ -204,4 +207,3 @@ void main() {
     );
   });
 }
-

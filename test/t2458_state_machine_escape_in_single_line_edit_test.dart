@@ -115,26 +115,29 @@ void main() {
       expectLineStillSelected(controller, line);
     });
 
-    test('with a line point selected, deselects the line points first', () async {
-      final (TH2FileEditController controller, THLine line) =
-          await enterSingleLineEdit(selectEndPoint: true);
+    test(
+      'with a line point selected, deselects the line points first',
+      () async {
+        final (TH2FileEditController controller, THLine line) =
+            await enterSingleLineEdit(selectEndPoint: true);
 
-      pressEscape(controller);
+        pressEscape(controller);
 
-      expect(
-        controller.stateController.state.type,
-        MPTH2FileEditStateType.editSingleLine,
-      );
-      expect(controller.selectionController.isSingleLineSelected(), isTrue);
-      expect(
-        controller.selectionController.selectedEndControlPoints.isEmpty,
-        isTrue,
-      );
+        expect(
+          controller.stateController.state.type,
+          MPTH2FileEditStateType.editSingleLine,
+        );
+        expect(controller.selectionController.isSingleLineSelected(), isTrue);
+        expect(
+          controller.selectionController.selectedEndControlPoints.isEmpty,
+          isTrue,
+        );
 
-      pressEscape(controller);
+        pressEscape(controller);
 
-      expectLineStillSelected(controller, line);
-    });
+        expectLineStillSelected(controller, line);
+      },
+    );
 
     test('after leaving line edit, Escape deselects all', () async {
       final (TH2FileEditController controller, THLine line) =

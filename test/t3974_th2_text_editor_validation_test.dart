@@ -350,7 +350,9 @@ void main() {
       expect(rejected, isA<TH2TextApplyRejected>());
       expect(scratches, hasLength(1));
 
-      controller.setContent(_duplicateIDText.replaceFirst('scrap s1\nendscrap\n', ''));
+      controller.setContent(
+        _duplicateIDText.replaceFirst('scrap s1\nendscrap\n', ''),
+      );
       await tester.pump(_idle);
       await tester.pump();
       expect(controller.diagnostics, isEmpty);
@@ -384,8 +386,10 @@ void main() {
   group('lock ownership', () {
     test('the lock survives baseline installation and session end', () {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       controller.lockBuffer();
       expect(controller.isReadOnly, isTrue);
@@ -410,8 +414,10 @@ void main() {
 
     test('an operation releases a lock it never took', () async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       await owner.runOperation(() async {
         /// A rejected apply takes nothing.
@@ -425,8 +431,10 @@ void main() {
 
     test('lockBuffer twice in one operation needs one release', () async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       await owner.runOperation(() async {
         controller.lockBuffer();
@@ -440,8 +448,10 @@ void main() {
 
     test('a closed session refuses edits without the lock', () {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       controller.endSession();
       expect(controller.isReadOnly, isFalse);
@@ -453,8 +463,10 @@ void main() {
 
     test('showDiagnostics publishes only for the current buffer', () {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
       const List<TH2TextDiagnostic> diagnostics = <TH2TextDiagnostic>[
         TH2TextDiagnostic.error(
           line: 0,
@@ -465,10 +477,7 @@ void main() {
       controller.setContent('scrap t\nendscrap\n');
       controller.showDiagnostics(diagnostics, content: 'other');
       expect(controller.diagnostics, isEmpty);
-      controller.showDiagnostics(
-        diagnostics,
-        content: 'scrap t\nendscrap\n',
-      );
+      controller.showDiagnostics(diagnostics, content: 'scrap t\nendscrap\n');
       expect(controller.diagnostics, hasLength(1));
       expect(controller.hasPendingIdleValidation, isFalse);
       controller.dispose();
@@ -478,8 +487,10 @@ void main() {
   group('session lifecycle', () {
     test('baseline installation advances both revisions', () {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
       final int session = controller.sessionRevision;
       final int baseline = controller.baselineRevision;
 
@@ -505,8 +516,10 @@ void main() {
 
     test('hasTextEdits is sticky and ignores selection changes', () {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       controller.setCursorPosition(line: 1, column: 2);
       expect(controller.setContent('scrap s\nendscrap\n'), isTrue);
@@ -524,8 +537,10 @@ void main() {
 
     test('ending a session clears it and keeps the scroll offset', () {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       controller.lastScrollOffset = 42;
       controller.find.setFindQuery('scrap');
@@ -547,8 +562,10 @@ void main() {
 
     test('a baseline replacement keeps the find bar and query', () {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       controller.find.setFindQuery('scrap');
       controller.find.openFindBar();
@@ -667,11 +684,11 @@ void main() {
 
   group('owner routing', () {
     test('Save checks canSave, awaits the owner and logs failures', () async {
-      final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner(
-        canSave: false,
+      final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner(canSave: false);
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
       );
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
 
       await controller.save();
       expect(owner.saveCalls, 0);
@@ -685,8 +702,10 @@ void main() {
 
     test('Revert awaits the gated Discard', () async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       owner.onDiscard = () async => controller.endSession();
       await controller.revert();
@@ -697,8 +716,10 @@ void main() {
 
     test('canvas history only before the first edit and unlocked', () async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller =
-          th2TextEditControllerWithSession(owner, 'scrap s\nendscrap\n');
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        'scrap s\nendscrap\n',
+      );
 
       await controller.requestCanvasHistory(redo: false);
       owner.acquireBufferLock();

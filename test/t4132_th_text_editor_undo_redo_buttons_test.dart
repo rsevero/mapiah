@@ -115,7 +115,9 @@ void main() {
     expect(button(tester, 'RevertButton').onPressed, isNull);
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey<String>('THTextEditorWidget|RevertButton')),
+        of: find.byKey(
+          const ValueKey<String>('THTextEditorWidget|RevertButton'),
+        ),
         matching: find.byIcon(Icons.restore),
       ),
       findsOneWidget,

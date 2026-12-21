@@ -234,8 +234,9 @@ String? resolveGuideBrowser(
 bool isExecutableOnPath(String name) {
   final String path = Platform.environment['PATH'] ?? '';
   final String separator = Platform.isWindows ? ';' : ':';
-  final List<String> extensions =
-      Platform.isWindows ? <String>['.exe', '.bat', '.cmd'] : <String>[''];
+  final List<String> extensions = Platform.isWindows
+      ? <String>['.exe', '.bat', '.cmd']
+      : <String>[''];
 
   for (final String directory in path.split(separator)) {
     if (directory.isEmpty) {

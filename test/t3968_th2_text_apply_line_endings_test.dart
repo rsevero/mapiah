@@ -60,44 +60,47 @@ void main() {
     return result;
   }
 
-  test('a CRLF file keeps its line ending and bytes through apply, undo and redo', () async {
-    const String text =
-        'encoding utf-8\r\n'
-        'scrap s1\r\n'
-        '  line wall\r\n'
-        '    1 1\r\n'
-        '    2 2\r\n'
-        '  endline\r\n'
-        'endscrap\r\n';
-    final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-      text,
-    );
-    final Uint8List bytes = savedBytes(controller);
+  test(
+    'a CRLF file keeps its line ending and bytes through apply, undo and redo',
+    () async {
+      const String text =
+          'encoding utf-8\r\n'
+          'scrap s1\r\n'
+          '  line wall\r\n'
+          '    1 1\r\n'
+          '    2 2\r\n'
+          '  endline\r\n'
+          'endscrap\r\n';
+      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+        text,
+      );
+      final Uint8List bytes = savedBytes(controller);
 
-    expect(controller.th2File.lineEnding, mpWindowsLineBreak);
+      expect(controller.th2File.lineEnding, mpWindowsLineBreak);
 
-    /// The line option moves into the header, which the writer generates.
-    final String edited = text.replaceFirst(
-      '  line wall\r\n',
-      '  line wall\r\n    close on\r\n',
-    );
+      /// The line option moves into the header, which the writer generates.
+      final String edited = text.replaceFirst(
+        '  line wall\r\n',
+        '  line wall\r\n    close on\r\n',
+      );
 
-    await apply(controller, edited);
+      await apply(controller, edited);
 
-    expect(controller.th2File.lineEnding, mpWindowsLineBreak);
-    expect(liveText(controller), contains('  line wall -close on\r\n'));
-    expect(liveText(controller), isNot(contains(RegExp('[^\r]\n'))));
+      expect(controller.th2File.lineEnding, mpWindowsLineBreak);
+      expect(liveText(controller), contains('  line wall -close on\r\n'));
+      expect(liveText(controller), isNot(contains(RegExp('[^\r]\n'))));
 
-    final Uint8List appliedBytes = savedBytes(controller);
+      final Uint8List appliedBytes = savedBytes(controller);
 
-    controller.undo();
-    expect(controller.th2File.lineEnding, mpWindowsLineBreak);
-    expect(savedBytes(controller), bytes);
+      controller.undo();
+      expect(controller.th2File.lineEnding, mpWindowsLineBreak);
+      expect(savedBytes(controller), bytes);
 
-    controller.redo();
-    expect(controller.th2File.lineEnding, mpWindowsLineBreak);
-    expect(savedBytes(controller), appliedBytes);
-  });
+      controller.redo();
+      expect(controller.th2File.lineEnding, mpWindowsLineBreak);
+      expect(savedBytes(controller), appliedBytes);
+    },
+  );
 
   group('the text never sets the line ending', () {
     final String fileEnding =
@@ -111,12 +114,16 @@ void main() {
         'endscrap$fileEnding';
 
     for (final (String name, String edited) in <(String, String)>[
-      ('a deleted encoding line', text.replaceFirst('encoding utf-8$fileEnding', '')),
+      (
+        'a deleted encoding line',
+        text.replaceFirst('encoding utf-8$fileEnding', ''),
+      ),
       ('a first line turned into a comment', '# $text'),
     ]) {
       test(name, () async {
-        final TH2FileEditController controller = await TH2TextApplyTestAux
-            .load(text);
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          text,
+        );
 
         expect(controller.th2File.lineEnding, fileEnding);
 

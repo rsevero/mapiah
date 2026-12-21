@@ -63,45 +63,49 @@ void main() {
       );
     });
 
-    test('by default, the right button pans and the middle one does not',
-        () async {
-      final TH2FileEditController controller = await open();
-      final Offset start = controller.canvasTranslation;
+    test(
+      'by default, the right button pans and the middle one does not',
+      () async {
+        final TH2FileEditController controller = await open();
+        final Offset start = controller.canvasTranslation;
 
-      controller.stateController.onTertiaryButtonDragUpdate(
-        _move(kTertiaryButton),
-      );
+        controller.stateController.onTertiaryButtonDragUpdate(
+          _move(kTertiaryButton),
+        );
 
-      expect(controller.canvasTranslation, start);
+        expect(controller.canvasTranslation, start);
 
-      controller.stateController.onSecondaryButtonDragUpdate(
-        _move(kSecondaryButton),
-      );
+        controller.stateController.onSecondaryButtonDragUpdate(
+          _move(kSecondaryButton),
+        );
 
-      expect(controller.canvasTranslation, start + _delta);
-    });
+        expect(controller.canvasTranslation, start + _delta);
+      },
+    );
 
-    test('set to middle, the middle button pans and the right one does not',
-        () async {
-      locator.mpSettingsController.setEnum(
-        MPSettingID.TH2Edit_PanMouseButton,
-        MPPanMouseButton.middle,
-      );
+    test(
+      'set to middle, the middle button pans and the right one does not',
+      () async {
+        locator.mpSettingsController.setEnum(
+          MPSettingID.TH2Edit_PanMouseButton,
+          MPPanMouseButton.middle,
+        );
 
-      final TH2FileEditController controller = await open();
-      final Offset start = controller.canvasTranslation;
+        final TH2FileEditController controller = await open();
+        final Offset start = controller.canvasTranslation;
 
-      controller.stateController.onSecondaryButtonDragUpdate(
-        _move(kSecondaryButton),
-      );
+        controller.stateController.onSecondaryButtonDragUpdate(
+          _move(kSecondaryButton),
+        );
 
-      expect(controller.canvasTranslation, start);
+        expect(controller.canvasTranslation, start);
 
-      controller.stateController.onTertiaryButtonDragUpdate(
-        _move(kTertiaryButton),
-      );
+        controller.stateController.onTertiaryButtonDragUpdate(
+          _move(kTertiaryButton),
+        );
 
-      expect(controller.canvasTranslation, start + _delta);
-    });
+        expect(controller.canvasTranslation, start + _delta);
+      },
+    );
   });
 }

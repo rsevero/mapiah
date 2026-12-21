@@ -14,6 +14,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -137,174 +138,164 @@ endscrap
       );
     }
 
-    test(
-      'changing a point to station creates a separate undo step for the station name',
-      () async {
-        final TH2FileParser parser = TH2FileParser();
-        final writer = TH2FileWriter();
-        mpLocator.mpGeneralController.reset();
+    test('changing a point to station creates a separate undo step for the station name', () async {
+      final TH2FileParser parser = TH2FileParser();
+      final writer = TH2FileWriter();
+      mpLocator.mpGeneralController.reset();
 
-        final String path = THTestAux.testPath('2025-10-06-002-scrap.th2');
-        final (parsedFile, isSuccessful, errors) = await parser.parse(
-          path,
-          forceNewController: true,
-        );
+      final String path = THTestAux.testPath('2025-10-06-002-scrap.th2');
+      final (parsedFile, isSuccessful, errors) = await parser.parse(
+        path,
+        forceNewController: true,
+      );
 
-        expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
+      expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
 
-        final TH2FileEditController controller = mpLocator.mpGeneralController
-            .getTH2FileEditController(filename: path);
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: path);
 
-        controller.setActiveScrap(parsedFile.getScraps().first.mpID);
-        final THPoint anchorPoint = THPoint.pointTypeFromString(
-          parentMPID: parsedFile.getScraps().first.mpID,
-          pointTypeString: 'anchor',
-          position: THPositionPart(coordinates: const Offset(1, 2)),
-        );
-        final MPCommand addPointCommand = MPAddPointCommand(
-          newPoint: anchorPoint,
-          posCommand: null,
-        );
+      controller.setActiveScrap(parsedFile.getScraps().first.mpID);
+      final THPoint anchorPoint = THPoint.pointTypeFromString(
+        parentMPID: parsedFile.getScraps().first.mpID,
+        pointTypeString: 'anchor',
+        position: THPositionPart(coordinates: const Offset(1, 2)),
+      );
+      final MPCommand addPointCommand = MPAddPointCommand(
+        newPoint: anchorPoint,
+        posCommand: null,
+      );
 
-        controller.execute(addPointCommand);
-        controller.undoRedoController.clearUndoRedoStack();
+      controller.execute(addPointCommand);
+      controller.undoRedoController.clearUndoRedoStack();
 
-        final THPoint point = controller.th2File.getPoints().first;
+      final THPoint point = controller.th2File.getPoints().first;
 
-        controller.selectionController.setSelectedElements([point]);
-        controller.userInteractionController.prepareSetPLAType(
-          elementType: THElementType.point,
-          newPLAType: 'station',
-        );
+      controller.selectionController.setSelectedElements([point]);
+      controller.userInteractionController.prepareSetPLAType(
+        elementType: THElementType.point,
+        newPLAType: 'station',
+      );
 
-        final THPoint stationPoint = controller.th2File.getPoints().first;
-        final THStationNameCommandOption? nameOption =
-            stationPoint.getOption(THCommandOptionType.station)
-                as THStationNameCommandOption?;
+      final THPoint stationPoint = controller.th2File.getPoints().first;
+      final THStationNameCommandOption? nameOption = stationPoint.getOption(
+        THCommandOptionType.station,
+      ) as THStationNameCommandOption?;
 
-        expect(stationPoint.pointType, THPointType.station);
-        expect(nameOption, isNotNull);
-        expect(nameOption!.name, '0');
+      expect(stationPoint.pointType, THPointType.station);
+      expect(nameOption, isNotNull);
+      expect(nameOption!.name, '0');
 
-        controller.undo();
+      controller.undo();
 
-        final THPoint pointAfterFirstUndo = controller.th2File
-            .getPoints()
-            .first;
+      final THPoint pointAfterFirstUndo = controller.th2File.getPoints().first;
 
-        expect(pointAfterFirstUndo.pointType, THPointType.station);
-        expect(
-          pointAfterFirstUndo.hasOption(THCommandOptionType.station),
-          isFalse,
-        );
+      expect(pointAfterFirstUndo.pointType, THPointType.station);
+      expect(
+        pointAfterFirstUndo.hasOption(THCommandOptionType.station),
+        isFalse,
+      );
 
-        controller.undo();
+      controller.undo();
 
-        final THPoint pointAfterSecondUndo = controller.th2File
-            .getPoints()
-            .first;
+      final THPoint pointAfterSecondUndo = controller.th2File.getPoints().first;
 
-        expect(pointAfterSecondUndo.pointType, THPointType.anchor);
-        expect(
-          pointAfterSecondUndo.hasOption(THCommandOptionType.station),
-          isFalse,
-        );
-        expect(
-          writer.serialize(controller.th2File),
-          contains('point 1 2 anchor'),
-        );
-      },
-    );
+      expect(pointAfterSecondUndo.pointType, THPointType.anchor);
+      expect(
+        pointAfterSecondUndo.hasOption(THCommandOptionType.station),
+        isFalse,
+      );
+      expect(
+        writer.serialize(controller.th2File),
+        contains('point 1 2 anchor'),
+      );
+    });
 
-    test(
-      'changing a point to station skips station names already used in the active scrap',
-      () async {
-        final TH2FileParser parser = TH2FileParser();
-        mpLocator.mpGeneralController.reset();
+    test('changing a point to station skips station names already used in the active scrap', () async {
+      final TH2FileParser parser = TH2FileParser();
+      mpLocator.mpGeneralController.reset();
 
-        final String path = THTestAux.testPath('2025-10-06-002-scrap.th2');
-        final (parsedFile, isSuccessful, errors) = await parser.parse(
-          path,
-          forceNewController: true,
-        );
+      final String path = THTestAux.testPath('2025-10-06-002-scrap.th2');
+      final (parsedFile, isSuccessful, errors) = await parser.parse(
+        path,
+        forceNewController: true,
+      );
 
-        expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
+      expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
 
-        final TH2FileEditController controller = mpLocator.mpGeneralController
-            .getTH2FileEditController(filename: path);
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: path);
 
-        controller.setActiveScrap(parsedFile.getScraps().first.mpID);
+      controller.setActiveScrap(parsedFile.getScraps().first.mpID);
 
-        final THPoint stationPoint0 = THPoint.pointTypeFromString(
-          parentMPID: parsedFile.getScraps().first.mpID,
-          pointTypeString: 'station',
-          position: THPositionPart(coordinates: const Offset(1, 2)),
-        );
-        final THPoint stationPoint1 = THPoint.pointTypeFromString(
-          parentMPID: parsedFile.getScraps().first.mpID,
-          pointTypeString: 'station',
-          position: THPositionPart(coordinates: const Offset(3, 4)),
-        );
-        final THPoint anchorPoint = THPoint.pointTypeFromString(
-          parentMPID: parsedFile.getScraps().first.mpID,
-          pointTypeString: 'anchor',
-          position: THPositionPart(coordinates: const Offset(5, 6)),
-        );
+      final THPoint stationPoint0 = THPoint.pointTypeFromString(
+        parentMPID: parsedFile.getScraps().first.mpID,
+        pointTypeString: 'station',
+        position: THPositionPart(coordinates: const Offset(1, 2)),
+      );
+      final THPoint stationPoint1 = THPoint.pointTypeFromString(
+        parentMPID: parsedFile.getScraps().first.mpID,
+        pointTypeString: 'station',
+        position: THPositionPart(coordinates: const Offset(3, 4)),
+      );
+      final THPoint anchorPoint = THPoint.pointTypeFromString(
+        parentMPID: parsedFile.getScraps().first.mpID,
+        pointTypeString: 'anchor',
+        position: THPositionPart(coordinates: const Offset(5, 6)),
+      );
 
-        controller.execute(
-          MPAddPointCommand(newPoint: stationPoint0, posCommand: null),
-        );
-        controller.execute(
-          MPSetOptionToElementCommand(
-            toOption: THStationNameCommandOption.fromStringWithParentMPID(
-              parentMPID: stationPoint0.mpID,
-              name: '0',
-            ),
+      controller.execute(
+        MPAddPointCommand(newPoint: stationPoint0, posCommand: null),
+      );
+      controller.execute(
+        MPSetOptionToElementCommand(
+          toOption: THStationNameCommandOption.fromStringWithParentMPID(
+            parentMPID: stationPoint0.mpID,
+            name: '0',
           ),
-        );
+        ),
+      );
 
-        controller.execute(
-          MPAddPointCommand(newPoint: stationPoint1, posCommand: null),
-        );
-        controller.execute(
-          MPSetOptionToElementCommand(
-            toOption: THStationNameCommandOption.fromStringWithParentMPID(
-              parentMPID: stationPoint1.mpID,
-              name: '1',
-            ),
+      controller.execute(
+        MPAddPointCommand(newPoint: stationPoint1, posCommand: null),
+      );
+      controller.execute(
+        MPSetOptionToElementCommand(
+          toOption: THStationNameCommandOption.fromStringWithParentMPID(
+            parentMPID: stationPoint1.mpID,
+            name: '1',
           ),
-        );
+        ),
+      );
 
-        controller.execute(
-          MPSetOptionToElementCommand(
-            toOption: THStationNameCommandOption.fromStringWithParentMPID(
-              parentMPID: stationPoint0.mpID,
-              name: '0',
-            ),
+      controller.execute(
+        MPSetOptionToElementCommand(
+          toOption: THStationNameCommandOption.fromStringWithParentMPID(
+            parentMPID: stationPoint0.mpID,
+            name: '0',
           ),
-        );
+        ),
+      );
 
-        controller.execute(
-          MPAddPointCommand(newPoint: anchorPoint, posCommand: null),
-        );
-        controller.undoRedoController.clearUndoRedoStack();
+      controller.execute(
+        MPAddPointCommand(newPoint: anchorPoint, posCommand: null),
+      );
+      controller.undoRedoController.clearUndoRedoStack();
 
-        controller.selectionController.setSelectedElements([anchorPoint]);
-        controller.userInteractionController.prepareSetPLAType(
-          elementType: THElementType.point,
-          newPLAType: 'station',
-        );
+      controller.selectionController.setSelectedElements([anchorPoint]);
+      controller.userInteractionController.prepareSetPLAType(
+        elementType: THElementType.point,
+        newPLAType: 'station',
+      );
 
-        final THStationNameCommandOption? nameOption =
-            controller.th2File
-                    .pointByMPID(anchorPoint.mpID)
-                    .getOption(THCommandOptionType.station)
-                as THStationNameCommandOption?;
+      final THStationNameCommandOption? nameOption =
+          controller.th2File
+                  .pointByMPID(anchorPoint.mpID)
+                  .getOption(THCommandOptionType.station)
+              as THStationNameCommandOption?;
 
-        expect(nameOption, isNotNull);
-        expect(nameOption!.name, '2');
-        expect(controller.elementEditController.lastUsedStationName, '2');
-      },
-    );
+      expect(nameOption, isNotNull);
+      expect(nameOption!.name, '2');
+      expect(controller.elementEditController.lastUsedStationName, '2');
+    });
   });
 }

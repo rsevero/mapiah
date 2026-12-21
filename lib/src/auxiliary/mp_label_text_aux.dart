@@ -57,9 +57,9 @@ abstract final class MPLabelTextAux {
       return null;
     }
 
-    final THDateValueCommandOption option =
-        point.getOption(THCommandOptionType.dateValue)
-            as THDateValueCommandOption;
+    final THDateValueCommandOption option = point.getOption(
+      THCommandOptionType.dateValue,
+    ) as THDateValueCommandOption;
 
     return MPLabelData.plain([option.datetime.toString()]);
   }
@@ -69,9 +69,9 @@ abstract final class MPLabelTextAux {
       return null;
     }
 
-    final THAltitudeValueCommandOption option =
-        point.getOption(THCommandOptionType.altitudeValue)
-            as THAltitudeValueCommandOption;
+    final THAltitudeValueCommandOption option = point.getOption(
+      THCommandOptionType.altitudeValue,
+    ) as THAltitudeValueCommandOption;
 
     if (option.isNan) {
       return const MPLabelData.plain(['▲ —']);
@@ -95,9 +95,9 @@ abstract final class MPLabelTextAux {
       return null;
     }
 
-    final THPointHeightValueCommandOption option =
-        point.getOption(THCommandOptionType.pointHeightValue)
-            as THPointHeightValueCommandOption;
+    final THPointHeightValueCommandOption option = point.getOption(
+      THCommandOptionType.pointHeightValue,
+    ) as THPointHeightValueCommandOption;
 
     String asString;
 
@@ -126,9 +126,9 @@ abstract final class MPLabelTextAux {
       return null;
     }
 
-    final THPassageHeightValueCommandOption option =
-        point.getOption(THCommandOptionType.passageHeightValue)
-            as THPassageHeightValueCommandOption;
+    final THPassageHeightValueCommandOption option = point.getOption(
+      THCommandOptionType.passageHeightValue,
+    ) as THPassageHeightValueCommandOption;
 
     switch (option.mode) {
       case THPassageHeightModes.height:
@@ -160,13 +160,12 @@ abstract final class MPLabelTextAux {
       return null;
     }
 
-    final THDimensionsValueCommandOption option =
-        point.getOption(THCommandOptionType.dimensionsValue)
-            as THDimensionsValueCommandOption;
+    final THDimensionsValueCommandOption option = point.getOption(
+      THCommandOptionType.dimensionsValue,
+    ) as THDimensionsValueCommandOption;
 
     return MPLabelData.plain([
       '${option.above} / ${option.below} ${option.unit}',
     ]);
   }
-
 }

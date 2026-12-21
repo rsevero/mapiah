@@ -36,10 +36,7 @@ class THProjectParseErrorTextAux {
       THProjectParseErrorKind.cycleDetected =>
         appLocalizations.thProjectParseCycleDetected(argument(0)),
       THProjectParseErrorKind.extraArguments =>
-        appLocalizations.thProjectParseExtraArguments(
-          argument(0),
-          argument(1),
-        ),
+        appLocalizations.thProjectParseExtraArguments(argument(0), argument(1)),
       THProjectParseErrorKind.fileNotFound =>
         appLocalizations.thProjectParseFileNotFound(argument(0)),
       THProjectParseErrorKind.importFileNotFound =>

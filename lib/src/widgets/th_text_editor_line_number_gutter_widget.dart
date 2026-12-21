@@ -58,15 +58,11 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
     /// letter spacing counts too.
     final double numberWidth = _maxNumberWidth(
       context,
-      DefaultTextStyle.of(
-        context,
-      ).style.merge(numberStyle.copyWith(fontWeight: FontWeight.bold)),
+      DefaultTextStyle.of(context).style
+          .merge(numberStyle.copyWith(fontWeight: FontWeight.bold)),
     );
-    final double contentWidth =
-        (mpTextEditorDiagnosticMarkerSize + numberWidth).clamp(
-          mpTextEditorLineNumberGutterMinWidth,
-          double.infinity,
-        );
+    final double contentWidth = (mpTextEditorDiagnosticMarkerSize + numberWidth)
+        .clamp(mpTextEditorLineNumberGutterMinWidth, double.infinity);
 
     return SizedBox(
       width: contentWidth + mpTextEditorLineNumberGutterPadding * 2,

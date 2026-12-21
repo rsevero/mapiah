@@ -103,10 +103,8 @@ void main() {
     session.content = edited;
     stopwatch.reset();
 
-    final TH2TextApplyResult applyResult = await controller.applyTextContentGated(
-      edited,
-      session: session,
-    );
+    final TH2TextApplyResult applyResult = await controller
+        .applyTextContentGated(edited, session: session);
 
     debugPrint(
       't3971 $label (${edited.length} chars): validation '
@@ -175,9 +173,7 @@ void main() {
             .whereType<File>()
             .where((File file) => file.path.endsWith('.th2'))
             .toList()
-          ..sort(
-            (File a, File b) => b.lengthSync().compareTo(a.lengthSync()),
-          );
+          ..sort((File a, File b) => b.lengthSync().compareTo(a.lengthSync()));
 
     return fixtures.take(3).toList();
   }
@@ -207,20 +203,18 @@ void main() {
       (String text) => text.replaceAll('    ', '    1'),
       keepsMPIDs: false,
     );
-    await measure(
-      'delete and paste a 1,000-line block, generated',
-      generated,
-      (String text) {
-        final List<String> lines = text.split('\n');
-        final int start = lines.indexOf('  line wall -id l10');
-        final List<String> block = lines.sublist(start, start + 1001);
+    await measure('delete and paste a 1,000-line block, generated', generated, (
+      String text,
+    ) {
+      final List<String> lines = text.split('\n');
+      final int start = lines.indexOf('  line wall -id l10');
+      final List<String> block = lines.sublist(start, start + 1001);
 
-        lines.removeRange(start, start + 1001);
-        lines.insertAll(lines.indexOf('scrap s2') + 1, block);
+      lines.removeRange(start, start + 1001);
+      lines.insertAll(lines.indexOf('scrap s2') + 1, block);
 
-        return lines.join('\n');
-      },
-    );
+      return lines.join('\n');
+    });
 
     final String longLine =
         '  point 1 1 label -text "${List<String>.filled(50, 'long text').join(' ')}"\n';
@@ -299,7 +293,10 @@ void main() {
       final Map<String, dynamic> after =
           entry.mapRedo['after'] as Map<String, dynamic>;
 
-      expect(entry.mapRedo['commandType'], MPCommandType.replaceTH2FileContents.name);
+      expect(
+        entry.mapRedo['commandType'],
+        MPCommandType.replaceTH2FileContents.name,
+      );
       expect(identical(entry.mapUndo['before'], after), isTrue);
       expect(identical(entry.mapUndo['after'], before), isTrue);
 
@@ -312,8 +309,7 @@ void main() {
       expect(controller.undoRedoController.undoDescription, isNotEmpty);
       controller.undo();
 
-      final THPoint point =
-          controller.th2File.elementByTHID('p0') as THPoint;
+      final THPoint point = controller.th2File.elementByTHID('p0') as THPoint;
 
       controller.execute(
         MPMovePointCommand(
@@ -328,8 +324,14 @@ void main() {
       final Set<Map<String, dynamic>> held = heldSnapshots(controller);
 
       expect(held, hasLength(2));
-      expect(held.any((Map<String, dynamic> map) => identical(map, before)), isTrue);
-      expect(held.any((Map<String, dynamic> map) => identical(map, after)), isTrue);
+      expect(
+        held.any((Map<String, dynamic> map) => identical(map, before)),
+        isTrue,
+      );
+      expect(
+        held.any((Map<String, dynamic> map) => identical(map, after)),
+        isTrue,
+      );
       expect(const DeepCollectionEquality().equals(before, beforeCopy), isTrue);
       expect(const DeepCollectionEquality().equals(after, afterCopy), isTrue);
     });

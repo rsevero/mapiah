@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math';
+
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
@@ -834,8 +835,7 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
               lineChildren: lineChildren,
               th2FileEditController: _th2FileEditController,
               lineStartScreenPosition: _lineStartScreenPosition,
-              linePositionInParent: _th2FileEditController
-                  .elementEditController
+              linePositionInParent: _th2FileEditController.elementEditController
                   .newElementPositionInActiveScrap(),
             );
 

@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 
 import 'dart:ui' as ui;
+
 import 'package:mapiah/src/elements/types/th_area_type.dart';
 import 'package:mapiah/src/painters/types/mp_therion_symbol_set.dart';
 
@@ -12,7 +13,8 @@ typedef MPPatternCacheKey = (MPTherionSymbolSet?, THAreaType);
 /// produce a different tile under different Therion symbol sets. A null
 /// set is `therionDefault`'s cache key, kept distinct from every real set.
 class MPPatternCache {
-  final Map<MPPatternCacheKey, ui.Image> _images = <MPPatternCacheKey, ui.Image>{};
+  final Map<MPPatternCacheKey, ui.Image> _images =
+      <MPPatternCacheKey, ui.Image>{};
 
   ui.Image? imageFor(MPTherionSymbolSet? set, THAreaType areaType) =>
       _images[(set, areaType)];

@@ -57,61 +57,51 @@ void main() {
   });
 
   group('THTextEditorController compiler diagnostics', () {
-    test(
-      'a THProjectController.compilerErrors entry for this file appears in '
-      'diagnostics',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'single-config',
-        );
+    test('a THProjectController.compilerErrors entry for this file appears in '
+        'diagnostics', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp('single-config');
 
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String thconfigCanonical = canonicalPath(thconfigPath);
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String thconfigCanonical = canonicalPath(thconfigPath);
 
-        await mpLocator.thProjectController.openProject(thconfigPath);
+      await mpLocator.thProjectController.openProject(thconfigPath);
 
-        expect(
-          mpLocator.thProjectController.projectErrors,
-          isEmpty,
-          reason: 'single-config is a clean fixture with no parse errors',
-        );
+      expect(
+        mpLocator.thProjectController.projectErrors,
+        isEmpty,
+        reason: 'single-config is a clean fixture with no parse errors',
+      );
 
-        mpLocator.thProjectController.applyTherionRunDiagnostics(
-          <THProjectParseError>[
-            THProjectParseError(
-              message: 'compiler-reported error',
-              severity: THProjectParseErrorSeverity.error,
-              filePath: thconfigCanonical,
-              lineNumber: 2,
-            ),
-          ],
-        );
+      mpLocator.thProjectController.applyTherionRunDiagnostics(
+        <THProjectParseError>[
+          THProjectParseError(
+            message: 'compiler-reported error',
+            severity: THProjectParseErrorSeverity.error,
+            filePath: thconfigCanonical,
+            lineNumber: 2,
+          ),
+        ],
+      );
 
-        final THTextEditorController controller = THTextEditorController(
-          projectController: mpLocator.thProjectController,
-        );
+      final THTextEditorController controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+      );
 
-        activeController = controller;
+      activeController = controller;
 
-        await controller.loadFile(thconfigPath);
+      await controller.loadFile(thconfigPath);
 
-        expect(controller.canonicalPath, thconfigCanonical);
-        expect(controller.diagnostics, hasLength(1));
-        expect(
-          controller.diagnostics.single.message,
-          'compiler-reported error',
-        );
-        expect(controller.diagnostics.single.lineNumber, 2);
-      },
-    );
+      expect(controller.canonicalPath, thconfigCanonical);
+      expect(controller.diagnostics, hasLength(1));
+      expect(controller.diagnostics.single.message, 'compiler-reported error');
+      expect(controller.diagnostics.single.lineNumber, 2);
+    });
 
     testWidgets(
       'a compiler diagnostic renders via the existing diagnostic marker '
       'widget path',
       (WidgetTester tester) async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'single-config',
-        );
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp('single-config');
 
         final String thconfigPath = p.join(tempDir!.path, 'thconfig');
         final String thconfigCanonical = canonicalPath(thconfigPath);
@@ -149,9 +139,7 @@ void main() {
     test(
       'a compiler diagnostic on a different file does not appear here',
       () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'single-config',
-        );
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp('single-config');
 
         final String thconfigPath = p.join(tempDir!.path, 'thconfig');
 

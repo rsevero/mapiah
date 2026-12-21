@@ -26,9 +26,8 @@ class MPErrorDialog extends StatelessWidget {
           children: <TextSpan>[
             TextSpan(
               text: '${appLocalizations.mpErrorDialogFilenameLabel}: ',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             TextSpan(
               text: '${p.basename(filename!)}\n',
@@ -40,9 +39,8 @@ class MPErrorDialog extends StatelessWidget {
           children: <TextSpan>[
             TextSpan(
               text: '${appLocalizations.mpErrorDialogFullPathLabel}: ',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             TextSpan(
               text: '$filename\n\n',

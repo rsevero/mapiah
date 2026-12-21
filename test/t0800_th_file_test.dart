@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -138,39 +139,34 @@ endscrap
   });
 
   group('mapiah config', () {
-    test(
-      'parses XTherion raster image inserts into THRasterXTherionImageInsertConfig',
-      () async {
-        final TH2FileParser parser = TH2FileParser();
+    test('parses XTherion raster image inserts into THRasterXTherionImageInsertConfig', () async {
+      final TH2FileParser parser = TH2FileParser();
 
-        mpLocator.mpGeneralController.reset();
+      mpLocator.mpGeneralController.reset();
 
-        final (
-          TH2File file,
-          bool isSuccessful,
-          List<String> errors,
-        ) = await parser.parse(
-          THTestAux.testPath(
-            'th_file_parser-00035-xtherionimagesetting_only.th2',
-          ),
-        );
+      final (
+        TH2File file,
+        bool isSuccessful,
+        List<String> errors,
+      ) = await parser.parse(
+        THTestAux.testPath(
+          'th_file_parser-00035-xtherionimagesetting_only.th2',
+        ),
+      );
 
-        expect(isSuccessful, true, reason: 'Failed to parse file: $errors');
-        expect(file.countElements(), 2);
+      expect(isSuccessful, true, reason: 'Failed to parse file: $errors');
+      expect(file.countElements(), 2);
 
-        final THElement imageElement = file.elementByMPID(
-          file.childrenMPIDs[1],
-        );
+      final THElement imageElement = file.elementByMPID(file.childrenMPIDs[1]);
 
-        expect(imageElement, isA<THRasterXTherionImageInsertConfig>());
-        expect(
-          (imageElement as THXTherionImageInsertConfig).filename,
-          'croquis/croqui-007.jpg',
-        );
-        expect(imageElement.xx.toString(), '-36');
-        expect(imageElement.yy.toString(), '28');
-      },
-    );
+      expect(imageElement, isA<THRasterXTherionImageInsertConfig>());
+      expect(
+        (imageElement as THXTherionImageInsertConfig).filename,
+        'croquis/croqui-007.jpg',
+      );
+      expect(imageElement.xx.toString(), '-36');
+      expect(imageElement.yy.toString(), '28');
+    });
 
     test('2026-04-07-001-mapiah_image_insert_only.th2', () async {
       final TH2FileParser parser = TH2FileParser();
@@ -222,27 +218,25 @@ endscrap
 """);
     });
 
-    test(
-      'Mapiah image inserts without scale or rotation are saved as XTherion (#46)',
-      () async {
-        final TH2FileParser parser = TH2FileParser();
-        final TH2FileWriter writer = TH2FileWriter();
+    test('Mapiah image inserts without scale or rotation are saved as XTherion (#46)', () async {
+      final TH2FileParser parser = TH2FileParser();
+      final TH2FileWriter writer = TH2FileWriter();
 
-        mpLocator.mpGeneralController.reset();
+      mpLocator.mpGeneralController.reset();
 
-        final (
-          TH2File file,
-          bool isSuccessful,
-          List<String> errors,
-        ) = await parser.parse(
-          THTestAux.testPath('2026-09-25-001-issue_46_mapiah_image_insert.th2'),
-        );
+      final (
+        TH2File file,
+        bool isSuccessful,
+        List<String> errors,
+      ) = await parser.parse(
+        THTestAux.testPath('2026-09-25-001-issue_46_mapiah_image_insert.th2'),
+      );
 
-        expect(isSuccessful, true, reason: 'Parser errors: $errors');
+      expect(isSuccessful, true, reason: 'Parser errors: $errors');
 
-        final String asFile = writer.serialize(file);
+      final String asFile = writer.serialize(file);
 
-        expect(asFile, """encoding UTF-8
+      expect(asFile, """encoding UTF-8
 ##XTHERION## xth_me_area_adjust -128 -1454 1585.27 652.95
 ##XTHERION## xth_me_area_zoom_to 100
 ##XTHERION## xth_me_image_insert {-348.6 0 1} 628.6 "./ptopo/1-150TomoPlanSketch-300-01of02-transparent.png" 0 {}
@@ -250,8 +244,7 @@ endscrap
 ##XTHERION## xth_me_image_insert {1 1 1} 2 "images/near_identity.png" 0 {}
 ##MAPIAH## image_insert_v1 {format=raster;filename=images%2Fmirrored.png;xx=1;yy=2;xScale=-1;yScale=1;rotationCenterDx=0;rotationCenterDy=0;rotationDeg=0;pivotSet=false}
 """);
-      },
-    );
+    });
 
     test('malformed Mapiah image insert reports a parser error', () async {
       final TH2FileParser parser = TH2FileParser();
@@ -318,61 +311,54 @@ endscrap
       },
     );
 
-    test(
-      'serializes Mapiah and XTherion image inserts in one ordered config block',
-      () async {
-        final TH2FileParser parser = TH2FileParser();
-        final TH2FileWriter writer = TH2FileWriter();
+    test('serializes Mapiah and XTherion image inserts in one ordered config block', () async {
+      final TH2FileParser parser = TH2FileParser();
+      final TH2FileWriter writer = TH2FileWriter();
 
-        mpLocator.mpGeneralController.reset();
+      mpLocator.mpGeneralController.reset();
 
-        final (
-          TH2File file,
-          bool isSuccessful,
-          List<String> errors,
-        ) = await parser.parse(
-          THTestAux.testPath('th_file_parser-00000-line_breaks.th2'),
-        );
+      final (
+        TH2File file,
+        bool isSuccessful,
+        List<String> errors,
+      ) = await parser.parse(
+        THTestAux.testPath('th_file_parser-00000-line_breaks.th2'),
+      );
 
-        expect(
-          isSuccessful,
-          true,
-          reason: 'Failed to parse base file: $errors',
-        );
+      expect(isSuccessful, true, reason: 'Failed to parse base file: $errors');
 
-        final MPRasterImageInsertConfig mapiahImage = MPRasterImageInsertConfig(
-          parentMPID: file.mpID,
-          filename: 'images/photo.png',
-          xx: 10.0,
-          yy: 20.0,
-          rotationDeg: 30.0,
-        );
-        final THXTherionImageInsertConfig xtherionImage =
-            THXTherionImageInsertConfig(
-              parentMPID: file.mpID,
-              filename: 'croquis/croqui-007.jpg',
-              xx: THDoublePart(value: -36.0),
-              yy: THDoublePart(value: 28.0),
-            );
+      final MPRasterImageInsertConfig mapiahImage = MPRasterImageInsertConfig(
+        parentMPID: file.mpID,
+        filename: 'images/photo.png',
+        xx: 10.0,
+        yy: 20.0,
+        rotationDeg: 30.0,
+      );
+      final THXTherionImageInsertConfig xtherionImage =
+          THXTherionImageInsertConfig(
+            parentMPID: file.mpID,
+            filename: 'croquis/croqui-007.jpg',
+            xx: THDoublePart(value: -36.0),
+            yy: THDoublePart(value: 28.0),
+          );
 
-        file.addElement(mapiahImage);
-        file.addElementToParent(mapiahImage, elementPositionInParent: 1);
-        file.addElement(xtherionImage);
-        file.addElementToParent(
-          xtherionImage,
-          elementPositionInParent: mpAddChildAtEndOfParentChildrenList,
-        );
+      file.addElement(mapiahImage);
+      file.addElementToParent(mapiahImage, elementPositionInParent: 1);
+      file.addElement(xtherionImage);
+      file.addElementToParent(
+        xtherionImage,
+        elementPositionInParent: mpAddChildAtEndOfParentChildrenList,
+      );
 
-        final String asFile = writer.serialize(file);
+      final String asFile = writer.serialize(file);
 
-        expect(asFile, """encoding UTF-8
+      expect(asFile, """encoding UTF-8
 ##MAPIAH## image_insert_v1 {format=raster;filename=images%2Fphoto.png;xx=10;yy=20;xScale=1;yScale=1;rotationCenterDx=0;rotationCenterDy=0;rotationDeg=30;pivotSet=false}
 ##XTHERION## xth_me_image_insert {-36 1 1} 28 "croquis/croqui-007.jpg" 0 {}
 scrap poco_surubim_SCP01
 endscrap
 """);
-      },
-    );
+    });
   });
 
   group('xtherion image reorder', () {
@@ -686,8 +672,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            '2025-12-09-004-scrap_with_name_with_spaces_and_hyphen_and_flip_option.th2',
+        'file': '2025-12-09-004-scrap_with_name_with_spaces_and_hyphen_and_flip_option.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -788,8 +773,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            '2025-12-09-004-scrap_with_name_with_spaces_and_hyphen_and_flip_option.th2',
+        'file': '2025-12-09-004-scrap_with_name_with_spaces_and_hyphen_and_flip_option.th2',
         'length': 3,
         'encoding': 'UTF-8',
         'asFile': r'''encoding utf-8

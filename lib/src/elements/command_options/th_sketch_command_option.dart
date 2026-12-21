@@ -95,7 +95,10 @@ class THSketchCommandOption extends THCommandOption {
     map.addAll({
       'filename': sketches.first.filename.toMap(),
       'point': sketches.first.point.toMap(),
-      'additionalSketches': sketches.skip(1).map((spec) => spec.toMap()).toList(),
+      'additionalSketches': sketches
+          .skip(1)
+          .map((spec) => spec.toMap())
+          .toList(),
     });
 
     return map;
@@ -126,13 +129,15 @@ class THSketchCommandOption extends THCommandOption {
     THPositionPart? point,
     List<THSketchSpec>? sketches,
   }) {
-    final List<THSketchSpec> copiedSketches = sketches ?? [
-      THSketchSpec(
-        filename: filename ?? this.filename,
-        point: point ?? this.point,
-      ),
-      ...this.sketches.skip(1),
-    ];
+    final List<THSketchSpec> copiedSketches =
+        sketches ??
+        [
+          THSketchSpec(
+            filename: filename ?? this.filename,
+            point: point ?? this.point,
+          ),
+          ...this.sketches.skip(1),
+        ];
 
     return THSketchCommandOption._withSketches(
       parentMPID: parentMPID ?? this.parentMPID,

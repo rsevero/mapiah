@@ -46,7 +46,9 @@ final RegExp _thTextEditorStationReferenceRegExp = RegExp(
   r'^[A-Za-z0-9_.]+@[A-Za-z0-9_.]+',
 );
 
-final RegExp _thTextEditorIdentifierRegExp = RegExp(r'^[A-Za-z_][A-Za-z0-9_.]*');
+final RegExp _thTextEditorIdentifierRegExp = RegExp(
+  r'^[A-Za-z_][A-Za-z0-9_.]*',
+);
 
 const Set<String> _thTextEditorPunctuation = <String>{
   '(',
@@ -179,8 +181,9 @@ List<THTextEditorToken> _tokenizeLine(String line, int lineStartOffset) {
     if (char == '-' &&
         index + 1 < line.length &&
         RegExp(r'[A-Za-z_]').hasMatch(line[index + 1])) {
-      final RegExpMatch? optionMatch = _thTextEditorIdentifierRegExp
-          .firstMatch(line.substring(index + 1));
+      final RegExpMatch? optionMatch = _thTextEditorIdentifierRegExp.firstMatch(
+        line.substring(index + 1),
+      );
       final int identifierLength = optionMatch?.end ?? 0;
       final int matchLength = 1 + identifierLength;
 

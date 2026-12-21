@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:flutter_svg/flutter_svg.dart' as svg;
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -174,9 +175,8 @@ class MPSVGAux {
       return null;
     }
 
-    final RegExpMatch? match = RegExp(
-      r'^([+-]?(?:\d+\.?\d*|\.\d+))',
-    ).firstMatch(text.trim());
+    final RegExpMatch? match = RegExp(r'^([+-]?(?:\d+\.?\d*|\.\d+))')
+        .firstMatch(text.trim());
 
     if (match == null) {
       return null;

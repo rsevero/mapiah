@@ -33,45 +33,47 @@ void main() {
 
   setUp(TH2TextModeTestAux.setUp);
 
-  test('invalid text stays in text mode with its markers shown at once',
-      () async {
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _text,
-    );
-    final TH2TextEditController session = await TH2TextModeTestAux.enter(
-      controller,
-    );
-    final Map<String, dynamic> modelBefore = controller.th2File.toMap();
+  test(
+    'invalid text stays in text mode with its markers shown at once',
+    () async {
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+      );
+      final TH2TextEditController session = await TH2TextModeTestAux.enter(
+        controller,
+      );
+      final Map<String, dynamic> modelBefore = controller.th2File.toMap();
 
-    TH2TextModeTestAux.edit(controller, _invalid);
-    expect(session.hasPendingIdleValidation, isTrue);
-    await controller.leaveTextMode();
+      TH2TextModeTestAux.edit(controller, _invalid);
+      expect(session.hasPendingIdleValidation, isTrue);
+      await controller.leaveTextMode();
 
-    expect(controller.editMode, TH2EditMode.text);
-    expect(session.isOpen, isTrue);
-    expect(session.isReadOnly, isFalse);
-    expect(session.hasPendingIdleValidation, isFalse);
-    expect(
-      session.diagnostics.where(
-        (THTextEditorDiagnostic diagnostic) =>
-            diagnostic.severity == THTextEditorDiagnosticSeverity.error,
-      ),
-      isNotEmpty,
-    );
-    expect(controller.showTextApplyRejection, isTrue);
-    expect(controller.th2File.toMap(), modelBefore);
-    expect(controller.undoRedoController.undoCount, 0);
+      expect(controller.editMode, TH2EditMode.text);
+      expect(session.isOpen, isTrue);
+      expect(session.isReadOnly, isFalse);
+      expect(session.hasPendingIdleValidation, isFalse);
+      expect(
+        session.diagnostics.where(
+          (THTextEditorDiagnostic diagnostic) =>
+              diagnostic.severity == THTextEditorDiagnosticSeverity.error,
+        ),
+        isNotEmpty,
+      );
+      expect(controller.showTextApplyRejection, isTrue);
+      expect(controller.th2File.toMap(), modelBefore);
+      expect(controller.undoRedoController.undoCount, 0);
 
-    /// The first edit hides the banner.
-    TH2TextModeTestAux.edit(controller, '$_invalid\n');
-    expect(controller.showTextApplyRejection, isFalse);
+      /// The first edit hides the banner.
+      TH2TextModeTestAux.edit(controller, '$_invalid\n');
+      expect(controller.showTextApplyRejection, isFalse);
 
-    /// Discard returns with the model unchanged.
-    await controller.discardTextEdits();
-    expect(controller.editMode, TH2EditMode.canvas);
-    expect(controller.textApplyRejection, isNull);
-    expect(controller.th2File.toMap(), modelBefore);
-  });
+      /// Discard returns with the model unchanged.
+      await controller.discardTextEdits();
+      expect(controller.editMode, TH2EditMode.canvas);
+      expect(controller.textApplyRejection, isNull);
+      expect(controller.th2File.toMap(), modelBefore);
+    },
+  );
 
   test('a lone carriage return blocks the apply and Save', () async {
     final TH2FileEditController controller = await TH2TextModeTestAux.open(

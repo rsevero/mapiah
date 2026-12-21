@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
@@ -33,11 +34,14 @@ void main() {
   Future<TH2File> parseText(String text) async {
     mpLocator.mpGeneralController.reset();
 
-    final (TH2File file, bool isSuccessful, List<String> errors) =
-        await TH2FileParser().parse(
-          '/tmp/t3993.th2',
-          fileBytes: utf8.encode(text),
-        );
+    final (
+      TH2File file,
+      bool isSuccessful,
+      List<String> errors,
+    ) = await TH2FileParser().parse(
+      '/tmp/t3993.th2',
+      fileBytes: utf8.encode(text),
+    );
 
     expect(isSuccessful, isTrue, reason: errors.join('\n'));
 
@@ -81,8 +85,9 @@ void main() {
     final THPoint point = file.getPoints().single;
 
     expect(
-      (point.getOption(THCommandOptionType.text) as THTextCommandOption).text
-          .content,
+      (point.getOption(
+        THCommandOptionType.text,
+      ) as THTextCommandOption).text.content,
       text,
     );
   });

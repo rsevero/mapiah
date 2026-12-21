@@ -14,9 +14,7 @@ class MPWindowPlacement {
   final bool isMaximized;
   final Rect? bounds;
 
-  const MPWindowPlacement.maximized()
-    : isMaximized = true,
-      bounds = null;
+  const MPWindowPlacement.maximized() : isMaximized = true, bounds = null;
 
   MPWindowPlacement.windowed({required Rect this.bounds})
     : isMaximized = false,

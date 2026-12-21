@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
@@ -71,9 +72,7 @@ endscrap
 
       expect(isSuccessful, isTrue, reason: errors.join('\n'));
 
-      final THElement firstChild = file.elementByMPID(
-        file.childrenMPIDs.first,
-      );
+      final THElement firstChild = file.elementByMPID(file.childrenMPIDs.first);
 
       expect(firstChild, isA<THEncoding>());
       expect(firstChild.originalLineInTH2File, 'encoding UTF-8\n');
@@ -111,7 +110,8 @@ endscrap
   });
 
   test('ISO-8859-1 encoding is detected after a blank line', () async {
-    const String text = '\nencoding ISO8859-1\nscrap s1 -title "Caverna Água"\nendscrap\n';
+    const String text =
+        '\nencoding ISO8859-1\nscrap s1 -title "Caverna Água"\nendscrap\n';
     final Uint8List bytes = MPEncodingAux.encode(text, 'ISO8859-1');
     final (TH2File file, bool isSuccessful, List<String> errors) =
         await parseBytes(bytes);

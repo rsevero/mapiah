@@ -7,6 +7,7 @@ import 'package:mapiah/src/painters/therion_skbb/mp_evenly_dashed_skbb_line_deco
 /// optical_zoom` — byte-for-byte the same evenly-dashed `PenC` stroke as
 /// `l_chimney_SKBB` (`MPChimneySKBBLineDecorator`), just under a
 /// different Therion line type.
-class MPBorderTemporarySKBBLineDecorator extends MPEvenlyDashedSKBBLineDecorator {
+class MPBorderTemporarySKBBLineDecorator
+    extends MPEvenlyDashedSKBBLineDecorator {
   const MPBorderTemporarySKBBLineDecorator();
 }

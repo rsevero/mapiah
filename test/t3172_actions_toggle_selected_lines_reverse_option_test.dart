@@ -30,46 +30,43 @@ void main() {
       mpLocator.mpGeneralController.reset();
     });
 
-    test(
-      'undo followed by toggling again uses live line state instead of stale selection clone',
-      () async {
-        final TH2FileEditController controller = mpLocator.mpGeneralController
-            .getTH2FileEditController(
-              filename: THTestAux.testPath('2025-10-05-001-line.th2'),
-            );
-        await controller.load();
+    test('undo followed by toggling again uses live line state instead of stale selection clone', () async {
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(
+            filename: THTestAux.testPath('2025-10-05-001-line.th2'),
+          );
+      await controller.load();
 
-        final TH2FileWriter writer = TH2FileWriter();
-        final String serializedBefore = writer.serialize(controller.th2File);
-        final THLine line = controller.th2File.getLines().first;
+      final TH2FileWriter writer = TH2FileWriter();
+      final String serializedBefore = writer.serialize(controller.th2File);
+      final THLine line = controller.th2File.getLines().first;
 
-        controller.selectionController.setSelectedElements(<THElement>[line]);
-        controller.elementEditController.toggleSelectedLinesReverseOption();
+      controller.selectionController.setSelectedElements(<THElement>[line]);
+      controller.elementEditController.toggleSelectedLinesReverseOption();
 
-        final THLine reversedLine = controller.th2File.getLines().first;
-        expect(MPCommandOptionAux.isReversed(reversedLine), isTrue);
+      final THLine reversedLine = controller.th2File.getLines().first;
+      expect(MPCommandOptionAux.isReversed(reversedLine), isTrue);
 
-        final THElement staleSelectedLine = controller.selectionController
-            .getSelectedLine();
+      final THElement staleSelectedLine = controller.selectionController
+          .getSelectedLine();
 
-        controller.undo();
+      controller.undo();
 
-        final THLine restoredLine = controller.th2File.getLines().first;
-        expect(MPCommandOptionAux.isReversed(restoredLine), isFalse);
-        expect(writer.serialize(controller.th2File), serializedBefore);
+      final THLine restoredLine = controller.th2File.getLines().first;
+      expect(MPCommandOptionAux.isReversed(restoredLine), isFalse);
+      expect(writer.serialize(controller.th2File), serializedBefore);
 
-        controller.selectionController.setSelectedElements(<THElement>[
-          staleSelectedLine,
-        ]);
+      controller.selectionController.setSelectedElements(<THElement>[
+        staleSelectedLine,
+      ]);
 
-        expect(
-          controller.elementEditController.toggleSelectedLinesReverseOption,
-          returnsNormally,
-        );
+      expect(
+        controller.elementEditController.toggleSelectedLinesReverseOption,
+        returnsNormally,
+      );
 
-        final THLine toggledAgainLine = controller.th2File.getLines().first;
-        expect(MPCommandOptionAux.isReversed(toggledAgainLine), isTrue);
-      },
-    );
+      final THLine toggledAgainLine = controller.th2File.getLines().first;
+      expect(MPCommandOptionAux.isReversed(toggledAgainLine), isTrue);
+    });
   });
 }

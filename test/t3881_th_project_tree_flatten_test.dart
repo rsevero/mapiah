@@ -5,11 +5,8 @@ import 'package:mapiah/src/auxiliary/th_project_tree_flatten_aux.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 
 class _FakeNode extends THProjectNode {
-  _FakeNode({
-    required super.id,
-    required super.label,
-    super.lineNumber = 0,
-  }) : super(sourceFilePath: '/tmp/fake.th');
+  _FakeNode({required super.id, required super.label, super.lineNumber = 0})
+    : super(sourceFilePath: '/tmp/fake.th');
 }
 
 void main() {
@@ -43,8 +40,7 @@ void main() {
   test('flattens depth-first and honors expansion without filter', () {
     final List<THProjectTreeVisibleRow> result = flattenVisibleNodes(
       root: root,
-      isExpanded: (THProjectNode node) =>
-          node.id == 'root' || node.id == 'a',
+      isExpanded: (THProjectNode node) => node.id == 'root' || node.id == 'a',
       matchesFilter: (_) => false,
     );
 

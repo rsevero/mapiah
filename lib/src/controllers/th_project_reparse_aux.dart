@@ -36,9 +36,7 @@ bool shouldFullReloadForReparse({
 /// `THProjectParser.spliceFileNodeChildren` so that includes whose target
 /// file did not change keep their already-parsed subtree instead of being
 /// re-read from disk.
-Map<String, THProjectFileNode> collectDescendantFileNodes(
-  THProjectNode node,
-) {
+Map<String, THProjectFileNode> collectDescendantFileNodes(THProjectNode node) {
   final Map<String, THProjectFileNode> result = <String, THProjectFileNode>{};
   final Set<THProjectNode> visited = Set<THProjectNode>.identity();
 

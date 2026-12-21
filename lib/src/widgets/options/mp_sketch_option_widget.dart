@@ -260,7 +260,11 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
       pickedFile = picked?.path;
     } catch (e, st) {
       unawaited(
-        MPDialogAux.showFilePickerErrorDialog('Error picking sketch file', e, st),
+        MPDialogAux.showFilePickerErrorDialog(
+          'Error picking sketch file',
+          e,
+          st,
+        ),
       );
 
       return;

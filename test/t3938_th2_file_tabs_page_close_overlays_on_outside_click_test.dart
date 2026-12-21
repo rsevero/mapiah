@@ -50,8 +50,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final TH2FileEditController th2Controller = mpLocator
-          .mpGeneralController
+      final TH2FileEditController th2Controller = mpLocator.mpGeneralController
           .getTH2FileEditControllerForNewFile(
             scrapTHID: 'scrap-outside-click',
             scrapOptions: const [],

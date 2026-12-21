@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
 import 'dart:convert';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
@@ -1143,12 +1144,16 @@ class TH2File
     }
     if (positionInNewParent < 0 ||
         positionInNewParent > newParent.childrenMPIDs.length) {
-      throw THCustomException('Invalid insertion position $positionInNewParent.');
+      throw THCustomException(
+        'Invalid insertion position $positionInNewParent.',
+      );
     }
     if (oldParent.mpID != newParent.mpID) {
-      substituteElement(element.copyWith(
-        parentMPID: newParent is TH2File ? -1 : newParent.mpID,
-      ));
+      substituteElement(
+        element.copyWith(
+          parentMPID: newParent is TH2File ? -1 : newParent.mpID,
+        ),
+      );
     }
     newParent.childrenMPIDs.insert(positionInNewParent, elementMPID);
     oldParent.invalidateDrawableChildrenCache();

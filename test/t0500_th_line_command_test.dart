@@ -10,6 +10,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -121,8 +122,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02375-line_with_comment_in_line_option_in_line_data.th2',
+        'file': 'th_file_parser-02375-line_with_comment_in_line_option_in_line_data.th2',
         'length': 8,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -136,8 +136,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02376-line_with_comment_in_line_option_in_line_data_to_join.th2',
+        'file': 'th_file_parser-02376-line_with_comment_in_line_option_in_line_data_to_join.th2',
         'length': 8,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -151,8 +150,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00083-line_with_valid_straight_line_segment_as_first_line_segment.th2',
+        'file': 'th_file_parser-00083-line_with_valid_straight_line_segment_as_first_line_segment.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -165,8 +163,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00085-line_with_valid_bezier_curve_as_first_line_segment.th2',
+        'file': 'th_file_parser-00085-line_with_valid_bezier_curve_as_first_line_segment.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -203,8 +200,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
+        'file': '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
         'length': 9,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -371,8 +367,7 @@ endscrap
             '',
       },
       {
-        'file':
-            'th_file_parser-02375-line_with_comment_in_line_option_in_line_data.th2',
+        'file': 'th_file_parser-02375-line_with_comment_in_line_option_in_line_data.th2',
         'length': 8,
         'encoding': 'UTF-8',
         'asFile':
@@ -387,8 +382,7 @@ endscrap
             '',
       },
       {
-        'file':
-            'th_file_parser-02376-line_with_comment_in_line_option_in_line_data_to_join.th2',
+        'file': 'th_file_parser-02376-line_with_comment_in_line_option_in_line_data_to_join.th2',
         'length': 8,
         'encoding': 'UTF-8',
         'asFile':
@@ -403,8 +397,7 @@ endscrap
             '',
       },
       {
-        'file':
-            'th_file_parser-00083-line_with_valid_straight_line_segment_as_first_line_segment.th2',
+        'file': 'th_file_parser-00083-line_with_valid_straight_line_segment_as_first_line_segment.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile':
@@ -417,8 +410,7 @@ endscrap
             'endscrap',
       },
       {
-        'file':
-            'th_file_parser-00085-line_with_valid_bezier_curve_as_first_line_segment.th2',
+        'file': 'th_file_parser-00085-line_with_valid_bezier_curve_as_first_line_segment.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile':
@@ -456,8 +448,7 @@ endscrap
             '',
       },
       {
-        'file':
-            '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
+        'file': '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
         'length': 9,
         'encoding': 'UTF-8',
         'asFile':
@@ -607,8 +598,7 @@ endscrap
 
     const successes = [
       {
-        'file':
-            'th_file_parser-03130-wall_line_with_altitude_linepoint_option_with_hyphen.th2',
+        'file': 'th_file_parser-03130-wall_line_with_altitude_linepoint_option_with_hyphen.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -636,8 +626,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03132-linepoint_with_altitude_option_with_invalid_line_type-failure.th2',
+        'file': 'th_file_parser-03132-linepoint_with_altitude_option_with_invalid_line_type-failure.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -666,8 +655,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03134-altitude_point_with_value_option_set_as_nan.th2',
+        'file': 'th_file_parser-03134-altitude_point_with_value_option_set_as_nan.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -681,8 +669,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03135-linepoint_with_altitude_option_set_as_nan.th2',
+        'file': 'th_file_parser-03135-linepoint_with_altitude_option_set_as_nan.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -696,8 +683,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03136-altitude_point_with_value_option_with_fix.th2',
+        'file': 'th_file_parser-03136-altitude_point_with_value_option_with_fix.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -867,8 +853,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03006-linepoint_with_border_option_before_first_point.th2',
+        'file': 'th_file_parser-03006-linepoint_with_border_option_before_first_point.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1326,8 +1311,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03073-linepoint_with_direction_option_set_to_point.th2',
+        'file': 'th_file_parser-03073-linepoint_with_direction_option_set_to_point.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1341,8 +1325,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03075-linepoint_with_direction_option_last_point.th2',
+        'file': 'th_file_parser-03075-linepoint_with_direction_option_last_point.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1356,8 +1339,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03077-linepoint_with_direction_option_before_first_point_valid.th2',
+        'file': 'th_file_parser-03077-linepoint_with_direction_option_before_first_point_valid.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1709,8 +1691,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03151-linepoint_with_orientation_and_lsize_options.th2',
+        'file': 'th_file_parser-03151-linepoint_with_orientation_and_lsize_options.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -2321,8 +2302,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03104-linepoint_with_subtype_option_as_first_line_data.th2',
+        'file': 'th_file_parser-03104-linepoint_with_subtype_option_as_first_line_data.th2',
         'length': 7,
         'encoding': 'UTF-8',
         'asFile': r'''encoding utf-8

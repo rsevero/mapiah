@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,71 +196,76 @@ void main() {
       }
     }
 
-    test('Alt+M and Ctrl+M mirror the selected elements when enabled', () async {
-      final TH2FileEditController controller = await loadController();
-      final THLine line = pickTransformLine(controller);
+    test(
+      'Alt+M and Ctrl+M mirror the selected elements when enabled',
+      () async {
+        final TH2FileEditController controller = await loadController();
+        final THLine line = pickTransformLine(controller);
 
-      mpLocator.mpSettingsController.setBool(
-        MPSettingID.TH2Edit_EnableElementTransforms,
-        true,
-      );
-      selectLine(controller: controller, line: line);
-
-      final Rect startBounds =
-          controller.selectionController.selectedElementsBoundingBox;
-      final Offset center = startBounds.center;
-      final List<Offset> originalPoints = captureLinePoints(controller, line);
-
-      MPInteractionAux.debugPressedKeysOverride = {LogicalKeyboardKey.altLeft};
-
-      try {
-        controller.stateController.onKeyDownEvent(
-          const KeyDownEvent(
-            physicalKey: PhysicalKeyboardKey.keyM,
-            logicalKey: LogicalKeyboardKey.keyM,
-            timeStamp: Duration.zero,
-          ),
+        mpLocator.mpSettingsController.setBool(
+          MPSettingID.TH2Edit_EnableElementTransforms,
+          true,
         );
-      } finally {
-        MPInteractionAux.debugPressedKeysOverride = null;
-      }
+        selectLine(controller: controller, line: line);
 
-      expectLineMatchesTransformedPoints(
-        controller: controller,
-        line: line,
-        originalPoints: originalPoints,
-        transformPoint: (Offset point) {
-          return Offset(center.dx - (point.dx - center.dx), point.dy);
-        },
-      );
+        final Rect startBounds =
+            controller.selectionController.selectedElementsBoundingBox;
+        final Offset center = startBounds.center;
+        final List<Offset> originalPoints = captureLinePoints(controller, line);
 
-      controller.undo();
+        MPInteractionAux.debugPressedKeysOverride = {
+          LogicalKeyboardKey.altLeft,
+        };
 
-      MPInteractionAux.debugPressedKeysOverride = {
-        LogicalKeyboardKey.controlLeft,
-      };
+        try {
+          controller.stateController.onKeyDownEvent(
+            const KeyDownEvent(
+              physicalKey: PhysicalKeyboardKey.keyM,
+              logicalKey: LogicalKeyboardKey.keyM,
+              timeStamp: Duration.zero,
+            ),
+          );
+        } finally {
+          MPInteractionAux.debugPressedKeysOverride = null;
+        }
 
-      try {
-        controller.stateController.onKeyDownEvent(
-          const KeyDownEvent(
-            physicalKey: PhysicalKeyboardKey.keyM,
-            logicalKey: LogicalKeyboardKey.keyM,
-            timeStamp: Duration.zero,
-          ),
+        expectLineMatchesTransformedPoints(
+          controller: controller,
+          line: line,
+          originalPoints: originalPoints,
+          transformPoint: (Offset point) {
+            return Offset(center.dx - (point.dx - center.dx), point.dy);
+          },
         );
-      } finally {
-        MPInteractionAux.debugPressedKeysOverride = null;
-      }
 
-      expectLineMatchesTransformedPoints(
-        controller: controller,
-        line: line,
-        originalPoints: originalPoints,
-        transformPoint: (Offset point) {
-          return Offset(point.dx, center.dy - (point.dy - center.dy));
-        },
-      );
-    });
+        controller.undo();
+
+        MPInteractionAux.debugPressedKeysOverride = {
+          LogicalKeyboardKey.controlLeft,
+        };
+
+        try {
+          controller.stateController.onKeyDownEvent(
+            const KeyDownEvent(
+              physicalKey: PhysicalKeyboardKey.keyM,
+              logicalKey: LogicalKeyboardKey.keyM,
+              timeStamp: Duration.zero,
+            ),
+          );
+        } finally {
+          MPInteractionAux.debugPressedKeysOverride = null;
+        }
+
+        expectLineMatchesTransformedPoints(
+          controller: controller,
+          line: line,
+          originalPoints: originalPoints,
+          transformPoint: (Offset point) {
+            return Offset(point.dx, center.dy - (point.dy - center.dy));
+          },
+        );
+      },
+    );
 
     test('dragging a selection handle scales the selected elements', () async {
       final TH2FileEditController controller = await loadController();

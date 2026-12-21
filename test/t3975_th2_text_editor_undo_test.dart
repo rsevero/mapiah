@@ -60,7 +60,10 @@ void main() {
     return controller;
   }
 
-  Future<void> pumpEditor(WidgetTester tester, THTextEditorBuffer buffer) async {
+  Future<void> pumpEditor(
+    WidgetTester tester,
+    THTextEditorBuffer buffer,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(800, 400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
@@ -92,7 +95,10 @@ void main() {
       .position;
 
   /// Focuses the main field and lets the initial history window elapse.
-  Future<void> focusField(WidgetTester tester, THTextEditorBuffer buffer) async {
+  Future<void> focusField(
+    WidgetTester tester,
+    THTextEditorBuffer buffer,
+  ) async {
     buffer.textFieldFocusNode.requestFocus();
     await tester.pump();
     await tester.pump(_historyWindow);
@@ -106,7 +112,11 @@ void main() {
     await tester.pump(_historyWindow);
   }
 
-  Future<bool> ctrlZ(WidgetTester tester, {bool shift = false, bool meta = false}) async {
+  Future<bool> ctrlZ(
+    WidgetTester tester, {
+    bool shift = false,
+    bool meta = false,
+  }) async {
     final LogicalKeyboardKey modifier = meta
         ? LogicalKeyboardKey.metaLeft
         : LogicalKeyboardKey.controlLeft;
@@ -198,7 +208,10 @@ void main() {
       await tester.pump();
 
       /// Invalid syntax.
-      await type(tester, value('${controller.content}"open', controller.content.length + 5));
+      await type(
+        tester,
+        value('${controller.content}"open', controller.content.length + 5),
+      );
       values.add(fieldController(tester).value);
 
       /// Committed IME input.
@@ -208,7 +221,10 @@ void main() {
         TextEditingValue(
           text: '${beforeIME}ka',
           selection: TextSelection.collapsed(offset: beforeIME.length + 2),
-          composing: TextRange(start: beforeIME.length, end: beforeIME.length + 2),
+          composing: TextRange(
+            start: beforeIME.length,
+            end: beforeIME.length + 2,
+          ),
         ),
       );
       await tester.pump();
@@ -279,7 +295,10 @@ void main() {
       WidgetTester tester,
     ) async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller = th2Controller('scrap s\n', owner);
+      final TH2TextEditController controller = th2Controller(
+        'scrap s\n',
+        owner,
+      );
 
       await pumpEditor(tester, controller);
       await focusField(tester, controller);
@@ -309,7 +328,10 @@ void main() {
       WidgetTester tester,
     ) async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller = th2Controller('scrap s\n', owner);
+      final TH2TextEditController controller = th2Controller(
+        'scrap s\n',
+        owner,
+      );
 
       await pumpEditor(tester, controller);
       await focusField(tester, controller);
@@ -361,7 +383,10 @@ void main() {
       WidgetTester tester,
     ) async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller = th2Controller('scrap s\n', owner);
+      final TH2TextEditController controller = th2Controller(
+        'scrap s\n',
+        owner,
+      );
 
       await pumpEditor(tester, controller);
       await focusField(tester, controller);
@@ -402,7 +427,10 @@ void main() {
       WidgetTester tester,
     ) async {
       final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
-      final TH2TextEditController controller = th2Controller('scrap s\n', owner);
+      final TH2TextEditController controller = th2Controller(
+        'scrap s\n',
+        owner,
+      );
 
       await pumpEditor(tester, controller);
       await tester.tap(
@@ -410,7 +438,9 @@ void main() {
       );
       await tester.pump();
       await tester.tap(
-        find.byKey(const ValueKey('THTextEditorWidget|FindToggleReplaceButton')),
+        find.byKey(
+          const ValueKey('THTextEditorWidget|FindToggleReplaceButton'),
+        ),
       );
       await tester.pump();
 
@@ -421,7 +451,9 @@ void main() {
         }
 
         for (final String field in <String>['FindField', 'ReplaceField']) {
-          final Finder finder = find.byKey(ValueKey('THTextEditorWidget|$field'));
+          final Finder finder = find.byKey(
+            ValueKey('THTextEditorWidget|$field'),
+          );
 
           await tester.tap(finder);
           await tester.pump(_historyWindow);
@@ -464,7 +496,9 @@ void main() {
       );
       await tester.pump();
       await tester.tap(
-        find.byKey(const ValueKey('THTextEditorWidget|FindToggleReplaceButton')),
+        find.byKey(
+          const ValueKey('THTextEditorWidget|FindToggleReplaceButton'),
+        ),
       );
       await tester.pump();
       await tester.enterText(

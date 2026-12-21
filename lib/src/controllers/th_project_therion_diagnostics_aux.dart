@@ -40,8 +40,7 @@ List<THProjectParseError> parseTherionRunDiagnostics({
         continue;
       }
 
-      final bool isError =
-          match.group(1)!.toLowerCase() == mpTherionErrorWord;
+      final bool isError = match.group(1)!.toLowerCase() == mpTherionErrorWord;
       final String rawFilePath = match.group(2)!.trim();
       final int lineNumber = int.parse(match.group(3)!);
       final String message = match.group(4)!.trim();

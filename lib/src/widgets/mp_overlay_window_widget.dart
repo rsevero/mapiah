@@ -286,9 +286,9 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                                   widget.title,
                                   style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onPrimaryFixed,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryFixed,
                                         fontWeight: FontWeight.bold,
                                       ),
                                 ),

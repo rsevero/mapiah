@@ -182,18 +182,21 @@ void main() {
       },
     );
 
-    test('normalizes an existing directory with a trailing separator', () async {
-      final Directory tempDirectory = Directory.systemTemp.createTempSync(
-        'mp_picker_initial_directory_',
-      );
+    test(
+      'normalizes an existing directory with a trailing separator',
+      () async {
+        final Directory tempDirectory = Directory.systemTemp.createTempSync(
+          'mp_picker_initial_directory_',
+        );
 
-      addTearDown(() => tempDirectory.deleteSync(recursive: true));
+        addTearDown(() => tempDirectory.deleteSync(recursive: true));
 
-      expect(
-        await MPDirectoryAux.pickerInitialDirectory('${tempDirectory.path}/'),
-        p.normalize(tempDirectory.path),
-      );
-    });
+        expect(
+          await MPDirectoryAux.pickerInitialDirectory('${tempDirectory.path}/'),
+          p.normalize(tempDirectory.path),
+        );
+      },
+    );
 
     test('returns null for a directory that no longer exists', () async {
       final Directory tempDirectory = Directory.systemTemp.createTempSync(

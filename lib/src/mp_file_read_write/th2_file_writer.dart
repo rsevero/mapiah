@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:typed_data';
+
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
@@ -192,8 +193,7 @@ class TH2FileWriter {
 
     if (_recordLedger) {
       assert(
-        (_lineEnding == mpUnixLineBreak) ||
-            (_lineEnding == mpWindowsLineBreak),
+        (_lineEnding == mpUnixLineBreak) || (_lineEnding == mpWindowsLineBreak),
       );
     }
 

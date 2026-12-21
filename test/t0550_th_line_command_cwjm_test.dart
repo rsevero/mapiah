@@ -5,6 +5,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -35,8 +36,7 @@ scrap test
   endline
 endscrap
 ''',
-        'asJson':
-            r'''{"elementType":"line","mpID":3,"parentMPID":2,"sameLineComment":null,"originalLineInTH2File":"\tline cable\n","lineType":"unknown","unknownPLAType":"cable","childrenMPIDs":[4,5,6],"optionsMap":{},"attrOptionsMap":{}}''',
+        'asJson': r'''{"elementType":"line","mpID":3,"parentMPID":2,"sameLineComment":null,"originalLineInTH2File":"\tline cable\n","lineType":"unknown","unknownPLAType":"cable","childrenMPIDs":[4,5,6],"optionsMap":{},"attrOptionsMap":{}}''',
       },
     ];
 

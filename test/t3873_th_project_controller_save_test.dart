@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -25,7 +26,6 @@ void main() {
   String canonicalPath(String path) =>
       THProjectPathResolver.canonicalize(p.absolute(path));
 
-
   tearDown(() {
     controller.closeProject();
     final Directory? dir = tempDir;
@@ -36,36 +36,33 @@ void main() {
   });
 
   group('THProjectController saving', () {
-    test(
-      'saveProjectFile writes edited .th content to disk and clears dirty state',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'multiple-sources',
-        );
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String caveOneCanonical = canonicalPath(
-          p.join(tempDir!.path, 'cave_one.th'),
-        );
+    test('saveProjectFile writes edited .th content to disk and clears dirty state', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String caveOneCanonical = canonicalPath(
+        p.join(tempDir!.path, 'cave_one.th'),
+      );
 
-        await controller.openProject(thconfigPath);
-        await THProjectControllerTestAux.editAndFlush(
-          controller,
-          filePath: caveOneCanonical,
-          content: 'survey renamed_one\nendsurvey\n',
-        );
+      await controller.openProject(thconfigPath);
+      await THProjectControllerTestAux.editAndFlush(
+        controller,
+        filePath: caveOneCanonical,
+        content: 'survey renamed_one\nendsurvey\n',
+      );
 
-        expect(controller.isFileDirty(caveOneCanonical), isTrue);
+      expect(controller.isFileDirty(caveOneCanonical), isTrue);
 
-        await controller.saveProjectFile(caveOneCanonical);
+      await controller.saveProjectFile(caveOneCanonical);
 
-        expect(controller.isFileDirty(caveOneCanonical), isFalse);
+      expect(controller.isFileDirty(caveOneCanonical), isFalse);
 
-        final String savedContent = utf8.decode(
-          File(caveOneCanonical).readAsBytesSync(),
-        );
-        expect(savedContent, contains('renamed_one'));
-      },
-    );
+      final String savedContent = utf8.decode(
+        File(caveOneCanonical).readAsBytesSync(),
+      );
+      expect(savedContent, contains('renamed_one'));
+    });
 
     test(
       'saveAllModifiedFiles saves every dirty file and clears the set',
@@ -109,37 +106,31 @@ void main() {
       },
     );
 
-    test(
-      'saveProjectFile on a .th2 path with no open editor skips without throwing',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp('two-level');
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String passageCanonical = canonicalPath(
-          p.join(tempDir!.path, 'passage.th2'),
-        );
+    test('saveProjectFile on a .th2 path with no open editor skips without throwing', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp('two-level');
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String passageCanonical = canonicalPath(
+        p.join(tempDir!.path, 'passage.th2'),
+      );
 
-        await controller.openProject(thconfigPath);
+      await controller.openProject(thconfigPath);
 
-        await controller.saveProjectFile(passageCanonical);
+      await controller.saveProjectFile(passageCanonical);
 
-        expect(controller.isFileDirty(passageCanonical), isFalse);
-      },
-    );
+      expect(controller.isFileDirty(passageCanonical), isFalse);
+    });
 
-    test(
-      'saveProjectFile on an unknown path skips without throwing',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'multiple-sources',
-        );
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+    test('saveProjectFile on an unknown path skips without throwing', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
 
-        await controller.openProject(thconfigPath);
+      await controller.openProject(thconfigPath);
 
-        await controller.saveProjectFile(
-          p.join(tempDir!.path, 'not_part_of_the_project.th'),
-        );
-      },
-    );
+      await controller.saveProjectFile(
+        p.join(tempDir!.path, 'not_part_of_the_project.th'),
+      );
+    });
   });
 }

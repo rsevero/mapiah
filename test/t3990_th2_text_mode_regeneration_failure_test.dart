@@ -163,7 +163,6 @@ void main() {
     expect(controller.undoRedoController.undoCount, 1);
   });
 
-
   group('a fixed broken file', () {
     const String rawBroken =
         'encoding utf-8\n'

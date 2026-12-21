@@ -17,10 +17,9 @@ class MPTH2FileEditStateAddFreehandLine extends MPTH2FileEditState
         .getLineTypeAndSubtypeForNewLine();
 
     th2FileEditController.setStatusBarMessage(
-      mpLocator.appLocalizations
-          .th2FileEditPageAddFreehandLineStatusBarMessage(
-            lineTypeSubtype.typeSubtypeID,
-          ),
+      mpLocator.appLocalizations.th2FileEditPageAddFreehandLineStatusBarMessage(
+        lineTypeSubtype.typeSubtypeID,
+      ),
     );
   }
 
