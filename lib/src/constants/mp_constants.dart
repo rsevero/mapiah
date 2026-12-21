@@ -800,17 +800,22 @@ const double mpLinePointRadiusToLineThicknessFactor = 2.0;
 /// reuse the recording.
 const double mpCanvasRecordingMarginFactor = 0.5;
 
-/// The largest width or height, in physical pixels, of the image a reused
-/// recording of the canvas is drawn into (see `THElementsPainter`'s
-/// `rasterizeRecording`). GPUs limit the size of an image: 8192 is
-/// supported by about all of them. The recording's margin shrinks to keep
-/// the image within it.
-const double mpCanvasRecordingImageMaxDimension = 8192.0;
+/// The width and height, in physical pixels, of the tiles a heavy reused
+/// recording of the canvas is drawn into for pans (see `THElementsPainter`'s
+/// `rasterizeRecording`).
+const int mpCanvasTileSize = 512;
+
+/// How many tiles a reused recording keeps at most, each of
+/// [mpCanvasTileSize] squared pixels (1 MB at 512): beyond it, those
+/// farthest from the screen are dropped. A pan back over the kept ones
+/// costs nothing.
+const int mpCanvasTilesMaxCount = 512;
 
 /// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
-/// recording of the canvas is drawn into an image for pans (see
+/// recording of the canvas is drawn into tiles for pans (see
 /// `THElementsPainter`'s `rasterizeRecording`). Lighter recordings draw
-/// about as fast as an image, without the cost of making it (about 0.1 s):
+/// about as fast as tiles, without the cost of making them (about 0.1 s for
+/// an image of the screen and half a screen around it):
 /// the layers of small and medium files stay under about 250 KB, those of a
 /// file with about 74,000 elements and its XVI sketch reach 1 to 1.7 MB.
 const int mpCanvasRecordingRasterizeMinBytes = 512 * 1024;

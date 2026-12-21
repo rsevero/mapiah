@@ -36,7 +36,8 @@ class _CallLogCanvas implements Canvas {
   }
 }
 
-/// Draws a red square around the canvas origin and, when [isHeavy], enough
+/// Draws a red square around the canvas origin, small squares of many
+/// colors around it and, when [isHeavy], enough
 /// rectangles far away from it to make its recording heavier than
 /// [mpCanvasRecordingRasterizeMinBytes] (fully transparent ones would be
 /// dropped from the recording).
@@ -65,6 +66,17 @@ class _SquarePainter extends CustomPainter {
       const Rect.fromLTRB(-20, -10, 30, 40),
       Paint()..color = const Color(0xFFFF0000),
     );
+
+    /// Small squares all around, so tiles' edges cross drawings.
+    for (int x = -1000; x <= 1000; x += 37) {
+      for (int y = -1000; y <= 1000; y += 41) {
+        canvas.drawRect(
+          Rect.fromLTWH(x.toDouble(), y.toDouble(), 9, 7),
+          Paint()
+            ..color = Color(0xFF000000 | ((x * 7919 + y * 104729) & 0xFFFFFF)),
+        );
+      }
+    }
   }
 
   @override
@@ -100,12 +112,14 @@ void main() {
   THElementsPainter elementsPainter(
     CustomPainter painter, {
     bool rasterizeRecording = true,
+    int maxTiles = mpCanvasTilesMaxCount,
   }) {
     return THElementsPainter(
       painters: <CustomPainter>[painter],
       th2FileEditController: controller,
       reuseRecording: true,
       rasterizeRecording: rasterizeRecording,
+      maxTiles: maxTiles,
     );
   }
 
@@ -181,7 +195,8 @@ void main() {
     }
   });
 
-  test('the image draws the same pixels as the recording', () async {
+  test('the tiles draw the same pixels as the recording, also after pans '
+      'over several tiles', () async {
     controller.moveCanvasByScreenDelta(const Offset(37, -23));
 
     final THElementsPainter painter = elementsPainter(
@@ -192,79 +207,79 @@ void main() {
       rasterizeRecording: false,
     );
 
-    /// Records both, then pans so [painter] draws its image.
+    /// Records both, then pans so [painter] draws tiles.
     expect(drawnKind(painter), 'picture');
     expect(drawnKind(reference), 'picture');
-    controller.moveCanvasByScreenDelta(const Offset(-15, 8));
 
-    final Uint8List referencePixels = await screenPixels(reference);
-    final Uint8List imagePixels = await screenPixels(painter);
+    for (final Offset delta in const <Offset>[
+      Offset(-15, 8),
+      Offset(130, -70),
+      Offset(-260, 145),
+      Offset(301, 17),
+    ]) {
+      controller.moveCanvasByScreenDelta(delta);
 
-    expect(drawnKind(painter), 'image');
+      final Uint8List referencePixels = await screenPixels(reference);
+      final Uint8List tilesPixels = await screenPixels(painter);
 
-    /// The red square is on the screen.
-    int redPixels = 0;
+      expect(drawnKind(painter), 'image');
 
-    for (int i = 0; i < referencePixels.length; i += 4) {
-      if (referencePixels[i] == 0xFF) {
-        redPixels++;
+      int drawnPixels = 0;
+
+      for (int i = 3; i < referencePixels.length; i += 4) {
+        if (referencePixels[i] != 0) {
+          drawnPixels++;
+        }
       }
-    }
 
-    expect(redPixels, 50 * 50 * 2 * 2);
-    expect(imagePixels, referencePixels);
+      expect(drawnPixels, greaterThan(1000));
+      expect(tilesPixels, referencePixels);
+    }
   });
 
-  test('the image is at most mpCanvasRecordingImageMaxDimension pixels wide '
-      'and high, with a smaller margin when needed, and is not made when '
-      'the screen alone is larger', () {
-    void checkImageSize(Size screen, double pixelRatio) {
-      controller.devicePixelRatio = pixelRatio;
-      controller.updateScreenSize(screen);
+  test('a pan back over tiles already made draws them without recording '
+      'again, even far away', () {
+    final _SquarePainter square = _SquarePainter(isHeavy: true);
+    final THElementsPainter painter = elementsPainter(square);
 
-      final THElementsPainter painter = elementsPainter(
-        _SquarePainter(isHeavy: true),
-      );
+    expect(drawnKind(painter), 'picture');
 
-      expect(drawnKind(painter, size: screen), 'picture');
-      controller.moveCanvasByScreenDelta(const Offset(10, 0));
-
-      final _CallLogCanvas canvas = _CallLogCanvas();
-
-      painter.paint(canvas, screen);
-
-      final ui.Image image = canvas
-          .callsTo(#drawImage)
-          .single
-          .positionalArguments[0];
-
-      expect(
-        image.width,
-        lessThanOrEqualTo(mpCanvasRecordingImageMaxDimension),
-      );
-      expect(
-        image.height,
-        lessThanOrEqualTo(mpCanvasRecordingImageMaxDimension),
-      );
-      expect(image.width, greaterThanOrEqualTo(screen.width * pixelRatio));
-      expect(image.height, greaterThanOrEqualTo(screen.height * pixelRatio));
+    /// 1600 pixels to the right, recorded again on the way, and back.
+    for (int i = 0; i < 40; i++) {
+      controller.moveCanvasByScreenDelta(const Offset(-40, 0));
+      expect(drawnKind(painter), 'image');
     }
 
-    checkImageSize(const Size(1000, 600), 2.0);
-    checkImageSize(const Size(3000, 1000), 2.0);
+    final int paintCountAway = square.paintCount;
 
-    controller.devicePixelRatio = 3.0;
-    controller.updateScreenSize(const Size(3000, 1000));
+    expect(paintCountAway, greaterThan(1));
 
-    /// 3000 x 3 = 9000 pixels: the screen alone is wider than the limit.
-    final THElementsPainter tooBig = elementsPainter(
+    for (int i = 0; i < 40; i++) {
+      controller.moveCanvasByScreenDelta(const Offset(40, 0));
+      expect(drawnKind(painter), 'image');
+    }
+
+    expect(square.paintCount, paintCountAway);
+  });
+
+  test('beyond maxTiles, the tiles farthest from the screen are dropped', () {
+    final THElementsPainter painter = elementsPainter(
       _SquarePainter(isHeavy: true),
+      maxTiles: 12,
     );
 
-    const Size tooBigScreen = Size(3000, 1000);
+    expect(drawnKind(painter), 'picture');
 
-    expect(drawnKind(tooBig, size: tooBigScreen), 'picture');
-    controller.moveCanvasByScreenDelta(const Offset(10, 0));
-    expect(drawnKind(tooBig, size: tooBigScreen), 'picture');
+    for (int i = 0; i < 40; i++) {
+      controller.moveCanvasByScreenDelta(const Offset(-40, 0));
+      expect(drawnKind(painter), 'image');
+      expect(painter.debugTileCount, lessThanOrEqualTo(12));
+    }
+
+    /// The screen's tiles are kept: drawing it again makes none.
+    final int tileCount = painter.debugTileCount;
+
+    expect(drawnKind(painter), 'image');
+    expect(painter.debugTileCount, lessThanOrEqualTo(tileCount));
   });
 }
