@@ -38,6 +38,7 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb` and the French help pages) us
 | station | station | |
 | step | ressaut | |
 | survey | survey | Therion keyword, masculine |
+| survey path | chemin du survey | the surveys that contain it, as in `1@main.cave` |
 | to survey, surveyed | topographier, topographié | |
 
 ## Mapiah
@@ -57,6 +58,7 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb` and the French help pages) us
 | freehand line | ligne à main levée | |
 | installer | programme d'installation | |
 | loupe | loupe | |
+| overview ruler | règle d'aperçu | strip at the right edge of the text editor |
 | pan | déplacer la vue | |
 | platform | plateforme | |
 | project tree | arbre du projet | |

@@ -26,13 +26,14 @@ Ces raccourcis fonctionnent quand l'onglet actif est un onglet de texte `thconfi
 | Mettre en commentaire les lignes sélectionnées, ou les rétablir | Ctrl+/        |
 | Rétablir la dernière modification annulée                       | Ctrl+Maj+Z    |
 
-### Fenêtres Égaler des stations, Fixer une station, Renommer une station et Systèmes de coordonnées
+### Fenêtres Égaler des stations, Fixer une station, Renommer une station, Renommer un survey et Systèmes de coordonnées
 
 | Fonction                                                     | Raccourci   |
 | ------------------------------------------------------------ | ----------- |
 | Choisir la proposition en surbrillance                       | Entrée      |
 | Fermer la fenêtre                                            | Échap       |
 | Passer à la proposition suivante ou précédente               | Bas ou Haut |
+| Renommer un survey : renommer, dans le champ _Nouveau nom_   | Entrée      |
 | Renommer une station : renommer, dans le champ _Nouveau nom_ | Entrée      |
 
 ### Arbre du projet
