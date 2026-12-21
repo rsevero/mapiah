@@ -649,7 +649,12 @@ class TH2Grammar extends GrammarDefinition {
 
   /// point -from
   Parser fromOption() => optionName('from') & fromOptions();
-  Parser fromOptions() => extKeyword().trim().map((value) => [value]);
+
+  /// A station, which may be of another survey (`1@side`), as Therion reads
+  /// it with `thparse_objectname`.
+  Parser fromOptions() =>
+      quotedString().trim().map((value) => [value]) |
+      reference().trim().map((value) => [value]);
 
   /// point -name|-station
   Parser stationNameOption() =>

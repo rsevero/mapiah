@@ -57,7 +57,7 @@ class THStationReferencesAux {
         file.content,
         filename: file.filePath,
       );
-      final List<String> lines = _lines(file.content);
+      final List<String> lines = splitLines(file.content);
 
       _visit(parsed.elements, file.namespace, (
         String name,
@@ -145,7 +145,7 @@ class THStationReferencesAux {
         }
       } else if (element is THEquate) {
         final List<String> words = GrammarUtils.lineWords(
-          _joinedLine(lines, element.lineNumber),
+          joinedLine(lines, element.lineNumber),
         );
 
         for (int index = 1; index < words.length; index++) {
@@ -165,7 +165,7 @@ class THStationReferencesAux {
   }
 
   /// The lines of [content], without their line endings.
-  static List<String> _lines(String content) => content
+  static List<String> splitLines(String content) => content
       .split('\n')
       .map(
         (String line) =>
@@ -174,7 +174,7 @@ class THStationReferencesAux {
       .toList();
 
   /// The line starting at [lineNumber] with the lines that continue it.
-  static String _joinedLine(List<String> lines, int lineNumber) {
+  static String joinedLine(List<String> lines, int lineNumber) {
     if ((lineNumber < 1) || (lineNumber > lines.length)) {
       return '';
     }
@@ -200,7 +200,7 @@ class THStationReferencesAux {
     int wordIndex,
   ) {
     final List<String> words = GrammarUtils.lineWords(
-      _joinedLine(lines, lineNumber),
+      joinedLine(lines, lineNumber),
     );
 
     if ((wordIndex < 0) || (wordIndex >= words.length)) {

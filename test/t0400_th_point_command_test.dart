@@ -625,6 +625,16 @@ scrap test
 endscrap
 ''',
       },
+      {
+        'file': 'th_file_parser-02242-point_with_from_option_with_survey.th2',
+        'length': 4,
+        'encoding': 'UTF-8',
+        'asFile': r'''encoding UTF-8
+scrap test
+  point -4882 -2163 extra -from a18@side.cave
+endscrap
+''',
+      },
     ];
 
     for (var success in successes) {

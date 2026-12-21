@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename survey
 
-**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4).
+**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); step 1 done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -18,19 +18,20 @@ A survey is named by its id, and from elsewhere by a path of ids, nearest first,
   * the `survey <id>` line itself, and its `endsurvey <id>`, when the `endsurvey` repeats the id (Therion's `thendsurvey` accepts it);
   * every station reference with `@` that passes through the survey: data lines (rare, but valid), `fix`, `station`, `equate`, `extend` and `mark` lines of centrelines, and `equate` lines of surveys and of the top level, as _Rename station…_'s finder reads them (`THCentrelineAux.read`'s `nameOccurrences`, `THStationReferencesAux`);
   * the survey's `-entrance <station>` option, and that of its parent surveys, when the station is written with `@` through it;
-  * `map` blocks: their items (`scrap@survey`, `map@survey`) and their `-survey <survey>` option (Therion's `TT_MAP_SURVEY`);
+  * the suffix of a centreline's `station-names` line, such as `@cave`, which Therion adds to the centreline's station names;
+  * `map` blocks: their items (`scrap@survey`, `map@survey`), their `-survey <survey>` option (Therion's `TT_MAP_SURVEY`) and the map of their `-preview above|below <map>` option;
   * `join` lines: both objects and their `-` references (`line@survey:0`, `scrap@survey`);
   * `.th2` drawings input into the survey don't repeat its name; drawings elsewhere name it as below.
 * **`.th2` files**, relative to the survey the file is input in:
   * a section point's `-scrap <scrap>@<survey>` (`THScrapCommandOption`);
-  * a `station` point's `-name`, an `extra` point's `-from` and a scrap's `-stations` list, as in _Rename station…_, when they have `@`;
+  * a `station` point's `-name`, an `extra` point's `-from` and a scrap's `-stations` list, as in _Rename station…_, when they have `@`, and the suffix of a scrap's `-station-names`, such as `@cave`;
   * `join` lines and point `-extend prev <station>`, if Mapiah's `.th2` grammar reads them by then (today it doesn't: step 1 checks, and leaves out what isn't read, noting it in section 6).
 * **thconfig files:** `select` and `unselect` lines (`THConfigSelect.targetObjectId`: `survey`, `survey.parent`, `map@survey`), written from the top level, so always with the whole path.
-* **Not changed:** the `-title` of the survey (a free text), comments, strings, file names (a survey `cave` in `cave.th` keeps its file name), `input` paths, and the `-namespace off` case below.
+* **Not changed:** the `-title` of the survey (a free text), comments, strings, file names (a survey `cave` in `cave.th` keeps its file name), `input` paths.
 
 ## 3. A survey with `-namespace off`
 
-A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamespace`): its stations and scraps are named as if they were in its parent, so no `@` reference passes through it. Renaming it changes only its `survey` and `endsurvey` lines, and the thconfig `select`s and `map -survey` options that name it, if Therion accepts them for such a survey (step 1 checks it in Therion's source, `~/devel/therion-rsevero`).
+A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamespace`): its stations and scraps belong to its parent's namespace. But, as step 1 found in Therion's source, its id is still part of every survey's full name below it (`thdatabase.cxx`, where a survey's `full_name` is built), and a written path is resolved by appending the current survey's full name and only then going to the namespace survey (`thdatabase::get_survey_noexc` and `thsurvey::get_nss`). So a path may pass through such a survey (`1@off.cave`, `xs@sub.off`), and the finder treats it as any other survey: it reads paths with every survey, `-namespace off` ones included.
 
 ## 4. Decisions (confirmed by the user on 2026-12-21)
 
@@ -54,4 +55,12 @@ A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamesp
 
 ## 6. Implementation notes
 
-None yet.
+**Step 1** (2026-12-21):
+
+* `THSurveyReferencesAux` (`th_survey_references_aux.dart`): `find` for `.th` files, `findInConfig` for thconfig files, `findInTH2` for `.th2` files and `findAll`, the single entry, giving `THSurveyReferences`. The models are in `th_survey_reference.dart`: `THSurveyReferenceFile` (path, current content and `surveyPath`, every survey around the file's input, nearest first, `-namespace off` ones included), `THSurveyReference` (file, line, the columns of the survey's id alone, the whole word, `THSurveyReferenceKind`), `TH2SurveyReferenceFile` and `TH2SurveyReference` (element, option type, list index, the word and the id's place in it). A survey is given by its full path, nearest first (`['main', 'cave']`).
+* A written path is read from where it is written, as Therion does: `1@main.cave` written inside `cave` names `main.cave.cave`, not `main.cave`. A word names the survey when its path, followed by the surveys around it, ends with the survey's full path, and the survey's id falls in the written part.
+* Two forms of word, from Therion's `thparse_objectname` and `thdatabase::get_object`: an object (`1@main`, `xs@main`, `l1@main:0`: a word without `@` names no survey) and, for a `map`'s `-survey` and a thconfig `select`, a survey or an object (`main.cave`, `m1@cave`, where `m1` may itself be a survey).
+* It shares the line helpers of `THStationReferencesAux`, now public (`splitLines`, `joinedLine`, `locateWord`), and reads centrelines with `THCentrelineAux.read`'s `nameOccurrences`. The words found are sorted by line and column in each file.
+* Not read: commands inside a thconfig `source` block, inline `scrap` blocks of `.th` files, and the `.th2` `join` lines and point `-extend prev <station>`, which Mapiah's `.th2` grammar doesn't read.
+* Found while testing: Mapiah's `.th2` grammar refused `-from` with a survey (`extra -from 1@side`), which Therion reads as any station name; `-from` now reads its value as `-name` does. Added a case to `t0400`.
+* Tests: `t4134`.
