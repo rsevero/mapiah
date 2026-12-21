@@ -2512,10 +2512,9 @@ abstract class THProjectControllerBase with Store {
     ...THStationIndexAux.surveyPathOf(node),
   ];
 
-  /// The full names of the project's surveys (`main.cave`), as
-  /// `THSurveyRenameAux.fullNameOf` writes them.
-  Set<String> _surveyFullNames() {
-    final Set<String> names = <String>{};
+  /// The surveys of the project, each once, by full name.
+  List<THSurveyEntry> projectSurveys() {
+    final Map<String, THSurveyEntry> surveys = <String, THSurveyEntry>{};
     final Set<THProjectNode> visited = Set<THProjectNode>.identity();
     final List<THProjectNode> pending = <THProjectNode>[?projectRootNode];
 
@@ -2526,13 +2525,27 @@ abstract class THProjectControllerBase with Store {
         continue;
       }
       if (node is THSurveyNode) {
-        names.add(THSurveyRenameAux.fullNameOf(surveyFullPathOf(node)));
+        final THSurveyEntry entry = THSurveyEntry(
+          fullPath: surveyFullPathOf(node),
+          filePath: node.sourceFilePath,
+          lineNumber: node.lineNumber,
+        );
+
+        surveys.putIfAbsent(entry.fullName, () => entry);
       }
       pending.addAll(node.children);
     }
 
-    return names;
+    return surveys.values.toList()..sort(
+      (THSurveyEntry a, THSurveyEntry b) => a.fullName.compareTo(b.fullName),
+    );
   }
+
+  /// The full names of the project's surveys (`main.cave`), as
+  /// `THSurveyRenameAux.fullNameOf` writes them.
+  Set<String> _surveyFullNames() => <String>{
+    for (final THSurveyEntry survey in projectSurveys()) survey.fullName,
+  };
 
   /// The project's `.th` files ([configFiles] false) or thconfig files
   /// ([configFiles] true), each once, with their current content (pending

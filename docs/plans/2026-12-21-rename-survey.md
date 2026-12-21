@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename survey
 
-**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 to 3 done the same day (see [section 6](#6-implementation-notes)).
+**Status:** planned on 2026-12-21, its decisions confirmed by the user the same day (section 4); steps 1 to 4 done the same day (see [section 6](#6-implementation-notes)).
 
 ## 1. Goal
 
@@ -80,3 +80,10 @@ A survey with `-namespace off` doesn't make a namespace (`THSurvey.createsNamesp
 * Each `.th` and thconfig file goes through `_applyIncludingFileEdit`, as _Rename station…_ does: one unsaved edit, through its open text tab when there is one, all in one undo group.
 * Each `.th2` file gets one command, described as the new _Rename survey_ (EN/PT; French is left to its translator). The station rename's `.th2` part became shared: `_applyTH2Renames` takes the options to rewrite as records (`_TH2OptionRename`) and the command's description, and `_renamedOption` also rewrites `-scrap` and `-station-names` (prefix as index 0, suffix as index 1). Leaving text mode moved to `_leaveTH2TextMode`.
 * Tests: `t4136`; `t4121` still passes on the shared code.
+
+**Step 4** (2026-12-21):
+
+* `MPRenameSurveyDialogWidget` (`mp_rename_survey_dialog_widget.dart`), laid out as _Rename station…_'s: the survey field, suggesting the project's surveys whose full name or id starts with the text typed (each with its file and line), and reading a full name (`main.cave`) or an id only one survey has (`main`); prefilled, with the focus on the new name, when given a survey; the new name, with why it can't be used under it; the list of changes, one per line changed in a `.th` or thconfig file and per option changed in a `.th2` file (`-station-names "@main" → "@gallery"`); the error of a failed rename, which keeps the dialog open. There is no warning to confirm: a sibling's name is refused (decision 3).
+* The surveys come from the new `THProjectController.projectSurveys` (`THSurveyEntry`, in `th_survey_reference.dart`: full path, file and line), which the sibling check now also reads.
+* 9 new `renameSurvey*` strings (EN/PT; French is left to its translator) and `mpRenameSurveyDialogWidth`. The station dialog's strings that fit any rename are shared (the _New name_ label, the list's heading, the unsaved note, _Rename_, and the `.th2` errors); their descriptions say so. Help comes with the entry points, in step 5.
+* Tests: 6 more in `t4136`.

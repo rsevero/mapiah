@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
@@ -15,8 +16,11 @@ import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'th2_text_mode_test_aux.dart';
@@ -47,7 +51,7 @@ const String th2Content =
     'endscrap\n';
 
 /// _Rename survey…_, step 3 (`docs/plans/2026-12-21-rename-survey.md`):
-/// the project controller's `renameSurvey`.
+/// the project controller's `renameSurvey`; step 4: the dialog.
 void main() {
   if (!THTestAux.ensureTestEnvironment()) {
     throw StateError('The test environment could not be initialized.');
@@ -254,5 +258,211 @@ void main() {
       controller.textContentSnapshot(pathOf('cave.th')).content,
       caveContent,
     );
+  });
+
+  group('MPRenameSurveyDialogWidget', () {
+    late List<String> applied;
+    late THSurveyRenameResult applyResult;
+
+    THSurveyEntry survey(String fullName) => controller
+        .projectSurveys()
+        .singleWhere((THSurveyEntry entry) => entry.fullName == fullName);
+
+    setUp(() async {
+      /// Loads the .th2 file now, in real time, so the dialog's plans don't
+      /// wait for file I/O.
+      await controller.surveyReferences(mainPath);
+      applyResult = const THSurveyRenameResult(THSurveyRenameStatus.renamed);
+    });
+
+    Future<void> showDialogUnderTest(
+      WidgetTester tester, {
+      THSurveyEntry? initialSurvey,
+    }) async {
+      applied = <String>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: MPRenameSurveyDialogWidget(
+              surveys: controller.projectSurveys(),
+              initialSurvey: initialSurvey,
+              planFor: (THSurveyEntry survey, String newName) =>
+                  controller.planSurveyRename(
+                    surveyFullPath: survey.fullPath,
+                    newName: newName,
+                  ),
+              apply: (THSurveyEntry survey, String newName) async {
+                applied.add('${survey.fullName} $newName');
+
+                return applyResult;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    Finder field(String name) =>
+        find.byKey(ValueKey<String>('MPRenameSurveyDialog$name'));
+
+    bool isRenameEnabled(WidgetTester tester) =>
+        tester.widget<ButtonStyleButton>(field('Rename')).onPressed != null;
+
+    /// Types [text] and lets the dialog's plan arrive: planning reads the
+    /// project's files, so it runs in real time.
+    Future<void> type(WidgetTester tester, String name, String text) async {
+      await tester.enterText(field(name), text);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    test('the project\'s surveys, by full name', () {
+      expect(
+        controller
+            .projectSurveys()
+            .map((THSurveyEntry entry) => entry.fullName)
+            .toList(),
+        <String>['cave', 'main.cave', 'side.cave'],
+      );
+    });
+
+    test('the survey field reads a full name or a unique id', () {
+      final List<THSurveyEntry> surveys = controller.projectSurveys();
+
+      expect(
+        MPRenameSurveyDialogWidget.resolve('main.cave', surveys)?.fullName,
+        'main.cave',
+      );
+      expect(
+        MPRenameSurveyDialogWidget.resolve('main', surveys)?.fullName,
+        'main.cave',
+      );
+      expect(MPRenameSurveyDialogWidget.resolve('nowhere', surveys), isNull);
+      expect(
+        MPRenameSurveyDialogWidget.suggestions(
+          'S',
+          surveys,
+        ).map((THSurveyEntry entry) => entry.fullName).toList(),
+        <String>['side.cave'],
+      );
+    });
+
+    testWidgets('opened on a survey, lists every change and renames it', (
+      WidgetTester tester,
+    ) async {
+      await showDialogUnderTest(tester, initialSurvey: survey('main.cave'));
+
+      expect(
+        tester.widget<TextField>(field('Survey')).controller!.text,
+        'main.cave',
+      );
+      expect(isRenameEnabled(tester), isFalse);
+
+      await type(tester, 'NewName', 'gallery');
+
+      expect(find.text('6 changes:'), findsOneWidget);
+      expect(find.text('cave.th:3  survey gallery'), findsOneWidget);
+      expect(find.text('cave.th:7  endsurvey gallery'), findsOneWidget);
+      expect(
+        find.text('cave.th:10  equate 1@gallery 2@gallery'),
+        findsOneWidget,
+      );
+      expect(find.text('thconfig:2  select gallery.cave'), findsOneWidget);
+      expect(
+        find.text('cave.th2  -station-names "@main" → "@gallery"'),
+        findsOneWidget,
+      );
+      expect(find.text('cave.th2  -from 2@main → 2@gallery'), findsOneWidget);
+      expect(isRenameEnabled(tester), isTrue);
+
+      await tester.tap(field('Rename'));
+      await tester.pumpAndSettle();
+
+      expect(applied, <String>['main.cave gallery']);
+    });
+
+    testWidgets('choosing a suggested survey moves to the new name', (
+      WidgetTester tester,
+    ) async {
+      bool isNewNameFocused() =>
+          tester.widget<TextField>(field('NewName')).focusNode!.hasFocus;
+
+      await showDialogUnderTest(tester);
+      await type(tester, 'Survey', 'ma');
+
+      expect(isNewNameFocused(), isFalse);
+
+      await tester.tap(field('Suggestion|main.cave'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(field('Survey')).controller!.text,
+        'main.cave',
+      );
+      expect(isNewNameFocused(), isTrue);
+    });
+
+    testWidgets('an unknown survey or a refused name disables Rename, with '
+        'the reason', (WidgetTester tester) async {
+      await showDialogUnderTest(tester);
+
+      await type(tester, 'Survey', 'nowhere');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No survey of the project has this name.'),
+        findsOneWidget,
+      );
+
+      await type(tester, 'Survey', 'main.cave');
+      await type(tester, 'NewName', 'a.b');
+
+      expect(find.textContaining("Therion doesn't accept"), findsOneWidget);
+      expect(isRenameEnabled(tester), isFalse);
+
+      await type(tester, 'NewName', 'main');
+
+      expect(find.text("This is already the survey's name."), findsOneWidget);
+
+      await type(tester, 'NewName', 'side');
+
+      expect(
+        find.text('Another survey in the same place already has this name.'),
+        findsOneWidget,
+      );
+      expect(isRenameEnabled(tester), isFalse);
+    });
+
+    testWidgets('a rename that fails shows why and keeps the dialog', (
+      WidgetTester tester,
+    ) async {
+      applyResult = THSurveyRenameResult(
+        THSurveyRenameStatus.th2TextHasProblems,
+        filePath: pathOf('cave.th2'),
+      );
+      await showDialogUnderTest(tester, initialSurvey: survey('main.cave'));
+      await type(tester, 'NewName', 'gallery');
+      await tester.tap(field('Rename'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'cave.th2 is in text mode, with problems: fix them, then rename '
+          'again.',
+        ),
+        findsOneWidget,
+      );
+      expect(field('Rename'), findsOneWidget);
+    });
   });
 }

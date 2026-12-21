@@ -1223,6 +1223,8 @@ const double mpFixStationDialogWidth = 560;
 /// Width of the rename station dialog.
 const double mpRenameStationDialogWidth = 600;
 
+const double mpRenameSurveyDialogWidth = 600;
+
 /// The coordinate system the _Fix station…_ dialog starts with when neither
 /// the centreline nor the project's `fix` lines give one: Therion's default.
 const String mpFixStationLocalSystem = 'local';

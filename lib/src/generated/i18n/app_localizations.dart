@@ -4226,7 +4226,7 @@ abstract class AppLocalizations {
   /// **'Without the survey: the station stays in its survey.'**
   String get renameStationNewNameHelper;
 
-  /// Label of the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  /// Label of the new name field of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
   ///
   /// In en, this message translates to:
   /// **'New name'**
@@ -4244,13 +4244,13 @@ abstract class AppLocalizations {
   /// **'{file} adds a station-names prefix or suffix this name doesn\'t have.'**
   String renameStationPrefixMismatch(Object file);
 
-  /// Heading of the list of changes of the rename station dialog. Used on: MPRenameStationDialogWidget
+  /// Heading of the list of changes of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 change:} other{{count} changes:}}'**
   String renameStationPreview(int count);
 
-  /// Button of the rename station dialog. Used on: MPRenameStationDialogWidget
+  /// Button of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
   ///
   /// In en, this message translates to:
   /// **'Rename'**
@@ -4268,13 +4268,13 @@ abstract class AppLocalizations {
   /// **'Station'**
   String get renameStationStationLabel;
 
-  /// Error of the rename station dialog when a .th2 file can't be loaded. Used on: MPRenameStationDialogWidget
+  /// Error of the rename station dialog when a .th2 file can't be loaded. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
   ///
   /// In en, this message translates to:
   /// **'{file} couldn\'t be read.'**
   String renameStationTH2NotLoaded(Object file);
 
-  /// Error of the rename station dialog when a .th2 file in text mode can't leave it. Used on: MPRenameStationDialogWidget
+  /// Error of the rename station dialog when a .th2 file in text mode can't leave it. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
   ///
   /// In en, this message translates to:
   /// **'{file} is in text mode, with problems: fix them, then rename again.'**
@@ -4286,11 +4286,65 @@ abstract class AppLocalizations {
   /// **'No station of the project has this name.'**
   String get renameStationUnknownStation;
 
-  /// Notice under the list of changes of the rename station dialog. Used on: MPRenameStationDialogWidget
+  /// Notice under the list of changes of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
   ///
   /// In en, this message translates to:
   /// **'The changed files stay unsaved.'**
   String get renameStationUnsaved;
+
+  /// Title of the rename survey dialog. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename survey'**
+  String get renameSurveyDialogTitle;
+
+  /// Error of the rename survey dialog when the rename failed. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The survey couldn\'t be renamed.'**
+  String get renameSurveyFailed;
+
+  /// Error under the new name field of the rename survey dialog when Therion doesn't accept the name as a survey id. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept this name: use letters without accents, digits, _ and /, and, after the first character, also -.'**
+  String get renameSurveyInvalidName;
+
+  /// Helper under the new name field of the rename survey dialog: the new name is the survey's own id, without its parent surveys. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Only the survey\'s own name: it stays where it is.'**
+  String get renameSurveyNewNameHelper;
+
+  /// Error under the new name field of the rename survey dialog when not even the survey's line was found. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The project\'s files don\'t have this survey.'**
+  String get renameSurveyNoReferences;
+
+  /// Error under the new name field of the rename survey dialog when the new name is the current one. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the survey\'s name.'**
+  String get renameSurveySameName;
+
+  /// Error under the new name field of the rename survey dialog when a survey with the same parent already has the new name. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Another survey in the same place already has this name.'**
+  String get renameSurveySiblingExists;
+
+  /// Label of the survey field of the rename survey dialog. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Survey'**
+  String get renameSurveySurveyLabel;
+
+  /// Error under the survey field of the rename survey dialog when its text names no survey of the project. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No survey of the project has this name.'**
+  String get renameSurveyUnknownSurvey;
 
   /// Accept button label in the telemetry consent dialog. Used on: lib/src/widgets/mp_telemetry_consent_dialog.dart
   ///
