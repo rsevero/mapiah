@@ -270,6 +270,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   @override
   void dispose() {
     _overviewRulerDiffTimer?.cancel();
+    _findQueryTimer?.cancel();
     _textEditingController.removeListener(_onTextEditingChanged);
     _buffer.textFieldFocusNode.removeListener(_onTextFieldFocusChanged);
     _textEditingController.dispose();
@@ -287,12 +288,59 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     super.dispose();
   }
 
+  /// Waits for a pause in typing in the find field before searching.
+  Timer? _findQueryTimer;
+
   void _onFindEditingChanged() {
-    if (_isSyncingFindFromController) {
+    if (_isSyncingFindFromController ||
+        (_findEditingController.text == _find.findQuery)) {
+      _findQueryTimer?.cancel();
+      _findQueryTimer = null;
+
+      return;
+    }
+
+    _findQueryTimer?.cancel();
+
+    /// An emptied field clears the search at once: there is nothing to scan.
+    if (_findEditingController.text.isEmpty) {
+      _applyFindQuery();
+
+      return;
+    }
+
+    _findQueryTimer = Timer(
+      const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      _applyFindQuery,
+    );
+  }
+
+  /// Searches for the find field's text now, without waiting for the pause.
+  void _applyFindQuery() {
+    _findQueryTimer?.cancel();
+    _findQueryTimer = null;
+
+    if (!mounted) {
       return;
     }
 
     _find.setFindQuery(_findEditingController.text);
+  }
+
+  /// Closes the find bar, dropping a search still waiting for a pause.
+  void _closeFindBar() {
+    _findQueryTimer?.cancel();
+    _findQueryTimer = null;
+    _find.closeFindBar();
+  }
+
+  /// Runs [action] of the find bar on the find field's current text.
+  void _withFindQueryApplied(VoidCallback action) {
+    if (_findQueryTimer != null) {
+      _applyFindQuery();
+    }
+
+    action();
   }
 
   void _onReplaceEditingChanged() {
@@ -567,7 +615,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     if (event.logicalKey == LogicalKeyboardKey.escape &&
         _find.isFindBarVisible) {
-      _find.closeFindBar();
+      _closeFindBar();
 
       return KeyEventResult.handled;
     }
@@ -1090,7 +1138,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           _lastAcceptedValue = _textEditingController.value;
         }
 
-        if (_findEditingController.text != _find.findQuery) {
+        if ((_findQueryTimer == null) &&
+            (_findEditingController.text != _find.findQuery)) {
           _isSyncingFindFromController = true;
           _findEditingController.text = _find.findQuery;
           _findEditingController.selection = TextSelection.collapsed(
@@ -1972,7 +2021,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                     border: InputBorder.none,
                     hintText: appLocalizations.textEditorFindHint,
                   ),
-                  onSubmitted: (_) => _find.findNext(),
+                  onSubmitted: (_) => _withFindQueryApplied(_find.findNext),
                 ),
               ),
               Text(
@@ -2001,19 +2050,19 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 key: const ValueKey('THTextEditorWidget|FindPreviousButton'),
                 icon: const Icon(Icons.keyboard_arrow_up),
                 tooltip: appLocalizations.textEditorFindPreviousTooltip,
-                onPressed: _find.findPrevious,
+                onPressed: () => _withFindQueryApplied(_find.findPrevious),
               ),
               IconButton(
                 key: const ValueKey('THTextEditorWidget|FindNextButton'),
                 icon: const Icon(Icons.keyboard_arrow_down),
                 tooltip: appLocalizations.textEditorFindNextTooltip,
-                onPressed: _find.findNext,
+                onPressed: () => _withFindQueryApplied(_find.findNext),
               ),
               IconButton(
                 key: const ValueKey('THTextEditorWidget|FindCloseButton'),
                 icon: const Icon(Icons.close),
                 tooltip: appLocalizations.textEditorFindCloseTooltip,
-                onPressed: _find.closeFindBar,
+                onPressed: _closeFindBar,
               ),
             ],
           ),
@@ -2035,12 +2084,16 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 ),
                 TextButton(
                   key: const ValueKey('THTextEditorWidget|ReplaceButton'),
-                  onPressed: isReadOnly ? null : _find.replaceActiveMatch,
+                  onPressed: isReadOnly
+                      ? null
+                      : () => _withFindQueryApplied(_find.replaceActiveMatch),
                   child: Text(appLocalizations.textEditorReplaceButton),
                 ),
                 TextButton(
                   key: const ValueKey('THTextEditorWidget|ReplaceAllButton'),
-                  onPressed: isReadOnly ? null : _find.replaceAllMatches,
+                  onPressed: isReadOnly
+                      ? null
+                      : () => _withFindQueryApplied(_find.replaceAllMatches),
                   child: Text(appLocalizations.textEditorReplaceAllButton),
                 ),
               ],

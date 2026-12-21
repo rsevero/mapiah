@@ -1420,6 +1420,10 @@ const int mpProjectTreeUIPersistDebounceMilliseconds = 250;
 // constants.
 const int mpTextEditorReparseDebounceMilliseconds = 300;
 
+/// The pause in typing in the text editor's find field after which it
+/// searches, so typing a word searches once, not once per letter.
+const int mpTextEditorFindQueryDebounceMilliseconds = 250;
+
 /// The longest pause between two typed changes that still makes them one
 /// undo step, as Flutter's text field history does.
 const int mpTextUndoGroupMilliseconds = 500;

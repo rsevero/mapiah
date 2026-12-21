@@ -417,7 +417,9 @@ void main() {
         find.byKey(const ValueKey('THTextEditorWidget|FindField')),
         'scrap',
       );
-      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      );
       expect(controller.find.activeMatchIndex, 0);
 
       await tester.testTextInput.receiveAction(TextInputAction.done);

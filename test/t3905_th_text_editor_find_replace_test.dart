@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -309,11 +310,58 @@ void main() {
         find.byKey(const ValueKey('THTextEditorWidget|FindField')),
         'survey',
       );
-      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      );
 
       expect(controller.findQuery, 'survey');
       expect(controller.findMatches, hasLength(2));
       expect(find.text('1/2'), findsOneWidget);
+    });
+
+    testWidgets('typing fast in the find field searches once, after a pause', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = buildWidgetTestController(
+        'line\nlinear\nlink\nlist\n',
+      );
+
+      controller.openFindBar();
+      await tester.pumpWidget(buildTestApp(controller));
+      await tester.pump();
+
+      final Finder findField = find.byKey(
+        const ValueKey('THTextEditorWidget|FindField'),
+      );
+      const Duration keystroke = Duration(milliseconds: 60);
+
+      for (final String typed in <String>['l', 'li', 'lin', 'line']) {
+        await tester.enterText(findField, typed);
+        await tester.pump(keystroke);
+
+        /// No search while typing, and the field keeps what was typed.
+        expect(controller.findQuery, '');
+        expect(tester.widget<TextField>(findField).controller!.text, typed);
+      }
+
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      );
+
+      expect(controller.findQuery, 'line');
+      expect(controller.findMatches, hasLength(2));
+
+      /// Enter searches at once, without waiting for the pause.
+      await tester.enterText(findField, 'lin');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(controller.findQuery, 'lin');
+      expect(controller.findMatches, hasLength(3));
+
+      /// Emptying the field clears the search at once.
+      await tester.enterText(findField, '');
+      await tester.pump();
+      expect(controller.findQuery, '');
     });
 
     TextEditingController mainFieldController(WidgetTester tester) => tester
@@ -341,7 +389,9 @@ void main() {
       );
 
       await tester.enterText(findField, 'a');
-      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      );
       await tester.pump();
 
       expect(
@@ -351,7 +401,9 @@ void main() {
 
       // The active match stays the first one, but it moved.
       await tester.enterText(findField, 'ab');
-      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      );
       await tester.pump();
 
       expect(controller.activeMatchIndex, 0);
@@ -377,7 +429,9 @@ void main() {
       );
 
       await tester.enterText(findField, 'a');
-      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      );
       controller.findNext();
       controller.findNext();
       await tester.pump();
@@ -386,7 +440,9 @@ void main() {
       expect(controller.activeMatchIndex, 2);
 
       await tester.enterText(findField, 'ab');
-      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorFindQueryDebounceMilliseconds),
+      );
       await tester.pump();
 
       expect(controller.activeMatchIndex, 0);
