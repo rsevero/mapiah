@@ -11,32 +11,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aboutMapiahDialogBuildMode(Object buildMode) {
-    return 'Build mode: $buildMode';
+    return 'Mode de compilation : $buildMode';
   }
-
-  @override
-  String get aboutMapiahDialogMultipleWindows => 'multiple windows';
-
-  @override
-  String get aboutMapiahDialogPackageWindowsInstaller => 'installer';
-
-  @override
-  String aboutMapiahDialogPlatform(Object platform) {
-    return 'Platform: $platform';
-  }
-
-  @override
-  String get aboutMapiahDialogSingleWindow => 'single window';
 
   @override
   String get aboutMapiahDialogChangelog => 'Journal des modifications';
 
   @override
-  String get aboutMapiahDialogDevelopmentBuild => 'Development build';
+  String get aboutMapiahDialogDevelopmentBuild => 'Version de développement';
 
   @override
   String aboutMapiahDialogDevelopmentBuildBranch(Object branch) {
-    return 'Branch $branch';
+    return 'Branche $branch';
   }
 
   @override
@@ -44,17 +30,17 @@ class AppLocalizationsFr extends AppLocalizations {
     Object commitId,
     Object commitDateTime,
   ) {
-    return 'Commit $commitId of $commitDateTime';
+    return 'Commit $commitId du $commitDateTime';
   }
 
   @override
   String aboutMapiahDialogDevelopmentBuildLatestRelease(Object release) {
-    return 'Based on release $release';
+    return 'Basée sur la version $release';
   }
 
   @override
   String get aboutMapiahDialogDevelopmentBuildUncommittedChanges =>
-      'With uncommitted changes';
+      'Avec des modifications non commitées';
 
   @override
   String get aboutMapiahDialogLicense => 'Licence';
@@ -62,6 +48,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String aboutMapiahDialogMapiahVersion(Object version) {
     return 'Version $version';
+  }
+
+  @override
+  String get aboutMapiahDialogMultipleWindows => 'plusieurs fenêtres';
+
+  @override
+  String get aboutMapiahDialogPackageWindowsInstaller =>
+      'programme d\'installation';
+
+  @override
+  String aboutMapiahDialogPlatform(Object platform) {
+    return 'Plateforme : $platform';
   }
 
   @override
@@ -76,6 +74,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutMapiahDialogReleaseUrlLabel => 'Page de la version';
+
+  @override
+  String get aboutMapiahDialogSingleWindow => 'une seule fenêtre';
 
   @override
   String get aboutMapiahDialogWindowTitle => 'À propos de Mapiah';
@@ -2734,6 +2735,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorFindTooltip => 'Chercher';
 
   @override
+  String get textEditorRedoTooltip => 'Rétablir (Ctrl+Maj+Z)';
+
+  @override
   String get textEditorReplaceAllButton => 'Tout remplacer';
 
   @override
@@ -2741,12 +2745,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textEditorReplaceHint => 'Remplacer';
-
-  @override
-  String get textEditorUndoTooltip => 'Undo (Ctrl+Z)';
-
-  @override
-  String get textEditorRedoTooltip => 'Redo (Ctrl+Shift+Z)';
 
   @override
   String get textEditorRevertTooltip =>
@@ -2771,6 +2769,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textEditorToggleComment => 'Mettre en commentaire ou rétablir';
+
+  @override
+  String get textEditorUndoTooltip => 'Annuler (Ctrl+Z)';
 
   @override
   String get th2ActiveScrapCantBeHiddenTooltip =>

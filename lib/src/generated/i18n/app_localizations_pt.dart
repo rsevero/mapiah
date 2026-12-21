@@ -15,20 +15,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get aboutMapiahDialogMultipleWindows => 'várias janelas';
-
-  @override
-  String get aboutMapiahDialogPackageWindowsInstaller => 'instalador';
-
-  @override
-  String aboutMapiahDialogPlatform(Object platform) {
-    return 'Plataforma: $platform';
-  }
-
-  @override
-  String get aboutMapiahDialogSingleWindow => 'janela única';
-
-  @override
   String get aboutMapiahDialogChangelog => 'Alterações';
 
   @override
@@ -65,6 +51,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get aboutMapiahDialogMultipleWindows => 'várias janelas';
+
+  @override
+  String get aboutMapiahDialogPackageWindowsInstaller => 'instalador';
+
+  @override
+  String aboutMapiahDialogPlatform(Object platform) {
+    return 'Plataforma: $platform';
+  }
+
+  @override
   String aboutMapiahDialogRelease(Object releaseName, Object releaseUrl) {
     return 'Versão $releaseName ($releaseUrl)';
   }
@@ -76,6 +73,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutMapiahDialogReleaseUrlLabel => 'Página da versão';
+
+  @override
+  String get aboutMapiahDialogSingleWindow => 'janela única';
 
   @override
   String get aboutMapiahDialogWindowTitle => 'Sobre o Mapiah';
@@ -2710,6 +2710,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorFindTooltip => 'Localizar';
 
   @override
+  String get textEditorRedoTooltip => 'Refazer (Ctrl+Shift+Z)';
+
+  @override
   String get textEditorReplaceAllButton => 'Substituir todas';
 
   @override
@@ -2717,12 +2720,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorReplaceHint => 'Substituir';
-
-  @override
-  String get textEditorUndoTooltip => 'Desfazer (Ctrl+Z)';
-
-  @override
-  String get textEditorRedoTooltip => 'Refazer (Ctrl+Shift+Z)';
 
   @override
   String get textEditorRevertTooltip => 'Reverter alterações não salvas';
@@ -2745,6 +2742,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorToggleComment => 'Alternar comentário';
+
+  @override
+  String get textEditorUndoTooltip => 'Desfazer (Ctrl+Z)';
 
   @override
   String get th2ActiveScrapCantBeHiddenTooltip =>

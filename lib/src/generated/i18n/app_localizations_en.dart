@@ -15,20 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutMapiahDialogMultipleWindows => 'multiple windows';
-
-  @override
-  String get aboutMapiahDialogPackageWindowsInstaller => 'installer';
-
-  @override
-  String aboutMapiahDialogPlatform(Object platform) {
-    return 'Platform: $platform';
-  }
-
-  @override
-  String get aboutMapiahDialogSingleWindow => 'single window';
-
-  @override
   String get aboutMapiahDialogChangelog => 'Changelog';
 
   @override
@@ -65,6 +51,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get aboutMapiahDialogMultipleWindows => 'multiple windows';
+
+  @override
+  String get aboutMapiahDialogPackageWindowsInstaller => 'installer';
+
+  @override
+  String aboutMapiahDialogPlatform(Object platform) {
+    return 'Platform: $platform';
+  }
+
+  @override
   String aboutMapiahDialogRelease(Object releaseName, Object releaseUrl) {
     return 'The $releaseName release ($releaseUrl)';
   }
@@ -76,6 +73,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutMapiahDialogReleaseUrlLabel => 'Release page';
+
+  @override
+  String get aboutMapiahDialogSingleWindow => 'single window';
 
   @override
   String get aboutMapiahDialogWindowTitle => 'About Mapiah';
@@ -2673,6 +2673,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textEditorFindTooltip => 'Find';
 
   @override
+  String get textEditorRedoTooltip => 'Redo (Ctrl+Shift+Z)';
+
+  @override
   String get textEditorReplaceAllButton => 'Replace All';
 
   @override
@@ -2680,12 +2683,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textEditorReplaceHint => 'Replace';
-
-  @override
-  String get textEditorUndoTooltip => 'Undo (Ctrl+Z)';
-
-  @override
-  String get textEditorRedoTooltip => 'Redo (Ctrl+Shift+Z)';
 
   @override
   String get textEditorRevertTooltip => 'Revert unsaved changes';
@@ -2708,6 +2705,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textEditorToggleComment => 'Toggle comment';
+
+  @override
+  String get textEditorUndoTooltip => 'Undo (Ctrl+Z)';
 
   @override
   String get th2ActiveScrapCantBeHiddenTooltip =>

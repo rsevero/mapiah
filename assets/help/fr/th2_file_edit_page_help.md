@@ -80,7 +80,7 @@ L'onglet du fichier actif est mis en évidence. Chaque fichier ouvert garde son 
 
 Les fichiers `thconfig` et `.th` du projet s'ouvrent dans des onglets de texte. La coloration et le repli des blocs facilitent la lecture. Pendant que vous écrivez, Mapiah attend une pause avant d'analyser le texte et d'actualiser l'arbre du projet. L'onglet est marqué comme modifié tant que son texte diffère du fichier sur le disque.
 
-_Ctrl+Z_ annule et _Ctrl+Maj+Z_ rétablit les modifications du texte, comme sur le canevas, et sélectionne ce qui a changé. Chaque fichier garde son propre historique tant que le projet est ouvert, même après la fermeture de son onglet ou son enregistrement. Le texte écrit sans pause est une seule étape. Chaque commande est une étape : _Mettre en commentaire ou rétablir_, un mot complété, _Remplacer_, _Rétablir_, ou un changement fait par une commande de projet comme _Fixer une station…_ ou _Renommer une station…_, même si le fichier n'avait pas d'onglet ouvert. Si vous annulez jusqu'au texte enregistré, l'onglet n'est plus marqué comme modifié. Fermer ou actualiser le projet efface les historiques.
+_Ctrl+Z_ annule et _Ctrl+Maj+Z_ rétablit les modifications du texte, comme sur le canevas, et sélectionne ce qui a changé. Les boutons _Annuler_ et _Rétablir_ de la barre d'outils de l'éditeur font de même ; ils sont actifs quand il y a quelque chose à annuler ou à rétablir. Le bouton _Abandonner les modifications non enregistrées_, placé avant eux, abandonne toutes les modifications non enregistrées en une fois. Chaque fichier garde son propre historique tant que le projet est ouvert, même après la fermeture de son onglet ou son enregistrement. Le texte écrit sans pause est une seule étape. Chaque commande est une étape : _Mettre en commentaire ou rétablir_, un mot complété, _Remplacer_, _Abandonner les modifications non enregistrées_, ou un changement fait par une commande de projet comme _Fixer une station…_ ou _Renommer une station…_, même si le fichier n'avait pas d'onglet ouvert. Si vous annulez jusqu'au texte enregistré, l'onglet n'est plus marqué comme modifié. Fermer ou actualiser le projet efface les historiques.
 
 _Ctrl+F_, ou le bouton en forme de loupe de la barre d'outils de l'éditeur, cherche dans le fichier actif. _Afficher ou masquer le remplacement_, au début de la barre de recherche, montre le champ de remplacement, avec _Remplacer_ et _Tout remplacer_. _Ctrl+Maj+F_, ou le bouton en forme de loupe en haut de l'arbre du projet, cherche dans tous les fichiers du projet ; son bouton _Afficher ou masquer le remplacement_ propose _Tout remplacer_ dans tous ces fichiers.
 
@@ -207,9 +207,9 @@ Si vous faites une nouvelle modification alors que des modifications annulées p
   * ![Bouton Agrandir](assets/help/images/buttonZoomIn.png "Agrandir")  _Agrandir_ : agrandit la vue. (= ou +)
   * ![Bouton Zoom 1:1](assets/help/images/buttonZoomOneToOne.png "Zoom 1:1")  _Zoom 1:1_ : montre les éléments à leur taille d'origine : chaque point TH2 correspond à un pixel de l'écran. (1)
   * ![Bouton Agrandir la sélection](assets/help/images/buttonZoomSelection.png "Agrandir la sélection")  _Agrandir la sélection_ : montre les éléments sélectionnés. (2)
-  * ![Bouton Agrandir une zone](assets/help/images/buttonZoomSelectionWindow.png "Agrandir une zone")  _Agrandir une zone_ : montre la zone que vous tracez avec la souris. (5)
-  * ![Bouton Voir tout le fichier](assets/help/images/buttonZoomFile.png "Voir tout le fichier")  _Voir tout le fichier_ : montre tous les éléments du fichier. (4)
   * ![Bouton Voir tout le scrap](assets/help/images/buttonZoomScrap.png "Voir tout le scrap")  _Voir tout le scrap_ : montre tout le scrap actif. (3)
+  * ![Bouton Voir tout le fichier](assets/help/images/buttonZoomFile.png "Voir tout le fichier")  _Voir tout le fichier_ : montre tous les éléments du fichier. (4)
+  * ![Bouton Agrandir une zone](assets/help/images/buttonZoomSelectionWindow.png "Agrandir une zone")  _Agrandir une zone_ : montre la zone que vous tracez avec la souris. (5)
   * ![Bouton Réduire](assets/help/images/buttonZoomOut.png "Réduire")  _Réduire_ : réduit la vue. (- ou _)
 
 ### Loupe
@@ -473,7 +473,7 @@ Quand des extrémités ou des points de contrôle sont sélectionnés, dans l'é
 * maintenez _Maj_ pour désactiver l'aimantation un moment.
 
 ## Scraps
-L'arbre du projet donne la liste des scraps de chaque fichier `.th2`, dans l'ordre du fichier. L'ancienne fenêtre des scraps les montrait dans l'ordre inverse. Dépliez un fichier avec son chevron pour voir ses scraps. Les onglets de canevas hors du projet chargé apparaissent sous **Fichiers ouverts hors du projet**, même si aucun projet n'est ouvert.
+L'arbre du projet donne la liste des scraps de chaque fichier `.th2`, dans l'ordre du fichier : comme dans Therion, la première entrée est dessinée en dernier, par-dessus les scraps qui la suivent. L'ancienne fenêtre des scraps les montrait dans l'ordre inverse. Dépliez un fichier avec son chevron pour voir ses scraps. Les onglets de canevas hors du projet chargé apparaissent sous **Fichiers ouverts hors du projet**, même si aucun projet n'est ouvert.
 
 Cliquez sur un scrap pour le rendre actif. Vous pouvez aussi faire _Alt+clic_ sur un scrap inactif du canevas, ou appuyer sur _Alt+K_ pour passer d'un scrap à l'autre. Faites un clic droit sur un scrap pour le **copier**, le **couper**, le **dupliquer**, le **supprimer**, l'**afficher ou le masquer**, ouvrir ses **Options…** ou changer son ordre de dessin. Le menu d'un scrap sélectionné agit sur tous les scraps sélectionnés ; _Ctrl+clic_ en sélectionne plusieurs. Copier les met dans le presse-papiers, pour _Ctrl+V_. Couper les retire en une seule étape d'annulation. Dupliquer les copie dans le fichier en une seule étape d'annulation. Vous pouvez aussi annuler une suppression.
 
@@ -649,6 +649,15 @@ L'aimantation attire le pointeur vers des repères. Ses options sont dans la fen
 
 ## Zoom et déplacement de la vue
 Agrandissez ou réduisez la vue avec les boutons de zoom ou la molette de la souris.
+
+Les boutons de zoom apparaissent au passage de la souris sur _Options de zoom_, dans l'ordre de leurs raccourcis clavier :
+* _Agrandir_ (= ou +)
+* _Zoom 1:1_ (1)
+* _Agrandir la sélection_ (2)
+* _Voir tout le scrap_ (3)
+* _Voir tout le fichier_ (4)
+* _Agrandir une zone_ (5)
+* _Réduire_ (- ou _)
 
 Le zoom actuel, en pourcentage, est dans le coin inférieur droit de la barre d'état. Cliquez dessus pour entrer un autre pourcentage, comme 150 ou 12.5, puis appuyez sur Entrée, ou cliquez ailleurs, pour l'appliquer ; Échap annule. Comme avec _Zoom 1:1_, le zoom se fait autour de la sélection s'il y en a une, sinon autour du milieu de la zone de dessin.
 

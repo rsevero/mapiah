@@ -46,15 +46,22 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb` and the French help pages) us
 |---|---|---|
 | autocomplete | complétion automatique | |
 | backup | sauvegarde | _enregistrer_ is for saving a file |
+| branch (git) | branche | in _About Mapiah_ |
 | broken file | fichier endommagé | |
+| build mode | mode de compilation | Flutter's _debug_, _profile_ and _release_ stay in English |
 | canvas | canevas | |
+| commit (git), uncommitted | commit, non commité | in _About Mapiah_ |
+| development build | version de développement | |
 | discard | abandonner | |
 | encoding | encodage | |
 | freehand line | ligne à main levée | |
+| installer | programme d'installation | |
 | loupe | loupe | |
 | pan | déplacer la vue | |
+| platform | plateforme | |
 | project tree | arbre du projet | |
 | redo | rétablir | |
+| release | version | |
 | reverse (a line) | inverser le sens | |
 | run (Therion) | lancer, exécution | |
 | save | enregistrer | |

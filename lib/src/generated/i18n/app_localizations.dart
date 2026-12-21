@@ -103,30 +103,6 @@ abstract class AppLocalizations {
   /// **'Build mode: {buildMode}'**
   String aboutMapiahDialogBuildMode(Object buildMode);
 
-  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage
-  ///
-  /// In en, this message translates to:
-  /// **'multiple windows'**
-  String get aboutMapiahDialogMultipleWindows;
-
-  /// Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage
-  ///
-  /// In en, this message translates to:
-  /// **'installer'**
-  String get aboutMapiahDialogPackageWindowsInstaller;
-
-  /// The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage
-  ///
-  /// In en, this message translates to:
-  /// **'Platform: {platform}'**
-  String aboutMapiahDialogPlatform(Object platform);
-
-  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage
-  ///
-  /// In en, this message translates to:
-  /// **'single window'**
-  String get aboutMapiahDialogSingleWindow;
-
   /// The label for the changelog section in the About dialog. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:
@@ -178,6 +154,24 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String aboutMapiahDialogMapiahVersion(Object version);
 
+  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'multiple windows'**
+  String get aboutMapiahDialogMultipleWindows;
+
+  /// Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'installer'**
+  String get aboutMapiahDialogPackageWindowsInstaller;
+
+  /// The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Platform: {platform}'**
+  String aboutMapiahDialogPlatform(Object platform);
+
   /// The release name and URL to show in the About dialog. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:
@@ -195,6 +189,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Release page'**
   String get aboutMapiahDialogReleaseUrlLabel;
+
+  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'single window'**
+  String get aboutMapiahDialogSingleWindow;
 
   /// The title for the About dialog. Used on: TH2FileTabsPage
   ///
@@ -4472,6 +4472,12 @@ abstract class AppLocalizations {
   /// **'Find'**
   String get textEditorFindTooltip;
 
+  /// Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Redo (Ctrl+Shift+Z)'**
+  String get textEditorRedoTooltip;
+
   /// Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar
   ///
   /// In en, this message translates to:
@@ -4489,18 +4495,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace'**
   String get textEditorReplaceHint;
-
-  /// Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar
-  ///
-  /// In en, this message translates to:
-  /// **'Undo (Ctrl+Z)'**
-  String get textEditorUndoTooltip;
-
-  /// Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar
-  ///
-  /// In en, this message translates to:
-  /// **'Redo (Ctrl+Shift+Z)'**
-  String get textEditorRedoTooltip;
 
   /// Tooltip for the text editor's revert button. Used on: THTextEditorWidget._buildToolbar
   ///
@@ -4543,6 +4537,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle comment'**
   String get textEditorToggleComment;
+
+  /// Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Undo (Ctrl+Z)'**
+  String get textEditorUndoTooltip;
 
   /// Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget
   ///
