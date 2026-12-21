@@ -7,28 +7,29 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Draws a raster image in canvas coordinates, on a canvas already
+/// transformed, as one of the painters of a `THElementsPainter`.
 class MPRasterImagePainter extends CustomPainter {
   final ui.Image uiImage;
   final MPRuntimeRasterImageInsertConfigMixin image;
   final TH2FileEditController th2FileEditController;
-  final double canvasScale;
-  final Offset canvasTranslation;
 
   MPRasterImagePainter({
     required this.uiImage,
     required this.image,
     required this.th2FileEditController,
-    required this.canvasScale,
-    required this.canvasTranslation,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Offset topLeft = _imagePointToScreen(Offset.zero);
-    final Offset topRight = _imagePointToScreen(
+    /// Where the image's pixel axes go on the canvas: the image's rows
+    /// below are flipped, so its first row is at its top (the Y axis
+    /// points up on the canvas).
+    final Offset topLeft = _imagePointToCanvas(Offset.zero);
+    final Offset topRight = _imagePointToCanvas(
       Offset(uiImage.width.toDouble(), 0.0),
     );
-    final Offset bottomLeft = _imagePointToScreen(
+    final Offset bottomLeft = _imagePointToCanvas(
       Offset(0.0, uiImage.height.toDouble()),
     );
     final Offset xAxis = (topRight - topLeft) / uiImage.width.toDouble();
@@ -60,12 +61,6 @@ class MPRasterImagePainter extends CustomPainter {
     canvas.restore();
   }
 
-  Offset _imagePointToScreen(Offset imagePoint) {
-    final Offset canvasPoint = _imagePointToCanvas(imagePoint);
-
-    return th2FileEditController.offsetCanvasToScreen(canvasPoint);
-  }
-
   Offset _imagePointToCanvas(Offset imagePoint) {
     final Offset baseWorldPoint = Offset(
       image.xx.value + imagePoint.dx,
@@ -77,9 +72,6 @@ class MPRasterImagePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant MPRasterImagePainter oldDelegate) {
-    return oldDelegate.uiImage != uiImage ||
-        oldDelegate.image != image ||
-        oldDelegate.canvasScale != canvasScale ||
-        oldDelegate.canvasTranslation != canvasTranslation;
+    return oldDelegate.uiImage != uiImage || oldDelegate.image != image;
   }
 }

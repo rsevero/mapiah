@@ -11,8 +11,7 @@ import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/painters/th_point_painter.dart';
-import 'package:mapiah/src/widgets/mp_non_selected_elements_widget.dart';
-import 'package:mapiah/src/widgets/mp_non_selected_scraps_widget.dart';
+import 'package:mapiah/src/painters/helpers/mp_base_layers_painters_aux.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'th_test_aux.dart';
@@ -107,15 +106,12 @@ void main() {
     test('the active scrap paints its first element last', () {
       final List<CustomPainter> painters = <CustomPainter>[];
 
-      MPNonSelectedElementsWidget(
-        key: const ValueKey('t4001'),
-        th2FileEditController: controller,
-      ).addChildrenPainters(
-        parent: scrap('s1'),
-        painters: painters,
-        isFromActiveScrap: false,
-        showDirectionTicks: false,
-      );
+      MPBaseLayersPaintersAux(th2FileEditController: controller)
+          .addActiveScrapPainters(
+            parent: scrap('s1'),
+            painters: painters,
+            showDirectionTicks: false,
+          );
 
       expect(pointPainterPositions(painters), const <Offset>[
         Offset(7, 7),
@@ -129,14 +125,8 @@ void main() {
 
       final List<CustomPainter> painters = <CustomPainter>[];
 
-      MPNonSelectedScrapsWidget(
-        key: const ValueKey('t4001'),
-        th2FileEditController: controller,
-      ).addChildrenPainters(
-        parent: th2File(),
-        painters: painters,
-        isFromActiveScrap: false,
-      );
+      MPBaseLayersPaintersAux(th2FileEditController: controller)
+          .addInactiveScrapsPainters(parent: th2File(), painters: painters);
 
       /// Only s1 is inactive: its first point is painted last.
       expect(pointPainterPositions(painters), const <Offset>[
@@ -147,14 +137,8 @@ void main() {
       controller.setActiveScrap(id('s1'));
       painters.clear();
 
-      MPNonSelectedScrapsWidget(
-        key: const ValueKey('t4001'),
-        th2FileEditController: controller,
-      ).addChildrenPainters(
-        parent: th2File(),
-        painters: painters,
-        isFromActiveScrap: false,
-      );
+      MPBaseLayersPaintersAux(th2FileEditController: controller)
+          .addInactiveScrapsPainters(parent: th2File(), painters: painters);
 
       expect(pointPainterPositions(painters), const <Offset>[
         Offset(6, 6),

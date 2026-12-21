@@ -7,6 +7,8 @@ import 'package:mapiah/src/auxiliary/mp_ide_bridge_overlay.dart';
 import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/painters/th_elements_painter.dart';
+import 'package:mapiah/src/widgets/mp_base_layers_widget.dart';
 import 'package:mapiah/src/widgets/mp_ide_bridge_overlay_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -303,12 +305,9 @@ void main() {
 
     final Finder loupe = find.byKey(ValueKey('MPLoupe|$mpID'));
 
-    expect(find.byType(MPIDEBridgeOverlayWidget), findsNWidgets(2));
+    expect(find.byType(MPBaseLayersWidget), findsNWidgets(2));
     expect(
-      find.descendant(
-        of: loupe,
-        matching: find.byType(MPIDEBridgeOverlayWidget),
-      ),
+      find.descendant(of: loupe, matching: find.byType(MPBaseLayersWidget)),
       findsOneWidget,
     );
     expect(find.byType(MPIDEBridgeOverlayTooltipWidget), findsOneWidget);
@@ -329,18 +328,27 @@ void main() {
     });
     await tester.pump();
 
-    CustomPainter? halosPainter() => tester
-        .widget<CustomPaint>(
-          find.descendant(
-            of: find.byKey(ValueKey('MPIDEBridgeOverlayWidget|$mpID')),
-            matching: find.byType(CustomPaint),
-          ),
-        )
-        .painter;
+    /// The halos are one of the painters of the layers under the selected
+    /// elements, between the scraps and the elements.
+    Iterable<MPIDEBridgeOverlayPainter> halosPaintersOf(String key) =>
+        (tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: find.byKey(ValueKey(key)),
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as THElementsPainter)
+            .painters
+            .whereType<MPIDEBridgeOverlayPainter>();
 
-    final CustomPainter? beforePan = halosPainter();
+    CustomPainter halosPainter() =>
+        halosPaintersOf('MPBaseLayersWidget|$mpID').single;
 
-    expect(beforePan, isA<MPIDEBridgeOverlayPainter>());
+    expect(halosPaintersOf('loupe|MPBaseLayersWidget|$mpID'), hasLength(1));
+
+    final CustomPainter beforePan = halosPainter();
 
     /// A pan repaints the same halos; a zoom makes them again.
     controller.moveCanvasByScreenDelta(const Offset(10, 0));

@@ -11,7 +11,7 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
-import 'package:mapiah/src/widgets/mp_non_selected_elements_widget.dart';
+import 'package:mapiah/src/widgets/mp_base_layers_widget.dart';
 import 'package:mapiah/src/widgets/mp_station_hover_tooltip_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -460,7 +460,7 @@ void main() {
         expect(
           find.descendant(
             of: loupeFinder(controller),
-            matching: find.byType(MPNonSelectedElementsWidget),
+            matching: find.byType(MPBaseLayersWidget),
           ),
           findsOneWidget,
         );

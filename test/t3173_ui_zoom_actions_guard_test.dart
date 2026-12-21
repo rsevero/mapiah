@@ -10,7 +10,8 @@ import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
-import 'package:mapiah/src/widgets/mp_raster_image_widget.dart';
+import 'package:mapiah/src/painters/mp_raster_image_painter.dart';
+import 'package:mapiah/src/painters/th_elements_painter.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'th2_file_tabs_page_test_aux.dart';
@@ -284,7 +285,25 @@ void main() {
           );
           await tester.pump();
 
-          expect(find.byType(MPRasterImageWidget), findsOneWidget);
+          final THElementsPainter baseLayersPainter =
+              tester
+                      .widget<CustomPaint>(
+                        find.descendant(
+                          of: find.byKey(
+                            ValueKey(
+                              'MPBaseLayersWidget|${controller.th2FileMPID}',
+                            ),
+                          ),
+                          matching: find.byType(CustomPaint),
+                        ),
+                      )
+                      .painter!
+                  as THElementsPainter;
+
+          expect(
+            baseLayersPainter.painters.whereType<MPRasterImagePainter>(),
+            hasLength(1),
+          );
         },
       );
     },

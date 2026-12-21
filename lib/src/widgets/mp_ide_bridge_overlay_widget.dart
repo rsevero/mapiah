@@ -31,50 +31,17 @@ class MPIDEBridgeHalo {
   });
 }
 
-/// Draws the IDE's overlay layers of one file as coloured halos around the
+/// The IDE's overlay layers of one file as coloured halos around the
 /// elements that own their lines, under the elements and the selection
-/// highlight. Never changes the elements.
-class MPIDEBridgeOverlayWidget extends StatelessWidget {
-  final TH2FileEditController th2FileEditController;
-  final MPIDEBridgeController bridgeController;
-
-  const MPIDEBridgeOverlayWidget({
-    super.key,
-    required this.th2FileEditController,
-    required this.bridgeController,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Observer(
-      builder: (_) {
-        /// A pan only repaints the halos, through the painter's `repaint`:
-        /// their shapes, in canvas coordinates, stay the same.
-        th2FileEditController.redrawTriggerAllElementsExceptPan;
-        th2FileEditController.redrawTriggerNonSelectedElements;
-        th2FileEditController.redrawTriggerSelectedElements;
-
-        final Map<int, MPIDEBridgeElementOverlay> overlays = bridgeController
-            .elementOverlaysOf(th2FileEditController);
-
-        if (overlays.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        return RepaintBoundary(
-          child: CustomPaint(
-            painter: MPIDEBridgeOverlayPainter(
-              halos: _halosOf(overlays),
-              th2FileEditController: th2FileEditController,
-            ),
-            size: th2FileEditController.screenSize,
-          ),
-        );
-      },
-    );
-  }
-
-  List<MPIDEBridgeHalo> _halosOf(Map<int, MPIDEBridgeElementOverlay> overlays) {
+/// highlight: `MPBaseLayersWidget` draws them, with this painter, between
+/// the inactive scraps and the active scrap's elements. Never changes the
+/// elements.
+abstract final class MPIDEBridgeHalosAux {
+  /// The halos of [overlays], in canvas coordinates.
+  static List<MPIDEBridgeHalo> halosOf({
+    required TH2FileEditController th2FileEditController,
+    required Map<int, MPIDEBridgeElementOverlay> overlays,
+  }) {
     final TH2File th2File = th2FileEditController.th2File;
     final List<MPIDEBridgeHalo> halos = <MPIDEBridgeHalo>[];
 
@@ -116,7 +83,7 @@ class MPIDEBridgeOverlayWidget extends StatelessWidget {
     return halos;
   }
 
-  MPIDEBridgeHalo _areaHalo({
+  static MPIDEBridgeHalo _areaHalo({
     required THArea area,
     required TH2File th2File,
     required List<MPIDEBridgeOverlayStyle> styles,
@@ -183,9 +150,9 @@ class MPIDEBridgeOverlayWidget extends StatelessWidget {
   }
 }
 
-/// Paints the halos with the canvas transform of each frame: it repaints on
-/// every canvas move or zoom, through
-/// [TH2FileEditController.canvasTransformNotifier], without being rebuilt.
+/// Paints the halos in canvas coordinates, on a canvas already transformed,
+/// as one of the painters of a `THElementsPainter`: see
+/// [MPIDEBridgeHalosAux].
 class MPIDEBridgeOverlayPainter extends CustomPainter {
   final List<MPIDEBridgeHalo> halos;
   final TH2FileEditController th2FileEditController;
@@ -193,12 +160,10 @@ class MPIDEBridgeOverlayPainter extends CustomPainter {
   MPIDEBridgeOverlayPainter({
     required this.halos,
     required this.th2FileEditController,
-  }) : super(repaint: th2FileEditController.canvasTransformNotifier);
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    th2FileEditController.transformCanvas(canvas);
-
     for (final MPIDEBridgeHalo halo in halos) {
       _paintHalo(canvas, halo);
     }
