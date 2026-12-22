@@ -193,7 +193,7 @@ Les boutons sont sur deux rangées. Première rangée :
 
 Seconde rangée, avec les aides à la vue et au dessin :
 * _Texte_ : montre le fichier comme du texte (voir [Mode texte](#mode-texte)). (F2)
-* _Loupe_ : affiche ou masque la loupe. Le bouton paraît enfoncé quand la loupe est affichée. (Voir [Loupe](#loupe)) (Ctrl+Alt+Z)
+* ![Bouton Loupe](assets/help/images/buttonLoupe.png "Loupe")  _Loupe_ : affiche ou masque la loupe. Le bouton paraît enfoncé quand la loupe est affichée. (Voir [Loupe](#loupe)) (Ctrl+Alt+Z)
 * _Sens des lignes_ : affiche ou masque les traits qui indiquent le sens des lignes non sélectionnées, comme le réglage _Afficher le sens des lignes non sélectionnées_. Le bouton paraît enfoncé quand ils sont affichés. (Ctrl+Alt+R)
 * ![Bouton Aimantation](assets/help/images/buttonSnap.png "Aimantation")  _Aimantation_ : affiche ou masque la fenêtre des options d'aimantation. (Voir [Aimantation](#aimantation))
 * _Options par défaut_ : ouvre la fenêtre où vous choisissez les valeurs par défaut des options des nouveaux points, lignes et aires. (O, si aucun élément n'est sélectionné)
@@ -222,7 +222,7 @@ Si vous faites une nouvelle modification alors que des modifications annulées p
   * ![Bouton Réduire](assets/help/images/buttonZoomOut.png "Réduire")  _Réduire_ : réduit la vue. (- ou _)
 
 ### Loupe
-Quand la souris est sur la zone de dessin, une loupe dans le coin inférieur gauche, au-dessus de la barre d'échelle, montre le dessin agrandi autour du pointeur, toujours en son centre. Elle suit le pointeur, même quand vous faites glisser un élément, et reste à sa place quand il bouge. Faites glisser l'onglet sur son bord supérieur pour la placer où vous voulez dans la zone de dessin. Elle garde cette place dans tous les fichiers et après un redémarrage ; un double-clic sur l'onglet la remet dans le coin. Les clics et les glissers sur la loupe agissent sur le dessin qui est dessous. **Ctrl+Alt+Z**, ou le bouton _Loupe_ du coin supérieur droit, l'affiche ou la masque. Les réglages _Afficher la loupe_ et _Grossissement de la loupe_, dans la section Édition TH2, la contrôlent.
+Quand la souris est sur la zone de dessin, une loupe dans le coin inférieur gauche, au-dessus de la barre d'échelle, montre le dessin agrandi autour du pointeur, toujours en son centre. Elle suit le pointeur, même quand vous faites glisser un élément, et reste à sa place quand il bouge. Faites glisser l'onglet sur son bord supérieur pour la placer où vous voulez dans la zone de dessin. Elle garde cette place dans tous les fichiers et après un redémarrage ; un double-clic sur l'onglet la remet dans le coin. Les clics et les glissers sur la loupe agissent sur le dessin qui est dessous. **Ctrl+Alt+Z**, ou le bouton ![Bouton Loupe](assets/help/images/buttonLoupe.png "Loupe") du coin supérieur droit, l'affiche ou la masque. Les réglages _Afficher la loupe_ et _Grossissement de la loupe_, dans la section Édition TH2, la contrôlent.
 
 ## Dessiner des lignes
 Quand vous dessinez une ligne, chaque nouveau segment est d'abord droit. Pour en faire une courbe de Bézier, ne relâchez pas le bouton de la souris et faites glisser. La position de la souris est alors le seul point de contrôle d'une courbe de Bézier quadratique.
