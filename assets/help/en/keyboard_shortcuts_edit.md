@@ -16,6 +16,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Open project and run Therion when no project is loaded                           | Ctrl+T                                     |
 | Click area-border line: cycle border-line selection                              | Ctrl+click                                 |
 | Click area-border line: select area only                                         | Ctrl+Alt+click                             |
+| Close the option windows                                                         | Esc                                        |
 | Convert selected line segments to Bézier curve                                   | J                                          |
 | Convert selected line segments to straight                                       | Shift+J                                    |
 | Constrain a new line-drawing node to the snap angle while drawing                | Shift+click                                |

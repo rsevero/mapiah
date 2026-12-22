@@ -14,6 +14,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_snap_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
+import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -24,6 +25,7 @@ import 'package:mapiah/src/painters/mp_image_operation_overlay_painter.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -103,6 +105,51 @@ void main() {
 
       return controller;
     }
+
+    testWidgets('Esc first leaves an image mode, then closes the images '
+        'window', (WidgetTester tester) async {
+      final TH2FileEditController controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(
+            filename: THTestAux.testPath('2025-10-26-001-with_image.th2'),
+          );
+
+      await tester.runAsync(() async {
+        await controller.load();
+        await controller.loadXVIFiles();
+      });
+
+      await tester.pumpWidget(
+        buildTH2FileTabsPageTestApp(th2FileEditController: controller),
+      );
+      await tester.pumpAndSettle();
+      controller.overlayWindowController.setShowOverlayWindow(
+        MPWindowType.changeImage,
+        true,
+      );
+      controller.moveScaleRotateElementController.prepareImageMoveState(
+        controller.th2File.imageMPIDs.first,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.imageMoveScale,
+      );
+
+      bool isImagesWindowShown() => controller.overlayWindowController
+          .getIsOverlayWindowShown(MPWindowType.changeImage);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
+      expect(isImagesWindowShown(), isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(isImagesWindowShown(), isFalse);
+    });
 
     test(
       'prepareImageMoveState preserves XTherion image for plain move',

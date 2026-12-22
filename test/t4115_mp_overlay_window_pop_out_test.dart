@@ -1099,6 +1099,51 @@ void main() {
       );
     });
 
+    testWidgets('Esc closes an option window in the drawing area', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
+      expect(
+        overlayWindowController.getIsOverlayWindowShown(
+          MPWindowType.defaultOptions,
+        ),
+        isFalse,
+      );
+    });
+
+    testWidgets('Esc in a panel closes it and its second-level window', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      overlayWindowController.showPLATypeOverlayWindow(
+        outerAnchorPosition: const Offset(240, 60),
+        elementType: THElementType.point,
+        selectedPLAType: null,
+        fromPoppedOutType: MPWindowType.defaultOptions,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Builder(builder: host.panels.first.builder),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(host.panels.first.closeCount, 1);
+      expect(host.subPanels.single.closeCount, 1);
+      expect(overlayWindowController.overlayWindows, isEmpty);
+    });
+
     testWidgets('a key typed in a text field of the panel stays there', (
       WidgetTester tester,
     ) async {

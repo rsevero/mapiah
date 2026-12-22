@@ -48,6 +48,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Espelhar imagem / elementos selecionados verticalmente                                        | Ctrl+M                                   |
 | Editar nó/linha                                                                               | N                                        |
 | Editar opções (com elementos selecionados)                                                    | O                                        |
+| Fechar as janelas de opções                                                                   | Esc                                      |
 | Localizar e substituir texto em vários arquivos do projeto                                    | Ctrl+Shift+F                             |
 | Localizar texto no arquivo de texto ativo                                                     | Ctrl+F                                   |
 | Abrir projeto e executar Therion quando não há projeto                                      | Ctrl+T                                   |

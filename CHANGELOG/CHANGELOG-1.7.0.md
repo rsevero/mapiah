@@ -28,6 +28,7 @@
   * Multiwindow build: on Windows, the popped-out option windows no longer have the system's title bar: drag their own title to move them and their edges to resize them.
   * Multiwindow build: on Windows, a popped-out option window stays where it is when Mapiah's main window is moved, and so do the lists opened from its rows when it is moved.
   * Multiwindow build: a list opened from a row of a popped-out option window is as large as its content, also when a choice shows more fields. On Windows it was always 320 x 480.
+  * Esc closes the option windows, in the drawing area and, in the Multiwindow build, popped out. It only deselected.
   * The right-click menus of the project tree and, in the Multiwindow build, of the file tabs close when their window loses the focus, as when another window is clicked.
   * A file tab can be dropped on the empty space after the last tab, which moves it to the end. While dragging a tab to the right, the line that shows where it lands is after the tab under the mouse, where it lands, not before it, and it only shows where the tab would move.
 * Infrastructure maintenance:

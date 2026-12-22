@@ -315,6 +315,13 @@ abstract class TH2FileEditStateControllerBase
 
   @override
   void onKeyDownEvent(KeyDownEvent event) {
+    /// Esc closes the option windows, in the drawing area or popped out, as a
+    /// click on the canvas does, before what it does in the current state.
+    if ((event.logicalKey == LogicalKeyboardKey.escape) &&
+        !_state.keepOverlayOpenOnCanvasClick) {
+      _th2FileEditController.overlayWindowController
+          .closeAutoDismissOverlayWindows();
+    }
     _state.onKeyDownEvent(event);
   }
 
