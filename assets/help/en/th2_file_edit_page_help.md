@@ -167,7 +167,7 @@ The buttons are in two rows. First row:
 
 Second row, with the view and editing aids:
 * _Text_: shows the file as text (see [Text mode](#text-mode)). (F2)
-* _Loupe_: turns the loupe (magnifier) on and off. (See [Loupe](#loupe)) (Ctrl+Alt+Z)
+* ![Loupe button](assets/help/images/buttonLoupe.png "Loupe")  _Loupe_: turns the loupe (magnifier) on and off. (See [Loupe](#loupe)) (Ctrl+Alt+Z)
 * _Direction ticks_: turns on and off the direction ticks on lines that aren't selected, the same as the _Show direction ticks on non-selected lines_ setting. Drawn pressed while they are on. (Ctrl+Alt+R)
 * ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where the snap options are presented.
 * _Default options_: opens the default options overlay window where default option values can be set for new points, lines, and areas. (O with no elements selected)
@@ -200,7 +200,7 @@ While the mouse is over the drawing area, a loupe (magnifier) is displayed in th
 
 Drag the tab on its top edge to move it anywhere over the drawing area.  The loupe location is remembered from then on. Double clicking its tab puts it back in the corner. Clicks and drags over the magnifier act on the drawing underneath it.
 
-**Ctrl+Alt+Z**, or the _Loupe_ button  (TODO: add button image) in the top right corner, toggles it on and off. The settings _Show loupe_ and _Loupe magnification_, in the TH2 edit section of the settings, control it.
+**Ctrl+Alt+Z**, or the ![Loupe button](assets/help/images/buttonLoupe.png "Loupe") button in the top right corner, toggles it on and off. The settings _Show loupe_ and _Loupe magnification_, in the TH2 edit section of the settings, control it.
 
 ## Drawing lines
 When drawing lines, each new segment is initially created as a straight line segment. To convert it to a Bézier Curve line segment, do not release the mouse button and drag. The mouse position will be treated as the position of the single control point of a quadratic Bézier Curve.
