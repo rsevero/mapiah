@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
@@ -1642,8 +1643,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   }
 
   /// The IDs of the `.th2` file at [path]: those of its drawing when it is
-  /// loaded, so the ones not saved yet count, else those on disk.
+  /// loaded, so the ones not saved yet count, else those on disk. None for
+  /// the edited file, whose own text gives its IDs.
   THTextCompletionTH2Ids? _th2IdsForCompletion(String path) {
+    if (THProjectPathResolver.canonicalize(path) ==
+        _buffer.completionFilePath) {
+      return const THTextCompletionTH2Ids();
+    }
+
     final TH2FileEditController? drawing = mpLocator.mpGeneralController
         .getTH2FileEditControllerIfExists(path);
 

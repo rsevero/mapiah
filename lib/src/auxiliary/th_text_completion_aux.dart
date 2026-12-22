@@ -130,6 +130,14 @@ abstract final class THTextCompletionAux {
                       !_hasCommandBefore(text, logicalStart),
                 ),
               ]
+            : THTextCompletionNameRules.isTH2Join(context, words)
+            /// Written as in a `.th` file.
+            ? _following(
+                THTextCompletionDialect.thData,
+                '',
+                words,
+                isOption: lowerWord.startsWith('-'),
+              )
             : TH2TextCompletionVocabulary.following(
                 context: context,
                 lineType: lineType,

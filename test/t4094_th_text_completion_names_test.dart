@@ -342,6 +342,80 @@ void main() {
     });
   });
 
+  group('.th2: join', () {
+    /// A drawing read by the survey `first`, not saved since `w1` got its ID.
+    const String drawing =
+        'scrap s1\n'
+        '  line wall -id w1\n'
+        '    0 0\n'
+        '    mark corner\n'
+        '    1 1\n'
+        '  endline\n'
+        '  point 1 1 station -id q1\n';
+
+    List<String> after(String join) => _labels(
+      '$drawing  $join|\nendscrap\n',
+      dialect: _th2,
+      names: _projectNames(fileNamespace: const <String>['first', 'main']),
+    );
+
+    const List<String> pointsAndLines = <String>[
+      'l1',
+      'l1:0',
+      'l1:end',
+      'l1:corner',
+      'l1:b',
+      'p1',
+      'q1',
+      'w1',
+      'w1:0',
+      'w1:end',
+      'w1:corner',
+    ];
+
+    test('the objects of the text and of the project', () {
+      expect(after('join '), <String>['s1', ...pointsAndLines]);
+      expect(after('join w1:'), <String>['w1:0', 'w1:end', 'w1:corner']);
+      expect(after('join s1 '), isEmpty);
+      expect(after('join q1 w'), <String>['w1', 'w1:0', 'w1:end', 'w1:corner']);
+    });
+
+    test('its options and their values', () {
+      expect(after('join w1 l1 -'), <String>['-count', '-smooth']);
+      expect(after('join w1 l1 -smooth '), <String>['off', 'on']);
+      expect(after('join w1 l1 -count '), isEmpty);
+    });
+
+    test('outside a scrap too, but not in a line', () {
+      expect(
+        _labels(
+          '${drawing}endscrap\njoin |\n',
+          dialect: _th2,
+          names: _projectNames(fileNamespace: const <String>['first', 'main']),
+        ),
+        <String>['s1', ...pointsAndLines],
+      );
+      expect(
+        _labels(
+          'scrap s1\n  line wall -id w1\n    0 0\n    join |',
+          dialect: _th2,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a file of no project: its own objects', () {
+      expect(
+        _labels(
+          '$drawing  join w|\nendscrap\n',
+          dialect: _th2,
+          names: THTextCompletionNames.empty,
+        ),
+        <String>['w1', 'w1:0', 'w1:end', 'w1:corner'],
+      );
+    });
+  });
+
   group('.th: names relative to the survey at the caret', () {
     test(
       'equate: the stations, inside the file\'s and the text\'s surveys',
