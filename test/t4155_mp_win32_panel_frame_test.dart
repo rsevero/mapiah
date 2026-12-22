@@ -15,6 +15,7 @@ typedef _Window = ffi.Pointer<ffi.Void>;
 const int _satelliteStyle = 0x00CF0000 & ~0x00020000;
 const int _captionStyle = 0x00C00000;
 const int _resizeBorderStyle = 0x00040000;
+const int _lineBorderStyle = 0x00800000;
 
 /// The real thing: a hidden native window, never shown.
 void main() {
@@ -128,6 +129,17 @@ void main() {
     expect(rectOf('GetClientRect'), contentBefore);
     expect(windowAfter.take(2), windowBefore.take(2));
     expect(windowAfter[3], lessThan(windowBefore[3]));
+  });
+
+  test('a window that can\'t be resized gets a thin line around it', () {
+    user32.lookupFunction<
+      ffi.IntPtr Function(_Window, ffi.Int32, ffi.IntPtr),
+      int Function(_Window, int, int)
+    >('SetWindowLongPtrW')(window, -16, _satelliteStyle & ~_resizeBorderStyle);
+
+    expect(MPWin32PanelFrame.withoutTitleBar(window), isNotNull);
+    expect(getStyle(window, -16) & _captionStyle, _lineBorderStyle);
+    expect(getStyle(window, -16) & _resizeBorderStyle, 0);
   });
 
   test('moves as much as the mouse, keeping its size', () {

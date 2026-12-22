@@ -10,6 +10,11 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
+import 'package:mapiah/src/multi_window/mp_content_sized_panel_widget.dart';
+import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/widgets/types/mp_option_state_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
@@ -488,6 +493,111 @@ void main() {
         isTrue,
       );
     });
+
+    /// The size of [optionType]'s list on its window's first frame, the one
+    /// that gives the window its size, in a window that fits its content.
+    Future<Size> firstFrameSize(
+      WidgetTester tester,
+      THCommandOptionType optionType,
+    ) async {
+      overlayWindowController.showOptionChoicesOverlayWindow(
+        outerAnchorPosition: rowEdge,
+        optionInfo: MPOptionInfo(
+          type: optionType,
+          state: MPOptionStateType.unset,
+        ),
+        fromPoppedOutType: MPWindowType.defaultOptions,
+      );
+
+      final GlobalKey key = GlobalKey();
+
+      await tester.pumpWidget(
+        Align(
+          key: UniqueKey(),
+          alignment: Alignment.topLeft,
+          child: MPContentSizedPanelWidget(
+            key: key,
+            child: MPMaterialAppWidget(
+              navigatorKey: GlobalKey<NavigatorState>(),
+              home: Builder(builder: host.subPanels.last.builder),
+            ),
+          ),
+        ),
+      );
+
+      return tester.getSize(find.byKey(key));
+    }
+
+    testWidgets('a short list gets a window as small as its content', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+
+      final Size size = await firstFrameSize(tester, THCommandOptionType.close);
+
+      expect(find.byType(RadioListTile<String>), findsNWidgets(4));
+      expect(size.width, lessThan(250));
+      expect(size.height, lessThan(400));
+    });
+
+    testWidgets('the window grows with its content', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+
+      final Size size = await firstFrameSize(
+        tester,
+        THCommandOptionType.dateValue,
+      );
+
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.byType(RadioListTile<String>).last);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextField), findsWidgets);
+      expect(
+        tester.getSize(find.byType(MPContentSizedPanelWidget)).height,
+        greaterThan(size.height),
+      );
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .maxScrollExtent,
+        0,
+        reason: 'nothing is hidden',
+      );
+    });
+
+    for (final THCommandOptionType optionType in THCommandOptionType.values) {
+      testWidgets('the ${optionType.name} list shows whole in its window', (
+        WidgetTester tester,
+      ) async {
+        await pumpPageWithDefaultOptions(tester);
+        popOut();
+        await tester.pumpAndSettle();
+
+        final Size size = await firstFrameSize(tester, optionType);
+
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(size.width, greaterThanOrEqualTo(mpOverlayWindowMinWidth));
+        expect(size.width, lessThan(1280), reason: 'not the whole screen');
+        expect(size.height, lessThan(720), reason: 'not the whole screen');
+        expect(
+          tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position
+              .maxScrollExtent,
+          0,
+          reason: 'nothing is hidden',
+        );
+      });
+    }
 
     testWidgets('hiding it closes the sub-panel', (WidgetTester tester) async {
       await pumpPageWithDefaultOptions(tester);

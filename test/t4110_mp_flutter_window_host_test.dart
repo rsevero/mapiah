@@ -135,7 +135,7 @@ void main() {
             required BaseWindowController parent,
             required WindowPositioner initialPositioner,
             Rect? initialAnchorRect,
-            required Size size,
+            required Size? size,
             String? title,
             required SatelliteWindowControllerDelegate delegate,
           }) {
@@ -791,6 +791,14 @@ void main() {
       expect(satellites, hasLength(2));
       expect(satellites.last.parent, same(satellites.first));
       expect(satellites.last.initialAnchorRect, rowAnchor);
+      expect(satellites.last.size, isNull, reason: 'fits its content');
+      expect(host.panels.last.isContentSized, isTrue);
+      expect(host.panels.first.isContentSized, isFalse);
+      expect(
+        satellites.last.initialPositioner.constraintAdjustment.slideY,
+        isTrue,
+        reason: 'kept on the screen',
+      );
       expect(
         satellites.first.initialPositioner.constraintAdjustment.slideY,
         isTrue,

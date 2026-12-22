@@ -13,6 +13,7 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
+import 'package:mapiah/src/multi_window/mp_content_sized_panel_widget.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_root.dart';
 import 'package:mapiah/src/multi_window/mp_window_controller_platform.dart';
@@ -95,10 +96,16 @@ void mpRunMultiWindowApp({
             ? buildMainWindowHome()
             : MPWorkspaceWindowWidget(window: window),
       ),
-      buildPanel: (MPFlutterPanel panel) => MPMaterialAppWidget(
-        navigatorKey: panel.navigatorKey,
-        home: Builder(builder: panel.builder),
-      ),
+      buildPanel: (MPFlutterPanel panel) {
+        final Widget app = MPMaterialAppWidget(
+          navigatorKey: panel.navigatorKey,
+          home: Builder(builder: panel.builder),
+        );
+
+        return panel.isContentSized
+            ? MPContentSizedPanelWidget(child: app)
+            : app;
+      },
     ),
   );
 }

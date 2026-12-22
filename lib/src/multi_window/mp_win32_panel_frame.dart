@@ -13,7 +13,8 @@ abstract interface class MPPanelFrame {
 
 /// The frame of a panel's native window on Windows, without the system's
 /// title bar: Flutter's multi-window API has no option for it there. The
-/// window keeps its border, which resizes it; the panel's own title row moves
+/// window keeps the border that resizes it, or gets a thin line when it can't
+/// be resized; the panel's own title row moves
 /// it, through [startMove] and [move]. See
 /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
 ///
@@ -24,6 +25,12 @@ class MPWin32PanelFrame implements MPPanelFrame {
 
   /// `WS_CAPTION | WS_SYSMENU | WS_MAXIMIZEBOX`.
   static const int _titleBarStyle = 0x00C00000 | 0x00080000 | 0x00010000;
+
+  /// `WS_THICKFRAME`: the border that resizes a window.
+  static const int _resizeBorderStyle = 0x00040000;
+
+  /// `WS_BORDER`, part of `WS_CAPTION`: a thin line around the window.
+  static const int _lineBorderStyle = 0x00800000;
 
   /// `WS_POPUP`: Windows gives a title bar to any other top-level window.
   static const int _popupStyle = 0x80000000;
@@ -167,7 +174,10 @@ class MPWin32PanelFrame implements MPPanelFrame {
       return null;
     }
 
-    final int newStyle = (oldStyle & ~_titleBarStyle) | _popupStyle;
+    final int newStyle =
+        (oldStyle & ~_titleBarStyle) |
+        _popupStyle |
+        (((oldStyle & _resizeBorderStyle) == 0) ? _lineBorderStyle : 0);
     final List<int>? frame = _readInts(_rectLength, (
       ffi.Pointer<ffi.Int32> rect,
     ) {

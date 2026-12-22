@@ -45,12 +45,13 @@ typedef MPDialogControllerFactory = DialogWindowController Function({
   required DialogWindowControllerDelegate delegate,
 });
 
-/// Creates the native window of a satellite panel. Tests give a fake one.
+/// Creates the native window of a satellite panel, which fits its content
+/// when `size` is null. Tests give a fake one.
 typedef MPSatelliteControllerFactory = SatelliteWindowController Function({
   required BaseWindowController parent,
   required WindowPositioner initialPositioner,
   Rect? initialAnchorRect,
-  required Size size,
+  required Size? size,
   String? title,
   required SatelliteWindowControllerDelegate delegate,
 });
@@ -100,17 +101,29 @@ SatelliteWindowController _mpCreateSatelliteController({
   required BaseWindowController parent,
   required WindowPositioner initialPositioner,
   Rect? initialAnchorRect,
-  required Size size,
+  required Size? size,
   String? title,
   required SatelliteWindowControllerDelegate delegate,
-}) => SatelliteWindowController(
-  parent: parent,
-  initialPositioner: initialPositioner,
-  initialAnchorRect: initialAnchorRect,
-  size: size,
-  title: title,
-  delegate: delegate,
-);
+}) => (size == null)
+    ? SatelliteWindowController.shrinkWrap(
+        parent: parent,
+        initialPositioner: initialPositioner,
+        initialAnchorRect: initialAnchorRect,
+
+        /// Its size follows its content's, as when a choice shows a text
+        /// field: Flutter stops doing it in a window the user can resize.
+        resizable: false,
+        title: title,
+        delegate: delegate,
+      )
+    : SatelliteWindowController(
+        parent: parent,
+        initialPositioner: initialPositioner,
+        initialAnchorRect: initialAnchorRect,
+        size: size,
+        title: title,
+        delegate: delegate,
+      );
 
 /// The kinds of native window a panel can be (phase 3A, steps 7A to 7F):
 /// a modeless dialog window, on every platform, a satellite window, only on
@@ -128,6 +141,9 @@ class MPFlutterPanel implements MPPanelHandle {
 
   /// The panel this one is a sub-panel of (step 7C2), or null.
   final MPFlutterPanel? parentPanel;
+
+  /// Whether the window always has its content's size: a sub-panel's.
+  bool get isContentSized => parentPanel != null;
   final WidgetBuilder builder;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -357,6 +373,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     const WindowPositioner positioner = WindowPositioner(
       parentAnchor: WindowPositionerAnchor.center,
       childAnchor: WindowPositionerAnchor.left,
+      constraintAdjustment: _satelliteConstraintAdjustment,
     );
     final MPPanelKind kind = supportsSatellitePanels
         ? MPPanelKind.satellite
@@ -366,7 +383,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         parent: parentPanel.controller,
         initialPositioner: positioner,
         initialAnchorRect: anchorRect,
-        size: mpSubPanelMaxSize,
+        size: null,
         title: '',
         delegate: _MPSatellitePanelDelegate(host: this, panelID: panelID),
       ),

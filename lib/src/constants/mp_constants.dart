@@ -780,9 +780,14 @@ const double mpOverlayWindowMinWidth = 180;
 const double mpCompactHelpDialogMaxWidth = 640;
 
 /// The largest second-level window of a popped-out overlay window (phase 3A,
-/// step 7C2): a popup fits its content up to it; a satellite window, which
-/// can't fit its content, has this size.
+/// step 7C2) shown as a popup, which fits its content up to it. Only the
+/// screen limits a satellite window, which fits its content too.
 const Size mpSubPanelMaxSize = Size(320, 480);
+
+/// The width and height of a window that fits its content are multiples of
+/// this, a whole number of the screen's pixels with Windows' usual scales
+/// (125%, 150%, 175%), so none is cut by a fraction of a pixel.
+const double mpContentSizedPanelStep = 4;
 const double mpSettingsPageOuterPadding = 16;
 const double mpSettingsPageSectionSpacing = 12;
 const double mpSettingsPageCardPadding = 12;
