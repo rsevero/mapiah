@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
 import 'package:mapiah/src/auxiliary/th_centreline_commands.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_aux.dart';
@@ -58,6 +59,12 @@ abstract final class THTextCompletionNameRules {
     }
   }
 
+  /// Whether [words] start a `join` line of a `.th2` file, which Therion
+  /// reads in a scrap and outside them.
+  static bool isTH2Join(String context, List<String> words) =>
+      ((context == '') || (context == 'scrap')) &&
+      (words.first.toLowerCase() == 'join');
+
   /// The names that are first words of a line in [context], besides its
   /// commands: the line IDs of a `.th2` area, or the maps and scraps of a
   /// `map` block.
@@ -107,6 +114,18 @@ abstract final class THTextCompletionNameRules {
     final String previous = words.last.toLowerCase();
 
     if (dialect == THTextCompletionDialect.th2) {
+      if (isTH2Join(context, words)) {
+        return THTextCompletionAux.isOptionWord(previous)
+            ? const <THTextCompletionItem>[]
+            : _joinItems(
+                words,
+                word,
+                _namespacePath(dialect, text, blocks, names),
+                names,
+                textIds: TH2ObjectIdsAux.inContent(text),
+              );
+      }
+
       if ((context != 'scrap') || (command != 'point')) {
         return const <THTextCompletionItem>[];
       }
@@ -205,31 +224,36 @@ abstract final class THTextCompletionNameRules {
   /// first item tells which; the ones already there are left out. Each line
   /// is followed by its points, unless [word] is its whole name: the list
   /// would then stay open and take the Enter that ends the text's line.
+  /// [textIds] are those of the text itself, for a `.th2` file.
   static List<THTextCompletionItem> _joinItems(
     List<String> words,
     String word,
     String path,
-    THTextCompletionNames names,
-  ) {
+    THTextCompletionNames names, {
+    THTextCompletionTH2Ids textIds = const THTextCompletionTH2Ids(),
+  }) {
     final Set<String> chosen = _arguments(words)
         .map((String argument) => THJoinItem.parse(argument).object)
         .toSet();
 
     bool isChosen(THTextCompletionItem item) => chosen.contains(item.label);
 
-    final List<THTextCompletionItem> scraps = _relativeItems(
-      names.scraps,
-      path,
-      THTextCompletionKind.scrap,
-    );
+    final List<THTextCompletionItem> scraps = <THTextCompletionItem>[
+      for (final String id in textIds.scraps)
+        THTextCompletionItem(label: id, kind: THTextCompletionKind.scrap),
+      ..._relativeItems(names.scraps, path, THTextCompletionKind.scrap),
+    ];
     final Map<String, List<String>> marksByLine = <String, List<String>>{
       for (final MapEntry<String, List<String>> line in names.lineMarks.entries)
         ?_relativeName(line.key, path): line.value,
+      ...textIds.lineMarks,
     };
     final List<THTextCompletionItem> pointsAndLines =
         <THTextCompletionItem>[
           for (final String line in marksByLine.keys)
             THTextCompletionItem(label: line, kind: THTextCompletionKind.id),
+          for (final String id in textIds.points)
+            THTextCompletionItem(label: id, kind: THTextCompletionKind.pointId),
           ..._relativeItems(names.points, path, THTextCompletionKind.pointId),
         ]..sort(
           (THTextCompletionItem a, THTextCompletionItem b) =>

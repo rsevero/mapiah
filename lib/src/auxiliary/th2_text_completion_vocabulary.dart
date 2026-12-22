@@ -83,6 +83,12 @@ abstract final class TH2TextCompletionVocabulary {
             kind: THTextCompletionKind.keyword,
             addsSpace: true,
           ),
+          const THTextCompletionItem(
+            label: 'join',
+            kind: THTextCompletionKind.keyword,
+            addsSpace: true,
+            reopensCompletion: true,
+          ),
         ];
       case 'scrap':
         return const <THTextCompletionItem>[
@@ -100,6 +106,12 @@ abstract final class TH2TextCompletionVocabulary {
           ),
           THTextCompletionItem(
             label: 'area',
+            kind: THTextCompletionKind.keyword,
+            addsSpace: true,
+            reopensCompletion: true,
+          ),
+          THTextCompletionItem(
+            label: 'join',
             kind: THTextCompletionKind.keyword,
             addsSpace: true,
             reopensCompletion: true,

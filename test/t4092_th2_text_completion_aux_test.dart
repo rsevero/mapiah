@@ -112,19 +112,21 @@ void main() {
       expect(_labels('scrap s1\n  |'), <String>[
         'endscrap',
         'area',
+        'join',
         'line',
         'point',
       ]);
     });
 
     test('outside a scrap: scrap, and encoding before any command', () {
-      expect(_labels('|'), <String>['encoding', 'scrap']);
+      expect(_labels('|'), <String>['encoding', 'join', 'scrap']);
       expect(_labels('##XTHERION## xth_me_area_adjust 0 0 1 1\n|'), <String>[
         'encoding',
+        'join',
         'scrap',
       ]);
-      expect(_labels('encoding UTF-8\n|'), <String>['scrap']);
-      expect(_labels('scrap s1\nendscrap\n|'), <String>['scrap']);
+      expect(_labels('encoding UTF-8\n|'), <String>['join', 'scrap']);
+      expect(_labels('scrap s1\nendscrap\n|'), <String>['join', 'scrap']);
     });
 
     test('point adds a space; line and area also reopen with the types', () {
