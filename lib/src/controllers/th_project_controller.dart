@@ -6,6 +6,8 @@ import 'dart:collection';
 import 'dart:typed_data';
 
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/th_join_aux.dart';
+import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
@@ -16,6 +18,8 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
@@ -49,7 +53,8 @@ import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/elements/th_station_index/th_coordinate_systems_plan.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
@@ -1964,9 +1969,9 @@ abstract class THProjectControllerBase with Store {
   /// The `equate` line of [stations] at [place], on the current content of
   /// [place]'s file, pending edits included. Null when the file isn't a
   /// project text file or the place can't hold the line.
-  THEquatePlan? planEquate({
+  THProjectCommandPlan? planEquate({
     required List<THEquateStation> stations,
-    required THEquatePlace place,
+    required THProjectCommandPlace place,
   }) {
     final THTextProjectContentSnapshot snapshot = textContentSnapshot(
       place.filePath,
@@ -1986,26 +1991,101 @@ abstract class THProjectControllerBase with Store {
   /// Adds the `equate` line of [stations] at [place] as an unsaved edit of
   /// its file, through its open text tab when there is one (so Undo there
   /// removes it), and reparses the project keeping every unsaved edit.
-  Future<THEquateStatus> addEquate({
+  Future<THProjectCommandStatus> addEquate({
     required List<THEquateStation> stations,
-    required THEquatePlace place,
-  }) async {
+    required THProjectCommandPlace place,
+  }) => _addPlannedLine(planEquate(stations: stations, place: place));
+
+  // ---------------------------------------------------------------------------
+  // Join (docs/plans/2026-12-22-join-command.md)
+  // ---------------------------------------------------------------------------
+
+  /// The project's scraps, points and lines a `join` can name. Loads the
+  /// `.th2` files not loaded yet; those that can't be read are listed in the
+  /// index. Null when the project changed meanwhile.
+  Future<THJoinIndex?> joinIndex() async {
     final int epoch = _projectEpoch;
     final String rootPath = rootConfigPath;
-    final THEquatePlan? plan = planEquate(stations: stations, place: place);
+    final Map<TH2FileNode, TH2File> th2Files =
+        Map<TH2FileNode, TH2File>.identity();
+    final List<TH2FileNode> nodes = _nodesByCanonicalPath.values
+        .whereType<TH2FileNode>()
+        .toList();
 
+    for (final TH2FileNode node in nodes) {
+      final TH2FileEditController? controller = await _loadedTH2File(node);
+
+      if (!_isCurrent(epoch, rootPath)) {
+        return null;
+      }
+
+      if (controller != null) {
+        th2Files[node] = controller.th2File;
+      }
+    }
+
+    return THJoinIndexAux.build(
+      root: projectRootNode,
+      th2FileOf: (TH2FileNode node) => th2Files[node],
+    );
+  }
+
+  /// The `join` line of [entries] at [place], on the current content of
+  /// [place]'s file, pending edits included. Null when the file isn't a
+  /// project text file, the place can't hold the line or the items can't be
+  /// joined.
+  THProjectCommandPlan? planJoin({
+    required List<THJoinEntry> entries,
+    required THProjectCommandPlace place,
+    bool isSmooth = true,
+    int? count,
+  }) {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      place.filePath,
+    );
+
+    if (!snapshot.isProjectTracked) {
+      return null;
+    }
+
+    return THJoinAux.plan(
+      entries: entries,
+      place: place,
+      content: snapshot.content,
+      isSmooth: isSmooth,
+      count: count,
+    );
+  }
+
+  /// Adds the `join` line of [entries] at [place], as [addEquate] adds an
+  /// `equate` line.
+  Future<THProjectCommandStatus> addJoin({
+    required List<THJoinEntry> entries,
+    required THProjectCommandPlace place,
+    bool isSmooth = true,
+    int? count,
+  }) => _addPlannedLine(
+    planJoin(entries: entries, place: place, isSmooth: isSmooth, count: count),
+  );
+
+  /// Writes [plan] as an unsaved edit of its file, right after it was made.
+  Future<THProjectCommandStatus> _addPlannedLine(
+    THProjectCommandPlan? plan,
+  ) async {
     if (plan == null) {
-      return THEquateStatus.failed;
+      return THProjectCommandStatus.failed;
     }
 
     final bool isApplied = await _applyIncludingFileEdit(
       plan.filePath,
       plan.newContent,
-      epoch: epoch,
-      rootPath: rootPath,
+      epoch: _projectEpoch,
+      rootPath: rootConfigPath,
     );
 
-    return isApplied ? THEquateStatus.added : THEquateStatus.projectChanged;
+    return isApplied
+        ? THProjectCommandStatus.added
+        : THProjectCommandStatus.projectChanged;
   }
 
   // ---------------------------------------------------------------------------
@@ -2149,11 +2229,9 @@ abstract class THProjectControllerBase with Store {
         continue;
       }
 
-      final TH2FileEditController controller = mpLocator.mpGeneralController
-          .getTH2FileEditController(filename: node.absolutePath);
-      final TH2FileEditControllerCreateResult result = await controller.load();
+      final TH2FileEditController? controller = await _loadedTH2File(node);
 
-      if (!result.isSuccessful) {
+      if (controller == null) {
         return (files: files, failedPath: node.absolutePath);
       }
 
@@ -2161,6 +2239,16 @@ abstract class THProjectControllerBase with Store {
     }
 
     return (files: files, failedPath: null);
+  }
+
+  /// The edit controller of [node]'s file, loading it if it isn't loaded
+  /// yet, as opening a tab does; null when it can't be read.
+  Future<TH2FileEditController?> _loadedTH2File(TH2FileNode node) async {
+    final TH2FileEditController controller = mpLocator.mpGeneralController
+        .getTH2FileEditController(filename: node.absolutePath);
+    final TH2FileEditControllerCreateResult result = await controller.load();
+
+    return result.isSuccessful ? controller : null;
   }
 
   /// The project's `.th2` file node at [path], or null.

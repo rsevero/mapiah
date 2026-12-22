@@ -50,6 +50,10 @@ class THJoinItem {
     );
   }
 
+  /// The item naming [object] at its line point [mark], if any.
+  static String textOf(String object, String? mark) =>
+      (mark == null) ? object : '$object$_markSeparator$mark';
+
   @override
   String toString() => text;
 }

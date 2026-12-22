@@ -46,7 +46,8 @@ import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
@@ -1705,9 +1706,9 @@ class MPDialogAux {
             root: controller.projectRootNode,
             hasTypedStations: hasTypedStations,
           ),
-      planFor: (List<THEquateStation> stations, THEquatePlace place) =>
+      planFor: (List<THEquateStation> stations, THProjectCommandPlace place) =>
           controller.planEquate(stations: stations, place: place),
-      apply: (List<THEquateStation> stations, THEquatePlace place) =>
+      apply: (List<THEquateStation> stations, THProjectCommandPlace place) =>
           controller.addEquate(stations: stations, place: place),
     );
   }

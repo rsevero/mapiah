@@ -7,7 +7,8 @@ import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
@@ -168,7 +169,7 @@ void main() {
   group('candidatePlaces', () {
     test('the common survey first, then its parents, then the top-level '
         'files', () {
-      final List<THEquatePlace> places = THEquateAux.candidatePlaces(
+      final List<THProjectCommandPlace> places = THEquateAux.candidatePlaces(
         stations: <THStationIndexEntry>[
           station('1@first.main'),
           station('a@deep.first.main'),
@@ -176,36 +177,40 @@ void main() {
         root: root,
       );
 
-      expect(places.map((THEquatePlace place) => place.debugName), <String>[
-        'survey first.main',
-        'survey main',
-        'file ${pathOf('index.th')}',
-        'file ${pathOf('other.th')}',
-        'file ${pathOf('pair.th')}',
-        'file ${pathOf('p1.th')}',
-        'file ${pathOf('p2.th')}',
-      ]);
+      expect(
+        places.map((THProjectCommandPlace place) => place.debugName),
+        <String>[
+          'survey first.main',
+          'survey main',
+          'file ${pathOf('index.th')}',
+          'file ${pathOf('other.th')}',
+          'file ${pathOf('pair.th')}',
+          'file ${pathOf('p1.th')}',
+          'file ${pathOf('p2.th')}',
+        ],
+      );
       expect(places.first.filePath, pathOf('first.th'));
     });
 
     test('without a common survey, the file that reads them all', () {
-      final List<THEquatePlace> places = THEquateAux.candidatePlaces(
+      final List<THProjectCommandPlace> places = THEquateAux.candidatePlaces(
         stations: <THStationIndexEntry>[station('s@p1'), station('t@p2')],
         root: root,
       );
 
-      expect(places.first.kind, THEquatePlaceKind.topLevel);
+      expect(places.first.kind, THProjectCommandPlaceKind.topLevel);
       expect(places.first.filePath, pathOf('pair.th'));
       expect(
         places.where(
-          (THEquatePlace place) => place.kind == THEquatePlaceKind.insideSurvey,
+          (THProjectCommandPlace place) =>
+              place.kind == THProjectCommandPlaceKind.insideSurvey,
         ),
         isEmpty,
       );
     });
 
     test('without a file that reads them all, the first top-level file', () {
-      final List<THEquatePlace> places = THEquateAux.candidatePlaces(
+      final List<THProjectCommandPlace> places = THEquateAux.candidatePlaces(
         stations: <THStationIndexEntry>[
           station('2@first.main'),
           station('x@other'),
@@ -217,7 +222,7 @@ void main() {
     });
 
     test('typed stations allow only the top-level files', () {
-      final List<THEquatePlace> places = THEquateAux.candidatePlaces(
+      final List<THProjectCommandPlace> places = THEquateAux.candidatePlaces(
         stations: <THStationIndexEntry>[
           station('1@first.main'),
           station('a@deep.first.main'),
@@ -227,8 +232,8 @@ void main() {
       );
 
       expect(
-        places.map((THEquatePlace place) => place.kind).toSet(),
-        <THEquatePlaceKind>{THEquatePlaceKind.topLevel},
+        places.map((THProjectCommandPlace place) => place.kind).toSet(),
+        <THProjectCommandPlaceKind>{THProjectCommandPlaceKind.topLevel},
       );
       expect(places.first.filePath, pathOf('index.th'));
     });
@@ -243,7 +248,7 @@ void main() {
       root = THProjectParser.loadProject(p.join(dir.path, 'thconfig')).rootNode;
       index = THStationIndexAux.build(root);
 
-      final List<THEquatePlace> places = THEquateAux.candidatePlaces(
+      final List<THProjectCommandPlace> places = THEquateAux.candidatePlaces(
         stations: <THStationIndexEntry>[
           station('1@second.loose'),
           station('2@second.loose'),
@@ -252,7 +257,9 @@ void main() {
       );
 
       expect(
-        places.map((THEquatePlace place) => place.survey?.survey.surveyId),
+        places.map(
+          (THProjectCommandPlace place) => place.survey?.survey.surveyId,
+        ),
         isNot(contains(anyOf('second', 'loose'))),
       );
     });
@@ -356,8 +363,10 @@ void main() {
   group('plan', () {
     test('inside a survey, before its endsurvey, at its children\'s '
         'indentation, with relative references', () {
-      final THEquatePlace place = THEquatePlace.insideSurvey(survey('main'));
-      final THEquatePlan plan = THEquateAux.plan(
+      final THProjectCommandPlace place = THProjectCommandPlace.insideSurvey(
+        survey('main'),
+      );
+      final THProjectCommandPlan plan = THEquateAux.plan(
         stations: <THEquateStation>[
           THEquateStation.known(station('2@first.main')),
           THEquateStation.known(station('1@second.main')),
@@ -381,12 +390,12 @@ void main() {
 
     test('inside a survey without children, indented under it', () {
       final String content = 'survey main\nendsurvey\n';
-      final THEquatePlan plan = THEquateAux.plan(
+      final THProjectCommandPlan plan = THEquateAux.plan(
         stations: <THEquateStation>[
           THEquateStation.typed('1@a'),
           THEquateStation.typed('1@b'),
         ],
-        place: THEquatePlace.insideSurvey(survey('main')),
+        place: THProjectCommandPlace.insideSurvey(survey('main')),
         content: content,
       )!;
 
@@ -397,12 +406,12 @@ void main() {
       final String content =
           'survey main\r\n  input first.th\r\n  input second.th\r\n'
           'endsurvey\r\n';
-      final THEquatePlan plan = THEquateAux.plan(
+      final THProjectCommandPlan plan = THEquateAux.plan(
         stations: <THEquateStation>[
           THEquateStation.known(station('2@first.main')),
           THEquateStation.known(station('1@second.main')),
         ],
-        place: THEquatePlace.insideSurvey(survey('main')),
+        place: THProjectCommandPlace.insideSurvey(survey('main')),
         content: content,
       )!;
 
@@ -414,12 +423,12 @@ void main() {
     });
 
     test('at the top level, at the end of the file, with full names', () {
-      final THEquatePlan plan = THEquateAux.plan(
+      final THProjectCommandPlan plan = THEquateAux.plan(
         stations: <THEquateStation>[
           THEquateStation.known(station('2@first.main')),
           THEquateStation.known(station('x@other')),
         ],
-        place: THEquatePlace.topLevel(pathOf('index.th')),
+        place: THProjectCommandPlace.topLevel(pathOf('index.th')),
         content: 'survey main\nendsurvey',
       )!;
 
@@ -432,12 +441,12 @@ void main() {
     });
 
     test('a typed station is written as typed', () {
-      final THEquatePlan plan = THEquateAux.plan(
+      final THProjectCommandPlan plan = THEquateAux.plan(
         stations: <THEquateStation>[
           THEquateStation.known(station('2@first.main')),
           THEquateStation.typed('7@somewhere'),
         ],
-        place: THEquatePlace.insideSurvey(survey('main')),
+        place: THProjectCommandPlace.insideSurvey(survey('main')),
         content: File(p.join(dir.path, 'index.th')).readAsStringSync(),
       )!;
 
@@ -452,7 +461,7 @@ void main() {
             THEquateStation.known(station('1@first.main')),
             THEquateStation.known(station('1@second.main')),
           ],
-          place: THEquatePlace.insideSurvey(survey('first')),
+          place: THProjectCommandPlace.insideSurvey(survey('first')),
           content: File(p.join(dir.path, 'first.th')).readAsStringSync(),
         ),
         isNull,
@@ -463,7 +472,7 @@ void main() {
             THEquateStation.known(station('2@first.main')),
             THEquateStation.known(station('1@second.main')),
           ],
-          place: THEquatePlace.insideSurvey(survey('main')),
+          place: THProjectCommandPlace.insideSurvey(survey('main')),
           content: 'survey main\n  input first.th\n',
         ),
         isNull,

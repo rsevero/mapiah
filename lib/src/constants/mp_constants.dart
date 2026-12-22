@@ -1229,6 +1229,15 @@ const String mpNewProjectFileChildIndentation = '  ';
 /// `docs/plans/2026-12-13-project-commands-equate-and-cs.md`, decision 3.
 const int mpEquateMaxSuggestions = 50;
 
+/// The fewest items Therion accepts in a `join` line.
+const int mpJoinMinimumItems = 2;
+
+/// The scraps one `join` line joins.
+const int mpJoinScrapItems = 2;
+
+/// The least value Therion accepts for the `-count` option of `join`.
+const int mpJoinMinimumCount = 2;
+
 /// Fewest stations an `equate` joins.
 const int mpEquateMinStations = 2;
 

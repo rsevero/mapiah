@@ -3,7 +3,7 @@
 # Support for Therion's `join` command
 
 **Date:** 2026-12-22
-**Status:** in progress. Confirmed by the user on 2026-12-22; phase 1 done the same day (see _Implementation notes_).
+**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 and 2 done the same day (see _Implementation notes_).
 
 A _Join…_ dialog that writes a `join` line into the right `.th` file, following _Equate stations…_. This is not the existing `Ctrl+J`, which merges selected lines into one.
 
@@ -11,8 +11,9 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - `join <item1> <item2> … [-smooth on/off] [-count N]`: joins 2 or more points/lines, or exactly 2 scraps. All must have the same projection.
 - An item is `id@survey`; a line can add `:0`, `:end`, a point index or a mark. Without one, Therion picks the nearest end.
 - `:0` is the line's first point in the file and `:end` its last, with or without `-reverse`.
-- In a scrap with `-flip` they swap, except on `arrow`, `gradient` and `water-flow` lines (exception read in the sources, not run).
+- In a scrap with `-flip` they swap, except on `arrow`, `gradient` and `water-flow` lines.
 - A mark on a reversed line resolves to the mirrored point: a mark on the first point joined the last. The sources show the same for flipped scraps.
+- Both are Therion bugs, fixed on 2026-12-22 in the branches `line_mark_reverse` and `line_index_flip` of `rsevero/therion`, not yet in Therion itself. With the fixes, `:0`, `:end`, indexes and marks always name the point in the order of the file. So Mapiah must not swap `:0` and `:end` to make up for a flipped scrap: that would be wrong in a fixed Therion.
 - Point symbols can be joined too: `join pa pb` and `join pa line:0` both ran and moved the drawing. A station point holds its place and the other items move to it; otherwise they meet halfway.
 - `-smooth` is on by default. `-count` is for scraps and must be 2 or more.
 - Line ends at identical coordinates, in different scraps of one `.th2` file, are already joined automatically.
@@ -36,7 +37,7 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - It is an unsaved edit of the `.th` file, undone in its text tab. New IDs are a separate undo step in the `.th2` file.
 - Editing changes the line where it is, keeping its indentation and comment. Items Mapiah can't find are kept as typed, with a warning.
 - Removing deletes the line, continuation lines included. Both are unsaved edits undone in the text tab.
-- The dialog picks ends by their position on the drawing and writes the `:0` or `:end` Therion needs, `-flip` included. It warns about marks on reversed or flipped lines.
+- The dialog picks ends by their position on the drawing and writes `:0` for the line's first point in the file and `:end` for its last, always. It warns about the points Therion versions without the fixes below take wrongly.
 - Refused with a reason: mixed projections, scraps mixed with points/lines, more than 2 scraps, repeated items.
 - A note appears when Therion would already join those ends by itself.
 
@@ -55,3 +56,11 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - Words are split as Therion's `thdatareader` does: a word is an option only if Therion knows it (`-smooth`, `-count`, and those of every data object: `-attr`, `-author`, `-copyright`, `-cs`, `-id`, `-station-names`, `-title`), and items may also come after options. Any other word, such as `-foo`, is an item.
 - One difference: Therion takes the first two words as items whatever they are, so it stops with an error on `join a -smooth on`. Mapiah reads `-smooth on` as the option and warns that an item is missing.
 - `THJoinItem` splits `id@survey:mark` as `thdb2dji::parse_item` does: at `:` first, the mark counting only when there are exactly two parts, then the name at the first `@`.
+
+### Phase 2
+- The code that finds where a command goes and names objects from there moved from `THEquateAux` to `THProjectCommandPlaceAux`, which both commands use. `THEquatePlace`, its kind, plan and status became `THProjectCommandPlace`, `THProjectCommandPlaceKind`, `THProjectCommandPlan` and `THProjectCommandStatus`. `equate` works as before.
+- `THJoinIndexAux.build` gives the `THJoinIndex`: each object's full name, scrap, projection, `-flip` and, for lines, type, points, marks, `-reverse` and ends. Projections are told apart as Therion does, by type, index and angle.
+- Scraps written in a `.th` file are listed without projection or contents, which Mapiah doesn't read, so they are never refused for their projection.
+- `THProjectController.joinIndex` loads the `.th2` files. One that can't be read doesn't stop it: the index lists it in `unreadablePaths`, for the dialog to show.
+- `THJoinAux` has the checks (`problemOf`), the line (`plan`), the points old Therion versions misread (`isPointMisreadByOldTherion`) and the lines Therion joins by itself (`isJoinedByTherion`). A line point the line doesn't have is refused too.
+- Autocompletion of the items is left for phase 3, its first user.

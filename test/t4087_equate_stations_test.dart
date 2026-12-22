@@ -14,7 +14,8 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -118,15 +119,15 @@ void main() {
       await controller.openProject(p.join(dir.path, 'thconfig'));
 
       final THStationIndex index = controller.stationIndex;
-      final THEquateStatus status = await controller.addEquate(
+      final THProjectCommandStatus status = await controller.addEquate(
         stations: <THEquateStation>[
           THEquateStation.known(index.stationByFullName('2@first.main')!),
           THEquateStation.known(index.stationByFullName('1@second.main')!),
         ],
-        place: THEquatePlace.insideSurvey(surveyNode('main')),
+        place: THProjectCommandPlace.insideSurvey(surveyNode('main')),
       );
 
-      expect(status, THEquateStatus.added);
+      expect(status, THProjectCommandStatus.added);
       expect(
         controller.textContentSnapshot(pathOf('index.th')).content,
         'survey main\n'
@@ -149,15 +150,15 @@ void main() {
         await controller.openProject(p.join(dir.path, 'thconfig'));
 
         final THStationIndex index = controller.stationIndex;
-        final THEquateStatus status = await controller.addEquate(
+        final THProjectCommandStatus status = await controller.addEquate(
           stations: <THEquateStation>[
             THEquateStation.known(index.stationByFullName('1@first.main')!),
             THEquateStation.known(index.stationByFullName('1@second.main')!),
           ],
-          place: THEquatePlace.insideSurvey(surveyNode('first')),
+          place: THProjectCommandPlace.insideSurvey(surveyNode('first')),
         );
 
-        expect(status, THEquateStatus.failed);
+        expect(status, THProjectCommandStatus.failed);
         expect(controller.dirtyFilePaths, isEmpty);
       },
     );
@@ -166,7 +167,7 @@ void main() {
   group('MPEquateStationsDialogWidget', () {
     late THStationIndex index;
     late THProjectNode root;
-    late List<(List<THEquateStation>, THEquatePlace)> applied;
+    late List<(List<THEquateStation>, THProjectCommandPlace)> applied;
 
     Future<void> showDialogUnderTest(
       WidgetTester tester, {
@@ -174,7 +175,7 @@ void main() {
     }) async {
       root = THProjectParser.loadProject(p.join(dir.path, 'thconfig')).rootNode;
       index = THStationIndexAux.build(root);
-      applied = <(List<THEquateStation>, THEquatePlace)>[];
+      applied = <(List<THEquateStation>, THProjectCommandPlace)>[];
 
       THSurveyNode? preferredSurvey;
 
@@ -210,17 +211,23 @@ void main() {
                     root: root,
                     hasTypedStations: hasTypedStations,
                   ),
-              planFor: (List<THEquateStation> stations, THEquatePlace place) =>
-                  THEquateAux.plan(
+              planFor:
+                  (
+                    List<THEquateStation> stations,
+                    THProjectCommandPlace place,
+                  ) => THEquateAux.plan(
                     stations: stations,
                     place: place,
                     content: File(place.filePath).readAsStringSync(),
                   ),
               apply:
-                  (List<THEquateStation> stations, THEquatePlace place) async {
+                  (
+                    List<THEquateStation> stations,
+                    THProjectCommandPlace place,
+                  ) async {
                     applied.add((stations, place));
 
-                    return THEquateStatus.added;
+                    return THProjectCommandStatus.added;
                   },
             ),
           ),

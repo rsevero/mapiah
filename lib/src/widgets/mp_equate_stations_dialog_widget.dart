@@ -8,7 +8,8 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
@@ -18,21 +19,21 @@ import 'package:path/path.dart' as p;
 
 /// The places that can hold an `equate` of the given known stations, and of
 /// stations typed as text when [hasTypedStations], the default first.
-typedef MPEquatePlacesFinder = List<THEquatePlace> Function(
+typedef MPEquatePlacesFinder = List<THProjectCommandPlace> Function(
   List<THStationIndexEntry> stations, {
   required bool hasTypedStations,
 });
 
 /// The `equate` line of the given stations at the given place, or null.
-typedef MPEquatePlanner = THEquatePlan? Function(
+typedef MPEquatePlanner = THProjectCommandPlan? Function(
   List<THEquateStation> stations,
-  THEquatePlace place,
+  THProjectCommandPlace place,
 );
 
 /// Writes the `equate` line of the given stations at the given place.
-typedef MPEquateApplier = Future<THEquateStatus> Function(
+typedef MPEquateApplier = Future<THProjectCommandStatus> Function(
   List<THEquateStation> stations,
-  THEquatePlace place,
+  THProjectCommandPlace place,
 );
 
 /// Asks for two or more stations, with autocompletion from the project's
@@ -92,11 +93,11 @@ class MPEquateStationsDialogWidget extends StatefulWidget {
 class _MPEquateState {
   final List<THEquateStation> stations;
 
-  final List<THEquatePlace> places;
+  final List<THProjectCommandPlace> places;
 
-  final THEquatePlace? place;
+  final THProjectCommandPlace? place;
 
-  final THEquatePlan? plan;
+  final THProjectCommandPlan? plan;
 
   final String? problem;
 
@@ -117,7 +118,7 @@ class _MPEquateStationsDialogWidgetState
 
   final FocusNode _equateFocusNode = FocusNode();
 
-  THEquatePlace? _chosenPlace;
+  THProjectCommandPlace? _chosenPlace;
 
   String? _applyError;
 
@@ -219,7 +220,7 @@ class _MPEquateStationsDialogWidgetState
         .where((String text) => text.trim().isNotEmpty)
         .map(_stationOf)
         .toList();
-    final List<THEquatePlace> places = widget.placesFor(
+    final List<THProjectCommandPlace> places = widget.placesFor(
       <THStationIndexEntry>[
         for (final THEquateStation station in stations)
           if (station.entry != null) station.entry!,
@@ -228,14 +229,14 @@ class _MPEquateStationsDialogWidgetState
         (THEquateStation station) => station.entry == null,
       ),
     );
-    final THEquatePlace? place = places.contains(_chosenPlace)
+    final THProjectCommandPlace? place = places.contains(_chosenPlace)
         ? _chosenPlace
         : (_preferredPlaceIn(places) ?? places.firstOrNull);
     final Set<String> identities = stations
         .map((THEquateStation s) => s.identity)
         .toSet();
     String? problem;
-    THEquatePlan? plan;
+    THProjectCommandPlan? plan;
 
     if (stations.length < mpEquateMinStations) {
       problem = appLocalizations.equateStationsTooFew;
@@ -258,7 +259,7 @@ class _MPEquateStationsDialogWidgetState
   /// The place inside the survey the dialog was opened from, when it is
   /// among [places] (it holds every station): the user's own choice of
   /// survey comes before the deepest common one.
-  THEquatePlace? _preferredPlaceIn(List<THEquatePlace> places) {
+  THProjectCommandPlace? _preferredPlaceIn(List<THProjectCommandPlace> places) {
     final THSurveyNode? preferredSurvey = widget.preferredSurvey;
 
     if (preferredSurvey == null) {
@@ -266,14 +267,14 @@ class _MPEquateStationsDialogWidgetState
     }
 
     return places.firstWhereOrNull(
-      (THEquatePlace place) => identical(place.survey, preferredSurvey),
+      (THProjectCommandPlace place) => identical(place.survey, preferredSurvey),
     );
   }
 
   Future<void> _equate() async {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final _MPEquateState state = _state(appLocalizations);
-    final THEquatePlace? place = state.place;
+    final THProjectCommandPlace? place = state.place;
 
     if (_isBusy || (state.problem != null) || (place == null)) {
       return;
@@ -284,21 +285,24 @@ class _MPEquateStationsDialogWidgetState
       _applyError = null;
     });
 
-    final THEquateStatus status = await widget.apply(state.stations, place);
+    final THProjectCommandStatus status = await widget.apply(
+      state.stations,
+      place,
+    );
 
     if (!mounted) {
       return;
     }
 
     switch (status) {
-      case THEquateStatus.added:
+      case THProjectCommandStatus.added:
         Navigator.of(context).pop(true);
-      case THEquateStatus.failed:
+      case THProjectCommandStatus.failed:
         setState(() {
           _isBusy = false;
           _applyError = appLocalizations.equateStationsNoPlace;
         });
-      case THEquateStatus.projectChanged:
+      case THProjectCommandStatus.projectChanged:
         setState(() {
           _isBusy = false;
           _applyError = appLocalizations.projectTreeNewFileProjectChanged;
@@ -306,10 +310,13 @@ class _MPEquateStationsDialogWidgetState
     }
   }
 
-  String _placeLabel(AppLocalizations appLocalizations, THEquatePlace place) {
+  String _placeLabel(
+    AppLocalizations appLocalizations,
+    THProjectCommandPlace place,
+  ) {
     final String file = p.basename(place.filePath);
 
-    return (place.kind == THEquatePlaceKind.insideSurvey)
+    return (place.kind == THProjectCommandPlaceKind.insideSurvey)
         ? appLocalizations.equateStationsPlaceInsideSurvey(
             place.surveyPath,
             file,
@@ -529,14 +536,14 @@ class _MPEquateStationsDialogWidgetState
         labelText: appLocalizations.equateStationsPlaceLabel,
       ),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton<THEquatePlace>(
+        child: DropdownButton<THProjectCommandPlace>(
           key: const ValueKey<String>('MPEquateStationsDialogPlace'),
           value: state.place,
           isExpanded: true,
           isDense: true,
-          items: <DropdownMenuItem<THEquatePlace>>[
-            for (final THEquatePlace place in state.places)
-              DropdownMenuItem<THEquatePlace>(
+          items: <DropdownMenuItem<THProjectCommandPlace>>[
+            for (final THProjectCommandPlace place in state.places)
+              DropdownMenuItem<THProjectCommandPlace>(
                 value: place,
                 child: Text(
                   _placeLabel(appLocalizations, place),
@@ -546,7 +553,7 @@ class _MPEquateStationsDialogWidgetState
           ],
           onChanged: _isBusy
               ? null
-              : (THEquatePlace? place) => setState(() {
+              : (THProjectCommandPlace? place) => setState(() {
                   _chosenPlace = place;
                   _applyError = null;
                 }),
@@ -563,7 +570,7 @@ class _MPEquateStationsDialogWidgetState
     _MPEquateState state,
     bool hasText,
   ) {
-    final THEquatePlan? plan = state.plan;
+    final THProjectCommandPlan? plan = state.plan;
     final String? applyError = _applyError;
 
     return <Widget>[
