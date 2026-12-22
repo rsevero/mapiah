@@ -232,41 +232,43 @@ void main() {
     expect(controller.th2File.filename, isNot(contains('target')));
   });
 
-  test('a reload while an operation awaits leaves the new controller alone',
-      () async {
-    final TH2TextModeFakeFilePicker picker = TH2TextModeTestAux.installPicker();
-    final Directory directory = TH2TextModeTestAux.tempDirectory();
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _text,
-      directory: directory,
-    );
-    final String path = controller.th2File.filename;
+  test(
+    'a reload while an operation awaits leaves the new controller alone',
+    () async {
+      final TH2TextModeFakeFilePicker picker =
+          TH2TextModeTestAux.installPicker();
+      final Directory directory = TH2TextModeTestAux.tempDirectory();
+      final TH2FileEditController controller = await TH2TextModeTestAux.open(
+        _text,
+        directory: directory,
+      );
+      final String path = controller.th2File.filename;
 
-    await TH2TextModeTestAux.enter(controller);
-    TH2TextModeTestAux.edit(controller, _edited);
-    picker.pending = Completer<Uri?>();
+      await TH2TextModeTestAux.enter(controller);
+      TH2TextModeTestAux.edit(controller, _edited);
+      picker.pending = Completer<Uri?>();
 
-    final Future<TH2FileSaveStatus> saving = controller.saveAsTH2File();
+      final Future<TH2FileSaveStatus> saving = controller.saveAsTH2File();
 
-    await pumpEventQueue();
+      await pumpEventQueue();
 
-    final TH2FileEditController reloaded = await locator.mpGeneralController
-        .reloadTH2File(path);
+      final TH2FileEditController reloaded = await locator.mpGeneralController
+          .reloadTH2File(path);
 
-    picker.pending!.complete(Uri.file(p.join(directory.path, 'x.th2')));
-    expect(await saving, TH2FileSaveStatus.cancelled);
+      picker.pending!.complete(Uri.file(p.join(directory.path, 'x.th2')));
+      expect(await saving, TH2FileSaveStatus.cancelled);
 
-    expect(controller.isDisposed, isTrue);
-    expect(reloaded.editMode, TH2EditMode.canvas);
-    expect(reloaded.undoRedoController.undoCount, 0);
-    expect(reloaded.serializeForTextMode().$1, _text);
-    expect(File(p.join(directory.path, 'x.th2')).existsSync(), isFalse);
-    expect(
-      locator.mpGeneralController.getTH2FileEditControllerIfExists(path),
-      same(reloaded),
-    );
-  });
-
+      expect(controller.isDisposed, isTrue);
+      expect(reloaded.editMode, TH2EditMode.canvas);
+      expect(reloaded.undoRedoController.undoCount, 0);
+      expect(reloaded.serializeForTextMode().$1, _text);
+      expect(File(p.join(directory.path, 'x.th2')).existsSync(), isFalse);
+      expect(
+        locator.mpGeneralController.getTH2FileEditControllerIfExists(path),
+        same(reloaded),
+      );
+    },
+  );
 
   group('raw session (broken file)', () {
     const String rawBroken =
@@ -344,9 +346,10 @@ void main() {
       TH2FileEditControllerBase.beforeBrokenTextEntryValidationForTesting =
           () => hold.future;
       addTearDown(
-        () => TH2FileEditControllerBase
-                .beforeBrokenTextEntryValidationForTesting =
-            null,
+        () =>
+            TH2FileEditControllerBase
+                    .beforeBrokenTextEntryValidationForTesting =
+                null,
       );
 
       final Future<void> entering = controller.enterTextMode();

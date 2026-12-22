@@ -58,15 +58,18 @@ void main() {
     tempDirB = null;
   });
 
-  test('an immediate submit reflects the latest query, not an earlier one', () async {
-    await boot();
-    searchController!.setQuery('survey'); // schedules a debounce
-    searchController!.setQuery('endsurvey'); // supersedes it
-    await searchController!.submitQuery();
+  test(
+    'an immediate submit reflects the latest query, not an earlier one',
+    () async {
+      await boot();
+      searchController!.setQuery('survey'); // schedules a debounce
+      searchController!.setQuery('endsurvey'); // supersedes it
+      await searchController!.submitQuery();
 
-    expect(searchController!.query, 'endsurvey');
-    expect(searchController!.totalMatchCount, 2); // "endsurvey" once per .th
-  });
+      expect(searchController!.query, 'endsurvey');
+      expect(searchController!.totalMatchCount, 2); // "endsurvey" once per .th
+    },
+  );
 
   test('a search in flight when the project closes does not publish', () async {
     await boot();

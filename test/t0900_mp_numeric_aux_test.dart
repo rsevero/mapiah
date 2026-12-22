@@ -5,9 +5,14 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_bezier_curve.dart';
+import 'package:mapiah/src/auxiliary/mp_next_after_web.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_segment.dart';
 import 'package:mapiah/src/auxiliary/mp_straight_segment.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/constants/mp_int_limits_native.dart'
+    as native_limits;
+import 'package:mapiah/src/constants/mp_int_limits_web.dart' as web_limits;
 
 const double maxDelta = 1e-12;
 
@@ -182,6 +187,126 @@ void main() {
 
     test('minPositive stays finite', () {
       expect(MPNumericAux.nextDown(double.minPositive), 0.0);
+    });
+  });
+
+  group('MPNextAfterWeb: the same edge cases as MPNumericAux', () {
+    test('NaN and infinities', () {
+      expect(MPNextAfterWeb.nextUp(double.nan).isNaN, isTrue);
+      expect(MPNextAfterWeb.nextDown(double.nan).isNaN, isTrue);
+      expect(MPNextAfterWeb.nextUp(double.infinity), double.infinity);
+      expect(MPNextAfterWeb.nextUp(double.negativeInfinity), -double.maxFinite);
+      expect(MPNextAfterWeb.nextDown(double.infinity), double.maxFinite);
+      expect(
+        MPNextAfterWeb.nextDown(double.negativeInfinity),
+        double.negativeInfinity,
+      );
+    });
+
+    test('zero and the smallest subnormals', () {
+      expect(MPNextAfterWeb.nextUp(0.0), double.minPositive);
+      expect(MPNextAfterWeb.nextUp(-0.0), double.minPositive);
+      expect(MPNextAfterWeb.nextDown(0.0), -double.minPositive);
+      expect(MPNextAfterWeb.nextDown(-0.0), -double.minPositive);
+      expect(MPNextAfterWeb.nextUp(-double.minPositive), 0.0);
+      expect(MPNextAfterWeb.nextDown(double.minPositive), 0.0);
+    });
+
+    test('maxFinite steps to infinity', () {
+      expect(MPNextAfterWeb.nextUp(double.maxFinite), double.infinity);
+      expect(
+        MPNextAfterWeb.nextDown(-double.maxFinite),
+        double.negativeInfinity,
+      );
+    });
+  });
+
+  group('MPNextAfterWeb is exact', () {
+    // The spacing of doubles in [2^e, 2^(e + 1)) is 2^(e - 52), and in
+    // [2^(e - 1), 2^e) it is half that: at a power of two, the step toward
+    // zero is half the step away from it.
+    final double epsilon = math.pow(2.0, -52).toDouble();
+
+    test('powers of two step by a full ULP away from zero', () {
+      expect(MPNextAfterWeb.nextUp(1.0), 1.0 + epsilon);
+      expect(MPNextAfterWeb.nextUp(2.0), 2.0 + (2 * epsilon));
+      expect(MPNextAfterWeb.nextDown(-1.0), -1.0 - epsilon);
+    });
+
+    test('powers of two step by half an ULP toward zero', () {
+      expect(MPNextAfterWeb.nextDown(1.0), 1.0 - (epsilon / 2));
+      expect(MPNextAfterWeb.nextDown(2.0), 2.0 - epsilon);
+      expect(MPNextAfterWeb.nextUp(-1.0), -1.0 + (epsilon / 2));
+    });
+
+    test('the step crosses the low 32-bit word boundary', () {
+      // 1 + 2^-20 has the low 32 bits of its significand all zero, and the
+      // double before it has them all one.
+      final double x = 1.0 + math.pow(2.0, -20).toDouble();
+      final double before = x - epsilon;
+
+      expect(MPNextAfterWeb.nextDown(x), before);
+      expect(MPNextAfterWeb.nextUp(before), x);
+    });
+
+    test('subnormals step by double.minPositive', () {
+      const double subnormal = 5 * double.minPositive;
+
+      expect(MPNextAfterWeb.nextUp(subnormal), 6 * double.minPositive);
+      expect(MPNextAfterWeb.nextDown(subnormal), 4 * double.minPositive);
+      expect(MPNextAfterWeb.nextUp(-subnormal), -4 * double.minPositive);
+    });
+
+    test('the largest subnormal steps to the smallest normal', () {
+      // 2.2250738585072014e-308 is 2^-1022, the smallest normal double.
+      const double smallestNormal = 2.2250738585072014e-308;
+      final double largestSubnormal = smallestNormal - double.minPositive;
+
+      expect(MPNextAfterWeb.nextUp(largestSubnormal), smallestNormal);
+      expect(MPNextAfterWeb.nextDown(smallestNormal), largestSubnormal);
+    });
+
+    test('nextDown() undoes nextUp() and the other way around', () {
+      const List<double> values = <double>[
+        1734.12,
+        -32.122,
+        0.1,
+        -0.1,
+        1e-300,
+        -1e300,
+        123456789.987654321,
+        double.minPositive,
+        -double.maxFinite,
+      ];
+
+      for (final double value in values) {
+        expect(MPNextAfterWeb.nextDown(MPNextAfterWeb.nextUp(value)), value);
+        expect(MPNextAfterWeb.nextUp(MPNextAfterWeb.nextDown(value)), value);
+      }
+    });
+  });
+
+  group('mpMinimumInt and mpMaximumInt', () {
+    test('Linux, macOS and Windows use the 64-bit limits', () {
+      expect(mpMinimumInt, native_limits.mpMinimumInt);
+      expect(mpMaximumInt, native_limits.mpMaximumInt);
+      expect(native_limits.mpMaximumInt, 9223372036854775807);
+      expect(native_limits.mpMinimumInt, -native_limits.mpMaximumInt - 1);
+    });
+
+    test('the web uses limits that are exact as JavaScript numbers', () {
+      final int safeLimit = math.pow(2, 53).toInt() - 1;
+
+      expect(web_limits.mpMaximumInt, safeLimit);
+      expect(web_limits.mpMinimumInt, -safeLimit);
+      expect(
+        web_limits.mpMaximumInt.toDouble().toInt(),
+        web_limits.mpMaximumInt,
+      );
+      expect(
+        web_limits.mpMinimumInt.toDouble().toInt(),
+        web_limits.mpMinimumInt,
+      );
     });
   });
 

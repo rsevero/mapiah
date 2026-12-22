@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:charset/charset.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_generated_files_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
@@ -391,7 +392,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     final List<String> decodingAttemptLines = <String>[];
     final Encoding? cp1252Encoding = Charset.getByName('cp1252');
 
-    if (Platform.isWindows && (cp1252Encoding == null)) {
+    if (MPPlatform.isWindows && (cp1252Encoding == null)) {
       decodingAttemptLines.add(
         'Mapiah: cp1252 decoder unavailable on Windows; skipping cp1252 '
         'fallback.',
@@ -1047,9 +1048,24 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     final int outputLineCount = outputLines.length;
 
     bool isInsideLoopErrorsSection = false;
+    bool isInsideMetaPostSection = false;
 
     for (int lineIndex = 0; lineIndex < outputLineCount; lineIndex++) {
       final String outputLineText = outputLines[lineIndex];
+
+      // MetaPost's errors are shown as warnings, as MPTherionRunner reports
+      // them.
+      if (MPTherionRunner.isMetaPostSectionHeaderLine(outputLineText)) {
+        isInsideMetaPostSection = true;
+      }
+
+      final bool isErrorReportedAsWarning =
+          isInsideMetaPostSection &&
+          MPTherionRunner.isMetaPostErrorReportedAsWarning(outputLineText);
+
+      if (MPTherionRunner.isMetaPostSectionFooterLine(outputLineText)) {
+        isInsideMetaPostSection = false;
+      }
 
       // Track loop errors section boundaries
       final bool isLoopErrorsHeader = RegExp(
@@ -1065,6 +1081,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
       final List<TextSpan> highlightedLineSpans = _buildHighlightedSpans(
         outputLineText,
         skipHighlight: shouldSkipHighlight,
+        isErrorReportedAsWarning: isErrorReportedAsWarning,
       );
 
       outputSpans.addAll(highlightedLineSpans);
@@ -1119,6 +1136,7 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
   List<TextSpan> _buildHighlightedSpans(
     String lineText, {
     bool skipHighlight = false,
+    bool isErrorReportedAsWarning = false,
   }) {
     // Skip highlighting for loop error section lines or when explicitly requested
     if (skipHighlight) {
@@ -1149,7 +1167,8 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
 
       final String matchedText = match.group(0) ?? '';
       final String loweredText = matchedText.toLowerCase();
-      final bool isError = loweredText == mpTherionErrorWord;
+      final bool isError =
+          (loweredText == mpTherionErrorWord) && !isErrorReportedAsWarning;
       final Color keywordColor = isError
           ? mpTherionRunOutputErrorColor
           : mpTherionRunOutputWarningColor;

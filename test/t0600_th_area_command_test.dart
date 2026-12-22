@@ -7,6 +7,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -255,8 +256,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03232-area_with_invalid_command_like_clip_option-failure.th2',
+        'file': 'th_file_parser-03232-area_with_invalid_command_like_clip_option-failure.th2',
         'length': 3,
         'isSuccessful': false,
         'encoding': 'UTF-8',
@@ -467,8 +467,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03223-area_with_command_like_place_option_and_same_line_comment.th2',
+        'file': 'th_file_parser-03223-area_with_command_like_place_option_and_same_line_comment.th2',
         'length': 13,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -487,8 +486,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03222-area_with_invalid_command_like_place_option-failure.th2',
+        'file': 'th_file_parser-03222-area_with_invalid_command_like_place_option-failure.th2',
         'length': 3,
         'isSuccessful': false,
         'encoding': 'UTF-8',
@@ -577,8 +575,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03242-area_with_invalid_command_like_visibility_option-failure.th2',
+        'file': 'th_file_parser-03242-area_with_invalid_command_like_visibility_option-failure.th2',
         'length': 3,
         'isSuccessful': false,
         'encoding': 'UTF-8',

@@ -3,6 +3,7 @@
 import 'dart:ui' show TextRange;
 
 import 'package:flutter/widgets.dart' show FocusNode;
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
@@ -14,9 +15,31 @@ abstract interface class THTextEditorBuffer {
   String get content;
 
   /// Replaces the content. [cursorOffset] is the cursor offset in
-  /// [newContent] after the change, when known. Returns whether the change
-  /// was accepted.
-  bool setContent(String newContent, {int? cursorOffset});
+  /// [newContent] after the change, when known. [undoMode] and
+  /// [undoGroupID] say how the change enters the undo history (see
+  /// `docs/plans/2026-12-16-text-file-undo-history.md`), and
+  /// [selectionBefore] is the selection undo gives back. Returns whether the
+  /// change was accepted.
+  bool setContent(
+    String newContent, {
+    int? cursorOffset,
+    MPTextUndoMode undoMode = MPTextUndoMode.typing,
+    int? undoGroupID,
+    MPTextSelection? selectionBefore,
+  });
+
+  /// Whether [undo] has a step to undo.
+  bool get canUndo;
+
+  /// Whether [redo] has a step to redo.
+  bool get canRedo;
+
+  /// Undoes the last step of the text: the new text and the selection to
+  /// show, or null when nothing changed.
+  MPTextUndoResult? undo();
+
+  /// Redoes the last undone step, as [undo] does.
+  MPTextUndoResult? redo();
 
   bool get isDirty;
 
@@ -79,12 +102,18 @@ abstract interface class THTextEditorBuffer {
 
   Future<void> revert();
 
-  /// Changes whenever the text field's native history must start over.
+  /// Changes whenever a new text session starts, as on a new `.th2` text
+  /// mode baseline: the field remounts.
   int get baselineRevision;
 
   /// Whether the buffer changed since its baseline, even when undo restored
   /// it.
   bool get hasTextEdits;
+
+  /// The text the overview ruler compares [content] with to mark changed
+  /// lines: the file as last loaded or saved, or, in `.th2` text mode, the
+  /// text session's baseline.
+  String get savedContent;
 
   /// Undoes or redoes canvas history before the first text edit.
   Future<void> requestCanvasHistory({required bool redo});

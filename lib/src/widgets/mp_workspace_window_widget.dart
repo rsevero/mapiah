@@ -276,7 +276,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                     : mpTherionRunStatusBackgroundErrorColor,
                 onPressed: onPressed,
                 tooltip: !therionAvailable
-                    ? appLocalizations.mpNoTherionFound
+                    ? ((mpSettingsController.therionRunFailure == null)
+                          ? appLocalizations.mpNoTherionFound
+                          : appLocalizations.mpTherionFailsToRun)
                     : (isLooseFile
                           ? appLocalizations.mapiahRunTherionLooseFileTooltip
                           : appLocalizations.mapiahRunTherionButtonTooltip),
@@ -752,7 +754,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
           .getTextEditorControllerIfExists(filename);
 
       if (textEditorController == null) {
-        return const Center(child: Text('Controller not found'));
+        return Center(
+          child: Text(mpLocator.appLocalizations.mpTabControllerNotFound),
+        );
       }
 
       return THTextEditorTabBodyWidget(
@@ -766,7 +770,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         .getTH2FileEditControllerIfExists(filename);
 
     if (controller == null) {
-      return const Center(child: Text('Controller not found'));
+      return Center(
+        child: Text(mpLocator.appLocalizations.mpTabControllerNotFound),
+      );
     }
 
     final _TH2FileLoad? existingLoad = _fileLoads[filename];

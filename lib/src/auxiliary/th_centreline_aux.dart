@@ -109,6 +109,25 @@ class _THCentrelineReader {
 
   final List<_THDataSettings> _groups = <_THDataSettings>[];
 
+  final List<THCentrelineStationNames> _stationNamesSettings =
+      <THCentrelineStationNames>[];
+
+  int? _firstDataLineNumber;
+
+  final List<THCentrelineNameOccurrence> _nameOccurrences =
+      <THCentrelineNameOccurrence>[];
+
+  /// The `mark` types, which may end a `mark` line's stations.
+  static const Set<String> _markTypes = <String>{
+    'fixed',
+    'painted',
+    'temporary',
+    'natural',
+  };
+
+  /// What a data line writes for a station without a name.
+  static const Set<String> _anonymousStations = <String>{'.', '-', '..', '...'};
+
   _THDataSettings _settings = _THDataSettings.initial();
 
   String _prefix = '';
@@ -122,6 +141,9 @@ class _THCentrelineReader {
     fixes: _fixes,
     csLines: _csLines,
     equates: _equates,
+    stationNames: _stationNamesSettings,
+    firstDataLineNumber: _firstDataLineNumber,
+    nameOccurrences: _nameOccurrences,
   );
 
   /// Reads the `-station-names` and `-cs` options of the `centreline` line,
@@ -135,7 +157,7 @@ class _THCentrelineReader {
       final int valuesLeft = words.length - index - 1;
 
       if ((option == _stationNamesOption) && (valuesLeft >= 2)) {
-        _setStationNames(words[index + 1], words[index + 2]);
+        _setStationNames(words[index + 1], words[index + 2], lineNumber);
         index += 3;
       } else if ((option == _csOption) && (valuesLeft >= 1)) {
         _setCs(words[index + 1], lineNumber);
@@ -162,8 +184,13 @@ class _THCentrelineReader {
     } else if (keyword == _commentStart) {
       _isInComment = true;
     } else if (thCentrelineCommands.contains(keyword)) {
+      if (keyword == 'data') {
+        _firstDataLineNumber ??= lineNumber;
+      }
+
       _readCommand(keyword, words, lineNumber);
     } else {
+      _firstDataLineNumber ??= lineNumber;
       _readData(words, lineNumber);
     }
   }
@@ -172,6 +199,8 @@ class _THCentrelineReader {
   /// ones that name stations or change how data and names are read.
   void _readCommand(String keyword, List<String> words, int lineNumber) {
     final List<String> arguments = words.sublist(1);
+
+    _addCommandOccurrences(keyword, arguments, lineNumber);
 
     switch (keyword) {
       case 'data':
@@ -191,7 +220,7 @@ class _THCentrelineReader {
         }
       case 'station-names':
         if (arguments.length >= 2) {
-          _setStationNames(arguments[0], arguments[1]);
+          _setStationNames(arguments[0], arguments[1], lineNumber);
         }
       case 'station':
         if (arguments.isNotEmpty) {
@@ -235,6 +264,12 @@ class _THCentrelineReader {
 
       if (reading != _THReading.other) {
         _addStation(words[wordIndex], lineNumber);
+        _addOccurrence(
+          words[wordIndex],
+          lineNumber,
+          wordIndex,
+          THStationNameKind.data,
+        );
       }
 
       wordIndex++;
@@ -274,9 +309,16 @@ class _THCentrelineReader {
     _csLines.add(THCentrelineCs(system: system, lineNumber: lineNumber));
   }
 
-  void _setStationNames(String prefixWord, String suffixWord) {
+  void _setStationNames(String prefixWord, String suffixWord, int lineNumber) {
     _prefix = GrammarUtils.argumentValue(prefixWord);
     _suffix = GrammarUtils.argumentValue(suffixWord);
+    _stationNamesSettings.add(
+      THCentrelineStationNames(
+        prefix: _prefix,
+        suffix: _suffix,
+        lineNumber: lineNumber,
+      ),
+    );
   }
 
   /// The station [word] names, with the `station-names` prefix and suffix,
@@ -294,6 +336,62 @@ class _THCentrelineReader {
       ),
     );
     _addStation(word, lineNumber);
+  }
+
+  /// Records the station names of the command [keyword]'s [arguments]: the
+  /// first of `fix` and `station`, all of `equate`, those after the spec
+  /// of `extend`, and those before the type of `mark`.
+  void _addCommandOccurrences(
+    String keyword,
+    List<String> arguments,
+    int lineNumber,
+  ) {
+    final (THStationNameKind, int, int)? range = switch (keyword) {
+      'fix' => (THStationNameKind.fix, 0, (arguments.isEmpty ? 0 : 1)),
+      'station' => (THStationNameKind.station, 0, (arguments.isEmpty ? 0 : 1)),
+      'equate' => (THStationNameKind.equate, 0, arguments.length),
+      'extend' => (THStationNameKind.extend, 1, arguments.length),
+      'mark' => (
+        THStationNameKind.mark,
+        0,
+        (arguments.isNotEmpty &&
+                _markTypes.contains(arguments.last.toLowerCase()))
+            ? (arguments.length - 1)
+            : arguments.length,
+      ),
+      _ => null,
+    };
+
+    if (range == null) {
+      return;
+    }
+
+    for (int index = range.$2; index < range.$3; index++) {
+      _addOccurrence(arguments[index], lineNumber, index + 1, range.$1);
+    }
+  }
+
+  void _addOccurrence(
+    String word,
+    int lineNumber,
+    int wordIndex,
+    THStationNameKind kind,
+  ) {
+    if (_anonymousStations.contains(GrammarUtils.argumentValue(word))) {
+      return;
+    }
+
+    _nameOccurrences.add(
+      THCentrelineNameOccurrence(
+        name: _stationName(word),
+        word: word,
+        lineNumber: lineNumber,
+        wordIndex: wordIndex,
+        prefix: _prefix,
+        suffix: _suffix,
+        kind: kind,
+      ),
+    );
   }
 
   /// Adds the station [word] names at [lineNumber], unless it is a splay

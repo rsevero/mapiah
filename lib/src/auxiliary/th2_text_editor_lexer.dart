@@ -92,9 +92,7 @@ final RegExp _th2SettingRegExp = RegExp(
 
 /// The grammar's `number()`.
 /// A whole word that is a number, in the forms Therion's strtod reads.
-final RegExp _th2NumberRegExp = RegExp(
-  '^${GrammarUtils.numberRegExpSource}\$',
-);
+final RegExp _th2NumberRegExp = RegExp('^${GrammarUtils.numberRegExpSource}\$');
 
 final RegExp _th2StationReferenceRegExp = RegExp(
   r'^[A-Za-z0-9_.]+@[A-Za-z0-9_.]+$',
@@ -171,7 +169,9 @@ class _TH2TextEditorLexer {
 
       while (true) {
         final int lineBreakIndex = _text.indexOf(mpUnixLineBreak, offset);
-        final int lineEnd = (lineBreakIndex == -1) ? textLength : lineBreakIndex;
+        final int lineEnd = (lineBreakIndex == -1)
+            ? textLength
+            : lineBreakIndex;
         final String physicalText = GrammarUtils.trimRightTherion(
           _text.substring(offset, lineEnd),
         );
@@ -215,10 +215,7 @@ class _TH2TextEditorLexer {
           a.startLine.compareTo(b.startLine),
     );
 
-    return TH2TextEditorLexResult(
-      tokens: _tokens,
-      foldRegions: _foldRegions,
-    );
+    return TH2TextEditorLexResult(tokens: _tokens, foldRegions: _foldRegions);
   }
 
   void _scanLogicalLine(String line, int startLine) {

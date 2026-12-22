@@ -12,10 +12,7 @@ import 'package:material_ui/material_ui.dart';
 class TH2TextEditBodyWidget extends StatelessWidget {
   final TH2FileEditController th2FileEditController;
 
-  const TH2TextEditBodyWidget({
-    required this.th2FileEditController,
-    super.key,
-  });
+  const TH2TextEditBodyWidget({required this.th2FileEditController, super.key});
 
   @override
   Widget build(BuildContext context) {

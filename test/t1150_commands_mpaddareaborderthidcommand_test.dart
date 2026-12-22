@@ -12,6 +12,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -165,9 +166,9 @@ endscrap
                 }
               } else {
                 if (line.hasOption(THCommandOptionType.id) &&
-                    (line.getOption(THCommandOptionType.id)
-                                as THIDCommandOption)
-                            .thID ==
+                    (line.getOption(
+                          THCommandOptionType.id,
+                        ) as THIDCommandOption).thID ==
                         'blaus') {
                   secondLine = line;
                   break;

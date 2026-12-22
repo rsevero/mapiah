@@ -64,10 +64,9 @@ void main() {
     useOriginalRepresentation: true,
   );
 
-  THLine borderLine(TH2File th2File) =>
-      th2File.getLines().firstWhere((THLine line) => line.hasOption(
-            THCommandOptionType.id,
-          ));
+  THLine borderLine(TH2File th2File) => th2File.getLines().firstWhere(
+    (THLine line) => line.hasOption(THCommandOptionType.id),
+  );
 
   /// The line ids the area's border references resolve to.
   List<int> areaLineMPIDs(TH2File th2File) {
@@ -182,7 +181,9 @@ void main() {
 
         expect(
           problems
-              .map((TH2FileProblem problem) => (problem.kind, problem.lineNumber))
+              .map(
+                (TH2FileProblem problem) => (problem.kind, problem.lineNumber),
+              )
               .toList(),
           <(TH2FileProblemKind, int)>[
             (TH2FileProblemKind.invalidBorderReference, 10),
@@ -213,15 +214,18 @@ void main() {
       );
     });
 
-    test('a reference to a missing line is still reported when rewritten', () async {
-      final (TH2File _, List<TH2FileProblem> problems) = await parse(
-        _areaFixture(lineID: 'b1', reference: 'weirdareaopt 5'),
-      );
+    test(
+      'a reference to a missing line is still reported when rewritten',
+      () async {
+        final (TH2File _, List<TH2FileProblem> problems) = await parse(
+          _areaFixture(lineID: 'b1', reference: 'weirdareaopt 5'),
+        );
 
-      expect(
-        problems.map((TH2FileProblem problem) => problem.lineNumber),
-        <int>[10],
-      );
-    });
+        expect(
+          problems.map((TH2FileProblem problem) => problem.lineNumber),
+          <int>[10],
+        );
+      },
+    );
   });
 }

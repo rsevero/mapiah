@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -45,8 +46,12 @@ abstract class TH2FileEditSelectionControllerBase with Store {
   final ObservableSet<int> selectedScrapMPIDs = ObservableSet<int>();
 
   List<int> get selectedScrapMPIDsInFileOrder => _th2File.childrenMPIDs
-      .where((int id) => selectedScrapMPIDs.contains(id) &&
-        _th2File.tryElementByMPID(id) is THScrap).toList();
+      .where(
+        (int id) =>
+            selectedScrapMPIDs.contains(id) &&
+            _th2File.tryElementByMPID(id) is THScrap,
+      )
+      .toList();
 
   @action
   void toggleSelectedScrap(int scrapMPID) {
@@ -61,8 +66,9 @@ abstract class TH2FileEditSelectionControllerBase with Store {
 
   @action
   void pruneSelectedScraps() {
-    selectedScrapMPIDs.removeWhere((int id) =>
-      _th2File.tryElementByMPID(id) is! THScrap);
+    selectedScrapMPIDs.removeWhere(
+      (int id) => _th2File.tryElementByMPID(id) is! THScrap,
+    );
   }
 
   @readonly
@@ -1800,7 +1806,6 @@ abstract class TH2FileEditSelectionControllerBase with Store {
 
     _th2FileEditController.triggerImagesRedraw();
   }
-
 }
 
 enum THSelectionType { line, lineSegment, pla }

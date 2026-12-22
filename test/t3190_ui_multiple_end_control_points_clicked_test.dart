@@ -45,11 +45,9 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final TH2FileEditController controller = mpLocator
-            .mpGeneralController
+        final TH2FileEditController controller = mpLocator.mpGeneralController
             .getTH2FileEditController(
-              filename:
-                  './test/auxiliary/2026-04-23-002-line_with_bezier_where_control_point_is_under_endpoint.th2',
+              filename: './test/auxiliary/2026-04-23-002-line_with_bezier_where_control_point_is_under_endpoint.th2',
             );
 
         await tester.runAsync(() async {
@@ -143,11 +141,9 @@ void main() {
           tester.view.resetDevicePixelRatio();
         });
 
-        final TH2FileEditController controller = mpLocator
-            .mpGeneralController
+        final TH2FileEditController controller = mpLocator.mpGeneralController
             .getTH2FileEditController(
-              filename:
-                  './test/auxiliary/2026-04-23-002-line_with_bezier_where_control_point_is_under_endpoint.th2',
+              filename: './test/auxiliary/2026-04-23-002-line_with_bezier_where_control_point_is_under_endpoint.th2',
             );
 
         await tester.runAsync(() async {

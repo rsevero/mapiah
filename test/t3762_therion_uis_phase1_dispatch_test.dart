@@ -23,6 +23,7 @@ import 'package:mapiah/src/painters/types/mp_line_paint_type.dart';
 import 'package:mapiah/src/painters/types/mp_therion_point_symbol.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -163,80 +164,74 @@ void main() {
       },
     );
 
-    test(
-      'mpTherionAreaPatternColors has exactly one entry per patterned '
-      'THAreaType',
-      () {
-        // Mirrors the switch inside
-        // MPVisualControllerBase._getTherionUISAreaPatternPaint: every
-        // THAreaType with a Therion pattern tile, and no others.
-        const Set<THAreaType> patternedAreaTypes = <THAreaType>{
-          THAreaType.water,
-          THAreaType.sump,
-          THAreaType.debris,
-          THAreaType.flowstone,
-          THAreaType.moonmilk,
-          THAreaType.sand,
-        };
+    test('mpTherionAreaPatternColors has exactly one entry per patterned '
+        'THAreaType', () {
+      // Mirrors the switch inside
+      // MPVisualControllerBase._getTherionUISAreaPatternPaint: every
+      // THAreaType with a Therion pattern tile, and no others.
+      const Set<THAreaType> patternedAreaTypes = <THAreaType>{
+        THAreaType.water,
+        THAreaType.sump,
+        THAreaType.debris,
+        THAreaType.flowstone,
+        THAreaType.moonmilk,
+        THAreaType.sand,
+      };
 
-        expect(mpTherionAreaPatternColors.keys.toSet(), patternedAreaTypes);
-      },
-    );
+      expect(mpTherionAreaPatternColors.keys.toSet(), patternedAreaTypes);
+    });
 
-    test(
-      'gradient lines get the arrowhead decorator only under the Therion UIS method',
-      () async {
-        final TH2FileEditController th2Controller = await loadController(
-          '2025-05-24-point_narrow-end.th2',
-        );
+    test('gradient lines get the arrowhead decorator only under the Therion UIS method', () async {
+      final TH2FileEditController th2Controller = await loadController(
+        '2025-05-24-point_narrow-end.th2',
+      );
 
-        mpLocator.mpSettingsController.setEnum(
-          MPSettingID.TH2Edit_VisualizationMethod,
-          MPTH2EditVisualizationMethod.mapiahPlaceholder,
-        );
+      mpLocator.mpSettingsController.setEnum(
+        MPSettingID.TH2Edit_VisualizationMethod,
+        MPTH2EditVisualizationMethod.mapiahPlaceholder,
+      );
 
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.gradient),
-          isNull,
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.wall),
-          isNull,
-        );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.gradient),
+        isNull,
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.wall),
+        isNull,
+      );
 
-        mpLocator.mpSettingsController.setEnum(
-          MPSettingID.TH2Edit_VisualizationMethod,
-          MPTH2EditVisualizationMethod.therionUIS,
-        );
+      mpLocator.mpSettingsController.setEnum(
+        MPSettingID.TH2Edit_VisualizationMethod,
+        MPTH2EditVisualizationMethod.therionUIS,
+      );
 
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.gradient),
-          isA<MPGradientLineDecorator>(),
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(THLineType.wall),
-          isNull,
-        );
-        expect(
-          th2Controller.visualController.getLineDecorator(
-            THLineType.survey,
-            subtype: 'cave',
-          ),
-          isA<MPSurveyCaveLineDecorator>(),
-        );
-        // UIS has no `l_survey_surface_UIS` macro at all, so even under
-        // `therionUIS` this falls through to thTrans.mp's real default
-        // (SKBB) rather than staying unrendered — matching Therion's own
-        // `symbol-set UIS` behavior.
-        expect(
-          th2Controller.visualController.getLineDecorator(
-            THLineType.survey,
-            subtype: 'surface',
-          ),
-          isA<MPSurveySurfaceSKBBLineDecorator>(),
-        );
-      },
-    );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.gradient),
+        isA<MPGradientLineDecorator>(),
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(THLineType.wall),
+        isNull,
+      );
+      expect(
+        th2Controller.visualController.getLineDecorator(
+          THLineType.survey,
+          subtype: 'cave',
+        ),
+        isA<MPSurveyCaveLineDecorator>(),
+      );
+      // UIS has no `l_survey_surface_UIS` macro at all, so even under
+      // `therionUIS` this falls through to thTrans.mp's real default
+      // (SKBB) rather than staying unrendered — matching Therion's own
+      // `symbol-set UIS` behavior.
+      expect(
+        th2Controller.visualController.getLineDecorator(
+          THLineType.survey,
+          subtype: 'surface',
+        ),
+        isA<MPSurveySurfaceSKBBLineDecorator>(),
+      );
+    });
 
     test(
       'wall:presumed uses a plain evenly-dashed pattern, not a dash-dot one',
@@ -251,29 +246,26 @@ void main() {
       },
     );
 
-    test(
-      'water-flow:paleo gets a filled arrowhead, not just an outline',
-      () {
-        // p_waterflow_paleo_UIS (thPoint.mp) both thfill's and thdraw's its
-        // arrowhead, so it must render solid, not hollow, like Therion's.
-        final THPointPaint paleoPaint =
-            MPVisualControllerBase.waterFlowPointSubtypesPaints['paleo']!;
+    test('water-flow:paleo gets a filled arrowhead, not just an outline', () {
+      // p_waterflow_paleo_UIS (thPoint.mp) both thfill's and thdraw's its
+      // arrowhead, so it must render solid, not hollow, like Therion's.
+      final THPointPaint paleoPaint =
+          MPVisualControllerBase.waterFlowPointSubtypesPaints['paleo']!;
 
-        expect(paleoPaint.fill, isNotNull);
-        expect(paleoPaint.fill!.style, PaintingStyle.fill);
-        expect(paleoPaint.fill!.color, paleoPaint.border!.color);
+      expect(paleoPaint.fill, isNotNull);
+      expect(paleoPaint.fill!.style, PaintingStyle.fill);
+      expect(paleoPaint.fill!.color, paleoPaint.border!.color);
 
-        // The Therion symbol itself no longer reads pointTypePaints/
-        // waterFlowPointSubtypesPaints at all — it has its own independent
-        // paint definition (mpTherionSymbolPaints), which must agree.
-        final MPTherionSymbolPaint symbolPaint =
-            mpTherionSymbolPaints[MPTherionPointSymbol.waterFlowPaleoUIS]!;
+      // The Therion symbol itself no longer reads pointTypePaints/
+      // waterFlowPointSubtypesPaints at all — it has its own independent
+      // paint definition (mpTherionSymbolPaints), which must agree.
+      final MPTherionSymbolPaint symbolPaint =
+          mpTherionSymbolPaints[MPTherionPointSymbol.waterFlowPaleoUIS]!;
 
-        expect(symbolPaint.fill, isNotNull);
-        expect(symbolPaint.fill!.style, PaintingStyle.fill);
-        expect(symbolPaint.border, isNotNull);
-      },
-    );
+      expect(symbolPaint.fill, isNotNull);
+      expect(symbolPaint.fill!.style, PaintingStyle.fill);
+      expect(symbolPaint.border, isNotNull);
+    });
 
     test('point orientation is carried into Therion point paint', () async {
       final TH2FileEditController th2Controller = await loadController(

@@ -16,6 +16,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_output_planner.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th2_text_line_map_test_aux.dart';
 
 /// Builds TH2 text from tokens. The first letter gives the kind:
@@ -142,14 +143,8 @@ const List<_Row> _tableRows = <_Row>[
     <String>['enc', 'S1', 'S2', 'E1', 'C1', 'I1', 'E2', 'K1'],
     <String>['I1'],
   ),
-  _Row(
-    <String>['enc', 'S1', 'C1', 'I1'],
-    <String>['enc', 'S1', 'C1', 'I1'],
-  ),
-  _Row(
-    <String>['enc', 'S1', 'E1', 'I1'],
-    <String>['enc', 'S1', 'E1', 'I1'],
-  ),
+  _Row(<String>['enc', 'S1', 'C1', 'I1'], <String>['enc', 'S1', 'C1', 'I1']),
+  _Row(<String>['enc', 'S1', 'E1', 'I1'], <String>['enc', 'S1', 'E1', 'I1']),
 ];
 
 /// Cases the table leaves implicit.
@@ -206,10 +201,12 @@ void main() {
   });
 
   List<int> plannedOrder(List<String> tokens) {
-    final TH2FileOutputPlan plan = TH2FileOutputPlanner.plan(<(int, THElementType)>[
-      for (int index = 0; index < tokens.length; index++)
-        (index, _Token.type(tokens[index])),
-    ]);
+    final TH2FileOutputPlan plan = TH2FileOutputPlanner.plan(
+      <(int, THElementType)>[
+        for (int index = 0; index < tokens.length; index++)
+          (index, _Token.type(tokens[index])),
+      ],
+    );
 
     return plan.orderedChildMPIDs;
   }
@@ -308,9 +305,10 @@ void main() {
     final String input = _Token.text(row.children, endingOf: endingOf);
 
     /// Each token keeps its stored lines, endings included.
-    final List<String> inputLines = RegExp(
-      r'[^\n]*\n',
-    ).allMatches(input).map((Match match) => match.group(0)!).toList();
+    final List<String> inputLines = RegExp(r'[^\n]*\n')
+        .allMatches(input)
+        .map((Match match) => match.group(0)!)
+        .toList();
     final Map<String, List<String>> storedLinesByToken =
         <String, List<String>>{};
     int line = 0;
@@ -369,10 +367,7 @@ void main() {
       });
 
       test('${row.children.join(', ')}, mixed line endings', () async {
-        await checkRow(
-          row,
-          endingOf: (int line) => line.isOdd ? '\r\n' : '\n',
-        );
+        await checkRow(row, endingOf: (int line) => line.isOdd ? '\r\n' : '\n');
       });
     }
 
@@ -400,8 +395,10 @@ void main() {
   });
 
   group('writer, contents', () {
-    test('nested comments, empty lines and settings-looking text stay', () async {
-      const String input = '''encoding UTF-8
+    test(
+      'nested comments, empty lines and settings-looking text stay',
+      () async {
+        const String input = '''encoding UTF-8
 ##XTHERION## xth_me_area_zoom_to 100
 
 scrap s1
@@ -429,11 +426,13 @@ comment
 endcomment
 ##XTHERION## xth_me_area_adjust 0 0 4 4
 ''';
-      final TH2TextParsed parsed = await TH2TextLineMapTestAux.parseText(input);
+        final TH2TextParsed parsed = await TH2TextLineMapTestAux.parseText(
+          input,
+        );
 
-      expect(parsed.isSuccessful, isTrue, reason: parsed.errors.join('\n'));
+        expect(parsed.isSuccessful, isTrue, reason: parsed.errors.join('\n'));
 
-      const String expected = '''encoding UTF-8
+        const String expected = '''encoding UTF-8
 ##XTHERION## xth_me_area_zoom_to 100
 ##XTHERION## xth_me_area_adjust 0 0 4 4
 
@@ -461,14 +460,15 @@ comment
 ##XTHERION## xth_me_area_adjust 0 0 3 3
 endcomment
 ''';
-      final (String text, TH2TextLineMap lineMap) =
-          TH2TextLineMapTestAux.asSavedWithLineMap(parsed.file);
+        final (String text, TH2TextLineMap lineMap) =
+            TH2TextLineMapTestAux.asSavedWithLineMap(parsed.file);
 
-      expect(TH2TextLineMapTestAux.asSaved(parsed.file), expected);
-      expect(text, expected);
-      expect(lineMap.relocations, hasLength(1));
-      expect(lineMap.relocations.single.destinationLine, 2);
-    });
+        expect(TH2TextLineMapTestAux.asSaved(parsed.file), expected);
+        expect(text, expected);
+        expect(lineMap.relocations, hasLength(1));
+        expect(lineMap.relocations.single.destinationLine, 2);
+      },
+    );
 
     test('generated settings mixed with stored ones', () async {
       const String input = '''encoding UTF-8
@@ -622,10 +622,12 @@ endscrap
     });
 
     test('an added image after an unterminated leading setting', () async {
-      final (TH2File file, TH2FileEditController controller) =
-          await loadAsController(
-            'encoding UTF-8\n##XTHERION## xth_me_area_zoom_to 100',
-          );
+      final (
+        TH2File file,
+        TH2FileEditController controller,
+      ) = await loadAsController(
+        'encoding UTF-8\n##XTHERION## xth_me_area_zoom_to 100',
+      );
       final int settingMPID = file.childrenMPIDs.last;
 
       addImage(controller);

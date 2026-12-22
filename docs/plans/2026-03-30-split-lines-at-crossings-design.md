@@ -3,7 +3,7 @@
 # Design: Split Selected Lines at Crossings
 
 **Date:** 2026-03-30
-**Status:** Approved
+**Status:** Implemented, starting with `ff8d5e18`, as [its implementation plan](2026-03-30-split-lines-at-crossings.md) records. Checked on 2026-12-22.
 
 ## Overview
 

@@ -54,9 +54,8 @@ class _TempProject {
 
     File(p.join(directory.path, 'thconfig'))
         .writeAsStringSync('encoding UTF-8\nsource cave.th\n');
-    File(p.join(directory.path, 'cave.th')).writeAsStringSync(
-      'survey cave\n  input passage.th2\nendsurvey\n',
-    );
+    File(p.join(directory.path, 'cave.th'))
+        .writeAsStringSync('survey cave\n  input passage.th2\nendsurvey\n');
     File(p.join(directory.path, 'passage.th2')).writeAsStringSync(_th2Contents);
 
     return _TempProject(directory);
@@ -168,48 +167,54 @@ void main() {
       expect(recreated.isFileLoaded, isTrue);
     });
 
-    test('are disposed when another project replaces the current one', () async {
-      final _TempProject first = newProject();
-      final _TempProject second = newProject();
+    test(
+      'are disposed when another project replaces the current one',
+      () async {
+        final _TempProject first = newProject();
+        final _TempProject second = newProject();
 
-      await mpLocator.thProjectController.openProject(first.configPath);
+        await mpLocator.thProjectController.openProject(first.configPath);
 
-      final TH2FileEditController controller = await loadTablessController(
-        first.th2Path,
-      );
+        final TH2FileEditController controller = await loadTablessController(
+          first.th2Path,
+        );
 
-      await mpLocator.thProjectController.openProject(second.configPath);
+        await mpLocator.thProjectController.openProject(second.configPath);
 
-      expect(controller.isDisposed, isTrue);
-    });
+        expect(controller.isDisposed, isTrue);
+      },
+    );
 
-    test('dirty ones are disposed and the next access reads the disk', () async {
-      final _TempProject project = newProject();
+    test(
+      'dirty ones are disposed and the next access reads the disk',
+      () async {
+        final _TempProject project = newProject();
 
-      await mpLocator.thProjectController.openProject(project.configPath);
+        await mpLocator.thProjectController.openProject(project.configPath);
 
-      final TH2FileEditController controller = await loadTablessController(
-        project.th2Path,
-      );
+        final TH2FileEditController controller = await loadTablessController(
+          project.th2Path,
+        );
 
-      controller.elementEditController.sendBackward(
-        elementMPIDs: <int>[id(controller, 'p1')],
-      );
-      expect(controller.enableSaveButton, isTrue);
+        controller.elementEditController.sendBackward(
+          elementMPIDs: <int>[id(controller, 'p1')],
+        );
+        expect(controller.enableSaveButton, isTrue);
 
-      mpLocator.thProjectController.closeProject();
+        mpLocator.thProjectController.closeProject();
 
-      expect(controller.isDisposed, isTrue);
+        expect(controller.isDisposed, isTrue);
 
-      final TH2FileEditController reloaded = await loadTablessController(
-        project.th2Path,
-      );
-      final THScrap scrap =
-          reloaded.th2File.elementByMPID(id(reloaded, 's1')) as THScrap;
+        final TH2FileEditController reloaded = await loadTablessController(
+          project.th2Path,
+        );
+        final THScrap scrap =
+            reloaded.th2File.elementByMPID(id(reloaded, 's1')) as THScrap;
 
-      expect(scrap.childrenMPIDs.first, id(reloaded, 'p1'));
-      expect(reloaded.enableSaveButton, isFalse);
-    });
+        expect(scrap.childrenMPIDs.first, id(reloaded, 'p1'));
+        expect(reloaded.enableSaveButton, isFalse);
+      },
+    );
 
     test('standalone controllers outside the project are untouched', () async {
       final _TempProject project = newProject();
@@ -299,7 +304,8 @@ void main() {
       controller.dispose();
 
       expect(
-        () => ChangeNotifier.debugAssertNotDisposed(controller.th2FileFocusNode),
+        () =>
+            ChangeNotifier.debugAssertNotDisposed(controller.th2FileFocusNode),
         throwsFlutterError,
       );
       expect(
@@ -354,7 +360,10 @@ void main() {
 
       controller.close();
 
-      expect(() => ChangeNotifier.debugAssertNotDisposed(focusNode), returnsNormally);
+      expect(
+        () => ChangeNotifier.debugAssertNotDisposed(focusNode),
+        returnsNormally,
+      );
 
       await tester.pump();
       await tester.pump();
@@ -368,33 +377,36 @@ void main() {
   });
 
   group('structure revision', () {
-    test('loading valid, broken and new files each leave exactly one', () async {
-      final TH2FileEditController valid = await loadStandalone(_th2Contents);
+    test(
+      'loading valid, broken and new files each leave exactly one',
+      () async {
+        final TH2FileEditController valid = await loadStandalone(_th2Contents);
 
-      expect(valid.structureRevision, 1);
+        expect(valid.structureRevision, 1);
 
-      final TH2FileEditController broken = mpLocator.mpGeneralController
-          .getTH2FileEditController(
-            filename: '/tmp/mapiah-t3945-broken.th2',
-            fileBytes: Uint8List.fromList(
-              utf8.encode('encoding utf-8\npoint 1 1 station\n'),
-            ),
-          );
+        final TH2FileEditController broken = mpLocator.mpGeneralController
+            .getTH2FileEditController(
+              filename: '/tmp/mapiah-t3945-broken.th2',
+              fileBytes: Uint8List.fromList(
+                utf8.encode('encoding utf-8\npoint 1 1 station\n'),
+              ),
+            );
 
-      await broken.load();
+        await broken.load();
 
-      expect(broken.isBroken, isTrue);
-      expect(broken.structureRevision, 1);
+        expect(broken.isBroken, isTrue);
+        expect(broken.structureRevision, 1);
 
-      final TH2FileEditController newFile = mpLocator.mpGeneralController
-          .getTH2FileEditControllerForNewFile(
-            scrapTHID: 'new',
-            scrapOptions: const <THCommandOption>[],
-            encoding: mpDefaultEncoding,
-          );
+        final TH2FileEditController newFile = mpLocator.mpGeneralController
+            .getTH2FileEditControllerForNewFile(
+              scrapTHID: 'new',
+              scrapOptions: const <THCommandOption>[],
+              encoding: mpDefaultEncoding,
+            );
 
-      expect(newFile.structureRevision, 1);
-    });
+        expect(newFile.structureRevision, 1);
+      },
+    );
 
     test('advances once per move, undo and redo', () async {
       final TH2FileEditController controller = await loadStandalone(
@@ -424,7 +436,8 @@ void main() {
           parentMPID: line,
           endPoint: THPositionPart(coordinates: const Offset(60, 70)),
         ),
-        lineSegmentPositionInParent: mpAddChildAtEndMinusOneOfParentChildrenList,
+        lineSegmentPositionInParent:
+            mpAddChildAtEndMinusOneOfParentChildrenList,
       );
 
       expect(controller.structureRevision, 1);

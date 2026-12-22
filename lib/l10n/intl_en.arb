@@ -1,8 +1,51 @@
 {
   "@@locale": "en",
+  "aboutMapiahDialogBuildMode": "Build mode: {buildMode}",
+  "@aboutMapiahDialogBuildMode": {
+    "description": "The Flutter build mode in the About dialog: debug, profile or release, Flutter's own names, not translated. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "buildMode": {}
+    }
+  },
   "aboutMapiahDialogChangelog": "Changelog",
   "@aboutMapiahDialogChangelog": {
     "description": "The label for the changelog section in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogDevelopmentBuild": "Development build",
+  "@aboutMapiahDialogDevelopmentBuild": {
+    "description": "Heading of the development build information in the About dialog of builds that aren't exactly a release: any build mode, from a commit without a release tag or with uncommitted changes. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogDevelopmentBuildBranch": "Branch {branch}",
+  "@aboutMapiahDialogDevelopmentBuildBranch": {
+    "description": "The git branch a build that isn't exactly a release was made from, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "branch": {}
+    }
+  },
+  "aboutMapiahDialogDevelopmentBuildCommit": "Commit {commitId} of {commitDateTime}",
+  "@aboutMapiahDialogDevelopmentBuildCommit": {
+    "description": "The git commit a development build was made from, and its date and time, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "commitId": {},
+      "commitDateTime": {}
+    }
+  },
+  "aboutMapiahDialogDevelopmentBuildLatestRelease": "Based on release {release}",
+  "@aboutMapiahDialogDevelopmentBuildLatestRelease": {
+    "description": "The latest release a development build is based on, such as v1.5.0, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "release": {}
+    }
+  },
+  "aboutMapiahDialogDevelopmentBuildUncommittedChanges": "With uncommitted changes",
+  "@aboutMapiahDialogDevelopmentBuildUncommittedChanges": {
+    "description": "Shown in the About dialog of a development build made from a checkout with uncommitted changes. Used on: TH2FileTabsPage",
     "type": "text"
   },
   "aboutMapiahDialogLicense": "License",
@@ -16,6 +59,24 @@
     "type": "text",
     "placeholders": {
       "version": {}
+    }
+  },
+  "aboutMapiahDialogMultipleWindows": "multiple windows",
+  "@aboutMapiahDialogMultipleWindows": {
+    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogPackageWindowsInstaller": "installer",
+  "@aboutMapiahDialogPackageWindowsInstaller": {
+    "description": "Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogPlatform": "Platform: {platform}",
+  "@aboutMapiahDialogPlatform": {
+    "description": "The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "platform": {}
     }
   },
   "aboutMapiahDialogRelease": "The {releaseName} release ({releaseUrl})",
@@ -38,6 +99,11 @@
   "aboutMapiahDialogReleaseUrlLabel": "Release page",
   "@aboutMapiahDialogReleaseUrlLabel": {
     "description": "Label for the release URL link in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text"
+  },
+  "aboutMapiahDialogSingleWindow": "single window",
+  "@aboutMapiahDialogSingleWindow": {
+    "description": "Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage",
     "type": "text"
   },
   "aboutMapiahDialogWindowTitle": "About Mapiah",
@@ -368,6 +434,122 @@
     "description": "Title of the dialog shown when the operating system file dialog fails to open. Used on: MPDialogAux.showFilePickerErrorDialog",
     "type": "text"
   },
+  "fixStationAlreadyFixed": "{station} is already fixed on line {line} of {file}. Update edits that line.",
+  "@fixStationAlreadyFixed": {
+    "description": "Notice of the fix station dialog when the station already has a fix line. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "station": {},
+      "file": {},
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "fixStationCoordinatesHelper": "In the centreline's length units: meters unless its units command says otherwise.",
+  "@fixStationCoordinatesHelper": {
+    "description": "Helper under the coordinate fields of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationDialogTitle": "Fix station",
+  "@fixStationDialogTitle": {
+    "description": "Title of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationFailed": "The station's file no longer has the lines read from it. Close the dialog and open it again.",
+  "@fixStationFailed": {
+    "description": "Error of the fix station dialog when the fix can't be written. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationFixButton": "Fix",
+  "@fixStationFixButton": {
+    "description": "Button that writes a new fix line. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationFixedMoreTimes": "It has {count} fix lines: the first one is edited.",
+  "@fixStationFixedMoreTimes": {
+    "description": "Notice of the fix station dialog when the station has several fix lines. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fixStationNotANumber": "Not a number.",
+  "@fixStationNotANumber": {
+    "description": "Error under a coordinate field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationPreview": "Writes these lines in {file}, from line {line}:",
+  "@fixStationPreview": {
+    "description": "Preview of the cs and fix lines and where they go. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {},
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "fixStationStationLabel": "Station",
+  "@fixStationStationLabel": {
+    "description": "Label of the station field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationSystemEmpty": "Choose a coordinate system.",
+  "@fixStationSystemEmpty": {
+    "description": "Error under the coordinate system field of the fix station dialog when it is empty. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationSystemLabel": "Coordinate system",
+  "@fixStationSystemLabel": {
+    "description": "Label of the coordinate system field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationUnknownStation": "No station of the project has this name: a fix goes in the centreline of a known station.",
+  "@fixStationUnknownStation": {
+    "description": "Error under the station field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationUnsaved": "{file} must then be saved for Therion to read the fix.",
+  "@fixStationUnsaved": {
+    "description": "Note under the preview of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "fixStationUpdateButton": "Update",
+  "@fixStationUpdateButton": {
+    "description": "Button that edits an existing fix line. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationWarningMixed": "Other fix lines of the project use a local system and this one a geographic one, or the reverse: Therion can't place them together.",
+  "@fixStationWarningMixed": {
+    "description": "Warning of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationWarningNoCs": "Other fix lines of the project have no cs line: when one has, Therion needs one for all of them.",
+  "@fixStationWarningNoCs": {
+    "description": "Warning of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationXLabel": "X (easting)",
+  "@fixStationXLabel": {
+    "description": "Label of the X field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationYLabel": "Y (northing)",
+  "@fixStationYLabel": {
+    "description": "Label of the Y field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
+  "fixStationZLabel": "Z (altitude)",
+  "@fixStationZLabel": {
+    "description": "Label of the Z field of the fix station dialog. Used on: MPFixStationDialogWidget",
+    "type": "text"
+  },
   "helpDialogFailureToLoad": "Failed to load help content",
   "@helpDialogFailureToLoad": {
     "description": "The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build",
@@ -422,7 +604,7 @@
     "description": "The initial page presentation of the application. Used on: TH2FileTabsPage.build",
     "type": "text"
   },
-  "languageName": "{language, select, sys {System} en {English} pt {Português} other {Unknown}}",
+  "languageName": "{language, select, sys {System} en {English} fr {Français} pt {Português} other {Unknown}}",
   "@languageName": {
     "description": "The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text",
@@ -689,6 +871,16 @@
   "mpAreaBordersPanelTitle": "Area borders",
   "@mpAreaBordersPanelTitle": {
     "description": "Title for the area borders block listing area border THIDs. Used on: lib/src/widgets/mp_options_edit_overlay_window_widget.dart",
+    "type": "text"
+  },
+  "mpAttrAddButton": "Add attribute",
+  "@mpAttrAddButton": {
+    "description": "Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
+    "type": "text"
+  },
+  "mpAttrDeleteTooltip": "Delete attribute",
+  "@mpAttrDeleteTooltip": {
+    "description": "Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart",
     "type": "text"
   },
   "mpAttrNameEmpty": "Empty attribute name",
@@ -1104,6 +1296,16 @@
     "description": "The description for the remove XTherion image insert config command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
     "type": "text"
   },
+  "mpCommandDescriptionRenameStation": "Rename station",
+  "@mpCommandDescriptionRenameStation": {
+    "description": "The description for the command that renames a station in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
+    "type": "text"
+  },
+  "mpCommandDescriptionRenameSurvey": "Rename survey",
+  "@mpCommandDescriptionRenameSurvey": {
+    "description": "The description for the command that renames a survey in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
+    "type": "text"
+  },
   "mpCommandDescriptionReorderImages": "Reorder images",
   "@mpCommandDescriptionReorderImages": {
     "description": "The description for the reorder images command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
@@ -1454,6 +1656,11 @@
     "description": "The label for the mark text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
     "type": "text"
   },
+  "mpModalBarrierSemanticsLabel": "Modal barrier",
+  "@mpModalBarrierSemanticsLabel": {
+    "description": "Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart",
+    "type": "text"
+  },
   "mpMoreActionsTooltip": "More actions",
   "@mpMoreActionsTooltip": {
     "description": "Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build",
@@ -1481,7 +1688,7 @@
   },
   "mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": "Moving {pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s)",
   "@mpMovingElementsStateAreasLinesAndPointsStatusBarMessage": {
-    "description": "The label for points, lines, and areas moving status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart",
+    "description": "The label for points, lines, and areas moving status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart",
     "type": "text",
     "placeholders": {
       "pointsAmount": {},
@@ -1584,7 +1791,7 @@
   },
   "mpNonEmptySelectionStateAreasLinesAndPointsStatusBarMessage": "{pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s) selected",
   "@mpNonEmptySelectionStateAreasLinesAndPointsStatusBarMessage": {
-    "description": "The label for points, lines, and areas selected status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart",
+    "description": "The label for points, lines, and areas selected status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart",
     "type": "text",
     "placeholders": {
       "pointsAmount": {},
@@ -1596,6 +1803,10 @@
   "@mpOptionsEditLineSegmentTypes": {
     "description": "The label for the line segment types in the options edit dialog. Used on: MPLineSegmentTypeWidget.build",
     "type": "text"
+  },
+  "mpOptionsEditRenameStation": "Rename station…",
+  "@mpOptionsEditRenameStation": {
+    "description": "Button of the options window of a station point that opens the Rename station dialog. Used on: MPOptionsEditOverlayWindowWidget"
   },
   "mpOptionsEditTitle": "Options",
   "@mpOptionsEditTitle": {
@@ -1802,7 +2013,7 @@
     "description": "The label for the chimney height type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart",
     "type": "text"
   },
-  "mpPointHeightValueChimneyObservation": "Chimeny height (treated as positive)",
+  "mpPointHeightValueChimneyObservation": "Chimney height (treated as positive)",
   "@mpPointHeightValueChimneyObservation": {
     "description": "The label for the height observation type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart",
     "type": "text"
@@ -2063,6 +2274,11 @@
   "mpSettingsSectionMain": "Main",
   "@mpSettingsSectionMain": {
     "description": "Section title for main settings. Used on: lib/src/pages/mp_settings_page.dart",
+    "type": "text"
+  },
+  "mpSettingsSectionProjectTree": "Project tree",
+  "@mpSettingsSectionProjectTree": {
+    "description": "Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
   "mpSettingsSectionTH2Edit": "TH2 edit",
@@ -2360,6 +2576,11 @@
     "description": "The label for the station snap target option. Used on: MPTextToUser._initializeSnapXVIFileTargetAsString",
     "type": "text"
   },
+  "mpSnapTargetsWindowTitle": "Snap targets",
+  "@mpSnapTargetsWindowTitle": {
+    "description": "Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart",
+    "type": "text"
+  },
   "mpSnapToInactiveScraps": "Snap to inactive scraps",
   "@mpSnapToInactiveScraps": {
     "description": "The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox",
@@ -2550,6 +2771,11 @@
       "y": {}
     }
   },
+  "mpTabControllerNotFound": "Controller not found",
+  "@mpTabControllerNotFound": {
+    "description": "Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
   "mpTextTextLabel": "Text",
   "@mpTextTextLabel": {
     "description": "The label for the text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
@@ -2568,6 +2794,34 @@
       "commandLine": {}
     }
   },
+  "mpTherionFailsToRun": "Therion fails to run",
+  "@mpTherionFailsToRun": {
+    "description": "Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage",
+    "type": "text"
+  },
+  "mpTherionFailsToRunAdvice": "Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system's libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.",
+  "@mpTherionFailsToRunAdvice": {
+    "description": "Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text"
+  },
+  "mpTherionFailsToRunMessage": "Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion's message:",
+  "@mpTherionFailsToRunMessage": {
+    "description": "First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "executable": {
+        "type": "String"
+      },
+      "exitCode": {
+        "type": "int"
+      }
+    }
+  },
+  "mpTherionFailsToRunNoOutput": "Therion gave no message.",
+  "@mpTherionFailsToRunNoOutput": {
+    "description": "Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget",
+    "type": "text"
+  },
   "mpTherionRunNeedsConfigFile": "Therion needs a configuration file to run. {fileName} was opened without running Therion.",
   "@mpTherionRunNeedsConfigFile": {
     "description": "Message shown when a .th or .th2 file was opened through Open project and run Therion or the command line: Therion needs a configuration file, so it did not run. Used on: MPDialogAux.runTherionAndOpenProjectInBackground",
@@ -2579,6 +2833,51 @@
   "mpTitleTextLabel": "Title",
   "@mpTitleTextLabel": {
     "description": "The label for the title type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart",
+    "type": "text"
+  },
+  "mpURLCannotOpen": "Cannot open URL: {url}",
+  "@mpURLCannotOpen": {
+    "description": "Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpURLInvalid": "Invalid URL: {url}",
+  "@mpURLInvalid": {
+    "description": "Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpURLOpenFailed": "Failed to open URL: {url}",
+  "@mpURLOpenFailed": {
+    "description": "Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart",
+    "type": "text",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "mpUnhandledErrorException": "Unhandled exception:",
+  "@mpUnhandledErrorException": {
+    "description": "Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
+    "type": "text"
+  },
+  "mpUnhandledErrorStackTrace": "Stack trace:",
+  "@mpUnhandledErrorStackTrace": {
+    "description": "Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog",
+    "type": "text"
+  },
+  "mpUnhandledErrorTitle": "Unhandled error",
+  "@mpUnhandledErrorTitle": {
+    "description": "Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog",
     "type": "text"
   },
   "mpUnrecognizedCommandOptionTextLabel": "Unrecognized option",
@@ -2972,6 +3271,10 @@
   "@projectTreeExpandSidebarTooltip": {
     "description": "Tooltip for the thin rail button that expands the project tree sidebar. Used on: TH2FileTabsPage body",
     "type": "text"
+  },
+  "projectTreeFixStation": "Fix station…",
+  "@projectTreeFixStation": {
+    "description": "Project tree row menu entry that opens the Fix station dialog. Used on: THProjectTreeNodeWidget"
   },
   "projectTreeIncludeAlreadyIncluded": "{file} is already included there.",
   "@projectTreeIncludeAlreadyIncluded": {
@@ -3428,6 +3731,14 @@
       }
     }
   },
+  "projectTreeRenameStation": "Rename station…",
+  "@projectTreeRenameStation": {
+    "description": "Project tree row menu entry that opens the Rename station dialog. Used on: THProjectTreeNodeWidget"
+  },
+  "projectTreeRenameSurvey": "Rename survey…",
+  "@projectTreeRenameSurvey": {
+    "description": "Project tree row menu entry that opens the Rename survey dialog. Used on: THProjectTreeNodeWidget"
+  },
   "projectTreeRunTherionButton": "Run Therion",
   "@projectTreeRunTherionButton": {
     "description": "Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState",
@@ -3471,6 +3782,153 @@
   "projectTreeUnincludedTruncated": "Not every folder was searched",
   "@projectTreeUnincludedTruncated": {
     "description": "Last row of the not-included section when the project folder was too big to search completely. Used on: THProjectTreeWidget",
+    "type": "text"
+  },
+  "renameStationConfirmMerge": "Rename anyway",
+  "@renameStationConfirmMerge": {
+    "description": "Checkbox confirming a rename to a name already used. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationDialogTitle": "Rename station",
+  "@renameStationDialogTitle": {
+    "description": "Title of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationFailed": "The station couldn't be renamed.",
+  "@renameStationFailed": {
+    "description": "Error of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationInvalidName": "Therion doesn't accept this name: use letters, digits, _, - and /, and, after the first character, also ', *, +, comma and period.",
+  "@renameStationInvalidName": {
+    "description": "Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationMerges": "{station} already exists: renaming makes the two one station.",
+  "@renameStationMerges": {
+    "description": "Warning of the rename station dialog when the new name is already used. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "station": {}
+    }
+  },
+  "renameStationNewNameHelper": "Without the survey: the station stays in its survey.",
+  "@renameStationNewNameHelper": {
+    "description": "Helper under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationNewNameLabel": "New name",
+  "@renameStationNewNameLabel": {
+    "description": "Label of the new name field of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationNoReferences": "No file of the project names this station.",
+  "@renameStationNoReferences": {
+    "description": "Error of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationPrefixMismatch": "{file} adds a station-names prefix or suffix this name doesn't have.",
+  "@renameStationPrefixMismatch": {
+    "description": "Error of the rename station dialog when a centreline or scrap adds a prefix or suffix the new name lacks. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "renameStationPreview": "{count, plural, =1{1 change:} other{{count} changes:}}",
+  "@renameStationPreview": {
+    "description": "Heading of the list of changes of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameStationRenameButton": "Rename",
+  "@renameStationRenameButton": {
+    "description": "Button of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationSameName": "This is already the station's name.",
+  "@renameStationSameName": {
+    "description": "Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationStationLabel": "Station",
+  "@renameStationStationLabel": {
+    "description": "Label of the station field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationTH2NotLoaded": "{file} couldn't be read.",
+  "@renameStationTH2NotLoaded": {
+    "description": "Error of the rename station dialog when a .th2 file can't be loaded. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "renameStationTH2TextHasProblems": "{file} is in text mode, with problems: fix them, then rename again.",
+  "@renameStationTH2TextHasProblems": {
+    "description": "Error of the rename station dialog when a .th2 file in text mode can't leave it. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "file": {}
+    }
+  },
+  "renameStationUnknownStation": "No station of the project has this name.",
+  "@renameStationUnknownStation": {
+    "description": "Error under the station field of the rename station dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameStationUnsaved": "The changed files stay unsaved.",
+  "@renameStationUnsaved": {
+    "description": "Notice under the list of changes of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget",
+    "type": "text"
+  },
+  "renameSurveyDialogTitle": "Rename survey",
+  "@renameSurveyDialogTitle": {
+    "description": "Title of the rename survey dialog. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveyFailed": "The survey couldn't be renamed.",
+  "@renameSurveyFailed": {
+    "description": "Error of the rename survey dialog when the rename failed. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveyInvalidName": "Therion doesn't accept this name: use letters without accents, digits, _ and /, and, after the first character, also -.",
+  "@renameSurveyInvalidName": {
+    "description": "Error under the new name field of the rename survey dialog when Therion doesn't accept the name as a survey id. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveyNewNameHelper": "Only the survey's own name: it stays where it is.",
+  "@renameSurveyNewNameHelper": {
+    "description": "Helper under the new name field of the rename survey dialog: the new name is the survey's own id, without its parent surveys. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveyNoReferences": "The project's files don't have this survey.",
+  "@renameSurveyNoReferences": {
+    "description": "Error under the new name field of the rename survey dialog when not even the survey's line was found. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveySameName": "This is already the survey's name.",
+  "@renameSurveySameName": {
+    "description": "Error under the new name field of the rename survey dialog when the new name is the current one. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveySiblingExists": "Another survey in the same place already has this name.",
+  "@renameSurveySiblingExists": {
+    "description": "Error under the new name field of the rename survey dialog when a survey with the same parent already has the new name. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveySurveyLabel": "Survey",
+  "@renameSurveySurveyLabel": {
+    "description": "Label of the survey field of the rename survey dialog. Used on: MPRenameSurveyDialogWidget",
+    "type": "text"
+  },
+  "renameSurveyUnknownSurvey": "No survey of the project has this name.",
+  "@renameSurveyUnknownSurvey": {
+    "description": "Error under the survey field of the rename survey dialog when its text names no survey of the project. Used on: MPRenameSurveyDialogWidget",
     "type": "text"
   },
   "telemetryConsentDialogAccept": "Yes, participate",
@@ -3636,6 +4094,11 @@
     "description": "Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
   },
+  "textEditorRedoTooltip": "Redo (Ctrl+Shift+Z)",
+  "@textEditorRedoTooltip": {
+    "description": "Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
+  },
   "textEditorReplaceAllButton": "Replace All",
   "@textEditorReplaceAllButton": {
     "description": "Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar",
@@ -3684,6 +4147,11 @@
   "textEditorToggleComment": "Toggle comment",
   "@textEditorToggleComment": {
     "description": "Text editor context menu item that adds or removes # at the start of every non-empty line the selection touches; Ctrl+/ does the same. Used on: THTextEditorWidget._buildMainTextField"
+  },
+  "textEditorUndoTooltip": "Undo (Ctrl+Z)",
+  "@textEditorUndoTooltip": {
+    "description": "Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar",
+    "type": "text"
   },
   "th2ActiveScrapCantBeHiddenTooltip": "The active scrap can't be hidden",
   "@th2ActiveScrapCantBeHiddenTooltip": {
@@ -3878,6 +4346,10 @@
   "@th2ElementTreeReload": {
     "description": "Context menu entry and broken-file body button that reload a broken or failed .th2 file from disk, also offered on the project tree after a broken file's fix was applied but not saved. Used on: THProjectTreeRowContextMenuWidget.reloadMenuItem, THProjectTreeNodeWidget._menuChildren, TH2BrokenFileBodyWidget.build",
     "type": "text"
+  },
+  "th2ElementTreeRenameStation": "Rename station…",
+  "@th2ElementTreeRenameStation": {
+    "description": "Element tree menu entry of a station point that opens the Rename station dialog. Used on: TH2ElementTreeRowWidget"
   },
   "th2ElementTreeScrapContainsSelection": "Contains selected elements",
   "@th2ElementTreeScrapContainsSelection": {

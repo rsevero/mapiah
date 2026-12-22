@@ -245,7 +245,7 @@ class _MPAttrOptionWidgetState extends State<MPAttrOptionWidget>
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete),
-                        tooltip: 'Delete',
+                        tooltip: appLocalizations.mpAttrDeleteTooltip,
                         onPressed: () => _deleteButtonPressed(i),
                       ),
                     ],
@@ -261,7 +261,7 @@ class _MPAttrOptionWidgetState extends State<MPAttrOptionWidget>
                       ),
                     ),
                     icon: const Icon(Icons.add),
-                    label: const Text('Add attribute'),
+                    label: Text(appLocalizations.mpAttrAddButton),
                     onPressed: disableAddButton ? null : _onAddAttributePressed,
                   ),
                 ),

@@ -8,6 +8,7 @@ import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -94,9 +95,9 @@ endscrap
           final THPoint point = file.pointByMPID(3);
 
           expect(
-            (point.getOption(THCommandOptionType.text) as THTextCommandOption)
-                .text
-                .content,
+            (point.getOption(
+              THCommandOptionType.text,
+            ) as THTextCommandOption).text.content,
             success['quoted_content'],
           );
         }
@@ -499,8 +500,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02285-point_with_explored_option_with_attached_unit.th2',
+        'file': 'th_file_parser-02285-point_with_explored_option_with_attached_unit.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -510,8 +510,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02286-point_with_explored_option_with_attached_unit_and_other_options.th2',
+        'file': 'th_file_parser-02286-point_with_explored_option_with_attached_unit_and_other_options.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -555,10 +554,7 @@ endscrap
                 as THExploredCommandOption;
 
         expect(explored.isNan, true);
-        expect(
-          THExploredCommandOption.fromMap(explored.toMap()),
-          explored,
-        );
+        expect(THExploredCommandOption.fromMap(explored.toMap()), explored);
         expect(explored.copyWith(isNan: false).isNan, false);
       }
 
@@ -626,6 +622,16 @@ endscrap
         'asFile': r'''encoding UTF-8
 scrap test
   point -4882 -2163 extra -from a18
+endscrap
+''',
+      },
+      {
+        'file': 'th_file_parser-02242-point_with_from_option_with_survey.th2',
+        'length': 4,
+        'encoding': 'UTF-8',
+        'asFile': r'''encoding UTF-8
+scrap test
+  point -4882 -2163 extra -from a18@side.cave
 endscrap
 ''',
       },
@@ -848,8 +854,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00127-point_with_alternative_id_for_orientation_option.th2',
+        'file': 'th_file_parser-00127-point_with_alternative_id_for_orientation_option.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1090,8 +1095,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00127-point_duplicate_index_with_type_as_option.th2',
+        'file': 'th_file_parser-00127-point_duplicate_index_with_type_as_option.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1202,9 +1206,9 @@ endscrap
           final THPoint point = file.pointByMPID(3);
 
           expect(
-            (point.getOption(THCommandOptionType.text) as THTextCommandOption)
-                .text
-                .content,
+            (point.getOption(
+              THCommandOptionType.text,
+            ) as THTextCommandOption).text.content,
             success['quoted_content'],
           );
         }
@@ -1282,8 +1286,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00353-altitude_point_with_value_option_set_as_nan.th2',
+        'file': 'th_file_parser-00353-altitude_point_with_value_option_set_as_nan.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1293,8 +1296,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02321-altitude_point_with_value_option_with_fix.th2',
+        'file': 'th_file_parser-02321-altitude_point_with_value_option_with_fix.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1304,8 +1306,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02322-altitude_point_with_value_option_with_fix.th2',
+        'file': 'th_file_parser-02322-altitude_point_with_value_option_with_fix.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1366,8 +1367,7 @@ endscrap
 
     const successes = [
       {
-        'file':
-            'th_file_parser-00380-point_of_type_date_with_date_only_value_option.th2',
+        'file': 'th_file_parser-00380-point_of_type_date_with_date_only_value_option.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1377,8 +1377,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00381-point_of_type_date_with_date_value_and_other_options.th2',
+        'file': 'th_file_parser-00381-point_of_type_date_with_date_value_and_other_options.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1388,8 +1387,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00382-point_of_type_date_with_date_option_as_hyphen.th2',
+        'file': 'th_file_parser-00382-point_of_type_date_with_date_option_as_hyphen.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1402,8 +1400,7 @@ endscrap
         'file': '2025-06-20-point_date_quoted_value.th2',
         'length': 4,
         'encoding': 'UTF-8',
-        'asFile':
-            'encoding UTF-8\r\nscrap 141c-TradeElevEXT-s1\r\n  point 16235 903.25 date -align bottom-right -scale xs -value 2024.06.08\r\nendscrap\r\n',
+        'asFile': 'encoding UTF-8\r\nscrap 141c-TradeElevEXT-s1\r\n  point 16235 903.25 date -align bottom-right -scale xs -value 2024.06.08\r\nendscrap\r\n',
       },
     ];
 
@@ -1456,8 +1453,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02361-dimensions_point_with_value_option_with_unit.th2',
+        'file': 'th_file_parser-02361-dimensions_point_with_value_option_with_unit.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1558,8 +1554,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03273-point_with_height_no_signal_presumed_option.th2',
+        'file': 'th_file_parser-03273-point_with_height_no_signal_presumed_option.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1580,8 +1575,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-03275-point_with_height_plus_presumed_unit_option.th2',
+        'file': 'th_file_parser-03275-point_with_height_plus_presumed_unit_option.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1591,8 +1585,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            '2026-01-05-004-height-point_with_presumed_no_number_positive_value.th2',
+        'file': '2026-01-05-004-height-point_with_presumed_no_number_positive_value.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1602,8 +1595,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            '2026-01-05-005-height-point_with_presumed_no_number_negative_value.th2',
+        'file': '2026-01-05-005-height-point_with_presumed_no_number_negative_value.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1678,8 +1670,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00195-passage_height_point_with_value_option_with_unit.th2',
+        'file': 'th_file_parser-00195-passage_height_point_with_value_option_with_unit.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1689,8 +1680,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-00196-passage_height_point_with_value_option_with_unit_with_plus.th2',
+        'file': 'th_file_parser-00196-passage_height_point_with_value_option_with_unit_with_plus.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1700,8 +1690,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02311-passage_height_point_with_value_option_with_invalid_unit-failure.th2',
+        'file': 'th_file_parser-02311-passage_height_point_with_value_option_with_invalid_unit-failure.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8
@@ -1711,8 +1700,7 @@ endscrap
 ''',
       },
       {
-        'file':
-            'th_file_parser-02313-passage_height_point_with_bracket_value_option.th2',
+        'file': 'th_file_parser-02313-passage_height_point_with_bracket_value_option.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8

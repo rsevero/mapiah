@@ -3,6 +3,8 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
@@ -884,6 +886,30 @@ class _TH2ElementRow extends StatelessWidget {
                 ? _executeCreateTHIDs
                 : null,
             child: Text(l10n.th2ElementTreeCreateTHIDs),
+          ),
+        );
+      }
+
+      /// _Rename station…_ of a station point, for the station its `-name`
+      /// names. See `docs/plans/2026-12-16-rename-station.md`, decision 1.
+      final THStationIndexEntry? station =
+          ((element is THPoint) && (ids.length == 1))
+          ? mpLocator.thProjectController.stationOfTH2Point(
+              th2Path: row.th2FilePath,
+              point: element,
+              th2File: controller.th2File,
+            )
+          : null;
+
+      if (station != null) {
+        items.add(
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenuRenameStation|${row.rowId}',
+            ),
+            onPressed: () =>
+                unawaited(MPDialogAux.renameStation(context, station: station)),
+            child: Text(l10n.th2ElementTreeRenameStation),
           ),
         );
       }

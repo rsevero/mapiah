@@ -165,41 +165,44 @@ void main() {
       );
     });
 
-    test('repeated text in different matched parents matches in each', () async {
-      const String text =
-          'encoding utf-8\n'
-          'scrap s1\n'
-          '  line wall -id a\n'
-          '    1 1\n'
-          '    2 2\n'
-          '  endline\n'
-          '  line wall -id b\n'
-          '    1 1\n'
-          '    2 2\n'
-          '  endline\n'
-          'endscrap\n';
-      final (TH2TextMatchSide live, _) = await side(text);
-      final (TH2TextMatchSide detached, _) = await side(text);
-      final Map<int, int> matching = TH2TextIdentityMatcher.match(
-        live: live,
-        detached: detached,
-      );
+    test(
+      'repeated text in different matched parents matches in each',
+      () async {
+        const String text =
+            'encoding utf-8\n'
+            'scrap s1\n'
+            '  line wall -id a\n'
+            '    1 1\n'
+            '    2 2\n'
+            '  endline\n'
+            '  line wall -id b\n'
+            '    1 1\n'
+            '    2 2\n'
+            '  endline\n'
+            'endscrap\n';
+        final (TH2TextMatchSide live, _) = await side(text);
+        final (TH2TextMatchSide detached, _) = await side(text);
+        final Map<int, int> matching = TH2TextIdentityMatcher.match(
+          live: live,
+          detached: detached,
+        );
 
-      for (final String line in <String>['    1 1', '    2 2', '  endline']) {
-        for (final int occurrence in <int>[0, 1]) {
-          expect(
-            matching[ownerOfText(
-              detached.$2,
-              detached.$3,
-              line,
-              occurrence: occurrence,
-            )],
-            ownerOfText(live.$2, live.$3, line, occurrence: occurrence),
-            reason: '$line #$occurrence',
-          );
+        for (final String line in <String>['    1 1', '    2 2', '  endline']) {
+          for (final int occurrence in <int>[0, 1]) {
+            expect(
+              matching[ownerOfText(
+                detached.$2,
+                detached.$3,
+                line,
+                occurrence: occurrence,
+              )],
+              ownerOfText(live.$2, live.$3, line, occurrence: occurrence),
+              reason: '$line #$occurrence',
+            );
+          }
         }
-      }
-    });
+      },
+    );
 
     test('lines differing only in their ending match', () async {
       const String text =
@@ -222,79 +225,89 @@ void main() {
       );
     });
 
-    test('containers with no substantive matched child stay unmatched', () async {
-      final (TH2TextMatchSide live, _) = await side(
-        'encoding utf-8\n'
-        'scrap a\n'
-        '  # a comment\n'
-        'endscrap\n'
-        'scrap b\n'
-        'endscrap\n',
-      );
-      final (TH2TextMatchSide detached, _) = await side(
-        'encoding utf-8\n'
-        'scrap c\n'
-        '  # a comment\n'
-        'endscrap\n'
-        'scrap d\n'
-        'endscrap\n',
-      );
-      final Map<int, int> matching = TH2TextIdentityMatcher.match(
-        live: live,
-        detached: detached,
-      );
+    test(
+      'containers with no substantive matched child stay unmatched',
+      () async {
+        final (TH2TextMatchSide live, _) = await side(
+          'encoding utf-8\n'
+          'scrap a\n'
+          '  # a comment\n'
+          'endscrap\n'
+          'scrap b\n'
+          'endscrap\n',
+        );
+        final (TH2TextMatchSide detached, _) = await side(
+          'encoding utf-8\n'
+          'scrap c\n'
+          '  # a comment\n'
+          'endscrap\n'
+          'scrap d\n'
+          'endscrap\n',
+        );
+        final Map<int, int> matching = TH2TextIdentityMatcher.match(
+          live: live,
+          detached: detached,
+        );
 
-      expect(
-        matching.containsKey(ownerOfText(detached.$2, detached.$3, 'scrap c')),
-        isFalse,
-      );
-      expect(
-        matching.containsKey(ownerOfText(detached.$2, detached.$3, 'scrap d')),
-        isFalse,
-      );
-    });
+        expect(
+          matching.containsKey(
+            ownerOfText(detached.$2, detached.$3, 'scrap c'),
+          ),
+          isFalse,
+        );
+        expect(
+          matching.containsKey(
+            ownerOfText(detached.$2, detached.$3, 'scrap d'),
+          ),
+          isFalse,
+        );
+      },
+    );
 
-    test('a container whose children come from two candidates matches neither', () async {
-      final (TH2TextMatchSide live, _) = await side(
-        'encoding utf-8\n'
-        'scrap s1\n'
-        '  line wall -id a\n'
-        '    1 1\n'
-        '    2 2\n'
-        '  endline\n'
-        '  line wall -id b\n'
-        '    3 3\n'
-        '    4 4\n'
-        '  endline\n'
-        'endscrap\n',
-      );
-      final (TH2TextMatchSide detached, _) = await side(
-        'encoding utf-8\n'
-        'scrap s1\n'
-        '  line wall -id c\n'
-        '    1 1\n'
-        '    2 2\n'
-        '    3 3\n'
-        '    4 4\n'
-        '  endline\n'
-        'endscrap\n',
-      );
-      final Map<int, int> matching = TH2TextIdentityMatcher.match(
-        live: live,
-        detached: detached,
-      );
+    test(
+      'a container whose children come from two candidates matches neither',
+      () async {
+        final (TH2TextMatchSide live, _) = await side(
+          'encoding utf-8\n'
+          'scrap s1\n'
+          '  line wall -id a\n'
+          '    1 1\n'
+          '    2 2\n'
+          '  endline\n'
+          '  line wall -id b\n'
+          '    3 3\n'
+          '    4 4\n'
+          '  endline\n'
+          'endscrap\n',
+        );
+        final (TH2TextMatchSide detached, _) = await side(
+          'encoding utf-8\n'
+          'scrap s1\n'
+          '  line wall -id c\n'
+          '    1 1\n'
+          '    2 2\n'
+          '    3 3\n'
+          '    4 4\n'
+          '  endline\n'
+          'endscrap\n',
+        );
+        final Map<int, int> matching = TH2TextIdentityMatcher.match(
+          live: live,
+          detached: detached,
+        );
 
-      expect(
-        matching.containsKey(
-          ownerOfText(detached.$2, detached.$3, '  line wall -id c'),
-        ),
-        isFalse,
-      );
-      expect(
-        matching[ownerOfText(detached.$2, detached.$3, '    3 3')],
-        ownerOfText(live.$2, live.$3, '    3 3'),
-      );
-    });
+        expect(
+          matching.containsKey(
+            ownerOfText(detached.$2, detached.$3, '  line wall -id c'),
+          ),
+          isFalse,
+        );
+        expect(
+          matching[ownerOfText(detached.$2, detached.$3, '    3 3')],
+          ownerOfText(live.$2, live.$3, '    3 3'),
+        );
+      },
+    );
   });
 
   group('through applyTextContent', () {
@@ -328,55 +341,58 @@ void main() {
       expect(controller.th2File.elementByMPID(p1).parentMPID, s2);
     });
 
-    test('a line moved to another scrap is matched with its children', () async {
-      const String text =
+    test(
+      'a line moved to another scrap is matched with its children',
+      () async {
+        const String text =
+            'encoding utf-8\n'
+            'scrap s1\n'
+            '  line wall -id moving\n'
+            '    1 1\n'
+            '    2 2\n'
+            '  endline\n'
+            '  line wall -id other\n'
+            '    1 1\n'
+            '    2 2\n'
+            '  endline\n'
+            'endscrap\n'
+            'scrap s2\n'
+            'endscrap\n';
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          text,
+        );
+        final List<int> before = <int>[
+          liveOwner(controller, '  line wall -id moving'),
+          liveOwner(controller, '    1 1'),
+          liveOwner(controller, '    2 2'),
+          liveOwner(controller, '  endline'),
+        ];
+
+        await apply(
+          controller,
           'encoding utf-8\n'
           'scrap s1\n'
-          '  line wall -id moving\n'
-          '    1 1\n'
-          '    2 2\n'
-          '  endline\n'
           '  line wall -id other\n'
           '    1 1\n'
           '    2 2\n'
           '  endline\n'
           'endscrap\n'
           'scrap s2\n'
-          'endscrap\n';
-      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-        text,
-      );
-      final List<int> before = <int>[
-        liveOwner(controller, '  line wall -id moving'),
-        liveOwner(controller, '    1 1'),
-        liveOwner(controller, '    2 2'),
-        liveOwner(controller, '  endline'),
-      ];
+          '  line wall -id moving\n'
+          '    1 1\n'
+          '    2 2\n'
+          '  endline\n'
+          'endscrap\n',
+        );
 
-      await apply(
-        controller,
-        'encoding utf-8\n'
-        'scrap s1\n'
-        '  line wall -id other\n'
-        '    1 1\n'
-        '    2 2\n'
-        '  endline\n'
-        'endscrap\n'
-        'scrap s2\n'
-        '  line wall -id moving\n'
-        '    1 1\n'
-        '    2 2\n'
-        '  endline\n'
-        'endscrap\n',
-      );
-
-      expect(<int>[
-        liveOwner(controller, '  line wall -id moving'),
-        liveOwner(controller, '    1 1', occurrence: 1),
-        liveOwner(controller, '    2 2', occurrence: 1),
-        liveOwner(controller, '  endline', occurrence: 1),
-      ], before);
-    });
+        expect(<int>[
+          liveOwner(controller, '  line wall -id moving'),
+          liveOwner(controller, '    1 1', occurrence: 1),
+          liveOwner(controller, '    2 2', occurrence: 1),
+          liveOwner(controller, '  endline', occurrence: 1),
+        ], before);
+      },
+    );
 
     for (final (String name, String newScrap, String newLine)
         in <(String, String, String)>[
@@ -394,8 +410,9 @@ void main() {
             '    2 2\n'
             '  endline\n'
             'endscrap\n';
-        final TH2FileEditController controller = await TH2TextApplyTestAux
-            .load(text);
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          text,
+        );
         final List<int> before = <int>[
           liveOwner(controller, 'scrap s1'),
           liveOwner(controller, '  point 5 5 station'),
@@ -426,123 +443,129 @@ void main() {
       });
     }
 
-    test('a wholesale replacement keeps no drawing MPIDs and undoes exactly', () async {
-      const String text =
-          'encoding utf-8\n'
-          'scrap s1\n'
-          '\n'
-          '  # comment\n'
-          '  line wall\n'
-          '    1 1\n'
-          '    2 2\n'
-          '  endline\n'
-          '  line border -id b -close on\n'
-          '    0 0\n'
-          '    5 0\n'
-          '    5 5\n'
-          '    0 0\n'
-          '  endline\n'
-          '  area water\n'
-          '    b\n'
-          '  endarea\n'
-          'endscrap\n';
-      const String replaced =
-          'encoding utf-8\n'
-          'scrap s9\n'
-          '\n'
-          '  # comment\n'
-          '  line pit\n'
-          '    7 7\n'
-          '    8 8\n'
-          '  endline\n'
-          '  line border -id c -close on\n'
-          '    10 10\n'
-          '    15 10\n'
-          '    15 15\n'
-          '    10 10\n'
-          '  endline\n'
-          '  area clay\n'
-          '    c\n'
-          '  endarea\n'
-          'endscrap\n';
-      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-        text,
-      );
-      final Map<String, dynamic> modelBefore = controller.th2File.toMap();
-      final Set<int> mpIDsBefore = controller.th2File.elements.keys.toSet();
-      final int encoding = liveOwner(controller, 'encoding utf-8');
-
-      final TH2TextApplyResult result = await apply(controller, replaced);
-
-      expect(result, isA<TH2TextApplyApplied>());
-      expect(controller.serializeForTextMode().$1, replaced);
-      expect(liveOwner(controller, 'encoding utf-8'), encoding);
-      for (final String line in <String>[
-        'scrap s9',
-        '',
-        '  # comment',
-        '  line pit',
-        '    7 7',
-        '  endline',
-        '  area clay',
-        '    c',
-        '  endarea',
-        'endscrap',
-      ]) {
-        expect(
-          mpIDsBefore.contains(liveOwner(controller, line)),
-          isFalse,
-          reason: line,
+    test(
+      'a wholesale replacement keeps no drawing MPIDs and undoes exactly',
+      () async {
+        const String text =
+            'encoding utf-8\n'
+            'scrap s1\n'
+            '\n'
+            '  # comment\n'
+            '  line wall\n'
+            '    1 1\n'
+            '    2 2\n'
+            '  endline\n'
+            '  line border -id b -close on\n'
+            '    0 0\n'
+            '    5 0\n'
+            '    5 5\n'
+            '    0 0\n'
+            '  endline\n'
+            '  area water\n'
+            '    b\n'
+            '  endarea\n'
+            'endscrap\n';
+        const String replaced =
+            'encoding utf-8\n'
+            'scrap s9\n'
+            '\n'
+            '  # comment\n'
+            '  line pit\n'
+            '    7 7\n'
+            '    8 8\n'
+            '  endline\n'
+            '  line border -id c -close on\n'
+            '    10 10\n'
+            '    15 10\n'
+            '    15 15\n'
+            '    10 10\n'
+            '  endline\n'
+            '  area clay\n'
+            '    c\n'
+            '  endarea\n'
+            'endscrap\n';
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          text,
         );
-      }
+        final Map<String, dynamic> modelBefore = controller.th2File.toMap();
+        final Set<int> mpIDsBefore = controller.th2File.elements.keys.toSet();
+        final int encoding = liveOwner(controller, 'encoding utf-8');
 
-      controller.undo();
+        final TH2TextApplyResult result = await apply(controller, replaced);
 
-      expect(controller.serializeForTextMode().$1, text);
-      expect(controller.th2File.toMap(), modelBefore);
-    });
+        expect(result, isA<TH2TextApplyApplied>());
+        expect(controller.serializeForTextMode().$1, replaced);
+        expect(liveOwner(controller, 'encoding utf-8'), encoding);
+        for (final String line in <String>[
+          'scrap s9',
+          '',
+          '  # comment',
+          '  line pit',
+          '    7 7',
+          '  endline',
+          '  area clay',
+          '    c',
+          '  endarea',
+          'endscrap',
+        ]) {
+          expect(
+            mpIDsBefore.contains(liveOwner(controller, line)),
+            isFalse,
+            reason: line,
+          );
+        }
 
-    test('a 1,000-line block deleted and pasted elsewhere keeps its MPIDs', () async {
-      final StringBuffer block = StringBuffer();
+        controller.undo();
 
-      for (int i = 0; i < 1000; i++) {
-        block.write('  point $i ${i * 2} station\n');
-      }
+        expect(controller.serializeForTextMode().$1, text);
+        expect(controller.th2File.toMap(), modelBefore);
+      },
+    );
 
-      final String text =
-          'encoding utf-8\n'
-          'scrap s1\n'
-          '${block}endscrap\n'
-          'scrap s2\n'
-          '  point -1 -1 station\n'
-          'endscrap\n';
-      final String moved =
-          'encoding utf-8\n'
-          'scrap s1\n'
-          'endscrap\n'
-          'scrap s2\n'
-          '  point -1 -1 station\n'
-          '${block}endscrap\n';
-      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-        text,
-      );
-      final (String liveText, TH2TextLineMap liveMap) = controller
-          .serializeForTextMode();
-      final List<int> before = <int>[
-        for (int line = 2; line < 1002; line++) liveMap.ownerOfLine(line)!,
-      ];
+    test(
+      'a 1,000-line block deleted and pasted elsewhere keeps its MPIDs',
+      () async {
+        final StringBuffer block = StringBuffer();
 
-      expect(liveText, text);
+        for (int i = 0; i < 1000; i++) {
+          block.write('  point $i ${i * 2} station\n');
+        }
 
-      final TH2TextApplyResult result = await apply(controller, moved);
+        final String text =
+            'encoding utf-8\n'
+            'scrap s1\n'
+            '${block}endscrap\n'
+            'scrap s2\n'
+            '  point -1 -1 station\n'
+            'endscrap\n';
+        final String moved =
+            'encoding utf-8\n'
+            'scrap s1\n'
+            'endscrap\n'
+            'scrap s2\n'
+            '  point -1 -1 station\n'
+            '${block}endscrap\n';
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          text,
+        );
+        final (String liveText, TH2TextLineMap liveMap) = controller
+            .serializeForTextMode();
+        final List<int> before = <int>[
+          for (int line = 2; line < 1002; line++) liveMap.ownerOfLine(line)!,
+        ];
 
-      expect(result, isA<TH2TextApplyApplied>());
+        expect(liveText, text);
 
-      final TH2TextLineMap afterMap = (result as TH2TextApplyApplied).lineMap;
+        final TH2TextApplyResult result = await apply(controller, moved);
 
-      expect(<int>[
-        for (int line = 5; line < 1005; line++) afterMap.ownerOfLine(line)!,
-      ], before);
-    });
+        expect(result, isA<TH2TextApplyApplied>());
+
+        final TH2TextLineMap afterMap = (result as TH2TextApplyApplied).lineMap;
+
+        expect(<int>[
+          for (int line = 5; line < 1005; line++) afterMap.ownerOfLine(line)!,
+        ], before);
+      },
+    );
   });
 }

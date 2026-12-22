@@ -72,42 +72,37 @@ void main() {
       expect(controller.cursorColumn, 0);
     });
 
-    test(
-      'loadFile adopts the project-owned pending content of a tracked dirty file',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'multiple-sources',
-        );
+    test('loadFile adopts the project-owned pending content of a tracked dirty file', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
 
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
-        final String caveOneCanonical = canonicalPath(caveOnePath);
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
+      final String caveOneCanonical = canonicalPath(caveOnePath);
 
-        await mpLocator.thProjectController.openProject(thconfigPath);
+      await mpLocator.thProjectController.openProject(thconfigPath);
 
-        // A pending, unsaved edit registered on the project controller.
-        final int revision = mpLocator.thProjectController
-            .registerTextContentChange(
-              canonicalPath: caveOneCanonical,
-              content: 'survey cached\nendsurvey',
-              expectedProjectEpoch:
-                  mpLocator.thProjectController.projectEpoch,
-              expectedRootPath:
-                  mpLocator.thProjectController.rootConfigPath,
-            );
+      // A pending, unsaved edit registered on the project controller.
+      final int revision = mpLocator.thProjectController
+          .registerTextContentChange(
+            canonicalPath: caveOneCanonical,
+            content: 'survey cached\nendsurvey',
+            expectedProjectEpoch: mpLocator.thProjectController.projectEpoch,
+            expectedRootPath: mpLocator.thProjectController.rootConfigPath,
+          );
 
-        final THTextEditorController controller = THTextEditorController(
-          projectController: mpLocator.thProjectController,
-        );
-        activeController = controller;
+      final THTextEditorController controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+      );
+      activeController = controller;
 
-        await controller.loadFile(caveOnePath);
+      await controller.loadFile(caveOnePath);
 
-        expect(controller.content, 'survey cached\nendsurvey');
-        expect(controller.isDirty, isTrue);
-        expect(controller.observedRevision, revision);
-      },
-    );
+      expect(controller.content, 'survey cached\nendsurvey');
+      expect(controller.isDirty, isTrue);
+      expect(controller.observedRevision, revision);
+    });
 
     test('setContent marks the controller dirty', () async {
       tempDir = THProjectControllerTestAux.copyFixtureToTemp(
@@ -127,83 +122,92 @@ void main() {
       expect(controller.content, 'survey renamed\nendsurvey\n');
     });
 
-    test('rapid edits collapse into a single debounced reparseFile call', () async {
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-        'multiple-sources',
-      );
+    test(
+      'rapid edits collapse into a single debounced reparseFile call',
+      () async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+          'multiple-sources',
+        );
 
-      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-      final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
-      final String caveOneCanonical = canonicalPath(caveOnePath);
+        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+        final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
+        final String caveOneCanonical = canonicalPath(caveOnePath);
 
-      await mpLocator.thProjectController.openProject(thconfigPath);
+        await mpLocator.thProjectController.openProject(thconfigPath);
 
-      final THTextEditorController controller = THTextEditorController(
-        projectController: mpLocator.thProjectController,
-      );
-      activeController = controller;
+        final THTextEditorController controller = THTextEditorController(
+          projectController: mpLocator.thProjectController,
+        );
+        activeController = controller;
 
-      await controller.loadFile(caveOnePath);
+        await controller.loadFile(caveOnePath);
 
-      controller.setContent('survey re\nendsurvey');
-      controller.setContent('survey ren\nendsurvey');
-      controller.setContent('survey renamed\nendsurvey\n');
-      await waitForDebounce();
+        controller.setContent('survey re\nendsurvey');
+        controller.setContent('survey ren\nendsurvey');
+        controller.setContent('survey renamed\nendsurvey\n');
+        await waitForDebounce();
 
-      expect(
-        mpLocator.thProjectController.fileContentsCache[caveOneCanonical],
-        'survey renamed\nendsurvey\n',
-      );
-    });
+        expect(
+          mpLocator.thProjectController.fileContentsCache[caveOneCanonical],
+          'survey renamed\nendsurvey\n',
+        );
+      },
+    );
 
-    test('save calls THProjectController.saveProjectFile and clears dirty', () async {
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-        'multiple-sources',
-      );
+    test(
+      'save calls THProjectController.saveProjectFile and clears dirty',
+      () async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+          'multiple-sources',
+        );
 
-      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-      final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
+        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+        final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
 
-      await mpLocator.thProjectController.openProject(thconfigPath);
+        await mpLocator.thProjectController.openProject(thconfigPath);
 
-      final THTextEditorController controller = THTextEditorController(
-        projectController: mpLocator.thProjectController,
-      );
-      activeController = controller;
+        final THTextEditorController controller = THTextEditorController(
+          projectController: mpLocator.thProjectController,
+        );
+        activeController = controller;
 
-      await controller.loadFile(caveOnePath);
-      controller.setContent('survey renamed\nendsurvey\n');
-      await waitForDebounce();
+        await controller.loadFile(caveOnePath);
+        controller.setContent('survey renamed\nendsurvey\n');
+        await waitForDebounce();
 
-      await controller.save();
+        await controller.save();
 
-      expect(controller.isDirty, isFalse);
-      expect(
-        File(caveOnePath).readAsStringSync(),
-        'survey renamed\nendsurvey\n',
-      );
-    });
+        expect(controller.isDirty, isFalse);
+        expect(
+          File(caveOnePath).readAsStringSync(),
+          'survey renamed\nendsurvey\n',
+        );
+      },
+    );
 
-    test('revert reloads the last cached content and clears dirty state', () async {
-      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-        'multiple-sources',
-      );
+    test(
+      'revert reloads the last cached content and clears dirty state',
+      () async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+          'multiple-sources',
+        );
 
-      final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
-      final THTextEditorController controller = THTextEditorController(
-        projectController: mpLocator.thProjectController,
-      );
-      activeController = controller;
+        final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
+        final THTextEditorController controller = THTextEditorController(
+          projectController: mpLocator.thProjectController,
+        );
+        activeController = controller;
 
-      await controller.loadFile(caveOnePath);
-      controller.setContent('survey renamed\nendsurvey\n');
-      expect(controller.isDirty, isTrue);
+        await controller.loadFile(caveOnePath);
+        controller.setContent('survey renamed\nendsurvey\n');
+        expect(controller.isDirty, isTrue);
 
-      await controller.revert();
+        await controller.revert();
 
-      expect(controller.isDirty, isFalse);
-      expect(controller.content, 'survey one\nendsurvey\n');
-    });
+        expect(controller.isDirty, isFalse);
+        expect(controller.content, 'survey one\nendsurvey\n');
+      },
+    );
 
     test('setCursorPosition updates cursorLine and cursorColumn', () async {
       tempDir = THProjectControllerTestAux.copyFixtureToTemp(

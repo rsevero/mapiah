@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPURLTextWidget extends StatelessWidget {
@@ -11,6 +12,8 @@ class MPURLTextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations appLocalizations = AppLocalizations.of(context);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -19,9 +22,9 @@ class MPURLTextWidget extends StatelessWidget {
           final Uri? uri = Uri.tryParse(url);
 
           if (uri == null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Invalid URL: $url')));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(appLocalizations.mpURLInvalid(url))),
+            );
             return;
           }
 
@@ -29,14 +32,14 @@ class MPURLTextWidget extends StatelessWidget {
             final bool opened = await MPUrlLauncher.openUrl(uri);
 
             if (!opened) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('Cannot open URL: $url')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(appLocalizations.mpURLCannotOpen(url))),
+              );
             }
           } catch (_) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Failed to open URL: $url')));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(appLocalizations.mpURLOpenFailed(url))),
+            );
           }
         },
         child: Text(

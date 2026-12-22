@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_element_tree_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_parse_error_text_aux.dart';
@@ -700,7 +701,7 @@ class _THProjectTreeSearchField extends StatefulWidget {
 class _THProjectTreeSearchFieldState extends State<_THProjectTreeSearchField> {
   late final TextEditingController _textController;
 
-  Timer? _filterDebounceTimer;
+  final MPTypingPause _typingPause = MPTypingPause();
 
   @override
   void initState() {
@@ -712,7 +713,7 @@ class _THProjectTreeSearchFieldState extends State<_THProjectTreeSearchField> {
 
   @override
   void dispose() {
-    _filterDebounceTimer?.cancel();
+    _typingPause.dispose();
     _textController.dispose();
     super.dispose();
   }
@@ -734,12 +735,8 @@ class _THProjectTreeSearchFieldState extends State<_THProjectTreeSearchField> {
   }
 
   void _onChanged(String value) {
-    _filterDebounceTimer?.cancel();
-    _filterDebounceTimer = Timer(
-      const Duration(milliseconds: mpProjectTreeFilterDebounceMilliseconds),
-      () {
-        mpLocator.thProjectTreeUIController.setFilterText(value);
-      },
+    _typingPause.schedule(
+      () => mpLocator.thProjectTreeUIController.setFilterText(value),
     );
   }
 }

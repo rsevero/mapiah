@@ -73,6 +73,17 @@ jobs:
       - name: Show Flutter version
         run: flutter --version
 
+      # The build information for the About dialog, written while the
+      # checkout is still clean: the next steps may change tracked files
+      # (see scripts/write_build_info.dart). The build's own run of the
+      # script copies this file instead of asking git again.
+      - name: Write build information
+        shell: bash
+        run: |
+          set -e
+          dart scripts/write_build_info.dart "$GITHUB_WORKSPACE/build_info.json"
+          echo "MAPIAH_BUILD_INFO_FILE=$GITHUB_WORKSPACE/build_info.json" >> "$GITHUB_ENV"
+
       - name: Get dependencies
         run: flutter pub get
 
@@ -116,7 +127,7 @@ jobs:
         run: flutter config --enable-windows-desktop
 
       - name: Build Windows release
-        run: flutter build windows --release
+        run: flutter build windows --release --dart-define=isWindowsInstaller=true
 
       - name: Build Windows release of the Multiwindow build
         id: multiwindow_build
@@ -164,6 +175,7 @@ jobs:
         run: |
           TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
           TITLE="Mapiah $TAG"
+          # Mapiah's check for new versions looks for this name on the release page: keep it in step with mpMapiahReleaseAsset* in lib/src/constants/mp_constants.dart.
           INSTALLER="build/windows-installer/Mapiah-$TAG-windows-x64.exe"
           MULTIWINDOW_INSTALLER="build/windows-installer/Mapiah-multiwindow-$TAG-windows-x64.exe"
           INSTALLERS=("$INSTALLER")

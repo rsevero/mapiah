@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 
 import 'dart:async';
@@ -1153,7 +1154,7 @@ abstract class MPGeneralControllerBase with Store {
   }
 
   String _defaultTherionExecutableCommandForCurrentPlatform() {
-    final bool isWindowsPlatform = Platform.isWindows;
+    final bool isWindowsPlatform = MPPlatform.isWindows;
 
     if (isWindowsPlatform) {
       return '$mpTherionExecutableName$mpWindowsExecutableExtension';

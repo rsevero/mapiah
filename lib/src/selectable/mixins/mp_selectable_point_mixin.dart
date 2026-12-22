@@ -3,10 +3,7 @@
 part of '../mp_selectable.dart';
 
 mixin MPSelectablePointMixin on MPSelectable {
-  Rect _calculatePointBoundingBox(
-    Offset position, {
-    double? halfLength,
-  }) {
+  Rect _calculatePointBoundingBox(Offset position, {double? halfLength}) {
     final double resolvedHalfLength =
         halfLength ?? th2fileEditController.selectionToleranceOnCanvas;
 

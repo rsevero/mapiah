@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -68,6 +69,44 @@ void main() {
     tempDir = null;
   });
 
+  group('typing pause', () {
+    test('typing fast searches once, after the pause', () async {
+      await openFixture();
+      searchController!.setScope(THProjectSearchScope.projectFiles);
+      await searchController!.submitQuery();
+
+      const Duration keystroke = Duration(milliseconds: 60);
+
+      for (final String typed in <String>['s', 'su', 'sur', 'survey']) {
+        searchController!.setQuery(typed);
+        await Future<void>.delayed(keystroke);
+
+        /// No search while typing.
+        expect(searchController!.isSearching, isFalse, reason: typed);
+        expect(searchController!.results, isEmpty, reason: typed);
+      }
+
+      await Future<void>.delayed(
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
+      );
+      while (searchController!.isSearching) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      expect(searchController!.query, 'survey');
+      expect(searchController!.results, isNotEmpty);
+    });
+
+    test('Enter searches at once', () async {
+      await openFixture();
+      searchController!.setScope(THProjectSearchScope.projectFiles);
+      searchController!.setQuery('survey');
+      await searchController!.submitQuery();
+
+      expect(searchController!.results, isNotEmpty);
+    });
+  });
+
   group('project-files scope source collection', () {
     test('finds each project file once with correct eligibility', () async {
       await openFixture();
@@ -79,7 +118,10 @@ void main() {
 
       // thconfig + cave_one.th + cave_two.th; "survey" appears in the two .th
       // files ("survey"/"endsurvey") and not in thconfig.
-      expect(results.map((r) => r.canonicalPath).toSet().length, results.length);
+      expect(
+        results.map((r) => r.canonicalPath).toSet().length,
+        results.length,
+      );
       expect(results.length, 2);
       expect(results.every((r) => r.isReplaceEligible), isTrue);
       expect(searchController!.totalMatchCount, 4);
@@ -132,7 +174,10 @@ void main() {
       await searchController!.submitQuery();
 
       expect(searchController!.results, hasLength(1));
-      expect(searchController!.results.single.canonicalPath, canonical(caveOne));
+      expect(
+        searchController!.results.single.canonicalPath,
+        canonical(caveOne),
+      );
       expect(searchController!.results.single.isReplaceEligible, isTrue);
     });
 

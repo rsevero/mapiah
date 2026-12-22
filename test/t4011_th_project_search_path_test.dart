@@ -185,7 +185,10 @@ void main() {
 
       final THProjectLoadResult result = load(folders: <String>[library]);
 
-      expect(loadedPaths(result), contains(canonical(p.join(root, 'common.th'))));
+      expect(
+        loadedPaths(result),
+        contains(canonical(p.join(root, 'common.th'))),
+      );
       expect(
         loadedPaths(result),
         isNot(contains(canonical(p.join(library, 'common.th')))),
@@ -242,7 +245,10 @@ void main() {
       final THProjectLoadResult result = load(folders: <String>[library]);
 
       expect(notFoundErrors(result), isEmpty);
-      expect(loadedPaths(result), contains(canonical(p.join(library, 'cave.th'))));
+      expect(
+        loadedPaths(result),
+        contains(canonical(p.join(library, 'cave.th'))),
+      );
     });
 
     test('the inputs of configuration files do not use the search path', () {
@@ -272,28 +278,25 @@ void main() {
       );
     });
 
-    test(
-      'adds the folder of a configuration file named with a folder that has '
-      'a source line, for every data file',
-      () {
-        write(p.join(root, 'thconfig'), 'input sub/part.thconfig\n');
-        write(p.join(root, 'sub', 'part.thconfig'), 'source cave.th\n');
-        write(p.join(root, 'sub', 'cave.th'), 'input other/x\n');
-        write(p.join(root, 'sub', 'other', 'x.th'), 'input common\n');
-        write(p.join(root, 'sub', 'common.th'), '');
+    test('adds the folder of a configuration file named with a folder that has '
+        'a source line, for every data file', () {
+      write(p.join(root, 'thconfig'), 'input sub/part.thconfig\n');
+      write(p.join(root, 'sub', 'part.thconfig'), 'source cave.th\n');
+      write(p.join(root, 'sub', 'cave.th'), 'input other/x\n');
+      write(p.join(root, 'sub', 'other', 'x.th'), 'input common\n');
+      write(p.join(root, 'sub', 'common.th'), '');
 
-        final THProjectLoadResult result = load();
+      final THProjectLoadResult result = load();
 
-        expect(notFoundErrors(result), isEmpty);
-        expect(
-          loadedPaths(result),
-          containsAll(<String>[
-            canonical(p.join(root, 'sub', 'cave.th')),
-            canonical(p.join(root, 'sub', 'common.th')),
-          ]),
-        );
-      },
-    );
+      expect(notFoundErrors(result), isEmpty);
+      expect(
+        loadedPaths(result),
+        containsAll(<String>[
+          canonical(p.join(root, 'sub', 'cave.th')),
+          canonical(p.join(root, 'sub', 'common.th')),
+        ]),
+      );
+    });
 
     test('opens a source file from the root folder first', () {
       write(p.join(root, 'thconfig'), 'input sub/part.thconfig\n');
@@ -318,7 +321,10 @@ void main() {
 
       final THProjectLoadResult result = load(folders: <String>[library]);
 
-      expect(loadedPaths(result), contains(canonical(p.join(library, 'cave.th'))));
+      expect(
+        loadedPaths(result),
+        contains(canonical(p.join(library, 'cave.th'))),
+      );
     });
 
     test('does not add the folder of the root configuration file', () {

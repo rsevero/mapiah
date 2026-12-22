@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
+
 // markdown_widget still builds links with package:flutter/material.dart's
 // InkWell, which needs a Material ancestor from that same library.
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy
-    show Material, MaterialType;
+import 'package:flutter/material.dart' as legacy show Material, MaterialType;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:mapiah/main.dart';
@@ -24,12 +24,18 @@ class MPHelpDialogWidget extends StatelessWidget {
   final VoidCallback onPressedClose;
   final MPHelpPageSource source;
 
+  /// A compact dialog fits the height of its page, up to the screen height,
+  /// for short messages such as `no_therion_found`. It leaves out the page's
+  /// leading `#` heading, which repeats [title], and has no anchor links.
+  final bool compact;
+
   const MPHelpDialogWidget({
     super.key,
     required this.helpPage,
     required this.title,
     required this.onPressedClose,
     this.source = MPHelpPageSource.asset,
+    this.compact = false,
   });
 
   @override
@@ -39,6 +45,7 @@ class MPHelpDialogWidget extends StatelessWidget {
       title: title,
       onPressedClose: onPressedClose,
       source: source,
+      compact: compact,
     );
   }
 }
@@ -58,12 +65,14 @@ class _MPHelpDialogBody extends StatefulWidget {
   final String title;
   final VoidCallback onPressedClose;
   final MPHelpPageSource source;
+  final bool compact;
 
   const _MPHelpDialogBody({
     required this.helpPage,
     required this.title,
     required this.onPressedClose,
     required this.source,
+    required this.compact,
   });
 
   @override
@@ -144,9 +153,12 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
       raw = await _loadMarkdownFromAssets(localeID);
     }
 
-    final String markdown = raw
+    final String withoutComments = raw
         .replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '')
         .trim();
+    final String markdown = widget.compact
+        ? mpRemoveLeadingHelpTitle(withoutComments)
+        : withoutComments;
 
     return _MPHelpDialogLoadResult(
       markdown: markdown,
@@ -175,9 +187,9 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
     final bool isInternalFragment = trimmedUrl.startsWith('#');
 
     if (isInternalFragment && fragment.isNotEmpty) {
-      final String normalizedFragment = Uri.decodeComponent(
-        fragment,
-      ).toLowerCase();
+      final String normalizedFragment = mpSlugifyHelpHeading(
+        Uri.decodeComponent(fragment),
+      );
       final int? headingIndex = headingAnchorToIndex[normalizedFragment];
 
       if ((headingIndex != null) &&
@@ -206,7 +218,13 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
         screenSize.height -
         (mpOverlayWindowOutsidePadding * 2) -
         (mpOverlayWindowPadding * 2);
-    final double dialogWidth = math.max(280, math.min(maxDialogWidth, 900));
+    final double dialogWidth = math.max(
+      280,
+      math.min(
+        maxDialogWidth,
+        widget.compact ? mpCompactHelpDialogMaxWidth : 900,
+      ),
+    );
 
     return Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
@@ -245,6 +263,61 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
               }
 
               final _MPHelpDialogLoadResult loadResult = snapshot.data!;
+              final MarkdownConfig markdownConfig = MarkdownConfig(
+                configs: <WidgetConfig>[
+                  LinkConfig(
+                    onTap: (String url) {
+                      _handleLinkTap(url, loadResult.headingAnchorToIndex);
+                    },
+                  ),
+                ],
+              );
+              final Widget titleWidget = Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                child: Text(
+                  widget.title,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              );
+              final Widget bottomWidget = MPDialogBottomWidget(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: widget.onPressedClose,
+                    child: Text(mpLocator.appLocalizations.buttonClose),
+                  ),
+                ),
+              );
+
+              if (widget.compact) {
+                // Shown with scrollChild: false, so the overlay's
+                // IntrinsicHeight and maxHeight size this column to its
+                // content, and only the text scrolls when it doesn't fit.
+                return SizedBox(
+                  width: dialogWidth,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      titleWidget,
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: legacy.Material(
+                            type: legacy.MaterialType.transparency,
+                            child: MarkdownBlock(
+                              data: loadResult.markdown,
+                              selectable: false,
+                              config: markdownConfig,
+                            ),
+                          ),
+                        ),
+                      ),
+                      bottomWidget,
+                    ],
+                  ),
+                );
+              }
 
               return SizedBox(
                 width: dialogWidth,
@@ -252,13 +325,7 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                      child: Text(
-                        widget.title,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
+                    titleWidget,
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -272,31 +339,12 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
                             data: loadResult.markdown,
                             selectable: false,
                             tocController: _tocController,
-                            config: MarkdownConfig(
-                              configs: <WidgetConfig>[
-                                LinkConfig(
-                                  onTap: (String url) {
-                                    _handleLinkTap(
-                                      url,
-                                      loadResult.headingAnchorToIndex,
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
+                            config: markdownConfig,
                           ),
                         ),
                       ),
                     ),
-                    MPDialogBottomWidget(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: widget.onPressedClose,
-                          child: Text(mpLocator.appLocalizations.buttonClose),
-                        ),
-                      ),
-                    ),
+                    bottomWidget,
                   ],
                 ),
               );
@@ -308,6 +356,13 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
   }
 }
 
+/// Removes the `#` heading a help page starts with, if any: a compact help
+/// dialog already shows its title above the page.
+@visibleForTesting
+String mpRemoveLeadingHelpTitle(String markdown) {
+  return markdown.replaceFirst(RegExp(r'^#\s+[^\n]*\n*'), '').trim();
+}
+
 @visibleForTesting
 Map<String, int> mpBuildHelpHeadingAnchorToIndexMap(String markdown) {
   final Map<String, int> headingAnchorToIndex = <String, int>{};
@@ -316,9 +371,8 @@ Map<String, int> mpBuildHelpHeadingAnchorToIndexMap(String markdown) {
   int headingIndex = 0;
 
   for (final String line in lines) {
-    final RegExpMatch? match = RegExp(
-      r'^\s{0,3}#{1,6}\s+(.+?)\s*$',
-    ).firstMatch(line);
+    final RegExpMatch? match = RegExp(r'^\s{0,3}#{1,6}\s+(.+?)\s*$')
+        .firstMatch(line);
 
     if (match == null) {
       continue;

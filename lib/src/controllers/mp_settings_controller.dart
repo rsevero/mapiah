@@ -24,6 +24,11 @@ abstract class MPSettingsControllerBase with Store {
   @readonly
   bool _isTherionAvailable = true;
 
+  /// Set when Therion isn't available because the executable found fails to
+  /// run; null when none was found.
+  @readonly
+  MPTherionRunFailure? _therionRunFailure;
+
   /// Set by [setTherionAvailableForTesting], so a later availability probe
   /// does not overwrite the test's value.
   bool _isTherionAvailabilityOverriddenForTesting = false;
@@ -31,9 +36,22 @@ abstract class MPSettingsControllerBase with Store {
   /// Overrides [isTherionAvailable] for tests, which must not depend on a
   /// Therion executable being installed.
   @visibleForTesting
-  void setTherionAvailableForTesting(bool isAvailable) {
+  void setTherionAvailableForTesting(
+    bool isAvailable, {
+    MPTherionRunFailure? failure,
+  }) {
     _isTherionAvailabilityOverriddenForTesting = true;
-    runInAction(() => _isTherionAvailable = isAvailable);
+    runInAction(() {
+      _isTherionAvailable = isAvailable;
+      _therionRunFailure = isAvailable ? null : failure;
+    });
+  }
+
+  /// Undoes [setTherionAvailableForTesting], so availability checks count
+  /// again.
+  @visibleForTesting
+  void clearTherionAvailabilityOverrideForTesting() {
+    _isTherionAvailabilityOverriddenForTesting = false;
   }
 
   Locale get locale {
@@ -267,27 +285,49 @@ abstract class MPSettingsControllerBase with Store {
     }
   }
 
+  /// Checks again whether Therion is available, forgetting the result of the
+  /// earlier check, and returns the new [isTherionAvailable]. Called when the
+  /// user asks to run Therion while it is unavailable, so a Therion installed
+  /// or fixed since the last check is found without restarting Mapiah.
+  Future<bool> recheckTherionAvailability() async {
+    if (_isTherionAvailabilityOverriddenForTesting) {
+      return _isTherionAvailable;
+    }
+
+    MPTherionRunner.clearSearchedTherionExecutablePathCache();
+    await _updateTherionAvailability();
+
+    return _isTherionAvailable;
+  }
+
   Future<void> _updateTherionAvailability() async {
     // A change of the executable path while this check runs starts a newer
     // one, whose result is the one that counts.
     final int generation = MPTherionCache.generation;
 
     try {
-      final bool available = await MPTherionRunner.isTherionAvailable();
+      final MPTherionAvailability availability =
+          await MPTherionRunner.checkTherionAvailability();
 
       if (_isTherionAvailabilityOverriddenForTesting ||
           (generation != MPTherionCache.generation)) {
         return;
       }
 
-      _isTherionAvailable = available;
+      runInAction(() {
+        _isTherionAvailable = availability.isAvailable;
+        _therionRunFailure = availability.failure;
+      });
     } on Object {
       if (_isTherionAvailabilityOverriddenForTesting ||
           (generation != MPTherionCache.generation)) {
         return;
       }
 
-      _isTherionAvailable = false;
+      runInAction(() {
+        _isTherionAvailable = false;
+        _therionRunFailure = null;
+      });
     }
   }
 

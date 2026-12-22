@@ -93,49 +93,43 @@ void main() {
       );
     });
 
-    test(
-      'a stale project identity aborts before the picker opens',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'multiple-sources',
-        );
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
+    test('a stale project identity aborts before the picker opens', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
 
-        await mpLocator.thProjectController.openProject(thconfigPath);
+      await mpLocator.thProjectController.openProject(thconfigPath);
 
-        bool pickerCalled = false;
-        final THTextEditorController controller = THTextEditorController(
-          projectController: mpLocator.thProjectController,
-          saveAsFilePicker:
-              ({
-                required String dialogTitle,
-                required String fileName,
-                String? initialDirectory,
-                required FileType type,
-                List<String>? allowedExtensions,
-              }) async {
-                pickerCalled = true;
-                return null;
-              },
-        );
-        activeController = controller;
+      bool pickerCalled = false;
+      final THTextEditorController controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+        saveAsFilePicker:
+            ({
+              required String dialogTitle,
+              required String fileName,
+              String? initialDirectory,
+              required FileType type,
+              List<String>? allowedExtensions,
+            }) async {
+              pickerCalled = true;
+              return null;
+            },
+      );
+      activeController = controller;
 
-        await controller.loadFile(caveOnePath);
+      await controller.loadFile(caveOnePath);
 
-        // Move the project on to a newer epoch than the one this controller
-        // was bound to.
-        mpLocator.thProjectController.closeProject();
+      // Move the project on to a newer epoch than the one this controller
+      // was bound to.
+      mpLocator.thProjectController.closeProject();
 
-        final THTextFileSaveAsResult result = await controller.saveAs();
+      final THTextFileSaveAsResult result = await controller.saveAs();
 
-        expect(pickerCalled, isFalse);
-        expect(
-          result.status,
-          THTextFileSaveAsStatus.projectChangedBeforeWrite,
-        );
-      },
-    );
+      expect(pickerCalled, isFalse);
+      expect(result.status, THTextFileSaveAsStatus.projectChangedBeforeWrite);
+    });
   });
 
   group('THTextEditorController.saveAs extension rules', () {
@@ -180,7 +174,10 @@ void main() {
         final THTextFileSaveAsResult result = await controller.saveAs();
 
         expect(result.status, THTextFileSaveAsStatus.saved);
-        expect(controller.canonicalPath, canonicalPath('$extensionlessTarget.th'));
+        expect(
+          controller.canonicalPath,
+          canonicalPath('$extensionlessTarget.th'),
+        );
         expect(File('$extensionlessTarget.th').existsSync(), isTrue);
         expect(
           utf8.decode(File('$extensionlessTarget.th').readAsBytesSync()),
@@ -265,53 +262,50 @@ void main() {
       );
     });
 
-    test(
-      'a project-tracked move updates identity and stays consistent with '
-      'the current project (registry migration itself is covered by '
-      'MPGeneralController.renameFileController tests)',
-      () async {
-        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
-          'multiple-sources',
-        );
-        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
-        final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
-        final String destination = canonicalPath(
-          p.join(tempDir!.path, 'moved', 'cave_one.th'),
-        );
-        Directory(p.dirname(destination)).createSync(recursive: true);
+    test('a project-tracked move updates identity and stays consistent with '
+        'the current project (registry migration itself is covered by '
+        'MPGeneralController.renameFileController tests)', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
+      final String destination = canonicalPath(
+        p.join(tempDir!.path, 'moved', 'cave_one.th'),
+      );
+      Directory(p.dirname(destination)).createSync(recursive: true);
 
-        await mpLocator.thProjectController.openProject(thconfigPath);
+      await mpLocator.thProjectController.openProject(thconfigPath);
 
-        final THTextEditorController controller = THTextEditorController(
-          projectController: mpLocator.thProjectController,
-          saveAsFilePicker:
-              ({
-                required String dialogTitle,
-                required String fileName,
-                String? initialDirectory,
-                required FileType type,
-                List<String>? allowedExtensions,
-              }) async {
-                return Uri.file(destination);
-              },
-        );
-        activeController = controller;
+      final THTextEditorController controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+        saveAsFilePicker:
+            ({
+              required String dialogTitle,
+              required String fileName,
+              String? initialDirectory,
+              required FileType type,
+              List<String>? allowedExtensions,
+            }) async {
+              return Uri.file(destination);
+            },
+      );
+      activeController = controller;
 
-        await controller.loadFile(caveOnePath);
+      await controller.loadFile(caveOnePath);
 
-        final THTextFileSaveAsResult result = await controller.saveAs();
+      final THTextFileSaveAsResult result = await controller.saveAs();
 
-        expect(result.status, THTextFileSaveAsStatus.saved);
-        expect(result.isRootChange, isFalse);
-        expect(controller.canonicalPath, destination);
-        expect(controller.isDirty, isFalse);
-        expect(controller.matchesCurrentProject(), isTrue);
-        expect(
-          mpLocator.thProjectController.nodeByCanonicalPath(destination),
-          isNotNull,
-        );
-      },
-    );
+      expect(result.status, THTextFileSaveAsStatus.saved);
+      expect(result.isRootChange, isFalse);
+      expect(controller.canonicalPath, destination);
+      expect(controller.isDirty, isFalse);
+      expect(controller.matchesCurrentProject(), isTrue);
+      expect(
+        mpLocator.thProjectController.nodeByCanonicalPath(destination),
+        isNotNull,
+      );
+    });
 
     test(
       'a destination collision leaves identity and dirty state unchanged',

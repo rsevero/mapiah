@@ -10,14 +10,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
+import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_development_build_info.dart';
 import 'package:mapiah/src/auxiliary/mp_new_instance_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_system_open_files_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
+import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/widgets/mp_coordinate_systems_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_open_another_project_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
@@ -40,6 +48,7 @@ import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
@@ -50,7 +59,9 @@ import 'package:mapiah/src/widgets/mp_modal_overlay_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_new_project_file_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_equate_stations_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_fix_station_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_unincluded_file_picker_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_therion_fails_to_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_therion_run_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
@@ -310,7 +321,7 @@ class MPDialogAux {
     _isUnhandledErrorDialogOpen = true;
 
     final List<String> errorMessages = <String>[
-      'Unhandled exception:',
+      mpLocator.appLocalizations.mpUnhandledErrorException,
       error.toString(),
     ];
 
@@ -318,7 +329,9 @@ class MPDialogAux {
       final String stack = stackTrace.toString().trimRight();
       if (stack.isNotEmpty) {
         errorMessages.add('');
-        errorMessages.add('Stack trace:');
+        errorMessages.add(
+          mpLocator.appLocalizations.mpUnhandledErrorStackTrace,
+        );
         errorMessages.addAll(stack.split('\n'));
       }
     }
@@ -341,7 +354,7 @@ class MPDialogAux {
         useRootNavigator: true,
         barrierDismissible: true,
         builder: (ctx2) => MPErrorDialog(
-          title: 'Unhandled error',
+          title: mpLocator.appLocalizations.mpUnhandledErrorTitle,
           errorMessages: errorMessages,
         ),
       ).whenComplete(() {
@@ -406,12 +419,25 @@ class MPDialogAux {
     _isNewVersionInfoKnown = isKnown;
   }
 
+  /// Checks whether the package of this build, for the release [tagName] of
+  /// version [version], can already be downloaded. Replaced in tests.
+  @visibleForTesting
+  static Future<bool> Function({
+    required String tagName,
+    required String version,
+  })
+  isPackageReleaseAvailableCheck = _isPackageReleaseAvailable;
+
   /// Finds out the newer version available in [tags], the releases summary,
   /// and keeps it for [getNewVersionInfo] and the About dialog. Returns null
   /// when there is none. Any check that gets an answer replaces what an
   /// earlier one found, so the information about a newer version is cleared
   /// when there is no newer version anymore, or when the summary has no stable
   /// version to compare with. A failed check keeps it.
+  ///
+  /// A newer version whose release doesn't have the package of this build yet,
+  /// as its release workflow hasn't finished, is not reported: it is left
+  /// unknown, so that a later check finds it again.
   @visibleForTesting
   static Future<MPNewVersionInfo?> updateNewVersionInfoFromSummary(
     List<dynamic> tags,
@@ -437,6 +463,22 @@ class MPDialogAux {
     }
 
     final String tagName = versionCheckResult.latestStableTagName!;
+    final String latestVersion = versionCheckResult.latestStableVersion!;
+
+    // Only checked once the summary found a newer version.
+    if (!await isPackageReleaseAvailableCheck(
+      tagName: tagName,
+      version: latestVersion,
+    )) {
+      _isNewVersionInfoKnown = false;
+      mpLocator.mpLog.i(
+        'Mapiah $tagName is out, but its package for this build is not '
+        'available yet',
+      );
+
+      return null;
+    }
+
     final MPInstalledVersionAgeInfo? installedVersionAgeInfo =
         await _getInstalledVersionAgeInfoFromSummary(
           summary: tags,
@@ -446,7 +488,7 @@ class MPDialogAux {
 
     _newVersionInfo = MPNewVersionInfo(
       currentVersion: currentVersion,
-      latestVersion: versionCheckResult.latestStableVersion!,
+      latestVersion: latestVersion,
       tagName: tagName,
       releaseUrl: '$mpMapiahGithubReleasesURL$tagName',
       newerVersionCount: versionCheckResult.newerVersionCount,
@@ -685,6 +727,90 @@ class MPDialogAux {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Whether the package of this build, for the release [tagName] of version
+  /// [version], can already be downloaded:
+  /// * the AppImage, the DMG and the Windows installer, of Mapiah or of the
+  ///   Multiwindow build, when their file is on the GitHub release page;
+  /// * the Flatpak, when its repository's version marker
+  ///   ([mpMapiahFlatpakVersionMarkerURL]) names [version] or a later one;
+  /// * the web version, without a file there, when the release was published
+  ///   at least [mpSecondsMinimumReleaseAgeForWeb] ago.
+  ///
+  /// A build of no package, as one from a checkout, has nothing to wait for. A
+  /// failure of the check itself counts as not available: the new version is
+  /// reported only once a check confirms its package.
+  static Future<bool> _isPackageReleaseAvailable({
+    required String tagName,
+    required String version,
+  }) async {
+    final MPBuildPackage? package = MPBuildDescription.currentPackage;
+
+    try {
+      if (package == MPBuildPackage.flatpak) {
+        final http.Response response = await _getForReleaseCheck(
+          Uri.parse(mpMapiahFlatpakVersionMarkerURL),
+        );
+
+        return isFlatpakRepositoryUpToDate(
+          statusCode: response.statusCode,
+          body: response.body,
+          version: version,
+        );
+      }
+
+      final String? assetName = (package == null)
+          ? null
+          : releaseAssetNameForPackage(
+              package: package,
+              tagName: tagName,
+              version: version,
+              isMultiWindow: mpLocator.mpWindowHost.supportsMultipleWindows,
+            );
+
+      if (!kIsWeb && (assetName == null)) {
+        return true;
+      }
+
+      final http.Response response = await _getForReleaseCheck(
+        Uri.parse('$mpMapiahReleaseByTagAPIURL$tagName'),
+      );
+
+      if (kIsWeb) {
+        return isReleaseAvailableForWeb(
+          statusCode: response.statusCode,
+          body: response.body,
+          now: DateTime.now().toUtc(),
+        );
+      }
+
+      return isReleaseAssetAvailable(
+        statusCode: response.statusCode,
+        body: response.body,
+        assetName: assetName!,
+      );
+    } catch (e, st) {
+      mpLocator.mpLog.e(
+        'Check of the release package availability failed',
+        error: e,
+        stackTrace: st,
+      );
+
+      return false;
+    }
+  }
+
+  static Future<http.Response> _getForReleaseCheck(Uri url) {
+    return http
+        .get(
+          url,
+          headers: <String, String>{
+            mpHttpHeaderAccept: mpMapiahReleasesAPIHeaderAccept,
+            mpHttpHeaderUserAgent: mpHttpUserAgent,
+          },
+        )
+        .timeout(const Duration(seconds: 10));
   }
 
   static Future<MPInstalledVersionAgeInfo?>
@@ -1564,9 +1690,7 @@ class MPDialogAux {
     required THProjectNode node,
   }) async {
     final THProjectController controller = mpLocator.thProjectController;
-    final THSurveyNode? preferredSurvey = (node is THSurveyNode)
-        ? node
-        : THStationIndexAux.namespaceSurveysOf(node).firstOrNull;
+    final THSurveyNode? preferredSurvey = _preferredSurveyOf(node);
 
     await MPEquateStationsDialogWidget.show(
       context,
@@ -1585,6 +1709,128 @@ class MPDialogAux {
           controller.planEquate(stations: stations, place: place),
       apply: (List<THEquateStation> stations, THEquatePlace place) =>
           controller.addEquate(stations: stations, place: place),
+    );
+  }
+
+  /// _Fix station…_ on a project tree row: the dialog that writes or edits
+  /// a station's `fix` line with a `cs` line right before it, suggesting
+  /// the stations of [node]'s survey first when it is a survey or a
+  /// centreline. See `docs/plans/2026-12-16-fix-station-dialog.md`.
+  static Future<void> fixStation(
+    BuildContext context, {
+    required THProjectNode node,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final THSurveyNode? preferredSurvey = _preferredSurveyOf(node);
+
+    await MPFixStationDialogWidget.show(
+      context,
+      index: controller.stationIndex,
+      preferredSurvey: preferredSurvey,
+      infoFor: controller.fixInfo,
+      planFor:
+          (
+            THStationIndexEntry station,
+            String x,
+            String y,
+            String z,
+            String system,
+          ) => controller.planFix(
+            station: station,
+            x: x,
+            y: y,
+            z: z,
+            system: system,
+          ),
+      apply:
+          (
+            THStationIndexEntry station,
+            String x,
+            String y,
+            String z,
+            String system,
+          ) => controller.setFix(
+            station: station,
+            x: x,
+            y: y,
+            z: z,
+            system: system,
+          ),
+    );
+  }
+
+  /// The survey whose stations the project commands opened on [node]'s
+  /// row suggest first: the row's survey; on a `.th` file row, the first
+  /// survey of the file; otherwise the survey around the row.
+  static THSurveyNode? _preferredSurveyOf(THProjectNode node) {
+    if (node is THSurveyNode) {
+      return node;
+    }
+
+    if (node is THDataFileNode) {
+      final THSurveyNode? fileSurvey = node.children
+          .whereType<THSurveyNode>()
+          .firstOrNull;
+
+      if (fileSurvey != null) {
+        return fileSurvey;
+      }
+    }
+
+    return THStationIndexAux.namespaceSurveysOf(node).firstOrNull;
+  }
+
+  /// _Rename station…_: renames a station in the whole project. From a
+  /// project tree row ([node]), the row's surveys are suggested first; from
+  /// a station point ([station]), the dialog starts with its station. See
+  /// `docs/plans/2026-12-16-rename-station.md`.
+  static Future<void> renameStation(
+    BuildContext context, {
+    THProjectNode? node,
+    THStationIndexEntry? station,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final THSurveyNode? preferredSurvey = (node == null)
+        ? station?.survey
+        : _preferredSurveyOf(node);
+
+    await MPRenameStationDialogWidget.show(
+      context,
+      index: controller.stationIndex,
+      preferredSurvey: preferredSurvey,
+      initialStation: station,
+      planFor: (THStationIndexEntry station, String newName) =>
+          controller.planStationRename(station: station, newName: newName),
+      apply: (THStationIndexEntry station, String newName) =>
+          controller.renameStation(station: station, newName: newName),
+    );
+  }
+
+  /// _Rename survey…_: renames a survey in the whole project. From a survey
+  /// row ([survey]), the dialog starts with that survey. See
+  /// `docs/plans/2026-12-21-rename-survey.md`.
+  static Future<void> renameSurvey(
+    BuildContext context, {
+    THSurveyNode? survey,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final List<THSurveyEntry> surveys = controller.projectSurveys();
+    final String? initialFullName = (survey == null)
+        ? null
+        : THSurveyRenameAux.fullNameOf(controller.surveyFullPathOf(survey));
+
+    await MPRenameSurveyDialogWidget.show(
+      context,
+      surveys: surveys,
+      initialSurvey: surveys
+          .where((THSurveyEntry entry) => entry.fullName == initialFullName)
+          .firstOrNull,
+      planFor: (THSurveyEntry survey, String newName) => controller
+          .planSurveyRename(surveyFullPath: survey.fullPath, newName: newName),
+      apply: (THSurveyEntry survey, String newName) => controller.renameSurvey(
+        surveyFullPath: survey.fullPath,
+        newName: newName,
+      ),
     );
   }
 
@@ -2106,8 +2352,8 @@ class MPDialogAux {
 
   /// The user's home folder, or the current folder when it isn't known.
   static String _homeDirectory() {
-    final Map<String, String> environment = Platform.environment;
-    final String? home = Platform.isWindows
+    final Map<String, String> environment = MPPlatform.environment;
+    final String? home = MPPlatform.isWindows
         ? environment['USERPROFILE']
         : environment['HOME'];
 
@@ -2149,12 +2395,10 @@ class MPDialogAux {
     MPProjectFilePicker? pickFile,
     MPProjectLauncher? launch,
   }) async {
-    if (!mpLocator.mpSettingsController.isTherionAvailable) {
-      MPDialogAux.showHelpDialog(
-        context,
-        'no_therion_found',
-        mpLocator.appLocalizations.mpNoTherionFound,
-      );
+    if (!await isTherionAvailableRechecked()) {
+      if (context.mounted) {
+        showTherionUnavailableDialog(context);
+      }
 
       return;
     }
@@ -2225,6 +2469,9 @@ class MPDialogAux {
 
   /// Shows the _About Mapiah_ dialog: the version, the release, the
   /// changelog and license links and, when there is one, the newer version.
+  /// It always shows the platform, package, window mode and build mode (see
+  /// [MPBuildDescription]). A build that isn't exactly a release also shows the latest release it is
+  /// based on, its commit and its branch (see [MPDevelopmentBuildInfo]).
   static Future<void> showAboutDialog(BuildContext context) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
@@ -2236,6 +2483,8 @@ class MPDialogAux {
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
     final Future<MPNewVersionInfo?> newVersionInfoFuture =
         MPDialogAux.getNewVersionInfo();
+    final Future<MPDevelopmentBuildInfo?> developmentBuildInfoFuture =
+        MPDevelopmentBuildInfo.get();
 
     await showDialog<void>(
       context: context,
@@ -2248,7 +2497,80 @@ class MPDialogAux {
               children: <Widget>[
                 // Version
                 Text(appLocalizations.aboutMapiahDialogMapiahVersion(version)),
+                // Platform, package, window mode and build mode.
+                Text(
+                  MPBuildDescription.currentPlatformDescription(
+                    appLocalizations: appLocalizations,
+                    supportsMultipleWindows:
+                        mpLocator.mpWindowHost.supportsMultipleWindows,
+                  ),
+                  key: const ValueKey('TH2FileTabsPageAboutDialogPlatform'),
+                ),
+                Text(
+                  MPBuildDescription.currentBuildModeDescription(
+                    appLocalizations,
+                  ),
+                  key: const ValueKey('TH2FileTabsPageAboutDialogBuildMode'),
+                ),
                 SizedBox(height: mpButtonSpace),
+                // Development build information: latest release and commit.
+                FutureBuilder<MPDevelopmentBuildInfo?>(
+                  future: developmentBuildInfoFuture,
+                  builder:
+                      (
+                        BuildContext context,
+                        AsyncSnapshot<MPDevelopmentBuildInfo?> snapshot,
+                      ) {
+                        final MPDevelopmentBuildInfo? info = snapshot.data;
+
+                        if (info == null) {
+                          return const SizedBox.shrink();
+                        }
+
+                        final String? latestRelease = info.latestRelease;
+
+                        return Column(
+                          key: const ValueKey(
+                            'TH2FileTabsPageAboutDialogDevelopmentBuildInfo',
+                          ),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              appLocalizations
+                                  .aboutMapiahDialogDevelopmentBuild,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            if (latestRelease != null)
+                              Text(
+                                appLocalizations
+                                    .aboutMapiahDialogDevelopmentBuildLatestRelease(
+                                      latestRelease,
+                                    ),
+                              ),
+                            SelectableText(
+                              appLocalizations
+                                  .aboutMapiahDialogDevelopmentBuildCommit(
+                                    info.commitId,
+                                    info.formattedCommitDateTime,
+                                  ),
+                            ),
+                            if (info.branch != null)
+                              SelectableText(
+                                appLocalizations
+                                    .aboutMapiahDialogDevelopmentBuildBranch(
+                                      info.branch!,
+                                    ),
+                              ),
+                            if (info.hasUncommittedChanges)
+                              Text(
+                                appLocalizations
+                                    .aboutMapiahDialogDevelopmentBuildUncommittedChanges,
+                              ),
+                            SizedBox(height: mpButtonSpace),
+                          ],
+                        );
+                      },
+                ),
                 // Optional release information (handle name-only, url-only, and both)
                 if (mpReleaseName.isNotEmpty && mpReleaseURL.isNotEmpty) ...[
                   // Show localized release name and a clickable URL in parentheses
@@ -2371,20 +2693,20 @@ class MPDialogAux {
       return;
     }
 
-    final MPTherionAvailabilityChecker isTherionAvailable =
-        therionAvailabilityChecker ??
-        () => mpLocator.mpSettingsController.isTherionAvailable;
+    final bool isTherionAvailable = (therionAvailabilityChecker != null)
+        ? therionAvailabilityChecker()
+        : await isTherionAvailableRechecked();
 
-    if (isTherionAvailable()) {
+    if (!context.mounted) {
+      return;
+    }
+
+    if (isTherionAvailable) {
       final MPRunTherionStarter startRun = runTherionStarter ?? runTherion;
 
       await startRun(context, thConfigFilePath: rootConfigPath);
     } else {
-      MPDialogAux.showHelpDialog(
-        context,
-        'no_therion_found',
-        mpLocator.appLocalizations.mpNoTherionFound,
-      );
+      showTherionUnavailableDialog(context);
     }
   }
 
@@ -2436,17 +2758,40 @@ class MPDialogAux {
     // the load completes.
     unawaited(loadProject(thConfigFilePath, rootShape: THProjectShape.config));
 
-    if (mpLocator.mpSettingsController.isTherionAvailable) {
-      return startRun(context, thConfigFilePath: thConfigFilePath);
+    return _runTherionIfAvailable(context, thConfigFilePath, startRun);
+  }
+
+  static Future<void> _runTherionIfAvailable(
+    BuildContext context,
+    String thConfigFilePath,
+    MPRunTherionStarter startRun,
+  ) async {
+    if (!await isTherionAvailableRechecked()) {
+      if (context.mounted) {
+        showTherionUnavailableDialog(context);
+      }
+
+      return;
     }
 
-    MPDialogAux.showHelpDialog(
-      context,
-      'no_therion_found',
-      mpLocator.appLocalizations.mpNoTherionFound,
-    );
+    if (!context.mounted) {
+      return;
+    }
 
-    return Future<void>.value();
+    await startRun(context, thConfigFilePath: thConfigFilePath);
+  }
+
+  /// Whether Therion is available, checking again when it wasn't: the user
+  /// may have installed or fixed it since the last check.
+  static Future<bool> isTherionAvailableRechecked() async {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    if (settingsController.isTherionAvailable) {
+      return true;
+    }
+
+    return settingsController.recheckTherionAvailability();
   }
 
   static Future<String?> pickExecutableFilePath(
@@ -2496,21 +2841,52 @@ class MPDialogAux {
     }
   }
 
+  /// Tells why Therion can't be run: the executable found fails to run, with
+  /// Therion's own message, or no Therion was found.
+  static void showTherionUnavailableDialog(BuildContext context) {
+    final MPTherionRunFailure? failure =
+        mpLocator.mpSettingsController.therionRunFailure;
+
+    if (failure == null) {
+      showHelpDialog(
+        context,
+        mpHelpPageNoTherionFound,
+        mpLocator.appLocalizations.mpNoTherionFound,
+        compact: true,
+      );
+
+      return;
+    }
+
+    MPModalOverlayWidget.show(
+      context: context,
+      scrollChild: false,
+      childBuilder: (VoidCallback onPressedClose) =>
+          MPTherionFailsToRunDialogWidget(
+            failure: failure,
+            onPressedClose: onPressedClose,
+          ),
+    );
+  }
+
   static void showHelpDialog(
     BuildContext context,
     String helpPage,
     String title, {
     MPHelpPageSource source = MPHelpPageSource.asset,
     VoidCallback? onDismissed,
+    bool compact = false,
   }) {
     MPModalOverlayWidget.show(
       context: context,
       onDismissed: onDismissed,
+      scrollChild: !compact,
       childBuilder: (onPressedClose) => MPHelpDialogWidget(
         helpPage: helpPage,
         title: title,
         onPressedClose: onPressedClose,
         source: source,
+        compact: compact,
       ),
     );
   }

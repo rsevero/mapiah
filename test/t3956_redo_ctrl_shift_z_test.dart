@@ -142,13 +142,11 @@ void main() {
       tempDir.deleteSync(recursive: true);
     });
 
-    for (final (String name, LogicalKeyboardKey modifier) in <(
-      String,
-      LogicalKeyboardKey,
-    )>[
-      ('Ctrl', LogicalKeyboardKey.controlLeft),
-      ('Cmd', LogicalKeyboardKey.metaLeft),
-    ]) {
+    for (final (String name, LogicalKeyboardKey modifier)
+        in <(String, LogicalKeyboardKey)>[
+          ('Ctrl', LogicalKeyboardKey.controlLeft),
+          ('Cmd', LogicalKeyboardKey.metaLeft),
+        ]) {
       testWidgets('$name+Z undoes and $name+Shift+Z redoes', (
         WidgetTester tester,
       ) async {

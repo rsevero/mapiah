@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:collection';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
 import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -3216,6 +3216,9 @@ class TH2FileParser {
   ///
   /// With [targetController], parses into that controller instead of getting
   /// one from [MPGeneralController]; [forceNewController] is then ignored.
+  ///
+  /// Without [fileBytes] and [contents], reads [filename] from [fileSystem],
+  /// which defaults to `mpLocator.mpFileSystem`.
   Future<(TH2File, bool, List<String>)> parse(
     String filename, {
     Uint8List? fileBytes,
@@ -3224,6 +3227,7 @@ class TH2FileParser {
     Parser? alternateStartParser,
     bool trace = false,
     bool forceNewController = true,
+    MPFileSystem? fileSystem,
   }) async {
     assert(
       (contents == null) || (fileBytes == null),
@@ -3271,14 +3275,14 @@ class TH2FileParser {
         contents = _stripNul(contents);
       } else {
         if (fileBytes == null) {
-          final File file = File(filename);
+          final MPFileSystem readFrom = fileSystem ?? mpLocator.mpFileSystem;
 
           assert(
-            await file.exists(),
+            await readFrom.fileExists(filename),
             'The file to parse does not exist: $filename',
           );
 
-          fileBytes = await file.readAsBytes();
+          fileBytes = await readFrom.readAsBytes(filename);
         }
 
         final ({String encoding, String? lineEnding}) detected =

@@ -1,0 +1,608 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
+import 'package:mapiah/src/auxiliary/th_text_line_diff_aux.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
+import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+import 'auxiliary/th2_text_edit_fake_owner.dart';
+import 'th2_text_apply_test_aux.dart';
+import 'th_project_controller_test_aux.dart';
+import 'th_test_aux.dart';
+
+const ValueKey<String> _textFieldKey = ValueKey<String>(
+  'THTextEditorWidget|TextField',
+);
+
+const Duration _idle = Duration(
+  milliseconds: mpTH2TextValidationIdleMilliseconds,
+);
+
+const String _th2BaseText =
+    'encoding utf-8\n'
+    'scrap s1\n'
+    '  point 1 1 station -id p1\n'
+    'endscrap\n';
+
+const String _th2InvalidText =
+    'encoding utf-8\n'
+    'scrap s1\n'
+    '  point 1 1 station -id p1\n';
+
+void main() {
+  THTestAux.ensureTestEnvironment();
+
+  final MPLocator mpLocator = MPLocator();
+  final List<THTextEditorController> textControllers =
+      <THTextEditorController>[];
+  final List<TH2TextEditController> th2Controllers = <TH2TextEditController>[];
+  Directory? tempDir;
+
+  setUp(() async {
+    mpLocator.appLocalizations = AppLocalizationsEn();
+    await mpLocator.mpSettingsController.initialized;
+    mpLocator.mpGeneralController.reset();
+  });
+
+  tearDown(() {
+    mpLocator.mpGeneralController.reset();
+    for (final THTextEditorController controller in textControllers) {
+      controller.dispose();
+    }
+    textControllers.clear();
+
+    for (final TH2TextEditController controller in th2Controllers) {
+      controller.dispose();
+    }
+    th2Controllers.clear();
+
+    final Directory? dir = tempDir;
+
+    if ((dir != null) && dir.existsSync()) {
+      dir.deleteSync(recursive: true);
+    }
+    tempDir = null;
+  });
+
+  Future<THTextEditorController> textController(
+    WidgetTester tester,
+    String content, {
+    String name = 'cave.th',
+  }) async {
+    tempDir ??= Directory.systemTemp.createTempSync('mapiah_overview_ruler_');
+
+    final String path = p.join(tempDir!.path, name);
+
+    File(path).writeAsStringSync(content);
+
+    final THTextEditorController controller = THTextEditorController(
+      projectController: mpLocator.thProjectController,
+    );
+
+    textControllers.add(controller);
+    await tester.runAsync(() => controller.loadFile(path));
+
+    return controller;
+  }
+
+  Future<void> pumpEditor(
+    WidgetTester tester,
+    THTextEditorBuffer buffer,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(body: THTextEditorWidget(controller: buffer)),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Finder ruler() => find.byType(THTextEditorOverviewRulerWidget);
+
+  THTextEditorOverviewRulerWidget rulerWidget(WidgetTester tester) =>
+      tester.widget<THTextEditorOverviewRulerWidget>(ruler());
+
+  THTextEditorOverviewRulerMarks marks(WidgetTester tester) =>
+      rulerWidget(tester).marks;
+
+  Future<void> select(WidgetTester tester, TextSelection selection) async {
+    final EditableTextState editableTextState = tester.state<EditableTextState>(
+      find.descendant(
+        of: find.byKey(_textFieldKey),
+        matching: find.byType(EditableText),
+      ),
+    );
+
+    editableTextState.userUpdateTextEditingValue(
+      editableTextState.textEditingValue.copyWith(selection: selection),
+      SelectionChangedCause.keyboard,
+    );
+    await tester.pump();
+  }
+
+  ScrollPosition textScrollPosition(WidgetTester tester) => tester
+      .state<ScrollableState>(
+        find.descendant(
+          of: find.byKey(_textFieldKey),
+          matching: find.byType(Scrollable),
+        ),
+      )
+      .position;
+
+  group('overview ruler', () {
+    testWidgets('sits at the right edge of the editor', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = await textController(
+        tester,
+        'a\nb\nc\n',
+      );
+
+      await pumpEditor(tester, controller);
+
+      expect(ruler(), findsOneWidget);
+      expect(tester.getSize(ruler()).width, mpTextEditorOverviewRulerWidth);
+      expect(
+        tester.getTopRight(ruler()).dx,
+        tester.getTopRight(find.byType(THTextEditorWidget)).dx,
+      );
+      expect(marks(tester).lineCount, 4);
+    });
+
+    testWidgets('marks the lines changed since the last save', (
+      WidgetTester tester,
+    ) async {
+      const String saved = 'a\nb\nc\nd\n';
+      final THTextEditorController controller = await textController(
+        tester,
+        saved,
+      );
+
+      await pumpEditor(tester, controller);
+      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).removalLines, isEmpty);
+
+      controller.setContent('a\nB\nc\nd\nE\n');
+      await tester.pump();
+      expect(marks(tester).changedLines, <THTextLineRange>[
+        const THTextLineRange(1, 2),
+        const THTextLineRange(4, 5),
+      ]);
+
+      controller.setContent('a\nc\nd\n');
+      await tester.pump();
+      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).removalLines, <int>[1]);
+
+      /// Back to the saved text: no change left.
+      controller.setContent(saved);
+      await tester.pump();
+      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).removalLines, isEmpty);
+    });
+
+    testWidgets('a large file compares only after typing pauses', (
+      WidgetTester tester,
+    ) async {
+      final List<String> lines = <String>[
+        for (
+          int line = 0;
+          line <= mpTextEditorOverviewRulerDiffDebounceLineCount;
+          line++
+        )
+          'line $line',
+      ];
+      final THTextEditorController controller = await textController(
+        tester,
+        lines.join('\n'),
+      );
+
+      await pumpEditor(tester, controller);
+
+      lines[3] = 'changed';
+      controller.setContent(lines.join('\n'));
+      await tester.pump();
+      expect(marks(tester).changedLines, isEmpty);
+
+      await tester.pump(
+        const Duration(milliseconds: mpTextEditorReparseDebounceMilliseconds),
+      );
+      await tester.pump();
+      expect(marks(tester).changedLines, <THTextLineRange>[
+        const THTextLineRange(3, 4),
+      ]);
+    });
+
+    testWidgets('marks the selected lines, not a caret', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = await textController(
+        tester,
+        'a\nb\nc\nd\n',
+      );
+
+      await pumpEditor(tester, controller);
+      expect(marks(tester).selectionLines, isNull);
+
+      await select(tester, const TextSelection.collapsed(offset: 2));
+      expect(marks(tester).selectionLines, isNull);
+
+      await select(tester, const TextSelection(baseOffset: 3, extentOffset: 5));
+      expect(marks(tester).selectionLines, const THTextLineRange(1, 3));
+
+      /// A selection ending at column 0 leaves that line out.
+      await select(tester, const TextSelection(baseOffset: 2, extentOffset: 6));
+      expect(marks(tester).selectionLines, const THTextLineRange(1, 3));
+
+      /// Backwards selections mark the same lines.
+      await select(tester, const TextSelection(baseOffset: 5, extentOffset: 1));
+      expect(marks(tester).selectionLines, const THTextLineRange(0, 3));
+    });
+
+    testWidgets('marks find matches while the find bar is open', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = await textController(
+        tester,
+        'a\nbb\nc\nb\nd\n',
+      );
+
+      await pumpEditor(tester, controller);
+      controller.find.setFindQuery('b');
+      await tester.pump();
+      expect(marks(tester).findMatchLines, isEmpty);
+
+      controller.find.openFindBar();
+      controller.find.setFindQuery('b');
+      await tester.pump();
+      expect(marks(tester).findMatchLines, <THTextLineRange>[
+        const THTextLineRange(1, 2),
+        const THTextLineRange(3, 4),
+      ]);
+      expect(marks(tester).activeFindMatchLines, const THTextLineRange(1, 2));
+
+      controller.find.findNext();
+      controller.find.findNext();
+      await tester.pump();
+      expect(marks(tester).activeFindMatchLines, const THTextLineRange(3, 4));
+
+      /// A match across a line ending marks both lines.
+      controller.find.setFindQuery('c\nb');
+      await tester.pump();
+      expect(marks(tester).findMatchLines, <THTextLineRange>[
+        const THTextLineRange(2, 4),
+      ]);
+
+      controller.find.closeFindBar();
+      await tester.pump();
+      expect(marks(tester).findMatchLines, isEmpty);
+      expect(marks(tester).activeFindMatchLines, isNull);
+    });
+
+    testWidgets('in .th2 text mode, compares with the session baseline', (
+      WidgetTester tester,
+    ) async {
+      final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner();
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        _th2BaseText,
+      );
+
+      th2Controllers.add(controller);
+      await pumpEditor(tester, controller);
+      expect(marks(tester).changedLines, isEmpty);
+
+      controller.setContent(_th2BaseText.replaceFirst('p1', 'p2'));
+      await tester.pump();
+      expect(marks(tester).changedLines, <THTextLineRange>[
+        const THTextLineRange(2, 3),
+      ]);
+
+      /// A new baseline, as after saving in text mode, is the new saved text.
+      controller.installBaseline(
+        TH2TextEditBaseline(
+          content: controller.content,
+          lineMap: th2EmptyTextLineMap(),
+        ),
+      );
+      await tester.pump();
+      expect(controller.savedContent, controller.content);
+      expect(marks(tester).changedLines, isEmpty);
+      await tester.pump(_idle);
+    });
+
+    testWidgets('marks the lines with diagnostics, as the gutter does', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController file = await TH2TextApplyTestAux.load(
+        _th2BaseText,
+      );
+      final TH2TextEditFakeOwner owner = TH2TextEditFakeOwner.of(file);
+      final (String text, _) = file.serializeForTextMode();
+      final TH2TextEditController controller = th2TextEditControllerWithSession(
+        owner,
+        text,
+      );
+
+      th2Controllers.add(controller);
+      await pumpEditor(tester, controller);
+
+      controller.setContent(_th2InvalidText);
+      await tester.pump(_idle);
+      await tester.pump();
+
+      final List<THTextEditorDiagnostic> lineDiagnostics = controller
+          .diagnostics
+          .where((THTextEditorDiagnostic diagnostic) => diagnostic.line != null)
+          .toList();
+
+      expect(lineDiagnostics, isNotEmpty);
+      expect(
+        marks(tester).diagnosticLines,
+        thTextEditorDiagnosticLines(controller.diagnostics),
+      );
+    });
+
+    testWidgets('a click or drag on the ruler scrolls the text there', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = await textController(
+        tester,
+        <String>[for (int line = 0; line < 200; line++) 'line $line']
+            .join('\n'),
+      );
+
+      await pumpEditor(tester, controller);
+
+      final ScrollPosition position = textScrollPosition(tester);
+
+      expect(position.pixels, 0);
+      expect(position.maxScrollExtent, greaterThan(0));
+
+      await tester.tapAt(tester.getBottomLeft(ruler()) + const Offset(4, -1));
+      await tester.pump();
+      expect(position.pixels, position.maxScrollExtent);
+
+      await tester.tapAt(tester.getCenter(ruler()));
+      await tester.pump();
+
+      final double middle = position.pixels;
+
+      expect(middle, greaterThan(0));
+      expect(middle, lessThan(position.maxScrollExtent));
+
+      await tester.dragFrom(
+        tester.getCenter(ruler()),
+        Offset(0, -tester.getSize(ruler()).height),
+      );
+      await tester.pump();
+      expect(position.pixels, 0);
+    });
+
+    testWidgets('the syntax overlay lays out only the lines around the view', (
+      WidgetTester tester,
+    ) async {
+      final String content = <String>[
+        for (int line = 0; line < 3000; line++) 'line $line',
+      ].join('\n');
+      final THTextEditorController controller = await textController(
+        tester,
+        content,
+      );
+
+      await pumpEditor(tester, controller);
+      await tester.pump();
+
+      final Finder overlayText = find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('THTextEditorWidget|SyntaxOverlay'),
+        ),
+        matching: find.byType(RichText),
+      );
+
+      String laidOut() =>
+          tester.widget<RichText>(overlayText).text.toPlainText();
+
+      expect(laidOut(), startsWith('line 0\n'));
+      expect(laidOut().length, lessThan(content.length ~/ 10));
+      expect(laidOut(), isNot(contains('line 2500')));
+
+      final ScrollPosition position = textScrollPosition(tester);
+
+      position.jumpTo(position.maxScrollExtent * 2500 / 3000);
+      await tester.pump();
+
+      expect(laidOut(), contains('line 2500\n'));
+      expect(laidOut(), isNot(startsWith('line 0\n')));
+      expect(laidOut().length, lessThan(content.length ~/ 10));
+    });
+
+    testWidgets('places lines from the field layout, wrapped lines included', (
+      WidgetTester tester,
+    ) async {
+      final String longLine = List<String>.filled(400, 'word').join(' ');
+      final THTextEditorController controller = await textController(
+        tester,
+        'short\n$longLine\nshort\nshort\n',
+      );
+
+      await pumpEditor(tester, controller);
+
+      final THTextEditorOverviewRulerGeometry geometry = rulerWidget(tester)
+          .geometry();
+
+      /// A small file has every line measured in the field's layout.
+      expect(geometry, isA<THTextEditorSampledLineGeometry>());
+
+      final double lineHeight = geometry.lineTop(1);
+
+      expect(lineHeight, greaterThan(0));
+      expect(geometry.lineTop(3) - geometry.lineTop(2), closeTo(lineHeight, 1));
+
+      /// The long line takes several rows.
+      expect(
+        geometry.lineTop(2) - geometry.lineTop(1),
+        greaterThan(lineHeight * 2),
+      );
+      expect(geometry.textHeight, closeTo(geometry.lineTop(4) + lineHeight, 1));
+    });
+  });
+  group('savedContent', () {
+    test('a project file follows its saves', () async {
+      tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+        'multiple-sources',
+      );
+
+      final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+      final String caveOnePath = p.join(tempDir!.path, 'cave_one.th');
+
+      await mpLocator.thProjectController.openProject(thconfigPath);
+      addTearDown(mpLocator.thProjectController.closeProject);
+
+      final THTextEditorController controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+      );
+
+      textControllers.add(controller);
+      await controller.loadFile(caveOnePath);
+      expect(controller.savedContent, 'survey one\nendsurvey\n');
+
+      controller.setContent('survey renamed\nendsurvey\n');
+      expect(controller.savedContent, 'survey one\nendsurvey\n');
+
+      await controller.save();
+      expect(controller.isDirty, isFalse);
+      expect(controller.savedContent, 'survey renamed\nendsurvey\n');
+    });
+
+    test('a file outside the project is its text on disk', () async {
+      tempDir = Directory.systemTemp.createTempSync('mapiah_overview_ruler_');
+
+      final String path = p.join(tempDir!.path, 'loose.th');
+
+      File(path).writeAsStringSync('a\nb\n');
+
+      final THTextEditorController controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+      );
+
+      textControllers.add(controller);
+      await controller.loadFile(path);
+      controller.setContent('a\nB\n');
+      expect(controller.savedContent, 'a\nb\n');
+    });
+  });
+
+  group('THTextEditorSampledLineGeometry', () {
+    /// Line `n` is `n * 10` from the top, except that line 5 wraps to 3 rows.
+    final THTextEditorOverviewRulerGeometry wrapped = _FakeLineGeometry(
+      lineCount: 12,
+      tallLine: 5,
+    );
+
+    test('with few lines, measures every one exactly', () {
+      final THTextEditorSampledLineGeometry geometry =
+          THTextEditorSampledLineGeometry.measure(
+            wrapped,
+            lineCount: 12,
+            maxSamples: 20,
+          );
+
+      for (int line = 0; line <= 12; line++) {
+        expect(geometry.lineTop(line), wrapped.lineTop(line), reason: '$line');
+      }
+      expect(geometry.textHeight, wrapped.textHeight);
+      expect(geometry.measuredLineCount, 13);
+    });
+
+    test('with many lines, measures a few and interpolates', () {
+      final _FakeLineGeometry uniform = _FakeLineGeometry(lineCount: 10000);
+      final THTextEditorSampledLineGeometry geometry =
+          THTextEditorSampledLineGeometry.measure(
+            uniform,
+            lineCount: 10000,
+            maxSamples: 64,
+          );
+
+      expect(geometry.measuredLineCount, lessThanOrEqualTo(66));
+      expect(uniform.measuredLines, geometry.measuredLineCount);
+
+      for (final int line in <int>[0, 1, 1234, 5000, 9998, 9999, 10000]) {
+        expect(
+          geometry.lineTop(line),
+          moreOrLessEquals(uniform.lineTop(line)),
+          reason: '$line',
+        );
+      }
+    });
+
+    test('interpolated tops never go backwards', () {
+      final _FakeLineGeometry tall = _FakeLineGeometry(
+        lineCount: 1000,
+        tallLine: 500,
+      );
+      final THTextEditorSampledLineGeometry geometry =
+          THTextEditorSampledLineGeometry.measure(
+            tall,
+            lineCount: 1000,
+            maxSamples: 16,
+          );
+      double previous = -1;
+
+      for (int line = 0; line <= 1000; line++) {
+        final double top = geometry.lineTop(line);
+
+        expect(top, greaterThanOrEqualTo(previous), reason: '$line');
+        previous = top;
+      }
+      expect(geometry.lineTop(1000), tall.textHeight);
+    });
+  });
+}
+
+/// Lines 10 high, except [tallLine], 30 high, as a line wrapped to 3 rows;
+/// counts the lines it measures.
+class _FakeLineGeometry implements THTextEditorOverviewRulerGeometry {
+  final int lineCount;
+
+  final int? tallLine;
+
+  int measuredLines = 0;
+
+  _FakeLineGeometry({required this.lineCount, this.tallLine});
+
+  double _top(int line) {
+    final int? tall = tallLine;
+
+    return (line * 10.0) + (((tall != null) && (line > tall)) ? 20.0 : 0.0);
+  }
+
+  @override
+  double lineTop(int line) {
+    measuredLines++;
+
+    return _top(line);
+  }
+
+  @override
+  double get textHeight => _top(lineCount);
+}

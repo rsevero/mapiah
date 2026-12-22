@@ -41,11 +41,26 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # How long each test file took on earlier runs of this workflow, so
+      # scripts/test_fast.sh spreads the files evenly over its shards. Each
+      # run saves its own copy (a cache key can't be overwritten), and the
+      # next run restores the newest one.
+      - name: Restore test durations
+        uses: actions/cache@v4
+        with:
+          path: .git/test_fast_durations.json
+          key: test-fast-durations-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: test-fast-durations-${{ runner.os }}-
+
+      # In shards, one per processor (see scripts/test_fast.sh). The JSON
+      # file is for the report and the artifact below; the console output
+      # stays in the log.
       - name: Run tests
         id: tests
-        # The JSON file is for the report and the artifact below; the
-        # console output stays in the log.
-        run: flutter test --file-reporter=json:test-results/flutter.json
+        shell: bash
+        env:
+          TEST_FAST_REPORT: test-results/flutter.json
+        run: scripts/test_fast.sh
 
       # A check run listing each test, with the failures annotated on the run
       # page.

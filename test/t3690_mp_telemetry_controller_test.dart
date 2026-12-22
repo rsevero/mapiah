@@ -574,43 +574,40 @@ void main() {
       expect(todayTimeSecs, greaterThanOrEqualTo(0));
     });
 
-    test(
-      'pre-midnight TH2 time is credited to the old day record, not the new day',
-      () async {
-        // Seed the old day with time that was already accumulated before midnight.
-        // This simulates time that was flushed to persistent storage during the
-        // previous day's session (e.g., a prior close cycle).
-        locator.mpSettingsController.setBool(
-          MPSettingID.Main_TelemetryConsent,
-          true,
-        );
-        locator.mpSettingsController.setString(
-          MPSettingID.Internal_TelemetryCurrentDate,
-          '2000-01-01',
-        );
-        locator.mpSettingsController.setInt(
-          MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
-          600,
-        );
+    test('pre-midnight TH2 time is credited to the old day record, not the new day', () async {
+      // Seed the old day with time that was already accumulated before midnight.
+      // This simulates time that was flushed to persistent storage during the
+      // previous day's session (e.g., a prior close cycle).
+      locator.mpSettingsController.setBool(
+        MPSettingID.Main_TelemetryConsent,
+        true,
+      );
+      locator.mpSettingsController.setString(
+        MPSettingID.Internal_TelemetryCurrentDate,
+        '2000-01-01',
+      );
+      locator.mpSettingsController.setInt(
+        MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
+        600,
+      );
 
-        await locator.mpTelemetryController.initialize();
+      await locator.mpTelemetryController.initialize();
 
-        // After rollover the old day record is queued; today starts at 0.
-        final int newDayTime = locator.mpSettingsController.getIntWithDefault(
-          MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
-        );
+      // After rollover the old day record is queued; today starts at 0.
+      final int newDayTime = locator.mpSettingsController.getIntWithDefault(
+        MPSettingID.Internal_TelemetryCurrentDayTH2TimeSecs,
+      );
 
-        expect(newDayTime, 0);
+      expect(newDayTime, 0);
 
-        final List<String> pending = locator.mpSettingsController
-            .getStringListWithDefault(
-              MPSettingID.Internal_TelemetryPendingRecords,
-            );
+      final List<String> pending = locator.mpSettingsController
+          .getStringListWithDefault(
+            MPSettingID.Internal_TelemetryPendingRecords,
+          );
 
-        // The pending record must contain the old day's time.
-        expect(pending, isNotEmpty);
-        expect(pending.first, contains('"th2TimeMinutes":10'));
-      },
-    );
+      // The pending record must contain the old day's time.
+      expect(pending, isNotEmpty);
+      expect(pending.first, contains('"th2TimeMinutes":10'));
+    });
   });
 }

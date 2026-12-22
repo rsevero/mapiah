@@ -3,7 +3,7 @@
 # IDE Bridge: a Live Link Between Mapiah and the Program That Started It
 
 **Date:** 2026-12-10
-**Status:** Proposed as four pull requests, each usable on its own (section 9): 1 the link, 2 selection and reveal, 3 highlight layers, 4 reload. The protocol itself is specified in `docs/ide_bridge_protocol.md`; this document describes the implementation and says which pull request brings each part. Off unless Mapiah is started with `--ide_bridge`.
+**Status:** Implemented on 2026-12-10 in four parts, each usable on its own (section 9): 1 the link in `b6a271c9`, 2 selection and reveal in `78a7e4df`, 3 highlight layers in `1b902983`, 4 reload in `550f0a92` (tests `t4100` to `t4102` and `t4104` to `t4107`). Checked on 2026-12-22. The protocol itself is specified in `docs/ide_bridge_protocol.md`; this document describes the implementation and says which pull request brings each part. Off unless Mapiah is started with `--ide_bridge`.
 
 ## 1. Goal
 

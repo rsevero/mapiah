@@ -26,8 +26,9 @@ class THConfigGrammar extends GrammarDefinition {
 
   /// Empty or whitespace-only line.
   Parser emptyLine() =>
-      (GrammarUtils.thWhitespaceOptional() & endOfLineOrInput())
-          .map((dynamic _) => <String, dynamic>{'type': 'emptyLine'});
+      (GrammarUtils.thWhitespaceOptional() & endOfLineOrInput()).map(
+        (dynamic _) => <String, dynamic>{'type': 'emptyLine'},
+      );
 
   /// Full-line comment starting with `#`.
   Parser fullLineComment() =>
@@ -146,17 +147,17 @@ class THConfigGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('export') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments())
+                  .optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
             final List<dynamic> list = value as List<dynamic>;
             final String exportType = list[3] as String;
             final dynamic optionsRaw = list[4];
-            final String rawOpts =
-                (optionsRaw is List && optionsRaw.length > 1)
-                    ? optionsRaw[1] as String
-                    : '';
+            final String rawOpts = (optionsRaw is List && optionsRaw.length > 1)
+                ? optionsRaw[1] as String
+                : '';
 
             return <String, dynamic>{
               'type': 'export',
@@ -171,17 +172,17 @@ class THConfigGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('select') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments())
+                  .optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
             final List<dynamic> list = value as List<dynamic>;
             final String targetId = list[3] as String;
             final dynamic optionsRaw = list[4];
-            final String rawOpts =
-                (optionsRaw is List && optionsRaw.length > 1)
-                    ? optionsRaw[1] as String
-                    : '';
+            final String rawOpts = (optionsRaw is List && optionsRaw.length > 1)
+                ? optionsRaw[1] as String
+                : '';
 
             return <String, dynamic>{
               'type': 'select',
@@ -197,17 +198,17 @@ class THConfigGrammar extends GrammarDefinition {
               GrammarUtils.stringIgnoreCase('unselect') &
               GrammarUtils.thWhitespace() &
               GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespaceOptional() & rawArguments()).optional() &
+              (GrammarUtils.thWhitespaceOptional() & rawArguments())
+                  .optional() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
             final List<dynamic> list = value as List<dynamic>;
             final String targetId = list[3] as String;
             final dynamic optionsRaw = list[4];
-            final String rawOpts =
-                (optionsRaw is List && optionsRaw.length > 1)
-                    ? optionsRaw[1] as String
-                    : '';
+            final String rawOpts = (optionsRaw is List && optionsRaw.length > 1)
+                ? optionsRaw[1] as String
+                : '';
 
             return <String, dynamic>{
               'type': 'select',
@@ -228,10 +229,9 @@ class THConfigGrammar extends GrammarDefinition {
             final List<dynamic> list = value as List<dynamic>;
             final String keyword = list[1] as String;
             final dynamic argsRaw = list[2];
-            final String args =
-                (argsRaw is List && argsRaw.length > 1)
-                    ? argsRaw[1] as String
-                    : '';
+            final String args = (argsRaw is List && argsRaw.length > 1)
+                ? argsRaw[1] as String
+                : '';
 
             return <String, dynamic>{
               'type': 'setting',
@@ -266,10 +266,9 @@ class THConfigGrammar extends GrammarDefinition {
             final List<dynamic> list = value as List<dynamic>;
             final String keyword = list[1] as String;
             final dynamic argsRaw = list[2];
-            final String args =
-                (argsRaw is List && argsRaw.length > 1)
-                    ? argsRaw[1] as String
-                    : '';
+            final String args = (argsRaw is List && argsRaw.length > 1)
+                ? argsRaw[1] as String
+                : '';
 
             return <String, dynamic>{
               'type': 'general',

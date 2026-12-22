@@ -48,6 +48,6 @@ When you opt out, all locally stored telemetry data is deleted immediately and a
 
 As with all open source software, you can review the source code to see exactly how telemetry works.
 
-The relevant code is in `src/telemetry/` and `src/controllers/MPTelemetryController.cpp`.
+The relevant code is in `lib/src/controllers/mp_telemetry_controller.dart` and `lib/src/widgets/mp_telemetry_consent_dialog.dart`.
 
-Telemetry data is stored locally in Mapiah's internal settings file, and sent to the server via HTTPS POST requests to `https://api.mapiah.org/telemetry`.
+Telemetry data is stored locally in Mapiah's internal settings file, and sent to the server via HTTPS POST requests to `https://api.mapiah.org/v1/telemetry`. The opt-in and opt-out notifications go to `https://api.mapiah.org/v1/telemetry/opt-in` and `https://api.mapiah.org/v1/telemetry/opt-out`.

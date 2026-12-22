@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_flush_result.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
@@ -26,9 +27,7 @@ class THProjectControllerTestAux {
       'mapiah_th_project_controller_test_',
     );
 
-    for (final FileSystemEntity entity in Directory(
-      fixtureDir,
-    ).listSync()) {
+    for (final FileSystemEntity entity in Directory(fixtureDir).listSync()) {
       if (entity is File) {
         entity.copySync(p.join(tempDir.path, p.basename(entity.path)));
       }

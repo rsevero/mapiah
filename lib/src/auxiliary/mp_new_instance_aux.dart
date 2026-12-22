@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 
 /// How to start a second Mapiah: the program and its arguments.
@@ -36,7 +37,7 @@ class MPNewInstanceAux {
 
   /// Whether this platform can start a second Mapiah. Not macOS: a second
   /// copy of a sandboxed Mac app can't read the file Finder gave the first.
-  static bool get isSupported => Platform.isLinux || Platform.isWindows;
+  static bool get isSupported => MPPlatform.isLinux || MPPlatform.isWindows;
 
   /// Starts the command detached, so the new Mapiah outlives this one.
   static const MPNewInstanceStarter defaultStarter = _startDetached;
@@ -93,11 +94,11 @@ class MPNewInstanceAux {
   static Future<bool> start(List<String> arguments) async {
     final MPNewInstanceCommand? command = commandFor(
       arguments,
-      operatingSystem: Platform.operatingSystem,
+      operatingSystem: MPPlatform.operatingSystem,
       isFlatpak: mpIsFlatpak,
       isAppImage: mpIsAppImage,
-      environment: Platform.environment,
-      resolvedExecutable: Platform.resolvedExecutable,
+      environment: MPPlatform.environment,
+      resolvedExecutable: MPPlatform.resolvedExecutable,
     );
 
     if (command == null) {

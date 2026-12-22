@@ -42,10 +42,7 @@ void main() {
       ),
     );
     final TH2FileEditController controller = mpLocator.mpGeneralController
-        .getTH2FileEditController(
-          filename: filename,
-          fileBytes: fileBytes,
-        );
+        .getTH2FileEditController(filename: filename, fileBytes: fileBytes);
 
     final Future<TH2FileEditControllerCreateResult> firstLoad = controller
         .load();
@@ -147,8 +144,7 @@ void main() {
     tester.view.physicalSize = const Size(1280, 720);
     tester.view.devicePixelRatio = 1.0;
 
-    const String filename =
-        '/tmp/mapiah-reopen-after-thrown-parse-failure.th2';
+    const String filename = '/tmp/mapiah-reopen-after-thrown-parse-failure.th2';
     final Uint8List duplicateScrapFileBytes = Uint8List.fromList(
       utf8.encode(
         'encoding utf-8\n'
@@ -206,9 +202,7 @@ void main() {
 
     expect(find.byType(MPErrorDialog), findsOneWidget);
     expect(
-      mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
-        filename,
-      ),
+      mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(filename),
       isNull,
     );
 

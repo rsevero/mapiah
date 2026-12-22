@@ -117,10 +117,20 @@ void main() {
         fixturePath('multiple-sources/cave_one.th'),
       );
 
+      /// The fixture's own text: a file is unsaved only while its text
+      /// differs from the disk's.
       await THProjectControllerTestAux.editAndFlush(
         controller,
         filePath: caveOneCanonical,
         content: 'survey one\nendsurvey\n',
+      );
+
+      expect(controller.hasUnsavedChanges, isFalse);
+
+      await THProjectControllerTestAux.editAndFlush(
+        controller,
+        filePath: caveOneCanonical,
+        content: 'survey one\n# edited\nendsurvey\n',
       );
 
       expect(controller.hasUnsavedChanges, isTrue);

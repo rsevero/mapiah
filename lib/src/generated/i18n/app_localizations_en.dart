@@ -10,7 +10,37 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String aboutMapiahDialogBuildMode(Object buildMode) {
+    return 'Build mode: $buildMode';
+  }
+
+  @override
   String get aboutMapiahDialogChangelog => 'Changelog';
+
+  @override
+  String get aboutMapiahDialogDevelopmentBuild => 'Development build';
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildBranch(Object branch) {
+    return 'Branch $branch';
+  }
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildCommit(
+    Object commitId,
+    Object commitDateTime,
+  ) {
+    return 'Commit $commitId of $commitDateTime';
+  }
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildLatestRelease(Object release) {
+    return 'Based on release $release';
+  }
+
+  @override
+  String get aboutMapiahDialogDevelopmentBuildUncommittedChanges =>
+      'With uncommitted changes';
 
   @override
   String get aboutMapiahDialogLicense => 'License';
@@ -18,6 +48,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String aboutMapiahDialogMapiahVersion(Object version) {
     return 'Version $version';
+  }
+
+  @override
+  String get aboutMapiahDialogMultipleWindows => 'multiple windows';
+
+  @override
+  String get aboutMapiahDialogPackageWindowsInstaller => 'installer';
+
+  @override
+  String aboutMapiahDialogPlatform(Object platform) {
+    return 'Platform: $platform';
   }
 
   @override
@@ -32,6 +73,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutMapiahDialogReleaseUrlLabel => 'Release page';
+
+  @override
+  String get aboutMapiahDialogSingleWindow => 'single window';
 
   @override
   String get aboutMapiahDialogWindowTitle => 'About Mapiah';
@@ -258,6 +302,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filePickerErrorTitle => 'File dialog error';
 
   @override
+  String fixStationAlreadyFixed(Object station, Object file, int line) {
+    return '$station is already fixed on line $line of $file. Update edits that line.';
+  }
+
+  @override
+  String get fixStationCoordinatesHelper =>
+      'In the centreline\'s length units: meters unless its units command says otherwise.';
+
+  @override
+  String get fixStationDialogTitle => 'Fix station';
+
+  @override
+  String get fixStationFailed =>
+      'The station\'s file no longer has the lines read from it. Close the dialog and open it again.';
+
+  @override
+  String get fixStationFixButton => 'Fix';
+
+  @override
+  String fixStationFixedMoreTimes(int count) {
+    return 'It has $count fix lines: the first one is edited.';
+  }
+
+  @override
+  String get fixStationNotANumber => 'Not a number.';
+
+  @override
+  String fixStationPreview(Object file, int line) {
+    return 'Writes these lines in $file, from line $line:';
+  }
+
+  @override
+  String get fixStationStationLabel => 'Station';
+
+  @override
+  String get fixStationSystemEmpty => 'Choose a coordinate system.';
+
+  @override
+  String get fixStationSystemLabel => 'Coordinate system';
+
+  @override
+  String get fixStationUnknownStation =>
+      'No station of the project has this name: a fix goes in the centreline of a known station.';
+
+  @override
+  String fixStationUnsaved(Object file) {
+    return '$file must then be saved for Therion to read the fix.';
+  }
+
+  @override
+  String get fixStationUpdateButton => 'Update';
+
+  @override
+  String get fixStationWarningMixed =>
+      'Other fix lines of the project use a local system and this one a geographic one, or the reverse: Therion can\'t place them together.';
+
+  @override
+  String get fixStationWarningNoCs =>
+      'Other fix lines of the project have no cs line: when one has, Therion needs one for all of them.';
+
+  @override
+  String get fixStationXLabel => 'X (easting)';
+
+  @override
+  String get fixStationYLabel => 'Y (northing)';
+
+  @override
+  String get fixStationZLabel => 'Z (altitude)';
+
+  @override
   String get helpDialogFailureToLoad => 'Failed to load help content';
 
   @override
@@ -296,6 +410,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(language, {
       'sys': 'System',
       'en': 'English',
+      'fr': 'Français',
       'pt': 'Português',
       'other': 'Unknown',
     });
@@ -466,6 +581,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpAreaBordersPanelTitle => 'Area borders';
+
+  @override
+  String get mpAttrAddButton => 'Add attribute';
+
+  @override
+  String get mpAttrDeleteTooltip => 'Delete attribute';
 
   @override
   String get mpAttrNameEmpty => 'Empty attribute name';
@@ -724,6 +845,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove image';
 
   @override
+  String get mpCommandDescriptionRenameStation => 'Rename station';
+
+  @override
+  String get mpCommandDescriptionRenameSurvey => 'Rename survey';
+
+  @override
   String get mpCommandDescriptionReorderImages => 'Reorder images';
 
   @override
@@ -944,6 +1071,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpMarkTextLabel => 'Mark';
 
   @override
+  String get mpModalBarrierSemanticsLabel => 'Modal barrier';
+
+  @override
   String get mpMoreActionsTooltip => 'More actions';
 
   @override
@@ -1036,6 +1166,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpOptionsEditLineSegmentTypes => 'Line segments types';
+
+  @override
+  String get mpOptionsEditRenameStation => 'Rename station…';
 
   @override
   String get mpOptionsEditTitle => 'Options';
@@ -1167,7 +1300,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpPointHeightValueChimneyObservation =>
-      'Chimeny height (treated as positive)';
+      'Chimney height (treated as positive)';
 
   @override
   String get mpPointHeightValuePitLabel => 'Depth';
@@ -1355,6 +1488,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpSettingsSectionMain => 'Main';
+
+  @override
+  String get mpSettingsSectionProjectTree => 'Project tree';
 
   @override
   String get mpSettingsSectionTH2Edit => 'TH2 edit';
@@ -1562,6 +1698,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSnapTargetXVIFileStation => 'Stations';
 
   @override
+  String get mpSnapTargetsWindowTitle => 'Snap targets';
+
+  @override
   String get mpSnapToInactiveScraps => 'Snap to inactive scraps';
 
   @override
@@ -1692,6 +1831,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mpTabControllerNotFound => 'Controller not found';
+
+  @override
   String get mpTextTextLabel => 'Text';
 
   @override
@@ -1703,12 +1845,51 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mpTherionFailsToRun => 'Therion fails to run';
+
+  @override
+  String get mpTherionFailsToRunAdvice =>
+      'Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system\'s libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.';
+
+  @override
+  String mpTherionFailsToRunMessage(String executable, int exitCode) {
+    return 'Mapiah found Therion at $executable, but it stops with error code $exitCode when started. Therion\'s message:';
+  }
+
+  @override
+  String get mpTherionFailsToRunNoOutput => 'Therion gave no message.';
+
+  @override
   String mpTherionRunNeedsConfigFile(Object fileName) {
     return 'Therion needs a configuration file to run. $fileName was opened without running Therion.';
   }
 
   @override
   String get mpTitleTextLabel => 'Title';
+
+  @override
+  String mpURLCannotOpen(String url) {
+    return 'Cannot open URL: $url';
+  }
+
+  @override
+  String mpURLInvalid(String url) {
+    return 'Invalid URL: $url';
+  }
+
+  @override
+  String mpURLOpenFailed(String url) {
+    return 'Failed to open URL: $url';
+  }
+
+  @override
+  String get mpUnhandledErrorException => 'Unhandled exception:';
+
+  @override
+  String get mpUnhandledErrorStackTrace => 'Stack trace:';
+
+  @override
+  String get mpUnhandledErrorTitle => 'Unhandled error';
 
   @override
   String get mpUnrecognizedCommandOptionTextLabel => 'Unrecognized option';
@@ -2021,6 +2202,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTreeExpandSidebarTooltip => 'Expand project tree';
 
   @override
+  String get projectTreeFixStation => 'Fix station…';
+
+  @override
   String projectTreeIncludeAlreadyIncluded(Object file) {
     return '$file is already included there.';
   }
@@ -2322,6 +2506,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get projectTreeRenameStation => 'Rename station…';
+
+  @override
+  String get projectTreeRenameSurvey => 'Rename survey…';
+
+  @override
   String get projectTreeRunTherionButton => 'Run Therion';
 
   @override
@@ -2348,6 +2538,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeUnincludedTruncated => 'Not every folder was searched';
+
+  @override
+  String get renameStationConfirmMerge => 'Rename anyway';
+
+  @override
+  String get renameStationDialogTitle => 'Rename station';
+
+  @override
+  String get renameStationFailed => 'The station couldn\'t be renamed.';
+
+  @override
+  String get renameStationInvalidName =>
+      'Therion doesn\'t accept this name: use letters, digits, _, - and /, and, after the first character, also \', *, +, comma and period.';
+
+  @override
+  String renameStationMerges(Object station) {
+    return '$station already exists: renaming makes the two one station.';
+  }
+
+  @override
+  String get renameStationNewNameHelper =>
+      'Without the survey: the station stays in its survey.';
+
+  @override
+  String get renameStationNewNameLabel => 'New name';
+
+  @override
+  String get renameStationNoReferences =>
+      'No file of the project names this station.';
+
+  @override
+  String renameStationPrefixMismatch(Object file) {
+    return '$file adds a station-names prefix or suffix this name doesn\'t have.';
+  }
+
+  @override
+  String renameStationPreview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes:',
+      one: '1 change:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get renameStationRenameButton => 'Rename';
+
+  @override
+  String get renameStationSameName => 'This is already the station\'s name.';
+
+  @override
+  String get renameStationStationLabel => 'Station';
+
+  @override
+  String renameStationTH2NotLoaded(Object file) {
+    return '$file couldn\'t be read.';
+  }
+
+  @override
+  String renameStationTH2TextHasProblems(Object file) {
+    return '$file is in text mode, with problems: fix them, then rename again.';
+  }
+
+  @override
+  String get renameStationUnknownStation =>
+      'No station of the project has this name.';
+
+  @override
+  String get renameStationUnsaved => 'The changed files stay unsaved.';
+
+  @override
+  String get renameSurveyDialogTitle => 'Rename survey';
+
+  @override
+  String get renameSurveyFailed => 'The survey couldn\'t be renamed.';
+
+  @override
+  String get renameSurveyInvalidName =>
+      'Therion doesn\'t accept this name: use letters without accents, digits, _ and /, and, after the first character, also -.';
+
+  @override
+  String get renameSurveyNewNameHelper =>
+      'Only the survey\'s own name: it stays where it is.';
+
+  @override
+  String get renameSurveyNoReferences =>
+      'The project\'s files don\'t have this survey.';
+
+  @override
+  String get renameSurveySameName => 'This is already the survey\'s name.';
+
+  @override
+  String get renameSurveySiblingExists =>
+      'Another survey in the same place already has this name.';
+
+  @override
+  String get renameSurveySurveyLabel => 'Survey';
+
+  @override
+  String get renameSurveyUnknownSurvey =>
+      'No survey of the project has this name.';
 
   @override
   String get telemetryConsentDialogAccept => 'Yes, participate';
@@ -2448,6 +2741,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textEditorFindTooltip => 'Find';
 
   @override
+  String get textEditorRedoTooltip => 'Redo (Ctrl+Shift+Z)';
+
+  @override
   String get textEditorReplaceAllButton => 'Replace All';
 
   @override
@@ -2477,6 +2773,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textEditorToggleComment => 'Toggle comment';
+
+  @override
+  String get textEditorUndoTooltip => 'Undo (Ctrl+Z)';
 
   @override
   String get th2ActiveScrapCantBeHiddenTooltip =>
@@ -2630,6 +2929,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2ElementTreeReload => 'Reload';
+
+  @override
+  String get th2ElementTreeRenameStation => 'Rename station…';
 
   @override
   String get th2ElementTreeScrapContainsSelection =>

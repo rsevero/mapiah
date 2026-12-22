@@ -3,6 +3,7 @@
 library;
 
 import 'dart:convert';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -470,19 +471,23 @@ abstract class THCommandOption with MPTH2FileReferenceMixin {
       case THCommandOptionType.flip:
         return (getDefaultChoice(type) as THOptionChoicesFlipType).name;
       case THCommandOptionType.head:
-        return (getDefaultChoice(type) as THOptionChoicesArrowPositionType)
-            .name;
+        return (getDefaultChoice(
+          type,
+        ) as THOptionChoicesArrowPositionType).name;
       case THCommandOptionType.lineDirection:
-        return (getDefaultChoice(type) as THOptionChoicesArrowPositionType)
-            .name;
+        return (getDefaultChoice(
+          type,
+        ) as THOptionChoicesArrowPositionType).name;
       case THCommandOptionType.lineGradient:
         return (getDefaultChoice(type) as THOptionChoicesLineGradientType).name;
       case THCommandOptionType.linePointDirection:
-        return (getDefaultChoice(type) as THOptionChoicesLinePointDirectionType)
-            .name;
+        return (getDefaultChoice(
+          type,
+        ) as THOptionChoicesLinePointDirectionType).name;
       case THCommandOptionType.linePointGradient:
-        return (getDefaultChoice(type) as THOptionChoicesLinePointGradientType)
-            .name;
+        return (getDefaultChoice(
+          type,
+        ) as THOptionChoicesLinePointGradientType).name;
       case THCommandOptionType.outline:
         return (getDefaultChoice(type) as THOptionChoicesOutlineType).name;
       case THCommandOptionType.place:

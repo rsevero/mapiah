@@ -35,7 +35,7 @@ Linux AppImage and Flatpak and Windows versions are being used regularly. The ma
 
 ## User documentation
 
-The installation instructions, complete help pages, and keyboard shortcut sheets are available as PDFs in the repository root: [View the English user guide](https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-User-Guide-en.pdf) and [view the Portuguese user guide](https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-Guia_do_usuario-pt.pdf). Each release also includes both PDFs as downloadable assets.
+The installation instructions, complete help pages, and keyboard shortcut sheets are available as PDFs in the repository root: [View the English user guide](https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-User-Guide-en.pdf), [view the French user guide](https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-Guide_utilisateur-fr.pdf) and [view the Portuguese user guide](https://cdn.jsdelivr.net/gh/rsevero/mapiah@main/Mapiah-Guia_do_usuario-pt.pdf). Each release also includes the three PDFs as downloadable assets.
 
 Release maintainers regenerate them before tagging by running `dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart` as described in `packaging/README.md` (requires Google Chrome); the AppImage release workflow regenerates and uploads them to the GitHub release.
 
@@ -134,6 +134,17 @@ In Portuguese, _Let's go mapping?_ is _Vamos mapear?_
 In Brazil, it is usually pronounced as _Vâmu mapiá?_
 
 As the internet doesn't deal well with accents, _mapiá_ became _mapiah_.
+
+## Translations
+
+Mapiah is written in English. Each translation is the responsibility of its translator, who decides its terms, recorded in the language's translation glossary.
+
+| Language | Translator | Glossary |
+|---|---|---|
+| French | Tristan Carel | [French translation glossary](docs/french_translation_glossary.md) |
+| Portuguese (Brazilian) | Rodrigo Severo | [Portuguese translation glossary](docs/portuguese_translation_glossary.md) |
+
+To translate Mapiah into another language, or to help with an existing translation, open an issue or a pull request.
 
 ## Meta
 

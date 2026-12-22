@@ -36,86 +36,82 @@ void main() {
       mpLocator.mpGeneralController.reset();
     });
 
-    testWidgets(
-      'toggling border (B) and visibility (V) via keyboard shortcuts '
-      'immediately updates the bottom status bar message',
-      (tester) async {
-        tester.view.physicalSize = const Size(1280, 720);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() {
-          tester.view.resetPhysicalSize();
-          tester.view.resetDevicePixelRatio();
-        });
+    testWidgets('toggling border (B) and visibility (V) via keyboard shortcuts '
+        'immediately updates the bottom status bar message', (tester) async {
+      tester.view.physicalSize = const Size(1280, 720);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-        final String testFilename =
-            './test/auxiliary/2026-02-17-001-slope_straight_line.th2';
-        final TH2FileEditController th2Controller = mpLocator
-            .mpGeneralController
-            .getTH2FileEditController(filename: testFilename);
+      final String testFilename =
+          './test/auxiliary/2026-02-17-001-slope_straight_line.th2';
+      final TH2FileEditController th2Controller = mpLocator.mpGeneralController
+          .getTH2FileEditController(filename: testFilename);
 
-        await tester.runAsync(() async {
-          await th2Controller.load();
-        });
+      await tester.runAsync(() async {
+        await th2Controller.load();
+      });
 
-        final TH2FileEditSelectionController selectionController =
-            th2Controller.selectionController;
-        final TH2File th2File = th2Controller.th2File;
+      final TH2FileEditSelectionController selectionController =
+          th2Controller.selectionController;
+      final TH2File th2File = th2Controller.th2File;
 
-        await tester.pumpWidget(
-          buildTH2FileTabsPageTestApp(th2FileEditController: th2Controller),
-        );
-        await tester.pump();
+      await tester.pumpWidget(
+        buildTH2FileTabsPageTestApp(th2FileEditController: th2Controller),
+      );
+      await tester.pump();
 
-        th2Controller.zoomToFit(zoomFitToType: MPZoomToFitType.file);
+      th2Controller.zoomToFit(zoomFitToType: MPZoomToFitType.file);
 
-        final THLine line = th2File.getLines().first;
+      final THLine line = th2File.getLines().first;
 
-        selectionController.setSelectedElements([line]);
-        th2Controller.stateController.setState(
-          MPTH2FileEditStateType.selectNonEmptySelection,
-        );
-        await tester.pump();
+      selectionController.setSelectedElements([line]);
+      th2Controller.stateController.setState(
+        MPTH2FileEditStateType.selectNonEmptySelection,
+      );
+      await tester.pump();
 
-        final String messageBeforeToggles = th2Controller.statusBarMessage;
+      final String messageBeforeToggles = th2Controller.statusBarMessage;
 
-        expect(messageBeforeToggles, isNot(contains('Border')));
-        expect(messageBeforeToggles, isNot(contains('Visibility')));
+      expect(messageBeforeToggles, isNot(contains('Border')));
+      expect(messageBeforeToggles, isNot(contains('Visibility')));
 
-        /// Toggle the border option via the B keyboard shortcut.
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
-        await tester.pumpAndSettle();
+      /// Toggle the border option via the B keyboard shortcut.
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+      await tester.pumpAndSettle();
 
-        final String messageAfterBorderToggle = th2Controller.statusBarMessage;
+      final String messageAfterBorderToggle = th2Controller.statusBarMessage;
 
-        expect(
-          messageAfterBorderToggle,
-          contains('Border'),
-          reason:
-              'Bottom status bar message should immediately include the '
-              'Border option after toggling it via the B shortcut.',
-        );
-        expect(messageAfterBorderToggle, isNot(equals(messageBeforeToggles)));
+      expect(
+        messageAfterBorderToggle,
+        contains('Border'),
+        reason:
+            'Bottom status bar message should immediately include the '
+            'Border option after toggling it via the B shortcut.',
+      );
+      expect(messageAfterBorderToggle, isNot(equals(messageBeforeToggles)));
 
-        /// Toggle the visibility option via the V keyboard shortcut.
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
-        await tester.pumpAndSettle();
+      /// Toggle the visibility option via the V keyboard shortcut.
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+      await tester.pumpAndSettle();
 
-        final String messageAfterVisibilityToggle =
-            th2Controller.statusBarMessage;
+      final String messageAfterVisibilityToggle =
+          th2Controller.statusBarMessage;
 
-        expect(
-          messageAfterVisibilityToggle,
-          contains('Visibility'),
-          reason:
-              'Bottom status bar message should immediately include the '
-              'Visibility option after toggling it via the V shortcut.',
-        );
-        expect(
-          messageAfterVisibilityToggle,
-          isNot(equals(messageAfterBorderToggle)),
-        );
-        expect(messageAfterVisibilityToggle, contains('Border'));
-      },
-    );
+      expect(
+        messageAfterVisibilityToggle,
+        contains('Visibility'),
+        reason:
+            'Bottom status bar message should immediately include the '
+            'Visibility option after toggling it via the V shortcut.',
+      );
+      expect(
+        messageAfterVisibilityToggle,
+        isNot(equals(messageAfterBorderToggle)),
+      );
+      expect(messageAfterVisibilityToggle, contains('Border'));
+    });
   });
 }

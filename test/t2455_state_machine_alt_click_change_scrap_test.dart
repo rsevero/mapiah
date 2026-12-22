@@ -57,42 +57,39 @@ void main() {
       return controller;
     }
 
-    test(
-      'Alt+click on second scrap switches active scrap when file has two scraps',
-      () async {
-        final TH2FileEditController controller = await loadController();
-        final List<THScrap> scraps = controller.th2File.getScraps().toList();
-        final THScrap firstScrap = scraps.first;
-        final THScrap secondScrap = scraps[1];
-        final Rect secondScrapBoundingBox =
-            MPInteractionAux.getScrapBackgroundRect(
-              scrap: secondScrap,
-              th2FileEditController: controller,
-            );
+    test('Alt+click on second scrap switches active scrap when file has two scraps', () async {
+      final TH2FileEditController controller = await loadController();
+      final List<THScrap> scraps = controller.th2File.getScraps().toList();
+      final THScrap firstScrap = scraps.first;
+      final THScrap secondScrap = scraps[1];
+      final Rect secondScrapBoundingBox =
+          MPInteractionAux.getScrapBackgroundRect(
+            scrap: secondScrap,
+            th2FileEditController: controller,
+          );
 
-        expect(controller.activeScrapID, firstScrap.mpID);
+      expect(controller.activeScrapID, firstScrap.mpID);
 
-        controller.stateController.setState(
-          MPTH2FileEditStateType.selectEmptySelection,
-        );
-        MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{
-          LogicalKeyboardKey.altLeft,
-        };
+      controller.stateController.setState(
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
+      MPInteractionAux.debugPressedKeysOverride = <LogicalKeyboardKey>{
+        LogicalKeyboardKey.altLeft,
+      };
 
-        await controller.stateController.onPrimaryButtonClick(
-          PointerUpEvent(
-            position: controller.offsetCanvasToScreen(
-              secondScrapBoundingBox.center,
-            ),
+      await controller.stateController.onPrimaryButtonClick(
+        PointerUpEvent(
+          position: controller.offsetCanvasToScreen(
+            secondScrapBoundingBox.center,
           ),
-        );
+        ),
+      );
 
-        expect(controller.activeScrapID, secondScrap.mpID);
-        expect(
-          controller.stateController.state.type,
-          MPTH2FileEditStateType.selectEmptySelection,
-        );
-      },
-    );
+      expect(controller.activeScrapID, secondScrap.mpID);
+      expect(
+        controller.stateController.state.type,
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
+    });
   });
 }

@@ -434,9 +434,9 @@ class _MPInteractiveLineSimplificationDialogWidgetState
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => Navigator.of(
-                context,
-              ).pop(MPInteractiveLineSimplificationDialogResult.close),
+              onTap: () =>
+                  Navigator.of(context)
+                      .pop(MPInteractiveLineSimplificationDialogResult.close),
               child: const SizedBox.expand(),
             ),
             Positioned(

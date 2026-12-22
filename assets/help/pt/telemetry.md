@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-# Telemetria — Dados de Uso Anônimos
+# Telemetria — Dados de uso anônimos
 
 O Mapiah pode opcionalmente coletar dados de uso anônimos e agregados para ajudar a priorizar o desenvolvimento e entender como o aplicativo é utilizado.
 
@@ -29,7 +29,7 @@ A cada dia que você usa o Mapiah, um único registro agregado pode ser enviado 
 * Seu nome, e-mail ou qualquer informação de conta
 * Identificadores de dispositivo, endereços IP ou localização
 * Nomes ou caminhos de arquivos
-* O conteúdo de qualquer levantamento espeleológico ou arquivo TH2
+* O conteúdo de qualquer topografia espeleológica ou arquivo TH2
 * Qualquer informação que possa identificar você ou seu computador
 
 ## Como os dados são tratados
@@ -49,6 +49,6 @@ Ao optar por não participar, todos os dados de telemetria armazenados localment
 
 Como em todo software de código aberto, você pode revisar o código-fonte para ver exatamente como a telemetria funciona.
 
-O código relevante está em `src/telemetry/` e `src/controllers/MPTelemetryController.cpp`.
+O código relevante está em `lib/src/controllers/mp_telemetry_controller.dart` e `lib/src/widgets/mp_telemetry_consent_dialog.dart`.
 
-Os dados de telemetria são armazenados localmente no arquivo de configurações do Mapiah, e enviados ao servidor via solicitações HTTPS POST para `https://api.mapiah.org/telemetry`.
+Os dados de telemetria são armazenados localmente no arquivo de configurações do Mapiah, e enviados ao servidor via solicitações HTTPS POST para `https://api.mapiah.org/v1/telemetry`. As notificações de adesão e de saída vão para `https://api.mapiah.org/v1/telemetry/opt-in` e `https://api.mapiah.org/v1/telemetry/opt-out`.

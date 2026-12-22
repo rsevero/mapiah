@@ -10,14 +10,21 @@ import 'package:path/path.dart' as p;
 
 void main() {
   final String workingDirectory = p.normalize(
-    p.join(Directory.current.path, 'test', 'auxiliary', 'th_project', 'missing-file'),
+    p.join(
+      Directory.current.path,
+      'test',
+      'auxiliary',
+      'th_project',
+      'missing-file',
+    ),
   );
 
-  String canonical(String relativeOrAbsolutePath) => THProjectPathResolver.canonicalize(
-    p.isAbsolute(relativeOrAbsolutePath)
-        ? relativeOrAbsolutePath
-        : p.join(workingDirectory, relativeOrAbsolutePath),
-  );
+  String canonical(String relativeOrAbsolutePath) =>
+      THProjectPathResolver.canonicalize(
+        p.isAbsolute(relativeOrAbsolutePath)
+            ? relativeOrAbsolutePath
+            : p.join(workingDirectory, relativeOrAbsolutePath),
+      );
 
   group('parseTherionRunDiagnostics', () {
     test('matches the documented error shape', () {
@@ -46,10 +53,7 @@ void main() {
       );
 
       expect(diagnostics, hasLength(1));
-      expect(
-        diagnostics.single.severity,
-        THProjectParseErrorSeverity.warning,
-      );
+      expect(diagnostics.single.severity, THProjectParseErrorSeverity.warning);
       expect(diagnostics.single.lineNumber, 7);
       expect(diagnostics.single.message, 'deprecated usage');
     });
@@ -110,38 +114,32 @@ void main() {
       expect(diagnostics.single.filePath, canonical(absolutePath));
     });
 
-    test(
-      'de-duplicates an identical diagnostic seen in both outputLines and '
-      'logLines',
-      () {
-        const String line = 'therion: error -- cave.th [line 9] -- duplicate';
+    test('de-duplicates an identical diagnostic seen in both outputLines and '
+        'logLines', () {
+      const String line = 'therion: error -- cave.th [line 9] -- duplicate';
 
-        final List<THProjectParseError> diagnostics = parseTherionRunDiagnostics(
-          outputLines: <String>[line],
-          logLines: <String>[line],
-          workingDirectory: workingDirectory,
-        );
+      final List<THProjectParseError> diagnostics = parseTherionRunDiagnostics(
+        outputLines: <String>[line],
+        logLines: <String>[line],
+        workingDirectory: workingDirectory,
+      );
 
-        expect(diagnostics, hasLength(1));
-      },
-    );
+      expect(diagnostics, hasLength(1));
+    });
 
-    test(
-      'keeps distinct diagnostics that differ only by line number or '
-      'message',
-      () {
-        final List<THProjectParseError> diagnostics = parseTherionRunDiagnostics(
-          outputLines: <String>[
-            'therion: error -- cave.th [line 9] -- first message',
-            'therion: error -- cave.th [line 10] -- first message',
-            'therion: error -- cave.th [line 9] -- second message',
-          ],
-          logLines: const <String>[],
-          workingDirectory: workingDirectory,
-        );
+    test('keeps distinct diagnostics that differ only by line number or '
+        'message', () {
+      final List<THProjectParseError> diagnostics = parseTherionRunDiagnostics(
+        outputLines: <String>[
+          'therion: error -- cave.th [line 9] -- first message',
+          'therion: error -- cave.th [line 10] -- first message',
+          'therion: error -- cave.th [line 9] -- second message',
+        ],
+        logLines: const <String>[],
+        workingDirectory: workingDirectory,
+      );
 
-        expect(diagnostics, hasLength(3));
-      },
-    );
+      expect(diagnostics, hasLength(3));
+    });
   });
 }

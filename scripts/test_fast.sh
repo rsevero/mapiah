@@ -25,10 +25,16 @@
 #
 # The tests of all the files of a shard share one process, so before each file
 # its shard resets the shared state a fresh process starts with.
+#
+# TEST_FAST_REPORT, when set, is where the JSON report of the run goes,
+# relative to the checkout's root, instead of
+# .dart_tool/test_fast/last_run.json: the CI workflows use it for their test
+# report. It is relative because flutter, a native program on Windows, doesn't
+# understand the /c/... paths of Git Bash inside its json:<path> argument.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPORT="${ROOT}/.dart_tool/test_fast/last_run.json"
+REPORT="${TEST_FAST_REPORT:-.dart_tool/test_fast/last_run.json}"
 
 # Outside a git checkout, the durations stay in the checkout's .dart_tool/.
 if GIT_COMMON_DIR="$(git -C "${ROOT}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
@@ -37,7 +43,10 @@ else
   DURATIONS="${ROOT}/.dart_tool/test_fast/durations.json"
 fi
 
-SHARDS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)"
+# getconf on Linux and macOS, nproc or NUMBER_OF_PROCESSORS in Git Bash on
+# Windows.
+SHARDS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null ||
+  echo "${NUMBER_OF_PROCESSORS:-1}")"
 if [[ $# -gt 0 && "$1" =~ ^[0-9]+$ ]]; then
   SHARDS="$1"
   shift
@@ -57,8 +66,14 @@ done < <(dart scripts/test_fast_shards.dart generate "${SHARDS}" "${DURATIONS}")
 mkdir -p "$(dirname "${REPORT}")"
 rm -f "${REPORT}"
 
+# Git Bash on Windows may lack nice.
+NICE=()
+if command -v nice >/dev/null 2>&1; then
+  NICE=(nice)
+fi
+
 STATUS=0
-nice flutter test --concurrency="${SHARDS}" --file-reporter "json:${REPORT}" \
+${NICE[@]+"${NICE[@]}"} flutter test --concurrency="${SHARDS}" --file-reporter "json:${REPORT}" \
   "$@" "${SHARD_FILES[@]}" || STATUS=$?
 
 if [[ $# -eq 0 && "${STATUS}" -eq 0 ]]; then

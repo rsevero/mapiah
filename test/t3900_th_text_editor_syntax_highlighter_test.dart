@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_syntax_highlighter.dart';
+import 'package:material_ui/material_ui.dart' show TextRange;
 
 void main() {
   String textAt(String source, THTextEditorToken token) =>
@@ -11,9 +12,9 @@ void main() {
     String source,
     THTextEditorTokenType type,
   ) {
-    return tokenizeTherionText(
-      source,
-    ).where((THTextEditorToken token) => token.type == type).toList();
+    return tokenizeTherionText(source)
+        .where((THTextEditorToken token) => token.type == type)
+        .toList();
   }
 
   group('tokenizeTherionText', () {
@@ -189,6 +190,86 @@ void main() {
 
     test('an empty string tokenizes to no tokens', () {
       expect(tokenizeTherionText(''), isEmpty);
+    });
+  });
+
+  group('thTextEditorOverlayWindow', () {
+    THTextEditorToken token(int start, int end) => THTextEditorToken(
+      start: start,
+      end: end,
+      type: THTextEditorTokenType.keyword,
+    );
+
+    test('keeps what overlaps the window, shifted and cut to it', () {
+      final (
+        List<THTextEditorToken> tokens,
+        List<TextRange> matches,
+        int? activeMatchIndex,
+      ) = thTextEditorOverlayWindow(
+        startOffset: 10,
+        endOffset: 20,
+        tokens: <THTextEditorToken>[
+          token(0, 5),
+          token(8, 12),
+          token(14, 16),
+          token(18, 25),
+          token(30, 32),
+        ],
+        findMatches: const <TextRange>[
+          TextRange(start: 2, end: 4),
+          TextRange(start: 9, end: 11),
+          TextRange(start: 15, end: 17),
+          TextRange(start: 22, end: 24),
+        ],
+        activeMatchIndex: 2,
+      );
+
+      expect(tokens, <THTextEditorToken>[
+        token(0, 2),
+        token(4, 6),
+        token(8, 10),
+      ]);
+      expect(matches, const <TextRange>[
+        TextRange(start: 0, end: 1),
+        TextRange(start: 5, end: 7),
+      ]);
+      expect(activeMatchIndex, 1);
+    });
+
+    test('an active match outside the window is none', () {
+      final (
+        _,
+        List<TextRange> matches,
+        int? activeMatchIndex,
+      ) = thTextEditorOverlayWindow(
+        startOffset: 10,
+        endOffset: 20,
+        tokens: const <THTextEditorToken>[],
+        findMatches: const <TextRange>[
+          TextRange(start: 12, end: 13),
+          TextRange(start: 22, end: 24),
+        ],
+        activeMatchIndex: 1,
+      );
+
+      expect(matches, const <TextRange>[TextRange(start: 2, end: 3)]);
+      expect(activeMatchIndex, isNull);
+    });
+
+    test('the whole text is a window too', () {
+      final List<THTextEditorToken> all = <THTextEditorToken>[
+        token(0, 3),
+        token(5, 9),
+      ];
+      final (List<THTextEditorToken> tokens, _, _) = thTextEditorOverlayWindow(
+        startOffset: 0,
+        endOffset: 9,
+        tokens: all,
+        findMatches: const <TextRange>[],
+        activeMatchIndex: null,
+      );
+
+      expect(tokens, all);
     });
   });
 }

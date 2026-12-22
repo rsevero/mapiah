@@ -138,7 +138,11 @@ class TH2TextLineMap {
           : lineCount;
       final bool isRemoved = !th2File.hasElementByMPID(lineStart.mpID);
 
-      for (int line = firstLine; (line < endLine) && (line < lineCount); line++) {
+      for (
+        int line = firstLine;
+        (line < endLine) && (line < lineCount);
+        line++
+      ) {
         if (line < 0) {
           continue;
         }
@@ -202,7 +206,10 @@ class TH2TextLineMap {
 
       _rangeByMPID[mpID] = (range == null)
           ? (line, line)
-          : ((range.$1 < line) ? range.$1 : line, (range.$2 > line) ? range.$2 : line);
+          : (
+              (range.$1 < line) ? range.$1 : line,
+              (range.$2 > line) ? range.$2 : line,
+            );
 
       if ((mpID == th2File.mpID) || !th2File.hasElementByMPID(mpID)) {
         return;

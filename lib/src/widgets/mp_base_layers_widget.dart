@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
+import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/main.dart';
+import 'package:mapiah/src/controllers/mp_ide_bridge_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/painters/helpers/mp_base_layers_painters_aux.dart';
+import 'package:mapiah/src/painters/th_elements_painter.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The layers under the selected elements, drawn by one painter: the images
+/// (XVI sketches, raster and SVG images), the inactive scraps, the IDE
+/// bridge halos (with `--ide_bridge`) and the active scrap's non-selected
+/// elements, in this order (see [MPBaseLayersPaintersAux]). Their drawing
+/// is recorded once and reused on pans; with [rasterizeRecording], a heavy
+/// drawing becomes a single image on the first pan, which the following
+/// pans only move. Any change to any of the layers records them again and
+/// throws the image away; the next pan makes it again.
+class MPBaseLayersWidget extends StatefulWidget {
+  final TH2FileEditController th2FileEditController;
+  final MPIDEBridgeController? ideBridgeController;
+
+  /// See `THElementsPainter.rasterizeRecording`. Off in the zoom loupe,
+  /// which shows the layers magnified.
+  final bool rasterizeRecording;
+
+  const MPBaseLayersWidget({
+    super.key,
+    required this.th2FileEditController,
+    required this.ideBridgeController,
+    required this.rasterizeRecording,
+  });
+
+  @override
+  State<MPBaseLayersWidget> createState() => _MPBaseLayersWidgetState();
+}
+
+class _MPBaseLayersWidgetState extends State<MPBaseLayersWidget> {
+  late final TH2FileEditController th2FileEditController =
+      widget.th2FileEditController;
+
+  /// The images whose loading this widget waits for, or that failed to
+  /// load, by MPID: each one is waited for once.
+  final Set<int> _loadingImageMPIDs = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    return Observer(
+      builder: (_) {
+        /// A pan only repaints the painter, through its `repaint`: the
+        /// drawing, in canvas coordinates, stays the same.
+        th2FileEditController.redrawTriggerAllElementsExceptPan;
+        th2FileEditController.redrawTriggerNonSelectedElements;
+        th2FileEditController.redrawTriggerSelectedElementsListChanged;
+        th2FileEditController.redrawTriggerImages;
+        th2FileEditController.activeScrapID;
+
+        final List<CustomPainter> painters =
+            MPBaseLayersPaintersAux(
+              th2FileEditController: th2FileEditController,
+            ).painters(
+              ideBridgeController: widget.ideBridgeController,
+              onImageLoading: _waitForImage,
+            );
+
+        return RepaintBoundary(
+          child: CustomPaint(
+            painter: THElementsPainter(
+              painters: painters,
+              th2FileEditController: th2FileEditController,
+              reuseRecording: true,
+              rasterizeRecording: widget.rasterizeRecording,
+            ),
+            size: th2FileEditController.screenSize,
+          ),
+        );
+      },
+    );
+  }
+
+  /// Draws the layers again when [image] has loaded. An image that fails
+  /// to load is logged once and left out.
+  void _waitForImage(
+    MPRuntimeImageInsertConfigMixin image,
+    Future<void> loading,
+  ) {
+    final int imageMPID = image.mpID;
+
+    if (!_loadingImageMPIDs.add(imageMPID)) {
+      return;
+    }
+
+    unawaited(
+      loading
+          .then((_) {
+            _loadingImageMPIDs.remove(imageMPID);
+
+            if (mounted) {
+              th2FileEditController.triggerImagesRedraw();
+            }
+          })
+          .catchError((Object error, StackTrace stackTrace) {
+            mpLocator.mpLog.e(
+              'Failed to load image',
+              error: error,
+              stackTrace: stackTrace,
+            );
+          }),
+    );
+  }
+}

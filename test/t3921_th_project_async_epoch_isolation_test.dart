@@ -47,30 +47,39 @@ void main() {
   });
 
   group('epoch advancement', () {
-    test('open, explicit reload, and close each advance the epoch by one', () async {
-      final THProjectController controller = THProjectController();
-      final String thconfig = p.join(fixture('multiple-sources').path, 'thconfig');
+    test(
+      'open, explicit reload, and close each advance the epoch by one',
+      () async {
+        final THProjectController controller = THProjectController();
+        final String thconfig = p.join(
+          fixture('multiple-sources').path,
+          'thconfig',
+        );
 
-      final int start = controller.projectEpoch;
+        final int start = controller.projectEpoch;
 
-      await controller.openProject(thconfig);
-      expect(controller.projectEpoch, start + 1);
+        await controller.openProject(thconfig);
+        expect(controller.projectEpoch, start + 1);
 
-      await controller.reloadProject();
-      expect(controller.projectEpoch, start + 2);
+        await controller.reloadProject();
+        expect(controller.projectEpoch, start + 2);
 
-      controller.closeProject();
-      expect(controller.projectEpoch, start + 3);
-    });
+        controller.closeProject();
+        expect(controller.projectEpoch, start + 3);
+      },
+    );
 
-    test('reloadProject with no project loaded is a no-op for the epoch', () async {
-      final THProjectController controller = THProjectController();
-      final int start = controller.projectEpoch;
+    test(
+      'reloadProject with no project loaded is a no-op for the epoch',
+      () async {
+        final THProjectController controller = THProjectController();
+        final int start = controller.projectEpoch;
 
-      await controller.reloadProject();
+        await controller.reloadProject();
 
-      expect(controller.projectEpoch, start);
-    });
+        expect(controller.projectEpoch, start);
+      },
+    );
 
     test('a failed open still advances the epoch exactly once', () async {
       final fake = FakeProjectOperations()..loadError = StateError('nope');
@@ -99,8 +108,10 @@ void main() {
         final THProjectController controller = THProjectController(
           operations: fake.build(),
         );
-        final String thconfigA =
-            p.join(fixture('multiple-sources').path, 'thconfig');
+        final String thconfigA = p.join(
+          fixture('multiple-sources').path,
+          'thconfig',
+        );
 
         final Future<void> openA = controller.openProject(thconfigA);
         await gate.started;
@@ -126,8 +137,10 @@ void main() {
         final THProjectController controller = THProjectController(
           operations: fake.build(),
         );
-        final String thconfig =
-            p.join(fixture('multiple-sources').path, 'thconfig');
+        final String thconfig = p.join(
+          fixture('multiple-sources').path,
+          'thconfig',
+        );
         await controller.openProject(thconfig);
 
         final String rootCanonical = canonical(thconfig);
@@ -161,41 +174,43 @@ void main() {
   });
 
   group('single-project editor isolation', () {
-    test(
-      'reopening the same root produces a controller a stale editor cannot act on',
-      () async {
-        final THProjectController controller = THProjectController();
-        final String thconfig =
-            p.join(fixture('multiple-sources').path, 'thconfig');
-        final String caveOne =
-            canonical(p.join(tempDirs.first.path, 'cave_one.th'));
+    test('reopening the same root produces a controller a stale editor cannot act on', () async {
+      final THProjectController controller = THProjectController();
+      final String thconfig = p.join(
+        fixture('multiple-sources').path,
+        'thconfig',
+      );
+      final String caveOne = canonical(
+        p.join(tempDirs.first.path, 'cave_one.th'),
+      );
 
-        await controller.openProject(thconfig);
+      await controller.openProject(thconfig);
 
-        final THTextEditorController staleEditor = THTextEditorController(
-          projectController: controller,
-        );
-        addTearDown(staleEditor.dispose);
-        await staleEditor.loadFile(caveOne);
-        expect(staleEditor.isProjectBound, isTrue);
-        expect(staleEditor.matchesCurrentProject(), isTrue);
+      final THTextEditorController staleEditor = THTextEditorController(
+        projectController: controller,
+      );
+      addTearDown(staleEditor.dispose);
+      await staleEditor.loadFile(caveOne);
+      expect(staleEditor.isProjectBound, isTrue);
+      expect(staleEditor.matchesCurrentProject(), isTrue);
 
-        // Re-open the same root: a brand-new epoch.
-        await controller.openProject(thconfig);
+      // Re-open the same root: a brand-new epoch.
+      await controller.openProject(thconfig);
 
-        expect(staleEditor.matchesCurrentProject(), isFalse);
+      expect(staleEditor.matchesCurrentProject(), isFalse);
 
-        // The stale editor cannot register content against the new project.
-        staleEditor.setContent('survey stale_write\nendsurvey\n');
-        expect(staleEditor.lastOperationRejectedByProjectChange, isTrue);
-        expect(controller.isFileDirty(caveOne), isFalse);
-      },
-    );
+      // The stale editor cannot register content against the new project.
+      staleEditor.setContent('survey stale_write\nendsurvey\n');
+      expect(staleEditor.lastOperationRejectedByProjectChange, isTrue);
+      expect(controller.isFileDirty(caveOne), isFalse);
+    });
 
     test('there is only ever one root/tree through replacement', () async {
       final THProjectController controller = THProjectController();
-      final String thconfigA =
-          p.join(fixture('multiple-sources').path, 'thconfig');
+      final String thconfigA = p.join(
+        fixture('multiple-sources').path,
+        'thconfig',
+      );
       final String thconfigB = p.join(fixture('two-level').path, 'thconfig');
 
       await controller.openProject(thconfigA);

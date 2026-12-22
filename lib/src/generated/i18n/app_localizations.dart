@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
 import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
@@ -92,14 +93,54 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('fr'),
     Locale('pt'),
   ];
+
+  /// The Flutter build mode in the About dialog: debug, profile or release, Flutter's own names, not translated. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Build mode: {buildMode}'**
+  String aboutMapiahDialogBuildMode(Object buildMode);
 
   /// The label for the changelog section in the About dialog. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:
   /// **'Changelog'**
   String get aboutMapiahDialogChangelog;
+
+  /// Heading of the development build information in the About dialog of builds that aren't exactly a release: any build mode, from a commit without a release tag or with uncommitted changes. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Development build'**
+  String get aboutMapiahDialogDevelopmentBuild;
+
+  /// The git branch a build that isn't exactly a release was made from, in the About dialog. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Branch {branch}'**
+  String aboutMapiahDialogDevelopmentBuildBranch(Object branch);
+
+  /// The git commit a development build was made from, and its date and time, in the About dialog. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Commit {commitId} of {commitDateTime}'**
+  String aboutMapiahDialogDevelopmentBuildCommit(
+    Object commitId,
+    Object commitDateTime,
+  );
+
+  /// The latest release a development build is based on, such as v1.5.0, in the About dialog. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Based on release {release}'**
+  String aboutMapiahDialogDevelopmentBuildLatestRelease(Object release);
+
+  /// Shown in the About dialog of a development build made from a checkout with uncommitted changes. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'With uncommitted changes'**
+  String get aboutMapiahDialogDevelopmentBuildUncommittedChanges;
 
   /// The label for the license section in the About dialog. Used on: TH2FileTabsPage
   ///
@@ -112,6 +153,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {version}'**
   String aboutMapiahDialogMapiahVersion(Object version);
+
+  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah can show more than one window. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'multiple windows'**
+  String get aboutMapiahDialogMultipleWindows;
+
+  /// Part of the platform line of the About dialog, after Windows: this build came with Mapiah's Windows installer. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'installer'**
+  String get aboutMapiahDialogPackageWindowsInstaller;
+
+  /// The platform line of the About dialog: the platform, such as Linux or Web (WebAssembly), the package, such as AppImage, and the window mode, separated by commas. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Platform: {platform}'**
+  String aboutMapiahDialogPlatform(Object platform);
 
   /// The release name and URL to show in the About dialog. Used on: TH2FileTabsPage
   ///
@@ -130,6 +189,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Release page'**
   String get aboutMapiahDialogReleaseUrlLabel;
+
+  /// Part of the platform line of the About dialog, after the platform and package names: Mapiah shows a single window. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'single window'**
+  String get aboutMapiahDialogSingleWindow;
 
   /// The title for the About dialog. Used on: TH2FileTabsPage
   ///
@@ -484,6 +549,120 @@ abstract class AppLocalizations {
   /// **'File dialog error'**
   String get filePickerErrorTitle;
 
+  /// Notice of the fix station dialog when the station already has a fix line. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{station} is already fixed on line {line} of {file}. Update edits that line.'**
+  String fixStationAlreadyFixed(Object station, Object file, int line);
+
+  /// Helper under the coordinate fields of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'In the centreline\'s length units: meters unless its units command says otherwise.'**
+  String get fixStationCoordinatesHelper;
+
+  /// Title of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fix station'**
+  String get fixStationDialogTitle;
+
+  /// Error of the fix station dialog when the fix can't be written. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The station\'s file no longer has the lines read from it. Close the dialog and open it again.'**
+  String get fixStationFailed;
+
+  /// Button that writes a new fix line. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get fixStationFixButton;
+
+  /// Notice of the fix station dialog when the station has several fix lines. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'It has {count} fix lines: the first one is edited.'**
+  String fixStationFixedMoreTimes(int count);
+
+  /// Error under a coordinate field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not a number.'**
+  String get fixStationNotANumber;
+
+  /// Preview of the cs and fix lines and where they go. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Writes these lines in {file}, from line {line}:'**
+  String fixStationPreview(Object file, int line);
+
+  /// Label of the station field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Station'**
+  String get fixStationStationLabel;
+
+  /// Error under the coordinate system field of the fix station dialog when it is empty. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a coordinate system.'**
+  String get fixStationSystemEmpty;
+
+  /// Label of the coordinate system field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinate system'**
+  String get fixStationSystemLabel;
+
+  /// Error under the station field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No station of the project has this name: a fix goes in the centreline of a known station.'**
+  String get fixStationUnknownStation;
+
+  /// Note under the preview of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} must then be saved for Therion to read the fix.'**
+  String fixStationUnsaved(Object file);
+
+  /// Button that edits an existing fix line. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get fixStationUpdateButton;
+
+  /// Warning of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Other fix lines of the project use a local system and this one a geographic one, or the reverse: Therion can\'t place them together.'**
+  String get fixStationWarningMixed;
+
+  /// Warning of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Other fix lines of the project have no cs line: when one has, Therion needs one for all of them.'**
+  String get fixStationWarningNoCs;
+
+  /// Label of the X field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'X (easting)'**
+  String get fixStationXLabel;
+
+  /// Label of the Y field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Y (northing)'**
+  String get fixStationYLabel;
+
+  /// Label of the Z field of the fix station dialog. Used on: MPFixStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Z (altitude)'**
+  String get fixStationZLabel;
+
   /// The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build
   ///
   /// In en, this message translates to:
@@ -541,7 +720,7 @@ abstract class AppLocalizations {
   /// The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
-  /// **'{language, select, sys {System} en {English} pt {Português} other {Unknown}}'**
+  /// **'{language, select, sys {System} en {English} fr {Français} pt {Português} other {Unknown}}'**
   String languageName(String language);
 
   /// The label for the overflow-menu entry that closes the currently loaded project. Used on: TH2FileTabsPage, _TH2FileEditPageState.build
@@ -813,6 +992,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Area borders'**
   String get mpAreaBordersPanelTitle;
+
+  /// Button that adds a new row for a custom attribute (name and value) in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Add attribute'**
+  String get mpAttrAddButton;
+
+  /// Tooltip of the button that deletes a custom attribute row in the attributes window. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Delete attribute'**
+  String get mpAttrDeleteTooltip;
 
   /// The error message for an empty attribute name. Used on: lib/src/widgets/options/mp_attr_option_widget.dart
   ///
@@ -1306,6 +1497,18 @@ abstract class AppLocalizations {
   /// **'Remove image'**
   String get mpCommandDescriptionRemoveXTherionImageInsertConfig;
 
+  /// The description for the command that renames a station in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station'**
+  String get mpCommandDescriptionRenameStation;
+
+  /// The description for the command that renames a survey in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
+  ///
+  /// In en, this message translates to:
+  /// **'Rename survey'**
+  String get mpCommandDescriptionRenameSurvey;
+
   /// The description for the reorder images command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
   ///
   /// In en, this message translates to:
@@ -1726,6 +1929,12 @@ abstract class AppLocalizations {
   /// **'Mark'**
   String get mpMarkTextLabel;
 
+  /// Screen reader label of the area behind a modal window, which blocks clicks to the rest of the app. Used on: lib/src/widgets/mp_modal_overlay_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Modal barrier'**
+  String get mpModalBarrierSemanticsLabel;
+
   /// Tooltip for collapsed app bar action menus. Used on: TH2FileTabsPage.build
   ///
   /// In en, this message translates to:
@@ -1756,7 +1965,7 @@ abstract class AppLocalizations {
   /// **'Moving Bézier curve'**
   String get mpMovingBezierCurveStateBarMessage;
 
-  /// The label for points, lines, and areas moving status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart
+  /// The label for points, lines, and areas moving status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_moving_elements.dart
   ///
   /// In en, this message translates to:
   /// **'Moving {pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s)'**
@@ -1874,7 +2083,7 @@ abstract class AppLocalizations {
   /// **'No Therion found'**
   String get mpNoTherionFound;
 
-  /// The label for points, lines, and areas selected status bar messagee. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart
+  /// The label for points, lines, and areas selected status bar message. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_select_non_empty_selection.dart
   ///
   /// In en, this message translates to:
   /// **'{pointsAmount} point(s), {linesAmount} line(s), and {areaAmount} area(s) selected'**
@@ -1889,6 +2098,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Line segments types'**
   String get mpOptionsEditLineSegmentTypes;
+
+  /// Button of the options window of a station point that opens the Rename station dialog. Used on: MPOptionsEditOverlayWindowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station…'**
+  String get mpOptionsEditRenameStation;
 
   /// The title for the options edit dialog. Used on: _MPScrapOptionsEditWidgetState.build, lib/src/widgets/mp_line_segment_options_edit_overlay_window_widget.dart, lib/src/widgets/mp_options_edit_overlay_window_widget.dart
   ///
@@ -2139,7 +2354,7 @@ abstract class AppLocalizations {
   /// The label for the height observation type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Chimeny height (treated as positive)'**
+  /// **'Chimney height (treated as positive)'**
   String get mpPointHeightValueChimneyObservation;
 
   /// The label for the pit depth type. Used on: lib/src/widgets/options/mp_point_height_option_widget.dart
@@ -2495,6 +2710,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Main'**
   String get mpSettingsSectionMain;
+
+  /// Section title for the project tree settings. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Project tree'**
+  String get mpSettingsSectionProjectTree;
 
   /// Section title for TH2 edit settings. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -2857,6 +3078,12 @@ abstract class AppLocalizations {
   /// **'Stations'**
   String get mpSnapTargetXVIFileStation;
 
+  /// Title of the window that chooses what new and moved points snap to. Used on: lib/src/widgets/mp_snap_targets_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Snap targets'**
+  String get mpSnapTargetsWindowTitle;
+
   /// The label for enabling snap targets from visible inactive scraps. Used on: _MPSnapTargetsWidgetState._buildInactiveScrapsCheckbox
   ///
   /// In en, this message translates to:
@@ -3049,6 +3276,12 @@ abstract class AppLocalizations {
   /// **'x: {x}, y: {y}'**
   String mpTH2FileEditPageMousePosition(Object x, Object y);
 
+  /// Shown in place of a tab's contents when its editor could not be found (should not happen). Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Controller not found'**
+  String get mpTabControllerNotFound;
+
   /// The label for the text type. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
   /// In en, this message translates to:
@@ -3067,6 +3300,30 @@ abstract class AppLocalizations {
   /// **'Error executing command: {commandLine}'**
   String mpTherionCannotExecuteCommand(Object commandLine);
 
+  /// Title of the dialog, and tooltip of the Run Therion button, when the Therion executable found exits with an error on start. Used on: MPTherionFailsToRunDialogWidget, TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion fails to run'**
+  String get mpTherionFailsToRun;
+
+  /// Advice below Therion's error output in the Therion fails to run dialog. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah can use Therion once it runs in a terminal. A message about a missing shared library (.so or .dll) usually means Therion was built for older versions of your system\'s libraries: reinstall it, or rebuild it if you built it yourself. To use another Therion executable, set its path in Mapiah settings.'**
+  String get mpTherionFailsToRunAdvice;
+
+  /// First paragraph of the Therion fails to run dialog, above Therion's own error output. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah found Therion at {executable}, but it stops with error code {exitCode} when started. Therion\'s message:'**
+  String mpTherionFailsToRunMessage(String executable, int exitCode);
+
+  /// Shown in place of Therion's error output when it wrote none. Used on: MPTherionFailsToRunDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion gave no message.'**
+  String get mpTherionFailsToRunNoOutput;
+
   /// Message shown when a .th or .th2 file was opened through Open project and run Therion or the command line: Therion needs a configuration file, so it did not run. Used on: MPDialogAux.runTherionAndOpenProjectInBackground
   ///
   /// In en, this message translates to:
@@ -3078,6 +3335,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title'**
   String get mpTitleTextLabel;
+
+  /// Message shown when the system has no application to open a clicked link. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open URL: {url}'**
+  String mpURLCannotOpen(String url);
+
+  /// Message shown when a clicked link has a malformed address. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid URL: {url}'**
+  String mpURLInvalid(String url);
+
+  /// Message shown when opening a clicked link fails with an error. Used on: lib/src/widgets/mp_url_text_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open URL: {url}'**
+  String mpURLOpenFailed(String url);
+
+  /// Line introducing the error text in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Unhandled exception:'**
+  String get mpUnhandledErrorException;
+
+  /// Line introducing the stack trace in the unexpected error dialog. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Stack trace:'**
+  String get mpUnhandledErrorStackTrace;
+
+  /// Title of the dialog shown when an unexpected error happens. Used on: MPDialogAux.showUnhandledErrorDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Unhandled error'**
+  String get mpUnhandledErrorTitle;
 
   /// The label for the unrecognized command option. Used on: lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
@@ -3444,6 +3737,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expand project tree'**
   String get projectTreeExpandSidebarTooltip;
+
+  /// Project tree row menu entry that opens the Fix station dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fix station…'**
+  String get projectTreeFixStation;
 
   /// Shown when the file to include is already read by the including file. Used on: MPDialogAux.includeExistingProjectFile
   ///
@@ -3891,6 +4190,18 @@ abstract class AppLocalizations {
   /// **'Unsaved changes in {files} are saved first.'**
   String projectTreeRemoveFromProjectUnsaved(String files);
 
+  /// Project tree row menu entry that opens the Rename station dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station…'**
+  String get projectTreeRenameStation;
+
+  /// Project tree row menu entry that opens the Rename survey dialog. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename survey…'**
+  String get projectTreeRenameSurvey;
+
   /// Label for the button that picks a project file and runs Therion against it, shown in the empty project tree sidebar. Used on: THProjectTreeWidget._buildEmptyState
   ///
   /// In en, this message translates to:
@@ -3938,6 +4249,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not every folder was searched'**
   String get projectTreeUnincludedTruncated;
+
+  /// Checkbox confirming a rename to a name already used. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename anyway'**
+  String get renameStationConfirmMerge;
+
+  /// Title of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station'**
+  String get renameStationDialogTitle;
+
+  /// Error of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The station couldn\'t be renamed.'**
+  String get renameStationFailed;
+
+  /// Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept this name: use letters, digits, _, - and /, and, after the first character, also \', *, +, comma and period.'**
+  String get renameStationInvalidName;
+
+  /// Warning of the rename station dialog when the new name is already used. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{station} already exists: renaming makes the two one station.'**
+  String renameStationMerges(Object station);
+
+  /// Helper under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Without the survey: the station stays in its survey.'**
+  String get renameStationNewNameHelper;
+
+  /// Label of the new name field of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'New name'**
+  String get renameStationNewNameLabel;
+
+  /// Error of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No file of the project names this station.'**
+  String get renameStationNoReferences;
+
+  /// Error of the rename station dialog when a centreline or scrap adds a prefix or suffix the new name lacks. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} adds a station-names prefix or suffix this name doesn\'t have.'**
+  String renameStationPrefixMismatch(Object file);
+
+  /// Heading of the list of changes of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change:} other{{count} changes:}}'**
+  String renameStationPreview(int count);
+
+  /// Button of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameStationRenameButton;
+
+  /// Error under the new name field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the station\'s name.'**
+  String get renameStationSameName;
+
+  /// Label of the station field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Station'**
+  String get renameStationStationLabel;
+
+  /// Error of the rename station dialog when a .th2 file can't be loaded. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} couldn\'t be read.'**
+  String renameStationTH2NotLoaded(Object file);
+
+  /// Error of the rename station dialog when a .th2 file in text mode can't leave it. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is in text mode, with problems: fix them, then rename again.'**
+  String renameStationTH2TextHasProblems(Object file);
+
+  /// Error under the station field of the rename station dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No station of the project has this name.'**
+  String get renameStationUnknownStation;
+
+  /// Notice under the list of changes of the rename station dialog. Also used by the rename survey dialog. Used on: MPRenameStationDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The changed files stay unsaved.'**
+  String get renameStationUnsaved;
+
+  /// Title of the rename survey dialog. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename survey'**
+  String get renameSurveyDialogTitle;
+
+  /// Error of the rename survey dialog when the rename failed. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The survey couldn\'t be renamed.'**
+  String get renameSurveyFailed;
+
+  /// Error under the new name field of the rename survey dialog when Therion doesn't accept the name as a survey id. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept this name: use letters without accents, digits, _ and /, and, after the first character, also -.'**
+  String get renameSurveyInvalidName;
+
+  /// Helper under the new name field of the rename survey dialog: the new name is the survey's own id, without its parent surveys. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Only the survey\'s own name: it stays where it is.'**
+  String get renameSurveyNewNameHelper;
+
+  /// Error under the new name field of the rename survey dialog when not even the survey's line was found. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The project\'s files don\'t have this survey.'**
+  String get renameSurveyNoReferences;
+
+  /// Error under the new name field of the rename survey dialog when the new name is the current one. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the survey\'s name.'**
+  String get renameSurveySameName;
+
+  /// Error under the new name field of the rename survey dialog when a survey with the same parent already has the new name. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Another survey in the same place already has this name.'**
+  String get renameSurveySiblingExists;
+
+  /// Label of the survey field of the rename survey dialog. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Survey'**
+  String get renameSurveySurveyLabel;
+
+  /// Error under the survey field of the rename survey dialog when its text names no survey of the project. Used on: MPRenameSurveyDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No survey of the project has this name.'**
+  String get renameSurveyUnknownSurvey;
 
   /// Accept button label in the telemetry consent dialog. Used on: lib/src/widgets/mp_telemetry_consent_dialog.dart
   ///
@@ -4125,6 +4592,12 @@ abstract class AppLocalizations {
   /// **'Find'**
   String get textEditorFindTooltip;
 
+  /// Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Redo (Ctrl+Shift+Z)'**
+  String get textEditorRedoTooltip;
+
   /// Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar
   ///
   /// In en, this message translates to:
@@ -4184,6 +4657,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle comment'**
   String get textEditorToggleComment;
+
+  /// Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar
+  ///
+  /// In en, this message translates to:
+  /// **'Undo (Ctrl+Z)'**
+  String get textEditorUndoTooltip;
 
   /// Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget
   ///
@@ -4394,6 +4873,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reload'**
   String get th2ElementTreeReload;
+
+  /// Element tree menu entry of a station point that opens the Rename station dialog. Used on: TH2ElementTreeRowWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename station…'**
+  String get th2ElementTreeRenameStation;
 
   /// Tooltip and semantics label of the mark on a collapsed scrap row that contains selected elements. Used on: TH2ElementTreeRowWidget._buildContainsSelectionMark
   ///
@@ -7692,7 +8177,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'pt'].contains(locale.languageCode);
+      <String>['en', 'fr', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -7703,6 +8188,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
     case 'pt':
       return AppLocalizationsPt();
   }

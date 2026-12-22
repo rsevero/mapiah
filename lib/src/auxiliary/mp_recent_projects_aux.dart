@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
-
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path/path.dart' as p;
 
@@ -10,11 +9,11 @@ class MPRecentProjectsAux {
   /// The home folder abbreviated as `~` in [displayFolder]: `HOME` on Linux
   /// and macOS, none on Windows.
   static String? get platformHome {
-    if (Platform.isWindows) {
+    if (MPPlatform.isWindows) {
       return null;
     }
 
-    return Platform.environment['HOME'];
+    return MPPlatform.environment['HOME'];
   }
 
   /// The folder of the project file [path], with [home] written as

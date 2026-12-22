@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -75,50 +76,47 @@ void main() {
       );
     });
 
-    test(
-      'does not prepend diagnostic debug lines when Therion_DebugLog1 is disabled',
-      () async {
-        final String scriptSource = '''
+    test('does not prepend diagnostic debug lines when Therion_DebugLog1 is disabled', () async {
+      final String scriptSource = '''
 void main(List<String> arguments) {
   print('line one');
 }
 ''';
 
-        final Directory tempDirectory = await Directory.systemTemp.createTemp(
-          'mapiah_runner_test_',
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_runner_test_',
+      );
+
+      try {
+        final String scriptPath = await _createScriptFile(
+          directory: tempDirectory,
+          filename: 'runner_debug_log_disabled.dart',
+          source: scriptSource,
+        );
+
+        final MPTherionRunner runner = MPTherionRunner(
+          thConfigFilePath: scriptPath,
         );
 
         try {
-          final String scriptPath = await _createScriptFile(
-            directory: tempDirectory,
-            filename: 'runner_debug_log_disabled.dart',
-            source: scriptSource,
+          await runner.start();
+
+          final List<String> outputLines = runner.outputLinesNotifier.value;
+
+          expect(
+            outputLines.where(
+              (String line) => line.startsWith(mpTherionRunDebugPrefix),
+            ),
+            isEmpty,
           );
-
-          final MPTherionRunner runner = MPTherionRunner(
-            thConfigFilePath: scriptPath,
-          );
-
-          try {
-            await runner.start();
-
-            final List<String> outputLines = runner.outputLinesNotifier.value;
-
-            expect(
-              outputLines.where(
-                (String line) => line.startsWith(mpTherionRunDebugPrefix),
-              ),
-              isEmpty,
-            );
-            expect(outputLines, contains('line one'));
-          } finally {
-            runner.dispose();
-          }
+          expect(outputLines, contains('line one'));
         } finally {
-          await tempDirectory.delete(recursive: true);
+          runner.dispose();
         }
-      },
-    );
+      } finally {
+        await tempDirectory.delete(recursive: true);
+      }
+    });
 
     test(
       'prepends diagnostic debug lines when Therion_DebugLog1 is enabled',
@@ -332,46 +330,43 @@ void main(List<String> arguments) {
       }
     });
 
-    test(
-      'does not treat warning in a source file path as a warning',
-      () async {
-        final String scriptSource = r'''
+    test('does not treat warning in a source file path as a warning', () async {
+      final String scriptSource = r'''
 void main(List<String> arguments) {
   print(r'reading source files ... C:\surveys\warning\cave.th');
 }
 ''';
 
-        final Directory tempDirectory = await Directory.systemTemp.createTemp(
-          'mapiah_runner_test_',
+      final Directory tempDirectory = await Directory.systemTemp.createTemp(
+        'mapiah_runner_test_',
+      );
+
+      try {
+        final String scriptPath = await _createScriptFile(
+          directory: tempDirectory,
+          filename: 'runner_warning_in_path.dart',
+          source: scriptSource,
+        );
+
+        final MPTherionRunner runner = MPTherionRunner(
+          thConfigFilePath: scriptPath,
         );
 
         try {
-          final String scriptPath = await _createScriptFile(
-            directory: tempDirectory,
-            filename: 'runner_warning_in_path.dart',
-            source: scriptSource,
-          );
+          await runner.start();
 
-          final MPTherionRunner runner = MPTherionRunner(
-            thConfigFilePath: scriptPath,
-          );
+          final MPTherionRunStatus finalStatus = runner.statusNotifier.value;
+          final List<MPTherionIssue> issues = runner.issuesNotifier.value;
 
-          try {
-            await runner.start();
-
-            final MPTherionRunStatus finalStatus = runner.statusNotifier.value;
-            final List<MPTherionIssue> issues = runner.issuesNotifier.value;
-
-            expect(finalStatus, MPTherionRunStatus.ok);
-            expect(issues, isEmpty);
-          } finally {
-            runner.dispose();
-          }
+          expect(finalStatus, MPTherionRunStatus.ok);
+          expect(issues, isEmpty);
         } finally {
-          await tempDirectory.delete(recursive: true);
+          runner.dispose();
         }
-      },
-    );
+      } finally {
+        await tempDirectory.delete(recursive: true);
+      }
+    });
 
     test('recognizes Therion error marker using double hyphen', () async {
       final String scriptSource = '''
@@ -453,7 +448,8 @@ void main(List<String> arguments) {
 
     test('drains warning output emitted right before process exit', () async {
       const int warningCount = 4000;
-      final String scriptSource = '''
+      final String scriptSource =
+          '''
 import 'dart:io';
 
 void main(List<String> arguments) {
@@ -625,6 +621,126 @@ void main(List<String> arguments) {
         }
       },
     );
+  });
+
+  // Issue #65: Therion's MetaPost macros report problems as "[Error: …]" or
+  // "[Warning: …]", such as area borders that don't intersect, but the map is
+  // still produced and Therion itself doesn't count them. Mapiah reports
+  // them as warnings.
+  group('MPTherionRunner MetaPost messages', () {
+    const String metaPostHeader =
+        'This is MetaPost, version 2.11 (TeX Live 2025) '
+        '(kpathsea version 6.4.1)';
+    const String metaPostFooter = 'Transcript written on data.log.';
+
+    test('report errors as warnings', () {
+      final MPTherionRunner runner = MPTherionRunner(
+        thConfigFilePath: 'thconfig',
+      );
+
+      try {
+        runner.appendOutputLines(<String>[
+          metaPostHeader,
+          "[Error: area borders l78-2294--2056 and l81-2266--2204 don't "
+              'intersect in scrap',
+          ' lowerEntrance@1.WesterlyWinds (file 1-WesterlyWinds.plan.th2 '
+              '[80])]',
+          "[Error: area borders l104-9140--6044 and l103-9234--5906 don't "
+              'intersect in scr',
+          'ap upperEntrance@1.WesterlyWinds (file 1-WesterlyWinds.plan.th2 '
+              '[478])] [9]',
+          '[Warning: strange path in scrap s1@cave]',
+          metaPostFooter,
+        ]);
+
+        final List<MPTherionIssue> issues = runner.issuesNotifier.value;
+
+        expect(runner.statusNotifier.value, MPTherionRunStatus.warning);
+        expect(issues.length, 3);
+        expect(
+          issues.map((MPTherionIssue issue) => issue.kind),
+          everyElement(MPTherionIssueKind.warning),
+        );
+        expect(issues.map((MPTherionIssue issue) => issue.lineIndex), <int>[
+          1,
+          3,
+          5,
+        ]);
+      } finally {
+        runner.dispose();
+      }
+    });
+
+    test("keep Therion's own error when MetaPost fails", () {
+      final MPTherionRunner runner = MPTherionRunner(
+        thConfigFilePath: 'thconfig',
+      );
+
+      try {
+        runner.appendOutputLines(<String>[
+          metaPostHeader,
+          "[Error: area borders l78-2294--2056 and l81-2266--2204 don't "
+              'intersect in scrap s1@cave (file cave.th2 [80])]',
+          '! Missing `)\' has been inserted.',
+          metaPostFooter,
+          'therion: error -- metapost exit code -- 1',
+        ]);
+
+        final List<MPTherionIssue> issues = runner.issuesNotifier.value;
+
+        expect(runner.statusNotifier.value, MPTherionRunStatus.error);
+        expect(issues.length, 2);
+        expect(issues[0].kind, MPTherionIssueKind.warning);
+        expect(issues[1].kind, MPTherionIssueKind.error);
+        expect(issues[1].lineIndex, 4);
+      } finally {
+        runner.dispose();
+      }
+    });
+
+    test('keep an error marker inside MetaPost output when it is '
+        "Therion's own", () {
+      final MPTherionRunner runner = MPTherionRunner(
+        thConfigFilePath: 'thconfig',
+      );
+
+      try {
+        runner.appendOutputLines(<String>[
+          metaPostHeader,
+          'therion: error -- cave.th2 [line 12] -- unknown command',
+        ]);
+
+        final List<MPTherionIssue> issues = runner.issuesNotifier.value;
+
+        expect(runner.statusNotifier.value, MPTherionRunStatus.error);
+        expect(issues.length, 1);
+        expect(issues[0].kind, MPTherionIssueKind.error);
+      } finally {
+        runner.dispose();
+      }
+    });
+
+    test('stop being warnings once MetaPost output ends', () {
+      final MPTherionRunner runner = MPTherionRunner(
+        thConfigFilePath: 'thconfig',
+      );
+
+      try {
+        runner.appendOutputLines(<String>[
+          metaPostHeader,
+          metaPostFooter,
+          'error: something went wrong',
+        ]);
+
+        final List<MPTherionIssue> issues = runner.issuesNotifier.value;
+
+        expect(runner.statusNotifier.value, MPTherionRunStatus.error);
+        expect(issues.length, 1);
+        expect(issues[0].kind, MPTherionIssueKind.error);
+      } finally {
+        runner.dispose();
+      }
+    });
   });
 }
 

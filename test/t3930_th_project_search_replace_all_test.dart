@@ -38,12 +38,10 @@ void main() {
     File(p.join(tempDir!.path, 'thconfig')).writeAsStringSync(
       'encoding UTF-8\nsource a.th\nsource b.th\n# marker line\n',
     );
-    File(
-      p.join(tempDir!.path, 'a.th'),
-    ).writeAsStringSync('survey a\n# marker here\nendsurvey\n');
-    File(
-      p.join(tempDir!.path, 'b.th'),
-    ).writeAsStringSync('survey b\n# another marker line\nendsurvey\n');
+    File(p.join(tempDir!.path, 'a.th'))
+        .writeAsStringSync('survey a\n# marker here\nendsurvey\n');
+    File(p.join(tempDir!.path, 'b.th'))
+        .writeAsStringSync('survey b\n# another marker line\nendsurvey\n');
 
     await projectController.openProject(p.join(tempDir!.path, 'thconfig'));
     searchController = THProjectSearchController();
@@ -75,46 +73,49 @@ void main() {
     outsideDir = null;
   });
 
-  test('replaces every eligible match across project files and saves', () async {
-    await boot();
-    searchController!.setScope(THProjectSearchScope.projectFiles);
-    searchController!.setQuery('marker');
-    searchController!.setReplacement('flag');
-    await searchController!.submitQuery();
+  test(
+    'replaces every eligible match across project files and saves',
+    () async {
+      await boot();
+      searchController!.setScope(THProjectSearchScope.projectFiles);
+      searchController!.setQuery('marker');
+      searchController!.setReplacement('flag');
+      await searchController!.submitQuery();
 
-    expect(searchController!.replaceEligibleMatchCount, 3);
-    expect(searchController!.replaceEligibleFileCount, 3);
+      expect(searchController!.replaceEligibleMatchCount, 3);
+      expect(searchController!.replaceEligibleFileCount, 3);
 
-    final THProjectSearchReplacePreflight? preflight = await searchController!
-        .prepareReplaceAll();
-    expect(preflight, isNotNull);
-    expect(preflight!.eligibleFileCount, 3);
-    expect(preflight.eligibleMatchCount, 3);
+      final THProjectSearchReplacePreflight? preflight = await searchController!
+          .prepareReplaceAll();
+      expect(preflight, isNotNull);
+      expect(preflight!.eligibleFileCount, 3);
+      expect(preflight.eligibleMatchCount, 3);
 
-    final THProjectSearchReplaceReport report = await searchController!
-        .executeReplaceAll(preflight);
+      final THProjectSearchReplaceReport report = await searchController!
+          .executeReplaceAll(preflight);
 
-    expect(report.completedFileCount, 3);
-    expect(report.completedMatchCount, 3);
-    expect(report.failed, isEmpty);
-    expect(report.skipped, isEmpty);
+      expect(report.completedFileCount, 3);
+      expect(report.completedMatchCount, 3);
+      expect(report.failed, isEmpty);
+      expect(report.skipped, isEmpty);
 
-    expect(
-      File(p.join(tempDir!.path, 'thconfig')).readAsStringSync(),
-      contains('# flag line'),
-    );
-    expect(
-      File(p.join(tempDir!.path, 'a.th')).readAsStringSync(),
-      contains('# flag here'),
-    );
-    expect(
-      File(p.join(tempDir!.path, 'b.th')).readAsStringSync(),
-      contains('# another flag line'),
-    );
+      expect(
+        File(p.join(tempDir!.path, 'thconfig')).readAsStringSync(),
+        contains('# flag line'),
+      );
+      expect(
+        File(p.join(tempDir!.path, 'a.th')).readAsStringSync(),
+        contains('# flag here'),
+      );
+      expect(
+        File(p.join(tempDir!.path, 'b.th')).readAsStringSync(),
+        contains('# another flag line'),
+      );
 
-    await searchController!.submitQuery();
-    expect(searchController!.totalMatchCount, 0);
-  });
+      await searchController!.submitQuery();
+      expect(searchController!.totalMatchCount, 0);
+    },
+  );
 
   test('standalone tab excluded; project-backed open tab replaced', () async {
     await boot();
@@ -134,8 +135,8 @@ void main() {
     expect(searchController!.standaloneFileCount, 1);
     expect(searchController!.replaceEligibleMatchCount, 1);
 
-    final THProjectSearchReplacePreflight preflight =
-        (await searchController!.prepareReplaceAll())!;
+    final THProjectSearchReplacePreflight preflight = (await searchController!
+        .prepareReplaceAll())!;
     expect(preflight.eligibleFileCount, 1);
     expect(preflight.excludedStandaloneFileCount, 1);
 
@@ -147,49 +148,57 @@ void main() {
     expect(standalone.readAsStringSync(), '# marker standalone\n');
   });
 
-  test('a concurrent edit after preflight skips the target as contentChanged', () async {
-    await boot();
-    searchController!.setScope(THProjectSearchScope.projectFiles);
-    searchController!.setQuery('marker');
-    searchController!.setReplacement('flag');
-    await searchController!.submitQuery();
+  test(
+    'a concurrent edit after preflight skips the target as contentChanged',
+    () async {
+      await boot();
+      searchController!.setScope(THProjectSearchScope.projectFiles);
+      searchController!.setQuery('marker');
+      searchController!.setReplacement('flag');
+      await searchController!.submitQuery();
 
-    final THProjectSearchReplacePreflight preflight =
-        (await searchController!.prepareReplaceAll())!;
+      final THProjectSearchReplacePreflight preflight = (await searchController!
+          .prepareReplaceAll())!;
 
-    projectController.registerTextContentChange(
-      canonicalPath: p.join(tempDir!.path, 'a.th'),
-      content: 'survey a\n# marker here changed\nendsurvey\n',
-      expectedProjectEpoch: projectController.projectEpoch,
-      expectedRootPath: projectController.rootConfigPath,
-    );
+      projectController.registerTextContentChange(
+        canonicalPath: p.join(tempDir!.path, 'a.th'),
+        content: 'survey a\n# marker here changed\nendsurvey\n',
+        expectedProjectEpoch: projectController.projectEpoch,
+        expectedRootPath: projectController.rootConfigPath,
+      );
 
-    final THProjectSearchReplaceReport report = await searchController!
-        .executeReplaceAll(preflight);
+      final THProjectSearchReplaceReport report = await searchController!
+          .executeReplaceAll(preflight);
 
-    expect(
-      report.skipped.any(
-        (THProjectSearchReplaceOutcome o) =>
-            o.canonicalPath.endsWith('a.th') &&
-            o.skipReason == THProjectSearchReplaceSkipReason.contentChanged,
-      ),
-      isTrue,
-    );
-    expect(report.completedFileCount, 2);
-  });
+      expect(
+        report.skipped.any(
+          (THProjectSearchReplaceOutcome o) =>
+              o.canonicalPath.endsWith('a.th') &&
+              o.skipReason == THProjectSearchReplaceSkipReason.contentChanged,
+        ),
+        isTrue,
+      );
+      expect(report.completedFileCount, 2);
+    },
+  );
 
-  test('prepareReplaceAll returns null when only standalone matches exist', () async {
-    await boot();
-    outsideDir = Directory.systemTemp.createTempSync('mapiah_standalone_only_');
-    final File standalone = File(p.join(outsideDir!.path, 'only.th'))
-      ..writeAsStringSync('# marker only\n');
-    await openTab(standalone.path);
+  test(
+    'prepareReplaceAll returns null when only standalone matches exist',
+    () async {
+      await boot();
+      outsideDir = Directory.systemTemp.createTempSync(
+        'mapiah_standalone_only_',
+      );
+      final File standalone = File(p.join(outsideDir!.path, 'only.th'))
+        ..writeAsStringSync('# marker only\n');
+      await openTab(standalone.path);
 
-    searchController!.setScope(THProjectSearchScope.openTextTabs);
-    searchController!.setQuery('marker only');
-    await searchController!.submitQuery();
+      searchController!.setScope(THProjectSearchScope.openTextTabs);
+      searchController!.setQuery('marker only');
+      await searchController!.submitQuery();
 
-    expect(searchController!.replaceEligibleMatchCount, 0);
-    expect(await searchController!.prepareReplaceAll(), isNull);
-  });
+      expect(searchController!.replaceEligibleMatchCount, 0);
+      expect(await searchController!.prepareReplaceAll(), isNull);
+    },
+  );
 }

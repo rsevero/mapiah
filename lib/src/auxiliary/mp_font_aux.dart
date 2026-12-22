@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,7 +138,7 @@ class MPFontAux {
   /// or when `fc-list` is missing or fails. There is no timeout: callers
   /// work with the families found so far until this completes.
   static Future<List<String>> linuxMonospacedFamilies() async {
-    if (!Platform.isLinux) {
+    if (!MPPlatform.isLinux) {
       return const <String>[];
     }
 

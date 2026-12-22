@@ -154,86 +154,89 @@ void main() {
     }
 
     for (final bool createScrap in [true, false]) {
-      testWidgets('pasting a point asks for a scrap first (create: $createScrap)', (
-        WidgetTester tester,
-      ) async {
-        tester.view.physicalSize = const Size(1280, 1000);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(() {
-          tester.view.resetPhysicalSize();
-          tester.view.resetDevicePixelRatio();
-        });
+      testWidgets(
+        'pasting a point asks for a scrap first (create: $createScrap)',
+        (WidgetTester tester) async {
+          tester.view.physicalSize = const Size(1280, 1000);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
 
-        await tester.pumpWidget(const MapiahApp());
-        await tester.pumpAndSettle();
+          await tester.pumpWidget(const MapiahApp());
+          await tester.pumpAndSettle();
 
-        final TH2FileEditController sourceController = mpLocator
-            .mpGeneralController
-            .getTH2FileEditController(
-              filename: THTestAux.testPath('2025-10-07-002-point.th2'),
-            );
-        final String targetFilename = THTestAux.testPath(
-          '2026-09-25-001-no_scrap_with_xvi_image.th2',
-        );
-        final TH2FileEditController targetController = mpLocator
-            .mpGeneralController
-            .getTH2FileEditController(filename: targetFilename);
+          final TH2FileEditController sourceController = mpLocator
+              .mpGeneralController
+              .getTH2FileEditController(
+                filename: THTestAux.testPath('2025-10-07-002-point.th2'),
+              );
+          final String targetFilename = THTestAux.testPath(
+            '2026-09-25-001-no_scrap_with_xvi_image.th2',
+          );
+          final TH2FileEditController targetController = mpLocator
+              .mpGeneralController
+              .getTH2FileEditController(filename: targetFilename);
 
-        await tester.runAsync(() async {
-          await sourceController.load();
-          await targetController.load();
-        });
+          await tester.runAsync(() async {
+            await sourceController.load();
+            await targetController.load();
+          });
 
-        mpLocator.mpGeneralController.addFileTab(targetFilename);
-        await tester.pumpAndSettle();
+          mpLocator.mpGeneralController.addFileTab(targetFilename);
+          await tester.pumpAndSettle();
 
-        sourceController.selectionController.setSelectedElements([
-          sourceController.th2File.getPoints().first,
-        ]);
-        sourceController.copyPasteController.copySelectedElements();
+          sourceController.selectionController.setSelectedElements([
+            sourceController.th2File.getPoints().first,
+          ]);
+          sourceController.copyPasteController.copySelectedElements();
 
-        final List<int> pastedMPIDs = targetController.copyPasteController
-            .pasteElements();
-        await tester.pumpAndSettle();
+          final List<int> pastedMPIDs = targetController.copyPasteController
+              .pasteElements();
+          await tester.pumpAndSettle();
 
-        expect(pastedMPIDs, isEmpty);
-        expect(targetController.th2File.getPoints(), isEmpty);
-
-        final Finder dialog = find.byType(MPAddScrapDialogOverlayWindowWidget);
-
-        expect(dialog, findsOneWidget);
-
-        await tester.tap(
-          find.descendant(
-            of: dialog,
-            matching: createScrap
-                ? find.byType(ElevatedButton)
-                : find.byType(TextButton),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(dialog, findsNothing);
-        expect(tester.takeException(), isNull);
-
-        if (createScrap) {
-          final List<int> scrapMPIDs = targetController.th2File.scrapMPIDs;
-          final List<THPoint> points = targetController.th2File
-              .getPoints()
-              .toList();
-
-          expect(scrapMPIDs.length, 1);
-          expect(points.length, 1);
-          expect(points.first.parentMPID, scrapMPIDs.first);
-        } else {
-          expect(targetController.th2File.scrapMPIDs, isEmpty);
+          expect(pastedMPIDs, isEmpty);
           expect(targetController.th2File.getPoints(), isEmpty);
-        }
 
-        targetController.close();
-        sourceController.close();
-        await tester.pumpAndSettle();
-      });
+          final Finder dialog = find.byType(
+            MPAddScrapDialogOverlayWindowWidget,
+          );
+
+          expect(dialog, findsOneWidget);
+
+          await tester.tap(
+            find.descendant(
+              of: dialog,
+              matching: createScrap
+                  ? find.byType(ElevatedButton)
+                  : find.byType(TextButton),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(dialog, findsNothing);
+          expect(tester.takeException(), isNull);
+
+          if (createScrap) {
+            final List<int> scrapMPIDs = targetController.th2File.scrapMPIDs;
+            final List<THPoint> points = targetController.th2File
+                .getPoints()
+                .toList();
+
+            expect(scrapMPIDs.length, 1);
+            expect(points.length, 1);
+            expect(points.first.parentMPID, scrapMPIDs.first);
+          } else {
+            expect(targetController.th2File.scrapMPIDs, isEmpty);
+            expect(targetController.th2File.getPoints(), isEmpty);
+          }
+
+          targetController.close();
+          sourceController.close();
+          await tester.pumpAndSettle();
+        },
+      );
     }
 
     testWidgets('pasting a scrap needs no existing scrap', (

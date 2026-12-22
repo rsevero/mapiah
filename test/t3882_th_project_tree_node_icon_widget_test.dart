@@ -57,30 +57,12 @@ void main() {
     final List<(THProjectNode, IconData)> cases = <(THProjectNode, IconData)>[
       (configRoot, Icons.settings_suggest_outlined),
       (mixedRoot, Icons.description_outlined),
-      (
-        _firstWhere<TH2FileNode>(mixedRoot),
-        Icons.draw_outlined,
-      ),
-      (
-        _firstWhere<THSurveyNode>(mixedRoot),
-        Icons.account_balance_outlined,
-      ),
-      (
-        _firstWhere<THCentrelineNode>(mixedRoot),
-        Icons.timeline_outlined,
-      ),
-      (
-        _firstWhere<THMapNode>(mixedRoot),
-        Icons.layers_outlined,
-      ),
-      (
-        _firstWhere<THScrapNode>(mixedRoot),
-        Icons.map_outlined,
-      ),
-      (
-        _firstWhere<THMissingFileNode>(missingRoot),
-        Icons.error_outline,
-      ),
+      (_firstWhere<TH2FileNode>(mixedRoot), Icons.draw_outlined),
+      (_firstWhere<THSurveyNode>(mixedRoot), Icons.account_balance_outlined),
+      (_firstWhere<THCentrelineNode>(mixedRoot), Icons.timeline_outlined),
+      (_firstWhere<THMapNode>(mixedRoot), Icons.layers_outlined),
+      (_firstWhere<THScrapNode>(mixedRoot), Icons.map_outlined),
+      (_firstWhere<THMissingFileNode>(missingRoot), Icons.error_outline),
     ];
 
     for (final (THProjectNode, IconData) testCase in cases) {
@@ -89,9 +71,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Material(
-            child: THProjectTreeNodeIconWidget(node: node),
-          ),
+          home: Material(child: THProjectTreeNodeIconWidget(node: node)),
         ),
       );
 

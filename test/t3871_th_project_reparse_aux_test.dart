@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_aux.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
@@ -170,10 +171,7 @@ void main() {
       );
 
       expect(treeErrors, isNotEmpty);
-      expect(
-        treeErrors.every(result.projectErrors.contains),
-        isTrue,
-      );
+      expect(treeErrors.every(result.projectErrors.contains), isTrue);
     });
 
     test('looseProjectErrors recovers cycle warnings attached to no node', () {

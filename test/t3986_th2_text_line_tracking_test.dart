@@ -42,8 +42,7 @@ class _Buffer {
   }
 
   /// The offset of the start of [line].
-  int lineStart(int line) =>
-      TH2TextLineEndingsAux.lineStartOffsets(text)[line];
+  int lineStart(int line) => TH2TextLineEndingsAux.lineStartOffsets(text)[line];
 
   /// The offset of the end of [line]'s content, before its ending.
   int lineContentEnd(int line) {
@@ -97,7 +96,10 @@ void main() {
 
     test('finds a lone carriage return', () {
       expect(TH2TextLineEndingsAux.loneCarriageReturnOffset('a\r\nb\rc'), 4);
-      expect(TH2TextLineEndingsAux.loneCarriageReturnOffset('a\r\nb\r\n'), isNull);
+      expect(
+        TH2TextLineEndingsAux.loneCarriageReturnOffset('a\r\nb\r\n'),
+        isNull,
+      );
     });
   });
 
@@ -201,14 +203,11 @@ void main() {
     });
 
     group('Enter at the end of a line', () {
-      for (final (String name, String content, String ending) in <(
-        String,
-        String,
-        String,
-      )>[
-        ('LF', '  line0\n  line1\n  line2\n', '\n'),
-        ('CRLF', '  line0\r\n  line1\r\n  line2\r\n', '\r\n'),
-      ]) {
+      for (final (String name, String content, String ending)
+          in <(String, String, String)>[
+            ('LF', '  line0\n  line1\n  line2\n', '\n'),
+            ('CRLF', '  line0\r\n  line1\r\n  line2\r\n', '\r\n'),
+          ]) {
         for (final String indent in <String>['', '  ']) {
           test('$name, ${indent.isEmpty ? 'no' : 'with'} auto-indent', () {
             final _Buffer buffer = _Buffer(content);

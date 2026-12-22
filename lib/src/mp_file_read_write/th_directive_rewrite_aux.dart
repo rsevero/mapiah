@@ -177,7 +177,10 @@ class THDirectiveRewriteAux {
           indentation: element.indentation,
           isModified: true,
         );
-        _keepConfigOriginalLine(dependentConfigFile.elements[i], element.originalLine);
+        _keepConfigOriginalLine(
+          dependentConfigFile.elements[i],
+          element.originalLine,
+        );
         rewrittenCount++;
       } else if (element is THConfigInput && element.filePath.isNotEmpty) {
         final String target = THProjectPathResolver.resolve(
@@ -200,7 +203,10 @@ class THDirectiveRewriteAux {
           indentation: element.indentation,
           isModified: true,
         );
-        _keepConfigOriginalLine(dependentConfigFile.elements[i], element.originalLine);
+        _keepConfigOriginalLine(
+          dependentConfigFile.elements[i],
+          element.originalLine,
+        );
         rewrittenCount++;
       }
     }

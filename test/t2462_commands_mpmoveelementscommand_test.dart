@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th2_hierarchy_aux.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -91,12 +92,11 @@ void main() {
 
   THScrap scrap(String thID) => th2File().elementByMPID(id(thID)) as THScrap;
 
-  int endscrapOf(String scrapTHID) => scrap(scrapTHID).childrenMPIDs
-      .firstWhere(
-        (int childMPID) =>
-            th2File().elementByMPID(childMPID).elementType ==
-            THElementType.endscrap,
-      );
+  int endscrapOf(String scrapTHID) => scrap(scrapTHID).childrenMPIDs.firstWhere(
+    (int childMPID) =>
+        th2File().elementByMPID(childMPID).elementType ==
+        THElementType.endscrap,
+  );
 
   /// Describes a child list with thIDs or element type names.
   List<String> describe(List<int> childrenMPIDs) {
@@ -338,7 +338,10 @@ void main() {
         newParentMPID: id('s2'),
       );
 
-      expect(controller.snapController.snapPointTargets.length, lessThan(before));
+      expect(
+        controller.snapController.snapPointTargets.length,
+        lessThan(before),
+      );
     });
 
     test('scrap type caches reflect moves, undo and redo', () {
@@ -521,13 +524,20 @@ void main() {
         text.indexOf('point 7 7 station'),
         lessThan(text.indexOf('area water')),
       );
-      expect(childrenOf('s1').indexOf('p3'), childrenOf('s1').indexOf('a1') - 1);
+      expect(
+        childrenOf('s1').indexOf('p3'),
+        childrenOf('s1').indexOf('a1') - 1,
+      );
     });
 
     test('bring forward steps over a hidden comment', () {
       edit().bringForward(elementMPIDs: <int>[id('l1')]);
 
-      expect(childrenOf('s1').take(3).toList(), <String>['l1', 'p1', 'comment']);
+      expect(childrenOf('s1').take(3).toList(), <String>[
+        'l1',
+        'p1',
+        'comment',
+      ]);
     });
 
     test('send backward of the next-to-last element moves it last', () {
@@ -567,7 +577,10 @@ void main() {
 
       expect(result.executed, isFalse);
       expect(result.noOp, isFalse);
-      expect(result.rejection, MPHierarchyMoveRejection.drawableParentMustBeScrap);
+      expect(
+        result.rejection,
+        MPHierarchyMoveRejection.drawableParentMustBeScrap,
+      );
       expect(controller.undoRedoController.undoCount, undoCount);
     });
 

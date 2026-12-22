@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mobx/mobx.dart';
@@ -648,10 +649,10 @@ abstract class MPTelemetryControllerBase with Store {
   Future<Map<String, String>> _gatherOSInfo() async {
     final Map<String, String> info = <String, String>{};
 
-    info['osType'] = Platform.operatingSystem;
-    info['osVersion'] = Platform.operatingSystemVersion;
+    info['osType'] = MPPlatform.operatingSystem;
+    info['osVersion'] = MPPlatform.operatingSystemVersion;
 
-    if (Platform.isLinux) {
+    if (MPPlatform.isLinux) {
       final String? distro = await _readLinuxDistro();
 
       if (distro != null) {
@@ -694,8 +695,8 @@ abstract class MPTelemetryControllerBase with Store {
 
   String? _readLinuxWindowManager() {
     final String? wm =
-        Platform.environment['XDG_CURRENT_DESKTOP'] ??
-        Platform.environment['DESKTOP_SESSION'];
+        MPPlatform.environment['XDG_CURRENT_DESKTOP'] ??
+        MPPlatform.environment['DESKTOP_SESSION'];
 
     if ((wm == null) || wm.isEmpty) {
       return null;

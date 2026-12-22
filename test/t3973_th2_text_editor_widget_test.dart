@@ -173,15 +173,32 @@ void main() {
       .position;
 
   /// The overlay text's global top.
+  /// The top of the overlay's content, where its line 0 is: the overlay
+  /// lays out only a window of lines, placed on their rows below it.
   double overlayTop(WidgetTester tester) => tester
       .renderObject<RenderBox>(
         find.descendant(
           of: find.byKey(_overlayKey),
-          matching: find.byType(RichText),
+          matching: find.byKey(
+            const ValueKey<String>('THTextEditorWidget|SyntaxOverlayContent'),
+          ),
         ),
       )
       .localToGlobal(Offset.zero)
       .dy;
+
+  /// The overlay's laid-out text and its top.
+  (String, double) overlayWindow(WidgetTester tester) {
+    final Finder richText = find.descendant(
+      of: find.byKey(_overlayKey),
+      matching: find.byType(RichText),
+    );
+
+    return (
+      tester.widget<RichText>(richText).text.toPlainText(),
+      tester.renderObject<RenderBox>(richText).localToGlobal(Offset.zero).dy,
+    );
+  }
 
   /// The global caret rectangle at [offset].
   Rect caretRect(WidgetTester tester, int offset) {
@@ -193,20 +210,23 @@ void main() {
     return local.shift(editable.localToGlobal(Offset.zero));
   }
 
-  Future<void> focusField(WidgetTester tester, THTextEditorBuffer buffer) async {
+  Future<void> focusField(
+    WidgetTester tester,
+    THTextEditorBuffer buffer,
+  ) async {
     buffer.textFieldFocusNode.requestFocus();
     await tester.pump();
   }
 
-  Future<void> setSelection(WidgetTester tester, TextSelection selection) async {
+  Future<void> setSelection(
+    WidgetTester tester,
+    TextSelection selection,
+  ) async {
     fieldController(tester).selection = selection;
     await tester.pump();
   }
 
-  Future<void> shiftKey(
-    WidgetTester tester,
-    LogicalKeyboardKey key,
-  ) async {
+  Future<void> shiftKey(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(key);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
@@ -406,13 +426,17 @@ void main() {
       );
 
       await pumpEditor(tester, controller);
-      await tester.tap(find.byKey(const ValueKey('THTextEditorWidget|FindButton')));
+      await tester.tap(
+        find.byKey(const ValueKey('THTextEditorWidget|FindButton')),
+      );
       await tester.pump();
       await tester.enterText(
         find.byKey(const ValueKey('THTextEditorWidget|FindField')),
         'scrap',
       );
-      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: mpTypingPauseMilliseconds),
+      );
       expect(controller.find.activeMatchIndex, 0);
 
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -437,10 +461,14 @@ void main() {
       );
 
       await pumpEditor(tester, controller);
-      await tester.tap(find.byKey(const ValueKey('THTextEditorWidget|FindButton')));
+      await tester.tap(
+        find.byKey(const ValueKey('THTextEditorWidget|FindButton')),
+      );
       await tester.pump();
       await tester.tap(
-        find.byKey(const ValueKey('THTextEditorWidget|FindToggleReplaceButton')),
+        find.byKey(
+          const ValueKey('THTextEditorWidget|FindToggleReplaceButton'),
+        ),
       );
       await tester.pump();
       controller.find.setFindQuery('scrap');
@@ -448,7 +476,10 @@ void main() {
       owner.acquireBufferLock();
       await tester.pump();
 
-      expect(tester.widget<TextField>(find.byKey(_textFieldKey)).readOnly, isTrue);
+      expect(
+        tester.widget<TextField>(find.byKey(_textFieldKey)).readOnly,
+        isTrue,
+      );
       expect(
         tester
             .widget<TextButton>(
@@ -606,8 +637,16 @@ void main() {
           final Rect caret = caretRect(tester, lineStart(line));
           final double rowTop = overlayTop(tester) + line * lineHeight;
 
-          expect(caret.center.dy, greaterThanOrEqualTo(rowTop), reason: '$line');
-          expect(caret.center.dy, lessThan(rowTop + lineHeight), reason: '$line');
+          expect(
+            caret.center.dy,
+            greaterThanOrEqualTo(rowTop),
+            reason: '$line',
+          );
+          expect(
+            caret.center.dy,
+            lessThan(rowTop + lineHeight),
+            reason: '$line',
+          );
         }
 
         expect(
@@ -617,10 +656,34 @@ void main() {
         expectCaretOnRow(0);
         expectCaretOnRow(5);
 
+        /// The overlay's window of lines sits on their rows and holds
+        /// their text.
+        void expectWindowOnItsRows() {
+          final (String windowText, double windowTop) = overlayWindow(tester);
+          final int firstLine = ((windowTop - overlayTop(tester)) / lineHeight)
+              .round();
+
+          expect(
+            windowTop,
+            moreOrLessEquals(overlayTop(tester) + firstLine * lineHeight),
+          );
+          expect(
+            windowText,
+            text.substring(
+              lineStart(firstLine),
+              lineStart(firstLine) + windowText.length,
+            ),
+          );
+        }
+
+        expectWindowOnItsRows();
+
         fieldScroll(tester).jumpTo(60 * lineHeight);
+        await tester.pump();
         await tester.pump();
 
         expect(overlayScroll(tester).pixels, fieldScroll(tester).pixels);
+        expectWindowOnItsRows();
         expectCaretOnRow(62);
         expectCaretOnRow(errorLine);
 
@@ -716,13 +779,17 @@ void main() {
       owner.canSave = true;
       controller.setContent('scrap t\n');
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('THTextEditorWidget|SaveButton')));
+      await tester.tap(
+        find.byKey(const ValueKey('THTextEditorWidget|SaveButton')),
+      );
       await tester.pump();
       expect(owner.saveCalls, 1);
 
       owner.onSave = () async => throw StateError('write failed');
       owner.onDiscard = () async => throw StateError('discard failed');
-      await tester.tap(find.byKey(const ValueKey('THTextEditorWidget|SaveButton')));
+      await tester.tap(
+        find.byKey(const ValueKey('THTextEditorWidget|SaveButton')),
+      );
       await tester.tap(
         find.byKey(const ValueKey('THTextEditorWidget|RevertButton')),
       );
@@ -930,7 +997,9 @@ void main() {
 
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('THTextEditorWidget|LinelessDiagnostics')),
+          of: find.byKey(
+            const ValueKey('THTextEditorWidget|LinelessDiagnostics'),
+          ),
           matching: find.text(
             AppLocalizationsEn().th2TextDiagnosticValidationFailed,
           ),
@@ -973,7 +1042,9 @@ void main() {
       expect(controller.diagnostics.single.lineNumber, 0);
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('THTextEditorWidget|LinelessDiagnostics')),
+          of: find.byKey(
+            const ValueKey('THTextEditorWidget|LinelessDiagnostics'),
+          ),
           matching: find.text('line-less error'),
         ),
         findsOneWidget,

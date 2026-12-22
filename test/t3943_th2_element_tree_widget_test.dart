@@ -755,12 +755,34 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      // The survey row offers the new file submenus and, as its only item,
-      // Equate stations….
-      expect(find.byType(MenuItemButton), findsOneWidget);
+      // The survey row offers the new file submenus and, as its only items,
+      // Equate stations…, Fix station…, Rename station… and Rename survey….
+      expect(find.byType(MenuItemButton), findsNWidgets(4));
       expect(
         find.byKey(
           ValueKey('THProjectTreeRowContextMenuEquate|${aNode.parent!.id}'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey('THProjectTreeRowContextMenuFix|${aNode.parent!.id}'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey(
+            'THProjectTreeRowContextMenuRenameStation|${aNode.parent!.id}',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey(
+            'THProjectTreeRowContextMenuRenameSurvey|${aNode.parent!.id}',
+          ),
         ),
         findsOneWidget,
       );
@@ -840,9 +862,9 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Only the new file submenus and Remove from project are left: Reload
-      // went stale.
-      expect(find.byType(MenuItemButton), findsOneWidget);
+      // Only the new file submenus, Rename station… and Remove from project
+      // are left: Reload went stale.
+      expect(find.byType(MenuItemButton), findsNWidgets(2));
       expect(
         find.byKey(
           ValueKey('THProjectTreeRowContextMenuRemoveFromProject|${bNode.id}'),

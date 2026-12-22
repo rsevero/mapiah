@@ -10,7 +10,37 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String aboutMapiahDialogBuildMode(Object buildMode) {
+    return 'Modo de compilação: $buildMode';
+  }
+
+  @override
   String get aboutMapiahDialogChangelog => 'Alterações';
+
+  @override
+  String get aboutMapiahDialogDevelopmentBuild => 'Versão de desenvolvimento';
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildBranch(Object branch) {
+    return 'Branch $branch';
+  }
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildCommit(
+    Object commitId,
+    Object commitDateTime,
+  ) {
+    return 'Commit $commitId de $commitDateTime';
+  }
+
+  @override
+  String aboutMapiahDialogDevelopmentBuildLatestRelease(Object release) {
+    return 'Baseada na versão $release';
+  }
+
+  @override
+  String get aboutMapiahDialogDevelopmentBuildUncommittedChanges =>
+      'Com alterações sem commit';
 
   @override
   String get aboutMapiahDialogLicense => 'Licença';
@@ -18,6 +48,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String aboutMapiahDialogMapiahVersion(Object version) {
     return 'Versão $version';
+  }
+
+  @override
+  String get aboutMapiahDialogMultipleWindows => 'várias janelas';
+
+  @override
+  String get aboutMapiahDialogPackageWindowsInstaller => 'instalador';
+
+  @override
+  String aboutMapiahDialogPlatform(Object platform) {
+    return 'Plataforma: $platform';
   }
 
   @override
@@ -32,6 +73,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutMapiahDialogReleaseUrlLabel => 'Página da versão';
+
+  @override
+  String get aboutMapiahDialogSingleWindow => 'janela única';
 
   @override
   String get aboutMapiahDialogWindowTitle => 'Sobre o Mapiah';
@@ -129,7 +173,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um arquivo não tem mais as linhas mostradas aqui. Feche o diálogo e abra-o de novo.';
 
   @override
-  String get coordinateSystemsInputTitle => 'Estações fixas';
+  String get coordinateSystemsInputTitle => 'Bases fixas';
 
   @override
   String get coordinateSystemsLocalHint => 'Local (nenhum)';
@@ -199,13 +243,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get equateStationsAddStation => 'Adicionar estação';
+  String get equateStationsAddStation => 'Adicionar base';
 
   @override
-  String get equateStationsDialogTitle => 'Equiparar estações';
+  String get equateStationsDialogTitle => 'Equiparar bases';
 
   @override
-  String get equateStationsDuplicate => 'A mesma estação aparece duas vezes.';
+  String get equateStationsDuplicate => 'A mesma base aparece duas vezes.';
 
   @override
   String get equateStationsEquateButton => 'Equiparar';
@@ -228,15 +272,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get equateStationsRemoveStation => 'Remover estação';
+  String get equateStationsRemoveStation => 'Remover base';
 
   @override
   String equateStationsStationLabel(int number) {
-    return 'Estação $number';
+    return 'Base $number';
   }
 
   @override
-  String get equateStationsTooFew => 'Preencha pelo menos duas estações.';
+  String get equateStationsTooFew => 'Preencha pelo menos duas bases.';
 
   @override
   String get equateStationsUnknownStation =>
@@ -257,6 +301,76 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get filePickerErrorTitle => 'Erro na janela de arquivos';
+
+  @override
+  String fixStationAlreadyFixed(Object station, Object file, int line) {
+    return '$station já está fixa na linha $line de $file. Atualizar edita essa linha.';
+  }
+
+  @override
+  String get fixStationCoordinatesHelper =>
+      'Nas unidades de comprimento da poligonal: metros, a não ser que o comando units dela diga outra coisa.';
+
+  @override
+  String get fixStationDialogTitle => 'Fixar base';
+
+  @override
+  String get fixStationFailed =>
+      'O arquivo da base não tem mais as linhas lidas dele. Feche o diálogo e abra-o de novo.';
+
+  @override
+  String get fixStationFixButton => 'Fixar';
+
+  @override
+  String fixStationFixedMoreTimes(int count) {
+    return 'Ela tem $count linhas fix: a primeira é a editada.';
+  }
+
+  @override
+  String get fixStationNotANumber => 'Não é um número.';
+
+  @override
+  String fixStationPreview(Object file, int line) {
+    return 'Escreve estas linhas em $file, a partir da linha $line:';
+  }
+
+  @override
+  String get fixStationStationLabel => 'Base';
+
+  @override
+  String get fixStationSystemEmpty => 'Escolha um sistema de coordenadas.';
+
+  @override
+  String get fixStationSystemLabel => 'Sistema de coordenadas';
+
+  @override
+  String get fixStationUnknownStation =>
+      'Nenhuma base do projeto tem este nome: um fix vai na poligonal de uma base conhecida.';
+
+  @override
+  String fixStationUnsaved(Object file) {
+    return '$file precisa então ser salvo para o Therion ler o fix.';
+  }
+
+  @override
+  String get fixStationUpdateButton => 'Atualizar';
+
+  @override
+  String get fixStationWarningMixed =>
+      'Outras linhas fix do projeto usam um sistema local e esta um geográfico, ou o contrário: o Therion não consegue posicioná-las juntas.';
+
+  @override
+  String get fixStationWarningNoCs =>
+      'Outras linhas fix do projeto não têm linha cs: quando alguma tem, o Therion exige uma para todas.';
+
+  @override
+  String get fixStationXLabel => 'X (leste)';
+
+  @override
+  String get fixStationYLabel => 'Y (norte)';
+
+  @override
+  String get fixStationZLabel => 'Z (altitude)';
 
   @override
   String get helpDialogFailureToLoad => 'Falha ao carregar o conteúdo de ajuda';
@@ -297,6 +411,7 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(language, {
       'sys': 'Sistema',
       'en': 'English',
+      'fr': 'Français',
       'pt': 'Português',
       'other': 'Desconhecido',
     });
@@ -419,7 +534,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapiahTherionRunStatusOk => 'ok';
 
   @override
-  String get mapiahTherionRunStatusRunning => 'rodando';
+  String get mapiahTherionRunStatusRunning => 'executando';
 
   @override
   String get mapiahTherionRunStatusWarning => 'aviso';
@@ -465,10 +580,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpAngleUnitMinute => 'minuto';
 
   @override
-  String get mpAreaBordersAddButton => 'Adicionar borda';
+  String get mpAreaBordersAddButton => 'Adicionar borda de área';
 
   @override
   String get mpAreaBordersPanelTitle => 'Bordas da área';
+
+  @override
+  String get mpAttrAddButton => 'Adicionar atributo';
+
+  @override
+  String get mpAttrDeleteTooltip => 'Apagar atributo';
 
   @override
   String get mpAttrNameEmpty => 'Nome do atributo vazio';
@@ -549,7 +670,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get mpCSETRSLabel => 'Identificador opcional ETRS (1-99999)';
+  String get mpCSETRSLabel => 'Identificador opcional ETRS (28-37)';
 
   @override
   String get mpCSForOutputLabel => 'Para saída';
@@ -723,11 +844,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpCommandDescriptionRemovePoint => 'Apagar ponto';
 
   @override
-  String get mpCommandDescriptionRemoveScrap => 'Remover croqui';
+  String get mpCommandDescriptionRemoveScrap => 'Apagar croqui';
 
   @override
   String get mpCommandDescriptionRemoveXTherionImageInsertConfig =>
       'Remover imagem';
+
+  @override
+  String get mpCommandDescriptionRenameStation => 'Renomear base';
+
+  @override
+  String get mpCommandDescriptionRenameSurvey => 'Renomear topografia';
 
   @override
   String get mpCommandDescriptionReorderImages => 'Reordenar imagens';
@@ -779,7 +906,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mpCommandDescriptionToggleReverseOption =>
-      'Alternar opção de reversão de linha';
+      'Alternar opção de inversão de linha';
 
   @override
   String get mpCommandDescriptionToggleSmoothOption =>
@@ -795,7 +922,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mpCopyrightInvalidMessageErrorMessage =>
-      'Mensagem de direitos autorais inválido';
+      'Mensagem de direitos autorais inválida';
 
   @override
   String get mpCopyrightMessageLabel => 'Direitos autorais';
@@ -856,7 +983,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpDimensionsBelowLabel => 'Abaixo';
 
   @override
-  String get mpDimensionsInvalidValueErrorMessage => 'Valor inválida';
+  String get mpDimensionsInvalidValueErrorMessage => 'Valor inválido';
 
   @override
   String get mpDistDistanceLabel => 'Distância';
@@ -956,6 +1083,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpMarkTextLabel => 'Identificador';
 
   @override
+  String get mpModalBarrierSemanticsLabel => 'Barreira modal';
+
+  @override
   String get mpMoreActionsTooltip => 'Mais ações';
 
   @override
@@ -976,7 +1106,7 @@ class AppLocalizationsPt extends AppLocalizations {
     Object linesAmount,
     Object areaAmount,
   ) {
-    return 'Movendo $pointsAmount ponto(s), $linesAmount linha(s), e $areaAmount área(s)';
+    return 'Movendo $pointsAmount ponto(s), $linesAmount linha(s) e $areaAmount área(s)';
   }
 
   @override
@@ -1043,11 +1173,14 @@ class AppLocalizationsPt extends AppLocalizations {
     Object linesAmount,
     Object areaAmount,
   ) {
-    return '$pointsAmount pontos(s), $linesAmount linhas(s), e $areaAmount área(s) selecionados';
+    return '$pointsAmount ponto(s), $linesAmount linha(s) e $areaAmount área(s) selecionados';
   }
 
   @override
   String get mpOptionsEditLineSegmentTypes => 'Tipos de segmentos de linha';
+
+  @override
+  String get mpOptionsEditRenameStation => 'Renomear base…';
 
   @override
   String get mpOptionsEditTitle => 'Opções';
@@ -1203,10 +1336,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpProjectionIndexLabel => 'Índice (opcional)';
 
   @override
-  String get mpProjectionModeElevation => 'Projeção';
+  String get mpProjectionModeElevation => 'Perfil projetado';
 
   @override
-  String get mpProjectionModeExtended => 'Retificada';
+  String get mpProjectionModeExtended => 'Perfil retificado';
 
   @override
   String get mpProjectionModeNone => 'Nenhuma';
@@ -1360,13 +1493,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpSettingsInvalidNumber => 'Número inválido';
 
   @override
-  String get mpSettingsPageHelpDialogTitle => 'Ajuda para Configurações';
+  String get mpSettingsPageHelpDialogTitle => 'Ajuda para configurações';
 
   @override
   String get mpSettingsPageTitle => 'Configurações';
 
   @override
   String get mpSettingsSectionMain => 'Principal';
+
+  @override
+  String get mpSettingsSectionProjectTree => 'Árvore do projeto';
 
   @override
   String get mpSettingsSectionTH2Edit => 'Edição TH2';
@@ -1568,16 +1704,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Interseções de linhas de grade';
 
   @override
-  String get mpSnapTargetXVIFileShot => 'Medidas';
+  String get mpSnapTargetXVIFileShot => 'Visadas';
 
   @override
-  String get mpSnapTargetXVIFileSketchLine => 'Linhas do croqui';
+  String get mpSnapTargetXVIFileSketchLine => 'Linhas do esboço';
 
   @override
   String get mpSnapTargetXVIFileStation => 'Bases';
 
   @override
-  String get mpSnapToInactiveScraps => 'Ajustar a scraps inativos';
+  String get mpSnapTargetsWindowTitle => 'Alvos de ajuste';
+
+  @override
+  String get mpSnapToInactiveScraps => 'Ajustar a croquis inativos';
 
   @override
   String get mpSnapXVIFileTargetsLabel => 'Ajuste a arquivo XVI';
@@ -1640,12 +1779,12 @@ class AppLocalizationsPt extends AppLocalizations {
     Object areaBordersCount,
     Object areaBordersList,
   ) {
-    return ' - $areaBordersCount borda(s): $areaBordersList';
+    return ' - $areaBordersCount borda(s) de área: $areaBordersList';
   }
 
   @override
   String get mpStatusBarMessageSingleSelectedAreaNoAreaBorders =>
-      'sem bordas definidas';
+      ' - sem bordas de área';
 
   @override
   String mpStatusBarMessageSingleSelectedAreaType(Object areaType) {
@@ -1707,6 +1846,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get mpTabControllerNotFound => 'Controlador não encontrado';
+
+  @override
   String get mpTextTextLabel => 'Texto';
 
   @override
@@ -1718,12 +1860,52 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get mpTherionFailsToRun => 'O Therion não funciona';
+
+  @override
+  String get mpTherionFailsToRunAdvice =>
+      'O Mapiah pode usar o Therion assim que ele funcionar em um terminal. Uma mensagem sobre uma biblioteca compartilhada (.so ou .dll) ausente geralmente significa que o Therion foi compilado para versões mais antigas das bibliotecas do seu sistema: reinstale-o, ou compile-o de novo se foi você quem o compilou. Para usar outro executável do Therion, informe o caminho dele nas configurações do Mapiah.';
+
+  @override
+  String mpTherionFailsToRunMessage(String executable, int exitCode) {
+    return 'O Mapiah encontrou o Therion em $executable, mas ele para com o código de erro $exitCode ao ser iniciado. Mensagem do Therion:';
+  }
+
+  @override
+  String get mpTherionFailsToRunNoOutput =>
+      'O Therion não deu nenhuma mensagem.';
+
+  @override
   String mpTherionRunNeedsConfigFile(Object fileName) {
     return 'O Therion precisa de um arquivo de configuração para executar. $fileName foi aberto sem executar o Therion.';
   }
 
   @override
   String get mpTitleTextLabel => 'Título';
+
+  @override
+  String mpURLCannotOpen(String url) {
+    return 'Não foi possível abrir a URL: $url';
+  }
+
+  @override
+  String mpURLInvalid(String url) {
+    return 'URL inválida: $url';
+  }
+
+  @override
+  String mpURLOpenFailed(String url) {
+    return 'Falha ao abrir a URL: $url';
+  }
+
+  @override
+  String get mpUnhandledErrorException => 'Exceção não tratada:';
+
+  @override
+  String get mpUnhandledErrorStackTrace => 'Pilha de chamadas:';
+
+  @override
+  String get mpUnhandledErrorTitle => 'Erro não tratado';
 
   @override
   String get mpUnrecognizedCommandOptionTextLabel => 'Opção não reconhecida';
@@ -1900,8 +2082,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       matchCount,
       locale: localeName,
-      other: '$matchCount ocorrências',
-      one: '1 ocorrência',
+      other: '$matchCount ocorrências salvas',
+      one: '1 ocorrência salva',
     );
     String _temp1 = intl.Intl.pluralLogic(
       fileCount,
@@ -1909,7 +2091,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$fileCount arquivos',
       one: '1 arquivo',
     );
-    return 'Salvas $_temp0 em $_temp1.';
+    return '$_temp0 em $_temp1.';
   }
 
   @override
@@ -1950,7 +2132,13 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$fileCount arquivos',
       one: '1 arquivo',
     );
-    return '$_temp0 em $_temp1 não serão alteradas.';
+    String _temp2 = intl.Intl.pluralLogic(
+      matchCount,
+      locale: localeName,
+      other: 'não serão alteradas',
+      one: 'não será alterada',
+    );
+    return '$_temp0 em $_temp1 $_temp2.';
   }
 
   @override
@@ -2033,7 +2221,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeEmptyState => 'Nenhum projeto aberto';
 
   @override
-  String get projectTreeEquateStations => 'Equiparar estações…';
+  String get projectTreeEquateStations => 'Equiparar bases…';
 
   @override
   String projectTreeErrorSummary(int count) {
@@ -2042,6 +2230,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeExpandSidebarTooltip => 'Expandir árvore do projeto';
+
+  @override
+  String get projectTreeFixStation => 'Fixar base…';
 
   @override
   String projectTreeIncludeAlreadyIncluded(Object file) {
@@ -2121,11 +2312,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String projectTreeIncludeScrapClashMessage(Object file, Object ids) {
-    return '$file tem scraps cujos ids já são usados onde ele seria incluído: $ids. O Therion vai reportar um erro até que sejam renomeados. Incluir mesmo assim?';
+    return '$file tem croquis cujos ids já são usados onde ele seria incluído: $ids. O Therion vai reportar um erro até que sejam renomeados. Incluir mesmo assim?';
   }
 
   @override
-  String get projectTreeIncludeScrapClashTitle => 'Ids de scrap já usados';
+  String get projectTreeIncludeScrapClashTitle => 'Ids de croqui já usados';
 
   @override
   String projectTreeIncludeSeveralAtDefaultPlaces(int count) {
@@ -2349,6 +2540,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectTreeRenameStation => 'Renomear base…';
+
+  @override
+  String get projectTreeRenameSurvey => 'Renomear topografia…';
+
+  @override
   String get projectTreeRunTherionButton => 'Executar Therion';
 
   @override
@@ -2376,6 +2573,109 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get projectTreeUnincludedTruncated =>
       'Nem todas as pastas foram examinadas';
+
+  @override
+  String get renameStationConfirmMerge => 'Renomear mesmo assim';
+
+  @override
+  String get renameStationDialogTitle => 'Renomear base';
+
+  @override
+  String get renameStationFailed => 'Não foi possível renomear a base.';
+
+  @override
+  String get renameStationInvalidName =>
+      'O Therion não aceita esse nome: use letras, algarismos, _, - e /, e, depois do primeiro caractere, também \', *, +, vírgula e ponto.';
+
+  @override
+  String renameStationMerges(Object station) {
+    return '$station já existe: renomear faz das duas uma só base.';
+  }
+
+  @override
+  String get renameStationNewNameHelper =>
+      'Sem a topografia: a base continua na sua topografia.';
+
+  @override
+  String get renameStationNewNameLabel => 'Novo nome';
+
+  @override
+  String get renameStationNoReferences =>
+      'Nenhum arquivo do projeto cita essa base.';
+
+  @override
+  String renameStationPrefixMismatch(Object file) {
+    return '$file acrescenta um prefixo ou sufixo de station-names que esse nome não tem.';
+  }
+
+  @override
+  String renameStationPreview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mudanças:',
+      one: '1 mudança:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get renameStationRenameButton => 'Renomear';
+
+  @override
+  String get renameStationSameName => 'Esse já é o nome da base.';
+
+  @override
+  String get renameStationStationLabel => 'Base';
+
+  @override
+  String renameStationTH2NotLoaded(Object file) {
+    return 'Não foi possível ler $file.';
+  }
+
+  @override
+  String renameStationTH2TextHasProblems(Object file) {
+    return '$file está no modo texto, com problemas: corrija-os e renomeie de novo.';
+  }
+
+  @override
+  String get renameStationUnknownStation =>
+      'Nenhuma base do projeto tem esse nome.';
+
+  @override
+  String get renameStationUnsaved => 'Os arquivos alterados ficam sem salvar.';
+
+  @override
+  String get renameSurveyDialogTitle => 'Renomear topografia';
+
+  @override
+  String get renameSurveyFailed => 'Não foi possível renomear a topografia.';
+
+  @override
+  String get renameSurveyInvalidName =>
+      'O Therion não aceita esse nome: use letras sem acento, algarismos, _ e /, e, depois do primeiro caractere, também -.';
+
+  @override
+  String get renameSurveyNewNameHelper =>
+      'Só o nome da própria topografia: ela continua onde está.';
+
+  @override
+  String get renameSurveyNoReferences =>
+      'Os arquivos do projeto não têm essa topografia.';
+
+  @override
+  String get renameSurveySameName => 'Esse já é o nome da topografia.';
+
+  @override
+  String get renameSurveySiblingExists =>
+      'Outra topografia no mesmo lugar já tem esse nome.';
+
+  @override
+  String get renameSurveySurveyLabel => 'Topografia';
+
+  @override
+  String get renameSurveyUnknownSurvey =>
+      'Nenhuma topografia do projeto tem esse nome.';
 
   @override
   String get telemetryConsentDialogAccept => 'Sim, participar';
@@ -2439,7 +2739,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorCompletionKindScrap => 'croqui';
 
   @override
-  String get textEditorCompletionKindStation => 'estação';
+  String get textEditorCompletionKindStation => 'base';
 
   @override
   String get textEditorCompletionKindSurvey => 'topografia';
@@ -2478,6 +2778,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorFindTooltip => 'Localizar';
 
   @override
+  String get textEditorRedoTooltip => 'Refazer (Ctrl+Shift+Z)';
+
+  @override
   String get textEditorReplaceAllButton => 'Substituir todas';
 
   @override
@@ -2507,6 +2810,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorToggleComment => 'Alternar comentário';
+
+  @override
+  String get textEditorUndoTooltip => 'Desfazer (Ctrl+Z)';
 
   @override
   String get th2ActiveScrapCantBeHiddenTooltip =>
@@ -2607,7 +2913,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2ElementTreeCut => 'Recortar';
 
   @override
-  String get th2ElementTreeDelete => 'Excluir';
+  String get th2ElementTreeDelete => 'Apagar';
 
   @override
   String th2ElementTreeDragCount(int count) {
@@ -2649,7 +2955,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get th2ElementTreeMoveToScrap => 'Mover para o scrap';
+  String get th2ElementTreeMoveToScrap => 'Mover para o croqui';
 
   @override
   String get th2ElementTreeOutsideProjectHeader =>
@@ -2662,6 +2968,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2ElementTreeReload => 'Recarregar';
+
+  @override
+  String get th2ElementTreeRenameStation => 'Renomear base…';
 
   @override
   String get th2ElementTreeScrapContainsSelection =>
@@ -2916,7 +3225,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String th2FileEditPageLoadingFile(Object filename) {
-    return 'Lendo arquivo $filename ...';
+    return 'Lendo arquivo $filename…';
   }
 
   @override
@@ -2955,7 +3264,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPagePanToOtherLineEnd =>
-      'Mover vista para a outra ponta da linha (E)';
+      'Mover a vista para a outra ponta da linha (E)';
 
   @override
   String get th2FileEditPagePanTool => 'Mover ponto de vista';
@@ -2975,7 +3284,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2FileEditPageRemoveImageButton => 'Remover imagem';
 
   @override
-  String get th2FileEditPageRemoveScrapButton => 'Remover croqui';
+  String get th2FileEditPageRemoveScrapButton => 'Apagar croqui';
 
   @override
   String get th2FileEditPageResetImageButton =>
@@ -3089,7 +3398,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPageSmoothLineSegments =>
-      'Ativar a opção suavizar segments de linha (S)';
+      'Ativar a opção suavizar segmentos de linha (S)';
 
   @override
   String get th2FileEditPageSnapButton => 'Ajustar a pontos';
@@ -3166,7 +3475,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2FileEditPageZoomOutFile => 'Zoom arquivo (4)';
 
   @override
-  String get th2FileEditPageZoomOutScrap => 'Zoom croqui (3)';
+  String get th2FileEditPageZoomOutScrap => 'Zoom no croqui (3)';
 
   @override
   String get th2FileEditPageZoomToSelection => 'Zoom seleção (2)';
@@ -3237,7 +3546,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FilePropertiesPageEncodingDescription =>
-      'A codificação de caracteres usada ao salvar o arquivo. Alterar isso não re-codifica o conteúdo existente; afeta apenas como o arquivo é escrito.';
+      'A codificação de caracteres usada ao salvar o arquivo. Alterar isso não recodifica o conteúdo existente; afeta apenas como o arquivo é escrito.';
 
   @override
   String get th2FilePropertiesPageEncodingLabel => 'Codificação';
@@ -3265,7 +3574,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileWarningQuoteInName =>
-      'O Therion não aceita aspas duplas no nome de uma estação ou na referência a um croqui.';
+      'O Therion não aceita aspas duplas no nome de uma base ou na referência a um croqui.';
 
   @override
   String get th2FileWarningValueCase =>
@@ -3283,7 +3592,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String th2MoveRejectedAreaBorderWrongScrap(String line) {
-    return 'A borda $line está em outro scrap';
+    return 'A borda $line está em outro croqui';
   }
 
   @override
@@ -3292,7 +3601,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2MoveRejectedDrawablePlacement =>
-      'Pontos, linhas e áreas devem ficar dentro de um scrap';
+      'Pontos, linhas e áreas devem ficar dentro de um croqui';
 
   @override
   String get th2MoveRejectedGeneric => 'Não pode ser colocado aqui';
@@ -3304,11 +3613,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2MoveRejectedMixedScrapsAndDrawables =>
-      'Scraps não podem ser movidos junto com pontos, linhas ou áreas';
+      'Croquis não podem ser movidos junto com pontos, linhas ou áreas';
 
   @override
   String get th2MoveRejectedScrapPlacement =>
-      'Scraps só podem ser colocados entre scraps';
+      'Croquis só podem ser colocados entre croquis';
 
   @override
   String th2SaveAsTargetOpenEmptiedMessage(String filename) {
@@ -3416,7 +3725,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thAreaIce => 'Gelo';
 
   @override
-  String get thAreaMoonmilk => 'Leite de Lua';
+  String get thAreaMoonmilk => 'Leite de lua';
 
   @override
   String get thAreaMudcrack => 'Lama rachada';
@@ -3428,13 +3737,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thAreaPillar => 'Coluna';
 
   @override
-  String get thAreaPillarWithCurtains => 'Coluna com Cortinas';
+  String get thAreaPillarWithCurtains => 'Coluna com cortinas';
 
   @override
   String get thAreaPillars => 'Colunas';
 
   @override
-  String get thAreaPillarsWithCurtains => 'Colunas com Cortinas';
+  String get thAreaPillarsWithCurtains => 'Colunas com cortinas';
 
   @override
   String get thAreaSand => 'Areia';
@@ -3446,7 +3755,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thAreaStalactite => 'Estalactite';
 
   @override
-  String get thAreaStalactiteStalagmite => 'Estalactite e Estalagmite';
+  String get thAreaStalactiteStalagmite => 'Estalactite e estalagmite';
 
   @override
   String get thAreaStalagmite => 'Estalagmite';
@@ -3491,7 +3800,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thCommandOptionBorder => 'Borda';
 
   @override
-  String get thCommandOptionCS => 'Sistema de Coordenadas';
+  String get thCommandOptionCS => 'Sistema de coordenadas';
 
   @override
   String get thCommandOptionClip => 'Recortar';
@@ -3503,7 +3812,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thCommandOptionContext => 'Contexto';
 
   @override
-  String get thCommandOptionCopyright => 'Direitos Autorais';
+  String get thCommandOptionCopyright => 'Direitos autorais';
 
   @override
   String get thCommandOptionDateValue => 'Data';
@@ -3569,13 +3878,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thCommandOptionPLScale => 'Escala';
 
   @override
-  String get thCommandOptionPassageHeightValue => 'Altura da Passagem';
+  String get thCommandOptionPassageHeightValue => 'Altura da passagem';
 
   @override
   String get thCommandOptionPlace => 'Lugar';
 
   @override
-  String get thCommandOptionPointHeightValue => 'Altura do Ponto';
+  String get thCommandOptionPointHeightValue => 'Altura do ponto';
 
   @override
   String get thCommandOptionProjection => 'Projeção';
@@ -3584,7 +3893,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thCommandOptionRebelays => 'Rebelays';
 
   @override
-  String get thCommandOptionReverse => 'Reverter';
+  String get thCommandOptionReverse => 'Inverter';
 
   @override
   String get thCommandOptionScrap => 'Croqui';
@@ -3681,7 +3990,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thElementXTherionConfig => 'Configuração XTherion';
 
   @override
-  String get thLineAbyssEntrance => 'Entrada do Abismo';
+  String get thLineAbyssEntrance => 'Entrada do abismo';
 
   @override
   String get thLineArrow => 'Seta';
@@ -3690,10 +3999,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLineBorder => 'Borda';
 
   @override
-  String get thLineCeilingMeander => 'Meandro do Teto';
+  String get thLineCeilingMeander => 'Meandro do teto';
 
   @override
-  String get thLineCeilingStep => 'Degrau do Teto';
+  String get thLineCeilingStep => 'Degrau do teto';
 
   @override
   String get thLineChimney => 'Chaminé';
@@ -3702,19 +4011,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLineContour => 'Contorno';
 
   @override
-  String get thLineDripline => 'Linha de Gotejamento';
+  String get thLineDripline => 'Linha de gotejamento';
 
   @override
   String get thLineFault => 'Falha';
 
   @override
-  String get thLineFixedLadder => 'Escada Fixa';
+  String get thLineFixedLadder => 'Escada fixa';
 
   @override
-  String get thLineFloorMeander => 'Meandro do Piso';
+  String get thLineFloorMeander => 'Meandro do piso';
 
   @override
-  String get thLineFloorStep => 'Degrau do Piso';
+  String get thLineFloorStep => 'Degrau do piso';
 
   @override
   String get thLineFlowstone => 'Travertino';
@@ -3732,13 +4041,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLineLabel => 'Rótulo';
 
   @override
-  String get thLineLowCeiling => 'Teto Baixo';
+  String get thLineLowCeiling => 'Teto baixo';
 
   @override
-  String get thLineMapConnection => 'Conexão de Mapa';
+  String get thLineMapConnection => 'Conexão de mapa';
 
   @override
-  String get thLineMoonmilk => 'Leite de Lua';
+  String get thLineMoonmilk => 'Leite de lua';
 
   @override
   String get thLineOverhang => 'Saliente';
@@ -3747,28 +4056,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLinePit => 'Poço';
 
   @override
-  String get thLinePitChimney => 'Chaminé do Poço';
+  String get thLinePitChimney => 'Chaminé do poço';
 
   @override
   String get thLinePitch => 'Lance';
 
   @override
-  String get thLineRimstoneDam => 'Dique de Travertino';
+  String get thLineRimstoneDam => 'Dique de travertino';
 
   @override
-  String get thLineRimstonePool => 'Piscina de Travertino';
+  String get thLineRimstonePool => 'Piscina de travertino';
 
   @override
-  String get thLineRockBorder => 'Borda de Rocha';
+  String get thLineRockBorder => 'Borda de rocha';
 
   @override
-  String get thLineRockEdge => 'Quina de Rocha';
+  String get thLineRockEdge => 'Quina de rocha';
 
   @override
   String get thLineRope => 'Corda';
 
   @override
-  String get thLineRopeLadder => 'Escada de Corda';
+  String get thLineRopeLadder => 'Escada de corda';
 
   @override
   String get thLineSection => 'Corte';
@@ -3780,7 +4089,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLineSteps => 'Degraus';
 
   @override
-  String get thLineSurvey => 'Levantamento';
+  String get thLineSurvey => 'Topografia';
 
   @override
   String get thLineU => 'Usuário';
@@ -3789,7 +4098,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLineUnknown => 'Desconhecido';
 
   @override
-  String get thLineViaFerrata => 'Via Ferrata';
+  String get thLineViaFerrata => 'Via ferrata';
 
   @override
   String get thLineWalkWay => 'Passarela';
@@ -3798,7 +4107,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thLineWall => 'Parede';
 
   @override
-  String get thLineWaterFlow => 'Fluxo de Água';
+  String get thLineWaterFlow => 'Fluxo de água';
 
   @override
   String get thMultipleChoiceAdjustHorizontal => 'Horizontal';
@@ -3810,10 +4119,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thMultipleChoiceAlignBottom => 'Inferior';
 
   @override
-  String get thMultipleChoiceAlignBottomLeft => 'Inferior Esquerdo';
+  String get thMultipleChoiceAlignBottomLeft => 'Inferior esquerdo';
 
   @override
-  String get thMultipleChoiceAlignBottomRight => 'Inferior Direito';
+  String get thMultipleChoiceAlignBottomRight => 'Inferior direito';
 
   @override
   String get thMultipleChoiceAlignCenter => 'Centro';
@@ -3828,10 +4137,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thMultipleChoiceAlignTop => 'Superior';
 
   @override
-  String get thMultipleChoiceAlignTopLeft => 'Superior Esquerdo';
+  String get thMultipleChoiceAlignTopLeft => 'Superior esquerdo';
 
   @override
-  String get thMultipleChoiceAlignTopRight => 'Superior Direito';
+  String get thMultipleChoiceAlignTopRight => 'Superior direito';
 
   @override
   String get thMultipleChoiceArrowPositionBegin => 'Início';
@@ -4107,7 +4416,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thPointPillarsWithCurtains => 'Pilares com cortinas';
 
   @override
-  String get thPointPopcorn => 'Coralóide';
+  String get thPointPopcorn => 'Coraloide';
 
   @override
   String get thPointRaft => 'Jangada';
@@ -4200,7 +4509,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thPointVegetableDebris => 'Detritos vegetais';
 
   @override
-  String get thPointViaFerrata => 'Via Ferrata';
+  String get thPointViaFerrata => 'Via ferrata';
 
   @override
   String get thPointVolcano => 'Vulcão';
@@ -4408,7 +4717,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thSubtypeLineWallUnderlying => 'Galeria inferior';
 
   @override
-  String get thSubtypeLineWallUnsurveyed => 'Não levantada';
+  String get thSubtypeLineWallUnsurveyed => 'Não topografada';
 
   @override
   String get thSubtypeLineWaterFlowConjectural => 'Conjectural';

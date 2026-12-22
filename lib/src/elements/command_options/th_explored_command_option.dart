@@ -125,5 +125,6 @@ class THExploredCommandOption extends THCommandOption with THHasLengthMixin {
   }
 
   @override
-  int get hashCode => super.hashCode ^ Object.hash(length, unit, unitSet, isNan);
+  int get hashCode =>
+      super.hashCode ^ Object.hash(length, unit, unitSet, isNan);
 }

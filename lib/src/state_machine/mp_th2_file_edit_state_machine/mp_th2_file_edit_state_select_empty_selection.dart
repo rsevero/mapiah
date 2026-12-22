@@ -48,8 +48,10 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
 
   @override
   void onKeyDownEvent(KeyDownEvent event) {
-    if (handleDrawingOrderShortcut(event,
-        selectionController.selectedScrapMPIDsInFileOrder)) {
+    if (handleDrawingOrderShortcut(
+      event,
+      selectionController.selectedScrapMPIDsInFileOrder,
+    )) {
       return;
     }
     final bool isAltPressed = MPInteractionAux.isAltPressed();

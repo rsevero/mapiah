@@ -29,6 +29,26 @@ mixin _$MPSettingsController on MPSettingsControllerBase, Store {
     });
   }
 
+  late final _$_therionRunFailureAtom = Atom(
+    name: 'MPSettingsControllerBase._therionRunFailure',
+    context: context,
+  );
+
+  MPTherionRunFailure? get therionRunFailure {
+    _$_therionRunFailureAtom.reportRead();
+    return super._therionRunFailure;
+  }
+
+  @override
+  MPTherionRunFailure? get _therionRunFailure => therionRunFailure;
+
+  @override
+  set _therionRunFailure(MPTherionRunFailure? value) {
+    _$_therionRunFailureAtom.reportWrite(value, super._therionRunFailure, () {
+      super._therionRunFailure = value;
+    });
+  }
+
   late final _$MPSettingsControllerBaseActionController = ActionController(
     name: 'MPSettingsControllerBase',
     context: context,

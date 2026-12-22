@@ -29,9 +29,8 @@ class TH2TextLineTracker {
   final List<_TH2TextLineChange> _changes = <_TH2TextLineChange>[];
 
   TH2TextLineTracker(String initialContent)
-    : _initialLineCount = TH2TextLineEndingsAux.lineStartOffsets(
-        initialContent,
-      ).length;
+    : _initialLineCount = TH2TextLineEndingsAux.lineStartOffsets(initialContent)
+          .length;
 
   /// Records the change from [oldText] to [newText]. [cursorOffset] is the
   /// cursor offset in [newText] after the change, when known: the common end
@@ -85,8 +84,7 @@ class TH2TextLineTracker {
 
     if (removed.isEmpty && (insertedEndings > 0)) {
       final bool isAtLineStart =
-          (start == 0) ||
-          (oldText.codeUnitAt(start - 1) == mpLineFeedByte);
+          (start == 0) || (oldText.codeUnitAt(start - 1) == mpLineFeedByte);
 
       /// Whole lines inserted at a line's start only shift that line.
       if (isAtLineStart && inserted.endsWith(mpUnixLineBreak)) {

@@ -166,10 +166,16 @@ void main() {
           THElementType.point,
         ],
       );
-      expect(
-        rows.map((TH2ElementTreeRow row) => row.depth).toList(),
-        <int>[2, 3, 3, 3, 3, 3, 2, 3],
-      );
+      expect(rows.map((TH2ElementTreeRow row) => row.depth).toList(), <int>[
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+      ]);
     });
 
     test('only scraps are expandable and scraps start collapsed', () async {
@@ -177,9 +183,8 @@ void main() {
         _validContents,
         expandScraps: false,
       );
-      final List<TH2ElementTreeRow> rows = rowsFor(
-        controller,
-      ).rows.cast<TH2ElementTreeRow>();
+      final List<TH2ElementTreeRow> rows = rowsFor(controller).rows
+          .cast<TH2ElementTreeRow>();
 
       expect(
         rows.map((TH2ElementTreeRow row) => row.elementType).toList(),
@@ -193,9 +198,8 @@ void main() {
 
       ui().toggleTH2ScrapCollapsed(rowIdOf(controller, 's1'));
 
-      final List<TH2ElementTreeRow> expandedRows = rowsFor(
-        controller,
-      ).rows.cast<TH2ElementTreeRow>();
+      final List<TH2ElementTreeRow> expandedRows = rowsFor(controller).rows
+          .cast<TH2ElementTreeRow>();
 
       for (final TH2ElementTreeRow row in expandedRows) {
         expect(row.isExpandable, row.isScrap);
@@ -209,9 +213,8 @@ void main() {
 
       ui().toggleTH2ScrapCollapsed(rowIdOf(controller, 's1'));
 
-      final List<TH2ElementTreeRow> rows = rowsFor(
-        controller,
-      ).rows.cast<TH2ElementTreeRow>();
+      final List<TH2ElementTreeRow> rows = rowsFor(controller).rows
+          .cast<TH2ElementTreeRow>();
 
       expect(
         rows.map((TH2ElementTreeRow row) => row.elementType).toList(),
@@ -226,14 +229,11 @@ void main() {
 
     test('labels follow kind, type[:subtype] and the verbatim id', () async {
       final TH2FileEditController controller = await load(_validContents);
-      final List<TH2ElementTreeRow> rows = rowsFor(
-        controller,
-      ).rows.cast<TH2ElementTreeRow>();
-      final THLine wall =
-          controller.th2File.elementByMPID(
-                controller.th2File.mpIDByTHID('w12')!,
-              )
-              as THLine;
+      final List<TH2ElementTreeRow> rows = rowsFor(controller).rows
+          .cast<TH2ElementTreeRow>();
+      final THLine wall = controller.th2File.elementByMPID(
+        controller.th2File.mpIDByTHID('w12')!,
+      ) as THLine;
 
       for (final TH2ElementTreeRow row in rows) {
         final THElement element = controller.th2File.elementByMPID(
@@ -281,9 +281,11 @@ void main() {
       ).rows.cast<TH2ElementTreeRow>()) {
         expect(
           row.label.plainText,
-          <String?>[row.label.primaryText, row.label.detail, row.label.thID]
-              .whereType<String>()
-              .join(' '),
+          <String?>[
+            row.label.primaryText,
+            row.label.detail,
+            row.label.thID,
+          ].whereType<String>().join(' '),
         );
       }
     });
@@ -292,11 +294,18 @@ void main() {
       final TH2FileEditController controller = await load(_validContents);
       final int elementCount = controller.th2File.elements.length;
       final String newTHID = controller.th2File.getNewTHID(prefix: 'point');
-      final int point = controller.th2File.mpIDByTHID(MPCommandOptionAux.getID(controller.th2File.elementByMPID(controller.th2File.getScraps().first.childrenMPIDs.firstWhere((int id) => controller.th2File.elementByMPID(id) is THPoint)))!)!;
-      final int optionCount =
-          (controller.th2File.elementByMPID(point) as THPoint)
-              .optionsMap
-              .length;
+      final int point = controller.th2File.mpIDByTHID(
+        MPCommandOptionAux.getID(
+          controller.th2File.elementByMPID(
+            controller.th2File.getScraps().first.childrenMPIDs.firstWhere(
+              (int id) => controller.th2File.elementByMPID(id) is THPoint,
+            ),
+          ),
+        )!,
+      )!;
+      final int optionCount = (controller.th2File.elementByMPID(
+        point,
+      ) as THPoint).optionsMap.length;
 
       rowsFor(controller);
       rowsFor(controller, filterActive: true);
@@ -319,12 +328,12 @@ void main() {
         _validContents,
         name: 'second.th2',
       );
-      final List<String> firstIds = rowsFor(
-        first,
-      ).rows.map((THProjectTreeVisibleRow row) => row.rowId).toList();
-      final List<String> secondIds = rowsFor(
-        second,
-      ).rows.map((THProjectTreeVisibleRow row) => row.rowId).toList();
+      final List<String> firstIds = rowsFor(first).rows
+          .map((THProjectTreeVisibleRow row) => row.rowId)
+          .toList();
+      final List<String> secondIds = rowsFor(second).rows
+          .map((THProjectTreeVisibleRow row) => row.rowId)
+          .toList();
 
       expect(firstIds.first, startsWith('th2el:${pathOf('first.th2')}:'));
       expect(firstIds.toSet().intersection(secondIds.toSet()), isEmpty);
@@ -342,7 +351,10 @@ void main() {
         (result.rows.single as TH2FileStatusTreeRow).kind,
         TH2FileStatusTreeRowKind.broken,
       );
-      expect(result.rows.single.rowId, 'th2status:${pathOf('file.th2')}:broken');
+      expect(
+        result.rows.single.rowId,
+        'th2status:${pathOf('file.th2')}:broken',
+      );
     });
 
     test('no controller or an unloaded one is loading and needs a load', () {
@@ -367,8 +379,7 @@ void main() {
             filename: pathOf('slow.th2'),
             fileBytes: Uint8List.fromList(utf8.encode(_validContents)),
           );
-      final Future<TH2FileEditControllerCreateResult> load = controller
-          .load();
+      final Future<TH2FileEditControllerCreateResult> load = controller.load();
       final Set<String> needsLoad = <String>{};
       final TH2ElementRowsResult result = rowsFor(
         controller,
@@ -429,26 +440,30 @@ void main() {
           .cast<TH2ElementTreeRow>();
 
       expect(result.hasMatch, isTrue);
-      expect(rows.map((TH2ElementTreeRow row) => row.label.thID).toList(), <
-        String?
-      >['s1', 'w12']);
+      expect(
+        rows.map((TH2ElementTreeRow row) => row.label.thID).toList(),
+        <String?>['s1', 'w12'],
+      );
       expect(rows.first.isExpanded, isTrue);
       expect(ui().expandedTH2ScrapIds, isEmpty);
     });
 
-    test('a scrap matching by its own label hides non-matching children', () async {
-      final TH2FileEditController controller = await load(_validContents);
+    test(
+      'a scrap matching by its own label hides non-matching children',
+      () async {
+        final TH2FileEditController controller = await load(_validContents);
 
-      ui().setFilterText('s2');
+        ui().setFilterText('s2');
 
-      final TH2ElementRowsResult result = rowsFor(
-        controller,
-        filterActive: true,
-      );
+        final TH2ElementRowsResult result = rowsFor(
+          controller,
+          filterActive: true,
+        );
 
-      expect(result.hasMatch, isTrue);
-      expect(labelsOf(result), <String>['Scrap s2']);
-    });
+        expect(result.hasMatch, isTrue);
+        expect(labelsOf(result), <String>['Scrap s2']);
+      },
+    );
 
     test('a localized kind or type name finds rows', () async {
       final TH2FileEditController controller = await load(_validContents);
@@ -685,7 +700,15 @@ void main() {
       controller.execute(
         MPSetOptionToElementCommand(
           toOption: THSubtypeCommandOption(
-            parentMPID: controller.th2File.mpIDByTHID(MPCommandOptionAux.getID(controller.th2File.elementByMPID(controller.th2File.getScraps().first.childrenMPIDs.firstWhere((int id) => controller.th2File.elementByMPID(id) is THPoint)))!)!,
+            parentMPID: controller.th2File.mpIDByTHID(
+              MPCommandOptionAux.getID(
+                controller.th2File.elementByMPID(
+                  controller.th2File.getScraps().first.childrenMPIDs.firstWhere(
+                    (int id) => controller.th2File.elementByMPID(id) is THPoint,
+                  ),
+                ),
+              )!,
+            )!,
             subtype: 'fixed',
           ),
         ),
@@ -696,8 +719,7 @@ void main() {
       builds = TH2ElementTreeAux.debugLabelCacheBuildCount;
       File(controller.th2File.filename).writeAsStringSync(_validContents);
 
-      final TH2FileEditController reloaded = await mpLocator
-          .mpGeneralController
+      final TH2FileEditController reloaded = await mpLocator.mpGeneralController
           .reloadTH2File(controller.th2File.filename);
 
       rowsFor(reloaded, path: controller.th2File.filename);
@@ -720,9 +742,9 @@ void main() {
     test('row ids, TH2FileNode path and controller key match', () async {
       File(pathOf('thconfig')).writeAsStringSync('source cave.th\n');
       Directory(pathOf('sub')).createSync();
-      File(
-        pathOf('cave.th'),
-      ).writeAsStringSync('survey cave\n  input ./sub/../sub/p.th2\nendsurvey\n');
+      File(pathOf('cave.th')).writeAsStringSync(
+        'survey cave\n  input ./sub/../sub/p.th2\nendsurvey\n',
+      );
       File(pathOf('sub/p.th2')).writeAsStringSync(_validContents);
 
       await mpLocator.thProjectController.openProject(pathOf('thconfig'));
@@ -734,11 +756,16 @@ void main() {
 
       final String absolutePath = node!.absolutePath;
       final TH2FileEditController controller = mpLocator.mpGeneralController
-          .getTH2FileEditController(filename: './sub/../sub/p.th2'.replaceFirst('.', tempDir.path));
+          .getTH2FileEditController(
+            filename: './sub/../sub/p.th2'.replaceFirst('.', tempDir.path),
+          );
 
       await controller.load();
 
-      final TH2ElementRowsResult result = rowsFor(controller, path: absolutePath);
+      final TH2ElementRowsResult result = rowsFor(
+        controller,
+        path: absolutePath,
+      );
 
       expect(controller.th2File.filename, absolutePath);
       expect(

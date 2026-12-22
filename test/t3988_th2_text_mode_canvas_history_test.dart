@@ -106,6 +106,7 @@ void main() {
     /// Leaving adds one command whose undo restores the model after C1.
     await controller.leaveTextMode();
     expect(controller.editMode, TH2EditMode.canvas);
+
     /// The pending C2 redo stays in the undo history under the existing
     /// policy (as its redo and its undo), then the apply.
     expect(controller.undoRedoController.undoCount, 4);
@@ -196,7 +197,6 @@ void main() {
     ]);
     expect(controller.th2File.hasElementByMPID(comment.mpID), isTrue);
   });
-
 
   test('a raw session never traverses canvas history', () async {
     const String rawBroken =

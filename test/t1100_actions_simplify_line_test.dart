@@ -10,6 +10,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -234,8 +235,7 @@ endscrap
             '',
       },
       {
-        'file':
-            '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
+        'file': '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
         'length': 9,
         'encoding': 'UTF-8',
         'scale': 0.01,
@@ -589,8 +589,7 @@ endscrap
             '',
       },
       {
-        'file':
-            '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
+        'file': '2025-12-01-003-line_with_line_segment_option_at_last_line_segment.th2',
         'length': 9,
         'encoding': 'UTF-8',
         'scale': 0.1,
@@ -1045,21 +1044,19 @@ endscrap
     }
   });
 
-  group(
-    'actions: simplify lines keeping line segment type (Ctrl+L) with line segments with options',
-    () {
-      setUp(() {
-        mpLocator.appLocalizations = AppLocalizationsEn();
-        mpLocator.mpGeneralController.reset();
-      });
+  group('actions: simplify lines keeping line segment type (Ctrl+L) with line segments with options', () {
+    setUp(() {
+      mpLocator.appLocalizations = AppLocalizationsEn();
+      mpLocator.mpGeneralController.reset();
+    });
 
-      const successes = [
-        {
-          'file': '2025-11-30-001-simplify_straight_line_with_options.th2',
-          'length': 23,
-          'scale': 5.0,
-          'encoding': 'UTF-8',
-          'asFileOriginal': r'''encoding UTF-8
+    const successes = [
+      {
+        'file': '2025-11-30-001-simplify_straight_line_with_options.th2',
+        'length': 23,
+        'scale': 5.0,
+        'encoding': 'UTF-8',
+        'asFileOriginal': r'''encoding UTF-8
 scrap Trianglinho-1R1-2p
   line wall
     64.21 -61.41
@@ -1083,7 +1080,7 @@ scrap Trianglinho-1R1-2p
   endline
 endscrap
 ''',
-          'asFileChanged': r'''encoding UTF-8
+        'asFileChanged': r'''encoding UTF-8
 scrap Trianglinho-1R1-2p
   line wall
     64.21 -61.41
@@ -1105,13 +1102,13 @@ scrap Trianglinho-1R1-2p
   endline
 endscrap
 ''',
-        },
-        {
-          'file': '2025-11-30-001-simplify_straight_line_with_options.th2',
-          'length': 23,
-          'scale': 1.0,
-          'encoding': 'UTF-8',
-          'asFileOriginal': r'''encoding UTF-8
+      },
+      {
+        'file': '2025-11-30-001-simplify_straight_line_with_options.th2',
+        'length': 23,
+        'scale': 1.0,
+        'encoding': 'UTF-8',
+        'asFileOriginal': r'''encoding UTF-8
 scrap Trianglinho-1R1-2p
   line wall
     64.21 -61.41
@@ -1135,7 +1132,7 @@ scrap Trianglinho-1R1-2p
   endline
 endscrap
 ''',
-          'asFileChanged': r'''encoding UTF-8
+        'asFileChanged': r'''encoding UTF-8
 scrap Trianglinho-1R1-2p
   line wall
     64.21 -61.41
@@ -1152,14 +1149,14 @@ scrap Trianglinho-1R1-2p
   endline
 endscrap
 ''',
-        },
-        {
-          'file': '2025-12-01-001-bezier_line_with_line_segment_options.th2',
-          'length': 14,
-          'scale': 0.1,
-          'encoding': 'UTF-8',
-          'lineID': 'blaus',
-          'asFileOriginal': r'''encoding UTF-8
+      },
+      {
+        'file': '2025-12-01-001-bezier_line_with_line_segment_options.th2',
+        'length': 14,
+        'scale': 0.1,
+        'encoding': 'UTF-8',
+        'lineID': 'blaus',
+        'asFileOriginal': r'''encoding UTF-8
 scrap test
   line contour -id blaus
     2736.2 -808.5
@@ -1175,7 +1172,7 @@ scrap test
   endline
 endscrap
 ''',
-          'asFileChanged': r'''encoding UTF-8
+        'asFileChanged': r'''encoding UTF-8
 scrap test
   line contour -id blaus
     2736.2 -808.5
@@ -1190,14 +1187,14 @@ scrap test
   endline
 endscrap
 ''',
-        },
-        {
-          'file': '2025-12-01-002-complex_line_with_options.th2',
-          'length': 38,
-          'scale': 0.1,
-          'encoding': 'UTF-8',
-          'lineID': 'balaus',
-          'asFileOriginal': r'''encoding UTF-8
+      },
+      {
+        'file': '2025-12-01-002-complex_line_with_options.th2',
+        'length': 38,
+        'scale': 0.1,
+        'encoding': 'UTF-8',
+        'lineID': 'balaus',
+        'asFileOriginal': r'''encoding UTF-8
 scrap U20-U23 -projection plan -scale [ -128 -2644 3414 -2644 0 0 89.9668 0 m ]
   line wall -id balaus
     597 -2427
@@ -1238,117 +1235,114 @@ scrap U20-U23 -projection plan -scale [ -128 -2644 3414 -2644 0 0 89.9668 0 m ]
   endline
 endscrap
 ''',
-          'asFileChanged':
-              'encoding UTF-8\n'
-              'scrap U20-U23 -projection plan -scale [ -128 -2644 3414 -2644 0 0 89.9668 0 m ]\n'
-              '  line wall -id balaus\n'
-              '    597 -2427\n'
-              '    597 -2427 582 -2399 587 -2383\n'
-              '      l-size 13\n'
-              '    592 -2367 593 -2308 604 -2286\n'
-              '    615 -2264 619 -2229 642 -2197\n'
-              '    689 -2118\n'
-              '    719 -2002\n'
-              '      orientation 192\n'
-              '    764 -1851\n'
-              '    777 -1693\n'
-              '    782 -1665 797 -1611 817 -1581\n'
-              '    847.4 -1535.4 965 -1261 965 -1261\n'
-              '    977 -1233 989 -1193 992 -1164\n'
-              '    980 -1011\n'
-              '    957 -944\n'
-              '    892 -927\n'
-              '    829 -964\n'
-              '    806 -972 806 -989 767 -990\n'
-              '    728 -991 690 -981 655 -976\n'
-              '    551.2174 -961.1739 496 -1044 496 -1044\n'
-              '    496 -1044 416.48 -1163.28 377 -1199\n'
-              '    356 -1218 326 -1269 320 -1279\n'
-              '    245 -1408\n'
-              '    137 -1510\n'
-              '    83 -1537\n'
-              '  endline\n'
-              'endscrap\n'
-              '',
+        'asFileChanged':
+            'encoding UTF-8\n'
+            'scrap U20-U23 -projection plan -scale [ -128 -2644 3414 -2644 0 0 89.9668 0 m ]\n'
+            '  line wall -id balaus\n'
+            '    597 -2427\n'
+            '    597 -2427 582 -2399 587 -2383\n'
+            '      l-size 13\n'
+            '    592 -2367 593 -2308 604 -2286\n'
+            '    615 -2264 619 -2229 642 -2197\n'
+            '    689 -2118\n'
+            '    719 -2002\n'
+            '      orientation 192\n'
+            '    764 -1851\n'
+            '    777 -1693\n'
+            '    782 -1665 797 -1611 817 -1581\n'
+            '    847.4 -1535.4 965 -1261 965 -1261\n'
+            '    977 -1233 989 -1193 992 -1164\n'
+            '    980 -1011\n'
+            '    957 -944\n'
+            '    892 -927\n'
+            '    829 -964\n'
+            '    806 -972 806 -989 767 -990\n'
+            '    728 -991 690 -981 655 -976\n'
+            '    551.2174 -961.1739 496 -1044 496 -1044\n'
+            '    496 -1044 416.48 -1163.28 377 -1199\n'
+            '    356 -1218 326 -1269 320 -1279\n'
+            '    245 -1408\n'
+            '    137 -1510\n'
+            '    83 -1537\n'
+            '  endline\n'
+            'endscrap\n'
+            '',
+      },
+    ];
+
+    for (var success in successes) {
+      test(
+        'apply and undo yields original state (equal by value, not identity): ${success['file']} at scale ${success['scale']}',
+        () async {
+          try {
+            final parser = TH2FileParser();
+            final writer = TH2FileWriter();
+            mpLocator.mpGeneralController.reset();
+            final String path = THTestAux.testPath(success['file']! as String);
+            final (parsedFile, isSuccessful, errors) = await parser.parse(
+              path,
+              forceNewController: true,
+            );
+            expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
+            expect(parsedFile, isA<TH2File>());
+            expect(parsedFile.encoding, (success['encoding'] as String));
+            expect(parsedFile.countElements(), success['length']);
+
+            final String asFile = writer.serialize(parsedFile);
+            expect(asFile, success['asFileOriginal']);
+            final TH2FileEditController controller = mpLocator
+                .mpGeneralController
+                .getTH2FileEditController(filename: path);
+
+            // Snapshot original state (deep clone via toMap/fromMap)
+            final TH2File snapshotOriginal = TH2File.fromMap(
+              controller.th2File.toMap(),
+            );
+
+            /// Execution: taken from MPTH2FileEditPageSimplifyLineMixin.onKeyLDownEvent()
+
+            // Select the single line in the file
+            final THLine line = controller.th2File.getLines().first;
+            final int lineMPID = line.mpID;
+
+            controller.selectionController.addSelectedElement(line);
+            controller.setCanvasScale(success['scale'] as double);
+            controller.elementEditController.setLineSimplificationMethod(
+              MPLineSimplificationMethod.keepOriginalTypes,
+            );
+            controller.elementEditController.simplifySelectedLines();
+
+            expect(
+              controller.th2File
+                      .lineByMPID(lineMPID)
+                      .getLineSegmentMPIDs(controller.th2File)
+                      .length <
+                  snapshotOriginal
+                      .lineByMPID(lineMPID)
+                      .getLineSegmentMPIDs(snapshotOriginal)
+                      .length,
+              isTrue,
+            );
+
+            final String asFileChanged = writer.serialize(controller.th2File);
+
+            expect(asFileChanged, success['asFileChanged']);
+
+            // Undo the action
+            controller.undo();
+
+            final String asFileUndone = writer.serialize(controller.th2File);
+
+            expect(asFileUndone, success['asFileOriginal']);
+
+            // Assert: final state equals original by value but is not the same object
+            expect(controller.th2File == snapshotOriginal, isTrue);
+            expect(identical(controller.th2File, snapshotOriginal), isFalse);
+          } catch (e, st) {
+            fail('Unexpected exception: $e\n$st');
+          }
         },
-      ];
-
-      for (var success in successes) {
-        test(
-          'apply and undo yields original state (equal by value, not identity): ${success['file']} at scale ${success['scale']}',
-          () async {
-            try {
-              final parser = TH2FileParser();
-              final writer = TH2FileWriter();
-              mpLocator.mpGeneralController.reset();
-              final String path = THTestAux.testPath(
-                success['file']! as String,
-              );
-              final (parsedFile, isSuccessful, errors) = await parser.parse(
-                path,
-                forceNewController: true,
-              );
-              expect(isSuccessful, isTrue, reason: 'Parser errors: $errors');
-              expect(parsedFile, isA<TH2File>());
-              expect(parsedFile.encoding, (success['encoding'] as String));
-              expect(parsedFile.countElements(), success['length']);
-
-              final String asFile = writer.serialize(parsedFile);
-              expect(asFile, success['asFileOriginal']);
-              final TH2FileEditController controller = mpLocator
-                  .mpGeneralController
-                  .getTH2FileEditController(filename: path);
-
-              // Snapshot original state (deep clone via toMap/fromMap)
-              final TH2File snapshotOriginal = TH2File.fromMap(
-                controller.th2File.toMap(),
-              );
-
-              /// Execution: taken from MPTH2FileEditPageSimplifyLineMixin.onKeyLDownEvent()
-
-              // Select the single line in the file
-              final THLine line = controller.th2File.getLines().first;
-              final int lineMPID = line.mpID;
-
-              controller.selectionController.addSelectedElement(line);
-              controller.setCanvasScale(success['scale'] as double);
-              controller.elementEditController.setLineSimplificationMethod(
-                MPLineSimplificationMethod.keepOriginalTypes,
-              );
-              controller.elementEditController.simplifySelectedLines();
-
-              expect(
-                controller.th2File
-                        .lineByMPID(lineMPID)
-                        .getLineSegmentMPIDs(controller.th2File)
-                        .length <
-                    snapshotOriginal
-                        .lineByMPID(lineMPID)
-                        .getLineSegmentMPIDs(snapshotOriginal)
-                        .length,
-                isTrue,
-              );
-
-              final String asFileChanged = writer.serialize(controller.th2File);
-
-              expect(asFileChanged, success['asFileChanged']);
-
-              // Undo the action
-              controller.undo();
-
-              final String asFileUndone = writer.serialize(controller.th2File);
-
-              expect(asFileUndone, success['asFileOriginal']);
-
-              // Assert: final state equals original by value but is not the same object
-              expect(controller.th2File == snapshotOriginal, isTrue);
-              expect(identical(controller.th2File, snapshotOriginal), isFalse);
-            } catch (e, st) {
-              fail('Unexpected exception: $e\n$st');
-            }
-          },
-        );
-      }
-    },
-  );
+      );
+    }
+  });
 }

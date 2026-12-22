@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:charset/charset.dart';
 
 /// Encodes and decodes Therion file contents by the encoding name written in

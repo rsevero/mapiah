@@ -9,7 +9,7 @@
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
    * If this release moves to a new Flutter version, check the experimental Mapiah Multiwindow build before releasing: it relies on Flutter's experimental multi-window API, which can change in any Flutter release. Run `scripts/test_multiwindow.sh`, build it (`flutter build <platform> --flavor multiwindow`) and go through the manual checklist of `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md` (section 4). If it fails, release anyway: the release workflows publish Mapiah's files without the Multiwindow ones when a Multiwindow step fails, with a warning in the run.
-   * Obs: This also regenerates the English and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include both PDFs in the release commit.
+   * Obs: This also regenerates the English, French and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include the three PDFs in the release commit.
 6. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
    ```bash
    TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"
@@ -39,7 +39,7 @@
 1. Update Mapiah version in `pubspec.yaml` to some `-rcXX` version.
 2. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
-   2. This also regenerates both user guide PDFs and requires Google Chrome or Chromium (or `CHROME_BIN`).
+   2. This also regenerates the three user guide PDFs and requires Google Chrome or Chromium (or `CHROME_BIN`).
 3. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`:
    ```bash
    TAG="v$(sed -n 's/^version: *//p' pubspec.yaml)"

@@ -73,45 +73,47 @@ void main() {
   }
 
   group('text mode Save', () {
-    test('saves text-only edits, normalizes the buffer and keeps the cursor',
-        () async {
-      final TH2FileEditController controller = await TH2TextModeTestAux.open(
-        _text,
-      );
-      final TH2TextEditController session = await TH2TextModeTestAux.enter(
-        controller,
-      );
-      final String edited = _text.replaceFirst(
-        '  point 2 2 station -id p2\n',
-        '  point   2 2 station -id p2\n',
-      );
+    test(
+      'saves text-only edits, normalizes the buffer and keeps the cursor',
+      () async {
+        final TH2FileEditController controller = await TH2TextModeTestAux.open(
+          _text,
+        );
+        final TH2TextEditController session = await TH2TextModeTestAux.enter(
+          controller,
+        );
+        final String edited = _text.replaceFirst(
+          '  point 2 2 station -id p2\n',
+          '  point   2 2 station -id p2\n',
+        );
 
-      TH2TextModeTestAux.edit(controller, edited);
-      session.setCursorPosition(line: 3, column: 0);
-      expect(controller.canSave, isTrue);
-      expect(
-        locator.thProjectController.dirtyFilePaths,
-        contains(canonical(controller.th2File.filename)),
-      );
+        TH2TextModeTestAux.edit(controller, edited);
+        session.setCursorPosition(line: 3, column: 0);
+        expect(controller.canSave, isTrue);
+        expect(
+          locator.thProjectController.dirtyFilePaths,
+          contains(canonical(controller.th2File.filename)),
+        );
 
-      final int revision = session.sessionRevision;
+        final int revision = session.sessionRevision;
 
-      expect(await controller.saveTH2File(), TH2FileSaveStatus.saved);
+        expect(await controller.saveTH2File(), TH2FileSaveStatus.saved);
 
-      expect(controller.editMode, TH2EditMode.text);
-      expect(session.sessionRevision, greaterThan(revision));
-      expect(session.content, controller.serializeForTextMode().$1);
-      expect(session.content, TH2TextModeTestAux.readFile(controller));
-      expect(session.cursorLine, 3);
-      expect(session.hasTextEdits, isFalse);
-      expect(session.isReadOnly, isFalse);
-      expect(controller.canSave, isFalse);
-      expect(controller.undoRedoController.hasUndo, isFalse);
-      expect(
-        locator.thProjectController.dirtyFilePaths,
-        isNot(contains(canonical(controller.th2File.filename))),
-      );
-    });
+        expect(controller.editMode, TH2EditMode.text);
+        expect(session.sessionRevision, greaterThan(revision));
+        expect(session.content, controller.serializeForTextMode().$1);
+        expect(session.content, TH2TextModeTestAux.readFile(controller));
+        expect(session.cursorLine, 3);
+        expect(session.hasTextEdits, isFalse);
+        expect(session.isReadOnly, isFalse);
+        expect(controller.canSave, isFalse);
+        expect(controller.undoRedoController.hasUndo, isFalse);
+        expect(
+          locator.thProjectController.dirtyFilePaths,
+          isNot(contains(canonical(controller.th2File.filename))),
+        );
+      },
+    );
 
     test('invalid text writes nothing and reports textHasProblems', () async {
       final TH2FileEditController controller = await TH2TextModeTestAux.open(
@@ -155,47 +157,49 @@ void main() {
       expect(controller.isBufferLocked, isFalse);
     });
 
-    test('Save All leaves the dirty path of a rejected or dropped save',
-        () async {
-      final TH2FileEditController controller = await TH2TextModeTestAux.open(
-        _text,
-      );
-      final String path = canonical(controller.th2File.filename);
+    test(
+      'Save All leaves the dirty path of a rejected or dropped save',
+      () async {
+        final TH2FileEditController controller = await TH2TextModeTestAux.open(
+          _text,
+        );
+        final String path = canonical(controller.th2File.filename);
 
-      await TH2TextModeTestAux.enter(controller);
-      TH2TextModeTestAux.edit(controller, _invalid);
+        await TH2TextModeTestAux.enter(controller);
+        TH2TextModeTestAux.edit(controller, _invalid);
 
-      THSaveAllModifiedFilesResult result = await locator.thProjectController
-          .saveAllModifiedFiles();
+        THSaveAllModifiedFilesResult result = await locator.thProjectController
+            .saveAllModifiedFiles();
 
-      expect(result.isComplete, isFalse);
-      expect(
-        (result.results.single as THProjectTH2FileSaveResult).status,
-        TH2FileSaveStatus.textHasProblems,
-      );
-      expect(locator.thProjectController.dirtyFilePaths, contains(path));
+        expect(result.isComplete, isFalse);
+        expect(
+          (result.results.single as THProjectTH2FileSaveResult).status,
+          TH2FileSaveStatus.textHasProblems,
+        );
+        expect(locator.thProjectController.dirtyFilePaths, contains(path));
 
-      /// A busy gate drops the save.
-      TH2TextModeTestAux.edit(controller, _edited(_text));
+        /// A busy gate drops the save.
+        TH2TextModeTestAux.edit(controller, _edited(_text));
 
-      final Completer<void> busy = Completer<void>();
-      final Future<void> pending = controller.runGatedOperation<void>(
-        () => busy.future,
-      );
+        final Completer<void> busy = Completer<void>();
+        final Future<void> pending = controller.runGatedOperation<void>(
+          () => busy.future,
+        );
 
-      result = await locator.thProjectController.saveAllModifiedFiles();
-      expect(
-        (result.results.single as THProjectTH2FileSaveResult).status,
-        TH2FileSaveStatus.cancelled,
-      );
-      expect(locator.thProjectController.dirtyFilePaths, contains(path));
-      busy.complete();
-      await pending;
+        result = await locator.thProjectController.saveAllModifiedFiles();
+        expect(
+          (result.results.single as THProjectTH2FileSaveResult).status,
+          TH2FileSaveStatus.cancelled,
+        );
+        expect(locator.thProjectController.dirtyFilePaths, contains(path));
+        busy.complete();
+        await pending;
 
-      result = await locator.thProjectController.saveAllModifiedFiles();
-      expect(result.isComplete, isTrue);
-      expect(locator.thProjectController.dirtyFilePaths, isEmpty);
-    });
+        result = await locator.thProjectController.saveAllModifiedFiles();
+        expect(result.isComplete, isTrue);
+        expect(locator.thProjectController.dirtyFilePaths, isEmpty);
+      },
+    );
 
     test('Save All reports projectChanged when the project changes during '
         'the save', () async {
@@ -301,101 +305,104 @@ void main() {
 
     for (final String hook in <String>['rename', 'rebase', 'write']) {
       for (final bool textMode in <bool>[false, true]) {
-        test('a forced $hook failure ${textMode ? 'after an apply' : 'on the '
-            'canvas'} restores the filename and the image objects', () async {
-          final TH2TextModeFakeFilePicker picker =
-              TH2TextModeTestAux.installPicker();
-          final Directory directory = TH2TextModeTestAux.tempDirectory();
-          final TH2FileEditController controller =
-              await TH2TextModeTestAux.open(_imageText, directory: directory);
-          final String originalPath = controller.th2File.filename;
-          final String key = canonical(originalPath);
-          final Directory sub = Directory(p.join(directory.path, 'sub'))
-            ..createSync();
-          final String picked = p.join(sub.path, 'moved');
+        test(
+          'a forced $hook failure ${textMode ? 'after an apply' : 'on the '
+                    'canvas'} restores the filename and the image objects',
+          () async {
+            final TH2TextModeFakeFilePicker picker =
+                TH2TextModeTestAux.installPicker();
+            final Directory directory = TH2TextModeTestAux.tempDirectory();
+            final TH2FileEditController controller =
+                await TH2TextModeTestAux.open(_imageText, directory: directory);
+            final String originalPath = controller.th2File.filename;
+            final String key = canonical(originalPath);
+            final Directory sub = Directory(p.join(directory.path, 'sub'))
+              ..createSync();
+            final String picked = p.join(sub.path, 'moved');
 
-          File(picked).writeAsStringSync('');
-          picker.result = Uri.file(picked);
+            File(picked).writeAsStringSync('');
+            picker.result = Uri.file(picked);
 
-          /// Captured right before the step that fails or, for the write,
-          /// before the rebase: after the apply, which replaces every
-          /// element object.
-          List<THElement> imagesBefore = const <THElement>[];
+            /// Captured right before the step that fails or, for the write,
+            /// before the rebase: after the apply, which replaces every
+            /// element object.
+            List<THElement> imagesBefore = const <THElement>[];
 
-          void capture() {
-            imagesBefore = controller.th2File
+            void capture() {
+              imagesBefore = controller.th2File
+                  .getImages()
+                  .cast<THElement>()
+                  .toList();
+            }
+
+            if (textMode) {
+              await TH2TextModeTestAux.enter(controller);
+              TH2TextModeTestAux.edit(controller, _edited(_imageText));
+            } else {
+              editOnCanvas(controller);
+            }
+
+            final Set<String> dirtyBefore = locator
+                .thProjectController
+                .dirtyFilePaths
+                .toSet();
+
+            Never fail() => throw const FileSystemException('forced');
+
+            switch (hook) {
+              case 'rename':
+                TH2FileEditControllerBase
+                    .beforeSaveAsExtensionRenameForTesting = () {
+                  capture();
+                  fail();
+                };
+              case 'rebase':
+                TH2FileEditControllerBase.beforeSaveAsImageRebaseForTesting =
+                    () {
+                      capture();
+                      fail();
+                    };
+              case 'write':
+                TH2FileEditControllerBase.beforeSaveAsImageRebaseForTesting =
+                    capture;
+                TH2FileEditControllerBase.beforeWriteFileForTesting = fail;
+            }
+
+            await expectLater(
+              controller.saveAsTH2File(),
+              throwsA(isA<FileSystemException>()),
+            );
+
+            expect(controller.th2File.filename, originalPath);
+
+            final List<THElement> imagesAfter = controller.th2File
                 .getImages()
                 .cast<THElement>()
                 .toList();
-          }
 
-          if (textMode) {
-            await TH2TextModeTestAux.enter(controller);
-            TH2TextModeTestAux.edit(controller, _edited(_imageText));
-          } else {
-            editOnCanvas(controller);
-          }
+            expect(imagesBefore, isNotEmpty);
+            expect(imagesAfter, hasLength(imagesBefore.length));
+            for (int index = 0; index < imagesBefore.length; index++) {
+              expect(imagesAfter[index], same(imagesBefore[index]));
+            }
+            expect(
+              locator.mpGeneralController.getTH2FileEditControllerIfExists(key),
+              same(controller),
+            );
+            expect(controller.undoRedoController.undoCount, 1);
+            expect(controller.canSave, isTrue);
+            expect(locator.thProjectController.dirtyFilePaths, dirtyBefore);
 
-          final Set<String> dirtyBefore = locator
-              .thProjectController
-              .dirtyFilePaths
-              .toSet();
+            if (textMode) {
+              final TH2TextEditController session =
+                  controller.textEditController!;
 
-          Never fail() => throw const FileSystemException('forced');
-
-          switch (hook) {
-            case 'rename':
-              TH2FileEditControllerBase.beforeSaveAsExtensionRenameForTesting =
-                  () {
-                    capture();
-                    fail();
-                  };
-            case 'rebase':
-              TH2FileEditControllerBase.beforeSaveAsImageRebaseForTesting =
-                  () {
-                    capture();
-                    fail();
-                  };
-            case 'write':
-              TH2FileEditControllerBase.beforeSaveAsImageRebaseForTesting =
-                  capture;
-              TH2FileEditControllerBase.beforeWriteFileForTesting = fail;
-          }
-
-          await expectLater(
-            controller.saveAsTH2File(),
-            throwsA(isA<FileSystemException>()),
-          );
-
-          expect(controller.th2File.filename, originalPath);
-
-          final List<THElement> imagesAfter = controller.th2File
-              .getImages()
-              .cast<THElement>()
-              .toList();
-
-          expect(imagesBefore, isNotEmpty);
-          expect(imagesAfter, hasLength(imagesBefore.length));
-          for (int index = 0; index < imagesBefore.length; index++) {
-            expect(imagesAfter[index], same(imagesBefore[index]));
-          }
-          expect(
-            locator.mpGeneralController.getTH2FileEditControllerIfExists(key),
-            same(controller),
-          );
-          expect(controller.undoRedoController.undoCount, 1);
-          expect(controller.canSave, isTrue);
-          expect(locator.thProjectController.dirtyFilePaths, dirtyBefore);
-
-          if (textMode) {
-            final TH2TextEditController session =
-                controller.textEditController!;
-
-            expect(session.isOpen, isTrue);
-            expect(session.content, controller.serializeForTextMode().$1);
-            expect(controller.isBufferLocked, isFalse);
-          }
-        });
+              expect(session.isOpen, isTrue);
+              expect(session.content, controller.serializeForTextMode().$1);
+              expect(controller.isBufferLocked, isFalse);
+            }
+          },
+        );
       }
     }
 
@@ -420,29 +427,31 @@ void main() {
       expect(controller.canSave, isFalse);
     });
 
-    test('a canvas Save As of a file with a lone carriage return works',
-        () async {
-      final TH2TextModeFakeFilePicker picker =
-          TH2TextModeTestAux.installPicker();
-      final Directory directory = TH2TextModeTestAux.tempDirectory();
-      final TH2FileEditController controller = await TH2TextModeTestAux.open(
-        '$_text# a comment\n',
-        directory: directory,
-      );
-      final THComment comment = controller.th2File.elements.values
-          .whereType<THComment>()
-          .single;
+    test(
+      'a canvas Save As of a file with a lone carriage return works',
+      () async {
+        final TH2TextModeFakeFilePicker picker =
+            TH2TextModeTestAux.installPicker();
+        final Directory directory = TH2TextModeTestAux.tempDirectory();
+        final TH2FileEditController controller = await TH2TextModeTestAux.open(
+          '$_text# a comment\n',
+          directory: directory,
+        );
+        final THComment comment = controller.th2File.elements.values
+            .whereType<THComment>()
+            .single;
 
-      controller.th2File.substituteElement(
-        comment.copyWith(originalLineInTH2File: '# a\rcomment\n'),
-      );
+        controller.th2File.substituteElement(
+          comment.copyWith(originalLineInTH2File: '# a\rcomment\n'),
+        );
 
-      final String target = p.join(directory.path, 'cr.th2');
+        final String target = p.join(directory.path, 'cr.th2');
 
-      picker.result = Uri.file(target);
-      expect(await controller.saveAsTH2File(), TH2FileSaveStatus.saved);
-      expect(File(target).readAsStringSync(), contains('# a\rcomment'));
-    });
+        picker.result = Uri.file(target);
+        expect(await controller.saveAsTH2File(), TH2FileSaveStatus.saved);
+        expect(File(target).readAsStringSync(), contains('# a\rcomment'));
+      },
+    );
 
     for (final bool appendsExtension in <bool>[false, true]) {
       test('a target open in another tab is refused '
@@ -710,36 +719,86 @@ void main() {
       expect(controller.textEditController!.initialContent, fixedText);
     });
 
-    test('a failed write restores the filename and keeps the fixed model',
-        () async {
-      final TH2TextModeFakeFilePicker picker =
-          TH2TextModeTestAux.installPicker();
-      final Directory directory = TH2TextModeTestAux.tempDirectory();
-      final TH2FileEditController controller = await openBroken(directory);
-      final String originalPath = controller.th2File.filename;
+    test(
+      'a failed write restores the filename and keeps the fixed model',
+      () async {
+        final TH2TextModeFakeFilePicker picker =
+            TH2TextModeTestAux.installPicker();
+        final Directory directory = TH2TextModeTestAux.tempDirectory();
+        final TH2FileEditController controller = await openBroken(directory);
+        final String originalPath = controller.th2File.filename;
 
-      await TH2TextModeTestAux.enter(controller);
-      TH2TextModeTestAux.edit(controller, fixedText);
-      picker.result = Uri.file(p.join(directory.path, 'fixed.th2'));
-      TH2FileEditControllerBase.beforeWriteFileForTesting = () =>
-          throw const FileSystemException('forced');
+        await TH2TextModeTestAux.enter(controller);
+        TH2TextModeTestAux.edit(controller, fixedText);
+        picker.result = Uri.file(p.join(directory.path, 'fixed.th2'));
+        TH2FileEditControllerBase.beforeWriteFileForTesting = () =>
+            throw const FileSystemException('forced');
 
-      await expectLater(
-        controller.saveAsTH2File(),
-        throwsA(isA<FileSystemException>()),
-      );
+        await expectLater(
+          controller.saveAsTH2File(),
+          throwsA(isA<FileSystemException>()),
+        );
 
-      expect(controller.th2File.filename, originalPath);
-      expect(controller.isBroken, isFalse);
-      expect(controller.serializeForTextMode().$1, fixedText);
-      expect(controller.hasUnsavedBaseline, isTrue);
-      expect(controller.canSave, isTrue);
-      expect(controller.textEditController!.initialContent, fixedText);
-    });
+        expect(controller.th2File.filename, originalPath);
+        expect(controller.isBroken, isFalse);
+        expect(controller.serializeForTextMode().$1, fixedText);
+        expect(controller.hasUnsavedBaseline, isTrue);
+        expect(controller.canSave, isTrue);
+        expect(controller.textEditController!.initialContent, fixedText);
+      },
+    );
 
     for (final bool withSession in <bool>[false, true]) {
-      test('a Save As onto a broken file ${withSession ? 'with an edited raw '
-          'session ' : ''}writes its loaded bytes back', () async {
+      test(
+        'a Save As onto a broken file ${withSession ? 'with an edited raw '
+                  'session ' : ''}writes its loaded bytes back',
+        () async {
+          final List<String> messages =
+              TH2TextModeTestAux.captureUserMessages();
+          final TH2TextModeFakeFilePicker picker =
+              TH2TextModeTestAux.installPicker();
+          final Directory directory = TH2TextModeTestAux.tempDirectory();
+          final TH2FileEditController controller =
+              await TH2TextModeTestAux.open(_text, directory: directory);
+          final TH2FileEditController broken = await openBroken(directory);
+          final List<int> bytes = File(broken.th2File.filename)
+              .readAsBytesSync();
+          final String edited = brokenText.replaceFirst('poin 2 2', 'poin 3 3');
+
+          if (withSession) {
+            await TH2TextModeTestAux.enter(broken);
+            TH2TextModeTestAux.edit(broken, edited);
+          }
+
+          picker.emptiesTarget = true;
+          picker.result = Uri.file(broken.th2File.filename);
+
+          expect(await controller.saveAsTH2File(), TH2FileSaveStatus.cancelled);
+
+          expect(File(broken.th2File.filename).readAsBytesSync(), bytes);
+          expect(messages, <String>[
+            locator.appLocalizations.th2SaveAsTargetOpenMessage('broken.th2'),
+          ]);
+          expect(broken.isBroken, isTrue);
+
+          if (withSession) {
+            expect(broken.editMode, TH2EditMode.text);
+            expect(broken.textEditController!.content, edited);
+            expect(broken.textEditController!.initialContent, brokenText);
+          } else {
+            final TH2TextEditController session =
+                await TH2TextModeTestAux.enter(broken);
+
+            expect(session.content, brokenText);
+            expect(session.diagnostics, isNotEmpty);
+          }
+        },
+      );
+    }
+
+    test(
+      'a failed restore of a broken file gets the emptied message',
+      () async {
         final List<String> messages = TH2TextModeTestAux.captureUserMessages();
         final TH2TextModeFakeFilePicker picker =
             TH2TextModeTestAux.installPicker();
@@ -749,90 +808,49 @@ void main() {
           directory: directory,
         );
         final TH2FileEditController broken = await openBroken(directory);
-        final List<int> bytes = File(broken.th2File.filename).readAsBytesSync();
-        final String edited = brokenText.replaceFirst('poin 2 2', 'poin 3 3');
+        final File brokenFile = File(broken.th2File.filename);
 
-        if (withSession) {
-          await TH2TextModeTestAux.enter(broken);
-          TH2TextModeTestAux.edit(broken, edited);
-        }
-
-        picker.emptiesTarget = true;
-        picker.result = Uri.file(broken.th2File.filename);
+        /// The restore's write fails on a read-only file.
+        Process.runSync('chmod', <String>['a-w', brokenFile.path]);
+        addTearDown(
+          () => Process.runSync('chmod', <String>['u+w', brokenFile.path]),
+        );
+        picker.result = Uri.file(brokenFile.path);
 
         expect(await controller.saveAsTH2File(), TH2FileSaveStatus.cancelled);
+        expect(messages, <String>[
+          locator.appLocalizations.th2SaveAsTargetOpenEmptiedMessage(
+            'broken.th2',
+          ),
+        ]);
+      },
+      skip: Platform.isWindows,
+    );
 
-        expect(File(broken.th2File.filename).readAsBytesSync(), bytes);
+    test(
+      'a picked path that gains .th2 leaves the broken file untouched',
+      () async {
+        final List<String> messages = TH2TextModeTestAux.captureUserMessages();
+        final TH2TextModeFakeFilePicker picker =
+            TH2TextModeTestAux.installPicker();
+        final Directory directory = TH2TextModeTestAux.tempDirectory();
+        final TH2FileEditController controller = await TH2TextModeTestAux.open(
+          _text,
+          directory: directory,
+        );
+        final TH2FileEditController broken = await openBroken(directory);
+        final String picked = p.join(directory.path, 'broken');
+
+        picker.emptiesTarget = true;
+        picker.result = Uri.file(picked);
+
+        expect(await controller.saveAsTH2File(), TH2FileSaveStatus.cancelled);
+        expect(File(broken.th2File.filename).readAsStringSync(), brokenText);
         expect(messages, <String>[
           locator.appLocalizations.th2SaveAsTargetOpenMessage('broken.th2'),
         ]);
-        expect(broken.isBroken, isTrue);
-
-        if (withSession) {
-          expect(broken.editMode, TH2EditMode.text);
-          expect(broken.textEditController!.content, edited);
-          expect(broken.textEditController!.initialContent, brokenText);
-        } else {
-          final TH2TextEditController session = await TH2TextModeTestAux.enter(
-            broken,
-          );
-
-          expect(session.content, brokenText);
-          expect(session.diagnostics, isNotEmpty);
-        }
-      });
-    }
-
-    test('a failed restore of a broken file gets the emptied message',
-        () async {
-      final List<String> messages = TH2TextModeTestAux.captureUserMessages();
-      final TH2TextModeFakeFilePicker picker =
-          TH2TextModeTestAux.installPicker();
-      final Directory directory = TH2TextModeTestAux.tempDirectory();
-      final TH2FileEditController controller = await TH2TextModeTestAux.open(
-        _text,
-        directory: directory,
-      );
-      final TH2FileEditController broken = await openBroken(directory);
-      final File brokenFile = File(broken.th2File.filename);
-
-      /// The restore's write fails on a read-only file.
-      Process.runSync('chmod', <String>['a-w', brokenFile.path]);
-      addTearDown(
-        () => Process.runSync('chmod', <String>['u+w', brokenFile.path]),
-      );
-      picker.result = Uri.file(brokenFile.path);
-
-      expect(await controller.saveAsTH2File(), TH2FileSaveStatus.cancelled);
-      expect(messages, <String>[
-        locator.appLocalizations.th2SaveAsTargetOpenEmptiedMessage(
-          'broken.th2',
-        ),
-      ]);
-    }, skip: Platform.isWindows);
-
-    test('a picked path that gains .th2 leaves the broken file untouched',
-        () async {
-      final List<String> messages = TH2TextModeTestAux.captureUserMessages();
-      final TH2TextModeFakeFilePicker picker =
-          TH2TextModeTestAux.installPicker();
-      final Directory directory = TH2TextModeTestAux.tempDirectory();
-      final TH2FileEditController controller = await TH2TextModeTestAux.open(
-        _text,
-        directory: directory,
-      );
-      final TH2FileEditController broken = await openBroken(directory);
-      final String picked = p.join(directory.path, 'broken');
-
-      picker.emptiesTarget = true;
-      picker.result = Uri.file(picked);
-
-      expect(await controller.saveAsTH2File(), TH2FileSaveStatus.cancelled);
-      expect(File(broken.th2File.filename).readAsStringSync(), brokenText);
-      expect(messages, <String>[
-        locator.appLocalizations.th2SaveAsTargetOpenMessage('broken.th2'),
-      ]);
-    });
+      },
+    );
 
     test('a Save As onto an unsaved fix leaves it for its own Save', () async {
       final List<String> messages = TH2TextModeTestAux.captureUserMessages();

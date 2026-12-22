@@ -122,7 +122,8 @@ void main() {
       expect(parent.childrenMPIDs, contains(element.mpID));
 
       if (element is THIsParentMixin) {
-        for (final int childMPID in (element as THIsParentMixin).childrenMPIDs) {
+        for (final int childMPID
+            in (element as THIsParentMixin).childrenMPIDs) {
           expect(file.elementByMPID(childMPID).parentMPID, element.mpID);
         }
       }
@@ -137,27 +138,30 @@ void main() {
     }
   }
 
-  test('matched unchanged elements keep their MPIDs through apply and redo', () async {
-    final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-      _lineText,
-    );
-    final int w = liveOwner(controller, '  line wall -id w');
-    final int other = liveOwner(controller, '  line wall -id other');
-    final int segment = liveOwner(controller, '    100 100');
-    final String edited = _lineText.replaceFirst('    10 0\n', '    15 0\n');
+  test(
+    'matched unchanged elements keep their MPIDs through apply and redo',
+    () async {
+      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+        _lineText,
+      );
+      final int w = liveOwner(controller, '  line wall -id w');
+      final int other = liveOwner(controller, '  line wall -id other');
+      final int segment = liveOwner(controller, '    100 100');
+      final String edited = _lineText.replaceFirst('    10 0\n', '    15 0\n');
 
-    await apply(controller, edited);
+      await apply(controller, edited);
 
-    expect(liveOwner(controller, '  line wall -id w'), w);
-    expect(liveOwner(controller, '  line wall -id other'), other);
-    expect(liveOwner(controller, '    100 100'), segment);
+      expect(liveOwner(controller, '  line wall -id w'), w);
+      expect(liveOwner(controller, '  line wall -id other'), other);
+      expect(liveOwner(controller, '    100 100'), segment);
 
-    controller.undo();
-    controller.redo();
+      controller.undo();
+      controller.redo();
 
-    expect(liveOwner(controller, '  line wall -id w'), w);
-    expect(liveOwner(controller, '    100 100'), segment);
-  });
+      expect(liveOwner(controller, '  line wall -id w'), w);
+      expect(liveOwner(controller, '    100 100'), segment);
+    },
+  );
 
   test('added elements are consistent after apply, undo and redo', () async {
     final TH2FileEditController controller = await TH2TextApplyTestAux.load(
@@ -321,7 +325,8 @@ void main() {
       final THLine live = controller.th2File.lineByMPID(lineMPID);
       final List<int> liveSegmentMPIDs = live.childrenMPIDs
           .where(
-            (int mpID) => controller.th2File.elementByMPID(mpID) is THLineSegment,
+            (int mpID) =>
+                controller.th2File.elementByMPID(mpID) is THLineSegment,
           )
           .toList();
 
@@ -339,54 +344,57 @@ void main() {
       expect(selection.getSelectedLineLineSegmentsMPIDs(), liveSegmentMPIDs);
     }
 
-    test('a selected line follows the live children on apply, undo and redo', () async {
-      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-        _lineText,
-      );
-      final TH2FileEditSelectionController selection =
-          controller.selectionController;
-      final int w = selectLine(controller, 'w').mpID;
-      final int kept = liveOwner(controller, '    20 0');
+    test(
+      'a selected line follows the live children on apply, undo and redo',
+      () async {
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          _lineText,
+        );
+        final TH2FileEditSelectionController selection =
+            controller.selectionController;
+        final int w = selectLine(controller, 'w').mpID;
+        final int kept = liveOwner(controller, '    20 0');
 
-      selectEndPoint(controller, kept);
-      selection.getSelectedLineLineSegmentsMPIDs();
+        selectEndPoint(controller, kept);
+        selection.getSelectedLineLineSegmentsMPIDs();
 
-      final String edited = _lineText
-          .replaceFirst('    10 0\n', '    12 3\n')
-          .replaceFirst('    0 0\n', '')
-          .replaceFirst('    20 0\n', '    20 0\n    30 0\n');
+        final String edited = _lineText
+            .replaceFirst('    10 0\n', '    12 3\n')
+            .replaceFirst('    0 0\n', '')
+            .replaceFirst('    20 0\n', '    20 0\n    30 0\n');
 
-      await apply(controller, edited);
+        await apply(controller, edited);
 
-      expect(liveOwner(controller, '  line wall -id w'), w);
-      expect(liveOwner(controller, '    20 0'), kept);
-      expectCloneOfLive(controller, w);
+        expect(liveOwner(controller, '  line wall -id w'), w);
+        expect(liveOwner(controller, '    20 0'), kept);
+        expectCloneOfLive(controller, w);
 
-      final MPSelectedEndControlPoint keptPoint =
-          selection.selectedEndControlPoints[kept]!;
+        final MPSelectedEndControlPoint keptPoint =
+            selection.selectedEndControlPoints[kept]!;
 
-      expect(
-        identical(
-          keptPoint.originalLineSegmentClone,
-          controller.th2File.lineSegmentByMPID(kept),
-        ),
-        isFalse,
-      );
-      expect(
-        keptPoint.originalLineSegmentClone.endPoint.coordinates,
-        controller.th2File.lineSegmentByMPID(kept).endPoint.coordinates,
-      );
-      expect(keptPoint.type, MPEndControlPointType.endPointStraight);
+        expect(
+          identical(
+            keptPoint.originalLineSegmentClone,
+            controller.th2File.lineSegmentByMPID(kept),
+          ),
+          isFalse,
+        );
+        expect(
+          keptPoint.originalLineSegmentClone.endPoint.coordinates,
+          controller.th2File.lineSegmentByMPID(kept).endPoint.coordinates,
+        );
+        expect(keptPoint.type, MPEndControlPointType.endPointStraight);
 
-      /// The undo's own refresh, before undo clears the selection.
-      controller.undoRedoController.undosForTesting.last.undoCommand.execute(
-        controller,
-      );
+        /// The undo's own refresh, before undo clears the selection.
+        controller.undoRedoController.undosForTesting.last.undoCommand.execute(
+          controller,
+        );
 
-      expect(controller.serializeForTextMode().$1, _lineText);
-      expectCloneOfLive(controller, w);
-      expect(selection.selectedEndControlPoints.keys, <int>[kept]);
-    });
+        expect(controller.serializeForTextMode().$1, _lineText);
+        expectCloneOfLive(controller, w);
+        expect(selection.selectedEndControlPoints.keys, <int>[kept]);
+      },
+    );
 
     test('undo and redo give the live order to a reselected line', () async {
       final TH2FileEditController controller = await TH2TextApplyTestAux.load(
@@ -487,7 +495,10 @@ void main() {
         ..['originalLineInTH2File'] = '';
       controller.elementEditController.executeReplaceTH2FileContents(snapshot);
 
-      expect(controller.th2File.elementByMPID(bezier), isA<THStraightLineSegment>());
+      expect(
+        controller.th2File.elementByMPID(bezier),
+        isA<THStraightLineSegment>(),
+      );
       expect(selection.selectedEndControlPoints, isEmpty);
     });
 
@@ -506,7 +517,10 @@ void main() {
             selection.getSelectionHandleCenters(),
           );
 
-      await apply(controller, _lineText.replaceFirst('    20 0\n', '    50 40\n'));
+      await apply(
+        controller,
+        _lineText.replaceFirst('    20 0\n', '    50 40\n'),
+      );
 
       final Rect after = selection.selectedElementsBoundingBox;
 
@@ -595,52 +609,66 @@ void main() {
           reason: '${entry.key}',
         );
       }
-      for (final MapEntry<Type, Set<String>> entry in keysByOptionType.entries) {
+      for (final MapEntry<Type, Set<String>> entry
+          in keysByOptionType.entries) {
         expect(entry.value, <String>{'parentMPID'}, reason: '${entry.key}');
       }
     });
 
-    test('the remapped snapshot names matched top-level elements by live MPID', () async {
-      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-        _lineText,
-      );
-      final TH2TextTestSession session = TH2TextTestSession.of(controller);
-      final String edited = '${_lineText}scrap s2\nendscrap\n';
-      final TH2TextValidationResult result = await TH2TextValidator.validate(
-        content: edited,
-        filename: controller.th2File.filename,
-        th2FileMPID: controller.th2File.mpID,
-        lineEnding: controller.th2File.lineEnding,
-      );
-      final Map<int, int> matching = TH2TextIdentityMatcher.match(
-        live: (controller.th2File, session.initialContent, session.initialLineMap),
-        detached: (result.detachedFile, result.normalizedText, result.writerMap),
-      );
-      final Map<String, dynamic> detachedMap = result.detachedFile.toMap();
-      final Map<String, dynamic> after = TH2TextMPIDRemapper.remap(
-        detachedMap,
-        matching,
-      );
-      final List<int> children = List<int>.from(after['childrenMPIDs'] as List);
-      int matchedTopLevel = 0;
+    test(
+      'the remapped snapshot names matched top-level elements by live MPID',
+      () async {
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          _lineText,
+        );
+        final TH2TextTestSession session = TH2TextTestSession.of(controller);
+        final String edited = '${_lineText}scrap s2\nendscrap\n';
+        final TH2TextValidationResult result = await TH2TextValidator.validate(
+          content: edited,
+          filename: controller.th2File.filename,
+          th2FileMPID: controller.th2File.mpID,
+          lineEnding: controller.th2File.lineEnding,
+        );
+        final Map<int, int> matching = TH2TextIdentityMatcher.match(
+          live: (
+            controller.th2File,
+            session.initialContent,
+            session.initialLineMap,
+          ),
+          detached: (
+            result.detachedFile,
+            result.normalizedText,
+            result.writerMap,
+          ),
+        );
+        final Map<String, dynamic> detachedMap = result.detachedFile.toMap();
+        final Map<String, dynamic> after = TH2TextMPIDRemapper.remap(
+          detachedMap,
+          matching,
+        );
+        final List<int> children = List<int>.from(
+          after['childrenMPIDs'] as List,
+        );
+        int matchedTopLevel = 0;
 
-      expect(detachedMap, result.detachedFile.toMap());
-      for (final int detachedMPID in result.detachedFile.childrenMPIDs) {
-        final int? liveMPID = matching[detachedMPID];
+        expect(detachedMap, result.detachedFile.toMap());
+        for (final int detachedMPID in result.detachedFile.childrenMPIDs) {
+          final int? liveMPID = matching[detachedMPID];
 
-        if (liveMPID == null) {
-          expect(children, contains(detachedMPID));
-          continue;
+          if (liveMPID == null) {
+            expect(children, contains(detachedMPID));
+            continue;
+          }
+
+          matchedTopLevel++;
+          expect(children, contains(liveMPID));
+          if (liveMPID != detachedMPID) {
+            expect(children, isNot(contains(detachedMPID)));
+          }
         }
-
-        matchedTopLevel++;
-        expect(children, contains(liveMPID));
-        if (liveMPID != detachedMPID) {
-          expect(children, isNot(contains(detachedMPID)));
-        }
-      }
-      expect(matchedTopLevel, 2);
-    });
+        expect(matchedTopLevel, 2);
+      },
+    );
   });
 
   test('copyWith and fromMap keep a non-default line ending', () {

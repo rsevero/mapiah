@@ -84,10 +84,8 @@ class MPOverlayWindowBlockWidget extends StatelessWidget {
           ),
           child: Text(
             title!,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: textColor, fontWeight: FontWeight.bold),
           ),
         ),
       ...children,

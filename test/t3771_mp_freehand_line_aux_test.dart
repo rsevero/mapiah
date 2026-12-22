@@ -124,18 +124,15 @@ void main() {
         (int i) => Offset(i.toDouble(), 0),
       );
 
-      expect(
-        MPFreehandLineAux.compactSampleBuffer(samples),
-        const [
-          Offset(0, 0),
-          Offset(1, 0),
-          Offset(3, 0),
-          Offset(5, 0),
-          Offset(7, 0),
-          Offset(9, 0),
-          Offset(10, 0),
-        ],
-      );
+      expect(MPFreehandLineAux.compactSampleBuffer(samples), const [
+        Offset(0, 0),
+        Offset(1, 0),
+        Offset(3, 0),
+        Offset(5, 0),
+        Offset(7, 0),
+        Offset(9, 0),
+        Offset(10, 0),
+      ]);
     });
 
     test('returns buffers of two or fewer points unchanged', () {
@@ -227,11 +224,7 @@ void main() {
     test('returns null when every point collapses via duplicate removal', () {
       expect(
         MPFreehandLineAux.simplifyStrokeToStraightLineSegments(
-          rawCanvasPoints: const [
-            Offset(5, 5),
-            Offset(5, 5),
-            Offset(5, 5),
-          ],
+          rawCanvasPoints: const [Offset(5, 5), Offset(5, 5), Offset(5, 5)],
           rawBoundingBox: Rect.zero,
           lineMPID: lineMPID,
           decimalPositions: decimalPositions,
@@ -330,59 +323,55 @@ void main() {
       );
     });
 
-    test(
-      'buffer compaction does not change epsilon even if it removes an '
-      'extreme point',
-      () {
-        // Build a raw stroke where the widest point (the bounding-box
-        // extreme) sits in the interior and would be dropped by
-        // MPFreehandLineAux.compactSampleBuffer's "every second interior
-        // point" rule. The bounding box passed in is the one captured
-        // *before* compaction, as the freehand controller is required to
-        // do, so the epsilon must reflect the true extent regardless.
-        final List<Offset> rawPoints = <Offset>[
-          const Offset(0, 0),
-          const Offset(1, 0),
-          const Offset(2, 100), // extreme point, will be dropped below
-          const Offset(3, 0),
-          const Offset(4, 0),
-        ];
-        final Rect rawBoundingBox = Rect.fromLTRB(0, 0, 4, 100);
-        final List<Offset> compactedPoints = <Offset>[
-          rawPoints[0],
-          rawPoints[1],
-          rawPoints[3],
-          rawPoints[4],
-        ];
+    test('buffer compaction does not change epsilon even if it removes an '
+        'extreme point', () {
+      // Build a raw stroke where the widest point (the bounding-box
+      // extreme) sits in the interior and would be dropped by
+      // MPFreehandLineAux.compactSampleBuffer's "every second interior
+      // point" rule. The bounding box passed in is the one captured
+      // *before* compaction, as the freehand controller is required to
+      // do, so the epsilon must reflect the true extent regardless.
+      final List<Offset> rawPoints = <Offset>[
+        const Offset(0, 0),
+        const Offset(1, 0),
+        const Offset(2, 100), // extreme point, will be dropped below
+        const Offset(3, 0),
+        const Offset(4, 0),
+      ];
+      final Rect rawBoundingBox = Rect.fromLTRB(0, 0, 4, 100);
+      final List<Offset> compactedPoints = <Offset>[
+        rawPoints[0],
+        rawPoints[1],
+        rawPoints[3],
+        rawPoints[4],
+      ];
 
-        expect(compactedPoints.contains(const Offset(2, 100)), isFalse);
+      expect(compactedPoints.contains(const Offset(2, 100)), isFalse);
 
-        final double epsilonFromRawBoundingBox =
-            MPFreehandLineAux.computeSimplificationEpsilon(rawBoundingBox);
-        final double epsilonFromCompactedPointsBoundingBox =
-            MPFreehandLineAux.computeSimplificationEpsilon(
-              Rect.fromPoints(
-                compactedPoints.reduce(
-                  (Offset a, Offset b) => Offset(
-                    a.dx < b.dx ? a.dx : b.dx,
-                    a.dy < b.dy ? a.dy : b.dy,
-                  ),
-                ),
-                compactedPoints.reduce(
-                  (Offset a, Offset b) => Offset(
-                    a.dx > b.dx ? a.dx : b.dx,
-                    a.dy > b.dy ? a.dy : b.dy,
-                  ),
+      final double epsilonFromRawBoundingBox =
+          MPFreehandLineAux.computeSimplificationEpsilon(rawBoundingBox);
+      final double epsilonFromCompactedPointsBoundingBox =
+          MPFreehandLineAux.computeSimplificationEpsilon(
+            Rect.fromPoints(
+              compactedPoints.reduce(
+                (Offset a, Offset b) => Offset(
+                  a.dx < b.dx ? a.dx : b.dx,
+                  a.dy < b.dy ? a.dy : b.dy,
                 ),
               ),
-            );
+              compactedPoints.reduce(
+                (Offset a, Offset b) => Offset(
+                  a.dx > b.dx ? a.dx : b.dx,
+                  a.dy > b.dy ? a.dy : b.dy,
+                ),
+              ),
+            ),
+          );
 
-        expect(
-          epsilonFromRawBoundingBox,
-          isNot(epsilonFromCompactedPointsBoundingBox),
-        );
-      },
-    );
-
+      expect(
+        epsilonFromRawBoundingBox,
+        isNot(epsilonFromCompactedPointsBoundingBox),
+      );
+    });
   });
 }

@@ -3,6 +3,7 @@
 // Adapter: a source curve made of consecutive cubic Beziers
 import 'dart:collection';
 import 'dart:math' as math;
+
 import 'package:mapiah/src/auxiliary/mp_bezier_fit_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';

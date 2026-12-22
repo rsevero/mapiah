@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef MPModalChildBuilder = Widget Function(VoidCallback onPressedClose);
@@ -37,7 +38,7 @@ class MPModalOverlayWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: dismissOnBarrierTap ? remove : null,
                 child: Semantics(
-                  label: 'Modal barrier',
+                  label: AppLocalizations.of(ctx).mpModalBarrierSemanticsLabel,
                   container: true,
                   child: AbsorbPointer(
                     absorbing: true,

@@ -84,9 +84,9 @@ void main() {
 
       expect(line.lineType, THLineType.wall);
 
-      final THSubtypeCommandOption? subtypeOption =
-          line.getOption(THCommandOptionType.subtype)
-              as THSubtypeCommandOption?;
+      final THSubtypeCommandOption? subtypeOption = line.getOption(
+        THCommandOptionType.subtype,
+      ) as THSubtypeCommandOption?;
 
       expect(subtypeOption, isNotNull);
       expect(subtypeOption!.subtype, 'pit');

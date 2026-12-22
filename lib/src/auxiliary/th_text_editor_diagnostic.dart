@@ -121,9 +121,9 @@ List<THTextEditorDiagnosticGroup> thTextEditorDiagnosticGroupsByLine(
     final int? line = diagnostic.line;
 
     if (line != null) {
-      byLine.putIfAbsent(line, () => <THTextEditorDiagnostic>[]).add(
-        diagnostic,
-      );
+      byLine
+          .putIfAbsent(line, () => <THTextEditorDiagnostic>[])
+          .add(diagnostic);
     }
   }
 

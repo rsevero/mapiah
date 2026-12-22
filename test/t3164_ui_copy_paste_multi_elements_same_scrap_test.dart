@@ -28,141 +28,136 @@ void main() {
 
   final MPLocator mpLocator = MPLocator();
 
-  group(
-    'UI: copy/paste multiple elements (point, line, area) in same scrap using Ctrl+C / Ctrl+V',
-    () {
-      setUp(() {
-        mpLocator.appLocalizations = AppLocalizationsEn();
-        mpLocator.mpGeneralController.reset();
-      });
+  group('UI: copy/paste multiple elements (point, line, area) in same scrap using Ctrl+C / Ctrl+V', () {
+    setUp(() {
+      mpLocator.appLocalizations = AppLocalizationsEn();
+      mpLocator.mpGeneralController.reset();
+    });
 
-      testWidgets(
-        'copy point, line, and area (with border line) and paste in same scrap',
-        (WidgetTester tester) async {
-          tester.view.physicalSize = const Size(1280, 720);
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(() {
-            tester.view.resetPhysicalSize();
-            tester.view.resetDevicePixelRatio();
-          });
+    testWidgets(
+      'copy point, line, and area (with border line) and paste in same scrap',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-          final TH2FileWriter writer = TH2FileWriter();
-          final String testFilename = THTestAux.testPath(
-            '2026-03-18-001-area_lines_point.th2',
-          );
-          final TH2FileEditController th2Controller = mpLocator
-              .mpGeneralController
-              .getTH2FileEditController(filename: testFilename);
+        final TH2FileWriter writer = TH2FileWriter();
+        final String testFilename = THTestAux.testPath(
+          '2026-03-18-001-area_lines_point.th2',
+        );
+        final TH2FileEditController th2Controller = mpLocator
+            .mpGeneralController
+            .getTH2FileEditController(filename: testFilename);
 
-          await tester.runAsync(() async {
-            await th2Controller.load();
-          });
+        await tester.runAsync(() async {
+          await th2Controller.load();
+        });
 
-          final TH2FileEditSelectionController selectionController =
-              th2Controller.selectionController;
-          final TH2File th2File = th2Controller.th2File;
-          final String originalSerialized = writer.serialize(th2File);
-          final TH2File snapshotOriginal = TH2File.fromMap(th2File.toMap());
+        final TH2FileEditSelectionController selectionController =
+            th2Controller.selectionController;
+        final TH2File th2File = th2Controller.th2File;
+        final String originalSerialized = writer.serialize(th2File);
+        final TH2File snapshotOriginal = TH2File.fromMap(th2File.toMap());
 
-          await tester.pumpWidget(
-            buildTH2FileTabsPageTestApp(th2FileEditController: th2Controller),
-          );
-          await tester.pump();
+        await tester.pumpWidget(
+          buildTH2FileTabsPageTestApp(th2FileEditController: th2Controller),
+        );
+        await tester.pump();
 
-          th2Controller.zoomOneToOne();
-          th2Controller.setActiveScrap(th2File.getScraps().first.mpID);
+        th2Controller.zoomOneToOne();
+        th2Controller.setActiveScrap(th2File.getScraps().first.mpID);
 
-          final List<THPoint> points = th2File.getPoints().toList();
-          final List<THLine> lines = th2File.getLines().toList();
-          final List<THArea> areas = th2File.getAreas().toList();
+        final List<THPoint> points = th2File.getPoints().toList();
+        final List<THLine> lines = th2File.getLines().toList();
+        final List<THArea> areas = th2File.getAreas().toList();
 
-          /// Verify test file has required elements
-          expect(
-            points.isNotEmpty,
-            isTrue,
-            reason: 'Test file must contain at least one point',
-          );
-          expect(
-            lines.length >= 2,
-            isTrue,
-            reason:
-                'Test file must contain at least two lines (border + contour)',
-          );
-          expect(
-            areas.isNotEmpty,
-            isTrue,
-            reason: 'Test file must contain at least one area',
-          );
+        /// Verify test file has required elements
+        expect(
+          points.isNotEmpty,
+          isTrue,
+          reason: 'Test file must contain at least one point',
+        );
+        expect(
+          lines.length >= 2,
+          isTrue,
+          reason:
+              'Test file must contain at least two lines (border + contour)',
+        );
+        expect(
+          areas.isNotEmpty,
+          isTrue,
+          reason: 'Test file must contain at least one area',
+        );
 
-          final THPoint pointToCopy = points[0];
-          final THLine lineToCopy = lines[1]; // blaus line, not border line
-          final THArea areaToCopy = areas[0];
+        final THPoint pointToCopy = points[0];
+        final THLine lineToCopy = lines[1]; // blaus line, not border line
+        final THArea areaToCopy = areas[0];
 
-          final int originalPointsCount = points.length;
-          final int originalLinesCount = lines.length;
-          final int originalAreasCount = areas.length;
+        final int originalPointsCount = points.length;
+        final int originalLinesCount = lines.length;
+        final int originalAreasCount = areas.length;
 
-          /// Select point, line, and area (area's border line is implicitly included)
-          selectionController.setSelectedElements([
-            pointToCopy,
-            lineToCopy,
-            areaToCopy,
-          ]);
-          th2Controller.stateController.setState(
-            MPTH2FileEditStateType.selectNonEmptySelection,
-          );
+        /// Select point, line, and area (area's border line is implicitly included)
+        selectionController.setSelectedElements([
+          pointToCopy,
+          lineToCopy,
+          areaToCopy,
+        ]);
+        th2Controller.stateController.setState(
+          MPTH2FileEditStateType.selectNonEmptySelection,
+        );
 
-          /// Copy all selected elements
-          th2Controller.copyPasteController.copySelectedElements();
+        /// Copy all selected elements
+        th2Controller.copyPasteController.copySelectedElements();
 
-          /// Verify clipboard has content
-          expect(mpLocator.mpGeneralController.hasClipboardContent, isTrue);
+        /// Verify clipboard has content
+        expect(mpLocator.mpGeneralController.hasClipboardContent, isTrue);
 
-          /// Switch to empty selection and paste
-          th2Controller.stateController.setState(
-            MPTH2FileEditStateType.selectEmptySelection,
-          );
-          th2Controller.copyPasteController.pasteElements();
+        /// Switch to empty selection and paste
+        th2Controller.stateController.setState(
+          MPTH2FileEditStateType.selectEmptySelection,
+        );
+        th2Controller.copyPasteController.pasteElements();
 
-          /// Verify all elements were pasted
-          final List<THPoint> pointsAfterPaste = th2File.getPoints().toList();
-          final List<THLine> linesAfterPaste = th2File.getLines().toList();
-          final List<THArea> areasAfterPaste = th2File.getAreas().toList();
+        /// Verify all elements were pasted
+        final List<THPoint> pointsAfterPaste = th2File.getPoints().toList();
+        final List<THLine> linesAfterPaste = th2File.getLines().toList();
+        final List<THArea> areasAfterPaste = th2File.getAreas().toList();
 
-          expect(pointsAfterPaste.length, originalPointsCount + 1);
-          expect(linesAfterPaste.length, originalLinesCount + 2);
-          expect(areasAfterPaste.length, originalAreasCount + 1);
+        expect(pointsAfterPaste.length, originalPointsCount + 1);
+        expect(linesAfterPaste.length, originalLinesCount + 2);
+        expect(areasAfterPaste.length, originalAreasCount + 1);
 
-          /// Verify pasted elements have new MPIDs
-          final Set<int> originalMPIDs = {
-            pointToCopy.mpID,
-            lineToCopy.mpID,
-            areaToCopy.mpID,
-          };
-          final THPoint pastedPoint = pointsAfterPaste.firstWhere(
-            (p) => !originalMPIDs.contains(p.mpID),
-          );
-          final THArea pastedArea = areasAfterPaste.firstWhere(
-            (a) => !originalMPIDs.contains(a.mpID),
-          );
+        /// Verify pasted elements have new MPIDs
+        final Set<int> originalMPIDs = {
+          pointToCopy.mpID,
+          lineToCopy.mpID,
+          areaToCopy.mpID,
+        };
+        final THPoint pastedPoint = pointsAfterPaste.firstWhere(
+          (p) => !originalMPIDs.contains(p.mpID),
+        );
+        final THArea pastedArea = areasAfterPaste.firstWhere(
+          (a) => !originalMPIDs.contains(a.mpID),
+        );
 
-          expect(pastedPoint.mpID != pointToCopy.mpID, isTrue);
-          expect(pastedPoint.pointType, pointToCopy.pointType);
-          expect(pastedArea.mpID != areaToCopy.mpID, isTrue);
-          expect(pastedArea.areaType, areaToCopy.areaType);
+        expect(pastedPoint.mpID != pointToCopy.mpID, isTrue);
+        expect(pastedPoint.pointType, pointToCopy.pointType);
+        expect(pastedArea.mpID != areaToCopy.mpID, isTrue);
+        expect(pastedArea.areaType, areaToCopy.areaType);
 
-          /// Test undo removes all pasted elements atomically
-          th2Controller.undo();
-          await tester.pumpAndSettle();
+        /// Test undo removes all pasted elements atomically
+        th2Controller.undo();
+        await tester.pumpAndSettle();
 
-          final String undoneSerialized = writer.serialize(
-            th2Controller.th2File,
-          );
-          expect(undoneSerialized, originalSerialized);
-          expect(identical(th2Controller.th2File, snapshotOriginal), isFalse);
-          expect(th2Controller.th2File == snapshotOriginal, isTrue);
-        },
-      );
-    },
-  );
+        final String undoneSerialized = writer.serialize(th2Controller.th2File);
+        expect(undoneSerialized, originalSerialized);
+        expect(identical(th2Controller.th2File, snapshotOriginal), isFalse);
+        expect(th2Controller.th2File == snapshotOriginal, isTrue);
+      },
+    );
+  });
 }

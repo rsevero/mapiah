@@ -22,7 +22,7 @@ void main() {
   // The goldens are made on Linux; on macOS a few scattered pixels are
   // anti-aliased differently, so a few differing pixels are accepted.
   useMPTolerantGoldenFileComparator(
-    't3760_therion_symbol_infrastructure_test.dart',
+    't4139_therion_symbol_infrastructure_test.dart',
   );
 
   group('Therion symbol rendering infrastructure', () {

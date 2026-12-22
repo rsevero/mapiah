@@ -115,6 +115,8 @@ class _MPEquateStationsDialogWidgetState
 
   final List<FocusNode> _focusNodes = <FocusNode>[];
 
+  final FocusNode _equateFocusNode = FocusNode();
+
   THEquatePlace? _chosenPlace;
 
   String? _applyError;
@@ -136,6 +138,7 @@ class _MPEquateStationsDialogWidgetState
     for (final FocusNode focusNode in _focusNodes) {
       focusNode.dispose();
     }
+    _equateFocusNode.dispose();
     super.dispose();
   }
 
@@ -154,6 +157,34 @@ class _MPEquateStationsDialogWidgetState
       _focusNodes.removeAt(index).dispose();
       _applyError = null;
     });
+  }
+
+  /// Choosing a suggestion, by click or Enter, goes on to the next station
+  /// field, or from the last one to _Equate_. _Equate_ is enabled only once
+  /// the dialog rebuilds with the chosen station, so the focus moves after
+  /// that frame; when it is still disabled the field keeps the cursor, which
+  /// Enter would otherwise leave nowhere.
+  void _onStationChosen(int index) {
+    if (index + 1 < _focusNodes.length) {
+      _focusNodes[index + 1].requestFocus();
+
+      return;
+    }
+
+    final FocusNode field = _focusNodes[index];
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+
+      if (_equateFocusNode.canRequestFocus) {
+        _equateFocusNode.requestFocus();
+      } else {
+        field.requestFocus();
+      }
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void _onTextChanged() {
@@ -362,6 +393,7 @@ class _MPEquateStationsDialogWidgetState
                       key: const ValueKey<String>(
                         'MPEquateStationsDialogEquate',
                       ),
+                      focusNode: _equateFocusNode,
                       onPressed: canEquate ? () => unawaited(_equate()) : null,
                       child: Text(appLocalizations.equateStationsEquateButton),
                     ),
@@ -401,6 +433,8 @@ class _MPEquateStationsDialogWidgetState
               focusNode: _focusNodes[index],
               displayStringForOption: (THStationIndexEntry station) =>
                   station.fullName,
+              onSelected: (THStationIndexEntry station) =>
+                  _onStationChosen(index),
               optionsBuilder: (TextEditingValue value) =>
                   value.text.trim().isEmpty
                   ? const <THStationIndexEntry>[]

@@ -5,6 +5,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th_test_aux.dart';
 
 class FakePathProviderPlatform extends PathProviderPlatform {
@@ -31,8 +32,7 @@ scrap test
   point 296 468 debris
 endscrap
 ''',
-        'asJson':
-            r'''{"elementType":"point","mpID":3,"parentMPID":2,"sameLineComment":null,"originalLineInTH2File":"point 296.0 468.0 debris\n","position":{"partType":"position","coordinates":{"dx":296.0,"dy":468.0},"decimalPositions":1},"pointType":"debris","unknownPLAType":"","optionsMap":{},"attrOptionsMap":{}}''',
+        'asJson': r'''{"elementType":"point","mpID":3,"parentMPID":2,"sameLineComment":null,"originalLineInTH2File":"point 296.0 468.0 debris\n","position":{"partType":"position","coordinates":{"dx":296.0,"dy":468.0},"decimalPositions":1},"pointType":"debris","unknownPLAType":"","optionsMap":{},"attrOptionsMap":{}}''',
       },
       {
         'file': 'th_file_parser-00075-point_only_with_extra_precision.th2',
@@ -43,8 +43,7 @@ scrap test
   point 296.48195403809 468.93754612064 debris
 endscrap
 ''',
-        'asJson':
-            r'''{"elementType":"point","mpID":3,"parentMPID":2,"sameLineComment":null,"originalLineInTH2File":"point 296.48195403809 468.93754612064 debris\n","position":{"partType":"position","coordinates":{"dx":296.48195403809,"dy":468.93754612064},"decimalPositions":6},"pointType":"debris","unknownPLAType":"","optionsMap":{},"attrOptionsMap":{}}''',
+        'asJson': r'''{"elementType":"point","mpID":3,"parentMPID":2,"sameLineComment":null,"originalLineInTH2File":"point 296.48195403809 468.93754612064 debris\n","position":{"partType":"position","coordinates":{"dx":296.48195403809,"dy":468.93754612064},"decimalPositions":6},"pointType":"debris","unknownPLAType":"","optionsMap":{},"attrOptionsMap":{}}''',
       },
       // th_file_parser-00195-passage_height_point_with_value_option_with_unit.th2
     ];
@@ -78,8 +77,7 @@ endscrap
 
     const successes = [
       {
-        'file':
-            'th_file_parser-00195-passage_height_point_with_value_option_with_unit.th2',
+        'file': 'th_file_parser-00195-passage_height_point_with_value_option_with_unit.th2',
         'length': 4,
         'encoding': 'UTF-8',
         'asFile': r'''encoding UTF-8

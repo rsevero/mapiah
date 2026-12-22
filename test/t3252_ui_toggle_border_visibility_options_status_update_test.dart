@@ -114,12 +114,12 @@ void main() {
 
         expect(editWidgetFinder, findsOneWidget);
 
-        final Color unsetColor = Theme.of(
-          tester.element(editWidgetFinder),
-        ).colorScheme.surfaceContainer;
-        final Color setColor = Theme.of(
-          tester.element(editWidgetFinder),
-        ).colorScheme.tertiaryFixed;
+        final Color unsetColor = Theme.of(tester.element(editWidgetFinder))
+            .colorScheme
+            .surfaceContainer;
+        final Color setColor = Theme.of(tester.element(editWidgetFinder))
+            .colorScheme
+            .tertiaryFixed;
 
         Finder tileFinderForLabel(String label) => find.descendant(
           of: editWidgetFinder,

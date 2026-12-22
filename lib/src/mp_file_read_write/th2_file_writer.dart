@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:typed_data';
+
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
@@ -192,8 +193,7 @@ class TH2FileWriter {
 
     if (_recordLedger) {
       assert(
-        (_lineEnding == mpUnixLineBreak) ||
-            (_lineEnding == mpWindowsLineBreak),
+        (_lineEnding == mpUnixLineBreak) || (_lineEnding == mpWindowsLineBreak),
       );
     }
 
@@ -206,20 +206,21 @@ class TH2FileWriter {
           .toList(),
     );
 
-    String asString = '';
+    /// A buffer, not `+=`: adding to a string copies all of it, which made
+    /// serializing a large file take seconds.
+    final StringBuffer asString = StringBuffer();
 
     if (_outputPlan.synthesizeEncoding) {
-      asString += _emit(
-        th2File.mpID,
-        'encoding ${th2File.encoding}$_lineEnding',
+      asString.write(
+        _emit(th2File.mpID, 'encoding ${th2File.encoding}$_lineEnding'),
       );
     }
 
     for (final int childMPID in _outputPlan.orderedChildMPIDs) {
-      asString += _serializeElement(th2File.elementByMPID(childMPID));
+      asString.write(_serializeElement(th2File.elementByMPID(childMPID)));
     }
 
-    return asString;
+    return asString.toString();
   }
 
   /// Appends [chunk], written by the element [mpID], to the output.
@@ -599,15 +600,15 @@ class TH2FileWriter {
   }
 
   String _childrenAsString(THIsParentMixin thParent) {
-    String asString = '';
+    final StringBuffer asString = StringBuffer();
 
     for (final int childMPID in thParent.childrenMPIDs) {
       final THElement child = _th2File.elementByMPID(childMPID);
 
-      asString += _serializeElement(child);
+      asString.write(_serializeElement(child));
     }
 
-    return asString;
+    return asString.toString();
   }
 
   void _increasePrefix() {

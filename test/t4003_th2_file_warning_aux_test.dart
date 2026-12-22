@@ -33,13 +33,16 @@ void main() {
   Future<TH2File> parseScrap(String scrapContent) async {
     mpLocator.mpGeneralController.reset();
 
-    final (TH2File file, bool isSuccessful, List<String> errors) =
-        await TH2FileParser().parse(
-          '/tmp/t4003.th2',
-          fileBytes: utf8.encode(
-            'encoding UTF-8\nscrap s1\n${scrapContent}endscrap\n',
-          ),
-        );
+    final (
+      TH2File file,
+      bool isSuccessful,
+      List<String> errors,
+    ) = await TH2FileParser().parse(
+      '/tmp/t4003.th2',
+      fileBytes: utf8.encode(
+        'encoding UTF-8\nscrap s1\n${scrapContent}endscrap\n',
+      ),
+    );
 
     expect(isSuccessful, isTrue, reason: errors.join('\n'));
 
@@ -53,9 +56,7 @@ void main() {
   group('comment start', () {
     test('a # inside a word starts no comment in Therion', () async {
       final TH2File file = await parseScrap('  point 1 2 station#x\n');
-      final List<TH2FileWarning> warnings = TH2FileWarningAux.warningsOf(
-        file,
-      );
+      final List<TH2FileWarning> warnings = TH2FileWarningAux.warningsOf(file);
 
       expect(warnings, hasLength(1));
       expect(warnings.single.kind, TH2FileWarningKind.commentStart);
@@ -109,12 +110,13 @@ void main() {
     test('a line Therion reads whole as a comment is no warning', () async {
       mpLocator.mpGeneralController.reset();
 
-      final (TH2File file, bool isSuccessful, List<String> errors) =
-          await TH2FileParser().parse(
-            THTestAux.testPath(
-              '2026-04-07-001-mapiah_image_insert_only.th2',
-            ),
-          );
+      final (
+        TH2File file,
+        bool isSuccessful,
+        List<String> errors,
+      ) = await TH2FileParser().parse(
+        THTestAux.testPath('2026-04-07-001-mapiah_image_insert_only.th2'),
+      );
 
       expect(isSuccessful, isTrue, reason: errors.join('\n'));
       expect(TH2FileWarningAux.warningsOf(file), isEmpty);
@@ -208,27 +210,30 @@ void main() {
       expect(warnings.single.kind, TH2FileWarningKind.nameCase);
     });
 
-    test('line options and block ends not in lowercase are warned about', () async {
-      final List<TH2FileWarning> warnings = await warningsOf(
-        '  line wall\n'
-        '    1 1\n'
-        '    Smooth off\n'
-        '    2 2\n'
-        '  ENDLINE\n',
-      );
+    test(
+      'line options and block ends not in lowercase are warned about',
+      () async {
+        final List<TH2FileWarning> warnings = await warningsOf(
+          '  line wall\n'
+          '    1 1\n'
+          '    Smooth off\n'
+          '    2 2\n'
+          '  ENDLINE\n',
+        );
 
-      expect(
-        warnings.map((TH2FileWarning warning) => warning.sourceLine),
-        <String>['Smooth off', 'ENDLINE'],
-      );
-      expect(
-        warnings.every(
-          (TH2FileWarning warning) =>
-              warning.kind == TH2FileWarningKind.nameCase,
-        ),
-        isTrue,
-      );
-    });
+        expect(
+          warnings.map((TH2FileWarning warning) => warning.sourceLine),
+          <String>['Smooth off', 'ENDLINE'],
+        );
+        expect(
+          warnings.every(
+            (TH2FileWarning warning) =>
+                warning.kind == TH2FileWarningKind.nameCase,
+          ),
+          isTrue,
+        );
+      },
+    );
 
     test('lowercase names, values and quoted text are no warning', () async {
       expect(
@@ -252,15 +257,18 @@ void main() {
   });
 
   group('non-ASCII space', () {
-    test('a non-breaking space inside the command word is warned about', () async {
-      final List<TH2FileWarning> warnings = await warningsOf(
-        '  point\u00A01 2 station\n',
-      );
+    test(
+      'a non-breaking space inside the command word is warned about',
+      () async {
+        final List<TH2FileWarning> warnings = await warningsOf(
+          '  point\u00A01 2 station\n',
+        );
 
-      expect(warnings, hasLength(1));
-      expect(warnings.single.kind, TH2FileWarningKind.nonAsciiSpace);
-      expect(warnings.single.sourceLine, 'point\u00A01 2 station');
-    });
+        expect(warnings, hasLength(1));
+        expect(warnings.single.kind, TH2FileWarningKind.nonAsciiSpace);
+        expect(warnings.single.sourceLine, 'point\u00A01 2 station');
+      },
+    );
 
     test('another non-ASCII space between words is warned about', () async {
       final List<TH2FileWarning> warnings = await warningsOf(
@@ -271,16 +279,19 @@ void main() {
       expect(warnings.single.kind, TH2FileWarningKind.nonAsciiSpace);
     });
 
-    test('a non-ASCII space in a quoted value or a comment is no warning', () async {
-      expect(
-        await warningsOf(
-          '  point 1 2 label -text "a\u00A0b"\n'
-          '  point 3 4 label -text [a\u00A0b]\n'
-          '  point 5 6 station # a\u00A0note\n',
-        ),
-        isEmpty,
-      );
-    });
+    test(
+      'a non-ASCII space in a quoted value or a comment is no warning',
+      () async {
+        expect(
+          await warningsOf(
+            '  point 1 2 label -text "a\u00A0b"\n'
+            '  point 3 4 label -text [a\u00A0b]\n'
+            '  point 5 6 station # a\u00A0note\n',
+          ),
+          isEmpty,
+        );
+      },
+    );
   });
 
   group('double quote in a name', () {
@@ -288,9 +299,7 @@ void main() {
       final TH2File file = await parseScrap(
         '  point 1 2 station -name "c""d"\n',
       );
-      final List<TH2FileWarning> warnings = TH2FileWarningAux.warningsOf(
-        file,
-      );
+      final List<TH2FileWarning> warnings = TH2FileWarningAux.warningsOf(file);
 
       expect(warnings, hasLength(1));
       expect(warnings.single.kind, TH2FileWarningKind.quoteInName);
@@ -325,9 +334,8 @@ void main() {
       final THPoint rewritten = point.copyWith(originalLineInTH2File: '');
 
       expect(
-        TH2FileWarningAux.warningsOfElement(rewritten).map(
-          (TH2FileWarning warning) => warning.kind,
-        ),
+        TH2FileWarningAux.warningsOfElement(rewritten)
+            .map((TH2FileWarning warning) => warning.kind),
         <TH2FileWarningKind>[TH2FileWarningKind.quoteInName],
       );
     });

@@ -138,9 +138,10 @@ class TH2ElementTypeLineSample {
   static TH2ElementTypeLineSample sCurve() {
     final List<Offset> controls = sCurveControlPoints();
 
-    return _fromCubics(start: controls.first, cubics: <List<Offset>>[
-      controls.sublist(1),
-    ]);
+    return _fromCubics(
+      start: controls.first,
+      cubics: <List<Offset>>[controls.sublist(1)],
+    );
   }
 
   /// The S-curve split into [mpTH2ElementTypeIconLineSubdivisions] cubic
@@ -158,7 +159,8 @@ class TH2ElementTypeLineSample {
       final double third = (to - from) / 3;
 
       cubics.add(<Offset>[
-        _cubicPoint(controls, from) + (_cubicDerivative(controls, from) * third),
+        _cubicPoint(controls, from) +
+            (_cubicDerivative(controls, from) * third),
         _cubicPoint(controls, to) - (_cubicDerivative(controls, to) * third),
         _cubicPoint(controls, to),
       ]);
@@ -296,11 +298,7 @@ class TH2ElementTypePreviewRecorder {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(recorder);
 
-    paintPreview(
-      canvas: canvas,
-      key: key,
-      visualController: visualController,
-    );
+    paintPreview(canvas: canvas, key: key, visualController: visualController);
 
     return recorder.endRecording();
   }
@@ -326,11 +324,7 @@ class TH2ElementTypePreviewRecorder {
     // content is drawn on a Y-up canvas, as on the editor canvas.
     canvas.translate(iconSize.width / 2, iconSize.height / 2);
     canvas.scale(1, -1);
-    _paintContent(
-      canvas: canvas,
-      key: key,
-      visualController: visualController,
-    );
+    _paintContent(canvas: canvas, key: key, visualController: visualController);
     canvas.restore();
 
     if (hasFrame) {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:typed_data';
+
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_comment.dart';
@@ -25,8 +26,7 @@ class THFileWriter {
     String? lineEnding,
     bool forceReformat = false,
   }) {
-    final String effectiveLineEnding =
-        lineEnding ?? dataFile.lineEnding;
+    final String effectiveLineEnding = lineEnding ?? dataFile.lineEnding;
 
     final StringBuffer buffer = StringBuffer();
 
@@ -39,7 +39,9 @@ class THFileWriter {
           element.originalLine.isNotEmpty) {
         buffer.write(element.originalLine);
       } else {
-        buffer.write(_serializeElement(element, effectiveLineEnding, indent: ''));
+        buffer.write(
+          _serializeElement(element, effectiveLineEnding, indent: ''),
+        );
       }
 
       if (i < (dataFile.elements.length - 1)) {
@@ -71,7 +73,8 @@ class THFileWriter {
     String indent = '',
   }) {
     if (element is THSurvey) {
-      final String startLine = (!element.isModified && element.originalLine.isNotEmpty)
+      final String startLine =
+          (!element.isModified && element.originalLine.isNotEmpty)
           ? element.originalLine
           : '${indent}survey ${element.surveyId}';
       final String endLine = (!element.isModified && element.endLine.isNotEmpty)
@@ -82,7 +85,13 @@ class THFileWriter {
       final String nextIndent = '$indent  ';
 
       for (int i = 0; i < element.children.length; i++) {
-        sb.write(_serializeElement(element.children[i], lineEnding, indent: nextIndent));
+        sb.write(
+          _serializeElement(
+            element.children[i],
+            lineEnding,
+            indent: nextIndent,
+          ),
+        );
         sb.write(lineEnding);
       }
 
@@ -137,7 +146,9 @@ class THFileWriter {
     }
 
     if (element is THJoin) {
-      final StringBuffer sb = StringBuffer('${indent}join ${element.line1} ${element.line2}');
+      final StringBuffer sb = StringBuffer(
+        '${indent}join ${element.line1} ${element.line2}',
+      );
       if (element.rawOptions.isNotEmpty) {
         sb.write(' ${element.rawOptions.join(' ')}');
       }
@@ -157,7 +168,9 @@ class THFileWriter {
     }
 
     if (element is THInlineScrap) {
-      final StringBuffer sb = StringBuffer('${indent}scrap ${element.scrapId}$lineEnding');
+      final StringBuffer sb = StringBuffer(
+        '${indent}scrap ${element.scrapId}$lineEnding',
+      );
       for (final String line in element.rawLines) {
         sb.write('$line$lineEnding');
       }

@@ -76,10 +76,7 @@ void main() {
         mpLocator.thProjectController.rootConfigPath = '/tmp/some/thconfig';
         await tester.pump();
 
-        expect(
-          tester.widget<IconButton>(runButtonFinder).onPressed,
-          isNotNull,
-        );
+        expect(tester.widget<IconButton>(runButtonFinder).onPressed, isNotNull);
       },
     );
 
@@ -211,8 +208,7 @@ void main() {
         );
 
         expect(
-          (tester.widget(runTherionItemFinderAfter) as PopupMenuItem)
-              .enabled,
+          (tester.widget(runTherionItemFinderAfter) as PopupMenuItem).enabled,
           isTrue,
         );
       },

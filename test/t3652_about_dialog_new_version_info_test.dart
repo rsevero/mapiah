@@ -45,7 +45,16 @@ void main() {
     );
   });
 
+  final Future<bool> Function({
+    required String tagName,
+    required String version,
+  })
+  originalPackageReleaseAvailableCheck =
+      MPDialogAux.isPackageReleaseAvailableCheck;
+
   tearDown(() {
+    MPDialogAux.isPackageReleaseAvailableCheck =
+        originalPackageReleaseAvailableCheck;
     MPDialogAux.setNewVersionInfoForTesting(
       newVersionInfo: null,
       isKnown: false,
@@ -174,6 +183,79 @@ void main() {
       expect(result!.latestVersion, '1.2.0');
       expect(result.newerVersionCount, 2);
       expect(MPDialogAux.knownNewVersionInfo, same(result));
+    });
+  });
+
+  group('the package of the newer version', () {
+    const List<dynamic> summary = <dynamic>[
+      <String, Object>{'name': 'v1.2.0'},
+      <String, Object>{'name': 'v1.0.0'},
+    ];
+
+    test('is checked only when there is a newer version', () async {
+      int checkCount = 0;
+
+      MPDialogAux.isPackageReleaseAvailableCheck =
+          ({required String tagName, required String version}) async {
+            checkCount += 1;
+
+            return true;
+          };
+
+      await MPDialogAux.updateNewVersionInfoFromSummary(<dynamic>[
+        <String, Object>{'name': 'v1.0.0'},
+      ]);
+
+      expect(checkCount, 0);
+
+      await MPDialogAux.updateNewVersionInfoFromSummary(summary);
+
+      expect(checkCount, 1);
+    });
+
+    test('is checked for the latest release', () async {
+      String? checkedTagName;
+      String? checkedVersion;
+
+      MPDialogAux.isPackageReleaseAvailableCheck =
+          ({required String tagName, required String version}) async {
+            checkedTagName = tagName;
+            checkedVersion = version;
+
+            return true;
+          };
+
+      final MPNewVersionInfo? result =
+          await MPDialogAux.updateNewVersionInfoFromSummary(summary);
+
+      expect(result, isNotNull);
+      expect(checkedTagName, 'v1.2.0');
+      expect(checkedVersion, '1.2.0');
+    });
+
+    test('not available yet hides the newer version for now', () async {
+      MPDialogAux.isPackageReleaseAvailableCheck = ({
+        required String tagName,
+        required String version,
+      }) async => false;
+
+      final MPNewVersionInfo? result =
+          await MPDialogAux.updateNewVersionInfoFromSummary(summary);
+
+      expect(result, isNull);
+      expect(MPDialogAux.knownNewVersionInfo, isNull);
+
+      // A later check, once the package is uploaded, reports it.
+      MPDialogAux.isPackageReleaseAvailableCheck = ({
+        required String tagName,
+        required String version,
+      }) async => true;
+
+      final MPNewVersionInfo? laterResult =
+          await MPDialogAux.updateNewVersionInfoFromSummary(summary);
+
+      expect(laterResult, isNotNull);
+      expect(laterResult!.latestVersion, '1.2.0');
     });
   });
 }

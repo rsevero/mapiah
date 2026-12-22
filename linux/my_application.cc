@@ -6,6 +6,9 @@
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -49,6 +52,39 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 }
 #endif
 
+// The sizes of the window icons installed in data/icons, next to the
+// executable (see linux/CMakeLists.txt).
+static const int kWindowIconSizes[] = {16, 32, 64, 128, 256};
+
+// Sets the window icon (_NET_WM_ICON) in several sizes, so each window
+// manager picks the size it draws. Without it, xfwm4 looks the icon up by
+// the window class and draws it too large, cut by its title bar. Falls back
+// to the icon theme's icon when the files aren't found.
+static void set_window_icon(GtkWindow* window) {
+  g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
+  GList* icons = nullptr;
+
+  if (executable != nullptr) {
+    g_autofree gchar* executable_dir = g_path_get_dirname(executable);
+    for (int size : kWindowIconSizes) {
+      g_autofree gchar* name = g_strdup_printf("m-%dx%d.png", size, size);
+      g_autofree gchar* path =
+          g_build_filename(executable_dir, "data", "icons", name, nullptr);
+      GdkPixbuf* icon = gdk_pixbuf_new_from_file(path, nullptr);
+      if (icon != nullptr) {
+        icons = g_list_append(icons, icon);
+      }
+    }
+  }
+
+  if (icons != nullptr) {
+    gtk_window_set_icon_list(window, icons);
+    g_list_free_full(icons, g_object_unref);
+  } else {
+    gtk_window_set_icon_name(window, APPLICATION_ID);
+  }
+}
+
 static void open_files_method_call_cb(FlMethodChannel* channel,
                                       FlMethodCall* method_call,
                                       gpointer user_data) {
@@ -88,16 +124,25 @@ static void my_application_activate(GApplication* application) {
   // Use a header bar when running in GNOME as this is the common style used
   // by applications and is the setup most users will be using (e.g. Ubuntu
   // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // If running on Wayland assume the header bar will work (may need changing
-  // if future cases occur).
+  // Anywhere else, use a traditional title bar drawn by the window manager or
+  // compositor, which shows the window's icon, as the other applications
+  // there do: on X, in case the window manager does more exotic layout, e.g.
+  // tiling; on Wayland, such as KDE Plasma's, whose title bar takes the icon
+  // from the application's desktop file (a GTK header bar shows none).
   gboolean use_header_bar = TRUE;
-#ifdef GDK_WINDOWING_X11
   GdkScreen* screen = gtk_window_get_screen(window);
+#ifdef GDK_WINDOWING_X11
   if (GDK_IS_X11_SCREEN(screen)) {
     const gchar* wm_name = gdk_x11_screen_get_window_manager_name(screen);
     if (g_strcmp0(wm_name, "GNOME Shell") != 0) {
+      use_header_bar = FALSE;
+    }
+  }
+#endif
+#ifdef GDK_WINDOWING_WAYLAND
+  if (GDK_IS_WAYLAND_DISPLAY(gdk_screen_get_display(screen))) {
+    const gchar* desktop = g_getenv("XDG_CURRENT_DESKTOP");
+    if ((desktop == nullptr) || (strstr(desktop, "GNOME") == nullptr)) {
       use_header_bar = FALSE;
     }
   }
@@ -112,6 +157,7 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "Mapiah");
   }
 
+  set_window_icon(window);
   gtk_window_set_default_size(window, 1280, 720);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();

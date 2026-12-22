@@ -8,6 +8,7 @@ import 'package:mapiah/src/auxiliary/mp_flatpak_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_linux_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_macos_therion_runner.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/mp_platform_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_cache.dart';
 import 'package:mapiah/src/auxiliary/mp_windows_therion_runner.dart';
@@ -37,6 +38,46 @@ class MPTherionIssue {
   });
 }
 
+/// A Therion executable that starts but fails its availability check:
+/// `therion --version` exits with an error, for example because a shared
+/// library it was built with is missing.
+class MPTherionRunFailure {
+  final String executable;
+  final int exitCode;
+
+  /// What Therion wrote to stderr and stdout, trimmed.
+  final String output;
+
+  const MPTherionRunFailure({
+    required this.executable,
+    required this.exitCode,
+    required this.output,
+  });
+
+  @override
+  bool operator ==(Object other) {
+    return (other is MPTherionRunFailure) &&
+        (other.executable == executable) &&
+        (other.exitCode == exitCode) &&
+        (other.output == output);
+  }
+
+  @override
+  int get hashCode => Object.hash(executable, exitCode, output);
+}
+
+/// The result of [MPTherionRunner.checkTherionAvailability]. When Therion
+/// isn't available, [failure] tells a Therion that fails to run from one that
+/// wasn't found, which leaves it null.
+class MPTherionAvailability {
+  final bool isAvailable;
+  final MPTherionRunFailure? failure;
+
+  const MPTherionAvailability.available() : isAvailable = true, failure = null;
+
+  const MPTherionAvailability.unavailable({this.failure}) : isAvailable = false;
+}
+
 class MPTherionRunner {
   /// The configuration file as given to Therion, which runs in its
   /// directory: its name. Therion puts the directory of the file it was
@@ -55,21 +96,34 @@ class MPTherionRunner {
 
   /// Checks whether a viable Therion executable is available.
   ///
+  /// See [checkTherionAvailability].
+  static Future<bool> isTherionAvailable() async {
+    return (await checkTherionAvailability()).isAvailable;
+  }
+
+  /// Checks whether a viable Therion executable is available, and when it
+  /// isn't, whether one was found that fails to run.
+  ///
   /// The check prefers a cached path from a previous successful check (via
   /// `MPTherionCache`), then checks the user-configured setting (via
   /// `mpLocator`), and finally attempts an automatic probe (default executable
   /// name / platform probes). Results are cached for the process lifetime; call
   /// `clearSearchedTherionExecutablePathCache()` to force a re-check.
-  static Future<bool> isTherionAvailable() async {
+  ///
+  /// An executable that can't be started counts as not found. One that starts
+  /// but whose `--version` exits with an error is a [MPTherionRunFailure]; the
+  /// configured executable's failure is the one reported when both fail.
+  static Future<MPTherionAvailability> checkTherionAvailability() async {
     final String? cached = MPTherionCache.cachedSearchedTherionExecutablePath;
 
     if ((cached != null) && cached.isNotEmpty) {
-      return true;
+      return const MPTherionAvailability.available();
     }
 
     // A clear while this check runs makes its result out of date: then it
     // doesn't cache it.
     final int generation = MPTherionCache.generation;
+    MPTherionRunFailure? firstFailure;
 
     Future<bool> validateExecutable(String executable) async {
       try {
@@ -96,10 +150,20 @@ class MPTherionRunner {
             executable,
             generation: generation,
           );
+        } else {
+          firstFailure ??= MPTherionRunFailure(
+            executable: executable,
+            exitCode: result.exitCode,
+            output: <String>[
+              result.stderr.toString().trim(),
+              result.stdout.toString().trim(),
+            ].where((String text) => text.isNotEmpty).join('\n'),
+          );
         }
 
         return success;
       } on Object {
+        // The executable couldn't be started: not found.
         return false;
       }
     }
@@ -111,7 +175,7 @@ class MPTherionRunner {
       final bool configuredOk = await validateExecutable(configured);
 
       if (configuredOk) {
-        return true;
+        return const MPTherionAvailability.available();
       }
     }
 
@@ -121,9 +185,9 @@ class MPTherionRunner {
     // subclass rather than hardcoded here.
     final String candidate;
 
-    if (Platform.isWindows) {
+    if (MPPlatform.isWindows) {
       candidate = MPWindowsTherionRunner.probeForTherionExecutablePath();
-    } else if (Platform.isMacOS) {
+    } else if (MPPlatform.isMacOS) {
       candidate = MPMacOSTherionRunner.probeForTherionExecutablePath();
     } else if (mpIsFlatpak) {
       candidate = MPFlatpakTherionRunner.probeForTherionExecutablePath();
@@ -131,7 +195,11 @@ class MPTherionRunner {
       candidate = MPLinuxTherionRunner.probeForTherionExecutablePath();
     }
 
-    return validateExecutable(candidate);
+    if (await validateExecutable(candidate)) {
+      return const MPTherionAvailability.available();
+    }
+
+    return MPTherionAvailability.unavailable(failure: firstFailure);
   }
 
   final String therionExecutablePath;
@@ -155,6 +223,7 @@ class MPTherionRunner {
   StreamSubscription<String>? _stderrSubscription;
   String _pendingLine = '';
   bool _isInsideLoopErrorsSection = false;
+  bool _isInsideMetaPostSection = false;
   int _runAttemptCount = 0;
 
   static final RegExp _warningRegex = RegExp(
@@ -163,6 +232,31 @@ class MPTherionRunner {
   );
   static final RegExp _errorRegex = RegExp(
     '\\b$mpTherionErrorWord\\b\\s*(?::|--)',
+    caseSensitive: false,
+  );
+
+  /// Therion runs MetaPost to draw the maps, and MetaPost writes its own
+  /// output, from this first line to [_metaPostSectionFooterRegex]'s, among
+  /// Therion's. The macros of Therion's `therion.mp` report problems in it
+  /// as `[Error: …]` or `[Warning: …]`, such as `[Error: area borders …
+  /// don't intersect in scrap …]`, but Therion doesn't count them: the map is
+  /// still produced and xtherion shows the run as OK. Mapiah reports an error
+  /// there as a warning (issue #65). When MetaPost itself fails, Therion
+  /// writes its own error line, `therion: error -- metapost exit code -- …`,
+  /// which is still an error.
+  static final RegExp _metaPostSectionHeaderRegex = RegExp(
+    r'\bthis is metapost\b',
+    caseSensitive: false,
+  );
+  static final RegExp _metaPostSectionFooterRegex = RegExp(
+    r'\btranscript written on\b',
+    caseSensitive: false,
+  );
+
+  /// Therion's own error marker, `<command>: error -- …`, which stays an error
+  /// even inside the MetaPost section.
+  static final RegExp _therionOwnErrorRegex = RegExp(
+    '\\b$mpTherionErrorWord\\b\\s*--',
     caseSensitive: false,
   );
   static final RegExp _loopErrorsSectionHeaderRegex = RegExp(
@@ -185,6 +279,23 @@ class MPTherionRunner {
   });
 
   Stream<String> get outputStream => _outputController.stream;
+
+  /// Whether [line] starts MetaPost's output (see
+  /// [_metaPostSectionHeaderRegex]).
+  static bool isMetaPostSectionHeaderLine(String line) {
+    return _metaPostSectionHeaderRegex.hasMatch(line);
+  }
+
+  /// Whether [line] ends MetaPost's output.
+  static bool isMetaPostSectionFooterLine(String line) {
+    return _metaPostSectionFooterRegex.hasMatch(line);
+  }
+
+  /// Whether [line], from MetaPost's output, reports an error that Mapiah
+  /// shows as a warning: any error but Therion's own `error --` marker.
+  static bool isMetaPostErrorReportedAsWarning(String line) {
+    return _errorRegex.hasMatch(line) && !_therionOwnErrorRegex.hasMatch(line);
+  }
 
   void appendOutputLines(List<String> lines) {
     if (lines.isEmpty) {
@@ -263,6 +374,7 @@ class MPTherionRunner {
   void _resetRunParsingState() {
     _pendingLine = '';
     _isInsideLoopErrorsSection = false;
+    _isInsideMetaPostSection = false;
   }
 
   List<String> _buildRunDiagnosticLines({
@@ -272,7 +384,7 @@ class MPTherionRunner {
   }) {
     final List<String> diagnosticLines = <String>[
       '$mpTherionRunDebugPrefix attempt=$_runAttemptCount '
-          'platform=${Platform.operatingSystem}',
+          'platform=${MPPlatform.operatingSystem}',
       '$mpTherionRunDebugPrefix thConfigFilePath=$thConfigFilePath',
       '$mpTherionRunDebugPrefix absoluteThConfigFilePath='
           '$absoluteThConfigFilePath',
@@ -294,8 +406,8 @@ class MPTherionRunner {
   }
 
   MPPlatformTherionRunner _createPlatformRunner() {
-    final bool isWindowsPlatform = Platform.isWindows;
-    final bool isMacOSPlatform = Platform.isMacOS;
+    final bool isWindowsPlatform = MPPlatform.isWindows;
+    final bool isMacOSPlatform = MPPlatform.isMacOS;
     final String configFileExtension = p
         .extension(thConfigFilePath)
         .toLowerCase();
@@ -435,6 +547,17 @@ class MPTherionRunner {
     currentLines.add(line);
     outputLinesNotifier.value = currentLines;
 
+    // Track MetaPost's output, whose errors are reported as warnings.
+    if (isMetaPostSectionHeaderLine(line)) {
+      _isInsideMetaPostSection = true;
+    }
+
+    final bool isInsideMetaPostSection = _isInsideMetaPostSection;
+
+    if (isMetaPostSectionFooterLine(line)) {
+      _isInsideMetaPostSection = false;
+    }
+
     // Track loop errors sections to avoid treating loop closure reports as errors
     final bool isLoopErrorsHeader = _loopErrorsSectionHeaderRegex.hasMatch(
       line,
@@ -466,8 +589,12 @@ class MPTherionRunner {
       return;
     }
 
-    final bool containsWarning = _warningRegex.hasMatch(line);
-    final bool containsError = _errorRegex.hasMatch(line);
+    final bool isErrorReportedAsWarning =
+        isInsideMetaPostSection && isMetaPostErrorReportedAsWarning(line);
+    final bool containsWarning =
+        isErrorReportedAsWarning || _warningRegex.hasMatch(line);
+    final bool containsError =
+        !isErrorReportedAsWarning && _errorRegex.hasMatch(line);
 
     if (!containsWarning && !containsError) {
       return;
@@ -537,7 +664,7 @@ class _MPTherionRunnerWindowsShellProbe implements MPWindowsShellProbe {
   @override
   bool isCmdExeAvailable() {
     final String? systemRootDirectory =
-        Platform.environment[mpWindowsSystemRootEnvironmentVariable];
+        MPPlatform.environment[mpWindowsSystemRootEnvironmentVariable];
     if (systemRootDirectory == null) {
       return false;
     }

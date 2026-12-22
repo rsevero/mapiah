@@ -1,4 +1,5 @@
 #!/usr/bin/env dart
+
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
@@ -22,9 +23,7 @@ const int maxReleasesInSummary = 50;
 
 Future<int> main(List<String> args) async {
   try {
-    final List<Release> releases = keepLatestReleases(
-      await _collectReleases(),
-    );
+    final List<Release> releases = keepLatestReleases(await _collectReleases());
     final List<Map<String, dynamic>> out = <Map<String, dynamic>>[];
 
     for (final Release r in releases) {
@@ -46,10 +45,7 @@ Future<int> main(List<String> args) async {
     await releaseFile.writeAsString(jsonText);
 
     final File assetFile = File('assets/releases/releases_summary.json');
-    if (await FileSystemEntity.type(
-          assetFile.path,
-          followLinks: false,
-        ) !=
+    if (await FileSystemEntity.type(assetFile.path, followLinks: false) !=
         FileSystemEntityType.notFound) {
       await assetFile.delete();
     }

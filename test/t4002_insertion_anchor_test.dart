@@ -164,12 +164,14 @@ void main() {
       expect(indexIn('s1', first), indexIn('s1', id('b1')) - 1);
     });
 
-    test('with several elements selected, the anchor comes first in the file',
-        () {
-      selectThenClear(<String>['p3', 'b1', 'l1']);
+    test(
+      'with several elements selected, the anchor comes first in the file',
+      () {
+        selectThenClear(<String>['p3', 'b1', 'l1']);
 
-      expect(edit().insertionAnchorMPID, id('l1'));
-    });
+        expect(edit().insertionAnchorMPID, id('l1'));
+      },
+    );
 
     test('a selected area is the anchor, not its border line', () {
       selectThenClear(<String>['a1']);
@@ -201,23 +203,25 @@ void main() {
       );
     });
 
-    test('the Add area tool puts the area before the anchor, not the line',
-        () async {
-      selectThenClear(<String>['p1']);
-      controller.stateController.setState(MPTH2FileEditStateType.addArea);
+    test(
+      'the Add area tool puts the area before the anchor, not the line',
+      () async {
+        selectThenClear(<String>['p1']);
+        controller.stateController.setState(MPTH2FileEditStateType.addArea);
 
-      await controller.stateController.onPrimaryButtonClick(
-        PointerUpEvent(
-          position: controller.offsetCanvasToScreen(const Offset(200, 100)),
-        ),
-      );
+        await controller.stateController.onPrimaryButtonClick(
+          PointerUpEvent(
+            position: controller.offsetCanvasToScreen(const Offset(200, 100)),
+          ),
+        );
 
-      final List<int> children = scrap('s1').childrenMPIDs;
+        final List<int> children = scrap('s1').childrenMPIDs;
 
-      expect(th2File().elementByMPID(children[0]), isA<THArea>());
-      expect(describe(children).sublist(1, 3), <String>['p1', 'l1']);
-      expect(edit().insertionAnchorMPID, children[0]);
-    });
+        expect(th2File().elementByMPID(children[0]), isA<THArea>());
+        expect(describe(children).sublist(1, 3), <String>['p1', 'l1']);
+        expect(edit().insertionAnchorMPID, children[0]);
+      },
+    );
 
     test('map-connection lines go before the anchor without moving it', () {
       controller.selectionController.setSelectedElements(<THElement>[
@@ -251,8 +255,7 @@ void main() {
       expect(indexIn('s1', newPoint), 1);
     });
 
-    test('after deleting the last element, new points go before endscrap',
-        () {
+    test('after deleting the last element, new points go before endscrap', () {
       controller.selectionController.setSelectedElements(<THElement>[
         element('p3'),
       ]);
@@ -313,8 +316,7 @@ void main() {
   });
 
   group('paste and duplicate', () {
-    test('a duplicate goes right before the anchor and becomes the anchor',
-        () {
+    test('a duplicate goes right before the anchor and becomes the anchor', () {
       controller.selectionController.setSelectedElements(<THElement>[
         element('l1'),
       ]);

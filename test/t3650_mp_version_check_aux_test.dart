@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,6 +63,220 @@ void main() {
       expect(versionCheckResult!.latestStableTagName, 'v0.2.42');
       expect(versionCheckResult.latestStableVersion, '0.2.42');
       expect(versionCheckResult.newerVersionCount, 2);
+    });
+  });
+
+  group('releaseAssetNameForPackage', () {
+    String? assetName(MPBuildPackage package, {bool isMultiWindow = false}) =>
+        releaseAssetNameForPackage(
+          package: package,
+          tagName: 'v1.7.0',
+          version: '1.7.0',
+          isMultiWindow: isMultiWindow,
+        );
+
+    test('matches the names the release workflows upload', () {
+      expect(
+        assetName(MPBuildPackage.appImage),
+        'Mapiah-1.7.0-linux-x86_64.AppImage',
+      );
+      expect(
+        assetName(MPBuildPackage.macOSDmg),
+        'Mapiah-v1.7.0-macOS-universal.dmg',
+      );
+      expect(
+        assetName(MPBuildPackage.windowsInstaller),
+        'Mapiah-v1.7.0-windows-x64.exe',
+      );
+    });
+
+    test('matches the names of the Multiwindow build', () {
+      expect(
+        assetName(MPBuildPackage.appImage, isMultiWindow: true),
+        'Mapiah-multiwindow-1.7.0-linux-x86_64.AppImage',
+      );
+      expect(
+        assetName(MPBuildPackage.macOSDmg, isMultiWindow: true),
+        'Mapiah-multiwindow-v1.7.0-macOS-universal.dmg',
+      );
+      expect(
+        assetName(MPBuildPackage.windowsInstaller, isMultiWindow: true),
+        'Mapiah-multiwindow-v1.7.0-windows-x64.exe',
+      );
+    });
+
+    test('is null for the Flatpak, not on the release page', () {
+      expect(assetName(MPBuildPackage.flatpak), isNull);
+    });
+  });
+
+  group('isReleaseAssetAvailable', () {
+    const String assetName = 'Mapiah-v1.7.0-windows-x64.exe';
+
+    String releaseBody(List<Map<String, Object>> assets) {
+      return jsonEncode(<String, Object>{
+        'tag_name': 'v1.7.0',
+        'assets': assets,
+      });
+    }
+
+    bool isAvailable({required int statusCode, required String body}) {
+      return isReleaseAssetAvailable(
+        statusCode: statusCode,
+        body: body,
+        assetName: assetName,
+      );
+    }
+
+    test('is true when the asset is uploaded', () {
+      expect(
+        isAvailable(
+          statusCode: 200,
+          body: releaseBody(<Map<String, Object>>[
+            <String, Object>{
+              'name': 'Mapiah-1.7.0-linux-x86_64.AppImage',
+              'state': 'uploaded',
+            },
+            <String, Object>{'name': assetName, 'state': 'uploaded'},
+          ]),
+        ),
+        isTrue,
+      );
+    });
+
+    test('is false when only other packages are uploaded', () {
+      expect(
+        isAvailable(
+          statusCode: 200,
+          body: releaseBody(<Map<String, Object>>[
+            <String, Object>{
+              'name': 'Mapiah-1.7.0-linux-x86_64.AppImage',
+              'state': 'uploaded',
+            },
+          ]),
+        ),
+        isFalse,
+      );
+    });
+
+    test('is false while the asset is still being uploaded', () {
+      expect(
+        isAvailable(
+          statusCode: 200,
+          body: releaseBody(<Map<String, Object>>[
+            <String, Object>{'name': assetName, 'state': 'starter'},
+          ]),
+        ),
+        isFalse,
+      );
+    });
+
+    test('is false when the release does not exist yet', () {
+      expect(
+        isAvailable(statusCode: 404, body: '{"message": "Not Found"}'),
+        isFalse,
+      );
+    });
+
+    test('is false when the answer cannot be understood', () {
+      expect(
+        isAvailable(statusCode: 403, body: '{"message": "rate limit"}'),
+        isFalse,
+      );
+      expect(isAvailable(statusCode: 200, body: 'not json'), isFalse);
+      expect(isAvailable(statusCode: 200, body: '[]'), isFalse);
+      expect(isAvailable(statusCode: 200, body: '{}'), isFalse);
+    });
+  });
+
+  group('isReleaseAvailableForWeb', () {
+    final DateTime now = DateTime.utc(2026, 12, 20, 12);
+
+    bool isAvailable({required int statusCode, required String body}) {
+      return isReleaseAvailableForWeb(
+        statusCode: statusCode,
+        body: body,
+        now: now,
+      );
+    }
+
+    String releaseBody(Object? publishedAt) {
+      return jsonEncode(<String, Object?>{
+        'tag_name': 'v1.7.0',
+        'published_at': publishedAt,
+        'assets': <Object>[],
+      });
+    }
+
+    test('is true when published at least 1 hour ago', () {
+      expect(
+        isAvailable(statusCode: 200, body: releaseBody('2026-12-20T11:00:00Z')),
+        isTrue,
+      );
+      expect(
+        isAvailable(statusCode: 200, body: releaseBody('2026-12-19T08:00:00Z')),
+        isTrue,
+      );
+    });
+
+    test('is false when published less than 1 hour ago', () {
+      expect(
+        isAvailable(statusCode: 200, body: releaseBody('2026-12-20T11:00:01Z')),
+        isFalse,
+      );
+    });
+
+    test('is false when not published or not found', () {
+      expect(isAvailable(statusCode: 200, body: releaseBody(null)), isFalse);
+      expect(
+        isAvailable(statusCode: 404, body: '{"message": "Not Found"}'),
+        isFalse,
+      );
+    });
+
+    test('is false when the answer cannot be understood', () {
+      expect(
+        isAvailable(statusCode: 403, body: '{"message": "rate limit"}'),
+        isFalse,
+      );
+      expect(isAvailable(statusCode: 200, body: 'not json'), isFalse);
+      expect(isAvailable(statusCode: 200, body: releaseBody('soon')), isFalse);
+    });
+  });
+
+  group('isFlatpakRepositoryUpToDate', () {
+    bool isUpToDate({required int statusCode, required String body}) {
+      return isFlatpakRepositoryUpToDate(
+        statusCode: statusCode,
+        body: body,
+        version: '1.7.0',
+      );
+    }
+
+    String markerBody(String version) {
+      return jsonEncode(<String, String>{
+        'tag': 'v$version',
+        'version': version,
+      });
+    }
+
+    test('is true when the repository serves the version or a later one', () {
+      expect(isUpToDate(statusCode: 200, body: markerBody('1.7.0')), isTrue);
+      expect(isUpToDate(statusCode: 200, body: markerBody('1.7.1')), isTrue);
+    });
+
+    test('is false when the repository serves an earlier version', () {
+      expect(isUpToDate(statusCode: 200, body: markerBody('1.6.0')), isFalse);
+    });
+
+    test('is false when there is no marker', () {
+      expect(isUpToDate(statusCode: 404, body: 'Not Found'), isFalse);
+    });
+
+    test('is false when the answer cannot be understood', () {
+      expect(isUpToDate(statusCode: 500, body: ''), isFalse);
+      expect(isUpToDate(statusCode: 200, body: 'not json'), isFalse);
+      expect(isUpToDate(statusCode: 200, body: '{}'), isFalse);
     });
   });
 

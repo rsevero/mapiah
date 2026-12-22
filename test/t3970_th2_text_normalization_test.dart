@@ -85,10 +85,8 @@ void main() {
 
     session.content = text;
 
-    final TH2TextApplyResult applyResult = await controller.applyTextContentGated(
-      text,
-      session: session,
-    );
+    final TH2TextApplyResult applyResult = await controller
+        .applyTextContentGated(text, session: session);
 
     if (result.normalizedText == session.initialContent) {
       expect(applyResult, isA<TH2TextApplyUnchanged>());
@@ -148,45 +146,47 @@ void main() {
     );
   });
 
-  test('a short border line is removed while the other border survives', () async {
-    await check(
-      'encoding utf-8\n'
-      'scrap s1\n'
-      '  line border -id b1 -close on\n'
-      '    0 0\n'
-      '    10 0\n'
-      '    10 10\n'
-      '    0 0\n'
-      '  endline\n'
-      '  line border -id b2\n'
-      '    5 5\n'
-      '  endline\n'
-      '  area water\n'
-      '    b1\n'
-      '    b2\n'
-      '  endarea\n'
-      'endscrap\n',
-      markers: <_Marker>[
-        (TH2TextDiagnosticKind.removedShortLine, 8, null, null),
-        (TH2TextDiagnosticKind.removedShortLine, 9, null, null),
-        (TH2TextDiagnosticKind.removedShortLine, 10, null, null),
-        (TH2TextDiagnosticKind.removedBorderOfShortLine, 13, null, null),
-      ],
-      mapping: <int>[0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 9, 9, 10, 11],
-    );
+  test(
+    'a short border line is removed while the other border survives',
+    () async {
+      await check(
+        'encoding utf-8\n'
+        'scrap s1\n'
+        '  line border -id b1 -close on\n'
+        '    0 0\n'
+        '    10 0\n'
+        '    10 10\n'
+        '    0 0\n'
+        '  endline\n'
+        '  line border -id b2\n'
+        '    5 5\n'
+        '  endline\n'
+        '  area water\n'
+        '    b1\n'
+        '    b2\n'
+        '  endarea\n'
+        'endscrap\n',
+        markers: <_Marker>[
+          (TH2TextDiagnosticKind.removedShortLine, 8, null, null),
+          (TH2TextDiagnosticKind.removedShortLine, 9, null, null),
+          (TH2TextDiagnosticKind.removedShortLine, 10, null, null),
+          (TH2TextDiagnosticKind.removedBorderOfShortLine, 13, null, null),
+        ],
+        mapping: <int>[0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 9, 9, 10, 11],
+      );
 
-    final TH2FileEditController live = mpLocator.mpGeneralController
-        .getTH2FileEditController(filename: TH2TextApplyTestAux.defaultFilename);
-    final THArea area = live.th2File.getAreas().single;
-    final List<int> borderMPIDs = area.getAreaBorderTHIDMPIDs(live.th2File);
+      final TH2FileEditController live = mpLocator.mpGeneralController
+          .getTH2FileEditController(
+            filename: TH2TextApplyTestAux.defaultFilename,
+          );
+      final THArea area = live.th2File.getAreas().single;
+      final List<int> borderMPIDs = area.getAreaBorderTHIDMPIDs(live.th2File);
 
-    expect(borderMPIDs, hasLength(1));
-    expect(
-      live.th2File.areaBorderTHIDByMPID(borderMPIDs.single).thID,
-      'b1',
-    );
-    expect(live.th2File.elementByTHID('b1'), isA<THLine>());
-  });
+      expect(borderMPIDs, hasLength(1));
+      expect(live.th2File.areaBorderTHIDByMPID(borderMPIDs.single).thID, 'b1');
+      expect(live.th2File.elementByTHID('b1'), isA<THLine>());
+    },
+  );
 
   test('an area left with no border is removed', () async {
     await check(
@@ -266,22 +266,27 @@ void main() {
     );
   });
 
-  test('an empty buffer is valid and applies to a file with no scraps', () async {
-    final TH2TextValidationResult result = await check(
-      '',
-      markers: <_Marker>[
-        (TH2TextDiagnosticKind.addedLine, 0, null, 'encoding UTF-8'),
-      ],
-      mapping: <int>[],
-    );
+  test(
+    'an empty buffer is valid and applies to a file with no scraps',
+    () async {
+      final TH2TextValidationResult result = await check(
+        '',
+        markers: <_Marker>[
+          (TH2TextDiagnosticKind.addedLine, 0, null, 'encoding UTF-8'),
+        ],
+        mapping: <int>[],
+      );
 
-    expect(result.cursorMapper.mapRawLine(0), 0);
+      expect(result.cursorMapper.mapRawLine(0), 0);
 
-    final TH2FileEditController live = mpLocator.mpGeneralController
-        .getTH2FileEditController(filename: TH2TextApplyTestAux.defaultFilename);
+      final TH2FileEditController live = mpLocator.mpGeneralController
+          .getTH2FileEditController(
+            filename: TH2TextApplyTestAux.defaultFilename,
+          );
 
-    expect(live.th2File.scrapMPIDs, isEmpty);
-  });
+      expect(live.th2File.scrapMPIDs, isEmpty);
+    },
+  );
 
   group('moved settings', () {
     test('a setting typed after a scrap moves up', () async {
@@ -294,9 +299,7 @@ void main() {
         '  point 1 1 station\n'
         'endscrap\n'
         '##XTHERION## xth_me_area_zoom_to 100\n',
-        markers: <_Marker>[
-          (TH2TextDiagnosticKind.movedSetting, 7, 3, null),
-        ],
+        markers: <_Marker>[(TH2TextDiagnosticKind.movedSetting, 7, 3, null)],
         mapping: <int>[0, 1, 2, 4, 5, 6, 7, 3],
       );
     });
@@ -317,19 +320,22 @@ void main() {
       );
     });
 
-    test('a setting separated only by comments and empty lines stays', () async {
-      await check(
-        'encoding utf-8\n'
-        '##XTHERION## xth_me_area_adjust 0 0 100 100\n'
-        '# comment\n'
-        '\n'
-        '##XTHERION## xth_me_area_zoom_to 100\n'
-        'scrap s1\n'
-        'endscrap\n',
-        markers: <_Marker>[],
-        mapping: <int>[0, 1, 2, 3, 4, 5, 6],
-      );
-    });
+    test(
+      'a setting separated only by comments and empty lines stays',
+      () async {
+        await check(
+          'encoding utf-8\n'
+          '##XTHERION## xth_me_area_adjust 0 0 100 100\n'
+          '# comment\n'
+          '\n'
+          '##XTHERION## xth_me_area_zoom_to 100\n'
+          'scrap s1\n'
+          'endscrap\n',
+          markers: <_Marker>[],
+          mapping: <int>[0, 1, 2, 3, 4, 5, 6],
+        );
+      },
+    );
 
     test('a settings-looking line inside a scrap is a comment', () async {
       final TH2TextValidationResult result = await check(
@@ -374,9 +380,7 @@ void main() {
       'rotationDeg=0;pivotSet=false}\n'
       'scrap s1\n'
       'endscrap\n',
-      markers: <_Marker>[
-        (TH2TextDiagnosticKind.genericRewrite, 1, null, null),
-      ],
+      markers: <_Marker>[(TH2TextDiagnosticKind.genericRewrite, 1, null, null)],
       mapping: <int>[0, 1, 2, 3],
     );
 
@@ -421,71 +425,72 @@ void main() {
     );
   });
 
-  test('a final text that normalizes to the initial text adds no step', () async {
-    final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-      _baseText,
-    );
-    final TH2TextTestSession session = TH2TextTestSession.of(controller);
-    final int undoCount = controller.undoRedoController.undoCount;
-    const String text =
-        'encoding utf-8\n'
-        'scrap s0\n'
-        '  point 9 9 station\n'
-        'endscrap\n'
-        '\n';
+  test(
+    'a final text that normalizes to the initial text adds no step',
+    () async {
+      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+        _baseText,
+      );
+      final TH2TextTestSession session = TH2TextTestSession.of(controller);
+      final int undoCount = controller.undoRedoController.undoCount;
+      const String text =
+          'encoding utf-8\n'
+          'scrap s0\n'
+          '  point 9 9 station\n'
+          'endscrap\n'
+          '\n';
 
-    session.content = text;
+      session.content = text;
 
-    final TH2TextApplyResult result = await controller.applyTextContentGated(
-      text,
-      session: session,
-    );
+      final TH2TextApplyResult result = await controller.applyTextContentGated(
+        text,
+        session: session,
+      );
 
-    expect(result, isA<TH2TextApplyApplied>());
-    expect(controller.undoRedoController.undoCount, undoCount + 1);
+      expect(result, isA<TH2TextApplyApplied>());
+      expect(controller.undoRedoController.undoCount, undoCount + 1);
 
-    session.restartFrom(controller);
+      session.restartFrom(controller);
 
-    const String backToInitial = _baseText;
+      const String backToInitial = _baseText;
 
-    session.content = backToInitial;
+      session.content = backToInitial;
 
-    final TH2TextApplyResult second = await controller.applyTextContentGated(
-      backToInitial,
-      session: session,
-    );
+      final TH2TextApplyResult second = await controller.applyTextContentGated(
+        backToInitial,
+        session: session,
+      );
 
-    expect(second, isA<TH2TextApplyApplied>());
+      expect(second, isA<TH2TextApplyApplied>());
 
-    session.restartFrom(controller);
+      session.restartFrom(controller);
 
-    const String duplicatePoint =
-        'encoding utf-8\n'
-        'scrap s0\n'
-        '  line wall\n'
-        '    1 1\n'
-        '    2 2\n'
-        '  endline\n'
-        'endscrap\n';
+      const String duplicatePoint =
+          'encoding utf-8\n'
+          'scrap s0\n'
+          '  line wall\n'
+          '    1 1\n'
+          '    2 2\n'
+          '  endline\n'
+          'endscrap\n';
 
-    session.content = duplicatePoint;
-    await controller.applyTextContentGated(duplicatePoint, session: session);
-    session.restartFrom(controller);
+      session.content = duplicatePoint;
+      await controller.applyTextContentGated(duplicatePoint, session: session);
+      session.restartFrom(controller);
 
-    final int stepsBefore = controller.undoRedoController.undoCount;
-    final String withDuplicate = duplicatePoint.replaceFirst(
-      '    2 2\n',
-      '    2 2\n    2 2\n',
-    );
+      final int stepsBefore = controller.undoRedoController.undoCount;
+      final String withDuplicate = duplicatePoint.replaceFirst(
+        '    2 2\n',
+        '    2 2\n    2 2\n',
+      );
 
-    session.content = withDuplicate;
+      session.content = withDuplicate;
 
-    final TH2TextApplyResult unchanged = await controller.applyTextContentGated(
-      withDuplicate,
-      session: session,
-    );
+      final TH2TextApplyResult unchanged = await controller
+          .applyTextContentGated(withDuplicate, session: session);
 
-    expect(unchanged, isA<TH2TextApplyUnchanged>());
-    expect(controller.undoRedoController.undoCount, stepsBefore);
-  });
+      expect(unchanged, isA<TH2TextApplyUnchanged>());
+      expect(controller.undoRedoController.undoCount, stepsBefore);
+    },
+  );
 }

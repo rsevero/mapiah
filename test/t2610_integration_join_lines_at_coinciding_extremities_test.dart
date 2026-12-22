@@ -66,51 +66,47 @@ void main() {
   });
 
   group('join lines at coinciding extremities', () {
-    test(
-      'two lines sharing one endpoint are joined with first-selected line options',
-      () async {
-        final TH2FileEditController controller = await _loadController(
-          '2026-03-30-101-join_two_straight_lines.th2',
-          mpLocator,
-        );
-        final TH2File th2File = controller.th2File;
-        final TH2File snapshotOriginal = TH2File.fromMap(th2File.toMap());
-        final List<THLine> originalLines = th2File.getLines().toList();
+    test('two lines sharing one endpoint are joined with first-selected line options', () async {
+      final TH2FileEditController controller = await _loadController(
+        '2026-03-30-101-join_two_straight_lines.th2',
+        mpLocator,
+      );
+      final TH2File th2File = controller.th2File;
+      final TH2File snapshotOriginal = TH2File.fromMap(th2File.toMap());
+      final List<THLine> originalLines = th2File.getLines().toList();
 
-        final THLine firstSelected = originalLines[0];
-        final THLine secondSelected = originalLines[1];
+      final THLine firstSelected = originalLines[0];
+      final THLine secondSelected = originalLines[1];
 
-        _selectLines(controller, [firstSelected, secondSelected]);
+      _selectLines(controller, [firstSelected, secondSelected]);
 
-        controller.splitMergeController
-            .prepareJoinLinesAtCoincidingExtremities();
+      controller.splitMergeController.prepareJoinLinesAtCoincidingExtremities();
 
-        expect(th2File.getLines().length, 1);
+      expect(th2File.getLines().length, 1);
 
-        final THLine joinedLine = th2File.getLines().single;
+      final THLine joinedLine = th2File.getLines().single;
 
-        expect(joinedLine.lineType, firstSelected.lineType);
-        expect(joinedLine.optionsMap, firstSelected.optionsMap);
-        expect(joinedLine.originalLineInTH2File, '');
-        expect(joinedLine.getLineSegmentMPIDs(th2File).length, 3);
+      expect(joinedLine.lineType, firstSelected.lineType);
+      expect(joinedLine.optionsMap, firstSelected.optionsMap);
+      expect(joinedLine.originalLineInTH2File, '');
+      expect(joinedLine.getLineSegmentMPIDs(th2File).length, 3);
 
-        final List<THLine> selectedAfterJoin = controller
-            .selectionController
-            .mpSelectedElementsLogical
-            .values
-            .whereType<MPSelectedLine>()
-            .map((MPSelectedLine selected) => th2File.lineByMPID(selected.mpID))
-            .toList();
+      final List<THLine> selectedAfterJoin = controller
+          .selectionController
+          .mpSelectedElementsLogical
+          .values
+          .whereType<MPSelectedLine>()
+          .map((MPSelectedLine selected) => th2File.lineByMPID(selected.mpID))
+          .toList();
 
-        expect(selectedAfterJoin.length, 1);
-        expect(selectedAfterJoin.first.mpID, joinedLine.mpID);
+      expect(selectedAfterJoin.length, 1);
+      expect(selectedAfterJoin.first.mpID, joinedLine.mpID);
 
-        controller.undo();
+      controller.undo();
 
-        expect(th2File == snapshotOriginal, isTrue);
-        expect(identical(th2File, snapshotOriginal), isFalse);
-      },
-    );
+      expect(th2File == snapshotOriginal, isTrue);
+      expect(identical(th2File, snapshotOriginal), isFalse);
+    });
 
     test(
       'four lines in two independent pairs produce two joined lines in one run',
@@ -150,68 +146,58 @@ void main() {
       },
     );
 
-    test(
-      'bezier line reversed for joining keeps curve geometry visually equivalent',
-      () async {
-        final TH2FileEditController controller = await _loadController(
-          '2026-03-30-103-join_reversed_bezier_and_straight.th2',
-          mpLocator,
-        );
-        final TH2File th2File = controller.th2File;
-        final TH2File snapshotOriginal = TH2File.fromMap(th2File.toMap());
+    test('bezier line reversed for joining keeps curve geometry visually equivalent', () async {
+      final TH2FileEditController controller = await _loadController(
+        '2026-03-30-103-join_reversed_bezier_and_straight.th2',
+        mpLocator,
+      );
+      final TH2File th2File = controller.th2File;
+      final TH2File snapshotOriginal = TH2File.fromMap(th2File.toMap());
 
-        final Map<String?, THLine> linesByID = _linesByID(th2File);
-        final THLine straight = linesByID['straight']!;
-        final THLine bezier = linesByID['bez']!;
+      final Map<String?, THLine> linesByID = _linesByID(th2File);
+      final THLine straight = linesByID['straight']!;
+      final THLine bezier = linesByID['bez']!;
 
-        _selectLines(controller, [straight, bezier]);
+      _selectLines(controller, [straight, bezier]);
 
-        controller.splitMergeController
-            .prepareJoinLinesAtCoincidingExtremities();
+      controller.splitMergeController.prepareJoinLinesAtCoincidingExtremities();
 
-        expect(th2File.getLines().length, 1);
+      expect(th2File.getLines().length, 1);
 
-        final THLine joinedLine = th2File.getLines().single;
-        final List<THLineSegment> segments = joinedLine.getLineSegments(
-          th2File,
-        );
+      final THLine joinedLine = th2File.getLines().single;
+      final List<THLineSegment> segments = joinedLine.getLineSegments(th2File);
 
-        expect(segments.length, 3);
-        expect(segments[2], isA<THBezierCurveLineSegment>());
+      expect(segments.length, 3);
+      expect(segments[2], isA<THBezierCurveLineSegment>());
 
-        final THBezierCurveLineSegment reversedBezier =
-            segments[2] as THBezierCurveLineSegment;
+      final THBezierCurveLineSegment reversedBezier =
+          segments[2] as THBezierCurveLineSegment;
 
-        expect(reversedBezier.endPoint.coordinates, const Offset(100, 0));
-        expect(reversedBezier.controlPoint1.coordinates, const Offset(60, 20));
-        expect(reversedBezier.controlPoint2.coordinates, const Offset(90, 20));
+      expect(reversedBezier.endPoint.coordinates, const Offset(100, 0));
+      expect(reversedBezier.controlPoint1.coordinates, const Offset(60, 20));
+      expect(reversedBezier.controlPoint2.coordinates, const Offset(90, 20));
 
-        controller.undo();
+      controller.undo();
 
-        expect(th2File == snapshotOriginal, isTrue);
-        expect(identical(th2File, snapshotOriginal), isFalse);
-      },
-    );
+      expect(th2File == snapshotOriginal, isTrue);
+      expect(identical(th2File, snapshotOriginal), isFalse);
+    });
 
-    test(
-      'near endpoints inside 3 screen-pixel tolerance are joined at current zoom',
-      () async {
-        final TH2FileEditController controller = await _loadController(
-          '2026-03-30-104-join_near_extremities_2_9_screen_pixels_away.th2',
-          mpLocator,
-        );
-        final TH2File th2File = controller.th2File;
+    test('near endpoints inside 3 screen-pixel tolerance are joined at current zoom', () async {
+      final TH2FileEditController controller = await _loadController(
+        '2026-03-30-104-join_near_extremities_2_9_screen_pixels_away.th2',
+        mpLocator,
+      );
+      final TH2File th2File = controller.th2File;
 
-        controller.zoomOneToOne();
+      controller.zoomOneToOne();
 
-        _selectLines(controller, th2File.getLines().toList());
+      _selectLines(controller, th2File.getLines().toList());
 
-        controller.splitMergeController
-            .prepareJoinLinesAtCoincidingExtremities();
+      controller.splitMergeController.prepareJoinLinesAtCoincidingExtremities();
 
-        expect(th2File.getLines().length, 1);
-      },
-    );
+      expect(th2File.getLines().length, 1);
+    });
 
     test('state button dispatch triggers join action', () async {
       final TH2FileEditController controller = await _loadController(

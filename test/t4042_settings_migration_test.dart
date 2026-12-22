@@ -113,7 +113,7 @@ void main() {
   /// to tell their users to move to flatpak.mapiah.org (single application
   /// ID plan, decision 7), so they must stay at this path.
   test('the pages old Flathub installs download are still there', () {
-    for (final String localeID in <String>['en', 'pt']) {
+    for (final String localeID in <String>['en', 'fr', 'pt']) {
       final File page = File(
         p.join('assets', 'help', localeID, 'flathub_disabled.md'),
       );

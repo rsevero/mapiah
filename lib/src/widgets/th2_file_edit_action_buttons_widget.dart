@@ -359,21 +359,6 @@ class TH2FileEditActionButtonsWidget extends StatelessWidget {
                     ),
                     const SizedBox(width: mpButtonSpace),
                     FloatingActionButton(
-                      heroTag: '${heroPrefix}_zoom_selection_window',
-                      onPressed: () =>
-                          _onButtonPressed(MPButtonType.zoomSelectionWindow),
-                      tooltip:
-                          appLocalizations.th2FileEditPageZoomToSelectionWindow,
-                      child: Image.asset(
-                        'assets/icons/zoom_selection_window.png',
-                        width: mpFloatingActionZoomIconSize,
-                        height: mpFloatingActionZoomIconSize,
-                        color: colorScheme.onSecondaryContainer,
-                      ),
-                      backgroundColor: colorScheme.secondaryContainer,
-                    ),
-                    const SizedBox(width: mpButtonSpace),
-                    FloatingActionButton(
                       heroTag: '${heroPrefix}_zoom_out_scrap',
                       onPressed: th2FileEditController.hasMultipleScraps
                           ? () => _onButtonPressed(MPButtonType.zoomAllScrap)
@@ -398,6 +383,21 @@ class TH2FileEditActionButtonsWidget extends StatelessWidget {
                       child: Icon(
                         Icons.zoom_out_map,
                         size: mpFloatingActionIconSize,
+                        color: colorScheme.onSecondaryContainer,
+                      ),
+                      backgroundColor: colorScheme.secondaryContainer,
+                    ),
+                    const SizedBox(width: mpButtonSpace),
+                    FloatingActionButton(
+                      heroTag: '${heroPrefix}_zoom_selection_window',
+                      onPressed: () =>
+                          _onButtonPressed(MPButtonType.zoomSelectionWindow),
+                      tooltip:
+                          appLocalizations.th2FileEditPageZoomToSelectionWindow,
+                      child: Image.asset(
+                        'assets/icons/zoom_selection_window.png',
+                        width: mpFloatingActionZoomIconSize,
+                        height: mpFloatingActionZoomIconSize,
                         color: colorScheme.onSecondaryContainer,
                       ),
                       backgroundColor: colorScheme.secondaryContainer,

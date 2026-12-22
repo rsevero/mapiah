@@ -62,7 +62,10 @@ void main() {
       expect(controller.pendingSelectionRange, isNull);
 
       controller.revealRange(const TextRange(start: 4, end: 7));
-      expect(controller.pendingSelectionRange, const TextRange(start: 4, end: 7));
+      expect(
+        controller.pendingSelectionRange,
+        const TextRange(start: 4, end: 7),
+      );
 
       controller.clearPendingSelectionRange();
       expect(controller.pendingSelectionRange, isNull);

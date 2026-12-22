@@ -6,22 +6,31 @@ import 'package:mapiah/src/mp_file_read_write/th_directive_line_aux.dart';
 void main() {
   group('THDirectiveLineAux.argument', () {
     test('leaves a plain path unquoted', () {
-      expect(THDirectiveLineAux.argument('../caves/mammoth.th'), '../caves/mammoth.th');
+      expect(
+        THDirectiveLineAux.argument('../caves/mammoth.th'),
+        '../caves/mammoth.th',
+      );
       expect(THDirectiveLineAux.argument('a#b.th'), 'a#b.th');
       expect(THDirectiveLineAux.argument('a[1].th'), 'a[1].th');
     });
 
     test('quotes paths Therion would read differently', () {
-      expect(THDirectiveLineAux.argument('sub folder/cave.th'), '"sub folder/cave.th"');
+      expect(
+        THDirectiveLineAux.argument('sub folder/cave.th'),
+        '"sub folder/cave.th"',
+      );
       expect(THDirectiveLineAux.argument('tab\there.th'), '"tab\there.th"');
       expect(THDirectiveLineAux.argument('#cave.th'), '"#cave.th"');
       expect(THDirectiveLineAux.argument('[cave].th'), '"[cave].th"');
       expect(THDirectiveLineAux.argument(''), '""');
     });
 
-    test('leaves a double quote inside a word unquoted, as Therion reads it', () {
-      expect(THDirectiveLineAux.argument('say"hi".th'), 'say"hi".th');
-    });
+    test(
+      'leaves a double quote inside a word unquoted, as Therion reads it',
+      () {
+        expect(THDirectiveLineAux.argument('say"hi".th'), 'say"hi".th');
+      },
+    );
 
     test('quotes a path starting with a double quote and doubles it', () {
       expect(THDirectiveLineAux.argument('"hi".th'), '"""hi"".th"');
@@ -93,7 +102,11 @@ void main() {
         'input \\\n    ../cave.th  # c',
       );
       expect(
-        replace('import \\  \r\n  plan.th2 \\\r\n  -surveys use', 'import', 'x.th2'),
+        replace(
+          'import \\  \r\n  plan.th2 \\\r\n  -surveys use',
+          'import',
+          'x.th2',
+        ),
         'import \\  \r\n  x.th2 \\\r\n  -surveys use',
       );
     });

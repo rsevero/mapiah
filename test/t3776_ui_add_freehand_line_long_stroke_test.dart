@@ -39,106 +39,92 @@ void main() {
       mpLocator.mpGeneralController.reset();
     });
 
-    test(
-      'a very long stroke stays within the retained-sample bound, compacts '
-      'and keeps enlarging spacing, and remains responsive',
-      () {
-        final TH2FileEditController controller = buildController();
-        final Stopwatch stopwatch = Stopwatch()..start();
+    test('a very long stroke stays within the retained-sample bound, compacts '
+        'and keeps enlarging spacing, and remains responsive', () {
+      final TH2FileEditController controller = buildController();
+      final Stopwatch stopwatch = Stopwatch()..start();
 
-        controller.freehandLineCreationController.startStroke(
-          const Offset(0, 0),
+      controller.freehandLineCreationController.startStroke(const Offset(0, 0));
+
+      double x = 0;
+      int compactionObservations = 0;
+      int lastLength =
+          controller.freehandLineCreationController.sampledCanvasPoints.length;
+
+      // Drive the buffer past its retained-sample bound more than once so
+      // repeated compaction (and the resulting spacing growth) is
+      // exercised, not just a single compaction event.
+      while (compactionObservations < 2) {
+        x += controller
+            .freehandLineCreationController
+            .activeSampleSpacingOnScreen;
+        controller.freehandLineCreationController.appendStrokeSample(
+          Offset(x, 0),
         );
 
-        double x = 0;
-        int compactionObservations = 0;
-        int lastLength =
-            controller.freehandLineCreationController.sampledCanvasPoints.length;
+        final int currentLength = controller
+            .freehandLineCreationController
+            .sampledCanvasPoints
+            .length;
 
-        // Drive the buffer past its retained-sample bound more than once so
-        // repeated compaction (and the resulting spacing growth) is
-        // exercised, not just a single compaction event.
-        while (compactionObservations < 2) {
-          x += controller
-              .freehandLineCreationController
-              .activeSampleSpacingOnScreen;
-          controller.freehandLineCreationController.appendStrokeSample(
-            Offset(x, 0),
-          );
+        expect(currentLength, lessThanOrEqualTo(mpFreehandMaximumSampleCount));
 
-          final int currentLength = controller
-              .freehandLineCreationController
-              .sampledCanvasPoints
-              .length;
-
-          expect(currentLength, lessThanOrEqualTo(mpFreehandMaximumSampleCount));
-
-          if (currentLength < lastLength) {
-            compactionObservations++;
-          }
-
-          lastLength = currentLength;
+        if (currentLength < lastLength) {
+          compactionObservations++;
         }
 
-        controller.freehandLineCreationController.finishStroke(
-          Offset(x + 100, 0),
+        lastLength = currentLength;
+      }
+
+      controller.freehandLineCreationController.finishStroke(
+        Offset(x + 100, 0),
+      );
+
+      stopwatch.stop();
+
+      // A generous ceiling: this is a responsiveness smoke check, not a
+      // strict perf budget, so it should never be close to failing on
+      // normal hardware while still catching an accidental O(n^2) blow-up.
+      expect(stopwatch.elapsedMilliseconds, lessThan(20000));
+
+      final THLine committedLine = controller.th2File.getLines().first;
+      final List<THStraightLineSegment> segments = committedLine
+          .getLineSegments(controller.th2File)
+          .cast<THStraightLineSegment>();
+
+      expect(segments, isNotEmpty);
+      expect(controller.freehandLineCreationController.isCapturing, isFalse);
+    });
+
+    test('only the freehand preview redraw trigger fires while sampling; '
+        'full-element redraw is untouched during capture', () {
+      final TH2FileEditController controller = buildController();
+      final int nonSelectedRedrawBefore =
+          controller.redrawTriggerNonSelectedElements;
+      final int freehandRedrawBefore = controller.redrawTriggerFreehandLine;
+
+      controller.freehandLineCreationController.startStroke(const Offset(0, 0));
+
+      final int freehandRedrawAfterStart = controller.redrawTriggerFreehandLine;
+
+      expect(freehandRedrawAfterStart, greaterThan(freehandRedrawBefore));
+
+      for (int i = 1; i <= 500; i++) {
+        controller.freehandLineCreationController.appendStrokeSample(
+          Offset(i.toDouble(), 0),
         );
+      }
 
-        stopwatch.stop();
+      expect(
+        controller.redrawTriggerFreehandLine,
+        greaterThan(freehandRedrawAfterStart),
+      );
+      expect(
+        controller.redrawTriggerNonSelectedElements,
+        nonSelectedRedrawBefore,
+      );
 
-        // A generous ceiling: this is a responsiveness smoke check, not a
-        // strict perf budget, so it should never be close to failing on
-        // normal hardware while still catching an accidental O(n^2) blow-up.
-        expect(stopwatch.elapsedMilliseconds, lessThan(20000));
-
-        final THLine committedLine = controller.th2File.getLines().first;
-        final List<THStraightLineSegment> segments = committedLine
-            .getLineSegments(controller.th2File)
-            .cast<THStraightLineSegment>();
-
-        expect(segments, isNotEmpty);
-        expect(
-          controller.freehandLineCreationController.isCapturing,
-          isFalse,
-        );
-      },
-    );
-
-    test(
-      'only the freehand preview redraw trigger fires while sampling; '
-      'full-element redraw is untouched during capture',
-      () {
-        final TH2FileEditController controller = buildController();
-        final int nonSelectedRedrawBefore =
-            controller.redrawTriggerNonSelectedElements;
-        final int freehandRedrawBefore = controller.redrawTriggerFreehandLine;
-
-        controller.freehandLineCreationController.startStroke(
-          const Offset(0, 0),
-        );
-
-        final int freehandRedrawAfterStart =
-            controller.redrawTriggerFreehandLine;
-
-        expect(freehandRedrawAfterStart, greaterThan(freehandRedrawBefore));
-
-        for (int i = 1; i <= 500; i++) {
-          controller.freehandLineCreationController.appendStrokeSample(
-            Offset(i.toDouble(), 0),
-          );
-        }
-
-        expect(
-          controller.redrawTriggerFreehandLine,
-          greaterThan(freehandRedrawAfterStart),
-        );
-        expect(
-          controller.redrawTriggerNonSelectedElements,
-          nonSelectedRedrawBefore,
-        );
-
-        controller.freehandLineCreationController.abandonStroke();
-      },
-    );
+      controller.freehandLineCreationController.abandonStroke();
+    });
   });
 }

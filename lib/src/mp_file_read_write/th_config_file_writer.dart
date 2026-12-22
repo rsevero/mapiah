@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:typed_data';
+
 import 'package:mapiah/src/auxiliary/mp_encoding_aux.dart';
 import 'package:mapiah/src/elements/th_config/th_config_comment.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
@@ -21,8 +22,7 @@ class THConfigFileWriter {
     String? lineEnding,
     bool forceReformat = false,
   }) {
-    final String effectiveLineEnding =
-        lineEnding ?? configFile.lineEnding;
+    final String effectiveLineEnding = lineEnding ?? configFile.lineEnding;
 
     final StringBuffer buffer = StringBuffer();
 
@@ -86,7 +86,9 @@ class THConfigFileWriter {
     }
 
     if (element is THConfigLayout) {
-      final StringBuffer sb = StringBuffer('layout ${element.layoutId}$lineEnding');
+      final StringBuffer sb = StringBuffer(
+        'layout ${element.layoutId}$lineEnding',
+      );
       for (final String line in element.rawLines) {
         sb.write('$line$lineEnding');
       }

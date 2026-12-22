@@ -9,19 +9,17 @@ import '../scripts/generate_user_guides.dart';
 
 void main() {
   test('uses CHROME_BIN when it is set', () {
-    final String? browser = resolveGuideBrowser(
-      <String, String>{'CHROME_BIN': '/opt/chrome/chrome'},
-      (String name) => true,
-    );
+    final String? browser = resolveGuideBrowser(<String, String>{
+      'CHROME_BIN': '/opt/chrome/chrome',
+    }, (String name) => true);
 
     expect(browser, '/opt/chrome/chrome');
   });
 
   test('ignores an empty CHROME_BIN', () {
-    final String? browser = resolveGuideBrowser(
-      <String, String>{'CHROME_BIN': ''},
-      (String name) => name == 'google-chrome',
-    );
+    final String? browser = resolveGuideBrowser(<String, String>{
+      'CHROME_BIN': '',
+    }, (String name) => name == 'google-chrome');
 
     expect(browser, 'google-chrome');
   });

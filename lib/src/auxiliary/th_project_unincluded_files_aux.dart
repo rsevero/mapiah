@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
@@ -102,7 +103,7 @@ class THProjectUnincludedFilesAux {
   /// The key two paths are compared by: the path itself, or in lower case
   /// where the file system ignores case (macOS, Windows).
   static String comparisonKey(String path) =>
-      (Platform.isWindows || Platform.isMacOS) ? path.toLowerCase() : path;
+      (MPPlatform.isWindows || MPPlatform.isMacOS) ? path.toLowerCase() : path;
 
   /// [path] relative to [rootFolder], with `/` separators (decision 4).
   static String relativeLabel(String rootFolder, String path) {

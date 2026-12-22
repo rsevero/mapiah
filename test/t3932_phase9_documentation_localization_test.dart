@@ -56,34 +56,34 @@ void main() {
     expect(en.projectSearchReplaceCompleteMaterialized(2), contains('2'));
   });
 
-  test('keyboard-shortcut help documents both find shortcuts in both locales', () {
-    for (final String locale in <String>['en', 'pt']) {
-      final String edit = projectFile(
-        'assets/help/$locale/keyboard_shortcuts_edit.md',
-      );
+  test(
+    'keyboard-shortcut help documents both find shortcuts in every locale',
+    () {
+      for (final String locale in <String>['en', 'fr', 'pt']) {
+        final String edit = projectFile(
+          'assets/help/$locale/keyboard_shortcuts_edit.md',
+        );
 
-      expect(edit, contains('Ctrl+F'));
-      expect(edit, contains('Ctrl+Shift+F'));
-      // .th2 is documented as never searched.
-      expect(edit.toLowerCase(), contains('.th2'));
-      // Replace All save/undo behavior is documented.
-      expect(
-        RegExp('undo|desfazer', caseSensitive: false).hasMatch(edit),
-        isTrue,
-      );
-      // Standalone/search-only tabs are documented as navigable but excluded.
-      expect(
-        RegExp(
-          'search only|somente pesquisa',
-          caseSensitive: false,
-        ).hasMatch(edit),
-        isTrue,
-      );
-      // No claim that .th2 IS searched.
-      expect(
-        edit.toLowerCase().contains('.th2 files are searched'),
-        isFalse,
-      );
-    }
-  });
+        expect(edit, contains('Ctrl+F'));
+        expect(edit, contains(locale == 'fr' ? 'Ctrl+Maj+F' : 'Ctrl+Shift+F'));
+        // .th2 is documented as never searched.
+        expect(edit.toLowerCase(), contains('.th2'));
+        // Replace All save/undo behavior is documented.
+        expect(
+          RegExp('undo|annuler|desfazer', caseSensitive: false).hasMatch(edit),
+          isTrue,
+        );
+        // Standalone/search-only tabs are documented as navigable but excluded.
+        expect(
+          RegExp(
+            'search only|recherche seule|somente pesquisa',
+            caseSensitive: false,
+          ).hasMatch(edit),
+          isTrue,
+        );
+        // No claim that .th2 IS searched.
+        expect(edit.toLowerCase().contains('.th2 files are searched'), isFalse);
+      }
+    },
+  );
 }

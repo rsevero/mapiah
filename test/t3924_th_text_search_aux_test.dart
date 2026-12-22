@@ -67,17 +67,20 @@ void main() {
       expect(result.single, const TextRange(start: 14, end: 20));
     });
 
-    test('ASCII / Latin-1 folding is unchanged from a plain lowercase scan', () {
-      const String content = 'Café ÑOÑO çedilha CAFÉ';
+    test(
+      'ASCII / Latin-1 folding is unchanged from a plain lowercase scan',
+      () {
+        const String content = 'Café ÑOÑO çedilha CAFÉ';
 
-      expect(matches(content, 'café'), <TextRange>[
-        const TextRange(start: 0, end: 4),
-        const TextRange(start: 18, end: 22),
-      ]);
-      expect(matches(content, 'ñoño'), <TextRange>[
-        const TextRange(start: 5, end: 9),
-      ]);
-    });
+        expect(matches(content, 'café'), <TextRange>[
+          const TextRange(start: 0, end: 4),
+          const TextRange(start: 18, end: 22),
+        ]);
+        expect(matches(content, 'ñoño'), <TextRange>[
+          const TextRange(start: 5, end: 9),
+        ]);
+      },
+    );
   });
 
   group('findPlainTextMatches — Unicode offset safety', () {
@@ -103,29 +106,35 @@ void main() {
       expect(content.substring(result.single.start, result.single.end), 'İ');
     });
 
-    test('a bare combining mark has no match in "İ" (Dart does not decompose)', () {
-      const String content = 'İ';
+    test(
+      'a bare combining mark has no match in "İ" (Dart does not decompose)',
+      () {
+        const String content = 'İ';
 
-      expect(matches(content, '̇'), isEmpty);
-    });
+        expect(matches(content, '̇'), isEmpty);
+      },
+    );
 
-    test('repeated adjacent cased chars never emit duplicate/overlapping ranges', () {
-      const String content = 'İİİ';
-      final List<TextRange> result = matches(content, 'i');
+    test(
+      'repeated adjacent cased chars never emit duplicate/overlapping ranges',
+      () {
+        const String content = 'İİİ';
+        final List<TextRange> result = matches(content, 'i');
 
-      expect(result, <TextRange>[
-        const TextRange(start: 0, end: 1),
-        const TextRange(start: 1, end: 2),
-        const TextRange(start: 2, end: 3),
-      ]);
+        expect(result, <TextRange>[
+          const TextRange(start: 0, end: 1),
+          const TextRange(start: 1, end: 2),
+          const TextRange(start: 2, end: 3),
+        ]);
 
-      int previousEnd = 0;
-      for (final TextRange range in result) {
-        expect(range.start, greaterThanOrEqualTo(previousEnd));
-        expect(range.end, greaterThan(range.start));
-        previousEnd = range.end;
-      }
-    });
+        int previousEnd = 0;
+        for (final TextRange range in result) {
+          expect(range.start, greaterThanOrEqualTo(previousEnd));
+          expect(range.end, greaterThan(range.start));
+          previousEnd = range.end;
+        }
+      },
+    );
 
     test('every returned range is usable for substring/replacement', () {
       const String content = 'aİbİc';

@@ -96,6 +96,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev
 
+      # The build information for the About dialog, written while the
+      # checkout is still clean: the next steps may change tracked files
+      # (see scripts/write_build_info.dart). The build's own run of the
+      # script copies this file instead of asking git again.
+      - name: Write build information
+        shell: bash
+        run: |
+          set -e
+          dart scripts/write_build_info.dart "$GITHUB_WORKSPACE/build_info.json"
+          echo "MAPIAH_BUILD_INFO_FILE=$GITHUB_WORKSPACE/build_info.json" >> "$GITHUB_ENV"
+
       - name: Get dependencies
         run: |
           flutter --version

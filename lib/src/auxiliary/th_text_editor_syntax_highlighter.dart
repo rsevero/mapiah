@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 import 'package:mapiah/src/auxiliary/th2_text_editor_lexer.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_lexical_types.dart';
@@ -46,7 +48,9 @@ final RegExp _thTextEditorStationReferenceRegExp = RegExp(
   r'^[A-Za-z0-9_.]+@[A-Za-z0-9_.]+',
 );
 
-final RegExp _thTextEditorIdentifierRegExp = RegExp(r'^[A-Za-z_][A-Za-z0-9_.]*');
+final RegExp _thTextEditorIdentifierRegExp = RegExp(
+  r'^[A-Za-z_][A-Za-z0-9_.]*',
+);
 
 const Set<String> _thTextEditorPunctuation = <String>{
   '(',
@@ -179,8 +183,9 @@ List<THTextEditorToken> _tokenizeLine(String line, int lineStartOffset) {
     if (char == '-' &&
         index + 1 < line.length &&
         RegExp(r'[A-Za-z_]').hasMatch(line[index + 1])) {
-      final RegExpMatch? optionMatch = _thTextEditorIdentifierRegExp
-          .firstMatch(line.substring(index + 1));
+      final RegExpMatch? optionMatch = _thTextEditorIdentifierRegExp.firstMatch(
+        line.substring(index + 1),
+      );
       final int identifierLength = optionMatch?.end ?? 0;
       final int matchLength = 1 + identifierLength;
 
@@ -266,6 +271,90 @@ int _findStringEnd(String line, int start, String quote) {
   }
 
   return index < line.length ? index + 1 : line.length;
+}
+
+/// The [tokens] and [findMatches] of the text from [startOffset] to
+/// [endOffset], for a syntax overlay that lays out only that part of it:
+/// those that overlap it, cut to it and shifted so it starts at 0, and the
+/// index of the active match among them, or null when it is outside. Both
+/// lists are sorted and non-overlapping, so the first one in the window is
+/// found by binary search.
+(List<THTextEditorToken>, List<TextRange>, int?) thTextEditorOverlayWindow({
+  required int startOffset,
+  required int endOffset,
+  required List<THTextEditorToken> tokens,
+  required List<TextRange> findMatches,
+  required int? activeMatchIndex,
+}) {
+  final List<THTextEditorToken> windowTokens = <THTextEditorToken>[];
+
+  for (
+    int index = _firstEndingAfter(
+      tokens.length,
+      (int index) => tokens[index].end,
+      startOffset,
+    );
+    (index < tokens.length) && (tokens[index].start < endOffset);
+    index++
+  ) {
+    final THTextEditorToken token = tokens[index];
+
+    windowTokens.add(
+      THTextEditorToken(
+        start: math.max(token.start, startOffset) - startOffset,
+        end: math.min(token.end, endOffset) - startOffset,
+        type: token.type,
+      ),
+    );
+  }
+
+  final List<TextRange> windowMatches = <TextRange>[];
+  final int firstMatch = _firstEndingAfter(
+    findMatches.length,
+    (int index) => findMatches[index].end,
+    startOffset,
+  );
+  int? windowActiveMatchIndex;
+
+  for (
+    int index = firstMatch;
+    (index < findMatches.length) && (findMatches[index].start < endOffset);
+    index++
+  ) {
+    final TextRange match = findMatches[index];
+
+    if (index == activeMatchIndex) {
+      windowActiveMatchIndex = windowMatches.length;
+    }
+
+    windowMatches.add(
+      TextRange(
+        start: math.max(match.start, startOffset) - startOffset,
+        end: math.min(match.end, endOffset) - startOffset,
+      ),
+    );
+  }
+
+  return (windowTokens, windowMatches, windowActiveMatchIndex);
+}
+
+/// The first index from 0 to [count] whose end, from [endOf], is after
+/// [offset]; [count] when there is none. The ends must be sorted.
+int _firstEndingAfter(int count, int Function(int index) endOf, int offset) {
+  int low = 0;
+  int high = count;
+
+  while (low < high) {
+    final int middle = (low + high) ~/ 2;
+
+    if (endOf(middle) <= offset) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  return low;
 }
 
 /// Builds the syntax overlay's spans of [content] in one merged pass over

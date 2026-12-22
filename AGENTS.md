@@ -28,9 +28,10 @@ flutter gen-l10n                   # Generate localizations after .arb edits
 
 ### Fast Test Runs
 
-`scripts/test_fast.sh [shards] [flutter test args...]` runs all the tests in about half the time of `flutter test`. Use it, not `flutter test`, to run the whole suite locally; `task_finish.sh` uses it too. GitHub and Codemagic workflows keep the plain `flutter test`.
+`scripts/test_fast.sh [shards] [flutter test args...]` runs all the tests in about half the time of `flutter test`. Use it, not `flutter test`, to run the whole suite locally; `task_finish.sh` uses it too. The GitHub workflows that only run the tests, `windows-tests.yml` and `macos-tests.yml`, use it too, with the durations of their earlier runs kept in GitHub's cache. The release and build workflows and Codemagic keep the plain `flutter test`, which runs each test file in a process of its own and so also catches a test that passes only because of state an earlier file of its shard left behind.
 * It combines the `test/*_test.dart` files into shards (`test/all_tests_shard_<n>.dart`, generated on each run, not committed), each compiled and run once, all at the same time: one shard per processor by default, under `nice`.
 * It records how long each test file took in `.git/test_fast_durations.json`, shared by the main checkout and every worktree (only on a run that passed, with no extra `flutter test` args), and spreads the files so the shards take about the same time; a test file without a duration yet counts as an average one.
+* `TEST_FAST_REPORT=<path>` writes the JSON report of the run to `<path>`, relative to the checkout's root, instead of `.dart_tool/test_fast/last_run.json`, as the workflows do for their test report.
 * The test files of a shard share one process, so before each file its shard resets the state a fresh process starts with: settings, the project and its operations, tabs (`MPGeneralController.reset()`), the unincluded files scan, and the test surface and view (in a `(reset the test surface)` test of its own). `scripts/test_fast_shards.dart` writes this reset.
 * A test that passes on its own or with `flutter test` but fails with `scripts/test_fast.sh` depends on state an earlier file left behind: an earlier test changes shared state it doesn't reset, such as a controller, a static or the test binding. Reset that state in the reset of `scripts/test_fast_shards.dart` (or in the test that changes it), rather than run the suite with `flutter test` instead.
 
@@ -99,6 +100,15 @@ Editing modes:
 
 .arb editable files in lib/l10n/ and generated files in lib/src/generated/i18n/ → Run flutter gen-l10n → Access via mpLocator.appLocalizations
 
+New `.arb` entries can go anywhere in the file: the pre-commit hook sorts `intl_en.arb`, `intl_fr.arb` and `intl_pt.arb` by key (`scripts/sort_arb_files.dart`) and regenerates the localizations whenever an `.arb` file is staged, so don't spend effort placing them in alphabetical order.
+
+English and Portuguese always have every message. Any other language, such as French (`intl_fr.arb`), may lag behind them: a message missing in it is shown in English, and its tests (`t4129` for French) only check the messages that exist.
+
+**Translation glossaries**: every language Mapiah is translated into has a glossary in `docs/`, `docs/<language>_translation_glossary.md`, like `docs/french_translation_glossary.md` and `docs/portuguese_translation_glossary.md`. A new language gets its glossary together with its first translations.
+* Each translation is the responsibility of its translator, listed with the language and its glossary in the _Translations_ section of `README.md`. A new language gets its row there together with its glossary. Changes to a language's terms or glossary are the translator's decision: propose them, don't impose them.
+* The glossary is authoritative: the language's `.arb` file and help pages use the glossary's term for each concept, and follow its rules.
+* A new term, a changed term and every exception to the glossary (a text that deliberately uses another term, or breaks one of its rules) are written in the glossary first, clearly stated, in the same change. A changed term is then changed everywhere at once.
+
 ### Service Locator
 
 MPLocator (global mpLocator) provides:
@@ -116,8 +126,8 @@ MPLocator (global mpLocator) provides:
 
 ### Prompt Abbreviations
 
-* cc: Update CHANGELOG.md + prepare commit on the task's branch, inside the task's worktree (see Parallel Work). Always asks for confirmation of commit message before actually commiting.
-* ccm: Like cc, then merges the branch into main, removes the worktree and deletes the branch (see Parallel Work, "Finishing").
+* cc: Update CHANGELOG.md + prepare commit on the task's branch, inside the task's worktree (see Parallel Work). Always asks for confirmation of commit message before actually commiting. The branch and worktree stay: further changes the user asks for afterwards go on the same branch, in the same worktree, until ccm.
+* ccm: Like cc, then merges the branch into main, removes the worktree and deletes the branch (see Parallel Work, "Finishing"). Only ccm ends a task's branch and worktree.
 * Commit messages should include Co-Authored-By/Signed-off-by (first Co-Authored-By: and then finish with Signed-off-by:) when appliable.
 * Name the AI agent in a single line, the `Co-Authored-By:` one: don't add another line that also names it, such as `Assisted_By:` or `Assisted-By:`, even when the agent's own instructions ask for one.
 * hpcc: Update help pages (EN/PT) + keyboard shortcuts + cc above
@@ -135,7 +145,9 @@ Several agents may work on different issues at the same time. Each one works in 
 
 **Starting a task that changes files**, before editing anything:
 
-Run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and 4 below, after checking the name and that the branch doesn't exist yet. The manual steps are:
+First check whether this conversation already has an active branch and worktree: one created earlier in it and not yet finished by ccm. If so, keep working there, even after a cc, for every further change the user asks for; don't create another. Create a new branch and worktree only when there is none active.
+
+To create one, run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and 4 below, after checking the name and that the branch doesn't exist yet. The manual steps are:
 1. Pick a branch name: `<type>_<issue>_<slug>` (type: `feat`, `fix`, `docs`, `refactor`, `test`), e.g. `fix_46_xtherion_image_format`. Without an issue: `<type>_<slug>`. Check it doesn't exist yet (`git branch --list <name>`).
 2. Create the worktree from the current `main`: `git worktree add -b <branch> ../mapiah-worktrees/<branch> main`.
 3. Work only inside that worktree: use its absolute path for every file edit and run every command there (`git -C <worktree> …`, or `cd` into it).
@@ -150,6 +162,7 @@ Run `scripts/task_start.sh <branch>` from the main checkout. It does steps 2 and
 **Committing (cc):**
 * Run `git status` in the worktree first. Stage the task's files by path. `git add -A` is fine only when `git status` shows nothing but the task's files.
 * Ask authorization for staging and committing in the same step, after showing the complete commit message.
+* After the commit, the branch and worktree stay active: further changes the user asks for are made and committed there too, until ccm finishes them.
 
 **Finishing (ccm)**, after the commit:
 
@@ -183,6 +196,7 @@ Full rules in coding-guidelines.md. Critical rules:
 * Each feature/bugfix gets its own branch and worktree (see Parallel Work).
 * Tests must also pass on Windows: see "Test-Specific Rules" in coding-guidelines.md.
 * Therion symbol work (`lib/src/painters/therion_*/` or the Therion dispatch in `MPVisualController`): update the Therion symbol docs in `docs/plans/` in the same commit, as each of them says in its "Keep these documents current" note.
+* Plans for new features (`docs/plans/`): each step writes its own texts with its code: user strings (EN/PT), help pages (EN/PT), keyboard shortcuts and its `CHANGELOG.md` entry. The plan's last step, for documentation and messages, only reviews them and adds what is still missing, such as the feature's _New features_ entry once it is usable.
 
 ### For every prompt:
 

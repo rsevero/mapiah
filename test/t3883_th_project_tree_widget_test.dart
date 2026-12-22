@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
@@ -323,7 +324,7 @@ void main() {
       find.byKey(const ValueKey('THProjectTreeSearchField')),
       scrapNode.label,
     );
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: mpTypingPauseMilliseconds));
     await tester.pump();
 
     expect(

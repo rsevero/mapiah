@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
-
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_comment.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
@@ -40,15 +40,23 @@ class THFileParser {
   /// The value of an on/off option that turns it off.
   static const String _offValue = 'off';
 
-  THFileParser() {
+  /// The file system [parseFile] reads from: the one given to the
+  /// constructor, or `MPLocator().mpFileSystem`.
+  final MPFileSystem? _fileSystemOverride;
+
+  MPFileSystem get _fileSystem =>
+      _fileSystemOverride ?? MPLocator().mpFileSystem;
+
+  /// [fileSystem] defaults to `MPLocator().mpFileSystem`.
+  THFileParser({MPFileSystem? fileSystem}) : _fileSystemOverride = fileSystem {
     _statementParser = _grammar.buildFrom(_grammar.thDataStatement());
   }
 
   /// Parses a .th file from the given file path.
   Future<THDataFile> parseFile(String filePath) async {
-    final File file = File(filePath);
+    final MPFileSystem fileSystem = _fileSystem;
 
-    if (!await file.exists()) {
+    if (!await fileSystem.fileExists(filePath)) {
       return THDataFile(
         filename: filePath,
         parseErrors: <THFileParseError>[
@@ -61,7 +69,7 @@ class THFileParser {
       );
     }
 
-    final String content = await file.readAsString();
+    final String content = await fileSystem.readAsString(filePath);
 
     return parseString(content, filename: filePath);
   }

@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_log.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path/path.dart' as p;
 import 'package:xdg_directories/xdg_directories.dart' as xdg;
@@ -36,7 +37,7 @@ class MPSettingsMigrationAux {
   /// folder in the XDG data folder to [mpApplicationID]'s, once. Must run
   /// before the settings are first read. Does nothing elsewhere.
   static MPLinuxSettingsMigrationResult? migrateLinuxSettingsIfNeeded() {
-    if (!Platform.isLinux) {
+    if (!MPPlatform.isLinux) {
       return null;
     }
 

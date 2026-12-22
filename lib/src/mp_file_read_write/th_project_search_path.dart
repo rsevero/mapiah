@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
-
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/mp_windows_therion_runner.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 
@@ -21,9 +20,9 @@ class THProjectSearchPath {
   static List<String> systemDefaultFolders() {
     return _systemDefaultFolders ??= List<String>.unmodifiable(
       defaultFolders(
-        environment: Platform.environment,
-        isWindows: Platform.isWindows,
-        windowsInstallDirectory: Platform.isWindows
+        environment: MPPlatform.environment,
+        isWindows: MPPlatform.isWindows,
+        windowsInstallDirectory: MPPlatform.isWindows
             ? MPWindowsTherionRunner.probeForTherionInstallDirectory()
             : null,
       ),
@@ -48,7 +47,8 @@ class THProjectSearchPath {
     if (isWindows) {
       final String? home = environment[mpEnvironmentHome];
       final String? homeDrive = environment[mpEnvironmentHomeDrive];
-      final String? homeBase = home ??
+      final String? homeBase =
+          home ??
           ((homeDrive == null)
               ? null
               : '$homeDrive${environment[mpEnvironmentHomePath] ?? ''}');

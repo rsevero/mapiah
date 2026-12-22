@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_export.dart';
@@ -108,7 +109,8 @@ class MPTherionGeneratedFilesAux {
       case _modelExportType:
         final String modelFormat = format ?? _modelDefaultFormat;
 
-        if ((modelFormat == _vrmlFormat) && (isWindows ?? Platform.isWindows)) {
+        if ((modelFormat == _vrmlFormat) &&
+            (isWindows ?? MPPlatform.isWindows)) {
           return _vrmlWindowsFileName;
         }
 
@@ -124,37 +126,9 @@ class MPTherionGeneratedFilesAux {
     }
   }
 
-  /// The absolute paths [configFile]'s exports write, in file order. Therion
-  /// (`thexport::get_output`) keeps an absolute `-o` and puts the directory
-  /// of the configuration file holding the `export` line,
-  /// [configFileAbsolutePath], in front of a relative one and of the default
-  /// name.
-  static List<String> outputPathsOf({
-    required THConfigFile configFile,
-    required String configFileAbsolutePath,
-    bool? isWindows,
-  }) {
-    final List<String> paths = <String>[];
-
-    for (final THConfigExport export in configFile.exports) {
-      final String? outputPath = _outputPathOf(
-        export: export,
-        configFileAbsolutePath: configFileAbsolutePath,
-        isWindows: isWindows,
-      );
-
-      if (outputPath != null) {
-        paths.add(outputPath);
-      }
-    }
-
-    return paths;
-  }
-
   static String? _outputPathOf({
     required THConfigExport export,
     required String configFileAbsolutePath,
-    required bool? isWindows,
   }) {
     final String? writtenOutput = export.outputFilePath;
     final String? rawPath =
@@ -163,7 +137,6 @@ class MPTherionGeneratedFilesAux {
         : defaultOutputFileName(
             exportType: export.exportType,
             format: export.format,
-            isWindows: isWindows,
           );
 
     if (rawPath == null) {
@@ -193,7 +166,6 @@ class MPTherionGeneratedFilesAux {
   static List<String> candidatePaths({
     required String thConfigFilePath,
     required MPTherionConfigContentReader readContent,
-    bool? isWindows,
   }) {
     final List<String> paths = <String>[];
     final Set<String> seenPaths = <String>{};
@@ -234,7 +206,6 @@ class MPTherionGeneratedFilesAux {
           final String? outputPath = _outputPathOf(
             export: element,
             configFileAbsolutePath: canonicalPath,
-            isWindows: isWindows,
           );
 
           if ((outputPath != null) &&

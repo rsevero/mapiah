@@ -14,13 +14,12 @@ import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
 /// [THProjectParser.loadFileNode], adding the content/revision override map so
 /// a dirty-preserving in-memory full re-parse can build nodes from pending
 /// contents instead of disk.
-typedef THProjectLoadOperation =
-    Future<THProjectLoadResult> Function(
-      String rootFilePath, {
-      THProjectShape? expectedShape,
-      String? projectRootDirectory,
-      Map<String, THProjectContentOverride> contentOverrides,
-    });
+typedef THProjectLoadOperation = Future<THProjectLoadResult> Function(
+  String rootFilePath, {
+  THProjectShape? expectedShape,
+  String? projectRootDirectory,
+  Map<String, THProjectContentOverride> contentOverrides,
+});
 
 /// Asynchronous shallow parse of a single edited file's own directives, with
 /// no children built. Mirrors [THProjectParser.parseFileContent].
@@ -35,14 +34,13 @@ typedef THProjectParseFileContentOperation =
 
 /// Asynchronous rebuild of one node's children, reusing unchanged subtrees.
 /// Mirrors [THProjectParser.spliceFileNodeChildren].
-typedef THProjectSpliceOperation =
-    Future<THProjectSpliceResult> Function({
-      required THProjectFileNode targetNode,
-      required String canonicalPath,
-      required String projectRootDirectory,
-      Map<String, THProjectFileNode> reuseByCanonicalPath,
-      List<String> searchFolders,
-    });
+typedef THProjectSpliceOperation = Future<THProjectSpliceResult> Function({
+  required THProjectFileNode targetNode,
+  required String canonicalPath,
+  required String projectRootDirectory,
+  Map<String, THProjectFileNode> reuseByCanonicalPath,
+  List<String> searchFolders,
+});
 
 /// Synchronous encoding-aware read of a file's decoded content. Mirrors
 /// [THProjectParser.readFileContent].
@@ -50,12 +48,15 @@ typedef THProjectReadFileContentOperation =
     ({String content, String encoding}) Function(String absolutePath);
 
 /// Synchronous serialization of a writable config/data node to bytes.
-typedef THProjectSerializeNodeOperation =
-    Uint8List Function(THProjectFileNode node);
+typedef THProjectSerializeNodeOperation = Uint8List Function(
+  THProjectFileNode node,
+);
 
 /// Asynchronous byte write for one canonical path.
-typedef THProjectWriteBytesOperation =
-    Future<void> Function(String canonicalPath, Uint8List bytes);
+typedef THProjectWriteBytesOperation = Future<void> Function(
+  String canonicalPath,
+  Uint8List bytes,
+);
 
 /// Immutable bundle of the parser/serializer/reader/writer boundaries a
 /// [THProjectController] touches during lifecycle, re-parse, revert, and save.

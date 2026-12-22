@@ -10,10 +10,15 @@ import 'package:mapiah/src/elements/types/th_line_type.dart';
 import 'package:mapiah/src/elements/types/th_point_type.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// mpMinimumInt and mpMaximumInt: the Dart VM's 64-bit limits on Linux, macOS
+/// and Windows, and the smaller limits that are exact on the web.
+export 'package:mapiah/src/constants/mp_int_limits_native.dart'
+    if (dart.library.js_interop) 'mp_int_limits_web.dart';
+
 // Optional release information constants. If empty, they are not shown
 // in the About dialog.
-const String mpReleaseName = 'Base camp';
-const String mpReleaseURL = 'https://en.wikipedia.org/wiki/Base_camp';
+const String mpReleaseName = 'French';
+const String mpReleaseURL = 'https://en.wikipedia.org/wiki/French_language';
 
 const String thDebugPath =
     '/home/rodrigo/devel/mapiah/test/auxiliary/unused/th2parser';
@@ -47,6 +52,21 @@ const bool mpMultiWindowBuild = appFlavor == mpMultiWindowFlavor;
 
 /// The main window's size when the Multiwindow build starts.
 const Size mpMultiWindowMainWindowSize = Size(1280, 720);
+
+// Compile-time flag to indicate we built the app for the Windows installer
+// (set with `--dart-define=isWindowsInstaller=true` when building). Defaults
+// to false.
+const bool mpIsWindowsInstaller = bool.fromEnvironment(
+  'isWindowsInstaller',
+  defaultValue: false,
+);
+
+// Compile-time flag to indicate we built the app for the macOS DMG (set with
+// `--dart-define=isMacOSDmg=true` when building). Defaults to false.
+const bool mpIsMacOSDmg = bool.fromEnvironment(
+  'isMacOSDmg',
+  defaultValue: false,
+);
 
 // Debug compile-time flag to force showing the new version dialog even
 // when the remote version is not newer. Set with
@@ -212,8 +232,14 @@ const double mpImageInsertXTherionScaleTolerance = 1e-4;
 const double mpImageInsertXTherionRotationDegTolerance = 1e-3;
 
 const double mpDoubleNextEpsilon = 2.220446049250313e-16;
-const double mpDoubleUpEpsilonFactor = 1.0 + mpDoubleNextEpsilon;
-const double mpDoubleDownEpsilonFactor = 1.0 - mpDoubleNextEpsilon;
+
+/// Layout of an IEEE 754 double read as two big-endian unsigned 32-bit words,
+/// as `MPNextAfterWeb` reads it: 8 bytes, the high word (sign, exponent and
+/// top of the significand) first and the low word at byte 4.
+const int mpDoubleByteSize = 8;
+const int mpDoubleLowWordByteOffset = 4;
+const int mpUint32MaxValue = 0xFFFFFFFF;
+
 const double mpDoubleComparisonEpsilon = 1e-9;
 const double mpDoubleComparisonEpsilonSquared =
     mpDoubleComparisonEpsilon * mpDoubleComparisonEpsilon;
@@ -284,10 +310,6 @@ const double mpCatmullRomInteriorTangentFactor = 0.5;
 /// tolerance adapt to the data's geometric scale, enabling meaningful merging
 /// of segments regardless of coordinate magnitude.
 const double mpStraightToBezierFittingToleranceFraction = 0.1;
-
-/// Limits compatible with Dart VM (used on Linux, MacOS and Windows).
-const int mpMinimumInt = -0x7fffffffffffffff - 1;
-const int mpMaximumInt = 0x7fffffffffffffff;
 
 const double mpLogN10 = math.ln10;
 const double mp45DegreesInRad = math.pi / 4;
@@ -584,6 +606,7 @@ const String mpSettingsMainSection = 'Main';
 const String mpSettingsTherionSection = 'Therion';
 const String mpSettingsTH2EditSection = 'TH2Edit';
 const String mpSettingsTextEditorSection = 'TextEditor';
+const String mpSettingsProjectTreeSection = 'ProjectTree';
 const String mpSettingsInternalSection = 'Internal';
 const String mpSettingsStringListSeparator = ', ';
 
@@ -737,6 +760,7 @@ const EdgeInsets mpOverlayWindowBlockEdgeInsets = EdgeInsets.only(
 const double mpOverlayWindowBlockExtraLeftPadding = 8.0;
 const double mpOverlayWindowBlockExtraBottomPadding = 8.0;
 const double mpOverlayWindowMinWidth = 180;
+const double mpCompactHelpDialogMaxWidth = 640;
 
 /// The largest second-level window of a popped-out overlay window (phase 3A,
 /// step 7C2): a popup fits its content up to it; a satellite window, which
@@ -797,6 +821,26 @@ const double mpLinePointRadiusToLineThicknessFactor = 2.0;
 /// side, as a fraction of the screen's width or height: pans within it
 /// reuse the recording.
 const double mpCanvasRecordingMarginFactor = 0.5;
+
+/// The width and height, in physical pixels, of the tiles a heavy reused
+/// recording of the canvas is drawn into for pans (see `THElementsPainter`'s
+/// `rasterizeRecording`).
+const int mpCanvasTileSize = 512;
+
+/// How many tiles a reused recording keeps at most, each of
+/// [mpCanvasTileSize] squared pixels (1 MB at 512): beyond it, those
+/// farthest from the screen are dropped. A pan back over the kept ones
+/// costs nothing.
+const int mpCanvasTilesMaxCount = 512;
+
+/// The size, in bytes (`Picture.approximateBytesUsed`), from which a reused
+/// recording of the canvas is drawn into tiles for pans (see
+/// `THElementsPainter`'s `rasterizeRecording`). Lighter recordings draw
+/// about as fast as tiles, without the cost of making them (about 0.1 s for
+/// an image of the screen and half a screen around it):
+/// the layers of small and medium files stay under about 250 KB, those of a
+/// file with about 74,000 elements and its XVI sketch reach 1 to 1.7 MB.
+const int mpCanvasRecordingRasterizeMinBytes = 512 * 1024;
 
 /// How far, in logical pixels, an element's drawing may reach beyond its
 /// points (symbols, decorations, labels) and still be drawn when its points
@@ -1055,6 +1099,7 @@ const String mpAddAreaButtonImagePath = 'assets/icons/add_element-addArea.png';
 // Help page identifiers (match files under assets/help/<lang>/)
 const String mpHelpPageKeyboardShortcutsMain = 'keyboard_shortcuts_main';
 const String mpHelpPageKeyboardShortcutsEdit = 'keyboard_shortcuts_edit';
+const String mpHelpPageNoTherionFound = 'no_therion_found';
 const String mpHelpPageMapiahHome = 'mapiah_home_help';
 const String mpHelpPageRunTherion = 'run_therion_help';
 const String mpHelpPageSettings = 'mp_settings_page_help';
@@ -1077,11 +1122,36 @@ const String mpMapiahReleasesAPIURL =
 const String mpMapiahCommitsAPIURL =
     'https://api.github.com/repos/rsevero/mapiah/commits?per_page=$mpMapiahCommitsAPIPerPage';
 const String mpMapiahReleasesAPIHeaderAccept = 'application/vnd.github+json';
+const String mpHttpHeaderAccept = 'Accept';
 const String mpHttpHeaderAcceptEncoding = 'Accept-Encoding';
+const String mpHttpHeaderUserAgent = 'User-Agent';
 const String mpHttpHeaderAcceptEncodingGzip = 'gzip';
 const String mpHttpUserAgent = 'Mapiah';
 const String mpMapiahGithubReleasesURL =
     'https://github.com/rsevero/mapiah/releases/tag/';
+// The GitHub API address of a release, by its tag name, listing its assets.
+const String mpMapiahReleaseByTagAPIURL =
+    'https://api.github.com/repos/rsevero/mapiah/releases/tags/';
+const String mpGitHubReleaseAssetUploadedState = 'uploaded';
+// The web version has no release asset to wait for: a new release counts as
+// available to it once it was published at least this long ago, so its own
+// deployment had time to finish.
+const int mpSecondsMinimumReleaseAgeForWeb = 60 * 60; // 1 hour
+// The names of the release assets the release workflows upload, one for each
+// package published on the release page: keep them in step with
+// .github/workflows/linux.yml, macos.yml, windows.yml and codemagic.yaml. The
+// AppImage's name has the version without the "v" of its tag; the others have
+// the tag. The Multiwindow build's files add "multiwindow-" after the prefix.
+// The Flatpak isn't on the release page: the Linux release workflow deploys
+// it to its own repository, with this file naming the version it serves.
+const String mpMapiahFlatpakVersionMarkerURL =
+    'https://flatpak.mapiah.org/mapiah_version.json';
+const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
+const String mpMapiahReleaseAssetPrefix = 'Mapiah-';
+const String mpMapiahReleaseAssetMultiWindowInfix = 'multiwindow-';
+const String mpMapiahReleaseAssetAppImageSuffix = '-linux-x86_64.AppImage';
+const String mpMapiahReleaseAssetMacOSDmgSuffix = '-macOS-universal.dmg';
+const String mpMapiahReleaseAssetWindowsInstallerSuffix = '-windows-x64.exe';
 const String mpMapiahGithubRawContentURLPrefix =
     'https://raw.githubusercontent.com/rsevero/mapiah/main';
 // Relative path under the repository containing the releases summary JSON.
@@ -1188,6 +1258,25 @@ const double mpEquateStationsDialogWidth = 560;
 
 /// Height of the suggestion list under an _Equate stations_ field.
 const double mpEquateSuggestionsMaxHeight = 240;
+
+/// The width of the _Fix station…_ dialog.
+const double mpFixStationDialogWidth = 560;
+
+/// Width of the rename station dialog.
+const double mpRenameStationDialogWidth = 600;
+
+const double mpRenameSurveyDialogWidth = 600;
+
+/// The coordinate system the _Fix station…_ dialog starts with when neither
+/// the centreline nor the project's `fix` lines give one: Therion's default.
+const String mpFixStationLocalSystem = 'local';
+
+/// The lines an error under a field of the _Fix station…_ dialog may take.
+const int mpFixStationErrorMaxLines = 3;
+
+/// The space above the helper under the coordinates of the _Fix station…_
+/// dialog.
+const double mpFixStationHelperSpace = 4;
 
 /// Suggestion lists under autocomplete fields: their elevation, and where
 /// the highlighted suggestion is scrolled to (0.5: the middle of the list).
@@ -1366,12 +1455,21 @@ const int mpTH2ElementTypeIconSyntheticMPID = 1;
 const int mpTH2ElementTypeIconCacheLimit = 256;
 const double mpProjectTreeRailWidth = 32.0;
 const double mpProjectTreeErrorSummaryMaxHeight = 120.0;
-const int mpProjectTreeFilterDebounceMilliseconds = 150;
 const int mpProjectTreeUIPersistDebounceMilliseconds = 250;
 
 // Therion text editor (thconfig/.th) sizing, debounce, and interaction
 // constants.
 const int mpTextEditorReparseDebounceMilliseconds = 300;
+
+/// The pause in typing after which a search or filter field acts on what
+/// was typed, so typing a word acts once, not once per letter: the text
+/// editor's find bar, the project-wide search and the project tree's
+/// filter (`MPTypingPause`).
+const int mpTypingPauseMilliseconds = 250;
+
+/// The longest pause between two typed changes that still makes them one
+/// undo step, as Flutter's text field history does.
+const int mpTextUndoGroupMilliseconds = 500;
 
 /// Default of the `TextEditor_FontSize` setting.
 const double mpTextEditorFontSize = 13.0;
@@ -1445,8 +1543,7 @@ const List<String> mpFontconfigListMonospacedArguments = [
   'family',
 ];
 
-// Multi-file project search (Ctrl/Cmd+Shift+F) sizing and debounce constants.
-const int mpProjectSearchQueryDebounceMilliseconds = 300;
+// Multi-file project search (Ctrl/Cmd+Shift+F) sizing constants.
 const int mpProjectSearchPreviewMaxLength = 200;
 const double mpProjectSearchResultRowHeight = 24.0;
 const double mpProjectSearchGroupRowHeight = 28.0;
@@ -1468,6 +1565,35 @@ const double mpTextEditorLineNumberGutterMinWidth = 32.0;
 const double mpTextEditorLineNumberGutterPadding = 8.0;
 const double mpTextEditorDiagnosticMarkerSize = 8.0;
 const double mpTextEditorFoldToggleSize = 14.0;
+
+/// The least number of lines the text editor's syntax overlay lays out
+/// above and below the visible ones.
+const int mpTextEditorOverlayWindowMinMarginLines = 50;
+
+/// The text editor's overview ruler, at its right edge: its width, the
+/// space between its dashes and its sides, the least height of a dash and
+/// the opacity of the box of the visible part of the file.
+const double mpTextEditorOverviewRulerWidth = 12.0;
+const double mpTextEditorOverviewRulerDashInset = 2.0;
+const double mpTextEditorOverviewRulerMinDashHeight = 3.0;
+const double mpTextEditorOverviewRulerRemovalDashHeight = 2.0;
+const double mpTextEditorOverviewRulerViewportOpacity = 0.12;
+const double mpTextEditorOverviewRulerSelectionOpacity = 0.55;
+
+/// The most lines of a file the overview ruler measures in the text field's
+/// layout; it interpolates the others.
+const int mpTextEditorOverviewRulerMaxLineSamples = 512;
+
+/// Above this many lines, the overview ruler compares the text with the
+/// saved one only after the text stops changing for
+/// [mpTextEditorReparseDebounceMilliseconds].
+const int mpTextEditorOverviewRulerDiffDebounceLineCount = 5000;
+
+/// The line diff of the overview ruler marks every line between the common
+/// start and end as changed when they are more than this many lines on both
+/// sides, or need more than this many line insertions and removals.
+const int mpTextLineDiffMaxMiddleLines = 20000;
+const int mpTextLineDiffMaxEditDistance = 2000;
 
 /// The text editor's context menu items, as Flutter's desktop text selection
 /// toolbar buttons draw their labels, with the item's shortcut after a gap.

@@ -121,11 +121,7 @@ void main() {
     test('every keyword, in any case, as a first word', () {
       for (final String keyword in _keywords) {
         for (final String word in <String>[keyword, keyword.toUpperCase()]) {
-          expect(
-            _lex('  $word x').first,
-            (word, _k),
-            reason: word,
-          );
+          expect(_lex('  $word x').first, (word, _k), reason: word);
         }
       }
       expect(_lex('encoding utf-8').first, ('encoding', _k));
@@ -135,25 +131,27 @@ void main() {
     });
 
     test('the same words elsewhere are plain', () {
-      expect(_typesOf('point 1 2 u:point -context point anchor', 'point'), <
-        THTextEditorTokenType
-      >[_k, _p]);
+      expect(
+        _typesOf('point 1 2 u:point -context point anchor', 'point'),
+        <THTextEditorTokenType>[_k, _p],
+      );
       expect(_lex('point 1 2 u:point').last, ('u:point', _p));
-      expect(_typesOf('point 1 2 x -context line fault', 'line'), <
-        THTextEditorTokenType
-      >[_p]);
-      expect(_typesOf('point 1 2 scrap', 'scrap'), <THTextEditorTokenType>[
-        _p,
-      ]);
+      expect(
+        _typesOf('point 1 2 x -context line fault', 'line'),
+        <THTextEditorTokenType>[_p],
+      );
+      expect(_typesOf('point 1 2 scrap', 'scrap'), <THTextEditorTokenType>[_p]);
     });
 
     test('encoding is a keyword only on the first non-blank line', () {
-      expect(_typesOf('\n  \nencoding utf-8', 'encoding'), <
-        THTextEditorTokenType
-      >[_k]);
-      expect(_typesOf('scrap s\nencoding utf-8', 'encoding'), <
-        THTextEditorTokenType
-      >[_p]);
+      expect(
+        _typesOf('\n  \nencoding utf-8', 'encoding'),
+        <THTextEditorTokenType>[_k],
+      );
+      expect(
+        _typesOf('scrap s\nencoding utf-8', 'encoding'),
+        <THTextEditorTokenType>[_p],
+      );
     });
 
     test('comment opens a block only before nothing or an inline comment', () {
@@ -231,28 +229,31 @@ void main() {
       for (final String word in _areaOptionWords) {
         final String text = 'area water\n  $word on\nendarea';
 
-        expect(_typesOf(text, word), <THTextEditorTokenType>[
-          _o,
-        ], reason: word);
+        expect(_typesOf(text, word), <THTextEditorTokenType>[_o], reason: word);
       }
     });
 
     test('option words are plain elsewhere', () {
-      expect(_typesOf('scrap s\ntext x\nendscrap', 'text'), <
-        THTextEditorTokenType
-      >[_p]);
-      expect(_typesOf('area water\n  text x\nendarea', 'text'), <
-        THTextEditorTokenType
-      >[_p]);
-      expect(_typesOf('line wall\n  1 2 text\nendline', 'text'), <
-        THTextEditorTokenType
-      >[_p]);
-      expect(_typesOf('line wall\n  "text"\nendline', '"text"'), <
-        THTextEditorTokenType
-      >[_s]);
-      expect(_typesOf('line wall\nendline\ntext x', 'text'), <
-        THTextEditorTokenType
-      >[_p]);
+      expect(
+        _typesOf('scrap s\ntext x\nendscrap', 'text'),
+        <THTextEditorTokenType>[_p],
+      );
+      expect(
+        _typesOf('area water\n  text x\nendarea', 'text'),
+        <THTextEditorTokenType>[_p],
+      );
+      expect(
+        _typesOf('line wall\n  1 2 text\nendline', 'text'),
+        <THTextEditorTokenType>[_p],
+      );
+      expect(
+        _typesOf('line wall\n  "text"\nendline', '"text"'),
+        <THTextEditorTokenType>[_s],
+      );
+      expect(
+        _typesOf('line wall\nendline\ntext x', 'text'),
+        <THTextEditorTokenType>[_p],
+      );
     });
 
     test('l-size and size are one option word each', () {
@@ -261,9 +262,10 @@ void main() {
     });
 
     test('size3 glued to its argument stays plain', () {
-      expect(_typesOf('line slope\n  size3\nendline', 'size3'), <
-        THTextEditorTokenType
-      >[_p]);
+      expect(
+        _typesOf('line slope\n  size3\nendline', 'size3'),
+        <THTextEditorTokenType>[_p],
+      );
     });
   });
 
@@ -305,9 +307,9 @@ void main() {
       ]) {
         const String setting = '##XTHERION## xth_me_area_adjust 0 0 1 1';
 
-        expect(_typesOf('$block\n$setting', setting), <
-          THTextEditorTokenType
-        >[_c], reason: block);
+        expect(_typesOf('$block\n$setting', setting), <THTextEditorTokenType>[
+          _c,
+        ], reason: block);
       }
     });
   });
@@ -358,43 +360,58 @@ void main() {
     });
 
     test('"" escapes a quote and brackets nest', () {
-      expect(_lex('point 1 2 x -text "a ""b"" c" d').sublist(5), <
-        (String, THTextEditorTokenType)
-      >[('"a ""b"" c"', _s), ('d', _p)]);
-      expect(_lex('point 1 2 x -value [1 [2] 3] d').sublist(5), <
-        (String, THTextEditorTokenType)
-      >[('[1 [2] 3]', _s), ('d', _p)]);
+      expect(
+        _lex('point 1 2 x -text "a ""b"" c" d').sublist(5),
+        <(String, THTextEditorTokenType)>[('"a ""b"" c"', _s), ('d', _p)],
+      );
+      expect(
+        _lex('point 1 2 x -value [1 [2] 3] d').sublist(5),
+        <(String, THTextEditorTokenType)>[('[1 [2] 3]', _s), ('d', _p)],
+      );
     });
 
     test("' is plain text", () {
-      expect(_typesOf("point 1 2 x -text 'a'", "'a'"), <
-        THTextEditorTokenType
-      >[_p]);
+      expect(_typesOf("point 1 2 x -text 'a'", "'a'"), <THTextEditorTokenType>[
+        _p,
+      ]);
     });
 
     test('an open value ends at the end of its line', () {
-      expect(_lex('point 1 2 x -text "open\n-id p1').sublist(5), <
-        (String, THTextEditorTokenType)
-      >[('"open', _s), ('-id', _o), ('p1', _p)]);
-      expect(_typesOf('point 1 2 x -value [open\n-id', '-id'), <
-        THTextEditorTokenType
-      >[_o]);
+      expect(
+        _lex('point 1 2 x -text "open\n-id p1').sublist(5),
+        <(String, THTextEditorTokenType)>[
+          ('"open', _s),
+          ('-id', _o),
+          ('p1', _p),
+        ],
+      );
+      expect(
+        _typesOf('point 1 2 x -value [open\n-id', '-id'),
+        <THTextEditorTokenType>[_o],
+      );
     });
 
     test('dash options and signed numbers start only at a word start', () {
-      expect(_lex('point 1 2 x -align bottom-left top-right').sublist(4), <
-        (String, THTextEditorTokenType)
-      >[('-align', _o), ('bottom-left', _p), ('top-right', _p)]);
+      expect(
+        _lex('point 1 2 x -align bottom-left top-right').sublist(4),
+        <(String, THTextEditorTokenType)>[
+          ('-align', _o),
+          ('bottom-left', _p),
+          ('top-right', _p),
+        ],
+      );
       expect(_typesOf('point 1 2 a+3', 'a+3'), <THTextEditorTokenType>[_p]);
-      expect(_lex('point 1 2 x -station-names a b').sublist(4, 5), <
-        (String, THTextEditorTokenType)
-      >[('-station-names', _o)]);
+      expect(
+        _lex('point 1 2 x -station-names a b').sublist(4, 5),
+        <(String, THTextEditorTokenType)>[('-station-names', _o)],
+      );
     });
 
     test('words that are not whole numbers are plain', () {
-      expect(_typesOf('point 1 2 x 2024.01.02', '2024.01.02'), <
-        THTextEditorTokenType
-      >[_p]);
+      expect(
+        _typesOf('point 1 2 x 2024.01.02', '2024.01.02'),
+        <THTextEditorTokenType>[_p],
+      );
       expect(_typesOf('point 1 2 x 3rd', '3rd'), <THTextEditorTokenType>[_p]);
     });
 
@@ -406,68 +423,86 @@ void main() {
         '1e3',
         '+2.5E-1',
       ]) {
-        expect(_typesOf('point 1 2 x $number', number), <
-          THTextEditorTokenType
-        >[_n], reason: number);
+        expect(_typesOf('point 1 2 x $number', number), <THTextEditorTokenType>[
+          _n,
+        ], reason: number);
       }
       expect(_typesOf('point 1 2 x 1e', '1e'), <THTextEditorTokenType>[_p]);
       expect(_typesOf('point 1 2 x .', '.'), <THTextEditorTokenType>[_p]);
     });
 
     test('station references and bracket values', () {
-      expect(_typesOf('point 1 2 station -name 1@cave', '1@cave'), <
-        THTextEditorTokenType
-      >[_r]);
-      expect(_typesOf('point 1 2 x -value [1 m]', '[1 m]'), <
-        THTextEditorTokenType
-      >[_s]);
+      expect(
+        _typesOf('point 1 2 station -name 1@cave', '1@cave'),
+        <THTextEditorTokenType>[_r],
+      );
+      expect(
+        _typesOf('point 1 2 x -value [1 m]', '[1 m]'),
+        <THTextEditorTokenType>[_s],
+      );
     });
 
     test('# " and [ open nothing inside a comment or a word', () {
-      expect(_lex('point 1 2 x # a "b [c #d\n-id p'), <
-        (String, THTextEditorTokenType)
-      >[
-        ('point', _k),
-        ('1', _n),
-        ('2', _n),
-        ('x', _p),
-        ('# a "b [c #d', _c),
-        ('-id', _o),
-        ('p', _p),
-      ]);
+      expect(
+        _lex('point 1 2 x # a "b [c #d\n-id p'),
+        <(String, THTextEditorTokenType)>[
+          ('point', _k),
+          ('1', _n),
+          ('2', _n),
+          ('x', _p),
+          ('# a "b [c #d', _c),
+          ('-id', _o),
+          ('p', _p),
+        ],
+      );
       expect(_typesOf('point 1 2 a#b', 'a#b'), <THTextEditorTokenType>[_p]);
       expect(_typesOf('point 1 2 a"b', 'a"b'), <THTextEditorTokenType>[_p]);
       expect(_typesOf('point 1 2 a[b', 'a[b'), <THTextEditorTokenType>[_p]);
     });
 
     test('closing delimiters restore normal tokens', () {
-      expect(_lex('point 1 2 x -text "a" -id p1').sublist(4), <
-        (String, THTextEditorTokenType)
-      >[('-text', _o), ('"a"', _s), ('-id', _o), ('p1', _p)]);
+      expect(
+        _lex('point 1 2 x -text "a" -id p1').sublist(4),
+        <(String, THTextEditorTokenType)>[
+          ('-text', _o),
+          ('"a"', _s),
+          ('-id', _o),
+          ('p1', _p),
+        ],
+      );
     });
   });
 
   group('TH2 line continuations', () {
     test('a trailing \\ continues a comment as comment', () {
-      expect(_lex('point 1 2 x # note \\\nmore'), <
-        (String, THTextEditorTokenType)
-      >[
-        ('point', _k),
-        ('1', _n),
-        ('2', _n),
-        ('x', _p),
-        ('# note \\', _c),
-        ('more', _c),
-      ]);
+      expect(
+        _lex('point 1 2 x # note \\\nmore'),
+        <(String, THTextEditorTokenType)>[
+          ('point', _k),
+          ('1', _n),
+          ('2', _n),
+          ('x', _p),
+          ('# note \\', _c),
+          ('more', _c),
+        ],
+      );
     });
 
     test('a continued quoted value keeps its value tokens and #', () {
-      expect(_lex('point 1 2 x -text "a # \\\nb" -id p').sublist(4), <
-        (String, THTextEditorTokenType)
-      >[('-text', _o), ('"a # \\', _s), ('b"', _s), ('-id', _o), ('p', _p)]);
-      expect(_lex('point 1 2 x -value [1 \\\n2] 3').sublist(5), <
-        (String, THTextEditorTokenType)
-      >[('[1 \\', _s), ('2]', _s), ('3', _n)]);
+      expect(
+        _lex('point 1 2 x -text "a # \\\nb" -id p').sublist(4),
+        <(String, THTextEditorTokenType)>[
+          ('-text', _o),
+          ('"a # \\', _s),
+          ('b"', _s),
+          ('-id', _o),
+          ('p', _p),
+        ],
+      );
+      expect(
+        _lex('point 1 2 x -value [1 \\\n2] 3').sublist(5),
+        <(String, THTextEditorTokenType)>[('[1 \\', _s), ('2]', _s), ('3', _n)],
+      );
     });
 
     test('a \\ with no whitespace before it continues the same word', () {
@@ -488,8 +523,7 @@ void main() {
     });
 
     test('continuations keep numbers, options, strings and comments', () {
-      const String text =
-          'point 1 2 label \\\n  -text "label" # note\nscrap s';
+      const String text = 'point 1 2 label \\\n  -text "label" # note\nscrap s';
 
       expect(_lex(text), <(String, THTextEditorTokenType)>[
         ('point', _k),
@@ -572,17 +606,25 @@ void main() {
     });
 
     test('a CRLF continuation and an unterminated last line', () {
-      expect(_lex('point 1 2 x # a \\\r\nb'), containsAllInOrder(
-        <(String, THTextEditorTokenType)>[('# a \\', _c), ('b', _c)],
-      ));
+      expect(
+        _lex('point 1 2 x # a \\\r\nb'),
+        containsAllInOrder(<(String, THTextEditorTokenType)>[
+          ('# a \\', _c),
+          ('b', _c),
+        ]),
+      );
       expect(_lex('scrap'), <(String, THTextEditorTokenType)>[('scrap', _k)]);
       expect(_lex(''), isEmpty);
     });
 
     test('a control character after a trailing \\ is whitespace', () {
-      expect(_lex('point 1 2 x # a \\\u0001\nb'), containsAllInOrder(
-        <(String, THTextEditorTokenType)>[('# a \\', _c), ('b', _c)],
-      ));
+      expect(
+        _lex('point 1 2 x # a \\\u0001\nb'),
+        containsAllInOrder(<(String, THTextEditorTokenType)>[
+          ('# a \\', _c),
+          ('b', _c),
+        ]),
+      );
     });
   });
 
@@ -601,9 +643,12 @@ void main() {
     });
 
     test('malformed and unfinished blocks', () {
-      expect(_folds('scrap s\n  line wall\n    1 2\nendscrap'), const <
-        THTextEditorFoldRegion
-      >[THTextEditorFoldRegion(startLine: 0, endLine: 3)]);
+      expect(
+        _folds('scrap s\n  line wall\n    1 2\nendscrap'),
+        const <THTextEditorFoldRegion>[
+          THTextEditorFoldRegion(startLine: 0, endLine: 3),
+        ],
+      );
       expect(_folds('scrap s\n  line wall'), isEmpty);
       expect(_folds('endline\nendscrap'), isEmpty);
       expect(_lex('point 1 2 x -text "open'), isNotEmpty);
@@ -721,17 +766,17 @@ void main() {
         findMatchColor: matchColor,
         activeFindMatchColor: activeColor,
       );
-      final List<(String?, Color?, Color?)> parts = spans
-          .map((InlineSpan span) {
-            final TextSpan textSpan = span as TextSpan;
+      final List<(String?, Color?, Color?)> parts = spans.map((
+        InlineSpan span,
+      ) {
+        final TextSpan textSpan = span as TextSpan;
 
-            return (
-              textSpan.text,
-              textSpan.style?.color,
-              textSpan.style?.backgroundColor,
-            );
-          })
-          .toList();
+        return (
+          textSpan.text,
+          textSpan.style?.color,
+          textSpan.style?.backgroundColor,
+        );
+      }).toList();
 
       expect(parts, <(String?, Color?, Color?)>[
         ('scr', keywordColor, null),

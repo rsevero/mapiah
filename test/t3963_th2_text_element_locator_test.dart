@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th2_text_line_map_test_aux.dart';
 
 void main() {
@@ -21,8 +22,7 @@ void main() {
   });
 
   List<int> childrenOf(TH2File file, int mpID) {
-    return (file.elementByMPID(mpID) as THIsParentMixin).childrenMPIDs
-        .toList();
+    return (file.elementByMPID(mpID) as THIsParentMixin).childrenMPIDs.toList();
   }
 
   TH2TextLocation locate(int line, TH2TextLineMap lineMap, TH2File file) {

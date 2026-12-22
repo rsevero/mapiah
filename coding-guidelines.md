@@ -64,7 +64,7 @@ All code (app, scripts, tests) must follow these rules.
 - **No all-caps in UI text**
 - **Update help pages** (`assets/help/`) for new features (EN + PT, markdown)
 - **Update keyboard shortcuts** (`assets/help/`), keep alphabetical order
-- **Suggest tests** for new features (numeric prefix, descriptive name, `_test.dart`)
+- **Suggest tests** for new features (numeric prefix, descriptive name, `_test.dart`). Each test file has a numeric prefix of its own: a new one takes the number after the highest in `test/` at the time it is committed, rechecked after a rebase, as another branch may have taken it meanwhile
 - **URLs**: Prefer `MPURLTextWidget`
 - **Don't worry about formatting** — Automatic on commit
 

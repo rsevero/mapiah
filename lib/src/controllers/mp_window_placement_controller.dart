@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' show AppExitResponse, AppExitType;
 
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_window_placement.dart';
@@ -75,7 +75,7 @@ class MPWindowManagerPlatform implements MPPlatformWindow {
            currentWindowProvider ?? WindowManager.instance.getCurrent,
        _exitApplication = exitApplication ?? _exitApplicationNow,
        canSetPosition =
-           !(Platform.isLinux && isWaylandBackend(Platform.environment));
+           !(MPPlatform.isLinux && isWaylandBackend(MPPlatform.environment));
 
   /// Whether GTK runs on its Wayland backend with [environment], choosing
   /// as GTK does: `GDK_BACKEND`'s first entry when set, otherwise Wayland

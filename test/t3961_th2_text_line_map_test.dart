@@ -8,6 +8,7 @@ import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
 import 'th2_text_line_map_test_aux.dart';
 
 /// Writer maps of handcrafted text: every line's owner, own lines and ranges.
@@ -65,8 +66,7 @@ endscrap
   }
 
   List<int> childrenOf(TH2File file, int mpID) {
-    return (file.elementByMPID(mpID) as THIsParentMixin).childrenMPIDs
-        .toList();
+    return (file.elementByMPID(mpID) as THIsParentMixin).childrenMPIDs.toList();
   }
 
   test('every line of a handcrafted text', () async {
@@ -164,10 +164,7 @@ endscrap
     expect(lineMap.rangeOf(lineChildren[2]), (16, 18));
     expect(lineMap.rangeOf(scrapChildren[1]), (9, 10));
 
-    expect(
-      lineMap.ownerMPIDs.toSet(),
-      expectedOwners.toSet(),
-    );
+    expect(lineMap.ownerMPIDs.toSet(), expectedOwners.toSet());
     expect(lineMap.removedLines, isEmpty);
     expect(lineMap.relocations, isEmpty);
     expect(lineMap.addedEndings, isEmpty);
@@ -194,11 +191,13 @@ endscrap
 
     expect(parsed.isSuccessful, isTrue, reason: parsed.errors.join('\n'));
 
-    final (String text, TH2TextLineMap lineMap) =
-        TH2TextLineMapTestAux.asSavedWithLineMap(
-          parsed.file,
-          useOriginalRepresentation: false,
-        );
+    final (
+      String text,
+      TH2TextLineMap lineMap,
+    ) = TH2TextLineMapTestAux.asSavedWithLineMap(
+      parsed.file,
+      useOriginalRepresentation: false,
+    );
     final List<String> lines = text.split('\n');
     final int pointMPID = parsed.file.getPoints().single.mpID;
     final List<int> pointLines = lineMap.ownLinesOf(pointMPID);

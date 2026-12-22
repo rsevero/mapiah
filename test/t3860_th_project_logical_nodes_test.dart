@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
@@ -40,10 +41,12 @@ void main() {
 
     test('creates nested map children from map references', () {
       final THDataFileNode dataNode = result.rootNode as THDataFileNode;
-      final THSurveyNode surveyNode =
-          dataNode.children.whereType<THSurveyNode>().single;
-      final List<THMapNode> mapNodes =
-          surveyNode.children.whereType<THMapNode>().toList();
+      final THSurveyNode surveyNode = dataNode.children
+          .whereType<THSurveyNode>()
+          .single;
+      final List<THMapNode> mapNodes = surveyNode.children
+          .whereType<THMapNode>()
+          .toList();
 
       expect(mapNodes.map((THMapNode node) => node.map.mapId), [
         'overview',
@@ -52,18 +55,17 @@ void main() {
 
       final THMapNode overviewNode = mapNodes.first;
       expect(overviewNode.children, hasLength(1));
-      expect(
-        (overviewNode.children.single as THMapNode).map.mapId,
-        'plan_map',
-      );
+      expect((overviewNode.children.single as THMapNode).map.mapId, 'plan_map');
     });
 
     test('creates an inline scrap node from a .th file', () {
       final THDataFileNode dataNode = result.rootNode as THDataFileNode;
-      final THSurveyNode surveyNode =
-          dataNode.children.whereType<THSurveyNode>().single;
-      final THScrapNode scrapNode =
-          surveyNode.children.whereType<THScrapNode>().single;
+      final THSurveyNode surveyNode = dataNode.children
+          .whereType<THSurveyNode>()
+          .single;
+      final THScrapNode scrapNode = surveyNode.children
+          .whereType<THScrapNode>()
+          .single;
 
       expect(scrapNode.scrapId, 'inline_scrap');
       expect(scrapNode.isFromTH2File, isFalse);
@@ -71,8 +73,9 @@ void main() {
 
     test('links .th2 inputs as leaves without synthesizing scraps', () {
       final THDataFileNode dataNode = result.rootNode as THDataFileNode;
-      final THSurveyNode surveyNode =
-          dataNode.children.whereType<THSurveyNode>().single;
+      final THSurveyNode surveyNode = dataNode.children
+          .whereType<THSurveyNode>()
+          .single;
 
       expect(surveyNode.children.whereType<TH2FileNode>(), hasLength(1));
       expect(

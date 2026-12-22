@@ -320,9 +320,9 @@ void main() {
 
     const Map<String, String> unknownTypes = <String, String>{
       'unknown point type': '  point 1 2 foobarpoint\n',
-      'unknown line type': '  line foobarline\n    10 20\n    30 40\n  endline\n',
-      'unknown area type':
-          '  line wall -id l1\n    10 20\n    30 40\n  endline\n  area foobararea\n    l1\n  endarea\n',
+      'unknown line type':
+          '  line foobarline\n    10 20\n    30 40\n  endline\n',
+      'unknown area type': '  line wall -id l1\n    10 20\n    30 40\n  endline\n  area foobararea\n    l1\n  endarea\n',
       'unknown point subtype': '  point 1 2 station:weirdsub\n',
       'unknown line subtype':
           '  line wall:weirdsub\n    10 20\n    30 40\n  endline\n',

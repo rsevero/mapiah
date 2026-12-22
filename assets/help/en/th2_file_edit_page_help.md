@@ -63,8 +63,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   * ![Save icon](assets/help/images/iconSave.png "Save")  _Save_: saves changes in same file. Only enabled if there are changes to be saved. (Ctrl+S)
   * ![Save As icon](assets/help/images/iconSaveAs.png "Save As")  _Save As_: saves changes in new file. (Shift+Ctrl+S)
   * _Run Therion_: when no project is loaded, opens a project and runs it; otherwise, reruns the loaded project.
-  * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion")" _Run Therion_: runs Therion with currently opened project.
-  * ![Help icon](assets/help/images/iconHelp.png "Help") _Help_: show this dialog box.
+  * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_: runs Therion with currently opened project.
+  * ![Help icon](assets/help/images/iconHelp.png "Help") _Help_: shows this dialog box.
 
 ## File tabs
 
@@ -80,13 +80,15 @@ The currently active file's tab is highlighted, making it easy to see which file
 
 ## Project text editor
 
-Project `thconfig` and `.th` files open in text tabs. Syntax highlighting and folding make the source easier to read. While you edit, parsing is debounced and the project tree is refreshed after the pause. The tab becomes dirty until you save or revert it. _Ctrl+Z_ undoes and _Ctrl+Shift+Z_ redoes text edits, as on the canvas. Find and replace apply to the active file only; project-wide search is not available.
+Project `thconfig` and `.th` files open in text tabs. Syntax highlighting and folding make the source easier to read. While you edit, parsing is debounced and the project tree is refreshed after the pause. The tab becomes dirty while its text differs from the file on disk. _Ctrl+Z_ undoes and _Ctrl+Shift+Z_ redoes text edits, as on the canvas, selecting what changed; so do the _Undo_ and _Redo_ buttons of the editor's toolbar, enabled while there is something to undo or redo. The _Revert_ button, before them, drops all unsaved changes at once. Each file keeps its own history while the project is open, even after its tab closes or the file is saved: typing without a pause is one step, and each command is a step of its own, such as _Toggle comment_, an autocompleted word, _Replace_, _Revert_, or a change a project command made to the file, like _Fix station…_, _Rename station…_ or _Rename survey…_, even when the file had no tab open. Undoing back to the saved text makes the tab clean again. Closing or refreshing the project clears the histories. _Ctrl+F_, or the magnifying glass button of the editor's toolbar, finds in the active file, once you pause typing in the find field, or at once with _Enter_; _Toggle replace_, at the start of its find bar, shows the replace field, with _Replace_ and _Replace All_. _Ctrl+Shift+F_, or the magnifying glass button at the top of the project tree, finds in all the project's files, and its _Toggle replace_ offers _Replace All_ in all of them.
 
-_Autocomplete_: while you type, a list next to the cursor offers the words that fit there: the commands of the block the cursor is in, with the `end…` that closes it first, the options of a command after `-`, the values an option takes, and the values of arguments such as `data` styles and readings, `units`, `flags` or the types and formats of `export`. It also offers names: after `input` and `source`, the files and folders next to the file, `.th`, `.th2` and `thconfig` files first (type a folder, such as `caves/`, to list it); after `select` and `unselect`, the project's surveys, maps and scraps by their full names, such as `first.main` or `s1@first.main`; after `equate` the stations and after `join` the scraps, as named from the survey the cursor is in, such as `3@deep`; inside a `map` block, the maps and scraps; inside a `centreline`, after `fix`, `station`, `extend` and `mark`, the stations of its data lines and of the project; and after `-layout`, the layouts. The names are those of the project as Mapiah last read it, and files are listed a moment after the list asks for them. Only words that start with what you typed are offered. _Tab_ or a click inserts the highlighted word; _Up_ and _Down_ move the highlight, and _Page Up_ and _Page Down_ move it a page. _Enter_ never inserts a word: it closes the list and breaks the line as usual. _Esc_ closes the list; a second _Esc_ closes the find bar. Moving the cursor elsewhere, scrolling or typing a space also closes it. _Ctrl+Space_ opens the list on demand, even before you type anything. After a command or option whose next word has suggestions, such as `data` or `-format`, the list opens again for that word. The _Autocomplete_ setting can make the list open only with _Ctrl+Space_, or never. A word that opens a block, such as `survey`, `centreline`, `map`, `scrap`, `surface`, `layout` or `code`, also gets the `end…` that closes it, below an empty line, with the cursor staying after the word, unless the block is already closed below; `source` gets none, since it mostly names a file. The _Autocomplete adds block ends_ setting turns this off. One _Ctrl+Z_ undoes an inserted word, with its `end…`. `.th2` files in text mode have it too (see [Text mode](#text-mode)).
+_Autocomplete_: while you type, a list next to the cursor offers the words that fit there: the commands of the block the cursor is in, with the `end…` that closes it first, the options of a command after `-`, the values an option takes, and the values of arguments such as `data` styles and readings, `units`, `flags` or the types and formats of `export`. It also offers names: after `input` and `source`, the files and folders next to the file, `.th`, `.th2` and `thconfig` files first (type a folder, such as `caves/`, to list it); after `select` and `unselect`, the project's surveys, maps and scraps by their full names, such as `first.main` or `s1@first.main`; after `equate` the stations and after `join` the scraps, as named from the survey the cursor is in, such as `3@deep`; inside a `map` block, the maps and scraps; inside a `centreline`, after `fix`, `station`, `extend` and `mark`, the stations of its data lines and of the project; and after `-layout`, the layouts. The names are those of the project as Mapiah last read it, and files are listed a moment after the list asks for them. Only words that start with what you typed are offered. _Enter_, _Tab_ or a click inserts the highlighted word; _Up_ and _Down_ move the highlight, and _Page Up_ and _Page Down_ move it a page. _Shift+Enter_ closes the list and breaks the line. _Esc_ closes the list; a second _Esc_ closes the find bar. Moving the cursor elsewhere, scrolling or typing a space also closes it. _Ctrl+Space_ opens the list on demand, even before you type anything. After a command or option whose next word has suggestions, such as `data` or `-format`, the list opens again for that word. The _Autocomplete_ setting can make the list open only with _Ctrl+Space_, or never. A word that opens a block, such as `survey`, `centreline`, `map`, `scrap`, `surface`, `layout` or `code`, also gets the `end…` that closes it, below an empty line, with the cursor staying after the word, unless the block is already closed below; `source` gets none, since it mostly names a file. The _Autocomplete adds block ends_ setting turns this off. One _Ctrl+Z_ undoes an inserted word, with its `end…`. `.th2` files in text mode have it too (see [Text mode](#text-mode)).
 
 _Toggle comment_, on the text's right-click menu, or _Ctrl+/_, comments or uncomments the lines the cursor or selection touches, whole lines even when only part of one is selected. A line is commented when its first character is `#`. If every one of these lines is commented, each loses its first `#`; otherwise each gets a `#` at its start, so a line already commented gets a second one. Empty lines, and lines with only spaces or tabs, are never changed and don't count. A selection that ends at the start of a line doesn't include that line. A `#` after spaces, as in `  # note`, doesn't make the line commented. The item isn't offered when the text can't be edited or every one of these lines is empty. One _Ctrl+Z_ undoes it.
 
 Parser diagnostics are produced while loading or re-parsing source and are shown in the editor and project tree. Compiler diagnostics are produced by running Therion. Both kinds can coexist. In the text editor, a line with diagnostics has a dot in the line number gutter; hovering the dot or the line number shows the line's messages. A diagnostic with a known file and line can be selected to navigate to that location; a diagnostic without a source line remains in the run output and cannot target a tree line.
+
+The narrow strip at the right edge of the text, the _overview ruler_, stands for the whole file, however long, from its first line at the top to its last at the bottom. Colored dashes in it show where things are: purple for the lines changed since the file was last saved (a thin purple line where lines were removed), gray for the selected lines, teal for the find matches while the find bar is open (a darker teal for the current one), and the colors of the gutter's dots for the lines with diagnostics. Where marks overlap, diagnostics are drawn on top, then the selection, then the find matches, then the changes. A shaded box shows the part of the file on the screen. Click or drag on the ruler to scroll the text there.
 
 ## Drawing order and element tree
 
@@ -145,13 +147,14 @@ A `.th2` tab can show its file as Therion source and be edited as text.
 * **Selection**: entering text mode puts the cursor on the first selected element, in file order; with nothing selected, on the active scrap's `scrap` line, so leaving without moving the cursor keeps that scrap active. Leaving it selects the element on the cursor's line: a point, line or area is selected; a line point opens line edit with that point selected; a scrap line makes that scrap active; a file-level line clears the selection. The canvas moves to show the selection: it pans only as far as needed, and zooms out only when the selection doesn't fit.
 * **Applying**: leaving text mode or saving with changed text checks the text and, if it has no problems, applies it to the drawing as a single undo step. If it has problems, nothing is applied, the problem lines are marked and a banner offers _Keep editing_ and _Discard text changes_. Characters that the file's encoding can't hold, text Mapiah can't read and duplicate IDs are problems too. _Discard text changes_, on the banner or the text toolbar, drops the text edits and returns to the canvas with the file unchanged.
 * **Markers**: while you edit, information markers show the lines that saving will rewrite or remove (duplicate line points, lines with fewer than two points, areas without a border), the settings that will move up into the settings section (the marker says to which line), and the lines or line endings that will be added. Warning markers show the lines Therion reads differently from Mapiah (see [Broken files](#broken-files)). Neither prevents applying the text.
-* **Undo**: before your first text edit, Ctrl+Z and Ctrl+Shift+Z undo and redo canvas edits, and the text follows. From the first text edit on, they act on the text only, and canvas edits can't be reached until you leave text mode. Typing never deletes canvas history. Each apply is one canvas undo step.
+* **Undo**: before your first text edit, Ctrl+Z and Ctrl+Shift+Z undo and redo canvas edits, and the text follows. From the first text edit on, they act on the text only, as in text tabs: typing without a pause is one step, each command is a step of its own, and what changed is selected. Canvas edits can't be reached until you leave text mode, and the text history starts over each time you enter it. Typing never deletes canvas history. Each apply is one canvas undo step.
 * **Saving**: _Save_ checks and applies the text first; text with problems is never written. After saving, the text shows exactly what was written and its undo history starts again. _Save As_ checks the text before the file dialog opens and applies it after a name is chosen; cancelling changes nothing, and the text can't be edited while the dialog is open. If the text editor can't be reopened after a save, or after an undo or redo of canvas edits, Mapiah returns to the canvas with a message; nothing is lost and F2 opens the text again.
 * **Settings section**: comments and empty lines between the settings at the top of the file are kept. Settings found later in the file move up into the settings section, before its trailing empty lines. Ordinary saving from the canvas follows the same rule (see [Original file format](#original-file-format)).
 * **The project tree**: a click or right-click on a row moves the text cursor to that element or scrap, following it through your edits, and doesn't change the canvas selection or the active scrap. Drag and drop, drawing order, _Move to scrap_, _Cut_, _Duplicate_, _Delete_, _Add scrap_, _Options…_ and the tab's _Properties_ are disabled; go back to the canvas to use them. The encoding is changed on the `encoding` line. _Copy_ is also offered on point, line and area rows, and copies TH2 source that can be pasted into the text. IDs are copied as they are, so pasting into the same file gives duplicate IDs that must be fixed. Scrap visibility works as on the canvas. While Mapiah is applying or saving the text, tree clicks are ignored.
 * **Find**: Ctrl+F finds and replaces in the text, as in `thconfig` and `.th` tabs. Multi-file search doesn't include `.th2` files.
 * **Autocomplete**: works as in `thconfig` and `.th` tabs (see [Project text editor](#project-text-editor)). It offers `scrap` and `encoding` outside a scrap; `point`, `line` and `area` in a scrap; the point, line and area types, and after `type:` their subtypes, such as `wall:blocks`; after `-`, the options that element's type takes, leaving out those already on the line; the values of options such as `-visibility`, `-align`, `-place`, `-outline`, `-subtype` or `-projection`; in a `line` block, the line point options of its type, such as `smooth`, `l-size` or `altitude`, with their values; and the `end…` of the block the cursor is in. `scrap`, `line` and `area` also get their `end…`, as in the other tabs. Inside an `area` block, it offers the IDs of the scrap's lines that the area doesn't list yet. After `-name` on a `station` point and `-from` on an `extra` point it offers the project's stations, and after `-scrap` on a `section` point its scraps, as named from the survey that reads the file. Coordinates aren't offered. Nothing is offered while Mapiah applies or saves the text.
 * **Toggle comment**: _Toggle comment_, on the right-click menu, and Ctrl+/ work as in `thconfig` and `.th` tabs (see [Project text editor](#project-text-editor)). `##XTHERION##` lines get no special treatment: uncommenting one turns it into `#XTHERION##…`, which XTherion no longer reads.
+* **Overview ruler**: works as in `thconfig` and `.th` tabs (see [Project text editor](#project-text-editor)). The changed lines are those that differ from the text as it was when text mode opened or the file was last saved.
 
 ## Edit window
 
@@ -159,26 +162,26 @@ A `.th2` tab can show its file as Therion source and be edited as text.
 The buttons are in two rows. First row:
 * _Search_: opens the search and select dialog. (See [Search and select](#search-and-select))
 * ![Delete button](assets/help/images/buttonDelete.png "Delete")  _Delete_: deletes the currently selected elements. Only enabled if there is at least one element selected. (Delete/Backspace)
-* ![Undo button](assets/help/images/buttonUndo.png "Undo")  _Undo_: undos the last executed edit operation. Only enabled if there is at elast one edit operation to be undone. (Ctrl+Z)
+* ![Undo button](assets/help/images/buttonUndo.png "Undo")  _Undo_: undoes the last executed edit operation. Only enabled if there is at least one edit operation to be undone. (Ctrl+Z)
 * ![Redo button](assets/help/images/buttonRedo.png "Redo")  _Redo_: redoes the last undone edit operation. Only enabled if there is at least one edit operation to be redone. (Ctrl+Shift+Z)
 
 Second row, with the view and editing aids:
 * _Text_: shows the file as text (see [Text mode](#text-mode)). (F2)
 * _Loupe_: turns the loupe on and off. Drawn pressed while the loupe is on. (See [Loupe](#loupe)) (Ctrl+Alt+Z)
 * _Direction ticks_: turns on and off the direction ticks on lines that aren't selected, the same as the _Show direction ticks on non-selected lines_ setting. Drawn pressed while they are on. (Ctrl+Alt+R)
-* ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where are presented the snap options. (Ctrl+L)
+* ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where the snap options are presented.
 * _Default options_: opens the default options overlay window where default option values can be set for new points, lines, and areas. (O with no elements selected)
 
 In case there are available redoes when a new edit operation is performed, the redo stack is migrated to the undo stack making redoes still accessible.
 
 ### Bottom right corner
 * ![Images button](assets/help/images/buttonImages.png "Images")  _Images_: opens the images options overlay window. Shows all images inserted in the current file. Each image row has a visibility checkbox, a grid visibility checkbox (XVI images only), a delete button, and a drag handle for reordering. Also presents an "Add Image (I)" button. (Alt+I)
-* ![Select element button](assets/help/images/buttonSelectElement.png "Select element")  _Select element_: allows to select elements in the TH2 file. (C)
-* ![Line edit button](assets/help/images/buttonLineEdit.png "Line edit")  _Line edit_: allows to edit individual lines in the TH2 file. (N)
+* ![Select element button](assets/help/images/buttonSelectElement.png "Select element")  _Select element_: allows you to select elements in the TH2 file. (C)
+* ![Line edit button](assets/help/images/buttonLineEdit.png "Line edit")  _Line edit_: allows you to edit individual lines in the TH2 file. (N)
   * Double-clicking a line or one of its visible line segments while using the _Select element_ tool also enters _Line edit_ mode for that line.
   * Press _Esc_ to deselect the selected line points; with no line point selected, _Esc_ leaves _Line edit_ mode, and the line stays selected.
   * Drag a Bézier curve line segment by a point on the curve itself to bend it: the end points stay in place and the point you grabbed follows the cursor. Smooth junctions stay smooth. Afterwards, the segment's end points are selected. Hold _Ctrl_ while dragging to constrain the move to the dominant horizontal or vertical direction, or _Shift_ to temporarily disable snapping. Dragging a straight line segment still draws a selection window.
-* ![Add element button](assets/help/images/buttonAddElement.png "Add element")  _Add element_: allows to add new elements to the TH2 file. On mouse over the following buttons are shown:
+* ![Add element button](assets/help/images/buttonAddElement.png "Add element")  _Add element_: allows you to add new elements to the TH2 file. On mouse over the following buttons are shown:
   * ![Add point button](assets/help/images/buttonAddPoint.png "Add point")  _Add point_: adds a new point to the TH2 file. (P)
   * ![Add line button](assets/help/images/buttonAddLine.png "Add line")  _Add line_: adds a new line to the TH2 file. (L)
   * ![Add freehand line button](assets/help/images/buttonAddFreehandLine.png "Add freehand line")  _Add freehand line_: draws a new line by dragging the pointer; the stroke is simplified and stored as a series of straight segments. (F)
@@ -187,9 +190,9 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom in button](assets/help/images/buttonZoomIn.png "Zoom in")  _Zoom in_: zooms in the TH2 file view. (= or +)
   * ![Zoom One to One button](assets/help/images/buttonZoomOneToOne.png "Zoom one to one")  _Zoom one to one_: zooms the TH2 file view to show the elements at their original size, i.e., each TH2 point corresponding to a screen pixel. (1)
   * ![Zoom to selection button](assets/help/images/buttonZoomSelection.png "Zoom to selection")  _Zoom to selection_: zooms the TH2 file view to show the currently selected elements. (2)
+  * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap")  _Zoom to scrap_: zooms the TH2 file view to show the currently selected scrap. (3)
+  * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file")  _Zoom to file_: zooms the TH2 file view to show all elements in the file. (4)
   * ![Zoom to selection window button](assets/help/images/buttonZoomSelectionWindow.png "Zoom to selection window")  _Zoom to selection window_: zooms the TH2 file view to show the window selected by the user with a mouse drag. (5)
-  * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file")  _Zoom to file_: zooms the TH2 file view to show all elements in the file. (3)
-  * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap")  _Zoom to scrap_: zooms the TH2 file view to show the currently selected scrap. (4)
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
 
 ### Loupe
@@ -218,15 +221,15 @@ While drawing a line, you can also move the last created node with the keyboard:
 
 Bézier Curves on Therion (and Mapiah) are cubic curves, i.e., they have 2 control points for each segment. Just on line segment creation Mapiah pretends that the Bézier Curve being created is a quadratic Bézier Curve (with only one control point) so the user has flexibility to create the line segment.
 
-Observe that despite the fact that Mapiah is simulating the existance of only one control point, an actual cubic Bézier Curve is being created with two control points as expected.
+Observe that despite the fact that Mapiah is simulating the existence of only one control point, an actual cubic Bézier Curve is being created with two control points as expected.
 
 ### Map connection
-For selected X-Section points, on Ctrl+X, Mapiah searchs for a scrap option that ends on "-xs-STATION" where STATION is the station where the x-section was created. It searchs for a point type station with its name option set to STATION. If both are found, a line of type "map connection" is created between the x-section point and the station point.
+For selected X-Section points, on Ctrl+Alt+X, Mapiah searches for a scrap option that ends on "-xs-STATION" where STATION is the station where the x-section was created. It searches for a point type station with its name option set to STATION. If both are found, a line of type "map connection" is created between the x-section point and the station point.
 
 ## Selecting elements
 To select an element, click on it with the _Select element_ tool active. To select multiple elements, hold the _Shift_ key while clicking on them. To deselect an element, hold the _Shift_ key while clicking on it. To select all elements, use the _Select all_ option on the _Select element_ tool or use the keyboard shortcut _Ctrl+A_.
 
-Its also possible to select elements by dragging a selection window with the mouse. To do that, click and hold the left mouse button on an empty area of the canvas and drag the mouse. All elements that are fully or partially inside the selection window will be selected. To add elements to the selection, hold the _Shift_ key while dragging the selection window.
+It's also possible to select elements by dragging a selection window with the mouse. To do that, click and hold the left mouse button on an empty area of the canvas and drag the mouse. All elements that are fully or partially inside the selection window will be selected. To add elements to the selection, hold the _Shift_ key while dragging the selection window.
 
 When clicking on a line that defines an area border, the behavior depends on which modifier keys are held:
 
@@ -330,9 +333,9 @@ A **Reset** button at the top of the overlay clears all defaults for the current
 Mapiah preserves the original file formatting as much as possible when saving. However, some changes are made on file parsing that are reflected in the saved version even if the user did no editing at all:
 * Consecutive line points with identical end points are merged into a single line point.
 * Lines with zero or one line points are removed.
-* Non existing area border references are removed, i.e., the area mentions an area border ID but there is no line with the same ID on the file.
+* Non-existent area border references are removed, i.e., the area mentions an area border ID but there is no line with the same ID on the file.
 * Areas with no border references are removed.
-* Line options defined in [LINE DATA] area are moved to the line definition. Not to be confunded with line point options that are defined in [LINE DATA] area and are preserved there.
+* Line options defined in [LINE DATA] area are moved to the line definition. Not to be confused with line point options that are defined in [LINE DATA] area and are preserved there.
 * Subtype options defined before the first line point or on the first one are transformed to line subtype.
 * The settings section runs from the `encoding` line to the first element that isn't a setting, a comment or an empty line. Comments and empty lines between settings are kept. Settings found later in the file are moved up into the settings section, before its trailing empty lines; nothing else moves.
 
@@ -457,7 +460,7 @@ When one or more end/control points are selected in line edit mode:
 * Hold _Shift_ while dragging to temporarily disable snapping
 
 ## Scraps
-The project sidebar lists each `.th2` file's scraps in file order: the top row is drawn first. The former scrap dialog listed them in the opposite order. Open a file row with its chevron to see its scraps. Open canvas tabs that are not in the loaded project appear under **Open files outside the project**, even when no project is open.
+The project sidebar lists each `.th2` file's scraps in file order: as in Therion, the top row is drawn last, on top of the scraps below it. The former scrap dialog listed them in the opposite order. Open a file row with its chevron to see its scraps. Open canvas tabs that are not in the loaded project appear under **Open files outside the project**, even when no project is open.
 
 Click a scrap row to make it active. You can also _Alt+click_ an inactive scrap on the canvas, or press _Alt+K_ to cycle through scraps. Right-click a scrap row for **Copy**, **Cut**, **Duplicate**, **Delete**, **Hide/Show**, **Options…**, and drawing-order actions. A selected scrap row's menu applies to all selected scraps; use _Ctrl+click_ to select several. Copy places the scraps on the clipboard for _Ctrl+V_; Cut removes them as one undoable action; Duplicate copies them in the file as one undoable action. Delete is also undoable.
 
@@ -481,13 +484,13 @@ There are three line simplification methods available:
 The __Interactive simplify lines dialog (Ctrl+Alt+Shift+L)__ exposes the same parameters through a live preview. Use it to switch between the three methods and adjust the simplification intensity before committing the final result. Closing the dialog, saving it, or clicking outside the dialog keeps the current preview as a single undoable action. Cancelling restores the original selected lines without creating an undo entry.
 
 ### Bézier curve line segments
-Each _Ctrl+[Alt]+L_ press runs a round of line simplification. Mapiah uses an interactive algorithm to simplify Bézier curve line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
+Each _Ctrl+[Alt]+L_ press runs a round of line simplification. Mapiah uses an iterative algorithm to simplify Bézier curve line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
 
 ### Mixed line segments
 When a line contains both Bézier curve and straight line segments, Mapiah treats each part of the line separately. Each part containing only Bézier curve segments is simplified using the Bézier curve simplification algorithm. Each part containing only straight line segments is simplified using the straight line simplification algorithm.
 
 ### Straight line segments
-Each _Ctrl+[Shift]+L_ press runs a round of line simplification. Mapiah uses an interactive (non-recursive) version of the ![Ramer–Douglas–Peucker algorithm](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm) to simplify straight line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
+Each _Ctrl+[Shift]+L_ press runs a round of line simplification. Mapiah uses an iterative (non-recursive) version of the [Ramer–Douglas–Peucker algorithm](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm) to simplify straight line segments. It operates on canvas space. The initial tolerance (epsilon) is equivalent to 1.5 screen pixels. This value is converted to canvas coordinates. At each subsequent run the tolerance is increased by the same initial value.
 
 ## Convert line segments
 
@@ -612,7 +615,7 @@ A status bar at the bottom shows the number of elements matching the current cri
 * **Reset**: resets all criteria without closing the dialog.
 
 ## Snap
-There are several snap options available that can be controled on the window presented when the button ![Snap button](assets/help/images/buttonSnap.png "Snap") is pressed:
+There are several snap options available that can be controlled on the window presented when the button ![Snap button](assets/help/images/buttonSnap.png "Snap") is pressed:
 
 * XVI file snap (zero or more options can be selected):
   * __Grid lines__: snap to grid lines.
@@ -621,18 +624,28 @@ There are several snap options available that can be controled on the window pre
   * __Sketch lines__: snap to sketch line line points on the XVI file.
   * __Stations__: snap to stations defined on the XVI file.
 * Point snap (single option):
-  * __None__: no snaping to points in the TH2 file.
+  * __None__: no snapping to points in the TH2 file.
   * __Points__: snap to all defined points in the TH2 file.
   * __Points by type__: snap only to the selected point types in the TH2 file.
   * __Snap to inactive scraps__: also use matching points from visible inactive scraps.
 * Line point snap (single option):
-  * __Lines point__: snap to all line points in the TH2 file.
-  * __Lines point by type__: snap only to the line points of the line types selcted.
-  * __None__: no snaping to line points.
+  * __Line points__: snap to all line points in the TH2 file.
+  * __Line points by line type__: snap only to the line points of the line types selected.
+  * __None__: no snapping to line points.
   * __Snap to inactive scraps__: also use matching line points from visible inactive scraps.
 
 ## Zoom and panning
 The TH2 file view can be zoomed in and out using the zoom buttons or the mouse wheel.
+
+The zoom buttons appear when the mouse is over _Zoom options_, in the order of their keyboard shortcuts:
+* _Zoom in_ (= or +)
+* _Zoom one to one_ (1)
+* _Zoom to selection_ (2)
+* _Zoom to scrap_ (3)
+* _Zoom to file_ (4)
+* _Zoom to selection window_ (5)
+* _Zoom out_ (- or _)
+
 The current zoom is shown as a percentage in the bottom right corner of the status bar. Click it to type a new zoom percentage, such as 150 or 12.5, and press Enter, or click elsewhere, to apply it; Escape cancels. As with _Zoom one to one_, the zoom is around the selection when there is one, else around the middle of the drawing area.
 The view can also be panned by dragging the mouse with the right button pressed, or the middle button (mouse wheel), as chosen by the setting _Mouse button that pans the drawing_ (the right button by default).
 _Ctrl+mouse wheel_ pans vertically, _Shift+mouse wheel_ pans horizontally.

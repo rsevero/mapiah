@@ -203,8 +203,7 @@ class TH2TextValidationResult {
   /// The map of [content].
   TH2TextLineMap get parserMap => _validOnly(_parserMap);
 
-  List<TH2FileNormalization> get normalizations =>
-      _validOnly(_normalizations);
+  List<TH2FileNormalization> get normalizations => _validOnly(_normalizations);
 
   TH2TextCursorMapper get cursorMapper => _validOnly(_cursorMapper);
 
@@ -284,9 +283,8 @@ class TH2TextValidator {
     }
 
     /// 2. Encodability.
-    final String encoding = TH2FileParser.detectEncodingFromText(
-      content,
-    ).encoding;
+    final String encoding = TH2FileParser.detectEncodingFromText(content)
+        .encoding;
     final List<String> lineTexts = TH2TextNormalizationAnalyzer.lineTexts(
       content,
     );
@@ -350,8 +348,8 @@ class TH2TextValidator {
       afterParseForTesting?.call();
 
       final TH2File detachedFile = scratch.th2File;
-      final (String normalizedText, TH2TextLineMap writerMap) =
-          TH2FileWriter().serializeWithLineMap(
+      final (String normalizedText, TH2TextLineMap writerMap) = TH2FileWriter()
+          .serializeWithLineMap(
             detachedFile,
             includeEmptyLines: true,
             useOriginalRepresentation: true,
@@ -456,14 +454,13 @@ class TH2TextValidationCache {
     }
 
     final int generation = ++_generation;
-    final Future<TH2TextValidationResult> validation = TH2TextValidator
-        .validate(
+    final Future<TH2TextValidationResult> validation =
+        TH2TextValidator.validate(
           content: content,
           filename: filename,
           th2FileMPID: th2FileMPID,
           lineEnding: lineEnding,
-        )
-        .then((TH2TextValidationResult result) {
+        ).then((TH2TextValidationResult result) {
           if (generation == _generation) {
             _finished = result;
             _inFlight = null;

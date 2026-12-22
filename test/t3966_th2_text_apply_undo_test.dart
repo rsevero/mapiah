@@ -85,70 +85,75 @@ void main() {
   }
 
   group('one canvas undo step', () {
-    test('several edited lines apply once; undo and redo restore the texts', () async {
-      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-        _text,
-      );
-      final TH2TextTestSession session = TH2TextTestSession.of(controller);
-      final int undoCount = controller.undoRedoController.undoCount;
-      final String edited = _text
-          .replaceFirst('point 2 2', 'point 3 3')
-          .replaceFirst('    2 2\n', '    2 2\n    4 4\n')
-          .replaceFirst('scrap s1\n', 'scrap s1 -projection plan\n');
+    test(
+      'several edited lines apply once; undo and redo restore the texts',
+      () async {
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          _text,
+        );
+        final TH2TextTestSession session = TH2TextTestSession.of(controller);
+        final int undoCount = controller.undoRedoController.undoCount;
+        final String edited = _text
+            .replaceFirst('point 2 2', 'point 3 3')
+            .replaceFirst('    2 2\n', '    2 2\n    4 4\n')
+            .replaceFirst('scrap s1\n', 'scrap s1 -projection plan\n');
 
-      final TH2TextApplyResult result = await apply(
-        controller,
-        session,
-        edited,
-      );
+        final TH2TextApplyResult result = await apply(
+          controller,
+          session,
+          edited,
+        );
 
-      expect(result, isA<TH2TextApplyApplied>());
-      expect(controller.undoRedoController.undoCount, undoCount + 1);
-      expect(liveText(controller), edited);
+        expect(result, isA<TH2TextApplyApplied>());
+        expect(controller.undoRedoController.undoCount, undoCount + 1);
+        expect(liveText(controller), edited);
 
-      controller.undo();
-      expect(liveText(controller), session.initialContent);
+        controller.undo();
+        expect(liveText(controller), session.initialContent);
 
-      controller.redo();
-      expect(liveText(controller), edited);
-    });
+        controller.redo();
+        expect(liveText(controller), edited);
+      },
+    );
 
-    test('an older canvas command still undoes and redoes after an apply', () async {
-      final TH2FileEditController controller = await TH2TextApplyTestAux.load(
-        _text,
-      );
-      final THPoint point =
-          controller.th2File.elementByTHID('p1') as THPoint;
+    test(
+      'an older canvas command still undoes and redoes after an apply',
+      () async {
+        final TH2FileEditController controller = await TH2TextApplyTestAux.load(
+          _text,
+        );
+        final THPoint point = controller.th2File.elementByTHID('p1') as THPoint;
 
-      controller.execute(
-        MPMovePointCommand(
-          pointMPID: point.mpID,
-          fromPosition: point.position,
-          toPosition: THPositionPart(coordinates: const Offset(9, 9)),
-          fromOriginalLineInTH2File: point.originalLineInTH2File,
-          toOriginalLineInTH2File: '',
-        ),
-      );
+        controller.execute(
+          MPMovePointCommand(
+            pointMPID: point.mpID,
+            fromPosition: point.position,
+            toPosition: THPositionPart(coordinates: const Offset(9, 9)),
+            fromOriginalLineInTH2File: point.originalLineInTH2File,
+            toOriginalLineInTH2File: '',
+          ),
+        );
 
-      final String moved = liveText(controller);
-      final TH2TextTestSession session = TH2TextTestSession.of(controller);
-      final String edited = moved.replaceFirst('point 2 2', 'point 3 3');
+        final String moved = liveText(controller);
+        final TH2TextTestSession session = TH2TextTestSession.of(controller);
+        final String edited = moved.replaceFirst('point 2 2', 'point 3 3');
 
-      await apply(controller, session, edited);
-      expect(liveText(controller), edited);
+        await apply(controller, session, edited);
+        expect(liveText(controller), edited);
 
-      controller.undo();
-      expect(liveText(controller), moved);
+        controller.undo();
+        expect(liveText(controller), moved);
 
-      controller.undo();
-      expect(liveText(controller), _text);
+        controller.undo();
+        expect(liveText(controller), _text);
 
-      controller.redo();
-      expect(liveText(controller), moved);
+        controller.redo();
+        expect(liveText(controller), moved);
 
-      controller.redo();
-      expect(liveText(controller), edited);
-    });
+        controller.redo();
+        expect(liveText(controller), edited);
+      },
+    );
 
     test('two applies are two steps', () async {
       final TH2FileEditController controller = await TH2TextApplyTestAux.load(

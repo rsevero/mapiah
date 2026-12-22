@@ -71,8 +71,8 @@ void main() {
       .style
       .fontSize!;
 
-  THTextEditorLineNumberGutterWidget gutter(WidgetTester tester) => tester
-      .widget<THTextEditorLineNumberGutterWidget>(
+  THTextEditorLineNumberGutterWidget gutter(WidgetTester tester) =>
+      tester.widget<THTextEditorLineNumberGutterWidget>(
         find.byType(THTextEditorLineNumberGutterWidget),
       );
 

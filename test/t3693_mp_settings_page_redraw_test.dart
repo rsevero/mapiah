@@ -33,11 +33,9 @@ void main() {
   testWidgets('save and close redraws every open TH2 drawing', (
     WidgetTester tester,
   ) async {
-    final TH2FileEditController firstController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController firstController = mpLocator.mpGeneralController
         .getTH2FileEditController(filename: 'settings-redraw-first.th2');
-    final TH2FileEditController secondController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController secondController = mpLocator.mpGeneralController
         .getTH2FileEditController(filename: 'settings-redraw-second.th2');
     final int firstRedrawTrigger = firstController.redrawTriggerAllElements;
     final int secondRedrawTrigger = secondController.redrawTriggerAllElements;
@@ -48,24 +46,16 @@ void main() {
     );
     await tester.pump();
 
-    expect(
-      firstController.redrawTriggerAllElements,
-      firstRedrawTrigger + 1,
-    );
-    expect(
-      secondController.redrawTriggerAllElements,
-      secondRedrawTrigger + 1,
-    );
+    expect(firstController.redrawTriggerAllElements, firstRedrawTrigger + 1);
+    expect(secondController.redrawTriggerAllElements, secondRedrawTrigger + 1);
   });
 
   testWidgets('apply redraws every open TH2 drawing', (
     WidgetTester tester,
   ) async {
-    final TH2FileEditController firstController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController firstController = mpLocator.mpGeneralController
         .getTH2FileEditController(filename: 'settings-apply-first.th2');
-    final TH2FileEditController secondController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController secondController = mpLocator.mpGeneralController
         .getTH2FileEditController(filename: 'settings-apply-second.th2');
     final int firstRedrawTrigger = firstController.redrawTriggerAllElements;
     final int secondRedrawTrigger = secondController.redrawTriggerAllElements;
@@ -74,24 +64,16 @@ void main() {
     await tester.tap(find.text(mpLocator.appLocalizations.mpButtonApply));
     await tester.pump();
 
-    expect(
-      firstController.redrawTriggerAllElements,
-      firstRedrawTrigger + 1,
-    );
-    expect(
-      secondController.redrawTriggerAllElements,
-      secondRedrawTrigger + 1,
-    );
+    expect(firstController.redrawTriggerAllElements, firstRedrawTrigger + 1);
+    expect(secondController.redrawTriggerAllElements, secondRedrawTrigger + 1);
   });
 
   testWidgets('reset all settings redraws every open TH2 drawing', (
     WidgetTester tester,
   ) async {
-    final TH2FileEditController firstController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController firstController = mpLocator.mpGeneralController
         .getTH2FileEditController(filename: 'settings-reset-first.th2');
-    final TH2FileEditController secondController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController secondController = mpLocator.mpGeneralController
         .getTH2FileEditController(filename: 'settings-reset-second.th2');
     final int firstRedrawTrigger = firstController.redrawTriggerAllElements;
     final int secondRedrawTrigger = secondController.redrawTriggerAllElements;
@@ -102,28 +84,20 @@ void main() {
     );
     await tester.pump();
 
-    expect(
-      firstController.redrawTriggerAllElements,
-      firstRedrawTrigger + 1,
-    );
-    expect(
-      secondController.redrawTriggerAllElements,
-      secondRedrawTrigger + 1,
-    );
+    expect(firstController.redrawTriggerAllElements, firstRedrawTrigger + 1);
+    expect(secondController.redrawTriggerAllElements, secondRedrawTrigger + 1);
   });
 
   testWidgets('direction-tick shortcut redraws every open TH2 drawing', (
     WidgetTester tester,
   ) async {
-    final TH2FileEditController firstController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController firstController = mpLocator.mpGeneralController
         .getTH2FileEditController(
           filename: THTestAux.testPath(
             '2026-02-17-001-slope_straight_line.th2',
           ),
         );
-    final TH2FileEditController secondController = mpLocator
-        .mpGeneralController
+    final TH2FileEditController secondController = mpLocator.mpGeneralController
         .getTH2FileEditController(filename: 'shortcut-redraw-second.th2');
 
     await tester.runAsync(() async {
@@ -155,13 +129,7 @@ void main() {
       ),
       !initialSetting,
     );
-    expect(
-      firstController.redrawTriggerAllElements,
-      firstRedrawTrigger + 1,
-    );
-    expect(
-      secondController.redrawTriggerAllElements,
-      secondRedrawTrigger + 1,
-    );
+    expect(firstController.redrawTriggerAllElements, firstRedrawTrigger + 1);
+    expect(secondController.redrawTriggerAllElements, secondRedrawTrigger + 1);
   });
 }

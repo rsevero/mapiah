@@ -47,7 +47,10 @@ endsurvey
       expect(subSubSurvey.surveyId, 'passage_a');
       expect(subSubSurvey.children.length, 1);
       expect(subSubSurvey.children.first, isA<THDataInput>());
-      expect((subSubSurvey.children.first as THDataInput).rawPath, 'passage_a.th2');
+      expect(
+        (subSubSurvey.children.first as THDataInput).rawPath,
+        'passage_a.th2',
+      );
       expect(result.parseErrors, isEmpty);
     });
 
@@ -84,10 +87,10 @@ input passage_three.th2
       expect(result.inputs[0].rawPath, 'a"b.th');
       expect(result.inputs[1].rawPath, 'c"d.th');
       expect((result.elements[1] as THImport).filePath, 'plan"1".th2');
-      expect(
-        (result.elements[1] as THImport).rawOptions,
-        <String>['-surveys', 'use'],
-      );
+      expect((result.elements[1] as THImport).rawOptions, <String>[
+        '-surveys',
+        'use',
+      ]);
       expect(result.parseErrors, isEmpty);
     });
 
@@ -105,15 +108,17 @@ input passage_three.th2
 
       final THDataFile result = parser.parseString(content);
 
-      expect(
-        result.inputs.map((THDataInput input) => input.rawPath),
-        <String>['open # no comment', 'un""closed', 'a [b] c', 'x.th'],
-      );
+      expect(result.inputs.map((THDataInput input) => input.rawPath), <String>[
+        'open # no comment',
+        'un""closed',
+        'a [b] c',
+        'x.th',
+      ]);
       expect((result.elements[3] as THImport).filePath, 'plan.th2');
-      expect(
-        (result.elements[3] as THImport).rawOptions,
-        <String>['-surveys', 'use'],
-      );
+      expect((result.elements[3] as THImport).rawOptions, <String>[
+        '-surveys',
+        'use',
+      ]);
       expect(result.parseErrors, isEmpty);
     });
 
@@ -137,10 +142,13 @@ input passage_three.th2
 
       final THDataFile result = parser.parseString(content);
 
-      expect(
-        (result.elements[0] as THImport).rawOptions,
-        <String>['-title', '"Cave #2"', '-x', 'a#b', '[c #d]'],
-      );
+      expect((result.elements[0] as THImport).rawOptions, <String>[
+        '-title',
+        '"Cave #2"',
+        '-x',
+        'a#b',
+        '[c #d]',
+      ]);
       expect((result.elements[1] as THEquate).stations, <String>['1@a', '2@b']);
       expect(result.parseErrors, isEmpty);
     });
@@ -376,7 +384,11 @@ join line1@scrap1 line2@scrap2 -count 2
       final THDataFile result = parser.parseString(content);
 
       expect(result.equates.length, 1);
-      expect(result.equates.first.stations, ['1@cave', '2@passage', '3@chamber']);
+      expect(result.equates.first.stations, [
+        '1@cave',
+        '2@passage',
+        '3@chamber',
+      ]);
 
       expect(result.joins.length, 1);
       expect(result.joins.first.line1, 'line1@scrap1');

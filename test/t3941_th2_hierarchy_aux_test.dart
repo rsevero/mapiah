@@ -98,8 +98,10 @@ void main() {
 
   void expectRejected(MPHierarchyMoveCheck result, String reasonKey) {
     expect(result.ok, isFalse);
-    expect(result.rejection,
-      MPHierarchyMoveRejection.values.byName(_enumName(reasonKey)));
+    expect(
+      result.rejection,
+      MPHierarchyMoveRejection.values.byName(_enumName(reasonKey)),
+    );
   }
 
   setUp(() async {
@@ -163,7 +165,10 @@ void main() {
         check(<int>[segmentMPID], id('s3')),
         'unsupported_element',
       );
-      expectRejected(check(<int>[commentOf('s1')], id('s3')), 'unsupported_element');
+      expectRejected(
+        check(<int>[commentOf('s1')], id('s3')),
+        'unsupported_element',
+      );
       expectRejected(check(<int>[987654321], id('s3')), 'unknown_element');
       expectRejected(check(<int>[], id('s3')), 'empty_selection');
     });
@@ -193,8 +198,11 @@ void main() {
 
     test('may be the target scrap endscrap', () {
       expect(
-        check(<int>[id('p1')], id('s2'), beforeSiblingMPID: endscrapOf('s2'))
-            .ok,
+        check(
+          <int>[id('p1')],
+          id('s2'),
+          beforeSiblingMPID: endscrapOf('s2'),
+        ).ok,
         isTrue,
       );
     });
@@ -226,8 +234,14 @@ void main() {
     });
 
     test('an area whose border line is in another scrap is rejected', () {
-      expectRejected(check(<int>[id('a4')], id('s1')), 'area_border_wrong_scrap');
-      expectRejected(check(<int>[id('a4')], id('s3')), 'area_border_wrong_scrap');
+      expectRejected(
+        check(<int>[id('a4')], id('s1')),
+        'area_border_wrong_scrap',
+      );
+      expectRejected(
+        check(<int>[id('a4')], id('s3')),
+        'area_border_wrong_scrap',
+      );
     });
 
     test('an area whose border resolves to a non-line is rejected', () {
@@ -314,6 +328,9 @@ void main() {
 
 String _enumName(String key) {
   final List<String> parts = key.split('_');
-  return parts.first + parts.skip(1).map((String part) =>
-    part[0].toUpperCase() + part.substring(1)).join();
+  return parts.first +
+      parts
+          .skip(1)
+          .map((String part) => part[0].toUpperCase() + part.substring(1))
+          .join();
 }

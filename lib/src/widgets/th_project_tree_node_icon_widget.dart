@@ -16,10 +16,7 @@ import 'package:material_ui/material_ui.dart';
 class THProjectTreeNodeIconWidget extends StatelessWidget {
   final THProjectNode node;
 
-  const THProjectTreeNodeIconWidget({
-    super.key,
-    required this.node,
-  });
+  const THProjectTreeNodeIconWidget({super.key, required this.node});
 
   @override
   Widget build(BuildContext context) {

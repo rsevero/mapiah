@@ -3,7 +3,7 @@
 # Trackpad Two-Finger Pan and Pinch Zoom on the Canvas
 
 **Date:** 2026-12-07
-**Status:** Implemented on 2026-12-07. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Tests in `t4035_ui_trackpad_pan_zoom_test.dart`; case 8 of [section 6](#6-tests) (a state without the mixin) was left out, since those states need an image or a rotation in progress. The pan direction, threshold and macOS momentum still need checking on real trackpads.
+**Status:** Implemented on 2026-12-07. All decisions in [section 8](#8-decisions) confirmed on 2026-12-07. Tests in `t4141_ui_trackpad_pan_zoom_test.dart`; case 8 of [section 6](#6-tests) (a state without the mixin) was left out, since those states need an image or a rotation in progress. The pan direction, threshold and macOS momentum still need checking on real trackpads.
 
 ## 1. Goal
 

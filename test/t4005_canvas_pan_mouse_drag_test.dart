@@ -48,8 +48,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final TH2FileEditController th2Controller = mpLocator
-          .mpGeneralController
+      final TH2FileEditController th2Controller = mpLocator.mpGeneralController
           .getTH2FileEditController(
             filename: './test/auxiliary/2026-02-17-001-slope_straight_line.th2',
           );
