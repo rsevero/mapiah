@@ -3,8 +3,8 @@
 # Mapiah release
 
 1. Update Mapiah version in `pubspec.yaml`.
-2. Set the date of this release to today in its heading, in both `CHANGELOG-X.Y.Z.md` (the changelog file of this release) and `CHANGELOG.md` (the index of the releases), and create the `Highlights` section in `CHANGELOG-X.Y.Z.md`, at its top, above `New features`, `Fixes` and `Infrastructure maintenance` (see the "Changelog" section of `AGENTS.md`), with the most important changes of the release. The highlights are for all users and are also shown on the GitHub release page: keep them succinct and easy to read, as the "Changelog" section of `AGENTS.md` says. While doing it, check the version: the highlights show what kind of release this is. AI models filling or reviewing this section must do this check and, if the version doesn't fit, tell the user and suggest the right one, changing it only with the user's agreement. The rules, from the "Versioning" section of `AGENTS.md`: MAJOR when the release breaks what users or their files rely on, MINOR when it adds features without breaking anything, PATCH when it only fixes things. The most significant change since the last release decides: one feature among many fixes makes it a MINOR release. This work should not be done on a worktree. Do it on main.
-3. Suggest at least 3 options or name/URLs for this release. The chosen one goes in the release's heading, in both `CHANGELOG-X.Y.Z.md` and `CHANGELOG.md`: the script of step 5 reads it from `CHANGELOG.md`. This work should also me made on main, not on a worktree.
+2. Set the date of this release to today in its heading, in both `CHANGELOG/CHANGELOG-X.Y.Z.md` (the changelog file of this release) and `CHANGELOG.md` (the index of the releases), and create the `Highlights` section in `CHANGELOG/CHANGELOG-X.Y.Z.md`, at its top, above `New features`, `Fixes` and `Infrastructure maintenance` (see the "Changelog" section of `AGENTS.md`), with the most important changes of the release. The highlights are for all users and are also shown on the GitHub release page: keep them succinct and easy to read, as the "Changelog" section of `AGENTS.md` says. While doing it, check the version: the highlights show what kind of release this is. AI models filling or reviewing this section must do this check and, if the version doesn't fit, tell the user and suggest the right one, changing it only with the user's agreement. The rules, from the "Versioning" section of `AGENTS.md`: MAJOR when the release breaks what users or their files rely on, MINOR when it adds features without breaking anything, PATCH when it only fixes things. The most significant change since the last release decides: one feature among many fixes makes it a MINOR release. This work should not be done on a worktree. Do it on main.
+3. Suggest at least 3 options or name/URLs for this release. The chosen one goes in the release's heading, in both `CHANGELOG/CHANGELOG-X.Y.Z.md` and `CHANGELOG.md`: the script of step 5 reads it from `CHANGELOG.md`. This work should also me made on main, not on a worktree.
 4. Update `TODO.md` with changes.
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
@@ -40,9 +40,9 @@
       * Highlights:
         * ...
 
-      [Full changelog of X.Y.Z](https://github.com/rsevero/mapiah/blob/vX.Y.Z/CHANGELOG-X.Y.Z.md)
+      [Full changelog of X.Y.Z](https://github.com/rsevero/mapiah/blob/vX.Y.Z/CHANGELOG/CHANGELOG-X.Y.Z.md)
       ```
-      The heading, the sentence and the highlights are copied from `CHANGELOG-X.Y.Z.md`. The link uses the release's tag, not `main`, so it always shows the file as released.
+      The heading, the sentence and the highlights are copied from `CHANGELOG/CHANGELOG-X.Y.Z.md`. The link uses the release's tag, not `main`, so it always shows the file as released.
    3. say in the release description which file to pick: each platform has Mapiah's file and the experimental Mapiah Multiwindow one (`Mapiah-multiwindow-…`), which installs next to Mapiah, opens file tabs in windows of their own and may still have rough edges. If a Multiwindow file is missing (see step 5), say so.
 
 ## Mapiah flatpak test release
