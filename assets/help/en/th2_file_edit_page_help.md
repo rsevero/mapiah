@@ -15,7 +15,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Edit window](#edit-window)
   - [Top right corner](#top-right-corner)
   - [Bottom right corner](#bottom-right-corner)
-  - [Magnifier (loupe)](#loupe)
+  - [Loupe](#loupe)
 - [Drawing lines](#drawing-lines)
   - [Map connection](#map-connection)
 - [Selecting elements](#selecting-elements)
@@ -166,7 +166,7 @@ The buttons are in two rows. First row:
 
 Second row, with the view and editing aids:
 * _Text_: shows the file as text (see [Text mode](#text-mode)). (F2)
-* _Magnifier_: turns the magnifier (loupe) on and off. (See [Magnifier (loupe)](#loup)) (Ctrl+Alt+Z)
+* _Loupe_: turns the loupe (magnifier) on and off. (See [loupe](#loup)) (Ctrl+Alt+Z)
 * _Direction ticks_: turns on and off the direction ticks on lines that aren't selected, the same as the _Show direction ticks on non-selected lines_ setting. Drawn pressed while they are on. (Ctrl+Alt+R)
 * ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where the snap options are presented.
 * _Default options_: opens the default options overlay window where default option values can be set for new points, lines, and areas. (O with no elements selected)
@@ -194,7 +194,7 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom to selection window button](assets/help/images/buttonZoomSelectionWindow.png "Zoom to selection window")  _Zoom to selection window_: zooms the TH2 file view to show the window selected by the user with a mouse drag. (5)
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
 
-### Magnifier (loupe)
+### Loupe
 While the mouse is over the drawing area, a magnifier is displayed in the bottom left corner above the scale bar.  It shows the drawing enlarged around the mouse cursor. It follows the cursor as ot moves around the canvas.
 
 Drag the tab on its top edge to move it anywhere over the drawing area.  The magnifier location is remembered from then on. Double clicking the tab puts it back in the corner. Clicks and drags over the magnifier act on the drawing underneath it.
