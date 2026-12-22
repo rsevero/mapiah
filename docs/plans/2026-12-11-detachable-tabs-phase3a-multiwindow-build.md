@@ -205,7 +205,7 @@ Each step builds and passes `flutter analyze` and `flutter test` in both builds 
 * **The menu** opens on a right click on a tab (`onSecondaryTapUp` on the tab's `GestureDetector` in `_buildDraggableTab`). It shows `MenuAnchor` or `showMenu` items:
   * **_Move to new window_:** `detachFileTab`. Disabled when the tab is the only one in a secondary window.
   * **_Move to main window_:** in secondary windows only. Calls `moveFileTab(targetWindow: mainWindow)`.
-  * **_Move to window ▸_:** a submenu of the other windows, by title, when there are more than two. Calls `moveFileTab(targetWindow: ...)`.
+  * **_Move to window ▸_:** a submenu of the other windows, by title, when one of them is a secondary window: in the main window from the first secondary window on, in a secondary window with more than two windows. Calls `moveFileTab(targetWindow: ...)`.
 * **With `MPSingleWindowHost`** (the regular build, and X11) no menu opens. A later feature can add items useful in one window.
 * **The debug action of step 2** is removed.
 * **The strings** go into every `.arb` file (decision 10), then `flutter gen-l10n`.
@@ -357,7 +357,7 @@ Each step names the commit to check it on (asked by the user on 2026-12-16): its
   * [ ] with `--ide_bridge`, the IDE's request to show a file brings Mapiah's window up.
   * On Linux Wayland, Windows and macOS.
 * Step 5, the tab context menu (right click on a tab) (commit 9f9b9e98):
-  * [ ] _Move to new window_, _Move to main window_ (secondary windows only) and _Move to window ▸_ (more than two windows) do what they say;
+  * [ ] _Move to new window_, _Move to main window_ (secondary windows only) and _Move to window ▸_ (with another secondary window open) do what they say;
   * [ ] _Move to new window_ is disabled on the only tab of a secondary window;
   * [ ] `.th` and `.thconfig` tabs move between windows as `.th2` ones do, with their text, unsaved edits and undo history (`TODO.md`'s "th and thconfig files should also be detachable as the th2 ones");
   * [ ] the menu and the _Move to window ▸_ list open where the tab was clicked, in the right window;

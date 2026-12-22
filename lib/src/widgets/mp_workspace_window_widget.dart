@@ -904,7 +904,12 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             value: _MPTabMenuAction.moveToMainWindow,
             child: Text(appLocalizations.mpMoveToMainWindow),
           ),
-        if (general.windows.length > 2)
+
+        /// With another secondary window to move to: _Move to main window_
+        /// already covers the main one.
+        if (otherWindows.any(
+          (MPWorkspaceWindowController other) => !other.isMainWindow,
+        ))
           PopupMenuItem<_MPTabMenuAction>(
             value: _MPTabMenuAction.moveToWindow,
             child: Text('${appLocalizations.mpMoveToWindow} ▸'),

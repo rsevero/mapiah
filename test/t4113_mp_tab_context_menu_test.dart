@@ -279,6 +279,27 @@ void main() {
     expect(general.windows, <MPWorkspaceWindowController>[main]);
   });
 
+  testWidgets('in the main window with one secondary window: Move to window '
+      'moves the tab into it', (WidgetTester tester) async {
+    final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+    final String a = openTextFile('a.th');
+    final String b = openTextFile('b.th', window: second);
+
+    await pumpWindow(tester);
+    await rightClickTab(tester, 'a');
+
+    expect(find.text('Move to main window'), findsNothing);
+
+    await tester.tap(find.text('Move to window ▸'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('b.th'));
+    await tester.pumpAndSettle();
+
+    expect(main.openFileOrder, isEmpty);
+    expect(second.openFileOrder, <String>[b, a]);
+    expect(general.windows, <MPWorkspaceWindowController>[main, second]);
+  });
+
   testWidgets('with more than two windows: Move to window lists the others', (
     WidgetTester tester,
   ) async {
