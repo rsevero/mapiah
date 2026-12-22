@@ -288,7 +288,7 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
     mpLocator.mpWindowHost.setTitle(
       mpLocator.mpGeneralController.mainWindow,
       mpMultiWindowBuild
-          ? appLocalizations.appTitleMultiWindow
+          ? appLocalizations.appTitleMultiWindowMain
           : appLocalizations.appTitle,
     );
 

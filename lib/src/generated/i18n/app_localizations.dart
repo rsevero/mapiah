@@ -208,13 +208,25 @@ abstract class AppLocalizations {
   /// **'Mapiah'**
   String get appTitle;
 
-  /// The window title of the experimental Mapiah Multiwindow build. Used on: TH2FileTabsPage.build
+  /// The title of a secondary window of the experimental Mapiah Multiwindow build with no file tab active. Used on: MPFlutterWindowHost
   ///
   /// In en, this message translates to:
   /// **'Mapiah Multiwindow (experimental)'**
   String get appTitleMultiWindow;
 
-  /// The window title of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPFlutterWindowHost
+  /// The title of the main window of the experimental Mapiah Multiwindow build with no file tab active. Its first words are the same as in mpMainWindow. Used on: MPFlutterWindowHost, TH2FileTabsPage.build
+  ///
+  /// In en, this message translates to:
+  /// **'Main window — Mapiah Multiwindow (experimental)'**
+  String get appTitleMultiWindowMain;
+
+  /// The title of the main window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, that it is the main window, then the build's name. Used on: MPFlutterWindowHost
+  ///
+  /// In en, this message translates to:
+  /// **'{fileName} — Main window — Mapiah Multiwindow (experimental)'**
+  String appTitleMultiWindowMainWithFile(String fileName);
+
+  /// The title of a secondary window of the experimental Mapiah Multiwindow build with a file tab active: the active file's name, then the build's name. Used on: MPFlutterWindowHost
   ///
   /// In en, this message translates to:
   /// **'{fileName} — Mapiah Multiwindow (experimental)'**

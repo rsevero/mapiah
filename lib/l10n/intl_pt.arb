@@ -64,6 +64,8 @@
   "aboutMapiahDialogWindowTitle": "Sobre o Mapiah",
   "appTitle": "Mapiah",
   "appTitleMultiWindow": "Mapiah Multiwindow (experimental)",
+  "appTitleMultiWindowMain": "Janela principal — Mapiah Multiwindow (experimental)",
+  "appTitleMultiWindowMainWithFile": "{fileName} — Janela principal — Mapiah Multiwindow (experimental)",
   "appTitleMultiWindowWithFile": "{fileName} — Mapiah Multiwindow (experimental)",
   "autosaveRecoveryBackupTime": "Backup de {time}",
   "autosaveRecoveryCommandLineProjectSkipped": "O projeto indicado na linha de comando não foi aberto, para que o trabalho recuperado não se perca: {path}",

@@ -413,23 +413,35 @@ void main() {
       host.setTitle(main, 'Mapiah Multiwindow (experimental)');
       await pumpEventQueue();
 
-      expect(mainController.title, 'Mapiah Multiwindow (experimental)');
+      expect(
+        mainController.title,
+        'Main window — Mapiah Multiwindow (experimental)',
+      );
 
       final String a = openTextFile('a.th');
       final String b = openTextFile('b.th');
 
-      expect(mainController.title, 'b.th — Mapiah Multiwindow (experimental)');
+      expect(
+        mainController.title,
+        'b.th — Main window — Mapiah Multiwindow (experimental)',
+      );
 
       final MPWorkspaceWindowController window = (await general.detachFileTab(
         b,
       ))!;
 
       expect(created.single.title, 'b.th — Mapiah Multiwindow (experimental)');
-      expect(mainController.title, 'a.th — Mapiah Multiwindow (experimental)');
+      expect(
+        mainController.title,
+        'a.th — Main window — Mapiah Multiwindow (experimental)',
+      );
 
       general.removeFileTab(filename: a);
 
-      expect(mainController.title, 'Mapiah Multiwindow (experimental)');
+      expect(
+        mainController.title,
+        'Main window — Mapiah Multiwindow (experimental)',
+      );
       expect(window.activeFilename, b);
     });
 
@@ -452,7 +464,10 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(mainController.title, 'Mapiah Multiwindow (experimental)');
+      expect(
+        mainController.title,
+        'Main window — Mapiah Multiwindow (experimental)',
+      );
     });
 
     testWidgets('a window destroyed before its title is set keeps quiet', (

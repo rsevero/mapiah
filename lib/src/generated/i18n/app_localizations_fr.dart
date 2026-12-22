@@ -88,6 +88,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitleMultiWindow => 'Mapiah Multiwindow (experimental)';
 
   @override
+  String get appTitleMultiWindowMain =>
+      'Main window — Mapiah Multiwindow (experimental)';
+
+  @override
+  String appTitleMultiWindowMainWithFile(String fileName) {
+    return '$fileName — Main window — Mapiah Multiwindow (experimental)';
+  }
+
+  @override
   String appTitleMultiWindowWithFile(String fileName) {
     return '$fileName — Mapiah Multiwindow (experimental)';
   }

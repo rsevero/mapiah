@@ -553,17 +553,26 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
       return;
     }
 
-    controller.setTitle(_titleFor(window.activeFilename));
+    controller.setTitle(_titleFor(window));
   }
 
   /// "`<file name>` — Mapiah Multiwindow (experimental)", or the build's name
-  /// with no tab.
-  String _titleFor(String? filename) {
+  /// with no tab. The main window's title also says it is the main one.
+  String _titleFor(MPWorkspaceWindowController window) {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+    final String? filename = window.activeFilename;
 
-    return (filename == null)
-        ? appLocalizations.appTitleMultiWindow
-        : appLocalizations.appTitleMultiWindowWithFile(p.basename(filename));
+    if (filename == null) {
+      return window.isMainWindow
+          ? appLocalizations.appTitleMultiWindowMain
+          : appLocalizations.appTitleMultiWindow;
+    }
+
+    final String basename = p.basename(filename);
+
+    return window.isMainWindow
+        ? appLocalizations.appTitleMultiWindowMainWithFile(basename)
+        : appLocalizations.appTitleMultiWindowWithFile(basename);
   }
 
   @override
@@ -577,7 +586,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     final WindowController controller = _createController(
       size: size ?? _activeWindowSize(),
       title: _areTitlesFollowed
-          ? _titleFor(window.activeFilename)
+          ? _titleFor(window)
           : MPLocator().appLocalizations.appTitleMultiWindow,
       delegate: _MPSecondaryWindowDelegate(host: this, window: window),
     );
