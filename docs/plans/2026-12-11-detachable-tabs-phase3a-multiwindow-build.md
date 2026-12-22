@@ -341,7 +341,7 @@ Done by the user on 2026-12-22, on Windows 11 in a virtual machine, on builds of
 
 A Multiwindow build deletes the regular build's output, `build/windows/x64/runner`: Flutter takes it for the folder of an older version (`BuildArchitectureMigration`). To keep both, build the Multiwindow one first.
 
-The macOS checks are in [their own checklist](2026-12-22-multiwindow-macos-manual-tests.md), deleted once its results are here.
+The macOS and Linux checks are in checklists of their own, [macOS](2026-12-22-multiwindow-macos-manual-tests.md) and [Linux](2026-12-22-multiwindow-linux-manual-tests.md), each deleted once its results are here.
 
 #### Checks of earlier steps the user hasn't done yet
 
