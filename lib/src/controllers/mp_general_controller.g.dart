@@ -50,6 +50,7 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
         super._windows = value;
         __windowsIsInitialized = true;
       },
+      equals: __windowsIsInitialized ? null : observableAlwaysNotEqual,
     );
   }
 
@@ -77,6 +78,7 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
         super._activeWindow = value;
         __activeWindowIsInitialized = true;
       },
+      equals: __activeWindowIsInitialized ? null : observableAlwaysNotEqual,
     );
   }
 

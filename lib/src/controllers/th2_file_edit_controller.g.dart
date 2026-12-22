@@ -730,6 +730,7 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         super._th2File = value;
         __th2FileIsInitialized = true;
       },
+      equals: __th2FileIsInitialized ? null : observableAlwaysNotEqual,
     );
   }
 

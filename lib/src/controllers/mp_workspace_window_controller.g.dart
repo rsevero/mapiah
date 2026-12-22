@@ -167,6 +167,7 @@ mixin _$MPWorkspaceWindowController on MPWorkspaceWindowControllerBase, Store {
         super._sidebarWidth = value;
         __sidebarWidthIsInitialized = true;
       },
+      equals: __sidebarWidthIsInitialized ? null : observableAlwaysNotEqual,
     );
   }
 
