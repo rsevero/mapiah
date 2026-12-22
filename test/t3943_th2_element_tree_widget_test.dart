@@ -756,9 +756,15 @@ void main() {
       await tester.pump();
       await tester.pump();
       // The survey row offers the new file submenus and, as its only items,
-      // Equate stations…, Join…, Fix station…, Rename station… and Rename
-      // survey….
-      expect(find.byType(MenuItemButton), findsNWidgets(5));
+      // Equate stations…, Join…, Joins…, Fix station…, Rename station… and
+      // Rename survey….
+      expect(find.byType(MenuItemButton), findsNWidgets(6));
+      expect(
+        find.byKey(
+          ValueKey('THProjectTreeRowContextMenuJoins|${aNode.parent!.id}'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.byKey(
           ValueKey('THProjectTreeRowContextMenuJoin|${aNode.parent!.id}'),

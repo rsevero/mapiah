@@ -419,6 +419,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get joinDialogTitle => 'Juntar';
 
   @override
+  String get joinEditDialogTitle => 'Editar join';
+
+  @override
+  String get joinEditFailed =>
+      'A linha não pode ser alterada: um item está fora da topografia em que a linha está, ou o arquivo mudou.';
+
+  @override
+  String joinEditPreview(int line, String file, String text) {
+    return 'Muda a linha $line de $file para \"$text\".';
+  }
+
+  @override
   String get joinInvalidCount =>
       'O número de conexões precisa ser 2 ou mais, ou vazio.';
 
@@ -493,6 +505,32 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String joinUnsaved(String file) {
     return '$file precisa ser salvo depois para que o Therion leia o join.';
+  }
+
+  @override
+  String get joinsDialogTitle => 'Joins do projeto';
+
+  @override
+  String joinsDialogTitleSurvey(String survey) {
+    return 'Joins da topografia $survey';
+  }
+
+  @override
+  String get joinsEdit => 'Editar';
+
+  @override
+  String get joinsNone => 'Não há linhas join aqui.';
+
+  @override
+  String get joinsRemove => 'Remover';
+
+  @override
+  String get joinsRemoveFailed =>
+      'A linha não foi removida: o arquivo dela mudou.';
+
+  @override
+  String joinsRemoved(String file) {
+    return 'A linha foi removida. $file precisa ser salvo depois para que o Therion leia a mudança.';
   }
 
   @override
@@ -2402,6 +2440,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectTreeJoin => 'Juntar…';
+
+  @override
+  String get projectTreeJoins => 'Joins…';
 
   @override
   String get projectTreeNewFileAlreadyIncluded =>

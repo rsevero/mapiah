@@ -612,6 +612,29 @@
   "@joinDialogTitle": {
     "description": "Title of the Join dialog. Used on: MPJoinDialogWidget"
   },
+  "joinEditDialogTitle": "Edit join",
+  "@joinEditDialogTitle": {
+    "description": "Title of the Join dialog when it edits an existing join line. Used on: MPJoinDialogWidget"
+  },
+  "joinEditFailed": "The line can't be changed: an item is outside the survey the line is in, or the file changed.",
+  "@joinEditFailed": {
+    "description": "Why Apply is disabled, or failed, when editing a join line. Used on: MPJoinDialogWidget"
+  },
+  "joinEditPreview": "Changes line {line} of {file} to \"{text}\".",
+  "@joinEditPreview": {
+    "description": "Preview of an edited join line. Used on: MPJoinDialogWidget",
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "file": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "joinInvalidCount": "The number of connections must be 2 or more, or empty.",
   "@joinInvalidCount": {
     "description": "Why Join is disabled: Therion refuses this -count. Used on: MPJoinDialogWidget"
@@ -705,6 +728,44 @@
   "joinUnsaved": "{file} must then be saved for Therion to read the join.",
   "@joinUnsaved": {
     "description": "Note under the preview of the join line. Used on: MPJoinDialogWidget",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "joinsDialogTitle": "Joins of the project",
+  "@joinsDialogTitle": {
+    "description": "Title of the list of the project's join lines. Used on: MPJoinsDialogWidget"
+  },
+  "joinsDialogTitleSurvey": "Joins of survey {survey}",
+  "@joinsDialogTitleSurvey": {
+    "description": "Title of the list of a survey's join lines. Used on: MPJoinsDialogWidget",
+    "placeholders": {
+      "survey": {
+        "type": "String"
+      }
+    }
+  },
+  "joinsEdit": "Edit",
+  "@joinsEdit": {
+    "description": "Tooltip of the button that edits a join line. Used on: MPJoinsDialogWidget"
+  },
+  "joinsNone": "There are no join lines here.",
+  "@joinsNone": {
+    "description": "Shown instead of an empty list of join lines. Used on: MPJoinsDialogWidget"
+  },
+  "joinsRemove": "Remove",
+  "@joinsRemove": {
+    "description": "Tooltip of the button that removes a join line. Used on: MPJoinsDialogWidget"
+  },
+  "joinsRemoveFailed": "The line wasn't removed: its file changed.",
+  "@joinsRemoveFailed": {
+    "description": "Shown when a join line couldn't be removed. Used on: MPJoinsDialogWidget"
+  },
+  "joinsRemoved": "The line was removed. {file} must then be saved for Therion to read the change.",
+  "@joinsRemoved": {
+    "description": "Shown after a join line was removed. Used on: MPJoinsDialogWidget",
     "placeholders": {
       "file": {
         "type": "String"
@@ -3502,6 +3563,10 @@
   "projectTreeJoin": "Join…",
   "@projectTreeJoin": {
     "description": "Entry of the project tree's row menus, and tooltip of the canvas button for the selected points and lines, that open the Join dialog, which writes a Therion join line. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget, TH2FileEditNonEmptySelectionContextFABsPanel"
+  },
+  "projectTreeJoins": "Joins…",
+  "@projectTreeJoins": {
+    "description": "Project tree row menu entry that opens the list of join lines. Used on: THProjectTreeNodeWidget"
   },
   "projectTreeNewFileAlreadyIncluded": "This file is already included here.",
   "@projectTreeNewFileAlreadyIncluded": {

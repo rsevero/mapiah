@@ -44,10 +44,34 @@ typedef MPJoinApplier = Future<THProjectCommandStatus> Function(
   THProjectCommandPlace place,
 );
 
+/// What the dialog needs to edit an existing `join` line.
+class MPJoinEditing {
+  /// The line's items, among the project's objects.
+  final List<THJoinEntry> Function(THJoinIndex index) entriesOf;
+
+  final bool isSmooth;
+
+  /// The value of its `-count` as written; empty without one.
+  final String count;
+
+  final THProjectCommandPlan? Function(MPJoinRequest request) planFor;
+
+  final Future<THProjectCommandStatus> Function(MPJoinRequest request) apply;
+
+  const MPJoinEditing({
+    required this.entriesOf,
+    required this.isSmooth,
+    required this.count,
+    required this.planFor,
+    required this.apply,
+  });
+}
+
 /// Asks for two scraps, or two or more points and lines, with
 /// autocompletion from the project's drawings, and writes the `join` line
-/// that joins them. Closes with true when the line was added. See
-/// `docs/plans/2026-12-22-join-command.md`, phase 3.
+/// that joins them, or, with [editing], changes an existing one where it
+/// is. Closes with true when the line was written. See
+/// `docs/plans/2026-12-22-join-command.md`, phases 3 and 5.
 class MPJoinDialogWidget extends StatefulWidget {
   /// Gives the project's objects, reading the `.th2` files not read yet;
   /// null when the project changed meanwhile.
@@ -67,6 +91,10 @@ class MPJoinDialogWidget extends StatefulWidget {
 
   final MPJoinApplier apply;
 
+  /// The line to edit, or null to write a new one. With it, [isInitial],
+  /// [placesFor], [planFor] and [apply] aren't used.
+  final MPJoinEditing? editing;
+
   const MPJoinDialogWidget({
     super.key,
     required this.loadIndex,
@@ -75,7 +103,21 @@ class MPJoinDialogWidget extends StatefulWidget {
     required this.planFor,
     required this.apply,
     this.preferredSurvey,
+    this.editing,
   });
+
+  /// The dialog that changes an existing line.
+  MPJoinDialogWidget.edit({
+    super.key,
+    required this.loadIndex,
+    required MPJoinEditing this.editing,
+    this.preferredSurvey,
+  }) : isInitial = ((THJoinObject object) => false),
+       placesFor = ((List<THJoinEntry> entries) =>
+           const <THProjectCommandPlace>[]),
+       planFor = ((MPJoinRequest request, THProjectCommandPlace place) => null),
+       apply = ((MPJoinRequest request, THProjectCommandPlace place) async =>
+           THProjectCommandStatus.failed);
 
   @override
   State<MPJoinDialogWidget> createState() => _MPJoinDialogWidgetState();
@@ -127,6 +169,11 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
   /// The project's objects; null while they are being read.
   THJoinIndex? _index;
 
+  /// The items of the line being edited, by their text in the fields: a
+  /// field left as it was keeps its item, even one that names no object of
+  /// the project from where the line is.
+  final Map<String, THJoinEntry> _writtenEntries = <String, THJoinEntry>{};
+
   THProjectCommandPlace? _chosenPlace;
 
   bool _isSmooth = true;
@@ -138,6 +185,8 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
   @override
   void initState() {
     super.initState();
+    _isSmooth = widget.editing?.isSmooth ?? true;
+    _countController.text = widget.editing?.count ?? '';
     _countController.addListener(_onTextChanged);
     unawaited(_loadIndex());
   }
@@ -170,6 +219,11 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
       index.objects
           .where(widget.isInitial)
           .forEach((THJoinObject object) => _addField(object.fullName));
+      for (final THJoinEntry entry
+          in widget.editing?.entriesOf(index) ?? const <THJoinEntry>[]) {
+        _writtenEntries[entry.identity] = entry;
+        _addField(entry.identity);
+      }
       while (_fields.length < mpJoinMinimumItems) {
         _addField('');
       }
@@ -231,6 +285,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
   }
 
   THJoinEntry _entryOf(String text, THJoinIndex index) =>
+      _writtenEntries[text.trim()] ??
       THJoinAux.entryOf(text, index, preferredSurvey: widget.preferredSurvey);
 
   /// The filled fields' items, the places for them, the chosen one, its
@@ -244,7 +299,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     final MPJoinRequest request = (
       entries: entries,
       isSmooth: _isSmooth,
-      count: _joinsScraps(entries)
+      count: _offersCount(entries)
           ? int.tryParse(_countController.text.trim())
           : null,
     );
@@ -258,9 +313,16 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
       entries,
       count: request.count,
     );
-    final THProjectCommandPlan? plan = (joinProblem != null) || (place == null)
-        ? null
-        : widget.planFor(request, place);
+    final MPJoinEditing? editing = widget.editing;
+    final THProjectCommandPlan? plan;
+
+    if (joinProblem != null) {
+      plan = null;
+    } else if (editing != null) {
+      plan = editing.planFor(request);
+    } else {
+      plan = (place == null) ? null : widget.planFor(request, place);
+    }
 
     return _MPJoinState(
       request: request,
@@ -269,13 +331,21 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
       plan: plan,
       problem: (joinProblem != null)
           ? _problemText(appLocalizations, joinProblem)
-          : ((plan == null) ? appLocalizations.joinNoPlace : null),
+          : ((plan == null) ? _noPlanText(appLocalizations) : null),
     );
   }
 
-  /// Whether [entries] name scraps, the only objects `-count` is for.
-  static bool _joinsScraps(List<THJoinEntry> entries) =>
+  /// Whether to ask for the `-count`: [entries] name scraps, the only
+  /// objects it is for, or the line being edited has one.
+  bool _offersCount(List<THJoinEntry> entries) =>
+      (widget.editing?.count.isNotEmpty ?? false) ||
       entries.any((THJoinEntry entry) => entry.object?.isScrap ?? false);
+
+  /// Why there is no line although the items can be joined.
+  String _noPlanText(AppLocalizations appLocalizations) =>
+      (widget.editing == null)
+      ? appLocalizations.joinNoPlace
+      : appLocalizations.joinEditFailed;
 
   static String _problemText(
     AppLocalizations appLocalizations,
@@ -303,7 +373,9 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     final _MPJoinState state = _state(appLocalizations, index);
     final THProjectCommandPlace? place = state.place;
 
-    if ((state.problem != null) || (place == null)) {
+    final MPJoinEditing? editing = widget.editing;
+
+    if ((state.problem != null) || ((place == null) && (editing == null))) {
       return;
     }
 
@@ -312,10 +384,9 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
       _error = null;
     });
 
-    final THProjectCommandStatus status = await widget.apply(
-      state.request,
-      place,
-    );
+    final THProjectCommandStatus status = (editing == null)
+        ? await widget.apply(state.request, place!)
+        : await editing.apply(state.request);
 
     if (!mounted) {
       return;
@@ -330,7 +401,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     setState(() {
       _isBusy = false;
       _error = (status == THProjectCommandStatus.failed)
-          ? appLocalizations.joinNoPlace
+          ? _noPlanText(appLocalizations)
           : appLocalizations.projectTreeNewFileProjectChanged;
     });
   }
@@ -366,7 +437,9 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        appLocalizations.joinDialogTitle,
+                        (widget.editing == null)
+                            ? appLocalizations.joinDialogTitle
+                            : appLocalizations.joinEditDialogTitle,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: mpButtonSpace),
@@ -403,7 +476,11 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
                       key: const ValueKey<String>('MPJoinDialogJoin'),
                       focusNode: _joinFocusNode,
                       onPressed: canJoin ? () => unawaited(_join()) : null,
-                      child: Text(appLocalizations.joinButton),
+                      child: Text(
+                        (widget.editing == null)
+                            ? appLocalizations.joinButton
+                            : appLocalizations.mpButtonApply,
+                      ),
                     ),
                   ],
                 ),
@@ -443,7 +520,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
           label: Text(appLocalizations.joinAddItem),
         ),
       ),
-      if (_joinsScraps(state.request.entries))
+      if (_offersCount(state.request.entries))
         TextField(
           key: const ValueKey<String>('MPJoinDialogCount'),
           controller: _countController,
@@ -491,11 +568,17 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
         ),
       if (plan != null) ...[
         _buildMessage(
-          appLocalizations.projectTreeNewFileIncludeLine(
-            plan.line.trim(),
-            p.basename(plan.filePath),
-            plan.lineNumber,
-          ),
+          (widget.editing == null)
+              ? appLocalizations.projectTreeNewFileIncludeLine(
+                  plan.line.trim(),
+                  p.basename(plan.filePath),
+                  plan.lineNumber,
+                )
+              : appLocalizations.joinEditPreview(
+                  plan.lineNumber,
+                  p.basename(plan.filePath),
+                  plan.line.trim(),
+                ),
           'MPJoinDialogPreview',
           null,
         ),

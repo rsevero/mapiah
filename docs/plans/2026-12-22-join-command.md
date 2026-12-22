@@ -3,7 +3,7 @@
 # Support for Therion's `join` command
 
 **Date:** 2026-12-22
-**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 to 4 done the same day (see _Implementation notes_).
+**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 to 5 done the same day (see _Implementation notes_).
 
 A _Join…_ dialog that writes a `join` line into the right `.th` file, following _Equate stations…_. This is not the existing `Ctrl+J`, which merges selected lines into one.
 
@@ -75,3 +75,10 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - The canvas button, _Join…_, is enabled from one selected point or line, not two: a canvas selection is always in the active scrap, and most joins are between scraps, so the dialog asks for the others.
 - `joinIndex` lists the selected points and lines without an id under the ids `MPCreateTHIDsAux` plans for them (`THJoinObject.isNewID`), so the dialog previews the final line. The element tree's entry does the same.
 - `addJoin` writes the line first and then creates only the ids the line names, so nothing changes when the line can't be written. The ids are one _Create IDs_ undo step.
+
+### Phase 5
+- `THWrittenJoinAux` lists the `join` lines (`THWrittenJoin`: the parsed line, its file and the survey its items are named from), and edits and removes them. Both first check that the file's current text still has the line as it was read; otherwise nothing changes.
+- _Edit_ is `MPJoinDialogWidget.edit`: the same dialog, without the choice of place. An item that names no object from where the line is stays as it is written while its field isn't changed, even when its name would find another object of the project.
+- An edited line keeps its indentation, its comment and its options other than `-smooth` and `-count`; these two stay as written when their value doesn't change. A line continued with backslashes becomes one line.
+- An edited line can't leave its survey. An item outside it is refused.
+- `join` lines inside a `source` block of a configuration file aren't listed.

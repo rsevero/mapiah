@@ -13,6 +13,7 @@ import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
+import 'package:mapiah/src/auxiliary/th_written_join_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
@@ -58,6 +59,7 @@ import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
 import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
@@ -2155,6 +2157,99 @@ abstract class THProjectControllerBase with Store {
     }
 
     return newTHIDs;
+  }
+
+  /// The `join` lines of the project's `.th` files; with [survey], only
+  /// those written in it. [survey] may be a node of the project tree as it
+  /// was before an edit: it is found again by its file and full name.
+  List<THWrittenJoin> writtenJoins({THSurveyNode? survey}) {
+    if (survey == null) {
+      return THWrittenJoinAux.list(projectRootNode);
+    }
+
+    THSurveyNode? found;
+
+    void visit(THProjectNode node) {
+      if (found != null) {
+        return;
+      }
+
+      if ((node is THSurveyNode) &&
+          (node.sourceFilePath == survey.sourceFilePath) &&
+          (node.fullNamespace == survey.fullNamespace) &&
+          (node.survey.surveyId == survey.survey.surveyId)) {
+        found = node;
+
+        return;
+      }
+
+      node.children.forEach(visit);
+    }
+
+    final THProjectFileNode? root = projectRootNode;
+
+    if (root != null) {
+      visit(root);
+    }
+
+    return THWrittenJoinAux.list(found);
+  }
+
+  /// [written]'s line changed to join [entries], on the current content of
+  /// its file, pending edits included: see [THWrittenJoinAux.planEdit].
+  THProjectCommandPlan? planJoinEdit({
+    required THWrittenJoin written,
+    required List<THJoinEntry> entries,
+    required bool isSmooth,
+    required int? count,
+  }) {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      written.filePath,
+    );
+
+    return snapshot.isProjectTracked
+        ? THWrittenJoinAux.planEdit(
+            written: written,
+            entries: entries,
+            content: snapshot.content,
+            isSmooth: isSmooth,
+            count: count,
+          )
+        : null;
+  }
+
+  /// Changes [written]'s line, as an unsaved edit of its file.
+  Future<THProjectCommandStatus> editJoin({
+    required THWrittenJoin written,
+    required List<THJoinEntry> entries,
+    required bool isSmooth,
+    required int? count,
+  }) => _addPlannedLine(
+    planJoinEdit(
+      written: written,
+      entries: entries,
+      isSmooth: isSmooth,
+      count: count,
+    ),
+  );
+
+  /// Removes [written]'s line, as an unsaved edit of its file. False,
+  /// changing nothing, when the file no longer has it as it was read.
+  Future<bool> removeJoin(THWrittenJoin written) async {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      written.filePath,
+    );
+    final String? newContent = snapshot.isProjectTracked
+        ? THWrittenJoinAux.contentWithout(written, snapshot.content)
+        : null;
+
+    return (newContent != null) &&
+        await _applyIncludingFileEdit(
+          written.filePath,
+          newContent,
+          epoch: _projectEpoch,
+          rootPath: rootConfigPath,
+        );
   }
 
   /// Writes [plan] as an unsaved edit of its file, right after it was made.

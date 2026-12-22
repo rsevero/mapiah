@@ -741,6 +741,24 @@ abstract class AppLocalizations {
   /// **'Join'**
   String get joinDialogTitle;
 
+  /// Title of the Join dialog when it edits an existing join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Edit join'**
+  String get joinEditDialogTitle;
+
+  /// Why Apply is disabled, or failed, when editing a join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The line can\'t be changed: an item is outside the survey the line is in, or the file changed.'**
+  String get joinEditFailed;
+
+  /// Preview of an edited join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Changes line {line} of {file} to \"{text}\".'**
+  String joinEditPreview(int line, String file, String text);
+
   /// Why Join is disabled: Therion refuses this -count. Used on: MPJoinDialogWidget
   ///
   /// In en, this message translates to:
@@ -866,6 +884,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{file} must then be saved for Therion to read the join.'**
   String joinUnsaved(String file);
+
+  /// Title of the list of the project's join lines. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Joins of the project'**
+  String get joinsDialogTitle;
+
+  /// Title of the list of a survey's join lines. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Joins of survey {survey}'**
+  String joinsDialogTitleSurvey(String survey);
+
+  /// Tooltip of the button that edits a join line. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get joinsEdit;
+
+  /// Shown instead of an empty list of join lines. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'There are no join lines here.'**
+  String get joinsNone;
+
+  /// Tooltip of the button that removes a join line. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get joinsRemove;
+
+  /// Shown when a join line couldn't be removed. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The line wasn\'t removed: its file changed.'**
+  String get joinsRemoveFailed;
+
+  /// Shown after a join line was removed. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The line was removed. {file} must then be saved for Therion to read the change.'**
+  String joinsRemoved(String file);
 
   /// The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -3995,6 +4055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join…'**
   String get projectTreeJoin;
+
+  /// Project tree row menu entry that opens the list of join lines. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Joins…'**
+  String get projectTreeJoins;
 
   /// Shown when the including file already reads the new file path. Used on: MPNewProjectFileDialogWidget
   ///

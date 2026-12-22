@@ -22,6 +22,12 @@ class THJoin extends THDataElement {
     '-title': 1,
   };
 
+  static const String _smoothOption = '-smooth';
+
+  static const String _countOption = '-count';
+
+  static const String _off = 'off';
+
   final List<THJoinItem> items = <THJoinItem>[];
 
   /// The options and their values, each word as written.
@@ -49,6 +55,64 @@ class THJoin extends THDataElement {
     if (rawOptions != null) {
       this.rawOptions.addAll(rawOptions);
     }
+  }
+
+  /// Whether the lines are joined smoothly, Therion's default.
+  bool get isSmooth => (_valueOf(_smoothOption)?.toLowerCase() != _off);
+
+  /// The value of `-count` as written, or null.
+  String? get rawCount => _valueOf(_countOption);
+
+  /// The value of the last [option], the one Therion keeps, or null.
+  String? _valueOf(String option) {
+    String? value;
+
+    for (final List<String> words in _splitOptions()) {
+      if ((words.first == option) && (words.length > 1)) {
+        value = words[1];
+      }
+    }
+
+    return value;
+  }
+
+  /// The options, each with its values.
+  List<List<String>> _splitOptions() {
+    final List<List<String>> options = <List<String>>[];
+    int index = 0;
+
+    while (index < rawOptions.length) {
+      final int end = index + 1 + (_optionValueCounts[rawOptions[index]] ?? 0);
+      final int last = (end > rawOptions.length) ? rawOptions.length : end;
+
+      options.add(rawOptions.sublist(index, last));
+      index = last;
+    }
+
+    return options;
+  }
+
+  /// The words of the options with [isSmooth] and [count] (none when null)
+  /// in place of its own: an option that already says so stays as written,
+  /// as do the options other than these two.
+  List<String> optionsWith({required bool isSmooth, required int? count}) {
+    final bool keepsSmooth = (isSmooth == this.isSmooth);
+    final String? currentCount = rawCount;
+    final bool keepsCount = (count == null)
+        ? (currentCount == null)
+        : (int.tryParse(currentCount ?? '') == count);
+
+    return <String>[
+      for (final List<String> words in _splitOptions())
+        if (((words.first != _smoothOption) || keepsSmooth) &&
+            ((words.first != _countOption) || keepsCount))
+          ...words,
+      if (!keepsSmooth && !isSmooth) ...<String>[_smoothOption, _off],
+      if (!keepsCount && (count != null)) ...<String>[
+        _countOption,
+        count.toString(),
+      ],
+    ];
   }
 
   /// The items and options in [words], the line's words after `join`, as

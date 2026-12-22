@@ -15,6 +15,7 @@ import 'package:mapiah/src/auxiliary/th_project_parse_error_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_unincluded_files_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
@@ -32,6 +33,7 @@ import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_problem.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_icon_widget.dart';
@@ -161,6 +163,12 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(join);
     }
 
+    final Widget? joins = _joinsMenuItem(context, l10n);
+
+    if (joins != null) {
+      children.add(joins);
+    }
+
     final Widget? fixStation = _fixStationMenuItem(context, l10n);
 
     if (fixStation != null) {
@@ -274,6 +282,47 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           ? null
           : () => unawaited(MPDialogAux.join(context, node: currentNode)),
       child: Text(l10n.projectTreeJoin),
+    );
+  }
+
+  /// _Joins…_, on the project's root row, for all its `join` lines, and on
+  /// survey rows, for those written in the survey; null on other rows. See
+  /// `docs/plans/2026-12-22-join-command.md`, phase 5.
+  Widget? _joinsMenuItem(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+    final bool isRoot = identical(
+      currentNode,
+      mpLocator.thProjectController.projectRootNode,
+    );
+
+    if (currentNode.id.startsWith('standalone:') ||
+        (!isRoot && (currentNode is! THSurveyNode))) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuJoins|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () {
+              /// Looked up now, as an edit rebuilds the tree and this row
+              /// may be gone when a line is shown.
+              final MPWorkspaceWindowController window =
+                  MPWorkspaceWindowScope.of(context, listen: false);
+
+              unawaited(
+                MPDialogAux.joins(
+                  context,
+                  survey: (currentNode is THSurveyNode) ? currentNode : null,
+                  onShow: (THWrittenJoin written) => _showTextLine(
+                    window,
+                    written.filePath,
+                    written.join.lineNumber,
+                  ),
+                ),
+              );
+            },
+      child: Text(l10n.projectTreeJoins),
     );
   }
 
@@ -948,14 +997,21 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     BuildContext context,
     String filePath, {
     int? lineNumber,
-  }) {
+  }) => _showTextLine(
+    MPWorkspaceWindowScope.of(context, listen: false),
+    filePath,
+    lineNumber,
+  );
+
+  static void _showTextLine(
+    MPWorkspaceWindowController window,
+    String filePath,
+    int? lineNumber,
+  ) {
     final THTextEditorController controller = mpLocator.mpGeneralController
         .getTextEditorController(filePath);
 
-    mpLocator.mpGeneralController.addFileTab(
-      filePath,
-      window: MPWorkspaceWindowScope.of(context, listen: false),
-    );
+    mpLocator.mpGeneralController.addFileTab(filePath, window: window);
 
     if (lineNumber != null) {
       controller.scrollToLine(lineNumber);

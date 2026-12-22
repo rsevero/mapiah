@@ -1244,6 +1244,8 @@ const int mpJoinDialogHelperMaxLines = 4;
 /// Most digits of the number of connections in the _Join_ dialog.
 const int mpJoinCountMaxDigits = 3;
 
+const double mpJoinsDialogWidth = 640;
+
 /// Fewest stations an `equate` joins.
 const int mpEquateMinStations = 2;
 

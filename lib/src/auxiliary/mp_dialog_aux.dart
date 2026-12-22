@@ -13,11 +13,14 @@ import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
+import 'package:mapiah/src/auxiliary/th_written_join_aux.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/widgets/mp_join_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_joins_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
 import 'package:mapiah/main.dart';
@@ -1762,6 +1765,61 @@ class MPDialogAux {
               isSmooth: request.isSmooth,
               count: request.count,
             ),
+      ),
+    );
+  }
+
+  /// _Joins…_ on the project's root row, or on [survey]'s: the list of the
+  /// `join` lines written there, to edit or remove. [onShow] shows a line in
+  /// its file. See `docs/plans/2026-12-22-join-command.md`, phase 5.
+  static Future<void> joins(
+    BuildContext context, {
+    required void Function(THWrittenJoin written) onShow,
+    THSurveyNode? survey,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) => MPJoinsDialogWidget(
+        surveyName: survey?.survey.surveyId,
+        joins: () => controller.writtenJoins(survey: survey),
+        onEdit: _editJoin,
+        onRemove: controller.removeJoin,
+        onShow: onShow,
+      ),
+    );
+  }
+
+  static Future<void> _editJoin(
+    BuildContext context,
+    THWrittenJoin written,
+  ) async {
+    final THProjectController controller = mpLocator.thProjectController;
+
+    await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => MPJoinDialogWidget.edit(
+        loadIndex: controller.joinIndex,
+        preferredSurvey: written.context,
+        editing: MPJoinEditing(
+          entriesOf: (THJoinIndex index) =>
+              THWrittenJoinAux.entriesOf(written, index),
+          isSmooth: written.join.isSmooth,
+          count: written.join.rawCount ?? '',
+          planFor: (MPJoinRequest request) => controller.planJoinEdit(
+            written: written,
+            entries: request.entries,
+            isSmooth: request.isSmooth,
+            count: request.count,
+          ),
+          apply: (MPJoinRequest request) => controller.editJoin(
+            written: written,
+            entries: request.entries,
+            isSmooth: request.isSmooth,
+            count: request.count,
+          ),
+        ),
       ),
     );
   }

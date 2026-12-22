@@ -418,6 +418,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinDialogTitle => 'Join';
 
   @override
+  String get joinEditDialogTitle => 'Edit join';
+
+  @override
+  String get joinEditFailed =>
+      'The line can\'t be changed: an item is outside the survey the line is in, or the file changed.';
+
+  @override
+  String joinEditPreview(int line, String file, String text) {
+    return 'Changes line $line of $file to \"$text\".';
+  }
+
+  @override
   String get joinInvalidCount =>
       'The number of connections must be 2 or more, or empty.';
 
@@ -492,6 +504,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String joinUnsaved(String file) {
     return '$file must then be saved for Therion to read the join.';
+  }
+
+  @override
+  String get joinsDialogTitle => 'Joins of the project';
+
+  @override
+  String joinsDialogTitleSurvey(String survey) {
+    return 'Joins of survey $survey';
+  }
+
+  @override
+  String get joinsEdit => 'Edit';
+
+  @override
+  String get joinsNone => 'There are no join lines here.';
+
+  @override
+  String get joinsRemove => 'Remove';
+
+  @override
+  String get joinsRemoveFailed => 'The line wasn\'t removed: its file changed.';
+
+  @override
+  String joinsRemoved(String file) {
+    return 'The line was removed. $file must then be saved for Therion to read the change.';
   }
 
   @override
@@ -2370,6 +2407,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeJoin => 'Join…';
+
+  @override
+  String get projectTreeJoins => 'Joins…';
 
   @override
   String get projectTreeNewFileAlreadyIncluded =>
