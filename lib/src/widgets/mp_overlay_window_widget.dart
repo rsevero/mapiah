@@ -287,9 +287,10 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: getMaxHeightForOverlayWindows(
-                th2FileEditController.getTH2FileWidgetGlobalKey(),
-              ),
+              /// The drawing area's height, as its last layout recorded it:
+              /// its widget can't be measured here, as it can be on its way
+              /// out of the tree while this window still builds.
+              maxHeight: th2FileEditController.screenBoundingBox.height,
               minWidth: mpOverlayWindowMinWidth,
             ),
             child: IntrinsicWidth(
@@ -429,18 +430,5 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
         ),
       ),
     );
-  }
-
-  double getMaxHeightForOverlayWindows(GlobalKey targetKey) {
-    final RenderBox? renderBox =
-        targetKey.currentContext?.findRenderObject() as RenderBox?;
-
-    if (renderBox == null) {
-      throw Exception(
-        'No render box found for TH2FileWidget in MPOverlayWindowWidget.getMaxHeightForOverlayWindows()',
-      );
-    }
-
-    return renderBox.size.height;
   }
 }

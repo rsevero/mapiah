@@ -19,6 +19,7 @@ import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/widgets/mp_pla_type_options_overlay_window_widget.dart';
+import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
@@ -690,6 +691,41 @@ void main() {
       expect(find.byKey(putBackKey), findsNothing);
       expect(find.byKey(closeKey), findsOneWidget);
     });
+  });
+
+  testWidgets('an overlay window builds while the drawing area is gone, as '
+      'when the page goes away', (WidgetTester tester) async {
+    await pumpPageWithDefaultOptions(tester);
+
+    final double drawingAreaHeight = fileController.screenBoundingBox.height;
+
+    expect(drawingAreaHeight, greaterThan(0));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Stack(
+          children: <Widget>[
+            MPDefaultOptionsOverlayWindowWidget(
+              th2FileEditController: fileController,
+              outerAnchorPosition: Offset.zero,
+              innerAnchorType: MPWidgetPositionType.topLeft,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(fileController.getTH2FileWidgetGlobalKey().currentContext, isNull);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(MPOverlayWindowWidget)).height,
+      lessThanOrEqualTo(drawingAreaHeight),
+    );
   });
 
   group('keys (step 7E)', () {

@@ -81,8 +81,14 @@ void main() {
     TH2FileEditController controller, {
     MPOptionInfo? optionInfo,
   }) async {
-    tester.view.physicalSize = const Size(1600, 1000);
+    const Size screenSize = Size(1600, 1000);
+
+    tester.view.physicalSize = screenSize;
     tester.view.devicePixelRatio = 1.0;
+
+    /// The box with the TH2 file widget's key, below, stands for that widget,
+    /// which records its size: the overlay window's largest height.
+    controller.updateScreenSize(screenSize);
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
