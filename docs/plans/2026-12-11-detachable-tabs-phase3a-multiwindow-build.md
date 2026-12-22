@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** Proposed. Nothing implemented yet. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** In progress on the branch `feat_detachable_tabs_phase3a_step1_multiwindow_flavor`, not merged yet: steps 1 to 7 implemented, plus steps 7A to 7F (overlay windows outside the main window), which only that branch's version of this plan describes. Step 8, the manual checklist on every platform, and the merge are left. Checked on 2026-12-22. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 

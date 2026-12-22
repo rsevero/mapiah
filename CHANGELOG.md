@@ -33,6 +33,7 @@
   * Step 4 of the _Rename survey…_ plan: `MPRenameSurveyDialogWidget`, the dialog that asks for the survey and its new name, lists every change and renames it. Not reachable yet. Added tests to `t4136`.
   * Step 5 of the _Rename survey…_ plan: the project tree's entry points of _Rename survey…_, its help (EN/PT) and its shortcuts. Added `t4137`.
   * Step 6 of the _Rename survey…_ plan: the review of its texts, which adds _Rename survey…_ to the text tabs' undo help (EN/PT).
+  * Corrected the outdated statuses of four plans in `docs/plans/`: the IDE bridge and the design of splitting lines at crossings are implemented, and phase 3A of the detachable tabs is in progress on its own branch, which their parent plan now says too.
 
 ## 1.6.0 - 2026-12-20 - The [French](https://en.wikipedia.org/wiki/French_language) release
 
