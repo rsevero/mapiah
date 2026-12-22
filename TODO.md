@@ -59,3 +59,4 @@
 [ ] - The rename station command should be available on the right click options menu when the cursor is over a station.
 [X] - On the rename, fix and equate station dialogs check for oportunities of enter also jumping to the next field as the tab key does.
 [ ] - Fix "Mapiah's .th2 parser rejects -from, which Therion accepts".
+[ ] - When setting "-close on" in a line in Mapiah, if the start and end line points dont coincide, add a line segment. If start and end segments are straight, add a straight line segment. Otherwise, add a Bézier curve that attches smoothly to both start adn end segment.

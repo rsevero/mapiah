@@ -407,6 +407,155 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mapiah: uma interface gráfica amigável para mapeamento de cavernas com o Therion.';
 
   @override
+  String get joinAddItem => 'Adicionar item';
+
+  @override
+  String get joinAutomatic =>
+      'O Therion já junta estas linhas sozinho onde as pontas delas coincidem.';
+
+  @override
+  String get joinButton => 'Juntar';
+
+  @override
+  String get joinCountHelper =>
+      'Em quantos lugares os dois croquis se conectam. Vazio quer dizer um.';
+
+  @override
+  String get joinCountLabel => 'Número de conexões';
+
+  @override
+  String get joinDialogTitle => 'Juntar';
+
+  @override
+  String get joinEditDialogTitle => 'Editar join';
+
+  @override
+  String get joinEditFailed =>
+      'A linha não pode ser alterada: nenhum lugar do projeto pode recebê-la, ou o arquivo dela mudou.';
+
+  @override
+  String joinEditPreview(int line, String file, String text) {
+    return 'Muda a linha $line de $file para \"$text\".';
+  }
+
+  @override
+  String get joinInvalidCount =>
+      'O número de conexões precisa ser 2 ou mais, ou vazio.';
+
+  @override
+  String joinItemLabel(int number) {
+    return 'Item $number';
+  }
+
+  @override
+  String get joinLinePointFirst => 'Primeiro ponto';
+
+  @override
+  String get joinLinePointLabel => 'Ponto de linha';
+
+  @override
+  String get joinLinePointLast => 'Último ponto';
+
+  @override
+  String get joinLinePointNearest => 'Ponta mais próxima';
+
+  @override
+  String get joinMarkWithoutLine =>
+      'Só linhas têm pontos de linha: remova o \":\" e o que vem depois dele.';
+
+  @override
+  String get joinMisreadPoint =>
+      'O Therion 6.3.4 e as versões anteriores usam outro ponto aqui, porque a linha está invertida ou o croqui dela está espelhado. Confira o resultado, ou use a ponta mais próxima.';
+
+  @override
+  String get joinMixedProjections =>
+      'Os itens estão em croquis de projeções diferentes.';
+
+  @override
+  String joinMovePreview(String text, int line, String file, String place) {
+    return 'Um item está fora da topografia em que a linha está, então ela vai para a linha $line de $file, como \"$text\". Novo local: $place.';
+  }
+
+  @override
+  String get joinNewID => 'Ainda não tem ID: recebe este quando você juntar.';
+
+  @override
+  String get joinNoPlace => 'Nenhum lugar do projeto pode receber este join.';
+
+  @override
+  String get joinRemoveItem => 'Remover item';
+
+  @override
+  String get joinRepeatedItems => 'O mesmo item aparece duas vezes.';
+
+  @override
+  String get joinScrapsWithOtherObjects =>
+      'Um croqui só pode ser juntado a outro croqui.';
+
+  @override
+  String get joinSmooth => 'Juntar as linhas suavemente';
+
+  @override
+  String get joinTooFewItems => 'Preencha pelo menos dois itens.';
+
+  @override
+  String get joinTooManyScraps =>
+      'Só dois croquis podem ser juntados por vez. Onde mais se encontram, junte as linhas deles.';
+
+  @override
+  String get joinUnknownItem =>
+      'Não encontrado nos desenhos do projeto: será escrito como digitado.';
+
+  @override
+  String get joinUnknownMark =>
+      'Uma linha não tem o ponto de linha escolhido para ela.';
+
+  @override
+  String joinUnreadableFiles(String files) {
+    return 'Estes arquivos não puderam ser lidos, então os croquis, pontos e linhas deles não são sugeridos: $files';
+  }
+
+  @override
+  String joinUnsaved(String file) {
+    return '$file precisa ser salvo depois para que o Therion leia o join.';
+  }
+
+  @override
+  String get joinsDialogTitle => 'Joins do projeto';
+
+  @override
+  String joinsDialogTitleSurvey(String survey) {
+    return 'Joins da topografia $survey';
+  }
+
+  @override
+  String get joinsEdit => 'Editar';
+
+  @override
+  String get joinsNone => 'Não há linhas join aqui.';
+
+  @override
+  String get joinsReadOnly =>
+      'Está num arquivo .th2: clique na linha para mudá-la no texto do arquivo.';
+
+  @override
+  String get joinsRemove => 'Remover';
+
+  @override
+  String get joinsRemoveFailed =>
+      'A linha não foi removida: o arquivo dela mudou.';
+
+  @override
+  String joinsRemoved(String file) {
+    return 'A linha foi removida. $file precisa ser salvo depois para que o Therion leia a mudança.';
+  }
+
+  @override
+  String joinsUnreadableFiles(String files) {
+    return 'Não foi possível ler estes arquivos, então as linhas join deles não estão na lista: $files';
+  }
+
+  @override
   String languageName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
       'sys': 'Sistema',
@@ -2334,6 +2483,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectTreeJoin => 'Juntar…';
+
+  @override
+  String get projectTreeJoins => 'Joins…';
+
+  @override
   String get projectTreeNewFileAlreadyIncluded =>
       'Este arquivo já está incluído aqui.';
 
@@ -3960,6 +4115,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get thElementEndScrap => 'Fim de croqui';
+
+  @override
+  String get thElementJoin => 'Join';
 
   @override
   String get thElementLine => 'Linha';

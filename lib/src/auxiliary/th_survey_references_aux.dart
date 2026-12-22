@@ -168,7 +168,7 @@ class THSurveyReferencesAux {
 
     void check(
       THElement element,
-      THCommandOptionType type,
+      THCommandOptionType? type,
       String word, [
       int index = 0,
     ]) {
@@ -197,7 +197,13 @@ class THSurveyReferencesAux {
     }
 
     for (final THElement element in th2File.elements.values) {
-      if (element is THPoint) {
+      if (element is TH2Join) {
+        final List<String> words = element.words;
+
+        for (final int index in THJoin.itemIndexesOf(words)) {
+          check(element, null, words[index], index);
+        }
+      } else if (element is THPoint) {
         final THCommandOption? name = element.getOption(
           THCommandOptionType.station,
         );

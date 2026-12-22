@@ -332,6 +332,7 @@ class TH2FileWarningAux {
     'endcomment',
     'endline',
     'endscrap',
+    'join',
     'line',
     'point',
     'scrap',

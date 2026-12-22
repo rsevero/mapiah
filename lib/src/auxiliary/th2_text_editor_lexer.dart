@@ -34,6 +34,7 @@ const Set<String> _th2StructureKeywords = <String>{
   'endline',
   _th2BlockArea,
   'endarea',
+  'join',
 };
 
 const Map<String, String> _th2BlockClosers = <String, String>{

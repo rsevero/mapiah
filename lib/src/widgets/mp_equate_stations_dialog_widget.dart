@@ -2,37 +2,40 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
-import 'package:collection/collection.dart';
-import 'package:flutter/services.dart';
+import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_project_command_place_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 /// The places that can hold an `equate` of the given known stations, and of
 /// stations typed as text when [hasTypedStations], the default first.
-typedef MPEquatePlacesFinder = List<THEquatePlace> Function(
+typedef MPEquatePlacesFinder = List<THProjectCommandPlace> Function(
   List<THStationIndexEntry> stations, {
   required bool hasTypedStations,
 });
 
 /// The `equate` line of the given stations at the given place, or null.
-typedef MPEquatePlanner = THEquatePlan? Function(
+typedef MPEquatePlanner = THProjectCommandPlan? Function(
   List<THEquateStation> stations,
-  THEquatePlace place,
+  THProjectCommandPlace place,
 );
 
 /// Writes the `equate` line of the given stations at the given place.
-typedef MPEquateApplier = Future<THEquateStatus> Function(
+typedef MPEquateApplier = Future<THProjectCommandStatus> Function(
   List<THEquateStation> stations,
-  THEquatePlace place,
+  THProjectCommandPlace place,
 );
 
 /// Asks for two or more stations, with autocompletion from the project's
@@ -92,11 +95,11 @@ class MPEquateStationsDialogWidget extends StatefulWidget {
 class _MPEquateState {
   final List<THEquateStation> stations;
 
-  final List<THEquatePlace> places;
+  final List<THProjectCommandPlace> places;
 
-  final THEquatePlace? place;
+  final THProjectCommandPlace? place;
 
-  final THEquatePlan? plan;
+  final THProjectCommandPlan? plan;
 
   final String? problem;
 
@@ -111,13 +114,11 @@ class _MPEquateState {
 
 class _MPEquateStationsDialogWidgetState
     extends State<MPEquateStationsDialogWidget> {
-  final List<TextEditingController> _controllers = <TextEditingController>[];
-
-  final List<FocusNode> _focusNodes = <FocusNode>[];
+  final List<MPSuggestionField> _fields = <MPSuggestionField>[];
 
   final FocusNode _equateFocusNode = FocusNode();
 
-  THEquatePlace? _chosenPlace;
+  THProjectCommandPlace? _chosenPlace;
 
   String? _applyError;
 
@@ -132,29 +133,24 @@ class _MPEquateStationsDialogWidgetState
 
   @override
   void dispose() {
-    for (final TextEditingController controller in _controllers) {
-      controller.dispose();
-    }
-    for (final FocusNode focusNode in _focusNodes) {
-      focusNode.dispose();
+    for (final MPSuggestionField field in _fields) {
+      field.dispose();
     }
     _equateFocusNode.dispose();
     super.dispose();
   }
 
   void _addField() {
-    final TextEditingController controller = TextEditingController();
+    final MPSuggestionField field = MPSuggestionField();
 
-    controller.addListener(_onTextChanged);
-    _controllers.add(controller);
-    _focusNodes.add(FocusNode());
+    field.controller.addListener(_onTextChanged);
+    _fields.add(field);
   }
 
   void _removeField(int index) {
-    assert(_controllers.length > mpEquateMinStations);
+    assert(_fields.length > mpEquateMinStations);
     setState(() {
-      _controllers.removeAt(index).dispose();
-      _focusNodes.removeAt(index).dispose();
+      _fields.removeAt(index).dispose();
       _applyError = null;
     });
   }
@@ -165,13 +161,13 @@ class _MPEquateStationsDialogWidgetState
   /// that frame; when it is still disabled the field keeps the cursor, which
   /// Enter would otherwise leave nowhere.
   void _onStationChosen(int index) {
-    if (index + 1 < _focusNodes.length) {
-      _focusNodes[index + 1].requestFocus();
+    if (index + 1 < _fields.length) {
+      _fields[index + 1].focusNode.requestFocus();
 
       return;
     }
 
-    final FocusNode field = _focusNodes[index];
+    final FocusNode field = _fields[index].focusNode;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -211,15 +207,24 @@ class _MPEquateStationsDialogWidgetState
         : THEquateStation.known(entry);
   }
 
+  /// The project's stations named in the fields other than [field].
+  List<THStationIndexEntry> _otherStations(MPSuggestionField field) => _fields
+      .where((MPSuggestionField other) => !identical(other, field))
+      .map((MPSuggestionField other) => other.controller.text)
+      .where((String text) => text.trim().isNotEmpty)
+      .map((String text) => _stationOf(text).entry)
+      .nonNulls
+      .toList();
+
   /// The stations of the filled fields, the places for them, the chosen
   /// one, its line, and why _Equate_ can't be pressed, if it can't.
   _MPEquateState _state(AppLocalizations appLocalizations) {
-    final List<THEquateStation> stations = _controllers
-        .map((TextEditingController c) => c.text)
+    final List<THEquateStation> stations = _fields
+        .map((MPSuggestionField field) => field.controller.text)
         .where((String text) => text.trim().isNotEmpty)
         .map(_stationOf)
         .toList();
-    final List<THEquatePlace> places = widget.placesFor(
+    final List<THProjectCommandPlace> places = widget.placesFor(
       <THStationIndexEntry>[
         for (final THEquateStation station in stations)
           if (station.entry != null) station.entry!,
@@ -228,14 +233,16 @@ class _MPEquateStationsDialogWidgetState
         (THEquateStation station) => station.entry == null,
       ),
     );
-    final THEquatePlace? place = places.contains(_chosenPlace)
-        ? _chosenPlace
-        : (_preferredPlaceIn(places) ?? places.firstOrNull);
+    final THProjectCommandPlace? place = THProjectCommandPlaceAux.shownPlace(
+      places: places,
+      chosen: _chosenPlace,
+      preferredSurvey: widget.preferredSurvey,
+    );
     final Set<String> identities = stations
         .map((THEquateStation s) => s.identity)
         .toSet();
     String? problem;
-    THEquatePlan? plan;
+    THProjectCommandPlan? plan;
 
     if (stations.length < mpEquateMinStations) {
       problem = appLocalizations.equateStationsTooFew;
@@ -255,25 +262,10 @@ class _MPEquateStationsDialogWidgetState
     );
   }
 
-  /// The place inside the survey the dialog was opened from, when it is
-  /// among [places] (it holds every station): the user's own choice of
-  /// survey comes before the deepest common one.
-  THEquatePlace? _preferredPlaceIn(List<THEquatePlace> places) {
-    final THSurveyNode? preferredSurvey = widget.preferredSurvey;
-
-    if (preferredSurvey == null) {
-      return null;
-    }
-
-    return places.firstWhereOrNull(
-      (THEquatePlace place) => identical(place.survey, preferredSurvey),
-    );
-  }
-
   Future<void> _equate() async {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final _MPEquateState state = _state(appLocalizations);
-    final THEquatePlace? place = state.place;
+    final THProjectCommandPlace? place = state.place;
 
     if (_isBusy || (state.problem != null) || (place == null)) {
       return;
@@ -284,21 +276,24 @@ class _MPEquateStationsDialogWidgetState
       _applyError = null;
     });
 
-    final THEquateStatus status = await widget.apply(state.stations, place);
+    final THProjectCommandStatus status = await widget.apply(
+      state.stations,
+      place,
+    );
 
     if (!mounted) {
       return;
     }
 
     switch (status) {
-      case THEquateStatus.added:
+      case THProjectCommandStatus.added:
         Navigator.of(context).pop(true);
-      case THEquateStatus.failed:
+      case THProjectCommandStatus.failed:
         setState(() {
           _isBusy = false;
           _applyError = appLocalizations.equateStationsNoPlace;
         });
-      case THEquateStatus.projectChanged:
+      case THProjectCommandStatus.projectChanged:
         setState(() {
           _isBusy = false;
           _applyError = appLocalizations.projectTreeNewFileProjectChanged;
@@ -306,32 +301,17 @@ class _MPEquateStationsDialogWidgetState
     }
   }
 
-  String _placeLabel(AppLocalizations appLocalizations, THEquatePlace place) {
-    final String file = p.basename(place.filePath);
-
-    return (place.kind == THEquatePlaceKind.insideSurvey)
-        ? appLocalizations.equateStationsPlaceInsideSurvey(
-            place.surveyPath,
-            file,
-          )
-        : appLocalizations.equateStationsPlaceTopLevel(file);
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final ThemeData theme = Theme.of(context);
     final _MPEquateState state = _state(appLocalizations);
-    final bool hasText = _controllers.any(
-      (TextEditingController c) => c.text.trim().isNotEmpty,
+    final bool hasText = _fields.any(
+      (MPSuggestionField field) => field.controller.text.trim().isNotEmpty,
     );
     final bool canEquate = (state.problem == null) && !_isBusy;
 
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).pop(),
-      },
+    return MPSuggestionsDialogDismissWidget(
       child: AlertDialog(
         contentPadding: EdgeInsets.zero,
         content: SizedBox(
@@ -352,7 +332,7 @@ class _MPEquateStationsDialogWidgetState
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: mpButtonSpace),
-                      for (int index = 0; index < _controllers.length; index++)
+                      for (int index = 0; index < _fields.length; index++)
                         _buildField(appLocalizations, index),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
@@ -369,7 +349,19 @@ class _MPEquateStationsDialogWidgetState
                       ),
                       if (state.places.isNotEmpty) ...[
                         const SizedBox(height: mpButtonSpace),
-                        _buildPlace(appLocalizations, state),
+                        MPProjectCommandPlaceWidget(
+                          dropdownKey: const ValueKey<String>(
+                            'MPEquateStationsDialogPlace',
+                          ),
+                          places: state.places,
+                          place: state.place,
+                          onChanged: _isBusy
+                              ? null
+                              : (THProjectCommandPlace? place) => setState(() {
+                                  _chosenPlace = place;
+                                  _applyError = null;
+                                }),
+                        ),
                       ],
                       ..._buildPreview(appLocalizations, theme, state, hasText),
                     ],
@@ -411,8 +403,8 @@ class _MPEquateStationsDialogWidgetState
   /// that names no project station, and its remove button while there are
   /// more than [mpEquateMinStations] fields.
   Widget _buildField(AppLocalizations appLocalizations, int index) {
-    final TextEditingController controller = _controllers[index];
-    final String text = controller.text.trim();
+    final MPSuggestionField field = _fields[index];
+    final String text = field.controller.text.trim();
     final bool isUnknown =
         text.isNotEmpty &&
         (THEquateAux.resolve(
@@ -429,15 +421,19 @@ class _MPEquateStationsDialogWidgetState
         children: [
           Expanded(
             child: RawAutocomplete<THStationIndexEntry>(
-              textEditingController: controller,
-              focusNode: _focusNodes[index],
+              textEditingController: field.controller,
+              focusNode: field.focusNode,
               displayStringForOption: (THStationIndexEntry station) =>
                   station.fullName,
               onSelected: (THStationIndexEntry station) =>
                   _onStationChosen(index),
               optionsBuilder: (TextEditingValue value) =>
                   value.text.trim().isEmpty
-                  ? const <THStationIndexEntry>[]
+                  ? THEquateAux.openSuggestions(
+                      _otherStations(field),
+                      widget.index,
+                      preferredSurvey: widget.preferredSurvey,
+                    )
                   : THEquateAux.suggestions(
                       value.text,
                       widget.index,
@@ -463,12 +459,13 @@ class _MPEquateStationsDialogWidgetState
                           ? appLocalizations.equateStationsUnknownStation
                           : null,
                     ),
+                    onTap: field.refreshOpenSuggestions,
                     onSubmitted: (_) => onFieldSubmitted(),
                   ),
               optionsViewBuilder: _buildSuggestions,
             ),
           ),
-          if (_controllers.length > mpEquateMinStations)
+          if (_fields.length > mpEquateMinStations)
             IconButton(
               key: ValueKey<String>(
                 'MPEquateStationsDialogRemoveStation|$index',
@@ -521,40 +518,6 @@ class _MPEquateStationsDialogWidgetState
     );
   }
 
-  Widget _buildPlace(AppLocalizations appLocalizations, _MPEquateState state) {
-    /// A plain dropdown, not a form field, so its value follows the places,
-    /// which change with the stations.
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: appLocalizations.equateStationsPlaceLabel,
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<THEquatePlace>(
-          key: const ValueKey<String>('MPEquateStationsDialogPlace'),
-          value: state.place,
-          isExpanded: true,
-          isDense: true,
-          items: <DropdownMenuItem<THEquatePlace>>[
-            for (final THEquatePlace place in state.places)
-              DropdownMenuItem<THEquatePlace>(
-                value: place,
-                child: Text(
-                  _placeLabel(appLocalizations, place),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-          ],
-          onChanged: _isBusy
-              ? null
-              : (THEquatePlace? place) => setState(() {
-                  _chosenPlace = place;
-                  _applyError = null;
-                }),
-        ),
-      ),
-    );
-  }
-
   /// The line and where it goes, or why it can't be written, once a field
   /// has text; and the error of a failed _Equate_.
   List<Widget> _buildPreview(
@@ -563,7 +526,7 @@ class _MPEquateStationsDialogWidgetState
     _MPEquateState state,
     bool hasText,
   ) {
-    final THEquatePlan? plan = state.plan;
+    final THProjectCommandPlan? plan = state.plan;
     final String? applyError = _applyError;
 
     return <Widget>[

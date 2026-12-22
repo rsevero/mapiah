@@ -2,7 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
-import 'package:flutter/services.dart';
+import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_coordinate_system_aux.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
@@ -94,9 +95,7 @@ class MPFixStationDialogWidget extends StatefulWidget {
 }
 
 class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
-  final TextEditingController _stationController = TextEditingController();
-
-  final FocusNode _stationFocusNode = FocusNode();
+  final MPSuggestionField _stationField = MPSuggestionField();
 
   final TextEditingController _xController = TextEditingController();
 
@@ -126,7 +125,7 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
   void initState() {
     super.initState();
     _systemController.text = _startingSystem(null);
-    _stationController.addListener(_onStationChanged);
+    _stationField.controller.addListener(_onStationChanged);
     for (final TextEditingController controller in <TextEditingController>[
       _xController,
       _yController,
@@ -139,8 +138,7 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
 
   @override
   void dispose() {
-    _stationController.dispose();
-    _stationFocusNode.dispose();
+    _stationField.dispose();
     _xFocusNode.dispose();
     _xController.dispose();
     _yController.dispose();
@@ -168,7 +166,7 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
       return;
     }
 
-    final String text = _stationController.text.trim();
+    final String text = _stationField.controller.text.trim();
     final THStationIndexEntry? station = text.isEmpty
         ? null
         : THEquateAux.resolve(
@@ -351,11 +349,7 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
     final bool canFix = (plan != null) && !_isBusy;
     final bool isUpdate = _info?.isFixed ?? false;
 
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).pop(),
-      },
+    return MPSuggestionsDialogDismissWidget(
       child: AlertDialog(
         contentPadding: EdgeInsets.zero,
         content: SizedBox(
@@ -421,16 +415,20 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
   /// an error for text that names none of them.
   Widget _buildStationField(AppLocalizations appLocalizations) {
     final bool isUnknown =
-        _stationController.text.trim().isNotEmpty && (_station == null);
+        _stationField.controller.text.trim().isNotEmpty && (_station == null);
 
     return RawAutocomplete<THStationIndexEntry>(
-      textEditingController: _stationController,
-      focusNode: _stationFocusNode,
+      textEditingController: _stationField.controller,
+      focusNode: _stationField.focusNode,
       displayStringForOption: (THStationIndexEntry station) => station.fullName,
       // Choosing a suggestion, by click or Enter, goes on to the coordinates.
       onSelected: (THStationIndexEntry station) => _xFocusNode.requestFocus(),
       optionsBuilder: (TextEditingValue value) => value.text.trim().isEmpty
-          ? const <THStationIndexEntry>[]
+          ? THEquateAux.openSuggestions(
+              const <THStationIndexEntry>[],
+              widget.index,
+              preferredSurvey: widget.preferredSurvey,
+            )
           : THEquateAux.suggestions(
               value.text,
               widget.index,
@@ -455,6 +453,7 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
                   : null,
               errorMaxLines: mpFixStationErrorMaxLines,
             ),
+            onTap: _stationField.refreshOpenSuggestions,
             onSubmitted: (_) => onFieldSubmitted(),
           ),
       optionsViewBuilder:

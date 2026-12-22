@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:flutter/services.dart';
@@ -104,7 +105,7 @@ void whenTreeCanvasReady(
   }
 }
 
-/// A project-tree row for a TH2 scrap, point, line or area, or for the
+/// A project-tree row for a TH2 scrap, point, line, area or `join` line, or for the
 /// loading, load-error or broken status of a `.th2` file.
 class TH2ElementTreeRowWidget extends StatelessWidget {
   final THProjectTreeVisibleRow row;
@@ -125,6 +126,10 @@ class TH2ElementTreeRowWidget extends StatelessWidget {
         row: elementRow,
         window: MPWorkspaceWindowScope.of(context),
         dragController: dragController,
+      ),
+      TH2JoinTreeRow joinRow => _TH2JoinRow(
+        row: joinRow,
+        window: MPWorkspaceWindowScope.of(context),
       ),
       TH2FileStatusTreeRow statusRow => _TH2FileStatusRow(
         row: statusRow,
@@ -798,6 +803,46 @@ class _TH2ElementRow extends StatelessWidget {
     return scrap.childrenMPIDs.where(selected.contains).toList();
   }
 
+  /// _Join…_, for the scraps, or the points and lines, [ids], when their
+  /// file is in a project. See `docs/plans/2026-12-22-join-command.md`,
+  /// phase 3.
+  Widget? _joinMenuItem(
+    BuildContext context,
+    TH2FileEditController controller,
+    List<int> ids,
+    bool isTextMode,
+  ) {
+    final TH2FileNode? node = mpLocator.thProjectController.th2FileNodeAt(
+      row.th2FilePath,
+    );
+    final List<THElement> elements = ids
+        .map(controller.th2File.elementByMPID)
+        .toList();
+    final bool offersJoin =
+        (node != null) &&
+        elements.every(
+          (THElement element) =>
+              (element is THScrap) ||
+              (element is THPoint) ||
+              (element is THLine),
+        );
+
+    if (!offersJoin) {
+      return null;
+    }
+
+    final bool canJoin =
+        !isTextMode && !mpLocator.thProjectController.isParsing;
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuJoin|${row.rowId}'),
+      onPressed: canJoin
+          ? () => unawaited(MPDialogAux.join(context, node: node, mpIDs: ids))
+          : null,
+      child: Text(AppLocalizations.of(context).projectTreeJoin),
+    );
+  }
+
   List<Widget> _menuItems(BuildContext context) {
     final TH2FileEditController? controller = _validControllerFor(
       row.th2FilePath,
@@ -913,6 +958,12 @@ class _TH2ElementRow extends StatelessWidget {
           ),
         );
       }
+      final Widget? join = _joinMenuItem(context, controller, ids, isTextMode);
+
+      if (join != null) {
+        items.add(join);
+      }
+
       final List<Widget> targets = <Widget>[];
       for (final int scrapID in controller.th2File.childrenMPIDs) {
         final THElement target = controller.th2File.elementByMPID(scrapID);
@@ -1047,6 +1098,12 @@ class _TH2ElementRow extends StatelessWidget {
           child: Text(l10n.th2ElementTreeCreateScrapTHIDs),
         ),
       );
+
+      final Widget? join = _joinMenuItem(context, controller, ids, isTextMode);
+
+      if (join != null) {
+        items.add(join);
+      }
     }
     return items;
   }
@@ -1198,6 +1255,73 @@ class _TH2ElementRow extends StatelessWidget {
     if (result.executed) {
       _selectMovedDrawables(controller, ids, scrapMPID);
     }
+  }
+}
+
+/// A `join` line: it isn't part of the drawing, so a click shows it in the
+/// file's text.
+class _TH2JoinRow extends StatelessWidget {
+  final TH2JoinTreeRow row;
+
+  /// The window whose sidebar shows this row: a click opens the file there.
+  final MPWorkspaceWindowController window;
+
+  const _TH2JoinRow({required this.row, required this.window});
+
+  void _onTap() {
+    final TH2FileEditController? controller = _validControllerFor(
+      row.th2FilePath,
+    );
+
+    if (controller == null) {
+      return;
+    }
+
+    mpLocator.mpGeneralController.addFileTab(row.th2FilePath, window: window);
+    controller.requestShowTextLineOf(row.elementMPID);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      key: ValueKey('TH2JoinTreeRow|${row.rowId}'),
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _onTap,
+        child: SizedBox(
+          height: mpProjectTreeRowHeight,
+          child: Row(
+            children: <Widget>[
+              SizedBox(width: row.depth * mpProjectTreeIndent),
+              const SizedBox(width: mpSmallIconSize),
+              const ExcludeSemantics(
+                child: Icon(Icons.link, size: mpSmallIconSize),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      TextSpan(text: row.label.primaryText),
+                      TextSpan(
+                        text: ' ${row.label.thID ?? ''}',
+                        style: TextStyle(color: colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  semanticsLabel: row.label.plainText,
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

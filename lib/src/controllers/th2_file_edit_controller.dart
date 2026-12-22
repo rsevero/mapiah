@@ -3454,6 +3454,36 @@ abstract class TH2FileEditControllerBase
     );
   }
 
+  /// The lines of the file's text as Save would write it now; null when it
+  /// has line endings Mapiah can't map.
+  TH2TextLineMap? savedLineMap() {
+    try {
+      return serializeForTextMode().$2;
+    } on TH2UnsupportedLineEndingException {
+      return null;
+    }
+  }
+
+  /// Shows the line of the element [mpID] in the file's text, switching to
+  /// text mode when needed. The file must have an open tab.
+  Future<void> showTextLineOf(int mpID) async {
+    await load();
+
+    if (_editMode != TH2EditMode.text) {
+      await enterTextMode();
+    }
+
+    moveTextCursorToElement(mpID);
+  }
+
+  /// For UI callbacks: [showTextLineOf], unawaited, logging failures.
+  void requestShowTextLineOf(int mpID) {
+    _runLoggedUIOperation(
+      () => showTextLineOf(mpID),
+      'show a line of the text',
+    );
+  }
+
   /// Applies the text buffer [content] of [session] to the model as one
   /// canvas undo step.
   ///

@@ -279,32 +279,21 @@ class THGrammar extends GrammarDefinition {
             return <String, dynamic>{'type': 'equate', 'stations': stations};
           });
 
-  /// `join <line1> <line2> [options]`
+  /// `join <item1> <item2> ... [options]`
   Parser joinCommand() =>
       (GrammarUtils.thWhitespaceOptional() &
               GrammarUtils.stringIgnoreCase('join') &
               GrammarUtils.thWhitespace() &
-              GrammarUtils.anyString() &
-              GrammarUtils.thWhitespaceOptional() &
-              GrammarUtils.anyString() &
-              (GrammarUtils.thWhitespaceOptional() & rawArguments())
-                  .optional() &
+              rawArguments() &
               trailingComment() &
               endOfLineOrInput())
           .map((dynamic value) {
             final List<dynamic> list = value as List<dynamic>;
-            final String line1 = list[3] as String;
-            final String line2 = list[5] as String;
-            final dynamic optionsRaw = list[6];
-            final String rawOpts = (optionsRaw is List && optionsRaw.length > 1)
-                ? optionsRaw[1] as String
-                : '';
 
             return <String, dynamic>{
               'type': 'join',
-              'line1': line1,
-              'line2': line2,
-              'rawOptions': rawOpts,
+              'rawArguments': list[3] as String,
+              'comment': GrammarUtils.commentWithSpacing(list[4] as String),
             };
           });
 

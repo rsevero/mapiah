@@ -27,6 +27,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | equate (stations) | equiparar (bases) | `equate` when it means the Therion command |
 | extended elevation | perfil retificado | |
 | fix (a station) | fixar (uma base) | `fix` when it means the Therion command |
+| join | juntar | `join` when it means the Therion command |
 | line | linha | |
 | line point | ponto de linha | |
 | end point | ponto final | |

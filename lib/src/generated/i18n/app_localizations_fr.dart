@@ -410,6 +410,154 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mapiah : une interface graphique simple pour dessiner des topographies de cavités avec Therion.';
 
   @override
+  String get joinAddItem => 'Add item';
+
+  @override
+  String get joinAutomatic =>
+      'Therion already joins these lines by itself where their ends coincide.';
+
+  @override
+  String get joinButton => 'Join';
+
+  @override
+  String get joinCountHelper =>
+      'In how many places the two scraps connect. Empty means one.';
+
+  @override
+  String get joinCountLabel => 'Number of connections';
+
+  @override
+  String get joinDialogTitle => 'Join';
+
+  @override
+  String get joinEditDialogTitle => 'Edit join';
+
+  @override
+  String get joinEditFailed =>
+      'The line can\'t be changed: no place in the project can hold it, or its file changed.';
+
+  @override
+  String joinEditPreview(int line, String file, String text) {
+    return 'Changes line $line of $file to \"$text\".';
+  }
+
+  @override
+  String get joinInvalidCount =>
+      'The number of connections must be 2 or more, or empty.';
+
+  @override
+  String joinItemLabel(int number) {
+    return 'Item $number';
+  }
+
+  @override
+  String get joinLinePointFirst => 'First point';
+
+  @override
+  String get joinLinePointLabel => 'Line point';
+
+  @override
+  String get joinLinePointLast => 'Last point';
+
+  @override
+  String get joinLinePointNearest => 'Nearest end';
+
+  @override
+  String get joinMarkWithoutLine =>
+      'Only lines have line points: remove the \":\" and what follows it.';
+
+  @override
+  String get joinMisreadPoint =>
+      'Therion 6.3.4 and earlier versions use another point here, because the line is reversed or its scrap is flipped. Check the result, or use the nearest end.';
+
+  @override
+  String get joinMixedProjections =>
+      'The items are in scraps of different projections.';
+
+  @override
+  String joinMovePreview(String text, int line, String file, String place) {
+    return 'An item is outside the survey the line is in, so the line moves to line $line of $file, as \"$text\". New place: $place.';
+  }
+
+  @override
+  String get joinNewID => 'It has no ID yet: it gets this one when you join.';
+
+  @override
+  String get joinNoPlace => 'No place in the project can hold this join.';
+
+  @override
+  String get joinRemoveItem => 'Remove item';
+
+  @override
+  String get joinRepeatedItems => 'The same item is named twice.';
+
+  @override
+  String get joinScrapsWithOtherObjects =>
+      'A scrap can only be joined to another scrap.';
+
+  @override
+  String get joinSmooth => 'Join the lines smoothly';
+
+  @override
+  String get joinTooFewItems => 'Fill in at least two items.';
+
+  @override
+  String get joinTooManyScraps =>
+      'Only two scraps can be joined at a time. Where more meet, join their lines instead.';
+
+  @override
+  String get joinUnknownItem =>
+      'Not found in the project\'s drawings: written as typed.';
+
+  @override
+  String get joinUnknownMark =>
+      'A line doesn\'t have the line point chosen for it.';
+
+  @override
+  String joinUnreadableFiles(String files) {
+    return 'These files couldn\'t be read, so their scraps, points and lines aren\'t suggested: $files';
+  }
+
+  @override
+  String joinUnsaved(String file) {
+    return '$file must then be saved for Therion to read the join.';
+  }
+
+  @override
+  String get joinsDialogTitle => 'Joins of the project';
+
+  @override
+  String joinsDialogTitleSurvey(String survey) {
+    return 'Joins of survey $survey';
+  }
+
+  @override
+  String get joinsEdit => 'Edit';
+
+  @override
+  String get joinsNone => 'There are no join lines here.';
+
+  @override
+  String get joinsReadOnly =>
+      'It is in a .th2 file: click the line to change it in the file\'s text.';
+
+  @override
+  String get joinsRemove => 'Remove';
+
+  @override
+  String get joinsRemoveFailed => 'The line wasn\'t removed: its file changed.';
+
+  @override
+  String joinsRemoved(String file) {
+    return 'The line was removed. $file must then be saved for Therion to read the change.';
+  }
+
+  @override
+  String joinsUnreadableFiles(String files) {
+    return 'These files couldn\'t be read, so their join lines aren\'t listed: $files';
+  }
+
+  @override
   String languageName(String language) {
     String _temp0 = intl.Intl.selectLogic(language, {
       'sys': 'Système',
@@ -2358,6 +2506,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get projectTreeJoin => 'Join…';
+
+  @override
+  String get projectTreeJoins => 'Joins…';
+
+  @override
   String get projectTreeNewFileAlreadyIncluded =>
       'Ce fichier est déjà inclus ici.';
 
@@ -3992,6 +4146,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get thElementEndScrap => 'Fin de scrap';
+
+  @override
+  String get thElementJoin => 'Join';
 
   @override
   String get thElementLine => 'Ligne';

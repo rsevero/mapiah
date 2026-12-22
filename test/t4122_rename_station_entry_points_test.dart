@@ -232,6 +232,27 @@ void main() {
 
     expect(find.byType(MPRenameStationDialogWidget), findsOneWidget);
     expect(stationField(tester), isEmpty);
+
+    final Finder suggestions = find.byWidgetPredicate(
+      (Widget widget) =>
+          (widget.key is ValueKey<String>) &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'MPRenameStationDialogSuggestion|',
+          ),
+    );
+
+    expect(suggestions, findsWidgets);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(suggestions, findsNothing);
+    expect(find.byType(MPRenameStationDialogWidget), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MPRenameStationDialogWidget), findsNothing);
   });
 
   testWidgets('element tree: on a station point, opening the dialog on its '

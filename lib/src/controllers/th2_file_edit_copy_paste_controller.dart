@@ -34,8 +34,10 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
   TH2FileEditCopyPasteControllerBase(this._th2FileEditController)
     : _th2File = _th2FileEditController.th2File;
 
+  /// A copied scrap leaves out its `join` lines, which name the original's
+  /// elements, unless [keepsJoins], as when it is cut.
   @action
-  void copySelectedElements() {
+  void copySelectedElements({bool keepsJoins = false}) {
     final TH2FileEditSelectionController selectionController =
         _th2FileEditController.selectionController;
     final Iterable<MPSelectedElement> selectedElements =
@@ -73,6 +75,7 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
         element,
         mpAddChildAtEndMinusOneOfParentChildrenList,
         trackedMPIDs,
+        keepsJoins: keepsJoins,
       );
 
       result.addAll(entries);
@@ -109,8 +112,9 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
   List<MPCopyElementWithChildren> _buildCopyResult(
     THElement element,
     int positionAtParent,
-    Set<int> trackedMPIDs,
-  ) {
+    Set<int> trackedMPIDs, {
+    required bool keepsJoins,
+  }) {
     final List<MPCopyElementWithChildren> result = [];
 
     /// Handle THArea special case: extract border lines first.
@@ -123,6 +127,7 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
                 _th2File.elementByMPID(borderLineMPID),
                 positionAtParent,
                 trackedMPIDs,
+                keepsJoins: keepsJoins,
               );
 
           result.addAll(borderLineEntries);
@@ -146,10 +151,16 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
 
       for (final int childMPID in parent.childrenMPIDs) {
         final THElement child = _th2File.elementByMPID(childMPID);
+
+        if ((child is TH2Join) && !keepsJoins) {
+          continue;
+        }
+
         final List<MPCopyElementWithChildren> childEntries = _buildCopyResult(
           child,
           mpAddChildAtEndOfParentChildrenList,
           trackedMPIDs,
+          keepsJoins: keepsJoins,
         );
 
         childrenList.addAll(childEntries);
@@ -324,7 +335,7 @@ abstract class TH2FileEditCopyPasteControllerBase with Store {
 
   @action
   void cutSelectedElements() {
-    copySelectedElements();
+    copySelectedElements(keepsJoins: true);
     _th2FileEditController.selectionController.removeSelected(
       descriptionType: MPCommandDescriptionType.cutElements,
     );

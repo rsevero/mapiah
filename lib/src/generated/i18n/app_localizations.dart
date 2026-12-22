@@ -717,6 +717,246 @@ abstract class AppLocalizations {
   /// **'Mapiah: a user-friendly graphical interface for cave mapping with Therion.'**
   String get initialPagePresentation;
 
+  /// Button that adds an item field. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get joinAddItem;
+
+  /// Note when two of the lines have an end at the same coordinates, which Therion joins without a join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion already joins these lines by itself where their ends coincide.'**
+  String get joinAutomatic;
+
+  /// Button that writes the join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinButton;
+
+  /// Helper text of the field with the -count option, for scraps. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'In how many places the two scraps connect. Empty means one.'**
+  String get joinCountHelper;
+
+  /// Label of the field with the -count option, for scraps. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Number of connections'**
+  String get joinCountLabel;
+
+  /// Title of the Join dialog. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinDialogTitle;
+
+  /// Title of the Join dialog when it edits an existing join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Edit join'**
+  String get joinEditDialogTitle;
+
+  /// Why Apply is disabled, or failed, when editing a join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The line can\'t be changed: no place in the project can hold it, or its file changed.'**
+  String get joinEditFailed;
+
+  /// Preview of an edited join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Changes line {line} of {file} to \"{text}\".'**
+  String joinEditPreview(int line, String file, String text);
+
+  /// Why Join is disabled: Therion refuses this -count. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The number of connections must be 2 or more, or empty.'**
+  String get joinInvalidCount;
+
+  /// Label of an item field: a scrap, a point or a line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Item {number}'**
+  String joinItemLabel(int number);
+
+  /// The line's first point, written as :0. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'First point'**
+  String get joinLinePointFirst;
+
+  /// Label of the dropdown choosing which point of a line is joined. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Line point'**
+  String get joinLinePointLabel;
+
+  /// The line's last point, written as :end. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Last point'**
+  String get joinLinePointLast;
+
+  /// No line point: Therion takes the line's end nearest to the other items. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest end'**
+  String get joinLinePointNearest;
+
+  /// Why Join is disabled: a point or scrap has a line point. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Only lines have line points: remove the \":\" and what follows it.'**
+  String get joinMarkWithoutLine;
+
+  /// Warning under an item whose line point older Therion versions misread. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion 6.3.4 and earlier versions use another point here, because the line is reversed or its scrap is flipped. Check the result, or use the nearest end.'**
+  String get joinMisreadPoint;
+
+  /// Why Join is disabled. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The items are in scraps of different projections.'**
+  String get joinMixedProjections;
+
+  /// Preview of an edited join line that moves to where it can name every item; place is as in the Place dropdown. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'An item is outside the survey the line is in, so the line moves to line {line} of {file}, as \"{text}\". New place: {place}.'**
+  String joinMovePreview(String text, int line, String file, String place);
+
+  /// Note under an item of the Join dialog whose point or line has no id. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'It has no ID yet: it gets this one when you join.'**
+  String get joinNewID;
+
+  /// Why Join is disabled, or failed: no survey or file can hold the line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No place in the project can hold this join.'**
+  String get joinNoPlace;
+
+  /// Tooltip of the button that removes an item field. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get joinRemoveItem;
+
+  /// Why Join is disabled. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The same item is named twice.'**
+  String get joinRepeatedItems;
+
+  /// Why Join is disabled: a scrap together with a point or line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'A scrap can only be joined to another scrap.'**
+  String get joinScrapsWithOtherObjects;
+
+  /// Checkbox of the -smooth option. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Join the lines smoothly'**
+  String get joinSmooth;
+
+  /// Why Join is disabled. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in at least two items.'**
+  String get joinTooFewItems;
+
+  /// Why Join is disabled: more than two scraps. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Only two scraps can be joined at a time. Where more meet, join their lines instead.'**
+  String get joinTooManyScraps;
+
+  /// Warning under an item field whose text names no scrap, point or line of the project. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in the project\'s drawings: written as typed.'**
+  String get joinUnknownItem;
+
+  /// Why Join is disabled. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'A line doesn\'t have the line point chosen for it.'**
+  String get joinUnknownMark;
+
+  /// Warning listing the .th2 files that couldn't be read. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'These files couldn\'t be read, so their scraps, points and lines aren\'t suggested: {files}'**
+  String joinUnreadableFiles(String files);
+
+  /// Note under the preview of the join line. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{file} must then be saved for Therion to read the join.'**
+  String joinUnsaved(String file);
+
+  /// Title of the list of the project's join lines. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Joins of the project'**
+  String get joinsDialogTitle;
+
+  /// Title of the list of a survey's join lines. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Joins of survey {survey}'**
+  String joinsDialogTitleSurvey(String survey);
+
+  /// Tooltip of the button that edits a join line. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get joinsEdit;
+
+  /// Shown instead of an empty list of join lines. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'There are no join lines here.'**
+  String get joinsNone;
+
+  /// Tooltip of the mark of a join line of a .th2 file, which the list can't edit or remove. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'It is in a .th2 file: click the line to change it in the file\'s text.'**
+  String get joinsReadOnly;
+
+  /// Tooltip of the button that removes a join line. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get joinsRemove;
+
+  /// Shown when a join line couldn't be removed. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The line wasn\'t removed: its file changed.'**
+  String get joinsRemoveFailed;
+
+  /// Shown after a join line was removed. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The line was removed. {file} must then be saved for Therion to read the change.'**
+  String joinsRemoved(String file);
+
+  /// Warning listing the .th2 files that couldn't be read. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'These files couldn\'t be read, so their join lines aren\'t listed: {files}'**
+  String joinsUnreadableFiles(String files);
+
   /// The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -3882,6 +4122,18 @@ abstract class AppLocalizations {
   /// **'survey {survey} ({file})'**
   String projectTreeIncludeTargetSurvey(Object survey, Object file);
 
+  /// Entry of the project tree's row menus, and tooltip of the canvas button for the selected points and lines, that open the Join dialog, which writes a Therion join line. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget, TH2FileEditNonEmptySelectionContextFABsPanel
+  ///
+  /// In en, this message translates to:
+  /// **'Join…'**
+  String get projectTreeJoin;
+
+  /// Project tree row menu entry that opens the list of join lines. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Joins…'**
+  String get projectTreeJoins;
+
   /// Shown when the including file already reads the new file path. Used on: MPNewProjectFileDialogWidget
   ///
   /// In en, this message translates to:
@@ -6589,6 +6841,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End scrap'**
   String get thElementEndScrap;
+
+  /// The label for the join element type, a join line of a .th2 file. Used on: MPTextToUser._initializeElementTypeAsString, TH2ElementTreeAux.buildLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get thElementJoin;
 
   /// The label for the line element type. Used on: MPTextToUser._initializeElementTypeAsString, lib/src/widgets/inputs/mp_pla_type_input_widget.dart, lib/src/widgets/mp_multiple_elements_clicked_widget.dart
   ///

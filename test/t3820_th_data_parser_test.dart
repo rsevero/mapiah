@@ -8,6 +8,7 @@ import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
+import 'package:mapiah/src/elements/th_data/th_join_item.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
@@ -391,8 +392,11 @@ join line1@scrap1 line2@scrap2 -count 2
       ]);
 
       expect(result.joins.length, 1);
-      expect(result.joins.first.line1, 'line1@scrap1');
-      expect(result.joins.first.line2, 'line2@scrap2');
+      expect(
+        result.joins.first.items.map((THJoinItem item) => item.text),
+        <String>['line1@scrap1', 'line2@scrap2'],
+      );
+      expect(result.joins.first.rawOptions, <String>['-count', '2']);
       expect(result.parseErrors, isEmpty);
     });
 

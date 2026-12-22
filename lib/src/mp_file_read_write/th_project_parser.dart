@@ -20,6 +20,7 @@ import 'package:mapiah/src/elements/th_data/th_data_input.dart';
 import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
+import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
@@ -938,6 +939,14 @@ class THProjectParser {
           filePath: canonicalPath,
           lineNumber: element.lineNumber,
         );
+      } else if (element is THJoin) {
+        _warnIfMissingArguments(
+          node: parent,
+          command: 'join',
+          argumentCount: element.items.length,
+          filePath: canonicalPath,
+          lineNumber: element.lineNumber,
+        );
       } else if (element is THDataGeneral) {
         // Lines no specific rule matched, as `input a b`, `input` or
         // `survey` alone, are kept as general statements.
@@ -1204,7 +1213,8 @@ class THProjectParser {
   /// Warns on [node] when [command], with [argumentCount] arguments, has
   /// fewer than Therion requires (see [_minimumArgumentCounts]). Therion
   /// stops with an error on such a line, while Mapiah keeps it as an unknown
-  /// command or, for `equate`, as an equate of one station.
+  /// command or, for `equate` and `join`, as one with a single station or
+  /// item.
   void _warnIfMissingArguments({
     required THProjectNode node,
     required String command,

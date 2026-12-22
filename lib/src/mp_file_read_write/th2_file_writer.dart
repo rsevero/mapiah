@@ -455,6 +455,11 @@ class TH2FileWriter {
           'endscrap',
           thElement,
         );
+      case THElementType.join:
+        asString += _prepareLineWithOriginalRepresentation(
+          'join ${(thElement as TH2Join).arguments}',
+          thElement,
+        );
       case THElementType.line:
         asString += _serializeLine(thElement);
       case THElementType.bezierCurveLineSegment:

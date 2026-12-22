@@ -212,6 +212,31 @@ final class TH2ElementTreeRow extends THProjectTreeVisibleRow {
   bool get isScrap => elementType == THElementType.scrap;
 }
 
+/// A row showing a `join` line of a loaded valid `.th2` file, which a click
+/// shows in the file's text.
+final class TH2JoinTreeRow extends THProjectTreeVisibleRow {
+  /// Canonical path of the file, equal to its `TH2FileNode.absolutePath`.
+  final String th2FilePath;
+
+  final int elementMPID;
+
+  @override
+  final int depth;
+
+  final TH2ElementTreeLabel label;
+
+  const TH2JoinTreeRow({
+    required this.th2FilePath,
+    required this.elementMPID,
+    required this.depth,
+    required this.label,
+  });
+
+  @override
+  String get rowId =>
+      th2ElementTreeRowId(th2FilePath: th2FilePath, elementMPID: elementMPID);
+}
+
 /// The state a `.th2` file row shows instead of its element rows.
 enum TH2FileStatusTreeRowKind { loading, loadError, broken }
 

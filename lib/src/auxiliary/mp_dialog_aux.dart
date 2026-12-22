@@ -11,7 +11,16 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
+import 'package:mapiah/src/auxiliary/th_written_join_aux.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
+import 'package:mapiah/src/widgets/mp_join_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_joins_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
 import 'package:mapiah/main.dart';
@@ -46,7 +55,8 @@ import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
@@ -1705,10 +1715,113 @@ class MPDialogAux {
             root: controller.projectRootNode,
             hasTypedStations: hasTypedStations,
           ),
-      planFor: (List<THEquateStation> stations, THEquatePlace place) =>
+      planFor: (List<THEquateStation> stations, THProjectCommandPlace place) =>
           controller.planEquate(stations: stations, place: place),
-      apply: (List<THEquateStation> stations, THEquatePlace place) =>
+      apply: (List<THEquateStation> stations, THProjectCommandPlace place) =>
           controller.addEquate(stations: stations, place: place),
+    );
+  }
+
+  /// _Join…_ on a project tree row: the dialog that writes a `join` line,
+  /// suggesting the objects of [node]'s survey first. It starts with
+  /// [node]'s scrap, when it is one written in a `.th` file, or with the
+  /// elements [mpIDs] of its `.th2` file, those without an id getting one
+  /// when the line is written. See `docs/plans/2026-12-22-join-command.md`,
+  /// phases 3 and 4.
+  static Future<void> join(
+    BuildContext context, {
+    required THProjectNode node,
+    Iterable<int> mpIDs = const <int>[],
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final Set<int> initialMPIDs = mpIDs.toSet();
+
+    await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => MPJoinDialogWidget(
+        loadIndex: () => controller.joinIndex(
+          newIDNode: (node is TH2FileNode) ? node : null,
+          newIDMPIDs: initialMPIDs,
+        ),
+        isInitial: (THJoinObject object) =>
+            identical(object.node, node) &&
+            ((node is THScrapNode) || initialMPIDs.contains(object.mpID)),
+        preferredSurvey: _preferredSurveyOf(node),
+        placesFor: (List<THJoinEntry> entries) => THJoinAux.candidatePlaces(
+          entries: entries,
+          root: controller.projectRootNode,
+        ),
+        planFor: (MPJoinRequest request, THProjectCommandPlace place) =>
+            controller.planJoin(
+              entries: request.entries,
+              place: place,
+              isSmooth: request.isSmooth,
+              count: request.count,
+            ),
+        apply: (MPJoinRequest request, THProjectCommandPlace place) =>
+            controller.addJoin(
+              entries: request.entries,
+              place: place,
+              isSmooth: request.isSmooth,
+              count: request.count,
+            ),
+      ),
+    );
+  }
+
+  /// _Joins…_ on the project's root row, or on [survey]'s: the list of the
+  /// `join` lines written there, to edit or remove. [onShow] shows a line in
+  /// its file. See `docs/plans/2026-12-22-join-command.md`, phase 5.
+  static Future<void> joins(
+    BuildContext context, {
+    required void Function(THWrittenJoin written) onShow,
+    THSurveyNode? survey,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) => MPJoinsDialogWidget(
+        surveyName: survey?.survey.surveyId,
+        joins: () => controller.writtenJoins(survey: survey),
+        loadTH2Joins: () => controller.writtenTH2Joins(survey: survey),
+        onEdit: _editJoin,
+        onRemove: controller.removeJoin,
+        onShow: onShow,
+      ),
+    );
+  }
+
+  static Future<void> _editJoin(
+    BuildContext context,
+    THWrittenJoin written,
+  ) async {
+    final THProjectController controller = mpLocator.thProjectController;
+
+    await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => MPJoinDialogWidget.edit(
+        loadIndex: controller.joinIndex,
+        preferredSurvey: written.context,
+        editing: MPJoinEditing(
+          entriesOf: (THJoinIndex index) =>
+              THWrittenJoinAux.entriesOf(written, index),
+          isSmooth: written.join.isSmooth,
+          count: written.join.rawCount ?? '',
+          planFor: (MPJoinRequest request) => controller.planJoinEdit(
+            written: written,
+            entries: request.entries,
+            isSmooth: request.isSmooth,
+            count: request.count,
+          ),
+          apply: (MPJoinRequest request) => controller.editJoin(
+            written: written,
+            entries: request.entries,
+            isSmooth: request.isSmooth,
+            count: request.count,
+          ),
+        ),
+      ),
     );
   }
 

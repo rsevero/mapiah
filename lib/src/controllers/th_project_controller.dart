@@ -5,17 +5,25 @@ import 'dart:io';
 import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
+import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/th_join_aux.dart';
+import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
+import 'package:mapiah/src/auxiliary/th_written_join_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
@@ -49,9 +57,11 @@ import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_parse_error.dart';
 import 'package:mapiah/src/elements/th_station_index/th_coordinate_systems_plan.dart';
-import 'package:mapiah/src/elements/th_station_index/th_equate_place.dart';
+import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
+import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
@@ -1964,9 +1974,9 @@ abstract class THProjectControllerBase with Store {
   /// The `equate` line of [stations] at [place], on the current content of
   /// [place]'s file, pending edits included. Null when the file isn't a
   /// project text file or the place can't hold the line.
-  THEquatePlan? planEquate({
+  THProjectCommandPlan? planEquate({
     required List<THEquateStation> stations,
-    required THEquatePlace place,
+    required THProjectCommandPlace place,
   }) {
     final THTextProjectContentSnapshot snapshot = textContentSnapshot(
       place.filePath,
@@ -1986,26 +1996,354 @@ abstract class THProjectControllerBase with Store {
   /// Adds the `equate` line of [stations] at [place] as an unsaved edit of
   /// its file, through its open text tab when there is one (so Undo there
   /// removes it), and reparses the project keeping every unsaved edit.
-  Future<THEquateStatus> addEquate({
+  Future<THProjectCommandStatus> addEquate({
     required List<THEquateStation> stations,
-    required THEquatePlace place,
+    required THProjectCommandPlace place,
+  }) => _addPlannedLine(planEquate(stations: stations, place: place));
+
+  // ---------------------------------------------------------------------------
+  // Join (docs/plans/2026-12-22-join-command.md)
+  // ---------------------------------------------------------------------------
+
+  /// The project's scraps, points and lines a `join` can name. Loads the
+  /// `.th2` files not loaded yet; those that can't be read are listed in the
+  /// index. Null when the project changed meanwhile.
+  ///
+  /// The points and lines [newIDMPIDs] of [newIDNode]'s file that have no id
+  /// are listed too, with the one [addJoin] gives them.
+  Future<THJoinIndex?> joinIndex({
+    TH2FileNode? newIDNode,
+    Iterable<int> newIDMPIDs = const <int>[],
   }) async {
     final int epoch = _projectEpoch;
     final String rootPath = rootConfigPath;
-    final THEquatePlan? plan = planEquate(stations: stations, place: place);
+    final Map<TH2FileNode, TH2File> th2Files =
+        Map<TH2FileNode, TH2File>.identity();
+    final List<TH2FileNode> nodes = _nodesByCanonicalPath.values
+        .whereType<TH2FileNode>()
+        .toList();
+
+    for (final TH2FileNode node in nodes) {
+      final TH2FileEditController? controller = await _loadedTH2File(node);
+
+      if (!_isCurrent(epoch, rootPath)) {
+        return null;
+      }
+
+      if (controller != null) {
+        th2Files[node] = controller.th2File;
+      }
+    }
+
+    final TH2File? newIDFile = th2Files[newIDNode];
+    final Map<THElement, String> newTHIDs = <THElement, String>{
+      if (newIDFile != null)
+        for (final MPPlannedTHID planned in MPCreateTHIDsAux.plan(
+          th2File: newIDFile,
+
+          /// A scrap would stand for everything in it.
+          mpIDs: newIDMPIDs.where(
+            (int mpID) => newIDFile.tryElementByMPID(mpID) is! THScrap,
+          ),
+        ))
+          planned.element: planned.thID,
+    };
+
+    return THJoinIndexAux.build(
+      root: projectRootNode,
+      th2FileOf: (TH2FileNode node) => th2Files[node],
+      newTHIDs: newTHIDs,
+    );
+  }
+
+  /// The `join` line of [entries] at [place], on the current content of
+  /// [place]'s file, pending edits included. Null when the file isn't a
+  /// project text file, the place can't hold the line or the items can't be
+  /// joined.
+  THProjectCommandPlan? planJoin({
+    required List<THJoinEntry> entries,
+    required THProjectCommandPlace place,
+    bool isSmooth = true,
+    int? count,
+  }) {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      place.filePath,
+    );
+
+    if (!snapshot.isProjectTracked) {
+      return null;
+    }
+
+    return THJoinAux.plan(
+      entries: entries,
+      place: place,
+      content: snapshot.content,
+      isSmooth: isSmooth,
+      count: count,
+    );
+  }
+
+  /// Adds the `join` line of [entries] at [place], as [addEquate] adds an
+  /// `equate` line, and then gives their new ids to the points and lines
+  /// that had none, as one undo step of each `.th2` file. Changes nothing
+  /// when one of those ids can't be given anymore.
+  Future<THProjectCommandStatus> addJoin({
+    required List<THJoinEntry> entries,
+    required THProjectCommandPlace place,
+    bool isSmooth = true,
+    int? count,
+  }) async {
+    final Map<TH2FileEditController, List<MPPlannedTHID>>? newTHIDs =
+        _newTHIDsOf(entries);
+
+    if (newTHIDs == null) {
+      return THProjectCommandStatus.projectChanged;
+    }
+
+    final THProjectCommandStatus status = await _addPlannedLine(
+      planJoin(
+        entries: entries,
+        place: place,
+        isSmooth: isSmooth,
+        count: count,
+      ),
+    );
+
+    if (status == THProjectCommandStatus.added) {
+      newTHIDs.forEach(
+        (TH2FileEditController controller, List<MPPlannedTHID> planned) =>
+            controller.elementEditController.prepareCreatePlannedTHIDs(planned),
+      );
+    }
+
+    return status;
+  }
+
+  /// The ids [entries] need created, by file; null when an element is gone,
+  /// got another id or its file can't be edited on the canvas now, or when
+  /// the id was taken meanwhile.
+  Map<TH2FileEditController, List<MPPlannedTHID>>? _newTHIDsOf(
+    List<THJoinEntry> entries,
+  ) {
+    final Map<TH2FileEditController, List<MPPlannedTHID>> newTHIDs =
+        <TH2FileEditController, List<MPPlannedTHID>>{};
+
+    for (final THJoinEntry entry in entries) {
+      final THJoinObject? object = entry.object;
+      final THProjectNode? node = object?.node;
+      final int? mpID = object?.mpID;
+
+      if ((object == null) || !object.isNewID) {
+        continue;
+      }
+
+      final TH2FileEditController? controller = (node is TH2FileNode)
+          ? mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+              node.absolutePath,
+            )
+          : null;
+
+      if ((controller == null) ||
+          (mpID == null) ||
+          !controller.elementEditController.canCreateTHIDs(
+            mpIDs: <int>[mpID],
+          ) ||
+          controller.th2File.hasElementByTHID(object.name)) {
+        return null;
+      }
+
+      newTHIDs.putIfAbsent(controller, () => <MPPlannedTHID>[]).add((
+        element: controller.th2File.elementByMPID(mpID),
+        thID: object.name,
+      ));
+    }
+
+    return newTHIDs;
+  }
+
+  /// The `join` lines of the project's `.th` files; with [survey], only
+  /// those written in it. [survey] may be a node of the project tree as it
+  /// was before an edit: it is found again by its file and full name.
+  List<THWrittenJoin> writtenJoins({THSurveyNode? survey}) =>
+      THWrittenJoinAux.list(_currentJoinsNode(survey));
+
+  /// The `join` lines of the project's `.th2` files, which it loads; with
+  /// [survey], only those of the files in it. Lists the files that couldn't
+  /// be read in `unreadablePaths`.
+  Future<({List<THWrittenJoin> joins, List<String> unreadablePaths})>
+  writtenTH2Joins({THSurveyNode? survey}) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final List<THWrittenJoin> joins = <THWrittenJoin>[];
+    final List<String> unreadablePaths = <String>[];
+
+    for (final TH2FileNode node in THWrittenJoinAux.th2NodesOf(
+      _currentJoinsNode(survey),
+    )) {
+      final TH2FileEditController? controller = await _loadedTH2File(node);
+
+      if (!_isCurrent(epoch, rootPath)) {
+        break;
+      }
+
+      if (controller == null) {
+        unreadablePaths.add(node.absolutePath);
+      } else {
+        late final TH2TextLineMap? lineMap = controller.savedLineMap();
+
+        joins.addAll(
+          THWrittenJoinAux.listTH2(
+            node: node,
+            th2File: controller.th2File,
+            lineOf: (int mpID) {
+              final int? line = lineMap?.firstOwnLineOf(mpID);
+
+              return (line == null) ? 0 : line + 1;
+            },
+          ),
+        );
+      }
+    }
+
+    return (joins: joins, unreadablePaths: unreadablePaths);
+  }
+
+  /// The current node of [survey], or the project's root without one.
+  THProjectNode? _currentJoinsNode(THSurveyNode? survey) {
+    if (survey == null) {
+      return projectRootNode;
+    }
+
+    THSurveyNode? found;
+
+    void visit(THProjectNode node) {
+      if (found != null) {
+        return;
+      }
+
+      if ((node is THSurveyNode) &&
+          (node.sourceFilePath == survey.sourceFilePath) &&
+          (node.fullNamespace == survey.fullNamespace) &&
+          (node.survey.surveyId == survey.survey.surveyId)) {
+        found = node;
+
+        return;
+      }
+
+      node.children.forEach(visit);
+    }
+
+    final THProjectFileNode? root = projectRootNode;
+
+    if (root != null) {
+      visit(root);
+    }
+
+    return found;
+  }
+
+  /// [written]'s line changed to join [entries], on the current content of
+  /// the files, pending edits included: see [THWrittenJoinAux.planEdit].
+  THJoinEditPlan? planJoinEdit({
+    required THWrittenJoin written,
+    required List<THJoinEntry> entries,
+    required bool isSmooth,
+    required int? count,
+  }) => THWrittenJoinAux.planEdit(
+    written: written,
+    entries: entries,
+    root: projectRootNode,
+    contentOf: (String filePath) {
+      final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+        filePath,
+      );
+
+      return snapshot.isProjectTracked ? snapshot.content : null;
+    },
+    isSmooth: isSmooth,
+    count: count,
+  );
+
+  /// Changes [written]'s line, or moves it, as an unsaved edit of its file.
+  /// A line that moves to another file is an edit of both, of one command
+  /// run, the file that gets it first, so the line is never lost.
+  Future<THProjectCommandStatus> editJoin({
+    required THWrittenJoin written,
+    required List<THJoinEntry> entries,
+    required bool isSmooth,
+    required int? count,
+  }) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final THJoinEditPlan? plan = planJoinEdit(
+      written: written,
+      entries: entries,
+      isSmooth: isSmooth,
+      count: count,
+    );
 
     if (plan == null) {
-      return THEquateStatus.failed;
+      return THProjectCommandStatus.failed;
+    }
+
+    final int undoGroupID = nextUndoGroupID();
+
+    for (final ({String filePath, String newContent}) file
+        in <({String filePath, String newContent})>[
+          (filePath: plan.filePath, newContent: plan.newContent),
+          ?plan.leftFile,
+        ]) {
+      if (!await _applyIncludingFileEdit(
+        file.filePath,
+        file.newContent,
+        epoch: epoch,
+        rootPath: rootPath,
+        undoGroupID: undoGroupID,
+      )) {
+        return THProjectCommandStatus.projectChanged;
+      }
+    }
+
+    return THProjectCommandStatus.added;
+  }
+
+  /// Removes [written]'s line, as an unsaved edit of its file. False,
+  /// changing nothing, when the file no longer has it as it was read.
+  Future<bool> removeJoin(THWrittenJoin written) async {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+      written.filePath,
+    );
+    final String? newContent = snapshot.isProjectTracked
+        ? THWrittenJoinAux.contentWithout(written, snapshot.content)
+        : null;
+
+    return (newContent != null) &&
+        await _applyIncludingFileEdit(
+          written.filePath,
+          newContent,
+          epoch: _projectEpoch,
+          rootPath: rootConfigPath,
+        );
+  }
+
+  /// Writes [plan] as an unsaved edit of its file, right after it was made.
+  Future<THProjectCommandStatus> _addPlannedLine(
+    THProjectCommandPlan? plan,
+  ) async {
+    if (plan == null) {
+      return THProjectCommandStatus.failed;
     }
 
     final bool isApplied = await _applyIncludingFileEdit(
       plan.filePath,
       plan.newContent,
-      epoch: epoch,
-      rootPath: rootPath,
+      epoch: _projectEpoch,
+      rootPath: rootConfigPath,
     );
 
-    return isApplied ? THEquateStatus.added : THEquateStatus.projectChanged;
+    return isApplied
+        ? THProjectCommandStatus.added
+        : THProjectCommandStatus.projectChanged;
   }
 
   // ---------------------------------------------------------------------------
@@ -2149,11 +2487,9 @@ abstract class THProjectControllerBase with Store {
         continue;
       }
 
-      final TH2FileEditController controller = mpLocator.mpGeneralController
-          .getTH2FileEditController(filename: node.absolutePath);
-      final TH2FileEditControllerCreateResult result = await controller.load();
+      final TH2FileEditController? controller = await _loadedTH2File(node);
 
-      if (!result.isSuccessful) {
+      if (controller == null) {
         return (files: files, failedPath: node.absolutePath);
       }
 
@@ -2161,6 +2497,22 @@ abstract class THProjectControllerBase with Store {
     }
 
     return (files: files, failedPath: null);
+  }
+
+  /// The edit controller of [node]'s file, loading it if it isn't loaded
+  /// yet, as opening a tab does; null when it can't be read.
+  Future<TH2FileEditController?> _loadedTH2File(TH2FileNode node) async {
+    final TH2FileEditController controller = mpLocator.mpGeneralController
+        .getTH2FileEditController(filename: node.absolutePath);
+
+    try {
+      final TH2FileEditControllerCreateResult result = await controller.load();
+
+      return result.isSuccessful ? controller : null;
+    } on Object {
+      /// Logged and kept as the controller's load error by the load itself.
+      return null;
+    }
   }
 
   /// The project's `.th2` file node at [path], or null.
@@ -2385,15 +2737,15 @@ abstract class THProjectControllerBase with Store {
               in files)
             node.absolutePath: controller,
         };
-    final Map<String, Map<(int, THCommandOptionType), List<_TH2OptionRename>>>
+    final Map<String, Map<(int, THCommandOptionType?), List<_TH2OptionRename>>>
     byFile =
-        <String, Map<(int, THCommandOptionType), List<_TH2OptionRename>>>{};
+        <String, Map<(int, THCommandOptionType?), List<_TH2OptionRename>>>{};
 
     for (final _TH2OptionRename edit in edits) {
       byFile
           .putIfAbsent(
             edit.filePath,
-            () => <(int, THCommandOptionType), List<_TH2OptionRename>>{},
+            () => <(int, THCommandOptionType?), List<_TH2OptionRename>>{},
           )
           .putIfAbsent((
             edit.elementMPID,
@@ -2404,7 +2756,7 @@ abstract class THProjectControllerBase with Store {
 
     for (final MapEntry<
           String,
-          Map<(int, THCommandOptionType), List<_TH2OptionRename>>
+          Map<(int, THCommandOptionType?), List<_TH2OptionRename>>
         >
         file
         in byFile.entries) {
@@ -2416,12 +2768,32 @@ abstract class THProjectControllerBase with Store {
 
       final List<MPCommand> commands = <MPCommand>[];
 
-      for (final MapEntry<(int, THCommandOptionType), List<_TH2OptionRename>>
+      for (final MapEntry<(int, THCommandOptionType?), List<_TH2OptionRename>>
           option
           in file.value.entries) {
+        final THElement element = controller.th2File.elementByMPID(
+          option.key.$1,
+        );
+        final THCommandOptionType? optionType = option.key.$2;
+
+        if (optionType == null) {
+          if (element is TH2Join) {
+            commands.addAll(
+              _renamedJoinCommands(
+                element,
+                option.value,
+                controller.th2File,
+                descriptionType,
+              ),
+            );
+          }
+
+          continue;
+        }
+
         final THCommandOption? renamed = _renamedOption(
-          controller.th2File.elementByMPID(option.key.$1),
-          option.key.$2,
+          element,
+          optionType,
           option.value,
         );
 
@@ -2445,12 +2817,42 @@ abstract class THProjectControllerBase with Store {
             : MPMultipleElementsCommand.forCWJM(
                 commandsList: commands,
                 completionType:
-                    MPMultipleElementsCommandCompletionType.optionsEdited,
+                    commands.any(
+                      (MPCommand command) => command is MPRemoveElementCommand,
+                    )
+                    ? MPMultipleElementsCommandCompletionType
+                          .elementsListChanged
+                    : MPMultipleElementsCommandCompletionType.optionsEdited,
                 descriptionType: descriptionType,
               ),
       );
     }
   }
+
+  /// The commands that put the `join` line [join] with the words of [edits]
+  /// in its own place.
+  List<MPCommand> _renamedJoinCommands(
+    TH2Join join,
+    List<_TH2OptionRename> edits,
+    TH2File th2File,
+    MPCommandDescriptionType descriptionType,
+  ) => <MPCommand>[
+    MPRemoveElementCommand(
+      elementMPID: join.mpID,
+      preCommand: null,
+      descriptionType: descriptionType,
+    ),
+    MPAddElementCommand(
+      newElement: join.withWords(<int, String>{
+        for (final _TH2OptionRename edit in edits) edit.index: edit.newWord,
+      }),
+      elementPositionInParent: join
+          .parent(th2File: th2File)
+          .getChildPosition(join),
+      posCommand: null,
+      descriptionType: descriptionType,
+    ),
+  ];
 
   /// The option [type] of [element] with the words of [edits] replaced:
   /// the value of `-name`, `-from` and `-scrap`, the entries of `-stations`
@@ -3650,11 +4052,12 @@ abstract class THTextEditorControllerHandle {
 }
 
 /// A `.th2` option to rewrite in a rename: the [index]-th word of the
-/// option [optionType] of the element [elementMPID] becomes [newWord].
+/// option [optionType] of the element [elementMPID] becomes [newWord]. Without
+/// an option, the element is a `join` line.
 typedef _TH2OptionRename = ({
   String filePath,
   int elementMPID,
-  THCommandOptionType optionType,
+  THCommandOptionType? optionType,
   int index,
   String newWord,
 });

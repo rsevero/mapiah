@@ -2,7 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
-import 'package:flutter/services.dart';
+import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
@@ -96,16 +97,12 @@ class MPRenameSurveyDialogWidget extends StatefulWidget {
   }
 
   /// The surveys of [surveys] whose full name or id starts with [text],
-  /// case ignored.
+  /// case ignored; all of them for an empty [text].
   static List<THSurveyEntry> suggestions(
     String text,
     List<THSurveyEntry> surveys,
   ) {
     final String start = text.trim().toLowerCase();
-
-    if (start.isEmpty) {
-      return const <THSurveyEntry>[];
-    }
 
     return <THSurveyEntry>[
       for (final THSurveyEntry survey in surveys)
@@ -122,9 +119,7 @@ class MPRenameSurveyDialogWidget extends StatefulWidget {
 
 class _MPRenameSurveyDialogWidgetState
     extends State<MPRenameSurveyDialogWidget> {
-  final TextEditingController _surveyController = TextEditingController();
-
-  final FocusNode _surveyFocusNode = FocusNode();
+  final MPSuggestionField _surveyField = MPSuggestionField();
 
   final TextEditingController _nameController = TextEditingController();
 
@@ -149,18 +144,17 @@ class _MPRenameSurveyDialogWidgetState
     final THSurveyEntry? initial = widget.initialSurvey;
 
     if (initial != null) {
-      _surveyController.text = initial.fullName;
+      _surveyField.controller.text = initial.fullName;
       _survey = initial;
     }
 
-    _surveyController.addListener(_onSurveyChanged);
+    _surveyField.controller.addListener(_onSurveyChanged);
     _nameController.addListener(_onNameChanged);
   }
 
   @override
   void dispose() {
-    _surveyController.dispose();
-    _surveyFocusNode.dispose();
+    _surveyField.dispose();
     _nameController.dispose();
     _nameFocusNode.dispose();
     super.dispose();
@@ -172,7 +166,7 @@ class _MPRenameSurveyDialogWidgetState
     }
 
     final THSurveyEntry? survey = MPRenameSurveyDialogWidget.resolve(
-      _surveyController.text,
+      _surveyField.controller.text,
       widget.surveys,
     );
 
@@ -278,11 +272,7 @@ class _MPRenameSurveyDialogWidgetState
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final ThemeData theme = Theme.of(context);
 
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).pop(),
-      },
+    return MPSuggestionsDialogDismissWidget(
       child: AlertDialog(
         contentPadding: EdgeInsets.zero,
         content: SizedBox(
@@ -341,11 +331,11 @@ class _MPRenameSurveyDialogWidgetState
   /// error for text that names none of them.
   Widget _buildSurveyField(AppLocalizations appLocalizations) {
     final bool isUnknown =
-        _surveyController.text.trim().isNotEmpty && (_survey == null);
+        _surveyField.controller.text.trim().isNotEmpty && (_survey == null);
 
     return RawAutocomplete<THSurveyEntry>(
-      textEditingController: _surveyController,
-      focusNode: _surveyFocusNode,
+      textEditingController: _surveyField.controller,
+      focusNode: _surveyField.focusNode,
       displayStringForOption: (THSurveyEntry survey) => survey.fullName,
       // Choosing a suggestion, by click or Enter, goes on to the new name.
       onSelected: (THSurveyEntry survey) => _nameFocusNode.requestFocus(),
@@ -370,6 +360,7 @@ class _MPRenameSurveyDialogWidgetState
                   : null,
               errorMaxLines: mpFixStationErrorMaxLines,
             ),
+            onTap: _surveyField.refreshOpenSuggestions,
             onSubmitted: (_) => onFieldSubmitted(),
           ),
       optionsViewBuilder:
@@ -456,6 +447,7 @@ class _MPRenameSurveyDialogWidgetState
         THCommandOptionType.from => '-from',
         THCommandOptionType.stations => '-stations',
         THCommandOptionType.stationNames => '-station-names',
+        null => 'join',
         _ => '',
       };
 
