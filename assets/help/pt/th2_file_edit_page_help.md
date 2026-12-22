@@ -328,7 +328,7 @@ Os botões ficam em duas linhas. Primeira linha:
 
 Segunda linha, com os auxílios de visualização e edição:
 * _Texto_: mostra o arquivo como texto (veja [Modo texto](#modo-texto)). (F2)
-* _Lupa_: liga e desliga a lupa. Aparece pressionado enquanto a lupa está ligada. (Ver [Lupa](#lupa)) (Ctrl+Alt+Z)
+* _Lupa_: liga e desliga a lupa. (Ver [Lupa](#lupa)) (Ctrl+Alt+Z)
 * _Marcas de direção_: liga e desliga as marcas de direção nas linhas não selecionadas, como a configuração _Mostrar marcas de direção em linhas não selecionadas_. Aparece pressionado enquanto elas estão ligadas. (Ctrl+Alt+R)
 * ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos")  _Ajustar a pontos_: alterna a janela _Alvos de ajuste_, onde são apresentadas as opções de ajuste.
 * _Opções padrão_: abre a janela de opções padrão, onde é possível configurar valores padrão de opções para novos pontos, linhas e áreas. (O sem elementos selecionados)
@@ -357,7 +357,11 @@ Caso existam operações na pilha de refazer e uma nova operação de edição s
   * ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar")  _Afastar_: dá zoom out na visualização do arquivo TH2. (- ou _)
 
 ### Lupa
-Enquanto o mouse está sobre a área de desenho, uma lupa no seu canto inferior esquerdo, acima da barra de escala, mostra o desenho ampliado em torno do cursor do mouse, que fica sempre no seu centro. Ela acompanha o cursor, também durante um arrasto, e fica no mesmo lugar enquanto o cursor se move. Arraste a aba na sua borda superior para movê-la para qualquer lugar sobre a área de desenho; ela mantém esse lugar em todos os arquivos e depois de reiniciar o Mapiah, e um clique duplo na aba a devolve ao canto. Cliques e arrastos sobre ela agem no desenho embaixo dela. **Ctrl+Alt+Z**, ou o botão _Lupa_ no canto superior direito, a liga e desliga. As configurações _Mostrar lupa_ e _Ampliação da lupa_, na seção Edição TH2 das configurações, a controlam.
+Enquanto o mouse está sobre a área de desenho, uma lupa é exibida no canto inferior esquerdo, acima da barra de escala. Ela mostra o desenho ampliado em torno do cursor do mouse e acompanha o cursor enquanto ele se move pelo canvas.
+
+Arraste a aba na sua borda superior para movê-la para qualquer lugar sobre a área de desenho. A posição da lupa é lembrada a partir daí. Um clique duplo na aba a devolve ao canto. Cliques e arrastos sobre a lupa agem no desenho embaixo dela.
+
+**Ctrl+Alt+Z**, ou o botão _Lupa_ no canto superior direito, a liga e desliga. As configurações _Mostrar lupa_ e _Ampliação da lupa_, na seção Edição TH2 das configurações, a controlam.
 
 ## Opções do elemento
 Clicar com o botão direito em um elemento selecionado apresenta uma janela (overlay) com as opções disponíveis para os elementos selecionados. A janela de opções do elemento também pode ser aberta usando o atalho de teclado 'O' quando houver pelo menos um elemento selecionado.
