@@ -13,7 +13,9 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/src/widgets/_window_positioner.dart';
 
 /// A native window that exists only in the test, recording what is asked
-/// of it in [calls].
+/// of it in [calls]. As Flutter's Windows one, it tells its listeners at once
+/// of a new title and of its end, and can't be asked for its state once it is
+/// destroyed.
 class MPFakeWindowController extends WindowController {
   Size _size;
   String _title;
@@ -49,6 +51,7 @@ class MPFakeWindowController extends WindowController {
 
     _isDestroyed = true;
     destroyOrder?.add(this);
+    notifyListeners();
     delegate?.onWindowDestroyed();
   }
 
@@ -61,7 +64,17 @@ class MPFakeWindowController extends WindowController {
   bool _isActivated = false;
 
   @override
-  bool get isActivated => _isActivated;
+  bool get isActivated {
+    _ensureNotDestroyed();
+
+    return _isActivated;
+  }
+
+  void _ensureNotDestroyed() {
+    if (_isDestroyed) {
+      throw StateError('Window has been destroyed.');
+    }
+  }
 
   /// The system activating or deactivating the window, as the native
   /// window reports it to its listeners.
@@ -90,7 +103,9 @@ class MPFakeWindowController extends WindowController {
 
   @override
   void setTitle(String title) {
+    _ensureNotDestroyed();
     _title = title;
+    notifyListeners();
   }
 
   @override

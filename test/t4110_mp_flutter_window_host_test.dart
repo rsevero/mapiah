@@ -362,6 +362,16 @@ void main() {
       expect(general.activeWindow, same(main));
     });
 
+    testWidgets('the main window being destroyed is no activation', (
+      WidgetTester tester,
+    ) async {
+      mainController.destroy();
+
+      /// A listener that throws is reported here by `notifyListeners`.
+      expect(tester.takeException(), isNull);
+      expect(general.activeWindow, same(main));
+    });
+
     test('activate brings the native window up', () async {
       final String a = openTextFile('a.th');
       final MPWorkspaceWindowController window = (await general.detachFileTab(
@@ -378,6 +388,7 @@ void main() {
     test('follow each window\'s active file, once the main window\'s page '
         'sets its title', () async {
       host.setTitle(main, 'Mapiah Multiwindow (experimental)');
+      await pumpEventQueue();
 
       expect(mainController.title, 'Mapiah Multiwindow (experimental)');
 
@@ -397,6 +408,38 @@ void main() {
 
       expect(mainController.title, 'Mapiah Multiwindow (experimental)');
       expect(window.activeFilename, b);
+    });
+
+    testWidgets('set from a build, they reach the native window after it', (
+      WidgetTester tester,
+    ) async {
+      /// As `Window` does, over the main window page, which sets the title
+      /// from its build.
+      await tester.pumpWidget(
+        ListenableBuilder(
+          listenable: mainController,
+          builder: (BuildContext context, Widget? child) => Builder(
+            builder: (BuildContext context) {
+              host.setTitle(main, 'Mapiah Multiwindow (experimental)');
+
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(mainController.title, 'Mapiah Multiwindow (experimental)');
+    });
+
+    testWidgets('a window destroyed before its title is set keeps quiet', (
+      WidgetTester tester,
+    ) async {
+      host.setTitle(main, 'Mapiah Multiwindow (experimental)');
+      mainController.destroy();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
     });
   });
 

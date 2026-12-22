@@ -450,7 +450,9 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     final MPFlutterWindow? shown = _windows[window.windowID];
     final _MPWindowWatch? watch = _watches[window.windowID];
 
-    if ((shown == null) || (watch == null)) {
+    /// A window also reports its own end, after which it can't be asked
+    /// whether it is activated. The main one is still shown here then.
+    if ((shown == null) || (watch == null) || shown.controller.isDestroyed) {
       return;
     }
 
@@ -480,9 +482,13 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   }
 
   void _updateTitle(MPWorkspaceWindowController window) {
-    _windows[window.windowID]?.controller.setTitle(
-      _titleFor(window.activeFilename),
-    );
+    final WindowController? controller = _windows[window.windowID]?.controller;
+
+    if ((controller == null) || controller.isDestroyed) {
+      return;
+    }
+
+    controller.setTitle(_titleFor(window.activeFilename));
   }
 
   /// "`<file name>` — Mapiah Multiwindow (experimental)", or the build's name
@@ -532,8 +538,16 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   /// [title] isn't used: the main window page's call, from its build, only
   /// tells that the localized strings are ready, and updates [window]'s
   /// title, also after a language change.
+  ///
+  /// The titles are set just after that build: on Windows a native window
+  /// tells its listeners of its new title at once, and `Window`, one of them,
+  /// can't be marked to rebuild during a build.
   @override
   void setTitle(MPWorkspaceWindowController window, String title) {
+    scheduleMicrotask(() => _setTitles(window));
+  }
+
+  void _setTitles(MPWorkspaceWindowController window) {
     if (!_areTitlesFollowed) {
       _areTitlesFollowed = true;
 
