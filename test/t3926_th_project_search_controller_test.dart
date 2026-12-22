@@ -70,29 +70,53 @@ void main() {
   });
 
   group('typing pause', () {
-    test('typing fast searches once, after the pause', () async {
-      await openFixture();
-      searchController!.setScope(THProjectSearchScope.projectFiles);
-      await searchController!.submitQuery();
+    /// With the test's clock, so a busy computer can't make the time between
+    /// two letters as long as the pause. The files are read in real time.
+    testWidgets('typing fast searches once, after the pause', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() async {
+        await openFixture();
+        searchController!.setScope(THProjectSearchScope.projectFiles);
+        await searchController!.submitQuery();
+      });
 
       const Duration keystroke = Duration(milliseconds: 60);
 
       for (final String typed in <String>['s', 'su', 'sur', 'survey']) {
         searchController!.setQuery(typed);
-        await Future<void>.delayed(keystroke);
+        await tester.pump(keystroke);
 
         /// No search while typing.
         expect(searchController!.isSearching, isFalse, reason: typed);
         expect(searchController!.results, isEmpty, reason: typed);
       }
 
-      await Future<void>.delayed(
-        const Duration(milliseconds: mpTypingPauseMilliseconds),
+      const Duration lastMoment = Duration(milliseconds: 1);
+
+      /// The last letter's pause already lasts a [keystroke].
+      await tester.pump(
+        const Duration(milliseconds: mpTypingPauseMilliseconds) -
+            keystroke -
+            lastMoment,
       );
-      while (searchController!.isSearching) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(searchController!.isSearching, isFalse);
+      expect(searchController!.results, isEmpty);
+
+      await tester.pump(lastMoment);
+
+      final Stopwatch waited = Stopwatch()..start();
+
+      while (searchController!.isSearching &&
+          (waited.elapsed < const Duration(seconds: 30))) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
       }
 
+      expect(searchController!.isSearching, isFalse);
       expect(searchController!.query, 'survey');
       expect(searchController!.results, isNotEmpty);
     });

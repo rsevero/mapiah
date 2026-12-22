@@ -486,7 +486,15 @@ void main() {
       }
 
       const MPAutosaveFileLockProbe realProbe = MPAutosaveFileLockProbe();
-      final MPAutosaveSessionLock? lock = await realProbe.tryLock(lockFile);
+      final Stopwatch waited = Stopwatch()..start();
+      MPAutosaveSessionLock? lock = await realProbe.tryLock(lockFile);
+
+      /// Windows drops the lock of a killed process when it gets to it, which
+      /// can be after the process's end when the computer is busy.
+      while ((lock == null) && (waited.elapsed < const Duration(seconds: 30))) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        lock = await realProbe.tryLock(lockFile);
+      }
 
       expect(lock, isNotNull);
       await lock!.release();
