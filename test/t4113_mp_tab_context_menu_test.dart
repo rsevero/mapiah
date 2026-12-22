@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
+import 'dart:ui' show ViewFocusDirection, ViewFocusEvent, ViewFocusState;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -347,6 +348,54 @@ void main() {
     expect(general.windows, <MPWorkspaceWindowController>[main, third]);
     expect(host.phases, isNotEmpty);
     expect(host.phases, everyElement(SchedulerPhase.idle));
+  });
+
+  group('when its window loses the focus', () {
+    void sendUnfocused(WidgetTester tester, int viewId) {
+      tester.binding.handleViewFocusChanged(
+        ViewFocusEvent(
+          viewId: viewId,
+          state: ViewFocusState.unfocused,
+          direction: ViewFocusDirection.undefined,
+        ),
+      );
+    }
+
+    Future<void> openMenuWithList(WidgetTester tester) async {
+      openTextFile('a.th');
+      openTextFile('b.th', window: general.addWorkspaceWindow());
+      await pumpWindow(tester);
+      await rightClickTab(tester, 'a');
+      await hoverMoveToWindow(tester);
+
+      expect(find.text('Move to new window'), findsOneWidget);
+    }
+
+    testWidgets('the menu and its list close, without taking the focus back', (
+      WidgetTester tester,
+    ) async {
+      await openMenuWithList(tester);
+
+      sendUnfocused(tester, tester.view.viewId);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Move to new window'), findsNothing);
+      expect(find.text('Move to window'), findsNothing);
+      expect(
+        FocusManager.instance.primaryFocus,
+        FocusManager.instance.rootScope,
+        reason: 'a focus in this window would bring it back to the front',
+      );
+    });
+
+    testWidgets('not when another window does', (WidgetTester tester) async {
+      await openMenuWithList(tester);
+
+      sendUnfocused(tester, tester.view.viewId + 1);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Move to new window'), findsOneWidget);
+    });
   });
 
   testWidgets('no menu with a single window host, and no debug button', (

@@ -604,3 +604,5 @@ Where the implementation differs from the steps above, or adds to them.
 * The satellite windows are kept on the screen's work area by their positioner's constraint adjustment (moved, then resized).
 * Second-level windows opened from a panel keep `mpSubPanelMaxSize`.
 * Tests: `t4115` shows each of the eight types' panels at its size in whole pixels, at three pixel ratios, without overflow or scrolling.
+
+**The tab context menu and other windows** (2026-12-22, after the user's checks on Windows): a click in another window left the menu open, since a menu only sees the clicks of its own window. `THProjectTreeRowContextMenuWidget` closes it when its view loses the focus (`didChangeViewFocus`, sent by the Windows and macOS engines; to be checked on Linux). Tests: `t4113`.

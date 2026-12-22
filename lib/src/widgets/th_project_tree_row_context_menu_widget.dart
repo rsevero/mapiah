@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:ui' show ViewFocusEvent, ViewFocusState;
 
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -14,7 +15,8 @@ import 'package:material_ui/material_ui.dart';
 /// [menuChildrenBuilder]; an empty result opens no menu. The menu opens after
 /// the next frame, at the pointer, only if this is still the latest request
 /// for the same row and the builder still returns items, with the items it
-/// returns then.
+/// returns then. It closes when its window loses the focus, as when another
+/// window is clicked.
 class THProjectTreeRowContextMenuWidget extends StatefulWidget {
   final String rowId;
 
@@ -101,12 +103,36 @@ class THProjectTreeRowContextMenuWidget extends StatefulWidget {
 }
 
 class _THProjectTreeRowContextMenuWidgetState
-    extends State<THProjectTreeRowContextMenuWidget> {
+    extends State<THProjectTreeRowContextMenuWidget>
+    with WidgetsBindingObserver {
   final MenuController _menuController = MenuController();
 
   List<Widget> _menuChildren = const <Widget>[];
 
   int _requestGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// A menu only closes by itself on a click in its own window, not in
+  /// another one.
+  @override
+  void didChangeViewFocus(ViewFocusEvent event) {
+    if ((event.state == ViewFocusState.unfocused) &&
+        _menuController.isOpen &&
+        (event.viewId == View.of(context).viewId)) {
+      _menuController.close();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
