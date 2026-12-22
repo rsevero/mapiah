@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** In progress on the branch `feat_detachable_tabs_phase3a_step1_multiwindow_flavor`, not merged into `main` yet: step 1 implemented on 2026-12-13, steps 2 to 7 and 7A to 7F (overlay windows outside the main window) on 2026-12-16 (see [section 7](#7-implementation-notes)). Step 8, the manual checklist on every platform, and the merge are left. `main` was merged into the branch on 2026-12-22. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** In progress on the branch `feat_detachable_tabs_phase3a_step1_multiwindow_flavor`, not merged into `main` yet: step 1 implemented on 2026-12-13, steps 2 to 7 and 7A to 7F (overlay windows outside the main window) on 2026-12-16 (see [section 7](#7-implementation-notes)). Step 8, the manual checklist on every platform, passed on Windows on 2026-12-22, except `--ide_bridge`, not tested (see [its results](#results-on-windows)); macOS, Linux and the merge are left. `main` was merged into the branch on 2026-12-22. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -328,6 +328,21 @@ Run the checklist of [section 4](#4-tests) on the CI builds of the workflows' ma
 
 Write the results into this plan, as phase 2 did. A platform that fails gets no Multiwindow build in the release workflows until it is fixed (parent plan, phase 3A step 6).
 
+#### Results on Windows
+
+Done by the user on 2026-12-22, on Windows 11 in a virtual machine, on builds of the branch made during that day: **all the checks done passed**, once the problems they found were fixed the same day. The [checklist with the results](2026-12-22-multiwindow-windows-manual-tests.md) has the details. In the lists below, an item for several platforms stays unticked until all of them are checked.
+
+* Main window: works as the regular build; its size and maximized state come back after a restart, but not its position.
+* Moving tabs, secondary windows, focus, titles, popped-out option windows, and quitting with unsaved files and several windows open: passed.
+* The regular build shows no tab menu and no _Pop out to its own window_ button.
+* Speed: a debug build (`flutter run`) felt much slower than the regular release. The Multiwindow release build is fast.
+* Fixed after these checks, each described in [section 7](#7-implementation-notes) or in the changelog: the tab menu, the places offered to a dragged tab, the size, title bar and place of popped-out windows, Esc and Delete with option windows open, and the main window's title.
+* Not checked: `--ide_bridge` (test 17), and the two installers, which only the release workflow makes.
+
+A Multiwindow build deletes the regular build's output, `build/windows/x64/runner`: Flutter takes it for the folder of an older version (`BuildArchitectureMigration`). To keep both, build the Multiwindow one first.
+
+The macOS checks are in [their own checklist](2026-12-22-multiwindow-macos-manual-tests.md), deleted once its results are here.
+
 #### Checks of earlier steps the user hasn't done yet
 
 The user asked (2026-12-16) for this list, to do these checks here at the end. Keep it current: add each step's checks when they are skipped, and tick them (`[X]`) when done.
@@ -335,7 +350,7 @@ The user asked (2026-12-16) for this list, to do these checks here at the end. K
 Each step names the commit to check it on (asked by the user on 2026-12-16): its own commit, where the step is as it was written. A later commit of the branch has the step too, but later steps may change it: step 7D removes the test panel, so the checks of steps 7A, 7B and 7C2's _Test popup_ need a commit before it. A step's own commit can't name itself: the next commit adds its hash here. To try a commit without touching the task's worktree: `git worktree add --detach ../mapiah-worktrees/check_<hash> <hash>`, then `flutter pub get` and `flutter run -d <platform> --flavor multiwindow` in it, and `git worktree remove` it afterwards.
 
 * Step 1, the single window, through `runWidget` (commit 3985cf78):
-  * [ ] Windows: the Multiwindow build runs as one window and works as the regular build does (built in CI, not run by hand yet).
+  * [X] Windows: the Multiwindow build runs as one window and works as the regular build does.
   * [ ] macOS: the same (built in CI, not run by hand yet).
 * Step 2, secondary windows (_Move to new window_ in the tab context menu, since step 5) (commit 4832727d; _Move to new window_ from 9f9b9e98 on):
   * [ ] a tab moves into a new window, the size of the window it came from;
