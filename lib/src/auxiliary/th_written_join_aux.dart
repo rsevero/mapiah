@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
@@ -11,6 +12,7 @@ import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_line_edit.dart';
@@ -93,42 +95,80 @@ class THWrittenJoinAux {
         : THJoinEntry.known(object, mark: item.mark);
   }).toList();
 
-  /// [written]'s line with [entries] and the given options, in its place in
-  /// [content], its file's current text: its indentation, comment and other
-  /// options are kept, and a line continued with backslashes becomes one.
-  /// Null when the items can't be joined, one isn't in the line's survey, or
-  /// [content] no longer has the line.
-  static THProjectCommandPlan? planEdit({
+  /// [written]'s line with [entries] and the given options, keeping its
+  /// comment and other options; a line continued with backslashes becomes
+  /// one. It stays in its place while it can name every item from there;
+  /// otherwise it moves to where a new `join` of them would go by default,
+  /// in the project whose tree starts at [root]. [contentOf] gives the
+  /// current text of a file, null when it isn't one of the project's.
+  ///
+  /// Null when the items can't be joined, no place can hold the line, or its
+  /// file no longer has it.
+  static THJoinEditPlan? planEdit({
     required THWrittenJoin written,
     required List<THJoinEntry> entries,
-    required String content,
+    required THProjectNode? root,
+    required String? Function(String filePath) contentOf,
     required bool isSmooth,
     required int? count,
   }) {
-    final THJoin join = written.join;
-    final List<String> references = entries
-        .map(
-          (THJoinEntry entry) =>
-              THJoinAux.reference(entry: entry, context: written.context),
-        )
-        .nonNulls
-        .toList();
+    final String? content = contentOf(written.filePath);
 
-    if ((references.length < entries.length) ||
+    if ((content == null) ||
         (THJoinAux.problemOf(entries, count: count) != null) ||
-        !_isStillIn(content, join)) {
+        !_isStillIn(content, written.join)) {
       return null;
     }
 
-    final String words = <String>[
-      _joinKeyword,
-      ...references.map(THDirectiveLineAux.argument),
-      ...join.optionsWith(isSmooth: isSmooth, count: count),
-    ].join(' ');
-    final String line =
-        '${join.indentation ?? ''}$words${join.trailingComment}';
+    final List<String> options = written.join.optionsWith(
+      isSmooth: isSmooth,
+      count: count,
+    );
+    final List<String>? references = _references(
+      entries,
+      (THJoinEntry entry) =>
+          THJoinAux.reference(entry: entry, context: written.context),
+    );
 
-    return THProjectCommandPlan(
+    return (references == null)
+        ? _planMove(
+            written: written,
+            entries: entries,
+            options: options,
+            root: root,
+            content: content,
+            contentOf: contentOf,
+          )
+        : _planInPlace(written, _command(references, options), content);
+  }
+
+  /// The references [referenceOf] gives [entries]; null when one has none.
+  static List<String>? _references(
+    List<THJoinEntry> entries,
+    String? Function(THJoinEntry entry) referenceOf,
+  ) {
+    final List<String> references = entries.map(referenceOf).nonNulls.toList();
+
+    return (references.length < entries.length) ? null : references;
+  }
+
+  static String _command(List<String> references, List<String> options) =>
+      <String>[
+        _joinKeyword,
+        ...references.map(THDirectiveLineAux.argument),
+        ...options,
+      ].join(' ');
+
+  static THJoinEditPlan _planInPlace(
+    THWrittenJoin written,
+    String command,
+    String content,
+  ) {
+    final THJoin join = written.join;
+    final String line =
+        '${join.indentation ?? ''}$command${join.trailingComment}';
+
+    return THJoinEditPlan(
       filePath: written.filePath,
       line: line,
       lineNumber: join.lineNumber,
@@ -136,6 +176,128 @@ class THWrittenJoinAux {
         THLineEdit.replace(join.lineNumber, line),
         ..._removals(join.lineNumber + 1, join.endLineNumber),
       ]),
+    );
+  }
+
+  static THJoinEditPlan? _planMove({
+    required THWrittenJoin written,
+    required List<THJoinEntry> entries,
+    required List<String> options,
+    required THProjectNode? root,
+    required String content,
+    required String? Function(String filePath) contentOf,
+  }) {
+    final THSurveyNode? context = written.context;
+    final bool hasTypedItems = entries.any(
+      (THJoinEntry entry) => entry.object == null,
+    );
+
+    /// Items Mapiah can't find are named from the line's survey, so the new
+    /// place must hold that survey too.
+    final THProjectCommandPlace? place =
+        THProjectCommandPlaceAux.candidatePlaces(
+          nodes: <THProjectNode>[
+            ...entries.map((THJoinEntry entry) => entry.object?.node).nonNulls,
+            if (hasTypedItems) ?context,
+          ],
+          root: root,
+        ).firstOrNull;
+    final String? placeContent = (place == null)
+        ? null
+        : contentOf(place.filePath);
+
+    if ((place == null) || (placeContent == null)) {
+      return null;
+    }
+
+    final List<String>? references = _references(
+      entries,
+      (THJoinEntry entry) => (entry.object == null)
+          ? _typedReference(entry.typedText, written.namespace, place)
+          : THJoinAux.reference(entry: entry, context: place.context),
+    );
+
+    if (references == null) {
+      return null;
+    }
+
+    final THJoin join = written.join;
+    final THProjectCommandPlan? added = THProjectCommandPlaceAux.plan(
+      command: '${_command(references, options)}${join.trailingComment}',
+      place: place,
+      content: placeContent,
+    );
+
+    if (added == null) {
+      return null;
+    }
+
+    if (place.filePath != written.filePath) {
+      return THJoinEditPlan(
+        filePath: added.filePath,
+        line: added.line,
+        lineNumber: added.lineNumber,
+        newContent: added.newContent,
+        movedTo: place,
+        leftFile: (
+          filePath: written.filePath,
+          newContent: THProjectTextEditAux.applyLineEdits(
+            content,
+            _removals(join.lineNumber, join.endLineNumber),
+          ),
+        ),
+      );
+    }
+
+    /// In the same file, the line added moves the old one down when it goes
+    /// above it, and the old one's removal moves the new one up otherwise.
+    final bool isAddedAbove = (added.lineNumber <= join.lineNumber);
+    final int shift = isAddedAbove ? 1 : 0;
+    final int removedLines = join.endLineNumber - join.lineNumber + 1;
+
+    return THJoinEditPlan(
+      filePath: added.filePath,
+      line: added.line,
+      lineNumber: added.lineNumber - (isAddedAbove ? 0 : removedLines),
+      newContent: THProjectTextEditAux.applyLineEdits(
+        added.newContent,
+        _removals(join.lineNumber + shift, join.endLineNumber + shift),
+      ),
+      movedTo: place,
+    );
+  }
+
+  /// How the item [text], named from the survey [namespace], is named at
+  /// [place], a survey around it or the top level: `gone@inner` of `side`
+  /// is `gone@inner.side` in the survey around `side`. Null when [place]
+  /// isn't around it.
+  static String? _typedReference(
+    String text,
+    List<String> namespace,
+    THProjectCommandPlace place,
+  ) {
+    final THJoinItem item = THJoinItem.parse(text);
+    final THSurveyNode? survey = place.context;
+    final List<String> placeNamespace = <String>[
+      if (survey != null) survey.survey.surveyId,
+      if (survey != null) ...THStationIndexAux.namespaceOf(survey),
+    ];
+    final int keptSurveys = namespace.length - placeNamespace.length;
+
+    if ((keptSurveys < 0) ||
+        !const ListEquality<String>().equals(
+          namespace.sublist(keptSurveys),
+          placeNamespace,
+        )) {
+      return null;
+    }
+
+    return THJoinItem.textOf(
+      THStationIndexAux.fullName(
+        item.object,
+        namespace.sublist(0, keptSurveys),
+      ),
+      item.mark,
     );
   }
 

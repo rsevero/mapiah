@@ -616,7 +616,7 @@
   "@joinEditDialogTitle": {
     "description": "Title of the Join dialog when it edits an existing join line. Used on: MPJoinDialogWidget"
   },
-  "joinEditFailed": "The line can't be changed: an item is outside the survey the line is in, or the file changed.",
+  "joinEditFailed": "The line can't be changed: no place in the project can hold it, or its file changed.",
   "@joinEditFailed": {
     "description": "Why Apply is disabled, or failed, when editing a join line. Used on: MPJoinDialogWidget"
   },
@@ -675,6 +675,24 @@
   "joinMixedProjections": "The items are in scraps of different projections.",
   "@joinMixedProjections": {
     "description": "Why Join is disabled. Used on: MPJoinDialogWidget"
+  },
+  "joinMovePreview": "An item is outside the survey the line is in, so the line moves to line {line} of {file}, as \"{text}\". New place: {place}.",
+  "@joinMovePreview": {
+    "description": "Preview of an edited join line that moves to where it can name every item; place is as in the Place dropdown. Used on: MPJoinDialogWidget",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "line": {
+        "type": "int"
+      },
+      "file": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
   },
   "joinNewID": "It has no ID yet: it gets this one when you join.",
   "@joinNewID": {

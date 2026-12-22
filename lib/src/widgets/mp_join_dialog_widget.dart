@@ -10,6 +10,7 @@ import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_data/th_join_item.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
@@ -54,7 +55,7 @@ class MPJoinEditing {
   /// The value of its `-count` as written; empty without one.
   final String count;
 
-  final THProjectCommandPlan? Function(MPJoinRequest request) planFor;
+  final THJoinEditPlan? Function(MPJoinRequest request) planFor;
 
   final Future<THProjectCommandStatus> Function(MPJoinRequest request) apply;
 
@@ -568,24 +569,18 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
         ),
       if (plan != null) ...[
         _buildMessage(
-          (widget.editing == null)
-              ? appLocalizations.projectTreeNewFileIncludeLine(
-                  plan.line.trim(),
-                  p.basename(plan.filePath),
-                  plan.lineNumber,
-                )
-              : appLocalizations.joinEditPreview(
-                  plan.lineNumber,
-                  p.basename(plan.filePath),
-                  plan.line.trim(),
-                ),
+          _previewText(appLocalizations, plan),
           'MPJoinDialogPreview',
           null,
         ),
-        Text(
-          appLocalizations.joinUnsaved(p.basename(plan.filePath)),
-          style: theme.textTheme.bodySmall,
-        ),
+        for (final String filePath in <String>[
+          plan.filePath,
+          if (plan is THJoinEditPlan) ?plan.leftFile?.filePath,
+        ])
+          Text(
+            appLocalizations.joinUnsaved(p.basename(filePath)),
+            style: theme.textTheme.bodySmall,
+          ),
       ] else if (state.request.entries.isNotEmpty && (state.problem != null))
         _buildMessage(
           state.problem!,
@@ -593,6 +588,37 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
           theme.colorScheme.error,
         ),
     ];
+  }
+
+  /// What [plan] writes: a new line, a changed one or one that moves, with
+  /// the place it moves to.
+  static String _previewText(
+    AppLocalizations appLocalizations,
+    THProjectCommandPlan plan,
+  ) {
+    final String line = plan.line.trim();
+    final String file = p.basename(plan.filePath);
+
+    if (plan is! THJoinEditPlan) {
+      return appLocalizations.projectTreeNewFileIncludeLine(
+        line,
+        file,
+        plan.lineNumber,
+      );
+    }
+
+    final THProjectCommandPlace? movedTo = plan.movedTo;
+
+    if (movedTo == null) {
+      return appLocalizations.joinEditPreview(plan.lineNumber, file, line);
+    }
+
+    return appLocalizations.joinMovePreview(
+      line,
+      plan.lineNumber,
+      file,
+      MPProjectCommandPlaceWidget.label(appLocalizations, movedTo),
+    );
   }
 
   /// Whether Therion joins two lines of [entries] without a `join`.

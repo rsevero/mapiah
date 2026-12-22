@@ -750,7 +750,7 @@ abstract class AppLocalizations {
   /// Why Apply is disabled, or failed, when editing a join line. Used on: MPJoinDialogWidget
   ///
   /// In en, this message translates to:
-  /// **'The line can\'t be changed: an item is outside the survey the line is in, or the file changed.'**
+  /// **'The line can\'t be changed: no place in the project can hold it, or its file changed.'**
   String get joinEditFailed;
 
   /// Preview of an edited join line. Used on: MPJoinDialogWidget
@@ -812,6 +812,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The items are in scraps of different projections.'**
   String get joinMixedProjections;
+
+  /// Preview of an edited join line that moves to where it can name every item; place is as in the Place dropdown. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'An item is outside the survey the line is in, so the line moves to line {line} of {file}, as \"{text}\". New place: {place}.'**
+  String joinMovePreview(String text, int line, String file, String place);
 
   /// Note under an item of the Join dialog whose point or line has no id. Used on: MPJoinDialogWidget
   ///

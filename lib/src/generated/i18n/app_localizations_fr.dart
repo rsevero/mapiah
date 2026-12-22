@@ -426,7 +426,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get joinEditFailed =>
-      'The line can\'t be changed: an item is outside the survey the line is in, or the file changed.';
+      'The line can\'t be changed: no place in the project can hold it, or its file changed.';
 
   @override
   String joinEditPreview(int line, String file, String text) {
@@ -465,6 +465,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get joinMixedProjections =>
       'The items are in scraps of different projections.';
+
+  @override
+  String joinMovePreview(String text, int line, String file, String place) {
+    return 'An item is outside the survey the line is in, so the line moves to line $line of $file, as \"$text\". New place: $place.';
+  }
 
   @override
   String get joinNewID => 'It has no ID yet: it gets this one when you join.';

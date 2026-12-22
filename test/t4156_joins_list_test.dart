@@ -11,6 +11,7 @@ import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
@@ -238,14 +239,128 @@ void main() {
       );
     });
 
-    test('refuses an item outside the line\'s survey', () async {
+    test('moves a line with an item outside its survey to where it can name '
+        'them all', () async {
+      await controller.openProject(project.configPath);
+
+      final THJoinIndex index = (await controller.joinIndex())!;
+      final THWrittenJoin written = joinAt(5);
+
+      expect(
+        await controller.editJoin(
+          written: written,
+          entries: <THJoinEntry>[
+            THWrittenJoinAux.entriesOf(written, index).first,
+            THJoinEntry.known(index.objectByFullName('w1@cave')!),
+          ],
+          isSmooth: true,
+          count: null,
+        ),
+        THProjectCommandStatus.added,
+      );
+      expect(
+        content(),
+        _caveContents
+            .replaceFirst('    join v1:end v2 # inside side\n', '')
+            .replaceFirst(
+              '  endcentreline\nendsurvey\n',
+              '  endcentreline\n'
+                  '  join v1@side:end w1 # inside side\nendsurvey\n',
+            ),
+      );
+    });
+
+    test('previews the number the moved line gets, also when it goes above '
+        'the old one', () async {
+      await controller.openProject(project.configPath);
+
+      final THJoinIndex index = (await controller.joinIndex())!;
+
+      for (final (int lineNumber, List<String> names) in <(int, List<String>)>[
+        (5, <String>['v1@side.cave', 'w1@cave']),
+        (5, <String>['w1@cave', 'gone@inner.other']),
+      ]) {
+        final THJoinEditPlan plan = controller.planJoinEdit(
+          written: joinAt(lineNumber),
+          entries: names
+              .map(
+                (String name) =>
+                    THJoinEntry.known(index.objectByFullName(name)!),
+              )
+              .toList(),
+          isSmooth: true,
+          count: null,
+        )!;
+
+        expect(plan.movedTo, isNotNull);
+        expect(plan.leftFile, isNull);
+        expect(plan.newContent.split('\n')[plan.lineNumber - 1], plan.line);
+        expect(
+          'join'.allMatches(plan.newContent).length,
+          'join'.allMatches(_caveContents).length,
+        );
+      }
+
+      /// From the second survey to one above it.
+      project.write(
+        'cave.th',
+        _caveContents.replaceFirst(
+          '    input c.th2\n',
+          '    input c.th2\n    join gone gone:end\n',
+        ),
+      );
+      await controller.openProject(project.configPath);
+
+      final THJoinIndex newIndex = (await controller.joinIndex())!;
+      final THJoinEditPlan plan = controller.planJoinEdit(
+        written: joinAt(16),
+        entries: <THJoinEntry>[
+          THJoinEntry.known(newIndex.objectByFullName('v1@side.cave')!),
+          THJoinEntry.known(newIndex.objectByFullName('v2@side.cave')!),
+        ],
+        isSmooth: true,
+        count: null,
+      )!;
+
+      expect(plan.line, '    join v1 v2');
+      expect(plan.lineNumber, 6);
+      expect(plan.newContent.split('\n')[5], plan.line);
+      expect(plan.newContent, isNot(contains('join gone gone:end')));
+    });
+
+    test('names an item it can\'t find again from the new place', () async {
+      await controller.openProject(project.configPath);
+
+      final THJoinIndex index = (await controller.joinIndex())!;
+      final THJoinEditPlan plan = controller.planJoinEdit(
+        written: joinAt(5),
+        entries: <THJoinEntry>[
+          THJoinEntry.typed('lost@deep:end'),
+          THJoinEntry.known(index.objectByFullName('w1@cave')!),
+        ],
+        isSmooth: true,
+        count: null,
+      )!;
+
+      expect(plan.line, '  join lost@deep.side:end w1 # inside side');
+    });
+
+    test('moves a line to another file as an edit of both', () async {
+      project.write(
+        'side.th',
+        'survey side\n  input b.th2\n  join v1 v2\nendsurvey\n',
+      );
+      project.write(
+        'cave.th',
+        'survey cave\n  input a.th2\n  input side.th\nendsurvey\n',
+      );
       await controller.openProject(project.configPath);
 
       final THJoinIndex index = (await controller.joinIndex())!;
 
       expect(
-        controller.planJoinEdit(
-          written: joinAt(5),
+        await controller.editJoin(
+          written: joinAt(3),
           entries: <THJoinEntry>[
             THJoinEntry.known(index.objectByFullName('v1@side.cave')!),
             THJoinEntry.known(index.objectByFullName('w1@cave')!),
@@ -253,8 +368,24 @@ void main() {
           isSmooth: true,
           count: null,
         ),
-        isNull,
+        THProjectCommandStatus.added,
       );
+      expect(
+        content(),
+        'survey cave\n  input a.th2\n  input side.th\n'
+        '  join v1@side w1\nendsurvey\n',
+      );
+      expect(
+        controller
+            .textContentSnapshot(
+              THProjectPathResolver.canonicalize(project.pathOf('side.th')),
+            )
+            .content,
+        'survey side\n  input b.th2\nendsurvey\n',
+      );
+      expect(summary(controller.writtenJoins()), <String>[
+        '4 cave: v1@side w1',
+      ]);
     });
 
     test('removes a line with those it continues on, but not one that '
@@ -373,6 +504,34 @@ void main() {
       expect(find.byType(MPJoinsDialogWidget), findsOneWidget);
       expect(find.text('gone@inner w2'), findsOneWidget);
       expect(content(), contains('  join gone@inner w2\n  centreline\n'));
+    });
+
+    testWidgets('says that an edited line moves', (WidgetTester tester) async {
+      await open(tester, survey: 'side');
+      await tester.tap(byKey('MPJoinsDialogEdit|0'));
+      await settleTH2Tree(
+        tester,
+        until: () => tester.any(byKey('MPJoinDialogField|0')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(byKey('MPJoinDialogField|1'), 'w1@cave');
+      await tester.pump();
+
+      expect(
+        tester.widget<Text>(byKey('MPJoinDialogPreview')).data,
+        'An item is outside the survey the line is in, so the line moves to '
+        'line 11 of cave.th, as "join v1@side:end w1 # inside side". New '
+        'place: Inside survey cave (cave.th).',
+      );
+      await tester.tap(byKey('MPJoinDialogJoin'));
+      await settleTH2Tree(
+        tester,
+        until: () => !tester.any(find.byType(MPJoinDialogWidget)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(byKey('MPJoinsDialogNone'), findsOneWidget);
+      expect(content(), contains('  join v1@side:end w1 # inside side\n'));
     });
 
     testWidgets('removes the lines of a survey, and shows a line in its '

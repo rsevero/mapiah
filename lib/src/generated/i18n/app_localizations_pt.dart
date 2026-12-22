@@ -423,7 +423,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get joinEditFailed =>
-      'A linha não pode ser alterada: um item está fora da topografia em que a linha está, ou o arquivo mudou.';
+      'A linha não pode ser alterada: nenhum lugar do projeto pode recebê-la, ou o arquivo dela mudou.';
 
   @override
   String joinEditPreview(int line, String file, String text) {
@@ -462,6 +462,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get joinMixedProjections =>
       'Os itens estão em croquis de projeções diferentes.';
+
+  @override
+  String joinMovePreview(String text, int line, String file, String place) {
+    return 'Um item está fora da topografia em que a linha está, então ela vai para a linha $line de $file, como \"$text\". Novo local: $place.';
+  }
 
   @override
   String get joinNewID => 'Ainda não tem ID: recebe este quando você juntar.';

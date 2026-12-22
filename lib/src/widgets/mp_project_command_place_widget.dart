@@ -27,7 +27,8 @@ class MPProjectCommandPlaceWidget extends StatelessWidget {
     required this.onChanged,
   });
 
-  static String _label(
+  /// How [place] is shown: `Inside survey first.main (first.th)`.
+  static String label(
     AppLocalizations appLocalizations,
     THProjectCommandPlace place,
   ) {
@@ -62,7 +63,7 @@ class MPProjectCommandPlaceWidget extends StatelessWidget {
               DropdownMenuItem<THProjectCommandPlace>(
                 value: item,
                 child: Text(
-                  _label(appLocalizations, item),
+                  label(appLocalizations, item),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

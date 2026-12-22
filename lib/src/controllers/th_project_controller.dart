@@ -20,6 +20,7 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
@@ -2196,42 +2197,69 @@ abstract class THProjectControllerBase with Store {
   }
 
   /// [written]'s line changed to join [entries], on the current content of
-  /// its file, pending edits included: see [THWrittenJoinAux.planEdit].
-  THProjectCommandPlan? planJoinEdit({
+  /// the files, pending edits included: see [THWrittenJoinAux.planEdit].
+  THJoinEditPlan? planJoinEdit({
     required THWrittenJoin written,
     required List<THJoinEntry> entries,
     required bool isSmooth,
     required int? count,
-  }) {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      written.filePath,
-    );
+  }) => THWrittenJoinAux.planEdit(
+    written: written,
+    entries: entries,
+    root: projectRootNode,
+    contentOf: (String filePath) {
+      final THTextProjectContentSnapshot snapshot = textContentSnapshot(
+        filePath,
+      );
 
-    return snapshot.isProjectTracked
-        ? THWrittenJoinAux.planEdit(
-            written: written,
-            entries: entries,
-            content: snapshot.content,
-            isSmooth: isSmooth,
-            count: count,
-          )
-        : null;
-  }
+      return snapshot.isProjectTracked ? snapshot.content : null;
+    },
+    isSmooth: isSmooth,
+    count: count,
+  );
 
-  /// Changes [written]'s line, as an unsaved edit of its file.
+  /// Changes [written]'s line, or moves it, as an unsaved edit of its file.
+  /// A line that moves to another file is an edit of both, of one command
+  /// run, the file that gets it first, so the line is never lost.
   Future<THProjectCommandStatus> editJoin({
     required THWrittenJoin written,
     required List<THJoinEntry> entries,
     required bool isSmooth,
     required int? count,
-  }) => _addPlannedLine(
-    planJoinEdit(
+  }) async {
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+    final THJoinEditPlan? plan = planJoinEdit(
       written: written,
       entries: entries,
       isSmooth: isSmooth,
       count: count,
-    ),
-  );
+    );
+
+    if (plan == null) {
+      return THProjectCommandStatus.failed;
+    }
+
+    final int undoGroupID = nextUndoGroupID();
+
+    for (final ({String filePath, String newContent}) file
+        in <({String filePath, String newContent})>[
+          (filePath: plan.filePath, newContent: plan.newContent),
+          ?plan.leftFile,
+        ]) {
+      if (!await _applyIncludingFileEdit(
+        file.filePath,
+        file.newContent,
+        epoch: epoch,
+        rootPath: rootPath,
+        undoGroupID: undoGroupID,
+      )) {
+        return THProjectCommandStatus.projectChanged;
+      }
+    }
+
+    return THProjectCommandStatus.added;
+  }
 
   /// Removes [written]'s line, as an unsaved edit of its file. False,
   /// changing nothing, when the file no longer has it as it was read.
