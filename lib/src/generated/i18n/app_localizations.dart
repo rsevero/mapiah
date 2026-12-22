@@ -4706,6 +4706,12 @@ abstract class AppLocalizations {
   /// **'option'**
   String get textEditorCompletionKindOption;
 
+  /// Kind shown next to a suggested point ID in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'point ID'**
+  String get textEditorCompletionKindPointId;
+
   /// Kind shown next to a suggested point type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
   /// In en, this message translates to:

@@ -815,6 +815,7 @@
   "textEditorCompletionKindLineType": "tipo de linha",
   "textEditorCompletionKindMap": "mapa",
   "textEditorCompletionKindOption": "opção",
+  "textEditorCompletionKindPointId": "ID de ponto",
   "textEditorCompletionKindPointType": "tipo de ponto",
   "textEditorCompletionKindScrap": "croqui",
   "textEditorCompletionKindStation": "base",

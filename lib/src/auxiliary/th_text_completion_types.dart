@@ -16,6 +16,7 @@ enum THTextCompletionKind {
   lineType,
   areaType,
   id,
+  pointId,
   station,
   survey,
   map,
@@ -101,6 +102,22 @@ class THTextCompletionPathEntry {
   const THTextCompletionPathEntry({required this.name, required this.isFolder});
 }
 
+/// The IDs of the objects of a `.th2` file that names can point to.
+class THTextCompletionTH2Ids {
+  final List<String> scraps;
+
+  /// Those of the points and lines that have one.
+  final List<String> points;
+
+  final List<String> lines;
+
+  const THTextCompletionTH2Ids({
+    this.scraps = const <String>[],
+    this.points = const <String>[],
+    this.lines = const <String>[],
+  });
+}
+
 /// The entries of [folder], as typed: relative to the edited file's folder,
 /// `''` for that folder itself, otherwise ending with `/`. `null` while the
 /// listing is not known yet.
@@ -123,6 +140,10 @@ class THTextCompletionNames {
 
   final List<String> Function()? _scraps;
 
+  final List<String> Function()? _points;
+
+  final List<String> Function()? _lines;
+
   final List<String> Function()? _layouts;
 
   /// Lists the folders paths are completed in; `null` for none.
@@ -134,6 +155,8 @@ class THTextCompletionNames {
     List<String> Function()? surveys,
     List<String> Function()? maps,
     List<String> Function()? scraps,
+    List<String> Function()? points,
+    List<String> Function()? lines,
     List<String> Function()? layouts,
     this.listFolder,
   }) : _fileNamespace = fileNamespace,
@@ -141,6 +164,8 @@ class THTextCompletionNames {
        _surveys = surveys,
        _maps = maps,
        _scraps = scraps,
+       _points = points,
+       _lines = lines,
        _layouts = layouts;
 
   static final THTextCompletionNames empty = THTextCompletionNames();
@@ -162,6 +187,12 @@ class THTextCompletionNames {
 
   /// The scraps, by their full names: `s1@first.main`.
   late final List<String> scraps = _scraps?.call() ?? const <String>[];
+
+  /// The points with an ID, by their full names: `p1@first.main`.
+  late final List<String> points = _points?.call() ?? const <String>[];
+
+  /// The lines with an ID, by their full names: `l1@first.main`.
+  late final List<String> lines = _lines?.call() ?? const <String>[];
 
   /// The layouts of the configuration files.
   late final List<String> layouts = _layouts?.call() ?? const <String>[];

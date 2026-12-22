@@ -3,11 +3,13 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_disk_cache.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_names_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
-import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
@@ -61,6 +63,17 @@ const String _firstContent =
 const String _drawingContent =
     'encoding utf-8\n'
     'scrap sd1\n'
+    'point 0 0 station -name 1 -id p1\n'
+    'point 0 0 station\n'
+    'line wall -close off \\\n'
+    '  -id l1\n'
+    '  0 0\n'
+    '  5 5\n'
+    'endline\n'
+    'line wall # -id no\n'
+    '  0 0\n'
+    '  5 5\n'
+    'endline\n'
     'endscrap\n'
     'scrap sd2\n'
     'endscrap\n';
@@ -116,8 +129,8 @@ void main() {
         root: root,
         fileNode: _fileNode(root, p.join(dir.path, fileName)),
         stationIndex: () => THStationIndexAux.build(root),
-        th2ScrapIds: (String path) =>
-            THProjectNewFileAux.scrapIDsIn(path).toList(),
+        th2Ids: (String path) =>
+            TH2ObjectIdsAux.inContent(File(path).readAsStringSync()),
       );
     }
 
@@ -150,6 +163,29 @@ void main() {
       expect(names.scraps, <String>['sd1@second.main', 'sd2@second.main']);
     });
 
+    test('the points and lines with an ID', () {
+      final THTextCompletionNames names = namesOf('index.th');
+
+      expect(names.points, <String>['p1@second.main']);
+      expect(names.lines, <String>['l1@second.main']);
+    });
+
+    test('a loaded drawing has the same IDs as its file', () async {
+      final TH2FileEditController drawing = MPLocator().mpGeneralController
+          .getTH2FileEditController(filename: p.join(dir.path, 'drawing.th2'));
+
+      addTearDown(MPLocator().mpGeneralController.reset);
+      await drawing.load();
+
+      final THTextCompletionTH2Ids ids = TH2ObjectIdsAux.inFile(
+        drawing.th2File,
+      );
+
+      expect(ids.scraps, <String>['sd1', 'sd2']);
+      expect(ids.points, <String>['p1']);
+      expect(ids.lines, <String>['l1']);
+    });
+
     test('the layouts of the configuration files', () {
       expect(namesOf('index.th').layouts, <String>['big', 'small']);
     });
@@ -166,7 +202,7 @@ void main() {
         root: root,
         fileNode: null,
         stationIndex: () => THStationIndexAux.build(root),
-        th2ScrapIds: (String path) => null,
+        th2Ids: (String path) => null,
       );
 
       expect(names.scraps, isEmpty);
@@ -227,8 +263,8 @@ void main() {
     });
 
     test('reads a drawing\'s scrap IDs in the background', () async {
-      final THTextCompletionDiskCache<List<String>> cache =
-          THTextCompletionDiskCache.th2ScrapIds();
+      final THTextCompletionDiskCache<THTextCompletionTH2Ids> cache =
+          THTextCompletionDiskCache.th2Ids();
 
       addTearDown(cache.dispose);
 
@@ -236,19 +272,20 @@ void main() {
 
       await cache.whenLoaded(path);
 
-      expect(cache.value(path), <String>['sd1', 'sd2']);
+      expect(cache.value(path)!.scraps, <String>['sd1', 'sd2']);
+      expect(cache.value(path)!.lines, <String>['l1']);
     });
 
     test('an unreadable drawing has none', () async {
       final String missing = p.join(dir.path, 'missing.th2');
-      final THTextCompletionDiskCache<List<String>> cache =
-          THTextCompletionDiskCache.th2ScrapIds();
+      final THTextCompletionDiskCache<THTextCompletionTH2Ids> cache =
+          THTextCompletionDiskCache.th2Ids();
 
       addTearDown(cache.dispose);
       cache.value(missing);
       await cache.whenLoaded(missing);
 
-      expect(cache.value(missing), isEmpty);
+      expect(cache.value(missing)!.scraps, isEmpty);
     });
   });
 

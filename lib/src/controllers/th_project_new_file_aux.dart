@@ -712,19 +712,6 @@ class THProjectNewFileAux {
     return <String>{};
   }
 
-  /// [scrapIDsIn], reading the file without blocking.
-  static Future<Set<String>> scrapIDsInAsync(String path) async {
-    try {
-      return scrapIDsInContent(await File(path).readAsString());
-    } on FileSystemException {
-      // An unreadable drawing has no ids.
-    } on FormatException {
-      // Neither has one in another encoding than UTF-8.
-    }
-
-    return <String>{};
-  }
-
   /// The scrap ids the `scrap` lines of the `.th2` [content] name.
   static Set<String> scrapIDsInContent(String content) {
     return <String>{

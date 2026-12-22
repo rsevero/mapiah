@@ -2858,6 +2858,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorCompletionKindOption => 'opção';
 
   @override
+  String get textEditorCompletionKindPointId => 'ID de ponto';
+
+  @override
   String get textEditorCompletionKindPointType => 'tipo de ponto';
 
   @override

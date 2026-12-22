@@ -48,6 +48,8 @@ THTextCompletionNames _projectNames({
     ],
     maps: () => const <String>['m1@main', 'mf@first.main', 'mo@other'],
     scraps: () => const <String>['s1@first.main', 's2@second.main', 'so@other'],
+    points: () => const <String>['p1@first.main'],
+    lines: () => const <String>['l1@first.main', 'l2@second.main', 'lo@other'],
     layouts: () => const <String>['project-layout'],
     listFolder: listFolder,
   );
@@ -374,14 +376,23 @@ void main() {
       );
     });
 
-    test('join: the scraps', () {
+    test('join: the scraps, then the lines and points', () {
       expect(
         _labels(
           'join |\n',
           dialect: _th,
           names: _projectNames(fileNamespace: const <String>['main']),
         ),
-        <String>['s1@first', 's2@second'],
+        <String>['s1@first', 's2@second', 'l1@first', 'l2@second', 'p1@first'],
+      );
+      expect(
+        _item(
+          'join p|\n',
+          'p1@first',
+          dialect: _th,
+          names: _projectNames(fileNamespace: const <String>['main']),
+        ).kind,
+        THTextCompletionKind.pointId,
       );
       expect(
         _item(
@@ -392,6 +403,27 @@ void main() {
         ).kind,
         THTextCompletionKind.scrap,
       );
+    });
+
+    test('join: what fits the items already there', () {
+      List<String> after(String items) => _labels(
+        'join $items |\n',
+        dialect: _th,
+        names: _projectNames(fileNamespace: const <String>['main']),
+      );
+
+      expect(after('s1@first'), <String>['s2@second']);
+      expect(after('s1@first s2@second'), isEmpty);
+      expect(after('l1@first:end'), <String>['l2@second', 'p1@first']);
+      expect(after('l1@first p1@first'), <String>['l2@second']);
+      expect(after('l1@first -smooth on'), <String>['l2@second', 'p1@first']);
+      expect(after('unknown'), <String>[
+        's1@first',
+        's2@second',
+        'l1@first',
+        'l2@second',
+        'p1@first',
+      ]);
     });
 
     test('join options still come after -', () {
