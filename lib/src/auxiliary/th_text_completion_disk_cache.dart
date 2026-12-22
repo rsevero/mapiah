@@ -2,9 +2,9 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_types.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
-import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:path/path.dart' as p;
 
 /// What autocomplete reads from disk, such as a folder's entries, read
@@ -54,15 +54,14 @@ class THTextCompletionDiskCache<T> {
     );
   }
 
-  /// The scrap IDs of `.th2` files, by their absolute paths; none for a
-  /// file that can't be read.
-  static THTextCompletionDiskCache<List<String>> th2ScrapIds({
+  /// The IDs of `.th2` files, by their absolute paths; none for a file that
+  /// can't be read.
+  static THTextCompletionDiskCache<THTextCompletionTH2Ids> th2Ids({
     void Function(String path)? onLoaded,
     DateTime Function()? now,
   }) {
-    return THTextCompletionDiskCache<List<String>>(
-      load: (String path) async =>
-          (await THProjectNewFileAux.scrapIDsInAsync(path)).toList(),
+    return THTextCompletionDiskCache<THTextCompletionTH2Ids>(
+      load: TH2ObjectIdsAux.read,
       onLoaded: onLoaded,
       now: now,
     );

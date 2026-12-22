@@ -2867,16 +2867,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textEditorCompletionKindFile => 'arquivo';
 
   @override
+  String get textEditorCompletionKindFirstLinePoint => 'primeiro ponto';
+
+  @override
   String get textEditorCompletionKindFolder => 'pasta';
 
   @override
   String get textEditorCompletionKindKeyword => 'palavra-chave';
 
   @override
+  String get textEditorCompletionKindLastLinePoint => 'último ponto';
+
+  @override
   String get textEditorCompletionKindLayout => 'layout';
 
   @override
   String get textEditorCompletionKindLineId => 'ID de linha';
+
+  @override
+  String get textEditorCompletionKindLineMark => 'marca';
 
   @override
   String get textEditorCompletionKindLineType => 'tipo de linha';
@@ -2886,6 +2895,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorCompletionKindOption => 'opção';
+
+  @override
+  String get textEditorCompletionKindPointId => 'ID de ponto';
 
   @override
   String get textEditorCompletionKindPointType => 'tipo de ponto';

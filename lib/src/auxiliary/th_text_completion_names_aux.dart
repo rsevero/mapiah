@@ -22,19 +22,19 @@ abstract final class THTextCompletionNamesAux {
   /// [fileNode] (`null` for a file outside the project).
   ///
   /// Nothing is read until the names are: the tree is walked once, when
-  /// the first of the surveys, maps, scraps or layouts is read, and
-  /// [stationIndex] is called when the stations are. [th2ScrapIds] gives
-  /// the scrap IDs of a `.th2` file, which the tree doesn't hold, or `null`
+  /// the first of the surveys, maps, scraps, points, lines or layouts is
+  /// read, and [stationIndex] is called when the stations are. [th2Ids]
+  /// gives the IDs of a `.th2` file, which the tree doesn't hold, or `null`
   /// while they are not known.
   static THTextCompletionNames build({
     required THProjectNode? root,
     required THProjectNode? fileNode,
     required THStationIndex Function() stationIndex,
-    List<String>? Function(String th2Path)? th2ScrapIds,
+    THTextCompletionTH2Ids? Function(String th2Path)? th2Ids,
     THTextCompletionFolderLister? listFolder,
   }) {
     late final _THTextCompletionProjectNames tree =
-        _THTextCompletionProjectNames(root, th2ScrapIds);
+        _THTextCompletionProjectNames(root, th2Ids);
 
     return THTextCompletionNames(
       fileNamespace: () => (fileNode == null)
@@ -47,6 +47,8 @@ abstract final class THTextCompletionNamesAux {
       surveys: () => tree.surveys.toList(),
       maps: () => tree.maps.toList(),
       scraps: () => tree.scraps.toList(),
+      points: () => tree.points.toList(),
+      lineMarks: () => tree.lineMarks,
       layouts: () => tree.layouts.toList(),
       listFolder: listFolder,
     );
@@ -63,7 +65,8 @@ abstract final class THTextCompletionNamesAux {
   }
 }
 
-/// The surveys, maps, scraps and layouts of a project tree, in tree order.
+/// The surveys, maps, scraps, points, lines and layouts of a project tree,
+/// in tree order.
 class _THTextCompletionProjectNames {
   final Set<String> surveys = <String>{};
 
@@ -71,16 +74,20 @@ class _THTextCompletionProjectNames {
 
   final Set<String> scraps = <String>{};
 
+  final Set<String> points = <String>{};
+
+  final Map<String, List<String>> lineMarks = <String, List<String>>{};
+
   final Set<String> layouts = <String>{};
 
   final Set<THProjectNode> _visited = Set<THProjectNode>.identity();
 
-  final List<String>? Function(String th2Path)? _th2ScrapIds;
+  final THTextCompletionTH2Ids? Function(String th2Path)? _th2Ids;
 
   _THTextCompletionProjectNames(
     THProjectNode? root,
-    List<String>? Function(String th2Path)? th2ScrapIds,
-  ) : _th2ScrapIds = th2ScrapIds {
+    THTextCompletionTH2Ids? Function(String th2Path)? th2Ids,
+  ) : _th2Ids = th2Ids {
     if (root != null) {
       _visit(root);
     }
@@ -106,9 +113,18 @@ class _THTextCompletionProjectNames {
       case THScrapNode():
         scraps.add(THTextCompletionNamesAux._fullName(node.scrapId, node));
       case TH2FileNode():
-        for (final String id
-            in _th2ScrapIds?.call(node.absolutePath) ?? const <String>[]) {
-          scraps.add(THTextCompletionNamesAux._fullName(id, node));
+        final THTextCompletionTH2Ids? ids = _th2Ids?.call(node.absolutePath);
+
+        if (ids != null) {
+          String fullName(String id) =>
+              THTextCompletionNamesAux._fullName(id, node);
+
+          scraps.addAll(ids.scraps.map(fullName));
+          points.addAll(ids.points.map(fullName));
+          ids.lineMarks.forEach(
+            (String id, List<String> marks) =>
+                lineMarks.putIfAbsent(fullName(id), () => marks),
+          );
         }
       case THConfigFileNode():
         for (final THConfigLayout layout

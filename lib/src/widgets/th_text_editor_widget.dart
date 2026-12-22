@@ -6,6 +6,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/main.dart';
@@ -176,8 +178,10 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     onLoaded: _onCompletionDiskRead,
   );
 
-  late final THTextCompletionDiskCache<List<String>> _completionTH2ScrapIds =
-      THTextCompletionDiskCache.th2ScrapIds(onLoaded: _onCompletionDiskRead);
+  late final THTextCompletionDiskCache<THTextCompletionTH2Ids>
+  _completionTH2Ids = THTextCompletionDiskCache.th2Ids(
+    onLoaded: _onCompletionDiskRead,
+  );
 
   /// The main field's scroll offset when the list opened: scrolling the text
   /// closes it.
@@ -309,7 +313,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController.dispose();
     _findFieldFocusNode.dispose();
     _completionFolders.dispose();
-    _completionTH2ScrapIds.dispose();
+    _completionTH2Ids.dispose();
     super.dispose();
   }
 
@@ -1632,10 +1636,23 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       root: project.projectRootNode,
       fileNode: filePath.isEmpty ? null : project.nodeByCanonicalPath(filePath),
       stationIndex: () => project.stationIndex,
-      th2ScrapIds: (String path) =>
-          _readForCompletion(_completionTH2ScrapIds, path),
+      th2Ids: _th2IdsForCompletion,
       listFolder: _listCompletionFolder,
     );
+  }
+
+  /// The IDs of the `.th2` file at [path]: those of its drawing when it is
+  /// loaded, so the ones not saved yet count, else those on disk.
+  THTextCompletionTH2Ids? _th2IdsForCompletion(String path) {
+    final TH2FileEditController? drawing = mpLocator.mpGeneralController
+        .getTH2FileEditControllerIfExists(path);
+
+    return ((drawing != null) &&
+            drawing.isFileLoaded &&
+            !drawing.isBroken &&
+            (drawing.loadError == null))
+        ? TH2ObjectIdsAux.inFile(drawing.th2File)
+        : _readForCompletion(_completionTH2Ids, path);
   }
 
   /// The entries of [folder], as typed after `input` or `source`, relative

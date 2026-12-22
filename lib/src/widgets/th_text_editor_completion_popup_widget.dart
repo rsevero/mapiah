@@ -107,6 +107,14 @@ class _THTextEditorCompletionPopupWidgetState
         return appLocalizations.textEditorCompletionKindAreaType;
       case THTextCompletionKind.id:
         return appLocalizations.textEditorCompletionKindLineId;
+      case THTextCompletionKind.pointId:
+        return appLocalizations.textEditorCompletionKindPointId;
+      case THTextCompletionKind.firstLinePoint:
+        return appLocalizations.textEditorCompletionKindFirstLinePoint;
+      case THTextCompletionKind.lastLinePoint:
+        return appLocalizations.textEditorCompletionKindLastLinePoint;
+      case THTextCompletionKind.lineMark:
+        return appLocalizations.textEditorCompletionKindLineMark;
       case THTextCompletionKind.station:
         return appLocalizations.textEditorCompletionKindStation;
       case THTextCompletionKind.survey:

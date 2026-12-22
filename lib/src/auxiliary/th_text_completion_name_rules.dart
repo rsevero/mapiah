@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_centreline_commands.dart';
+import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/elements/th_data/th_join_item.dart';
 
 /// A block open at the caret: its opening word and where its line starts.
 typedef THTextCompletionBlock = ({String word, int lineStart});
@@ -177,10 +179,11 @@ abstract final class THTextCompletionNameRules {
     }
 
     if (command == 'join') {
-      return _relativeItems(
-        names.scraps,
+      return _joinItems(
+        words,
+        word,
         _namespacePath(dialect, text, blocks, names),
-        THTextCompletionKind.scrap,
+        names,
       );
     }
 
@@ -197,22 +200,112 @@ abstract final class THTextCompletionNameRules {
     return const <THTextCompletionItem>[];
   }
 
-  /// The index of the argument being typed after [words]: options and
-  /// their values don't count.
-  static int _argumentIndex(List<String> words) {
-    int index = 0;
+  /// What a `join` can still name after [words]: two scraps, or any number
+  /// of points and lines, which only have a name when they have an ID. The
+  /// first item tells which; the ones already there are left out. Each line
+  /// is followed by its points, unless [word] is its whole name: the list
+  /// would then stay open and take the Enter that ends the text's line.
+  static List<THTextCompletionItem> _joinItems(
+    List<String> words,
+    String word,
+    String path,
+    THTextCompletionNames names,
+  ) {
+    final Set<String> chosen = _arguments(words)
+        .map((String argument) => THJoinItem.parse(argument).object)
+        .toSet();
+
+    bool isChosen(THTextCompletionItem item) => chosen.contains(item.label);
+
+    final List<THTextCompletionItem> scraps = _relativeItems(
+      names.scraps,
+      path,
+      THTextCompletionKind.scrap,
+    );
+    final Map<String, List<String>> marksByLine = <String, List<String>>{
+      for (final MapEntry<String, List<String>> line in names.lineMarks.entries)
+        ?_relativeName(line.key, path): line.value,
+    };
+    final List<THTextCompletionItem> pointsAndLines =
+        <THTextCompletionItem>[
+          for (final String line in marksByLine.keys)
+            THTextCompletionItem(label: line, kind: THTextCompletionKind.id),
+          ..._relativeItems(names.points, path, THTextCompletionKind.pointId),
+        ]..sort(
+          (THTextCompletionItem a, THTextCompletionItem b) =>
+              a.label.compareTo(b.label),
+        );
+    final bool hasScrap = scraps.any(isChosen);
+    final bool hasPointOrLine = pointsAndLines.any(isChosen);
+    final List<THTextCompletionItem> items = <THTextCompletionItem>[
+      if (!hasPointOrLine && (chosen.length < mpJoinScrapItems))
+        for (final THTextCompletionItem scrap in scraps)
+          if (!isChosen(scrap)) scrap,
+    ];
+
+    if (hasScrap) {
+      return items;
+    }
+
+    /// A group for each, to keep the points of a line right after it.
+    int sortGroup = 0;
+
+    void add(String label, THTextCompletionKind kind) {
+      sortGroup++;
+      items.add(
+        THTextCompletionItem(label: label, kind: kind, sortGroup: sortGroup),
+      );
+    }
+
+    for (final THTextCompletionItem item in pointsAndLines) {
+      if (isChosen(item)) {
+        continue;
+      }
+
+      final String name = item.label;
+
+      add(name, item.kind);
+
+      if ((item.kind != THTextCompletionKind.id) || (word == name)) {
+        continue;
+      }
+
+      add(
+        THJoinItem.textOf(name, THJoinAux.startMark),
+        THTextCompletionKind.firstLinePoint,
+      );
+      add(
+        THJoinItem.textOf(name, THJoinAux.endMark),
+        THTextCompletionKind.lastLinePoint,
+      );
+      for (final String mark in marksByLine[name] ?? const <String>[]) {
+        add(THJoinItem.textOf(name, mark), THTextCompletionKind.lineMark);
+      }
+    }
+
+    return items;
+  }
+
+  /// The arguments of the command [words] starts with, without its options
+  /// and their values.
+  static List<String> _arguments(List<String> words) {
+    final List<String> arguments = <String>[];
 
     for (int wordIndex = 1; wordIndex < words.length; wordIndex++) {
       if (THTextCompletionAux.isOptionWord(words[wordIndex])) {
         /// Skips the option's value.
         wordIndex++;
       } else {
-        index++;
+        arguments.add(words[wordIndex]);
       }
     }
 
-    return index;
+    return arguments;
   }
+
+  /// The index of the argument being typed after [words]: options and
+  /// their values don't count.
+  static int _argumentIndex(List<String> words) => _arguments(words).length;
 
   /// The surveys around the caret that make a namespace, as a full path,
   /// nearest first: those open in the text, then those around the file.
