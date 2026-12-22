@@ -93,14 +93,16 @@ class THSurveyReference {
 /// ([THCommandOptionType.from]), the [index]-th station of a scrap's
 /// `-stations` ([THCommandOptionType.stations]) or the suffix ([index] 1)
 /// or prefix ([index] 0) of a scrap's `-station-names`
-/// ([THCommandOptionType.stationNames]).
+/// ([THCommandOptionType.stationNames]), or the [index]-th word of a `join`
+/// line (no option).
 class TH2SurveyReference {
   final String filePath;
 
-  /// The point or scrap with the option.
+  /// The point or scrap with the option, or the `join` line.
   final int elementMPID;
 
-  final THCommandOptionType optionType;
+  /// Null for a `join` line.
+  final THCommandOptionType? optionType;
 
   final int index;
 
@@ -125,7 +127,8 @@ class TH2SurveyReference {
 
   @override
   String toString() =>
-      'TH2SurveyReference($filePath, $elementMPID, ${optionType.name}'
+      'TH2SurveyReference($filePath, $elementMPID, '
+      '${optionType?.name ?? 'join'}'
       '[$index], "$word", $start-$end)';
 }
 

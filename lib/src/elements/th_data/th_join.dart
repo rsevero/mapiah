@@ -22,6 +22,9 @@ class THJoin extends THDataElement {
     '-title': 1,
   };
 
+  /// Therion needs at least two items.
+  static const int minItems = 2;
+
   static const String _smoothOption = '-smooth';
 
   static const String _countOption = '-count';
@@ -121,28 +124,41 @@ class THJoin extends THDataElement {
   static ({List<THJoinItem> items, List<String> rawOptions}) splitWords(
     List<String> words,
   ) {
-    final List<THJoinItem> items = <THJoinItem>[];
-    final List<String> rawOptions = <String>[];
+    final Set<int> itemIndexes = itemIndexesOf(words).toSet();
+
+    return (
+      items: <THJoinItem>[
+        for (final int index in itemIndexes)
+          THJoinItem.parse(GrammarUtils.argumentValue(words[index])),
+      ],
+      rawOptions: <String>[
+        for (int index = 0; index < words.length; index++)
+          if (!itemIndexes.contains(index)) words[index],
+      ],
+    );
+  }
+
+  /// Which of [words], the line's words after `join`, are items.
+  static List<int> itemIndexesOf(List<String> words) {
+    final List<int> indexes = <int>[];
     int remainingValues = 0;
 
-    for (final String word in words) {
+    for (int index = 0; index < words.length; index++) {
       if (remainingValues > 0) {
-        rawOptions.add(word);
         remainingValues--;
 
         continue;
       }
 
-      final int? valueCount = _optionValueCounts[word];
+      final int? valueCount = _optionValueCounts[words[index]];
 
       if (valueCount == null) {
-        items.add(THJoinItem.parse(GrammarUtils.argumentValue(word)));
+        indexes.add(index);
       } else {
-        rawOptions.add(word);
         remainingValues = valueCount;
       }
     }
 
-    return (items: items, rawOptions: rawOptions);
+    return indexes;
   }
 }

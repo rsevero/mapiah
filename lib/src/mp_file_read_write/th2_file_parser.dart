@@ -529,6 +529,8 @@ class TH2FileParser {
 
         /// Full line commments have no same line comments.
         return;
+      case 'join':
+        _injectJoin(element);
       case 'line':
         _injectLine(element);
       case 'linecommandlikeoption':
@@ -618,6 +620,19 @@ class TH2FileParser {
     );
     setCurrentParent(_currentElement as THIsParentMixin);
     _addChildParser(_multiLineCommentContentParser);
+  }
+
+  void _injectJoin(List<dynamic> element) {
+    _currentElement = TH2Join(
+      parentMPID: _currentParentMPID,
+      arguments: element[1] as String,
+      originalLineInTH2File: _currentOriginalLine,
+    );
+    _addElement(
+      newElement: _currentElement,
+      parent: _currentParent,
+      childPositionInParent: mpAddChildAtEndOfParentChildrenList,
+    );
   }
 
   void _injectEncoding(List<dynamic> element) {

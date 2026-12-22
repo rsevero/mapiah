@@ -61,13 +61,13 @@ mixin _$TH2FileEditCopyPasteController
       );
 
   @override
-  void copySelectedElements() {
+  void copySelectedElements({bool keepsJoins = false}) {
     final _$actionInfo = _$TH2FileEditCopyPasteControllerBaseActionController
         .startAction(
           name: 'TH2FileEditCopyPasteControllerBase.copySelectedElements',
         );
     try {
-      return super.copySelectedElements();
+      return super.copySelectedElements(keepsJoins: keepsJoins);
     } finally {
       _$TH2FileEditCopyPasteControllerBaseActionController.endAction(
         _$actionInfo,

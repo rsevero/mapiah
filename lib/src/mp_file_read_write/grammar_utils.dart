@@ -88,7 +88,7 @@ class GrammarUtils {
   /// the line, without surrounding whitespace; empty when there are none.
   /// As in Therion's `thsplit_args`, a `#` starts a comment only at the
   /// start of a word, outside quotes and brackets.
-  static Parser rawArguments() {
+  static Parser<String> rawArguments() {
     return (rawArgumentWord() &
             (thWhitespaceOptional() & rawArgumentWord()).star())
         .optional()

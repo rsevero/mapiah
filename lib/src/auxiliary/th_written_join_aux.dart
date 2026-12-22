@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:collection/collection.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
@@ -76,6 +79,79 @@ class THWrittenJoinAux {
     if (from != null) {
       visit(from);
     }
+
+    return joins;
+  }
+
+  /// The `.th2` files under [from], each once, in project order.
+  static List<TH2FileNode> th2NodesOf(THProjectNode? from) {
+    final Map<String, TH2FileNode> nodes = <String, TH2FileNode>{};
+    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
+
+    void visit(THProjectNode node) {
+      if (!visited.add(node)) {
+        return;
+      }
+
+      if (node is TH2FileNode) {
+        nodes.putIfAbsent(
+          THProjectPathResolver.canonicalize(node.absolutePath),
+          () => node,
+        );
+      }
+
+      node.children.forEach(visit);
+    }
+
+    if (from != null) {
+      visit(from);
+    }
+
+    return nodes.values.toList();
+  }
+
+  /// The `join` lines of [th2File], the file of [node], in file order.
+  /// [lineOf] gives an element's line number, 0 when it isn't known.
+  static List<THWrittenJoin> listTH2({
+    required TH2FileNode node,
+    required TH2File th2File,
+    required int Function(int mpID) lineOf,
+  }) {
+    final List<THSurveyNode> surveys = THStationIndexAux.namespaceSurveysOf(
+      node,
+    ).toList();
+    final List<THWrittenJoin> joins = <THWrittenJoin>[];
+
+    void visit(List<int> mpIDs) {
+      for (final int mpID in mpIDs) {
+        final THElement element = th2File.elementByMPID(mpID);
+
+        if (element is THScrap) {
+          visit(element.childrenMPIDs);
+        } else if (element is TH2Join) {
+          final ({List<THJoinItem> items, List<String> rawOptions}) words =
+              THJoin.splitWords(element.words);
+
+          joins.add(
+            THWrittenJoin(
+              join: THJoin(
+                items: words.items,
+                rawOptions: words.rawOptions,
+                lineNumber: lineOf(mpID),
+              ),
+              filePath: node.absolutePath,
+              context: surveys.firstOrNull,
+              namespace: surveys
+                  .map((THSurveyNode survey) => survey.survey.surveyId)
+                  .toList(),
+              th2MPID: mpID,
+            ),
+          );
+        }
+      }
+    }
+
+    visit(th2File.childrenMPIDs);
 
     return joins;
   }

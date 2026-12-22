@@ -215,7 +215,7 @@ void main() {
               ? 'scrap ${element.thID}'
               : 'point';
 
-          return '$owner ${r.optionType.name}[${r.index}] ${r.word} '
+          return '$owner ${r.optionType?.name}[${r.index}] ${r.word} '
               '${r.word.substring(r.start, r.end)}';
         }).toList();
 

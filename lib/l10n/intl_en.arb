@@ -773,6 +773,10 @@
   "@joinsNone": {
     "description": "Shown instead of an empty list of join lines. Used on: MPJoinsDialogWidget"
   },
+  "joinsReadOnly": "It is in a .th2 file: click the line to change it in the file's text.",
+  "@joinsReadOnly": {
+    "description": "Tooltip of the mark of a join line of a .th2 file, which the list can't edit or remove. Used on: MPJoinsDialogWidget"
+  },
   "joinsRemove": "Remove",
   "@joinsRemove": {
     "description": "Tooltip of the button that removes a join line. Used on: MPJoinsDialogWidget"
@@ -786,6 +790,15 @@
     "description": "Shown after a join line was removed. Used on: MPJoinsDialogWidget",
     "placeholders": {
       "file": {
+        "type": "String"
+      }
+    }
+  },
+  "joinsUnreadableFiles": "These files couldn't be read, so their join lines aren't listed: {files}",
+  "@joinsUnreadableFiles": {
+    "description": "Warning listing the .th2 files that couldn't be read. Used on: MPJoinsDialogWidget",
+    "placeholders": {
+      "files": {
         "type": "String"
       }
     }
@@ -5974,6 +5987,11 @@
   "thElementEndScrap": "End scrap",
   "@thElementEndScrap": {
     "description": "The label for the end scrap element type. Used on: MPTextToUser._initializeElementTypeAsString",
+    "type": "text"
+  },
+  "thElementJoin": "Join",
+  "@thElementJoin": {
+    "description": "The label for the join element type, a join line of a .th2 file. Used on: MPTextToUser._initializeElementTypeAsString, TH2ElementTreeAux.buildLabel",
     "type": "text"
   },
   "thElementLine": "Line",

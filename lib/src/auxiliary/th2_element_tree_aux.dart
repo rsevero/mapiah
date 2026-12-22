@@ -53,8 +53,9 @@ class _TH2ElementTreeLabelCache {
 
 /// Builds the sidebar rows and labels of a `.th2` file from its controller.
 ///
-/// Only scraps (file children) and their points, lines and areas become rows,
-/// in exact `childrenMPIDs` order. Every other child stays hidden.
+/// Only scraps (file children), their points, lines and areas, and the `join`
+/// lines of both become rows, in exact `childrenMPIDs` order. Every other
+/// child stays hidden.
 class TH2ElementTreeAux {
   static TH2ElementTreeDropRequest? dropRequest({
     required TH2ElementTreeDragPayload payload,
@@ -277,11 +278,29 @@ class TH2ElementTreeAux {
     for (final int scrapMPID in th2File.childrenMPIDs) {
       final THElement scrap = th2File.elementByMPID(scrapMPID);
 
+      if (scrap is TH2Join) {
+        final TH2JoinTreeRow joinRow = _joinRow(
+          join: scrap,
+          th2FilePath: th2FilePath,
+          controller: controller,
+          depth: fileDepth + 1,
+        );
+
+        if (!filterActive) {
+          rows.add(joinRow);
+        } else if (matchesFilterText(joinRow.label.plainText)) {
+          rows.add(joinRow);
+          hasMatch = true;
+        }
+
+        continue;
+      }
+
       if (scrap is! THScrap) {
         continue;
       }
 
-      final List<TH2ElementTreeRow> childRows = _childRowsOf(
+      final List<THProjectTreeVisibleRow> childRows = _childRowsOf(
         scrap: scrap,
         th2FilePath: th2FilePath,
         controller: controller,
@@ -315,9 +334,15 @@ class TH2ElementTreeAux {
         continue;
       }
 
-      final List<TH2ElementTreeRow> matchingChildRows = childRows
+      final List<THProjectTreeVisibleRow> matchingChildRows = childRows
           .where(
-            (TH2ElementTreeRow row) => matchesFilterText(row.label.plainText),
+            (THProjectTreeVisibleRow row) => switch (row) {
+              TH2ElementTreeRow(:final TH2ElementTreeLabel label) ||
+              TH2JoinTreeRow(
+                :final TH2ElementTreeLabel label,
+              ) => matchesFilterText(label.plainText),
+              _ => false,
+            },
           )
           .toList();
       final bool scrapMatches = matchesFilterText(scrapLabel.plainText);
@@ -360,18 +385,43 @@ class TH2ElementTreeAux {
     );
   }
 
-  /// The point, line and area rows of [scrap], in its children order.
-  static List<TH2ElementTreeRow> _childRowsOf({
+  static TH2JoinTreeRow _joinRow({
+    required TH2Join join,
+    required String th2FilePath,
+    required TH2FileEditController controller,
+    required int depth,
+  }) => TH2JoinTreeRow(
+    th2FilePath: th2FilePath,
+    elementMPID: join.mpID,
+    depth: depth,
+    label: labelFor(controller: controller, element: join),
+  );
+
+  /// The point, line, area and `join` rows of [scrap], in its children order.
+  static List<THProjectTreeVisibleRow> _childRowsOf({
     required THScrap scrap,
     required String th2FilePath,
     required TH2FileEditController controller,
     required int depth,
   }) {
     final TH2File th2File = controller.th2File;
-    final List<TH2ElementTreeRow> rows = <TH2ElementTreeRow>[];
+    final List<THProjectTreeVisibleRow> rows = <THProjectTreeVisibleRow>[];
 
     for (final int childMPID in scrap.childrenMPIDs) {
       final THElement child = th2File.elementByMPID(childMPID);
+
+      if (child is TH2Join) {
+        rows.add(
+          _joinRow(
+            join: child,
+            th2FilePath: th2FilePath,
+            controller: controller,
+            depth: depth,
+          ),
+        );
+
+        continue;
+      }
 
       if ((child is! THPoint) && (child is! THLine) && (child is! THArea)) {
         continue;
@@ -469,6 +519,8 @@ class TH2ElementTreeAux {
           ),
           thID: MPCommandOptionAux.getID(area),
         );
+      case TH2Join join:
+        return TH2ElementTreeLabel(primaryText: kind, thID: join.arguments);
       default:
         return TH2ElementTreeLabel(primaryText: kind);
     }

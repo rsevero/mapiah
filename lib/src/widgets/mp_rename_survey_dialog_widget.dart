@@ -456,6 +456,7 @@ class _MPRenameSurveyDialogWidgetState
         THCommandOptionType.from => '-from',
         THCommandOptionType.stations => '-stations',
         THCommandOptionType.stationNames => '-station-names',
+        null => 'join',
         _ => '',
       };
 

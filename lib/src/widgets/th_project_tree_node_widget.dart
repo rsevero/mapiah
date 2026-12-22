@@ -314,11 +314,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 MPDialogAux.joins(
                   context,
                   survey: (currentNode is THSurveyNode) ? currentNode : null,
-                  onShow: (THWrittenJoin written) => _showTextLine(
-                    window,
-                    written.filePath,
-                    written.join.lineNumber,
-                  ),
+                  onShow: (THWrittenJoin written) => _showJoin(window, written),
                 ),
               );
             },
@@ -1002,6 +998,24 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     filePath,
     lineNumber,
   );
+
+  static void _showJoin(
+    MPWorkspaceWindowController window,
+    THWrittenJoin written,
+  ) {
+    final int? th2MPID = written.th2MPID;
+
+    if (th2MPID == null) {
+      _showTextLine(window, written.filePath, written.join.lineNumber);
+
+      return;
+    }
+
+    mpLocator.mpGeneralController.addFileTab(written.filePath, window: window);
+    mpLocator.mpGeneralController
+        .getTH2FileEditController(filename: written.filePath)
+        .requestShowTextLineOf(th2MPID);
+  }
 
   static void _showTextLine(
     MPWorkspaceWindowController window,

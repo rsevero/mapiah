@@ -915,6 +915,12 @@ abstract class AppLocalizations {
   /// **'There are no join lines here.'**
   String get joinsNone;
 
+  /// Tooltip of the mark of a join line of a .th2 file, which the list can't edit or remove. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'It is in a .th2 file: click the line to change it in the file\'s text.'**
+  String get joinsReadOnly;
+
   /// Tooltip of the button that removes a join line. Used on: MPJoinsDialogWidget
   ///
   /// In en, this message translates to:
@@ -932,6 +938,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The line was removed. {file} must then be saved for Therion to read the change.'**
   String joinsRemoved(String file);
+
+  /// Warning listing the .th2 files that couldn't be read. Used on: MPJoinsDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'These files couldn\'t be read, so their join lines aren\'t listed: {files}'**
+  String joinsUnreadableFiles(String files);
 
   /// The name of the language based on the language code. Translate only 'System' and your language name. Leave the other values as they are. Used on: lib/src/pages/mp_settings_page.dart
   ///
@@ -6775,6 +6787,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End scrap'**
   String get thElementEndScrap;
+
+  /// The label for the join element type, a join line of a .th2 file. Used on: MPTextToUser._initializeElementTypeAsString, TH2ElementTreeAux.buildLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get thElementJoin;
 
   /// The label for the line element type. Used on: MPTextToUser._initializeElementTypeAsString, lib/src/widgets/inputs/mp_pla_type_input_widget.dart, lib/src/widgets/mp_multiple_elements_clicked_widget.dart
   ///

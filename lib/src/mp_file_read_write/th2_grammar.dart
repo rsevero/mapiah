@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:petitparser/petitparser.dart';
 
@@ -36,12 +37,12 @@ class TH2Grammar extends GrammarDefinition {
       (encoding() | th2Structure()).skip(before: leadingWhitespace()).end();
   Parser th2Structure() =>
       xtherionConfig() | mapiahConfig() | th2Command() | fullLineComment();
-  Parser th2Command() => multiLineComment() | scrap();
+  Parser th2Command() => multiLineComment() | scrap() | join();
 
   /// scrap contents
   Parser scrapStructure() =>
       scrapContent() | fullLineComment() | multiLineComment();
-  Parser scrapContent() => point() | line() | area() | endscrap();
+  Parser scrapContent() => point() | line() | area() | join() | endscrap();
 
   /// line contents
   Parser lineStructure() =>
@@ -559,6 +560,23 @@ class TH2Grammar extends GrammarDefinition {
   Parser endscrap() => ref1(commandTemplate, endscrapCommand);
   Parser endscrapCommand() =>
       stringIgnoreCase('endscrap').map((value) => [value]);
+
+  /// join
+  ///
+  /// Its arguments are kept as written. As Therion stops at a `join` without
+  /// two items, it isn't read as one.
+  Parser join() => ref1(commandTemplate, joinCommand);
+  Parser joinCommand() =>
+      (stringIgnoreCase('join') &
+              thWhitespace() &
+              GrammarUtils.rawArguments().where(
+                (String arguments) =>
+                    THJoin.splitWords(GrammarUtils.splitArguments(arguments))
+                        .items
+                        .length >=
+                    THJoin.minItems,
+              ))
+          .map((value) => ['join', value[2]]);
 
   /// point
   Parser point() => ref1(commandTemplate, pointCommand);

@@ -223,6 +223,7 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
         row: row,
         dragController: _dragController,
       ),
+      TH2JoinTreeRow _ => TH2ElementTreeRowWidget(row: row),
       TH2FileStatusTreeRow _ => TH2ElementTreeRowWidget(
         row: row,
         dragController: _dragController,

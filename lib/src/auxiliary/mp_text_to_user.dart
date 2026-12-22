@@ -570,6 +570,7 @@ class MPTextToUser {
         localizations.thElementEndLine;
     _elementTypeAsString[THElementType.endscrap] =
         localizations.thElementEndScrap;
+    _elementTypeAsString[THElementType.join] = localizations.thElementJoin;
     _elementTypeAsString[THElementType.line] = localizations.thElementLine;
     _elementTypeAsString[THElementType.lineSegment] =
         localizations.thElementLineSegment;

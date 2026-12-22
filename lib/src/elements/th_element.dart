@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_svg/flutter_svg.dart' as svg;
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
@@ -48,6 +49,7 @@ part 'mp_image_insert_config.dart';
 part 'th_area_border_thid.dart';
 part 'th_area.dart';
 part 'th_bezier_curve_line_segment.dart';
+part 'th2_join.dart';
 part 'th_comment.dart';
 part 'th_empty_line.dart';
 part 'th_encoding.dart';
@@ -77,6 +79,7 @@ enum THElementType {
   endcomment,
   endline,
   endscrap,
+  join,
   line,
   lineSegment,
   mapiahImageInsertConfig,
@@ -236,6 +239,8 @@ abstract class THElement with MPTH2FileReferenceMixin {
         return THEndline.fromMap(map);
       case THElementType.endscrap:
         return THEndscrap.fromMap(map);
+      case THElementType.join:
+        return TH2Join.fromMap(map);
       case THElementType.line:
         return THLine.fromMap(map);
       case THElementType.lineSegment:

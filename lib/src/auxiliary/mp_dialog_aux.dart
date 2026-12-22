@@ -1784,6 +1784,7 @@ class MPDialogAux {
       builder: (BuildContext dialogContext) => MPJoinsDialogWidget(
         surveyName: survey?.survey.surveyId,
         joins: () => controller.writtenJoins(survey: survey),
+        loadTH2Joins: () => controller.writtenTH2Joins(survey: survey),
         onEdit: _editJoin,
         onRemove: controller.removeJoin,
         onShow: onShow,

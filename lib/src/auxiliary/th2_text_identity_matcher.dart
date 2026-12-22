@@ -35,6 +35,7 @@ class TH2TextIdentityMatcher {
     THElementType.bezierCurveLineSegment,
     THElementType.straightLineSegment,
     THElementType.areaBorderTHID,
+    THElementType.join,
   };
 
   final _TH2TextMatchSideData _live;

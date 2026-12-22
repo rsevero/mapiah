@@ -105,7 +105,7 @@ void whenTreeCanvasReady(
   }
 }
 
-/// A project-tree row for a TH2 scrap, point, line or area, or for the
+/// A project-tree row for a TH2 scrap, point, line, area or `join` line, or for the
 /// loading, load-error or broken status of a `.th2` file.
 class TH2ElementTreeRowWidget extends StatelessWidget {
   final THProjectTreeVisibleRow row;
@@ -126,6 +126,10 @@ class TH2ElementTreeRowWidget extends StatelessWidget {
         row: elementRow,
         window: MPWorkspaceWindowScope.of(context),
         dragController: dragController,
+      ),
+      TH2JoinTreeRow joinRow => _TH2JoinRow(
+        row: joinRow,
+        window: MPWorkspaceWindowScope.of(context),
       ),
       TH2FileStatusTreeRow statusRow => _TH2FileStatusRow(
         row: statusRow,
@@ -1251,6 +1255,73 @@ class _TH2ElementRow extends StatelessWidget {
     if (result.executed) {
       _selectMovedDrawables(controller, ids, scrapMPID);
     }
+  }
+}
+
+/// A `join` line: it isn't part of the drawing, so a click shows it in the
+/// file's text.
+class _TH2JoinRow extends StatelessWidget {
+  final TH2JoinTreeRow row;
+
+  /// The window whose sidebar shows this row: a click opens the file there.
+  final MPWorkspaceWindowController window;
+
+  const _TH2JoinRow({required this.row, required this.window});
+
+  void _onTap() {
+    final TH2FileEditController? controller = _validControllerFor(
+      row.th2FilePath,
+    );
+
+    if (controller == null) {
+      return;
+    }
+
+    mpLocator.mpGeneralController.addFileTab(row.th2FilePath, window: window);
+    controller.requestShowTextLineOf(row.elementMPID);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      key: ValueKey('TH2JoinTreeRow|${row.rowId}'),
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _onTap,
+        child: SizedBox(
+          height: mpProjectTreeRowHeight,
+          child: Row(
+            children: <Widget>[
+              SizedBox(width: row.depth * mpProjectTreeIndent),
+              const SizedBox(width: mpSmallIconSize),
+              const ExcludeSemantics(
+                child: Icon(Icons.link, size: mpSmallIconSize),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: <InlineSpan>[
+                      TextSpan(text: row.label.primaryText),
+                      TextSpan(
+                        text: ' ${row.label.thID ?? ''}',
+                        style: TextStyle(color: colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  semanticsLabel: row.label.plainText,
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

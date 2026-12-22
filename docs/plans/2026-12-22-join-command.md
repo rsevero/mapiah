@@ -82,3 +82,11 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - An edited line keeps its indentation, its comment and its options other than `-smooth` and `-count`; these two stay as written when their value doesn't change. A line continued with backslashes becomes one line.
 - An edited line stays where it is while it can name every item from there. Otherwise it moves to the default place of a new `join` of its items (`THJoinEditPlan.movedTo`), and the dialog says so. Items Mapiah can't find are named again from the new place, which then has to be around the old one. A move to another file is one edit of each file, in the same command run, the file that gets the line first.
 - `join` lines inside a `source` block of a configuration file aren't listed.
+
+### Phase 6
+- `TH2Join` is a `.th2` element holding the line's arguments as written, in a scrap or in the file. A `join` with fewer than two items, at which Therion stops, is still an error of the file.
+- `join` lines aren't part of the drawing, so their tree rows (`TH2JoinTreeRow`) can't be selected, moved or dragged: a click shows the line in text mode (`TH2FileEditController.showTextLineOf`), as in _Joins…_.
+- _Joins…_ lists the `.th` lines at once and adds the `.th2` ones when their files are loaded, naming the files that couldn't be read.
+- _Rename survey…_ also changes the survey names in these lines: before, a `.th2` file with a `join` couldn't be read, so the rename was refused.
+- Copying or duplicating a scrap leaves out its `join` lines, whose items are the original's; cutting keeps them.
+- Text mode colors `join` but doesn't suggest it.

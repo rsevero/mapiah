@@ -11,14 +11,21 @@ import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
-/// Lists the `join` lines of the project, or of one of its surveys, to edit
-/// or remove each. See `docs/plans/2026-12-22-join-command.md`, phase 5.
+/// Lists the `join` lines of the project, or of one of its surveys: those of
+/// `.th` files to edit or remove each, then those of `.th2` files, read-only.
+/// See `docs/plans/2026-12-22-join-command.md`, phases 5 and 6.
 class MPJoinsDialogWidget extends StatefulWidget {
   /// The name of the survey whose lines are listed; null for the project.
   final String? surveyName;
 
-  /// The lines as they are now: asked again after each change.
+  /// The lines of `.th` files as they are now: asked again after each change.
   final List<THWrittenJoin> Function() joins;
+
+  /// The lines of `.th2` files, whose files may have to be loaded, with the
+  /// files that couldn't be read.
+  final Future<({List<THWrittenJoin> joins, List<String> unreadablePaths})>
+  Function()
+  loadTH2Joins;
 
   /// Lets the user edit the given line.
   final Future<void> Function(BuildContext context, THWrittenJoin written)
@@ -34,6 +41,7 @@ class MPJoinsDialogWidget extends StatefulWidget {
     super.key,
     required this.surveyName,
     required this.joins,
+    required this.loadTH2Joins,
     required this.onEdit,
     required this.onRemove,
     required this.onShow,
@@ -50,6 +58,29 @@ class _MPJoinsDialogWidgetState extends State<MPJoinsDialogWidget> {
   String? _message;
 
   bool _isError = false;
+
+  /// The lines of `.th2` files; null while they are loading.
+  List<THWrittenJoin>? _th2Joins;
+
+  List<String> _unreadablePaths = const <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadTH2Joins());
+  }
+
+  Future<void> _loadTH2Joins() async {
+    final ({List<THWrittenJoin> joins, List<String> unreadablePaths}) loaded =
+        await widget.loadTH2Joins();
+
+    if (mounted) {
+      setState(() {
+        _th2Joins = loaded.joins;
+        _unreadablePaths = loaded.unreadablePaths;
+      });
+    }
+  }
 
   Future<void> _edit(THWrittenJoin written) async {
     setState(() => _message = null);
@@ -88,7 +119,11 @@ class _MPJoinsDialogWidgetState extends State<MPJoinsDialogWidget> {
   Widget build(BuildContext context) {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final ThemeData theme = Theme.of(context);
-    final List<THWrittenJoin> joins = widget.joins();
+    final List<THWrittenJoin>? th2Joins = _th2Joins;
+    final List<THWrittenJoin> joins = <THWrittenJoin>[
+      ...widget.joins(),
+      ...?th2Joins,
+    ];
     final String? surveyName = widget.surveyName;
     final String? message = _message;
 
@@ -117,7 +152,7 @@ class _MPJoinsDialogWidgetState extends State<MPJoinsDialogWidget> {
                   ),
                 ),
                 Flexible(
-                  child: joins.isEmpty
+                  child: joins.isEmpty && (th2Joins != null)
                       ? Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Text(
@@ -132,6 +167,29 @@ class _MPJoinsDialogWidgetState extends State<MPJoinsDialogWidget> {
                               _buildJoin(appLocalizations, joins[index], index),
                         ),
                 ),
+                if (th2Joins == null)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(24, mpButtonSpace, 24, 0),
+                    child: LinearProgressIndicator(
+                      key: ValueKey<String>('MPJoinsDialogLoading'),
+                    ),
+                  ),
+                if (_unreadablePaths.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      24,
+                      mpButtonSpace,
+                      24,
+                      0,
+                    ),
+                    child: Text(
+                      appLocalizations.joinsUnreadableFiles(
+                        _unreadablePaths.map(p.basename).join(', '),
+                      ),
+                      key: const ValueKey<String>('MPJoinsDialogUnreadable'),
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ),
                 if (message != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -167,14 +225,17 @@ class _MPJoinsDialogWidgetState extends State<MPJoinsDialogWidget> {
   }
 
   /// A line with its file and line number, which a click on it shows, and
-  /// its _Edit_ and _Remove_ buttons.
+  /// its _Edit_ and _Remove_ buttons, or a mark on a read-only one.
   Widget _buildJoin(
     AppLocalizations appLocalizations,
     THWrittenJoin written,
     int index,
   ) {
-    final String location =
-        '${p.basename(written.filePath)}:${written.join.lineNumber}';
+    final int lineNumber = written.join.lineNumber;
+    final String fileName = p.basename(written.filePath);
+    final String location = (lineNumber > 0)
+        ? '$fileName:$lineNumber'
+        : fileName;
 
     return ListTile(
       key: ValueKey<String>('MPJoinsDialogJoin|$index'),
@@ -196,23 +257,29 @@ class _MPJoinsDialogWidgetState extends State<MPJoinsDialogWidget> {
               Navigator.of(context).pop();
               widget.onShow(written);
             },
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            key: ValueKey<String>('MPJoinsDialogEdit|$index'),
-            tooltip: appLocalizations.joinsEdit,
-            onPressed: _isBusy ? null : () => unawaited(_edit(written)),
-            icon: const Icon(Icons.edit_outlined),
-          ),
-          IconButton(
-            key: ValueKey<String>('MPJoinsDialogRemove|$index'),
-            tooltip: appLocalizations.joinsRemove,
-            onPressed: _isBusy ? null : () => unawaited(_remove(written)),
-            icon: const Icon(Icons.delete_outline),
-          ),
-        ],
-      ),
+      trailing: written.isReadOnly
+          ? Tooltip(
+              key: ValueKey<String>('MPJoinsDialogReadOnly|$index'),
+              message: appLocalizations.joinsReadOnly,
+              child: const Icon(Icons.edit_off_outlined),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  key: ValueKey<String>('MPJoinsDialogEdit|$index'),
+                  tooltip: appLocalizations.joinsEdit,
+                  onPressed: _isBusy ? null : () => unawaited(_edit(written)),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                IconButton(
+                  key: ValueKey<String>('MPJoinsDialogRemove|$index'),
+                  tooltip: appLocalizations.joinsRemove,
+                  onPressed: _isBusy ? null : () => unawaited(_remove(written)),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ],
+            ),
     );
   }
 }

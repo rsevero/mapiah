@@ -527,6 +527,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get joinsNone => 'Não há linhas join aqui.';
 
   @override
+  String get joinsReadOnly =>
+      'Está num arquivo .th2: clique na linha para mudá-la no texto do arquivo.';
+
+  @override
   String get joinsRemove => 'Remover';
 
   @override
@@ -536,6 +540,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String joinsRemoved(String file) {
     return 'A linha foi removida. $file precisa ser salvo depois para que o Therion leia a mudança.';
+  }
+
+  @override
+  String joinsUnreadableFiles(String files) {
+    return 'Não foi possível ler estes arquivos, então as linhas join deles não estão na lista: $files';
   }
 
   @override
@@ -4076,6 +4085,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get thElementEndScrap => 'Fim de croqui';
+
+  @override
+  String get thElementJoin => 'Join';
 
   @override
   String get thElementLine => 'Linha';
