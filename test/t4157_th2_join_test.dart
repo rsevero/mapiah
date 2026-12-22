@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
@@ -125,7 +126,10 @@ void main() {
       expect(written(file), _aContents);
       expect(
         written(file, isOriginal: false),
-        contains('  join w1:end "w2" -smooth off # inside\n'),
+        contains(
+          '  join w1:end "w2" -smooth off # inside'
+          '${MPDirectoryAux.getDefaultLineEnding()}',
+        ),
       );
     });
 

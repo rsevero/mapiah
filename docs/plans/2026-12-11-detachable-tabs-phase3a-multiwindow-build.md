@@ -536,7 +536,7 @@ Where the implementation differs from the steps above, or adds to them.
 **Step 7** (2026-12-16):
 
 * **A Multiwindow failure doesn't hold back the release.** In the release workflows, the Multiwindow build's tests, build and packaging may fail (`continue-on-error` on GitHub, `ignore_failure` on Codemagic); the release is then published with Mapiah's files only, and a warning in the run. This automates `packaging/README.md`'s "release without the Multiwindow files". The test-only workflows still fail on a Multiwindow test failure.
-* **`scripts/test_multiwindow.sh`** runs the tests that need the flavor: `t4152_mp_multi_window_build_test`, `t4153_mp_multi_window_api_test`, `t4110` and `t4112`, listed by name, since the plan's `t40*multi_window*` pattern misses the last two.
+* **`scripts/test_multiwindow.sh`** runs the tests that need the flavor: `t4158_mp_multi_window_build_test`, `t4159_mp_multi_window_api_test`, `t4110` and `t4112`, listed by name, since the plan's `t40*multi_window*` pattern misses the last two.
 * **Linux:** `packaging/linux/appimage/make_multiwindow_recipe.sh` writes `AppImageBuilder-multiwindow.yml` from `AppImageBuilder.yml` during the workflow, instead of a second recipe in the repository that would drift apart: it changes the bundle folder, the name (`Mapiah-multiwindow`) and the `.desktop` file's `Name` ("Mapiah Multiwindow"), and fails if any of them isn't found exactly once. Both AppImages keep the application ID `org.mapiah.mapiah`, which the Multiwindow build's GTK application also uses.
 * **Windows:** `mapiah.iss` takes `/DMultiWindow` and `/DBuildDir`: the Multiwindow installer is named "Mapiah Multiwindow", which also makes its `AppId` (Inno Setup's default, the name), folder and Start menu group its own. It registers no file associations: both builds' executables are `mapiah.exe`, so their `Applications\mapiah.exe` keys would be shared, and uninstalling one would remove the other's. Its installer is a step of its own, so its failure doesn't stop Mapiah's.
 * **macOS:** `scripts/create_dmg.sh` makes either DMG, shared by `macos.yml` and `codemagic.yaml` (it writes appdmg's layout file itself, so `appdmg.json` is gone); `scripts/verify_dmg.sh` checks whichever app the DMG holds. Codemagic's _Test MacOS_ also runs the Multiwindow tests.
@@ -612,7 +612,7 @@ Where the implementation differs from the steps above, or adds to them.
 * Flutter's multi-window API has no option for it on Windows, so `MPWin32PanelFrame` (`dart:ffi`, `user32.dll`) takes the title bar off a satellite window right after its creation, before it shows: `WS_CAPTION` and the system buttons out, `WS_POPUP` in, and the window resized to keep its content's size. The resize border stays. If Windows refuses it, the window keeps its title bar.
 * `MPPanelHandle` gets `isMovedByContent`, `startMove` and `move`: the title of such a panel's title row moves its window, which follows the mouse in the screen's pixels.
 * Dialog and popup panels (Linux and macOS) are unchanged.
-* Tests: `t4155` (new, only on Windows, on a real hidden native window), `t4110` and `t4115`.
+* Tests: `t4160` (new, only on Windows, on a real hidden native window), `t4110` and `t4115`.
 
 **Panels that stay in place and lists that fit their content on Windows** (2026-12-22, asked by the user):
 
