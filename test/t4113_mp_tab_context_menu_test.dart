@@ -477,6 +477,52 @@ void main() {
       expect(general.windows, <MPWorkspaceWindowController>[main]);
     });
 
+    /// The places next to the dragged tab leave it where it is.
+    testWidgets('no marker at the end for the last tab', (
+      WidgetTester tester,
+    ) async {
+      final TestGesture gesture = await dragTabTo(
+        tester,
+        'c',
+        () => Offset(1200, tester.getCenter(tab('c')).dy),
+      );
+
+      expect(find.byKey(markerKey), findsNothing);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(main.openFileOrder, <String>[a, b, c]);
+      expect(general.windows, <MPWorkspaceWindowController>[main]);
+    });
+
+    testWidgets('over the next and previous tabs, the marker shows on their '
+        'far side', (WidgetTester tester) async {
+      final TestGesture gesture = await dragTabTo(
+        tester,
+        'b',
+        () => tester.getCenter(tab('c')),
+      );
+
+      expect(
+        tester.getCenter(find.byKey(markerKey)).dx,
+        greaterThan(tester.getCenter(tab('c')).dx),
+      );
+
+      await gesture.moveTo(tester.getCenter(tab('a')));
+      await tester.pump();
+
+      expect(
+        tester.getCenter(find.byKey(markerKey)).dx,
+        lessThan(tester.getCenter(tab('a')).dx),
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(main.openFileOrder, <String>[b, a, c]);
+    });
+
     testWidgets('on the last tab moves it to the end, where the marker shows', (
       WidgetTester tester,
     ) async {

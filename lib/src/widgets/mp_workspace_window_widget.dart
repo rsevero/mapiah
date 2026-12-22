@@ -965,14 +965,16 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   }
 
   /// The tab bar as a drop target: a tab dropped on it off the other tabs,
-  /// which are targets of their own, moves to the end.
+  /// which are targets of their own, moves to the end. Not the last tab,
+  /// already there.
   Widget _buildTabBarEndDropTarget({
     required List<String> openFileOrder,
     required Widget child,
   }) {
     return DragTarget<String>(
       onWillAcceptWithDetails: (DragTargetDetails<String> details) {
-        if (!openFileOrder.contains(details.data)) {
+        if (!openFileOrder.contains(details.data) ||
+            (openFileOrder.last == details.data)) {
           return false;
         }
 
