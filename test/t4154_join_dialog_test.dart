@@ -373,6 +373,57 @@ void main() {
       );
     });
 
+    testWidgets('an empty field lists what can still be joined', (
+      WidgetTester tester,
+    ) async {
+      List<String> listed() => tester
+          .widgetList(
+            find.byWidgetPredicate(
+              (Widget widget) =>
+                  (widget is ListTile) &&
+                  widget.key.toString().contains('MPJoinDialogSuggestion|'),
+            ),
+          )
+          .map(
+            (Widget widget) =>
+                ((widget as ListTile).title! as Text).data!.split('@').first,
+          )
+          .toList();
+
+      await showDialogUnderTest(tester);
+      await tester.pumpAndSettle();
+
+      /// Everything, in project order, as many as fit.
+      expect(listed().take(4), <String>['a1', 'p1', 'w1', 'w2']);
+
+      /// Seen first with no item chosen, then again with one.
+      await tester.tap(field(0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(listed().first, 'a1');
+
+      await type(tester, 0, 'w1');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(MPJoinDialogWidget), findsOneWidget);
+      expect(listed(), isEmpty);
+
+      await tester.tap(field(1));
+      await tester.pumpAndSettle();
+      expect(listed(), <String>['w3', 'v1', 'p1', 'w2']);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 1), 'v1@cave');
+
+      /// Scraps only go with scraps of the same projection.
+      await type(tester, 0, 'a1');
+      await type(tester, 1, '');
+      await tester.pumpAndSettle();
+      expect(listed(), <String>['a2', 'b1', 'inline1']);
+    });
+
     testWidgets('items can be added and removed, down to two', (
       WidgetTester tester,
     ) async {

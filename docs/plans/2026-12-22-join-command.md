@@ -70,6 +70,7 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - It opens at once and shows a progress indicator while `joinIndex` loads the `.th2` files; it can be closed meanwhile.
 - The item field's text holds the line point too (`w1@first.main:end`), so the _Line point_ dropdown only edits that text.
 - The search of names typed in the dialogs moved from `THEquateAux` to `THProjectNameSearchAux`, and the place dropdown to `MPProjectCommandPlaceWidget`, both shared with `equate`.
+- An empty field lists every object that can still be joined to the other items (`THJoinAux.openSuggestions`): none already chosen, no scrap with a point or line, no other projection, those of other scraps first. _Esc_ closes the list first, then the dialog.
 
 ### Phase 4
 - The canvas button, _Join…_, is enabled from one selected point or line, not two: a canvas selection is always in the active scrap, and most joins are between scraps, so the dialog asks for the others.

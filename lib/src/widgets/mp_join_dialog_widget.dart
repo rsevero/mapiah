@@ -130,7 +130,37 @@ class _MPJoinField {
 
   final FocusNode focusNode = FocusNode();
 
-  _MPJoinField(String text) : controller = TextEditingController(text: text);
+  bool _hadFocus = false;
+
+  _MPJoinField(String text) : controller = TextEditingController(text: text) {
+    focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (focusNode.hasFocus == _hadFocus) {
+      return;
+    }
+
+    _hadFocus = focusNode.hasFocus;
+
+    if (_hadFocus) {
+      refreshOpenSuggestions();
+    }
+  }
+
+  /// Shows the suggestions of an empty field, which depend on the other
+  /// fields. `RawAutocomplete` only asks for them again when the text
+  /// changes, so it changes and comes back.
+  void refreshOpenSuggestions() {
+    if (controller.text.isNotEmpty) {
+      return;
+    }
+
+    controller.text = ' ';
+    controller.value = const TextEditingValue(
+      selection: TextSelection.collapsed(offset: 0),
+    );
+  }
 
   void dispose() {
     controller.dispose();
@@ -285,9 +315,33 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     WidgetsBinding.instance.scheduleFrame();
   }
 
+  /// Closes the open list of suggestions, which hides part of the dialog, or
+  /// the dialog when there is none.
+  void _dismiss() {
+    final BuildContext? focusContext = primaryFocus?.context;
+
+    if ((focusContext == null) ||
+        !_fields.any((_MPJoinField field) => field.focusNode.hasFocus)) {
+      Navigator.of(context).pop();
+
+      return;
+    }
+
+    Actions.maybeInvoke(focusContext, const DismissIntent());
+  }
+
   THJoinEntry _entryOf(String text, THJoinIndex index) =>
       _writtenEntries[text.trim()] ??
       THJoinAux.entryOf(text, index, preferredSurvey: widget.preferredSurvey);
+
+  /// The items of the filled fields other than [field].
+  List<THJoinEntry> _otherEntries(_MPJoinField field, THJoinIndex index) =>
+      _fields
+          .where((_MPJoinField other) => !identical(other, field))
+          .map((_MPJoinField other) => other.controller.text)
+          .where((String text) => text.trim().isNotEmpty)
+          .map((String text) => _entryOf(text, index))
+          .toList();
 
   /// The filled fields' items, the places for them, the chosen one, its
   /// line, and why _Join_ can't be pressed, if it can't.
@@ -419,74 +473,89 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).pop(),
+        const SingleActivator(LogicalKeyboardKey.escape): _dismiss,
       },
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpEquateStationsDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        (widget.editing == null)
-                            ? appLocalizations.joinDialogTitle
-                            : appLocalizations.joinEditDialogTitle,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      if ((index != null) && (state != null))
-                        ..._buildContent(appLocalizations, theme, index, state)
-                      else if (_error == null)
-                        const Center(
-                          child: CircularProgressIndicator(
-                            key: ValueKey<String>('MPJoinDialogLoading'),
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          DismissIntent: CallbackAction<DismissIntent>(
+            onInvoke: (_) {
+              Navigator.of(context).pop();
+
+              return null;
+            },
+          ),
+        },
+        child: AlertDialog(
+          contentPadding: EdgeInsets.zero,
+          content: SizedBox(
+            width: mpEquateStationsDialogWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          (widget.editing == null)
+                              ? appLocalizations.joinDialogTitle
+                              : appLocalizations.joinEditDialogTitle,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: mpButtonSpace),
+                        if ((index != null) && (state != null))
+                          ..._buildContent(
+                            appLocalizations,
+                            theme,
+                            index,
+                            state,
+                          )
+                        else if (_error == null)
+                          const Center(
+                            child: CircularProgressIndicator(
+                              key: ValueKey<String>('MPJoinDialogLoading'),
+                            ),
                           ),
+                        if (_error != null)
+                          _buildMessage(
+                            _error!,
+                            'MPJoinDialogError',
+                            theme.colorScheme.error,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                MPDialogBottomWidget(
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: mpButtonSpace,
+                    runSpacing: mpButtonSpace,
+                    children: [
+                      OutlinedButton(
+                        key: const ValueKey<String>('MPJoinDialogCancel'),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(appLocalizations.mpButtonCancel),
+                      ),
+                      FilledButton(
+                        key: const ValueKey<String>('MPJoinDialogJoin'),
+                        focusNode: _joinFocusNode,
+                        onPressed: canJoin ? () => unawaited(_join()) : null,
+                        child: Text(
+                          (widget.editing == null)
+                              ? appLocalizations.joinButton
+                              : appLocalizations.mpButtonApply,
                         ),
-                      if (_error != null)
-                        _buildMessage(
-                          _error!,
-                          'MPJoinDialogError',
-                          theme.colorScheme.error,
-                        ),
+                      ),
                     ],
                   ),
                 ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: [
-                    OutlinedButton(
-                      key: const ValueKey<String>('MPJoinDialogCancel'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    FilledButton(
-                      key: const ValueKey<String>('MPJoinDialogJoin'),
-                      focusNode: _joinFocusNode,
-                      onPressed: canJoin ? () => unawaited(_join()) : null,
-                      child: Text(
-                        (widget.editing == null)
-                            ? appLocalizations.joinButton
-                            : appLocalizations.mpButtonApply,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -698,7 +767,11 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
               onSelected: (THJoinObject object) => _onObjectChosen(position),
               optionsBuilder: (TextEditingValue value) =>
                   value.text.trim().isEmpty
-                  ? const <THJoinObject>[]
+                  ? THJoinAux.openSuggestions(
+                      _otherEntries(field, index),
+                      index,
+                      preferredSurvey: widget.preferredSurvey,
+                    )
                   : THJoinAux.suggestions(
                       value.text,
                       index,
@@ -725,6 +798,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
                       helperText: helperText,
                       helperMaxLines: mpJoinDialogHelperMaxLines,
                     ),
+                    onTap: field.refreshOpenSuggestions,
                     onSubmitted: (_) => onFieldSubmitted(),
                   ),
               optionsViewBuilder: _buildSuggestions,

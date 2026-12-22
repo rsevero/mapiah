@@ -221,6 +221,61 @@ class THJoinAux {
           preferredSurvey: preferredSurvey,
         );
 
+  /// What an item field offers before anything is typed: every object that
+  /// can still be joined to [others], the items already filled in. Those of
+  /// other scraps come first, as most joins are between scraps; in each
+  /// group the objects of [preferredSurvey] come first, then project order.
+  static List<THJoinObject> openSuggestions(
+    List<THJoinEntry> others,
+    THJoinIndex index, {
+    THSurveyNode? preferredSurvey,
+  }) {
+    final List<THJoinObject> joined = others
+        .map((THJoinEntry entry) => entry.object)
+        .nonNulls
+        .toList();
+    final List<THJoinObject> otherScraps = <THJoinObject>[];
+    final List<THJoinObject> sameScraps = <THJoinObject>[];
+
+    for (final THJoinObject object in index.objects) {
+      if (_canStillJoin(object, joined)) {
+        (joined.any((THJoinObject other) => _isSameScrap(object, other))
+                ? sameScraps
+                : otherScraps)
+            .add(object);
+      }
+    }
+
+    return <THJoinObject>[
+      for (final List<THJoinObject> objects in <List<THJoinObject>>[
+        otherScraps,
+        sameScraps,
+      ])
+        ...THProjectNameSearchAux.suggestions(
+          query: '',
+          objects: objects,
+          namesOf: _namesOf,
+          maxSuggestions: objects.length,
+          preferredSurvey: preferredSurvey,
+        ),
+    ];
+  }
+
+  /// Whether a `join` of [joined] can also have [object]: see [problemOf].
+  static bool _canStillJoin(THJoinObject object, List<THJoinObject> joined) =>
+      !(object.isScrap && (joined.length >= mpJoinScrapItems)) &&
+      joined.every(
+        (THJoinObject other) =>
+            (other.fullName != object.fullName) &&
+            (other.isScrap == object.isScrap) &&
+            ((other.projection == null) ||
+                (object.projection == null) ||
+                (other.projection == object.projection)),
+      );
+
+  static bool _isSameScrap(THJoinObject a, THJoinObject b) =>
+      (a.filePath == b.filePath) && (a.scrapID == b.scrapID);
+
   static THProjectObjectNames _namesOf(THJoinObject object) =>
       (name: object.name, fullName: object.fullName, node: object.node);
 

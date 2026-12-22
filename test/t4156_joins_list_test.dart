@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
@@ -504,6 +505,32 @@ void main() {
       expect(find.byType(MPJoinsDialogWidget), findsOneWidget);
       expect(find.text('gone@inner w2'), findsOneWidget);
       expect(content(), contains('  join gone@inner w2\n  centreline\n'));
+    });
+
+    testWidgets('Esc in a field closes its list, then the dialog', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, survey: 'side');
+      await tester.tap(byKey('MPJoinsDialogEdit|0'));
+      await settleTH2Tree(
+        tester,
+        until: () => tester.any(byKey('MPJoinDialogField|0')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(byKey('MPJoinDialogField|1'));
+      await tester.enterText(byKey('MPJoinDialogField|1'), '');
+      await tester.pumpAndSettle();
+      expect(byKey('MPJoinDialogSuggestion|w1@cave'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(byKey('MPJoinDialogSuggestion|w1@cave'), findsNothing);
+      expect(find.byType(MPJoinDialogWidget), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(MPJoinDialogWidget), findsNothing);
+      expect(find.byType(MPJoinsDialogWidget), findsOneWidget);
     });
 
     testWidgets('says that an edited line moves', (WidgetTester tester) async {
