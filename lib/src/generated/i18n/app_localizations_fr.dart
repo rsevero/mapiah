@@ -2861,16 +2861,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindFile => 'fichier';
 
   @override
+  String get textEditorCompletionKindFirstLinePoint => 'first point';
+
+  @override
   String get textEditorCompletionKindFolder => 'dossier';
 
   @override
   String get textEditorCompletionKindKeyword => 'mot-clé';
 
   @override
+  String get textEditorCompletionKindLastLinePoint => 'last point';
+
+  @override
   String get textEditorCompletionKindLayout => 'layout';
 
   @override
   String get textEditorCompletionKindLineId => 'ID de ligne';
+
+  @override
+  String get textEditorCompletionKindLineMark => 'mark';
 
   @override
   String get textEditorCompletionKindLineType => 'type de ligne';

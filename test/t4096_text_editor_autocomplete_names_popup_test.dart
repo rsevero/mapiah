@@ -208,6 +208,46 @@ void main() {
       expect(_item('caves/deep.th'), findsOneWidget);
     });
 
+    testWidgets('after join, the lines of the drawings, then after : their '
+        'points', (WidgetTester tester) async {
+      await pumpTHEditor(tester, 'input drawing.th2\n');
+      File(p.join(tempDir!.path, 'thconfig'))
+          .writeAsStringSync('source cave.th\n');
+      File(p.join(tempDir!.path, 'drawing.th2')).writeAsStringSync(
+        'encoding utf-8\n'
+        'scrap s1\n'
+        'line wall -id w1\n'
+        '  0 0\n'
+        '  mark corner\n'
+        '  5 5\n'
+        'endline\n'
+        'line wall\n'
+        '  0 0\n'
+        '  5 5\n'
+        'endline\n'
+        'endscrap\n',
+      );
+      addTearDown(mpLocator.thProjectController.closeProject);
+      await tester.runAsync(
+        () => mpLocator.thProjectController.openProject(
+          p.join(tempDir!.path, 'thconfig'),
+        ),
+      );
+      await tester.pump();
+      await type(tester, 'join w');
+      await waitForDisk(tester);
+
+      expect(_item('w1'), findsOneWidget);
+
+      await type(tester, '1');
+      await type(tester, ':');
+      await waitForDisk(tester);
+
+      expect(_item('w1:0'), findsOneWidget);
+      expect(_item('w1:end'), findsOneWidget);
+      expect(_item('w1:corner'), findsOneWidget);
+    });
+
     testWidgets('a listing that arrives after the text changed opens nothing', (
       WidgetTester tester,
     ) async {

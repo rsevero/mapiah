@@ -4664,6 +4664,12 @@ abstract class AppLocalizations {
   /// **'file'**
   String get textEditorCompletionKindFile;
 
+  /// Kind shown next to the first point of a line, in the order of its file, as l1:0 in a join, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'first point'**
+  String get textEditorCompletionKindFirstLinePoint;
+
   /// Kind shown next to a suggested folder path, after input or source in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
   /// In en, this message translates to:
@@ -4676,6 +4682,12 @@ abstract class AppLocalizations {
   /// **'keyword'**
   String get textEditorCompletionKindKeyword;
 
+  /// Kind shown next to the last point of a line, in the order of its file, as l1:end in a join, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'last point'**
+  String get textEditorCompletionKindLastLinePoint;
+
   /// Kind shown next to a suggested layout name, after -layout in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///
   /// In en, this message translates to:
@@ -4687,6 +4699,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'line ID'**
   String get textEditorCompletionKindLineId;
+
+  /// Kind shown next to a line point named by a mark option, as l1:corner in a join, in the text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'mark'**
+  String get textEditorCompletionKindLineMark;
 
   /// Kind shown next to a suggested line type in the .th2 text editor autocomplete list; lowercase. Used on: lib/src/widgets/th_text_editor_completion_popup_widget.dart
   ///

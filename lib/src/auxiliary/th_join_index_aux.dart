@@ -132,6 +132,14 @@ class THJoinIndexAux {
     }
   }
 
+  /// The names the `mark` options of a line's [points] give them.
+  static List<String> marksOf(List<THLineSegment> points) => <String>[
+    for (final THLineSegment point in points)
+      if (point.hasOption(THCommandOptionType.mark))
+        (point.getOption(THCommandOptionType.mark)! as THMarkCommandOption)
+            .mark,
+  ];
+
   /// [line]'s details; null for a line without points, which has no end to
   /// join.
   static THJoinLine? _lineOf(THLine line, TH2File th2File) {
@@ -144,12 +152,7 @@ class THJoinIndexAux {
     return THJoinLine(
       type: line.lineType,
       pointCount: points.length,
-      marks: <String>[
-        for (final THLineSegment point in points)
-          if (point.hasOption(THCommandOptionType.mark))
-            (point.getOption(THCommandOptionType.mark)! as THMarkCommandOption)
-                .mark,
-      ],
+      marks: marksOf(points),
       isReversed: MPCommandOptionAux.isReversed(line),
       start: points.first.endPoint.coordinates,
       end: points.last.endPoint.coordinates,

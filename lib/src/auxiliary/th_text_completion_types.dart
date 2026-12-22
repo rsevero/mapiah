@@ -17,6 +17,9 @@ enum THTextCompletionKind {
   areaType,
   id,
   pointId,
+  firstLinePoint,
+  lastLinePoint,
+  lineMark,
   station,
   survey,
   map,
@@ -109,13 +112,16 @@ class THTextCompletionTH2Ids {
   /// Those of the points and lines that have one.
   final List<String> points;
 
-  final List<String> lines;
+  /// The marks of the lines that have an ID, by that ID.
+  final Map<String, List<String>> lineMarks;
 
   const THTextCompletionTH2Ids({
     this.scraps = const <String>[],
     this.points = const <String>[],
-    this.lines = const <String>[],
+    this.lineMarks = const <String, List<String>>{},
   });
+
+  List<String> get lines => lineMarks.keys.toList();
 }
 
 /// The entries of [folder], as typed: relative to the edited file's folder,
@@ -142,7 +148,7 @@ class THTextCompletionNames {
 
   final List<String> Function()? _points;
 
-  final List<String> Function()? _lines;
+  final Map<String, List<String>> Function()? _lineMarks;
 
   final List<String> Function()? _layouts;
 
@@ -156,7 +162,7 @@ class THTextCompletionNames {
     List<String> Function()? maps,
     List<String> Function()? scraps,
     List<String> Function()? points,
-    List<String> Function()? lines,
+    Map<String, List<String>> Function()? lineMarks,
     List<String> Function()? layouts,
     this.listFolder,
   }) : _fileNamespace = fileNamespace,
@@ -165,7 +171,7 @@ class THTextCompletionNames {
        _maps = maps,
        _scraps = scraps,
        _points = points,
-       _lines = lines,
+       _lineMarks = lineMarks,
        _layouts = layouts;
 
   static final THTextCompletionNames empty = THTextCompletionNames();
@@ -191,8 +197,13 @@ class THTextCompletionNames {
   /// The points with an ID, by their full names: `p1@first.main`.
   late final List<String> points = _points?.call() ?? const <String>[];
 
-  /// The lines with an ID, by their full names: `l1@first.main`.
-  late final List<String> lines = _lines?.call() ?? const <String>[];
+  /// The marks of the lines with an ID, by the full names of the lines:
+  /// `l1@first.main`.
+  late final Map<String, List<String>> lineMarks =
+      _lineMarks?.call() ?? const <String, List<String>>{};
+
+  /// The lines with an ID, by their full names.
+  late final List<String> lines = lineMarks.keys.toList();
 
   /// The layouts of the configuration files.
   late final List<String> layouts = _layouts?.call() ?? const <String>[];

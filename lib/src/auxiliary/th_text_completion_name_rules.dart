@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_centreline_commands.dart';
+import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_completion_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_data/th_join_item.dart';
@@ -180,6 +181,7 @@ abstract final class THTextCompletionNameRules {
     if (command == 'join') {
       return _joinItems(
         words,
+        word,
         _namespacePath(dialect, text, blocks, names),
         names,
       );
@@ -200,12 +202,18 @@ abstract final class THTextCompletionNameRules {
 
   /// What a `join` can still name after [words]: two scraps, or any number
   /// of points and lines, which only have a name when they have an ID. The
-  /// first item tells which; the ones already there are left out.
+  /// first item tells which; the ones already there are left out. Once
+  /// [word] has a `:` after a line, that line's points.
   static List<THTextCompletionItem> _joinItems(
     List<String> words,
+    String word,
     String path,
     THTextCompletionNames names,
   ) {
+    if (THJoinItem.hasMarkSeparator(word)) {
+      return _joinLinePoints(THJoinItem.parse(word).object, path, names);
+    }
+
     final Set<String> chosen = _arguments(words)
         .map((String word) => THJoinItem.parse(word).object)
         .toSet();
@@ -238,6 +246,42 @@ abstract final class THTextCompletionNameRules {
       if (!hasPointOrLine && (chosen.length < mpJoinScrapItems)) ...scraps,
       if (!hasScrap) ...pointsAndLines,
     ].where((THTextCompletionItem item) => !isChosen(item)).toList();
+  }
+
+  /// The points of the line [object] names from the surveys of [path] that a
+  /// `join` can name: its first and last ones, in the order of its file, and
+  /// its marks. None for a scrap or a point.
+  static List<THTextCompletionItem> _joinLinePoints(
+    String object,
+    String path,
+    THTextCompletionNames names,
+  ) {
+    final List<String>? marks = names.lineMarks.entries
+        .where(
+          (MapEntry<String, List<String>> line) =>
+              _relativeName(line.key, path) == object,
+        )
+        .firstOrNull
+        ?.value;
+
+    THTextCompletionItem item(
+      String mark,
+      THTextCompletionKind kind,
+      int sortGroup,
+    ) => THTextCompletionItem(
+      label: THJoinItem.textOf(object, mark),
+      kind: kind,
+      sortGroup: sortGroup,
+    );
+
+    return (marks == null)
+        ? const <THTextCompletionItem>[]
+        : <THTextCompletionItem>[
+            item(THJoinAux.startMark, THTextCompletionKind.firstLinePoint, 0),
+            item(THJoinAux.endMark, THTextCompletionKind.lastLinePoint, 1),
+            for (final String mark in marks)
+              item(mark, THTextCompletionKind.lineMark, 2),
+          ];
   }
 
   /// The arguments of the command [words] starts with, without its options

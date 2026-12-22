@@ -68,10 +68,12 @@ const String _drawingContent =
     'line wall -close off \\\n'
     '  -id l1\n'
     '  0 0\n'
+    '  mark corner\n'
     '  5 5\n'
     'endline\n'
     'line wall # -id no\n'
     '  0 0\n'
+    '  mark other\n'
     '  5 5\n'
     'endline\n'
     'endscrap\n'
@@ -167,7 +169,9 @@ void main() {
       final THTextCompletionNames names = namesOf('index.th');
 
       expect(names.points, <String>['p1@second.main']);
-      expect(names.lines, <String>['l1@second.main']);
+      expect(names.lineMarks, <String, List<String>>{
+        'l1@second.main': <String>['corner'],
+      });
     });
 
     test('a loaded drawing has the same IDs as its file', () async {
@@ -183,7 +187,9 @@ void main() {
 
       expect(ids.scraps, <String>['sd1', 'sd2']);
       expect(ids.points, <String>['p1']);
-      expect(ids.lines, <String>['l1']);
+      expect(ids.lineMarks, <String, List<String>>{
+        'l1': <String>['corner'],
+      });
     });
 
     test('the layouts of the configuration files', () {

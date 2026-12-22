@@ -48,7 +48,7 @@ abstract final class THTextCompletionNamesAux {
       maps: () => tree.maps.toList(),
       scraps: () => tree.scraps.toList(),
       points: () => tree.points.toList(),
-      lines: () => tree.lines.toList(),
+      lineMarks: () => tree.lineMarks,
       layouts: () => tree.layouts.toList(),
       listFolder: listFolder,
     );
@@ -76,7 +76,7 @@ class _THTextCompletionProjectNames {
 
   final Set<String> points = <String>{};
 
-  final Set<String> lines = <String>{};
+  final Map<String, List<String>> lineMarks = <String, List<String>>{};
 
   final Set<String> layouts = <String>{};
 
@@ -121,7 +121,10 @@ class _THTextCompletionProjectNames {
 
           scraps.addAll(ids.scraps.map(fullName));
           points.addAll(ids.points.map(fullName));
-          lines.addAll(ids.lines.map(fullName));
+          ids.lineMarks.forEach(
+            (String id, List<String> marks) =>
+                lineMarks.putIfAbsent(fullName(id), () => marks),
+          );
         }
       case THConfigFileNode():
         for (final THConfigLayout layout

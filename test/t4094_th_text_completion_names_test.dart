@@ -49,7 +49,11 @@ THTextCompletionNames _projectNames({
     maps: () => const <String>['m1@main', 'mf@first.main', 'mo@other'],
     scraps: () => const <String>['s1@first.main', 's2@second.main', 'so@other'],
     points: () => const <String>['p1@first.main'],
-    lines: () => const <String>['l1@first.main', 'l2@second.main', 'lo@other'],
+    lineMarks: () => const <String, List<String>>{
+      'l1@first.main': <String>['corner', 'b'],
+      'l2@second.main': <String>[],
+      'lo@other': <String>[],
+    },
     layouts: () => const <String>['project-layout'],
     listFolder: listFolder,
   );
@@ -424,6 +428,35 @@ void main() {
         'l2@second',
         'p1@first',
       ]);
+    });
+
+    test('join: the points of a line, after its :', () {
+      List<String> points(String item) => _labels(
+        'join $item|\n',
+        dialect: _th,
+        names: _projectNames(fileNamespace: const <String>['main']),
+      );
+
+      expect(points('l1@first:'), <String>[
+        'l1@first:0',
+        'l1@first:end',
+        'l1@first:b',
+        'l1@first:corner',
+      ]);
+      expect(points('l1@first:c'), <String>['l1@first:corner']);
+      expect(points('l2@second:'), <String>['l2@second:0', 'l2@second:end']);
+      expect(points('s1@first:'), isEmpty);
+      expect(points('p1@first:'), isEmpty);
+      expect(points('lo:'), isEmpty);
+      expect(
+        _item(
+          'join l2@second l1@first:|\n',
+          'l1@first:corner',
+          dialect: _th,
+          names: _projectNames(fileNamespace: const <String>['main']),
+        ).kind,
+        THTextCompletionKind.lineMark,
+      );
     });
 
     test('join options still come after -', () {
