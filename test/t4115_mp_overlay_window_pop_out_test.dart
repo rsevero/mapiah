@@ -21,6 +21,7 @@ import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
 import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/widgets/mp_default_options_overlay_window_widget.dart';
+import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
@@ -1064,54 +1065,148 @@ void main() {
   });
 
   group('keys (step 7E)', () {
+    /// The panel's own window, next to the workspace window.
+    Future<void> pumpPanelWindow(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Builder(builder: host.panels.first.builder),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('a key the panel doesn\'t use goes to the drawing', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      await pumpPanelWindow(tester);
+
+      final double scale = fileController.canvasScale;
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.equal, character: '=');
+      await tester.pumpAndSettle();
+
+      expect(fileController.canvasScale, greaterThan(scale));
+      expect(host.panels.single.isClosed, isFalse);
+    });
+
+    testWidgets('Esc in a panel only closes it: the drawing doesn\'t get it', (
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
       fileController.stateController.setState(MPTH2FileEditStateType.addPoint);
       popOut();
       await tester.pumpAndSettle();
-
-      final Widget content = Builder(builder: host.panels.single.builder);
-
-      /// The panel's own window, next to the workspace window.
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: content,
-        ),
-      );
+      await pumpPanelWindow(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 
+      expect(host.panels.single.closeCount, 1);
       expect(
         fileController.stateController.state.type,
         MPTH2FileEditStateType.addPoint,
       );
+    });
 
+    testWidgets('Esc closes a snap targets panel, which a click on the canvas '
+        'leaves open', (WidgetTester tester) async {
+      await pumpPageWithDefaultOptions(tester);
+      overlayWindowController.setShowOverlayWindow(
+        MPWindowType.defaultOptions,
+        false,
+      );
+      overlayWindowController.setShowOverlayWindow(
+        MPWindowType.snapTargets,
+        true,
+      );
+      await tester.pumpAndSettle();
+      overlayWindowController.popOutOverlayWindow(
+        MPWindowType.snapTargets,
+        rect: panelRect,
+        size: panelRect.size,
+        title: 'Snap targets',
+      );
+      await tester.pumpAndSettle();
+      await pumpPanelWindow(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 
-      expect(
-        fileController.stateController.state.type,
-        MPTH2FileEditStateType.selectEmptySelection,
-      );
+      expect(host.panels.single.closeCount, 1);
     });
+
+    for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
+      LogicalKeyboardKey.delete,
+      LogicalKeyboardKey.backspace,
+    ]) {
+      testWidgets('${key.keyLabel} in a panel deletes nothing in the drawing', (
+        WidgetTester tester,
+      ) async {
+        await pumpPageWithDefaultOptions(tester);
+        popOut();
+        await tester.pumpAndSettle();
+
+        final THPoint point = THPoint.pointTypeFromString(
+          parentMPID: fileController.activeScrapID,
+          pointTypeString: 'air-draught',
+          position: THPositionPart(coordinates: Offset.zero),
+        );
+
+        fileController.elementEditController
+          ..executeAddElement(newElement: point)
+          ..afterAddElement(point);
+        fileController.selectionController.setSelectedElements(<THElement>[
+          point,
+        ]);
+        await pumpPanelWindow(tester);
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+
+        expect(fileController.th2File.hasElementByMPID(point.mpID), isTrue);
+        expect(host.panels.single.isClosed, isFalse);
+
+        /// The same key in the drawing deletes it.
+        fileController.stateController.onKeyDownEvent(
+          KeyDownEvent(
+            physicalKey: PhysicalKeyboardKey.delete,
+            logicalKey: key,
+            timeStamp: Duration.zero,
+          ),
+        );
+        expect(fileController.th2File.hasElementByMPID(point.mpID), isFalse);
+      });
+    }
 
     testWidgets('Esc closes an option window in the drawing area', (
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
+      fileController.stateController.setState(MPTH2FileEditStateType.addPoint);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 
       expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
       expect(
+        fileController.stateController.state.type,
+        MPTH2FileEditStateType.addPoint,
+        reason: 'the first Esc only closes it',
+      );
+      expect(
         overlayWindowController.getIsOverlayWindowShown(
           MPWindowType.defaultOptions,
         ),
         isFalse,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(
+        fileController.stateController.state.type,
+        MPTH2FileEditStateType.selectEmptySelection,
       );
     });
 
@@ -1127,15 +1222,7 @@ void main() {
         selectedPLAType: null,
         fromPoppedOutType: MPWindowType.defaultOptions,
       );
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: Builder(builder: host.panels.first.builder),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await pumpPanelWindow(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 

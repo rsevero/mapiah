@@ -393,7 +393,7 @@ Each step names the commit to check it on (asked by the user on 2026-12-16): its
   * [ ] the help page's new section, EN and PT.
   * On Linux Wayland, Windows and macOS.
 * Step 7E, keys (commit 17d32393):
-  * [ ] with a popped-out panel active, drawing shortcuts act on its file: Escape, Delete, the zoom keys, the arrow keys panning, Ctrl+Z;
+  * [ ] with a popped-out panel active, drawing shortcuts act on its file: the zoom keys, the arrow keys panning, Ctrl+Z;
   * [ ] typing in a text field of the panel (an option's value) stays in the field and runs no shortcut;
   * [ ] keys typed in the workspace window after a click on the drawing go to the drawing as before.
   * On Linux Wayland, Windows and macOS.
@@ -591,7 +591,7 @@ Where the implementation differs from the steps above, or adds to them.
 **Step 7E** (2026-12-16, question 4):
 
 * A panel's content (popped-out panel or second-level window) is wrapped in `MPPanelKeyForwardingWidget`, a `Focus` with `autofocus` that sends the key events bubbling up to it to the file's `stateController`, as `MPListenerWidget` does in the drawing area: down, repeat and up events; nothing while a text field has the focus (`MPInteractionAux.isTextInputFocused`); the arrow keys marked handled, the rest ignored. Keys the panel's own widgets use (a text field, a focused button) stop there first, since they are below it.
-* Escape, forwarded, does what it does in the drawing area (deselect, back to the select state), so the panel needs no Escape of its own. It didn't close the overlay windows, neither there nor in a panel, as this plan assumed; since 2026-12-22 `TH2FileEditStateController.onKeyDownEvent` closes them, as a click on the canvas does.
+* Escape, forwarded, does what it does in the drawing area (deselect, back to the select state), so the panel needs no Escape of its own. It didn't close the overlay windows, neither there nor in a panel, as this plan assumed; since 2026-12-22 `TH2FileEditStateController.onKeyDownEvent` closes them, and only that: the next Escape does what it does in the drawing area's state. Escape in a panel closes it too when a click on the canvas doesn't (snap targets). Delete and Backspace aren't forwarded, at the user's choice: they would delete the drawing's selected elements.
 * Nothing is remembered (question 3): step 7C already opens the next overlay window of the type in the drawing area.
 * The overlay windows' own `onKeyDownEvent`/`onKeyUpEvent` fields of `MPOverlayWindowWidget` are set by no caller, so there was nothing to call before the canvas handler.
 * Tests (`t4115`, not `t4114`, removed in step 7D): Escape pressed in a panel takes the file from adding points back to the select state; with a text field of the panel focused, it doesn't.

@@ -59,14 +59,20 @@ class MPOverlayWindowTypeScope extends InheritedWidget {
 /// Sends the keys a popped-out overlay window doesn't use to its file's
 /// drawing, as the drawing area's own key handling does (phase 3A, step 7E,
 /// question 4): drawing shortcuts keep working while a panel, a window of
-/// its own, has the keyboard. Keys typed in a text field stay there.
+/// its own, has the keyboard. Keys typed in a text field stay there. Delete
+/// and Backspace don't go to the drawing, where they would delete its selected
+/// elements, nor does the Esc that [onEscape] takes.
 class MPPanelKeyForwardingWidget extends StatelessWidget {
   final MPActuatorInterface actuator;
+
+  /// Called on Esc: true when it closed the overlay window.
+  final bool Function()? onEscape;
   final Widget child;
 
   const MPPanelKeyForwardingWidget({
     super.key,
     required this.actuator,
+    this.onEscape,
     required this.child,
   });
 
@@ -77,6 +83,14 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
       onKeyEvent: (FocusNode node, KeyEvent event) {
         if (MPInteractionAux.isTextInputFocused()) {
           return KeyEventResult.ignored;
+        }
+
+        if ((event.logicalKey == LogicalKeyboardKey.delete) ||
+            (event.logicalKey == LogicalKeyboardKey.backspace) ||
+            ((event is KeyDownEvent) &&
+                (event.logicalKey == LogicalKeyboardKey.escape) &&
+                (onEscape?.call() ?? false))) {
+          return KeyEventResult.handled;
         }
 
         if (event is KeyDownEvent) {

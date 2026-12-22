@@ -197,6 +197,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
       type: type,
       child: MPPanelKeyForwardingWidget(
         actuator: _th2FileEditController.stateController,
+        onEscape: () => closeOverlayWindowsOnEscape(panelType: type),
         child: Builder(builder: entry.builder),
       ),
     );
@@ -522,6 +523,30 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
         setShowOverlayWindow(type, false);
       }
     }
+  }
+
+  /// Closes the option windows on Esc, with [panelType], the popped-out
+  /// overlay window Esc was pressed in, if any. Returns false when there was
+  /// nothing to close, or in a state that keeps them open, such as an image
+  /// operation: Esc then goes to the state.
+  bool closeOverlayWindowsOnEscape({MPWindowType? panelType}) {
+    final bool isPanelShown =
+        (panelType != null) && getIsOverlayWindowShown(panelType);
+
+    if ((!_isAutoDismissWindowOpen && !isPanelShown) ||
+        _th2FileEditController
+            .stateController
+            .state
+            .keepOverlayOpenOnCanvasClick) {
+      return false;
+    }
+
+    closeAutoDismissOverlayWindows();
+    if (isPanelShown) {
+      setShowOverlayWindow(panelType, false);
+    }
+
+    return true;
   }
 
   Offset getPositionFromSelectedElements() {
