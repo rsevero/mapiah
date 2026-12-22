@@ -160,6 +160,7 @@
   "joinMarkWithoutLine": "Só linhas têm pontos de linha: remova o \":\" e o que vem depois dele.",
   "joinMisreadPoint": "O Therion 6.3.4 e as versões anteriores usam outro ponto aqui, porque a linha está invertida ou o croqui dela está espelhado. Confira o resultado, ou use a ponta mais próxima.",
   "joinMixedProjections": "Os itens estão em croquis de projeções diferentes.",
+  "joinNewID": "Ainda não tem ID: recebe este quando você juntar.",
   "joinNoPlace": "Nenhum lugar do projeto pode receber este join.",
   "joinRemoveItem": "Remover item",
   "joinRepeatedItems": "O mesmo item aparece duas vezes.",

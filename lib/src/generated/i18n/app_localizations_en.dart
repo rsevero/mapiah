@@ -451,6 +451,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The items are in scraps of different projections.';
 
   @override
+  String get joinNewID => 'It has no ID yet: it gets this one when you join.';
+
+  @override
   String get joinNoPlace => 'No place in the project can hold this join.';
 
   @override

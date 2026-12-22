@@ -1349,10 +1349,13 @@ abstract class TH2FileEditElementEditControllerBase with Store {
       return;
     }
 
-    final List<MPPlannedTHID> planned = MPCreateTHIDsAux.plan(
-      th2File: _th2File,
-      mpIDs: mpIDs,
+    prepareCreatePlannedTHIDs(
+      MPCreateTHIDsAux.plan(th2File: _th2File, mpIDs: mpIDs),
     );
+  }
+
+  /// Gives each element of [planned] its id, as [prepareCreateTHIDs] does.
+  void prepareCreatePlannedTHIDs(List<MPPlannedTHID> planned) {
     final MPCommand? command = MPCommandFactory.createTHIDs(planned: planned);
 
     if (command == null) {

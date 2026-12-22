@@ -69,6 +69,10 @@ class THJoinObject {
   /// file.
   final int? mpID;
 
+  /// Whether [name] is an id the object doesn't have yet, given to it once
+  /// a `join` names it.
+  final bool isNewID;
+
   const THJoinObject({
     required this.type,
     required this.name,
@@ -80,6 +84,7 @@ class THJoinObject {
     required this.isScrapFlipped,
     required this.line,
     required this.mpID,
+    this.isNewID = false,
   });
 
   bool get isScrap => (type == THElementType.scrap);

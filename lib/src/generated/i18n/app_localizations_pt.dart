@@ -452,6 +452,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os itens estão em croquis de projeções diferentes.';
 
   @override
+  String get joinNewID => 'Ainda não tem ID: recebe este quando você juntar.';
+
+  @override
   String get joinNoPlace => 'Nenhum lugar do projeto pode receber este join.';
 
   @override

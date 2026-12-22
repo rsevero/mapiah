@@ -3,7 +3,7 @@
 # Support for Therion's `join` command
 
 **Date:** 2026-12-22
-**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 to 3 done the same day (see _Implementation notes_).
+**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 to 4 done the same day (see _Implementation notes_).
 
 A _Join…_ dialog that writes a `join` line into the right `.th` file, following _Equate stations…_. This is not the existing `Ctrl+J`, which merges selected lines into one.
 
@@ -27,7 +27,7 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 1. **Reading**: `THJoin` holds every item and option, and the writer keeps them. New `THJoinItem` parses `id@survey:mark`. _Rename survey…_ and the missing-arguments warning keep working.
 2. **Index and line**: `THJoinIndex` lists the project's scraps, and its points and lines with IDs, with survey, projection, marks, `-reverse` and the scrap's `-flip`. `THJoinAux` validates and builds the line. Place and reference code is shared with `THEquateAux`, not copied.
 3. **Dialog from the project tree**: _Join…_ on survey, scrap, point and line rows. It has item fields with autocomplete (points included), _Add item_, a line end choice (nearest, start, end, mark), smooth, count (scraps only), place and a preview.
-4. **From the canvas**: a button for 2 or more selected points/lines opens the dialog filled in. Items without an ID get one through the existing _Create IDs_ code when you confirm.
+4. **From the canvas**: a button for the selected points/lines, one or more (see _Implementation notes_), opens the dialog filled in. Items without an ID get one through the existing _Create IDs_ code when you confirm.
 5. **Edit and remove**: _Joins…_ on the project's root and survey rows lists existing joins with file and line, each with _Edit_ and _Remove_. _Edit_ opens the same dialog filled in.
 6. **`join` in `.th2` files**: read, kept and written back unchanged, and shown in the element tree. _Joins…_ lists them read-only, with a link to the line.
 7. **Review**: EN/PT texts and help, changelog and `TODO.md`. Each phase writes its own as it goes.
@@ -66,7 +66,12 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - Autocompletion of the items is left for phase 3, its first user.
 
 ### Phase 3
-- `MPJoinDialogWidget` is opened by `MPDialogAux.join`, from the project tree (survey, `.th` file, root and `.th`-written scrap rows) and from the element tree (scraps, points and lines, all those selected). It starts with the row's objects. A point or line without an id disables the entry until phase 4.
+- `MPJoinDialogWidget` is opened by `MPDialogAux.join`, from the project tree (survey, `.th` file, root and `.th`-written scrap rows) and from the element tree (scraps, points and lines, all those selected). It starts with the row's objects.
 - It opens at once and shows a progress indicator while `joinIndex` loads the `.th2` files; it can be closed meanwhile.
 - The item field's text holds the line point too (`w1@first.main:end`), so the _Line point_ dropdown only edits that text.
 - The search of names typed in the dialogs moved from `THEquateAux` to `THProjectNameSearchAux`, and the place dropdown to `MPProjectCommandPlaceWidget`, both shared with `equate`.
+
+### Phase 4
+- The canvas button, _Join…_, is enabled from one selected point or line, not two: a canvas selection is always in the active scrap, and most joins are between scraps, so the dialog asks for the others.
+- `joinIndex` lists the selected points and lines without an id under the ids `MPCreateTHIDsAux` plans for them (`THJoinObject.isNewID`), so the dialog previews the final line. The element tree's entry does the same.
+- `addJoin` writes the line first and then creates only the ids the line names, so nothing changes when the line can't be written. The ids are one _Create IDs_ undo step.

@@ -526,7 +526,7 @@ void main() {
     });
 
     testWidgets('element tree: from scraps, points and lines, the dialog '
-        'starts with them; disabled without an id', (
+        'starts with them, with a new id for one without it', (
       WidgetTester tester,
     ) async {
       await openTree(tester);
@@ -541,16 +541,10 @@ void main() {
           .whereType<THScrap>()
           .first;
 
-      await rightClick(tester, elementRow(points[1]));
-      expect(
-        tester.widget<MenuItemButton>(entry(elementRowID(points[1]))).onPressed,
-        isNull,
-      );
-      await closeMenu(tester);
-
       for (final (THElement element, String name) in <(THElement, String)>[
         (scrap, 'a1@cave'),
         (points[0], 'p1@cave'),
+        (points[1], 'a1-point1@cave'),
         (line, 'w1@cave'),
       ]) {
         await rightClick(tester, elementRow(element));

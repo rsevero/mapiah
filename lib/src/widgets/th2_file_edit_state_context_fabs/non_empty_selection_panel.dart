@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/selected/mp_selected_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
 import 'package:mapiah/src/widgets/th2_file_edit_state_context_fabs/shared_widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +39,7 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
         final bool isElementTransformsEnabled = th2FileEditController
             .moveScaleRotateElementController
             .isElementTransformsEnabled;
+        final TH2FileNode? joinNode = _joinNode;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -188,6 +195,25 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
                   icon: Icons.join_inner,
                   tooltip: appLocalizations.th2FileEditPageMergeAreas,
                 ),
+                TH2FileEditStateContextFABButton(
+                  context: context,
+                  heroTag: '${heroPrefix}_ctx_therion_join',
+                  onPressed: (joinNode == null)
+                      ? null
+                      : () => unawaited(
+                          MPDialogAux.join(
+                            context,
+                            node: joinNode,
+                            mpIDs: th2FileEditController
+                                .selectionController
+                                .mpSelectedElementsLogical
+                                .keys,
+                          ),
+                        ),
+                  category: TH2FileEditStateContextFABCategory.splitJoinMerge,
+                  icon: Icons.link,
+                  tooltip: appLocalizations.projectTreeJoin,
+                ),
               ],
             ),
             TH2FileEditStateContextFABCategoryRow(
@@ -255,6 +281,32 @@ class TH2FileEditNonEmptySelectionContextFABsPanel extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  /// The project tree node of the file, to write a Therion `join` of the
+  /// selected elements; null when the file isn't in the project or something
+  /// other than points and lines is selected. The selection is always in one
+  /// scrap, so one element is enough: the dialog asks for the others.
+  TH2FileNode? get _joinNode {
+    final THProjectController projectController = mpLocator.thProjectController;
+    final Iterable<MPSelectedElement> selected = th2FileEditController
+        .selectionController
+        .mpSelectedElementsLogical
+        .values;
+
+    if ((projectController.projectRootNode == null) ||
+        projectController.isParsing ||
+        selected.isEmpty ||
+        !selected.every(
+          (MPSelectedElement element) =>
+              (element is MPSelectedPoint) || (element is MPSelectedLine),
+        )) {
+      return null;
+    }
+
+    return projectController.th2FileNodeAt(
+      th2FileEditController.th2File.filename,
     );
   }
 

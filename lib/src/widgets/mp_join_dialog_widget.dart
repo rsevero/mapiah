@@ -560,10 +560,17 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     String? helperText;
 
     if (entry != null) {
-      if (entry.object == null) {
-        helperText = appLocalizations.joinUnknownItem;
-      } else if (THJoinAux.isPointMisreadByOldTherion(entry)) {
-        helperText = appLocalizations.joinMisreadPoint;
+      final THJoinObject? object = entry.object;
+
+      helperText = <String>[
+        if (object == null) appLocalizations.joinUnknownItem,
+        if (object?.isNewID ?? false) appLocalizations.joinNewID,
+        if (THJoinAux.isPointMisreadByOldTherion(entry))
+          appLocalizations.joinMisreadPoint,
+      ].join(' ');
+
+      if (helperText.isEmpty) {
+        helperText = null;
       }
     }
 

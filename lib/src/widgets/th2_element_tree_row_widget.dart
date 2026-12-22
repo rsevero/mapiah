@@ -3,7 +3,6 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
@@ -801,8 +800,8 @@ class _TH2ElementRow extends StatelessWidget {
   }
 
   /// _Join…_, for the scraps, or the points and lines, [ids], when their
-  /// file is in a project; disabled while one of them has no id, by which a
-  /// `join` names it. See `docs/plans/2026-12-22-join-command.md`, phase 3.
+  /// file is in a project. See `docs/plans/2026-12-22-join-command.md`,
+  /// phase 3.
   Widget? _joinMenuItem(
     BuildContext context,
     TH2FileEditController controller,
@@ -829,12 +828,7 @@ class _TH2ElementRow extends StatelessWidget {
     }
 
     final bool canJoin =
-        !isTextMode &&
-        !mpLocator.thProjectController.isParsing &&
-        elements.every(
-          (THElement element) =>
-              (element is THScrap) || MPCommandOptionAux.hasID(element),
-        );
+        !isTextMode && !mpLocator.thProjectController.isParsing;
 
     return MenuItemButton(
       key: ValueKey('THProjectTreeRowContextMenuJoin|${row.rowId}'),

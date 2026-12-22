@@ -51,6 +51,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 - [Dividir linha nos pontos selecionados](#dividir-linha-nos-pontos-selecionados)
 - [Dividir linhas em cruzamentos](#dividir-linhas-em-cruzamentos)
 - [Juntar linhas em extremidades coincidentes](#juntar-linhas-em-extremidades-coincidentes)
+- [Juntar](#juntar)
 - [Mesclar áreas](#mesclar-áreas)
 - [Esconder elementos](#esconder-elementos)
 - [Pesquisar e selecionar](#pesquisar-e-selecionar)
@@ -553,6 +554,18 @@ A ação fica habilitada quando há pelo menos duas linhas selecionadas.
 - A operação pode ser desfeita com _Ctrl+Z_.
 
 Se não houver extremidades coincidentes, o Mapiah exibe uma mensagem e não altera o arquivo.
+
+## Juntar
+
+Clique no botão **Juntar…** para escrever uma linha `join`, que diz ao Therion que os pontos e linhas selecionados se conectam com outros, geralmente de outros croquis. O desenho em si não muda: o Therion junta os elementos quando faz o mapa. Para transformar linhas selecionadas numa só, use [Juntar linhas em extremidades coincidentes](#juntar-linhas-em-extremidades-coincidentes).
+
+**Quando está disponível:**
+O botão fica habilitado quando só pontos e linhas estão selecionados, um ou mais, e o arquivo faz parte do projeto aberto.
+
+**Como funciona:**
+- O diálogo começa com os elementos selecionados. Acrescente os outros, como uma linha de outro croqui, pelos IDs deles.
+- Elementos sem ID recebem um quando você juntar. _Ctrl+Z_ retira os IDs novos, mas não a linha `join`, que é uma edição não salva de um arquivo `.th`.
+- A página de ajuda do projeto descreve o resto do diálogo, em _Juntar…_.
 
 ## Mesclar áreas
 

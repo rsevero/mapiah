@@ -51,6 +51,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Split line at selected points](#split-line-at-selected-points)
 - [Split lines at crossings](#split-lines-at-crossings)
 - [Join lines at coinciding extremities](#join-lines-at-coinciding-extremities)
+- [Join](#join)
 - [Merge areas](#merge-areas)
 - [Hide elements](#hide-elements)
 - [Search and select](#search-and-select)
@@ -553,6 +554,18 @@ The action is enabled when at least two lines are selected.
 - The operation can be undone with _Ctrl+Z_.
 
 If no coinciding extremities are found, Mapiah shows a message and performs no changes.
+
+## Join
+
+Click the **Join…** button to write a `join` line, which tells Therion that the selected points and lines connect with others, usually of other scraps. The drawing itself stays as it is: Therion joins the elements when it makes the map. To turn selected lines into a single one, use [Join lines at coinciding extremities](#join-lines-at-coinciding-extremities) instead.
+
+**When is it available:**
+The button is enabled when only points and lines are selected, one or more, and the file is part of the open project.
+
+**How it works:**
+- The dialog starts with the selected elements. Add the others, such as a line of another scrap, by their IDs.
+- Elements without an ID get one when you join. _Ctrl+Z_ takes back the new IDs, but not the `join` line, which is an unsaved edit of a `.th` file.
+- The project's help page describes the rest of the dialog, in _Join…_.
 
 ## Merge areas
 

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
@@ -2003,7 +2004,13 @@ abstract class THProjectControllerBase with Store {
   /// The project's scraps, points and lines a `join` can name. Loads the
   /// `.th2` files not loaded yet; those that can't be read are listed in the
   /// index. Null when the project changed meanwhile.
-  Future<THJoinIndex?> joinIndex() async {
+  ///
+  /// The points and lines [newIDMPIDs] of [newIDNode]'s file that have no id
+  /// are listed too, with the one [addJoin] gives them.
+  Future<THJoinIndex?> joinIndex({
+    TH2FileNode? newIDNode,
+    Iterable<int> newIDMPIDs = const <int>[],
+  }) async {
     final int epoch = _projectEpoch;
     final String rootPath = rootConfigPath;
     final Map<TH2FileNode, TH2File> th2Files =
@@ -2024,9 +2031,24 @@ abstract class THProjectControllerBase with Store {
       }
     }
 
+    final TH2File? newIDFile = th2Files[newIDNode];
+    final Map<THElement, String> newTHIDs = <THElement, String>{
+      if (newIDFile != null)
+        for (final MPPlannedTHID planned in MPCreateTHIDsAux.plan(
+          th2File: newIDFile,
+
+          /// A scrap would stand for everything in it.
+          mpIDs: newIDMPIDs.where(
+            (int mpID) => newIDFile.tryElementByMPID(mpID) is! THScrap,
+          ),
+        ))
+          planned.element: planned.thID,
+    };
+
     return THJoinIndexAux.build(
       root: projectRootNode,
       th2FileOf: (TH2FileNode node) => th2Files[node],
+      newTHIDs: newTHIDs,
     );
   }
 
@@ -2058,15 +2080,82 @@ abstract class THProjectControllerBase with Store {
   }
 
   /// Adds the `join` line of [entries] at [place], as [addEquate] adds an
-  /// `equate` line.
+  /// `equate` line, and then gives their new ids to the points and lines
+  /// that had none, as one undo step of each `.th2` file. Changes nothing
+  /// when one of those ids can't be given anymore.
   Future<THProjectCommandStatus> addJoin({
     required List<THJoinEntry> entries,
     required THProjectCommandPlace place,
     bool isSmooth = true,
     int? count,
-  }) => _addPlannedLine(
-    planJoin(entries: entries, place: place, isSmooth: isSmooth, count: count),
-  );
+  }) async {
+    final Map<TH2FileEditController, List<MPPlannedTHID>>? newTHIDs =
+        _newTHIDsOf(entries);
+
+    if (newTHIDs == null) {
+      return THProjectCommandStatus.projectChanged;
+    }
+
+    final THProjectCommandStatus status = await _addPlannedLine(
+      planJoin(
+        entries: entries,
+        place: place,
+        isSmooth: isSmooth,
+        count: count,
+      ),
+    );
+
+    if (status == THProjectCommandStatus.added) {
+      newTHIDs.forEach(
+        (TH2FileEditController controller, List<MPPlannedTHID> planned) =>
+            controller.elementEditController.prepareCreatePlannedTHIDs(planned),
+      );
+    }
+
+    return status;
+  }
+
+  /// The ids [entries] need created, by file; null when an element is gone,
+  /// got another id or its file can't be edited on the canvas now, or when
+  /// the id was taken meanwhile.
+  Map<TH2FileEditController, List<MPPlannedTHID>>? _newTHIDsOf(
+    List<THJoinEntry> entries,
+  ) {
+    final Map<TH2FileEditController, List<MPPlannedTHID>> newTHIDs =
+        <TH2FileEditController, List<MPPlannedTHID>>{};
+
+    for (final THJoinEntry entry in entries) {
+      final THJoinObject? object = entry.object;
+      final THProjectNode? node = object?.node;
+      final int? mpID = object?.mpID;
+
+      if ((object == null) || !object.isNewID) {
+        continue;
+      }
+
+      final TH2FileEditController? controller = (node is TH2FileNode)
+          ? mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(
+              node.absolutePath,
+            )
+          : null;
+
+      if ((controller == null) ||
+          (mpID == null) ||
+          !controller.elementEditController.canCreateTHIDs(
+            mpIDs: <int>[mpID],
+          ) ||
+          controller.th2File.hasElementByTHID(object.name)) {
+        return null;
+      }
+
+      newTHIDs.putIfAbsent(controller, () => <MPPlannedTHID>[]).add((
+        element: controller.th2File.elementByMPID(mpID),
+        thID: object.name,
+      ));
+    }
+
+    return newTHIDs;
+  }
 
   /// Writes [plan] as an unsaved edit of its file, right after it was made.
   Future<THProjectCommandStatus> _addPlannedLine(

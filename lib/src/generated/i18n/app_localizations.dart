@@ -795,6 +795,12 @@ abstract class AppLocalizations {
   /// **'The items are in scraps of different projections.'**
   String get joinMixedProjections;
 
+  /// Note under an item of the Join dialog whose point or line has no id. Used on: MPJoinDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'It has no ID yet: it gets this one when you join.'**
+  String get joinNewID;
+
   /// Why Join is disabled, or failed: no survey or file can hold the line. Used on: MPJoinDialogWidget
   ///
   /// In en, this message translates to:
@@ -3984,7 +3990,7 @@ abstract class AppLocalizations {
   /// **'survey {survey} ({file})'**
   String projectTreeIncludeTargetSurvey(Object survey, Object file);
 
-  /// Project tree row menu entry that opens the Join dialog. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget
+  /// Entry of the project tree's row menus, and tooltip of the canvas button for the selected points and lines, that open the Join dialog, which writes a Therion join line. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget, TH2FileEditNonEmptySelectionContextFABsPanel
   ///
   /// In en, this message translates to:
   /// **'Join…'**

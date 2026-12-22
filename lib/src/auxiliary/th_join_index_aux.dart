@@ -20,10 +20,12 @@ class THJoinIndexAux {
 
   /// The index of the project whose tree starts at [root], with the content
   /// [th2FileOf] gives for each of its `.th2` files, null for one that
-  /// couldn't be read.
+  /// couldn't be read. A point or line without an id is listed only when
+  /// [newTHIDs] has one for it.
   static THJoinIndex build({
     required THProjectNode? root,
     required TH2File? Function(TH2FileNode node) th2FileOf,
+    Map<THElement, String> newTHIDs = const <THElement, String>{},
   }) {
     final List<THJoinObject> objects = <THJoinObject>[];
     final List<String> unreadablePaths = <String>[];
@@ -40,7 +42,7 @@ class THJoinIndexAux {
         if (th2File == null) {
           unreadablePaths.add(node.absolutePath);
         } else {
-          _addTH2Objects(objects, node, th2File);
+          _addTH2Objects(objects, node, th2File, newTHIDs);
         }
       } else if ((node is THScrapNode) && !node.isFromTH2File) {
         objects.add(_inlineScrap(node));
@@ -78,6 +80,7 @@ class THJoinIndexAux {
     List<THJoinObject> objects,
     TH2FileNode node,
     TH2File th2File,
+    Map<THElement, String> newTHIDs,
   ) {
     final List<String> namespace = THStationIndexAux.namespaceOf(node);
     final String filePath = THProjectPathResolver.canonicalize(
@@ -101,6 +104,7 @@ class THJoinIndexAux {
           isScrapFlipped: isScrapFlipped,
           line: line,
           mpID: element.mpID,
+          isNewID: newTHIDs.containsKey(element),
         ),
       );
 
@@ -108,7 +112,8 @@ class THJoinIndexAux {
 
       for (final int childMPID in scrap.childrenMPIDs) {
         final THElement element = th2File.elementByMPID(childMPID);
-        final String? name = MPCommandOptionAux.getID(element);
+        final String? name =
+            MPCommandOptionAux.getID(element) ?? newTHIDs[element];
 
         if (name == null) {
           continue;

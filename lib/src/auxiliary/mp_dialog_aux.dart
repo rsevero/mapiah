@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
@@ -1721,8 +1722,9 @@ class MPDialogAux {
   /// _Join…_ on a project tree row: the dialog that writes a `join` line,
   /// suggesting the objects of [node]'s survey first. It starts with
   /// [node]'s scrap, when it is one written in a `.th` file, or with the
-  /// elements [mpIDs] of its `.th2` file. See
-  /// `docs/plans/2026-12-22-join-command.md`, phase 3.
+  /// elements [mpIDs] of its `.th2` file, those without an id getting one
+  /// when the line is written. See `docs/plans/2026-12-22-join-command.md`,
+  /// phases 3 and 4.
   static Future<void> join(
     BuildContext context, {
     required THProjectNode node,
@@ -1734,7 +1736,10 @@ class MPDialogAux {
     await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => MPJoinDialogWidget(
-        loadIndex: controller.joinIndex,
+        loadIndex: () => controller.joinIndex(
+          newIDNode: (node is TH2FileNode) ? node : null,
+          newIDMPIDs: initialMPIDs,
+        ),
         isInitial: (THJoinObject object) =>
             identical(object.node, node) &&
             ((node is THScrapNode) || initialMPIDs.contains(object.mpID)),
