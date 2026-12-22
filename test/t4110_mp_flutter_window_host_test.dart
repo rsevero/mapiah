@@ -734,6 +734,11 @@ void main() {
       expect(satellites.last.parent, same(satellites.first));
       expect(satellites.last.initialAnchorRect, rowAnchor);
       expect(
+        satellites.first.initialPositioner.constraintAdjustment.slideY,
+        isTrue,
+        reason: 'kept on the screen',
+      );
+      expect(
         satellites.last.initialPositioner.childAnchor,
         WindowPositionerAnchor.left,
       );

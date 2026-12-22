@@ -597,3 +597,10 @@ Where the implementation differs from the steps above, or adds to them.
 * Tests (`t4115`, not `t4114`, removed in step 7D): Escape pressed in a panel takes the file from adding points back to the select state; with a text field of the panel focused, it doesn't.
 
 **Step 7F** (2026-12-16): `CHANGELOG.md` gets a _New features_ entry for popping option windows out in the Multiwindow build, `TODO.md`'s "Overlay dialogs should be draggable outside the main Mapiah Window" is done, and step 8's list gets the checks of steps 7C to 7E together. The grown panel of question 5's fallback is still to do, should a platform fail step 7C2's popup check.
+
+**The size of the panels** (2026-12-22, after the user's checks on Windows):
+
+* A popped-out overlay window's panel no longer has just the overlay window's size in the drawing area. `MPOverlayWindowWidget._panelSize` adds room for the panel's second title button (_Put back_ and _Close_ instead of _Pop out_), the height of the content that the drawing area was too low to show, and `mpPanelSizeRoundingMargin`, since Windows drops the fraction of a pixel. Only the screen limits it (`mpPanelScreenMargin`), at the user's choice.
+* The satellite windows are kept on the screen's work area by their positioner's constraint adjustment (moved, then resized).
+* Second-level windows opened from a panel keep `mpSubPanelMaxSize`.
+* Tests: `t4115` shows each of the eight types' panels at its size in whole pixels, at three pixel ratios, without overflow or scrolling.

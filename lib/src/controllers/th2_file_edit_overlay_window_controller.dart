@@ -131,12 +131,14 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
 
   /// Moves [type]'s overlay window out of the drawing area into a panel
   /// titled [title], opened at [rect], where the overlay window was, in the
-  /// workspace window's coordinates. The panel shows the same widget, which
+  /// workspace window's coordinates, with [size], or [rect]'s size without
+  /// it. The panel shows the same widget, which
   /// fills it (`MPPoppedOutOverlayWindowScope`). The overlay window still
   /// closes by itself as before (question 2), closing its panel.
   void popOutOverlayWindow(
     MPWindowType type, {
     required Rect rect,
+    Size? size,
     required String title,
   }) {
     if (!canPopOut(type)) {
@@ -155,7 +157,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     _poppedOutPanels[type] = locator.mpWindowHost.openPanel(
       owner: owner,
       title: title,
-      size: rect.size,
+      size: size ?? rect.size,
       anchorRect: rect,
       builder: (BuildContext context) => _buildPanelContent(type, entry),
       onClosed: () => _onPanelClosed(type),

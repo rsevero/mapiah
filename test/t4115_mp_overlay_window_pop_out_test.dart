@@ -12,6 +12,9 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
+import 'package:mapiah/src/elements/types/mp_end_control_point_type.dart';
+import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/widgets/mp_default_options_overlay_window_widget.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
@@ -613,7 +616,9 @@ void main() {
 
       expect(host.panels, hasLength(1));
       expect(host.panels.single.anchorRect, overlayRect);
-      expect(host.panels.single.size, overlayRect.size);
+
+      /// With room for the panel's second title button.
+      expect(host.panels.single.size.width, greaterThan(overlayRect.width));
       expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
     });
 
@@ -726,6 +731,179 @@ void main() {
       tester.getSize(find.byType(MPOverlayWindowWidget)).height,
       lessThanOrEqualTo(drawingAreaHeight),
     );
+  });
+
+  group('the panel fits its content', () {
+    Future<void> pumpPageWithLine(
+      WidgetTester tester, {
+      double devicePixelRatio = 1,
+      Size pageSize = const Size(1600, 1400),
+      Size screenSize = const Size(2000, 8000),
+    }) async {
+      MPTextToUser.initialize();
+      tester.view.devicePixelRatio = devicePixelRatio;
+      tester.view.physicalSize = pageSize * devicePixelRatio;
+      tester.view.display.devicePixelRatio = devicePixelRatio;
+      tester.view.display.size = screenSize * devicePixelRatio;
+      addTearDown(() {
+        tester.view.display.reset();
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      fileController = mpLocator.mpGeneralController.getTH2FileEditController(
+        filename: './test/auxiliary/2025-10-27-001-straight_line.th2',
+      );
+      overlayWindowController = fileController.overlayWindowController;
+      await tester.runAsync(() async {
+        await fileController.load();
+      });
+      await tester.pumpWidget(
+        buildTH2FileTabsPageTestApp(th2FileEditController: fileController),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    void selectLinePoint() {
+      final THLine line = fileController.th2File.getLines().first;
+      final THLineSegment lineSegment = line.getLineSegments(
+        fileController.th2File,
+      )[3];
+
+      fileController.selectionController.setSelectedElements(<THElement>[line]);
+      fileController.selectionController.setSelectedEndControlPoint(
+        MPSelectableEndControlPoint(
+          lineSegment: lineSegment,
+          th2fileEditController: fileController,
+          position: lineSegment.endPoint.coordinates,
+          type: MPEndControlPointType.endPointStraight,
+        ),
+      );
+    }
+
+    void show(MPWindowType type) {
+      switch (type) {
+        case MPWindowType.commandOptions:
+          fileController.selectionController.setSelectedElements(<THElement>[
+            fileController.th2File.getLines().first,
+          ]);
+          fileController.optionEditController.showOptionsOverlayWindow();
+        case MPWindowType.lineSegmentOptions:
+          selectLinePoint();
+          overlayWindowController.perfomToggleLineSegmentOptionsOverlayWindow();
+        case MPWindowType.lineSegmentTypes:
+          selectLinePoint();
+          overlayWindowController
+              .perfomToggleLineSegmentTypeOptionsOverlayWindow(
+                outerAnchorPosition: Offset.zero,
+              );
+        case MPWindowType.plaTypes:
+          overlayWindowController.showPLATypeOverlayWindow(
+            outerAnchorPosition: Offset.zero,
+            elementType: THElementType.point,
+            selectedPLAType: null,
+          );
+        case MPWindowType.scrapOptions:
+          overlayWindowController.performShowScrapOptionsOverlayWindow(
+            scrapMPID: fileController.th2File.getScraps().first.mpID,
+            outerAnchorPosition: Offset.zero,
+            innerAnchorType: MPWidgetPositionType.topLeft,
+          );
+        default:
+          overlayWindowController.setShowOverlayWindow(type, true);
+      }
+    }
+
+    /// Pops out with the button and shows the panel at its size, as Windows
+    /// does: with a whole number of pixels, without the fraction of the size
+    /// asked for.
+    Future<void> popOutAndPumpPanel(WidgetTester tester) async {
+      await tester.tap(
+        find.byKey(const ValueKey<String>('MPOverlayWindowPopOutButton')),
+      );
+      await tester.pumpAndSettle();
+
+      final Size panelSize =
+          host.panels.single.size * tester.view.devicePixelRatio;
+
+      tester.view.physicalSize = Size(
+        panelSize.width.floorToDouble(),
+        panelSize.height.floorToDouble(),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Builder(builder: host.panels.single.builder),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    double scrollExtent(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(MPOverlayWindowWidget),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position
+        .maxScrollExtent;
+
+    for (final MPWindowType type
+        in TH2FileEditOverlayWindowControllerBase.poppableOverlayWindowTypes) {
+      for (final double devicePixelRatio in <double>[1, 1.25, 1.5]) {
+        testWidgets('${type.name} at $devicePixelRatio', (
+          WidgetTester tester,
+        ) async {
+          await pumpPageWithLine(tester, devicePixelRatio: devicePixelRatio);
+          show(type);
+          await tester.pumpAndSettle();
+          await popOutAndPumpPanel(tester);
+
+          expect(tester.takeException(), isNull);
+          expect(scrollExtent(tester), 0);
+        });
+      }
+    }
+
+    testWidgets('also when the drawing area is too low for it', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithLine(tester, pageSize: const Size(1280, 500));
+      show(MPWindowType.snapTargets);
+      await tester.pumpAndSettle();
+
+      expect(scrollExtent(tester), greaterThan(0));
+
+      await popOutAndPumpPanel(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(scrollExtent(tester), 0);
+    });
+
+    testWidgets('up to the screen\'s height', (WidgetTester tester) async {
+      const Size screenSize = Size(1920, 1080);
+
+      await pumpPageWithLine(
+        tester,
+        pageSize: const Size(1280, 500),
+        screenSize: screenSize,
+      );
+      show(MPWindowType.plaTypes);
+      await tester.pumpAndSettle();
+      await popOutAndPumpPanel(tester);
+
+      expect(
+        host.panels.single.size.height,
+        screenSize.height - mpPanelScreenMargin,
+      );
+      expect(tester.takeException(), isNull);
+      expect(scrollExtent(tester), greaterThan(0));
+    });
   });
 
   group('keys (step 7E)', () {

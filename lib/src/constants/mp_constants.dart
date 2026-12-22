@@ -749,6 +749,14 @@ const double mpOverlayWindowBlockElevation = 2;
 /// overlay window.
 const double mpTabContextMenuCornerRadius = mpOverlayWindowBlockCornerRadius;
 const double mpOverlayWindowOutsidePadding = 32;
+
+/// Added to the size of a popped-out overlay window's content: its native
+/// window has a whole number of pixels, so it can lose up to one.
+const double mpPanelSizeRoundingMargin = 1;
+
+/// Left free of the screen by the largest popped-out overlay window, for its
+/// title bar and the taskbar.
+const double mpPanelScreenMargin = 100;
 const double mpSwitchScaleFactor = 0.7;
 const int mpTileWidgetOnHoverAlpha = 50;
 const double mpTileWidgetEdgeInset = 12;

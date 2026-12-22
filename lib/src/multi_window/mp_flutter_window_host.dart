@@ -140,6 +140,16 @@ class MPFlutterPanel implements MPPanelHandle {
   }
 }
 
+/// Keeps a popped-out overlay window on the screen: moved into it, or, when
+/// it is larger than it, resized.
+const WindowPositionerConstraintAdjustment _satelliteConstraintAdjustment =
+    WindowPositionerConstraintAdjustment(
+      slideX: true,
+      slideY: true,
+      resizeX: true,
+      resizeY: true,
+    );
+
 /// A window shown by [MPFlutterWindowHost]: the model's window and the
 /// native window that shows it.
 class MPFlutterWindow {
@@ -251,10 +261,12 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
             ? const WindowPositioner(
                 parentAnchor: WindowPositionerAnchor.right,
                 childAnchor: WindowPositionerAnchor.left,
+                constraintAdjustment: _satelliteConstraintAdjustment,
               )
             : const WindowPositioner(
                 parentAnchor: WindowPositionerAnchor.topLeft,
                 childAnchor: WindowPositionerAnchor.topLeft,
+                constraintAdjustment: _satelliteConstraintAdjustment,
               ),
         initialAnchorRect: anchorRect,
         size: size,

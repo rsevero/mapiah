@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:math' as math;
+import 'dart:ui' show Display;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
@@ -44,6 +47,10 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   late final TH2FileEditOverlayWindowController overlayWindowController;
   late Offset position;
   final GlobalKey _windowKey = GlobalKey();
+
+  /// The pop out button, whose width a panel's second title button takes.
+  final GlobalKey _popOutButtonKey = GlobalKey();
+  final ScrollController _scrollController = ScrollController();
   bool _initialPositionSet = false;
   LogicalKeyboardKey? logicalKeyPressed;
 
@@ -61,6 +68,12 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _updateCoordinates();
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _updateCoordinates() {
@@ -297,6 +310,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
               child: Padding(
                 padding: const EdgeInsets.all(mpOverlayWindowPadding),
                 child: SingleChildScrollView(
+                  controller: _scrollController,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,12 +356,15 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     return Row(
       children: <Widget>[
         Expanded(child: _buildTitle(context)),
-        _buildTitleButton(
-          context,
-          key: const ValueKey<String>('MPOverlayWindowPopOutButton'),
-          icon: Icons.open_in_new,
-          tooltip: MPLocator().appLocalizations.mpOverlayWindowPopOut,
-          onPressed: () => _popOut(type),
+        KeyedSubtree(
+          key: _popOutButtonKey,
+          child: _buildTitleButton(
+            context,
+            key: const ValueKey<String>('MPOverlayWindowPopOutButton'),
+            icon: Icons.open_in_new,
+            tooltip: MPLocator().appLocalizations.mpOverlayWindowPopOut,
+            onPressed: () => _popOut(type),
+          ),
         ),
       ],
     );
@@ -415,7 +432,33 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     overlayWindowController.popOutOverlayWindow(
       type,
       rect: renderBox.localToGlobal(Offset.zero) & renderBox.size,
+      size: _panelSize(renderBox.size),
       title: widget.title,
+    );
+  }
+
+  /// The size of this overlay window's panel, given its [size] in the drawing
+  /// area: with room for the panel's second title button, and with the height
+  /// of the whole content, even where the drawing area is too low for it. Only
+  /// the screen limits it.
+  Size _panelSize(Size size) {
+    final RenderBox? buttonBox =
+        _popOutButtonKey.currentContext?.findRenderObject() as RenderBox?;
+    final double hiddenHeight = _scrollController.hasClients
+        ? _scrollController.position.maxScrollExtent
+        : 0;
+    final Display display = View.of(context).display;
+    final Size screenSize = display.size / display.devicePixelRatio;
+
+    return Size(
+      math.min(
+        size.width + (buttonBox?.size.width ?? 0) + mpPanelSizeRoundingMargin,
+        screenSize.width - mpPanelScreenMargin,
+      ),
+      math.min(
+        size.height + hiddenHeight + mpPanelSizeRoundingMargin,
+        screenSize.height - mpPanelScreenMargin,
+      ),
     );
   }
 
