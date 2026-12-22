@@ -613,3 +613,9 @@ Where the implementation differs from the steps above, or adds to them.
 * `MPPanelHandle` gets `isMovedByContent`, `startMove` and `move`: the title of such a panel's title row moves its window, which follows the mouse in the screen's pixels.
 * Dialog and popup panels (Linux and macOS) are unchanged.
 * Tests: `t4155` (new, only on Windows, on a real hidden native window), `t4110` and `t4115`.
+
+**Panels that stay in place on Windows** (2026-12-22, asked by the user):
+
+* Flutter's engine moves a satellite window along with its parent (`HostWindowSatellite::OnParentMoved`), with no option to leave it. `windows/runner/panel_move_filter.cpp`, only in the Multiwindow build, sees the messages of every window Flutter creates and takes the move out of those requests (`WM_WINDOWPOSCHANGING`), known by their exact `SetWindowPos` flags. It is in the runner, not in Dart, as a window procedure can be called when no Dart code can run.
+* These moves pass: the first placement (the window is still hidden), a move or resize by the system's frame, and `MPWin32PanelFrame.move` (marked with `SWP_NOOWNERZORDER`). Sub-panels stay in place too when their panel moves. Check the flags again when Flutter is upgraded: if the engine changes them, they follow again.
+* The filter has no test in the repository, which has none for the runner's C++ code.

@@ -7,6 +7,8 @@
 #include <flutter/generated_plugin_registrant.h>
 
 #include <memory>
+
+#include "panel_move_filter.h"
 #endif
 
 #include "flutter_window.h"
@@ -48,6 +50,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md.
   auto const engine = std::make_shared<flutter::FlutterEngine>(project);
   RegisterPlugins(engine.get());
+  FlutterDesktopPluginRegistrarRegisterTopLevelWindowProcDelegate(
+      engine->GetRegistrarForPlugin("MapiahPanelMoveFilter"), PanelMoveFilter,
+      nullptr);
   if (!engine->Run()) {
     return EXIT_FAILURE;
   }

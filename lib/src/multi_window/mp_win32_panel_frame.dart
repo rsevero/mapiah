@@ -37,6 +37,11 @@ class MPWin32PanelFrame implements MPPanelFrame {
   static const int _noActivate = 0x0010;
   static const int _frameChanged = 0x0020;
 
+  /// Marks [move]'s moves for `windows/runner/panel_move_filter.cpp`, which
+  /// refuses Flutter's own, of a panel along with its parent window. It has no
+  /// other effect together with [_noZOrder].
+  static const int _noOwnerZOrder = 0x0200;
+
   /// `RECT`: left, top, right and bottom.
   static const int _rectLength = 4;
 
@@ -251,7 +256,7 @@ class MPWin32PanelFrame implements MPPanelFrame {
       start.top + cursorY - start.cursorY,
       0,
       0,
-      _noSize | _noZOrder | _noActivate,
+      _noSize | _noZOrder | _noActivate | _noOwnerZOrder,
     );
   }
 

@@ -42,6 +42,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # docs/plans/2026-12-13-file-associations.md, decisions 17 and 21.
 if(FLUTTER_APP_FLAVOR STREQUAL "multiwindow")
   target_compile_definitions(${BINARY_NAME} PRIVATE MAPIAH_MULTI_WINDOW)
+  target_sources(${BINARY_NAME} PRIVATE "panel_move_filter.cpp")
 else()
   target_compile_definitions(${BINARY_NAME} PRIVATE
     "$<$<CONFIG:Release>:MAPIAH_SINGLE_INSTANCE>")
