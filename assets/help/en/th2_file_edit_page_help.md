@@ -166,7 +166,7 @@ The buttons are in two rows. First row:
 
 Second row, with the view and editing aids:
 * _Text_: shows the file as text (see [Text mode](#text-mode)). (F2)
-* _Loupe_: turns the loupe (magnifier) on and off. (See [Loupe](#loup)) (Ctrl+Alt+Z)
+* _Loupe_: turns the loupe (magnifier) on and off. (See [Loupe](#loupe)) (Ctrl+Alt+Z)
 * _Direction ticks_: turns on and off the direction ticks on lines that aren't selected, the same as the _Show direction ticks on non-selected lines_ setting. Drawn pressed while they are on. (Ctrl+Alt+R)
 * ![Snap button](assets/help/images/buttonSnap.png "Snap")  _Snap_: toggles the snap window where the snap options are presented.
 * _Default options_: opens the default options overlay window where default option values can be set for new points, lines, and areas. (O with no elements selected)
@@ -195,7 +195,7 @@ In case there are available redoes when a new edit operation is performed, the r
   * ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out")  _Zoom out_: zooms out the TH2 file view. (- or _)
 
 ### Loupe
-While the mouse is over the drawing area, a loupe (magnifier) is displayed in the bottom left corner above the scale bar.  It shows the drawing enlarged around the mouse cursor. It follows the cursor as ot moves around the canvas.
+While the mouse is over the drawing area, a loupe (magnifier) is displayed in the bottom left corner above the scale bar.  It shows the drawing enlarged around the mouse cursor. It follows the cursor as it moves around the canvas.
 
 Drag the tab on its top edge to move it anywhere over the drawing area.  The loupe location is remembered from then on. Double clicking its tab puts it back in the corner. Clicks and drags over the magnifier act on the drawing underneath it.
 
