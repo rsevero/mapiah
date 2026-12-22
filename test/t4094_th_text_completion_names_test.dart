@@ -387,7 +387,19 @@ void main() {
           dialect: _th,
           names: _projectNames(fileNamespace: const <String>['main']),
         ),
-        <String>['s1@first', 's2@second', 'l1@first', 'l2@second', 'p1@first'],
+        <String>[
+          's1@first',
+          's2@second',
+          'l1@first',
+          'l1@first:0',
+          'l1@first:end',
+          'l1@first:corner',
+          'l1@first:b',
+          'l2@second',
+          'l2@second:0',
+          'l2@second:end',
+          'p1@first',
+        ],
       );
       expect(
         _item(
@@ -418,14 +430,34 @@ void main() {
 
       expect(after('s1@first'), <String>['s2@second']);
       expect(after('s1@first s2@second'), isEmpty);
-      expect(after('l1@first:end'), <String>['l2@second', 'p1@first']);
-      expect(after('l1@first p1@first'), <String>['l2@second']);
-      expect(after('l1@first -smooth on'), <String>['l2@second', 'p1@first']);
+      expect(after('l1@first:end'), <String>[
+        'l2@second',
+        'l2@second:0',
+        'l2@second:end',
+        'p1@first',
+      ]);
+      expect(after('l1@first p1@first'), <String>[
+        'l2@second',
+        'l2@second:0',
+        'l2@second:end',
+      ]);
+      expect(after('l1@first -smooth on'), <String>[
+        'l2@second',
+        'l2@second:0',
+        'l2@second:end',
+        'p1@first',
+      ]);
       expect(after('unknown'), <String>[
         's1@first',
         's2@second',
         'l1@first',
+        'l1@first:0',
+        'l1@first:end',
+        'l1@first:corner',
+        'l1@first:b',
         'l2@second',
+        'l2@second:0',
+        'l2@second:end',
         'p1@first',
       ]);
     });
@@ -440,10 +472,13 @@ void main() {
       expect(points('l1@first:'), <String>[
         'l1@first:0',
         'l1@first:end',
-        'l1@first:b',
         'l1@first:corner',
+        'l1@first:b',
       ]);
       expect(points('l1@first:c'), <String>['l1@first:corner']);
+
+      /// The whole name: Enter must end the line, not pick an item.
+      expect(points('l1@first'), <String>['l1@first']);
       expect(points('l2@second:'), <String>['l2@second:0', 'l2@second:end']);
       expect(points('s1@first:'), isEmpty);
       expect(points('p1@first:'), isEmpty);

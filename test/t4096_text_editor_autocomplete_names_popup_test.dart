@@ -238,8 +238,12 @@ void main() {
       await waitForDisk(tester);
 
       expect(_item('w1'), findsOneWidget);
+      expect(_item('w1:0'), findsOneWidget);
 
       await type(tester, '1');
+
+      expect(find.byKey(_popupKey), findsNothing);
+
       await type(tester, ':');
       await waitForDisk(tester);
 
