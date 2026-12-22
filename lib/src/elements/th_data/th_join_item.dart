@@ -50,6 +50,13 @@ class THJoinItem {
     );
   }
 
+  /// The object as written, without the line point: `l1@side.main`.
+  String get object =>
+      (survey == null) ? name : '$name$_surveySeparator$survey';
+
+  /// Whether [text] has a line point, even one not typed yet, as in `l1:`.
+  static bool hasMarkSeparator(String text) => text.contains(_markSeparator);
+
   /// The item naming [object] at its line point [mark], if any.
   static String textOf(String object, String? mark) =>
       (mark == null) ? object : '$object$_markSeparator$mark';

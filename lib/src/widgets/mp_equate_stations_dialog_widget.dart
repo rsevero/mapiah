@@ -2,10 +2,10 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_equate_station.dart';
@@ -14,6 +14,7 @@ import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_project_command_place_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -229,9 +230,11 @@ class _MPEquateStationsDialogWidgetState
         (THEquateStation station) => station.entry == null,
       ),
     );
-    final THProjectCommandPlace? place = places.contains(_chosenPlace)
-        ? _chosenPlace
-        : (_preferredPlaceIn(places) ?? places.firstOrNull);
+    final THProjectCommandPlace? place = THProjectCommandPlaceAux.shownPlace(
+      places: places,
+      chosen: _chosenPlace,
+      preferredSurvey: widget.preferredSurvey,
+    );
     final Set<String> identities = stations
         .map((THEquateStation s) => s.identity)
         .toSet();
@@ -253,21 +256,6 @@ class _MPEquateStationsDialogWidgetState
       place: place,
       plan: plan,
       problem: problem,
-    );
-  }
-
-  /// The place inside the survey the dialog was opened from, when it is
-  /// among [places] (it holds every station): the user's own choice of
-  /// survey comes before the deepest common one.
-  THProjectCommandPlace? _preferredPlaceIn(List<THProjectCommandPlace> places) {
-    final THSurveyNode? preferredSurvey = widget.preferredSurvey;
-
-    if (preferredSurvey == null) {
-      return null;
-    }
-
-    return places.firstWhereOrNull(
-      (THProjectCommandPlace place) => identical(place.survey, preferredSurvey),
     );
   }
 
@@ -308,20 +296,6 @@ class _MPEquateStationsDialogWidgetState
           _applyError = appLocalizations.projectTreeNewFileProjectChanged;
         });
     }
-  }
-
-  String _placeLabel(
-    AppLocalizations appLocalizations,
-    THProjectCommandPlace place,
-  ) {
-    final String file = p.basename(place.filePath);
-
-    return (place.kind == THProjectCommandPlaceKind.insideSurvey)
-        ? appLocalizations.equateStationsPlaceInsideSurvey(
-            place.surveyPath,
-            file,
-          )
-        : appLocalizations.equateStationsPlaceTopLevel(file);
   }
 
   @override
@@ -376,7 +350,19 @@ class _MPEquateStationsDialogWidgetState
                       ),
                       if (state.places.isNotEmpty) ...[
                         const SizedBox(height: mpButtonSpace),
-                        _buildPlace(appLocalizations, state),
+                        MPProjectCommandPlaceWidget(
+                          dropdownKey: const ValueKey<String>(
+                            'MPEquateStationsDialogPlace',
+                          ),
+                          places: state.places,
+                          place: state.place,
+                          onChanged: _isBusy
+                              ? null
+                              : (THProjectCommandPlace? place) => setState(() {
+                                  _chosenPlace = place;
+                                  _applyError = null;
+                                }),
+                        ),
                       ],
                       ..._buildPreview(appLocalizations, theme, state, hasText),
                     ],
@@ -525,40 +511,6 @@ class _MPEquateStationsDialogWidgetState
             ),
             onTap: () => onSelected(station),
           ),
-    );
-  }
-
-  Widget _buildPlace(AppLocalizations appLocalizations, _MPEquateState state) {
-    /// A plain dropdown, not a form field, so its value follows the places,
-    /// which change with the stations.
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: appLocalizations.equateStationsPlaceLabel,
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<THProjectCommandPlace>(
-          key: const ValueKey<String>('MPEquateStationsDialogPlace'),
-          value: state.place,
-          isExpanded: true,
-          isDense: true,
-          items: <DropdownMenuItem<THProjectCommandPlace>>[
-            for (final THProjectCommandPlace place in state.places)
-              DropdownMenuItem<THProjectCommandPlace>(
-                value: place,
-                child: Text(
-                  _placeLabel(appLocalizations, place),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-          ],
-          onChanged: _isBusy
-              ? null
-              : (THProjectCommandPlace? place) => setState(() {
-                  _chosenPlace = place;
-                  _applyError = null;
-                }),
-        ),
-      ),
     );
   }
 

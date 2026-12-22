@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
-import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_name_search_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
@@ -19,10 +18,6 @@ class THEquateAux {
   const THEquateAux._();
 
   static const String _equateKeyword = 'equate';
-
-  static const String _stationSurveySeparator = '@';
-
-  static const String _surveyPathSeparator = '.';
 
   /// The deepest survey that holds every station of [stations] (each
   /// station's own survey or one of its parents), counting only surveys
@@ -60,140 +55,39 @@ class THEquateAux {
     hasTypedObjects: hasTypedStations,
   );
 
-  /// The station [text] names, typed in the dialog: by its full name, by
-  /// the start of it (`2@first` for `2@first.main`) or by its name alone,
-  /// when only one station matches; among several, the one of
-  /// [preferredSurvey] if it is the only one there. Null otherwise.
+  /// The station [text] names, typed in the dialog, or null: see
+  /// [THProjectNameSearchAux.resolve].
   static THStationIndexEntry? resolve(
     String text,
     THStationIndex index, {
     THSurveyNode? preferredSurvey,
-  }) {
-    final String typed = text.trim();
+  }) => THProjectNameSearchAux.resolve(
+    text: text,
+    objects: index.stations,
+    namesOf: _namesOf,
+    exactMatch: index.stationByFullName,
+    preferredSurvey: preferredSurvey,
+  );
 
-    if (typed.isEmpty) {
-      return null;
-    }
-
-    final THStationIndexEntry? exact = index.stationByFullName(typed);
-
-    if (exact != null) {
-      return exact;
-    }
-
-    final bool hasSurvey = typed.contains(_stationSurveySeparator);
-    final List<THStationIndexEntry> matches = index.stations
-        .where(
-          (THStationIndexEntry station) => hasSurvey
-              ? station.fullName.startsWith('$typed$_surveyPathSeparator')
-              : (station.name == typed),
-        )
-        .toList();
-
-    if (matches.length == 1) {
-      return matches.single;
-    }
-
-    final List<THStationIndexEntry> preferred = matches
-        .where(
-          (THStationIndexEntry station) =>
-              identical(station.survey, preferredSurvey),
-        )
-        .toList();
-
-    return (preferredSurvey != null) && (preferred.length == 1)
-        ? preferred.single
-        : null;
-  }
-
-  /// The stations matching [query], case ignored, at most
-  /// [mpEquateMaxSuggestions], best first: a station named [query], then
-  /// one whose full name starts with it, then one whose name starts with it, then
-  /// one whose name contains it, then one that matches only through its
-  /// surveys' names (a survey `cave-2R1` holds every station for `2R1`).
-  /// In each group, stations of [preferredSurvey] come first, then those
-  /// of its subsurveys, then the others, each in project order.
+  /// The stations matching [query], at most [mpEquateMaxSuggestions], best
+  /// first: see [THProjectNameSearchAux.suggestions].
   static List<THStationIndexEntry> suggestions(
     String query,
     THStationIndex index, {
     THSurveyNode? preferredSurvey,
-  }) {
-    final String lowerQuery = query.trim().toLowerCase();
-    final List<(int, THStationIndexEntry)> ranked =
-        <(int, THStationIndexEntry)>[];
+  }) => THProjectNameSearchAux.suggestions(
+    query: query,
+    objects: index.stations,
+    namesOf: _namesOf,
+    maxSuggestions: mpEquateMaxSuggestions,
+    preferredSurvey: preferredSurvey,
+  );
 
-    for (final THStationIndexEntry station in index.stations) {
-      final int? tier = _suggestionTier(station, lowerQuery);
-
-      if (tier != null) {
-        ranked.add((
-          (tier * _suggestionTierSpan) +
-              _preferenceRank(station, preferredSurvey),
-          station,
-        ));
-      }
-    }
-
-    /// A stable sort, so each rank keeps project order.
-    mergeSort(
-      ranked,
-      compare: ((int, THStationIndexEntry) a, (int, THStationIndexEntry) b) =>
-          a.$1.compareTo(b.$1),
-    );
-
-    return ranked
-        .take(mpEquateMaxSuggestions)
-        .map(((int, THStationIndexEntry) entry) => entry.$2)
-        .toList();
-  }
-
-  /// Ranks within a suggestion group: the number of preference ranks.
-  static const int _suggestionTierSpan = 3;
-
-  /// How well [station] matches [lowerQuery], 0 the best; null when it
-  /// doesn't.
-  static int? _suggestionTier(THStationIndexEntry station, String lowerQuery) {
-    final String name = station.name.toLowerCase();
-    final String fullName = station.fullName.toLowerCase();
-
-    if (name == lowerQuery) {
-      return 0;
-    }
-
-    if (fullName.startsWith(lowerQuery)) {
-      return 1;
-    }
-
-    if (name.startsWith(lowerQuery)) {
-      return 2;
-    }
-
-    if (name.contains(lowerQuery)) {
-      return 3;
-    }
-
-    return fullName.contains(lowerQuery) ? 4 : null;
-  }
-
-  /// 0 for a station of [preferredSurvey], 1 for one of its subsurveys,
-  /// 2 for any other.
-  static int _preferenceRank(
-    THStationIndexEntry station,
-    THSurveyNode? preferredSurvey,
-  ) {
-    if (preferredSurvey == null) {
-      return _suggestionTierSpan - 1;
-    }
-
-    if (identical(station.survey, preferredSurvey)) {
-      return 0;
-    }
-
-    return THStationIndexAux.namespaceSurveysOf(station.centreline)
-            .any((THSurveyNode survey) => identical(survey, preferredSurvey))
-        ? 1
-        : 2;
-  }
+  static THProjectObjectNames _namesOf(THStationIndexEntry station) => (
+    name: station.name,
+    fullName: station.fullName,
+    node: station.centreline,
+  );
 
   /// The `equate` command for [references], without indentation.
   static String equateLine(List<String> references) => <String>[

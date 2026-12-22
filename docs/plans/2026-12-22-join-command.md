@@ -3,7 +3,7 @@
 # Support for Therion's `join` command
 
 **Date:** 2026-12-22
-**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 and 2 done the same day (see _Implementation notes_).
+**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 to 3 done the same day (see _Implementation notes_).
 
 A _Join…_ dialog that writes a `join` line into the right `.th` file, following _Equate stations…_. This is not the existing `Ctrl+J`, which merges selected lines into one.
 
@@ -13,7 +13,7 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - `:0` is the line's first point in the file and `:end` its last, with or without `-reverse`.
 - In a scrap with `-flip` they swap, except on `arrow`, `gradient` and `water-flow` lines.
 - A mark on a reversed line resolves to the mirrored point: a mark on the first point joined the last. The sources show the same for flipped scraps.
-- Both are Therion bugs, fixed on 2026-12-22 in the branches `line_mark_reverse` and `line_index_flip` of `rsevero/therion`, not yet in Therion itself. With the fixes, `:0`, `:end`, indexes and marks always name the point in the order of the file. So Mapiah must not swap `:0` and `:end` to make up for a flipped scrap: that would be wrong in a fixed Therion.
+- Both are bugs of Therion 6.3.4 and all earlier versions, fixed on 2026-12-22 in the branches `line_mark_reverse` and `line_index_flip` of `rsevero/therion`, not yet in Therion itself. With the fixes, `:0`, `:end`, indexes and marks always name the point in the order of the file. So Mapiah must not swap `:0` and `:end` to make up for a flipped scrap: that would be wrong in a fixed Therion.
 - Point symbols can be joined too: `join pa pb` and `join pa line:0` both ran and moved the drawing. A station point holds its place and the other items move to it; otherwise they meet halfway.
 - `-smooth` is on by default. `-count` is for scraps and must be 2 or more.
 - Line ends at identical coordinates, in different scraps of one `.th2` file, are already joined automatically.
@@ -64,3 +64,9 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - `THProjectController.joinIndex` loads the `.th2` files. One that can't be read doesn't stop it: the index lists it in `unreadablePaths`, for the dialog to show.
 - `THJoinAux` has the checks (`problemOf`), the line (`plan`), the points old Therion versions misread (`isPointMisreadByOldTherion`) and the lines Therion joins by itself (`isJoinedByTherion`). A line point the line doesn't have is refused too.
 - Autocompletion of the items is left for phase 3, its first user.
+
+### Phase 3
+- `MPJoinDialogWidget` is opened by `MPDialogAux.join`, from the project tree (survey, `.th` file, root and `.th`-written scrap rows) and from the element tree (scraps, points and lines, all those selected). It starts with the row's objects. A point or line without an id disables the entry until phase 4.
+- It opens at once and shows a progress indicator while `joinIndex` loads the `.th2` files; it can be closed meanwhile.
+- The item field's text holds the line point too (`w1@first.main:end`), so the _Line point_ dropdown only edits that text.
+- The search of names typed in the dialogs moved from `THEquateAux` to `THProjectNameSearchAux`, and the place dropdown to `MPProjectCommandPlaceWidget`, both shared with `equate`.

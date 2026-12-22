@@ -11,7 +11,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
+import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
+import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
+import 'package:mapiah/src/widgets/mp_join_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
 import 'package:mapiah/main.dart';
@@ -1710,6 +1715,49 @@ class MPDialogAux {
           controller.planEquate(stations: stations, place: place),
       apply: (List<THEquateStation> stations, THProjectCommandPlace place) =>
           controller.addEquate(stations: stations, place: place),
+    );
+  }
+
+  /// _Join…_ on a project tree row: the dialog that writes a `join` line,
+  /// suggesting the objects of [node]'s survey first. It starts with
+  /// [node]'s scrap, when it is one written in a `.th` file, or with the
+  /// elements [mpIDs] of its `.th2` file. See
+  /// `docs/plans/2026-12-22-join-command.md`, phase 3.
+  static Future<void> join(
+    BuildContext context, {
+    required THProjectNode node,
+    Iterable<int> mpIDs = const <int>[],
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final Set<int> initialMPIDs = mpIDs.toSet();
+
+    await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => MPJoinDialogWidget(
+        loadIndex: controller.joinIndex,
+        isInitial: (THJoinObject object) =>
+            identical(object.node, node) &&
+            ((node is THScrapNode) || initialMPIDs.contains(object.mpID)),
+        preferredSurvey: _preferredSurveyOf(node),
+        placesFor: (List<THJoinEntry> entries) => THJoinAux.candidatePlaces(
+          entries: entries,
+          root: controller.projectRootNode,
+        ),
+        planFor: (MPJoinRequest request, THProjectCommandPlace place) =>
+            controller.planJoin(
+              entries: request.entries,
+              place: place,
+              isSmooth: request.isSmooth,
+              count: request.count,
+            ),
+        apply: (MPJoinRequest request, THProjectCommandPlace place) =>
+            controller.addJoin(
+              entries: request.entries,
+              place: place,
+              isSmooth: request.isSmooth,
+              count: request.count,
+            ),
+      ),
     );
   }
 

@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/painting.dart';
 import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
+import 'package:mapiah/src/auxiliary/th_project_name_search_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_data/th_join_item.dart';
@@ -179,6 +180,67 @@ class THJoinAux {
 
     return secondEnds.contains(firstLine.start) ||
         secondEnds.contains(firstLine.end);
+  }
+
+  /// The item [text] names, typed in the dialog, with its line point: one of
+  /// the project's objects, found as [THProjectNameSearchAux.resolve] does,
+  /// or the text as typed.
+  static THJoinEntry entryOf(
+    String text,
+    THJoinIndex index, {
+    THSurveyNode? preferredSurvey,
+  }) {
+    final THJoinItem item = THJoinItem.parse(text.trim());
+    final THJoinObject? object = THProjectNameSearchAux.resolve(
+      text: item.object,
+      objects: index.objects,
+      namesOf: _namesOf,
+      exactMatch: index.objectByFullName,
+      preferredSurvey: preferredSurvey,
+    );
+
+    return (object == null)
+        ? THJoinEntry.typed(text)
+        : THJoinEntry.known(object, mark: item.mark);
+  }
+
+  /// The objects matching [query], at most [mpEquateMaxSuggestions], best
+  /// first: see [THProjectNameSearchAux.suggestions]. None once [query] has
+  /// a line point, as the object is already typed.
+  static List<THJoinObject> suggestions(
+    String query,
+    THJoinIndex index, {
+    THSurveyNode? preferredSurvey,
+  }) => THJoinItem.hasMarkSeparator(query)
+      ? const <THJoinObject>[]
+      : THProjectNameSearchAux.suggestions(
+          query: query,
+          objects: index.objects,
+          namesOf: _namesOf,
+          maxSuggestions: mpEquateMaxSuggestions,
+          preferredSurvey: preferredSurvey,
+        );
+
+  static THProjectObjectNames _namesOf(THJoinObject object) =>
+      (name: object.name, fullName: object.fullName, node: object.node);
+
+  /// The line points to offer for [entry]'s line: its nearest end (null),
+  /// its first and last points and its marks, and the one [entry] already
+  /// has. Empty when [entry] isn't one of the project's lines.
+  static List<String?> marksFor(THJoinEntry entry) {
+    final THJoinLine? line = entry.object?.line;
+
+    if (line == null) {
+      return const <String?>[];
+    }
+
+    return <String?>{
+      null,
+      startMark,
+      endMark,
+      ...line.marks,
+      entry.mark,
+    }.toList();
   }
 
   /// The places that can hold a `join` of [entries], the default first: see

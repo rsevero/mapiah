@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -202,6 +203,27 @@ class THProjectCommandPlaceAux {
 
   static String _canonical(String path) =>
       THProjectPathResolver.canonicalize(path);
+
+  /// The place a dialog shows as chosen among [places]: [chosen] while it is
+  /// among them, else the one inside [preferredSurvey], the survey the
+  /// dialog was opened from, as the user's own choice of survey comes before
+  /// the deepest common one, else the first.
+  static THProjectCommandPlace? shownPlace({
+    required List<THProjectCommandPlace> places,
+    required THProjectCommandPlace? chosen,
+    required THSurveyNode? preferredSurvey,
+  }) {
+    if (places.contains(chosen)) {
+      return chosen;
+    }
+
+    return places.firstWhereOrNull(
+          (THProjectCommandPlace place) =>
+              (preferredSurvey != null) &&
+              identical(place.survey, preferredSurvey),
+        ) ??
+        places.firstOrNull;
+  }
 
   /// The line of [command], without indentation, at [place] in [content],
   /// the current content of [place]'s file. Null when [place]'s survey has

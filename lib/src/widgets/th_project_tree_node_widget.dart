@@ -151,6 +151,16 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(equate);
     }
 
+    final Widget? join = _joinMenuItem(context, l10n);
+
+    if (join != null) {
+      if (children.isNotEmpty && (equate == null)) {
+        children.add(const Divider());
+      }
+
+      children.add(join);
+    }
+
     final Widget? fixStation = _fixStationMenuItem(context, l10n);
 
     if (fixStation != null) {
@@ -234,6 +244,36 @@ class THProjectTreeNodeWidget extends StatelessWidget {
               MPDialogAux.equateStations(context, node: currentNode),
             ),
       child: Text(l10n.projectTreeEquateStations),
+    );
+  }
+
+  /// _Join…_, on survey and `.th` file rows, on the rows of scraps written
+  /// in `.th` files and on the project's root row; null on other rows. The
+  /// scraps, points and lines of `.th2` files have it in the element tree.
+  /// See `docs/plans/2026-12-22-join-command.md`, phase 3.
+  Widget? _joinMenuItem(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+    final bool isRoot = identical(
+      currentNode,
+      mpLocator.thProjectController.projectRootNode,
+    );
+    final bool offersJoin =
+        !currentNode.id.startsWith('standalone:') &&
+        (isRoot ||
+            (currentNode is THSurveyNode) ||
+            (currentNode is THScrapNode) ||
+            (currentNode is THDataFileNode));
+
+    if (!offersJoin) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuJoin|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () => unawaited(MPDialogAux.join(context, node: currentNode)),
+      child: Text(l10n.projectTreeJoin),
     );
   }
 

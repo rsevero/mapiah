@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
+import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:flutter/services.dart';
@@ -798,6 +800,51 @@ class _TH2ElementRow extends StatelessWidget {
     return scrap.childrenMPIDs.where(selected.contains).toList();
   }
 
+  /// _Join…_, for the scraps, or the points and lines, [ids], when their
+  /// file is in a project; disabled while one of them has no id, by which a
+  /// `join` names it. See `docs/plans/2026-12-22-join-command.md`, phase 3.
+  Widget? _joinMenuItem(
+    BuildContext context,
+    TH2FileEditController controller,
+    List<int> ids,
+    bool isTextMode,
+  ) {
+    final TH2FileNode? node = mpLocator.thProjectController.th2FileNodeAt(
+      row.th2FilePath,
+    );
+    final List<THElement> elements = ids
+        .map(controller.th2File.elementByMPID)
+        .toList();
+    final bool offersJoin =
+        (node != null) &&
+        elements.every(
+          (THElement element) =>
+              (element is THScrap) ||
+              (element is THPoint) ||
+              (element is THLine),
+        );
+
+    if (!offersJoin) {
+      return null;
+    }
+
+    final bool canJoin =
+        !isTextMode &&
+        !mpLocator.thProjectController.isParsing &&
+        elements.every(
+          (THElement element) =>
+              (element is THScrap) || MPCommandOptionAux.hasID(element),
+        );
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuJoin|${row.rowId}'),
+      onPressed: canJoin
+          ? () => unawaited(MPDialogAux.join(context, node: node, mpIDs: ids))
+          : null,
+      child: Text(AppLocalizations.of(context).projectTreeJoin),
+    );
+  }
+
   List<Widget> _menuItems(BuildContext context) {
     final TH2FileEditController? controller = _validControllerFor(
       row.th2FilePath,
@@ -913,6 +960,12 @@ class _TH2ElementRow extends StatelessWidget {
           ),
         );
       }
+      final Widget? join = _joinMenuItem(context, controller, ids, isTextMode);
+
+      if (join != null) {
+        items.add(join);
+      }
+
       final List<Widget> targets = <Widget>[];
       for (final int scrapID in controller.th2File.childrenMPIDs) {
         final THElement target = controller.th2File.elementByMPID(scrapID);
@@ -1047,6 +1100,12 @@ class _TH2ElementRow extends StatelessWidget {
           child: Text(l10n.th2ElementTreeCreateScrapTHIDs),
         ),
       );
+
+      final Widget? join = _joinMenuItem(context, controller, ids, isTextMode);
+
+      if (join != null) {
+        items.add(join);
+      }
     }
     return items;
   }

@@ -1238,6 +1238,12 @@ const int mpJoinScrapItems = 2;
 /// The least value Therion accepts for the `-count` option of `join`.
 const int mpJoinMinimumCount = 2;
 
+/// Most lines of the text under an item field of the _Join_ dialog.
+const int mpJoinDialogHelperMaxLines = 4;
+
+/// Most digits of the number of connections in the _Join_ dialog.
+const int mpJoinCountMaxDigits = 3;
+
 /// Fewest stations an `equate` joins.
 const int mpEquateMinStations = 2;
 
