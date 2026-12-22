@@ -7,7 +7,8 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Right-click context menu shared by the project tree rows.
+/// Right-click context menu shared by the project tree rows and the file
+/// tabs.
 ///
 /// The menu contents are computed on each right-click by
 /// [menuChildrenBuilder]; an empty result opens no menu. The menu opens after
@@ -26,6 +27,9 @@ class THProjectTreeRowContextMenuWidget extends StatefulWidget {
   /// Called when the menu closes.
   final VoidCallback? onAfterClose;
 
+  /// The menu's look, or null for the theme's.
+  final MenuStyle? style;
+
   const THProjectTreeRowContextMenuWidget({
     super.key,
     required this.rowId,
@@ -33,6 +37,7 @@ class THProjectTreeRowContextMenuWidget extends StatefulWidget {
     required this.menuChildrenBuilder,
     this.onBeforeOpen,
     this.onAfterClose,
+    this.style,
   });
 
   /// The Reload items for the `.th2` file at [th2FilePath] when it is broken
@@ -109,6 +114,7 @@ class _THProjectTreeRowContextMenuWidgetState
       controller: _menuController,
       menuChildren: _menuChildren,
       onClose: widget.onAfterClose,
+      style: widget.style,
       child: GestureDetector(
         onSecondaryTapUp: _onSecondaryTapUp,
         child: widget.child,

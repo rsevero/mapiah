@@ -520,7 +520,7 @@ Where the implementation differs from the steps above, or adds to them.
 
 **Step 5** (2026-12-16):
 
-* The menu is a `showMenu` on the tab's `onSecondaryTapUp`. _Move to window ▸_ opens a second `showMenu` at the same place with the other windows, since `showMenu` has no submenus.
+* The menu is the project tree rows' context menu, `THProjectTreeRowContextMenuWidget`, around the tab. _Move to window ▸_ is a `SubmenuButton`: hovering it opens the list of the other windows next to the menu. Until 2026-12-22 both were `showMenu`s, which have no submenus, so the list replaced the menu.
 * The windows in that list: the main window as "Main window" (new string `mpMainWindow`), the others by their active file's name, as their titles show them.
 * New strings `mpMoveToMainWindow`, `mpMoveToWindow` and `mpMainWindow`, EN/PT; step 2's `mpMoveToNewWindow` is the first item.
 * Step 2's debug-only button and compact menu item are gone, and `t4111`, which tested them, became `t4113`, the context menu's test.

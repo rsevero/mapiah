@@ -2,7 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
-import 'package:flutter/gestures.dart' show kSecondaryButton;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -31,6 +32,15 @@ class _FakeMultiWindowHost implements MPWindowHost {
   final List<MPWorkspaceWindowController> opened =
       <MPWorkspaceWindowController>[];
 
+  /// The scheduler's phase at each change of the native windows. On Windows
+  /// they can start a frame at once, which fails in the middle of another
+  /// one: the phase must be idle.
+  final List<SchedulerPhase> phases = <SchedulerPhase>[];
+
+  void _recordPhase() {
+    phases.add(SchedulerBinding.instance.schedulerPhase);
+  }
+
   @override
   bool get supportsMultipleWindows => true;
 
@@ -39,6 +49,7 @@ class _FakeMultiWindowHost implements MPWindowHost {
     MPWorkspaceWindowController window, {
     Size? size,
   }) async {
+    _recordPhase();
     opened.add(window);
   }
 
@@ -46,10 +57,14 @@ class _FakeMultiWindowHost implements MPWindowHost {
   void setTitle(MPWorkspaceWindowController window, String title) {}
 
   @override
-  void activate(MPWorkspaceWindowController window) {}
+  void activate(MPWorkspaceWindowController window) {
+    _recordPhase();
+  }
 
   @override
-  void destroy(MPWorkspaceWindowController window) {}
+  void destroy(MPWorkspaceWindowController window) {
+    _recordPhase();
+  }
 
   @override
   bool get supportsDetachedPanels => false;
@@ -159,15 +174,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  PopupMenuItem<Object?> menuItem(WidgetTester tester, String text) =>
-      tester.widget<PopupMenuItem<Object?>>(
-        find.ancestor(
-          of: find.text(text),
-          matching: find.byWidgetPredicate(
-            (Widget widget) => widget is PopupMenuItem,
-          ),
-        ),
-      );
+  MenuItemButton menuItem(WidgetTester tester, String text) =>
+      tester.widget<MenuItemButton>(find.widgetWithText(MenuItemButton, text));
+
+  /// Moves the mouse over the open menu's _Move to window_, without a click.
+  Future<void> hoverMoveToWindow(WidgetTester tester) async {
+    final TestGesture mouse = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.text('Move to window')));
+    await tester.pumpAndSettle();
+  }
 
   /// The frame of the open menu with the item [text].
   void expectRoundedMenu(WidgetTester tester, String text) {
@@ -178,15 +198,12 @@ void main() {
     expect(
       materials.where(
         (Material material) =>
-            (material.clipBehavior == Clip.antiAlias) &&
-            (material.shape ==
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(
-                    mpTabContextMenuCornerRadius,
-                  ),
-                )),
+            material.shape ==
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(mpTabContextMenuCornerRadius),
+            ),
       ),
-      hasLength(1),
+      isNotEmpty,
     );
   }
 
@@ -202,8 +219,7 @@ void main() {
 
     expectRoundedMenu(tester, 'Move to new window');
 
-    await tester.tap(find.text('Move to window ▸'));
-    await tester.pumpAndSettle();
+    await hoverMoveToWindow(tester);
 
     expectRoundedMenu(tester, 'b.th');
   });
@@ -219,7 +235,7 @@ void main() {
 
     expect(find.text('Move to new window'), findsOneWidget);
     expect(find.text('Move to main window'), findsNothing);
-    expect(find.text('Move to window ▸'), findsNothing);
+    expect(find.text('Move to window'), findsNothing);
 
     await tester.tap(find.text('Move to new window'));
     await tester.pumpAndSettle();
@@ -228,6 +244,8 @@ void main() {
     expect(general.windows.last.openFileOrder, <String>[b]);
     expect(main.openFileOrder, <String>[a]);
     expect(host.opened, <MPWorkspaceWindowController>[general.windows.last]);
+    expect(host.phases, isNotEmpty);
+    expect(host.phases, everyElement(SchedulerPhase.idle));
   });
 
   /// TODO.md: "th and thconfig files should also be detachable as the th2
@@ -270,13 +288,15 @@ void main() {
     await rightClickTab(tester, 'b');
 
     expect(menuItem(tester, 'Move to new window').enabled, isFalse);
-    expect(find.text('Move to window ▸'), findsNothing);
+    expect(find.text('Move to window'), findsNothing);
 
     await tester.tap(find.text('Move to main window'));
     await tester.pumpAndSettle();
 
     expect(main.openFileOrder, <String>[a, b]);
     expect(general.windows, <MPWorkspaceWindowController>[main]);
+    expect(host.phases, isNotEmpty);
+    expect(host.phases, everyElement(SchedulerPhase.idle));
   });
 
   testWidgets('in the main window with one secondary window: Move to window '
@@ -290,8 +310,7 @@ void main() {
 
     expect(find.text('Move to main window'), findsNothing);
 
-    await tester.tap(find.text('Move to window ▸'));
-    await tester.pumpAndSettle();
+    await hoverMoveToWindow(tester);
     await tester.tap(find.text('b.th'));
     await tester.pumpAndSettle();
 
@@ -313,9 +332,10 @@ void main() {
 
     await pumpWindow(tester, window: second);
     await rightClickTab(tester, 'b');
-    await tester.tap(find.text('Move to window ▸'));
-    await tester.pumpAndSettle();
+    await hoverMoveToWindow(tester);
 
+    /// The list opens next to the menu, which stays open.
+    expect(find.text('Move to new window'), findsOneWidget);
     expect(find.text('Main window'), findsOneWidget);
     expect(find.text('c.th'), findsOneWidget);
     expect(find.text('b.th'), findsNothing);
@@ -325,6 +345,8 @@ void main() {
 
     expect(third.openFileOrder, <String>[c, b]);
     expect(general.windows, <MPWorkspaceWindowController>[main, third]);
+    expect(host.phases, isNotEmpty);
+    expect(host.phases, everyElement(SchedulerPhase.idle));
   });
 
   testWidgets('no menu with a single window host, and no debug button', (
@@ -338,7 +360,7 @@ void main() {
     await rightClickTab(tester, 'b');
 
     expect(find.text('Move to new window'), findsNothing);
-    expect(find.byType(PopupMenuItem<Object?>), findsNothing);
+    expect(find.byType(MenuItemButton), findsNothing);
     expect(
       find.byKey(
         const ValueKey<String>('MPWorkspaceWindowMoveToNewWindowButton'),
