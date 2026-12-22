@@ -418,6 +418,106 @@ void main() {
     );
   });
 
+  group('dropping a tab on the tab bar', () {
+    const ValueKey<String> markerKey = ValueKey<String>(
+      'MPWorkspaceWindowTabDropMarker',
+    );
+    late String a;
+    late String b;
+    late String c;
+
+    Future<TestGesture> dragTabTo(
+      WidgetTester tester,
+      String label,
+      Offset Function() target,
+    ) async {
+      a = openTextFile('a.th');
+      b = openTextFile('b.th');
+      c = openTextFile('c.th');
+      await pumpWindow(tester);
+
+      final Offset start = tester.getCenter(find.text(label));
+      final Offset end = target();
+      final TestGesture gesture = await tester.startGesture(start);
+
+      /// Starts the drag, still over the dragged tab: over another one, the
+      /// marker's space would move the target.
+      await gesture.moveBy(const Offset(0, kTouchSlop + 1));
+      await tester.pump();
+
+      expect(find.byKey(markerKey), findsNothing);
+
+      await gesture.moveTo(end);
+      await tester.pump();
+
+      return gesture;
+    }
+
+    Finder tab(String label) => find.widgetWithText(MPFileTabWidget, label);
+
+    testWidgets('after the last tab moves it to the end', (
+      WidgetTester tester,
+    ) async {
+      final TestGesture gesture = await dragTabTo(
+        tester,
+        'a',
+        () => Offset(1200, tester.getCenter(tab('c')).dy),
+      );
+
+      expect(
+        tester.getCenter(find.byKey(markerKey)).dx,
+        greaterThan(tester.getCenter(tab('c')).dx),
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(main.openFileOrder, <String>[b, c, a]);
+      expect(find.byKey(markerKey), findsNothing);
+      expect(general.windows, <MPWorkspaceWindowController>[main]);
+    });
+
+    testWidgets('on the last tab moves it to the end, where the marker shows', (
+      WidgetTester tester,
+    ) async {
+      final TestGesture gesture = await dragTabTo(
+        tester,
+        'a',
+        () => tester.getCenter(tab('c')),
+      );
+
+      expect(
+        tester.getCenter(find.byKey(markerKey)).dx,
+        greaterThan(tester.getCenter(tab('c')).dx),
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(main.openFileOrder, <String>[b, c, a]);
+    });
+
+    testWidgets('on the first tab moves it to the beginning', (
+      WidgetTester tester,
+    ) async {
+      final TestGesture gesture = await dragTabTo(
+        tester,
+        'c',
+        () => tester.getCenter(tab('a')),
+      );
+
+      expect(
+        tester.getCenter(find.byKey(markerKey)).dx,
+        lessThan(tester.getCenter(tab('a')).dx),
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(main.openFileOrder, <String>[c, a, b]);
+    });
+  });
+
   group('dragging a tab out of the window (phase 3A, step 6)', () {
     testWidgets('a release outside the window detaches the tab', (
       WidgetTester tester,

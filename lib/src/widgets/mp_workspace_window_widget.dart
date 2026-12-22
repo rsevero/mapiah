@@ -336,8 +336,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
               final List<String> openFileOrder = widget.window.openFileOrder;
               final int activeTabIndex = widget.window.activeTabIndex;
 
-              return SizedBox(
-                width: double.infinity,
+              return _buildTabBarEndDropTarget(
+                openFileOrder: openFileOrder,
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: MouseRegion(
@@ -382,6 +382,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                                   openFileOrder: openFileOrder,
                                   activeTabIndex: activeTabIndex,
                                 ),
+                              if (openFileOrder.isNotEmpty &&
+                                  (_dragOverTabIndex == openFileOrder.length))
+                                _buildTabDropMarker(),
                             ],
                           ),
                         ),
@@ -961,6 +964,81 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     return p.basename(activeFilename);
   }
 
+  /// The tab bar as a drop target: a tab dropped on it off the other tabs,
+  /// which are targets of their own, moves to the end.
+  Widget _buildTabBarEndDropTarget({
+    required List<String> openFileOrder,
+    required Widget child,
+  }) {
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (DragTargetDetails<String> details) {
+        if (!openFileOrder.contains(details.data)) {
+          return false;
+        }
+
+        setState(() {
+          _dragOverTabIndex = openFileOrder.length;
+        });
+
+        return true;
+      },
+      onLeave: (_) {
+        setState(() {
+          _dragOverTabIndex = -1;
+        });
+      },
+      onAcceptWithDetails: (DragTargetDetails<String> details) {
+        setState(() {
+          _dragOverTabIndex = -1;
+        });
+        _moveTabTo(
+          filename: details.data,
+          newIndex: openFileOrder.length - 1,
+          openFileOrder: openFileOrder,
+        );
+      },
+      builder: (BuildContext _, List<String?> _, List<dynamic> _) =>
+          SizedBox(width: double.infinity, child: child),
+    );
+  }
+
+  /// Moves [filename]'s tab to [newIndex] of this window's tab bar.
+  void _moveTabTo({
+    required String filename,
+    required int newIndex,
+    required List<String> openFileOrder,
+  }) {
+    final int oldIndex = openFileOrder.indexOf(filename);
+
+    if ((oldIndex == -1) || (oldIndex == newIndex)) {
+      return;
+    }
+
+    final List<String> newOrder = List<String>.from(openFileOrder)
+      ..removeAt(oldIndex)
+      ..insert(newIndex, filename);
+
+    mpLocator.mpGeneralController.reorderFileTabs(
+      newOrder,
+      window: widget.window,
+    );
+  }
+
+  /// Shows where a dragged tab lands.
+  Widget _buildTabDropMarker() {
+    return SizedBox(
+      key: const ValueKey<String>('MPWorkspaceWindowTabDropMarker'),
+      width: mpTabDropMarkerSpace,
+      height: mpTabDropMarkerSpace,
+      child: Center(
+        child: Container(
+          width: mpTabDropMarkerWidth,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    );
+  }
+
   Widget _buildDraggableTab({
     required String filename,
     required int tabIndex,
@@ -1007,37 +1085,28 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             _dragOverTabIndex = -1;
           });
 
-          final String draggedFilename = details.data;
-          final int draggedIndex = openFileOrder.indexOf(draggedFilename);
-
-          if (draggedIndex != tabIndex && draggedIndex != -1) {
-            // Reorder the files
-            final List<String> newOrder = List<String>.from(openFileOrder);
-            newOrder.removeAt(draggedIndex);
-            newOrder.insert(tabIndex, draggedFilename);
-
-            // Update the controller with the new order
-            mpLocator.mpGeneralController.reorderFileTabs(
-              newOrder,
-              window: widget.window,
-            );
-          }
+          _moveTabTo(
+            filename: details.data,
+            newIndex: tabIndex,
+            openFileOrder: openFileOrder,
+          );
         },
         builder: (context, candidateData, rejectedData) {
+          /// Not over itself: it would stay where it is.
+          final bool isDragOver =
+              (_dragOverTabIndex == tabIndex) &&
+              !candidateData.contains(filename);
+
+          /// A tab coming from the left takes this one's place, which moves
+          /// to the left: it lands after it.
+          final bool landsAfter =
+              candidateData.isNotEmpty &&
+              openFileOrder.take(tabIndex).contains(candidateData.first);
+
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (_dragOverTabIndex == tabIndex)
-                SizedBox(
-                  width: 40.0,
-                  height: 40.0,
-                  child: Center(
-                    child: Container(
-                      width: 2.0,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                ),
+              if (isDragOver && !landsAfter) _buildTabDropMarker(),
               THProjectTreeRowContextMenuWidget(
                 rowId: filename,
                 style: _tabContextMenuStyle,
@@ -1089,6 +1158,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                   ),
                 ),
               ),
+              if (isDragOver && landsAfter) _buildTabDropMarker(),
             ],
           );
         },

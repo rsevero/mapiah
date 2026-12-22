@@ -750,6 +750,11 @@ const double mpOverlayWindowBlockElevation = 2;
 const double mpTabContextMenuCornerRadius = mpOverlayWindowBlockCornerRadius;
 const double mpOverlayWindowOutsidePadding = 32;
 
+/// The line that shows where a dragged file tab lands, and the space around
+/// it.
+const double mpTabDropMarkerWidth = 2;
+const double mpTabDropMarkerSpace = 40;
+
 /// Added to the size of a popped-out overlay window's content: its native
 /// window has a whole number of pixels, so it can lose up to one.
 const double mpPanelSizeRoundingMargin = 1;
