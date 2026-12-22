@@ -70,6 +70,17 @@ abstract interface class MPWindowHost {
 abstract interface class MPPanelHandle {
   /// Closes the panel, if it is still shown. Calling it again does nothing.
   void close();
+
+  /// Whether the panel's window has no title bar of the system's, so its
+  /// content moves it, with [startMove] and [move].
+  bool get isMovedByContent;
+
+  /// Starts moving the panel's window with the mouse, whose button was just
+  /// pressed on it.
+  void startMove();
+
+  /// Moves the panel's window along with the mouse, after [startMove].
+  void move();
 }
 
 /// The host of a single window, the main one: Mapiah's regular build.

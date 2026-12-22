@@ -115,6 +115,9 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   /// Whether [type]'s overlay window is shown in a panel.
   bool isPoppedOut(MPWindowType type) => _poppedOutPanels.containsKey(type);
 
+  /// The panel of [type]'s popped-out overlay window, if any.
+  MPPanelHandle? panelOf(MPWindowType type) => _poppedOutPanels[type];
+
   /// Whether [type]'s overlay window is shown as a second-level window of
   /// another one's panel: it has no put back button.
   bool isSubPanel(MPWindowType type) => _subPanelTypes.contains(type);

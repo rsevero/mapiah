@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
@@ -270,7 +271,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   @override
   Widget build(BuildContext context) {
     /// In a panel (phase 3A, step 7C), the window fills it: the system's
-    /// title bar moves it, so it has no place, clamping or right-button drag.
+    /// title bar, or its own title, moves it, so it has no place, clamping or right-button drag.
     if (MPPoppedOutOverlayWindowScope.maybeOf(context) != null) {
       return Material(
         color: Theme.of(context).colorScheme.primaryFixed,
@@ -381,7 +382,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
 
     return Row(
       children: <Widget>[
-        Expanded(child: _buildTitle(context)),
+        Expanded(child: _buildPanelTitle(context, type)),
         if (!overlayWindowController.isSubPanel(type))
           _buildTitleButton(
             context,
@@ -399,6 +400,27 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
               overlayWindowController.setShowOverlayWindow(type, false),
         ),
       ],
+    );
+  }
+
+  /// The title in a panel, which moves the panel's window where the system
+  /// gives it no title bar: with the main button, as a title bar, or with the
+  /// secondary one, as in the drawing area.
+  Widget _buildPanelTitle(BuildContext context, MPWindowType type) {
+    final MPPanelHandle? panel = overlayWindowController.panelOf(type);
+
+    if ((panel == null) || !panel.isMovedByContent) {
+      return _buildTitle(context);
+    }
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.move,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (_) => panel.startMove(),
+        onPointerMove: (_) => panel.move(),
+        child: _buildTitle(context),
+      ),
     );
   }
 

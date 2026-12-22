@@ -12,12 +12,14 @@ import 'dart:ui' show Rect, Size;
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, TargetPlatform, VoidCallback, defaultTargetPlatform;
 import 'package:flutter/src/widgets/_window_positioner.dart';
+import 'package:flutter/src/widgets/_window_win32.dart';
 import 'package:flutter/widgets.dart'
     show BoxConstraints, GlobalKey, NavigatorState, WidgetBuilder;
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mobx/mobx.dart';
@@ -61,6 +63,17 @@ typedef MPPopupControllerFactory = PopupWindowController Function({
   required BoxConstraints constraints,
   required PopupWindowControllerDelegate delegate,
 });
+
+/// Takes the system's title bar off a satellite panel's window, or returns
+/// null when it keeps it. Tests give a fake one.
+typedef MPPanelFrameFactory = MPPanelFrame? Function(
+  BaseWindowController controller,
+);
+
+MPPanelFrame? _mpTakeTitleBarOff(BaseWindowController controller) =>
+    (controller is SatelliteWindowControllerWin32)
+    ? MPWin32PanelFrame.withoutTitleBar(controller.windowHandle)
+    : null;
 
 PopupWindowController _mpCreatePopupController({
   required BaseWindowController parent,
@@ -122,6 +135,10 @@ class MPFlutterPanel implements MPPanelHandle {
   /// [MPWindowHost.openPanel].
   VoidCallback? onClosed;
 
+  /// The frame of a window without the system's title bar, on Windows; null
+  /// for one that has it.
+  final MPPanelFrame? frame;
+
   MPFlutterPanel({
     required this.host,
     required this.panelID,
@@ -130,8 +147,22 @@ class MPFlutterPanel implements MPPanelHandle {
     required this.controller,
     required this.builder,
     this.parentPanel,
+    this.frame,
     this.onClosed,
   });
+
+  @override
+  bool get isMovedByContent => frame != null;
+
+  @override
+  void startMove() => frame?.startMove();
+
+  @override
+  void move() {
+    if (!controller.isDestroyed) {
+      frame?.move();
+    }
+  }
 
   @override
   void close() {
@@ -191,6 +222,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   final MPDialogControllerFactory _createDialog;
   final MPSatelliteControllerFactory _createSatellite;
   final MPPopupControllerFactory _createPopup;
+  final MPPanelFrameFactory _takeTitleBarOff;
 
   final Map<int, MPFlutterPanel> _panels = <int, MPFlutterPanel>{};
   int _nextPanelID = 1;
@@ -200,10 +232,12 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPDialogControllerFactory? createDialog,
     MPSatelliteControllerFactory? createSatellite,
     MPPopupControllerFactory? createPopup,
+    MPPanelFrameFactory? takeTitleBarOff,
   }) : _createController = createController ?? _mpCreateWindowController,
        _createDialog = createDialog ?? _mpCreateDialogController,
        _createSatellite = createSatellite ?? _mpCreateSatelliteController,
-       _createPopup = createPopup ?? _mpCreatePopupController;
+       _createPopup = createPopup ?? _mpCreatePopupController,
+       _takeTitleBarOff = takeTitleBarOff ?? _mpTakeTitleBarOff;
 
   /// The panels shown, in the order they were opened.
   List<MPFlutterPanel> get panels =>
@@ -287,6 +321,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         owner: owner,
         kind: kind,
         controller: controller,
+        frame: _takeTitleBarOff(controller),
         builder: builder,
         onClosed: onClosed,
       ),
@@ -351,6 +386,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         owner: parentPanel.owner,
         kind: kind,
         controller: controller,
+        frame: _takeTitleBarOff(controller),
         builder: builder,
         parentPanel: parentPanel,
         onClosed: onClosed,

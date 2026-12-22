@@ -23,12 +23,24 @@ import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
+import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'auxiliary/mp_fake_window_controller.dart';
 import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
+
+/// A panel's frame that records its moves.
+class _FakePanelFrame implements MPPanelFrame {
+  final List<String> moves = <String>[];
+
+  @override
+  void startMove() => moves.add('start');
+
+  @override
+  void move() => moves.add('move');
+}
 
 /// Detachable file tabs, phase 3A, step 2
 /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`):
@@ -60,7 +72,13 @@ void main() {
   late Queue<MPUnsavedChangesDecision> answers;
   late int notifications;
 
+  /// The windows asked to lose their title bar, and what each gets.
+  final List<BaseWindowController> framed = <BaseWindowController>[];
+  _FakePanelFrame? frame;
+
   setUp(() async {
+    framed.clear();
+    frame = null;
     await TH2TextModeTestAux.setUp();
     locator.appLocalizations = AppLocalizationsEn();
     tempDir = TH2TextModeTestAux.tempDirectory();
@@ -69,6 +87,11 @@ void main() {
     satellites = <MPFakeSatelliteWindowController>[];
     popups = <MPFakePopupWindowController>[];
     host = MPFlutterWindowHost(
+      takeTitleBarOff: (BaseWindowController controller) {
+        framed.add(controller);
+
+        return frame;
+      },
       createPopup:
           ({
             required BaseWindowController parent,
@@ -716,6 +739,41 @@ void main() {
       expect(popups.single.constraints.hasBoundedHeight, isTrue);
       expect(host.panels.last.kind, MPPanelKind.popup);
       expect(host.panels.last.owner, main);
+    });
+
+    test('panels and sub-panels lose the title bar and are moved by their '
+        'content, unless the system refuses', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      openParent();
+
+      expect(framed, <BaseWindowController>[satellites.single]);
+      expect(host.panels.single.isMovedByContent, isFalse, reason: 'refused');
+
+      final _FakePanelFrame subPanelFrame = frame = _FakePanelFrame();
+
+      host.openSubPanel(
+        parent: host.panels.single,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      final MPFlutterPanel subPanel = host.panels.last;
+
+      expect(framed, satellites);
+      expect(subPanel.isMovedByContent, isTrue);
+
+      subPanel
+        ..startMove()
+        ..move();
+      expect(subPanelFrame.moves, <String>['start', 'move']);
+
+      subPanel
+        ..close()
+        ..move();
+      expect(subPanelFrame.moves, hasLength(2), reason: 'its window is gone');
     });
 
     test('a sub-panel is a satellite of its panel on Windows, at the row', () {

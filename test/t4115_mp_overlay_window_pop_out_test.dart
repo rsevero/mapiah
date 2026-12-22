@@ -20,6 +20,7 @@ import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/widgets/mp_pla_type_options_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
@@ -60,6 +61,17 @@ class _FakePanel implements MPPanelHandle {
   void close() {
     closeCount++;
   }
+
+  @override
+  bool isMovedByContent = false;
+
+  final List<String> moves = <String>[];
+
+  @override
+  void startMove() => moves.add('start');
+
+  @override
+  void move() => moves.add('move');
 }
 
 /// A sub-panel opened by [_FakePanelHost] (step 7C2).
@@ -633,6 +645,41 @@ void main() {
       expect(find.byKey(popOutKey), findsNothing);
       expect(find.byTooltip('Put back in the drawing area'), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
+    });
+
+    testWidgets('its title moves a panel without the system\'s title bar', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+
+      final _FakePanel panel = host.panels.single..isMovedByContent = true;
+
+      await pumpPanel(tester, panel);
+
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.text('Default options')),
+        kind: PointerDeviceKind.mouse,
+      );
+
+      await gesture.moveBy(const Offset(10, 5));
+      await gesture.up();
+
+      expect(panel.moves, <String>['start', 'move']);
+      expect(panel.isClosed, isFalse);
+    });
+
+    testWidgets('its title does nothing with the system\'s title bar', (
+      WidgetTester tester,
+    ) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+      await pumpPanel(tester, host.panels.single);
+      await tester.drag(find.text('Default options'), const Offset(10, 5));
+
+      expect(host.panels.single.moves, isEmpty);
     });
 
     testWidgets('put back moves it back into the drawing area', (

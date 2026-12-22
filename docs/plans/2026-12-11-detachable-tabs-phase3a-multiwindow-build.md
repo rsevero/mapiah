@@ -606,3 +606,10 @@ Where the implementation differs from the steps above, or adds to them.
 * Tests: `t4115` shows each of the eight types' panels at its size in whole pixels, at three pixel ratios, without overflow or scrolling.
 
 **The tab context menu and other windows** (2026-12-22, after the user's checks on Windows): a click in another window left the menu open, since a menu only sees the clicks of its own window. `THProjectTreeRowContextMenuWidget` closes it when its view loses the focus (`didChangeViewFocus`, sent by the Windows and macOS engines; to be checked on Linux). Tests: `t4113`.
+
+**Panels without the system's title bar on Windows** (2026-12-22, asked by the user):
+
+* Flutter's multi-window API has no option for it on Windows, so `MPWin32PanelFrame` (`dart:ffi`, `user32.dll`) takes the title bar off a satellite window right after its creation, before it shows: `WS_CAPTION` and the system buttons out, `WS_POPUP` in, and the window resized to keep its content's size. The resize border stays. If Windows refuses it, the window keeps its title bar.
+* `MPPanelHandle` gets `isMovedByContent`, `startMove` and `move`: the title of such a panel's title row moves its window, which follows the mouse in the screen's pixels.
+* Dialog and popup panels (Linux and macOS) are unchanged.
+* Tests: `t4155` (new, only on Windows, on a real hidden native window), `t4110` and `t4115`.
