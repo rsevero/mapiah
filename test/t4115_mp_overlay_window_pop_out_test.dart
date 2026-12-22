@@ -1143,6 +1143,47 @@ void main() {
       LogicalKeyboardKey.delete,
       LogicalKeyboardKey.backspace,
     ]) {
+      testWidgets('${key.keyLabel} deletes nothing with an option window open '
+          'in the drawing area', (WidgetTester tester) async {
+        await pumpPageWithDefaultOptions(tester);
+
+        final THPoint point = THPoint.pointTypeFromString(
+          parentMPID: fileController.activeScrapID,
+          pointTypeString: 'air-draught',
+          position: THPositionPart(coordinates: Offset.zero),
+        );
+
+        fileController.elementEditController
+          ..executeAddElement(newElement: point)
+          ..afterAddElement(point);
+        fileController.selectionController.setSelectedElements(<THElement>[
+          point,
+        ]);
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+
+        expect(fileController.th2File.hasElementByMPID(point.mpID), isTrue);
+        expect(
+          find.byType(MPDefaultOptionsOverlayWindowWidget),
+          findsOneWidget,
+        );
+
+        overlayWindowController.setShowOverlayWindow(
+          MPWindowType.defaultOptions,
+          false,
+        );
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+
+        expect(
+          fileController.th2File.hasElementByMPID(point.mpID),
+          isFalse,
+          reason: 'with the window closed, it deletes',
+        );
+      });
+
       testWidgets('${key.keyLabel} in a panel deletes nothing in the drawing', (
         WidgetTester tester,
       ) async {

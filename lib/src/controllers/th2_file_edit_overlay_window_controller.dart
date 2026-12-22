@@ -525,6 +525,12 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     }
   }
 
+  /// Whether an overlay window that a click on the canvas closes is shown in
+  /// the drawing area, not popped out.
+  bool get isOptionWindowOpenInDrawingArea => autoDismissOverlayWindowTypes.any(
+    (MPWindowType type) => _isOverlayWindowShown[type]! && !isPoppedOut(type),
+  );
+
   /// Closes the option windows on Esc, with [panelType], the popped-out
   /// overlay window Esc was pressed in, if any. Returns false when there was
   /// nothing to close, or in a state that keeps them open, such as an image

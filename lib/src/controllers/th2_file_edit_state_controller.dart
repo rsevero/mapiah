@@ -322,6 +322,16 @@ abstract class TH2FileEditStateControllerBase
             .closeOverlayWindowsOnEscape()) {
       return;
     }
+
+    /// Nor do Delete and Backspace delete anything with an option window open
+    /// in the drawing area. A popped-out one keeps those pressed in it.
+    if (((event.logicalKey == LogicalKeyboardKey.delete) ||
+            (event.logicalKey == LogicalKeyboardKey.backspace)) &&
+        _th2FileEditController
+            .overlayWindowController
+            .isOptionWindowOpenInDrawingArea) {
+      return;
+    }
     _state.onKeyDownEvent(event);
   }
 
