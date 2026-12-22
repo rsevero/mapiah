@@ -35,6 +35,12 @@ import 'package:path/path.dart' as p;
 
 enum _MPTabMenuAction { moveToNewWindow, moveToMainWindow, moveToWindow }
 
+/// The frame of a tab's context menu and of its _Move to window_ list. They
+/// are clipped to it, so an item's highlight stays inside its corners.
+const ShapeBorder _tabContextMenuShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(mpTabContextMenuCornerRadius)),
+);
+
 enum _MPWorkspaceWindowAction {
   save,
   saveAs,
@@ -885,6 +891,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     final _MPTabMenuAction? action = await showMenu<_MPTabMenuAction>(
       context: context,
       position: menuPosition,
+      shape: _tabContextMenuShape,
+      clipBehavior: Clip.antiAlias,
       items: <PopupMenuEntry<_MPTabMenuAction>>[
         PopupMenuItem<_MPTabMenuAction>(
           value: _MPTabMenuAction.moveToNewWindow,
@@ -923,6 +931,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             await showMenu<MPWorkspaceWindowController>(
               context: context,
               position: menuPosition,
+              shape: _tabContextMenuShape,
+              clipBehavior: Clip.antiAlias,
               items: <PopupMenuEntry<MPWorkspaceWindowController>>[
                 for (final MPWorkspaceWindowController other in otherWindows)
                   PopupMenuItem<MPWorkspaceWindowController>(

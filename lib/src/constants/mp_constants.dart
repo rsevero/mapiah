@@ -744,6 +744,10 @@ const double mpOverlayWindowCornerRadius = 18;
 const double mpOverlayWindowBlockPadding = 12;
 const double mpOverlayWindowBlockCornerRadius = 14;
 const double mpOverlayWindowBlockElevation = 2;
+
+/// The corners of a file tab's context menu, as those of the blocks of an
+/// overlay window.
+const double mpTabContextMenuCornerRadius = mpOverlayWindowBlockCornerRadius;
 const double mpOverlayWindowOutsidePadding = 32;
 const double mpSwitchScaleFactor = 0.7;
 const int mpTileWidgetOnHoverAlpha = 50;

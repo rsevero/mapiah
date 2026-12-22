@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
@@ -167,6 +168,45 @@ void main() {
           ),
         ),
       );
+
+  /// The frame of the open menu with the item [text].
+  void expectRoundedMenu(WidgetTester tester, String text) {
+    final Iterable<Material> materials = tester.widgetList<Material>(
+      find.ancestor(of: find.text(text), matching: find.byType(Material)),
+    );
+
+    expect(
+      materials.where(
+        (Material material) =>
+            (material.clipBehavior == Clip.antiAlias) &&
+            (material.shape ==
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    mpTabContextMenuCornerRadius,
+                  ),
+                )),
+      ),
+      hasLength(1),
+    );
+  }
+
+  testWidgets('the menu and the Move to window list have rounded corners', (
+    WidgetTester tester,
+  ) async {
+    openTextFile('a.th');
+    openTextFile('b.th', window: general.addWorkspaceWindow());
+    openTextFile('c.th', window: general.addWorkspaceWindow());
+
+    await pumpWindow(tester);
+    await rightClickTab(tester, 'a');
+
+    expectRoundedMenu(tester, 'Move to new window');
+
+    await tester.tap(find.text('Move to window ▸'));
+    await tester.pumpAndSettle();
+
+    expectRoundedMenu(tester, 'b.th');
+  });
 
   testWidgets('in the main window: Move to new window detaches the tab', (
     WidgetTester tester,
