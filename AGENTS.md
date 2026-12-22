@@ -126,7 +126,7 @@ MPLocator (global mpLocator) provides:
 
 ### Prompt Abbreviations
 
-* cc: Update CHANGELOG.md + prepare commit on the task's branch, inside the task's worktree (see Parallel Work). Always asks for confirmation of commit message before actually commiting. The branch and worktree stay: further changes the user asks for afterwards go on the same branch, in the same worktree, until ccm.
+* cc: Update the unreleased version's changelog file (see Changelog) + prepare commit on the task's branch, inside the task's worktree (see Parallel Work). Always asks for confirmation of commit message before actually commiting. The branch and worktree stay: further changes the user asks for afterwards go on the same branch, in the same worktree, until ccm.
 * ccm: Like cc, then merges the branch into main, removes the worktree and deletes the branch (see Parallel Work, "Finishing"). Only ccm ends a task's branch and worktree.
 * Commit messages should include Co-Authored-By/Signed-off-by (first Co-Authored-By: and then finish with Signed-off-by:) when appliable.
 * Name the AI agent in a single line, the `Co-Authored-By:` one: don't add another line that also names it, such as `Assisted_By:` or `Assisted-By:`, even when the agent's own instructions ask for one.
@@ -168,12 +168,12 @@ To create one, run `scripts/task_start.sh <branch>` from the main checkout. It d
 
 Run `scripts/task_finish.sh <branch>`. It does steps 1 to 4 below and stops on any rebase conflict, leaving the rebase in progress: resolve it as in step 1, run `git rebase --continue` in the worktree and run the script again. It runs the tests with `scripts/test_fast.sh` (see Fast Test Runs). It skips `flutter analyze` and `flutter test` when they already passed on the branch's current commit: to run them after a rebase without merging, use `scripts/task_finish.sh <branch> check`, which records the pass, not `flutter analyze`/`flutter test` by hand. The manual steps are:
 1. Bring the branch up to date: `git -C <worktree> rebase main`. On a conflict:
-   * `CHANGELOG.md`: keep both entries.
+   * `CHANGELOG-X.Y.Z.md` and `CHANGELOG.md`: keep both entries. When both sides created the same file, keep one heading and one of each section, with the entries of both. When `main` released the version the branch's entries are in, move them to the next version's file.
    * `TODO.md`: keep both sides' changes: the items either side added, and an item marked done (`[X]`) on either side stays done. If both sides rewrote the same item differently, stop and ask.
    * Generated files (`lib/src/generated/i18n/*`, `*.g.dart`): first resolve the conflicts in their sources (`.arb` files: keep both sides' entries; MobX-annotated code), then regenerate with `flutter gen-l10n` or `dart run build_runner build --delete-conflicting-outputs` and stage the regenerated files instead of merging them by hand.
    * Anything else: stop and ask.
 2. Run `flutter analyze` and `flutter test` in the worktree again if the rebase brought in new commits, unless the branch's changes are doc-only, or the new commits' changes are (see "For every prompt"): either way, the code they check is the code already checked.
-   * A conflict in doc-only files, such as `CHANGELOG.md` or `TODO.md`, is not by itself a reason to run them again: resolving it changes nothing they read. Run them only when this step asks for it anyway.
+   * A conflict in doc-only files, such as `CHANGELOG-X.Y.Z.md` or `TODO.md`, is not by itself a reason to run them again: resolving it changes nothing they read. Run them only when this step asks for it anyway.
 3. Merge: `git -C /home/rodrigo/devel/mapiah merge --ff-only <branch>`. If it fails because `main` moved (another agent merged first), go back to step 1. If it fails because of the user's uncommitted changes in the main checkout, stop and ask. Never use a merge commit, `--force` or `reset` to get past it.
 4. Clean up: `git worktree remove ../mapiah-worktrees/<branch>`, then `git branch -d <branch>`. If either refuses (uncommitted or unmerged work), stop and ask. Never use `--force` or `-D`.
 * Never push unless asked.
@@ -196,14 +196,14 @@ Full rules in coding-guidelines.md. Critical rules:
 * Each feature/bugfix gets its own branch and worktree (see Parallel Work).
 * Tests must also pass on Windows: see "Test-Specific Rules" in coding-guidelines.md.
 * Therion symbol work (`lib/src/painters/therion_*/` or the Therion dispatch in `MPVisualController`): update the Therion symbol docs in `docs/plans/` in the same commit, as each of them says in its "Keep these documents current" note.
-* Plans for new features (`docs/plans/`): each step writes its own texts with its code: user strings (EN/PT), help pages (EN/PT), keyboard shortcuts and its `CHANGELOG.md` entry. The plan's last step, for documentation and messages, only reviews them and adds what is still missing, such as the feature's _New features_ entry once it is usable.
+* Plans for new features (`docs/plans/`): each step writes its own texts with its code: user strings (EN/PT), help pages (EN/PT), keyboard shortcuts and its changelog entry. The plan's last step, for documentation and messages, only reviews them and adds what is still missing, such as the feature's _New features_ entry once it is usable.
 
 ### For every prompt:
 
 1. Run 'flutter analyze' (in the task's worktree when there is one), except for doc-only changes (see below)
 2. Summarize diffs
 
-**Doc-only changes** skip `flutter analyze` and `flutter test`, since neither reads them. A change is doc-only when every changed file is a Markdown file outside `assets/`: `AGENTS.md`, `CHANGELOG.md`, `coding-guidelines.md`, `docs/**`, and so on. The help pages and keyboard shortcut pages in `assets/help/` are not doc-only: the app bundles them and tests check their contents, so changes to them still run both.
+**Doc-only changes** skip `flutter analyze` and `flutter test`, since neither reads them. A change is doc-only when every changed file is a Markdown file outside `assets/`: `AGENTS.md`, `CHANGELOG.md`, `CHANGELOG-X.Y.Z.md`, `coding-guidelines.md`, `docs/**`, and so on. The help pages and keyboard shortcut pages in `assets/help/` are not doc-only: the app bundles them and tests check their contents, so changes to them still run both.
 
 ### Ending a turn (the beep)
 
@@ -217,7 +217,17 @@ The user's Stop hook (`~/.claude/hooks/stop-beep.sh`) beeps whenever a turn ends
 
 ### Changelog
 
-Every release in `CHANGELOG.md`, from 1.1.0 on, splits its entries into these 3 sections, in this order:
+From 1.7.0 on, each release has its own changelog file, `CHANGELOG-X.Y.Z.md`, at the repository's root:
+* Every new entry goes in the unreleased version's file, never in `CHANGELOG.md`.
+* `CHANGELOG.md` is the index of the releases, newest first: for each one, its heading and a link to its file, with no entries. Keep it: _About Mapiah_ links to it, and `scripts/update_flutter_and_mapiah_version.dart` reads the release's name and URL from its first heading.
+* A release's heading is the same line in both files: `## X.Y.Z - not yet released`, and `## X.Y.Z - YYYY-MM-DD - The [Name](URL) release` once released. Change it in both at the same time.
+* The first entry after a release creates the next version's file, with the license lines and `# Changelog` title of the previous one, and adds the version to the top of `CHANGELOG.md`.
+* When the unreleased version changes, rename its file with `git mv` and update its heading and its link.
+* Releases up to 1.6.0 stay as they are: those from 1.0.0 to 1.6.0 in `CHANGELOG.md`, and older ones in `CHANGELOG-0.2.md`, `CHANGELOG-0.3.md` and `CHANGELOG-0.4.md`.
+
+The GitHub release page doesn't repeat the full changelog: it has the release's version, name, URL and highlights, and a link to its changelog file (step 8 of the release steps in `packaging/README.md`).
+
+Every release, from 1.1.0 on, splits its entries into these 3 sections, in this order:
 * `New features`: new things and visible behavior changes and improvements for users, such as new tools, commands, settings, symbols or supported Therion syntax.
 * `Fixes`: bug, crash, translation and wrong-behavior fixes. An entry here doesn't start with "Fixed:", since the section already says so.
 * `Infrastructure maintenance`: what users don't see: build, packaging, CI, scripts, tests, dependency upgrades, and documentation for developers and AI agents (`AGENTS.md`, `docs/`, plans).
@@ -226,11 +236,17 @@ Put each new entry in its section while the release is still unreleased. Leave o
 
 At release time, a 4th section, `Highlights`, is created at the top of the release, above the other 3, with the most important changes of the release in short (step 2 of the release steps in `packaging/README.md`). An unreleased version doesn't have it.
 
+The highlights are written for all users, most of whom read nothing else about the release, so they must be succinct and easy to read:
+* Only what matters to many users, the most important first: a few items, not one per entry of the other sections. Group related entries in one item.
+* Each item is one or two short sentences, in plain words, that say what users can now do or what no longer goes wrong, not how it was done.
+* No code, class, test, plan or file names of Mapiah's source, and nothing from `Infrastructure maintenance` unless users notice it.
+* Write them anew instead of copying the entries, whose details stay in the other sections.
+
 Don't change the sections of releases before 1.1.0: they keep their old layout, such as their `Changes` section.
 
 ### Versioning
 
-Release tags are `vX.Y.Z` (`MAJOR.MINOR.PATCH`), the same number as `version:` in `pubspec.yaml` and the `CHANGELOG.md` heading. Mapiah follows semantic versioning, where "compatibility" means what users and their files rely on:
+Release tags are `vX.Y.Z` (`MAJOR.MINOR.PATCH`), the same number as `version:` in `pubspec.yaml` and the heading and file name of its changelog (`CHANGELOG-X.Y.Z.md`). Mapiah follows semantic versioning, where "compatibility" means what users and their files rely on:
 * **MAJOR (X)**: breaks something users rely on. Examples: `.th2` or other files are written in a way older Therion versions or earlier Mapiah behavior can't read the same way, saved settings or data are not carried over, a workflow is removed or changed so much that users must relearn it, support for an operating system is dropped. Rare; may also mark a deliberate milestone, as 1.0.0 did. Resets MINOR and PATCH to 0.
 * **MINOR (Y)**: new things that break nothing. Examples: new tools, commands, panels or settings, newly supported Therion syntax, new symbols or visualization methods, new languages, visible behavior improvements. Resets PATCH to 0.
 * **PATCH (Z)**: fixes only. Examples: bug and crash fixes, translation fixes, build and packaging fixes, dependency and Flutter upgrades with no visible change. Users should be able to take a patch release without thinking about it.
@@ -238,7 +254,7 @@ Release tags are `vX.Y.Z` (`MAJOR.MINOR.PATCH`), the same number as `version:` i
 
 The version is decided by the most significant change since the last release: one feature among many fixes makes it a MINOR release.
 
-**AI models must check the version**: at release time, when creating the `Highlights` section of the release in `CHANGELOG.md` (step 2 of the release steps in `packaging/README.md`), and also whenever you add a `CHANGELOG.md` entry or prepare or discuss a release, compare the unreleased version in `CHANGELOG.md` (and `pubspec.yaml` and the tag, when they are being set) with the changes since the last release, using the rules above. If the version is wrong for them (e.g. a PATCH bump for a release that adds a feature, or a MINOR bump for one that breaks compatibility), tell the user and suggest the right version. Don't change it without the user's agreement.
+**AI models must check the version**: at release time, when creating the `Highlights` section of the release in its changelog file (step 2 of the release steps in `packaging/README.md`), and also whenever you add a changelog entry or prepare or discuss a release, compare the unreleased version in `CHANGELOG.md` and its file's name (and `pubspec.yaml` and the tag, when they are being set) with the changes since the last release, using the rules above. If the version is wrong for them (e.g. a PATCH bump for a release that adds a feature, or a MINOR bump for one that breaks compatibility), tell the user and suggest the right version. Don't change it without the user's agreement.
 
 ### Release Targets
 
