@@ -196,6 +196,19 @@ void main() {
       ]);
     });
 
+    test('a rename names the file it cannot read', () async {
+      project.write('b.th2', th2TreeThrowingContents);
+      await controller.openProject(project.configPath);
+
+      final THSurveyRenameResult result = await controller.renameSurvey(
+        surveyFullPath: <String>['side', 'cave'],
+        newName: 'east',
+      );
+
+      expect(result.status, THSurveyRenameStatus.th2NotLoaded);
+      expect(result.filePath, th2NodeOf(project, 'b.th2').absolutePath);
+    });
+
     test('renaming a survey changes them, and undo restores them', () async {
       await controller.openProject(project.configPath);
 

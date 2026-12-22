@@ -3,7 +3,7 @@
 # Support for Therion's `join` command
 
 **Date:** 2026-12-22
-**Status:** in progress. Confirmed by the user on 2026-12-22; phases 1 to 5 done the same day (see _Implementation notes_).
+**Status:** done. Confirmed by the user on 2026-12-22; all phases done the same day (see _Implementation notes_).
 
 A _Join…_ dialog that writes a `join` line into the right `.th` file, following _Equate stations…_. This is not the existing `Ctrl+J`, which merges selected lines into one.
 
@@ -19,8 +19,8 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 - Line ends at identical coordinates, in different scraps of one `.th2` file, are already joined automatically.
 
 ## What Mapiah did before this plan
-- The `.th` parser keeps only 2 items: a third is taken as an option, and options are then dropped.
-- The `.th2` grammar has no `join`, though Therion accepts it there, also inside scraps.
+- The `.th` parser kept only 2 items: a third was taken as an option, and options were then dropped.
+- The `.th2` grammar had no `join`, though Therion accepts it there, also inside scraps.
 - Autocomplete after `join` offers scraps only.
 
 ## Phases (one commit each, tests first)
@@ -34,10 +34,10 @@ A _Join…_ dialog that writes a `join` line into the right `.th` file, followin
 
 ## Behavior
 - The line goes before the `endsurvey` of the deepest survey holding every item, else at the top level, as with `equate`.
-- It is an unsaved edit of the `.th` file, undone in its text tab. New IDs are a separate undo step in the `.th2` file.
+- It is an unsaved edit of its file, undone in its text tab. New IDs are a separate undo step in the `.th2` file.
 - Editing changes the line where it is, keeping its indentation and comment. Items Mapiah can't find are kept as typed, with a warning.
 - Removing deletes the line, continuation lines included. Both are unsaved edits undone in the text tab.
-- The dialog picks ends by their position on the drawing and writes `:0` for the line's first point in the file and `:end` for its last, always. It warns about the points Therion versions without the fixes below take wrongly.
+- The dialog offers a line's nearest end, first and last points and marks, and writes `:0` for the line's first point in the file and `:end` for its last, always. It warns about the points Therion versions without the fixes below take wrongly.
 - Refused with a reason: mixed projections, scraps mixed with points/lines, more than 2 scraps, repeated items.
 - A note appears when Therion would already join those ends by itself.
 
