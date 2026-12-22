@@ -13,6 +13,7 @@ import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
 import 'package:mapiah/src/elements/th_data/th_join.dart';
+import 'package:mapiah/src/elements/th_data/th_join_item.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
@@ -436,11 +437,17 @@ class THFileParser {
           equate.endLineNumber = lineIndex + 1;
           _addElement(dataFile, surveyStack, equate);
         } else if (type == 'join') {
-          final String l1 = data['line1'] as String? ?? '';
-          final String l2 = data['line2'] as String? ?? '';
+          final ({List<THJoinItem> items, List<String> rawOptions}) words =
+              THJoin.splitWords(
+                GrammarUtils.splitArguments(
+                  data['rawArguments'] as String? ?? '',
+                ),
+              );
           final THJoin join = THJoin(
-            line1: l1,
-            line2: l2,
+            items: words.items,
+            rawOptions: words.rawOptions,
+            trailingComment: data['comment'] as String? ?? '',
+            indentation: GrammarUtils.leadingWhitespace(originalFullLine),
             lineNumber: startLineNumber,
             originalLine: originalFullLine,
           );

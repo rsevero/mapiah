@@ -13,6 +13,7 @@ import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_import.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
 import 'package:mapiah/src/elements/th_data/th_join.dart';
+import 'package:mapiah/src/elements/th_data/th_join_item.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
 import 'package:mapiah/src/elements/th_data/th_surface.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
@@ -146,13 +147,16 @@ class THFileWriter {
     }
 
     if (element is THJoin) {
-      final StringBuffer sb = StringBuffer(
-        '${indent}join ${element.line1} ${element.line2}',
-      );
-      if (element.rawOptions.isNotEmpty) {
-        sb.write(' ${element.rawOptions.join(' ')}');
-      }
-      return sb.toString();
+      final String words = <String>[
+        'join',
+        ...element.items.map(
+          (THJoinItem item) => THDirectiveLineAux.argument(item.text),
+        ),
+        ...element.rawOptions,
+      ].join(' ');
+
+      return '${element.indentation ?? indent}$words'
+          '${element.trailingComment}';
     }
 
     if (element is THImport) {

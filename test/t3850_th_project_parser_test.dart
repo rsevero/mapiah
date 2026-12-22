@@ -607,6 +607,8 @@ void main() {
         '  endmap\n'
         '  scrap\n'
         '  endscrap\n'
+        '  join l1 -smooth on\n'
+        '  join l1 l2 l3 -smooth on\n'
         'endsurvey\n',
       );
 
@@ -634,6 +636,7 @@ void main() {
           '8:join,2',
           '10:map,1',
           '12:scrap,1',
+          '14:join,2',
         ]),
       );
       expect(

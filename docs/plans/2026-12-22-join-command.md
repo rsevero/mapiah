@@ -1,0 +1,57 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Support for Therion's `join` command
+
+**Date:** 2026-12-22
+**Status:** in progress. Confirmed by the user on 2026-12-22; phase 1 done the same day (see _Implementation notes_).
+
+A _Join…_ dialog that writes a `join` line into the right `.th` file, following _Equate stations…_. This is not the existing `Ctrl+J`, which merges selected lines into one.
+
+## What Therion does (manual, sources, and test runs with Therion 6.3.4)
+- `join <item1> <item2> … [-smooth on/off] [-count N]`: joins 2 or more points/lines, or exactly 2 scraps. All must have the same projection.
+- An item is `id@survey`; a line can add `:0`, `:end`, a point index or a mark. Without one, Therion picks the nearest end.
+- `:0` is the line's first point in the file and `:end` its last, with or without `-reverse`.
+- In a scrap with `-flip` they swap, except on `arrow`, `gradient` and `water-flow` lines (exception read in the sources, not run).
+- A mark on a reversed line resolves to the mirrored point: a mark on the first point joined the last. The sources show the same for flipped scraps.
+- Point symbols can be joined too: `join pa pb` and `join pa line:0` both ran and moved the drawing. A station point holds its place and the other items move to it; otherwise they meet halfway.
+- `-smooth` is on by default. `-count` is for scraps and must be 2 or more.
+- Line ends at identical coordinates, in different scraps of one `.th2` file, are already joined automatically.
+
+## What Mapiah did before this plan
+- The `.th` parser keeps only 2 items: a third is taken as an option, and options are then dropped.
+- The `.th2` grammar has no `join`, though Therion accepts it there, also inside scraps.
+- Autocomplete after `join` offers scraps only.
+
+## Phases (one commit each, tests first)
+1. **Reading**: `THJoin` holds every item and option, and the writer keeps them. New `THJoinItem` parses `id@survey:mark`. _Rename survey…_ and the missing-arguments warning keep working.
+2. **Index and line**: `THJoinIndex` lists the project's scraps, and its points and lines with IDs, with survey, projection, marks, `-reverse` and the scrap's `-flip`. `THJoinAux` validates and builds the line. Place and reference code is shared with `THEquateAux`, not copied.
+3. **Dialog from the project tree**: _Join…_ on survey, scrap, point and line rows. It has item fields with autocomplete (points included), _Add item_, a line end choice (nearest, start, end, mark), smooth, count (scraps only), place and a preview.
+4. **From the canvas**: a button for 2 or more selected points/lines opens the dialog filled in. Items without an ID get one through the existing _Create IDs_ code when you confirm.
+5. **Edit and remove**: _Joins…_ on the project's root and survey rows lists existing joins with file and line, each with _Edit_ and _Remove_. _Edit_ opens the same dialog filled in.
+6. **`join` in `.th2` files**: read, kept and written back unchanged, and shown in the element tree. _Joins…_ lists them read-only, with a link to the line.
+7. **Review**: EN/PT texts and help, changelog and `TODO.md`. Each phase writes its own as it goes.
+
+## Behavior
+- The line goes before the `endsurvey` of the deepest survey holding every item, else at the top level, as with `equate`.
+- It is an unsaved edit of the `.th` file, undone in its text tab. New IDs are a separate undo step in the `.th2` file.
+- Editing changes the line where it is, keeping its indentation and comment. Items Mapiah can't find are kept as typed, with a warning.
+- Removing deletes the line, continuation lines included. Both are unsaved edits undone in the text tab.
+- The dialog picks ends by their position on the drawing and writes the `:0` or `:end` Therion needs, `-flip` included. It warns about marks on reversed or flipped lines.
+- Refused with a reason: mixed projections, scraps mixed with points/lines, more than 2 scraps, repeated items.
+- A note appears when Therion would already join those ends by itself.
+
+## Main risk
+- Listing points and lines means loading every `.th2` file of the project, as the rename commands do. The dialog must show progress and stay responsive on large projects.
+
+## Decided on 2026-12-22
+- Joins in `.th2` files are included (phase 6).
+- No keyboard shortcut.
+- Editing and removing joins in a dialog is included (phase 5).
+- Out of scope: drawing existing joins on the canvas.
+
+## Implementation notes
+### Phase 1
+- `THJoin` has `items` (`THJoinItem`), `rawOptions` (words as written), the line's indentation and its trailing comment, so a line written anew keeps them all.
+- Words are split as Therion's `thdatareader` does: a word is an option only if Therion knows it (`-smooth`, `-count`, and those of every data object: `-attr`, `-author`, `-copyright`, `-cs`, `-id`, `-station-names`, `-title`), and items may also come after options. Any other word, such as `-foo`, is an item.
+- One difference: Therion takes the first two words as items whatever they are, so it stops with an error on `join a -smooth on`. Mapiah reads `-smooth on` as the option and warns that an item is missing.
+- `THJoinItem` splits `id@survey:mark` as `thdb2dji::parse_item` does: at `:` first, the mark counting only when there are exactly two parts, then the name at the first `@`.
