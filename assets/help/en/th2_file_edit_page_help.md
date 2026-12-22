@@ -15,7 +15,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Edit window](#edit-window)
   - [Top right corner](#top-right-corner)
   - [Bottom right corner](#bottom-right-corner)
-  - [Magnifier (loupe)](#loup)
+  - [Magnifier (loupe)](#loupe)
 - [Drawing lines](#drawing-lines)
   - [Map connection](#map-connection)
 - [Selecting elements](#selecting-elements)
