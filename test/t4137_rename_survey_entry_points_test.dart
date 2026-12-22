@@ -205,5 +205,26 @@ void main() {
 
     expect(find.byType(MPRenameSurveyDialogWidget), findsOneWidget);
     expect(surveyField(tester), isEmpty);
+
+    final Finder suggestions = find.byWidgetPredicate(
+      (Widget widget) =>
+          (widget.key is ValueKey<String>) &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'MPRenameSurveyDialogSuggestion|',
+          ),
+    );
+
+    expect(suggestions, findsWidgets);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(suggestions, findsNothing);
+    expect(find.byType(MPRenameSurveyDialogWidget), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MPRenameSurveyDialogWidget), findsNothing);
   });
 }

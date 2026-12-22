@@ -3,6 +3,8 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
@@ -124,50 +126,6 @@ class MPJoinDialogWidget extends StatefulWidget {
   State<MPJoinDialogWidget> createState() => _MPJoinDialogWidgetState();
 }
 
-/// An item field: its text, which also holds the line point, and its focus.
-class _MPJoinField {
-  final TextEditingController controller;
-
-  final FocusNode focusNode = FocusNode();
-
-  bool _hadFocus = false;
-
-  _MPJoinField(String text) : controller = TextEditingController(text: text) {
-    focusNode.addListener(_onFocusChange);
-  }
-
-  void _onFocusChange() {
-    if (focusNode.hasFocus == _hadFocus) {
-      return;
-    }
-
-    _hadFocus = focusNode.hasFocus;
-
-    if (_hadFocus) {
-      refreshOpenSuggestions();
-    }
-  }
-
-  /// Shows the suggestions of an empty field, which depend on the other
-  /// fields. `RawAutocomplete` only asks for them again when the text
-  /// changes, so it changes and comes back.
-  void refreshOpenSuggestions() {
-    if (controller.text.isNotEmpty) {
-      return;
-    }
-
-    controller.text = ' ';
-    controller.value = const TextEditingValue(
-      selection: TextSelection.collapsed(offset: 0),
-    );
-  }
-
-  void dispose() {
-    controller.dispose();
-    focusNode.dispose();
-  }
-}
-
 /// What the dialog shows below its fields: why _Join_ is disabled, or the
 /// places and the line it writes.
 class _MPJoinState {
@@ -191,7 +149,7 @@ class _MPJoinState {
 }
 
 class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
-  final List<_MPJoinField> _fields = <_MPJoinField>[];
+  final List<MPSuggestionField> _fields = <MPSuggestionField>[];
 
   final TextEditingController _countController = TextEditingController();
 
@@ -224,7 +182,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
 
   @override
   void dispose() {
-    for (final _MPJoinField field in _fields) {
+    for (final MPSuggestionField field in _fields) {
       field.dispose();
     }
     _countController.dispose();
@@ -262,7 +220,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
   }
 
   void _addField(String text) {
-    final _MPJoinField field = _MPJoinField(text);
+    final MPSuggestionField field = MPSuggestionField(text);
 
     field.controller.addListener(_onTextChanged);
     _fields.add(field);
@@ -291,7 +249,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
   /// dialog rebuilds, so the focus moves after that frame; when it is still
   /// disabled the field keeps the cursor.
   void _onObjectChosen(int position) {
-    for (final _MPJoinField field in _fields) {
+    for (final MPSuggestionField field in _fields) {
       if (field.controller.text.trim().isEmpty) {
         field.focusNode.requestFocus();
 
@@ -315,30 +273,15 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  /// Closes the open list of suggestions, which hides part of the dialog, or
-  /// the dialog when there is none.
-  void _dismiss() {
-    final BuildContext? focusContext = primaryFocus?.context;
-
-    if ((focusContext == null) ||
-        !_fields.any((_MPJoinField field) => field.focusNode.hasFocus)) {
-      Navigator.of(context).pop();
-
-      return;
-    }
-
-    Actions.maybeInvoke(focusContext, const DismissIntent());
-  }
-
   THJoinEntry _entryOf(String text, THJoinIndex index) =>
       _writtenEntries[text.trim()] ??
       THJoinAux.entryOf(text, index, preferredSurvey: widget.preferredSurvey);
 
   /// The items of the filled fields other than [field].
-  List<THJoinEntry> _otherEntries(_MPJoinField field, THJoinIndex index) =>
+  List<THJoinEntry> _otherEntries(MPSuggestionField field, THJoinIndex index) =>
       _fields
-          .where((_MPJoinField other) => !identical(other, field))
-          .map((_MPJoinField other) => other.controller.text)
+          .where((MPSuggestionField other) => !identical(other, field))
+          .map((MPSuggestionField other) => other.controller.text)
           .where((String text) => text.trim().isNotEmpty)
           .map((String text) => _entryOf(text, index))
           .toList();
@@ -347,7 +290,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
   /// line, and why _Join_ can't be pressed, if it can't.
   _MPJoinState _state(AppLocalizations appLocalizations, THJoinIndex index) {
     final List<THJoinEntry> entries = _fields
-        .map((_MPJoinField field) => field.controller.text)
+        .map((MPSuggestionField field) => field.controller.text)
         .where((String text) => text.trim().isNotEmpty)
         .map((String text) => _entryOf(text, index))
         .toList();
@@ -471,91 +414,72 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
         : _state(appLocalizations, index);
     final bool canJoin = (state != null) && (state.problem == null) && !_isBusy;
 
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): _dismiss,
-      },
-      child: Actions(
-        actions: <Type, Action<Intent>>{
-          DismissIntent: CallbackAction<DismissIntent>(
-            onInvoke: (_) {
-              Navigator.of(context).pop();
-
-              return null;
-            },
-          ),
-        },
-        child: AlertDialog(
-          contentPadding: EdgeInsets.zero,
-          content: SizedBox(
-            width: mpEquateStationsDialogWidth,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          (widget.editing == null)
-                              ? appLocalizations.joinDialogTitle
-                              : appLocalizations.joinEditDialogTitle,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: mpButtonSpace),
-                        if ((index != null) && (state != null))
-                          ..._buildContent(
-                            appLocalizations,
-                            theme,
-                            index,
-                            state,
-                          )
-                        else if (_error == null)
-                          const Center(
-                            child: CircularProgressIndicator(
-                              key: ValueKey<String>('MPJoinDialogLoading'),
-                            ),
-                          ),
-                        if (_error != null)
-                          _buildMessage(
-                            _error!,
-                            'MPJoinDialogError',
-                            theme.colorScheme.error,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                MPDialogBottomWidget(
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: mpButtonSpace,
-                    runSpacing: mpButtonSpace,
+    return MPSuggestionsDialogDismissWidget(
+      child: AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: SizedBox(
+          width: mpEquateStationsDialogWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      OutlinedButton(
-                        key: const ValueKey<String>('MPJoinDialogCancel'),
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(appLocalizations.mpButtonCancel),
+                      Text(
+                        (widget.editing == null)
+                            ? appLocalizations.joinDialogTitle
+                            : appLocalizations.joinEditDialogTitle,
+                        style: theme.textTheme.titleMedium,
                       ),
-                      FilledButton(
-                        key: const ValueKey<String>('MPJoinDialogJoin'),
-                        focusNode: _joinFocusNode,
-                        onPressed: canJoin ? () => unawaited(_join()) : null,
-                        child: Text(
-                          (widget.editing == null)
-                              ? appLocalizations.joinButton
-                              : appLocalizations.mpButtonApply,
+                      const SizedBox(height: mpButtonSpace),
+                      if ((index != null) && (state != null))
+                        ..._buildContent(appLocalizations, theme, index, state)
+                      else if (_error == null)
+                        const Center(
+                          child: CircularProgressIndicator(
+                            key: ValueKey<String>('MPJoinDialogLoading'),
+                          ),
                         ),
-                      ),
+                      if (_error != null)
+                        _buildMessage(
+                          _error!,
+                          'MPJoinDialogError',
+                          theme.colorScheme.error,
+                        ),
                     ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              MPDialogBottomWidget(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: mpButtonSpace,
+                  runSpacing: mpButtonSpace,
+                  children: [
+                    OutlinedButton(
+                      key: const ValueKey<String>('MPJoinDialogCancel'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(appLocalizations.mpButtonCancel),
+                    ),
+                    FilledButton(
+                      key: const ValueKey<String>('MPJoinDialogJoin'),
+                      focusNode: _joinFocusNode,
+                      onPressed: canJoin ? () => unawaited(_join()) : null,
+                      child: Text(
+                        (widget.editing == null)
+                            ? appLocalizations.joinButton
+                            : appLocalizations.mpButtonApply,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -728,7 +652,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     THJoinIndex index,
     int position,
   ) {
-    final _MPJoinField field = _fields[position];
+    final MPSuggestionField field = _fields[position];
     final String text = field.controller.text.trim();
     final THJoinEntry? entry = text.isEmpty ? null : _entryOf(text, index);
     final List<String?> marks = (entry == null)
@@ -790,7 +714,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
                     autofocus:
                         position ==
                         _fields.indexWhere(
-                          (_MPJoinField f) => f.controller.text.isEmpty,
+                          (MPSuggestionField f) => f.controller.text.isEmpty,
                         ),
                     enabled: !_isBusy,
                     decoration: InputDecoration(
@@ -837,7 +761,7 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
   /// it, so typing it there and choosing it here are the same.
   Widget _buildLinePoint(
     AppLocalizations appLocalizations,
-    _MPJoinField field,
+    MPSuggestionField field,
     int position,
     THJoinEntry entry,
     List<String?> marks,

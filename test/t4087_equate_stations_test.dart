@@ -250,6 +250,12 @@ void main() {
       await tester.pump();
     }
 
+    /// The list open under an empty field covers what is below it.
+    Future<void> closeSuggestions(WidgetTester tester) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    }
+
     bool isFocused(WidgetTester tester, int index) =>
         tester.widget<TextField>(field(index)).focusNode!.hasFocus;
 
@@ -378,6 +384,48 @@ void main() {
       expect(isFocused(tester, 1), isTrue);
     });
 
+    testWidgets('an empty field lists the stations not chosen yet, those of '
+        'other surveys first', (WidgetTester tester) async {
+      await showDialogUnderTest(tester);
+      await tester.pump();
+
+      List<String> listed() => tester
+          .widgetList(
+            find.byWidgetPredicate(
+              (Widget widget) =>
+                  (widget.key is ValueKey<String>) &&
+                  (widget.key! as ValueKey<String>).value.startsWith(
+                    'MPEquateStationsDialogSuggestion|',
+                  ),
+            ),
+          )
+          .map((Widget w) => (w.key! as ValueKey<String>).value.split('|').last)
+          .toList();
+
+      expect(listed(), <String>[
+        '1@first.main',
+        '2@first.main',
+        '1@second.main',
+        '2@second.main',
+      ]);
+
+      await tester.tap(
+        find.byKey(
+          const ValueKey<String>(
+            'MPEquateStationsDialogSuggestion|1@first.main',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(isFocused(tester, 1), isTrue);
+      expect(listed(), <String>[
+        '1@second.main',
+        '2@second.main',
+        '2@first.main',
+      ]);
+    });
+
     testWidgets('arrow keys move the highlighted suggestion and Enter picks '
         'it and goes on to the next field, then to Equate', (
       WidgetTester tester,
@@ -445,6 +493,7 @@ void main() {
     testWidgets('its buttons stand out: Equate filled, Add station tonal, '
         'Cancel outlined, Remove tonal', (WidgetTester tester) async {
       await showDialogUnderTest(tester);
+      await closeSuggestions(tester);
       await tester.tap(
         find.byKey(const ValueKey<String>('MPEquateStationsDialogAddStation')),
       );
@@ -497,6 +546,7 @@ void main() {
         findsNothing,
       );
 
+      await closeSuggestions(tester);
       await tester.tap(
         find.byKey(const ValueKey<String>('MPEquateStationsDialogAddStation')),
       );

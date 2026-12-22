@@ -286,6 +286,34 @@ void main() {
       expect(THEquateAux.resolve('', index), isNull);
     });
 
+    test('an empty field is offered every station not chosen yet, those of '
+        'other surveys first', () {
+      List<String> open(List<String> chosen, {String? preferred}) =>
+          THEquateAux.openSuggestions(
+            <THStationIndexEntry>[
+              for (final String name in chosen) index.stationByFullName(name)!,
+            ],
+            index,
+            preferredSurvey: (preferred == null) ? null : survey(preferred),
+          ).map((THStationIndexEntry s) => s.fullName).toList();
+
+      final List<String> all = index.stations
+          .map((THStationIndexEntry s) => s.fullName)
+          .toList();
+
+      expect(open(<String>[]), all);
+      expect(
+        open(<String>[], preferred: 'second').first,
+        endsWith('@second.main'),
+      );
+
+      final List<String> afterFirst = open(<String>['1@first.main']);
+
+      expect(afterFirst, hasLength(all.length - 1));
+      expect(afterFirst, isNot(contains('1@first.main')));
+      expect(afterFirst.last, '2@first.main');
+    });
+
     test('suggestions match any part of the full name, case ignored, the '
         'preferred survey first', () {
       expect(

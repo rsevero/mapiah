@@ -2,7 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
-import 'package:flutter/services.dart';
+import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -91,9 +92,7 @@ class MPRenameStationDialogWidget extends StatefulWidget {
 
 class _MPRenameStationDialogWidgetState
     extends State<MPRenameStationDialogWidget> {
-  final TextEditingController _stationController = TextEditingController();
-
-  final FocusNode _stationFocusNode = FocusNode();
+  final MPSuggestionField _stationField = MPSuggestionField();
 
   final TextEditingController _nameController = TextEditingController();
 
@@ -121,18 +120,17 @@ class _MPRenameStationDialogWidgetState
     final THStationIndexEntry? initial = widget.initialStation;
 
     if (initial != null) {
-      _stationController.text = initial.fullName;
+      _stationField.controller.text = initial.fullName;
       _station = initial;
     }
 
-    _stationController.addListener(_onStationChanged);
+    _stationField.controller.addListener(_onStationChanged);
     _nameController.addListener(_onNameChanged);
   }
 
   @override
   void dispose() {
-    _stationController.dispose();
-    _stationFocusNode.dispose();
+    _stationField.dispose();
     _nameController.dispose();
     _nameFocusNode.dispose();
     super.dispose();
@@ -143,7 +141,7 @@ class _MPRenameStationDialogWidgetState
       return;
     }
 
-    final String text = _stationController.text.trim();
+    final String text = _stationField.controller.text.trim();
     final THStationIndexEntry? station = text.isEmpty
         ? null
         : THEquateAux.resolve(
@@ -258,11 +256,7 @@ class _MPRenameStationDialogWidgetState
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final ThemeData theme = Theme.of(context);
 
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).pop(),
-      },
+    return MPSuggestionsDialogDismissWidget(
       child: AlertDialog(
         contentPadding: EdgeInsets.zero,
         content: SizedBox(
@@ -325,17 +319,21 @@ class _MPRenameStationDialogWidgetState
   /// project's stations, and an error for text that names none of them.
   Widget _buildStationField(AppLocalizations appLocalizations) {
     final bool isUnknown =
-        _stationController.text.trim().isNotEmpty && (_station == null);
+        _stationField.controller.text.trim().isNotEmpty && (_station == null);
 
     return RawAutocomplete<THStationIndexEntry>(
-      textEditingController: _stationController,
-      focusNode: _stationFocusNode,
+      textEditingController: _stationField.controller,
+      focusNode: _stationField.focusNode,
       displayStringForOption: (THStationIndexEntry station) => station.fullName,
       // Choosing a suggestion, by click or Enter, goes on to the new name.
       onSelected: (THStationIndexEntry station) =>
           _nameFocusNode.requestFocus(),
       optionsBuilder: (TextEditingValue value) => value.text.trim().isEmpty
-          ? const <THStationIndexEntry>[]
+          ? THEquateAux.openSuggestions(
+              const <THStationIndexEntry>[],
+              widget.index,
+              preferredSurvey: widget.preferredSurvey,
+            )
           : THEquateAux.suggestions(
               value.text,
               widget.index,
@@ -360,6 +358,7 @@ class _MPRenameStationDialogWidgetState
                   : null,
               errorMaxLines: mpFixStationErrorMaxLines,
             ),
+            onTap: _stationField.refreshOpenSuggestions,
             onSubmitted: (_) => onFieldSubmitted(),
           ),
       optionsViewBuilder:

@@ -2,7 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
-import 'package:flutter/services.dart';
+import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_command_place_aux.dart';
@@ -113,9 +114,7 @@ class _MPEquateState {
 
 class _MPEquateStationsDialogWidgetState
     extends State<MPEquateStationsDialogWidget> {
-  final List<TextEditingController> _controllers = <TextEditingController>[];
-
-  final List<FocusNode> _focusNodes = <FocusNode>[];
+  final List<MPSuggestionField> _fields = <MPSuggestionField>[];
 
   final FocusNode _equateFocusNode = FocusNode();
 
@@ -134,29 +133,24 @@ class _MPEquateStationsDialogWidgetState
 
   @override
   void dispose() {
-    for (final TextEditingController controller in _controllers) {
-      controller.dispose();
-    }
-    for (final FocusNode focusNode in _focusNodes) {
-      focusNode.dispose();
+    for (final MPSuggestionField field in _fields) {
+      field.dispose();
     }
     _equateFocusNode.dispose();
     super.dispose();
   }
 
   void _addField() {
-    final TextEditingController controller = TextEditingController();
+    final MPSuggestionField field = MPSuggestionField();
 
-    controller.addListener(_onTextChanged);
-    _controllers.add(controller);
-    _focusNodes.add(FocusNode());
+    field.controller.addListener(_onTextChanged);
+    _fields.add(field);
   }
 
   void _removeField(int index) {
-    assert(_controllers.length > mpEquateMinStations);
+    assert(_fields.length > mpEquateMinStations);
     setState(() {
-      _controllers.removeAt(index).dispose();
-      _focusNodes.removeAt(index).dispose();
+      _fields.removeAt(index).dispose();
       _applyError = null;
     });
   }
@@ -167,13 +161,13 @@ class _MPEquateStationsDialogWidgetState
   /// that frame; when it is still disabled the field keeps the cursor, which
   /// Enter would otherwise leave nowhere.
   void _onStationChosen(int index) {
-    if (index + 1 < _focusNodes.length) {
-      _focusNodes[index + 1].requestFocus();
+    if (index + 1 < _fields.length) {
+      _fields[index + 1].focusNode.requestFocus();
 
       return;
     }
 
-    final FocusNode field = _focusNodes[index];
+    final FocusNode field = _fields[index].focusNode;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -213,11 +207,20 @@ class _MPEquateStationsDialogWidgetState
         : THEquateStation.known(entry);
   }
 
+  /// The project's stations named in the fields other than [field].
+  List<THStationIndexEntry> _otherStations(MPSuggestionField field) => _fields
+      .where((MPSuggestionField other) => !identical(other, field))
+      .map((MPSuggestionField other) => other.controller.text)
+      .where((String text) => text.trim().isNotEmpty)
+      .map((String text) => _stationOf(text).entry)
+      .nonNulls
+      .toList();
+
   /// The stations of the filled fields, the places for them, the chosen
   /// one, its line, and why _Equate_ can't be pressed, if it can't.
   _MPEquateState _state(AppLocalizations appLocalizations) {
-    final List<THEquateStation> stations = _controllers
-        .map((TextEditingController c) => c.text)
+    final List<THEquateStation> stations = _fields
+        .map((MPSuggestionField field) => field.controller.text)
         .where((String text) => text.trim().isNotEmpty)
         .map(_stationOf)
         .toList();
@@ -303,16 +306,12 @@ class _MPEquateStationsDialogWidgetState
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final ThemeData theme = Theme.of(context);
     final _MPEquateState state = _state(appLocalizations);
-    final bool hasText = _controllers.any(
-      (TextEditingController c) => c.text.trim().isNotEmpty,
+    final bool hasText = _fields.any(
+      (MPSuggestionField field) => field.controller.text.trim().isNotEmpty,
     );
     final bool canEquate = (state.problem == null) && !_isBusy;
 
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).pop(),
-      },
+    return MPSuggestionsDialogDismissWidget(
       child: AlertDialog(
         contentPadding: EdgeInsets.zero,
         content: SizedBox(
@@ -333,7 +332,7 @@ class _MPEquateStationsDialogWidgetState
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: mpButtonSpace),
-                      for (int index = 0; index < _controllers.length; index++)
+                      for (int index = 0; index < _fields.length; index++)
                         _buildField(appLocalizations, index),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
@@ -404,8 +403,8 @@ class _MPEquateStationsDialogWidgetState
   /// that names no project station, and its remove button while there are
   /// more than [mpEquateMinStations] fields.
   Widget _buildField(AppLocalizations appLocalizations, int index) {
-    final TextEditingController controller = _controllers[index];
-    final String text = controller.text.trim();
+    final MPSuggestionField field = _fields[index];
+    final String text = field.controller.text.trim();
     final bool isUnknown =
         text.isNotEmpty &&
         (THEquateAux.resolve(
@@ -422,15 +421,19 @@ class _MPEquateStationsDialogWidgetState
         children: [
           Expanded(
             child: RawAutocomplete<THStationIndexEntry>(
-              textEditingController: controller,
-              focusNode: _focusNodes[index],
+              textEditingController: field.controller,
+              focusNode: field.focusNode,
               displayStringForOption: (THStationIndexEntry station) =>
                   station.fullName,
               onSelected: (THStationIndexEntry station) =>
                   _onStationChosen(index),
               optionsBuilder: (TextEditingValue value) =>
                   value.text.trim().isEmpty
-                  ? const <THStationIndexEntry>[]
+                  ? THEquateAux.openSuggestions(
+                      _otherStations(field),
+                      widget.index,
+                      preferredSurvey: widget.preferredSurvey,
+                    )
                   : THEquateAux.suggestions(
                       value.text,
                       widget.index,
@@ -456,12 +459,13 @@ class _MPEquateStationsDialogWidgetState
                           ? appLocalizations.equateStationsUnknownStation
                           : null,
                     ),
+                    onTap: field.refreshOpenSuggestions,
                     onSubmitted: (_) => onFieldSubmitted(),
                   ),
               optionsViewBuilder: _buildSuggestions,
             ),
           ),
-          if (_controllers.length > mpEquateMinStations)
+          if (_fields.length > mpEquateMinStations)
             IconButton(
               key: ValueKey<String>(
                 'MPEquateStationsDialogRemoveStation|$index',

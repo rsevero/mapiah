@@ -277,6 +277,26 @@ void main() {
       expect(applied, <String>['2@cave 10 20 30 UTM23S']);
     });
 
+    testWidgets('the empty station field lists the stations; Esc closes the '
+        'list', (WidgetTester tester) async {
+      await showDialogUnderTest(tester);
+      await tester.pumpAndSettle();
+
+      expect(field('Suggestion|1@cave'), findsOneWidget);
+      expect(field('Suggestion|2@cave'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(field('Suggestion|1@cave'), findsNothing);
+      expect(field('Station'), findsOneWidget);
+
+      await tester.tap(field('Station'));
+      await tester.pumpAndSettle();
+
+      expect(field('Suggestion|1@cave'), findsOneWidget);
+    });
+
     testWidgets('choosing a suggested station goes on to X', (
       WidgetTester tester,
     ) async {

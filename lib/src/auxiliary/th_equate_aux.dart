@@ -83,6 +83,49 @@ class THEquateAux {
     preferredSurvey: preferredSurvey,
   );
 
+  /// What a station field offers before anything is typed: every station
+  /// other than [chosen], those already in the other fields. Stations of
+  /// surveys without a chosen one come first, as an `equate` usually joins
+  /// different surveys; in each group the stations of [preferredSurvey] come
+  /// first, then project order.
+  static List<THStationIndexEntry> openSuggestions(
+    List<THStationIndexEntry> chosen,
+    THStationIndex index, {
+    THSurveyNode? preferredSurvey,
+  }) {
+    final Set<String> chosenNames = chosen
+        .map((THStationIndexEntry station) => station.fullName)
+        .toSet();
+    final Set<String> chosenSurveys = chosen.map(_surveyNameOf).toSet();
+    final List<THStationIndexEntry> otherSurveys = <THStationIndexEntry>[];
+    final List<THStationIndexEntry> sameSurveys = <THStationIndexEntry>[];
+
+    for (final THStationIndexEntry station in index.stations) {
+      if (!chosenNames.contains(station.fullName)) {
+        (chosenSurveys.contains(_surveyNameOf(station))
+                ? sameSurveys
+                : otherSurveys)
+            .add(station);
+      }
+    }
+
+    return <THStationIndexEntry>[
+      for (final List<THStationIndexEntry> stations
+          in <List<THStationIndexEntry>>[otherSurveys, sameSurveys])
+        ...THProjectNameSearchAux.suggestions(
+          query: '',
+          objects: stations,
+          namesOf: _namesOf,
+          maxSuggestions: stations.length,
+          preferredSurvey: preferredSurvey,
+        ),
+    ];
+  }
+
+  /// The part of [station]'s full name after its own: its survey's.
+  static String _surveyNameOf(THStationIndexEntry station) =>
+      station.fullName.substring(station.name.length);
+
   static THProjectObjectNames _namesOf(THStationIndexEntry station) => (
     name: station.name,
     fullName: station.fullName,
