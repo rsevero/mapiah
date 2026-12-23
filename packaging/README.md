@@ -75,7 +75,12 @@ Builds the macOS DMG without publishing anything: no tag, no GitHub release, and
 2. In Codemagic, _Start new build_ with the **Build MacOS test** workflow (`build-macos-test` in `codemagic.yaml`) on that branch. It runs the tests, builds the universal DMG and checks it exactly as the release build does.
 3. Download the DMG from the build's artifacts. It's named `Mapiah-test-<commit>-macOS-universal.dmg`, next to the experimental Multiwindow build's `Mapiah-multiwindow-test-<commit>-macOS-universal.dmg`; to name them otherwise, set the environment variable `MAPIAH_TAG_PARAM` (e.g. `v1.3.0-rc1`) when starting the build.
 
-For only the experimental Multiwindow app, without tests or a DMG, use the **Build MacOS Multiwindow test** workflow (`build-macos-multiwindow-test`) instead. It uses far fewer build minutes, and makes the same zip as the **Mapiah macOS build** workflow of GitHub (see [below](#mapiah-builds-of-any-commit)), for when GitHub has no macOS runner available.
+For only one of the apps, without tests or a DMG, use one of these workflows instead:
+
+* **Build MacOS app test** (`build-macos-app-test`): the regular Mapiah.
+* **Build MacOS Multiwindow test** (`build-macos-multiwindow-test`): the experimental Multiwindow build.
+
+They use far fewer build minutes, and make the same zips as the **Mapiah macOS build** workflow of GitHub (see [below](#mapiah-builds-of-any-commit)), for when GitHub has no macOS runner available.
 
 Don't use the **Build MacOS** workflow for this: started by hand, it attaches the DMG to the newest `vX.Y.Z` GitHub release, creating it if needed.
 

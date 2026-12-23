@@ -291,14 +291,42 @@ workflows:
     publishing:
       email: *failure_email
 
-  build-macos-multiwindow-test:
-    name: Build MacOS Multiwindow test
-    # Builds only the experimental Mapiah Multiwindow app, without tests, a
-    # DMG or publishing anything, to use few build minutes: what
+  build-macos-app-test:
+    name: Build MacOS app test
+    # Builds only the regular Mapiah app, without tests, a DMG or publishing
+    # anything, to use few build minutes: what
     # .github/workflows/build-macos.yml does, for when GitHub has no macOS
     # runner available. Runs only when started by hand, from the branch it is
     # started on. The zip is kept as a build artifact, to download from the
     # build's page in Codemagic.
+    max_build_duration: 60
+    environment:
+      flutter: 3.50.4
+      xcode: latest
+
+    scripts:
+      - *write_build_info
+      - *enable_macos_build
+      - *flutter_pub_get
+      - name: Build and pack the app
+        script: |
+          set -e
+          flutter build macos --release
+          APP_PATH="build/macos/Build/Products/Release/Mapiah.app"
+          echo "Architectures: $(lipo -archs "$APP_PATH/Contents/MacOS/Mapiah")"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" \
+            "build/mapiah-macos-universal-$(git rev-parse --short=10 HEAD).zip"
+
+    artifacts:
+      - build/mapiah-macos-universal-*.zip
+
+    publishing:
+      email: *failure_email
+
+  build-macos-multiwindow-test:
+    name: Build MacOS Multiwindow test
+    # The same as build-macos-app-test, for the experimental Mapiah
+    # Multiwindow app.
     max_build_duration: 60
     environment:
       flutter: 3.50.4
