@@ -29,6 +29,7 @@ import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/widgets/mp_pla_type_options_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
@@ -859,6 +860,42 @@ void main() {
       expect(panel.moves, <String>['start', 'move']);
       expect(panel.isClosed, isFalse);
     });
+
+    testWidgets('on macOS the mouse is an open hand over its title, closed '
+        'during the drag', (WidgetTester tester) async {
+      await pumpPageWithDefaultOptions(tester);
+      popOut();
+      await tester.pumpAndSettle();
+
+      final _FakePanel panel = host.panels.single..isMovedByContent = true;
+
+      await pumpPanel(tester, panel);
+
+      final TestGesture gesture = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      MouseCursor? cursor() =>
+          RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+
+      await gesture.addPointer(
+        location: tester.getCenter(find.text('Default options')),
+      );
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.grab);
+
+      await gesture.down(tester.getCenter(find.text('Default options')));
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.grabbing);
+
+      await gesture.moveBy(const Offset(10, 5));
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.grabbing);
+
+      await gesture.up();
+      await tester.pump();
+      expect(cursor(), SystemMouseCursors.grab);
+      await gesture.removePointer();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('its title does nothing with the system\'s title bar', (
       WidgetTester tester,

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_mouse_cursor_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -56,6 +57,9 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   LogicalKeyboardKey? logicalKeyPressed;
 
   bool _isRightDragging = false;
+
+  /// Whether a mouse button is down on the title that moves the panel.
+  bool _isMovingPanel = false;
   Offset? _rightDragStartGlobal;
   Offset? _rightDragStartPosition;
 
@@ -311,7 +315,9 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                     children:
                         <Widget>[
                           MouseRegion(
-                            cursor: SystemMouseCursors.move,
+                            cursor: _isRightDragging
+                                ? MPMouseCursorAux.moving
+                                : MPMouseCursorAux.move,
                             child: Listener(
                               behavior: HitTestBehavior.translucent,
                               onPointerDown: _onPointerDown,
@@ -437,14 +443,27 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     }
 
     return MouseRegion(
-      cursor: SystemMouseCursors.move,
+      cursor: _isMovingPanel ? MPMouseCursorAux.moving : MPMouseCursorAux.move,
       child: Listener(
         behavior: HitTestBehavior.opaque,
-        onPointerDown: (_) => panel.startMove(),
+        onPointerDown: (_) {
+          _setIsMovingPanel(true);
+          panel.startMove();
+        },
         onPointerMove: (_) => panel.move(),
+        onPointerUp: (_) => _setIsMovingPanel(false),
+        onPointerCancel: (_) => _setIsMovingPanel(false),
         child: _buildTitle(context),
       ),
     );
+  }
+
+  void _setIsMovingPanel(bool isMovingPanel) {
+    if (!mounted || (isMovingPanel == _isMovingPanel)) {
+      return;
+    }
+
+    setState(() => _isMovingPanel = isMovingPanel);
   }
 
   Widget _buildTitleButton(

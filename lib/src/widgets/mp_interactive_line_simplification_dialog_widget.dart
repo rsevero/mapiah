@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_mouse_cursor_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_element_edit_controller.dart';
@@ -275,7 +276,9 @@ class _MPInteractiveLineSimplificationDialogWidgetState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MouseRegion(
-              cursor: SystemMouseCursors.move,
+              cursor: _isDragging
+                  ? MPMouseCursorAux.moving
+                  : MPMouseCursorAux.move,
               child: Listener(
                 behavior: HitTestBehavior.translucent,
                 onPointerDown: _onTitlePointerDown,
