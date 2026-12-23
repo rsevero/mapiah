@@ -138,6 +138,7 @@ jobs:
             test-results/
             test/failures/
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Build Windows release
         run: flutter build windows --release
@@ -148,3 +149,4 @@ jobs:
           name: mapiah-windows-x64-${{ steps.commit.outputs.short_sha }}
           path: build/windows/x64/runner/Release/
           if-no-files-found: error
+          retention-days: 14

@@ -145,6 +145,7 @@ jobs:
             test-results/
             test/failures/
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Build macOS release
         run: flutter build macos --release
@@ -170,3 +171,4 @@ jobs:
           name: mapiah-macos-universal-${{ steps.commit.outputs.short_sha }}
           path: ${{ env.ARCHIVE }}
           if-no-files-found: error
+          retention-days: 14

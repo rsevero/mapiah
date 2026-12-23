@@ -141,6 +141,7 @@ jobs:
             test-results/
             test/failures/
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Build Linux release
         run: flutter build linux --release
@@ -161,3 +162,4 @@ jobs:
           name: mapiah-linux-x64-${{ steps.commit.outputs.short_sha }}
           path: ${{ env.ARCHIVE }}
           if-no-files-found: error
+          retention-days: 14
