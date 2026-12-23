@@ -3,10 +3,10 @@
 
 #include <windows.h>
 
-// Keeps the popped-out panels of the Mapiah Multiwindow build, and the lists
-// opened from their rows, in place when the window they belong to moves:
-// Flutter's engine moves a satellite window along
-// with its parent, with no option to leave it. See
+// Keeps the popped-out panels of the Mapiah Multiwindow build in place when
+// the window they belong to moves: Flutter's engine moves a satellite window
+// along with its parent, with no option to leave it. The lists opened from a
+// panel's rows are attached to it, so they do follow it. See
 // docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md.
 //
 // A FlutterDesktopWindowProcCallback, which sees the messages of every window

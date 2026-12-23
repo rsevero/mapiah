@@ -24,10 +24,13 @@ bool PanelMoveFilter(HWND window, UINT message, WPARAM wparam, LPARAM lparam,
 
     case WM_WINDOWPOSCHANGING: {
       auto* const position = reinterpret_cast<WINDOWPOS*>(lparam);
+      HWND const owner = ::GetWindow(window, GW_OWNER);
 
+      // The owner of a list opened from a panel's row is the panel, which has
+      // an owner too: the list follows it.
       if ((position->flags & kComparedFlags) == kFollowFlags &&
           window != window_in_move_loop && ::IsWindowVisible(window) &&
-          ::GetWindow(window, GW_OWNER) != nullptr) {
+          owner != nullptr && ::GetWindow(owner, GW_OWNER) == nullptr) {
         position->flags |= SWP_NOMOVE;
       }
       break;

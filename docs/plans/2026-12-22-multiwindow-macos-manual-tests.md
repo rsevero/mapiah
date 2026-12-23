@@ -55,7 +55,7 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 **What is different from Windows, on purpose:**
 
 * A popped-out option window has the system's title bar, and macOS chooses where it opens.
-* The choices of an option open in a window of their own, with a title bar, which can be moved. A click elsewhere in the popped-out options leaves them open.
+* The choices of an option are attached to the popped-out options: they have no title bar, can't be moved by themselves, and move with it. A click elsewhere in the popped-out options leaves them open.
 
 ## A. Main window
 
@@ -144,6 +144,7 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
   * [ ] closing the file.
 * [ ] 33. **(first)** An option's choices:
   * [ ] open next to the option's row, about as large as their content;
+  * [ ] have no title bar and move with the popped-out window;
   * [ ] accept typing in their text fields (altitude and author, in the options of a point). This was the main doubt on macOS;
   * [ ] close when a choice is made, on a click on their row or on the drawing, and when the popped-out window closes.
 * [ ] 34. With the popped-out window active:

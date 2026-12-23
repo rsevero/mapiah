@@ -34,7 +34,7 @@
   * Experimental Mapiah Multiwindow build: in the right-click menu of a file tab, moving the mouse over _Move to window ▸_ opens the list of the other windows next to the menu, which stays open. It needed a click, and the list replaced the menu. Updated the tests of `t4113`.
   * Multiwindow build: a popped-out option window opens with the size of its whole content, limited only by the screen, not by the drawing area. Some opened slightly too small, with an "Unhandled error" (_A RenderFlex overflowed_), cut buttons or a hidden _Close_ button.
   * Multiwindow build: on Windows, the popped-out option windows no longer have the system's title bar: drag their own title to move them and their edges to resize them.
-  * Multiwindow build: on Windows, a popped-out option window stays where it is when Mapiah's main window is moved, and so do the lists opened from its rows when it is moved.
+  * Multiwindow build: on Windows, a popped-out option window stays where it is when Mapiah's main window is moved.
   * Multiwindow build: a list opened from a row of a popped-out option window is as large as its content, also when a choice shows more fields. On Windows it was always 320 x 480.
   * Esc closes the option windows, in the drawing area and, in the Multiwindow build, popped out, and nothing else; the next Esc deselects as before.
   * Delete and Backspace no longer delete the selected elements while an option window is open in the drawing area or, in the Multiwindow build, when pressed in a popped-out one.
@@ -46,6 +46,7 @@
   * Closing the line segment options, or any other option window, also closes the types or choices window opened from it. The line segment types window stayed open. Added tests to `t4115`.
   * Multiwindow build: the line segment types open next to their popped-out option window, not in the drawing area.
   * Multiwindow build: on macOS, a popped-out option window opens where the option window was, and the types and choices opened from its rows, which didn't show, open next to it. Added tests to `t4110` and `t4115`.
+  * Multiwindow build: the types and choices opened from a row of a popped-out option window are attached to it on every platform: they have no title bar, can't be moved by themselves, and move with the option window. On Windows and macOS they were windows of their own. Updated `t4110`.
 * Infrastructure maintenance:
   * The macOS build no longer uses CocoaPods: every macOS plugin is a Swift package, so Flutter warned about it, and ran `pod install` for nothing, on each build. Removed `macos/Podfile`, the Pods parts of the Xcode project and the `pod install` step of `codemagic.yaml`. Flutter's Swift Package Manager integration is now in the Xcode project, instead of being added again on each CI build, which took about 50 s. Added `t4162`.
   * Flutter 3.50.4, instead of 3.50.3, in the GitHub workflows, `codemagic.yaml` and the Flatpak manifest, with the packages' latest versions.

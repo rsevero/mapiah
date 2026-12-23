@@ -57,7 +57,8 @@ abstract interface class MPWindowHost {
   /// [parent], with its left edge's middle at [anchorRect]'s center, in
   /// [parent]'s coordinates: a second-level window (an option's choices,
   /// the element types) opened from a row of a popped-out overlay window.
-  /// It closes with [parent]; [onClosed] as in [openPanel].
+  /// It is attached to [parent]: it moves and closes with it, and can't be
+  /// moved by itself. [onClosed] as in [openPanel].
   MPPanelHandle openSubPanel({
     required MPPanelHandle parent,
     required Rect anchorRect,

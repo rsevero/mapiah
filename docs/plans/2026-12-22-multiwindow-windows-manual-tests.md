@@ -96,6 +96,7 @@ Tick a test (`[x]`) when it passes. When it fails, leave it unticked and describ
   * [x] moving the tab to another window;
   * [x] closing the file.
 * [x] 23. An option's choices open next to its row and accept typing (altitude, author). They close when the popped-out window closes.
+  * [ ] Since 2026-12-23, they are attached to the popped-out window: dragging their title doesn't move them, and they move with the popped-out window. The popped-out window still stays in place when Mapiah's window moves.
 * [x] 24. With the popped-out window active, the zoom keys, the arrow keys and Ctrl+Z act on the drawing. Esc only closes the option windows, and Delete doesn't delete the element. Typing in its text fields stays there.
 * [x] 25. Closing the panel's Mapiah window closes the panel too.
   * What happens to the panel when that window is minimized: not written down.

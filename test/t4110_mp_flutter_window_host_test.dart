@@ -865,8 +865,8 @@ void main() {
       expect(host.panels.last.owner, main);
     });
 
-    test('panels and sub-panels lose the title bar and are moved by their '
-        'content, unless the system refuses', () {
+    test('panels and sub-panels lose the title bar; the content moves a '
+        'panel, unless the system refuses, but never a sub-panel', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
@@ -874,6 +874,19 @@ void main() {
 
       expect(framed, <BaseWindowController>[satellites.single]);
       expect(host.panels.single.isMovedByContent, isFalse, reason: 'refused');
+      host.panels.single.close();
+
+      final _FakePanelFrame panelFrame = frame = _FakePanelFrame();
+
+      openParent();
+
+      final MPFlutterPanel panel = host.panels.single;
+
+      expect(panel.isMovedByContent, isTrue);
+      panel
+        ..startMove()
+        ..move();
+      expect(panelFrame.moves, <String>['start', 'move']);
 
       final _FakePanelFrame subPanelFrame = frame = _FakePanelFrame();
 
@@ -887,17 +900,17 @@ void main() {
       final MPFlutterPanel subPanel = host.panels.last;
 
       expect(framed, satellites);
-      expect(subPanel.isMovedByContent, isTrue);
+      expect(subPanel.isMovedByContent, isFalse);
 
       subPanel
         ..startMove()
         ..move();
-      expect(subPanelFrame.moves, <String>['start', 'move']);
+      expect(subPanelFrame.moves, isEmpty, reason: 'attached to its panel');
 
-      subPanel
+      panel
         ..close()
         ..move();
-      expect(subPanelFrame.moves, hasLength(2), reason: 'its window is gone');
+      expect(panelFrame.moves, hasLength(2), reason: 'its window is gone');
     });
 
     test('a sub-panel is a satellite of its panel on Windows, at the row', () {

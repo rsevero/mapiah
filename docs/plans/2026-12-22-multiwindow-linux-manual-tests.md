@@ -31,27 +31,18 @@ GDK_BACKEND=x11 ./build/linux/x64/multiwindow/release/bundle/mapiah
 
 Don't judge the speed with `flutter run`: it makes a debug build, which is much slower.
 
-### With an NVIDIA graphics card: use Mesa
+### With an NVIDIA graphics card: use Flutter 3.50.1
 
-With NVIDIA's driver on Wayland, the windows open black. It's a bug of Flutter 3.50.2 to 3.50.4, not of Mapiah ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)), already fixed in Flutter's development version.
+With Flutter 3.50.2 to 3.50.4 and NVIDIA's driver on Wayland, the windows open black. It's a bug of Flutter, not of Mapiah ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)), already fixed in Flutter's development version. The Mesa driver is no way around it: the main window shows, but popping out an option window fails.
 
-Until a stable Flutter has the fix, start the app with the Mesa driver. This builds and starts the debug version, from the main checkout:
+Until a stable Flutter has the fix, test with Flutter 3.50.1, which doesn't have the bug. On this computer it is in `/devel/flutter-3.50.1`, next to the usual Flutter, which stays as it is. This builds and starts the debug version, from the main checkout:
 
 ```bash
 cd /devel/mapiah
-env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json scripts/task_run.sh feat_detachable_tabs_phase3a_step1_multiwindow_flavor run --flavor multiwindow
+env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_tabs_phase3a_step1_multiwindow_flavor run --flavor multiwindow
 ```
 
-The same setting works with the release build, from the worktree:
-
-```bash
-env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json ./build/linux/x64/multiwindow/release/bundle/mapiah
-```
-
-* Don't judge the speed with Mesa.
-* A black or flickering window, or a crash when opening or enlarging a window, may come from Flutter or Mesa. Write down what you did and what the terminal showed.
-
-**Final pass**, once a stable Flutter has the fix: with the release build and NVIDIA's own driver, repeat the **(first)** tests, and open, resize and close a few windows.
+**Final pass**, once a stable Flutter has the fix: with the release build made with it, repeat the **(first)** tests, and open, resize and close a few windows.
 
 ## Before starting
 
@@ -64,7 +55,7 @@ env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json ./
 
 * The desktop chooses where every window opens. Wayland doesn't let an app choose.
 * A popped-out option window keeps its title bar.
-* The choices of an option open in a popup, which closes on a click outside it and can't be moved.
+* The choices of an option open in a popup, which closes on a click outside it. It's attached to the popped-out options: it can't be moved by itself, and moves with it.
 
 ## A. Main window
 
@@ -157,6 +148,7 @@ env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json ./
   * [ ] closing the file.
 * [ ] 30. **(first)** An option's choices:
   * [ ] open next to the option's row, about as large as their content;
+  * [ ] move with the popped-out window;
   * [ ] accept typing in their text fields (altitude and author, in the options of a point). This is the other main doubt on Wayland, which may not give the keyboard to a popup;
   * [ ] close when a choice is made, on a click outside them, and when the popped-out window closes.
 * [ ] 31. With the popped-out window active:

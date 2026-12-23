@@ -121,8 +121,7 @@ class AppDelegate: FlutterAppDelegate {
         result(nil)
       case "hideSubPanel":
         panel.alphaValue = 0
-        // Its size is its content's.
-        panel.styleMask.remove(.resizable)
+        AppDelegate.takeTitleBarOff(panel)
         result(nil)
       case "fitSubPanel":
         let size = NSSize(
@@ -179,11 +178,31 @@ class AppDelegate: FlutterAppDelegate {
     panel.setFrameOrigin(frame.origin)
   }
 
+  // A sub-panel is attached to its panel: no title bar to move it by.
+  private static func takeTitleBarOff(_ panel: NSWindow) {
+    let styleMask = panel.styleMask
+    let firstResponder = panel.firstResponder
+
+    // Without a title bar, only a resizable window takes the keyboard, which
+    // the option values are typed with. `fit` keeps the user from resizing it.
+    panel.styleMask = [.resizable]
+
+    if !panel.canBecomeKey {
+      panel.styleMask = styleMask.subtracting(.resizable)
+    }
+
+    panel.isMovable = false
+    panel.hasShadow = true
+    panel.makeFirstResponder(firstResponder)
+  }
+
   private static func fit(
     _ panel: NSWindow, to size: NSSize, at position: NSPoint, of parent: NSWindow?
   ) {
     let topLeft = NSPoint(x: panel.frame.minX, y: panel.frame.maxY)
 
+    panel.contentMinSize = size
+    panel.contentMaxSize = size
     panel.setContentSize(size)
 
     if panel.alphaValue > 0 {

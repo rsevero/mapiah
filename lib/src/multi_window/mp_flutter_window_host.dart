@@ -173,15 +173,20 @@ class MPFlutterPanel implements MPPanelHandle {
     this.onClosed,
   });
 
+  /// Not a sub-panel, which is attached to its panel and moves with it.
   @override
-  bool get isMovedByContent => frame != null;
+  bool get isMovedByContent => (frame != null) && (parentPanel == null);
 
   @override
-  void startMove() => frame?.startMove();
+  void startMove() {
+    if (isMovedByContent) {
+      frame?.startMove();
+    }
+  }
 
   @override
   void move() {
-    if (!controller.isDestroyed) {
+    if (isMovedByContent && !controller.isDestroyed) {
       frame?.move();
     }
   }
@@ -376,8 +381,9 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   @override
   bool get supportsSubPanels => true;
 
-  /// A satellite window of [parent] on Windows, and a dialog window kept
-  /// above it on macOS, where it can be moved; a popup of [parent] on Linux,
+  /// A window attached to [parent], next to the clicked row: without a title
+  /// bar, it can't be moved by itself, and follows [parent]. A satellite
+  /// window on Windows, a child dialog window on macOS, and a popup on Linux,
   /// which closes on a click outside it. It fits its content.
   ///
   /// Not a popup on macOS: Flutter's popups never take the keyboard there, so

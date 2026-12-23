@@ -24,11 +24,13 @@ abstract interface class MPPanelPlacer {
     required Offset topLeft,
   });
 
-  /// Keeps [panel]'s window invisible until its first [fitSubPanel].
+  /// Takes the title bar off [panel]'s window and keeps it invisible until
+  /// its first [fitSubPanel].
   void hideSubPanel(BaseWindowController panel);
 
   /// Gives [panel]'s window [size], its content's. The first time, it also
-  /// shows it with its left edge's middle at [anchor], kept above [parent].
+  /// shows it with its left edge's middle at [anchor], attached to [parent]:
+  /// above it and moving with it.
   void fitSubPanel({
     required BaseWindowController panel,
     required BaseWindowController parent,
