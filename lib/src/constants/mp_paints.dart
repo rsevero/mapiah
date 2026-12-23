@@ -3,6 +3,9 @@
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The app's paints, shared by every open file, whose zoom levels differ.
+/// Never change one, not even its stroke width: change a copy, made with
+/// [Paint.from].
 class THPaint {
   static final thColors = [
     Color(0xffe6194B), // 0
