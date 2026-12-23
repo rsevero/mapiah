@@ -119,12 +119,16 @@ English and Portuguese always have every message. Any other language, such as Fr
 ### Help Pages
 
 The help pages (`assets/help/<language>/`) are for users, who should find what they need at a glance. When writing or changing one, make it easy to read:
+* Optimise if possible, for skill levels from beginner to expert: perhaps by starting sections with a brief overview, followed by more detail.
 * One subject per paragraph: put different subjects in separate paragraphs instead of one long one.
 * Short, simple sentences, one idea in each. Split a sentence that chains several clauses, exceptions or parentheses.
-* Use a numbered list for instructions with more than one step: one action per step, in the order the user does them. Keep explanations and exceptions out of the steps, in a paragraph before or after the list.
-* Simplify the instructions themselves too: leave out steps and details the user doesn't need.
+* Identify any missing facts that a user needs.
+* Use consistent terminology and phrasing throughout.
+* Use a numbered list for instructions with more than one step: one action per step, in the order the user does them. Keep explanations and exceptions out of the steps; put them instead in a paragraph before or after the list.
+* Simplify the instructions themselves: leave out steps and details the user doesn’t need.
 * When adding to an existing paragraph would make it long or mix subjects, split or rewrite it instead of appending to it.
-* Simplifying never drops or changes a fact the user needs. Keep the same structure in every language you change.
+* Simplifying never drops or changes a fact the user needs.
+* Keep the same structure in every language.
 * Change only the help pages of the languages the user you work for is responsible for, as listed in the _Translations_ section of `README.md`, besides the English ones. Never change those of any other language, not even to follow a change made in English: its translator does that. Tell the user which pages of other languages are now outdated.
 
 ### Service Locator
