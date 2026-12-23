@@ -11,6 +11,7 @@ import 'dart:ui' show AppExitType, Display, PlatformDispatcher;
 
 import 'package:flutter/services.dart' show ServicesBinding;
 import 'package:flutter/src/widgets/_window.dart';
+import 'package:mapiah/src/multi_window/mp_gtk_window_closer.dart';
 import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
@@ -118,12 +119,10 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
     for (final BaseWindowController controller in List<BaseWindowController>.of(
       _secondaryControllers(),
     )) {
-      if (!controller.isDestroyed) {
-        controller.destroy();
-      }
+      MPGtkWindowCloser.destroy(controller);
     }
 
-    mainController.destroy();
+    MPGtkWindowCloser.destroy(mainController);
     await _exit();
   }
 

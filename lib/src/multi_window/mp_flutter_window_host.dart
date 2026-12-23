@@ -26,6 +26,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_frame.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_parent.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_popup_visibility.dart';
+import 'package:mapiah/src/multi_window/mp_gtk_window_closer.dart';
 import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
@@ -97,6 +98,9 @@ typedef MPPopupVisibilitySetter = void Function(
   PopupWindowController popup, {
   required bool isVisible,
 });
+
+/// Destroys a window, unless it already is. Tests give one that records it.
+typedef MPWindowDestroyer = void Function(BaseWindowController controller);
 
 MPPanelFrame? _mpTakeTitleBarOff(BaseWindowController controller) =>
     switch (controller) {
@@ -293,6 +297,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   final MPPanelPlacer _macOSPlacer;
   final MPPanelParentSetter _setGtkParent;
   final MPPopupVisibilitySetter _setPopupVisible;
+  final MPWindowDestroyer _destroyWindow;
 
   /// The popups hidden while another program, or another Mapiah window, is
   /// the active one.
@@ -311,6 +316,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPPanelPlacer macOSPlacer = const MPMacOSPanelPlacer(),
     MPPanelParentSetter setGtkParent = MPGtkPanelParent.setParent,
     MPPopupVisibilitySetter setPopupVisible = MPGtkPopupVisibility.setVisible,
+    MPWindowDestroyer destroyWindow = MPGtkWindowCloser.destroy,
   }) : _createController = createController ?? _mpCreateWindowController,
        _createDialog = createDialog ?? _mpCreateDialogController,
        _createSatellite = createSatellite ?? _mpCreateSatelliteController,
@@ -318,7 +324,8 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
        _takeTitleBarOff = takeTitleBarOff ?? _mpTakeTitleBarOff,
        _macOSPlacer = macOSPlacer,
        _setGtkParent = setGtkParent,
-       _setPopupVisible = setPopupVisible;
+       _setPopupVisible = setPopupVisible,
+       _destroyWindow = destroyWindow;
 
   /// The panels shown, in the order they were opened.
   List<MPFlutterPanel> get panels =>
@@ -621,9 +628,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   void closePanel(MPFlutterPanel panel) {
     _forgetPanel(panel.panelID);
 
-    if (!panel.controller.isDestroyed) {
-      panel.controller.destroy();
-    }
+    _destroyWindow(panel.controller);
   }
 
   /// The panel shown in [controller]'s window, if any: for a panel's own
@@ -865,8 +870,8 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   void destroy(MPWorkspaceWindowController window) {
     final MPFlutterWindow? shown = _forget(window);
 
-    if ((shown != null) && !shown.controller.isDestroyed) {
-      shown.controller.destroy();
+    if (shown != null) {
+      _destroyWindow(shown.controller);
     }
   }
 
@@ -922,7 +927,7 @@ class _MPDialogPanelDelegate with DialogWindowControllerDelegate {
 
   @override
   void onWindowCloseRequested(DialogWindowController controller) {
-    controller.destroy();
+    host._destroyWindow(controller);
   }
 
   @override
@@ -954,7 +959,7 @@ class _MPSatellitePanelDelegate with SatelliteWindowControllerDelegate {
 
   @override
   void onWindowCloseRequested(SatelliteWindowController controller) {
-    controller.destroy();
+    host._destroyWindow(controller);
   }
 
   @override

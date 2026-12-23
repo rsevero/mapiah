@@ -24,6 +24,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
+import 'package:mapiah/src/multi_window/mp_gtk_window_closer.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -120,8 +121,12 @@ void main() {
   _FakePanelFrame? frame;
   late _FakePanelPlacer placer;
 
+  /// The windows closed by Mapiah, through the host's window closer.
+  final List<BaseWindowController> closed = <BaseWindowController>[];
+
   setUp(() async {
     framed.clear();
+    closed.clear();
     frame = null;
     await TH2TextModeTestAux.setUp();
     locator.appLocalizations = AppLocalizationsEn();
@@ -135,6 +140,10 @@ void main() {
     popupVisibility = <bool>[];
     host = MPFlutterWindowHost(
       macOSPlacer: placer,
+      destroyWindow: (BaseWindowController controller) {
+        closed.add(controller);
+        MPGtkWindowCloser.destroy(controller);
+      },
       setPopupVisible: (
         PopupWindowController popup, {
         required bool isVisible,
@@ -986,6 +995,24 @@ void main() {
         ..close()
         ..move();
       expect(panelFrame.moves, hasLength(2), reason: 'its window is gone');
+    });
+
+    test('a panel is closed through the window closer, which keeps Flutter '
+        'from crashing on Linux when a key closed it', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      openParent();
+      host.panels.single.close();
+
+      expect(closed, <BaseWindowController>[dialogs.single]);
+      expect(dialogs.single.isDestroyed, isTrue);
+
+      openParent();
+      dialogs.last.delegate!.onWindowCloseRequested(dialogs.last);
+
+      expect(closed, dialogs);
+      expect(dialogs.last.isDestroyed, isTrue);
     });
 
     for (final TargetPlatform platform in <TargetPlatform>[

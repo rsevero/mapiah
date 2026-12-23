@@ -659,6 +659,12 @@ Where the implementation differs from the steps above, or adds to them.
 
 **The size of the screen on Linux** (2026-12-23, after the user's test 2 of step 8): the main window always came back maximized on a screen with scale 2. Flutter's Linux embedder fills `Display.size` with GDK's logical size, not with physical pixels as on Windows and macOS, and dividing it by the scale halved the screen, so the saved size didn't fit. `MPDisplayAux.logicalSize` handles the difference, for the main window's size and for the limit of the panels' size. Should Flutter change its Linux embedder, it must follow. Tests: `t4164`.
 
+**A key that closes its own window on Linux** (2026-12-23, after the user's test 31 of step 8): Ctrl+Z in a popped-out option window undid the change, which closed the window, and then Mapiah crashed (`SIGSEGV` in `g_type_check_instance_cast`).
+
+* It is a bug of Flutter's Linux embedder, still in 3.50.4: the callback of `handle_key_event` (`fl_view.cc`) uses the view before it checks whether the view was destroyed, when its memory may be freed. It depends on what the memory holds by then, so it doesn't always crash.
+* `MPGtkWindowCloser.destroy` keeps the closed view in memory for 5 seconds. Every window Mapiah closes goes through it. Remove it once Flutter fixes the callback.
+* To repeat it every time without the fix, start the app with `MALLOC_PERTURB_=165`, which overwrites freed memory. Tests: `t4110`, only for the way the windows close; the crash itself was tried by hand.
+
 **The place of the panels on Linux** (2026-12-23, asked by the user): KWin opened the panels in a corner of the screen, as they had no parent.
 
 * `MPGtkPanelParent` calls GTK's `gtk_window_set_transient_for` with the owner's window, through `dart:ffi`: Flutter's `DialogWindowController` only takes a parent together with making the window modal. KWin then centers the panel over its owner and keeps it in front of it.

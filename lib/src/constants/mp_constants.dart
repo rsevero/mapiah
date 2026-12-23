@@ -809,6 +809,10 @@ const Size mpSubPanelMaxSize = Size(320, 480);
 /// moment.
 const Duration mpPopupHideDelay = Duration(milliseconds: 100);
 
+/// How long a closed window's view stays in memory on Linux, for Flutter to
+/// end the handling of the key that closed it.
+const Duration mpClosedWindowKeepDuration = Duration(seconds: 5);
+
 /// The width and height of a window that fits its content are multiples of
 /// this, a whole number of the screen's pixels with Windows' usual scales
 /// (125%, 150%, 175%), so none is cut by a fraction of a pixel.
