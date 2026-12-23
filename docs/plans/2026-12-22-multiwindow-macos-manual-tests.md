@@ -126,50 +126,50 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
   * [x] point, line and area types;
   * [x] images;
   * [x] snap targets.
-* [ ] 27. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
-* [ ] 28. **(first)** Choosing options, typing values and scrolling all work in it.
-* [ ] 29. **(first)** It has no title bar of the system's. It can be resized by its edges, and moved by its own title, including to another monitor, and its text fields accept typing.
+* [x] 27. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
+* [x] 28. **(first)** Choosing options, typing values and scrolling all work in it.
+* [x] 29. **(first)** It has no title bar of the system's. It can be resized by its edges, and moved by its own title, including to another monitor, and its text fields accept typing.
 * [ ] 30. Write down how it behaves:
   * Where it opens:
   * It stays above its Mapiah window when you click that window's title bar:
   * It moves along when you move its Mapiah window (on Windows it stays in place):
-* [ ] 31. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
-* [ ] 32. It also closes on:
-  * [ ] a click on the canvas;
-  * [ ] Esc, and the element stays selected until the next Esc;
-  * [ ] a tab switch;
-  * [ ] moving the tab to another window;
-  * [ ] closing the file.
-* [ ] 33. **(first)** An option's choices:
-  * [ ] open next to the option's row, about as large as their content;
-  * [ ] have no title bar and move with the popped-out window;
-  * [ ] accept typing in their text fields (altitude and author, in the options of a point). This was the main doubt on macOS;
-  * [ ] close when a choice is made, on a click on their row or on the drawing, and when the popped-out window closes.
-* [ ] 34. With the popped-out window active:
-  * [ ] the zoom keys, the arrow keys and Cmd+Z act on the drawing;
-  * [ ] Delete and Backspace don't delete the element;
-  * [ ] typing in its text fields stays there.
-* [ ] 35. With the options open in the drawing area, not popped out, Delete and Backspace don't delete the element either.
-* [ ] 36. Closing its Mapiah window closes it too. Write down what happens to it when that window:
+* [x] 31. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
+* [x] 32. It also closes on:
+  * [x] a click on the canvas;
+  * [x] Esc, and the element stays selected until the next Esc;
+  * [x] a tab switch;
+  * [x] moving the tab to another window;
+  * [x] closing the file.
+* [x] 33. **(first)** An option's choices:
+  * [x] open next to the option's row, about as large as their content;
+  * [x] have no title bar and move with the popped-out window;
+  * [x] accept typing in their text fields (altitude and author, in the options of a point). This was the main doubt on macOS;
+  * [x] close when a choice is made, on a click on their row or on the drawing, and when the popped-out window closes.
+* [x] 34. With the popped-out window active:
+  * [x] the zoom keys, the arrow keys and Cmd+Z act on the drawing (undo also closes the option windows, which is expected);
+  * [x] Delete and Backspace don't delete the element;
+  * [x] typing in its text fields stays there.
+* [x] 35. With the options open in the drawing area, not popped out, Delete and Backspace don't delete the element either.
+* [x] 36. Closing its Mapiah window closes it too. Write down what happens to it when that window:
   * is minimized:
   * goes full screen:
-* [ ] 37. A popped-out window works for a file in a secondary window too.
+* [x] 37. A popped-out window works for a file in a secondary window too.
 
 ## F. Quitting
 
-* [ ] 38. **(first)** With unsaved changes in a secondary window, quitting asks about them, and _Cancel_ keeps everything:
-  * [ ] with the main window's red button;
-  * [ ] with Cmd+Q in the main window;
-  * [ ] with Cmd+Q in a secondary window;
-  * [ ] with _Quit_ in the Dock icon's menu.
-* [ ] 39. **(first)** Quitting with secondary windows and a popped-out window open doesn't crash. In the early tests, macOS crashed when a window outlived the main one:
-  * [ ] with the main window's red button;
-  * [ ] with Cmd+Q.
+* [x] 38. **(first)** With unsaved changes in a secondary window, quitting asks about them, and _Cancel_ keeps everything:
+  * [x] with the main window's red button;
+  * [x] with Cmd+Q in the main window;
+  * [x] with Cmd+Q in a secondary window;
+  * [x] with _Quit_ in the Dock icon's menu.
+* [x] 39. **(first)** Quitting with secondary windows and a popped-out window open doesn't crash. In the early tests, macOS crashed when a window outlived the main one:
+  * [x] with the main window's red button;
+  * [x] with Cmd+Q.
   * A crash can show only a moment later, as a "quit unexpectedly" message.
 
 ## G. Speed
 
-* [ ] 40. Menus, moving and zooming the drawing, and opening a window feel as quick as in the regular Mapiah.
+* [x] 40. Menus, moving and zooming the drawing, and opening a window feel as quick as in the regular Mapiah.
 
 ## H. Regular build
 

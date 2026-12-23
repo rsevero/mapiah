@@ -150,7 +150,7 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
   * [x] accept typing in their text fields (altitude and author, in the options of a point). This is the other main doubt on Wayland, which may not give the keyboard to a popup;
   * [x] close when a choice is made, on a click outside them, and when the popped-out window closes.
 * [x] 31. With the popped-out window active:
-  * [x] the zoom keys, the arrow keys and Ctrl+Z act on the drawing;
+  * [x] the zoom keys, the arrow keys and Ctrl+Z act on the drawing (undo also closes the option windows, which is expected);
   * [x] Delete and Backspace don't delete the element;
   * [x] typing in its text fields stays there.
 * [x] 32. With the options open in the drawing area, not popped out, Delete and Backspace don't delete the element either.
