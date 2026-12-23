@@ -23,7 +23,7 @@ void main() {
 
   const String plainShot = '  {  0.00  0.00  10.00  5.00}\n';
   const String outlinedShot =
-      '  { 10.00  5.00  20.00  5.50  9.0 6.0  9.0 4.0  21.0 4.5  21.0 6.5}\n';
+      '  { 10.00  5.00  20.00  5.50  9.0 6.0  21.0 6.5  21.0 4.5  9.0 4.0}\n';
 
   test('reads the line of the shots that also have an outline', () {
     final (XVIFile? file, bool isSuccessful, List<String> errors) = parse(
