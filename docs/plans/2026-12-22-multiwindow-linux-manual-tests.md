@@ -149,28 +149,28 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
   * [x] move with the popped-out window;
   * [x] accept typing in their text fields (altitude and author, in the options of a point). This is the other main doubt on Wayland, which may not give the keyboard to a popup;
   * [x] close when a choice is made, on a click outside them, and when the popped-out window closes.
-* [ ] 31. With the popped-out window active:
-  * [ ] the zoom keys, the arrow keys and Ctrl+Z act on the drawing;
-  * [ ] Delete and Backspace don't delete the element;
-  * [ ] typing in its text fields stays there.
-* [ ] 32. With the options open in the drawing area, not popped out, Delete and Backspace don't delete the element either.
-* [ ] 33. Closing its Mapiah window closes it too. Write down what happens to it when that window is minimized:
-* [ ] 34. A popped-out window works for a file in a secondary window too.
+* [x] 31. With the popped-out window active:
+  * [x] the zoom keys, the arrow keys and Ctrl+Z act on the drawing;
+  * [x] Delete and Backspace don't delete the element;
+  * [x] typing in its text fields stays there.
+* [x] 32. With the options open in the drawing area, not popped out, Delete and Backspace don't delete the element either.
+* [x] 33. Closing its Mapiah window closes it too. Write down what happens to it when that window is minimized:
+* [x] 34. A popped-out window works for a file in a secondary window too.
 
 ## F. Quitting
 
-* [ ] 35. **(first)** With unsaved changes in a secondary window, quitting asks about them, and _Cancel_ keeps everything:
-  * [ ] with the main window's close button;
-  * [ ] with Alt+F4 in the main window.
-* [ ] 36. **(first)** Quitting with secondary windows and a popped-out window open closes them all, without a crash. The terminal shows no error, such as "Segmentation fault", and is free for a new command.
+* [x] 35. **(first)** With unsaved changes in a secondary window, quitting asks about them, and _Cancel_ keeps everything:
+  * [x] with the main window's close button;
+  * [x] with Alt+F4 in the main window.
+* [x] 36. **(first)** Quitting with secondary windows and a popped-out window open closes them all, without a crash. The terminal shows no error, such as "Segmentation fault", and is free for a new command.
 
 ## G. Speed
 
-* [ ] 37. Menus, moving and zooming the drawing, and opening a window feel as quick as in the regular Mapiah.
+* [x] 37. Menus, moving and zooming the drawing, and opening a window feel as quick as in the regular Mapiah.
 
 ## H. Regular build
 
-* [ ] 38. The regular build shows no tab menu and no _Pop out to its own window_ button:
+* [x] 38. The regular build shows no tab menu and no _Pop out to its own window_ button:
 
   ```bash
   flutter build linux --release
@@ -181,12 +181,12 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
 
 Mapiah Multiwindow runs as a single window here, since Flutter's multiple windows crash under X11.
 
-* [ ] 39. **(first)** It starts without crashing, and works as the regular Mapiah.
-* [ ] 40. A notice says that multiple windows need a Wayland session. It appears only once each time Mapiah starts.
-* [ ] 41. A right click on a tab opens no menu.
-* [ ] 42. Dragging a tab out of the window does nothing, and dragging it along the tab bar still reorders it.
-* [ ] 43. Option windows have no _Pop out to its own window_ button.
-* [ ] 44. Quitting asks about unsaved files.
+* [x] 39. **(first)** It starts without crashing, and works as the regular Mapiah.
+* [x] 40. A notice says that multiple windows need a Wayland session. It appears only once each time Mapiah starts.
+* [x] 41. A right click on a tab opens no menu.
+* [x] 42. Dragging a tab out of the window does nothing, and dragging it along the tab bar still reorders it.
+* [x] 43. Option windows have no _Pop out to its own window_ button.
+* [x] 44. Quitting asks about unsaved files.
 
 ## J. Optional
 
