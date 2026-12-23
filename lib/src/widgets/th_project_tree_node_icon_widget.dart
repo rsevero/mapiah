@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_file_kind_icon_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_centreline_node.dart';
@@ -36,15 +38,15 @@ class THProjectTreeNodeIconWidget extends StatelessWidget {
 
   IconData _iconDataFor(THProjectNode node) {
     if (node is THConfigFileNode) {
-      return Icons.settings_suggest_outlined;
+      return MPFileKindIconAux.iconFor(MPOpenFileKind.config);
     }
 
     if (node is THDataFileNode) {
-      return Icons.description_outlined;
+      return MPFileKindIconAux.iconFor(MPOpenFileKind.data);
     }
 
     if (node is TH2FileNode) {
-      return Icons.draw_outlined;
+      return MPFileKindIconAux.iconFor(MPOpenFileKind.th2);
     }
 
     if (node is THMissingFileNode) {
