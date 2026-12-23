@@ -23,18 +23,29 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb` and the French help pages) us
 | area | aire | |
 | area border | contour d'aire | not _bordure_, which is the `border` line |
 | centreline | centreline | Therion keyword, feminine |
+| connection (of a join) | raccord | the _number of connections_ is the _nombre de raccords_ |
 | equate (stations) | égaler (des stations) | |
 | extended elevation | coupe développée | |
 | fix (a station) | fixer (une station) | |
+| flipped (scrap) | retourné | |
+| item (of a join) | élément | a scrap, a point or a line |
+| join (command) | raccorder, raccord | the `join` command, which makes scraps, points or lines meet on the map; `join` when it means the line in the file |
+| join (lines into one) | joindre | _Joindre les lignes aux extrémités communes_ (Ctrl+J), which turns several lines into one; never for the `join` command |
+| left, right, up and down | gauche, droite, haut et bas | the passage dimensions of a shot |
 | line | ligne | |
+| line mark | repère | the `mark` option of a line point |
 | line point, end point | point de ligne, point d'extrémité | |
+| nearest end (of a line) | extrémité la plus proche | _Extrémité proche_ in the _Raccorder_ dialog, where the full term is cut off |
 | passage | galerie | |
+| passage outline | contour de galerie | drawn around the shots of a `.xvi` sketch |
 | plan | plan | |
 | point | point | |
 | projected elevation | coupe projetée | |
+| reversed (line) | inversé | the `reverse` option |
 | scrap | scrap | Therion keyword, masculine |
 | shot | visée | |
 | sketch | croquis | |
+| smooth | lisser, lissé | the `smooth` option |
 | station | station | |
 | step | ressaut | |
 | survey | survey | Therion keyword, masculine |
@@ -55,9 +66,11 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb` and the French help pages) us
 | development build | version de développement | |
 | discard | abandonner | |
 | encoding | encodage | |
+| expand, collapse | déplier, replier | in the project tree and in the text editor |
 | freehand line | ligne à main levée | |
 | installer | programme d'installation | |
-| loupe | loupe | |
+| kind (of file, of element) | nature | |
+| loupe, magnifier | loupe | |
 | overview ruler | règle d'aperçu | strip at the right edge of the text editor |
 | pan | déplacer la vue | |
 | platform | plateforme | |
