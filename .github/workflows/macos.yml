@@ -156,7 +156,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          flutter build macos --release --flavor multiwindow
+          flutter build macos --release --flavor multiwindow --dart-define=isMacOSDmg=true
           scripts/create_dmg.sh "build/macos/Build/Products/Release-multiwindow/Mapiah Multiwindow.app" "$MULTIWINDOW_INSTALLER"
           scripts/verify_dmg.sh "$MULTIWINDOW_INSTALLER"
 

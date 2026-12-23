@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:io';
+
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -108,6 +110,46 @@ void main() {
     test('is null for the Flatpak, not on the release page', () {
       expect(assetName(MPBuildPackage.flatpak), isNull);
     });
+  });
+
+  test('each app has its own version file in the Flatpak repository', () {
+    final String workflow = File('.github/workflows/linux.yml')
+        .readAsStringSync();
+
+    for (final (bool isMultiWindow, String name) in <(bool, String)>[
+      (false, 'mapiah_version.json'),
+      (true, 'mapiah_multiwindow_version.json'),
+    ]) {
+      expect(
+        flatpakVersionMarkerURL(isMultiWindow: isMultiWindow),
+        'https://flatpak.mapiah.org/$name',
+      );
+      expect(workflow, contains('write_version_marker $name\n'));
+    }
+  });
+
+  /// Without it, a build doesn't know which file to wait for, and tells about
+  /// a new version before it can be downloaded.
+  test('every release build is told which package it is', () {
+    for (final (String path, String build, String define)
+        in <(String, String, String)>[
+          ('.github/workflows/linux.yml', 'linux', 'isAppImage'),
+          ('.github/workflows/windows.yml', 'windows', 'isWindowsInstaller'),
+          ('.github/workflows/macos.yml', 'macos', 'isMacOSDmg'),
+          ('codemagic.yaml', 'macos', 'isMacOSDmg'),
+        ]) {
+      final String workflow = File(path).readAsStringSync();
+
+      for (final String flavor in <String>['', ' --flavor multiwindow']) {
+        expect(
+          workflow,
+          contains(
+            'flutter build $build --release$flavor --dart-define=$define=true',
+          ),
+          reason: path,
+        );
+      }
+    }
   });
 
   group('isReleaseAssetAvailable', () {

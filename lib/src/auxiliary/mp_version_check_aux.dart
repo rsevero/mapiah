@@ -511,8 +511,14 @@ bool isReleaseAvailableForWeb({
       mpSecondsMinimumReleaseAgeForWeb;
 }
 
+/// The address of the file naming the version the Flatpak repository serves
+/// of Mapiah or, when [isMultiWindow], of the Multiwindow build.
+String flatpakVersionMarkerURL({required bool isMultiWindow}) => isMultiWindow
+    ? mpMapiahMultiWindowFlatpakVersionMarkerURL
+    : mpMapiahFlatpakVersionMarkerURL;
+
 /// Whether the answer, with [statusCode] and [body], of the Flatpak
-/// repository's version marker ([mpMapiahFlatpakVersionMarkerURL]) shows that
+/// repository's version marker ([flatpakVersionMarkerURL]) shows that
 /// the repository already serves [version] or a later one. A marker not found
 /// or naming an earlier version, and any answer that can't be understood,
 /// mean it isn't available, as in [isReleaseAssetAvailable].

@@ -1199,6 +1199,9 @@ const int mpSecondsMinimumReleaseAgeForWeb = 60 * 60; // 1 hour
 // it to its own repository, with this file naming the version it serves.
 const String mpMapiahFlatpakVersionMarkerURL =
     'https://flatpak.mapiah.org/mapiah_version.json';
+// The same for the Flatpak of the Multiwindow build, which a release may lack.
+const String mpMapiahMultiWindowFlatpakVersionMarkerURL =
+    'https://flatpak.mapiah.org/mapiah_multiwindow_version.json';
 const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
 const String mpMapiahReleaseAssetPrefix = 'Mapiah-';
 const String mpMapiahReleaseAssetMultiWindowInfix = 'multiwindow-';

@@ -133,7 +133,7 @@ jobs:
         id: multiwindow_build
         if: steps.multiwindow_tests.outcome == 'success'
         continue-on-error: true
-        run: flutter build windows --release --flavor multiwindow
+        run: flutter build windows --release --flavor multiwindow --dart-define=isWindowsInstaller=true
 
       - name: Install Inno Setup
         run: choco install innosetup -y

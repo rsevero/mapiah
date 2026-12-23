@@ -744,7 +744,7 @@ class MPDialogAux {
   /// * the AppImage, the DMG and the Windows installer, of Mapiah or of the
   ///   Multiwindow build, when their file is on the GitHub release page;
   /// * the Flatpak, when its repository's version marker
-  ///   ([mpMapiahFlatpakVersionMarkerURL]) names [version] or a later one;
+  ///   ([flatpakVersionMarkerURL]) names [version] or a later one;
   /// * the web version, without a file there, when the release was published
   ///   at least [mpSecondsMinimumReleaseAgeForWeb] ago.
   ///
@@ -760,7 +760,7 @@ class MPDialogAux {
     try {
       if (package == MPBuildPackage.flatpak) {
         final http.Response response = await _getForReleaseCheck(
-          Uri.parse(mpMapiahFlatpakVersionMarkerURL),
+          Uri.parse(flatpakVersionMarkerURL(isMultiWindow: mpMultiWindowBuild)),
         );
 
         return isFlatpakRepositoryUpToDate(
@@ -776,7 +776,7 @@ class MPDialogAux {
               package: package,
               tagName: tagName,
               version: version,
-              isMultiWindow: mpLocator.mpWindowHost.supportsMultipleWindows,
+              isMultiWindow: mpMultiWindowBuild,
             );
 
       if (!kIsWeb && (assetName == null)) {
