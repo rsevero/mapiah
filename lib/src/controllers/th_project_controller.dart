@@ -1537,6 +1537,11 @@ abstract class THProjectControllerBase with Store {
     fileContentsCache.remove(oldPath);
     _savedContent.remove(oldPath);
 
+    /// The rebuild caches only the texts it reads from the disk, and it got
+    /// this one as an override. The file's tab loads it from the cache.
+    fileContentsCache[newPath] = plan.destinationContent;
+    _savedContent[newPath] = plan.destinationContent;
+
     /// _Save as_ moves the history with the file (section 4 of
     /// `docs/plans/2026-12-16-text-file-undo-history.md`).
     final MPTextUndoHistory? movedHistory = _textUndoHistories.remove(oldPath);

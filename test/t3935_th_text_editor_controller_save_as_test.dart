@@ -307,6 +307,65 @@ void main() {
       );
     });
 
+    /// The tab of a file saved under a new name is built again and loads the
+    /// new name, as `THTextEditorTabBodyWidget` does.
+    for (final (String sourceName, String destinationName)
+        in <(String, String)>[
+          ('thconfig', 'renamed.thconfig'),
+          ('cave_one.th', 'renamed.th'),
+        ]) {
+      test('the tab of $sourceName shows its text after it is saved as '
+          '$destinationName', () async {
+        tempDir = THProjectControllerTestAux.copyFixtureToTemp(
+          'multiple-sources',
+        );
+        final String thconfigPath = p.join(tempDir!.path, 'thconfig');
+        final String destination = canonicalPath(
+          p.join(tempDir!.path, destinationName),
+        );
+        const String addedLine = '# edited\n';
+
+        await mpLocator.thProjectController.openProject(thconfigPath);
+
+        final THTextEditorController controller = THTextEditorController(
+          projectController: mpLocator.thProjectController,
+          saveAsFilePicker:
+              ({
+                required String dialogTitle,
+                required String fileName,
+                String? initialDirectory,
+                required FileType type,
+                List<String>? allowedExtensions,
+              }) async {
+                return Uri.file(destination);
+              },
+        );
+        activeController = controller;
+
+        await controller.loadFile(p.join(tempDir!.path, sourceName));
+
+        controller.setContent('${controller.content}$addedLine');
+
+        final THTextFileSaveAsResult result = await controller.saveAs();
+
+        expect(result.status, THTextFileSaveAsStatus.saved);
+
+        /// Not the text before Save As, which rewrites relative paths.
+        final String writtenContent = File(destination).readAsStringSync();
+
+        expect(writtenContent, endsWith(addedLine));
+
+        await controller.loadFile(destination);
+
+        expect(controller.content, writtenContent);
+        expect(controller.isDirty, isFalse);
+        expect(
+          mpLocator.thProjectController.savedContentOf(destination),
+          writtenContent,
+        );
+      });
+    }
+
     test(
       'a destination collision leaves identity and dirty state unchanged',
       () async {
