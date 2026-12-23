@@ -267,11 +267,12 @@ class THPaint {
     ..strokeCap = StrokeCap.round
     ..style = PaintingStyle.stroke;
 
-  /// xtherion fills the passage outlines of XVI shots with gray80 through the
-  /// `gray12` stipple, which paints 1 of each 8 pixels, and draws their
-  /// border in gray60.
+  /// The passage outlines of XVI shots have xtherion's colors: gray80 for the
+  /// fill and gray60 for the border. xtherion paints only 1 of each 8 pixels
+  /// of the fill, which is almost invisible on white, so Mapiah's is stronger:
+  /// half opaque.
   static final thPaintXVIOutlineFill = Paint()
-    ..color = Color(0x20cccccc)
+    ..color = Color(0x80cccccc)
     ..style = PaintingStyle.fill;
   static final thPaintXVIOutlineLine = Paint()
     ..color = Color(0xff999999)
