@@ -506,6 +506,9 @@ class TH2FileParser {
         _injectArea(element);
       case 'areaborderthid':
         _injectAreaBorderTHID(element);
+
+        /// Borders inject same line comment by themselves.
+        return;
       case 'areacommandlikeoption':
         _injectAreaCommandLikeOption(element);
       case 'beziercurvelinesegment':
@@ -1131,6 +1134,11 @@ class TH2FileParser {
       parent: _currentParent,
       childPositionInParent: mpAddChildAtEndOfParentChildrenList,
     );
+
+    /// A same line comment belongs to the border, not to the area.
+    _currentElement = newElement;
+    _injectComment();
+    _currentElement = newElement.parent(th2File: _parsedTH2File) as THElement;
   }
 
   void _injectStraightLineSegment(List<dynamic> element) {
@@ -2108,7 +2116,7 @@ class TH2FileParser {
   void _injectFromCommandOption() {
     if (_currentSpec.isEmpty) {
       throw THCustomException(
-        "One parameter required to create a 'dist' option for a '${_currentHasOptions.elementType}'",
+        "One parameter required to create a 'from' option for a '${_currentHasOptions.elementType}'",
       );
     }
 
@@ -2120,6 +2128,11 @@ class TH2FileParser {
       ),
       element: _currentHasOptions,
     );
+
+    /// A reference the grammar had to normalize comes with `true`.
+    if ((_currentSpec.length > 1) && (_currentSpec[1] == true)) {
+      _addToMPIDsToCleanOriginalLine(_currentHasOptions.mpID);
+    }
   }
 
   void _addToMPIDsToCleanOriginalLine(int mpID) {

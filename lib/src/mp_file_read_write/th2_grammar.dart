@@ -367,14 +367,20 @@ class TH2Grammar extends GrammarDefinition {
               pattern('A-Za-z').repeat(2))
           .and();
 
-  /// ID value that may contain spaces until the next option marker (" -XX")
-  /// or end-of-line. Characters a Therion ext_keyword does not accept
+  /// As in Therion, a `#` at the start of a word starts a comment.
+  final Parser commentLookahead = (whitespace().plus() & char(mpCommentChar))
+      .and();
+
+  /// ID value that may contain spaces until the next option marker (" -XX"),
+  /// comment or end-of-line. Characters a Therion ext_keyword does not accept
   /// (spaces included) are replaced by `_`.
   Parser idFreeString() => _idFreeStringTemplate().map((value) => value);
 
   Parser _idFreeStringTemplate() {
     return any()
-        .starLazy(optionMarkerLookahead | endWithTrailingSpaces)
+        .starLazy(
+          optionMarkerLookahead | commentLookahead | endWithTrailingSpaces,
+        )
         .flatten()
         .trim()
         .where(
@@ -397,11 +403,13 @@ class TH2Grammar extends GrammarDefinition {
   }
 
   /// Reference value that may contain spaces until the next option marker
-  /// (" -XX") or end-of-line. Characters invalid in a Therion
+  /// (" -XX"), comment or end-of-line. Characters invalid in a Therion
   /// `name@survey` reference (spaces included) are replaced by `_`.
   Parser referenceFreeString() {
     return any()
-        .starLazy(optionMarkerLookahead | endWithTrailingSpaces)
+        .starLazy(
+          optionMarkerLookahead | commentLookahead | endWithTrailingSpaces,
+        )
         .flatten()
         .trim()
         .where(
@@ -448,6 +456,11 @@ class TH2Grammar extends GrammarDefinition {
     (dynamic value) => _toReference(value as String) == value,
     message: 'Invalid reference in quotes',
   );
+
+  /// The spec of an option whose value is a [reference], which is already a
+  /// list when it had to be normalized.
+  List<dynamic> _referenceSpec(dynamic value) =>
+      (value is List) ? value : [value];
 
   /// encoding
   Parser encodingStartChar() => pattern('A-Za-z');
@@ -742,14 +755,14 @@ class TH2Grammar extends GrammarDefinition {
   /// it with `thparse_objectname`.
   Parser fromOptions() =>
       quotedString().trim().map((value) => [value]) |
-      reference().trim().map((value) => [value]);
+      reference().trim().map(_referenceSpec);
 
   /// point -name|-station
   Parser stationNameOption() =>
       (optionName('name') | optionName('station')) & stationNameOptions();
   Parser stationNameOptions() =>
       quotedString().trim().map((value) => [value]) |
-      reference().trim().map((value) => [value]);
+      reference().trim().map(_referenceSpec);
 
   /// point -orientation
   Parser orientationOption() =>
@@ -1023,7 +1036,7 @@ class TH2Grammar extends GrammarDefinition {
   Parser borderLineReference() =>
       ref1(commandTemplate, borderLineReferenceCommand);
   Parser borderLineReferenceCommand() =>
-      reference().end().map((value) => ['areaborderthid', value]);
+      reference().map((value) => ['areaborderthid', value]);
 
   /// endarea
   Parser endarea() => ref1(commandTemplate, endareaCommand);

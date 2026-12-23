@@ -176,4 +176,46 @@ void main() {
 
     expect(isSuccessful, isFalse);
   });
+
+  test('keeps a comment after an ID or a reference out of it', () async {
+    const String contents =
+        'encoding UTF-8\n'
+        'scrap s1 # a b\n'
+        '  point 1 1 station -name A2 # a b\n'
+        '  point 1 1 extra -from "A2" # a b\n'
+        '  line wall -id a1 # a b\n'
+        '    0 0\n'
+        '    5 5\n'
+        '  endline\n'
+        '  area water\n'
+        '    a1 # a b\n'
+        '  endarea\n'
+        'endscrap\n';
+    final (TH2File file, bool isSuccessful, List<String> errors) = await parse(
+      contents,
+    );
+
+    expect(errors, isEmpty);
+    expect(isSuccessful, isTrue);
+    expect(
+      TH2FileWriter().serialize(file, useOriginalRepresentation: true),
+      contents,
+    );
+    expect(rewritten(file).trim(), contents.replaceAll('"', '').trim());
+  });
+
+  test('normalizes an unquoted reference with other characters', () async {
+    for (final String option in <String>['-name', '-from']) {
+      final String type = (option == '-name') ? 'station' : 'extra';
+      final (TH2File file, bool isSuccessful, List<String> errors) =
+          await parse(inScrap('point 1 1 $type $option a:b'));
+
+      expect(errors, isEmpty);
+      expect(isSuccessful, isTrue);
+      expect(
+        TH2FileWriter().serialize(file, useOriginalRepresentation: true),
+        inScrap('  point 1 1 $type $option a_b'),
+      );
+    }
+  });
 }
