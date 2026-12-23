@@ -80,7 +80,9 @@ For only one of the apps, without tests or a DMG, use one of these workflows ins
 * **Build MacOS app test** (`build-macos-app-test`): the regular Mapiah.
 * **Build MacOS Multiwindow test** (`build-macos-multiwindow-test`): the experimental Multiwindow build.
 
-They use far fewer build minutes, and make the same zips as the **Mapiah macOS build** workflow of GitHub (see [below](#mapiah-builds-of-any-commit)), for when GitHub has no macOS runner available.
+For only the tests, use **Test MacOS app** (`test-macos-app`) for the whole test suite, **Test MacOS Multiwindow** (`test-macos-multiwindow`) for the few tests that need the Multiwindow build, or **Test MacOS** (`test-macos`) for both.
+
+The two builds of only one app use far fewer build minutes, and make the same zips as the **Mapiah macOS build** workflow of GitHub (see [below](#mapiah-builds-of-any-commit)), for when GitHub has no macOS runner available.
 
 Don't use the **Build MacOS** workflow for this: started by hand, it attaches the DMG to the newest `vX.Y.Z` GitHub release, creating it if needed.
 

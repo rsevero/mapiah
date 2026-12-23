@@ -1,6 +1,5 @@
 definitions:
-  # Shared by test-macos, build-macos and build-macos-test, so all run the
-  # tests the same way.
+  # Shared by the workflows that run the tests, so all run them the same way.
   scripts:
     - &flutter_pub_get
       name: Get ´flutter pub´ dependencies
@@ -15,6 +14,12 @@ definitions:
         mkdir -p test-results
         flutter test --machine > test-results/flutter.json
       test_report: test-results/flutter.json
+
+    - &run_multiwindow_tests
+      name: Run Multiwindow build tests
+      script: |
+        set -e
+        scripts/test_multiwindow.sh
 
     # The build information for the About dialog, written while the checkout
     # is still clean: the next steps (flutter test, Flutter's Xcode
@@ -130,13 +135,50 @@ workflows:
     scripts:
       - *flutter_pub_get
       - *run_tests
-      - name: Run Multiwindow build tests
-        script: |
-          set -e
-          scripts/test_multiwindow.sh
+      - *run_multiwindow_tests
 
     artifacts:
       - *test_results_artifact
+      - *golden_failures_artifact
+
+    publishing:
+      email: *failure_email
+
+  test-macos-app:
+    name: Test MacOS app
+    # The part of test-macos for the regular Mapiah: the whole test suite.
+    # Runs only when started by hand.
+    max_build_duration: 60
+    environment:
+      flutter: 3.50.4
+      xcode: latest
+
+    scripts:
+      - *flutter_pub_get
+      - *run_tests
+
+    artifacts:
+      - *test_results_artifact
+      - *golden_failures_artifact
+
+    publishing:
+      email: *failure_email
+
+  test-macos-multiwindow:
+    name: Test MacOS Multiwindow
+    # The part of test-macos for the experimental Mapiah Multiwindow build:
+    # only the few tests that need its flavor. The rest of its code is tested
+    # by the whole suite, in test-macos-app. Runs only when started by hand.
+    max_build_duration: 30
+    environment:
+      flutter: 3.50.4
+      xcode: latest
+
+    scripts:
+      - *flutter_pub_get
+      - *run_multiwindow_tests
+
+    artifacts:
       - *golden_failures_artifact
 
     publishing:
