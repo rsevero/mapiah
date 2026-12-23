@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:typed_data';
+import 'dart:ui' show Path;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
@@ -154,6 +155,78 @@ void main() {
         -1809,
       ]);
       expect(transformed.sketchLineRuns[1].points, const [Offset(1814, -1807)]);
+    });
+  });
+
+  group('passage outlines', () {
+    /// Two outlines that overlap between x = 5 and x = 10, turning opposite
+    /// ways.
+    XVICanvasGeometry build(Offset Function(Offset) transformPoint) {
+      return XVICanvasGeometry.build(
+        xviFile: XVIFile(
+          shots: [
+            XVIShot(
+              start: _position(0, 0),
+              end: _position(10, 0),
+              outline: [
+                _position(0, 2),
+                _position(10, 2),
+                _position(10, -2),
+                _position(0, -2),
+              ],
+            ),
+            XVIShot(start: _position(0, 0), end: _position(0, 9)),
+            XVIShot(
+              start: _position(5, 0),
+              end: _position(15, 0),
+              outline: [
+                _position(5, -2),
+                _position(15, -2),
+                _position(15, 2),
+                _position(5, 2),
+              ],
+            ),
+          ],
+        ),
+        imageGridOffset: Offset.zero,
+        transformPoint: transformPoint,
+      );
+    }
+
+    test('are absent when no shot has one', () {
+      final XVICanvasGeometry geometry = XVICanvasGeometry.build(
+        xviFile: _xviFile(),
+        imageGridOffset: imageGridOffset,
+        transformPoint: identity,
+      );
+
+      expect(geometry.outlineSegments, isEmpty);
+      expect(geometry.outlinesPath, isNull);
+    });
+
+    test('have a segment for each side', () {
+      final Float32List segments = build(identity).outlineSegments;
+
+      expect(segments, hasLength(2 * 4 * 4));
+      _expectFloats(segments.sublist(0, 16), [
+        0, -2, 0, 2, //
+        0, 2, 10, 2,
+        10, 2, 10, -2,
+        10, -2, 0, -2,
+      ]);
+    });
+
+    test('are filled also where they overlap, mirrored or not', () {
+      for (final double yScale in <double>[1, -1]) {
+        final Path path = build(
+          (Offset point) => Offset(point.dx, point.dy * yScale),
+        ).outlinesPath!;
+
+        expect(path.contains(const Offset(2, 1)), isTrue);
+        expect(path.contains(const Offset(7, 1)), isTrue);
+        expect(path.contains(const Offset(12, 1)), isTrue);
+        expect(path.contains(const Offset(7, 3)), isFalse);
+      }
     });
   });
 

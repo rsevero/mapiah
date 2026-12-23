@@ -95,6 +95,42 @@ class TH2Grammar extends GrammarDefinition {
           .flatten()
           .map((String value) => value.split(''));
 
+  /// [content] in quotes, which must hold nothing else. As in Therion, a
+  /// quoted word left open runs to the end of the line, and one that is closed
+  /// needs no whitespace after it.
+  Parser quotedTemplate(Parser content) =>
+      (char(mpDoubleQuote) & content & (char(mpDoubleQuote) | endOfInput()))
+          .pick(1);
+
+  /// The word [content], with or without quotes: Therion's `thsplit_args`
+  /// gives the same word for `l` and `"l"`.
+  Parser quotable(Parser content) => (quotedTemplate(content) | content).trim();
+
+  /// [content] in brackets or in quotes, which Therion's `thsplit_args` reads
+  /// alike: `[10 m]` and `"10 m"` are the same argument.
+  Parser bracketedOrQuoted(Parser content) =>
+      (bracketStringTemplate(content) | quotedTemplate(content)).trim();
+
+  /// The characters of an option's name, as [optionStart] looks for it.
+  static final Parser _optionNameChars = pattern('A-Za-z-').plus();
+
+  /// The [prefix] of an option's name, the dash or nothing, with the quote
+  /// before it when the whole name is in quotes, as in `"-align" r`.
+  /// [optionName] then reads the closing quote.
+  Parser optionStart(Parser prefix) =>
+      (char(mpDoubleQuote) &
+          (prefix & _optionNameChars & char(mpDoubleQuote)).and() &
+          prefix) |
+      (prefix & (_optionNameChars & char(mpDoubleQuote)).not());
+
+  /// An option of a command, with its dash.
+  Parser dashOption(Parser option) =>
+      option.skip(before: optionStart(char('-')));
+
+  /// An option on a line of its own, without a dash.
+  Parser commandLikeOption(Parser option) =>
+      option.skip(before: optionStart(epsilon()));
+
   /// Alphanumeric chars
   Parser alphanumericChars() => pattern('A-Za-z0-9').plus();
 
@@ -103,9 +139,10 @@ class TH2Grammar extends GrammarDefinition {
 
   /// The option name [name], case-insensitively and as a whole word, as
   /// Therion reads it: whitespace or the end of the input must follow, so
-  /// `-identity` is an unknown option, not `-id` followed by `entity`.
-  Parser optionName(String name) =>
-      stringIgnoreCase(name).skip(after: (whitespace() | endOfInput()).and());
+  /// `-identity` is an unknown option, not `-id` followed by `entity`. The
+  /// closing quote of a name in quotes ends it too: see [optionStart].
+  Parser optionName(String name) => stringIgnoreCase(name)
+      .skip(after: char(mpDoubleQuote) | (whitespace() | endOfInput()).and());
 
   /// Any string
   Parser anyString() =>
@@ -140,10 +177,13 @@ class TH2Grammar extends GrammarDefinition {
       nan().flatten().skip(after: (whitespace() | endOfInput()).and());
 
   /// point data
-  Parser pointData() => number()
-      .timesSeparated(anyOf('$mpWhitespaceChars$mpDoubleQuote').plus(), 2)
-      .trim()
-      .map((value) => value.elements);
+  ///
+  /// Each number may be in quotes. One without them needs whitespace after it.
+  Parser pointData() =>
+      ((quotedTemplate(number()).skip(after: thWhitespace().optional()) |
+                  number().skip(after: thWhitespace())) &
+              (quotedTemplate(number()) | number()))
+          .trim();
 
   /// comment
   Parser commentTemplate(String commentType) =>
@@ -171,6 +211,7 @@ class TH2Grammar extends GrammarDefinition {
   /// reference
   Parser referenceNonStartChar() => (extKeywordNonStartChar() | char('@'));
   Parser reference() =>
+      quotedReference() |
       referenceFreeString() |
       (keywordStartChar() & referenceNonStartChar().star()).flatten().trim();
 
@@ -282,17 +323,14 @@ class TH2Grammar extends GrammarDefinition {
       (keyword() & (char(',') & keyword()).star()).flatten().trim();
 
   /// on/off options;
-  Parser onOffOptions() => (stringIgnoreCase('on') | stringIgnoreCase('off'))
-      .trim()
-      .map((value) => [value]);
+  Parser onOffOptions() =>
+      quotable(stringIgnoreCase('on') | stringIgnoreCase('off'))
+          .map((value) => [value]);
 
   /// on/off/auto options;
-  Parser onOffAutoOptions() =>
-      (stringIgnoreCase('on') |
-              stringIgnoreCase('off') |
-              stringIgnoreCase('auto'))
-          .trim()
-          .map((value) => [value]);
+  Parser onOffAutoOptions() => quotable(
+    stringIgnoreCase('on') | stringIgnoreCase('off') | stringIgnoreCase('auto'),
+  ).map((value) => [value]);
 
   /// begin/end/both/none options;
   Parser beginEndBothNoneOptions() =>
@@ -323,16 +361,26 @@ class TH2Grammar extends GrammarDefinition {
       .and();
 
   final Parser optionMarkerLookahead =
-      (whitespace().plus() & char('-') & pattern('A-Za-z').repeat(2)).and();
+      (whitespace().plus() &
+              char(mpDoubleQuote).optional() &
+              char('-') &
+              pattern('A-Za-z').repeat(2))
+          .and();
 
-  /// ID value that may contain spaces until the next option marker (" -XX")
-  /// or end-of-line. Characters a Therion ext_keyword does not accept (spaces
-  /// included) are replaced by `_`.
+  /// As in Therion, a `#` at the start of a word starts a comment.
+  final Parser commentLookahead = (whitespace().plus() & char(mpCommentChar))
+      .and();
+
+  /// ID value that may contain spaces until the next option marker (" -XX"),
+  /// comment or end-of-line. Characters a Therion ext_keyword does not accept
+  /// (spaces included) are replaced by `_`.
   Parser idFreeString() => _idFreeStringTemplate().map((value) => value);
 
   Parser _idFreeStringTemplate() {
     return any()
-        .starLazy(optionMarkerLookahead | endWithTrailingSpaces)
+        .starLazy(
+          optionMarkerLookahead | commentLookahead | endWithTrailingSpaces,
+        )
         .flatten()
         .trim()
         .where(
@@ -355,11 +403,13 @@ class TH2Grammar extends GrammarDefinition {
   }
 
   /// Reference value that may contain spaces until the next option marker
-  /// (" -XX") or end-of-line. Characters invalid in a Therion `name@survey`
-  /// reference (spaces included) are replaced by `_`.
+  /// (" -XX"), comment or end-of-line. Characters invalid in a Therion
+  /// `name@survey` reference (spaces included) are replaced by `_`.
   Parser referenceFreeString() {
     return any()
-        .starLazy(optionMarkerLookahead | endWithTrailingSpaces)
+        .starLazy(
+          optionMarkerLookahead | commentLookahead | endWithTrailingSpaces,
+        )
         .flatten()
         .trim()
         .where(
@@ -370,10 +420,7 @@ class TH2Grammar extends GrammarDefinition {
           message: 'Value cannot be empty or start with - or "',
         )
         .map((value) {
-          final String normalized = value.replaceAll(
-            RegExp(r"[^A-Za-z0-9_./@'*+,-]"),
-            '_',
-          );
+          final String normalized = _toReference(value);
           final bool wasChanged = normalized != value;
 
           if (wasChanged) {
@@ -384,6 +431,37 @@ class TH2Grammar extends GrammarDefinition {
         });
   }
 
+  /// [value] with the characters invalid in a Therion `name@survey` reference
+  /// replaced by `_`.
+  static String _toReference(String value) =>
+      value.replaceAll(RegExp(r"[^A-Za-z0-9_./@'*+,-]"), '_');
+
+  /// A quoted string that isn't empty.
+  Parser nonEmptyQuotedString() => quotedString().trim().where(
+    (dynamic value) => (value as String).trim().isNotEmpty,
+    message: 'Value cannot be empty',
+  );
+
+  /// An ID in quotes. Unlike [idFreeString], it isn't normalized: one with
+  /// characters Therion doesn't accept is refused.
+  Parser quotedID() => nonEmptyQuotedString()
+      .where(
+        (dynamic value) => THIDAux.toExtKeyword(value as String) == value,
+        message: 'Invalid ID in quotes',
+      )
+      .map((dynamic value) => [value]);
+
+  /// A reference in quotes. As [quotedID], it isn't normalized.
+  Parser quotedReference() => nonEmptyQuotedString().where(
+    (dynamic value) => _toReference(value as String) == value,
+    message: 'Invalid reference in quotes',
+  );
+
+  /// The spec of an option whose value is a [reference], which is already a
+  /// list when it had to be normalized.
+  List<dynamic> _referenceSpec(dynamic value) =>
+      (value is List) ? value : [value];
+
   /// encoding
   Parser encodingStartChar() => pattern('A-Za-z');
   Parser encodingNonStartChar() => (keywordStartChar() | pattern('0-9-'));
@@ -391,7 +469,8 @@ class TH2Grammar extends GrammarDefinition {
       .flatten()
       .trim()
       .map((value) => value.toUpperCase());
-  Parser encodingCommand() => stringIgnoreCase('encoding') & encodingName();
+  Parser encodingCommand() =>
+      stringIgnoreCase('encoding') & quotable(encodingName());
   Parser encoding() => ref1(commandTemplate, encodingCommand);
 
   /// TODO: input
@@ -404,33 +483,32 @@ class TH2Grammar extends GrammarDefinition {
   Parser scrapRequired() =>
       stringIgnoreCase('scrap') &
       (reference() | extKeyword().map((value) => [value, false]));
-  Parser scrapOptions() =>
-      (attrOption() |
-              authorOption() |
-              copyrightOption() |
-              csOption() |
-              flipOption() |
-              projectionOption() |
-              scrapScaleOption() |
-              sketchOption() |
-              stationNamesOption() |
-              stationsOption() |
-              titleOption() |
-              wallsOption())
-          .skip(before: char('-'))
-          .star();
+  Parser scrapOptions() => dashOption(
+    attrOption() |
+        authorOption() |
+        copyrightOption() |
+        csOption() |
+        flipOption() |
+        projectionOption() |
+        scrapScaleOption() |
+        sketchOption() |
+        stationNamesOption() |
+        stationsOption() |
+        titleOption() |
+        wallsOption(),
+  ).star();
 
   /// scrap -author
   Parser authorOption() => optionName('author') & authorOptions();
-  Parser authorOptions() => dateTimeAllVariations() & person();
+  Parser authorOptions() => quotable(dateTimeAllVariations()) & person();
 
   /// scrap -copyright
   Parser copyrightOption() => optionName('copyright') & copyrightOptions();
-  Parser copyrightOptions() => dateTimeAllVariations() & anyString();
+  Parser copyrightOptions() => quotable(dateTimeAllVariations()) & anyString();
 
   /// scrap -cs
   Parser csOption() => optionName('cs') & csSpec();
-  Parser csSpec() => csSpecs().map((value) => [value]);
+  Parser csSpec() => quotable(csSpecs()).map((value) => [value]);
 
   Parser csSpecs() =>
       (csUtm() | csStrings() | csJtsk() | csEpsgEsri() | csEtrs() | csOsgb())
@@ -459,11 +537,11 @@ class TH2Grammar extends GrammarDefinition {
   /// scrap -flip
   Parser flipOption() =>
       optionName('flip') & flipOptions().map((value) => [value]);
-  Parser flipOptions() =>
-      (stringIgnoreCase('none') |
-              stringIgnoreCase('horizontal') |
-              stringIgnoreCase('vertical'))
-          .trim();
+  Parser flipOptions() => quotable(
+    stringIgnoreCase('none') |
+        stringIgnoreCase('horizontal') |
+        stringIgnoreCase('vertical'),
+  );
 
   /// scrap -projection
   Parser projectionSimpleSpec() =>
@@ -509,7 +587,7 @@ class TH2Grammar extends GrammarDefinition {
 
   Parser projectionSpec() =>
       (projectionSimpleSpec() |
-              bracketStringTemplate(
+              bracketedOrQuoted(
                 (projectionElevationWithDirectionSpec() |
                         projectionSimpleSpec())
                     .trim(),
@@ -520,8 +598,8 @@ class TH2Grammar extends GrammarDefinition {
   /// scrap -scale
   Parser scrapScaleOption() => optionName('scale') & scrapScaleSpec();
   Parser scrapScaleSpec() =>
-      number().trim().map((value) => [value]) |
-      bracketStringTemplate(scrapScaleNumber()).trim();
+      quotable(number()).map((value) => [value]) |
+      bracketedOrQuoted(scrapScaleNumber());
   Parser scrapScaleNumber() =>
       (number().trim() &
           number().trim() &
@@ -542,6 +620,9 @@ class TH2Grammar extends GrammarDefinition {
   /// scrap -station-names
   Parser stationNamesOption() =>
       optionName('station-names') & stationNamesSpec();
+
+  /// The prefix and suffix are kept as written, with their quotes: who uses
+  /// them reads their values with [GrammarUtils.argumentValue].
   Parser stationNamesSpec() =>
       ((string('[]') | pattern('^[] \t').plus()).flatten().trim()).repeat(2, 2);
 
@@ -583,56 +664,54 @@ class TH2Grammar extends GrammarDefinition {
   Parser pointCommand() => pointRequired() & pointOptions();
   Parser pointRequired() => stringIgnoreCase('point') & pointData() & plaType();
   Parser plaType() =>
-      (keyword() & (char(':') & keyword()).pick(1).optional()).trim();
-  Parser pointOptions() =>
-      (alignOption() |
-              attrOption() |
-              clipOption() |
-              contextOption() |
-              distOption() |
-              idOption() |
-              exploredOption() |
-              fromOption() |
-              orientationOption() |
-              placeOption() |
-              plScaleOption() |
-              scrapOption() |
-              stationNameOption() |
-              subtypeOption() |
-              textOption() |
-              valueOption() |
-              visibilityOption())
-          .skip(before: char('-'))
-          .star();
+      quotable(keyword() & (char(':') & keyword()).pick(1).optional());
+  Parser pointOptions() => dashOption(
+    alignOption() |
+        attrOption() |
+        clipOption() |
+        contextOption() |
+        distOption() |
+        idOption() |
+        exploredOption() |
+        fromOption() |
+        orientationOption() |
+        placeOption() |
+        plScaleOption() |
+        scrapOption() |
+        stationNameOption() |
+        subtypeOption() |
+        textOption() |
+        valueOption() |
+        visibilityOption(),
+  ).star();
 
   /// point -align
   Parser alignOption() => optionName('align') & alignOptions();
-  Parser alignOptions() =>
-      (stringIgnoreCase('bottom-left') |
-              stringIgnoreCase('bottom-right') |
-              stringIgnoreCase('bottom') |
-              stringIgnoreCase('bl') |
-              stringIgnoreCase('br') |
-              stringIgnoreCase('b') |
-              stringIgnoreCase('center') |
-              stringIgnoreCase('c') |
-              stringIgnoreCase('left') |
-              stringIgnoreCase('l') |
-              stringIgnoreCase('right') |
-              stringIgnoreCase('r') |
-              stringIgnoreCase('top-left') |
-              stringIgnoreCase('top-right') |
-              stringIgnoreCase('top') |
-              stringIgnoreCase('tl') |
-              stringIgnoreCase('tr') |
-              stringIgnoreCase('t'))
-          .trim()
-          .map((value) => [value]);
+  Parser alignOptions() => quotable(
+    stringIgnoreCase('bottom-left') |
+        stringIgnoreCase('bottom-right') |
+        stringIgnoreCase('bottom') |
+        stringIgnoreCase('bl') |
+        stringIgnoreCase('br') |
+        stringIgnoreCase('b') |
+        stringIgnoreCase('center') |
+        stringIgnoreCase('c') |
+        stringIgnoreCase('left') |
+        stringIgnoreCase('l') |
+        stringIgnoreCase('right') |
+        stringIgnoreCase('r') |
+        stringIgnoreCase('top-left') |
+        stringIgnoreCase('top-right') |
+        stringIgnoreCase('top') |
+        stringIgnoreCase('tl') |
+        stringIgnoreCase('tr') |
+        stringIgnoreCase('t'),
+  ).map((value) => [value]);
 
   /// point, line, area, scrap -attr
   Parser attrOption() => optionName('attr') & attrOptions();
   Parser attrOptions() =>
-      alphanumericChars().flatten().trim() & anyString().trim();
+      quotable(alphanumericChars().flatten()) & anyString().trim();
 
   /// point -clip
   Parser clipOption() => optionName('clip') & onOffOptions();
@@ -641,29 +720,33 @@ class TH2Grammar extends GrammarDefinition {
   /// point -context
   Parser contextOption() => optionName('context') & contextOptions();
   Parser contextCommandLikeOption() => contextOption();
-  Parser contextOptions() => (keyword() & keyword()).trim();
+  Parser contextOptions() => quotable(keyword()) & quotable(keyword());
 
   /// point -dist
   Parser distOption() => optionName('dist') & distOptions();
   Parser distOptions() =>
-      (number().trim().map((value) => [value]) |
-              bracketStringTemplate(number() & lengthUnit()))
+      (quotable(number()).map((value) => [value]) |
+              bracketedOrQuoted(number() & lengthUnit()))
           .trim();
 
   /// point -explored
   Parser exploredOption() => optionName('explored') & exploredOptions();
   Parser exploredOptions() =>
       (numberWithAttachedLengthUnit().trim() |
-              number().trim().map((value) => [value]) |
-              bracketStringTemplate(number() & lengthUnit()) |
-              wordNan().trim().map((value) => [value]))
+              quotable(number()).map((value) => [value]) |
+              bracketedOrQuoted(number() & lengthUnit()) |
+              (quotedTemplate(nan().flatten()) | wordNan()).trim().map(
+                (value) => [value],
+              ))
           .trim();
 
   /// point/line -id
   Parser idOption() => optionName('id') & idOptions();
   Parser idCommandLikeOption() => idOption();
   Parser idOptions() =>
-      idFreeString() | extKeyword().trim().map((value) => [value, false]);
+      quotedID() |
+      idFreeString() |
+      extKeyword().trim().map((value) => [value, false]);
 
   /// point -from
   Parser fromOption() => optionName('from') & fromOptions();
@@ -672,14 +755,14 @@ class TH2Grammar extends GrammarDefinition {
   /// it with `thparse_objectname`.
   Parser fromOptions() =>
       quotedString().trim().map((value) => [value]) |
-      reference().trim().map((value) => [value]);
+      reference().trim().map(_referenceSpec);
 
   /// point -name|-station
   Parser stationNameOption() =>
       (optionName('name') | optionName('station')) & stationNameOptions();
   Parser stationNameOptions() =>
       quotedString().trim().map((value) => [value]) |
-      reference().trim().map((value) => [value]);
+      reference().trim().map(_referenceSpec);
 
   /// point -orientation
   Parser orientationOption() =>
@@ -688,35 +771,34 @@ class TH2Grammar extends GrammarDefinition {
       ) &
       orientationOptions();
   Parser orientationCommandLikeOption() => orientationOption();
-  Parser orientationOptions() => number().trim().map((value) => [value]);
+  Parser orientationOptions() => quotable(number()).map((value) => [value]);
 
   /// point/line/area -place
   Parser placeOption() => optionName('place') & placeOptions();
   Parser placeCommandLikeOption() => placeOption();
-  Parser placeOptions() =>
-      (stringIgnoreCase('bottom') |
-              stringIgnoreCase('default') |
-              stringIgnoreCase('top'))
-          .trim()
-          .map((value) => [value]);
+  Parser placeOptions() => quotable(
+    stringIgnoreCase('bottom') |
+        stringIgnoreCase('default') |
+        stringIgnoreCase('top'),
+  ).map((value) => [value]);
 
   /// point/line -scale
   Parser plScaleOption() => optionName('scale') & plScaleOptions();
   Parser lineScaleCommandLikeOption() => plScaleOption();
   Parser plScaleOptions() =>
-      (stringIgnoreCase('tiny') |
-              stringIgnoreCase('xs') |
-              stringIgnoreCase('small') |
-              stringIgnoreCase('s') |
-              stringIgnoreCase('normal') |
-              stringIgnoreCase('m') |
-              stringIgnoreCase('large') |
-              stringIgnoreCase('l') |
-              stringIgnoreCase('huge') |
-              stringIgnoreCase('xl'))
-          .trim()
-          .map((value) => ['multiplechoice', value]) |
-      number().trim().map((value) => ['numeric', value]);
+      quotable(
+        stringIgnoreCase('tiny') |
+            stringIgnoreCase('xs') |
+            stringIgnoreCase('small') |
+            stringIgnoreCase('s') |
+            stringIgnoreCase('normal') |
+            stringIgnoreCase('m') |
+            stringIgnoreCase('large') |
+            stringIgnoreCase('l') |
+            stringIgnoreCase('huge') |
+            stringIgnoreCase('xl'),
+      ).map((value) => ['multiplechoice', value]) |
+      quotable(number()).map((value) => ['numeric', value]);
 
   /// point -scrap
   Parser scrapOption() => optionName('scrap') & scrapOptionOptions();
@@ -729,7 +811,9 @@ class TH2Grammar extends GrammarDefinition {
   Parser subtypeOption() => optionName('subtype') & subtypeOptions();
   Parser subtypeCommandLikeOption() => subtypeOption();
   Parser subtypeOptions() =>
-      unquotedString().flatten().trim().map((value) => [value]);
+      (nonEmptyQuotedString() | unquotedString().flatten().trim()).map(
+        (value) => [value],
+      );
 
   /// point/line -text
   Parser textOption() => optionName('text') & textOptions();
@@ -752,28 +836,27 @@ class TH2Grammar extends GrammarDefinition {
   Parser line() => ref1(commandTemplate, lineCommand);
   Parser lineCommand() => lineRequired() & lineOptions();
   Parser lineRequired() => stringIgnoreCase('line') & plaType();
-  Parser lineOptions() =>
-      (anchorsOption() |
-              attrOption() |
-              borderOption() |
-              clipOption() |
-              closeOption() |
-              contextOption() |
-              directionOption() |
-              gradientOption() |
-              headOption() |
-              heightOption() |
-              idOption() |
-              outlineOption() |
-              placeOption() |
-              rebelaysOption() |
-              reverseOption() |
-              plScaleOption() |
-              subtypeOption() |
-              textOption() |
-              visibilityOption())
-          .skip(before: char('-'))
-          .star();
+  Parser lineOptions() => dashOption(
+    anchorsOption() |
+        attrOption() |
+        borderOption() |
+        clipOption() |
+        closeOption() |
+        contextOption() |
+        directionOption() |
+        gradientOption() |
+        headOption() |
+        heightOption() |
+        idOption() |
+        outlineOption() |
+        placeOption() |
+        rebelaysOption() |
+        reverseOption() |
+        plScaleOption() |
+        subtypeOption() |
+        textOption() |
+        visibilityOption(),
+  ).star();
 
   /// endline
   Parser endline() => ref1(commandTemplate, endlineCommand);
@@ -782,37 +865,37 @@ class TH2Grammar extends GrammarDefinition {
 
   /// line segment options
   Parser lineSegmentOptions() =>
-      ((adjustCommandLikeOption() |
-                  altitudeCommandLikeOption() |
-                  anchorsCommandLikeOption() |
-                  borderCommandLikeOption() |
-                  clipCommandLikeOption() |
-                  closeCommandLikeOption() |
-                  contextCommandLikeOption() |
-                  directionCommandLikeOption() |
-                  gradientCommandLikeOption() |
-                  headCommandLikeOption() |
-                  heightCommandLikeOption() |
-                  idCommandLikeOption() |
-                  lineScaleCommandLikeOption() |
-                  lsizeCommandLikeOption() |
-                  markCommandLikeOption() |
-                  orientationCommandLikeOption() |
-                  outlineCommandLikeOption() |
-                  placeCommandLikeOption() |
-                  rebelaysCommandLikeOption() |
-                  reverseCommandLikeOption() |
-                  smoothCommandLikeOption() |
-                  subtypeCommandLikeOption() |
-                  textCommandLikeOption() |
-                  visibilityCommandLikeOption())
-              .trim())
-          .map(
-            (value) => [
-              'linecommandlikeoption',
-              [value],
-            ],
-          ) &
+      (commandLikeOption(
+        adjustCommandLikeOption() |
+            altitudeCommandLikeOption() |
+            anchorsCommandLikeOption() |
+            borderCommandLikeOption() |
+            clipCommandLikeOption() |
+            closeCommandLikeOption() |
+            contextCommandLikeOption() |
+            directionCommandLikeOption() |
+            gradientCommandLikeOption() |
+            headCommandLikeOption() |
+            heightCommandLikeOption() |
+            idCommandLikeOption() |
+            lineScaleCommandLikeOption() |
+            lsizeCommandLikeOption() |
+            markCommandLikeOption() |
+            orientationCommandLikeOption() |
+            outlineCommandLikeOption() |
+            placeCommandLikeOption() |
+            rebelaysCommandLikeOption() |
+            reverseCommandLikeOption() |
+            smoothCommandLikeOption() |
+            subtypeCommandLikeOption() |
+            textCommandLikeOption() |
+            visibilityCommandLikeOption(),
+      ).trim()).map(
+        (value) => [
+          'linecommandlikeoption',
+          [value],
+        ],
+      ) &
       endLineComment().optional();
 
   /// straightLineSegment
@@ -835,8 +918,7 @@ class TH2Grammar extends GrammarDefinition {
   /// line -adjust
   Parser adjustCommandLikeOption() => optionName('adjust') & adjustOptions();
   Parser adjustOptions() =>
-      (stringIgnoreCase('horizontal') | stringIgnoreCase('vertical'))
-          .trim()
+      quotable(stringIgnoreCase('horizontal') | stringIgnoreCase('vertical'))
           .map((value) => [value]);
 
   /// line -altitude
@@ -862,60 +944,55 @@ class TH2Grammar extends GrammarDefinition {
   /// line -direction
   Parser directionOption() => optionName('direction') & directionOptions();
   Parser directionOptions() =>
-      beginEndBothNoneOptions().trim().map((value) => [value]);
+      quotable(beginEndBothNoneOptions()).map((value) => [value]);
   Parser directionCommandLikeOption() =>
       optionName('direction') & directionLineSegmentOptions();
   Parser directionLineSegmentOptions() =>
-      (beginEndBothNoneOptions() | stringIgnoreCase('point')).trim().map(
-        (value) => [value],
-      );
+      quotable(beginEndBothNoneOptions() | stringIgnoreCase('point'))
+          .map((value) => [value]);
 
   /// line -gradient
   Parser gradientOption() => optionName('gradient') & gradientOptions();
   Parser gradientGeneralOptions() =>
       stringIgnoreCase('none') | stringIgnoreCase('center');
   Parser gradientOptions() =>
-      gradientGeneralOptions().trim().map((value) => [value]);
+      quotable(gradientGeneralOptions()).map((value) => [value]);
   Parser gradientCommandLikeOption() =>
       optionName('gradient') & gradientLineSegmentOptions();
 
   /// As Therion's `thline::parse_gradient`, which reads the line and the
   /// line point forms alike.
   Parser gradientLineSegmentOptions() =>
-      (gradientGeneralOptions() | stringIgnoreCase('point')).trim().map(
-        (value) => [value],
-      );
+      quotable(gradientGeneralOptions() | stringIgnoreCase('point'))
+          .map((value) => [value]);
 
   /// line -head
   Parser headOption() => optionName('head') & headOptions();
   Parser headCommandLikeOption() => headOption();
   Parser headOptions() =>
-      beginEndBothNoneOptions().trim().map((value) => [value]);
+      quotable(beginEndBothNoneOptions()).map((value) => [value]);
 
   /// line -height
   Parser heightOption() => optionName('height') & heightOptions();
   Parser heightCommandLikeOption() => heightOption();
-  Parser heightOptions() => number().trim().map((value) => [value]);
+  Parser heightOptions() => quotable(number()).map((value) => [value]);
 
   /// linepoint l-size/size
   Parser lsizeCommandLikeOption() =>
       (optionName('l-size') | optionName('size')).map((value) => 'l-size') &
       lsizeOptions();
-  Parser lsizeOptions() => number().trim().map((value) => [value]);
+  Parser lsizeOptions() => quotable(number()).map((value) => [value]);
 
   /// linepoint -mark
   Parser markCommandLikeOption() => optionName('mark') & markOptions();
-  Parser markOptions() => keyword().map((value) => [value]);
+  Parser markOptions() => quotable(keyword()).map((value) => [value]);
 
   /// line -outline
   Parser outlineOption() => optionName('outline') & outlineOptions();
   Parser outlineCommandLikeOption() => outlineOption();
-  Parser outlineOptions() =>
-      (stringIgnoreCase('in') |
-              stringIgnoreCase('out') |
-              stringIgnoreCase('none'))
-          .trim()
-          .map((value) => [value]);
+  Parser outlineOptions() => quotable(
+    stringIgnoreCase('in') | stringIgnoreCase('out') | stringIgnoreCase('none'),
+  ).map((value) => [value]);
 
   /// line -rebelays
   Parser rebelaysOption() => optionName('rebelays') & onOffOptions();
@@ -932,35 +1009,34 @@ class TH2Grammar extends GrammarDefinition {
   Parser area() => ref1(commandTemplate, areaCommand);
   Parser areaCommand() => areaRequired() & areaOptions();
   Parser areaRequired() => stringIgnoreCase('area') & plaType();
-  Parser areaOptions() =>
-      (attrOption() |
-              clipOption() |
-              contextOption() |
-              idOption() |
-              placeOption() |
-              visibilityOption())
-          .skip(before: char('-'))
-          .star();
+  Parser areaOptions() => dashOption(
+    attrOption() |
+        clipOption() |
+        contextOption() |
+        idOption() |
+        placeOption() |
+        visibilityOption(),
+  ).star();
   Parser areaCommandLikeOptions() =>
-      ((clipCommandLikeOption() |
-                  contextCommandLikeOption() |
-                  idCommandLikeOption() |
-                  placeCommandLikeOption() |
-                  visibilityCommandLikeOption())
-              .trim())
-          .map(
-            (value) => [
-              'areaCommandLikeOption',
-              [value],
-            ],
-          ) &
+      (commandLikeOption(
+        clipCommandLikeOption() |
+            contextCommandLikeOption() |
+            idCommandLikeOption() |
+            placeCommandLikeOption() |
+            visibilityCommandLikeOption(),
+      ).trim()).map(
+        (value) => [
+          'areaCommandLikeOption',
+          [value],
+        ],
+      ) &
       endLineComment().optional();
 
   /// area border reference
   Parser borderLineReference() =>
       ref1(commandTemplate, borderLineReferenceCommand);
   Parser borderLineReferenceCommand() =>
-      reference().end().map((value) => ['areaborderthid', value]);
+      reference().map((value) => ['areaborderthid', value]);
 
   /// endarea
   Parser endarea() => ref1(commandTemplate, endareaCommand);

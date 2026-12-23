@@ -78,12 +78,15 @@ flutter:
     - assets/help/fr/th2_file_edit_page_help.md
     - assets/help/images/buttonAddArea.png
     - assets/help/images/buttonAddElement.png
+    - assets/help/images/buttonAddFreehandLine.png
     - assets/help/images/buttonAddLine.png
     - assets/help/images/buttonAddPoint.png
     - assets/help/images/buttonDelete.png
     - assets/help/images/buttonImages.png
     - assets/help/images/buttonLineEdit.png
+    - assets/help/images/buttonLoupe.png
     - assets/help/images/buttonRedo.png
+    - assets/help/images/buttonSearch.png
     - assets/help/images/buttonSelectElement.png
     - assets/help/images/buttonSnap.png
     - assets/help/images/buttonUndo.png

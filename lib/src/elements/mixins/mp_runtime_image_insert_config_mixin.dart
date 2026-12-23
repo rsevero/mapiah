@@ -167,8 +167,14 @@ mixin MPRuntimeXVIImageInsertConfigMixin on MPRuntimeImageInsertConfigMixin {
       th2FileEditController.th2File.filename,
       filename,
     );
-    final (XVIFile? xviFile, bool isSuccessful, List<String> errors) =
-        await XVIFileParser.parseInBackground(resolvedPath);
+    final (
+      XVIFile? xviFile,
+      bool isSuccessful,
+      List<String> errors,
+    ) = await XVIFileParser.parseInBackground(
+      resolvedPath,
+      fileSystem: th2FileEditController.fileSystem,
+    );
 
     if ((!isSuccessful || (xviFile == null)) && !loadFailureDialogShown) {
       final BuildContext? context = mpLocator.mpGeneralController
