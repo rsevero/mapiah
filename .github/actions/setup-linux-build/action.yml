@@ -15,6 +15,18 @@ runs:
         channel: stable
         flutter-version: ${{ inputs.flutter }}
 
+    # The build information for the About dialog, written while the checkout
+    # is still clean: a Flutter version other than Mapiah's, as Mapiah
+    # Multiwindow's, rewrites the generated localizations, which would count
+    # as uncommitted changes. The build's own run of the script copies this
+    # file instead of asking git again.
+    - name: Write build information
+      shell: bash
+      run: |
+        set -ex
+        dart scripts/write_build_info.dart "$GITHUB_WORKSPACE/build_info.json"
+        echo "MAPIAH_BUILD_INFO_FILE=$GITHUB_WORKSPACE/build_info.json" >> "$GITHUB_ENV"
+
     # Before `flutter pub get`: the build hook of nativeapi's
     # cnativeapi compiles C++ against GTK 3, X11 and Xi.
     # v2, not @latest: the `latest` tag stays on v1, which installs without
