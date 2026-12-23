@@ -70,6 +70,13 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 
 When multiple files are open, each file appears as a tab at the top of the editor. The file name is displayed on the tab along with an **X** button to close that file.
 
+The icon before the name shows the kind of file, as in the project tree:
+* a pencil: a `.th2` file, a drawing;
+* a sheet of text: a `.th` file;
+* a gear: a configuration file, such as `thconfig`.
+
+Rest the pointer on the name to see the file's full path, with its extension.
+
 **Tab features:**
 * **Switch between files**: Click on any tab to switch to that file
 * **Close a file**: Click the **X** button on the tab to close that file. If the file has unsaved changes, Mapiah asks first: _Save_ saves them (a new file gets the _Save As_ dialog) and closes the tab, _Don't save_ closes it and drops them, and _Cancel_ keeps the tab open. If the save fails, or the _Save As_ dialog is cancelled, the tab stays open

@@ -765,6 +765,8 @@ const int mpDefaultMaxCharsForTextFields = 20;
 
 const double mpTabBarHeight = 46.0;
 const double mpTabCloseIconSize = 14.0;
+const double mpTabFileKindIconSize = 16.0;
+const double mpTabFileKindIconSpacing = 6.0;
 const double mpTabLabelMaxWidth = 160.0;
 const double mpFilePropertiesEncodingDropdownWidth = 200.0;
 

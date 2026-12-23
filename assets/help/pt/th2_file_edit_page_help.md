@@ -70,6 +70,13 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 
 Quando múltiplos arquivos estão abertos, cada arquivo aparece como uma aba no topo do editor. O nome do arquivo é exibido na aba juntamente com um botão **X** para fechar esse arquivo.
 
+O ícone antes do nome mostra o tipo do arquivo, como na árvore do projeto:
+* um lápis: um arquivo `.th2`, um desenho;
+* uma folha de texto: um arquivo `.th`;
+* uma engrenagem: um arquivo de configuração, como o `thconfig`.
+
+Pare o ponteiro sobre o nome para ver o caminho completo do arquivo, com a extensão.
+
 **Recursos das abas:**
 * **Alternar entre arquivos**: Clique em qualquer aba para alternar para esse arquivo
 * **Fechar um arquivo**: Clique no botão **X** na aba para fechar esse arquivo. Se o arquivo tiver alterações não salvas, o Mapiah pergunta antes: _Salvar_ as salva (um arquivo novo recebe o diálogo _Salvar como_) e fecha a aba, _Não salvar_ fecha a aba e as descarta, e _Cancelar_ mantém a aba aberta. Se o salvamento falhar, ou o diálogo _Salvar como_ for cancelado, a aba continua aberta
