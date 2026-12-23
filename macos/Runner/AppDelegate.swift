@@ -231,6 +231,20 @@ class AppDelegate: FlutterAppDelegate {
 
     panel.setFrame(panel.frameRect(forContentRect: content), display: true)
     panel.makeFirstResponder(firstResponder)
+    followMouseWhenInactive(panel)
+  }
+
+  // Flutter only follows the mouse over the window with the keyboard. A panel
+  // must also do it while the user types in another of Mapiah's windows, or
+  // the mouse pointer doesn't change over its title. `none` first, as only it
+  // removes the previous tracking.
+  private static func followMouseWhenInactive(_ panel: NSWindow) {
+    guard let controller = panel.contentViewController as? FlutterViewController else {
+      return
+    }
+
+    controller.mouseTrackingMode = .none
+    controller.mouseTrackingMode = .inActiveApp
   }
 
   private static func fit(
