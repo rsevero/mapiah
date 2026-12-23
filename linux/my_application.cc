@@ -312,8 +312,11 @@ MyApplication* my_application_new(gboolean unique) {
   // Set the program name to the application ID, which helps various systems
   // like GTK and desktop environments map this running application to its
   // corresponding .desktop file. This ensures better integration by allowing
-  // the application to be recognized beyond its binary name.
-  g_set_prgname(APPLICATION_ID);
+  // the application to be recognized beyond its binary name. A Flatpak's
+  // .desktop file is named after the Flatpak's ID, which for the Mapiah
+  // Multiwindow build isn't APPLICATION_ID.
+  const gchar* flatpak_id = g_getenv("FLATPAK_ID");
+  g_set_prgname((flatpak_id != nullptr) ? flatpak_id : APPLICATION_ID);
 
   MyApplication* self = MY_APPLICATION(g_object_new(
       my_application_get_type(), "application-id", APPLICATION_ID, "flags",

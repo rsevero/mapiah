@@ -86,6 +86,13 @@ flatpak remote-add --user --if-not-exists mapiah https://flatpak.mapiah.org/inde
 flatpak install --user mapiah org.mapiah.mapiah
 ```
 
+##### Mapiah Multiwindow
+The experimental Mapiah Multiwindow, from version 1.7.0 on, shows file tabs in windows of their own. It installs next to Mapiah:
+
+```bash
+flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah_multiwindow.flatpakref
+```
+
 #### Other formats
 If someone is interested in creating Linux packages in other formats like arch, deb, rpm, snap or other package and is interested in my help, please contact me at rsev AT pm.me.
 

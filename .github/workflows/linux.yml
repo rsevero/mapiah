@@ -1,20 +1,24 @@
 name: Mapiah Linux
 
-# Builds and publishes the AppImages first: Mapiah's, and the one of the
+# Builds and publishes Mapiah's AppImage and Flatpak, and those of the
 # experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
-# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), which
-# has no Flatpak. A failure in the Multiwindow build's steps doesn't hold back
-# Mapiah's release: it is published without the Multiwindow AppImage (see
-# packaging/README.md). The Flatpak is built after them, and
-# its repository is then deployed to GitHub Pages. The Flatpak is built only
-# when the AppImage job got through its Flutter build of Mapiah: a failure up to
-# and including that build skips it, while a failure in the AppImage packaging
-# or upload after it doesn't.
+# docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md).
+#
+# Each package has a job of its own, so Mapiah Multiwindow can use another
+# Flutter version (MULTIWINDOW_FLUTTER below), and a failure in one of its
+# jobs doesn't hold back Mapiah: the run is marked as failed, but Mapiah's
+# packages are published (see packaging/README.md).
+#
+# Each Flatpak is built only when its AppImage job got through its Flutter
+# build: a failure up to and including that build skips it, while a failure in
+# the AppImage packaging or upload after it doesn't. Both Flatpaks go into one
+# repository, deployed to GitHub Pages once: each deploy replaces the whole
+# repository, so they can't be deployed on their own.
 #
 # Started by hand with test_only (the default), it publishes nothing: the
-# AppImage and the user guides are uploaded as a workflow artifact instead of
+# AppImages and the user guides are uploaded as workflow artifacts instead of
 # a GitHub release, and the Flatpak repository isn't deployed to GitHub Pages.
-# The Flatpak bundle and repository are workflow artifacts either way. Such a
+# The Flatpak bundles and repository are workflow artifacts either way. Such a
 # run can start from any branch.
 
 on:
@@ -32,13 +36,22 @@ on:
         required: false
         default: ''
       test_only:
-        description: 'Test only: upload the AppImage and Flatpak as workflow artifacts; create no GitHub release and deploy no Flatpak repository'
+        description: 'Test only: upload the AppImages and Flatpaks as workflow artifacts; create no GitHub release and deploy no Flatpak repository'
         type: boolean
         required: false
         default: true
 
 permissions:
   contents: read
+
+env:
+  APP_ID: org.mapiah.mapiah
+  MULTIWINDOW_APP_ID: org.mapiah.mapiah_multiwindow
+  # Built with Flutter 3.50.2 to 3.50.4, Mapiah Multiwindow opens black
+  # windows on Wayland with NVIDIA's driver (flutter/flutter#198260). Once a
+  # stable Flutter has the fix, use Mapiah's version here too.
+  # scripts/update_flutter_and_mapiah_version.dart leaves this one alone.
+  MULTIWINDOW_FLUTTER: 3.50.1
 
 jobs:
   appimage:
@@ -47,9 +60,9 @@ jobs:
     permissions:
       contents: write
     outputs:
-      # success only when every step up to and including the Flutter build of
-      # Mapiah succeeded: failure when the build failed, skipped when an
-      # earlier step failed. Read by the flatpak job.
+      # success only when every step up to and including the Flutter build
+      # succeeded: failure when the build failed, skipped when an earlier step
+      # failed. Read by the Flatpak's job.
       flutter_build: ${{ steps.flutter_build.outcome }}
     steps:
     - name: Checkout code
@@ -59,48 +72,26 @@ jobs:
         # finds the latest release a test build is based on.
         fetch-depth: 0
 
-    - name: Validate tag (automatic runs only)
-      if: github.event_name == 'push'
+    - name: Set the tag
       shell: bash
       run: |
-        set -e
-        set -x
-        TAG=${GITHUB_REF#refs/tags/}
-        if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        set -ex
+        TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
+        if [[ "$GITHUB_EVENT_NAME" == push && ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
           echo "::error::Invalid tag format: $TAG (must match vX.Y.Z)"
           exit 1
         fi
-        echo "Validated tag: $TAG"
+        echo "TAG=$TAG" >> "$GITHUB_ENV"
+        echo "TAG_NUMBER=${TAG#v}" >> "$GITHUB_ENV"
 
-    - name: Set up Flutter
-      uses: subosito/flutter-action@v2
+    - name: Set up Flutter and the dependencies
+      uses: ./.github/actions/setup-linux-build
       with:
-        channel: stable
-        flutter-version: 3.50.4
-
-    # Before `flutter pub get`: the build hook of nativeapi's
-    # cnativeapi compiles C++ against GTK 3, X11 and Xi.
-    # v2, not @latest: the `latest` tag stays on v1, which installs without
-    # `apt-get update`, so a stale package index makes the downloads fail, and
-    # still reports success and caches an empty package set. `version` was
-    # bumped to leave the empty cache v1 saved under the old key.
-    - name: Install dependencies
-      uses: awalsh128/cache-apt-pkgs-action@v2
-      with:
-        packages: appstream appstream-util appstream-compose libappstream-glib8 clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev libglu1-mesa
-        version: 2
-
-    - name: Get dependencies
-      run: flutter pub get
+        flutter: 3.50.4
 
     - name: Build Flutter Linux app
       id: flutter_build
-      run: |
-        set -e
-        set -x
-        flutter --version
-        flutter config --enable-linux-desktop
-        flutter build linux --release --dart-define=isAppImage=true
+      run: flutter build linux --release --dart-define=isAppImage=true
 
     # The build information the Flutter build wrote on this runner with
     # scripts/write_build_info.dart, for the Flatpak job: its own Flutter
@@ -113,62 +104,10 @@ jobs:
         if-no-files-found: warn
         retention-days: 1
 
-    - name: Build Flutter Linux app of the Multiwindow build
-      id: multiwindow_build
-      continue-on-error: true
-      run: |
-        set -e
-        set -x
-        flutter build linux --release --flavor multiwindow --dart-define=isAppImage=true
-
-    - name: Install appimage dependencies
-      run: |
-        set -e
-        set -x
-        sudo apt-get install -y fuse
-
-    - name: Update Mapiah version in AppImageBuilder.yml
-      shell: bash
-      run: |
-        set -e
-        set -x
-        TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
-        TAG_NUMBER="${TAG#v}"
-        echo "TAG=$TAG" >> $GITHUB_ENV
-        echo "TAG_NUMBER=$TAG_NUMBER" >> $GITHUB_ENV
-        sed -i "/^AppDir:/,/^[^ ]/s/^\( *version: *\).*/\1$TAG_NUMBER/" AppImageBuilder.yml
-
-    - name: Set up appimage
-      run: |
-        set -e
-        set -x
-        curl -L -o appimage-builder-x86_64.AppImage https://github.com/AppImageCrafters/appimage-builder/releases/download/v1.1.0/appimage-builder-1.1.0-x86_64.AppImage
-        chmod +x appimage-builder-x86_64.AppImage
-        sudo mv appimage-builder-x86_64.AppImage /usr/local/bin/appimage-builder
-
-    - name: Build appimage
-      run: |
-        set -e
-        set -x
-        appimage-builder --recipe AppImageBuilder.yml --skip-test
-        ORIGINAL_APPIMAGE="Mapiah-$TAG_NUMBER-x86_64.AppImage"
-        # Mapiah's check for new versions looks for this name on the release page: keep it in step with mpMapiahReleaseAsset* in lib/src/constants/mp_constants.dart.
-        INSTALLER_APPIMAGE="Mapiah-$TAG_NUMBER-linux-x86_64.AppImage"
-        echo "INSTALLER_APPIMAGE=$INSTALLER_APPIMAGE" >> $GITHUB_ENV
-        mv "$ORIGINAL_APPIMAGE" "$INSTALLER_APPIMAGE"
-
-    - name: Build appimage of the Multiwindow build
-      if: steps.multiwindow_build.outcome == 'success'
-      continue-on-error: true
-      run: |
-        set -e
-        set -x
-        packaging/linux/appimage/make_multiwindow_recipe.sh
-        appimage-builder --recipe AppImageBuilder-multiwindow.yml --skip-test
-        ORIGINAL_APPIMAGE="Mapiah-multiwindow-$TAG_NUMBER-x86_64.AppImage"
-        MULTIWINDOW_APPIMAGE="Mapiah-multiwindow-$TAG_NUMBER-linux-x86_64.AppImage"
-        echo "MULTIWINDOW_APPIMAGE=$MULTIWINDOW_APPIMAGE" >> $GITHUB_ENV
-        mv "$ORIGINAL_APPIMAGE" "$MULTIWINDOW_APPIMAGE"
+    - name: Pack the AppImage
+      uses: ./.github/actions/pack-appimage
+      with:
+        version: ${{ env.TAG_NUMBER }}
 
     - name: Upload AppImage artifact (test only)
       if: github.event_name == 'workflow_dispatch' && inputs.test_only
@@ -176,8 +115,7 @@ jobs:
       with:
         name: mapiah-appimage-${{ env.TAG_NUMBER }}
         path: |
-          ${{ env.INSTALLER_APPIMAGE }}
-          ${{ env.MULTIWINDOW_APPIMAGE || env.INSTALLER_APPIMAGE }}
+          ${{ env.APPIMAGE }}
           Mapiah-User-Guide-en.pdf
           Mapiah-Guide_utilisateur-fr.pdf
           Mapiah-Guia_do_usuario-pt.pdf
@@ -185,77 +123,146 @@ jobs:
     - name: Publish Release
       if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      shell: bash
+      run: scripts/publish_release_files.sh "$TAG" "$APPIMAGE" Mapiah-User-Guide-en.pdf Mapiah-Guide_utilisateur-fr.pdf Mapiah-Guia_do_usuario-pt.pdf
+
+  appimage-multiwindow:
+    name: Build and Publish AppImage of Mapiah Multiwindow
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    outputs:
+      # success only when every step up to and including the Flutter build
+      # succeeded: failure when the build failed, skipped when an earlier step
+      # failed. Read by the Flatpak's job.
+      flutter_build: ${{ steps.flutter_build.outcome }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        # The whole history and its tags, so scripts/write_build_info.dart
+        # finds the latest release a test build is based on.
+        fetch-depth: 0
+
+    - name: Set the tag
       shell: bash
       run: |
-        set -e
-        set -x
-        TAG="$TAG"
-        TITLE="Mapiah $TAG"
-
-        GH_TOKEN=$GITHUB_TOKEN
-        unset GITHUB_TOKEN
-
-        gh auth login --with-token <<< "$GH_TOKEN"
-
-        # Set only when the Multiwindow AppImage was built.
-        MULTIWINDOW_FILES=()
-        if [[ -n "${MULTIWINDOW_APPIMAGE:-}" && -f "$MULTIWINDOW_APPIMAGE" ]]; then
-          MULTIWINDOW_FILES=("$MULTIWINDOW_APPIMAGE")
-        else
-          echo "::warning::The Multiwindow AppImage wasn't built; publishing without it."
+        set -ex
+        TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
+        if [[ "$GITHUB_EVENT_NAME" == push && ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::Invalid tag format: $TAG (must match vX.Y.Z)"
+          exit 1
         fi
+        echo "TAG=$TAG" >> "$GITHUB_ENV"
+        echo "TAG_NUMBER=${TAG#v}" >> "$GITHUB_ENV"
 
-        if ! gh release view "$TAG" 2>/dev/null; then
-          if ! gh release create "$TAG" \
-            --title "$TITLE" \
-            --notes "Release $TAG" \
-            "$INSTALLER_APPIMAGE"; then
-            echo "Release creation failed (likely already exists); continuing to upload."
-          fi
-        fi
+    - name: Set up Flutter and the dependencies
+      uses: ./.github/actions/setup-linux-build
+      with:
+        flutter: ${{ env.MULTIWINDOW_FLUTTER }}
 
-        gh release upload "$TAG" \
-            --clobber \
-            "$INSTALLER_APPIMAGE" \
-            "${MULTIWINDOW_FILES[@]}" \
-            Mapiah-User-Guide-en.pdf \
-            Mapiah-Guide_utilisateur-fr.pdf \
-            Mapiah-Guia_do_usuario-pt.pdf
+    - name: Build Flutter Linux app
+      id: flutter_build
+      run: flutter build linux --release --flavor multiwindow --dart-define=isAppImage=true
+
+    # The build information the Flutter build wrote on this runner with
+    # scripts/write_build_info.dart, for the Flatpak job: its own Flutter
+    # build runs in the flatpak-builder sandbox, which can't read git.
+    - name: Upload build information for the Flatpak
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-info-multiwindow
+        path: build/linux/x64/multiwindow/release/bundle/data/build_info.json
+        if-no-files-found: warn
+        retention-days: 1
+
+    - name: Pack the AppImage
+      uses: ./.github/actions/pack-appimage
+      with:
+        version: ${{ env.TAG_NUMBER }}
+        multiwindow: true
+
+    - name: Upload AppImage artifact (test only)
+      if: github.event_name == 'workflow_dispatch' && inputs.test_only
+      uses: actions/upload-artifact@v7
+      with:
+        name: mapiah-multiwindow-appimage-${{ env.TAG_NUMBER }}
+        path: |
+          ${{ env.APPIMAGE }}
+
+    - name: Publish Release
+      if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      shell: bash
+      run: scripts/publish_release_files.sh "$TAG" "$APPIMAGE"
 
   flatpak:
     name: Build Flatpak
     runs-on: ubuntu-24.04
-    # Runs after the AppImage job, even when it failed, as long as its steps up
-    # to and including the Flutter build of Mapiah succeeded. A failure in
-    # packaging or uploading the AppImage doesn't hold back the Flatpak. A
-    # cancelled run still stops here.
+    # Runs after its AppImage job, even when that one failed, as long as its
+    # steps up to and including the Flutter build succeeded. A cancelled run
+    # still stops here.
     needs: appimage
     if: ${{ !cancelled() && needs.appimage.outputs.flutter_build == 'success' }}
     # The Flatpak project's own image for its flatpak-builder action: it comes
     # with flatpak-builder, the Flathub remote and the freedesktop SDK and
     # Platform of the tag's version. Keep its tag in step with the manifest's
-    # runtime-version.
+    # runtime-version, here and in the other Flatpak jobs.
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      # The AppImage job's build_info.json, written from the same commit,
-      # into the checkout's root, where the manifest installs it in the app.
-      # Without it, the Flatpak's About dialog just shows no commit.
-      - name: Download build information
-        uses: actions/download-artifact@v8
-        continue-on-error: true
+      - name: Build the Flatpak
+        uses: ./.github/actions/build-flatpak
         with:
-          name: build-info
-          path: .
+          app-id: ${{ env.APP_ID }}
+          build-info: build-info
+
+  flatpak-multiwindow:
+    name: Build Flatpak of Mapiah Multiwindow
+    runs-on: ubuntu-24.04
+    # Runs after its AppImage job, even when that one failed, as long as its
+    # steps up to and including the Flutter build succeeded. A cancelled run
+    # still stops here.
+    needs: appimage-multiwindow
+    if: ${{ !cancelled() && needs.appimage-multiwindow.outputs.flutter_build == 'success' }}
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Write the manifest
+        shell: bash
+        run: packaging/linux/flatpak/built-locally/make_multiwindow_manifest.sh "$MULTIWINDOW_FLUTTER"
+
+      - name: Build the Flatpak
+        uses: ./.github/actions/build-flatpak
+        with:
+          app-id: ${{ env.MULTIWINDOW_APP_ID }}
+          build-info: build-info-multiwindow
+
+  flatpak-repository:
+    name: Make the Flatpak repository
+    runs-on: ubuntu-24.04
+    needs: [flatpak, flatpak-multiwindow]
+    # Without the Flatpak of Mapiah Multiwindow, the repository has only
+    # Mapiah's.
+    if: ${{ !cancelled() && needs.flatpak.result == 'success' }}
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
 
       - name: Prepare build metadata
-        id: meta
         shell: bash
         run: |
           set -e
@@ -263,7 +270,6 @@ jobs:
 
           TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
           TAG_NUMBER="${TAG#v}"
-          APP_ID="org.mapiah.mapiah"
 
           DEFAULT_PAGES_URL="https://flatpak.mapiah.org"
           PAGES_URL="${{ github.event.inputs.pages_url }}"
@@ -281,17 +287,23 @@ jobs:
             printf '%s\n' "$REPO_HOST" > CNAME
           fi
 
-          FLATPAKREF_FILE="${APP_ID}.flatpakref"
+          # write_flatpakref <app ID> <title>
+          write_flatpakref() {
+            printf '%s\n' \
+              '[Flatpak Ref]' \
+              "Name=$1" \
+              'Branch=master' \
+              "Title=$2" \
+              "Url=${PAGES_URL}" \
+              'IsRuntime=false' \
+              'RuntimeRepo=https://flathub.org/repo/flathub.flatpakrepo' \
+              > "$1.flatpakref"
+          }
 
-          printf '%s\n' \
-            '[Flatpak Ref]' \
-            "Name=${APP_ID}" \
-            'Branch=master' \
-            'Title=Mapiah' \
-            "Url=${PAGES_URL}" \
-            'IsRuntime=false' \
-            'RuntimeRepo=https://flathub.org/repo/flathub.flatpakrepo' \
-            > "$FLATPAKREF_FILE"
+          write_flatpakref "$APP_ID" 'Mapiah'
+          if [[ "${{ needs.flatpak-multiwindow.result }}" == success ]]; then
+            write_flatpakref "$MULTIWINDOW_APP_ID" 'Mapiah Multiwindow'
+          fi
 
           # Read by `flatpak remote-add`: the README points to it.
           printf '%s\n' \
@@ -305,24 +317,19 @@ jobs:
 
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "TAG_NUMBER=$TAG_NUMBER" >> "$GITHUB_ENV"
-          echo "APP_ID=$APP_ID" >> "$GITHUB_ENV"
-          echo "FLATPAKREF_FILE=$FLATPAKREF_FILE" >> "$GITHUB_ENV"
-          echo "tag_number=$TAG_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "flatpakref_file=$FLATPAKREF_FILE" >> "$GITHUB_OUTPUT"
 
-      - name: Build with flatpak-builder
-        # No explicit "Set up Flutter" step is needed here.
-        # Flutter is fetched and used inside the Flatpak manifest module during flatpak-builder execution.
-        # The action installs the SDK extensions the manifest names from
-        # Flathub, builds into the OSTree repository `repo` (branch master)
-        # and uploads the bundle as the org.mapiah.mapiah-x86_64 artifact.
-        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+      - name: Download Mapiah's repository
+        uses: actions/download-artifact@v8
         with:
-          manifest-path: packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml
-          arch: x86_64
-          bundle: org.mapiah.mapiah.flatpak
-          artifact-name: org.mapiah.mapiah-x86_64
-          repo-dir: repo
+          name: flatpak-repo-${{ env.APP_ID }}
+          path: .
+
+      - name: Download Mapiah Multiwindow's repository
+        if: needs.flatpak-multiwindow.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: flatpak-repo-${{ env.MULTIWINDOW_APP_ID }}
+          path: .
 
       - name: Prepare repository for GitHub Pages
         shell: bash
@@ -330,11 +337,22 @@ jobs:
           set -e
           set -x
 
-          # Each run starts a new repository, holding only this build. Static
-          # deltas make the first install fetch a few large files instead of
-          # every object.
+          # Each run starts a new repository, holding only these builds.
+          tar -xf "$APP_ID.repo.tar"
+
+          if [[ -f "$MULTIWINDOW_APP_ID.repo.tar" ]]; then
+            mkdir multiwindow
+            tar -xf "$MULTIWINDOW_APP_ID.repo.tar" -C multiwindow
+            packaging/linux/flatpak/merge_flatpak_repo.sh multiwindow/repo repo
+          else
+            echo "::warning::The Flatpak of Mapiah Multiwindow wasn't built; the repository goes without it."
+          fi
+
+          # Static deltas make the first install fetch a few large files
+          # instead of every object.
           flatpak build-update-repo --generate-static-deltas repo
-          cp index.flatpakrepo "$FLATPAKREF_FILE" repo/
+
+          cp index.flatpakrepo ./*.flatpakref repo/
           # Read by Mapiah's check for new versions: a Flatpak user is told
           # about a new release only once the repository serves it. Keep its
           # name and fields in step with mpMapiahFlatpakVersionMarker* in
@@ -354,22 +372,22 @@ jobs:
       - name: Upload flatpakref artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mapiah-flatpakref-${{ steps.meta.outputs.tag_number }}
-          path: ${{ steps.meta.outputs.flatpakref_file }}
+          name: mapiah-flatpakref-${{ env.TAG_NUMBER }}
+          path: '*.flatpakref'
 
       - name: Upload repository artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mapiah-flatpak-repo-${{ steps.meta.outputs.tag_number }}
+          name: mapiah-flatpak-repo-${{ env.TAG_NUMBER }}
           path: repo
 
   deploy:
     name: Deploy GitHub Pages Flatpak Repo
     runs-on: ubuntu-24.04
-    needs: flatpak
-    # Without !cancelled(), a failed AppImage job upstream would skip the
-    # deploy even after the Flatpak built. A test only run never deploys.
-    if: ${{ !cancelled() && needs.flatpak.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
+    needs: flatpak-repository
+    # Without !cancelled(), a failed job upstream would skip the deploy
+    # even after the repository was made. A test only run never deploys.
+    if: ${{ !cancelled() && needs.flatpak-repository.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
     permissions:
       pages: write
       id-token: write

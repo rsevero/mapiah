@@ -222,7 +222,7 @@ Each step builds and passes `flutter analyze` and `flutter test` in both builds 
   * `flutter build linux --release --flavor multiwindow --dart-define=isAppImage=true`;
   * a second `AppImageBuilder` recipe (`AppImageBuilder-multiwindow.yml`, from `build/linux/x64/multiwindow/release/bundle`), giving `Mapiah-multiwindow-<version>-linux-x86_64.AppImage`.
 
-  No Flatpak.
+  No Flatpak (one was added on 2026-12-23: see [section 7](#7-implementation-notes)).
 * **`windows.yml`:** `flutter build windows --release --flavor multiwindow`. Then `ISCC` builds `mapiah.iss` a second time with `/D` options for:
   * the multiwindow build's folder;
   * `AppId`, `AppName` ("Mapiah Multiwindow"), `DefaultDirName`, `DefaultGroupName`;
@@ -502,7 +502,8 @@ Where the implementation differs from the steps above, or adds to them.
 * **Linux:** `packaging/linux/appimage/make_multiwindow_recipe.sh` writes `AppImageBuilder-multiwindow.yml` from `AppImageBuilder.yml` during the workflow, instead of a second recipe in the repository that would drift apart: it changes the bundle folder, the name (`Mapiah-multiwindow`) and the `.desktop` file's `Name` ("Mapiah Multiwindow"), and fails if any of them isn't found exactly once. Both AppImages keep the application ID `org.mapiah.mapiah`, which the Multiwindow build's GTK application also uses.
 * **Windows:** `mapiah.iss` takes `/DMultiWindow` and `/DBuildDir`: the Multiwindow installer is named "Mapiah Multiwindow", which also makes its `AppId` (Inno Setup's default, the name), folder and Start menu group its own. It registers no file associations: both builds' executables are `mapiah.exe`, so their `Applications\mapiah.exe` keys would be shared, and uninstalling one would remove the other's. Its installer is a step of its own, so its failure doesn't stop Mapiah's.
 * **macOS:** `scripts/create_dmg.sh` makes either DMG, shared by `macos.yml` and `codemagic.yaml` (it writes appdmg's layout file itself, so `appdmg.json` is gone); `scripts/verify_dmg.sh` checks whichever app the DMG holds. Codemagic's _Test MacOS_ also runs the Multiwindow tests.
-* Not run yet: none of the workflows ran with these changes; their checks are in step 8's list.
+* **Linux, since 2026-12-23:** each package has a job of its own in `linux.yml`, so the Multiwindow build can use Flutter 3.50.1 (`MULTIWINDOW_FLUTTER`), without the black windows of flutter/flutter#198260. It also gets a Flatpak, `org.mapiah.mapiah_multiwindow`, asked by the user: `make_multiwindow_manifest.sh` writes its manifest from Mapiah's, without the Therion file types. `merge_flatpak_repo.sh` puts both Flatpaks in one repository, as each deploy to GitHub Pages replaces the whole one. In a Flatpak, the program's name is the Flatpak's ID, so the desktop finds its `.desktop` file.
+* Not run yet: none of the release workflows ran with these changes.
 
 **Step 7A** (2026-12-16):
 

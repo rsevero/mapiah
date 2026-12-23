@@ -4,6 +4,7 @@
 
 ## Version 1.0
 [ ] - Raster images tracing.
+[ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
 [X] - Freehand drawing tool. [requested by Edvard]
 [X] - Show shortcuts related to current state on status bar. [requested by Edvard]
 [X] - Overlay dialogs should be draggable outside the main Mapiah Window.

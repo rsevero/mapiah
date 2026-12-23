@@ -1,0 +1,47 @@
+name: Build a Flatpak
+description: Builds one Flatpak and uploads its bundle, and its OSTree repository in a tar file.
+
+inputs:
+  app-id:
+    description: The Flatpak's app ID, also the name of its manifest
+    required: true
+  build-info:
+    description: The artifact with the build information
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The AppImage job's build_info.json, written from the same commit with
+    # the same Flutter, into the checkout's root, where the manifest installs
+    # it in the app. Without it, the Flatpak's About dialog shows no commit.
+    - name: Download build information
+      uses: actions/download-artifact@v8
+      continue-on-error: true
+      with:
+        name: ${{ inputs.build-info }}
+        path: .
+
+    # Flutter is fetched by the manifest. The action installs the SDK
+    # extensions the manifest names from Flathub, builds into the OSTree
+    # repository `repo` (branch master) and uploads the bundle.
+    - name: Build with flatpak-builder
+      uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+      with:
+        manifest-path: packaging/linux/flatpak/built-locally/${{ inputs.app-id }}.yml
+        arch: x86_64
+        bundle: ${{ inputs.app-id }}.flatpak
+        artifact-name: ${{ inputs.app-id }}-x86_64
+        repo-dir: repo
+
+    # In a tar file: an artifact leaves out empty folders and hidden files.
+    - name: Pack the repository
+      shell: bash
+      run: tar -cf "${{ inputs.app-id }}.repo.tar" repo
+
+    - name: Upload the repository
+      uses: actions/upload-artifact@v7
+      with:
+        name: flatpak-repo-${{ inputs.app-id }}
+        path: ${{ inputs.app-id }}.repo.tar
+        retention-days: 1

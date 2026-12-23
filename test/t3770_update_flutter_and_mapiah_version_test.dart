@@ -53,6 +53,20 @@ flutter: "3.44.6"
     }
   });
 
+  test('leaves the Flutter version of the Linux Multiwindow build alone', () {
+    final String workflow = File('.github/workflows/linux.yml')
+        .readAsStringSync();
+    final RegExp multiWindowPin = RegExp(r'MULTIWINDOW_FLUTTER: [0-9.]+');
+    final String updated = updateFlutterCiContent(workflow, '9.9.9');
+
+    expect(
+      multiWindowPin.stringMatch(updated),
+      multiWindowPin.stringMatch(workflow),
+    );
+    expect(multiWindowPin.hasMatch(workflow), isTrue);
+    expect(RegExp(r' flutter: 9\.9\.9').allMatches(updated), hasLength(1));
+  });
+
   test('updates the Flutter Git tag in the Flatpak manifest', () {
     const String content = '''
       - type: git

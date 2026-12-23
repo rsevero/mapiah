@@ -130,3 +130,6 @@ android/app/.cxx/
 
 # Written by packaging/linux/appimage/make_multiwindow_recipe.sh in the Linux release workflow.
 /AppImageBuilder-multiwindow.yml
+
+# Written by make_multiwindow_manifest.sh, next to it, in the same workflow.
+/packaging/linux/flatpak/built-locally/org.mapiah.mapiah_multiwindow.yml

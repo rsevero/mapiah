@@ -9,6 +9,7 @@
 5. Update Flutter and Mapiah version in the action/workflow files with:
    1. dart --packages=scripts/no_packages.json scripts/update_flutter_and_mapiah_version.dart
    * If this release moves to a new Flutter version, check the experimental Mapiah Multiwindow build before releasing: it relies on Flutter's experimental multi-window API, which can change in any Flutter release. Run `scripts/test_multiwindow.sh`, build it (`flutter build <platform> --flavor multiwindow`) and go through the manual checklist of `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md` (section 4). If it fails, release anyway: the release workflows publish Mapiah's files without the Multiwindow ones when a Multiwindow step fails, with a warning in the run.
+   * On Linux, Mapiah Multiwindow has a Flutter version of its own, `MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`, which the script doesn't change: it stays at 3.50.1 until a stable Flutter fixes the black windows with NVIDIA's driver ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)). Its jobs may fail without holding back Mapiah: the run is then marked as failed, and the Flatpak repository goes without Mapiah Multiwindow until the next release.
    * Obs: This also regenerates the English, French and Portuguese user guide PDFs in the repository root. Google Chrome or Chromium is required (`google-chrome`, `google-chrome-stable`, `chromium` or `chromium-browser` on the `PATH`, or set `CHROME_BIN` to its executable). Include the three PDFs in the release commit.
 6. Commit the previous changes with the version as the message. The tag name is read from `pubspec.yaml`, the only place where the version is written:
    ```bash
@@ -88,14 +89,16 @@ Don't use the **Build MacOS** workflow for this: started by hand, it attaches th
 
 ## Mapiah Linux test build
 
-Builds the AppImage and the Flatpak without publishing anything: no GitHub release, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
+Builds the AppImages and the Flatpaks without publishing anything: no GitHub release, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
 
 1. Push the commit to test (any branch).
 2. In GitHub, **Actions → Mapiah Linux → Run workflow** on that branch, with _Test only_ ticked (the default). _Simulated tag for testing_ names the files (`v1.0.0-test` gives `Mapiah-1.0.0-test-linux-x86_64.AppImage`).
 3. Download the run's artifacts:
-   * `mapiah-appimage-<tag number>`: the AppImage, the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`) and the user guides.
+   * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
+   * `mapiah-multiwindow-appimage-<tag number>`: the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`).
    * `org.mapiah.mapiah-x86_64`: the Flatpak bundle. Install it with `flatpak install --user org.mapiah.mapiah.flatpak`.
-   * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository and its `.flatpakref`, as they would be deployed.
+   * `org.mapiah.mapiah_multiwindow-x86_64`: the Multiwindow build's Flatpak bundle, installed the same way next to Mapiah's.
+   * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository, with both Flatpaks, and their `.flatpakref` files, as they would be deployed.
 
 With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch.
 
