@@ -88,3 +88,4 @@
   * Two tests no longer fail at random on a busy computer: the file lock test of `t4044` waits for Windows to drop the lock of a killed process, and the typing pause test of `t3926` uses the test's clock.
   * `AGENTS.md` has a new section, _Help Pages_, that asks AI agents to write help pages that are easier to read: one subject per paragraph, short and simple sentences, and numbered lists for instructions with more than one step. It also says not to change the help pages of languages the user isn't responsible for.
   * The test builds of the _Mapiah Linux_, _macOS_ and _Windows build_ workflows, and the details of their failed tests and of those of _Mapiah Windows tests_, are deleted from GitHub after 14 days, instead of 90. The files of the release workflows are kept as before.
+  * `t3882` no longer fails on GitHub's macOS machines: Mapiah's controllers, which start Therion, are now created before the test instead of inside it.
