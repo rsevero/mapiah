@@ -55,7 +55,7 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 **What is different from Windows, on purpose:**
 
 * A popped-out option window has the system's title bar, and macOS chooses where it opens.
-* The choices of an option open in a popup, which closes on a click outside it and can't be moved.
+* The choices of an option open in a window of their own, with a title bar, which can be moved. A click elsewhere in the popped-out options leaves them open.
 
 ## A. Main window
 
@@ -69,64 +69,64 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 
 ## B. Moving tabs
 
-* [ ] 6. **(first)** _Move to new window_, in the menu of a right click (or Ctrl+click) on a tab, opens the tab in a window the same size as the original.
-* [ ] 7. **(first)** It keeps the tab's unsaved edits and undo history:
-  * [ ] `.th2`;
-  * [ ] `.th`;
-  * [ ] `.thconfig`.
-* [ ] 8. _Move to main window_ appears only in secondary windows, and moves the tab there.
-* [ ] 9. _Move to window ▸_ appears only when there is another secondary window to move to:
-  * [ ] in the main window, with one secondary window open;
-  * [ ] in a secondary window, with another secondary window open;
-  * [ ] resting the mouse on it opens the list of windows, and the first menu stays open;
-  * [ ] choosing a window moves the tab to that window.
-* [ ] 10. _Move to new window_ is disabled on a secondary window's only tab.
-* [ ] 11. The menu opens where you clicked, in the right window, and has rounded corners.
-* [ ] 12. A click in another Mapiah window closes the menu.
-* [ ] 13. Dragging a tab and releasing it outside the window opens it in a new window.
+* [x] 6. **(first)** _Move to new window_, in the menu of a right click (or Ctrl+click) on a tab, opens the tab in a window the same size as the original.
+* [x] 7. **(first)** It keeps the tab's unsaved edits and undo history:
+  * [x] `.th2`;
+  * [x] `.th`;
+  * [x] `.thconfig`.
+* [x] 8. _Move to main window_ appears only in secondary windows, and moves the tab there.
+* [x] 9. _Move to window ▸_ appears only when there is another secondary window to move to:
+  * [x] in the main window, with one secondary window open;
+  * [x] in a secondary window, with another secondary window open;
+  * [x] resting the mouse on it opens the list of windows, and the first menu stays open;
+  * [x] choosing a window moves the tab to that window.
+* [x] 10. _Move to new window_ is disabled on a secondary window's only tab.
+* [x] 11. The menu opens where you clicked, in the right window, and has rounded corners.
+* [x] 12. A click in another Mapiah window closes the menu.
+* [x] 13. Dragging a tab and releasing it outside the window opens it in a new window.
   * Releasing it over another Mapiah window also opens a new window, instead of moving it into that one: this is a known limitation.
-* [ ] 14. Dragging a tab along the tab bar reorders it:
-  * [ ] to the beginning;
-  * [ ] to the middle;
-  * [ ] to the end;
-  * [ ] the places next to the tab itself, where it wouldn't move, are not offered.
-* [ ] 15. Dropping a tab elsewhere in the window does nothing.
-* [ ] 16. A secondary window's only tab doesn't move when dragged out.
+* [x] 14. Dragging a tab along the tab bar reorders it:
+  * [x] to the beginning;
+  * [x] to the middle;
+  * [x] to the end;
+  * [x] the places next to the tab itself, where it wouldn't move, are not offered.
+* [x] 15. Dropping a tab elsewhere in the window does nothing.
+* [x] 16. A secondary window's only tab doesn't move when dragged out.
 
 ## C. Secondary windows
 
-* [ ] 17. These work in a secondary window, and the main window keeps working:
-  * [ ] the canvas, with the mouse and with the trackpad (scroll and pinch);
-  * [ ] dialogs;
-  * [ ] option windows;
-  * [ ] the file picker.
-* [ ] 18. Copying in one window and pasting in another works.
-* [ ] 19. **(first)** Closing a secondary window (its red button) asks about its unsaved files, and _Cancel_ keeps the window and its tabs.
-* [ ] 20. Moving or closing a secondary window's last tab closes the window.
-* [ ] 21. A secondary window in full screen works, and closing it doesn't disturb the others.
+* [x] 17. These work in a secondary window, and the main window keeps working:
+  * [x] the canvas, with the mouse and with the trackpad (scroll and pinch);
+  * [x] dialogs;
+  * [x] option windows;
+  * [x] the file picker.
+* [x] 18. Copying in one window and pasting in another works.
+* [x] 19. **(first)** Closing a secondary window (its red button) asks about its unsaved files, and _Cancel_ keeps the window and its tabs.
+* [x] 20. Moving or closing a secondary window's last tab closes the window.
+* [x] 21. A secondary window in full screen works, and closing it doesn't disturb the others.
 
 ## D. Focus and titles
 
-* [ ] 22. **(first)** After a click in a window, the **first** key pressed acts on that window's file. In the early tests on macOS, the first key went to the previous window.
-* [ ] 23. The same after switching windows with Cmd+` (the key above Tab).
-* [ ] 24. Clicking a file in the main window's tree brings the window showing it to the front, with its tab focused:
-  * [ ] normally;
-  * [ ] with that window minimized: write down what happens.
-* [ ] 25. The titles are right:
-  * [ ] the main window's says "Main window" ("Janela principal" in Portuguese), after the active file's name when there is one;
-  * [ ] a secondary window's shows its active file, without "Main window".
+* [x] 22. **(first)** After a click in a window, the **first** key pressed acts on that window's file. In the early tests on macOS, the first key went to the previous window.
+* [x] 23. The same after switching windows with Cmd+` (the key above Tab).
+* [x] 24. Clicking a file in the main window's tree brings the window showing it to the front, with its tab focused:
+  * [x] normally;
+  * [x] with that window minimized: write down what happens: the secondary window is unminimized.
+* [x] 25. The titles are right:
+  * [x] the main window's says "Main window" ("Janela principal" in Portuguese), after the active file's name when there is one;
+  * [x] a secondary window's shows its active file, without "Main window".
 
 ## E. Popped-out option windows
 
-* [ ] 26. These have a _Pop out to its own window_ button, and pop out and back:
-  * [ ] element options;
-  * [ ] scrap options, from the project sidebar;
-  * [ ] line segment options;
-  * [ ] line segment types;
-  * [ ] default options;
-  * [ ] point, line and area types;
-  * [ ] images;
-  * [ ] snap targets.
+* [x] 26. These have a _Pop out to its own window_ button, and pop out and back:
+  * [x] element options;
+  * [x] scrap options, from the project sidebar;
+  * [x] line segment options;
+  * [x] line segment types;
+  * [x] default options;
+  * [x] point, line and area types;
+  * [x] images;
+  * [x] snap targets.
 * [ ] 27. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
 * [ ] 28. **(first)** Choosing options, typing values and scrolling all work in it.
 * [ ] 29. It can be resized, and moved by its title bar, including to another monitor.
@@ -145,7 +145,7 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 * [ ] 33. **(first)** An option's choices:
   * [ ] open next to the option's row, about as large as their content;
   * [ ] accept typing in their text fields (altitude and author, in the options of a point). This was the main doubt on macOS;
-  * [ ] close when a choice is made, on a click outside them, and when the popped-out window closes.
+  * [ ] close when a choice is made, on a click on their row or on the drawing, and when the popped-out window closes.
 * [ ] 34. With the popped-out window active:
   * [ ] the zoom keys, the arrow keys and Cmd+Z act on the drawing;
   * [ ] Delete and Backspace don't delete the element;
