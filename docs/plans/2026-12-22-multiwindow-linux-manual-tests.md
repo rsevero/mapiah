@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Mapiah Multiwindow: Manual Tests on Linux
 
-The Linux checks of step 8 of the [phase 3A plan](2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), to do on the release build. This file is temporary: write the results into the plan, then delete it.
+The Linux checks of step 8 of the [phase 3A plan](2026-12-11-detachable-tabs-phase3a-multiwindow-build.md), to do on the debug build, with a final pass on the release build. This file is temporary: write the results into the plan, then delete it.
 
 * **Commit tested:**
 * **Date:**
@@ -30,6 +30,28 @@ GDK_BACKEND=x11 ./build/linux/x64/multiwindow/release/bundle/mapiah
 ```
 
 Don't judge the speed with `flutter run`: it makes a debug build, which is much slower.
+
+### With an NVIDIA graphics card: use Mesa
+
+With NVIDIA's driver on Wayland, the windows open black. It's a bug of Flutter 3.50.2 to 3.50.4, not of Mapiah ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)), already fixed in Flutter's development version.
+
+Until a stable Flutter has the fix, start the app with the Mesa driver. This builds and starts the debug version, from the main checkout:
+
+```bash
+cd /devel/mapiah
+env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json scripts/task_run.sh feat_detachable_tabs_phase3a_step1_multiwindow_flavor run --flavor multiwindow
+```
+
+The same setting works with the release build, from the worktree:
+
+```bash
+env __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json ./build/linux/x64/multiwindow/release/bundle/mapiah
+```
+
+* Don't judge the speed with Mesa.
+* A black or flickering window, or a crash when opening or enlarging a window, may come from Flutter or Mesa. Write down what you did and what the terminal showed.
+
+**Final pass**, once a stable Flutter has the fix: with the release build and NVIDIA's own driver, repeat the **(first)** tests, and open, resize and close a few windows.
 
 ## Before starting
 
