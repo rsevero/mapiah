@@ -109,41 +109,41 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
 
 ## D. Focus and titles
 
-* [ ] 20. **(first)** After a change of window, the **first** key pressed acts on that window's file:
-  * [ ] after a click in the window;
-  * [ ] after Alt+Tab.
-* [ ] 21. Clicking a file in the main window's tree brings the window showing it to the front, with its tab focused. Some desktops only mark the window in the taskbar instead. Write down what happens:
+* [x] 20. **(first)** After a change of window, the **first** key pressed acts on that window's file:
+  * [x] after a click in the window;
+  * [x] after Alt+Tab.
+* [x] 21. Clicking a file in the main window's tree brings the window showing it to the front, with its tab focused. Some desktops only mark the window in the taskbar instead. Write down what happens:
   * With the window behind another one:
   * With the window minimized:
-* [ ] 22. The titles are right:
-  * [ ] the main window's says "Main window" ("Janela principal" in Portuguese), after the active file's name when there is one;
-  * [ ] a secondary window's shows its active file, without "Main window".
+* [x] 22. The titles are right:
+  * [x] the main window's says "Main window" ("Janela principal" in Portuguese), after the active file's name when there is one;
+  * [x] a secondary window's shows its active file, without "Main window".
 
 ## E. Popped-out option windows
 
-* [ ] 23. These have a _Pop out to its own window_ button, and pop out and back:
-  * [ ] element options;
-  * [ ] scrap options, from the project sidebar;
-  * [ ] line segment options;
-  * [ ] line segment types;
-  * [ ] default options;
-  * [ ] point, line and area types;
-  * [ ] images;
-  * [ ] snap targets.
-* [ ] 24. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
-* [ ] 25. **(first)** Choosing options, typing values and scrolling all work in it.
-* [ ] 26. It has no title bar of the desktop's. It can be resized by its edges and corners, and moved by its own title, including to another monitor.
-* [ ] 27. Write down how it behaves:
+* [x] 23. These have a _Pop out to its own window_ button, and pop out and back:
+  * [x] element options;
+  * [x] scrap options, from the project sidebar;
+  * [x] line segment options;
+  * [x] line segment types;
+  * [x] default options;
+  * [x] point, line and area types;
+  * [x] images;
+  * [x] snap targets.
+* [x] 24. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
+* [x] 25. **(first)** Choosing options, typing values and scrolling all work in it.
+* [x] 26. It has no title bar of the desktop's. It can be resized by its edges and corners, and moved by its own title, including to another monitor.
+* [x] 27. Write down how it behaves:
   * Where it opens:
   * Whether it stays above its Mapiah window when you click that window's title bar:
   * Whether it moves along when you move its Mapiah window (on Windows it stays in place):
-* [ ] 28. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
+* [x] 28. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
 * [ ] 29. It also closes on:
-  * [ ] a click on the canvas;
-  * [ ] Esc, and the element stays selected until the next Esc;
-  * [ ] a tab switch;
-  * [ ] moving the tab to another window;
-  * [ ] closing the file.
+  * [x] a click on the canvas;
+  * [x] Esc, and the element stays selected until the next Esc;
+  * [x] a tab switch;
+  * [x] moving the tab to another window;
+  * [x] closing the file.
 * [x] 30. **(first)** An option's choices:
   * [x] open next to the option's row, about as large as their content;
   * [x] move with the popped-out window;
