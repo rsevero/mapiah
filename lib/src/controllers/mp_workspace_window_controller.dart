@@ -55,6 +55,11 @@ abstract class MPWorkspaceWindowControllerBase with Store {
   /// The navigator of this window, for dialogs and messages about its files.
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Whether the system has this window as its active one, set by a host that
+  /// shows several native windows. Always true with any other host, which
+  /// has just one window and doesn't tell.
+  final ValueNotifier<bool> isActivatedBySystem = ValueNotifier<bool>(true);
+
   @readonly
   ObservableList<String> _openFileOrder = ObservableList<String>();
 

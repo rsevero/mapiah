@@ -595,6 +595,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     }
 
     watch.wasActivated = isActivated;
+    window.isActivatedBySystem.value = isActivated;
   }
 
   /// Keeps [window]'s title on its active file (decision 8).

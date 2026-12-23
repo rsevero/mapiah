@@ -628,7 +628,7 @@ Where the implementation differs from the steps above, or adds to them.
 * Second-level windows opened from a panel keep `mpSubPanelMaxSize`.
 * Tests: `t4115` shows each of the eight types' panels at its size in whole pixels, at three pixel ratios, without overflow or scrolling.
 
-**The tab context menu and other windows** (2026-12-22, after the user's checks on Windows): a click in another window left the menu open, since a menu only sees the clicks of its own window. `THProjectTreeRowContextMenuWidget` closes it when its view loses the focus (`didChangeViewFocus`, sent by the Windows and macOS engines; to be checked on Linux). Tests: `t4113`.
+**The tab context menu and other windows** (2026-12-22, after the user's checks on Windows): a click in another window left the menu open, since a menu only sees the clicks of its own window. `THProjectTreeRowContextMenuWidget` closes it when its view loses the focus (`didChangeViewFocus`, sent by the Windows and macOS engines). Flutter's Linux embedder never sends it (2026-12-23, the user's test 10 of step 8), so there the menu closes when the host says the system deactivated its window (`MPWorkspaceWindowController.isActivatedBySystem`), or when the app becomes inactive, for a build with a single window. Tests: `t4113`, `t4110`.
 
 **Panels without the system's title bar on Windows** (2026-12-22, asked by the user):
 

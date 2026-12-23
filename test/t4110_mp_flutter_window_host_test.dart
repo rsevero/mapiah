@@ -403,9 +403,12 @@ void main() {
       expect(window.focusRequest, focusRequestBefore + 1);
 
       /// Deactivating changes nothing; the main window activated takes over.
+      expect(window.isActivatedBySystem.value, isTrue);
+
       controller.simulateActivation(false);
 
       expect(general.activeWindow, same(window));
+      expect(window.isActivatedBySystem.value, isFalse);
 
       mainController.simulateActivation(true);
 

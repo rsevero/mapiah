@@ -388,6 +388,38 @@ void main() {
       );
     });
 
+    testWidgets(
+      'on Linux, where Flutter tells nothing of the focus, they close '
+      'when the system activates another window',
+      (WidgetTester tester) async {
+        await openMenuWithList(tester);
+        addTearDown(() => general.mainWindow.isActivatedBySystem.value = true);
+
+        general.mainWindow.isActivatedBySystem.value = false;
+        await tester.pumpAndSettle();
+
+        expect(find.text('Move to new window'), findsNothing);
+        expect(find.text('Move to window'), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    );
+
+    testWidgets('on Linux they close when another app is activated', (
+      WidgetTester tester,
+    ) async {
+      await openMenuWithList(tester);
+      addTearDown(() {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      });
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Move to new window'), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
     testWidgets('not when another window does', (WidgetTester tester) async {
       await openMenuWithList(tester);
 
