@@ -170,6 +170,42 @@ void main() {
     );
   });
 
+  testWidgets('a wide sidebar gives way in a narrow window, and widens again '
+      'with it', (WidgetTester tester) async {
+    double shownSidebarWidth() =>
+        tester.getTopLeft(find.byType(THProjectTreeResizeDividerWidget)).dx;
+
+    general.addFileTab(textFile('alpha.th'), window: second);
+    second.setSidebarWidth(mpProjectTreeSidebarMaxWidth);
+    await pumpWindow(tester, second);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    tester.view.physicalSize = const Size(1200, 700);
+    await tester.pumpAndSettle();
+
+    expect(shownSidebarWidth(), mpProjectTreeSidebarMaxWidth);
+
+    tester.view.physicalSize = const Size(600, 700);
+    await tester.pumpAndSettle();
+
+    expect(
+      shownSidebarWidth(),
+      600 -
+          mpProjectTreeMinimumWorkspaceWidth -
+          mpProjectTreeResizeDividerWidth,
+    );
+    expect(tester.takeException(), isNull);
+
+    tester.view.physicalSize = const Size(1200, 700);
+    await tester.pumpAndSettle();
+
+    expect(shownSidebarWidth(), mpProjectTreeSidebarMaxWidth);
+  });
+
   testWidgets('Ctrl+S saves its own active tab, not the main window\'s', (
     WidgetTester tester,
   ) async {

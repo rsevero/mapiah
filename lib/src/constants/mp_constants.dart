@@ -29,6 +29,11 @@ const bool mpDebugMousePosition = bool.fromEnvironment(
 const int mpMaximumRestoredWindowDisplayCount = 64;
 const double mpMinimumRestoredWindowVisibleLength = 64;
 
+/// The smallest size the user can give a Mapiah window. The project panel
+/// overflows at less than about 160 of height; the rest is room for bars and
+/// dialogs.
+const Size mpMinWindowSize = Size(480, 360);
+
 // Compile-time flag to indicate we built the app as a Flatpak (set with
 // `--dart-define=isFlatpak=true` when building). Defaults to false.
 const bool mpIsFlatpak = bool.fromEnvironment('isFlatpak', defaultValue: false);
