@@ -2,7 +2,6 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
-import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 
@@ -50,6 +49,34 @@ void main() {
         'point 1 1 station -subtype natural',
     'point 1 1 water-flow -orientation "185.2" -clip "off"':
         'point 1 1 water-flow -orientation 185.2 -clip off',
+    'area water\n  "a1"\nendarea\n${lineBlock('line wall -id a1')}':
+        'area water\n  a1\nendarea\n${lineBlock('line wall -id a1')}',
+    lineBlock('line wall', options: '  "smooth" "off"\n'): lineBlock(
+      'line wall',
+      options: '  smooth off\n',
+    ),
+    'line wall\n  "0" "0"\n  1 "1" "2" 2 3 3\nendline':
+        'line wall\n  0 0\n  1 1 2 2 3 3\nendline',
+    'point "1" "-2" station': 'point 1 -2 station',
+    'point 1 1 station -name "a:b" -clip "off"':
+        'point 1 1 station -name "a:b" -clip off',
+    'point 1 1 station -name "é1" -clip "off"':
+        'point 1 1 station -name "é1" -clip off',
+    'point 1 1 extra -from "é1" -clip "off"':
+        'point 1 1 extra -from "é1" -clip off',
+    'point 1 1 label -text [a [b] "c"] -align "r"':
+        'point 1 1 label -text [a [b] "c"] -align r',
+    'point 1 1 label "-align" r': 'point 1 1 label -align r',
+    'point 1 1 label -id a1 "-align" "r"': 'point 1 1 label -id a1 -align r',
+    'point 1 1 extra -dist "10 m"': 'point 1 1 extra -dist [10 m]',
+    'point 1 1 continuation -explored "10 m"':
+        'point 1 1 continuation -explored [10 m]',
+    'point 1 1 continuation -explored "10m"':
+        'point 1 1 continuation -explored 10m',
+    'point 1 1 continuation -explored "-"':
+        'point 1 1 continuation -explored -',
+    'point 1 1 section -context "point" "wall"':
+        'point 1 1 section -context point wall',
     'area "water" -clip "off"\n  a1\nendarea\n${lineBlock('line wall -id a1')}':
         'area water -clip off\n  a1\nendarea\n${lineBlock('line wall -id a1')}',
   };
@@ -75,19 +102,62 @@ void main() {
       });
     }
 
-    test('reads a quoted scrap option', () async {
-      final (_, bool isSuccessful, List<String> errors) = await parse(
-        'encoding utf-8\nscrap "s1" -projection "plan" -walls "on"\nendscrap\n',
-      );
+    /// Mapiah joins these options to the `area` line, with or without quotes.
+    for (final String option in <String>[
+      'clip "off"',
+      'visibility "off"',
+      'place "top"',
+      'id "x1"',
+      '"clip" "off"',
+    ]) {
+      test('reads $option inside an area', () async {
+        String area(String areaOption) => inScrap(
+          '${lineBlock('line wall -id a1')}\n'
+          'area water\n  $areaOption\n  a1\nendarea',
+        );
+        final (TH2File file, bool isSuccessful, List<String> errors) =
+            await parse(area(option));
+        final (TH2File unquotedFile, _, _) = await parse(
+          area(option.replaceAll('"', '')),
+        );
 
-      expect(errors, isEmpty);
-      expect(isSuccessful, isTrue);
-    });
+        expect(errors, isEmpty);
+        expect(isSuccessful, isTrue);
+        expect(rewritten(file), rewritten(unquotedFile));
+      });
+    }
+
+    /// Scrap options with quotes, and the same ones without them.
+    const Map<String, String> scrapOptions = <String, String>{
+      '-projection "plan" -walls "on"': '-projection plan -walls on',
+      '-projection "elevation 10 deg"': '-projection [elevation 10 deg]',
+      '-scale "1 10 m"': '-scale [1 10 m]',
+      '-scale "10"': '-scale 10',
+      '-flip "horizontal" -cs "UTM33N"': '-flip horizontal -cs UTM33N',
+      '-author "2020.01.02" "A B"': '-author 2020.01.02 "A B"',
+    };
+
+    for (final MapEntry<String, String> option in scrapOptions.entries) {
+      test('reads scrap "s1" ${option.key}', () async {
+        final (TH2File file, bool isSuccessful, List<String> errors) =
+            await parse('encoding utf-8\nscrap "s1" ${option.key}\nendscrap\n');
+
+        expect(errors, isEmpty);
+        expect(isSuccessful, isTrue);
+
+        final (TH2File unquotedFile, _, _) = await parse(
+          'encoding utf-8\nscrap s1 ${option.value}\nendscrap\n',
+        );
+
+        expect(rewritten(file), rewritten(unquotedFile));
+      });
+    }
 
     test('still refuses a wrong value', () async {
       for (final String body in <String>[
         lineBlock('line wall -close "maybe"'),
         'point 1 1 label -text "a b" -align "nowhere"',
+        lineBlock('line wall -id "a b"'),
       ]) {
         final (_, bool isSuccessful, List<String> errors) = await parse(
           inScrap(body),
@@ -99,23 +169,11 @@ void main() {
     });
   });
 
-  test('withoutNeedlessQuotes only changes the words that allow it', () {
-    final Map<String, String> lines = <String, String>{
-      'point 1 1 u:x -scale "l"': 'point 1 1 u:x -scale l',
-      '"a"\t"-4.5"  "é1"': 'a\t-4.5  é1',
-      '-text "a b" -align "r"': '-text "a b" -align r',
-      '-text "" -align "r"': '-text "" -align r',
-      '-text "-scale" x': '-text "-scale" x',
-      '-text "say ""hi"" "l"" x"': '-text "say ""hi"" "l"" x"',
-      '-text "#1" # see "this"': '-text "#1" # see "this"',
-      '-scale ["l" "m"]': '-scale ["l" "m"]',
-      '-text a"b" "open': '-text a"b" "open',
-      '-scale "XL"-text "a b"': '-scale XL -text "a b"',
-      '-text "a b"-scale "XL"': '-text "a b"-scale XL',
-    };
+  test('refuses a quote that only closes the name of an option', () async {
+    final (_, bool isSuccessful, _) = await parse(
+      inScrap('point 1 1 label -align" r'),
+    );
 
-    for (final MapEntry<String, String> line in lines.entries) {
-      expect(GrammarUtils.withoutNeedlessQuotes(line.key), line.value);
-    }
+    expect(isSuccessful, isFalse);
   });
 }
