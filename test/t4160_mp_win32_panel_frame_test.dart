@@ -4,6 +4,7 @@
 library;
 
 import 'dart:ffi' as ffi;
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
@@ -19,6 +20,12 @@ const int _lineBorderStyle = 0x00800000;
 
 /// The real thing: a hidden native window, never shown.
 void main() {
+  /// `@TestOn` has no effect in the shards of scripts/test_fast.sh, which import
+  /// this file: without this, it would load Windows libraries on any platform.
+  if (!Platform.isWindows) {
+    return;
+  }
+
   final ffi.DynamicLibrary user32 = ffi.DynamicLibrary.open('user32.dll');
   final ffi.DynamicLibrary kernel32 = ffi.DynamicLibrary.open('kernel32.dll');
   final ffi.Pointer<ffi.Int32> Function(int, int) allocate = kernel32
