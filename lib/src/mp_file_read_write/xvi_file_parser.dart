@@ -330,8 +330,7 @@ class XVIFileParser {
   /// `set XVIshots { {<start x> <start y> <end x> <end y>} ... }`
   ///
   /// Therion adds the corners of the passage's outline, `<x> <y>` four times,
-  /// to the shots with left, right, up and down dimensions. Mapiah doesn't
-  /// draw them.
+  /// to the shots with left, right, up and down dimensions.
   bool _readShots() {
     final List<XVIShot> shots = [];
     final List<double> values = [];
@@ -367,6 +366,15 @@ class XVIFileParser {
             decimalPositions[2],
             decimalPositions[3],
           ),
+          outline: [
+            for (int i = _shotValuesCount; i < values.length; i += 2)
+              _positionPart(
+                values[i],
+                values[i + 1],
+                decimalPositions[i],
+                decimalPositions[i + 1],
+              ),
+          ],
         ),
       );
     }

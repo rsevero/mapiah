@@ -266,6 +266,18 @@ class THPaint {
     ..strokeWidth = 1
     ..strokeCap = StrokeCap.round
     ..style = PaintingStyle.stroke;
+
+  /// xtherion fills the passage outlines of XVI shots with gray80 through the
+  /// `gray12` stipple, which paints 1 of each 8 pixels, and draws their
+  /// border in gray60.
+  static final thPaintXVIOutlineFill = Paint()
+    ..color = Color(0x20cccccc)
+    ..style = PaintingStyle.fill;
+  static final thPaintXVIOutlineLine = Paint()
+    ..color = Color(0xff999999)
+    ..strokeWidth = 1
+    ..strokeCap = StrokeCap.round
+    ..style = PaintingStyle.stroke;
   static final thPaintXVIShotLine = Paint()
     ..color = Colors.grey
     ..strokeWidth = 4

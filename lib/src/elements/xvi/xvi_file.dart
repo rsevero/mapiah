@@ -188,6 +188,10 @@ class XVIFile with MPTH2FileReferenceMixin, MPBoundingBoxMixin {
     for (final XVIShot shot in shots) {
       points.add(shot.start.coordinates);
       points.add(shot.end.coordinates);
+
+      for (final THPositionPart corner in shot.outline) {
+        points.add(corner.coordinates);
+      }
     }
 
     for (final XVISketchLine sketchLine in sketchLines) {

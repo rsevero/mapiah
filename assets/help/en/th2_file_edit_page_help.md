@@ -422,7 +422,10 @@ In rotation mode:
 For XVI images with an `xviRoot`, the pivot marker is shown but cannot be moved.
 
 ### Grid visibility
-For XVI survey background images, a second checkbox controls whether the survey grid is displayed. Hiding the grid leaves the shots, stations, and sketch lines visible while removing the grid lines from the canvas. The grid visibility state is saved with the session.
+For XVI survey background images, a second checkbox controls whether the survey grid is displayed. Hiding the grid leaves the shots, passage outlines, stations, and sketch lines visible while removing the grid lines from the canvas. The grid visibility state is saved with the session.
+
+### Passage outlines
+XVI images show the outline of the passage around each shot that has left, right, up and down dimensions. The outlines are light gray, under the shots.
 
 ### Image reordering
 Click and drag the drag handle (⣿) of any image row to change its position in the list. The order of images in this list determines the rendering order on the canvas: images listed earlier are drawn below images listed later. Reordering is undoable with _Ctrl+Z_.

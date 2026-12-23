@@ -23,6 +23,7 @@ import 'package:mapiah/src/painters/mp_raster_image_painter.dart';
 import 'package:mapiah/src/painters/mp_svg_image_painter.dart';
 import 'package:mapiah/src/painters/th_point_painter.dart';
 import 'package:mapiah/src/painters/th_scrap_background_painter.dart';
+import 'package:mapiah/src/painters/xvi_outlines_fill_painter.dart';
 import 'package:mapiah/src/painters/xvi_segments_painter.dart';
 import 'package:mapiah/src/painters/xvi_sketch_lines_painter.dart';
 import 'package:mapiah/src/widgets/mixins/mp_line_painting_mixin.dart';
@@ -180,11 +181,33 @@ class MPBaseLayersPaintersAux with MPLinePaintingMixin {
       transformPoint: image.transformWorldPointFromBaseWorldPoint,
     );
 
+    // As in xtherion, the passage outlines are filled under the grid and
+    // their borders are drawn over it, under the shots.
+    final Path? outlinesPath = geometry.outlinesPath;
+
+    if (outlinesPath != null) {
+      painters.add(
+        XVIOutlinesFillPainter(
+          outlinesPath: outlinesPath,
+          fillPaint: visualController.getXVIOutlineFillPaint(),
+        ),
+      );
+    }
+
     if (image.isGridVisible) {
       painters.add(
         XVISegmentsPainter(
           segments: geometry.gridSegments,
           linePaint: visualController.getXVIGridLinePaint(),
+        ),
+      );
+    }
+
+    if (geometry.outlineSegments.isNotEmpty) {
+      painters.add(
+        XVISegmentsPainter(
+          segments: geometry.outlineSegments,
+          linePaint: visualController.getXVIOutlineLinePaint(),
         ),
       );
     }

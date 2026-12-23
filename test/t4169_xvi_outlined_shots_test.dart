@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/elements/xvi/xvi_file.dart';
+import 'package:mapiah/src/elements/xvi/xvi_shot.dart';
 import 'package:mapiah/src/mp_file_read_write/xvi_file_parser.dart';
 
 void main() {
@@ -25,7 +26,7 @@ void main() {
   const String outlinedShot =
       '  { 10.00  5.00  20.00  5.50  9.0 6.0  21.0 6.5  21.0 4.5  9.0 4.0}\n';
 
-  test('reads the line of the shots that also have an outline', () {
+  test('reads the line and the outline of the shots', () {
     final (XVIFile? file, bool isSuccessful, List<String> errors) = parse(
       '$plainShot$outlinedShot$plainShot',
     );
@@ -35,7 +36,25 @@ void main() {
     expect(file!.shots, hasLength(3));
     expect(file.shots[1].start.coordinates, const Offset(10, 5));
     expect(file.shots[1].end.coordinates, const Offset(20, 5.5));
+    expect(file.shots[0].outline, isEmpty);
+    expect(
+      file.shots[1].outline.map((corner) => corner.coordinates),
+      const <Offset>[
+        Offset(9, 6),
+        Offset(21, 6.5),
+        Offset(21, 4.5),
+        Offset(9, 4),
+      ],
+    );
     expect(file.stations, hasLength(1));
+  });
+
+  test('keeps the outline in the map of a shot and compares it', () {
+    final (XVIFile? file, _, _) = parse(outlinedShot);
+    final XVIShot shot = file!.shots.single;
+
+    expect(XVIShot.fromJson(shot.toJson()), shot);
+    expect(shot.copyWith(outline: const []) == shot, isFalse);
   });
 
   test('refuses a shot with another number of values', () {

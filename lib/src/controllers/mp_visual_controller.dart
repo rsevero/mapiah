@@ -1820,6 +1820,17 @@ abstract class MPVisualControllerBase with Store {
     );
   }
 
+  Paint getXVIOutlineFillPaint() {
+    return Paint.from(THPaint.thPaintXVIOutlineFill);
+  }
+
+  THLinePaint getXVIOutlineLinePaint() {
+    return THLinePaint(
+      primaryPaint: Paint.from(THPaint.thPaintXVIOutlineLine)
+        ..strokeWidth = _th2FileEditController.xviLineThicknessOnCanvas,
+    );
+  }
+
   THLinePaint getXVIShotLinePaint() {
     return THLinePaint(
       primaryPaint: Paint.from(THPaint.thPaintXVIShotLine)
