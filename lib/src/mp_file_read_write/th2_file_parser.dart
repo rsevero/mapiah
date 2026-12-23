@@ -274,7 +274,7 @@ class TH2FileParser {
       }
 
       if (isFirst) {
-        _parsedContents = _currentParser.parse(_currentParseableLine);
+        _parseCurrentLine();
         isFirst = false;
         _resetParsersLineage();
 
@@ -293,6 +293,29 @@ class TH2FileParser {
     _lineNumberInProgress = null;
   }
 
+  /// Parses the current line in the current context into [_parsedContents].
+  ///
+  /// Therion accepts quotes around any word, and the grammar only around
+  /// some, so a line it refuses is read again without the quotes around
+  /// single words. The recovery rules then use that line too. The element
+  /// keeps the original line, which is saved as it is when it isn't changed.
+  void _parseCurrentLine() {
+    _parsedContents = _currentParser.parse(_currentParseableLine);
+
+    if (_parsedContents is! Failure) {
+      return;
+    }
+
+    final String unquotedLine = GrammarUtils.withoutNeedlessQuotes(
+      _currentParseableLine,
+    );
+
+    if (unquotedLine != _currentParseableLine) {
+      _currentParseableLine = unquotedLine;
+      _parsedContents = _currentParser.parse(_currentParseableLine);
+    }
+  }
+
   /// Parses the current line in the current context and injects it, applying
   /// the broken-file recovery rules when it does not parse.
   void _dispatchCurrentLine() {
@@ -300,7 +323,7 @@ class TH2FileParser {
       _closeOpenLineOrAreaImplicitly();
     }
 
-    _parsedContents = _currentParser.parse(_currentParseableLine);
+    _parseCurrentLine();
 
     if (_parsedContents is Failure) {
       _handleFailedLine();

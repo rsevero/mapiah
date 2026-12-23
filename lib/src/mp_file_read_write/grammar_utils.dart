@@ -142,6 +142,47 @@ class GrammarUtils {
     return (result is Success) ? result.value as String : word;
   }
 
+  /// The words of a line as Therion's `thsplit_args` finds them: a comment
+  /// runs to the line's end, a word in brackets or quotes to its closing
+  /// character, even with no whitespace after it, and any other word to the
+  /// next whitespace.
+  static final RegExp _lineWordRegExp = RegExp(
+    r'#.*|\[[^\]]*\]?|"(?:[^"]|"")*"?|\S+',
+  );
+
+  /// A quoted word that reads the same without its quotes: a number, or a
+  /// word that starts with a letter, a digit or `_`, so never an option name.
+  static final RegExp _needlesslyQuotedWordRegExp = RegExp(
+    r'^"((?:[+-]?\.?[0-9]|[\p{L}_])[^\s"\[\]#]*)"$',
+    unicode: true,
+  );
+
+  /// [line] without the quotes around single words: `-scale "l"` becomes
+  /// `-scale l`. As in Therion's `thsplit_args`, both are the same word.
+  ///
+  /// The quotes stay around a text that needs them, such as one with spaces,
+  /// an empty one or one that could be taken for an option, and in comments
+  /// and brackets.
+  static String withoutNeedlessQuotes(String line) {
+    return line.replaceAllMapped(_lineWordRegExp, (Match match) {
+      final String word = match.group(0)!;
+      final String? unquotedWord = _needlesslyQuotedWordRegExp
+          .firstMatch(word)
+          ?.group(1);
+
+      if (unquotedWord == null) {
+        return word;
+      }
+
+      /// Without its closing quote, the word needs whitespace to end.
+      final bool endsAtNextWord =
+          (match.end < line.length) &&
+          !mpWhitespaceChars.contains(line[match.end]);
+
+      return endsAtNextWord ? '$unquotedWord ' : unquotedWord;
+    });
+  }
+
   /// Optional trailing whitespace and inline comment (`# ...`), as text:
   /// the whitespace and comment as written, empty when there is neither.
   /// Trailing whitespace is consumed even when no comment follows, so
