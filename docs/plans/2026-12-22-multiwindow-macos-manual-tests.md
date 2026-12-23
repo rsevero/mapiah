@@ -129,10 +129,10 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 * [x] 27. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
 * [x] 28. **(first)** Choosing options, typing values and scrolling all work in it.
 * [x] 29. **(first)** It has no title bar of the system's. It can be resized by its edges, and moved by its own title, including to another monitor, and its text fields accept typing.
-* [ ] 30. Write down how it behaves:
-  * Where it opens:
-  * It stays above its Mapiah window when you click that window's title bar:
-  * It moves along when you move its Mapiah window (on Windows it stays in place):
+* [x] 30. Write down how it behaves:
+  * Where it opens: no problem found.
+  * It stays above its Mapiah window when you click that window's title bar: yes.
+  * It moves along when you move its Mapiah window (on Windows it stays in place): yes.
 * [x] 31. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
 * [x] 32. It also closes on:
   * [x] a click on the canvas;
@@ -151,8 +151,8 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
   * [x] typing in its text fields stays there.
 * [x] 35. With the options open in the drawing area, not popped out, Delete and Backspace don't delete the element either.
 * [x] 36. Closing its Mapiah window closes it too. Write down what happens to it when that window:
-  * is minimized:
-  * goes full screen:
+  * is minimized: no problem found.
+  * goes full screen: no problem found.
 * [x] 37. A popped-out window works for a file in a secondary window too.
 
 ## F. Quitting
@@ -173,8 +173,8 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 
 ## H. Regular build
 
-* [ ] 41. The regular build (`flutter build macos --release`) shows no tab menu and no _Pop out to its own window_ button.
-* [ ] 42. Mapiah and Mapiah Multiwindow can both be in the Applications folder.
+* [x] 41. The regular build (`flutter build macos --release`) shows no tab menu and no _Pop out to its own window_ button.
+* [x] 42. Mapiah and Mapiah Multiwindow can both be in the Applications folder.
 
 ## I. Optional
 
