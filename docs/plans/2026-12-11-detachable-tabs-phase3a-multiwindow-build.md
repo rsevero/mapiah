@@ -661,7 +661,7 @@ Where the implementation differs from the steps above, or adds to them.
 
 **The smallest size of a window** (2026-12-23, asked by the user): the project panel overflowed in a window less than about 160 high.
 
-* `MPMultiWindowAux.windowConstraints` (`mpMultiWindowMinWindowSize`) for the main and secondary windows, `panelConstraints` (`mpMultiWindowMinPanelSize`) for the dialog panels. Satellites and popups fit their content instead.
+* `MPMultiWindowAux.windowConstraints` (`mpMinWindowSize`) for the main and secondary windows, `panelConstraints` (`mpMultiWindowMinPanelSize`) for the dialog panels. Satellites and popups fit their content instead.
 * Flutter asserts that a window is created with a size within its constraints, so a smaller one, such as a size saved before, is enlarged to them first.
 * A panel can be narrower than its content, as options have rows of a natural width: `MPOverlayWindowWidget` then scrolls sideways too, except in a sub-panel, which fits its content.
 * A wide project panel gives way in a narrow window (`MPWorkspaceWindowWidget`), as in the regular build.

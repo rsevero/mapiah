@@ -30,6 +30,11 @@ const bool mpDebugMousePosition = bool.fromEnvironment(
 const int mpMaximumRestoredWindowDisplayCount = 64;
 const double mpMinimumRestoredWindowVisibleLength = 64;
 
+/// The smallest size the user can give a Mapiah window. The project panel
+/// overflows at less than about 160 of height; the rest is room for bars and
+/// dialogs.
+const Size mpMinWindowSize = Size(480, 360);
+
 // Compile-time flag to indicate we built the app as a Flatpak (set with
 // `--dart-define=isFlatpak=true` when building). Defaults to false.
 const bool mpIsFlatpak = bool.fromEnvironment('isFlatpak', defaultValue: false);
@@ -53,12 +58,8 @@ const bool mpMultiWindowBuild = appFlavor == mpMultiWindowFlavor;
 /// The main window's size when the Multiwindow build starts.
 const Size mpMultiWindowMainWindowSize = Size(1280, 720);
 
-/// The smallest size the user can give a workspace window of the Mapiah
-/// Multiwindow build. Measured on Linux, the project panel overflows at less
-/// than about 160 of height; the rest is room for bars and dialogs.
-const Size mpMultiWindowMinWindowSize = Size(480, 360);
-
-/// The same for a popped-out overlay window: its title row, with some of its
+/// The smallest size the user can give a popped-out overlay window of the
+/// Mapiah Multiwindow build, as [mpMinWindowSize]: its title row, with some of its
 /// content, which scrolls.
 const Size mpMultiWindowMinPanelSize = Size(180, 120);
 

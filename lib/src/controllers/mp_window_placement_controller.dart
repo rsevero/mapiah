@@ -125,7 +125,9 @@ class MPWindowManagerPlatform implements MPPlatformWindow {
     }
 
     _window = window;
-    window.addListener(_onWindowEvent);
+    window
+      ..addListener(_onWindowEvent)
+      ..minimumSize = mpMinWindowSize.toNative();
   }
 
   @override
@@ -171,13 +173,21 @@ class MPWindowManagerPlatform implements MPPlatformWindow {
 
   @override
   Future<void> setBounds(Rect bounds) async {
-    _currentWindow.bounds = bounds.toNative();
+    _currentWindow.bounds = (bounds.topLeft & _atLeastMinimum(bounds.size))
+        .toNative();
   }
 
   @override
   Future<void> setSize(Size size) async {
-    _currentWindow.setSize(size.toNative(), false);
+    _currentWindow.setSize(_atLeastMinimum(size).toNative(), false);
   }
+
+  /// A size saved before windows had a minimum may be smaller, and macOS
+  /// only holds the user to the minimum, not the application.
+  Size _atLeastMinimum(Size size) => Size(
+    math.max(size.width, mpMinWindowSize.width),
+    math.max(size.height, mpMinWindowSize.height),
+  );
 
   @override
   Future<void> setPreventClose(bool preventClose) async {

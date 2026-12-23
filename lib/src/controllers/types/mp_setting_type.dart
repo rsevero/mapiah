@@ -37,6 +37,7 @@ enum MPSettingID {
   TH2Edit_EnableSpecialBorderForIDSet,
   TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize,
   TH2Edit_EnableSpecialBorderForVisibilityOff,
+  TH2Edit_ExpandScrapsOfSelectedElements,
   TH2Edit_LineSymbolUnit,
   TH2Edit_LineThickness,
   TH2Edit_LoupeMagnification,
@@ -94,6 +95,7 @@ enum MPSettingID {
     MPSettingID.TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize:
         MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff: MPSettingType.bool,
+    MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements: MPSettingType.bool,
     MPSettingID.TH2Edit_LineSymbolUnit: MPSettingType.double,
     MPSettingID.TH2Edit_LineThickness: MPSettingType.double,
     MPSettingID.TH2Edit_LoupeMagnification: MPSettingType.double,

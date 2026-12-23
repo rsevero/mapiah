@@ -48,6 +48,17 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
             th2FileEditController.elementEditController.addScrap();
           }
           keyProcessed = true;
+        } else if (!isCtrlPressed && !isMetaPressed) {
+          final THProjectTreeUIController treeUIController =
+              mpLocator.thProjectTreeUIController;
+          final String th2FilePath = th2FileEditController.th2File.filename;
+
+          if (isAltPressed) {
+            treeUIController.toggleAllTH2ScrapsExpanded(th2FilePath);
+          } else {
+            treeUIController.toggleActiveTH2ScrapExpanded(th2FilePath);
+          }
+          keyProcessed = true;
         } else if (isCtrlPressed || isMetaPressed) {
           if (!isAltPressed && !isShiftPressed) {
             final BuildContext? context = th2FileEditController

@@ -2595,6 +2595,10 @@
     "description": "Label for enabling the special border used when an element has visibility off. Used on: lib/src/pages/mp_settings_page.dart",
     "type": "text"
   },
+  "mpSettingsSettingTH2EditExpandScrapsOfSelectedElements": "Expand scraps of selected elements in the project tree",
+  "@mpSettingsSettingTH2EditExpandScrapsOfSelectedElements": {
+    "description": "Label for the TH2 edit setting that expands, in the project tree, the scraps of the elements selected on the canvas. Used on: lib/src/pages/mp_settings_page.dart"
+  },
   "mpSettingsSettingTH2EditLineSymbolUnit": "Line symbol unit",
   "@mpSettingsSettingTH2EditLineSymbolUnit": {
     "description": "Label for the TH2 Therion line symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart",

@@ -150,7 +150,7 @@ void main() {
             bounds: const Rect.fromLTWH(0, 0, 900, 150),
           ),
         ),
-        Size(900, mpMultiWindowMinWindowSize.height),
+        Size(900, mpMinWindowSize.height),
       );
     });
 

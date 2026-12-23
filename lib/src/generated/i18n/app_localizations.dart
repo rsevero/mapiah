@@ -3069,6 +3069,12 @@ abstract class AppLocalizations {
   /// **'Enable special border for visibility off'**
   String get mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff;
 
+  /// Label for the TH2 edit setting that expands, in the project tree, the scraps of the elements selected on the canvas. Used on: lib/src/pages/mp_settings_page.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Expand scraps of selected elements in the project tree'**
+  String get mpSettingsSettingTH2EditExpandScrapsOfSelectedElements;
+
   /// Label for the TH2 Therion line symbol unit setting. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:

@@ -10,9 +10,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 class MPMultiWindowAux {
   /// The sizes a workspace window can have. A window can't be created with a
   /// size outside them: see [BoxConstraints.constrain].
-  static final BoxConstraints windowConstraints = _minimum(
-    mpMultiWindowMinWindowSize,
-  );
+  static final BoxConstraints windowConstraints = _minimum(mpMinWindowSize);
 
   /// The same for a popped-out overlay window the user can resize.
   static final BoxConstraints panelConstraints = _minimum(

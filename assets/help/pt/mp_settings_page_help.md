@@ -28,6 +28,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Ativar transformações de elementos](#ativar-transformações-de-elementos)
   - [Botão do mouse que move o desenho](#botão-do-mouse-que-move-o-desenho)
   - [Espessura da linha](#espessura-da-linha)
+  - [Expandir na árvore do projeto os croquis dos elementos selecionados](#expandir-na-árvore-do-projeto-os-croquis-dos-elementos-selecionados)
   - [Método de criação de nova linha](#método-de-criação-de-nova-linha)
   - [Método de visualização](#método-de-visualização)
   - [Mostrar lupa](#mostrar-lupa)
@@ -119,6 +120,11 @@ Escolhe qual botão do mouse move o desenho (pan) quando arrastado: **Botão dir
 
 ### Espessura da linha
 Controla a espessura visual (em pixels) das linhas desenhadas no canvas. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
+
+### Expandir na árvore do projeto os croquis dos elementos selecionados
+Quando ativado (padrão), selecionar um ponto, linha ou área no desenho expande o seu croqui na árvore do projeto, para mostrar a linha do elemento.
+
+Quando desativado, um croqui recolhido continua recolhido. Um ícone de seleção na sua linha indica que ele contém elementos selecionados. Você ainda pode expandi-lo com a sua seta ou com _Shift+K_.
 
 ### Método de criação de nova linha
 Controla o comportamento ao criar um novo segmento de linha clicando e arrastando:

@@ -63,6 +63,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 | Options edit (elements selected)                                                 | O                                          |
 | Pan to other end of selected line                                                | E                                          |
 | Paste elements                                                                   | Ctrl+V                                     |
+| Project tree: expand or collapse all scraps of the active file                   | Alt+Shift+K                                |
+| Project tree: expand or collapse the active scrap                                | Shift+K                                    |
 | Project tree: select an element range                                            | Shift+click                                |
 | Project tree: toggle an element or scrap                                         | Ctrl+click                                 |
 | Rotate image                                                                     | drag image rotate handle                   |

@@ -1752,6 +1752,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Signaler par une bordure les éléments non visibles';
 
   @override
+  String get mpSettingsSettingTH2EditExpandScrapsOfSelectedElements =>
+      'Expand scraps of selected elements in the project tree';
+
+  @override
   String get mpSettingsSettingTH2EditLineSymbolUnit =>
       'Unité des symboles de ligne';
 

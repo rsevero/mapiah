@@ -1728,6 +1728,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ativar borda especial para visibility off';
 
   @override
+  String get mpSettingsSettingTH2EditExpandScrapsOfSelectedElements =>
+      'Expandir na árvore do projeto os croquis dos elementos selecionados';
+
+  @override
   String get mpSettingsSettingTH2EditLineSymbolUnit =>
       'Unidade de símbolo de linha';
 
