@@ -26,7 +26,7 @@ Ces raccourcis fonctionnent quand l'onglet actif est un onglet de texte `thconfi
 | Mettre en commentaire les lignes sélectionnées, ou les rétablir | Ctrl+/        |
 | Rétablir la dernière modification annulée                       | Ctrl+Maj+Z    |
 
-### Fenêtres Égaler des stations, Fixer une station, Renommer une station, Renommer un survey et Systèmes de coordonnées
+### Fenêtres Égaler des stations, Fixer une station, Raccorder, Raccords, Renommer une station, Renommer un survey et Systèmes de coordonnées
 
 | Fonction                                                     | Raccourci   |
 | ------------------------------------------------------------ | ----------- |

@@ -17,6 +17,8 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
 | Aller à l'autre bout de la ligne sélectionnée                                               | E                                                |
 | Annuler                                                                                     | Ctrl+Z                                           |
 | Arbre du projet : ajouter un élément ou un scrap à la sélection, ou l'en retirer            | Ctrl+clic                                        |
+| Arbre du projet : déplier ou replier le scrap actif                                         | Maj+K                                            |
+| Arbre du projet : déplier ou replier tous les scraps du fichier actif                       | Alt+Maj+K                                        |
 | Arbre du projet : sélectionner une suite d'éléments                                         | Maj+clic                                         |
 | Avancer d'un plan les éléments sélectionnés                                                 | Ctrl+]                                           |
 | Changer de scrap actif                                                                      | Alt+K                                            |
