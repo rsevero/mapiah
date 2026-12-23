@@ -59,13 +59,13 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 
 ## A. Main window
 
-* [ ] 1. **(first)** The app starts, and with one window everything works as in the regular Mapiah.
-* [ ] 2. After quitting and restarting, the window's size comes back (its position doesn't, a known limitation):
-  * [ ] resized;
-  * [ ] maximized (_Window → Zoom_, or a double click on the title bar).
-* [ ] 3. Full screen (the green button) works, and so does leaving it.
-* [ ] 4. The app is called "Mapiah Multiwindow" in the menu bar and in the Dock.
-* [ ] 5. In the menu bar, _Quit_, _Hide_ and _Minimize_ work.
+* [x] 1. **(first)** The app starts, and with one window everything works as in the regular Mapiah.
+* [x] 2. After quitting and restarting, the window's size comes back (its position doesn't, a known limitation):
+  * [x] resized;
+  * [x] maximized (_Window → Zoom_, or a double click on the title bar).
+* [x] 3. Full screen (the green button) works, and so does leaving it.
+* [x] 4. The app is called "Mapiah Multiwindow" in the menu bar and in the Dock.
+* [x] 5. In the menu bar, _Quit_, _Hide_ and _Minimize_ work.
 
 ## B. Moving tabs
 
