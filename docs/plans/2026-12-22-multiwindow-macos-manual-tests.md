@@ -40,7 +40,13 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 * Use copies of your files, with at least one each of `.th2`, `.th` and `.thconfig`.
 * Tick a test (`[x]`) when it passes. When it fails, leave it unticked and describe it in [Problems found](#problems-found).
 * The tests marked **(first)** cover the basics and the risk of losing work: start with them if time is short.
-* To see error messages, start the app from the Terminal:
+* To see error messages, start the app from the Terminal. With the app from GitHub, moved to the Applications folder:
+
+  ```bash
+  "/Applications/Mapiah Multiwindow.app/Contents/MacOS/Mapiah Multiwindow"
+  ```
+
+  With the app built on the Mac, in the `mapiah` folder:
 
   ```bash
   "build/macos/Build/Products/Release-multiwindow/Mapiah Multiwindow.app/Contents/MacOS/Mapiah Multiwindow"
