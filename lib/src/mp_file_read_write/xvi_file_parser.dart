@@ -34,6 +34,10 @@ class XVIFileParser {
   static const String _sketchLinesBlockName = 'xvisketchlines';
   static const int _gridValuesCount = 8;
   static const int _shotValuesCount = 4;
+
+  /// A shot whose passage has dimensions also has the four corners of its
+  /// outline.
+  static const int _outlinedShotValuesCount = 12;
   static const int _minimumSketchLineValuesCount = 2;
 
   static final int _openBrace = '{'.codeUnitAt(0);
@@ -324,6 +328,10 @@ class XVIFileParser {
   }
 
   /// `set XVIshots { {<start x> <start y> <end x> <end y>} ... }`
+  ///
+  /// Therion adds the corners of the passage's outline, `<x> <y>` four times,
+  /// to the shots with left, right, up and down dimensions. Mapiah doesn't
+  /// draw them.
   bool _readShots() {
     final List<XVIShot> shots = [];
     final List<double> values = [];
@@ -335,9 +343,11 @@ class XVIFileParser {
         return false;
       }
 
-      if (values.length != _shotValuesCount) {
+      if ((values.length != _shotValuesCount) &&
+          (values.length != _outlinedShotValuesCount)) {
         _addError(
-          'Shot has ${values.length} values instead of $_shotValuesCount',
+          'Shot has ${values.length} values instead of $_shotValuesCount '
+          'or $_outlinedShotValuesCount',
         );
 
         return false;
