@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:math' as math;
-import 'dart:ui' show Display;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -469,8 +469,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     final double hiddenHeight = _scrollController.hasClients
         ? _scrollController.position.maxScrollExtent
         : 0;
-    final Display display = View.of(context).display;
-    final Size screenSize = display.size / display.devicePixelRatio;
+    final Size screenSize = MPDisplayAux.logicalSize(View.of(context).display);
 
     return Size(
       math.min(

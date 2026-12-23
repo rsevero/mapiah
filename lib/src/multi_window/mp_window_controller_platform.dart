@@ -11,6 +11,7 @@ import 'dart:ui' show AppExitType, Display, PlatformDispatcher;
 
 import 'package:flutter/services.dart' show ServicesBinding;
 import 'package:flutter/src/widgets/_window.dart';
+import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_window_placement.dart';
@@ -57,7 +58,7 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
   static List<Rect> _flutterDisplayBounds() {
     return <Rect>[
       for (final Display display in PlatformDispatcher.instance.displays)
-        Offset.zero & (display.size / display.devicePixelRatio),
+        Offset.zero & MPDisplayAux.logicalSize(display),
     ];
   }
 

@@ -48,6 +48,7 @@
   * Multiwindow build: the line segment types open next to their popped-out option window, not in the drawing area.
   * Multiwindow build: on macOS, a popped-out option window opens where the option window was, and the types and choices opened from its rows, which didn't show, open next to it. Added tests to `t4110` and `t4115`.
   * Multiwindow build: the types and choices opened from a row of a popped-out option window are attached to it on every platform: they have no title bar, can't be moved by themselves, and move with the option window. On Windows and macOS they were windows of their own. Updated `t4110`.
+  * Multiwindow build: on Linux with a scaled screen, the main window always came back maximized unless it was small, as Mapiah took the screen for smaller than it is. For the same reason, popped-out option windows could open too small. Added `t4164`.
 * Infrastructure maintenance:
   * The macOS build no longer uses CocoaPods: every macOS plugin is a Swift package, so Flutter warned about it, and ran `pod install` for nothing, on each build. Removed `macos/Podfile`, the Pods parts of the Xcode project and the `pod install` step of `codemagic.yaml`. Flutter's Swift Package Manager integration is now in the Xcode project, instead of being added again on each CI build, which took about 50 s. Added `t4162`.
   * Flutter 3.50.4, instead of 3.50.3, in the GitHub workflows, `codemagic.yaml` and the Flatpak manifest, with the packages' latest versions.
