@@ -83,6 +83,7 @@ jobs:
             test-results/
             test/failures/
           if-no-files-found: warn
+          retention-days: 14
 
       # The tests of the experimental Mapiah Multiwindow build, with its
       # flavor: see scripts/test_multiwindow.sh.

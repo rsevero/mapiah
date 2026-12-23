@@ -151,6 +151,7 @@ jobs:
             test-results/
             test/failures/
           if-no-files-found: warn
+          retention-days: 14
 
       - name: Build Windows release
         shell: bash
@@ -171,3 +172,4 @@ jobs:
           name: ${{ env.ARTIFACT_PREFIX }}-windows-x64-${{ steps.commit.outputs.short_sha }}
           path: ${{ env.BUILD_DIR }}
           if-no-files-found: error
+          retention-days: 14

@@ -102,6 +102,6 @@ Three workflows build the app of a chosen commit, without packaging an installer
 
 1. Push the commit to build (any branch).
 2. In GitHub, **Actions → Mapiah <platform> build → Run workflow**. In _Commit SHA, branch or tag to build_, give a commit SHA (full or abbreviated), a branch name or a tag. Left empty, it builds the latest commit on `main`. Leave _Use workflow from_ on `main`: the workflow checks out the commit you give, whatever branch it is on. Tick _Run the tests before building_ to run the test suite first (off by default); failing tests then stop the build, and the run keeps a `<platform>-build-test-failures` artifact with the results and the images of failed goldens.
-3. Download the artifact from the run page. The run's summary names the commit it built.
+3. Download the artifact from the run page. The run's summary names the commit it built. GitHub deletes the artifact after 14 days (`retention-days` in the workflow).
 
 The Linux and macOS artifacts are archives inside the artifact's zip: a workflow artifact loses executable bits and symbolic links, which the app needs.
