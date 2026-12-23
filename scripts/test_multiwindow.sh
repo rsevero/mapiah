@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 flutter test --flavor multiwindow "$@" \
-  test/t4158_mp_multi_window_build_test.dart \
+  test/t4172_mp_multi_window_build_test.dart \
   test/t4159_mp_multi_window_api_test.dart \
   test/t4110_mp_flutter_window_host_test.dart \
   test/t4112_mp_window_controller_platform_test.dart
