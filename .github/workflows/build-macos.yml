@@ -110,7 +110,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.3
+          flutter-version: 3.50.4
 
       # The build information for the About dialog, written while the
       # checkout is still clean: the next steps may change tracked files
