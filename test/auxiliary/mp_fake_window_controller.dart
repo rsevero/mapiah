@@ -165,8 +165,16 @@ class MPFakeDialogWindowController extends DialogWindowController {
   @override
   String get title => _title;
 
+  bool _isActivated = false;
+
   @override
-  bool get isActivated => false;
+  bool get isActivated => _isActivated;
+
+  /// See [MPFakeWindowController.simulateActivation].
+  void simulateActivation(bool isActivated) {
+    _isActivated = isActivated;
+    notifyListeners();
+  }
 
   @override
   bool get isMinimized => false;

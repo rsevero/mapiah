@@ -20,6 +20,7 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_parent.dart';
+import 'package:mapiah/src/multi_window/mp_gtk_popup_visibility.dart';
 import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
@@ -78,6 +79,12 @@ typedef MPPanelFrameFactory = MPPanelFrame? Function(
 typedef MPPanelParentSetter = void Function({
   required BaseWindowController panel,
   required BaseWindowController parent,
+});
+
+/// Hides or shows a popup's window, keeping its content. Tests give a fake one.
+typedef MPPopupVisibilitySetter = void Function(
+  PopupWindowController popup, {
+  required bool isVisible,
 });
 
 MPPanelFrame? _mpTakeTitleBarOff(BaseWindowController controller) =>
@@ -260,6 +267,12 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   final MPPanelFrameFactory _takeTitleBarOff;
   final MPPanelPlacer _macOSPlacer;
   final MPPanelParentSetter _setGtkParent;
+  final MPPopupVisibilitySetter _setPopupVisible;
+
+  /// The popups hidden while another program, or another Mapiah window, is
+  /// the active one.
+  final Set<int> _hiddenPopupIDs = <int>{};
+  Timer? _popupHideTimer;
 
   final Map<int, MPFlutterPanel> _panels = <int, MPFlutterPanel>{};
   int _nextPanelID = 1;
@@ -272,13 +285,15 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPPanelFrameFactory? takeTitleBarOff,
     MPPanelPlacer macOSPlacer = const MPMacOSPanelPlacer(),
     MPPanelParentSetter setGtkParent = MPGtkPanelParent.setParent,
+    MPPopupVisibilitySetter setPopupVisible = MPGtkPopupVisibility.setVisible,
   }) : _createController = createController ?? _mpCreateWindowController,
        _createDialog = createDialog ?? _mpCreateDialogController,
        _createSatellite = createSatellite ?? _mpCreateSatelliteController,
        _createPopup = createPopup ?? _mpCreatePopupController,
        _takeTitleBarOff = takeTitleBarOff ?? _mpTakeTitleBarOff,
        _macOSPlacer = macOSPlacer,
-       _setGtkParent = setGtkParent;
+       _setGtkParent = setGtkParent,
+       _setPopupVisible = setPopupVisible;
 
   /// The panels shown, in the order they were opened.
   List<MPFlutterPanel> get panels =>
@@ -391,9 +406,88 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
 
   MPFlutterPanel _addPanel(MPFlutterPanel panel) {
     _panels[panel.panelID] = panel;
+
+    if (panel.kind == MPPanelKind.dialog) {
+      panel.controller.addListener(_updatePopupsVisibility);
+    }
+
     notifyListeners();
 
     return panel;
+  }
+
+  /// Keeps the popups, sub-panels on Linux, visible only while a window of
+  /// their group is active: their workspace window or one of its panels.
+  /// The desktop keeps a popup in front of every program's windows, also of
+  /// those that cover the window it belongs to. Hidden, not closed: its
+  /// content, such as a value being typed, comes back with it.
+  void _updatePopupsVisibility() {
+    bool isAnyToHide = false;
+
+    for (final MPFlutterPanel panel in panels) {
+      final BaseWindowController controller = panel.controller;
+
+      if ((controller is! PopupWindowController) || controller.isDestroyed) {
+        continue;
+      }
+
+      final bool isHidden = _hiddenPopupIDs.contains(panel.panelID);
+
+      if (_isGroupActive(panel.owner)) {
+        if (isHidden) {
+          _hiddenPopupIDs.remove(panel.panelID);
+          _setPopupVisible(controller, isVisible: true);
+        }
+      } else if (!isHidden) {
+        isAnyToHide = true;
+      }
+    }
+
+    _popupHideTimer?.cancel();
+    _popupHideTimer = isAnyToHide
+        ? Timer(mpPopupHideDelay, _hidePopupsOfInactiveGroups)
+        : null;
+  }
+
+  void _hidePopupsOfInactiveGroups() {
+    _popupHideTimer = null;
+
+    for (final MPFlutterPanel panel in panels) {
+      final BaseWindowController controller = panel.controller;
+
+      if ((controller is PopupWindowController) &&
+          !controller.isDestroyed &&
+          !_isGroupActive(panel.owner) &&
+          _hiddenPopupIDs.add(panel.panelID)) {
+        _setPopupVisible(controller, isVisible: false);
+      }
+    }
+  }
+
+  /// Whether the system has [owner]'s window or one of its panels as its
+  /// active window. A popup is never the active one: its panel stays so.
+  bool _isGroupActive(MPWorkspaceWindowController owner) {
+    final WindowController? ownerController =
+        _windows[owner.windowID]?.controller;
+
+    if ((ownerController != null) &&
+        !ownerController.isDestroyed &&
+        ownerController.isActivated) {
+      return true;
+    }
+
+    for (final MPFlutterPanel panel in panels) {
+      final BaseWindowController controller = panel.controller;
+
+      if ((panel.owner == owner) &&
+          (controller is DialogWindowController) &&
+          !controller.isDestroyed &&
+          controller.isActivated) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   @override
@@ -542,6 +636,11 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     }
 
     _panels.remove(panelID);
+    _hiddenPopupIDs.remove(panelID);
+
+    if (panel.kind == MPPanelKind.dialog) {
+      panel.controller.removeListener(_updatePopupsVisibility);
+    }
 
     final VoidCallback? onClosed = panel.onClosed;
 
@@ -614,6 +713,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
 
     watch.wasActivated = isActivated;
     window.isActivatedBySystem.value = isActivated;
+    _updatePopupsVisibility();
   }
 
   /// Keeps [window]'s title on its active file (decision 8).

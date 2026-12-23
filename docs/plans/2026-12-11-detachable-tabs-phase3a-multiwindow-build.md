@@ -659,6 +659,12 @@ Where the implementation differs from the steps above, or adds to them.
 * The exact place, where the overlay window was, isn't possible on Wayland for a window the user can move. Looked at: `xdg_popup` (exact, but attached to its parent and without a way to drag it), layer shell (needs the window's own position, which Wayland doesn't tell, and isn't in GNOME), `xdg-session-management` (only restores earlier places), `xx-zones` (would do it, but is experimental and KWin 6.8 doesn't have it) and XWayland (exact, but it gives up native Wayland, such as sharp fractional scaling). Look at `xx-zones` again once desktops have it.
 * Tests: `t4110`.
 
+**The sub-panels and other programs on Linux** (2026-12-23, asked by the user): KWin keeps a popup in front of every program's windows, also of one that covers the panel it belongs to. The user wants it covered, not closed, as closing it would lose a value being typed.
+
+* The host hides the popups while no window of their group (the workspace window and its panels) is active, after `mpPopupHideDelay`, and shows them again with one. A popup never is the active window: its panel stays so, also while something is typed in the popup.
+* `MPGtkPopupVisibility` hides and shows the window through GTK (`dart:ffi`), which keeps its view and content. Shown again, it asks for its place anew, and its `FlView` is unmapped and mapped: Flutter's `fl_view_renderer_subsurface.cc` looks for the window's new Wayland surface when the view is mapped, before GTK made it, and the popup stayed black.
+* Tests: `t4110`.
+
 **The first frame of a window on Linux** (2026-12-23, after the user's test 4 of step 8): a new window is laid out in a single physical pixel before GTK gives it its size, and a secondary window's bars overflowed there. `MPWindowFirstSizeWidget`, around the app of each window and first-level panel in `MPMultiWindowRoot`, builds it once the window has its real size and then keeps it. Sub-panels, which are sized by their content, don't use it. Tests: `t4165`.
 
 **The main window's title** (2026-12-22, asked by the user): it says "Main window" after the file's name (`appTitleMultiWindowMain`, `appTitleMultiWindowMainWithFile`), always, also while it is the only window. The other windows keep the titles of decision 8. Tests: `t4110`.

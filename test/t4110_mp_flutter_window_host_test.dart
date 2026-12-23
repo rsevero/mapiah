@@ -107,6 +107,9 @@ void main() {
 
   /// The windows given a parent on Linux, with it.
   late List<(BaseWindowController, BaseWindowController)> gtkParents;
+
+  /// Each time a popup was shown (true) or hidden (false).
+  late List<bool> popupVisibility;
   late MPFakeWindowController mainController;
   late MPWorkspaceWindowController main;
   late Queue<MPUnsavedChangesDecision> answers;
@@ -129,8 +132,13 @@ void main() {
     popups = <MPFakePopupWindowController>[];
     placer = _FakePanelPlacer();
     gtkParents = <(BaseWindowController, BaseWindowController)>[];
+    popupVisibility = <bool>[];
     host = MPFlutterWindowHost(
       macOSPlacer: placer,
+      setPopupVisible: (
+        PopupWindowController popup, {
+        required bool isVisible,
+      }) => popupVisibility.add(isVisible),
       setGtkParent: ({
         required BaseWindowController panel,
         required BaseWindowController parent,
@@ -231,6 +239,9 @@ void main() {
   });
 
   tearDown(() {
+    /// The main window outlives the test, also for the next test files, and
+    /// this controller still tells it whether it is active.
+    mainController.simulateActivation(true);
     locator.mpWindowHost = const MPSingleWindowHost();
     guard.prompt = originalPrompt;
     guard.waitForFrame = originalWaitForFrame;
@@ -891,6 +902,43 @@ void main() {
       expect(host.panels.last.kind, MPPanelKind.popup);
       expect(host.panels.last.owner, main);
     });
+
+    testWidgets('a popup hides, without closing, while no window of its group '
+        'is active, and comes back with one', (WidgetTester tester) async {
+      openParent();
+      host.openSubPanel(
+        parent: host.panels.single,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () => fail('it must not close'),
+      );
+      dialogs.single.simulateActivation(true);
+
+      /// From the panel to its Mapiah window: none is active for a moment.
+      dialogs.single.simulateActivation(false);
+      mainController.simulateActivation(true);
+      await tester.pump(mpPopupHideDelay * 2);
+
+      expect(popupVisibility, isEmpty);
+
+      /// To another program, and back.
+      mainController.simulateActivation(false);
+
+      expect(popupVisibility, isEmpty);
+
+      await tester.pump(mpPopupHideDelay * 2);
+
+      expect(popupVisibility, <bool>[false]);
+      expect(popups.single.isDestroyed, isFalse);
+
+      dialogs.single.simulateActivation(true);
+
+      expect(popupVisibility, <bool>[false, true]);
+
+      dialogs.single.simulateActivation(true);
+
+      expect(popupVisibility, <bool>[false, true]);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
     test('panels and sub-panels lose the title bar; the content moves a '
         'panel, unless the system refuses, but never a sub-panel', () {
