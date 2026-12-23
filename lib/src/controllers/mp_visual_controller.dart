@@ -1044,7 +1044,7 @@ abstract class MPVisualControllerBase with Store {
   };
 
   Paint getControlLinePaint() {
-    return THPaint.thPaintBlackBorder
+    return Paint.from(THPaint.thPaintBlackBorder)
       ..strokeWidth = _th2FileEditController.controlLineThicknessOnCanvas;
   }
 
@@ -1059,7 +1059,7 @@ abstract class MPVisualControllerBase with Store {
 
     if (pointPaint.border != null) {
       pointPaint = pointPaint.copyWith(
-        border: THPaint.thPaint1
+        border: Paint.from(THPaint.thPaint1)
           ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       );
     }
@@ -1160,7 +1160,7 @@ abstract class MPVisualControllerBase with Store {
     );
 
     return linePaint.copyWith(
-      primaryPaint: THPaint.thPaint1
+      primaryPaint: Paint.from(THPaint.thPaint1)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       makeSecondaryPaintNull: true,
     );
@@ -1173,7 +1173,7 @@ abstract class MPVisualControllerBase with Store {
   THLinePaint getSelectedAreaPaint(THArea area) {
     final THLinePaint areaPaint = getDefaultAreaPaint(areaType: area.areaType)
         .copyWith(
-          primaryPaint: THPaint.thPaint1
+          primaryPaint: Paint.from(THPaint.thPaint1)
             ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
           fillPaint: THPaint.thPaint3001,
           cleanBeforeFill: false,
@@ -1192,7 +1192,7 @@ abstract class MPVisualControllerBase with Store {
     final THLinePaint linePaint = getDefaultLinePaint(line);
 
     return linePaint.copyWith(
-      primaryPaint: THPaint.thPaint1
+      primaryPaint: Paint.from(THPaint.thPaint1)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       makeSecondaryPaintNull: true,
     );
@@ -1200,14 +1200,14 @@ abstract class MPVisualControllerBase with Store {
 
   THLinePaint getNewLinePaint() {
     return THLinePaint(
-      primaryPaint: THPaint.thPaint1
+      primaryPaint: Paint.from(THPaint.thPaint1)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
     );
   }
 
   THLinePaint getEditLinePaint() {
     return THLinePaint(
-      primaryPaint: THPaint.thPaint1
+      primaryPaint: Paint.from(THPaint.thPaint1)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
     );
   }
@@ -1229,28 +1229,22 @@ abstract class MPVisualControllerBase with Store {
 
     if (isTHInvisible && isSpecialBorderForVisibilityOffEnabled) {
       highlightBorders.add(
-        Paint.from(
-          THPaint.thPaint16
-            ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
-        ),
+        Paint.from(THPaint.thPaint16)
+          ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       );
     }
 
     if (hasID && isSpecialBorderForIDSetEnabled) {
       highlightBorders.add(
-        Paint.from(
-          THPaint.thPaint17
-            ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
-        ),
+        Paint.from(THPaint.thPaint17)
+          ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       );
     }
 
     if (isSlopeWithoutLSize && isSpecialBorderForSlopeLineWithoutLSizeEnabled) {
       highlightBorders.add(
-        Paint.from(
-          THPaint.thPaint18
-            ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
-        ),
+        Paint.from(THPaint.thPaint18)
+          ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       );
     }
 
@@ -1443,7 +1437,7 @@ abstract class MPVisualControllerBase with Store {
           : const [];
 
       areaPaint = areaPaint.copyWith(
-        primaryPaint: areaPaint.primaryPaint!
+        primaryPaint: Paint.from(areaPaint.primaryPaint!)
           ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
         highlightBorders: highlightBorders,
       );
@@ -1476,7 +1470,7 @@ abstract class MPVisualControllerBase with Store {
 
     if (pointPaint.border != null) {
       pointPaint = pointPaint.copyWith(
-        border: pointPaint.border!
+        border: Paint.from(pointPaint.border!)
           ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       );
     }
@@ -1604,7 +1598,7 @@ abstract class MPVisualControllerBase with Store {
   THPointPaint getLineSegmentMarkPointPaint() {
     return THPointPaint(
       radius: _th2FileEditController.pointRadiusOnCanvas,
-      border: THPaint.thPaint1
+      border: Paint.from(THPaint.thPaint1)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       type: MPPointShapeType.x,
       fill: THPaint.thPaint1001,
@@ -1633,7 +1627,7 @@ abstract class MPVisualControllerBase with Store {
     );
 
     return linePaint.copyWith(
-      primaryPaint: linePaint.primaryPaint!
+      primaryPaint: Paint.from(linePaint.primaryPaint!)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
     );
   }
@@ -1703,11 +1697,11 @@ abstract class MPVisualControllerBase with Store {
         : _th2FileEditController.lineThicknessOnCanvas;
 
     return linePaint.copyWith(
-      primaryPaint:
-          (_th2FileEditController.isFromActiveScrap(line)
-                ? linePaint.primaryPaint!
-                : THPaint.thPaint15)
-            ..strokeWidth = lineThickness,
+      primaryPaint: Paint.from(
+        _th2FileEditController.isFromActiveScrap(line)
+            ? linePaint.primaryPaint!
+            : THPaint.thPaint15,
+      )..strokeWidth = lineThickness,
       makeSecondaryPaintNull: true,
     );
   }
@@ -1738,11 +1732,11 @@ abstract class MPVisualControllerBase with Store {
       final THLinePaint linePaintCopy = linePaintDefault.copyWith(
         primaryPaint: linePaintDefault.primaryPaint == null
             ? null
-            : (linePaintDefault.primaryPaint!
+            : (Paint.from(linePaintDefault.primaryPaint!)
                 ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas),
         secondaryPaint: linePaintDefault.secondaryPaint == null
             ? null
-            : (linePaintDefault.secondaryPaint!
+            : (Paint.from(linePaintDefault.secondaryPaint!)
                 ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas),
         highlightBorders: highlightBorders,
       );
@@ -1761,14 +1755,14 @@ abstract class MPVisualControllerBase with Store {
   }
 
   Paint getControlPointLinePaint() {
-    return THPaint.thPaintBlackBorder
+    return Paint.from(THPaint.thPaintBlackBorder)
       ..strokeWidth = _th2FileEditController.controlLineThicknessOnCanvas;
   }
 
   THPointPaint getHighligthtedEndControlPointPaint() {
     return THPointPaint(
       radius: _th2FileEditController.pointRadiusOnCanvas,
-      border: THPaint.thPaint1
+      border: Paint.from(THPaint.thPaint1)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
     );
   }
@@ -1788,7 +1782,7 @@ abstract class MPVisualControllerBase with Store {
       radius:
           _th2FileEditController.pointRadiusOnCanvas *
           mpControlPointRadiusFactor,
-      border: THPaint.thPaintBlackBorder
+      border: Paint.from(THPaint.thPaintBlackBorder)
         ..strokeWidth = _th2FileEditController.controlLineThicknessOnCanvas,
     );
   }
@@ -1805,7 +1799,7 @@ abstract class MPVisualControllerBase with Store {
   THPointPaint getUnselectedStraightEndPointPaint() {
     return THPointPaint(
       radius: _th2FileEditController.pointRadiusOnCanvas,
-      border: THPaint.thPaintBlackBorder
+      border: Paint.from(THPaint.thPaintBlackBorder)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
     );
   }
@@ -1813,7 +1807,7 @@ abstract class MPVisualControllerBase with Store {
   THPointPaint getUnselectedBezierCurveEndPointPaint() {
     return THPointPaint(
       radius: _th2FileEditController.pointRadiusOnCanvas,
-      border: THPaint.thPaintBlackBorder
+      border: Paint.from(THPaint.thPaintBlackBorder)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
       fill: THPaint.thPaint1015,
     );
@@ -1821,14 +1815,14 @@ abstract class MPVisualControllerBase with Store {
 
   THLinePaint getXVIGridLinePaint() {
     return THLinePaint(
-      primaryPaint: THPaint.thPaintXVIGridLine
+      primaryPaint: Paint.from(THPaint.thPaintXVIGridLine)
         ..strokeWidth = _th2FileEditController.xviLineThicknessOnCanvas,
     );
   }
 
   THLinePaint getXVIShotLinePaint() {
     return THLinePaint(
-      primaryPaint: THPaint.thPaintXVIShotLine
+      primaryPaint: Paint.from(THPaint.thPaintXVIShotLine)
         ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
     );
   }
