@@ -12,6 +12,7 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
 import 'package:mapiah/src/multi_window/mp_content_sized_panel_widget.dart';
+import 'package:mapiah/src/multi_window/mp_measured_panel_widget.dart';
 import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/widgets/types/mp_option_state_type.dart';
@@ -23,6 +24,7 @@ import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/widgets/mp_default_options_overlay_window_widget.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/widgets/mp_line_segment_type_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
 import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
@@ -529,6 +531,36 @@ void main() {
       return tester.getSize(find.byKey(key));
     }
 
+    testWidgets('a window told its content\'s size gets it, whatever its own '
+        'size', (WidgetTester tester) async {
+      final List<Size> sizes = <Size>[];
+
+      Future<void> pumpContent(Size size) => tester.pumpWidget(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 50,
+            height: 50,
+            child: MPMeasuredPanelWidget(
+              onSize: sizes.add,
+              child: SizedBox.fromSize(size: size),
+            ),
+          ),
+        ),
+      );
+
+      await pumpContent(const Size(200, 100));
+      await pumpContent(const Size(200, 100));
+      await pumpContent(const Size(200, 160));
+      await pumpContent(const Size(2000, 2000));
+
+      expect(sizes, <Size>[
+        const Size(200, 100),
+        const Size(200, 160),
+        mpSubPanelMaxSize,
+      ]);
+    });
+
     testWidgets('a short list gets a window as small as its content', (
       WidgetTester tester,
     ) async {
@@ -643,6 +675,53 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    testWidgets('closing the window it was opened from closes it too, popped '
+        'out or in the drawing area', (WidgetTester tester) async {
+      await pumpPageWithDefaultOptions(tester);
+
+      for (final bool isOpenerPoppedOut in <bool>[false, true]) {
+        overlayWindowController.setShowOverlayWindow(
+          MPWindowType.defaultOptions,
+          true,
+        );
+        await tester.pumpAndSettle();
+
+        overlayWindowController.showPLATypeOverlayWindow(
+          outerAnchorPosition: rowEdge,
+          elementType: THElementType.point,
+          selectedPLAType: null,
+          openerType: MPWindowType.defaultOptions,
+        );
+        await tester.pumpAndSettle();
+
+        if (isOpenerPoppedOut) {
+          popOut();
+          await tester.pumpAndSettle();
+        }
+
+        expect(
+          overlayWindowController.getIsOverlayWindowShown(
+            MPWindowType.plaTypes,
+          ),
+          isTrue,
+        );
+
+        overlayWindowController.setShowOverlayWindow(
+          MPWindowType.defaultOptions,
+          false,
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          overlayWindowController.getIsOverlayWindowShown(
+            MPWindowType.plaTypes,
+          ),
+          isFalse,
+          reason: 'opener popped out: $isOpenerPoppedOut',
+        );
+      }
     });
 
     testWidgets('where the host shows no sub-panels, it opens in the drawing '
@@ -1010,6 +1089,35 @@ void main() {
         )
         .position
         .maxScrollExtent;
+
+    testWidgets('the line segment types open with the popped-out line segment '
+        'options, and close with them', (WidgetTester tester) async {
+      await pumpPageWithLine(tester);
+      show(MPWindowType.lineSegmentOptions);
+      await tester.pumpAndSettle();
+      await popOutAndPumpPanel(tester);
+
+      await tester.tap(find.byType(MPLineSegmentTypeWidget));
+
+      expect(host.subPanels.single.parent, same(host.panels.single));
+      expect(
+        overlayWindowController.isSubPanel(MPWindowType.lineSegmentTypes),
+        isTrue,
+      );
+
+      overlayWindowController.setShowOverlayWindow(
+        MPWindowType.lineSegmentOptions,
+        false,
+      );
+
+      expect(
+        overlayWindowController.getIsOverlayWindowShown(
+          MPWindowType.lineSegmentTypes,
+        ),
+        isFalse,
+      );
+      expect(host.subPanels.single.isClosed, isTrue);
+    });
 
     for (final MPWindowType type
         in TH2FileEditOverlayWindowControllerBase.poppableOverlayWindowTypes) {

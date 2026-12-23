@@ -130,6 +130,7 @@ class _MPLineSegmentOptionsEditOverlayWindowWidgetState
       optionType: type,
       outerAnchorPosition: outerAnchorPosition,
       fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
+      openerType: MPOverlayWindowTypeScope.typeOf(context),
     );
   }
 }

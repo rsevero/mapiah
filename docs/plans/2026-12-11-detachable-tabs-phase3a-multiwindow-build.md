@@ -593,6 +593,14 @@ Where the implementation differs from the steps above, or adds to them.
 * The test panel gets _Test popup_ (`MPTestPanelPopupButton`, string `mpTestPanelPopup`, removed with the test panel in step 7D), which opens a sub-panel with a text field next to it.
 * Tests: `t4058` (the single window host has no sub-panels), `t4110` (sub-panels: popup off Windows, satellite on Windows, closed with their panel, closed by themselves), `t4114` (the _Test popup_ button), `t4115` (second-level windows opened from a popped-out panel: as a sub-panel at the row, hidden and closed together, in the drawing area without sub-panels or when opened from it).
 
+**Popped-out windows on macOS** (2026-12-23, after the user's tests of step 8):
+
+* **Second-level windows are dialog windows, not popups**, which changes question 5's answer for macOS. The popups didn't show in the user's tests, for a cause not found, and couldn't have worked: Flutter's macOS popup window returns `NO` from `canBecomeKeyWindow`, so nothing can be typed in one (Flutter 3.50.4). They are kept above their panel, can be moved, and don't close on a click outside them, as on Windows. Linux keeps the popups, not tested by hand yet.
+* **Placing them:** `MPMacOSPanelPlacer` asks `AppDelegate.swift`, over the channel `org.mapiah.mapiah/panel_windows`, to move the `NSWindow`s: a popped-out window's content to where the overlay window was, a second-level window next to its row, both kept on the screen. This is what decision 2 says Dart can't do.
+* **Fitting them:** on macOS Flutter drops the constraints of `DialogWindowController.shrinkWrap`, so it doesn't fit its content. `MPMeasuredPanelWidget` measures the content and the runner resizes the window, invisible until the first time.
+* **Openers:** the overlay window controller remembers which overlay window opened each second-level one (`openerType`), and hides it with its opener, on every platform. The line segment types, which step 7C2 left out, now also open as a sub-panel.
+* Tests: `t4110` (placing, the sub-panel's kind and size), `t4115` (measuring, closing with the opener, the line segment types). The Swift code is only tested by hand.
+
 **Step 7D** (2026-12-16):
 
 * **Which window:** the factory puts every overlay window it creates inside an `MPOverlayWindowTypeScope` with its `MPWindowType`, so `MPOverlayWindowWidget`, which didn't know its type, can offer the buttons without a change in its 36 callers.

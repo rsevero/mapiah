@@ -312,12 +312,14 @@ abstract class TH2FileEditOptionEditControllerBase with Store {
   }
 
   /// [fromPoppedOutType]: the popped-out overlay window whose row was
-  /// tapped, if any (phase 3A, step 7C2).
+  /// tapped, if any (phase 3A, step 7C2). [openerType]: the overlay window
+  /// whose row was tapped, popped out or not.
   @action
   void performToggleOptionShownStatus({
     required THCommandOptionType optionType,
     required Offset outerAnchorPosition,
     MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     if (_currentOptionType == optionType) {
       _th2FileEditController.overlayWindowController.setShowOverlayWindow(
@@ -340,6 +342,7 @@ abstract class TH2FileEditOptionEditControllerBase with Store {
             outerAnchorPosition: outerAnchorPosition,
             optionInfo: optionInfo,
             fromPoppedOutType: fromPoppedOutType,
+            openerType: openerType,
           );
     }
   }

@@ -132,6 +132,7 @@ class _MPScrapOptionsEditWidgetState extends State<MPScrapOptionsEditWidget> {
       optionType: type,
       outerAnchorPosition: anchorPosition,
       fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
+      openerType: MPOverlayWindowTypeScope.typeOf(context),
     );
   }
 }

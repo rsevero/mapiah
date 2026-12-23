@@ -84,7 +84,119 @@ class AppDelegate: FlutterAppDelegate {
     engine = flutterEngine
     RegisterGeneratedPlugins(registry: flutterEngine)
     registerOpenFilesChannel(binaryMessenger: flutterEngine.binaryMessenger)
+    registerPanelWindowsChannel(binaryMessenger: flutterEngine.binaryMessenger)
     flutterEngine.run(withEntrypoint: nil)
+  }
+
+  // Places the windows of the popped-out overlay windows, which Flutter's
+  // multi-window API can't do on macOS: see `MPMacOSPanelPlacer`.
+  private var panelWindowsChannel: FlutterMethodChannel?
+
+  private func registerPanelWindowsChannel(binaryMessenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "org.mapiah.mapiah/panel_windows",
+      binaryMessenger: binaryMessenger
+    )
+
+    channel.setMethodCallHandler { call, result in
+      let arguments = call.arguments as? [String: Any] ?? [:]
+
+      // A window already closed is no error.
+      guard let panel = AppDelegate.window(arguments["panel"]) else {
+        result(nil)
+        return
+      }
+
+      let parent = AppDelegate.window(arguments["parent"])
+      let position = NSPoint(
+        x: AppDelegate.number(arguments["x"]),
+        y: AppDelegate.number(arguments["y"])
+      )
+
+      switch call.method {
+      case "placePanel":
+        if let parent = parent {
+          AppDelegate.place(panel, at: position, of: parent, isCentered: false)
+        }
+        result(nil)
+      case "hideSubPanel":
+        panel.alphaValue = 0
+        // Its size is its content's.
+        panel.styleMask.remove(.resizable)
+        result(nil)
+      case "fitSubPanel":
+        let size = NSSize(
+          width: AppDelegate.number(arguments["width"]),
+          height: AppDelegate.number(arguments["height"])
+        )
+
+        AppDelegate.fit(panel, to: size, at: position, of: parent)
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    panelWindowsChannel = channel
+  }
+
+  private static func number(_ value: Any?) -> CGFloat {
+    return CGFloat((value as? NSNumber)?.doubleValue ?? 0)
+  }
+
+  // The app's window at an address, only compared, never followed.
+  private static func window(_ address: Any?) -> NSWindow? {
+    guard let address = (address as? NSNumber)?.intValue else {
+      return nil
+    }
+
+    return NSApp.windows.first {
+      Int(bitPattern: Unmanaged.passUnretained($0).toOpaque()) == address
+    }
+  }
+
+  // Puts the content's top left corner, or its left edge's middle when
+  // `isCentered`, at `position` of `parent`'s content, measured from its top,
+  // and keeps the window on the screen.
+  private static func place(
+    _ panel: NSWindow, at position: NSPoint, of parent: NSWindow, isCentered: Bool
+  ) {
+    let parentContent = parent.contentRect(forFrameRect: parent.frame)
+    var content = panel.contentRect(forFrameRect: panel.frame)
+
+    content.origin.x = parentContent.minX + position.x
+    content.origin.y =
+      parentContent.maxY - position.y - (isCentered ? content.height / 2 : content.height)
+
+    var frame = panel.frameRect(forContentRect: content)
+
+    if let screen = (parent.screen ?? NSScreen.main)?.visibleFrame {
+      frame.origin.x = max(screen.minX, min(frame.minX, screen.maxX - frame.width))
+      // The title bar wins when the window is taller than the screen.
+      frame.origin.y = min(max(screen.minY, frame.minY), screen.maxY - frame.height)
+    }
+
+    panel.setFrameOrigin(frame.origin)
+  }
+
+  private static func fit(
+    _ panel: NSWindow, to size: NSSize, at position: NSPoint, of parent: NSWindow?
+  ) {
+    let topLeft = NSPoint(x: panel.frame.minX, y: panel.frame.maxY)
+
+    panel.setContentSize(size)
+
+    if panel.alphaValue > 0 {
+      panel.setFrameTopLeftPoint(topLeft)
+      return
+    }
+
+    if let parent = parent {
+      place(panel, at: position, of: parent, isCentered: true)
+      parent.addChildWindow(panel, ordered: .above)
+    }
+
+    panel.alphaValue = 1
   }
 #endif
 }

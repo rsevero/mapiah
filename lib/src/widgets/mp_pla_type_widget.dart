@@ -71,6 +71,7 @@ class MPPLATypeWidget extends StatelessWidget {
           outerAnchorPosition: outerAnchorPosition,
           selectedPLAType: selectedPLAType,
           fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
+          openerType: MPOverlayWindowTypeScope.typeOf(context),
         );
   }
 }

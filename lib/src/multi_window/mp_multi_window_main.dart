@@ -15,6 +15,7 @@ import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/multi_window/mp_content_sized_panel_widget.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
+import 'package:mapiah/src/multi_window/mp_measured_panel_widget.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_root.dart';
 import 'package:mapiah/src/multi_window/mp_window_controller_platform.dart';
 import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
@@ -102,9 +103,16 @@ void mpRunMultiWindowApp({
           home: Builder(builder: panel.builder),
         );
 
-        return panel.isContentSized
-            ? MPContentSizedPanelWidget(child: app)
-            : app;
+        if (!panel.isContentSized) {
+          return app;
+        }
+
+        final Widget sizedApp = MPContentSizedPanelWidget(child: app);
+        final ValueChanged<Size>? onContentSize = panel.onContentSize;
+
+        return (onContentSize == null)
+            ? sizedApp
+            : MPMeasuredPanelWidget(onSize: onContentSize, child: sizedApp);
       },
     ),
   );

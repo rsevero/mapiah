@@ -112,6 +112,11 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   /// another one's panel (step 7C2), not panels of their own.
   final Set<MPWindowType> _subPanelTypes = <MPWindowType>{};
 
+  /// The overlay window each second-level window (an option's choices, the
+  /// element or line segment types) was opened from: it closes with it.
+  final Map<MPWindowType, MPWindowType> _openers =
+      <MPWindowType, MPWindowType>{};
+
   /// Whether [type]'s overlay window is shown in a panel.
   bool isPoppedOut(MPWindowType type) => _poppedOutPanels.containsKey(type);
 
@@ -303,12 +308,14 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
 
   /// [fromPoppedOutType]: the popped-out overlay window whose row opened
   /// it, if any, with [outerAnchorPosition] in that panel's window (phase
-  /// 3A, step 7C2).
+  /// 3A, step 7C2). [openerType]: the overlay window whose row opened it,
+  /// popped out or not, which closes it too.
   @action
   void showOptionChoicesOverlayWindow({
     required Offset outerAnchorPosition,
     required MPOptionInfo optionInfo,
     MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     const MPWindowType overlayWindowType = MPWindowType.optionChoices;
 
@@ -338,12 +345,34 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     _isAutoDismissWindowOpen = true;
     _isOverlayWindowShown[overlayWindowType] = true;
     _secondLevelOptionOpenedOverlayWindow = overlayWindowType;
+    _setOpener(overlayWindowType, openerType ?? fromPoppedOutType);
 
     _showSecondLevelOverlayWindow(
       overlayWindowType,
       outerAnchorPosition: outerAnchorPosition,
       fromPoppedOutType: fromPoppedOutType,
     );
+  }
+
+  void _setOpener(MPWindowType type, MPWindowType? openerType) {
+    if (openerType == null) {
+      _openers.remove(type);
+    } else {
+      _openers[type] = openerType;
+    }
+  }
+
+  /// Closes the second-level windows opened from [openerType]'s overlay
+  /// window, popped out or not.
+  void _hideOverlayWindowsOpenedFrom(MPWindowType openerType) {
+    final List<MPWindowType> openedTypes = <MPWindowType>[
+      for (final MapEntry<MPWindowType, MPWindowType> entry in _openers.entries)
+        if (entry.value == openerType) entry.key,
+    ];
+
+    for (final MPWindowType openedType in openedTypes) {
+      setShowOverlayWindow(openedType, false);
+    }
   }
 
   /// The popped-out overlay window [fromPoppedOutType]'s panel, when a
@@ -467,6 +496,9 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     if (wasOpen && (_activeWindow == MPWindowType.mainTH2FileEditWindow)) {
       _th2FileEditController.th2FileFocusNode.requestFocus();
     }
+
+    _openers.remove(type);
+    _hideOverlayWindowsOpenedFrom(type);
   }
 
   @action
@@ -623,6 +655,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     required THElementType elementType,
     required String? selectedPLAType,
     MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     if (elementType == _currentPLATypeShown) {
       _currentPLATypeShown = null;
@@ -634,6 +667,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
         elementType: elementType,
         selectedPLAType: selectedPLAType,
         fromPoppedOutType: fromPoppedOutType,
+        openerType: openerType,
       );
     }
   }
@@ -645,6 +679,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     required THElementType elementType,
     required String? selectedPLAType,
     MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     const MPWindowType overlayWindowType = MPWindowType.plaTypes;
 
@@ -671,6 +706,7 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     _activeWindow = overlayWindowType;
     _isAutoDismissWindowOpen = true;
     _isOverlayWindowShown[overlayWindowType] = true;
+    _setOpener(overlayWindowType, openerType ?? fromPoppedOutType);
 
     _showSecondLevelOverlayWindow(
       overlayWindowType,
@@ -721,13 +757,41 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
     );
   }
 
+  /// [fromPoppedOutType] and [openerType]: as in
+  /// [showOptionChoicesOverlayWindow].
+  @action
   void perfomToggleLineSegmentTypeOptionsOverlayWindow({
     required Offset outerAnchorPosition,
+    MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
-    setShowOverlayWindow(
-      MPWindowType.lineSegmentTypes,
-      !_isOverlayWindowShown[MPWindowType.lineSegmentTypes]!,
+    const MPWindowType overlayWindowType = MPWindowType.lineSegmentTypes;
+
+    if (_isOverlayWindowShown[overlayWindowType]!) {
+      setShowOverlayWindow(overlayWindowType, false);
+
+      return;
+    }
+
+    /// The factory closes the other second-level window first.
+    _overlayWindows[overlayWindowType] =
+        MPOverlayWindowFactory.createOverlayWindow(
+          th2FileEditController: _th2FileEditController,
+          outerAnchorPosition: _secondLevelAnchor(
+            outerAnchorPosition,
+            fromPoppedOutType,
+          ),
+          type: overlayWindowType,
+        );
+    _activeWindow = overlayWindowType;
+    _isAutoDismissWindowOpen = true;
+    _isOverlayWindowShown[overlayWindowType] = true;
+    _setOpener(overlayWindowType, openerType ?? fromPoppedOutType);
+
+    _showSecondLevelOverlayWindow(
+      overlayWindowType,
       outerAnchorPosition: outerAnchorPosition,
+      fromPoppedOutType: fromPoppedOutType,
     );
   }
 

@@ -67,6 +67,7 @@ mixin MPOptionsListBuilderMixin<T extends StatefulWidget> on State<T> {
       optionType: type,
       outerAnchorPosition: outerAnchorPosition,
       fromPoppedOutType: MPPoppedOutOverlayWindowScope.typeOf(context),
+      openerType: MPOverlayWindowTypeScope.typeOf(context),
     );
   }
 

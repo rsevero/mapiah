@@ -199,6 +199,7 @@ mixin _$TH2FileEditOptionEditController
     required THCommandOptionType optionType,
     required Offset outerAnchorPosition,
     MPWindowType? fromPoppedOutType,
+    MPWindowType? openerType,
   }) {
     final _$actionInfo = _$TH2FileEditOptionEditControllerBaseActionController
         .startAction(
@@ -209,6 +210,7 @@ mixin _$TH2FileEditOptionEditController
         optionType: optionType,
         outerAnchorPosition: outerAnchorPosition,
         fromPoppedOutType: fromPoppedOutType,
+        openerType: openerType,
       );
     } finally {
       _$TH2FileEditOptionEditControllerBaseActionController.endAction(

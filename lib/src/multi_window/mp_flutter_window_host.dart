@@ -7,18 +7,19 @@
 // ignore_for_file: implementation_imports
 
 import 'dart:async';
-import 'dart:ui' show Rect, Size;
+import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, TargetPlatform, VoidCallback, defaultTargetPlatform;
 import 'package:flutter/src/widgets/_window_positioner.dart';
 import 'package:flutter/src/widgets/_window_win32.dart';
 import 'package:flutter/widgets.dart'
-    show BoxConstraints, GlobalKey, NavigatorState, WidgetBuilder;
+    show BoxConstraints, GlobalKey, NavigatorState, ValueChanged, WidgetBuilder;
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
@@ -127,7 +128,7 @@ SatelliteWindowController _mpCreateSatelliteController({
 
 /// The kinds of native window a panel can be (phase 3A, steps 7A to 7F):
 /// a modeless dialog window, on every platform, a satellite window, only on
-/// Windows so far, or a popup, a sub-panel off Windows (step 7C2).
+/// Windows so far, or a popup, a sub-panel on Linux (step 7C2).
 enum MPPanelKind { dialog, satellite, popup }
 
 /// A panel shown by [MPFlutterWindowHost] in a native window of its own,
@@ -155,6 +156,10 @@ class MPFlutterPanel implements MPPanelHandle {
   /// for one that has it.
   final MPPanelFrame? frame;
 
+  /// Told the content's size, for a window that Flutter can't fit to its
+  /// content: a sub-panel on macOS. Null for the others.
+  final ValueChanged<Size>? onContentSize;
+
   MPFlutterPanel({
     required this.host,
     required this.panelID,
@@ -164,6 +169,7 @@ class MPFlutterPanel implements MPPanelHandle {
     required this.builder,
     this.parentPanel,
     this.frame,
+    this.onContentSize,
     this.onClosed,
   });
 
@@ -239,6 +245,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   final MPSatelliteControllerFactory _createSatellite;
   final MPPopupControllerFactory _createPopup;
   final MPPanelFrameFactory _takeTitleBarOff;
+  final MPPanelPlacer _macOSPlacer;
 
   final Map<int, MPFlutterPanel> _panels = <int, MPFlutterPanel>{};
   int _nextPanelID = 1;
@@ -249,11 +256,13 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPSatelliteControllerFactory? createSatellite,
     MPPopupControllerFactory? createPopup,
     MPPanelFrameFactory? takeTitleBarOff,
+    MPPanelPlacer macOSPlacer = const MPMacOSPanelPlacer(),
   }) : _createController = createController ?? _mpCreateWindowController,
        _createDialog = createDialog ?? _mpCreateDialogController,
        _createSatellite = createSatellite ?? _mpCreateSatelliteController,
        _createPopup = createPopup ?? _mpCreatePopupController,
-       _takeTitleBarOff = takeTitleBarOff ?? _mpTakeTitleBarOff;
+       _takeTitleBarOff = takeTitleBarOff ?? _mpTakeTitleBarOff,
+       _macOSPlacer = macOSPlacer;
 
   /// The panels shown, in the order they were opened.
   List<MPFlutterPanel> get panels =>
@@ -264,10 +273,15 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   bool get supportsSatellitePanels =>
       defaultTargetPlatform == TargetPlatform.windows;
 
+  /// Whether the runner places the panels' windows, which Flutter opens
+  /// anywhere: on macOS. Wayland lets no one do it.
+  bool get _placesPanels => defaultTargetPlatform == TargetPlatform.macOS;
+
   @override
   bool get supportsDetachedPanels => true;
 
-  /// A satellite window on Windows, a modeless dialog window elsewhere.
+  /// A satellite window on Windows, a modeless dialog window elsewhere, at
+  /// [anchorRect] on Windows and macOS.
   @override
   MPPanelHandle openPanel({
     required MPWorkspaceWindowController owner,
@@ -330,6 +344,14 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
       ),
     };
 
+    if (_placesPanels && (anchorRect != null)) {
+      _macOSPlacer.placePanel(
+        panel: controller,
+        parent: _windows[owner.windowID]!.controller,
+        topLeft: anchorRect.topLeft,
+      );
+    }
+
     return _addPanel(
       MPFlutterPanel(
         host: this,
@@ -354,9 +376,12 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   @override
   bool get supportsSubPanels => true;
 
-  /// A satellite window of [parent] on Windows, where it can be moved; a
-  /// popup of [parent] elsewhere, fitting its content, which closes on a
-  /// click outside it.
+  /// A satellite window of [parent] on Windows, and a dialog window kept
+  /// above it on macOS, where it can be moved; a popup of [parent] on Linux,
+  /// which closes on a click outside it. It fits its content.
+  ///
+  /// Not a popup on macOS: Flutter's popups never take the keyboard there, so
+  /// no option value could be typed in one.
   @override
   MPPanelHandle openSubPanel({
     required MPPanelHandle parent,
@@ -377,7 +402,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     );
     final MPPanelKind kind = supportsSatellitePanels
         ? MPPanelKind.satellite
-        : MPPanelKind.popup;
+        : (_placesPanels ? MPPanelKind.dialog : MPPanelKind.popup);
     final BaseWindowController controller = switch (kind) {
       MPPanelKind.satellite => _createSatellite(
         parent: parentPanel.controller,
@@ -387,7 +412,12 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         title: '',
         delegate: _MPSatellitePanelDelegate(host: this, panelID: panelID),
       ),
-      _ => _createPopup(
+      MPPanelKind.dialog => _createDialog(
+        size: mpSubPanelMaxSize,
+        title: '',
+        delegate: _MPDialogPanelDelegate(host: this, panelID: panelID),
+      ),
+      MPPanelKind.popup => _createPopup(
         parent: parentPanel.controller,
         anchorRect: anchorRect,
         positioner: positioner,
@@ -395,6 +425,10 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         delegate: _MPPopupPanelDelegate(host: this, panelID: panelID),
       ),
     };
+
+    if (kind == MPPanelKind.dialog) {
+      _macOSPlacer.hideSubPanel(controller);
+    }
 
     return _addPanel(
       MPFlutterPanel(
@@ -406,8 +440,34 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         frame: _takeTitleBarOff(controller),
         builder: builder,
         parentPanel: parentPanel,
+        onContentSize: (kind == MPPanelKind.dialog)
+            ? (Size size) => _fitSubPanel(
+                controller: controller,
+                parent: parentPanel.controller,
+                anchor: anchorRect.center,
+                size: size,
+              )
+            : null,
         onClosed: onClosed,
       ),
+    );
+  }
+
+  void _fitSubPanel({
+    required BaseWindowController controller,
+    required BaseWindowController parent,
+    required Offset anchor,
+    required Size size,
+  }) {
+    if (controller.isDestroyed || parent.isDestroyed) {
+      return;
+    }
+
+    _macOSPlacer.fitSubPanel(
+      panel: controller,
+      parent: parent,
+      anchor: anchor,
+      size: size,
     );
   }
 

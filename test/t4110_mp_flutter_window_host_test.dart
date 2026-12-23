@@ -23,6 +23,7 @@ import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
+import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -40,6 +41,42 @@ class _FakePanelFrame implements MPPanelFrame {
 
   @override
   void move() => moves.add('move');
+}
+
+/// Records where the panels' windows are put on macOS.
+class _FakePanelPlacer implements MPPanelPlacer {
+  final List<String> calls = <String>[];
+  BaseWindowController? panel;
+  BaseWindowController? parent;
+
+  @override
+  void placePanel({
+    required BaseWindowController panel,
+    required BaseWindowController parent,
+    required Offset topLeft,
+  }) {
+    calls.add('place $topLeft');
+    this.panel = panel;
+    this.parent = parent;
+  }
+
+  @override
+  void hideSubPanel(BaseWindowController panel) {
+    calls.add('hide');
+    this.panel = panel;
+  }
+
+  @override
+  void fitSubPanel({
+    required BaseWindowController panel,
+    required BaseWindowController parent,
+    required Offset anchor,
+    required Size size,
+  }) {
+    calls.add('fit $anchor $size');
+    this.panel = panel;
+    this.parent = parent;
+  }
 }
 
 /// Detachable file tabs, phase 3A, step 2
@@ -75,6 +112,7 @@ void main() {
   /// The windows asked to lose their title bar, and what each gets.
   final List<BaseWindowController> framed = <BaseWindowController>[];
   _FakePanelFrame? frame;
+  late _FakePanelPlacer placer;
 
   setUp(() async {
     framed.clear();
@@ -86,7 +124,9 @@ void main() {
     dialogs = <MPFakeDialogWindowController>[];
     satellites = <MPFakeSatelliteWindowController>[];
     popups = <MPFakePopupWindowController>[];
+    placer = _FakePanelPlacer();
     host = MPFlutterWindowHost(
+      macOSPlacer: placer,
       takeTitleBarOff: (BaseWindowController controller) {
         framed.add(controller);
 
@@ -665,6 +705,40 @@ void main() {
       expect(dialogs, isEmpty);
     });
 
+    test('on macOS it is put at its anchor in its owner window', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      host.openPanel(
+        owner: main,
+        title: 'Options',
+        size: panelSize,
+        anchorRect: anchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(placer.calls, <String>['place ${anchor.topLeft}']);
+      expect(placer.panel, same(dialogs.single));
+      expect(placer.parent, same(mainController));
+    });
+
+    test('on Linux nothing is placed', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      host.openPanel(
+        owner: main,
+        title: 'Options',
+        size: panelSize,
+        anchorRect: anchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(placer.calls, isEmpty);
+    });
+
     test('closing it through its handle calls no onClosed', () {
       int closedCount = 0;
       final MPPanelHandle handle = host.openPanel(
@@ -731,7 +805,42 @@ void main() {
       expect(host.supportsSubPanels, isTrue);
     });
 
-    test('a sub-panel is a popup of its panel off Windows, at the row', () {
+    /// Flutter's popups never take the keyboard on macOS.
+    test('a sub-panel is a dialog window on macOS, shown at the row once its '
+        'content is measured', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      openParent();
+      host.openSubPanel(
+        parent: host.panels.single,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(popups, isEmpty);
+      expect(dialogs, hasLength(2));
+      expect(host.panels.last.kind, MPPanelKind.dialog);
+      expect(host.panels.last.isContentSized, isTrue);
+      expect(host.panels.first.onContentSize, isNull);
+      expect(placer.calls, <String>['hide']);
+
+      const Size contentSize = Size(200, 120);
+      final MPFlutterPanel subPanel = host.panels.last;
+
+      subPanel.onContentSize!(contentSize);
+
+      expect(placer.calls.last, 'fit ${rowAnchor.center} $contentSize');
+      expect(placer.panel, same(dialogs.last));
+      expect(placer.parent, same(dialogs.first));
+
+      subPanel.close();
+      subPanel.onContentSize!(contentSize);
+      expect(placer.calls, hasLength(2), reason: 'its window is gone');
+    });
+
+    test('a sub-panel is a popup of its panel on Linux, at the row', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
