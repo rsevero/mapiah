@@ -21,4 +21,13 @@ void main() {
       );
     });
   }
+
+  /// Without the sandbox's entitlements, file_picker refuses to open any
+  /// dialog unless it is told to skip its check.
+  test('main() tells file_picker to skip its entitlements check', () {
+    expect(
+      File('lib/main.dart').readAsStringSync(),
+      contains('await FilePicker.skipEntitlementsChecks();'),
+    );
+  });
 }
