@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:file_picker/file_picker.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
@@ -226,6 +227,10 @@ void main(List<String> arguments) {
       }
 
       WidgetsFlutterBinding.ensureInitialized();
+
+      /// The macOS app isn't sandboxed, so it doesn't have the entitlements
+      /// file_picker asks for before every dialog. Does nothing elsewhere.
+      await FilePicker.skipEntitlementsChecks();
 
       /// Before the settings controller exists: it reads the settings file
       /// this may copy (`docs/plans/2026-12-08-single-app-id.md`).
