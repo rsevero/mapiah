@@ -1679,6 +1679,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable special border for visibility off';
 
   @override
+  String get mpSettingsSettingTH2EditExpandScrapsOfSelectedElements =>
+      'Expand scraps of selected elements in the project tree';
+
+  @override
   String get mpSettingsSettingTH2EditLineSymbolUnit => 'Line symbol unit';
 
   @override

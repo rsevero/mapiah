@@ -16,6 +16,8 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Alternar opção de borda nas linhas de declive selecionadas                                    | B                                        |
 | Alternar opção de visibilidade                                                                | V                                        |
 | Árvore do projeto: alternar elemento ou croqui                                                | Ctrl+clique                              |
+| Árvore do projeto: expandir ou recolher o croqui ativo                                        | Shift+K                                  |
+| Árvore do projeto: expandir ou recolher todos os croquis do arquivo ativo                     | Alt+Shift+K                              |
 | Árvore do projeto: selecionar intervalo de elementos                                          | Shift+clique                             |
 | Atalhos de teclado                                                                            | Ctrl+K                                   |
 | Avançar elementos selecionados                                                                | Ctrl+]                                   |

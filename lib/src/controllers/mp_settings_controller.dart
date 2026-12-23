@@ -78,6 +78,7 @@ abstract class MPSettingsControllerBase with Store {
     MPSettingID.TH2Edit_EnableSpecialBorderForIDSet: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff: true,
+    MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements: true,
     MPSettingID.TH2Edit_ShowLastUsedPLATypeButtons: true,
     MPSettingID.TH2Edit_ShowLinePoints: true,
     MPSettingID.TH2Edit_ShowLoupe: true,
@@ -115,6 +116,13 @@ abstract class MPSettingsControllerBase with Store {
   bool get isTH2EditSpecialBorderForVisibilityOffEnabled {
     return getBoolWithDefault(
       MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff,
+    );
+  }
+
+  /// Whether selecting an element expands its scrap in the project tree.
+  bool get expandScrapsOfSelectedElements {
+    return getBoolWithDefault(
+      MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements,
     );
   }
 

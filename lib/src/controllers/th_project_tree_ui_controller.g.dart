@@ -221,6 +221,25 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
   }
 
   @override
+  void _toggleTH2ScrapsExpanded({
+    required TH2FileEditController controller,
+    required List<int> scrapMPIDs,
+  }) {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(
+          name: 'THProjectTreeUIControllerBase._toggleTH2ScrapsExpanded',
+        );
+    try {
+      return super._toggleTH2ScrapsExpanded(
+        controller: controller,
+        scrapMPIDs: scrapMPIDs,
+      );
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void expandAncestorsOf(THProjectNode node) {
     final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
         .startAction(name: 'THProjectTreeUIControllerBase.expandAncestorsOf');

@@ -976,6 +976,9 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
       case MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff:
         return appLocalizations
             .mpSettingsSettingTH2EditEnableSpecialBorderForVisibilityOff;
+      case MPSettingID.TH2Edit_ExpandScrapsOfSelectedElements:
+        return appLocalizations
+            .mpSettingsSettingTH2EditExpandScrapsOfSelectedElements;
       case MPSettingID.TH2Edit_LineThickness:
         return appLocalizations.mpSettingsSettingTH2EditLineThickness;
       case MPSettingID.TH2Edit_LoupeMagnification:

@@ -25,6 +25,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Enable special border for ID set](#enable-special-border-for-id-set)
   - [Enable special border for slope line without l-size](#enable-special-border-for-slope-line-without-l-size)
   - [Enable special border for visibility off](#enable-special-border-for-visibility-off)
+  - [Expand scraps of selected elements in the project tree](#expand-scraps-of-selected-elements-in-the-project-tree)
   - [Line symbol unit](#line-symbol-unit)
   - [Line thickness](#line-thickness)
   - [Loupe magnification](#loupe-magnification)
@@ -110,6 +111,11 @@ When enabled (default), slope lines whose line segments do not define any `l-siz
 
 ### Enable special border for visibility off
 When enabled (default), elements with `visibility off` are painted with a dedicated special border on the canvas. Disable this if you prefer invisible elements not to receive extra visual emphasis while editing.
+
+### Expand scraps of selected elements in the project tree
+When enabled (default), selecting a point, line or area on the canvas expands its scrap in the project tree, so the element's row shows.
+
+When disabled, a collapsed scrap stays collapsed. A selection icon on its row marks that it contains selected elements. You can still expand it with its arrow or with _Shift+K_.
 
 ### Line symbol unit
 Controls the size (in pixels) of `u` in Therion's line symbols, such as the ticks of pits and walls and SBE's walkway. Points use **Point symbol unit** and area fills **Area symbol unit**, so each can be sized on its own. Only affects the canvas when a Therion visualization method (not **Mapiah placeholder**) is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 40 pixels.
