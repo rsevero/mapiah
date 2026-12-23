@@ -77,10 +77,14 @@ class MPFakeWindowController extends WindowController {
   }
 
   /// The system activating or deactivating the window, as the native
-  /// window reports it to its listeners.
-  void simulateActivation(bool isActivated) {
+  /// window reports it to its listeners, unless not [isReported], as on
+  /// macOS.
+  void simulateActivation(bool isActivated, {bool isReported = true}) {
     _isActivated = isActivated;
-    notifyListeners();
+
+    if (isReported) {
+      notifyListeners();
+    }
   }
 
   @override

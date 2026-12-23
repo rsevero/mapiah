@@ -372,6 +372,24 @@ void main() {
       expect(host.activated, isEmpty);
     });
 
+    test('the unsaved changes question activates the file\'s window, also '
+        'when it already is the active one', () async {
+      final MPWorkspaceWindowController second = general.addWorkspaceWindow();
+      final String b = textFile('b.th', dirty: true);
+
+      general.addFileTab(b, window: second);
+      general.setActiveWindow(second);
+      host.activated.clear();
+      guard.prompt = (MPUnsavedFile file, {required bool offerSaveAll}) async {
+        expect(host.activated, <MPWorkspaceWindowController>[second]);
+
+        return MPUnsavedChangesDecision.cancel;
+      };
+
+      expect(await guard.confirmDiscardAll(), isFalse);
+      expect(host.activated, <MPWorkspaceWindowController>[second]);
+    });
+
     test('setActiveTab in another window activates it', () {
       final MPWorkspaceWindowController second = general.addWorkspaceWindow();
 

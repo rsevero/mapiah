@@ -7,7 +7,7 @@
 // ignore_for_file: implementation_imports
 
 import 'dart:async';
-import 'dart:ui' show Offset, Rect, Size;
+import 'dart:ui' show Offset, Rect, Size, ViewFocusEvent;
 
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, TargetPlatform, VoidCallback, defaultTargetPlatform;
@@ -18,7 +18,14 @@ import 'package:flutter/src/widgets/_window_macos.dart'
 import 'package:flutter/src/widgets/_window_positioner.dart';
 import 'package:flutter/src/widgets/_window_win32.dart';
 import 'package:flutter/widgets.dart'
-    show BoxConstraints, GlobalKey, NavigatorState, ValueChanged, WidgetBuilder;
+    show
+        BoxConstraints,
+        GlobalKey,
+        NavigatorState,
+        ValueChanged,
+        WidgetBuilder,
+        WidgetsBinding,
+        WidgetsBindingObserver;
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -279,7 +286,9 @@ class _MPWindowWatch {
 /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`.
 ///
 /// `MPMultiWindowRoot` listens to it to render the windows it shows.
-class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
+class MPFlutterWindowHost extends ChangeNotifier
+    with WidgetsBindingObserver
+    implements MPWindowHost {
   final Map<int, MPFlutterWindow> _windows = <int, MPFlutterWindow>{};
 
   final Map<int, _MPWindowWatch> _watches = <int, _MPWindowWatch>{};
@@ -710,7 +719,23 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPWorkspaceWindowController window,
     WindowController controller,
   ) {
+    WidgetsBinding.instance.addObserver(this);
     _show(window, controller);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// On macOS a [WindowController] doesn't report that its window was activated
+  /// or deactivated (Flutter 3.50.4): only the focus of its view tells it.
+  @override
+  void didChangeViewFocus(ViewFocusEvent event) {
+    for (final MPFlutterWindow shown in windows) {
+      _onControllerChanged(shown.window);
+    }
   }
 
   void _show(MPWorkspaceWindowController window, WindowController controller) {

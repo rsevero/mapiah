@@ -319,6 +319,13 @@ class MPUnsavedChangesGuard {
   /// it is on screen.
   Future<void> _show(MPUnsavedFile file) async {
     _generalController.addFileTab(file.filename);
+
+    /// Even when it already is Mapiah's active window, as another window in
+    /// front of it would hide the question.
+    MPLocator().mpWindowHost.activate(
+      _generalController.windowForFile(file.filename) ??
+          _generalController.activeWindow,
+    );
     await waitForFrame();
   }
 

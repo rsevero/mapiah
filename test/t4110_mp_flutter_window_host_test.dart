@@ -8,6 +8,7 @@
 
 import 'dart:collection';
 import 'dart:io';
+import 'dart:ui' show ViewFocusDirection, ViewFocusEvent, ViewFocusState;
 
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
@@ -251,6 +252,7 @@ void main() {
     /// The main window outlives the test, also for the next test files, and
     /// this controller still tells it whether it is active.
     mainController.simulateActivation(true);
+    host.dispose();
     locator.mpWindowHost = const MPSingleWindowHost();
     guard.prompt = originalPrompt;
     guard.waitForFrame = originalWaitForFrame;
@@ -442,6 +444,38 @@ void main() {
 
       expect(general.activeWindow, same(main));
     });
+
+    test(
+      'on macOS the focus of the views tells which window is active',
+      () async {
+        final String a = openTextFile('a.th');
+        final MPWorkspaceWindowController window = (await general.detachFileTab(
+          a,
+        ))!;
+        final MPFakeWindowController controller = created.single;
+
+        void changeFocus() => WidgetsBinding.instance.handleViewFocusChanged(
+          const ViewFocusEvent(
+            viewId: 1,
+            state: ViewFocusState.focused,
+            direction: ViewFocusDirection.undefined,
+          ),
+        );
+
+        mainController.simulateActivation(false, isReported: false);
+        controller.simulateActivation(true, isReported: false);
+        changeFocus();
+
+        expect(general.activeWindow, same(window));
+
+        controller.simulateActivation(false, isReported: false);
+        mainController.simulateActivation(true, isReported: false);
+        changeFocus();
+
+        expect(general.activeWindow, same(main));
+        expect(window.isActivatedBySystem.value, isFalse);
+      },
+    );
 
     test('a forgotten window no longer reacts', () async {
       final String a = openTextFile('a.th');
