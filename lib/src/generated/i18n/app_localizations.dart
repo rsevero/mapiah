@@ -109,6 +109,15 @@ abstract class AppLocalizations {
   /// **'Changelog'**
   String get aboutMapiahDialogChangelog;
 
+  /// The versions of Flutter and Dart that compiled this build, in the About dialog. Used on: TH2FileTabsPage
+  ///
+  /// In en, this message translates to:
+  /// **'Compiled with Flutter {flutterVersion} and Dart {dartVersion}'**
+  String aboutMapiahDialogCompiledWith(
+    Object flutterVersion,
+    Object dartVersion,
+  );
+
   /// Heading of the development build information in the About dialog of builds that aren't exactly a release: any build mode, from a commit without a release tag or with uncommitted changes. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:

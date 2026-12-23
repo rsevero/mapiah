@@ -7,6 +7,15 @@
     }
   },
   "aboutMapiahDialogChangelog": "Alterações",
+  "aboutMapiahDialogCompiledWith": "Compilado com Flutter {flutterVersion} e Dart {dartVersion}",
+  "@aboutMapiahDialogCompiledWith": {
+    "description": "The versions of Flutter and Dart that compiled this build, in the About dialog. Used on: TH2FileTabsPage",
+    "type": "text",
+    "placeholders": {
+      "flutterVersion": {},
+      "dartVersion": {}
+    }
+  },
   "aboutMapiahDialogDevelopmentBuild": "Versão de desenvolvimento",
   "aboutMapiahDialogDevelopmentBuildBranch": "Branch {branch}",
   "@aboutMapiahDialogDevelopmentBuildBranch": {

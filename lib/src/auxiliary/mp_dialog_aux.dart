@@ -2582,8 +2582,9 @@ class MPDialogAux {
 
   /// Shows the _About Mapiah_ dialog: the version, the release, the
   /// changelog and license links and, when there is one, the newer version.
-  /// It always shows the platform, package, window mode and build mode (see
-  /// [MPBuildDescription]). A build that isn't exactly a release also shows the latest release it is
+  /// It always shows the platform, package, window mode, build mode and the
+  /// Flutter and Dart versions that compiled it (see [MPBuildDescription]). A
+  /// build that isn't exactly a release also shows the latest release it is
   /// based on, its commit and its branch (see [MPDevelopmentBuildInfo]).
   static Future<void> showAboutDialog(BuildContext context) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -2594,6 +2595,8 @@ class MPDialogAux {
     }
 
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
+    final String? compilerDescription =
+        MPBuildDescription.currentCompilerDescription(appLocalizations);
     final Future<MPNewVersionInfo?> newVersionInfoFuture =
         MPDialogAux.getNewVersionInfo();
     final Future<MPDevelopmentBuildInfo?> developmentBuildInfoFuture =
@@ -2625,6 +2628,13 @@ class MPDialogAux {
                   ),
                   key: const ValueKey('TH2FileTabsPageAboutDialogBuildMode'),
                 ),
+                if (compilerDescription != null)
+                  Text(
+                    compilerDescription,
+                    key: const ValueKey(
+                      'TH2FileTabsPageAboutDialogCompiledWith',
+                    ),
+                  ),
                 SizedBox(height: mpButtonSpace),
                 // Development build information: latest release and commit.
                 FutureBuilder<MPDevelopmentBuildInfo?>(

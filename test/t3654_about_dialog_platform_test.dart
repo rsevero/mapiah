@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/services.dart' show FlutterVersion;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
@@ -167,5 +168,36 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Build mode: debug'), findsOneWidget);
+  });
+
+  testWidgets('About dialog shows the Flutter and Dart versions that compiled '
+      'it, which the flutter tool sets by itself', (WidgetTester tester) async {
+    await openAboutDialog(tester);
+
+    expect(FlutterVersion.version, isNotNull);
+    expect(FlutterVersion.dartVersion, isNotNull);
+    expect(
+      find.text(
+        'Compiled with Flutter ${FlutterVersion.version} and Dart '
+        '${FlutterVersion.dartVersion}',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  test('without both versions there is no line for them', () {
+    String? describe(String? flutterVersion, String? dartVersion) =>
+        MPBuildDescription.compilerDescription(
+          appLocalizations: AppLocalizationsEn(),
+          flutterVersion: flutterVersion,
+          dartVersion: dartVersion,
+        );
+
+    expect(
+      describe('3.50.4', '3.14.4'),
+      'Compiled with Flutter 3.50.4 and Dart 3.14.4',
+    );
+    expect(describe(null, '3.14.4'), isNull);
+    expect(describe('3.50.4', null), isNull);
   });
 }
