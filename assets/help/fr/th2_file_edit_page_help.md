@@ -186,7 +186,7 @@ Un onglet `.th2` peut montrer son fichier comme du texte Therion, que vous pouve
 
 ### Coin supérieur droit
 Les boutons sont sur deux rangées. Première rangée :
-* _Chercher_ : ouvre la fenêtre de recherche et de sélection. (Voir [Chercher et sélectionner](#chercher-et-sélectionner))
+* ![Bouton Chercher](assets/help/images/buttonSearch.png "Chercher")  _Chercher_ : ouvre la fenêtre de recherche et de sélection. (Voir [Chercher et sélectionner](#chercher-et-sélectionner))
 * ![Bouton Supprimer](assets/help/images/buttonDelete.png "Supprimer")  _Supprimer_ : supprime les éléments sélectionnés. Disponible seulement si un élément au moins est sélectionné. (Suppr ou Retour arrière)
 * ![Bouton Annuler](assets/help/images/buttonUndo.png "Annuler")  _Annuler_ : annule la dernière modification. Disponible seulement s'il y a une modification à annuler. (Ctrl+Z)
 * ![Bouton Rétablir](assets/help/images/buttonRedo.png "Rétablir")  _Rétablir_ : rétablit la dernière modification annulée. Disponible seulement s'il y a une modification à rétablir. (Ctrl+Maj+Z)
