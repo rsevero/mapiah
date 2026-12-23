@@ -277,6 +277,15 @@ void main(List<String> arguments) {
       // debugPaintSizeEnabled = true;
 
       FlutterError.onError = (FlutterErrorDetails details) {
+        if (isMultiWindow &&
+            MPMultiWindowAux.isTextInputOfClosedWindowError(
+              details.exception,
+            )) {
+          mpLocator.mpLog.d('Text input of a closed window ignored.');
+
+          return;
+        }
+
         FlutterError.presentError(details);
         MPDialogAux.showUnhandledErrorDialog(details.exception, details.stack);
       };

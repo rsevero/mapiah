@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:flutter/services.dart' show appFlavor;
+import 'package:flutter/foundation.dart' show FlutterExceptionHandler;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -105,5 +106,74 @@ void main() {
         same(navigatorKey),
       );
     });
+  });
+
+  /// Windows closes the native window before Flutter disposes of its text
+  /// field, whose last text input call then finds no view.
+  testWidgets('the text input of a closed window is no error to show', (
+    WidgetTester tester,
+  ) async {
+    final TestDefaultBinaryMessenger messenger =
+        tester.binding.defaultBinaryMessenger;
+    final FlutterExceptionHandler? originalOnError = FlutterError.onError;
+    final List<Object> errors = <Object>[];
+    bool isViewClosed = false;
+
+    /// Instead of the test's own text input, which accepts every call.
+    tester.testTextInput.unregister();
+    messenger.setMockMethodCallHandler(SystemChannels.textInput, (
+      MethodCall call,
+    ) async {
+      if (isViewClosed && (call.method == 'TextInput.clearClient')) {
+        throw PlatformException(
+          code: 'Internal Consistency Error',
+          message:
+              'Text input is not available because view with view_id=0 '
+              'cannot be found',
+        );
+      }
+
+      return null;
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(SystemChannels.textInput, null);
+      tester.testTextInput.register();
+    });
+
+    await tester.pumpWidget(
+      const MaterialApp(home: Material(child: TextField(autofocus: true))),
+    );
+    await tester.pump();
+    isViewClosed = true;
+    FlutterError.onError = (FlutterErrorDetails details) =>
+        errors.add(details.exception);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    FlutterError.onError = originalOnError;
+
+    expect(errors, hasLength(1));
+    expect(
+      MPMultiWindowAux.isTextInputOfClosedWindowError(errors.single),
+      isTrue,
+    );
+  });
+
+  test('other errors are still shown', () {
+    for (final Object error in <Object>[
+      StateError('Text input is not available'),
+      PlatformException(code: 'Internal Consistency Error'),
+      PlatformException(
+        code: 'Internal Consistency Error',
+        message:
+            'Text input is not available because view with view_id=3 '
+            'cannot be found',
+      ),
+    ]) {
+      expect(
+        MPMultiWindowAux.isTextInputOfClosedWindowError(error),
+        isFalse,
+        reason: '$error',
+      );
+    }
   });
 }

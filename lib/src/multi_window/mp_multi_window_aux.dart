@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 
@@ -23,6 +24,20 @@ class MPMultiWindowAux {
   static const String _waylandDisplayVariable = 'WAYLAND_DISPLAY';
   static const String _gdkBackendVariable = 'GDK_BACKEND';
   static const String _x11Backend = 'x11';
+
+  static const String _textInputErrorCode = 'Internal Consistency Error';
+  static const String _textInputNoViewMessage =
+      'Text input is not available because view with view_id=0 cannot be found';
+
+  /// Whether [error] is Flutter's Windows embedder refusing a last text input
+  /// call of a text field whose window is already closed, such as an option
+  /// window closed by a click in another window. Harmless: the embedder ends
+  /// the text input itself when it removes the window's view, and then looks
+  /// for the view 0, which only a build with a single window has.
+  static bool isTextInputOfClosedWindowError(Object error) =>
+      (error is PlatformException) &&
+      (error.code == _textInputErrorCode) &&
+      (error.message == _textInputNoViewMessage);
 
   /// Whether the Multiwindow build runs as a single window, under Linux X11,
   /// where Flutter's multi-window code crashes. Set at startup.
