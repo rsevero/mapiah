@@ -19,6 +19,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/multi_window/mp_gtk_panel_parent.dart';
 import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
@@ -71,6 +72,13 @@ typedef MPPopupControllerFactory = PopupWindowController Function({
 typedef MPPanelFrameFactory = MPPanelFrame? Function(
   BaseWindowController controller,
 );
+
+/// Tells the system that a panel belongs to its owner's window. Tests give a
+/// fake one.
+typedef MPPanelParentSetter = void Function({
+  required BaseWindowController panel,
+  required BaseWindowController parent,
+});
 
 MPPanelFrame? _mpTakeTitleBarOff(BaseWindowController controller) =>
     (controller is SatelliteWindowControllerWin32)
@@ -251,6 +259,7 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
   final MPPopupControllerFactory _createPopup;
   final MPPanelFrameFactory _takeTitleBarOff;
   final MPPanelPlacer _macOSPlacer;
+  final MPPanelParentSetter _setGtkParent;
 
   final Map<int, MPFlutterPanel> _panels = <int, MPFlutterPanel>{};
   int _nextPanelID = 1;
@@ -262,12 +271,14 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     MPPopupControllerFactory? createPopup,
     MPPanelFrameFactory? takeTitleBarOff,
     MPPanelPlacer macOSPlacer = const MPMacOSPanelPlacer(),
+    MPPanelParentSetter setGtkParent = MPGtkPanelParent.setParent,
   }) : _createController = createController ?? _mpCreateWindowController,
        _createDialog = createDialog ?? _mpCreateDialogController,
        _createSatellite = createSatellite ?? _mpCreateSatelliteController,
        _createPopup = createPopup ?? _mpCreatePopupController,
        _takeTitleBarOff = takeTitleBarOff ?? _mpTakeTitleBarOff,
-       _macOSPlacer = macOSPlacer;
+       _macOSPlacer = macOSPlacer,
+       _setGtkParent = setGtkParent;
 
   /// The panels shown, in the order they were opened.
   List<MPFlutterPanel> get panels =>
@@ -348,6 +359,13 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         'A popup is only a sub-panel: see openSubPanel.',
       ),
     };
+
+    if (defaultTargetPlatform == TargetPlatform.linux) {
+      _setGtkParent(
+        panel: controller,
+        parent: _windows[owner.windowID]!.controller,
+      );
+    }
 
     if (_placesPanels && (anchorRect != null)) {
       _macOSPlacer.placePanel(

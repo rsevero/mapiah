@@ -104,6 +104,9 @@ void main() {
   late List<MPFakeSatelliteWindowController> satellites;
   late List<MPFakePopupWindowController> popups;
   late MPFlutterWindowHost host;
+
+  /// The windows given a parent on Linux, with it.
+  late List<(BaseWindowController, BaseWindowController)> gtkParents;
   late MPFakeWindowController mainController;
   late MPWorkspaceWindowController main;
   late Queue<MPUnsavedChangesDecision> answers;
@@ -125,8 +128,13 @@ void main() {
     satellites = <MPFakeSatelliteWindowController>[];
     popups = <MPFakePopupWindowController>[];
     placer = _FakePanelPlacer();
+    gtkParents = <(BaseWindowController, BaseWindowController)>[];
     host = MPFlutterWindowHost(
       macOSPlacer: placer,
+      setGtkParent: ({
+        required BaseWindowController panel,
+        required BaseWindowController parent,
+      }) => gtkParents.add((panel, parent)),
       takeTitleBarOff: (BaseWindowController controller) {
         framed.add(controller);
 
@@ -726,7 +734,8 @@ void main() {
       expect(placer.parent, same(mainController));
     });
 
-    test('on Linux nothing is placed', () {
+    test('on Linux its window belongs to its owner\'s, and nothing is placed; '
+        'elsewhere it isn\'t told so', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.linux;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
@@ -740,6 +749,21 @@ void main() {
       );
 
       expect(placer.calls, isEmpty);
+      expect(gtkParents, <(BaseWindowController, BaseWindowController)>[
+        (host.panels.single.controller, mainController),
+      ]);
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      host.openPanel(
+        owner: main,
+        title: 'Options',
+        size: panelSize,
+        anchorRect: anchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(gtkParents, hasLength(1));
     });
 
     test('closing it through its handle calls no onClosed', () {

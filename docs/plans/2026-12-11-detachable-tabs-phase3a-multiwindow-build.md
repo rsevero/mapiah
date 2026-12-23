@@ -653,6 +653,12 @@ Where the implementation differs from the steps above, or adds to them.
 
 **The size of the screen on Linux** (2026-12-23, after the user's test 2 of step 8): the main window always came back maximized on a screen with scale 2. Flutter's Linux embedder fills `Display.size` with GDK's logical size, not with physical pixels as on Windows and macOS, and dividing it by the scale halved the screen, so the saved size didn't fit. `MPDisplayAux.logicalSize` handles the difference, for the main window's size and for the limit of the panels' size. Should Flutter change its Linux embedder, it must follow. Tests: `t4164`.
 
+**The place of the panels on Linux** (2026-12-23, asked by the user): KWin opened the panels in a corner of the screen, as they had no parent.
+
+* `MPGtkPanelParent` calls GTK's `gtk_window_set_transient_for` with the owner's window, through `dart:ffi`: Flutter's `DialogWindowController` only takes a parent together with making the window modal. KWin then centers the panel over its owner and keeps it in front of it.
+* The exact place, where the overlay window was, isn't possible on Wayland for a window the user can move. Looked at: `xdg_popup` (exact, but attached to its parent and without a way to drag it), layer shell (needs the window's own position, which Wayland doesn't tell, and isn't in GNOME), `xdg-session-management` (only restores earlier places), `xx-zones` (would do it, but is experimental and KWin 6.8 doesn't have it) and XWayland (exact, but it gives up native Wayland, such as sharp fractional scaling). Look at `xx-zones` again once desktops have it.
+* Tests: `t4110`.
+
 **The first frame of a window on Linux** (2026-12-23, after the user's test 4 of step 8): a new window is laid out in a single physical pixel before GTK gives it its size, and a secondary window's bars overflowed there. `MPWindowFirstSizeWidget`, around the app of each window and first-level panel in `MPMultiWindowRoot`, builds it once the window has its real size and then keeps it. Sub-panels, which are sized by their content, don't use it. Tests: `t4165`.
 
 **The main window's title** (2026-12-22, asked by the user): it says "Main window" after the file's name (`appTitleMultiWindowMain`, `appTitleMultiWindowMainWithFile`), always, also while it is the only window. The other windows keep the titles of decision 8. Tests: `t4110`.
