@@ -1078,17 +1078,21 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    double scrollExtent(WidgetTester tester) => tester
-        .state<ScrollableState>(
-          find
-              .descendant(
-                of: find.byType(MPOverlayWindowWidget),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        )
-        .position
-        .maxScrollExtent;
+    double scrollExtent(WidgetTester tester, {Axis axis = Axis.vertical}) =>
+        tester
+            .state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byType(MPOverlayWindowWidget),
+                    matching: find.byWidgetPredicate(
+                      (Widget widget) =>
+                          (widget is Scrollable) && (widget.axis == axis),
+                    ),
+                  )
+                  .first,
+            )
+            .position
+            .maxScrollExtent;
 
     testWidgets('the line segment types open with the popped-out line segment '
         'options, and close with them', (WidgetTester tester) async {
@@ -1132,6 +1136,14 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expect(scrollExtent(tester), 0);
+          expect(scrollExtent(tester, axis: Axis.horizontal), 0);
+
+          /// Made as small as it can be, it scrolls instead of overflowing.
+          tester.view.physicalSize =
+              mpMultiWindowMinPanelSize * devicePixelRatio;
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
         });
       }
     }

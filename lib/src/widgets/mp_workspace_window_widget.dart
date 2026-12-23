@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
@@ -408,6 +409,18 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                   (constraints.maxWidth <
                       (mpProjectTreeSidebarMinWidth +
                           mpProjectTreeMinimumWorkspaceWidth));
+
+              /// A wide sidebar gives way in a narrow window, without
+              /// changing its own width, which comes back with the room.
+              final double sidebarWidth = math.min(
+                widget.window.sidebarWidth,
+                math.max(
+                  mpProjectTreeSidebarMinWidth,
+                  constraints.maxWidth -
+                      mpProjectTreeMinimumWorkspaceWidth -
+                      mpProjectTreeResizeDividerWidth,
+                ),
+              );
               final Widget workspace;
 
               if (openFileOrder.isEmpty) {
@@ -431,7 +444,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                 children: <Widget>[
                   if (!sidebarCollapsed)
                     SizedBox(
-                      width: widget.window.sidebarWidth,
+                      width: sidebarWidth,
                       child:
                           widget.window.sidebarMode ==
                               THProjectSidebarMode.projectSearch
@@ -442,7 +455,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                             ),
                     ),
                   if (!sidebarCollapsed)
-                    const THProjectTreeResizeDividerWidget(),
+                    THProjectTreeResizeDividerWidget(
+                      shownSidebarWidth: sidebarWidth,
+                    ),
                   if (sidebarCollapsed)
                     SizedBox(
                       width: mpProjectTreeRailWidth,

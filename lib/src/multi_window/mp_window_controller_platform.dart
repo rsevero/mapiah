@@ -15,6 +15,7 @@ import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_window_placement.dart';
+import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Mapiah Multiwindow build's main window as `MPWindowPlacementController`
@@ -48,9 +49,12 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
 
   /// The main window's size at startup: the saved one, or the default when
   /// the window was maximized, which [MPWindowPlacementController.initialize]
-  /// then maximizes.
+  /// then maximizes. A size saved before windows had a minimum may be too
+  /// small to create one with.
   static Size initialSizeFor(MPWindowPlacement placement) {
-    return placement.bounds?.size ?? mpMultiWindowMainWindowSize;
+    return MPMultiWindowAux.windowConstraints.constrain(
+      placement.bounds?.size ?? mpMultiWindowMainWindowSize,
+    );
   }
 
   /// The displays Flutter knows, in logical pixels, at the origin: their

@@ -22,6 +22,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_parent.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_popup_visibility.dart';
 import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
+import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
@@ -39,7 +40,12 @@ WindowController _mpCreateWindowController({
   required Size size,
   String? title,
   required WindowControllerDelegate delegate,
-}) => WindowController(size: size, title: title, delegate: delegate);
+}) => WindowController(
+  size: MPMultiWindowAux.windowConstraints.constrain(size),
+  constraints: MPMultiWindowAux.windowConstraints,
+  title: title,
+  delegate: delegate,
+);
 
 /// Creates the native window of a dialog panel. Tests give a fake one.
 typedef MPDialogControllerFactory = DialogWindowController Function({
@@ -111,7 +117,12 @@ DialogWindowController _mpCreateDialogController({
   required Size size,
   String? title,
   required DialogWindowControllerDelegate delegate,
-}) => DialogWindowController(size: size, title: title, delegate: delegate);
+}) => DialogWindowController(
+  size: MPMultiWindowAux.panelConstraints.constrain(size),
+  constraints: MPMultiWindowAux.panelConstraints,
+  title: title,
+  delegate: delegate,
+);
 
 SatelliteWindowController _mpCreateSatelliteController({
   required BaseWindowController parent,

@@ -6,7 +6,11 @@ import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 
 /// Draggable splitter between the project-tree sidebar and the tab workspace.
 class THProjectTreeResizeDividerWidget extends StatelessWidget {
-  const THProjectTreeResizeDividerWidget({super.key});
+  /// The sidebar's width as shown, narrower than its own in a narrow window:
+  /// a drag starts from it. Null for the sidebar's own width.
+  final double? shownSidebarWidth;
+
+  const THProjectTreeResizeDividerWidget({super.key, this.shownSidebarWidth});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +23,11 @@ class THProjectTreeResizeDividerWidget extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onHorizontalDragUpdate: (DragUpdateDetails details) {
           MPWorkspaceWindowScope.of(context, listen: false).setSidebarWidth(
-            MPWorkspaceWindowScope.of(context, listen: false).sidebarWidth +
+            (shownSidebarWidth ??
+                    MPWorkspaceWindowScope.of(
+                      context,
+                      listen: false,
+                    ).sidebarWidth) +
                 details.delta.dx,
           );
         },

@@ -53,6 +53,15 @@ const bool mpMultiWindowBuild = appFlavor == mpMultiWindowFlavor;
 /// The main window's size when the Multiwindow build starts.
 const Size mpMultiWindowMainWindowSize = Size(1280, 720);
 
+/// The smallest size the user can give a workspace window of the Mapiah
+/// Multiwindow build. Measured on Linux, the project panel overflows at less
+/// than about 160 of height; the rest is room for bars and dialogs.
+const Size mpMultiWindowMinWindowSize = Size(480, 360);
+
+/// The same for a popped-out overlay window: its title row, with some of its
+/// content, which scrolls.
+const Size mpMultiWindowMinPanelSize = Size(180, 120);
+
 /// Up to this width or height, in logical pixels, a new window doesn't have
 /// its real size yet: on Linux it starts with a single physical pixel.
 const double mpPlaceholderWindowMaxLength = 1;

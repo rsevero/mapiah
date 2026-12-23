@@ -659,6 +659,14 @@ Where the implementation differs from the steps above, or adds to them.
 * The exact place, where the overlay window was, isn't possible on Wayland for a window the user can move. Looked at: `xdg_popup` (exact, but attached to its parent and without a way to drag it), layer shell (needs the window's own position, which Wayland doesn't tell, and isn't in GNOME), `xdg-session-management` (only restores earlier places), `xx-zones` (would do it, but is experimental and KWin 6.8 doesn't have it) and XWayland (exact, but it gives up native Wayland, such as sharp fractional scaling). Look at `xx-zones` again once desktops have it.
 * Tests: `t4110`.
 
+**The smallest size of a window** (2026-12-23, asked by the user): the project panel overflowed in a window less than about 160 high.
+
+* `MPMultiWindowAux.windowConstraints` (`mpMultiWindowMinWindowSize`) for the main and secondary windows, `panelConstraints` (`mpMultiWindowMinPanelSize`) for the dialog panels. Satellites and popups fit their content instead.
+* Flutter asserts that a window is created with a size within its constraints, so a smaller one, such as a size saved before, is enlarged to them first.
+* A panel can be narrower than its content, as options have rows of a natural width: `MPOverlayWindowWidget` then scrolls sideways too, except in a sub-panel, which fits its content.
+* A wide project panel gives way in a narrow window (`MPWorkspaceWindowWidget`), as in the regular build.
+* Checked on Linux in the real app; not yet on Windows and macOS. Tests: `t4112`, `t4115`, `t4057`.
+
 **The sub-panels and other programs on Linux** (2026-12-23, asked by the user): KWin keeps a popup in front of every program's windows, also of one that covers the panel it belongs to. The user wants it covered, not closed, as closing it would lose a value being typed.
 
 * The host hides the popups while no window of their group (the workspace window and its panels) is active, after `mpPopupHideDelay`, and shows them again with one. A popup never is the active window: its panel stays so, also while something is typed in the popup.

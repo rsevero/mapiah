@@ -16,6 +16,7 @@ import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/multi_window/mp_content_sized_panel_widget.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:mapiah/src/multi_window/mp_measured_panel_widget.dart';
+import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_root.dart';
 import 'package:mapiah/src/multi_window/mp_window_controller_platform.dart';
 import 'package:mapiah/src/widgets/mp_material_app_widget.dart';
@@ -77,6 +78,7 @@ void mpRunMultiWindowApp({
     size: MPWindowControllerPlatform.initialSizeFor(
       locator.mpSettingsController.windowPlacement,
     ),
+    constraints: MPMultiWindowAux.windowConstraints,
     delegate: MPMainWindowDelegate(platformWindow),
   );
 

@@ -277,14 +277,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
         color: Theme.of(context).colorScheme.primaryFixed,
         child: Padding(
           padding: const EdgeInsets.all(mpOverlayWindowPadding),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children:
-                  <Widget>[_buildPanelTitleRow(context)] + widget.children,
-            ),
-          ),
+          child: _buildPanelContent(context),
         ),
       );
     }
@@ -337,6 +330,36 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           ),
         ),
       ),
+    );
+  }
+
+  /// The title and the content in a panel. The user can make a panel narrower
+  /// than its content, which then also scrolls sideways. A sub-panel fits its
+  /// content, so its size can't depend on its window's.
+  Widget _buildPanelContent(BuildContext context) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
+    final Widget content = SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[_buildPanelTitleRow(context)] + widget.children,
+      ),
+    );
+
+    if ((type == null) || overlayWindowController.isSubPanel(type)) {
+      return content;
+    }
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: IntrinsicWidth(child: content),
+          ),
+        );
+      },
     );
   }
 

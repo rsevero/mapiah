@@ -143,6 +143,17 @@ void main() {
   });
 
   group('the initial size', () {
+    test('is never smaller than the minimum, also when saved so', () {
+      expect(
+        MPWindowControllerPlatform.initialSizeFor(
+          MPWindowPlacement.windowed(
+            bounds: const Rect.fromLTWH(0, 0, 900, 150),
+          ),
+        ),
+        Size(900, mpMultiWindowMinWindowSize.height),
+      );
+    });
+
     test('is the saved size, or the default when maximized', () {
       expect(
         MPWindowControllerPlatform.initialSizeFor(
