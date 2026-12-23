@@ -8,6 +8,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 - [Índice](#índice)
 - [Barra superior](#barra-superior)
 - [Abas de arquivo](#abas-de-arquivo)
+  - [Abas em janelas próprias](#abas-em-janelas-próprias)
 - [Editor de texto do projeto](#editor-de-texto-do-projeto)
 - [Ordem de desenho e árvore de elementos](#ordem-de-desenho-e-árvore-de-elementos)
 - [Arquivos com problemas](#arquivos-com-problemas)
@@ -85,6 +86,20 @@ Pare o ponteiro sobre o nome para ver o caminho completo do arquivo, com a exten
 * **Seleção múltipla**: Use o botão _Abrir arquivo_ na barra superior para selecionar e abrir múltiplos arquivos de uma vez
 
 A aba do arquivo atualmente ativo é destacada, facilitando ver qual arquivo você está editando. Todos os arquivos abertos mantêm seu estado de edição, para que você possa alternar entre eles sem perder seu trabalho.
+
+### Abas em janelas próprias
+
+Isto só existe no Mapiah Multiwindow, um build experimental instalado ao lado do Mapiah normal.
+
+Para mover uma aba para uma nova janela, clique nela com o botão direito e escolha _Mover para nova janela_, ou arraste-a para fora da janela.
+
+O mesmo menu move uma aba entre janelas já abertas:
+* _Mover para a janela principal_ a leva de volta para a janela principal.
+* _Mover para a janela ▸_ lista as outras janelas.
+
+Fechar uma janela secundária fecha as suas abas. O Mapiah pergunta antes sobre os arquivos com alterações não salvas. Fechar a janela principal encerra o Mapiah.
+
+No Linux, isto precisa de uma sessão Wayland. No X11, o Mapiah Multiwindow funciona com uma só janela.
 
 ## Editor de texto do projeto
 

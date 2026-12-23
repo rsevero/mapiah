@@ -8,6 +8,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Index](#index)
 - [Top bar](#top-bar)
 - [File tabs](#file-tabs)
+  - [Tabs in windows of their own](#tabs-in-windows-of-their-own)
 - [Project text editor](#project-text-editor)
 - [Drawing order and element tree](#drawing-order-and-element-tree)
 - [Broken files](#broken-files)
@@ -85,6 +86,20 @@ Rest the pointer on the name to see the file's full path, with its extension.
 * **Multiple selection**: Use the _File open_ button on the top bar to select and open multiple files at once
 
 The currently active file's tab is highlighted, making it easy to see which file you're editing. All open files maintain their editing state, so you can switch between them without losing your work.
+
+### Tabs in windows of their own
+
+This is only in Mapiah Multiwindow, an experimental build installed next to the regular Mapiah.
+
+To move a tab to a new window, right-click it and choose _Move to new window_, or drag it out of the window.
+
+The same menu moves a tab between windows that are already open:
+* _Move to main window_ takes it back to the main window.
+* _Move to window ▸_ lists the other windows.
+
+Closing a secondary window closes its tabs. Mapiah asks first about files with unsaved changes. Closing the main window quits Mapiah.
+
+On Linux, this needs a Wayland session. Under X11, Mapiah Multiwindow runs as a single window.
 
 ## Project text editor
 

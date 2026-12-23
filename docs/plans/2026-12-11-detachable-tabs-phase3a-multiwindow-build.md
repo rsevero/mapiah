@@ -3,7 +3,7 @@
 # Detachable File Tabs Phase 3A: Real Windows in the Multiwindow Build — Implementation Plan
 
 **Date:** 2026-12-11
-**Status:** In progress on the branch `feat_detachable_tabs_phase3a_step1_multiwindow_flavor`, not merged into `main` yet: step 1 implemented on 2026-12-13, steps 2 to 7 and 7A to 7F (overlay windows outside the main window) on 2026-12-16 (see [section 7](#7-implementation-notes)). Step 8, the manual checklist on every platform, passed on Windows on 2026-12-22, except `--ide_bridge`, not tested (see [its results](#results-on-windows)); macOS, Linux and the merge are left. `main` was merged into the branch on 2026-12-22. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
+**Status:** In progress on the branch `feat_detachable_tabs_phase3a_step1_multiwindow_flavor`, not merged into `main` yet: step 1 implemented on 2026-12-13, steps 2 to 7 and 7A to 7F (overlay windows outside the main window) on 2026-12-16 (see [section 7](#7-implementation-notes)). Step 8, the manual checklist, was done by the user on Windows on 2026-12-22 and on Linux and macOS on 2026-12-23 (see [its results](#results-on-windows) and [what wasn't checked](#not-checked-by-hand)); only the merge is left. All decisions in [section 2](#2-decisions-for-this-phase) confirmed on 2026-12-11; decisions 1 and 6 change the parent plan, which is updated to match.
 
 Phase 3A of [Detachable File Tabs](2026-12-07-detachable-tabs.md). [Phase 1](2026-12-09-detachable-tabs-phase1-per-window-tab-model.md) gave Mapiah a per-window tab model with one window; [phase 2](2026-12-07-detachable-tabs.md#phase-2-results) said go on Linux Wayland, macOS and Windows, with X11 left out. This phase shows the model's windows as real windows, in a separate experimental build, "Mapiah Multiwindow", released next to the regular one. **The regular build doesn't change.** The design is in sections 4.3 and 4.5 to 4.7 of the parent plan; this document turns phase 3A into steps, names the code each step touches, and settles what the parent plan and the phase 2 results left open.
 
@@ -330,7 +330,7 @@ Write the results into this plan, as phase 2 did. A platform that fails gets no 
 
 #### Results on Windows
 
-Done by the user on 2026-12-22, on Windows 11 in a virtual machine, on builds of the branch made during that day: **all the checks done passed**, once the problems they found were fixed the same day. The [checklist with the results](2026-12-22-multiwindow-windows-manual-tests.md) has the details. In the lists below, an item for several platforms stays unticked until all of them are checked.
+Done by the user on 2026-12-22, on Windows 11 in a virtual machine, on builds of the branch made during that day: **all the checks done passed**, once the problems they found were fixed the same day.
 
 * Main window: works as the regular build; its size and maximized state come back after a restart, but not its position.
 * Moving tabs, secondary windows, focus, titles, popped-out option windows, and quitting with unsaved files and several windows open: passed.
@@ -341,89 +341,36 @@ Done by the user on 2026-12-22, on Windows 11 in a virtual machine, on builds of
 
 A Multiwindow build deletes the regular build's output, `build/windows/x64/runner`: Flutter takes it for the folder of an older version (`BuildArchitectureMigration`). To keep both, build the Multiwindow one first.
 
-The macOS and Linux checks are in checklists of their own, [macOS](2026-12-22-multiwindow-macos-manual-tests.md) and [Linux](2026-12-22-multiwindow-linux-manual-tests.md), each deleted once its results are here.
+#### Results on macOS
 
-#### Checks of earlier steps the user hasn't done yet
+Done by the user on 2026-12-23, on the builds of GitHub's _Mapiah macOS build_ workflow, the last ones acfa403a (Multiwindow) and 53dc9d99 (regular): **all the checks done passed**, once the problems they found were fixed the same day.
 
-The user asked (2026-12-16) for this list, to do these checks here at the end. Keep it current: add each step's checks when they are skipped, and tick them (`[X]`) when done.
+* Moving tabs, secondary windows, focus, titles, popped-out option windows, and quitting with unsaved files and several windows open: passed.
+* A popped-out option window stays above its Mapiah window and moves along with it. An option's choices take typing.
+* Undo pressed in a popped-out option window also closes it, on Linux too. The user finds this right.
+* Mapiah and Mapiah Multiwindow work next to each other in the Applications folder. The regular build shows no tab menu and no _Pop out to its own window_ button.
+* Fixed during these checks, each described in [section 7](#7-implementation-notes) or in the changelog: the title bar and the mouse pointer of popped-out windows, their place above their Mapiah window, the red button, the time quitting took, and the active window.
 
-Each step names the commit to check it on (asked by the user on 2026-12-16): its own commit, where the step is as it was written. A later commit of the branch has the step too, but later steps may change it: step 7D removes the test panel, so the checks of steps 7A, 7B and 7C2's _Test popup_ need a commit before it. A step's own commit can't name itself: the next commit adds its hash here. To try a commit without touching the task's worktree: `git worktree add --detach ../mapiah-worktrees/check_<hash> <hash>`, then `flutter pub get` and `flutter run -d <platform> --flavor multiwindow` in it, and `git worktree remove` it afterwards.
+#### Results on Linux
 
-* Step 1, the single window, through `runWidget` (commit 3985cf78):
-  * [X] Windows: the Multiwindow build runs as one window and works as the regular build does.
-  * [ ] macOS: the same (built in CI, not run by hand yet).
-* Step 2, secondary windows (_Move to new window_ in the tab context menu, since step 5) (commit 4832727d; _Move to new window_ from 9f9b9e98 on):
-  * [ ] a tab moves into a new window, the size of the window it came from;
-  * [ ] in the new window: the canvas, dialogs, overlay windows and the file picker work;
-  * [ ] closing the new window closes its tabs, asking about unsaved files, and _Cancel_ keeps the window and its tabs;
-  * [ ] moving or closing the new window's last tab closes it;
-  * [ ] the main window keeps working.
-  * On Linux Wayland, Windows and macOS.
-* Step 3, the main window's placement, close and quit (commit 63e40ba6):
-  * [ ] closing the main window with unsaved files in a secondary window asks about them, and _Cancel_ keeps everything;
-  * [ ] Cmd+Q and the Dock's Quit (macOS) and Alt+F4 (Windows) ask the same way;
-  * [ ] the main window's size and maximized state come back at the next start;
-  * [ ] no crash on quitting with secondary windows open.
-  * On Linux Wayland, Windows and macOS.
-* Step 4, activation, focus and titles (commit 6dd775b9):
-  * [ ] clicking a file in the main window's tree that is open in a secondary window brings that window to the front, with its tab focused;
-  * [ ] clicking into a window makes the next key act on that window's file (on macOS the first key used to go to the old window);
-  * [ ] each window's title shows its active file, and only "Mapiah Multiwindow (experimental)" with no tab;
-  * [ ] with `--ide_bridge`, the IDE's request to show a file brings Mapiah's window up.
-  * On Linux Wayland, Windows and macOS.
-* Step 5, the tab context menu (right click on a tab) (commit 9f9b9e98):
-  * [ ] _Move to new window_, _Move to main window_ (secondary windows only) and _Move to window ▸_ (with another secondary window open) do what they say;
-  * [ ] _Move to new window_ is disabled on the only tab of a secondary window;
-  * [ ] `.th` and `.thconfig` tabs move between windows as `.th2` ones do, with their text, unsaved edits and undo history (`TODO.md`'s "th and thconfig files should also be detachable as the th2 ones");
-  * [ ] the menu and the _Move to window ▸_ list open where the tab was clicked, in the right window;
-  * [ ] the regular build, and the Multiwindow build under X11, open no menu.
-  * On Linux Wayland, Windows and macOS (X11 for the last item).
-* Step 6, drag out to detach (commit b8ebab5d):
-  * [ ] dragging a tab and releasing it outside the window moves it into a new window;
-  * [ ] Wayland: the release outside the window is reported at all (section 5's open question); if it isn't, drag out is left out on Wayland and the menu covers it;
-  * [ ] releasing it on the tab bar still reorders, and releasing it elsewhere inside the window does nothing;
-  * [ ] the only tab of a secondary window doesn't move when dragged out;
-  * [ ] the known limitation of section 5: releasing a tab over another Mapiah window opens a new window, and doesn't move it into that one.
-* Step 7A, the test panel (debug build of the Multiwindow build: `scripts/task_run.sh feat_detachable_tabs_phase3a_step1_multiwindow_flavor run --flavor multiwindow`; the picture-in-picture button in a window's app bar; commit 6554f646):
-  * [ ] _Test panel: dialog window_ opens a window showing the active file and its selected elements count, which update when the tab or the selection changes in the workspace window;
-  * [ ] its title bar moves it anywhere, another monitor included; whether its own close button is disabled, and that _Close_ closes it;
-  * [ ] where it opens, and whether it stays above the workspace window when that one is clicked;
-  * [ ] closing its workspace window closes it too; minimizing and fullscreen of the workspace window: what happens to it;
-  * [ ] typing in _Type here_, and where the focus goes when it closes;
-  * [ ] Windows only: the same with _Test panel: satellite window_, which should open to the right of the workspace window and move with it;
-  * On Linux Wayland, Windows and macOS; the X11 fallback and the regular build show no button. Write the results into this plan: they decide step 7B's details, and a platform where they fail keeps today's overlay windows.
-* Step 7B, panels on quit (with the test panel of step 7A open) (commit e0ce9f7f):
-  * [ ] quitting Mapiah, by the main window's close button and by Ctrl+Q/Cmd+Q, closes the panel without a crash (macOS crashed when a window outlived the main one).
-  * On Linux Wayland, Windows and macOS.
-* Step 7C2, second-level windows of a popped-out panel (no button pops a panel out before step 7D; until then only the test popup can be checked; _Test popup_ on step 7C2's own commit, dde0178c; the rest on step 7D's commit, b81ba9de, or later):
-  * [ ] _Test popup_ in the test panel: a popup opens next to the button (a satellite window on Windows); typing in its text field works; a click outside it closes it (popup); closing the test panel closes it too.
-  * [ ] Where typing in the popup fails, write it here: that platform's `supportsSubPanels` becomes false and its second-level windows open inside the panel, which grows to fit them (not implemented yet; see question 5).
-  * [ ] After step 7D: an option's choices and the element types opened from a row of a popped-out panel open next to that row, choosing one works, and they close with their panel, on a canvas click and when the option is tapped again; an option's text field (altitude, author) takes typing.
-  * On Linux Wayland, Windows and macOS.
-* Step 7D, the buttons (commit b81ba9de):
-  * [ ] the option windows of question 1 have _Pop out to its own window_ in their title, the quick pickers and an option's choices don't; the regular build and Linux X11 show none;
-  * [ ] popping out opens the window where the overlay window was (Windows) or where the system puts it (Linux Wayland, macOS), with the same title and content, which keeps working: choosing options, typing values, scrolling a long one;
-  * [ ] _Put back in the drawing area_ returns it where it first opened; _Close_ closes it; a canvas click, Esc, a tab switch, moving the tab to another window and closing the file close it too;
-  * [ ] its title bar moves it to another monitor; resizing it;
-  * [ ] the help page's new section, EN and PT.
-  * On Linux Wayland, Windows and macOS.
-* Step 7E, keys (commit 17d32393):
-  * [ ] with a popped-out panel active, drawing shortcuts act on its file: the zoom keys, the arrow keys panning, Ctrl+Z;
-  * [ ] typing in a text field of the panel (an option's value) stays in the field and runs no shortcut;
-  * [ ] keys typed in the workspace window after a click on the drawing go to the drawing as before.
-  * On Linux Wayland, Windows and macOS.
-* Steps 7C to 7E together, overlay windows outside the window (step 7F's list; on step 7F's commit, "docs: finish overlay windows outside the window", whose hash the next commit adds here, or later):
-  * [ ] each of the eight types of question 1 pops out and back: element options, scrap options (from the project sidebar), line segment options and types, default options, the point, line and area types, images, snap targets;
-  * [ ] a popped-out panel while its workspace window closes (it closes too), is minimized and goes fullscreen; a panel of a file in a secondary window;
-  * [ ] the regular build and the Multiwindow build under Linux X11 show no _Pop out to its own window_ button.
-  * On Linux Wayland, Windows and macOS.
-* Step 7, release workflows (none has run yet) (commit d3dc796e; run the workflows on the branch's latest commit, which has it):
-  * [ ] _Mapiah Linux_ by hand on the branch, with _Test only_: the `mapiah-appimage-…` artifact has both AppImages, and `Mapiah-multiwindow-…` starts the Multiwindow build and shows "Mapiah Multiwindow" in the menu once integrated;
-  * [ ] Codemagic _Build MacOS test_ on the branch: both DMGs, each checked by `scripts/verify_dmg.sh`; `Mapiah Multiwindow.app` sits next to `Mapiah.app` in Applications;
-  * [ ] _Mapiah Windows release_ (it publishes even when started by hand, to the release of its simulated tag: delete that release and tag afterwards): both installers; installed together, each has its own folder, Start menu entry and uninstaller, and uninstalling the Multiwindow one leaves Mapiah's file associations;
-  * [ ] _Mapiah macOS release_ by hand: both DMGs in the `mapiah-macos` artifact;
-  * [ ] the test workflows (`windows-tests.yml`, `macos-tests.yml`, Codemagic _Test MacOS_) run `scripts/test_multiwindow.sh` after the suite.
-  * On Linux Wayland, Windows and macOS.
+Done by the user on 2026-12-23, in a Wayland session with an NVIDIA graphics card, on builds made with Flutter 3.50.1 (see below), and under X11: **all the checks done passed**, once the problems they found were fixed the same day.
+
+* Moving tabs, secondary windows, focus, titles, popped-out option windows, and quitting with unsaved files and several windows open: passed.
+* Under X11, Mapiah Multiwindow runs as one window, shows the notice once, and offers no tab menu and no _Pop out to its own window_ button.
+* Wayland doesn't let Mapiah choose the exact place of a popped-out window: it opens over its Mapiah window.
+
+**Black windows with NVIDIA's driver:** built with Flutter 3.50.2 to 3.50.4, the Multiwindow build's windows open black on Wayland with NVIDIA's driver, a bug of Flutter ([flutter/flutter#198260](https://github.com/flutter/flutter/issues/198260)) already fixed in its development version. Flutter 3.50.1 doesn't have it. The Mesa driver is no way around it: popping out an option window fails. Once a stable Flutter has the fix, repeat the main checks of [section 4](#4-tests) on a Linux release build made with it. The regular build isn't affected.
+
+#### Not checked by hand
+
+The user considered the manual tests done on 2026-12-23. These were left out:
+
+* `--ide_bridge` with the Multiwindow build, on every platform.
+* Windows: the choices of an option being attached to their popped-out window, and the changes made on 2026-12-23, which only the automatic tests covered there.
+* Linux: a window on a second monitor, and a second desktop. The file picker in a secondary window and choosing a window in _Move to window ▸_ weren't ticked.
+* The packages of the release workflows: the Multiwindow AppImage, DMG and Windows installer.
+
+The checklists of each platform, and the list of the checks of steps 1 to 7F that was here, were deleted on 2026-12-23. The git history has them.
 
 ## 4. Tests
 
@@ -514,7 +461,7 @@ Where the implementation differs from the steps above, or adds to them.
 * `destroy` forgets the window and destroys its native window unless the system already did; the secondary window delegate's `onWindowDestroyed` only forgets it, so a window destroyed by the system isn't destroyed twice. Such a window stays in the model.
 * The temporary _Move to new window_ is in the app bar too, not only in the compact menu, since the compact menu shows only in narrow windows. Both show in debug builds whose host shows several windows, with a tab. Its string, `mpMoveToNewWindow`, is the one step 5's menu item uses.
 * Merging `main` brought the IDE bridge: it starts in the Multiwindow build too, but there its `window/focus` doesn't raise the window, since `window_manager` isn't initialized. Step 4 can raise it through `MPWindowHost.activate`.
-* Not checked by hand by the user on any platform yet: on 2026-12-16 the user couldn't test it and asked to go on, leaving the check of step 2 to step 8's manual checklist.
+* The user couldn't test it by hand on 2026-12-16 and asked to go on; step 8 covered it.
 
 **Step 3** (2026-12-16):
 
