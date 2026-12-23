@@ -200,7 +200,7 @@ Can run in parallel with phase 1, in its own throwaway branch (`test_multi_windo
 
 #### Phase 2 results
 
-Run on 2026-12-08 with Flutter 3.50.2 (stable, engine `243fd893`), on CachyOS Linux in a Wayland session, in the throwaway branch `test_multi_window_stable_spike` (kept, never merged).
+Run on 2026-12-08 with Flutter 3.50.2 (stable, engine `243fd893`), on CachyOS Linux in a Wayland session, in the throwaway branch `test_multi_window_stable_spike` (never merged; deleted on 2026-12-23, its last commit was 23af7fee).
 
 **Decision: go for phase 3A on Linux Wayland.** Everything that failed has a fix inside Mapiah, except X11, which crashes in the engine. macOS and Windows are still to test (step 5 of phase 3A). Phase 3B stays available for platforms that fail.
 
