@@ -3119,9 +3119,8 @@ class TH2FileParser {
   }
 
   /// The encoding named by the file's `encoding` line, or [mpDefaultEncoding]
-  /// when there is none, and the line ending that ended the window read, when
-  /// it was one (`null` when reading stopped at `#`, at
-  /// [mpthMaxEncodingLength] bytes or at the end).
+  /// when there is none, and the line ending of the first line that is not
+  /// blank, whatever that line is (`null` when no line break ends it).
   ///
   /// Blank bytes before the encoding line are skipped, as the parser discards
   /// them, and don't count toward the encoding line's length. A byte ≥ 0x80
@@ -3131,8 +3130,6 @@ class TH2FileParser {
     Uint8List bytes,
   ) {
     final StringBuffer line = StringBuffer();
-    String priorChar = '';
-    String? lineEnding;
     int charsRead = 0;
     int i = 0;
 
@@ -3140,20 +3137,24 @@ class TH2FileParser {
       i++;
     }
 
+    final int start = i;
+    final int lineFeed = bytes.indexOf(mpLineFeedByte, start);
+    final String? lineEnding = (lineFeed < 0)
+        ? null
+        : (((lineFeed > start) && (bytes[lineFeed - 1] == mpCarriageReturnByte))
+              ? mpWindowsLineBreak
+              : mpUnixLineBreak);
+
     for (; (i < bytes.length) && (charsRead < mpthMaxEncodingLength); i++) {
       charsRead++;
 
       final String char = String.fromCharCode(bytes[i]);
-      final (bool isDelimiter, String? delimiterLineEnding) =
-          _encodingDelimiter(priorChar, char);
 
-      if (isDelimiter) {
-        lineEnding = delimiterLineEnding;
+      if (_isEncodingDelimiter(char)) {
         break;
       }
 
       line.write(char);
-      priorChar = char;
     }
 
     return (
@@ -3169,8 +3170,6 @@ class TH2FileParser {
     String text,
   ) {
     final StringBuffer line = StringBuffer();
-    String priorChar = '';
-    String? lineEnding;
     int charsRead = 0;
     int i = 0;
 
@@ -3178,20 +3177,25 @@ class TH2FileParser {
       i++;
     }
 
+    final int start = i;
+    final int lineFeed = text.indexOf(mpUnixLineBreak, start);
+    final String? lineEnding = (lineFeed < 0)
+        ? null
+        : (((lineFeed > start) &&
+                  (text.codeUnitAt(lineFeed - 1) == mpCarriageReturnByte))
+              ? mpWindowsLineBreak
+              : mpUnixLineBreak);
+
     for (; (i < text.length) && (charsRead < mpthMaxEncodingLength); i++) {
       charsRead++;
 
       final String char = text[i];
-      final (bool isDelimiter, String? delimiterLineEnding) =
-          _encodingDelimiter(priorChar, char);
 
-      if (isDelimiter) {
-        lineEnding = delimiterLineEnding;
+      if (_isEncodingDelimiter(char)) {
         break;
       }
 
       line.write(char);
-      priorChar = char;
     }
 
     return (
@@ -3217,23 +3221,11 @@ class TH2FileParser {
         (byte == mpLineFeedByte);
   }
 
-  /// Whether [char] ends the encoding window and, when it ends it with a
-  /// line break, that line break.
+  /// Whether [char] ends the encoding window. The carriage return of a Windows
+  /// line break stays in the window, where it is a blank after the encoding.
   @useResult
-  static (bool, String?) _encodingDelimiter(String priorChar, String char) {
-    if (char == mpCommentChar) {
-      return (true, null);
-    }
-
-    if ((priorChar + char) == mpWindowsLineBreak) {
-      return (true, mpWindowsLineBreak);
-    }
-
-    if (char == mpUnixLineBreak) {
-      return (true, mpUnixLineBreak);
-    }
-
-    return (false, null);
+  static bool _isEncodingDelimiter(String char) {
+    return (char == mpCommentChar) || (char == mpUnixLineBreak);
   }
 
   @useResult

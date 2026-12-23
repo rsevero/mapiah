@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
@@ -8,8 +9,18 @@ import 'package:mapiah/src/mp_file_read_write/th2_file_writer.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<(TH2File, bool, List<String>)> parse(String contents) =>
-      TH2FileParser().parse('quoted.th2', contents: contents);
+  /// Parsing from text leaves the file with the platform's line ending, so it
+  /// gets the one of these texts, for the rewritten lines on Windows.
+  Future<(TH2File, bool, List<String>)> parse(String contents) async {
+    final (TH2File, bool, List<String>) result = await TH2FileParser().parse(
+      'quoted.th2',
+      contents: contents,
+    );
+
+    result.$1.lineEnding = mpUnixLineBreak;
+
+    return result;
+  }
 
   String inScrap(String body) =>
       'encoding utf-8\nscrap s1 -projection plan\n$body\nendscrap\n';
