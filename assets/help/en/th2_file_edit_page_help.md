@@ -168,7 +168,7 @@ A `.th2` tab can show its file as Therion source and be edited as text.
 
 ### Top right corner
 The buttons are in two rows. First row:
-* _Search_: opens the search and select dialog. (See [Search and select](#search-and-select))
+* ![Search button](assets/help/images/buttonSearch.png "Search")  _Search_: opens the search and select dialog. (See [Search and select](#search-and-select))
 * ![Delete button](assets/help/images/buttonDelete.png "Delete")  _Delete_: deletes the currently selected elements. Only enabled if there is at least one element selected. (Delete/Backspace)
 * ![Undo button](assets/help/images/buttonUndo.png "Undo")  _Undo_: undoes the last executed edit operation. Only enabled if there is at least one edit operation to be undone. (Ctrl+Z)
 * ![Redo button](assets/help/images/buttonRedo.png "Redo")  _Redo_: redoes the last undone edit operation. Only enabled if there is at least one edit operation to be redone. (Ctrl+Shift+Z)
