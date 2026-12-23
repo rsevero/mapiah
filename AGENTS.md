@@ -172,7 +172,7 @@ To create one, run `scripts/task_start.sh <branch>` from the main checkout. It d
 
 **Committing (cc):**
 * Run `git status` in the worktree first. Stage the task's files by path. `git add -A` is fine only when `git status` shows nothing but the task's files.
-* Ask authorization for staging and committing in the same step, after showing the complete commit message.
+* Ask authorization for staging and committing in the same step, after showing the complete commit message and the command to see the commit's changes (see "When commiting" at the end of this file).
 * After the commit, the branch and worktree stay active: further changes the user asks for are made and committed there too, until ccm finishes them.
 
 **Finishing (ccm)**, after the commit:
@@ -273,6 +273,9 @@ See release-targets.md — Linux (AppImage/Flatpak), macOS, Windows (no web/Flat
 
 When commiting:
 * When presenting a commit message, show the complete message before actually asking for permission so I can see it all.
+* Every time a commit message is presented for approval, including a revised one, also present the command that shows the changes of the files in that commit, ready to paste, in its own code block:
+  * Use the absolute path of the checkout (the task's worktree, when there is one) and list the commit's files, and only them: `git -C <checkout> diff HEAD -- <files>`.
+  * `git diff` leaves out new files not yet staged. When the commit has any, put `git -C <checkout> add -N <new files> && ` before it: this only makes them visible to `git diff`, without staging their contents.
 * Ask for authorization for staging and for the commit at the same step (see Parallel Work, "Committing").
 
 See coding-guidelines.md for detailed coding rules.
