@@ -59,47 +59,47 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
 
 ## A. Main window
 
-* [ ] 1. **(first)** The app starts, and with one window everything works as in the regular Mapiah.
-* [ ] 2. After quitting and restarting, the window's size comes back (its position doesn't, a known limitation):
-  * [ ] resized;
-  * [ ] maximized.
-* [ ] 3. The window can be minimized, maximized and restored.
+* [x] 1. **(first)** The app starts, and with one window everything works as in the regular Mapiah.
+* [x] 2. After quitting and restarting, the window's size comes back (its position doesn't, a known limitation):
+  * [x] resized;
+  * [x] maximized.
+* [x] 3. The window can be minimized, maximized and restored.
 
 ## B. Moving tabs
 
-* [ ] 4. **(first)** _Move to new window_, in the menu of a right click on a tab, opens the tab in a window the same size as the original.
-* [ ] 5. **(first)** It keeps the tab's unsaved edits and undo history:
-  * [ ] `.th2`;
-  * [ ] `.th`;
-  * [ ] `.thconfig`.
-* [ ] 6. _Move to main window_ appears only in secondary windows, and moves the tab there.
-* [ ] 7. _Move to window ▸_ appears only when there is another secondary window to move to:
-  * [ ] in the main window, with one secondary window open;
-  * [ ] in a secondary window, with another secondary window open;
-  * [ ] resting the mouse on it opens the list of windows, and the first menu stays open;
+* [x] 4. **(first)** _Move to new window_, in the menu of a right click on a tab, opens the tab in a window the same size as the original.
+* [x] 5. **(first)** It keeps the tab's unsaved edits and undo history:
+  * [x] `.th2`;
+  * [x] `.th`;
+  * [x] `.thconfig`.
+* [x] 6. _Move to main window_ appears only in secondary windows, and moves the tab there.
+* [x] 7. _Move to window ▸_ appears only when there is another secondary window to move to:
+  * [x] in the main window, with one secondary window open;
+  * [x] in a secondary window, with another secondary window open;
+  * [x] resting the mouse on it opens the list of windows, and the first menu stays open;
   * [ ] choosing a window moves the tab to that window.
-* [ ] 8. _Move to new window_ is disabled on a secondary window's only tab.
-* [ ] 9. The menu opens where you clicked, in the right window.
-* [ ] 10. The menu closes when you go to another window. This was fixed on Windows, but never checked on Linux:
-  * [ ] with a click in another Mapiah window;
-  * [ ] with Alt+Tab.
-* [ ] 11. **(first)** Dragging a tab and releasing it outside the window opens it in a new window. This is the main doubt on Wayland, which may not tell Mapiah about the release. Release it:
-  * [ ] over the desktop;
-  * [ ] over another app's window;
-  * [ ] over another Mapiah window. This also opens a new window, instead of moving the tab into that one: a known limitation.
+* [x] 8. _Move to new window_ is disabled on a secondary window's only tab.
+* [x] 9. The menu opens where you clicked, in the right window.
+* [x] 10. The menu closes when you go to another window. This was fixed on Windows, but never checked on Linux:
+  * [x] with a click in another Mapiah window;
+  * [x] with Alt+Tab.
+* [x] 11. **(first)** Dragging a tab and releasing it outside the window opens it in a new window. This is the main doubt on Wayland, which may not tell Mapiah about the release. Release it:
+  * [x] over the desktop;
+  * [x] over another app's window;
+  * [x] over another Mapiah window. This also opens a new window, instead of moving the tab into that one: a known limitation.
   * If nothing happens, write down whether the tab bar still works afterwards, or acts as if the tab were still being dragged:
-* [ ] 12. Dragging a tab along the tab bar reorders it:
-  * [ ] to the beginning;
-  * [ ] to the middle;
-  * [ ] to the end;
-  * [ ] the places next to the tab itself, where it wouldn't move, are not offered.
-* [ ] 13. Dropping a tab elsewhere in the window does nothing.
-* [ ] 14. A secondary window's only tab doesn't move when dragged out.
+* [x] 12. Dragging a tab along the tab bar reorders it:
+  * [x] to the beginning;
+  * [x] to the middle;
+  * [x] to the end;
+  * [x] the places next to the tab itself, where it wouldn't move, are not offered.
+* [x] 13. Dropping a tab elsewhere in the window does nothing.
+* [x] 14. A secondary window's only tab doesn't move when dragged out.
 
 ## C. Secondary windows
 
 * [ ] 15. These work in a secondary window, and the main window keeps working:
-  * [ ] the canvas, with the mouse and, if there is one, the trackpad;
+  * [x] the canvas, with the mouse and, if there is one, the trackpad;
   * [ ] dialogs;
   * [ ] option windows;
   * [ ] the file picker.
@@ -146,11 +146,11 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
   * [ ] a tab switch;
   * [ ] moving the tab to another window;
   * [ ] closing the file.
-* [ ] 30. **(first)** An option's choices:
-  * [ ] open next to the option's row, about as large as their content;
-  * [ ] move with the popped-out window;
-  * [ ] accept typing in their text fields (altitude and author, in the options of a point). This is the other main doubt on Wayland, which may not give the keyboard to a popup;
-  * [ ] close when a choice is made, on a click outside them, and when the popped-out window closes.
+* [x] 30. **(first)** An option's choices:
+  * [x] open next to the option's row, about as large as their content;
+  * [x] move with the popped-out window;
+  * [x] accept typing in their text fields (altitude and author, in the options of a point). This is the other main doubt on Wayland, which may not give the keyboard to a popup;
+  * [x] close when a choice is made, on a click outside them, and when the popped-out window closes.
 * [ ] 31. With the popped-out window active:
   * [ ] the zoom keys, the arrow keys and Ctrl+Z act on the drawing;
   * [ ] Delete and Backspace don't delete the element;
