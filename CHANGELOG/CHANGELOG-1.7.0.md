@@ -53,6 +53,7 @@
   * On Linux, the right-click menus of the project tree and of the file tabs stayed open when another window was clicked; in the Multiwindow build, only the tab menu's _Move to window ▸_ list closed. Added tests to `t4113` and `t4110`.
   * Multiwindow build: on Linux, a popped-out option window opens over its Mapiah window and stays in front of it, instead of opening anywhere on the screen, often in a corner. Wayland doesn't let a program choose the exact place. Added a test to `t4110`.
   * Multiwindow build: on Linux, the types and choices opened from a popped-out option window stayed in front of other programs' windows. They now hide while you are in another program and come back, with what you were typing, when you return. Added a test to `t4110`.
+  * Multiwindow build: on Linux, closing Mapiah with a list opened from a popped-out option window printed a warning in the terminal: the option window closed before its list. Added a test to `t4110`.
 * Infrastructure maintenance:
   * The macOS build no longer uses CocoaPods: every macOS plugin is a Swift package, so Flutter warned about it, and ran `pod install` for nothing, on each build. Removed `macos/Podfile`, the Pods parts of the Xcode project and the `pod install` step of `codemagic.yaml`. Flutter's Swift Package Manager integration is now in the Xcode project, instead of being added again on each CI build, which took about 50 s. Added `t4162`.
   * Flutter 3.50.4, instead of 3.50.3, in the GitHub workflows, `codemagic.yaml` and the Flatpak manifest, with the packages' latest versions.

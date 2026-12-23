@@ -42,11 +42,7 @@ void mpRunMultiWindowApp({
       locator.mpGeneralController.mainWindow;
   final MPFlutterWindowHost host = MPFlutterWindowHost();
   final MPWindowControllerPlatform platformWindow = MPWindowControllerPlatform(
-    secondaryControllers: () => <BaseWindowController>[
-      for (final MPFlutterPanel panel in host.panels) panel.controller,
-      for (final MPFlutterWindow shown in host.windows)
-        if (!shown.window.isMainWindow) shown.controller,
-    ],
+    secondaryControllers: () => host.controllersToCloseOnExit,
   );
   final MPWindowPlacementController placement = MPWindowPlacementController(
     settingsController: locator.mpSettingsController,

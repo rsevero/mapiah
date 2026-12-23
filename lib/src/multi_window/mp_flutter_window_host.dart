@@ -659,6 +659,16 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
     }
   }
 
+  /// The panels and the secondary windows, in the order to destroy them when
+  /// the application closes: the last panel opened goes first, as a
+  /// sub-panel's window can't outlive its panel's.
+  List<BaseWindowController> get controllersToCloseOnExit =>
+      <BaseWindowController>[
+        for (final MPFlutterPanel panel in panels.reversed) panel.controller,
+        for (final MPFlutterWindow shown in windows)
+          if (!shown.window.isMainWindow) shown.controller,
+      ];
+
   /// The windows shown, in the order they were opened.
   List<MPFlutterWindow> get windows =>
       List<MPFlutterWindow>.unmodifiable(_windows.values);

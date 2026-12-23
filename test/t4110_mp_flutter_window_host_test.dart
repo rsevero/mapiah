@@ -1047,6 +1047,24 @@ void main() {
       expect(host.panels, isEmpty);
     });
 
+    test('when the application closes, the sub-panel goes before its panel, '
+        'and the secondary windows last', () async {
+      await general.detachFileTab(openTextFile('a.th'));
+      openParent();
+      host.openSubPanel(
+        parent: host.panels.single,
+        anchorRect: rowAnchor,
+        builder: panelContent,
+        onClosed: () {},
+      );
+
+      expect(host.controllersToCloseOnExit, <BaseWindowController>[
+        popups.single,
+        dialogs.single,
+        created.single,
+      ]);
+    });
+
     test('a sub-panel closed by itself leaves its panel open', () {
       int closedCount = 0;
 
