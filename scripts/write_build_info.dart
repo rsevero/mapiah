@@ -39,9 +39,8 @@ import 'dart:io';
 /// while the checkout is still clean, and sets `MAPIAH_BUILD_INFO_FILE` to
 /// the file it wrote. The build's own run then copies that file instead of
 /// asking git again: by then the workflow's earlier steps (`flutter test`,
-/// `pod install`, Flutter's Xcode project migrations) may have changed
-/// tracked files, which made the macOS v1.6.0 release show "With uncommitted
-/// changes". See [preWrittenBuildInfo].
+/// Flutter's Xcode project migrations) may have changed tracked files, which
+/// made the macOS v1.6.0 release show "With uncommitted changes". See [preWrittenBuildInfo].
 ///
 /// git runs in the checkout that holds this script. Without git, or outside
 /// a checkout (as in a Flatpak build), the file is `{}`. It never fails the

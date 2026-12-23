@@ -17,8 +17,8 @@ definitions:
       test_report: test-results/flutter.json
 
     # The build information for the About dialog, written while the checkout
-    # is still clean: the next steps (flutter test, pod install, Flutter's
-    # Xcode project migrations) may change tracked files (see
+    # is still clean: the next steps (flutter test, Flutter's Xcode
+    # project migrations) may change tracked files (see
     # scripts/write_build_info.dart). The build's own run of the script, in
     # the Xcode project's "Write build information" phase, copies this file
     # instead of asking git again.
@@ -48,16 +48,6 @@ definitions:
         set -e
         flutter config --enable-macos-desktop
         defaults write com.apple.dt.Xcode IDEPackageSupportUseBuiltinSCM YES
-
-    - &clean_cocoapods
-      name: Clean CocoaPods (avoid stale plugin binaries)
-      script: |
-        set -e
-        # Do NOT delete macos/Flutter/ephemeral here: Podfile requires Flutter-Generated.xcconfig.
-        rm -rf macos/Pods macos/Podfile.lock
-        cd macos
-        pod install --repo-update
-        cd ..
 
     - &build_macos_release
       name: Build MacOS release
@@ -159,7 +149,6 @@ workflows:
     environment:
       flutter: 3.50.4
       xcode: latest
-      cocoapods: default
       groups:
         - mapiah_github_token
 
@@ -209,7 +198,6 @@ workflows:
       - *enable_macos_build
       - *flutter_pub_get
       - *run_tests
-      - *clean_cocoapods
       - *build_macos_release
       - *create_dmg
       - *verify_dmg
@@ -270,7 +258,6 @@ workflows:
     environment:
       flutter: 3.50.4
       xcode: latest
-      cocoapods: default
 
     scripts:
       - name: Set MAPIAH_TAG variable
@@ -289,7 +276,6 @@ workflows:
       - *enable_macos_build
       - *flutter_pub_get
       - *run_tests
-      - *clean_cocoapods
       - *build_macos_release
       - *create_dmg
       - *verify_dmg

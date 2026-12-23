@@ -60,4 +60,4 @@
 [X] - On the rename, fix and equate station dialogs check for oportunities of enter also jumping to the next field as the tab key does.
 [ ] - Fix "Mapiah's .th2 parser rejects -from, which Therion accepts".
 [ ] - When setting "-close on" in a line in Mapiah, if the start and end line points dont coincide, add a line segment. If start and end segments are straight, add a straight line segment. Otherwise, add a Bézier curve that attches smoothly to both start adn end segment.
-[ ] - Replace CocoaPods with Swift Package Manager in the macOS project, on its own branch, after the Multiwindow build is merged into `main`: every macOS plugin is already a Swift package, so Flutter warns about it on each build. Delete `macos/Podfile`, remove the Pods references and build phases from `Runner.xcodeproj` and `Runner.xcworkspace`, remove the Pods includes from the four `macos/Flutter/Flutter-*.xcconfig` files, and commit the Swift Package Manager integration, which Flutter now adds again on each CI build (about 50 s). Check it with GitHub builds of both flavors.
+[X] - Replace CocoaPods with Swift Package Manager in the macOS project.
