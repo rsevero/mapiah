@@ -9,6 +9,7 @@
 import 'dart:async';
 import 'dart:ui' show AppExitType, Display, PlatformDispatcher;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show ServicesBinding;
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_window_closer.dart';
@@ -16,6 +17,7 @@ import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_placement_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_window_placement.dart';
+import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
 import 'package:mapiah/src/multi_window/mp_multi_window_aux.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +32,7 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
   final List<BaseWindowController> Function() _secondaryControllers;
   final List<Rect> Function() _displayBounds;
   final Future<void> Function() _exitApplication;
+  final Future<void> Function() _hideApplication;
 
   /// The main window, set once it is created with a [MPMainWindowDelegate]
   /// of this platform.
@@ -38,15 +41,18 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
   Future<void> Function()? _closeHandler;
   bool _isExiting = false;
 
-  /// [displayBounds] and [exitApplication] replace Flutter's displays and
-  /// the application exit in tests.
+  /// [displayBounds], [exitApplication] and [hideApplication] replace
+  /// Flutter's displays, the application exit and the runner in tests.
   MPWindowControllerPlatform({
     required List<BaseWindowController> Function() secondaryControllers,
     List<Rect> Function()? displayBounds,
     Future<void> Function()? exitApplication,
+    Future<void> Function()? hideApplication,
   }) : _secondaryControllers = secondaryControllers,
        _displayBounds = displayBounds ?? _flutterDisplayBounds,
-       _exitApplication = exitApplication ?? _exitApplicationNow;
+       _exitApplication = exitApplication ?? _exitApplicationNow,
+       _hideApplication =
+           hideApplication ?? const MPMacOSPanelPlacer().hideApplication;
 
   /// The main window's size at startup: the saved one, or the default when
   /// the window was maximized, which [MPWindowPlacementController.initialize]
@@ -107,9 +113,16 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
   @override
   Future<void> setPreventClose(bool preventClose) async {}
 
-  /// `WindowController` can't hide a window; closing follows at once.
+  /// Called when the quit is confirmed. On macOS, closing a window waits for
+  /// its drawing to end, which can take seconds, so the runner hides them all
+  /// first. `WindowController` can't hide a window: elsewhere, closing follows
+  /// at once.
   @override
-  Future<void> hide() async {}
+  Future<void> hide() async {
+    if (defaultTargetPlatform == TargetPlatform.macOS) {
+      await _hideApplication();
+    }
+  }
 
   /// Destroys every panel and secondary window, then the main one, then
   /// exits. They go first: on macOS a window left to take the focus while

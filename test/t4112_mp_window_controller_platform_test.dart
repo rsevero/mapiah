@@ -6,6 +6,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: implementation_imports
+import 'package:flutter/foundation.dart';
 import 'package:flutter/src/widgets/_window.dart' show BaseWindowController;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -32,6 +33,7 @@ void main() {
   late List<MPFakeWindowController> destroyOrder;
   late List<BaseWindowController> secondaries;
   late int exitCount;
+  late int hideCount;
   late MPWindowControllerPlatform platform;
   late MPFakeWindowController mainController;
 
@@ -39,10 +41,15 @@ void main() {
     destroyOrder = <MPFakeWindowController>[];
     secondaries = <BaseWindowController>[];
     exitCount = 0;
+    hideCount = 0;
     platform = MPWindowControllerPlatform(
       secondaryControllers: () => secondaries,
       displayBounds: () => <Rect>[display],
       exitApplication: () async => exitCount++,
+      hideApplication: () async {
+        expect(destroyOrder, isEmpty);
+        hideCount++;
+      },
     );
     mainController = MPFakeWindowController(
       size: const Size(1000, 700),
@@ -245,6 +252,31 @@ void main() {
       await placement.saveAndClose();
 
       expect(settings.windowPlacement.isMaximized, isTrue);
+    });
+
+    test('on macOS the windows hide before they close', () async {
+      for (final TargetPlatform targetPlatform in TargetPlatform.values) {
+        debugDefaultTargetPlatformOverride = targetPlatform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        hideCount = 0;
+        await platform.hide();
+
+        expect(
+          hideCount,
+          (targetPlatform == TargetPlatform.macOS) ? 1 : 0,
+          reason: '$targetPlatform',
+        );
+      }
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      hideCount = 0;
+      await placement.initialize();
+      confirmAnswers.add(true);
+      await placement.saveAndClose();
+
+      expect(hideCount, 1);
+      expect(destroyOrder, <MPFakeWindowController>[mainController]);
+      expect(exitCount, 1);
     });
 
     test('Cancel keeps every window', () async {

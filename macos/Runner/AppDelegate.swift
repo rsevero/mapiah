@@ -105,6 +105,12 @@ class AppDelegate: FlutterAppDelegate {
     channel.setMethodCallHandler { [unowned self] call, result in
       let arguments = call.arguments as? [String: Any] ?? [:]
 
+      if call.method == "hideApplication" {
+        NSApp.hide(nil)
+        result(nil)
+        return
+      }
+
       // A window already closed is no error.
       guard let panel = AppDelegate.window(arguments["panel"]) else {
         result(nil)

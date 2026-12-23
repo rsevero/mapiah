@@ -89,6 +89,10 @@ class MPMacOSPanelPlacer implements MPPanelPlacer {
     _invoke('takeTitleBarOff', <String, Object>{'panel': _handle(panel)});
   }
 
+  /// Hides every window of Mapiah, which is about to quit.
+  Future<void> hideApplication() =>
+      channel.invokeMethod<void>('hideApplication');
+
   /// Notes where the mouse and [panel]'s window are, for [movePanel].
   void startMovingPanel(BaseWindowController panel) {
     _invoke('startMovingPanel', <String, Object>{'panel': _handle(panel)});
