@@ -11,6 +11,10 @@ import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, TargetPlatform, VoidCallback, defaultTargetPlatform;
+import 'package:flutter/src/widgets/_window_linux.dart'
+    show DialogWindowControllerLinux;
+import 'package:flutter/src/widgets/_window_macos.dart'
+    show DialogWindowControllerMacOS;
 import 'package:flutter/src/widgets/_window_positioner.dart';
 import 'package:flutter/src/widgets/_window_win32.dart';
 import 'package:flutter/widgets.dart'
@@ -19,6 +23,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/multi_window/mp_gtk_panel_frame.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_parent.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_popup_visibility.dart';
 import 'package:mapiah/src/multi_window/mp_macos_panel_placer.dart';
@@ -74,8 +79,8 @@ typedef MPPopupControllerFactory = PopupWindowController Function({
   required PopupWindowControllerDelegate delegate,
 });
 
-/// Takes the system's title bar off a satellite panel's window, or returns
-/// null when it keeps it. Tests give a fake one.
+/// Takes the system's title bar off a panel's window, or returns null when it
+/// keeps it. Tests give a fake one.
 typedef MPPanelFrameFactory = MPPanelFrame? Function(
   BaseWindowController controller,
 );
@@ -94,9 +99,18 @@ typedef MPPopupVisibilitySetter = void Function(
 });
 
 MPPanelFrame? _mpTakeTitleBarOff(BaseWindowController controller) =>
-    (controller is SatelliteWindowControllerWin32)
-    ? MPWin32PanelFrame.withoutTitleBar(controller.windowHandle)
-    : null;
+    switch (controller) {
+      SatelliteWindowControllerWin32() => MPWin32PanelFrame.withoutTitleBar(
+        controller.windowHandle,
+      ),
+      DialogWindowControllerLinux() => MPGtkPanelFrame.withoutTitleBar(
+        controller,
+      ),
+      DialogWindowControllerMacOS() => MPMacOSPanelFrame.withoutTitleBar(
+        controller,
+      ),
+      _ => null,
+    };
 
 PopupWindowController _mpCreatePopupController({
   required BaseWindowController parent,
@@ -178,8 +192,8 @@ class MPFlutterPanel implements MPPanelHandle {
   /// [MPWindowHost.openPanel].
   VoidCallback? onClosed;
 
-  /// The frame of a window without the system's title bar, on Windows; null
-  /// for one that has it.
+  /// The frame of a window without the system's title bar; null for one that
+  /// has it, and for the sub-panels of Linux and macOS, which nothing moves.
   final MPPanelFrame? frame;
 
   /// Told the content's size, for a window that Flutter can't fit to its
@@ -566,7 +580,9 @@ class MPFlutterWindowHost extends ChangeNotifier implements MPWindowHost {
         owner: parentPanel.owner,
         kind: kind,
         controller: controller,
-        frame: _takeTitleBarOff(controller),
+        frame: (kind == MPPanelKind.satellite)
+            ? _takeTitleBarOff(controller)
+            : null,
         builder: builder,
         parentPanel: parentPanel,
         onContentSize: (kind == MPPanelKind.dialog)

@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/src/widgets/_window_macos.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 
 /// Puts the windows of popped-out overlay windows in their place, where
 /// Flutter's multi-window API can't. Positions are in the content of the
@@ -83,6 +84,21 @@ class MPMacOSPanelPlacer implements MPPanelPlacer {
     });
   }
 
+  /// Takes the title bar off [panel]'s window, whose content then moves it.
+  void takeTitleBarOff(BaseWindowController panel) {
+    _invoke('takeTitleBarOff', <String, Object>{'panel': _handle(panel)});
+  }
+
+  /// Notes where the mouse and [panel]'s window are, for [movePanel].
+  void startMovingPanel(BaseWindowController panel) {
+    _invoke('startMovingPanel', <String, Object>{'panel': _handle(panel)});
+  }
+
+  /// Moves [panel]'s window as much as the mouse since [startMovingPanel].
+  void movePanel(BaseWindowController panel) {
+    _invoke('movePanel', <String, Object>{'panel': _handle(panel)});
+  }
+
   /// The address of the `NSWindow`, which `AppDelegate` only compares with
   /// those of the app's windows, as the window may be gone by then.
   int _handle(BaseWindowController controller) =>
@@ -106,4 +122,26 @@ class MPMacOSPanelPlacer implements MPPanelPlacer {
       );
     }
   }
+}
+
+/// The frame of a panel's native window on macOS, without the system's title
+/// bar. The window can still be resized by its edges.
+class MPMacOSPanelFrame implements MPPanelFrame {
+  static const MPMacOSPanelPlacer _placer = MPMacOSPanelPlacer();
+
+  final BaseWindowController _controller;
+
+  MPMacOSPanelFrame._(this._controller);
+
+  static MPMacOSPanelFrame withoutTitleBar(BaseWindowController controller) {
+    _placer.takeTitleBarOff(controller);
+
+    return MPMacOSPanelFrame._(controller);
+  }
+
+  @override
+  void startMove() => _placer.startMovingPanel(_controller);
+
+  @override
+  void move() => _placer.movePanel(_controller);
 }

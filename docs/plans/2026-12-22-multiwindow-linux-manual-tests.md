@@ -54,7 +54,6 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
 **What is different from Windows, on purpose:**
 
 * The desktop chooses where every window opens. Wayland doesn't let an app choose.
-* A popped-out option window keeps its title bar.
 * The choices of an option open in a popup, which closes on a click outside it. It's attached to the popped-out options: it can't be moved by itself, and moves with it.
 
 ## A. Main window
@@ -98,14 +97,14 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
 
 ## C. Secondary windows
 
-* [ ] 15. These work in a secondary window, and the main window keeps working:
+* [x] 15. These work in a secondary window, and the main window keeps working:
   * [x] the canvas, with the mouse and, if there is one, the trackpad;
-  * [ ] dialogs;
-  * [ ] option windows;
+  * [x] dialogs;
+  * [x] option windows;
   * [ ] the file picker.
-* [ ] 16. Copying in one window and pasting in another works.
-* [ ] 17. **(first)** Closing a secondary window asks about its unsaved files, and _Cancel_ keeps the window and its tabs.
-* [ ] 18. Moving or closing a secondary window's last tab closes the window.
+* [x] 16. Copying in one window and pasting in another works.
+* [x] 17. **(first)** Closing a secondary window asks about its unsaved files, and _Cancel_ keeps the window and its tabs.
+* [x] 18. Moving or closing a secondary window's last tab closes the window.
 * [ ] 19. With two monitors, a window moved to the other one still draws and takes clicks correctly. Try monitors with different scales, if you have them.
 
 ## D. Focus and titles
@@ -133,12 +132,11 @@ env PATH="/devel/flutter-3.50.1/bin:$PATH" scripts/task_run.sh feat_detachable_t
   * [ ] snap targets.
 * [ ] 24. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
 * [ ] 25. **(first)** Choosing options, typing values and scrolling all work in it.
-* [ ] 26. It can be resized, and moved by its title bar, including to another monitor.
+* [ ] 26. It has no title bar of the desktop's. It can be resized by its edges and corners, and moved by its own title, including to another monitor.
 * [ ] 27. Write down how it behaves:
   * Where it opens:
   * Whether it stays above its Mapiah window when you click that window's title bar:
   * Whether it moves along when you move its Mapiah window (on Windows it stays in place):
-  * What the close button of its title bar does, if it has one:
 * [ ] 28. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
 * [ ] 29. It also closes on:
   * [ ] a click on the canvas;

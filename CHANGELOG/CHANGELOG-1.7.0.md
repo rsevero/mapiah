@@ -36,7 +36,7 @@
   * Experimental Mapiah Multiwindow build: the right-click menu of a file tab of the main window offers _Move to window ▸_ from the first secondary window on, not only with two or more of them, so a tab can join a secondary window already open. Added a test to `t4113`.
   * Experimental Mapiah Multiwindow build: in the right-click menu of a file tab, moving the mouse over _Move to window ▸_ opens the list of the other windows next to the menu, which stays open. It needed a click, and the list replaced the menu. Updated the tests of `t4113`.
   * Multiwindow build: a popped-out option window opens with the size of its whole content, limited only by the screen, not by the drawing area. Some opened slightly too small, with an "Unhandled error" (_A RenderFlex overflowed_), cut buttons or a hidden _Close_ button.
-  * Multiwindow build: on Windows, the popped-out option windows no longer have the system's title bar: drag their own title to move them and their edges to resize them.
+  * Multiwindow build: the popped-out option windows no longer have the system's title bar: drag their own title to move them and their edges to resize them. Added `t4168` and tests to `t4110`.
   * Multiwindow build: on Windows, a popped-out option window stays where it is when Mapiah's main window is moved.
   * Multiwindow build: a list opened from a row of a popped-out option window is as large as its content, also when a choice shows more fields. On Windows it was always 320 x 480.
   * Esc closes the option windows, in the drawing area and, in the Multiwindow build, popped out, and nothing else; the next Esc deselects as before.

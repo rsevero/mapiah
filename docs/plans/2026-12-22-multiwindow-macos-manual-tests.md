@@ -54,7 +54,6 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 
 **What is different from Windows, on purpose:**
 
-* A popped-out option window has the system's title bar, and macOS chooses where it opens.
 * The choices of an option are attached to the popped-out options: they have no title bar, can't be moved by themselves, and move with it. A click elsewhere in the popped-out options leaves them open.
 
 ## A. Main window
@@ -129,12 +128,11 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
   * [x] snap targets.
 * [ ] 27. Each of them opens large enough for its content, with nothing cut off and its buttons visible.
 * [ ] 28. **(first)** Choosing options, typing values and scrolling all work in it.
-* [ ] 29. It can be resized, and moved by its title bar, including to another monitor.
+* [ ] 29. **(first)** It has no title bar of the system's. It can be resized by its edges, and moved by its own title, including to another monitor, and its text fields accept typing.
 * [ ] 30. Write down how it behaves:
   * Where it opens:
   * Whether it stays above its Mapiah window when you click that window's title bar:
   * Whether it moves along when you move its Mapiah window (on Windows it stays in place):
-  * What its red button does:
 * [ ] 31. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
 * [ ] 32. It also closes on:
   * [ ] a click on the canvas;

@@ -92,13 +92,17 @@ class AppDelegate: FlutterAppDelegate {
   // multi-window API can't do on macOS: see `MPMacOSPanelPlacer`.
   private var panelWindowsChannel: FlutterMethodChannel?
 
+  // The mouse and the window's origin, on the screen, when the user started
+  // dragging a window by its own title.
+  private var panelMoveStart: (mouse: NSPoint, origin: NSPoint)?
+
   private func registerPanelWindowsChannel(binaryMessenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: "org.mapiah.mapiah/panel_windows",
       binaryMessenger: binaryMessenger
     )
 
-    channel.setMethodCallHandler { call, result in
+    channel.setMethodCallHandler { [unowned self] call, result in
       let arguments = call.arguments as? [String: Any] ?? [:]
 
       // A window already closed is no error.
@@ -119,9 +123,35 @@ class AppDelegate: FlutterAppDelegate {
           AppDelegate.place(panel, at: position, of: parent, isCentered: false)
         }
         result(nil)
+      case "takeTitleBarOff":
+        let content = panel.contentRect(forFrameRect: panel.frame)
+
+        // Refused, the title bar stays, and still moves the window.
+        if AppDelegate.takeTitleBarOff(panel, orElse: panel.styleMask) {
+          panel.setFrame(panel.frameRect(forContentRect: content), display: true)
+        }
+        result(nil)
+      case "startMovingPanel":
+        self.panelMoveStart = (mouse: NSEvent.mouseLocation, origin: panel.frame.origin)
+        result(nil)
+      case "movePanel":
+        if let start = self.panelMoveStart {
+          let mouse = NSEvent.mouseLocation
+
+          panel.setFrameOrigin(
+            NSPoint(
+              x: start.origin.x + mouse.x - start.mouse.x,
+              y: start.origin.y + mouse.y - start.mouse.y
+            )
+          )
+        }
+        result(nil)
       case "hideSubPanel":
         panel.alphaValue = 0
-        AppDelegate.takeTitleBarOff(panel)
+        // Attached to its panel: it can't be moved even with a title bar.
+        _ = AppDelegate.takeTitleBarOff(
+          panel, orElse: panel.styleMask.subtracting(.resizable))
+        panel.isMovable = false
         result(nil)
       case "fitSubPanel":
         let size = NSSize(
@@ -178,22 +208,28 @@ class AppDelegate: FlutterAppDelegate {
     panel.setFrameOrigin(frame.origin)
   }
 
-  // A sub-panel is attached to its panel: no title bar to move it by.
-  private static func takeTitleBarOff(_ panel: NSWindow) {
-    let styleMask = panel.styleMask
+  // Returns whether the window lost its title bar. One that then couldn't take
+  // the keyboard keeps it, with `fallbackStyle`.
+  private static func takeTitleBarOff(
+    _ panel: NSWindow, orElse fallbackStyle: NSWindow.StyleMask
+  ) -> Bool {
     let firstResponder = panel.firstResponder
 
     // Without a title bar, only a resizable window takes the keyboard, which
-    // the option values are typed with. `fit` keeps the user from resizing it.
+    // the option values are typed with. `fit` keeps the user from resizing a
+    // sub-panel.
     panel.styleMask = [.resizable]
 
-    if !panel.canBecomeKey {
-      panel.styleMask = styleMask.subtracting(.resizable)
+    let isDone = panel.canBecomeKey
+
+    if !isDone {
+      panel.styleMask = fallbackStyle
     }
 
-    panel.isMovable = false
     panel.hasShadow = true
     panel.makeFirstResponder(firstResponder)
+
+    return isDone
   }
 
   private static func fit(

@@ -63,6 +63,12 @@ const Size mpMultiWindowMainWindowSize = Size(1280, 720);
 /// content, which scrolls.
 const Size mpMultiWindowMinPanelSize = Size(180, 120);
 
+/// The edges and corners that resize a popped-out window without the
+/// system's title bar, on Linux, and the line around it.
+const double mpPanelResizeEdgeSize = 5.0;
+const double mpPanelResizeCornerSize = 12.0;
+const Color mpPanelBorderColor = Color(0xFF8C8C8C);
+
 /// Up to this width or height, in logical pixels, a new window doesn't have
 /// its real size yet: on Linux it starts with a single physical pixel.
 const double mpPlaceholderWindowMaxLength = 1;

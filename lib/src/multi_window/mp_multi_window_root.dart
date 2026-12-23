@@ -9,6 +9,9 @@
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
+import 'package:mapiah/src/multi_window/mp_gtk_panel_frame.dart';
+import 'package:mapiah/src/multi_window/mp_panel_border_widget.dart';
+import 'package:mapiah/src/multi_window/mp_win32_panel_frame.dart';
 import 'package:mapiah/src/multi_window/mp_window_first_size_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,7 +35,16 @@ class MPMultiWindowRoot extends StatelessWidget {
   Widget _buildDialogPanel(MPFlutterPanel panel) {
     final Widget app = buildPanel(panel);
 
-    return panel.isContentSized ? app : MPWindowFirstSizeWidget(child: app);
+    if (panel.isContentSized) {
+      return app;
+    }
+
+    final MPPanelFrame? frame = panel.frame;
+    final Widget content = MPWindowFirstSizeWidget(child: app);
+
+    return (frame is MPGtkPanelFrame)
+        ? MPPanelBorderWidget(onResize: frame.resize, child: content)
+        : content;
   }
 
   @override

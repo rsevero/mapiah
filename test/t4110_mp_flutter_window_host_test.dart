@@ -988,6 +988,37 @@ void main() {
       expect(panelFrame.moves, hasLength(2), reason: 'its window is gone');
     });
 
+    for (final TargetPlatform platform in <TargetPlatform>[
+      TargetPlatform.linux,
+      TargetPlatform.macOS,
+    ]) {
+      test('on ${platform.name}, a panel loses the title bar and its content '
+          'moves it; its sub-panel is not moved', () {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+        final _FakePanelFrame panelFrame = frame = _FakePanelFrame();
+
+        openParent();
+        host.openSubPanel(
+          parent: host.panels.single,
+          anchorRect: rowAnchor,
+          builder: panelContent,
+          onClosed: () {},
+        );
+
+        expect(framed, <BaseWindowController>[dialogs.first]);
+        expect(host.panels.first.isMovedByContent, isTrue);
+        expect(host.panels.last.isMovedByContent, isFalse);
+
+        host.panels.first
+          ..startMove()
+          ..move();
+
+        expect(panelFrame.moves, <String>['start', 'move']);
+      });
+    }
+
     test('a sub-panel is a satellite of its panel on Windows, at the row', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);

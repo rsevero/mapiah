@@ -634,8 +634,14 @@ Where the implementation differs from the steps above, or adds to them.
 
 * Flutter's multi-window API has no option for it on Windows, so `MPWin32PanelFrame` (`dart:ffi`, `user32.dll`) takes the title bar off a satellite window right after its creation, before it shows: `WS_CAPTION` and the system buttons out, `WS_POPUP` in, and the window resized to keep its content's size. The resize border stays. If Windows refuses it, the window keeps its title bar.
 * `MPPanelHandle` gets `isMovedByContent`, `startMove` and `move`: the title of such a panel's title row moves its window, which follows the mouse in the screen's pixels.
-* Dialog and popup panels (Linux and macOS) are unchanged.
+* Dialog panels (Linux and macOS) kept their title bar until 2026-12-23 (see below).
 * Tests: `t4160` (new, only on Windows, on a real hidden native window), `t4110` and `t4115`.
+
+**Panels without the system's title bar on Linux and macOS** (2026-12-23, asked by the user):
+
+* **Linux:** `MPGtkPanelFrame` turns off the window's decorations with Flutter's own `setDecorated`. That isn't enough on Wayland, where GTK still asks KDE for a title bar, so it also calls GTK's `gdk_wayland_window_announce_csd`. The desktop moves and resizes the window (`beginMoveDrag`, `beginResizeDrag`), as Wayland lets no program do it. The move starts with the press on the title: started with the first movement, the window stayed behind the mouse. Such a window has no borders at all, so `MPPanelBorderWidget` gives it a thin line, and edges and corners that resize it.
+* **macOS:** `MPMacOSPanelFrame` asks `AppDelegate.takeTitleBarOff`, already used for the sub-panels, which leaves only the resizable style. The window follows the mouse, as on Windows, with `startMovingPanel` and `movePanel`. If it couldn't take the keyboard without a title bar, it keeps it.
+* Tests: `t4168` (new) and `t4110`. The native part was tried by hand on KDE with Wayland; not yet on GNOME or macOS. X11 has no popped-out windows.
 
 **Panels that stay in place and lists that fit their content on Windows** (2026-12-22, asked by the user):
 
