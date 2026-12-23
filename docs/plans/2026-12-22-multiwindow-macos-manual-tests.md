@@ -131,8 +131,8 @@ Don't judge the speed with `flutter run`: it makes a debug build, which is much 
 * [ ] 29. **(first)** It has no title bar of the system's. It can be resized by its edges, and moved by its own title, including to another monitor, and its text fields accept typing.
 * [ ] 30. Write down how it behaves:
   * Where it opens:
-  * Whether it stays above its Mapiah window when you click that window's title bar:
-  * Whether it moves along when you move its Mapiah window (on Windows it stays in place):
+  * It stays above its Mapiah window when you click that window's title bar:
+  * It moves along when you move its Mapiah window (on Windows it stays in place):
 * [ ] 31. _Put back in the drawing area_ returns it to where it first opened, and _Close_ closes it.
 * [ ] 32. It also closes on:
   * [ ] a click on the canvas;

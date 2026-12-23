@@ -127,6 +127,7 @@ class AppDelegate: FlutterAppDelegate {
       case "placePanel":
         if let parent = parent {
           AppDelegate.place(panel, at: position, of: parent, isCentered: false)
+          AppDelegate.attachWhenShown(panel, to: parent)
         }
         result(nil)
       case "takeTitleBarOff":
@@ -205,6 +206,26 @@ class AppDelegate: FlutterAppDelegate {
     }
 
     panel.setFrameOrigin(frame.origin)
+  }
+
+  // Keeps `panel` above `parent`, which it then moves, minimizes and goes full
+  // screen with. Attaching a window shows it, so it waits for Flutter to show
+  // it, with its first frame, which gives it the keyboard.
+  private static func attachWhenShown(_ panel: NSWindow, to parent: NSWindow) {
+    var observer: NSObjectProtocol?
+
+    observer = NotificationCenter.default.addObserver(
+      forName: NSWindow.didBecomeKeyNotification, object: panel, queue: nil
+    ) { [weak panel, weak parent] _ in
+      if let shownObserver = observer {
+        NotificationCenter.default.removeObserver(shownObserver)
+        observer = nil
+      }
+
+      if let panel = panel, let parent = parent, panel.parent == nil {
+        parent.addChildWindow(panel, ordered: .above)
+      }
+    }
   }
 
   // Hides the title bar, with the content over its place, and keeps the

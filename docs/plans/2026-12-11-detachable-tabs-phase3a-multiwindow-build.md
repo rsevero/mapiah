@@ -672,6 +672,8 @@ Where the implementation differs from the steps above, or adds to them.
 * The exact place, where the overlay window was, isn't possible on Wayland for a window the user can move. Looked at: `xdg_popup` (exact, but attached to its parent and without a way to drag it), layer shell (needs the window's own position, which Wayland doesn't tell, and isn't in GNOME), `xdg-session-management` (only restores earlier places), `xx-zones` (would do it, but is experimental and KWin 6.8 doesn't have it) and XWayland (exact, but it gives up native Wayland, such as sharp fractional scaling). Look at `xx-zones` again once desktops have it.
 * Tests: `t4110`.
 
+**Panels above their window on macOS** (2026-12-23, asked by the user): a click on the main window's title bar put it in front of its panels, as Flutter's modeless dialog windows have no parent. `AppDelegate.attachWhenShown` makes the panel a child window of its owner's (`addChildWindow`) once it shows. So it also moves with its owner, unlike on Windows. The other way looked at, putting the panels back in front after each click on their owner, would leave them in place, but they could flicker.
+
 **The smallest size of a window** (2026-12-23, asked by the user): the project panel overflowed in a window less than about 160 high.
 
 * `MPMultiWindowAux.windowConstraints` (`mpMinWindowSize`) for the main and secondary windows, `panelConstraints` (`mpMultiWindowMinPanelSize`) for the dialog panels. Satellites and popups fit their content instead.
