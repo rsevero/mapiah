@@ -91,6 +91,85 @@ void _defineContract({
       expect(await fs.type(asyncPath), MPFileSystemEntityType.file);
     });
 
+    test('creates an empty file, never over something', () async {
+      final String syncPath = p.join(root, 'sync.th2');
+      final String asyncPath = p.join(root, 'async.th2');
+      final String folder = p.join(root, 'folder');
+
+      fs.createFileSync(syncPath);
+      await fs.createFile(asyncPath);
+      fs.createDirectorySync(folder);
+
+      expect(fs.readAsBytesSync(syncPath), isEmpty);
+      expect(fs.readAsBytesSync(asyncPath), isEmpty);
+
+      fs.writeAsStringSync(syncPath, 'kept');
+
+      expect(
+        () => fs.createFileSync(syncPath),
+        throwsA(isA<PathExistsException>()),
+      );
+      await expectLater(
+        fs.createFile(syncPath),
+        throwsA(isA<PathExistsException>()),
+      );
+      expect(
+        () => fs.createFileSync(folder),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(fs.readAsStringSync(syncPath), 'kept');
+      expect(fs.directoryExistsSync(folder), isTrue);
+    });
+
+    test('creating a file in a missing directory fails', () async {
+      final String path = p.join(root, 'missing', 'a.th2');
+
+      expect(
+        () => fs.createFileSync(path),
+        throwsA(isA<PathNotFoundException>()),
+      );
+      await expectLater(
+        fs.createFile(path),
+        throwsA(isA<PathNotFoundException>()),
+      );
+      expect(fs.directoryExistsSync(p.join(root, 'missing')), isFalse);
+    });
+
+    test('without links, following them or not changes nothing', () async {
+      final String file = p.join(root, 'a.th2');
+      final String folder = p.join(root, 'folder');
+      final String missing = p.join(root, 'missing');
+
+      fs.writeAsStringSync(file, 'a');
+      fs.createDirectorySync(folder);
+      fs.writeAsStringSync(p.join(folder, 'b.th2'), 'b');
+
+      for (final (String path, MPFileSystemEntityType type)
+          in <(String, MPFileSystemEntityType)>[
+            (file, MPFileSystemEntityType.file),
+            (folder, MPFileSystemEntityType.directory),
+            (missing, MPFileSystemEntityType.notFound),
+          ]) {
+        expect(fs.typeSync(path, followLinks: false), type);
+        expect(await fs.type(path, followLinks: false), type);
+      }
+
+      expect(
+        _relativeEntries(
+          fs.listDirectorySync(root, recursive: true, followLinks: false),
+          root,
+        ),
+        <String>['a.th2', 'folder/', 'folder/b.th2'],
+      );
+      expect(
+        _relativeEntries(
+          await fs.listDirectory(root, followLinks: false),
+          root,
+        ),
+        <String>['a.th2', 'folder/'],
+      );
+    });
+
     test('a write replaces the whole contents', () {
       final String path = p.join(root, 'a.th');
 
@@ -484,6 +563,94 @@ void main() {
     },
     delete: (_Workspace workspace) {},
   );
+
+  /// Creating a link needs a privilege on Windows.
+  group('MPLocalFileSystem with links', skip: Platform.isWindows, () {
+    const MPLocalFileSystem fs = MPLocalFileSystem();
+    late Directory directory;
+    late String root;
+
+    setUp(() {
+      directory = Directory.systemTemp.createTempSync('mapiah_t4133_links_');
+      root = directory.resolveSymbolicLinksSync();
+      fs.writeAsStringSync(p.join(root, 'a.th2'), 'a');
+      fs.createDirectorySync(p.join(root, 'folder'));
+      fs.writeAsStringSync(p.join(root, 'folder', 'b.th2'), 'b');
+      Link(p.join(root, 'to_file')).createSync(p.join(root, 'a.th2'));
+      Link(p.join(root, 'to_folder')).createSync(p.join(root, 'folder'));
+      Link(p.join(root, 'broken')).createSync(p.join(root, 'missing'));
+    });
+
+    tearDown(() => THTestAux.deleteTempDirectory(directory));
+
+    test('a link is what it points to, or other when not followed', () async {
+      for (final (String name, MPFileSystemEntityType followed)
+          in <(String, MPFileSystemEntityType)>[
+            ('to_file', MPFileSystemEntityType.file),
+            ('to_folder', MPFileSystemEntityType.directory),
+            ('broken', MPFileSystemEntityType.notFound),
+          ]) {
+        final String path = p.join(root, name);
+
+        expect(fs.typeSync(path), followed);
+        expect(await fs.type(path), followed);
+        expect(
+          fs.typeSync(path, followLinks: false),
+          MPFileSystemEntityType.other,
+        );
+        expect(
+          await fs.type(path, followLinks: false),
+          MPFileSystemEntityType.other,
+        );
+      }
+    });
+
+    test('a listing that does not follow links does not enter them', () async {
+      const List<String> notFollowed = <String>[
+        'a.th2',
+        'broken',
+        'folder/',
+        'folder/b.th2',
+        'to_file',
+        'to_folder',
+      ];
+
+      expect(
+        _relativeEntries(
+          fs.listDirectorySync(root, recursive: true, followLinks: false),
+          root,
+        ),
+        notFollowed,
+      );
+      expect(
+        _relativeEntries(
+          await fs.listDirectory(root, recursive: true, followLinks: false),
+          root,
+        ),
+        notFollowed,
+      );
+      expect(
+        _relativeEntries(fs.listDirectorySync(root, recursive: true), root),
+        <String>[
+          'a.th2',
+          'broken',
+          'folder/',
+          'folder/b.th2',
+          'to_file',
+          'to_folder/',
+          'to_folder/b.th2',
+        ],
+      );
+    });
+
+    test('creating a file over a broken link fails', () {
+      expect(
+        () => fs.createFileSync(p.join(root, 'broken')),
+        throwsA(isA<PathExistsException>()),
+      );
+      expect(fs.fileExistsSync(p.join(root, 'missing')), isFalse);
+    });
+  });
 
   group('MPMemoryFileSystem', () {
     test('starts empty, with only the root directory', () {

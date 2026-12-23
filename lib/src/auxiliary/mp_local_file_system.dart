@@ -40,8 +40,9 @@ class MPLocalFileSystem extends MPFileSystem {
     return MPFileStat(type: type, size: stat.size, modified: stat.modified);
   }
 
-  /// The [MPFileSystemEntry] of a `dart:io` [entity] found by a listing,
-  /// which follows links: a [Link] there is a broken one.
+  /// The [MPFileSystemEntry] of a `dart:io` [entity] found by a listing. A
+  /// [Link] there is a broken one, or any link when the listing doesn't
+  /// follow them.
   static MPFileSystemEntry _entryOf(FileSystemEntity entity) {
     final MPFileSystemEntityType type = switch (entity) {
       File() => MPFileSystemEntityType.file,
@@ -65,12 +66,15 @@ class MPLocalFileSystem extends MPFileSystem {
   Future<bool> directoryExists(String path) => Directory(path).exists();
 
   @override
-  MPFileSystemEntityType typeSync(String path) =>
-      entityTypeOf(FileSystemEntity.typeSync(path));
+  MPFileSystemEntityType typeSync(String path, {bool followLinks = true}) =>
+      entityTypeOf(FileSystemEntity.typeSync(path, followLinks: followLinks));
 
   @override
-  Future<MPFileSystemEntityType> type(String path) async =>
-      entityTypeOf(await FileSystemEntity.type(path));
+  Future<MPFileSystemEntityType> type(
+    String path, {
+    bool followLinks = true,
+  }) async =>
+      entityTypeOf(await FileSystemEntity.type(path, followLinks: followLinks));
 
   @override
   MPFileStat statSync(String path) => _fileStatOf(FileStat.statSync(path));
@@ -92,6 +96,16 @@ class MPLocalFileSystem extends MPFileSystem {
   @override
   Future<String> readAsString(String path, {Encoding encoding = utf8}) =>
       File(path).readAsString(encoding: encoding);
+
+  @override
+  void createFileSync(String path) {
+    File(path).createSync(exclusive: true);
+  }
+
+  @override
+  Future<void> createFile(String path) async {
+    await File(path).create(exclusive: true);
+  }
 
   @override
   void writeAsBytesSync(String path, List<int> bytes, {bool flush = false}) {
@@ -187,9 +201,10 @@ class MPLocalFileSystem extends MPFileSystem {
   List<MPFileSystemEntry> listDirectorySync(
     String path, {
     bool recursive = false,
+    bool followLinks = true,
   }) {
     return Directory(path)
-        .listSync(recursive: recursive)
+        .listSync(recursive: recursive, followLinks: followLinks)
         .map(_entryOf)
         .toList();
   }
@@ -198,9 +213,10 @@ class MPLocalFileSystem extends MPFileSystem {
   Future<List<MPFileSystemEntry>> listDirectory(
     String path, {
     bool recursive = false,
+    bool followLinks = true,
   }) async {
     final List<FileSystemEntity> entities = await Directory(path)
-        .list(recursive: recursive)
+        .list(recursive: recursive, followLinks: followLinks)
         .toList();
 
     return entities.map(_entryOf).toList();
