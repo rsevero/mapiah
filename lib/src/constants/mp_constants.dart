@@ -53,6 +53,10 @@ const bool mpMultiWindowBuild = appFlavor == mpMultiWindowFlavor;
 /// The main window's size when the Multiwindow build starts.
 const Size mpMultiWindowMainWindowSize = Size(1280, 720);
 
+/// Up to this width or height, in logical pixels, a new window doesn't have
+/// its real size yet: on Linux it starts with a single physical pixel.
+const double mpPlaceholderWindowMaxLength = 1;
+
 // Compile-time flag to indicate we built the app for the Windows installer
 // (set with `--dart-define=isWindowsInstaller=true` when building). Defaults
 // to false.

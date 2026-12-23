@@ -9,6 +9,7 @@
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
+import 'package:mapiah/src/multi_window/mp_window_first_size_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The root widget of the Mapiah Multiwindow build: every window [host]
@@ -26,6 +27,14 @@ class MPMultiWindowRoot extends StatelessWidget {
     required this.buildPanel,
   });
 
+  /// A sub-panel is measured whatever its window's size, so it doesn't wait
+  /// for it.
+  Widget _buildDialogPanel(MPFlutterPanel panel) {
+    final Widget app = buildPanel(panel);
+
+    return panel.isContentSized ? app : MPWindowFirstSizeWidget(child: app);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -37,14 +46,16 @@ class MPMultiWindowRoot extends StatelessWidget {
               Window(
                 key: ValueKey<int>(shown.window.windowID),
                 controller: shown.controller,
-                child: buildWindow(shown.window),
+                child: MPWindowFirstSizeWidget(
+                  child: buildWindow(shown.window),
+                ),
               ),
             for (final MPFlutterPanel panel in host.panels)
               switch (panel.kind) {
                 MPPanelKind.dialog => DialogWindow(
                   key: ValueKey<String>('MPPanel${panel.panelID}'),
                   controller: panel.controller as DialogWindowController,
-                  child: buildPanel(panel),
+                  child: _buildDialogPanel(panel),
                 ),
                 MPPanelKind.satellite => SatelliteWindow(
                   key: ValueKey<String>('MPPanel${panel.panelID}'),
