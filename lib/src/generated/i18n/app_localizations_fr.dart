@@ -22,7 +22,7 @@ class AppLocalizationsFr extends AppLocalizations {
     Object flutterVersion,
     Object dartVersion,
   ) {
-    return 'Compiled with Flutter $flutterVersion and Dart $dartVersion';
+    return 'Compilé avec Flutter $flutterVersion et Dart $dartVersion';
   }
 
   @override
@@ -410,151 +410,153 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mapiah : une interface graphique simple pour dessiner des topographies de cavités avec Therion.';
 
   @override
-  String get joinAddItem => 'Add item';
+  String get joinAddItem => 'Ajouter un élément';
 
   @override
   String get joinAutomatic =>
-      'Therion already joins these lines by itself where their ends coincide.';
+      'Therion raccorde déjà ces lignes de lui-même là où leurs extrémités coïncident.';
 
   @override
-  String get joinButton => 'Join';
+  String get joinButton => 'Raccorder';
 
   @override
   String get joinCountHelper =>
-      'In how many places the two scraps connect. Empty means one.';
+      'Nombre d\'endroits où les deux scraps se raccordent. Vide : un seul.';
 
   @override
-  String get joinCountLabel => 'Number of connections';
+  String get joinCountLabel => 'Nombre de raccords';
 
   @override
-  String get joinDialogTitle => 'Join';
+  String get joinDialogTitle => 'Raccorder';
 
   @override
-  String get joinEditDialogTitle => 'Edit join';
+  String get joinEditDialogTitle => 'Modifier un raccord';
 
   @override
   String get joinEditFailed =>
-      'The line can\'t be changed: no place in the project can hold it, or its file changed.';
+      'La ligne ne peut pas être modifiée : aucun endroit du projet ne peut la recevoir, ou son fichier a changé.';
 
   @override
   String joinEditPreview(int line, String file, String text) {
-    return 'Changes line $line of $file to \"$text\".';
+    return 'Remplace la ligne $line de $file par « $text ».';
   }
 
   @override
   String get joinInvalidCount =>
-      'The number of connections must be 2 or more, or empty.';
+      'Le nombre de raccords doit être vide, ou égal à 2 ou plus.';
 
   @override
   String joinItemLabel(int number) {
-    return 'Item $number';
+    return 'Élément $number';
   }
 
   @override
-  String get joinLinePointFirst => 'First point';
+  String get joinLinePointFirst => 'Premier point';
 
   @override
-  String get joinLinePointLabel => 'Line point';
+  String get joinLinePointLabel => 'Point de ligne';
 
   @override
-  String get joinLinePointLast => 'Last point';
+  String get joinLinePointLast => 'Dernier point';
 
   @override
-  String get joinLinePointNearest => 'Nearest end';
+  String get joinLinePointNearest => 'Extrémité proche';
 
   @override
   String get joinMarkWithoutLine =>
-      'Only lines have line points: remove the \":\" and what follows it.';
+      'Seules les lignes ont des points de ligne : supprimez « : » et ce qui suit.';
 
   @override
   String get joinMisreadPoint =>
-      'Therion 6.3.4 and earlier versions use another point here, because the line is reversed or its scrap is flipped. Check the result, or use the nearest end.';
+      'Jusqu\'à la version 6.3.4, Therion lit ici un autre point (ligne inversée ou scrap retourné). Vérifiez, ou choisissez « Extrémité proche ».';
 
   @override
   String get joinMixedProjections =>
-      'The items are in scraps of different projections.';
+      'Les éléments sont dans des scraps de projections différentes.';
 
   @override
   String joinMovePreview(String text, int line, String file, String place) {
-    return 'An item is outside the survey the line is in, so the line moves to line $line of $file, as \"$text\". New place: $place.';
+    return 'Un élément est hors du survey où se trouve la ligne. Elle va donc à la ligne $line de $file, sous la forme « $text ». Nouvel emplacement : $place.';
   }
 
   @override
-  String get joinNewID => 'It has no ID yet: it gets this one when you join.';
+  String get joinNewID => 'Pas encore d\'ID : le raccord lui donnera celui-ci.';
 
   @override
-  String get joinNoPlace => 'No place in the project can hold this join.';
+  String get joinNoPlace =>
+      'Aucun endroit du projet ne peut recevoir ce raccord.';
 
   @override
-  String get joinRemoveItem => 'Remove item';
+  String get joinRemoveItem => 'Retirer l\'élément';
 
   @override
-  String get joinRepeatedItems => 'The same item is named twice.';
+  String get joinRepeatedItems => 'Le même élément est indiqué deux fois.';
 
   @override
   String get joinScrapsWithOtherObjects =>
-      'A scrap can only be joined to another scrap.';
+      'Un scrap se raccorde seulement à un autre scrap.';
 
   @override
-  String get joinSmooth => 'Join the lines smoothly';
+  String get joinSmooth => 'Lisser le raccord entre les lignes';
 
   @override
-  String get joinTooFewItems => 'Fill in at least two items.';
+  String get joinTooFewItems => 'Indiquez au moins deux éléments.';
 
   @override
   String get joinTooManyScraps =>
-      'Only two scraps can be joined at a time. Where more meet, join their lines instead.';
+      'Vous pouvez raccorder seulement deux scraps à la fois. Là où plus de deux scraps se rencontrent, raccordez plutôt leurs lignes.';
 
   @override
   String get joinUnknownItem =>
-      'Not found in the project\'s drawings: written as typed.';
+      'Introuvable dans les dessins du projet : le nom sera écrit tel quel.';
 
   @override
   String get joinUnknownMark =>
-      'A line doesn\'t have the line point chosen for it.';
+      'Une ligne n\'a pas le point de ligne choisi pour elle.';
 
   @override
   String joinUnreadableFiles(String files) {
-    return 'These files couldn\'t be read, so their scraps, points and lines aren\'t suggested: $files';
+    return 'Ces fichiers n\'ont pas pu être lus, et leurs scraps, points et lignes ne sont donc pas proposés : $files';
   }
 
   @override
   String joinUnsaved(String file) {
-    return '$file must then be saved for Therion to read the join.';
+    return 'Vous devrez ensuite enregistrer $file pour que Therion lise le raccord.';
   }
 
   @override
-  String get joinsDialogTitle => 'Joins of the project';
+  String get joinsDialogTitle => 'Raccords du projet';
 
   @override
   String joinsDialogTitleSurvey(String survey) {
-    return 'Joins of survey $survey';
+    return 'Raccords du survey $survey';
   }
 
   @override
-  String get joinsEdit => 'Edit';
+  String get joinsEdit => 'Modifier';
 
   @override
-  String get joinsNone => 'There are no join lines here.';
+  String get joinsNone => 'Il n\'y a pas de ligne join ici.';
 
   @override
   String get joinsReadOnly =>
-      'It is in a .th2 file: click the line to change it in the file\'s text.';
+      'Cette ligne est dans un fichier .th2 : cliquez dessus pour la modifier dans le texte du fichier.';
 
   @override
-  String get joinsRemove => 'Remove';
+  String get joinsRemove => 'Supprimer';
 
   @override
-  String get joinsRemoveFailed => 'The line wasn\'t removed: its file changed.';
+  String get joinsRemoveFailed =>
+      'La ligne n\'a pas été supprimée : son fichier a changé.';
 
   @override
   String joinsRemoved(String file) {
-    return 'The line was removed. $file must then be saved for Therion to read the change.';
+    return 'La ligne est supprimée. Vous devrez ensuite enregistrer $file pour que Therion lise la modification.';
   }
 
   @override
   String joinsUnreadableFiles(String files) {
-    return 'These files couldn\'t be read, so their join lines aren\'t listed: $files';
+    return 'Ces fichiers n\'ont pas pu être lus, et leurs lignes join ne sont donc pas dans la liste : $files';
   }
 
   @override
@@ -1718,7 +1720,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mpSettingsSettingTH2EditExpandScrapsOfSelectedElements =>
-      'Expand scraps of selected elements in the project tree';
+      'Déplier dans l\'arbre du projet les scraps des éléments sélectionnés';
 
   @override
   String get mpSettingsSettingTH2EditLineSymbolUnit =>
@@ -2488,10 +2490,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get projectTreeJoin => 'Join…';
+  String get projectTreeJoin => 'Raccorder…';
 
   @override
-  String get projectTreeJoins => 'Joins…';
+  String get projectTreeJoins => 'Raccords…';
 
   @override
   String get projectTreeNewFileAlreadyIncluded =>
@@ -2873,7 +2875,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindFile => 'fichier';
 
   @override
-  String get textEditorCompletionKindFirstLinePoint => 'first point';
+  String get textEditorCompletionKindFirstLinePoint => 'premier point';
 
   @override
   String get textEditorCompletionKindFolder => 'dossier';
@@ -2882,7 +2884,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindKeyword => 'mot-clé';
 
   @override
-  String get textEditorCompletionKindLastLinePoint => 'last point';
+  String get textEditorCompletionKindLastLinePoint => 'dernier point';
 
   @override
   String get textEditorCompletionKindLayout => 'layout';
@@ -2891,7 +2893,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindLineId => 'ID de ligne';
 
   @override
-  String get textEditorCompletionKindLineMark => 'mark';
+  String get textEditorCompletionKindLineMark => 'repère';
 
   @override
   String get textEditorCompletionKindLineType => 'type de ligne';
@@ -2903,7 +2905,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorCompletionKindOption => 'option';
 
   @override
-  String get textEditorCompletionKindPointId => 'point ID';
+  String get textEditorCompletionKindPointId => 'ID de point';
 
   @override
   String get textEditorCompletionKindPointType => 'type de point';
@@ -4142,7 +4144,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thElementEndScrap => 'Fin de scrap';
 
   @override
-  String get thElementJoin => 'Join';
+  String get thElementJoin => 'Raccord';
 
   @override
   String get thElementLine => 'Ligne';
