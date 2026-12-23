@@ -25,6 +25,7 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
   - [Signaler par une bordure les éléments qui ont un ID](#signaler-par-une-bordure-les-éléments-qui-ont-un-id)
   - [Signaler par une bordure les lignes de talus sans l-size](#signaler-par-une-bordure-les-lignes-de-talus-sans-l-size)
   - [Signaler par une bordure les éléments non visibles](#signaler-par-une-bordure-les-éléments-non-visibles)
+  - [Déplier dans l'arbre du projet les scraps des éléments sélectionnés](#déplier-dans-larbre-du-projet-les-scraps-des-éléments-sélectionnés)
   - [Unité des symboles de ligne](#unité-des-symboles-de-ligne)
   - [Épaisseur des lignes](#épaisseur-des-lignes)
   - [Grossissement de la loupe](#grossissement-de-la-loupe)
@@ -110,6 +111,11 @@ Quand ce réglage est activé (par défaut), les lignes de talus (`slope`) dont 
 
 ### Signaler par une bordure les éléments non visibles
 Quand ce réglage est activé (par défaut), les éléments avec `visibility off` ont une bordure particulière sur le canevas. Désactivez-le si vous ne voulez pas les mettre en évidence pendant que vous dessinez.
+
+### Déplier dans l'arbre du projet les scraps des éléments sélectionnés
+Quand ce réglage est activé (par défaut), sélectionner un point, une ligne ou une aire sur le canevas déplie son scrap dans l'arbre du projet, pour montrer l'entrée de l'élément.
+
+Quand il est désactivé, un scrap replié le reste. Une icône de sélection sur son entrée indique qu'il contient des éléments sélectionnés. Vous pouvez toujours le déplier avec sa flèche ou avec _Maj+K_.
 
 ### Unité des symboles de ligne
 Règle la taille (en pixels) de `u` dans les symboles de ligne de Therion, comme les traits des puits et des parois et le cheminement de SBE. Les points utilisent **Unité des symboles de point** et les remplissages d'aire **Unité des symboles d'aire** : chacun a sa propre taille. Elle agit sur le canevas seulement avec un mode d'affichage Therion (pas **Symboles simplifiés de Mapiah**). Ce réglage change seulement l'affichage, pas les données du fichier TH2. La valeur par défaut est de 40 pixels.

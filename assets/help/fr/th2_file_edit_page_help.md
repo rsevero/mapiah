@@ -35,6 +35,7 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
   - [Redimensionner une image](#redimensionner-une-image)
   - [Tourner une image](#tourner-une-image)
   - [Visibilité de la grille](#visibilité-de-la-grille)
+  - [Contours de galerie](#contours-de-galerie)
   - [Changer l'ordre des images](#changer-lordre-des-images)
 - [Touches pendant un glisser](#touches-pendant-un-glisser)
   - [Éléments sélectionnés](#éléments-sélectionnés)
@@ -51,6 +52,7 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
 - [Couper une ligne aux points sélectionnés](#couper-une-ligne-aux-points-sélectionnés)
 - [Couper des lignes à leurs croisements](#couper-des-lignes-à-leurs-croisements)
 - [Joindre des lignes aux extrémités communes](#joindre-des-lignes-aux-extrémités-communes)
+- [Raccorder](#raccorder)
 - [Fusionner des aires](#fusionner-des-aires)
 - [Masquer des éléments](#masquer-des-éléments)
 - [Chercher et sélectionner](#chercher-et-sélectionner)
@@ -67,6 +69,13 @@ _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équiv
 ## Onglets des fichiers
 
 Quand plusieurs fichiers sont ouverts, chacun a un onglet en haut de l'éditeur. L'onglet montre le nom du fichier et un bouton **X** pour le fermer.
+
+L'icône devant le nom indique la nature du fichier, comme dans l'arbre du projet :
+* un crayon : un fichier `.th2`, un dessin ;
+* une feuille de texte : un fichier `.th` ;
+* un engrenage : un fichier de configuration, comme `thconfig`.
+
+Laissez le pointeur sur le nom pour voir le chemin complet du fichier, avec son extension.
 
 **Ce que vous pouvez faire :**
 * **Passer d'un fichier à l'autre** : cliquez sur l'onglet du fichier voulu.
@@ -89,10 +98,13 @@ _Complétion automatique_ : pendant que vous écrivez, une liste à côté du c
 La liste propose aussi des noms, ceux du projet tel que Mapiah l'a lu en dernier :
 * après `input` et `source`, les fichiers et les dossiers voisins du fichier, d'abord les `.th`, les `.th2` et les `thconfig` (écrivez un dossier, comme `caves/`, pour voir son contenu) ; ils apparaissent un instant après l'ouverture de la liste ;
 * après `select` et `unselect`, les surveys, les maps et les scraps du projet par leur nom complet, comme `first.main` ou `s1@first.main` ;
-* après `equate`, les stations, et après `join`, les scraps, nommés depuis le survey où se trouve le curseur, comme `3@deep` ;
+* après `equate`, les stations, nommées depuis le survey où se trouve le curseur, comme `3@deep` ;
+* après `join`, les scraps, les lignes et les points, nommés de la même façon (voir ci-dessous) ;
 * dans un bloc `map`, les maps et les scraps ;
 * dans une `centreline`, après `fix`, `station`, `extend` et `mark`, les stations de ses lignes de données et celles du projet ;
 * après `-layout`, les layouts.
+
+Après `join`, la liste propose seulement les lignes et les points qui ont un ID, car un `join` ne peut pas nommer les autres. Après un scrap, elle propose seulement des scraps ; après une ligne ou un point, seulement des lignes et des points. Chaque ligne est suivie de son premier point, `:0`, de son dernier point, `:end`, dans l'ordre de son fichier, et de ses repères. Écrire `:` après le nom de la ligne les propose de nouveau.
 
 La liste propose seulement les mots qui commencent par ce que vous avez écrit. _Entrée_, _Tab_ ou un clic insère le mot en surbrillance ; _Haut_ et _Bas_ changent de mot, _Page précédente_ et _Page suivante_ avancent d'une page. _Maj+Entrée_ ferme la liste et passe à la ligne. _Échap_ ferme la liste ; un second _Échap_ ferme la barre de recherche. Déplacer le curseur ailleurs, faire défiler le texte ou écrire une espace ferme aussi la liste. _Ctrl+Espace_ l'ouvre à la demande, même avant d'écrire. Après une commande ou une option dont le mot suivant a des propositions, comme `data` ou `-format`, la liste s'ouvre de nouveau. Avec le réglage _Complétion automatique_, la liste peut s'ouvrir seulement avec _Ctrl+Espace_, ou jamais.
 
@@ -120,10 +132,11 @@ Dans l'arbre du projet, chaque fichier `.th2` a une flèche. La déplier charge 
 * **Libellés** : chaque entrée montre la nature de l'élément et son type (avec son sous-type, s'il en a un), puis, en italique, le nom d'une station ou le texte d'une étiquette ou d'une remarque, puis son ID Therion, s'il en a un, écrit comme dans le fichier. Passez le pointeur sur une étiquette ou une remarque de plusieurs lignes pour la lire en entier.
 * **Icônes des types** : l'icône de chaque point, ligne ou aire est un petit aperçu de son type et de son sous-type, dessiné comme sur le canevas avec le réglage _Mode d'affichage des symboles_, sur la couleur de fond du canevas. Les lignes et les aires sont dans un petit cadre, avec une forme d'exemple toujours identique. L'aperçu d'une aire montre seulement son remplissage et son contour, pas les symboles de ses lignes de contour. Les icônes dépendent seulement du type et du sous-type : le zoom, la taille des symboles, l'échelle du scrap, les autres options et la forme de l'élément ne les changent pas. Un point étiquette montre sa marque, pas son texte.
 * **Scraps** : les scraps sont d'abord repliés : déplier un fichier montre donc seulement ses scraps. Cliquez sur la flèche d'un scrap pour le replier ou le déplier. Un scrap replié montre une icône de sélection quand l'un de ses éléments est sélectionné.
+* **Déplier les scraps au clavier** : _Maj+K_ déplie ou replie le scrap actif. _Alt+Maj+K_ déplie tous les scraps du fichier actif ou, s'ils sont tous dépliés, les replie. Ces raccourcis sont sans effet quand le filtre est actif.
 * **Sélectionner** : cliquer sur un point, une ligne ou une aire le sélectionne, comme l'outil de sélection suivi d'un clic sur l'élément. Cliquer sur un point, une ligne, une aire ou un scrap ouvre aussi l'onglet du fichier s'il n'en a pas, et met cet onglet au premier plan. Un clic droit n'ouvre pas l'onglet. Cliquer sur un scrap le rend actif. Le canevas se déplace alors pour montrer la sélection, ou tout le scrap : il se déplace seulement autant que nécessaire, et réduit le zoom seulement si la sélection ne tient pas. Il n'agrandit jamais.
 * **Sélectionner plusieurs entrées** : Ctrl+clic sur un point, une ligne ou une aire l'ajoute à la sélection du scrap actif ou l'en retire. Maj+clic étend la sélection depuis la dernière entrée cliquée. Ctrl+clic sur des scraps en sélectionne plusieurs pour changer leur ordre, sans changer le scrap actif ; un simple clic sur un scrap le rend seulement actif. Une sélection ne peut pas contenir des éléments de plusieurs scraps.
 * **Double-clic** : double-cliquer sur un élément agrandit aussi la vue sur la sélection.
-* **La sélection suit le canevas** : les entrées des éléments sélectionnés sur le canevas sont en surbrillance, ainsi que celle du scrap actif. Quand la sélection change, ou quand un autre onglet devient actif, l'arbre déplie si besoin le scrap et le fichier des éléments sélectionnés, sans jamais rien replier, et défile seulement autant que nécessaire pour montrer la première entrée sélectionnée. Une entrée masquée par le filtre reste masquée. Si l'arbre est masqué, il défile quand il réapparaît.
+* **La sélection suit le canevas** : les entrées des éléments sélectionnés sur le canevas sont en surbrillance, ainsi que celle du scrap actif. Quand la sélection change, ou quand un autre onglet devient actif, l'arbre déplie si besoin le scrap et le fichier des éléments sélectionnés, sans jamais rien replier, et défile seulement autant que nécessaire pour montrer la première entrée sélectionnée. Pour garder repliés les scraps repliés, désactivez _Déplier dans l'arbre du projet les scraps des éléments sélectionnés_ dans les réglages. Une entrée masquée par le filtre reste masquée. Si l'arbre est masqué, il défile quand il réapparaît.
 * **Faire glisser** : faites glisser les entrées sélectionnées pour les déplacer ensemble dans le fichier. Sur un point, une ligne ou une aire, la moitié supérieure les place avant, et la moitié inférieure après. Sur un scrap, les points, les lignes et les aires vont au début ou à la fin de ce scrap ; les scraps vont avant ou après tout le scrap. Les moitiés supérieure et inférieure d'un fichier désignent le début et la fin de sa liste de scraps. Un scrap replié se déplie si vous restez un instant dessus. L'arbre défile quand vous approchez de son bord. Vous ne pouvez pas faire glisser les entrées quand le filtre est actif.
 * **Déplacements refusés** : Mapiah refuse de déplacer ensemble des scraps et des éléments de dessin, et de déplacer un élément d'un fichier à un autre. Déplacer une aire dans un autre scrap emporte ses lignes de contour ; Mapiah refuse un déplacement qui laisserait une ligne de contour dans un autre scrap qu'une aire qui l'utilise. L'aperçu du glisser dit pourquoi Mapiah refuse. Dans _Déplacer vers un scrap_, la raison est sous le nom des scraps non disponibles.
 * **Menu d'ordre** : faites un clic droit sur un élément pour choisir _Avancer d'un plan_, _Reculer d'un plan_, _Mettre au premier plan_ ou _Mettre à l'arrière-plan_. Les points, les lignes et les aires ont aussi _Déplacer vers un scrap_. Un clic droit sélectionne un élément de dessin non sélectionné ; une entrée déjà sélectionnée garde la sélection. Ces actions déplacent des éléments entiers, avec le contenu d'une ligne ou d'une aire.
@@ -178,7 +191,7 @@ Un onglet `.th2` peut montrer son fichier comme du texte Therion, que vous pouve
 * **Réglages du fichier** : Mapiah garde les commentaires et les lignes vides entre les réglages du début du fichier. Les réglages trouvés plus bas remontent dans cette partie, avant ses dernières lignes vides. L'enregistrement depuis le canevas suit la même règle (voir [Format du fichier d'origine](#format-du-fichier-dorigine)).
 * **L'arbre du projet** : un clic ou un clic droit sur une entrée place le curseur du texte sur cet élément ou ce scrap, même après vos modifications, sans changer la sélection du canevas ni le scrap actif. Le glisser-déposer, l'ordre de dessin, _Déplacer vers un scrap_, _Couper_, _Dupliquer_, _Supprimer_, _Ajouter un scrap_, _Options…_ et les propriétés de l'onglet sont désactivés ; revenez au canevas pour les utiliser. L'encodage se change sur la ligne `encoding`. _Copier_ existe aussi pour les points, les lignes et les aires : il copie leur texte TH2, que vous pouvez coller dans le texte. Les ID sont copiés tels quels : coller dans le même fichier donne des ID en double, à corriger. La visibilité des scraps fonctionne comme sur le canevas. Pendant que Mapiah applique ou enregistre le texte, les clics dans l'arbre sont sans effet.
 * **Chercher** : Ctrl+F cherche et remplace dans le texte, comme dans les onglets `thconfig` et `.th`. La recherche dans plusieurs fichiers ne comprend pas les `.th2`.
-* **Complétion automatique** : fonctionne comme dans les onglets `thconfig` et `.th` (voir [Éditeur de texte du projet](#éditeur-de-texte-du-projet)). Elle propose `scrap` et `encoding` hors d'un scrap ; `point`, `line` et `area` dans un scrap ; les types de point, de ligne et d'aire et, après `type:`, leurs sous-types, comme `wall:blocks` ; après `-`, les options de ce type, sauf celles déjà sur la ligne ; les valeurs d'options comme `-visibility`, `-align`, `-place`, `-outline`, `-subtype` ou `-projection` ; dans un bloc `line`, les options de point de ligne de son type, comme `smooth`, `l-size` ou `altitude`, avec leurs valeurs ; et le `end…` du bloc où se trouve le curseur. `scrap`, `line` et `area` reçoivent aussi leur `end…`, comme dans les autres onglets. Dans un bloc `area`, elle propose les ID des lignes du scrap que l'aire ne cite pas encore. Après `-name` d'un point `station` et `-from` d'un point `extra`, elle propose les stations du projet, et après `-scrap` d'un point `section`, ses scraps, nommés depuis le survey qui lit le fichier. Elle ne propose pas de coordonnées, et rien pendant que Mapiah applique ou enregistre le texte.
+* **Complétion automatique** : fonctionne comme dans les onglets `thconfig` et `.th` (voir [Éditeur de texte du projet](#éditeur-de-texte-du-projet)). Elle propose `scrap`, `join` et `encoding` hors d'un scrap ; `point`, `line`, `area` et `join` dans un scrap ; les types de point, de ligne et d'aire et, après `type:`, leurs sous-types, comme `wall:blocks` ; après `-`, les options de ce type, sauf celles déjà sur la ligne ; les valeurs d'options comme `-visibility`, `-align`, `-place`, `-outline`, `-subtype` ou `-projection` ; dans un bloc `line`, les options de point de ligne de son type, comme `smooth`, `l-size` ou `altitude`, avec leurs valeurs ; et le `end…` du bloc où se trouve le curseur. `scrap`, `line` et `area` reçoivent aussi leur `end…`, comme dans les autres onglets. Dans un bloc `area`, elle propose les ID des lignes du scrap que l'aire ne cite pas encore. Après `-name` d'un point `station` et `-from` d'un point `extra`, elle propose les stations du projet, et après `-scrap` d'un point `section`, ses scraps, nommés depuis le survey qui lit le fichier. Après `join`, elle propose la même chose que dans un onglet `.th`, avec les objets du texte en cours de modification, même ceux qui ne sont pas encore appliqués au dessin. Elle ne propose pas de coordonnées, et rien pendant que Mapiah applique ou enregistre le texte.
 * **Mettre en commentaire** : _Mettre en commentaire ou rétablir_, dans le menu du clic droit, et Ctrl+/ fonctionnent comme dans les onglets `thconfig` et `.th` (voir [Éditeur de texte du projet](#éditeur-de-texte-du-projet)). Les lignes `##XTHERION##` n'ont pas de traitement particulier : si vous en rétablissez une, elle devient `#XTHERION##…`, que XTherion ne lit plus.
 * **Règle d'aperçu** : fonctionne comme dans les onglets `thconfig` et `.th` (voir [Éditeur de texte du projet](#éditeur-de-texte-du-projet)). Les lignes modifiées sont celles qui diffèrent du texte à l'ouverture du mode texte ou au dernier enregistrement.
 
@@ -222,7 +235,11 @@ Si vous faites une nouvelle modification alors que des modifications annulées p
   * ![Bouton Réduire](assets/help/images/buttonZoomOut.png "Réduire")  _Réduire_ : réduit la vue. (- ou _)
 
 ### Loupe
-Quand la souris est sur la zone de dessin, une loupe dans le coin inférieur gauche, au-dessus de la barre d'échelle, montre le dessin agrandi autour du pointeur, toujours en son centre. Elle suit le pointeur, même quand vous faites glisser un élément, et reste à sa place quand il bouge. Faites glisser l'onglet sur son bord supérieur pour la placer où vous voulez dans la zone de dessin. Elle garde cette place dans tous les fichiers et après un redémarrage ; un double-clic sur l'onglet la remet dans le coin. Les clics et les glissers sur la loupe agissent sur le dessin qui est dessous. **Ctrl+Alt+Z**, ou le bouton ![Bouton Loupe](assets/help/images/buttonLoupe.png "Loupe") du coin supérieur droit, l'affiche ou la masque. Les réglages _Afficher la loupe_ et _Grossissement de la loupe_, dans la section Édition TH2, la contrôlent.
+Quand la souris est sur la zone de dessin, une loupe s'affiche dans le coin inférieur gauche, au-dessus de la barre d'échelle. Elle montre le dessin agrandi autour du pointeur, et le suit quand il se déplace sur le canevas.
+
+Faites glisser l'onglet sur son bord supérieur pour la placer où vous voulez dans la zone de dessin. Mapiah retient cette place. Un double-clic sur l'onglet remet la loupe dans le coin. Les clics et les glissers sur la loupe agissent sur le dessin qui est dessous.
+
+**Ctrl+Alt+Z**, ou le bouton ![Bouton Loupe](assets/help/images/buttonLoupe.png "Loupe") du coin supérieur droit, l'affiche ou la masque. Les réglages _Afficher la loupe_ et _Grossissement de la loupe_, dans la section Édition TH2 des réglages, la contrôlent.
 
 ## Dessiner des lignes
 Quand vous dessinez une ligne, chaque nouveau segment est d'abord droit. Pour en faire une courbe de Bézier, ne relâchez pas le bouton de la souris et faites glisser. La position de la souris est alors le seul point de contrôle d'une courbe de Bézier quadratique.
@@ -435,7 +452,10 @@ En mode rotation :
 Pour une image XVI qui a un `xviRoot`, la marque du centre est visible, mais vous ne pouvez pas la déplacer.
 
 ### Visibilité de la grille
-Pour un fond topographique XVI, une seconde case affiche ou masque la grille. Les visées, les stations et les lignes du croquis restent visibles. Mapiah garde ce choix avec la session.
+Pour un fond topographique XVI, une seconde case affiche ou masque la grille. Les visées, les contours de galerie, les stations et les lignes du croquis restent visibles. Mapiah garde ce choix avec la session.
+
+### Contours de galerie
+Une image XVI montre le contour de la galerie autour de chaque visée qui a des dimensions gauche, droite, haut et bas. Ces contours sont en gris clair, sous les visées.
 
 ### Changer l'ordre des images
 Faites glisser la poignée (⣿) d'une image pour changer sa place dans la liste. L'ordre de la liste est l'ordre de dessin : les premières images sont sous les suivantes. _Ctrl+Z_ annule le changement.
@@ -575,6 +595,18 @@ Quand deux lignes au moins sont sélectionnées.
 - _Ctrl+Z_ annule l'action.
 
 Si aucune extrémité ne coïncide, Mapiah affiche un message et ne change rien.
+
+## Raccorder
+
+Cliquez sur le bouton **Raccorder…** pour écrire une ligne `join`. Cette ligne dit à Therion que les points et les lignes sélectionnés se raccordent à d'autres, souvent d'autres scraps. Le dessin lui-même ne change pas : Therion raccorde les éléments quand il fait la carte. Pour réunir les lignes sélectionnées en une seule, utilisez plutôt [Joindre des lignes aux extrémités communes](#joindre-des-lignes-aux-extrémités-communes).
+
+**Quand l'action est disponible :**
+Quand la sélection contient seulement des points et des lignes, un au moins, et que le fichier fait partie du projet ouvert.
+
+**Ce qui se passe :**
+- La fenêtre contient déjà les éléments sélectionnés. Ajoutez les autres par leur ID, par exemple une ligne d'un autre scrap.
+- Les éléments sans ID en reçoivent un quand vous cliquez sur _Raccorder_. _Ctrl+Z_ retire les nouveaux ID, mais pas la ligne `join`, qui est une modification non enregistrée d'un fichier `.th`.
+- L'aide de la page principale décrit le reste de la fenêtre, dans _Raccorder…_.
 
 ## Fusionner des aires
 
