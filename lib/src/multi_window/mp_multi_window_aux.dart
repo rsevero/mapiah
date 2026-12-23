@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
+import 'dart:async';
+
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -38,6 +40,15 @@ class MPMultiWindowAux {
       (error is PlatformException) &&
       (error.code == _textInputErrorCode) &&
       (error.message == _textInputNoViewMessage);
+
+  /// Runs [action], asynchronous, for a window's native event, such as a click
+  /// on its close button. The system calls Dart for these events outside
+  /// Flutter's event loop, which only runs what follows an `await` when
+  /// something else wakes it: on macOS, quitting waited for the mouse to move.
+  /// A timer wakes it.
+  static void runForWindowEvent(Future<void> Function() action) {
+    Timer.run(() => unawaited(action()));
+  }
 
   /// Whether the Multiwindow build runs as a single window, under Linux X11,
   /// where Flutter's multi-window code crashes. Set at startup.

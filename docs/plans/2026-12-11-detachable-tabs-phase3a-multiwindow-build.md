@@ -571,7 +571,7 @@ Where the implementation differs from the steps above, or adds to them.
 * **`onClosed`** is called once when the panel goes away by itself (its owner window closing, the system closing it, a panel's own close button through `closePanelShownIn`), not when it is closed through its handle: the overlay window controller of step 7C closes it through the handle when it hides the overlay window, and needs `onClosed` only to learn that it is gone.
 * **Where a satellite opens:** with an `anchorRect` (step 7C gives the overlay window's place in the drawing area), its top left corner at the anchor's; without one (the test panel), to the right of its owner window. A modeless dialog window opens where the system puts it.
 * **Quitting** destroys the panels with the secondary windows, before the main window (`MPWindowControllerPlatform.closeApplication`, now over `BaseWindowController`s).
-* **Quitting on macOS** hides Mapiah first (`NSApp.hide`, 2026-12-23): on the user's Mac the main window took 3 or 4 seconds to close. Flutter's engine waits for a view's drawing to end before its window closes, the likely cause, not measured.
+* **Close buttons on macOS** (2026-12-23): on the user's Mac, a click on the main window's red button only quit Mapiah once the mouse moved. The system calls Dart for the click through FFI, outside Flutter's event loop, whose microtasks, such as what follows an `await`, only run after its next event. `MPMultiWindowAux.runForWindowEvent` starts the close from a timer, which is such an event, for the main and the secondary windows. Quitting also hides Mapiah first (`NSApp.hide`).
 * Tests: `t4058` (the single window host), `t4110` (`openPanel`, the kinds, `onClosed`), `t4112` (quitting with a panel).
 
 **Step 7C** (2026-12-16):

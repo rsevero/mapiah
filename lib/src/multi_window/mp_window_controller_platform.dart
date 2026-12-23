@@ -113,10 +113,9 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
   @override
   Future<void> setPreventClose(bool preventClose) async {}
 
-  /// Called when the quit is confirmed. On macOS, closing a window waits for
-  /// its drawing to end, which can take seconds, so the runner hides them all
-  /// first. `WindowController` can't hide a window: elsewhere, closing follows
-  /// at once.
+  /// Called when the quit is confirmed. On macOS the runner hides every window
+  /// at once, before they close one by one. `WindowController` can't hide a
+  /// window: elsewhere, closing follows at once.
   @override
   Future<void> hide() async {
     if (defaultTargetPlatform == TargetPlatform.macOS) {
@@ -150,7 +149,7 @@ class MPWindowControllerPlatform implements MPPlatformWindow {
     final Future<void> Function()? closeHandler = _closeHandler;
 
     if (closeHandler != null) {
-      unawaited(closeHandler());
+      MPMultiWindowAux.runForWindowEvent(closeHandler);
     }
   }
 

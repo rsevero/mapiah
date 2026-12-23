@@ -99,6 +99,11 @@ void main() {
 
       platform.setCloseHandler(() async => closeRequests++);
       mainController.delegate!.onWindowCloseRequested(mainController);
+
+      /// Not from the system's own call, whose microtasks would wait for
+      /// Flutter's next event: from a timer.
+      await Future<void>.microtask(() {});
+      expect(closeRequests, 0);
       await pumpEventQueue();
 
       expect(closeRequests, 1);

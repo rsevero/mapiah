@@ -905,7 +905,9 @@ class _MPSecondaryWindowDelegate with WindowControllerDelegate {
 
   @override
   void onWindowCloseRequested(WindowController controller) {
-    unawaited(MPLocator().mpGeneralController.closeWorkspaceWindow(window));
+    MPMultiWindowAux.runForWindowEvent(
+      () => MPLocator().mpGeneralController.closeWorkspaceWindow(window),
+    );
   }
 
   /// The native window is gone, by the model's request or the system's:
