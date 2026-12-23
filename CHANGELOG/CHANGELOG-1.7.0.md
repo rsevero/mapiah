@@ -117,3 +117,4 @@
   * `t3882` no longer fails on GitHub's macOS machines: Mapiah's controllers, which start Therion, are now created before the test instead of inside it.
   * `AGENTS.md` asks AI agents to present, with every commit message they submit for approval, the command that shows the changes of the files in that commit.
   * `t4157` and `t4170` no longer fail on Windows, where the texts they parse got the Windows line ending.
+  * New Codemagic workflow, _Build MacOS Multiwindow test_, which builds only the experimental Mapiah Multiwindow app, without tests or a DMG, for when GitHub has no macOS runner available.
