@@ -640,7 +640,7 @@ Where the implementation differs from the steps above, or adds to them.
 **Panels without the system's title bar on Linux and macOS** (2026-12-23, asked by the user):
 
 * **Linux:** `MPGtkPanelFrame` turns off the window's decorations with Flutter's own `setDecorated`. That isn't enough on Wayland, where GTK still asks KDE for a title bar, so it also calls GTK's `gdk_wayland_window_announce_csd`. The desktop moves and resizes the window (`beginMoveDrag`, `beginResizeDrag`), as Wayland lets no program do it. The move starts with the press on the title: started with the first movement, the window stayed behind the mouse. Such a window has no borders at all, so `MPPanelBorderWidget` gives it a thin line, and edges and corners that resize it.
-* **macOS:** `MPMacOSPanelFrame` asks `AppDelegate.takeTitleBarOff`, already used for the sub-panels, which leaves only the resizable style. The window follows the mouse, as on Windows, with `startMovingPanel` and `movePanel`. If it couldn't take the keyboard without a title bar, it keeps it.
+* **macOS:** `MPMacOSPanelFrame` asks `AppDelegate.takeTitleBarOff`, already used for the sub-panels, which hides the title bar and its buttons and lets the content fill the window (`fullSizeContentView`). The window stays a titled one: the first version left it only the resizable style, but on the user's Mac the title bar was still there, as macOS said that such a window can't take the keyboard and the code then put the bar back. The window follows the mouse, as on Windows, with `startMovingPanel` and `movePanel`; `isMovable` is off, so that the hidden title bar doesn't move it too.
 * Tests: `t4171` (new) and `t4110`. The native part was tried by hand on KDE with Wayland; not yet on GNOME or macOS. X11 has no popped-out windows.
 
 **Panels that stay in place and lists that fit their content on Windows** (2026-12-22, asked by the user):
@@ -654,7 +654,7 @@ Where the implementation differs from the steps above, or adds to them.
 
 * **Linux:** nothing to change: a popup is already like that.
 * **Windows:** still a satellite window without a title bar, but its content no longer moves it (`MPFlutterPanel.isMovedByContent` is false for a sub-panel), and `panel_move_filter.cpp` lets through the engine's moves of a window whose owner has an owner too: a sub-panel's owner is its panel.
-* **macOS:** still a child dialog window, which moves with its parent. `AppDelegate.takeTitleBarOff` leaves it only the resizable style, as a window with neither a title bar nor that style doesn't take the keyboard; its size limits, equal to its content's size, keep the user from resizing it. If it still can't take the keyboard, it gets its title bar back, but can't be moved.
+* **macOS:** still a child dialog window, which moves with its parent. `AppDelegate.takeTitleBarOff` hides its title bar as it does the panel's, and it loses the resizable style, so the user can neither move nor resize it.
 * Tests: `t4110`. The C++ and Swift code is only tested by hand.
 
 **The size of the screen on Linux** (2026-12-23, after the user's test 2 of step 8): the main window always came back maximized on a screen with scale 2. Flutter's Linux embedder fills `Display.size` with GDK's logical size, not with physical pixels as on Windows and macOS, and dividing it by the scale halved the screen, so the saved size didn't fit. `MPDisplayAux.logicalSize` handles the difference, for the main window's size and for the limit of the panels' size. Should Flutter change its Linux embedder, it must follow. Tests: `t4164`.

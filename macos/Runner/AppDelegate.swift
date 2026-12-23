@@ -124,12 +124,7 @@ class AppDelegate: FlutterAppDelegate {
         }
         result(nil)
       case "takeTitleBarOff":
-        let content = panel.contentRect(forFrameRect: panel.frame)
-
-        // Refused, the title bar stays, and still moves the window.
-        if AppDelegate.takeTitleBarOff(panel, orElse: panel.styleMask) {
-          panel.setFrame(panel.frameRect(forContentRect: content), display: true)
-        }
+        AppDelegate.takeTitleBarOff(panel)
         result(nil)
       case "startMovingPanel":
         self.panelMoveStart = (mouse: NSEvent.mouseLocation, origin: panel.frame.origin)
@@ -148,10 +143,8 @@ class AppDelegate: FlutterAppDelegate {
         result(nil)
       case "hideSubPanel":
         panel.alphaValue = 0
-        // Attached to its panel: it can't be moved even with a title bar.
-        _ = AppDelegate.takeTitleBarOff(
-          panel, orElse: panel.styleMask.subtracting(.resizable))
-        panel.isMovable = false
+        panel.styleMask.remove(.resizable)
+        AppDelegate.takeTitleBarOff(panel)
         result(nil)
       case "fitSubPanel":
         let size = NSSize(
@@ -208,28 +201,30 @@ class AppDelegate: FlutterAppDelegate {
     panel.setFrameOrigin(frame.origin)
   }
 
-  // Returns whether the window lost its title bar. One that then couldn't take
-  // the keyboard keeps it, with `fallbackStyle`.
-  private static func takeTitleBarOff(
-    _ panel: NSWindow, orElse fallbackStyle: NSWindow.StyleMask
-  ) -> Bool {
+  // Hides the title bar, with the content over its place, and keeps the
+  // content's size. The window stays a titled one, as macOS doesn't give the
+  // keyboard, which the option values are typed with, to one that isn't.
+  private static func takeTitleBarOff(_ panel: NSWindow) {
+    let content = panel.contentRect(forFrameRect: panel.frame)
     let firstResponder = panel.firstResponder
 
-    // Without a title bar, only a resizable window takes the keyboard, which
-    // the option values are typed with. `fit` keeps the user from resizing a
-    // sub-panel.
-    panel.styleMask = [.resizable]
+    panel.styleMask.insert(.fullSizeContentView)
+    panel.titlebarAppearsTransparent = true
+    panel.titleVisibility = .hidden
 
-    let isDone = panel.canBecomeKey
+    let buttons: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
 
-    if !isDone {
-      panel.styleMask = fallbackStyle
+    for button in buttons {
+      panel.standardWindowButton(button)?.isHidden = true
     }
 
-    panel.hasShadow = true
-    panel.makeFirstResponder(firstResponder)
+    // The hidden title bar would still take the mouse from the content: a drag
+    // moves the window and a double click zooms it. `movePanel` moves it.
+    panel.isMovable = false
+    panel.standardWindowButton(.closeButton)?.superview?.superview?.isHidden = true
 
-    return isDone
+    panel.setFrame(panel.frameRect(forContentRect: content), display: true)
+    panel.makeFirstResponder(firstResponder)
   }
 
   private static func fit(
