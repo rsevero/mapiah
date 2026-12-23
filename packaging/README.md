@@ -106,6 +106,18 @@ Builds the AppImages and the Flatpaks without publishing anything: no GitHub rel
 
 With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch.
 
+## Mapiah Windows test build
+
+Builds both Windows installers without publishing anything.
+
+1. Push the commit to test (any branch).
+2. In GitHub, **Actions → Mapiah Windows release → Run workflow** on that branch, with _Test only_ ticked (the default).
+3. Download the run's artifact, `mapiah-windows-installers`: Mapiah's installer and the experimental Multiwindow build's (`Mapiah-multiwindow-…`). GitHub keeps it for 14 days. The files are named after the version in `pubspec.yaml`, not after _Simulated tag for testing_.
+
+The run fails when the tests fail or an installer is missing.
+
+With _Test only_ unticked, the run publishes like a release: it uploads the installers to the GitHub release of the simulated tag, creating the release and the tag when they don't exist. The simulated tag must then be `v` and the version in `pubspec.yaml`, or the installers aren't found.
+
 ## Mapiah builds of any commit
 
 Three workflows build the app of a chosen commit, without packaging an installer or publishing anything, and optionally run the tests first, to try a commit on a platform you don't have at hand:
