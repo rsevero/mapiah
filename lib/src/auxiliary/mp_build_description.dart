@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show FlutterVersion;
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 
@@ -138,6 +139,33 @@ class MPBuildDescription {
   static String currentBuildModeDescription(AppLocalizations appLocalizations) {
     return appLocalizations.aboutMapiahDialogBuildMode(
       buildModeName(currentBuildMode),
+    );
+  }
+
+  /// The line of the _About Mapiah_ dialog with the Flutter and Dart versions
+  /// that compiled a build, or null when either is unknown.
+  static String? compilerDescription({
+    required AppLocalizations appLocalizations,
+    required String? flutterVersion,
+    required String? dartVersion,
+  }) {
+    if ((flutterVersion == null) || (dartVersion == null)) {
+      return null;
+    }
+
+    return appLocalizations.aboutMapiahDialogCompiledWith(
+      flutterVersion,
+      dartVersion,
+    );
+  }
+
+  /// [compilerDescription] for this build. The `flutter` tool sets both
+  /// versions in everything it compiles, so no build has to pass them.
+  static String? currentCompilerDescription(AppLocalizations appLocalizations) {
+    return compilerDescription(
+      appLocalizations: appLocalizations,
+      flutterVersion: FlutterVersion.version,
+      dartVersion: FlutterVersion.dartVersion,
     );
   }
 }

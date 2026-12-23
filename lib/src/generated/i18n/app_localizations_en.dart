@@ -18,6 +18,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutMapiahDialogChangelog => 'Changelog';
 
   @override
+  String aboutMapiahDialogCompiledWith(
+    Object flutterVersion,
+    Object dartVersion,
+  ) {
+    return 'Compiled with Flutter $flutterVersion and Dart $dartVersion';
+  }
+
+  @override
   String get aboutMapiahDialogDevelopmentBuild => 'Development build';
 
   @override
