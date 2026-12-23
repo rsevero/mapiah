@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:io';
+import 'dart:io' show FileSystemException;
 import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
@@ -90,8 +91,23 @@ class THProjectController = THProjectControllerBase with _$THProjectController;
 /// either has moved on. [THProjectController] is the sole allocator of the
 /// monotonically increasing per-path content revision.
 abstract class THProjectControllerBase with Store {
-  THProjectControllerBase({THProjectControllerOperations? operations})
-    : _operations = operations ?? THProjectControllerOperations.defaults();
+  /// The files are read from and written to [fileSystem], which defaults to
+  /// `mpLocator.mpFileSystem`. [operations] replaces the default operations,
+  /// which use it.
+  THProjectControllerBase({
+    THProjectControllerOperations? operations,
+    MPFileSystem? fileSystem,
+  }) : _operations =
+           operations ??
+           THProjectControllerOperations.defaults(fileSystem: fileSystem),
+       _fileSystemOverride = fileSystem;
+
+  /// The file system passed to the constructor, or null.
+  final MPFileSystem? _fileSystemOverride;
+
+  /// The files this controller reads and writes: those passed to the
+  /// constructor, or `mpLocator.mpFileSystem`.
+  MPFileSystem get fileSystem => _fileSystemOverride ?? mpLocator.mpFileSystem;
 
   THProjectControllerOperations _operations;
 
@@ -1812,7 +1828,7 @@ abstract class THProjectControllerBase with Store {
         continue;
       }
 
-      if (File(path).existsSync()) {
+      if (fileSystem.fileExistsSync(path)) {
         existing.add(path);
       } else {
         missing.add(path);
@@ -3347,7 +3363,8 @@ abstract class THProjectControllerBase with Store {
 
     final bool anyMissingFileAppeared = _nodesByCanonicalPath.values.any(
       (THProjectFileNode node) =>
-          (node is THMissingFileNode) && File(node.absolutePath).existsSync(),
+          (node is THMissingFileNode) &&
+          fileSystem.fileExistsSync(node.absolutePath),
     );
 
     if (!anyMissingFileAppeared) {
@@ -3393,10 +3410,9 @@ abstract class THProjectControllerBase with Store {
   /// [starterContent]: nothing includes it.
   void _removeUnchangedNewFile(String path, String starterContent) {
     try {
-      final File file = File(path);
-
-      if (file.existsSync() && (file.readAsStringSync() == starterContent)) {
-        file.deleteSync();
+      if (fileSystem.fileExistsSync(path) &&
+          (fileSystem.readAsStringSync(path) == starterContent)) {
+        fileSystem.deleteFileSync(path);
       }
     } on FileSystemException {
       // The file stays; nothing reads it.

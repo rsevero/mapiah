@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
@@ -10,6 +9,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
@@ -905,9 +905,16 @@ abstract class TH2FileEditControllerBase
 
   /// This is a factory constructor that creates a new instance of
   /// TH2FileEditController with an empty TH2File.
-  static TH2FileEditController create(String filename, {Uint8List? fileBytes}) {
+  ///
+  /// The files are read from and written to [fileSystem], which defaults to
+  /// `mpLocator.mpFileSystem`.
+  static TH2FileEditController create(
+    String filename, {
+    Uint8List? fileBytes,
+    MPFileSystem? fileSystem,
+  }) {
     final TH2FileEditController th2FileEditController =
-        TH2FileEditController._create();
+        TH2FileEditController._create(fileSystem: fileSystem);
     final TH2File th2File = TH2File();
 
     th2File.filename = filename;
@@ -918,10 +925,14 @@ abstract class TH2FileEditControllerBase
   }
 
   /// This is a factory constructor that creates a new instance of
-  /// TH2FileEditController with an newly created TH2File.
-  static TH2FileEditController createFromNewTH2File(TH2File th2File) {
+  /// TH2FileEditController with an newly created TH2File. See [create] for
+  /// [fileSystem].
+  static TH2FileEditController createFromNewTH2File(
+    TH2File th2File, {
+    MPFileSystem? fileSystem,
+  }) {
     final TH2FileEditController th2FileEditController =
-        TH2FileEditController._create();
+        TH2FileEditController._create(fileSystem: fileSystem);
 
     th2FileEditController._basicInitialization(th2File);
 
@@ -956,7 +967,15 @@ abstract class TH2FileEditControllerBase
     return th2FileEditController;
   }
 
-  TH2FileEditControllerBase._create();
+  TH2FileEditControllerBase._create({MPFileSystem? fileSystem})
+    : _fileSystemOverride = fileSystem;
+
+  /// The file system passed to the constructor, or null.
+  final MPFileSystem? _fileSystemOverride;
+
+  /// The files this controller reads and writes: those passed to the
+  /// constructor, or `mpLocator.mpFileSystem`.
+  MPFileSystem get fileSystem => _fileSystemOverride ?? mpLocator.mpFileSystem;
 
   void _basicInitialization(TH2File file) {
     _th2File = file;
@@ -1058,7 +1077,7 @@ abstract class TH2FileEditControllerBase
     /// broken load.
     if (fileBytes == null) {
       try {
-        fileBytes = await File(_th2File.filename).readAsBytes();
+        fileBytes = await fileSystem.readAsBytes(_th2File.filename);
       } catch (_) {
         fileBytes = null;
       }
@@ -1072,6 +1091,7 @@ abstract class TH2FileEditControllerBase
       _th2File.filename,
       fileBytes: fileBytes,
       targetController: this as TH2FileEditController,
+      fileSystem: fileSystem,
     );
 
     /// The XVI files load in background isolates. Waiting for them here
@@ -2607,7 +2627,7 @@ abstract class TH2FileEditControllerBase
   /// file's encoding, and the read's exception when the file can't be read.
   Future<String> _readBrokenFileSource() async {
     final Uint8List bytes =
-        _th2File.fileBytes ?? await File(_th2File.filename).readAsBytes();
+        _th2File.fileBytes ?? await fileSystem.readAsBytes(_th2File.filename);
 
     return TH2FileParser.decodeSourceBytes(bytes);
   }
@@ -3713,7 +3733,7 @@ abstract class TH2FileEditControllerBase
       }
 
       try {
-        _writeFile(_localFile());
+        _writeFile(_th2File.filename);
         _commitSave();
         _th2File.isNewFile = false;
         overlayWindowController.closeAutoDismissOverlayWindows();
@@ -3877,10 +3897,8 @@ abstract class TH2FileEditControllerBase
       if (appendsExtension) {
         beforeSaveAsExtensionRenameForTesting?.call();
 
-        final File selectedFile = File(pickedPath);
-
-        if (selectedFile.existsSync()) {
-          selectedFile.renameSync(filePath);
+        if (fileSystem.fileExistsSync(pickedPath)) {
+          fileSystem.renameFileSync(source: pickedPath, destination: filePath);
         }
       }
 
@@ -3891,7 +3909,7 @@ abstract class TH2FileEditControllerBase
         newTH2Filename: filePath,
         replacedImages: replacedImages,
       );
-      _writeFile(File(filePath));
+      _writeFile(filePath);
     } catch (_) {
       _restoreAfterFailedSaveAs(
         originalFilename: originalFilename,
@@ -3945,8 +3963,11 @@ abstract class TH2FileEditControllerBase
       /// raw session, if any, is left as it is.
       if (!appendsExtension && (otherBrokenSourceBytes != null)) {
         try {
-          File(other.th2File.filename)
-              .writeAsBytesSync(otherBrokenSourceBytes, flush: true);
+          other.fileSystem.writeAsBytesSync(
+            other.th2File.filename,
+            otherBrokenSourceBytes,
+            flush: true,
+          );
           restored = true;
         } catch (error, stackTrace) {
           mpLocator.mpLog.e(
@@ -3961,7 +3982,7 @@ abstract class TH2FileEditControllerBase
         (other.loadError == null) &&
         !other.hasUnsavedChanges) {
       try {
-        other._writeFile(File(other.th2File.filename));
+        other._writeFile(other.th2File.filename);
         restored = true;
       } catch (error, stackTrace) {
         mpLocator.mpLog.e(
@@ -4075,10 +4096,11 @@ abstract class TH2FileEditControllerBase
     }
   }
 
-  /// Encodes the model and writes it to [file]. Changes nothing else.
-  void _writeFile(File file) {
+  /// Encodes the model and writes it to the file at [path]. Changes nothing
+  /// else.
+  void _writeFile(String path) {
     if (keepsDiskLineMaps) {
-      _writeFileKeepingLineMap(file);
+      _writeFileKeepingLineMap(path);
 
       return;
     }
@@ -4086,13 +4108,13 @@ abstract class TH2FileEditControllerBase
     final Uint8List encodedContent = _encodedFileContents();
 
     beforeWriteFileForTesting?.call();
-    file.writeAsBytesSync(encodedContent, flush: true);
+    fileSystem.writeAsBytesSync(path, encodedContent, flush: true);
   }
 
   /// Writes the file as [_writeFile] does and keeps the writer's map of the
   /// written text as [diskLineMap]. A text that can't have a line map (a
   /// lone `\r` line ending) is written all the same, without a map.
-  void _writeFileKeepingLineMap(File file) {
+  void _writeFileKeepingLineMap(String path) {
     final String lineEnding = _th2File.lineEnding;
     final bool canMapLines =
         (lineEnding == mpUnixLineBreak) || (lineEnding == mpWindowsLineBreak);
@@ -4112,7 +4134,7 @@ abstract class TH2FileEditControllerBase
         : MPEncodingAux.encode(text, _th2File.encoding);
 
     beforeWriteFileForTesting?.call();
-    file.writeAsBytesSync(encodedContent, flush: true);
+    fileSystem.writeAsBytesSync(path, encodedContent, flush: true);
     _diskLineMap = lineMap;
   }
 
@@ -4123,12 +4145,6 @@ abstract class TH2FileEditControllerBase
     _hasUnsavedBaseline = false;
     updateUndoRedoStatus();
     _diskTextRevision++;
-  }
-
-  File _localFile() {
-    final String filename = _th2File.filename;
-
-    return File(filename);
   }
 
   @action

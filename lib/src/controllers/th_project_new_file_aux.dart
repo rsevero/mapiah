@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'dart:io';
+import 'dart:io' show FileSystemException;
 
+import 'package:mapiah/src/auxiliary/mp_file_system.dart';
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_toggle_comment_aux.dart';
@@ -239,7 +241,7 @@ class THProjectNewFileAux {
   ) {
     final String? including = _includingFilePath(controller, node, anchor);
 
-    return File(including ?? controller.rootConfigPath).parent.path;
+    return p.dirname(including ?? controller.rootConfigPath);
   }
 
   /// The include line for a new file at [newFilePath], next to or inside
@@ -386,7 +388,10 @@ class THProjectNewFileAux {
         beforeLine: beforeLine,
       ),
       includedCanonicalPaths: controller.dependenciesOf(includingPath),
-      takenScrapIDs: _takenScrapIDs(_scrapContainer(node, anchor)),
+      takenScrapIDs: _takenScrapIDs(
+        _scrapContainer(node, anchor),
+        fileSystem: controller.fileSystem,
+      ),
     );
   }
 
@@ -654,9 +659,9 @@ class THProjectNewFileAux {
     return canonical;
   }
 
-  static String _probeFolder(THProjectNode node) => File(
+  static String _probeFolder(THProjectNode node) => p.dirname(
     (node is THProjectFileNode) ? node.absolutePath : node.sourceFilePath,
-  ).parent.path;
+  );
 
   /// The tree node whose children share a survey with the new file.
   static THProjectNode? _scrapContainer(
@@ -680,7 +685,10 @@ class THProjectNewFileAux {
     return node;
   }
 
-  static Set<String> _takenScrapIDs(THProjectNode? container) {
+  static Set<String> _takenScrapIDs(
+    THProjectNode? container, {
+    required MPFileSystem fileSystem,
+  }) {
     final Set<String> taken = <String>{};
 
     if (container == null) {
@@ -691,7 +699,7 @@ class THProjectNewFileAux {
       if (child is THScrapNode) {
         taken.add(child.scrapId);
       } else if (child is TH2FileNode) {
-        taken.addAll(scrapIDsIn(child.absolutePath));
+        taken.addAll(scrapIDsIn(child.absolutePath, fileSystem: fileSystem));
       }
     }
 
@@ -699,10 +707,13 @@ class THProjectNewFileAux {
   }
 
   /// The scrap ids of the `.th2` file at [path], as its `scrap` lines name
-  /// them; none when it can't be read as UTF-8.
-  static Set<String> scrapIDsIn(String path) {
+  /// them; none when it can't be read as UTF-8. [fileSystem] defaults to
+  /// `MPLocator().mpFileSystem`.
+  static Set<String> scrapIDsIn(String path, {MPFileSystem? fileSystem}) {
     try {
-      return scrapIDsInContent(File(path).readAsStringSync());
+      return scrapIDsInContent(
+        (fileSystem ?? MPLocator().mpFileSystem).readAsStringSync(path),
+      );
     } on FileSystemException {
       // An unreadable drawing has no ids to avoid.
     } on FormatException {
