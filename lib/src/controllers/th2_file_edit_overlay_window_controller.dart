@@ -89,14 +89,16 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   /// instead of in the drawing area, where the host shows panels (phase 3A,
   /// steps 7A to 7F of
   /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`,
-  /// question 1): the option panels, not the quick pickers opened at the
-  /// click nor the second-level option choices.
+  /// question 1): the option panels and the quick pickers opened at the
+  /// click, not the second-level option choices, attached to their panel.
   static const Set<MPWindowType> poppableOverlayWindowTypes = <MPWindowType>{
     MPWindowType.changeImage,
     MPWindowType.commandOptions,
     MPWindowType.defaultOptions,
     MPWindowType.lineSegmentOptions,
     MPWindowType.lineSegmentTypes,
+    MPWindowType.multipleElementsClicked,
+    MPWindowType.multipleEndControlPointsClicked,
     MPWindowType.plaTypes,
     MPWindowType.scrapOptions,
     MPWindowType.snapTargets,

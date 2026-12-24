@@ -340,7 +340,8 @@ The scrap _Sketch_ option sets the background images Therion draws under the scr
 In the Mapiah Multiwindow build, these windows always open in a window of their own, outside the drawing area:
 * the options of elements, scraps and line segments, and the default options;
 * the point, line and area types, and the line segment types;
-* the images and the snap targets.
+* the images and the snap targets;
+* the lists _Multiple elements clicked_ and _Multiple points clicked_, shown when a click hits more than one.
 
 You can move such a window anywhere, including to another monitor. Drag its title to move it and its edges to resize it.
 

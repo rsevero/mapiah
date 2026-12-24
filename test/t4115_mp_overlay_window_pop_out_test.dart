@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -8,6 +10,7 @@ import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_selection_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
@@ -253,6 +256,8 @@ void main() {
         MPWindowType.defaultOptions,
         MPWindowType.lineSegmentOptions,
         MPWindowType.lineSegmentTypes,
+        MPWindowType.multipleElementsClicked,
+        MPWindowType.multipleEndControlPointsClicked,
         MPWindowType.plaTypes,
         MPWindowType.scrapOptions,
         MPWindowType.snapTargets,
@@ -978,6 +983,32 @@ void main() {
               .perfomToggleLineSegmentTypeOptionsOverlayWindow(
                 outerAnchorPosition: Offset.zero,
               );
+        case MPWindowType.multipleElementsClicked:
+          final THLine line = fileController.th2File.getLines().first;
+
+          fileController.selectionController.clickedElements
+            ..clear()
+            ..[line.mpID] = line;
+          overlayWindowController.setShowOverlayWindow(type, true);
+        case MPWindowType.multipleEndControlPointsClicked:
+          fileController.selectionController.clickedEndControlPoints
+            ..clear()
+            ..addAll(
+              fileController.th2File
+                  .getLines()
+                  .first
+                  .getLineSegments(fileController.th2File)
+                  .take(2)
+                  .map(
+                    (THLineSegment lineSegment) => MPSelectableEndControlPoint(
+                      lineSegment: lineSegment,
+                      th2fileEditController: fileController,
+                      position: lineSegment.endPoint.coordinates,
+                      type: MPEndControlPointType.endPointStraight,
+                    ),
+                  ),
+            );
+          overlayWindowController.setShowOverlayWindow(type, true);
         case MPWindowType.plaTypes:
           overlayWindowController.showPLATypeOverlayWindow(
             outerAnchorPosition: Offset.zero,
@@ -1114,9 +1145,20 @@ void main() {
 
         final Rect panelRect = host.panels.single.anchorRect!;
 
-        /// The close button makes the title a little higher.
-        expect(panelRect.left, moreOrLessEquals(drawingAreaRect.left));
-        expect(panelRect.width, moreOrLessEquals(drawingAreaRect.width));
+        /// The close button makes the title a little higher, and a window as
+        /// narrow as its title wider: it then moves to stay in the drawing
+        /// area.
+        expect(
+          panelRect.width - drawingAreaRect.width,
+          inInclusiveRange(-0.001, 48),
+        );
+        expect(
+          panelRect.left,
+          moreOrLessEquals(
+            drawingAreaRect.left,
+            epsilon: panelRect.width - drawingAreaRect.width + 0.001,
+          ),
+        );
         expect(
           panelRect.top,
           moreOrLessEquals(
@@ -1124,6 +1166,75 @@ void main() {
             epsilon: panelRect.height - drawingAreaRect.height + 0.001,
           ),
         );
+      });
+    }
+
+    for (final MPWindowType type in <MPWindowType>[
+      MPWindowType.multipleElementsClicked,
+      MPWindowType.multipleEndControlPointsClicked,
+    ]) {
+      testWidgets('a choice in ${type.name}\'s panel ends the wait for it and '
+          'closes the panel', (WidgetTester tester) async {
+        await pumpPageWithLine(tester);
+
+        final TH2FileEditSelectionController selectionController =
+            fileController.selectionController;
+
+        selectionController.selectionCanBeMultiple = true;
+        selectionController.multipleClickedSemaphore = Completer<void>();
+        show(type);
+        await tester.pumpAndSettle();
+        await pumpPanelAtItsSize(tester);
+
+        expect(
+          selectionController.multipleClickedSemaphore.isCompleted,
+          isFalse,
+        );
+
+        /// The first choice is _All_.
+        await tester.tap(find.byType(RadioListTile<int>).last);
+        await tester.pump();
+
+        expect(
+          selectionController.multipleClickedSemaphore.isCompleted,
+          isTrue,
+        );
+        expect(host.panels.single.closeCount, 1);
+        expect(overlayWindowController.getIsOverlayWindowShown(type), isFalse);
+
+        if (type == MPWindowType.multipleElementsClicked) {
+          expect(
+            selectionController.multipleElementsClickedChoice,
+            fileController.th2File.getLines().first.mpID,
+          );
+        } else {
+          expect(
+            selectionController
+                .multipleEndControlPointsClickedChoice
+                .endControlPoint,
+            same(selectionController.clickedEndControlPoints.last),
+          );
+        }
+      });
+
+      testWidgets('${type.name}\'s panel closed without a choice ends the '
+          'wait too', (WidgetTester tester) async {
+        await pumpPageWithLine(tester);
+
+        final TH2FileEditSelectionController selectionController =
+            fileController.selectionController;
+
+        selectionController.multipleClickedSemaphore = Completer<void>();
+        show(type);
+        await tester.pumpAndSettle();
+        host.panels.single.onClosed();
+        await tester.pumpAndSettle();
+
+        expect(
+          selectionController.multipleClickedSemaphore.isCompleted,
+          isTrue,
+        );
+        expect(overlayWindowController.getIsOverlayWindowShown(type), isFalse);
       });
     }
 

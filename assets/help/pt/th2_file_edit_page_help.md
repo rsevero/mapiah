@@ -406,7 +406,8 @@ A opção _Esboço_ do croqui define as imagens de fundo que o Therion desenha s
 No build Mapiah Multiwindow, estas janelas sempre abrem em uma janela própria, fora da área de desenho:
 * as opções de elementos, croquis e segmentos de linha, e as opções padrão;
 * os tipos de ponto, linha e área, e os tipos de segmento de linha;
-* as imagens e os alvos de snap.
+* as imagens e os alvos de snap;
+* as listas _Vários elementos clicados_ e _Vários pontos clicados_, exibidas quando um clique atinge mais de um.
 
 Você pode mover essa janela para qualquer lugar, inclusive para outro monitor. Arraste o seu título para movê-la e as suas bordas para redimensioná-la.
 

@@ -648,5 +648,5 @@ Where the implementation differs from the steps above, or adds to them.
 * The hidden window has a panel's title row, with _Close_, so the panel gets the right size without adding a button's width.
 * `opensInPanel(type)` is new. `putBackOverlayWindow`, the two buttons and the strings `mpOverlayWindowPopOut` and `mpOverlayWindowPutBack` are gone.
 * The second-level windows opened from a panel's row stay sub-panels, attached to it. A type window without a panel to belong to opens in a panel of its own.
-* The quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`) stay in the drawing area, as they never had the button.
+* The quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`), which question 1 left out, also open in a panel, as the user asked the same day. However the panel closes, `_hideOverlayWindow` completes the semaphore the click waits for.
 * Tests: `t4115`, also that each type opens at its place in the drawing area.
