@@ -18,7 +18,9 @@ import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_selection_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_state_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_global_key_widget_type.dart';
+import 'package:mapiah/src/controllers/types/mp_zoom_to_fit_type.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/mixins/mp_bounding_box_mixin.dart';
@@ -1444,6 +1446,28 @@ abstract class TH2FileEditElementEditControllerBase with Store {
 
     controller.execute(addImageCommand);
     controller.triggerImagesRedraw();
+    _showWholeImage(addImageCommand.newImageInsertConfig.mpID);
+  }
+
+  /// Zooms to the whole file when a part of the image [mpID] is out of the
+  /// screen. An image has one pixel by canvas unit: only a corner of a big one
+  /// would be there, which may well be blank.
+  void _showWholeImage(int mpID) {
+    final Rect? imageBounds = _th2File
+        .imageByMPID(mpID)
+        .getBoundingBox(_th2FileEditController);
+
+    if (imageBounds == null) {
+      return;
+    }
+
+    final Rect visibleArea = _th2FileEditController.visibleCanvasArea;
+    final bool isWhollyVisible =
+        (visibleArea.expandToInclude(imageBounds) == visibleArea);
+
+    if (!isWhollyVisible) {
+      _th2FileEditController.requestZoomToFit(MPZoomToFitType.file);
+    }
   }
 
   Future<void> _warmAddedImageBounds(THElement newImageInsertConfig) async {
@@ -1455,6 +1479,14 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   void removeImage(int mpID) {
+    final TH2FileEditStateController stateController =
+        _th2FileEditController.stateController;
+
+    /// The edit mode of the image looks for it at each move of the mouse.
+    if (stateController.isImageOperationActiveForImage(mpID)) {
+      stateController.clearImageOperationState();
+    }
+
     final MPRemoveImageInsertConfigCommand removeImageCommand =
         MPCommandFactory.removeImageInsertConfigFromExisting(
           existingImageInsertConfigMPID: mpID,
