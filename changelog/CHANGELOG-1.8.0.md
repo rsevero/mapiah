@@ -12,3 +12,4 @@
   * The macOS builds of Codemagic and GitHub ask Flutter for a universal app, since a future Flutter release will build only for Apple silicon by default. `scripts/create_dmg.sh` now fails when the app lacks the code for Intel or for Apple silicon Macs.
   * Removed the `open_file` package, which Mapiah no longer used. Its macOS plugin also gave deprecation warnings in each macOS build.
   * The _Build MacOS_ workflow of Codemagic publishes nothing when any of its steps failed. Codemagic runs the publishing script even then, so a DMG that failed its check would still have been published. The Multiwindow DMG, whose failure doesn't hold back Mapiah's, is now also published only when it passed its check.
+  * Added a study of deb, rpm and AUR packages for Mapiah, `docs/studies/2026-12-24-deb-rpm-aur-packages.md`: what they need, the problems found in the current Linux build, and the work involved.
