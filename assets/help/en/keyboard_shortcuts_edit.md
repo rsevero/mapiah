@@ -237,8 +237,8 @@ Click a match to open its file with the match selected. If the file has changed 
 
 ### Replacing in several files
 
-_Replace All_ shows how many matches and files will change, and asks before it starts. It then replaces the text and saves the files.
+_Replace all_ shows how many matches and files will change, and asks before it starts. It then replaces the text and saves the files.
 
 There is no way to undo all the files in one step.
 
-An open file that isn't part of the project is marked _Search only_. You can go to its matches, but _Replace All_ never changes or saves it.
+An open file that isn't part of the project is marked _Search only_. You can go to its matches, but _Replace all_ never changes or saves it.

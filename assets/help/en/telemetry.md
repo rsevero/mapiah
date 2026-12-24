@@ -36,7 +36,7 @@ One record for each day you use Mapiah, with:
 
 1. Open the settings.
 2. In the _Main_ section, turn _Share anonymous usage data_ on or off.
-3. Click _Save & Close_.
+3. Click _Save & close_.
 
 To see the first question again, click _Review telemetry details and consent_, below the setting.
 

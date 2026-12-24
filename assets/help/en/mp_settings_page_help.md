@@ -56,7 +56,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 ## Using settings
 
 1. Change the settings you want.
-2. Click _Save & Close_, or _Apply_ to keep the page open.
+2. Click _Save & close_, or _Apply_ to keep the page open.
 
 Nothing changes until you do step 2.
 
@@ -66,7 +66,7 @@ Click the reset button (↺) at the right of a setting to go back to its default
 
 ### Buttons
 
-* _Save & Close_: applies the changes and closes the page. If a value isn't valid, the page stays open and shows which one.
+* _Save & close_: applies the changes and closes the page. If a value isn't valid, the page stays open and shows which one.
 * _Apply_: applies the changes and keeps the page open.
 * _Cancel_: drops the changes and closes the page.
 * _Reset all settings_: puts the default value in every setting. Save or apply it afterwards.

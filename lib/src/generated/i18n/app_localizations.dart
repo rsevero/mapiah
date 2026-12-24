@@ -999,19 +999,19 @@ abstract class AppLocalizations {
   /// Title of the help dialog when no file is open. Used on: lib/src/widgets/mp_workspace_window_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Main Page Help'**
+  /// **'Main page help'**
   String get mapiahHomeHelpDialogTitle;
 
   /// The title for the keyboard shortcuts help dialog. Used on: TH2FileTabsPage, _TH2FileEditPageState.build, lib/src/state_machine/mp_th2_file_edit_state_machine/mixins/mp_th2_file_edit_state_move_canvas_mixin.dart, on._withShortcuts
   ///
   /// In en, this message translates to:
-  /// **'Keyboard Shortcuts'**
+  /// **'Keyboard shortcuts'**
   String get mapiahKeyboardShortcutsTitle;
 
   /// The tooltip for the keyboard shortcuts help button. Used on: TH2FileTabsPage, _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Keyboard Shortcuts (Ctrl+K)'**
+  /// **'Keyboard shortcuts (Ctrl+K)'**
   String get mapiahKeyboardShortcutsTooltip;
 
   /// Label for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build
@@ -1413,7 +1413,7 @@ abstract class AppLocalizations {
   /// The label for the save and close button. Used on: _MPSettingsPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Save & Close'**
+  /// **'Save & close'**
   String get mpButtonSaveAndClose;
 
   /// The label for the CS EPSG SGRI option. Used on: lib/src/widgets/options/mp_cs_option_widget.dart
@@ -2951,7 +2951,7 @@ abstract class AppLocalizations {
   /// The title for the Settings page help dialog. Used on: _MPSettingsPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Settings Help'**
+  /// **'Settings help'**
   String get mpSettingsPageHelpDialogTitle;
 
   /// The title for the settings page. Used on: _MPSettingsPageState.build, TH2FileTabsPage
@@ -3792,13 +3792,13 @@ abstract class AppLocalizations {
   /// Message shown when Replace All aborts before mutation due to a stale snapshot. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace All was cancelled because the search results or project changed. Nothing was modified.'**
+  /// **'Replace all was cancelled because the search results or project changed. Nothing was modified.'**
   String get projectSearchReplaceAborted;
 
   /// Label for the multi-file Replace All button. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace All'**
+  /// **'Replace all'**
   String get projectSearchReplaceAllButton;
 
   /// Cancel button of the Replace All confirmation dialog. Used on: THProjectSearchWidget
@@ -3846,7 +3846,7 @@ abstract class AppLocalizations {
   /// Title of the Replace All completion dialog. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace All complete'**
+  /// **'Replace all complete'**
   String get projectSearchReplaceCompleteTitle;
 
   /// Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget
@@ -3858,7 +3858,7 @@ abstract class AppLocalizations {
   /// Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace All'**
+  /// **'Replace all'**
   String get projectSearchReplaceConfirmButton;
 
   /// Extra line in the Replace All confirmation dialog when search-only matches are excluded. Used on: THProjectSearchWidget
@@ -3870,19 +3870,19 @@ abstract class AppLocalizations {
   /// Title of the Replace All confirmation dialog. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace All'**
+  /// **'Replace all'**
   String get projectSearchReplaceConfirmTitle;
 
   /// Explanation shown when Replace All is disabled because every match is search-only. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'All matches are in search-only files, so Replace All is unavailable.'**
+  /// **'All matches are in search-only files, so Replace all is unavailable.'**
   String get projectSearchReplaceOnlyStandalone;
 
   /// Message shown when Replace All preflight checks fail. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace All could not start because one or more files failed pre-checks. Nothing was modified.'**
+  /// **'Replace all could not start because one or more files failed pre-checks. Nothing was modified.'**
   String get projectSearchReplacePreflightFailed;
 
   /// Hint text for the multi-file search replacement field. Used on: THProjectSearchWidget
@@ -3930,7 +3930,7 @@ abstract class AppLocalizations {
   /// Tooltip explaining the search-only indicator. Used on: THProjectSearchResultWidget
   ///
   /// In en, this message translates to:
-  /// **'This file is not part of the loaded project. You can open it and navigate to matches, but Replace All will not modify or save it.'**
+  /// **'This file is not part of the loaded project. You can open it and navigate to matches, but Replace all will not modify or save it.'**
   String get projectSearchStandaloneTooltip;
 
   /// Compact result summary for multi-file search. Used on: THProjectSearchWidget
@@ -4904,7 +4904,7 @@ abstract class AppLocalizations {
   /// Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar
   ///
   /// In en, this message translates to:
-  /// **'Replace All'**
+  /// **'Replace all'**
   String get textEditorReplaceAllButton;
 
   /// Label for the text editor find bar's replace-one button. Used on: THTextEditorWidget._buildFindBar
@@ -5984,7 +5984,7 @@ abstract class AppLocalizations {
   /// The label for the zoom in button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom In (=)'**
+  /// **'Zoom in (=)'**
   String get th2FileEditPageZoomIn;
 
   /// The label for the zoom 1:1 button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
@@ -5996,13 +5996,13 @@ abstract class AppLocalizations {
   /// The label for the zoom options button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom Options'**
+  /// **'Zoom options'**
   String get th2FileEditPageZoomOptions;
 
   /// The label for the zoom out button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom Out (-)'**
+  /// **'Zoom out (-)'**
   String get th2FileEditPageZoomOut;
 
   /// The label for the show file zoom button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
@@ -6446,7 +6446,7 @@ abstract class AppLocalizations {
   /// The label for the pillar with curtains area type. Used on: MPTextToUser._initializeAreaTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Pillar with Curtains'**
+  /// **'Pillar with curtains'**
   String get thAreaPillarWithCurtains;
 
   /// The label for the pillars area type. Used on: MPTextToUser._initializeAreaTypeAsString
@@ -6458,7 +6458,7 @@ abstract class AppLocalizations {
   /// The label for the pillars with curtains area type. Used on: MPTextToUser._initializeAreaTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Pillars with Curtains'**
+  /// **'Pillars with curtains'**
   String get thAreaPillarsWithCurtains;
 
   /// The label for the sand area type. Used on: MPTextToUser._initializeAreaTypeAsString
@@ -6482,7 +6482,7 @@ abstract class AppLocalizations {
   /// The label for the stalactite-stalagmite area type. Used on: MPTextToUser._initializeAreaTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Stalactite-Stalagmite'**
+  /// **'Stalactite-stalagmite'**
   String get thAreaStalactiteStalagmite;
 
   /// The label for the stalagmite area type. Used on: MPTextToUser._initializeAreaTypeAsString
@@ -6572,7 +6572,7 @@ abstract class AppLocalizations {
   /// The label for the Coordinate System command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_cs_option_widget.dart, lib/src/widgets/options/mp_pl_scale_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Coordinate System'**
+  /// **'Coordinate system'**
   String get thCommandOptionCS;
 
   /// The label for the clip command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString
@@ -6656,7 +6656,7 @@ abstract class AppLocalizations {
   /// The label for the L size command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_double_value_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'L-Size'**
+  /// **'L-size'**
   String get thCommandOptionLSize;
 
   /// The label for the length unit command option type. Used on: lib/src/widgets/options/mp_altitude_option_widget.dart, lib/src/widgets/options/mp_dimensions_option_widget.dart, lib/src/widgets/options/mp_distance_type_option_widget.dart
@@ -6728,7 +6728,7 @@ abstract class AppLocalizations {
   /// The label for the passage height value command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Passage Height'**
+  /// **'Passage height'**
   String get thCommandOptionPassageHeightValue;
 
   /// The label for the place command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString
@@ -6788,7 +6788,7 @@ abstract class AppLocalizations {
   /// The label for the station names command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_station_names_option_widget.dart, lib/src/widgets/options/mp_stations_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Station Names'**
+  /// **'Station names'**
   String get thCommandOptionStationNames;
 
   /// The label for the stations command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString
@@ -6818,7 +6818,7 @@ abstract class AppLocalizations {
   /// The label for the unrecognized command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString, lib/src/widgets/options/mp_text_type_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Unrecognized Command Option'**
+  /// **'Unrecognized command option'**
   String get thCommandOptionUnrecognized;
 
   /// The label for the visibility command option type. Used on: MPTextToUser._initializeCommandOptionTypeAsString
@@ -6956,7 +6956,7 @@ abstract class AppLocalizations {
   /// The label for the abyss entrance line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Abyss Entrance'**
+  /// **'Abyss entrance'**
   String get thLineAbyssEntrance;
 
   /// The label for the arrow line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -6974,13 +6974,13 @@ abstract class AppLocalizations {
   /// The label for the ceiling meander line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Ceiling Meander'**
+  /// **'Ceiling meander'**
   String get thLineCeilingMeander;
 
   /// The label for the ceiling step line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Ceiling Step'**
+  /// **'Ceiling step'**
   String get thLineCeilingStep;
 
   /// The label for the chimney line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -7010,19 +7010,19 @@ abstract class AppLocalizations {
   /// The label for the fixed ladder line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Fixed Ladder'**
+  /// **'Fixed ladder'**
   String get thLineFixedLadder;
 
   /// The label for the floor meander line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Floor Meander'**
+  /// **'Floor meander'**
   String get thLineFloorMeander;
 
   /// The label for the floor step line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Floor Step'**
+  /// **'Floor step'**
   String get thLineFloorStep;
 
   /// The label for the flowstone line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -7058,13 +7058,13 @@ abstract class AppLocalizations {
   /// The label for the low ceiling line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Low Ceiling'**
+  /// **'Low ceiling'**
   String get thLineLowCeiling;
 
   /// The label for the map connection line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Map Connection'**
+  /// **'Map connection'**
   String get thLineMapConnection;
 
   /// The label for the moonmilk line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -7088,7 +7088,7 @@ abstract class AppLocalizations {
   /// The label for the pit chimney line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Pit Chimney'**
+  /// **'Pit chimney'**
   String get thLinePitChimney;
 
   /// The label for the pitch line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -7100,25 +7100,25 @@ abstract class AppLocalizations {
   /// The label for the rimstone dam line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rimstone Dam'**
+  /// **'Rimstone dam'**
   String get thLineRimstoneDam;
 
   /// The label for the rimstone pool line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rimstone Pool'**
+  /// **'Rimstone pool'**
   String get thLineRimstonePool;
 
   /// The label for the rock border line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rock Border'**
+  /// **'Rock border'**
   String get thLineRockBorder;
 
   /// The label for the rock edge line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rock Edge'**
+  /// **'Rock edge'**
   String get thLineRockEdge;
 
   /// The label for the rope line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -7130,7 +7130,7 @@ abstract class AppLocalizations {
   /// The label for the rope ladder line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rope Ladder'**
+  /// **'Rope ladder'**
   String get thLineRopeLadder;
 
   /// The label for the section line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -7172,7 +7172,7 @@ abstract class AppLocalizations {
   /// The label for the via ferrata line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Via Ferrata'**
+  /// **'Via ferrata'**
   String get thLineViaFerrata;
 
   /// The label for the walkway line type. Used on: MPTextToUser._initializeLineTypeAsString
@@ -7190,7 +7190,7 @@ abstract class AppLocalizations {
   /// The label for the water flow line type. Used on: MPTextToUser._initializeLineTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Water Flow'**
+  /// **'Water flow'**
   String get thLineWaterFlow;
 
   /// The label for the horizontal adjust multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAdjustChoiceAsString, MPTextToUser._initializeMultipleChoiceFlipChoiceAsString
@@ -7214,13 +7214,13 @@ abstract class AppLocalizations {
   /// The label for the bottom left align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString
   ///
   /// In en, this message translates to:
-  /// **'Bottom Left'**
+  /// **'Bottom left'**
   String get thMultipleChoiceAlignBottomLeft;
 
   /// The label for the bottom right align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString
   ///
   /// In en, this message translates to:
-  /// **'Bottom Right'**
+  /// **'Bottom right'**
   String get thMultipleChoiceAlignBottomRight;
 
   /// The label for the center align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString, MPTextToUser._initializeMultipleChoiceLineGradientChoiceAsString, MPTextToUser._initializeMultipleChoiceLinePointGradientChoiceAsString
@@ -7250,13 +7250,13 @@ abstract class AppLocalizations {
   /// The label for the top left align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString
   ///
   /// In en, this message translates to:
-  /// **'Top Left'**
+  /// **'Top left'**
   String get thMultipleChoiceAlignTopLeft;
 
   /// The label for the top right align multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceAlignChoiceAsString
   ///
   /// In en, this message translates to:
-  /// **'Top Right'**
+  /// **'Top right'**
   String get thMultipleChoiceAlignTopRight;
 
   /// The label for the begin arrow position multiple choice type. Used on: MPTextToUser._initializeMultipleChoiceArrowPositionChoiceAsString, MPTextToUser._initializeMultipleChoiceLinePointDirectionChoiceAsString
@@ -7364,13 +7364,13 @@ abstract class AppLocalizations {
   /// The label for the archeo excavation point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Archeo Excavation'**
+  /// **'Archeo excavation'**
   String get thPointArcheoExcavation;
 
   /// The label for the archeo material point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Archeo Material'**
+  /// **'Archeo material'**
   String get thPointArcheoMaterial;
 
   /// The label for the audio point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7412,7 +7412,7 @@ abstract class AppLocalizations {
   /// The label for the breakdown choke point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Breakdown Choke'**
+  /// **'Breakdown choke'**
   String get thPointBreakdownChoke;
 
   /// The label for the bridge point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7430,7 +7430,7 @@ abstract class AppLocalizations {
   /// The label for the cave pearl point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Cave Pearl'**
+  /// **'Cave pearl'**
   String get thPointCavePearl;
 
   /// The label for the clay point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7442,13 +7442,13 @@ abstract class AppLocalizations {
   /// The label for the clay choke point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Clay Choke'**
+  /// **'Clay choke'**
   String get thPointClayChoke;
 
   /// The label for the clay tree point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Clay Tree'**
+  /// **'Clay tree'**
   String get thPointClayTree;
 
   /// The label for the continuation point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7508,37 +7508,37 @@ abstract class AppLocalizations {
   /// The label for the disc pillar point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Disc Pillar'**
+  /// **'Disc pillar'**
   String get thPointDiscPillar;
 
   /// The label for the disc pillars point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Disc Pillars'**
+  /// **'Disc pillars'**
   String get thPointDiscPillars;
 
   /// The label for the disc stalactite point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Disc Stalactite'**
+  /// **'Disc stalactite'**
   String get thPointDiscStalactite;
 
   /// The label for the disc stalactites point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Disc Stalactites'**
+  /// **'Disc stalactites'**
   String get thPointDiscStalactites;
 
   /// The label for the disc stalagmite point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Disc Stalagmite'**
+  /// **'Disc stalagmite'**
   String get thPointDiscStalagmite;
 
   /// The label for the disc stalagmites point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Disc Stalagmites'**
+  /// **'Disc stalagmites'**
   String get thPointDiscStalagmites;
 
   /// The label for the disk point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7550,7 +7550,7 @@ abstract class AppLocalizations {
   /// The label for the electric light point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Electric Light'**
+  /// **'Electric light'**
   String get thPointElectricLight;
 
   /// The label for the entrance point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7562,7 +7562,7 @@ abstract class AppLocalizations {
   /// The label for the ex voto point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Ex Voto'**
+  /// **'Ex voto'**
   String get thPointExVoto;
 
   /// The label for the extra point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7574,7 +7574,7 @@ abstract class AppLocalizations {
   /// The label for the fixed ladder point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Fixed Ladder'**
+  /// **'Fixed ladder'**
   String get thPointFixedLadder;
 
   /// The label for the flowstone point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7586,7 +7586,7 @@ abstract class AppLocalizations {
   /// The label for the flowstone choke point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Flowstone Choke'**
+  /// **'Flowstone choke'**
   String get thPointFlowstoneChoke;
 
   /// The label for the flute point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7622,7 +7622,7 @@ abstract class AppLocalizations {
   /// The label for the gypsum flower point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Gypsum Flower'**
+  /// **'Gypsum flower'**
   String get thPointGypsumFlower;
 
   /// The label for the handrail point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7652,7 +7652,7 @@ abstract class AppLocalizations {
   /// The label for the human bones point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Human Bones'**
+  /// **'Human bones'**
   String get thPointHumanBones;
 
   /// The label for the ice point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7664,19 +7664,19 @@ abstract class AppLocalizations {
   /// The label for the ice pillar point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Ice Pillar'**
+  /// **'Ice pillar'**
   String get thPointIcePillar;
 
   /// The label for the ice stalactite point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Ice Stalactite'**
+  /// **'Ice stalactite'**
   String get thPointIceStalactite;
 
   /// The label for the ice stalagmite point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Ice Stalagmite'**
+  /// **'Ice stalagmite'**
   String get thPointIceStalagmite;
 
   /// The label for the karren point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7694,13 +7694,13 @@ abstract class AppLocalizations {
   /// The label for the low end point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Low End'**
+  /// **'Low end'**
   String get thPointLowEnd;
 
   /// The label for the map connection point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Map Connection'**
+  /// **'Map connection'**
   String get thPointMapConnection;
 
   /// The label for the masonry point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7730,37 +7730,37 @@ abstract class AppLocalizations {
   /// The label for the name plate point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Name Plate'**
+  /// **'Name plate'**
   String get thPointNameplate;
 
   /// The label for the narrow end point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Narrow End'**
+  /// **'Narrow end'**
   String get thPointNarrowEnd;
 
   /// The label for the no equipment point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'No Equipment'**
+  /// **'No equipment'**
   String get thPointNoEquipment;
 
   /// The label for the no wheelchair point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'No Wheelchair'**
+  /// **'No wheelchair'**
   String get thPointNoWheelchair;
 
   /// The label for the paleo material point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Paleo Material'**
+  /// **'Paleo material'**
   String get thPointPaleoMaterial;
 
   /// The label for the passage height point type. Used on: MPTextToUser._initializePointTypeAsString, lib/src/widgets/options/mp_passage_height_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Passage Height'**
+  /// **'Passage height'**
   String get thPointPassageHeight;
 
   /// The label for the pebbles point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7790,7 +7790,7 @@ abstract class AppLocalizations {
   /// The label for the pillar with curtains point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Pillar With Curtains'**
+  /// **'Pillar with curtains'**
   String get thPointPillarWithCurtains;
 
   /// The label for the pillars point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7802,7 +7802,7 @@ abstract class AppLocalizations {
   /// The label for the pillars with curtains point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Pillars With Curtains'**
+  /// **'Pillars with curtains'**
   String get thPointPillarsWithCurtains;
 
   /// The label for the popcorn point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7820,7 +7820,7 @@ abstract class AppLocalizations {
   /// The label for the raft cone point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Raft Cone'**
+  /// **'Raft cone'**
   String get thPointRaftCone;
 
   /// The label for the remark point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7832,13 +7832,13 @@ abstract class AppLocalizations {
   /// The label for the rimstone dam point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rimstone Dam'**
+  /// **'Rimstone dam'**
   String get thPointRimstoneDam;
 
   /// The label for the rimstone pool point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rimstone Pool'**
+  /// **'Rimstone pool'**
   String get thPointRimstonePool;
 
   /// The label for the root point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7856,7 +7856,7 @@ abstract class AppLocalizations {
   /// The label for the rope ladder point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Rope Ladder'**
+  /// **'Rope ladder'**
   String get thPointRopeLadder;
 
   /// The label for the sand point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7880,7 +7880,7 @@ abstract class AppLocalizations {
   /// The label for the seed germination point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Seed Germination'**
+  /// **'Seed germination'**
   String get thPointSeedGermination;
 
   /// The label for the sink point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7898,7 +7898,7 @@ abstract class AppLocalizations {
   /// The label for the soda straw point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Soda Straw'**
+  /// **'Soda straw'**
   String get thPointSodaStraw;
 
   /// The label for the spring point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7916,7 +7916,7 @@ abstract class AppLocalizations {
   /// The label for the stalactite stalagmite point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Stalactite Stalagmite'**
+  /// **'Stalactite stalagmite'**
   String get thPointStalactiteStalagmite;
 
   /// The label for the stalactites point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7928,7 +7928,7 @@ abstract class AppLocalizations {
   /// The label for the stalactites stalagmites point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Stalactites Stalagmites'**
+  /// **'Stalactites stalagmites'**
   String get thPointStalactitesStalagmites;
 
   /// The label for the stalagmite point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7952,7 +7952,7 @@ abstract class AppLocalizations {
   /// The label for the station name point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Station Name'**
+  /// **'Station name'**
   String get thPointStationName;
 
   /// The label for the steps point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7970,7 +7970,7 @@ abstract class AppLocalizations {
   /// The label for the tree trunk point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Tree Trunk'**
+  /// **'Tree trunk'**
   String get thPointTreeTrunk;
 
   /// The label for the user defined point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -7988,13 +7988,13 @@ abstract class AppLocalizations {
   /// The label for the vegetable debris point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Vegetable Debris'**
+  /// **'Vegetable debris'**
   String get thPointVegetableDebris;
 
   /// The label for the via ferrata point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Via Ferrata'**
+  /// **'Via ferrata'**
   String get thPointViaFerrata;
 
   /// The label for the volcano point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -8012,7 +8012,7 @@ abstract class AppLocalizations {
   /// The label for the wall calcite point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Wall Calcite'**
+  /// **'Wall calcite'**
   String get thPointWallCalcite;
 
   /// The label for the water point type. Used on: MPTextToUser._initializePointTypeAsString
@@ -8024,13 +8024,13 @@ abstract class AppLocalizations {
   /// The label for the water drip point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Water Drip'**
+  /// **'Water drip'**
   String get thPointWaterDrip;
 
   /// The label for the water flow point type. Used on: MPTextToUser._initializePointTypeAsString
   ///
   /// In en, this message translates to:
-  /// **'Water Flow'**
+  /// **'Water flow'**
   String get thPointWaterFlow;
 
   /// The label for the wheelchair point type. Used on: MPTextToUser._initializePointTypeAsString

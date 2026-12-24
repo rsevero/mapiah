@@ -10,7 +10,7 @@ The translations start from the English texts, so each term here is one concept 
 
 * Address the user as _you_. Prefer short sentences and everyday words: many users are cavers who know surveying, not computing.
 * Buttons, menu entries and undo descriptions start with a verb: _Add point_. Instructions to the user use the imperative: _Click a tab_.
-* Use sentence case: _Save as_, not _Save As_.
+* Use sentence case: _Save as_, not _Save As_. This includes symbol names: _Water flow_.
 * Use American spelling: _color_, _center_. The exception is _centreline_, the usual spelling of the Therion command.
 * Therion keywords, file names, file extensions and option values stay as they are in the files: `survey`, `scrap`, `centreline`, `equate`, `fix`, `cs`, `thconfig`, `l-size`.
 * A label quoted in a help page is the label of the interface, character by character, even when the label breaks a rule of this glossary.

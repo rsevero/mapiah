@@ -577,7 +577,7 @@ On macOS, quitting with Cmd+Q or from the Dock also asks.
 * _Save all_ (Ctrl+Alt+S): saves every file with unsaved changes (see [Save all](#save-all)).
 * _Run Therion_ (T): runs Therion on the open project (see [Run Therion](#run-therion)).
 * _Settings_: opens Mapiah's settings.
-* _Keyboard Shortcuts_ (Ctrl+K): shows the shortcuts of this page or, when a file is open, those of the drawing editor.
+* _Keyboard shortcuts_ (Ctrl+K): shows the shortcuts of this page or, when a file is open, those of the drawing editor.
 * _Help_ (F1): shows this page or, when a file is open, the help of the drawing editor.
 * _About Mapiah_: shows Mapiah's version and other information.
 

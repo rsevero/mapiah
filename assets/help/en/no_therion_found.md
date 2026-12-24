@@ -10,6 +10,6 @@ Mapiah couldn't find Therion on your computer. It needs Therion to run your proj
 
 1. Open the settings.
 2. In the _Therion_ section, click _Therion executable path_ and choose the Therion program.
-3. Click _Save & Close_.
+3. Click _Save & close_.
 
 If Mapiah finds Therion but it stops with an error as soon as it starts, you see another window, _Therion fails to run_. It shows Therion's own message, such as one about a missing shared library.
