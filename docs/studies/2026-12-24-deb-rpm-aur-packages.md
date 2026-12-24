@@ -152,7 +152,7 @@ The agent times cover writing and running things, and assume the work is given t
 1. There is an AUR account, so phase 2 can go ahead.
 2. deb and rpm files without automatic updates are fine as a first step.
 3. The packages should be tested on openSUSE and RHEL. Announce them as supported only after those tests pass.
-4. Mapiah Multiwindow should be included, but can come in a second step, after Mapiah's own packages work. It needs its own package name, folder, command, `.desktop` file and icons, no file associations, and a small change in `linux/my_application.cc`, so desktops don't take its windows for Mapiah's.
+4. Mapiah Multiwindow should be included, but can come in a second step, after Mapiah's own packages work. It needs its own package name, folder, command, `.desktop` file and icons, no file associations, and a small change in `linux/my_application.cc`, so desktops don't take its windows for Mapiah's. Done for 1.8.0, for the deb, the rpm and the AUR.
 
 ## 9. How this was checked
 

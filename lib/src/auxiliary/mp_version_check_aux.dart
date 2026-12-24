@@ -563,12 +563,18 @@ bool isFlatpakRepositoryUpToDate({
   );
 }
 
-/// Whether the answer of the AUR about Mapiah's package
-/// ([mpMapiahAurPackageInfoURL]), with [statusCode] and [body], shows that the
+/// The name of the AUR package of Mapiah or, when [isMultiWindow], of the
+/// Multiwindow build.
+String aurPackageName({required bool isMultiWindow}) =>
+    isMultiWindow ? mpMapiahMultiWindowAurPackageName : mpMapiahAurPackageName;
+
+/// Whether the answer of the AUR about [packageName]
+/// ([mpAurPackageInfoURLPrefix]), with [statusCode] and [body], shows that the
 /// AUR already has [version] or a later one. A package not found or with an
 /// earlier version, and any answer that can't be understood, mean it isn't
 /// available, as in [isReleaseAssetAvailable].
 bool isAurPackageUpToDate({
+  required String packageName,
   required int statusCode,
   required String body,
   required String version,
@@ -584,7 +590,7 @@ bool isAurPackageUpToDate({
 
   for (final dynamic package in packages) {
     if ((package is! Map<String, dynamic>) ||
-        (package['Name'] != mpMapiahAurPackageName)) {
+        (package['Name'] != packageName)) {
       continue;
     }
 

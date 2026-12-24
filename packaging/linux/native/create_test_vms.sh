@@ -2,7 +2,7 @@
 # Creates virtual machines with a desktop to try the deb and the rpm by hand:
 # Ubuntu 26.04 (GNOME), AlmaLinux 10 (GNOME) and openSUSE Tumbleweed (KDE
 # Plasma). Each starts from its distribution's cloud image; cloud-init then
-# installs the desktop, copies the package and sample files to
+# installs the desktop, copies the packages and sample files to
 # /home/mapiah/mapiah-test, and restarts. User and password: mapiah.
 #
 # Usage:
@@ -112,14 +112,15 @@ upload() {
 }
 
 create() {
-  local name="$1" vm="mapiah-test-$1" image package seed
+  local name="$1" vm="mapiah-test-$1" image packages seed
   if virsh dominfo "$vm" > /dev/null 2>&1; then
     echo "$vm already exists: remove it first." >&2
     return 1
   fi
   describe "$name"
-  package="$(find "$PACKAGES" -maxdepth 1 -name "*.$PACKAGE" | head -n 1)"
-  if [[ -z "$package" ]]; then
+  # Mapiah's and, when it is there, Mapiah Multiwindow's.
+  mapfile -t packages < <(find "$PACKAGES" -maxdepth 1 -name "*.$PACKAGE")
+  if [[ ${#packages[@]} -eq 0 ]]; then
     echo "No .$PACKAGE file in $PACKAGES" >&2
     return 1
   fi
@@ -128,7 +129,7 @@ create() {
   seed="$FOLDER/seed-$name"
   rm -rf "$seed" "$seed.iso"
   mkdir -p "$seed/files"
-  cp "$package" "$SAMPLES"/line_options_testing.th* "$seed/files/"
+  cp "${packages[@]}" "$SAMPLES"/line_options_testing.th* "$seed/files/"
   printf 'instance-id: %s\nlocal-hostname: %s\n' "$vm" "$vm" > "$seed/meta-data"
   {
     echo '#cloud-config'

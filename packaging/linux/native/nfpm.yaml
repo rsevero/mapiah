@@ -1,7 +1,9 @@
-# The deb and the rpm of Mapiah, built by build_packages.sh with nFPM
-# (https://nfpm.goreleaser.com). It runs in the folder where the script put
-# the files, so the paths in `src` are relative to it.
-name: mapiah
+# The deb and the rpm of Mapiah and of Mapiah Multiwindow, built by
+# build_packages.sh with nFPM (https://nfpm.goreleaser.com). The script fills
+# in the names between @ and, for Mapiah Multiwindow, leaves out the file
+# types. nFPM runs in the folder where the script put the files, so the paths
+# in `src` are relative to it.
+name: @NAME@
 arch: amd64
 platform: linux
 version: ${MAPIAH_VERSION}
@@ -12,43 +14,43 @@ vendor: Mapiah developers
 homepage: https://mapiah.org
 license: GPL-3.0-or-later
 description: |-
-  User friendly Therion map editor
-  Mapiah is a graphical interface for cave mapping with Therion.
+  @SUMMARY@
+  @DESCRIPTION@
 
 contents:
   - src: ./bundle/
-    dst: /usr/lib/mapiah
+    dst: /usr/lib/@NAME@
     type: tree
-  - src: /usr/lib/mapiah/mapiah
-    dst: /usr/bin/mapiah
+  - src: /usr/lib/@NAME@/mapiah
+    dst: /usr/bin/@NAME@
     type: symlink
-  - src: ./share/applications/org.mapiah.mapiah.desktop
-    dst: /usr/share/applications/org.mapiah.mapiah.desktop
-  - src: ./share/metainfo/org.mapiah.mapiah.metainfo.xml
-    dst: /usr/share/metainfo/org.mapiah.mapiah.metainfo.xml
-  - src: ./share/mime/packages/org.mapiah.mapiah.xml
-    dst: /usr/share/mime/packages/org.mapiah.mapiah.xml
-  - src: ./share/icons/hicolor/16x16/apps/org.mapiah.mapiah.png
-    dst: /usr/share/icons/hicolor/16x16/apps/org.mapiah.mapiah.png
-  - src: ./share/icons/hicolor/32x32/apps/org.mapiah.mapiah.png
-    dst: /usr/share/icons/hicolor/32x32/apps/org.mapiah.mapiah.png
-  - src: ./share/icons/hicolor/64x64/apps/org.mapiah.mapiah.png
-    dst: /usr/share/icons/hicolor/64x64/apps/org.mapiah.mapiah.png
-  - src: ./share/icons/hicolor/128x128/apps/org.mapiah.mapiah.png
-    dst: /usr/share/icons/hicolor/128x128/apps/org.mapiah.mapiah.png
-  - src: ./share/icons/hicolor/256x256/apps/org.mapiah.mapiah.png
-    dst: /usr/share/icons/hicolor/256x256/apps/org.mapiah.mapiah.png
-  - src: ./share/icons/hicolor/512x512/apps/org.mapiah.mapiah.png
-    dst: /usr/share/icons/hicolor/512x512/apps/org.mapiah.mapiah.png
+  - src: ./share/applications/@APP_ID@.desktop
+    dst: /usr/share/applications/@APP_ID@.desktop
+  - src: ./share/metainfo/@APP_ID@.metainfo.xml
+    dst: /usr/share/metainfo/@APP_ID@.metainfo.xml
+  - src: ./share/mime/packages/@APP_ID@.xml
+    dst: /usr/share/mime/packages/@APP_ID@.xml
+  - src: ./share/icons/hicolor/16x16/apps/@APP_ID@.png
+    dst: /usr/share/icons/hicolor/16x16/apps/@APP_ID@.png
+  - src: ./share/icons/hicolor/32x32/apps/@APP_ID@.png
+    dst: /usr/share/icons/hicolor/32x32/apps/@APP_ID@.png
+  - src: ./share/icons/hicolor/64x64/apps/@APP_ID@.png
+    dst: /usr/share/icons/hicolor/64x64/apps/@APP_ID@.png
+  - src: ./share/icons/hicolor/128x128/apps/@APP_ID@.png
+    dst: /usr/share/icons/hicolor/128x128/apps/@APP_ID@.png
+  - src: ./share/icons/hicolor/256x256/apps/@APP_ID@.png
+    dst: /usr/share/icons/hicolor/256x256/apps/@APP_ID@.png
+  - src: ./share/icons/hicolor/512x512/apps/@APP_ID@.png
+    dst: /usr/share/icons/hicolor/512x512/apps/@APP_ID@.png
   - src: ./copyright
-    dst: /usr/share/doc/mapiah/copyright
+    dst: /usr/share/doc/@NAME@/copyright
     packager: deb
   - src: ./LICENSE.md
-    dst: /usr/share/licenses/mapiah/LICENSE.md
+    dst: /usr/share/licenses/@NAME@/LICENSE.md
     type: license
     packager: rpm
   # Without this, uninstalling the rpm leaves the folder behind, empty.
-  - dst: /usr/share/licenses/mapiah
+  - dst: /usr/share/licenses/@NAME@
     type: dir
     packager: rpm
 
@@ -88,4 +90,4 @@ deb:
   compression: xz
 rpm:
   compression: xz
-  summary: User friendly Therion map editor
+  summary: @SUMMARY@

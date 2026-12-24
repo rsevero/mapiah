@@ -3,20 +3,45 @@
 # without --dart-define=isAppImage or isFlatpak. See
 # docs/plans/2026-12-24-deb-rpm-packages.md.
 #
-# Usage: build_packages.sh <bundle> <version> <output folder>
+# With --multiwindow, makes those of the experimental Mapiah Multiwindow, from
+# a build with `--flavor multiwindow`. They install next to Mapiah's, so their
+# folder, command, menu entry and icons have names of their own, and they
+# leave the Therion file types to Mapiah.
+#
+# Usage: build_packages.sh [--multiwindow] <bundle> <version> <output folder>
 #   e.g. build_packages.sh build/linux/x64/release/bundle 1.8.0 build/packages
 #
 # Needs nfpm (install_nfpm.sh) and patchelf on the PATH. The bundle itself
 # isn't changed.
 set -euo pipefail
 
-BUNDLE="$(realpath "${1:?Usage: build_packages.sh <bundle> <version> <output folder>}")"
+# NAME is the package, its folder in /usr/lib and its command.
+NAME=mapiah
+APP_ID=org.mapiah.mapiah
+FILE_PREFIX=Mapiah-
+SUMMARY='User friendly Therion map editor'
+DESCRIPTION='Mapiah is a graphical interface for cave mapping with Therion.'
+MULTIWINDOW=false
+if [[ "${1:-}" == --multiwindow ]]; then
+  shift
+  MULTIWINDOW=true
+  NAME=mapiah-multiwindow
+  APP_ID=org.mapiah.mapiah_multiwindow
+  FILE_PREFIX=Mapiah-multiwindow-
+  SUMMARY='User friendly Therion map editor, with several windows (experimental)'
+  DESCRIPTION='Experimental version of Mapiah that shows file tabs in windows of their own.'
+fi
+
+BUNDLE="$(realpath "${1:?Usage: build_packages.sh [--multiwindow] <bundle> <version> <output folder>}")"
 export MAPIAH_VERSION="${2:?Missing version}"
 mkdir -p "${3:?Missing output folder}"
 OUTPUT="$(realpath "$3")"
 HERE="$(dirname "$(realpath "$0")")"
 ROOT="$(realpath "$HERE/../../..")"
-APP_ID=org.mapiah.mapiah
+# The files both are made from.
+SOURCE_DESKTOP="$ROOT/packaging/linux/flatpak/org.mapiah.mapiah.desktop"
+SOURCE_METAINFO="$ROOT/packaging/linux/org.mapiah.mapiah.metainfo.xml"
+SOURCE_MIME="$ROOT/packaging/linux/org.mapiah.mapiah.mime.xml"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
@@ -40,9 +65,33 @@ for file in "$STAGE/bundle/mapiah" "$STAGE"/bundle/lib/*.so; do
   fi
 done
 
-install -Dm644 "$ROOT/packaging/linux/flatpak/$APP_ID.desktop" -t "$STAGE/share/applications"
-install -Dm644 "$ROOT/packaging/linux/$APP_ID.metainfo.xml" -t "$STAGE/share/metainfo"
-install -Dm644 "$ROOT/packaging/linux/$APP_ID.mime.xml" "$STAGE/share/mime/packages/$APP_ID.xml"
+DESKTOP="$STAGE/share/applications/$APP_ID.desktop"
+METAINFO="$STAGE/share/metainfo/$APP_ID.metainfo.xml"
+install -Dm644 "$SOURCE_DESKTOP" "$DESKTOP"
+install -Dm644 "$SOURCE_METAINFO" "$METAINFO"
+sed -e "s/@NAME@/$NAME/g" -e "s/@APP_ID@/$APP_ID/g" -e "s/@SUMMARY@/$SUMMARY/" \
+  -e "s/@DESCRIPTION@/$DESCRIPTION/" "$HERE/nfpm.yaml" > "$STAGE/nfpm.yaml"
+if [[ "$MULTIWINDOW" == true ]]; then
+  # The same changes as in make_multiwindow_manifest.sh, for the Flatpak, and
+  # the command.
+  sed -i -e 's/^Name=Mapiah$/Name=Mapiah Multiwindow/' \
+    -e 's/^Exec=mapiah /Exec=mapiah-multiwindow /' \
+    -e 's/rg\.mapiah\.mapiah$/&_multiwindow/' -e '/^MimeType=/d' "$DESKTOP"
+  sed -i -e 's/org\.mapiah\.mapiah/&_multiwindow/g' \
+    -e 's|<name>Mapiah</name>|<name>Mapiah Multiwindow</name>|' \
+    -e '/<provides>/,/<\/provides>/d' "$METAINFO"
+  sed -i '/share\/mime\//d' "$STAGE/nfpm.yaml"
+  # A changed source file must not give Mapiah Multiwindow Mapiah's names.
+  for line in 'Name=Mapiah Multiwindow' 'Exec=mapiah-multiwindow %F' \
+    "Icon=$APP_ID" "StartupWMClass=${APP_ID^}"; do
+    if ! grep -qxF "$line" "$DESKTOP"; then
+      echo "$(basename "$SOURCE_DESKTOP") changed: '$line' is missing" >&2
+      exit 1
+    fi
+  done
+else
+  install -Dm644 "$SOURCE_MIME" "$STAGE/share/mime/packages/$APP_ID.xml"
+fi
 for size in 16 32 64 128 256 512; do
   install -Dm644 "$ROOT/assets/icons/m-${size}x$size.png" \
     "$STAGE/share/icons/hicolor/${size}x$size/apps/$APP_ID.png"
@@ -58,8 +107,8 @@ cd "$STAGE"
 # mpMapiahReleaseAsset* and mpLinuxPackageMarker* in
 # lib/src/constants/mp_constants.dart.
 printf 'deb\n' > bundle/data/package
-nfpm package --config "$HERE/nfpm.yaml" --packager deb \
-  --target "$OUTPUT/Mapiah-$MAPIAH_VERSION-linux-amd64.deb"
+nfpm package --config nfpm.yaml --packager deb \
+  --target "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-amd64.deb"
 printf 'rpm\n' > bundle/data/package
-nfpm package --config "$HERE/nfpm.yaml" --packager rpm \
-  --target "$OUTPUT/Mapiah-$MAPIAH_VERSION-linux-x86_64.rpm"
+nfpm package --config nfpm.yaml --packager rpm \
+  --target "$OUTPUT/$FILE_PREFIX$MAPIAH_VERSION-linux-x86_64.rpm"

@@ -4,14 +4,19 @@
 # in place, Mapiah starts and keeps running, and it uninstalls. It changes the
 # system it runs in: use it only in a container.
 #
-# Usage: check_package.sh <package>
+# Given two packages, Mapiah's and Mapiah Multiwindow's, checks only that they
+# install next to each other, and that each one still starts once the other is
+# uninstalled. Check each on its own first.
+#
+# Usage: check_package.sh <package> [<package>]
 set -euo pipefail
 
-PACKAGE="$(realpath "${1:?Usage: check_package.sh <package>}")"
+FIRST="$(realpath "${1:?Usage: check_package.sh <package> [<package>]}")"
+SECOND="${2:+$(realpath "$2")}"
 # How long Mapiah must keep running.
 SECONDS_RUNNING=15
 . /etc/os-release
-echo "== $PRETTY_NAME: $(basename "$PACKAGE") =="
+echo "== $PRETTY_NAME: $(basename "$FIRST")${SECOND:+ and $(basename "$SECOND")} =="
 
 # DISPLAY_PACKAGES has only the virtual display and the software drivers: a
 # library Mapiah needs must come with its package, or this check would hide
@@ -32,58 +37,113 @@ else
   DISPLAY_PACKAGES=(xorg-x11-server-Xvfb mesa-dri-drivers findutils)
 fi
 
-add "$PACKAGE"
-echo "Installed."
+# The name of the package in a file, which is also its command and its folder.
+name_of() {
+  case "$(basename "$1")" in
+    Mapiah-multiwindow-*) echo mapiah-multiwindow ;;
+    *) echo mapiah ;;
+  esac
+}
 
-[[ "$(readlink -f /usr/bin/mapiah)" == /usr/lib/mapiah/mapiah ]]
-[[ -s /usr/share/applications/org.mapiah.mapiah.desktop ]]
-for type in th th2 thconfig; do
-  if [[ ! -s /usr/share/mime/text/x-therion-$type.xml ]]; then
-    echo "The file type of .$type files isn't registered" >&2
+app_id_of() {
+  case "$1" in
+    mapiah-multiwindow) echo org.mapiah.mapiah_multiwindow ;;
+    *) echo org.mapiah.mapiah ;;
+  esac
+}
+
+check_files() {
+  local name="$1" type missing
+  [[ "$(readlink -f "/usr/bin/$name")" == "/usr/lib/$name/mapiah" ]]
+  [[ -s "/usr/share/applications/$(app_id_of "$name").desktop" ]]
+  for type in th th2 thconfig; do
+    # Mapiah Multiwindow leaves the file types to Mapiah.
+    if [[ "$name" == mapiah && ! -s /usr/share/mime/text/x-therion-$type.xml ]]; then
+      echo "The file type of .$type files isn't registered" >&2
+      exit 1
+    fi
+  done
+  if missing="$(ldd "/usr/lib/$name/mapiah" "/usr/lib/$name"/lib/*.so 2>&1 | grep -E 'not found')"; then
+    echo "$missing" >&2
     exit 1
   fi
-done
-if MISSING="$(ldd /usr/lib/mapiah/mapiah /usr/lib/mapiah/lib/*.so 2>&1 | grep -E 'not found')"; then
-  echo "$MISSING" >&2
-  exit 1
-fi
-echo "File types registered, no library missing."
+  echo "$name: files in place, no library missing."
+}
 
-if add "${DISPLAY_PACKAGES[@]}" 2> /dev/null; then
-  HOME="$(mktemp -d)"
-  export HOME LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11
+# Whether there is a display to start Mapiah in: empty until it is known.
+HAS_DISPLAY=
+start_display() {
+  if ! add "${DISPLAY_PACKAGES[@]}" 2> /dev/null; then
+    # RHEL 10 and its clones have no Xvfb.
+    echo "::warning::$PRETTY_NAME has no Xvfb: not started."
+    HAS_DISPLAY=false
+    return
+  fi
+  HAS_DISPLAY=true
+  export LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11
   unset WAYLAND_DISPLAY XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME
   # Xvfb picks a free display and writes its number once it is ready.
   Xvfb -displayfd 3 -screen 0 1280x800x24 3> /tmp/display > /dev/null 2>&1 &
   DISPLAY_PROCESS=$!
+  trap 'kill "$DISPLAY_PROCESS"' EXIT
   for _ in {1..20}; do
     [[ -s /tmp/display ]] && break
     sleep 0.5
   done
   DISPLAY=":$(cat /tmp/display)"
   export DISPLAY
-  STATUS=0
-  timeout "$SECONDS_RUNNING" mapiah > /tmp/mapiah.log 2>&1 || STATUS=$?
-  kill "$DISPLAY_PROCESS"
+}
+
+check_start() {
+  local name="$1" status=0 files
+  [[ -n "$HAS_DISPLAY" ]] || start_display
+  [[ "$HAS_DISPLAY" == true ]] || return 0
+  HOME="$(mktemp -d)"
+  export HOME
+  timeout "$SECONDS_RUNNING" "$name" > /tmp/mapiah.log 2>&1 || status=$?
   # 124: still running when the time was up. The files show that Mapiah's own
   # code ran, not just its window.
-  FILES="$(find "$HOME" -path '*org.mapiah.mapiah*' | head -n 5)"
-  if [[ "$STATUS" -ne 124 || -z "$FILES" ]] || grep -E 'Unhandled Exception|error while loading' /tmp/mapiah.log; then
-    echo "Mapiah didn't start: status $STATUS" >&2
+  files="$(find "$HOME" -path '*org.mapiah.mapiah*' | head -n 5)"
+  if [[ "$status" -ne 124 || -z "$files" ]] || grep -E 'Unhandled Exception|error while loading' /tmp/mapiah.log; then
+    echo "$name didn't start: status $status" >&2
     cat /tmp/mapiah.log >&2
     exit 1
   fi
-  echo "Started, and still running after $SECONDS_RUNNING seconds."
-else
-  # RHEL 10 and its clones have no Xvfb.
-  echo "::warning::$PRETTY_NAME has no Xvfb: not started."
-fi
+  echo "$name: started, and still running after $SECONDS_RUNNING seconds."
+}
 
-remove mapiah
-LEFT="$(find /usr -iname '*mapiah*')"
-if [[ -n "$LEFT" ]]; then
-  echo "Left after uninstalling:" >&2
-  echo "$LEFT" >&2
-  exit 1
+check_nothing_left() {
+  local left
+  left="$(find /usr -iname '*mapiah*')"
+  if [[ -n "$left" ]]; then
+    echo "Left after uninstalling:" >&2
+    echo "$left" >&2
+    exit 1
+  fi
+  echo "Uninstalled, nothing left."
+}
+
+# Uninstalls the first of the two packages and checks the other.
+check_other_stays() {
+  remove "$(name_of "$1")"
+  echo "$(name_of "$1") uninstalled."
+  check_files "$(name_of "$2")"
+  check_start "$(name_of "$2")"
+}
+
+add "$FIRST"
+echo "Installed."
+if [[ -z "$SECOND" ]]; then
+  check_files "$(name_of "$FIRST")"
+  check_start "$(name_of "$FIRST")"
+  remove "$(name_of "$FIRST")"
+else
+  add "$SECOND"
+  check_files "$(name_of "$FIRST")"
+  check_files "$(name_of "$SECOND")"
+  check_other_stays "$FIRST" "$SECOND"
+  add "$FIRST"
+  check_other_stays "$SECOND" "$FIRST"
+  remove "$(name_of "$FIRST")"
 fi
-echo "Uninstalled."
+check_nothing_left

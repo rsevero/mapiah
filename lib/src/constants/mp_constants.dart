@@ -1212,9 +1212,10 @@ const String mpMapiahMultiWindowFlatpakVersionMarkerURL =
 const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
 // The AUR package isn't on the release page either: the AUR answers here with
 // the version of the package it has.
-const String mpMapiahAurPackageInfoURL =
-    'https://aur.archlinux.org/rpc/v5/info?arg[]=$mpMapiahAurPackageName';
+const String mpAurPackageInfoURLPrefix =
+    'https://aur.archlinux.org/rpc/v5/info?arg[]=';
 const String mpMapiahAurPackageName = 'mapiah-bin';
+const String mpMapiahMultiWindowAurPackageName = 'mapiah-multiwindow-bin';
 // Separates Mapiah's version from the release of the package, as in 1.8.0-1.
 const String mpAurPackageReleaseSeparator = '-';
 const String mpMapiahReleaseAssetPrefix = 'Mapiah-';

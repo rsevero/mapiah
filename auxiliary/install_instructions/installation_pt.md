@@ -135,10 +135,18 @@ Sem um assistente:
 O assistente do AUR atualiza o Mapiah junto com os seus outros pacotes do AUR. Sem um assistente, execute `git pull` na pasta `mapiah-bin` e repita o passo 3.
 
 #### Mapiah Multiwindow (experimental)
-O Mapiah Multiwindow, experimental, disponível a partir da versão 1.7.0, mostra abas de arquivos em janelas próprias. Ele é instalado ao lado do Mapiah:
-```bash
-flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah_multiwindow.flatpakref
-```
+O Mapiah Multiwindow, experimental, disponível a partir da versão 1.7.0, mostra abas de arquivos em janelas próprias. Ele é instalado ao lado do Mapiah. Abrir várias janelas requer uma sessão Wayland: no X11 ele funciona com uma única janela, como o Mapiah.
+
+Um duplo clique em um arquivo do Therion continua abrindo o Mapiah, não o Mapiah Multiwindow.
+
+* **Flatpak:**
+  ```bash
+  flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah_multiwindow.flatpakref
+  ```
+* **deb ou rpm**, a partir da versão 1.8.0: siga a [opção 3](#opção-3-instalação-do-pacote-deb-ou-rpm) com o arquivo cujo nome começa com `Mapiah-multiwindow-`. No passo 1, o Flatpak a remover é `org.mapiah.mapiah_multiwindow`. O comando que o abre é `mapiah-multiwindow`.
+* **AUR**, a partir da versão 1.8.0: siga a [opção 4](#opção-4-instalação-pelo-aur-arch-linux) com o pacote `mapiah-multiwindow-bin`. O Flatpak a remover é `org.mapiah.mapiah_multiwindow`.
+
+Instalado como deb, rpm ou pelo AUR, o Mapiah Multiwindow compartilha as configurações com o Mapiah instalado da mesma forma.
 
 ## MacOS
 ### Instalação do Therion no MacOS

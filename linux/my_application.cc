@@ -308,15 +308,43 @@ static void my_application_init(MyApplication* self) {
   self->pending_command_lines = fl_value_new_list();
 }
 
-MyApplication* my_application_new(gboolean unique) {
-  // Set the program name to the application ID, which helps various systems
-  // like GTK and desktop environments map this running application to its
-  // corresponding .desktop file. This ensures better integration by allowing
-  // the application to be recognized beyond its binary name. A Flatpak's
-  // .desktop file is named after the Flatpak's ID, which for the Mapiah
-  // Multiwindow build isn't APPLICATION_ID.
+#ifdef MAPIAH_MULTI_WINDOW
+// Whether this Mapiah came in a deb, an rpm or the AUR package: they say so
+// in the file data/package (see packaging/linux/native/build_packages.sh).
+static gboolean is_native_package() {
+  g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
+  if (executable == nullptr) {
+    return FALSE;
+  }
+  g_autofree gchar* executable_dir = g_path_get_dirname(executable);
+  g_autofree gchar* marker =
+      g_build_filename(executable_dir, "data", "package", nullptr);
+  return g_file_test(marker, G_FILE_TEST_IS_REGULAR);
+}
+#endif
+
+// The name of the .desktop file of this Mapiah, without its extension. A
+// Flatpak's is named after the Flatpak's ID. Installed from a deb, an rpm or
+// the AUR, the Mapiah Multiwindow build has one of its own, next to Mapiah's.
+static const gchar* get_desktop_file_id() {
   const gchar* flatpak_id = g_getenv("FLATPAK_ID");
-  g_set_prgname((flatpak_id != nullptr) ? flatpak_id : APPLICATION_ID);
+  if (flatpak_id != nullptr) {
+    return flatpak_id;
+  }
+#ifdef MAPIAH_MULTI_WINDOW
+  if (is_native_package()) {
+    return APPLICATION_ID "_multiwindow";
+  }
+#endif
+  return APPLICATION_ID;
+}
+
+MyApplication* my_application_new(gboolean unique) {
+  // Set the program name to the name of the .desktop file, which helps various
+  // systems like GTK and desktop environments map this running application to
+  // it. This ensures better integration by allowing the application to be
+  // recognized beyond its binary name.
+  g_set_prgname(get_desktop_file_id());
 
   MyApplication* self = MY_APPLICATION(g_object_new(
       my_application_get_type(), "application-id", APPLICATION_ID, "flags",

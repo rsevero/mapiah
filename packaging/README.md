@@ -101,6 +101,7 @@ Builds the AppImages, the deb, the rpm and the Flatpaks without publishing anyth
 3. Download the run's artifacts:
    * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
    * `mapiah-deb-rpm`: the deb and the rpm. Unlike the released ones, they never ask about telemetry at startup, and send none, so they can be tried on several distributions.
+   * `mapiah-multiwindow-deb-rpm`: the same for the experimental Multiwindow build, `Mapiah-multiwindow-…`.
    * `mapiah-multiwindow-appimage-<tag number>`: the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`).
    * `org.mapiah.mapiah-x86_64`: the Flatpak bundle. Install it with `flatpak install --user org.mapiah.mapiah.flatpak`.
    * `org.mapiah.mapiah_multiwindow-x86_64`: the Multiwindow build's Flatpak bundle, installed the same way next to Mapiah's.
@@ -112,6 +113,8 @@ With _Test only_ unticked, the run publishes like a release: it creates (or adds
 
 Both are made from one build by `packaging/linux/native/build_packages.sh`, with [nFPM](https://nfpm.goreleaser.com). The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if every check passes. AlmaLinux stands in for RHEL; on AlmaLinux 10, without Xvfb, Mapiah is installed but not started.
 
+Those of Mapiah Multiwindow are made by the same script, with `--multiwindow`, in jobs of their own with `MULTIWINDOW_FLUTTER`. They are checked alone and next to Mapiah's, so they are published only when Mapiah's could be built too. The virtual display of the check is X11, where Mapiah Multiwindow has a single window: try its several windows by hand, under Wayland.
+
 If a check fails, the release goes out without the deb and the rpm. After fixing the cause, or if a distribution was only unavailable, run the failed jobs again.
 
 To make them by hand, with `patchelf` installed:
@@ -122,13 +125,15 @@ packaging/linux/native/install_nfpm.sh ~/.local/bin
 packaging/linux/native/build_packages.sh build/linux/x64/release/bundle <version> build/packages
 ```
 
+For Mapiah Multiwindow, build with `--flavor multiwindow`, and give `build_packages.sh` `--multiwindow` and the folder `build/linux/x64/multiwindow/release/bundle`.
+
 A package made this way needs at least the glibc version of the computer that built it, though it asks only for that of Ubuntu 22.04: use it for tests on the same distribution.
 
-To try them by hand, `packaging/linux/native/create_test_vms.sh create <folder with the packages>` makes virtual machines with Ubuntu 26.04 (GNOME), AlmaLinux 10 (GNOME) and openSUSE Tumbleweed (KDE Plasma), each with its package and a sample project. The comment at the top of the script says how to use it and what it needs. AlmaLinux 10 is worth trying before a release, since the workflow doesn't start Mapiah there.
+To try them by hand, `packaging/linux/native/create_test_vms.sh create <folder with the packages>` makes virtual machines with Ubuntu 26.04 (GNOME), AlmaLinux 10 (GNOME) and openSUSE Tumbleweed (KDE Plasma), each with the packages of the folder and a sample project. The comment at the top of the script says how to use it and what it needs. AlmaLinux 10 is worth trying before a release, since the workflow doesn't start Mapiah there.
 
 ### The AUR package
 
-`mapiah-bin` installs the deb of the release. The AUR has only its recipe, `PKGBUILD`, and a summary of it, `.SRCINFO`, in a git repository of its own. Both are made from `packaging/linux/aur/PKGBUILD.in`: change that file, not the ones in the AUR.
+`mapiah-bin` installs the deb of the release, and `mapiah-multiwindow-bin` that of Mapiah Multiwindow. For each one, the AUR has only its recipe, `PKGBUILD`, and a summary of it, `.SRCINFO`, in a git repository of its own. Both are made from `packaging/linux/aur/PKGBUILD.in`: change that file, not the ones in the AUR.
 
 This needs Arch Linux, or a distribution based on it, and the AUR account that maintains the package.
 
@@ -153,6 +158,8 @@ This needs Arch Linux, or a distribution based on it, and the AUR account that m
    git commit -m "<version>"
    git push origin HEAD:master
    ```
+
+For `mapiah-multiwindow-bin`, do the same steps with its name in place of `mapiah-bin`, and `make_aur_package.sh --multiwindow` in step 2.
 
 To change the package without a new version of Mapiah, give the script a higher release: `make_aur_package.sh <version> ~/devel/aur/mapiah-bin "" 2`.
 

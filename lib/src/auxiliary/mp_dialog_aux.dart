@@ -774,11 +774,15 @@ class MPDialogAux {
       }
 
       if (package == MPBuildPackage.aur) {
+        final String packageName = aurPackageName(
+          isMultiWindow: mpMultiWindowBuild,
+        );
         final http.Response response = await _getForReleaseCheck(
-          Uri.parse(mpMapiahAurPackageInfoURL),
+          Uri.parse('$mpAurPackageInfoURLPrefix$packageName'),
         );
 
         return isAurPackageUpToDate(
+          packageName: packageName,
           statusCode: response.statusCode,
           body: response.body,
           version: version,

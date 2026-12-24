@@ -1,7 +1,6 @@
 name: Mapiah Linux
 
-# Builds and publishes Mapiah's AppImage, deb, rpm and Flatpak, and the
-# AppImage and Flatpak of the
+# Builds and publishes the AppImage, deb, rpm and Flatpak of Mapiah and of the
 # experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
 # docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md).
 #
@@ -12,6 +11,8 @@ name: Mapiah Linux
 #
 # The deb and the rpm are published only once both passed the check of
 # packaging/linux/native/check_package.sh on every distribution of its job.
+# Those of Mapiah Multiwindow are also checked together with Mapiah's, so they
+# wait for them.
 #
 # Each Flatpak is built only when its AppImage job got through its Flutter
 # build: a failure up to and including that build skips it, while a failure in
@@ -255,7 +256,7 @@ jobs:
     name: Check the package on ${{ matrix.image }}
     runs-on: ubuntu-24.04
     needs: packages
-    strategy:
+    strategy: &distributions
       fail-fast: false
       matrix:
         include:
@@ -302,6 +303,112 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         name: mapiah-deb-rpm
+        path: packages
+
+    - name: Publish Release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}
+      shell: bash
+      run: scripts/publish_release_files.sh "$TAG" packages/*
+
+  packages-multiwindow:
+    name: Build the deb and the rpm of Mapiah Multiwindow
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        # The whole history and its tags, so scripts/write_build_info.dart
+        # finds the latest release a test build is based on.
+        fetch-depth: 0
+
+    - name: Set the tag
+      shell: bash
+      run: |
+        set -ex
+        TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
+        echo "TAG_NUMBER=${TAG#v}" >> "$GITHUB_ENV"
+
+    - name: Set up Flutter and the dependencies
+      uses: ./.github/actions/setup-linux-build
+      with:
+        flutter: ${{ env.MULTIWINDOW_FLUTTER }}
+
+    # Without isAppImage: the packages say what they are in a file of their
+    # own (see packaging/linux/native/build_packages.sh). In a test only run
+    # Mapiah doesn't ask about telemetry, and so sends none, for the tests on
+    # each distribution. A release must ask.
+    - name: Build Flutter Linux app
+      env:
+        SKIP_TELEMETRY_CONSENT: ${{ github.event_name == 'workflow_dispatch' && inputs.test_only }}
+      run: flutter build linux --release --flavor multiwindow --dart-define=debugTelemetrySkipConsent="$SKIP_TELEMETRY_CONSENT"
+
+    - name: Make the packages
+      shell: bash
+      run: |
+        set -ex
+        sudo apt-get update
+        sudo apt-get install -y patchelf
+        packaging/linux/native/install_nfpm.sh "$RUNNER_TEMP/bin"
+        PATH="$RUNNER_TEMP/bin:$PATH" packaging/linux/native/build_packages.sh --multiwindow \
+          build/linux/x64/multiwindow/release/bundle "$TAG_NUMBER" build/packages
+
+    - name: Upload the packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: mapiah-multiwindow-deb-rpm
+        path: build/packages/
+        if-no-files-found: error
+
+  packages-multiwindow-check:
+    name: Check the Mapiah Multiwindow package on ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    needs: [packages, packages-multiwindow]
+    strategy: *distributions
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the packages
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-multiwindow-deb-rpm
+        path: packages
+
+    - name: Download Mapiah's packages
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-deb-rpm
+        path: mapiah-packages
+
+    - name: Install, start and uninstall it, alone and next to Mapiah
+      shell: bash
+      run: |
+        set -ex
+        PACKAGE="$(ls packages/*."${{ matrix.package }}")"
+        docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
+          bash /work/packaging/linux/native/check_package.sh "/work/$PACKAGE"
+        MAPIAH="$(ls mapiah-packages/*."${{ matrix.package }}")"
+        docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
+          bash /work/packaging/linux/native/check_package.sh "/work/$MAPIAH" "/work/$PACKAGE"
+
+  packages-multiwindow-publish:
+    name: Publish the deb and the rpm of Mapiah Multiwindow
+    runs-on: ubuntu-24.04
+    # Only when the packages passed the check on every distribution.
+    needs: packages-multiwindow-check
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
+    permissions:
+      contents: write
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the packages
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-multiwindow-deb-rpm
         path: packages
 
     - name: Publish Release

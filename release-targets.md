@@ -12,9 +12,8 @@ Mapiah is released on:
 
 Each release also has the experimental **Mapiah Multiwindow** build (`--flavor multiwindow`, see `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`), which installs next to Mapiah:
 - Linux: `Mapiah-multiwindow-<version>-linux-x86_64.AppImage`, and the Flatpak `org.mapiah.mapiah_multiwindow`, in the same repository as Mapiah's
+- Linux: `Mapiah-multiwindow-<version>-linux-amd64.deb` and `Mapiah-multiwindow-<version>-linux-x86_64.rpm`, and the AUR package `mapiah-multiwindow-bin`, without the file associations, which stay Mapiah's
 - macOS: `Mapiah-multiwindow-<tag>-macOS-universal.dmg`, with `Mapiah Multiwindow.app`
 - Windows: `Mapiah-multiwindow-<tag>-windows-x64.exe`, its own installer, without the file associations, which stay Mapiah's
-
-The deb, the rpm and the AUR package don't have a Multiwindow package yet.
 
 **Not supported**: web, Linux/Flathub

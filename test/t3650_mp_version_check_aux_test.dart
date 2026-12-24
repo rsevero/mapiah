@@ -126,31 +126,44 @@ void main() {
       (mpMapiahReleaseAssetDebSuffix, mpLinuxPackageMarkerDeb),
       (mpMapiahReleaseAssetRpmSuffix, mpLinuxPackageMarkerRpm),
     ]) {
-      expect(
-        script,
-        contains('$mpMapiahReleaseAssetPrefix\$MAPIAH_VERSION$suffix'),
-      );
+      expect(script, contains('\$FILE_PREFIX\$MAPIAH_VERSION$suffix'));
       expect(script, contains("printf '$marker\\n' > bundle/data/package"));
     }
   });
 
-  test('the AUR package has the name, the package file and the deb Mapiah '
+  test('the AUR packages have the names, the package file and the debs Mapiah '
       'looks for', () {
     final String recipe = File('packaging/linux/aur/PKGBUILD.in')
         .readAsStringSync();
+    final String script = File('packaging/linux/aur/make_aur_package.sh')
+        .readAsStringSync();
 
-    expect(recipe, contains('pkgname=$mpMapiahAurPackageName\n'));
+    expect(recipe, contains('pkgname=@NAME@-bin\n'));
+
+    for (final (bool isMultiWindow, String filePrefix) in <(bool, String)>[
+      (false, mpMapiahReleaseAssetPrefix),
+      (
+        true,
+        '$mpMapiahReleaseAssetPrefix$mpMapiahReleaseAssetMultiWindowInfix',
+      ),
+    ]) {
+      final String name = aurPackageName(isMultiWindow: isMultiWindow);
+
+      expect(script, contains('NAME=${name.replaceFirst('-bin', '')}\n'));
+      expect(script, contains('FILE_PREFIX=$filePrefix\n'));
+    }
+
     expect(
       recipe,
       contains(
         "printf '$mpLinuxPackageMarkerAur\\n' > "
-        '"\$pkgdir/usr/lib/mapiah/data/package"',
+        '"\$pkgdir/usr/lib/@NAME@/data/package"',
       ),
     );
     expect(
       recipe,
       contains(
-        '/v\$pkgver/$mpMapiahReleaseAssetPrefix\$pkgver'
+        '/v\$pkgver/@FILE_PREFIX@\$pkgver'
         '$mpMapiahReleaseAssetDebSuffix"',
       ),
     );
@@ -160,7 +173,9 @@ void main() {
     bool isUpToDate(
       List<Map<String, Object>> packages, {
       int statusCode = 200,
+      String packageName = mpMapiahAurPackageName,
     }) => isAurPackageUpToDate(
+      packageName: packageName,
       statusCode: statusCode,
       body: jsonEncode(<String, Object>{'results': packages}),
       version: '1.8.0',
@@ -176,6 +191,19 @@ void main() {
       expect(isUpToDate(<Map<String, Object>>[package('1.8.0-1')]), isTrue);
       expect(isUpToDate(<Map<String, Object>>[package('1.8.0-3')]), isTrue);
       expect(isUpToDate(<Map<String, Object>>[package('1.10.0-1')]), isTrue);
+    });
+
+    test('each app looks for its own package', () {
+      final List<Map<String, Object>> packages = <Map<String, Object>>[
+        package('1.8.0-1'),
+        package('1.7.0-1', name: mpMapiahMultiWindowAurPackageName),
+      ];
+
+      expect(isUpToDate(packages), isTrue);
+      expect(
+        isUpToDate(packages, packageName: mpMapiahMultiWindowAurPackageName),
+        isFalse,
+      );
     });
 
     test('is false when the AUR still has an earlier version', () {
@@ -194,7 +222,12 @@ void main() {
         isFalse,
       );
       expect(
-        isAurPackageUpToDate(statusCode: 200, body: '[]', version: '1.8.0'),
+        isAurPackageUpToDate(
+          packageName: mpMapiahAurPackageName,
+          statusCode: 200,
+          body: '[]',
+          version: '1.8.0',
+        ),
         isFalse,
       );
     });
