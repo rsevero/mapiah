@@ -44,7 +44,11 @@
       [Full changelog of X.Y.Z](https://github.com/rsevero/mapiah/blob/vX.Y.Z/CHANGELOG/CHANGELOG-X.Y.Z.md)
       ```
       The heading, the sentence and the highlights are copied from `CHANGELOG/CHANGELOG-X.Y.Z.md`. The link uses the release's tag, not `main`, so it always shows the file as released.
-   3. say in the release description which file to pick: each platform has Mapiah's file and the experimental Mapiah Multiwindow one (`Mapiah-multiwindow-…`), which installs next to Mapiah, opens file tabs in windows of their own and may still have rough edges. If a Multiwindow file is missing (see step 5), say so.
+   3. say in the release description which file to pick: each platform has Mapiah's file and the experimental Mapiah Multiwindow one (`Mapiah-multiwindow-…`), which installs next to Mapiah, opens file tabs in windows of their own and may still have rough edges. If a Multiwindow file is missing (see step 5), say so. Next to the Linux files, say that several windows need Wayland, as nothing else tells users before they install it:
+
+      ```markdown
+      On Linux, Mapiah Multiwindow needs a Wayland session to open several windows. Under X11 it runs with a single window, like the regular Mapiah.
+      ```
 
 ## Mapiah flatpak test release
 
