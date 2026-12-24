@@ -3,7 +3,7 @@
 # Apply the new help page rules to all the help pages
 
 **Date:** 2026-12-23
-**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 4 done.
+**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 5 done.
 
 Branch `docs_help_pages_readability`, with its own worktree.
 
@@ -32,7 +32,7 @@ Branch `docs_help_pages_readability`, with its own worktree.
 2. **Pilot**: _Equate stations…_ and _Autocomplete_, the two longest texts. You approve the style before the rest. Done, approved by the user on 2026-12-24.
 3. **Main page**: a heading per subject (opening, recent, new project, adding, including, removing, equate, coordinate systems, fix, join), and an index. Done.
 4. **Drawing editor, first half**: from _Top bar_ to _Text mode_. The Portuguese sections of the whole page were put in the English order. Done.
-5. **Drawing editor, second half**: from _Edit window_ to _Zoom and panning_, and the index.
+5. **Drawing editor, second half**: from _Edit window_ to _Zoom and panning_, and the index. Done.
 6. **Settings and Run Therion**: what each setting does first, details after.
 7. **Short pages**: both shortcut pages, telemetry, consent, no Therion, Flathub. Mostly a wording check.
 8. **Show the main page's help in the app**: _Help_ and F1 open it when no file is open, and the drawing editor's page otherwise. The only phase that changes the app, with its own tests, help texts and changelog entry. To decide in it: whether _Keyboard Shortcuts_ (Ctrl+K) does the same with `keyboard_shortcuts_main`.
