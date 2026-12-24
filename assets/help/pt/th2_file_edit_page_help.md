@@ -802,7 +802,7 @@ Você pode colocar imagens embaixo do desenho, para desenhar sobre elas:
 * **imagens raster**, como croquis digitalizados;
 * **imagens SVG**. Estas só aparecem no Mapiah, já que o XTherion não as tem.
 
-Para adicionar uma, pressione I, ou clique em _Adicionar imagem_ na lista de imagens.
+Para adicionar uma, pressione I, ou clique em _Adicionar imagem_ na lista de imagens. O Mapiah então muda o zoom para mostrar o desenho inteiro, com a nova imagem.
 
 ### A lista de imagens
 

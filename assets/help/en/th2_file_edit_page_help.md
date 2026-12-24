@@ -802,7 +802,7 @@ You can put images under the drawing, to draw over them:
 * **raster images**, such as scanned sketches;
 * **SVG images**. These only show in Mapiah, as XTherion doesn't have them.
 
-To add one, press I, or click _Add image_ in the list of images.
+To add one, press I, or click _Add image_ in the list of images. Mapiah then zooms to show the whole drawing, with the new image.
 
 ### The list of images
 
