@@ -2,6 +2,8 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcuts below show "Ctrl" for brevity._
 
+On macOS, Ctrl+click on a row of the project tree or on a file tab opens its right-click menu instead. To select several rows, use Command+click.
+
 ## Index
 - [Files, help and undo](#files-help-and-undo)
 - [Zoom, panning and view](#zoom-panning-and-view)

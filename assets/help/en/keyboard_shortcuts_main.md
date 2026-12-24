@@ -2,6 +2,8 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcuts below show "Ctrl" for brevity. Menus show each item's shortcut at its right, with Cmd on macOS._
 
+On macOS, Ctrl+click on a row of the project tree or on a file tab opens its right-click menu instead. To select several rows, use Command+click.
+
 ## Index
 - [Projects and files](#projects-and-files)
 - [Text editor](#text-editor)

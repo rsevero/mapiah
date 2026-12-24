@@ -20,6 +20,8 @@
   * Some texts of the interface, in English and Portuguese, now use the terms of their glossaries, as the help pages do: _Configuration file_ instead of _THConfig file_, _line points_ instead of _end points_, _Edit line_ instead of _Node/line edit_, _Project tree width_, _File name_ and _ID_, among others.
   * With a drawing open, Ctrl+K opened _Keyboard Shortcuts_ twice, one over the other. On macOS, Command+K now opens it everywhere, not only from the drawing area. Added `t4176`.
   * Portuguese: the canvas is now always called _área de desenho_, in the interface and in the help pages, which used both that and _canvas_.
+  * macOS: Ctrl+click on a row of the project tree or on a file tab opens its right-click menu, as in other macOS programs. To select several rows, use Command+click, which already did it. Added `t4179`.
+  * A click on the row or the tab whose right-click menu is open now closes the menu, as a click elsewhere does. Added a test to `t4179`.
   * Adding an image now always zooms to the whole file, so the image is wholly shown. Only the top left corner of a big one showed, which was often blank, as if the image were missing. Added `t4178`.
   * Removing an image while it was being moved, scaled or rotated no longer shows _No element with index_ at each move of the mouse. Added a test to `t4178`.
 * Infrastructure maintenance:
