@@ -1,5 +1,5 @@
 definitions:
-  # Shared by the workflows that run the tests, so all run them the same way.
+  # Steps shared by the workflows.
   scripts:
     - &flutter_pub_get
       name: Get ´flutter pub´ dependencies
@@ -7,12 +7,36 @@ definitions:
         set -e
         flutter pub get
 
+    # One process per test file, for the workflows that build: see
+    # run_tests_in_shards.
     - &run_tests
       name: Run tests
       script: |
         set -e
         mkdir -p test-results
         flutter test --machine > test-results/flutter.json
+      test_report: test-results/flutter.json
+
+    # In shards, one per processor (see scripts/test_fast.sh), for the
+    # workflows that only run the tests: faster, but a test that passes only
+    # because of state an earlier file left behind isn't noticed, so the
+    # workflows that build use run_tests.
+    #
+    # How long each test file took on earlier runs, which spreads the files
+    # evenly over the shards, is kept in the workflow's cache
+    # (test_durations_cache). The cached folder is outside the clone.
+    - &run_tests_in_shards
+      name: Run tests (in shards)
+      script: |
+        set -e
+        CACHED="$HOME/.mapiah_test_fast/test_fast_durations.json"
+        DURATIONS="$(git rev-parse --git-common-dir)/test_fast_durations.json"
+        if [ -f "$CACHED" ]; then
+          cp "$CACHED" "$DURATIONS"
+        fi
+        TEST_FAST_REPORT=test-results/flutter.json scripts/test_fast.sh
+        mkdir -p "$(dirname "$CACHED")"
+        cp "$DURATIONS" "$CACHED"
       test_report: test-results/flutter.json
 
     - &run_multiwindow_tests
@@ -109,6 +133,11 @@ definitions:
       success: false
       failure: true
 
+  # For run_tests_in_shards.
+  test_durations_cache: &test_durations_cache
+    cache_paths:
+      - $HOME/.mapiah_test_fast
+
   artifacts:
     - &dmg_artifact build/macos/Mapiah-*-macOS-universal.dmg
     - &macos_logs_artifact build/macos/test-logs/*
@@ -132,9 +161,11 @@ workflows:
       flutter: 3.50.4
       xcode: latest
 
+    cache: *test_durations_cache
+
     scripts:
       - *flutter_pub_get
-      - *run_tests
+      - *run_tests_in_shards
       - *run_multiwindow_tests
 
     artifacts:
@@ -153,9 +184,11 @@ workflows:
       flutter: 3.50.4
       xcode: latest
 
+    cache: *test_durations_cache
+
     scripts:
       - *flutter_pub_get
-      - *run_tests
+      - *run_tests_in_shards
 
     artifacts:
       - *test_results_artifact
