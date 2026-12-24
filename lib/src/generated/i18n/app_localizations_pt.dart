@@ -3018,7 +3018,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2BrokenFileExplanation =>
-      'Este arquivo tem erros de estrutura ou de leitura, então o Mapiah não pode exibi-lo no canvas. Corrija-o com Editar como texto, ou em outro editor de texto e recarregue.';
+      'Este arquivo tem erros de estrutura ou de leitura, então o Mapiah não pode exibi-lo na área de desenho. Corrija-o com Editar como texto, ou em outro editor de texto e recarregue.';
 
   @override
   String th2BrokenFileTextInvalidEncodingMessage(
@@ -3053,7 +3053,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get th2EditModeCanvasTooltip => 'Canvas (F2)';
+  String get th2EditModeCanvasTooltip => 'Área de desenho (F2)';
 
   @override
   String get th2EditModeTextTooltip => 'Texto (F2)';
@@ -3346,7 +3346,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPageInteractiveSimplifyLinesCanvasToleranceLabel =>
-      'Tolerância no canvas';
+      'Tolerância na área de desenho';
 
   @override
   String get th2FileEditPageInteractiveSimplifyLinesDescription =>
@@ -3880,7 +3880,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2TextEditorReopenFailedMessage =>
-      'Não foi possível reabrir o editor de texto, então o Mapiah voltou ao canvas. Nada foi perdido; pressione F2 para editar o texto novamente.';
+      'Não foi possível reabrir o editor de texto, então o Mapiah voltou à área de desenho. Nada foi perdido; pressione F2 para editar o texto novamente.';
 
   @override
   String get th2TextKeepEditingButton => 'Continuar editando';

@@ -45,13 +45,53 @@ Clique num arquivo `.th2` ali para abri-lo para desenho; um arquivo `.th` só ab
 
 _Remover do projeto_, no menu do botão direito de um arquivo `.th` ou `.th2` incluído ou de um arquivo ausente, comenta a linha `source` ou `input` que o lê, pondo `#` no início de cada uma das suas linhas. O arquivo continua no disco e passa para _Não incluídos no projeto_. Como ao incluir, a mudança é uma edição não salva do arquivo que o inclui: salve-o para mantê-la, ou desfaça-a com Ctrl+Z na aba desse arquivo, ou com _Alternar comentário_ (Ctrl+/) na linha. Remover um arquivo `.th` também tira os arquivos que só ele lê, então o Mapiah pergunta antes, dizendo quantos; quando algum deles tem mudanças não salvas, _Salvar e remover_ os salva antes. Se outra linha ainda lê o arquivo, o Mapiah diz onde.
 
-_Equiparar bases…_, no menu do botão direito de uma topografia, de uma poligonal, de um arquivo `.th` ou do arquivo raiz do projeto, escreve uma linha `equate`, que diz ao Therion que duas ou mais bases, geralmente de topografias diferentes, são o mesmo ponto. Digite cada base no seu campo (_Adicionar base_ adiciona mais): as sugestões listam as bases do projeto pelo nome completo, como `2@first.main`, com seu arquivo e linha, primeiro as com o nome digitado e depois as da topografia clicada (num arquivo `.th`, a primeira topografia dele), e basta parte do nome quando só uma base corresponde. Um campo vazio já lista as bases que podem ir nele, primeiro as de topografias ainda não citadas; _Esc_ fecha a lista, e depois o diálogo. Para cima e Para baixo percorrem as sugestões, e Enter escolhe a destacada, como nos campos de _Sistemas de coordenadas…_. Escolher uma base, com clique ou Enter, leva o cursor ao campo de base seguinte, ou do último a _Equiparar_ quando ele pode ser pressionado. Um nome que não corresponde a nenhuma base do projeto é escrito como digitado, com um aviso, e lido como nome completo a partir do topo, então a linha vai para o nível principal de um arquivo `.th`. O Mapiah põe a linha logo antes do `endsurvey` da topografia em que você clicou com o botão direito, quando ela contém todas as bases, senão da topografia mais interna que contém todas elas, e nomeia cada base relativamente a ela (`equate 2@first 1@second` dentro de `main`); bases de topografias diferentes do nível principal recebem nomes completos no nível principal do arquivo `.th` que lê todas elas. _Local_ escolhe outra topografia que as contém, ou o nível principal de outro arquivo `.th`, e o diálogo mostra a linha e onde ela vai antes de escrever qualquer coisa. Como ao incluir, a linha é uma edição não salva do seu arquivo: salve-o para mantê-la.
+### Equiparar bases
+
+Diz ao Therion que duas ou mais bases são o mesmo ponto, geralmente onde topografias diferentes se encontram. O Mapiah escreve a linha `equate` para você.
+
+1. Na árvore do projeto, clique com o botão direito em uma topografia, uma poligonal, um arquivo `.th` ou no arquivo raiz.
+2. Escolha _Equiparar bases…_.
+3. Digite ou escolha uma base em cada campo.
+4. Confira a linha e o local em que ela vai ficar, mostrados abaixo dos campos.
+5. Clique em _Equiparar_.
+6. Salve o arquivo alterado.
+
+Para equiparar mais de duas bases, clique em _Adicionar base_ para cada campo a mais. A mesma base não pode ser usada duas vezes no mesmo comando `equate`.
+
+A linha é uma alteração não salva do seu arquivo até você salvá-lo. Só depois disso o Therion a lê.
+
+#### Escolhendo as bases
+
+Cada campo sugere as bases do projeto, com seu arquivo e linha. Elas aparecem pelo nome completo, como `2@first.main`.
+
+* **Campo vazio**: lista as bases que podem ir nele. As de topografias ainda não citadas vêm primeiro.
+* **Enquanto você digita**: as bases com o nome exatamente como digitado vêm primeiro, e depois as da topografia em que você clicou com o botão direito. Num arquivo `.th`, é a primeira topografia dele.
+* **Parte de um nome**: basta quando só uma base corresponde.
+* **Teclado**: _Seta para cima_ e _Seta para baixo_ percorrem as sugestões, e _Enter_ escolhe a destacada. _Esc_ fecha a lista, e um segundo _Esc_ fecha o diálogo.
+
+Depois que você escolhe uma base, o cursor vai para o campo seguinte. Depois do último campo, vai para _Equiparar_, se o botão estiver habilitado.
+
+Um nome que não corresponde a nenhuma base do projeto é escrito como você o digitou, com um aviso. O Mapiah o lê como nome completo, então a linha vai para o nível principal de um arquivo `.th`.
+
+#### Onde a linha fica
+
+O Mapiah escolhe o local:
+
+* Se a topografia em que você clicou com o botão direito contém todas as bases, a linha fica nela.
+* Senão, fica na topografia mais interna que contém todas elas.
+* Se as bases são de topografias diferentes do nível principal, fica no nível principal do arquivo `.th` que lê todas elas.
+
+Numa topografia, a linha fica logo antes do `endsurvey` dela. As bases são nomeadas a partir dessa topografia, como em `equate 2@first 1@second` dentro de `main`. No nível principal, elas têm o nome completo.
+
+Para usar outro local, escolha-o em _Local_. Ele lista as outras topografias que contêm as bases e o nível principal de outros arquivos `.th`.
+
+### Outros comandos do projeto
 
 _Sistemas de coordenadas…_, no menu do botão direito do arquivo raiz do projeto, mostra e define os sistemas de coordenadas (`cs`) do projeto. _Sistema de coordenadas de saída_, mostrado quando a raiz é um arquivo de configuração, é o `cs` em que o Therion gera seus mapas: vazio, o Therion usa o primeiro de entrada que encontrar. Abaixo, cada poligonal com linhas `fix` tem uma linha com suas bases fixas, onde está o primeiro `fix` e o `cs` em que elas são lidas: vazio significa _local_, sem sistema de coordenadas. _Definir todos como_ preenche todas as linhas de uma vez. Os campos sugerem os sistemas que o Therion conhece (`UTM33S`, `EPSG:32733`, `lat-long`, `OSGB:SK`…), e um sistema que o Therion não conhece é recusado, assim como, para a saída, um em que ele não consegue gerar saída (`lat-long`, `long-lat`, `ETRS`, `JTSK`, `JTSK03`). Os `cs` de layouts, superfícies e importações aparecem só para leitura. O diálogo avisa quando alguns dados de localização têm `cs` e outros não, o que o Therion recusa, e quando o arquivo de configuração tem várias linhas `cs` no nível principal. O Mapiah edita no lugar a linha `cs` já em vigor, acrescenta `cs` antes do primeiro `fix` de uma poligonal que não tem, remove-o para _local_ e comenta a linha `cs` de saída quando esvaziada. Como ao incluir, as mudanças são edições não salvas dos seus arquivos: salve-os para mantê-las.
 
 _Fixar base…_, no menu do botão direito de uma topografia, de uma poligonal, de um arquivo `.th` ou do arquivo raiz do projeto, escreve a linha `fix` de uma base, que dá ao Therion a posição dela, com uma linha `cs` logo antes. Digite a base, com as mesmas sugestões de _Equiparar bases…_; ela precisa ser uma base do projeto, já que o `fix` vai na poligonal que a nomeia. Escolhê-la nas sugestões, com clique ou Enter, leva o cursor a _X (leste)_. Depois digite _X (leste)_, _Y (norte)_ e _Z (altitude)_, nas unidades de comprimento da poligonal, metros a não ser que o comando `units` dela diga outra coisa, e o _Sistema de coordenadas_, com as mesmas sugestões dos campos de _Sistemas de coordenadas…_. Ele começa com o `cs` já em vigor onde a linha vai, senão com o que todas as linhas `fix` do projeto compartilham, senão `local`, e não pode ficar vazio. O Mapiah escreve `cs` e `fix` logo depois do último `fix` da poligonal, ou antes da primeira linha de dados dela, sempre com o `cs`, mesmo quando repete o que está em vigor, de modo que todo `fix` escrito pelo Mapiah tem o seu `cs` na linha anterior. Para uma base já fixa, o diálogo diz onde está a linha `fix` dela, preenche os campos com ela, e _Atualizar_ edita essa linha no lugar, mantendo os desvios padrão e o comentário dela, e a linha `cs` antes dela; um `fix` que vem depois mantém o próprio sistema. O diálogo avisa quando outras linhas `fix` não têm `cs`, ou quando um sistema local se mistura com geográficos, e mostra as linhas e onde elas vão antes de escrever qualquer coisa. Como ao incluir, as linhas são uma alteração não salva do arquivo: salve-o para mantê-las.
 
-_Juntar…_ escreve uma linha `join`, que diz ao Therion que dois croquis, ou duas ou mais linhas ou pontos, geralmente de croquis diferentes, se conectam. Ele está no menu do botão direito de uma topografia, de um arquivo `.th` ou do arquivo raiz do projeto, e dos croquis, pontos e linhas da árvore; no canvas, o botão _Juntar…_ o abre. A partir de croquis, pontos e linhas, o diálogo começa com eles. Os que não têm ID recebem um quando você juntar, que _Desfazer_ no arquivo `.th2` deles retira separadamente da linha `join`. Isto não é _Juntar linhas em extremidades coincidentes_ (Ctrl+J), que transforma linhas de um croqui numa única linha.
+_Juntar…_ escreve uma linha `join`, que diz ao Therion que dois croquis, ou duas ou mais linhas ou pontos, geralmente de croquis diferentes, se conectam. Ele está no menu do botão direito de uma topografia, de um arquivo `.th` ou do arquivo raiz do projeto, e dos croquis, pontos e linhas da árvore; na área de desenho, o botão _Juntar…_ o abre. A partir de croquis, pontos e linhas, o diálogo começa com eles. Os que não têm ID recebem um quando você juntar, que _Desfazer_ no arquivo `.th2` deles retira separadamente da linha `join`. Isto não é _Juntar linhas em extremidades coincidentes_ (Ctrl+J), que transforma linhas de um croqui numa única linha.
 
 O Mapiah primeiro lê os arquivos `.th2` do projeto, e diz quais não conseguiu ler. Digite cada item no seu campo (_Adicionar item_ adiciona mais), com o mesmo tipo de sugestões de _Equiparar bases…_. Um campo vazio já lista o que pode ser juntado aos itens preenchidos, primeiro os de outros croquis; _Esc_ fecha a lista. Para uma linha, _Ponto de linha_ escolhe o que é juntado: a ponta mais próxima, que o Therion encontra sozinho, o primeiro ou o último ponto, na ordem em que estão no arquivo, ou uma das marcas dela. _Juntar as linhas suavemente_ faz as linhas se encontrarem sem formar um canto. _Número de conexões_, só para croquis, diz em quantos lugares os dois croquis se conectam.
 

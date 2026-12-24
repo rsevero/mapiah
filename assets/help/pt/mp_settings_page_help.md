@@ -104,13 +104,13 @@ Quanto a lupa (veja **Mostrar lupa**) amplia o desenho, em relação ao zoom atu
 Controla o incremento angular (em graus) usado no ajuste da rotação da imagem e nas restrições ao desenhar novas linhas. Ao rotacionar uma imagem, mantenha _Ctrl_ pressionado para ajustar o ângulo a múltiplos deste valor. Ao desenhar uma linha, mantenha _Shift_ pressionado para restringir um novo nó ou um ponto de controle arrastado a múltiplos deste valor. Defina como `0` para desativar o ajuste mesmo com a tecla modificadora pressionada.
 
 ### Ativar borda especial para ID definido
-Quando ativado (padrão), elementos com THID/ID definido são pintados com uma borda especial dedicada no canvas. Desative isto se preferir que esses elementos usem apenas sua simbologia normal.
+Quando ativado (padrão), elementos com THID/ID definido são pintados com uma borda especial dedicada na área de desenho. Desative isto se preferir que esses elementos usem apenas sua simbologia normal.
 
 ### Ativar borda especial para linha slope sem l-size
-Quando ativado (padrão), linhas do tipo slope cujos segmentos de linha não definem nenhum `l-size` são pintadas com uma borda especial dedicada no canvas. Isto pode ajudar a localizar linhas slope que ainda precisam de informação de `l-size`.
+Quando ativado (padrão), linhas do tipo slope cujos segmentos de linha não definem nenhum `l-size` são pintadas com uma borda especial dedicada na área de desenho. Isto pode ajudar a localizar linhas slope que ainda precisam de informação de `l-size`.
 
 ### Ativar borda especial para visibility off
-Quando ativado (padrão), elementos com `visibility off` são pintados com uma borda especial dedicada no canvas. Desative isto se preferir que elementos invisíveis não recebam ênfase visual extra durante a edição.
+Quando ativado (padrão), elementos com `visibility off` são pintados com uma borda especial dedicada na área de desenho. Desative isto se preferir que elementos invisíveis não recebam ênfase visual extra durante a edição.
 
 ### Ativar transformações de elementos
 Quando ativado, elementos selecionados ganham ações de redimensionar, rotacionar e espelhar no modo de seleção. As alças da seleção podem ser arrastadas para redimensionar, clicar nos elementos selecionados entra no modo de rotação e _H_ / _V_ espelham a seleção atual. O padrão é desativado (`false`).
@@ -119,7 +119,7 @@ Quando ativado, elementos selecionados ganham ações de redimensionar, rotacion
 Escolhe qual botão do mouse move o desenho (pan) quando arrastado: **Botão direito** (padrão) ou **Botão do meio**. O outro botão então não move o desenho. Um clique com o botão direito sem arrastar funciona como antes, qualquer que seja o botão que move o desenho.
 
 ### Espessura da linha
-Controla a espessura visual (em pixels) das linhas desenhadas no canvas. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
+Controla a espessura visual (em pixels) das linhas desenhadas na área de desenho. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
 
 ### Expandir na árvore do projeto os croquis dos elementos selecionados
 Quando ativado (padrão), selecionar um ponto, linha ou área no desenho expande o seu croqui na árvore do projeto, para mostrar a linha do elemento.
@@ -149,19 +149,19 @@ Quando ativado (padrão), cada ponto de linha é desenhado como um círculo pret
 Quão opaco é o preenchimento de cada área com um método de visualização do Therion, de 0 a 100 por cento; o padrão é 35. O preenchimento é tudo o que fica dentro do contorno da área: o seu padrão, o fundo que algumas áreas apagam sob o seu padrão (como água e sifão) e as formas com que algumas áreas são pintadas (como as estalagmites e os pilares do SBE). Abaixo de 100, o que está embaixo da área, como outras áreas, linhas e imagens, aparece através dela. O contorno em si é sempre desenhado opaco. O campo é um seletor numérico, como _Projetos/arquivos recentes_. Não afeta o método de visualização **Marcador do Mapiah**, cujas áreas são sempre levemente coloridas, nem as áreas selecionadas, que são preenchidas com um verde transparente. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
 
 ### Raio do ponto
-Controla o raio visual (em pixels) dos pontos desenhados no canvas. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
+Controla o raio visual (em pixels) dos pontos desenhados na área de desenho. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2.
 
 ### Tolerância de seleção
 Controla o quão próximo o cursor do mouse deve estar de um elemento (em pixels) para que ele seja considerado clicado e selecionado. Aumentar este valor torna os elementos mais fáceis de clicar.
 
 ### Unidade de símbolo de área
-Controla o tamanho (em pixels) de `u` nos padrões e preenchimentos de áreas do Therion, como a água do UIS, a argila do SKBB e o mudcrack e o pilar do SBE. É separada da **Unidade de símbolo de ponto** e da **Unidade de símbolo de linha**, para que os preenchimentos de áreas fiquem finos enquanto pontos e linhas continuam legíveis. Só afeta o canvas quando um método de visualização do Therion está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 20 pixels.
+Controla o tamanho (em pixels) de `u` nos padrões e preenchimentos de áreas do Therion, como a água do UIS, a argila do SKBB e o mudcrack e o pilar do SBE. É separada da **Unidade de símbolo de ponto** e da **Unidade de símbolo de linha**, para que os preenchimentos de áreas fiquem finos enquanto pontos e linhas continuam legíveis. Só afeta a área de desenho quando um método de visualização do Therion está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 20 pixels.
 
 ### Unidade de símbolo de linha
-Controla o tamanho (em pixels) de `u` nos símbolos de linhas do Therion, como as marcas de abismos e paredes e o walkway do SBE. Os pontos usam a **Unidade de símbolo de ponto** e os preenchimentos de áreas a **Unidade de símbolo de área**, para que cada um possa ser dimensionado separadamente. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 40 pixels.
+Controla o tamanho (em pixels) de `u` nos símbolos de linhas do Therion, como as marcas de abismos e paredes e o walkway do SBE. Os pontos usam a **Unidade de símbolo de ponto** e os preenchimentos de áreas a **Unidade de símbolo de área**, para que cada um possa ser dimensionado separadamente. Só afeta a área de desenho quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 40 pixels.
 
 ### Unidade de símbolo de ponto
-Controla o tamanho (em pixels) de `u` nos símbolos de pontos do Therion e no texto dos rótulos do Therion. As linhas usam a **Unidade de símbolo de linha** e os preenchimentos de áreas a **Unidade de símbolo de área**, para que cada um possa ser dimensionado separadamente. Só afeta o canvas quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 25 pixels.
+Controla o tamanho (em pixels) de `u` nos símbolos de pontos do Therion e no texto dos rótulos do Therion. As linhas usam a **Unidade de símbolo de linha** e os preenchimentos de áreas a **Unidade de símbolo de área**, para que cada um possa ser dimensionado separadamente. Só afeta a área de desenho quando um método de visualização do Therion (diferente de **Marcador do Mapiah**) está selecionado. Esta é uma configuração apenas de exibição e não afeta os dados armazenados no arquivo TH2. O padrão é 25 pixels.
 
 ### Velocidade do arrasto com dois dedos
 Quanto um arrasto com dois dedos em um trackpad move o desenho, como multiplicador do movimento dos dedos: com `1`, o padrão, o desenho acompanha os dedos; `0.5` o move metade da distância e `2`, o dobro. Os valores ficam limitados ao intervalo de `0.1` a `10`. Também ajusta o movimento do desenho após um movimento rápido no macOS. Não altera os botões do mouse nem a roda do mouse.

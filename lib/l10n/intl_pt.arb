@@ -885,7 +885,7 @@
   "@th2BrokenFileEditAsTextTooltip": {
     "description": "Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
   },
-  "th2BrokenFileExplanation": "Este arquivo tem erros de estrutura ou de leitura, então o Mapiah não pode exibi-lo no canvas. Corrija-o com Editar como texto, ou em outro editor de texto e recarregue.",
+  "th2BrokenFileExplanation": "Este arquivo tem erros de estrutura ou de leitura, então o Mapiah não pode exibi-lo na área de desenho. Corrija-o com Editar como texto, ou em outro editor de texto e recarregue.",
   "@th2BrokenFileExplanation": {
     "description": "Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build"
   },
@@ -923,7 +923,7 @@
     }
   },
   "th2CreateTHIDsDoneMessage": "{count, plural, one {1 ID criado.} other {{count} IDs criados.}}",
-  "th2EditModeCanvasTooltip": "Canvas (F2)",
+  "th2EditModeCanvasTooltip": "Área de desenho (F2)",
   "@th2EditModeCanvasTooltip": {
     "description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"
   },
@@ -1026,7 +1026,7 @@
   "th2FileEditPageImageScaleStatusBarMessage": "Modo de redimensionar imagem",
   "th2FileEditPageImageVisibilityTooltip": "Alternar visibilidade da imagem",
   "th2FileEditPageInteractiveSimplifyLines": "Simplificar linhas interativamente (Ctrl+Alt+Shift+L)",
-  "th2FileEditPageInteractiveSimplifyLinesCanvasToleranceLabel": "Tolerância no canvas",
+  "th2FileEditPageInteractiveSimplifyLinesCanvasToleranceLabel": "Tolerância na área de desenho",
   "th2FileEditPageInteractiveSimplifyLinesDescription": "Visualize as linhas selecionadas enquanto ajusta o método e a intensidade da simplificação.",
   "th2FileEditPageInteractiveSimplifyLinesForceBezier": "Forçar curvas Bézier",
   "th2FileEditPageInteractiveSimplifyLinesForceStraight": "Forçar segmentos retos",
@@ -1353,7 +1353,7 @@
   "@th2TextEditorDiscardTooltip": {
     "description": "Tooltip of the Revert button of a TH2 text editor. Used on: TH2TextEditController.revertTooltip"
   },
-  "th2TextEditorReopenFailedMessage": "Não foi possível reabrir o editor de texto, então o Mapiah voltou ao canvas. Nada foi perdido; pressione F2 para editar o texto novamente.",
+  "th2TextEditorReopenFailedMessage": "Não foi possível reabrir o editor de texto, então o Mapiah voltou à área de desenho. Nada foi perdido; pressione F2 para editar o texto novamente.",
   "@th2TextEditorReopenFailedMessage": {
     "description": "Message shown when the TH2 text editor can't be reopened after a save or a canvas undo/redo. Used on: TH2FileEditController"
   },

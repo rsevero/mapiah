@@ -10,6 +10,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [File tabs](#file-tabs)
   - [Tabs in windows of their own](#tabs-in-windows-of-their-own)
 - [Project text editor](#project-text-editor)
+  - [Autocomplete](#autocomplete)
+  - [Comments and diagnostics](#comments-and-diagnostics)
 - [Drawing order and element tree](#drawing-order-and-element-tree)
 - [Broken files](#broken-files)
 - [Text mode](#text-mode)
@@ -105,7 +107,59 @@ On Linux, this needs a Wayland session. Under X11, Mapiah Multiwindow runs as a 
 
 Project `thconfig` and `.th` files open in text tabs. Syntax highlighting and folding make the source easier to read. While you edit, parsing is debounced and the project tree is refreshed after the pause. The tab becomes dirty while its text differs from the file on disk. _Ctrl+Z_ undoes and _Ctrl+Shift+Z_ redoes text edits, as on the canvas, selecting what changed; so do the _Undo_ and _Redo_ buttons of the editor's toolbar, enabled while there is something to undo or redo. The _Revert_ button, before them, drops all unsaved changes at once. Each file keeps its own history while the project is open, even after its tab closes or the file is saved: typing without a pause is one step, and each command is a step of its own, such as _Toggle comment_, an autocompleted word, _Replace_, _Revert_, or a change a project command made to the file, like _Fix station…_, _Rename station…_ or _Rename survey…_, even when the file had no tab open. Undoing back to the saved text makes the tab clean again. Closing or refreshing the project clears the histories. _Ctrl+F_, or the magnifying glass button of the editor's toolbar, finds in the active file, once you pause typing in the find field, or at once with _Enter_; _Toggle replace_, at the start of its find bar, shows the replace field, with _Replace_ and _Replace All_. _Ctrl+Shift+F_, or the magnifying glass button at the top of the project tree, finds in all the project's files, and its _Toggle replace_ offers _Replace All_ in all of them.
 
-_Autocomplete_: while you type, a list next to the cursor offers the words that fit there: the commands of the block the cursor is in, with the `end…` that closes it first, the options of a command after `-`, the values an option takes, and the values of arguments such as `data` styles and readings, `units`, `flags` or the types and formats of `export`. It also offers names: after `input` and `source`, the files and folders next to the file, `.th`, `.th2` and `thconfig` files first (type a folder, such as `caves/`, to list it); after `select` and `unselect`, the project's surveys, maps and scraps by their full names, such as `first.main` or `s1@first.main`; after `equate` the stations and after `join` the scraps, lines and points, as named from the survey the cursor is in, such as `3@deep` (only lines and points with an ID, as a `join` can't name the others; after a scrap only scraps, and after a line or point only lines and points; each line is followed by its first point, `:0`, its last one, `:end`, in the order of its file, and its marks, which `:` after its name offers again); inside a `map` block, the maps and scraps; inside a `centreline`, after `fix`, `station`, `extend` and `mark`, the stations of its data lines and of the project; and after `-layout`, the layouts. The names are those of the project as Mapiah last read it, and files are listed a moment after the list asks for them. Only words that start with what you typed are offered. _Enter_, _Tab_ or a click inserts the highlighted word; _Up_ and _Down_ move the highlight, and _Page Up_ and _Page Down_ move it a page. _Shift+Enter_ closes the list and breaks the line. _Esc_ closes the list; a second _Esc_ closes the find bar. Moving the cursor elsewhere, scrolling or typing a space also closes it. _Ctrl+Space_ opens the list on demand, even before you type anything. After a command or option whose next word has suggestions, such as `data` or `-format`, the list opens again for that word. The _Autocomplete_ setting can make the list open only with _Ctrl+Space_, or never. A word that opens a block, such as `survey`, `centreline`, `map`, `scrap`, `surface`, `layout` or `code`, also gets the `end…` that closes it, below an empty line, with the cursor staying after the word, unless the block is already closed below; `source` gets none, since it mostly names a file. The _Autocomplete adds block ends_ setting turns this off. One _Ctrl+Z_ undoes an inserted word, with its `end…`. `.th2` files in text mode have it too (see [Text mode](#text-mode)).
+### Autocomplete
+
+While you type, a list next to the cursor offers the words that fit there. Only words that start with what you typed are offered.
+
+* _Enter_, _Tab_ or a click inserts the highlighted word.
+* _Up_ and _Down_ move the highlight, and _Page Up_ and _Page Down_ move it a page.
+* _Esc_ closes the list. A second _Esc_ closes the find bar.
+* _Shift+Enter_ closes the list and breaks the line.
+* _Ctrl+Space_ opens the list at any time, even before you type anything.
+* _Ctrl+Z_ undoes an inserted word in one step.
+
+Typing a space, scrolling or moving the cursor elsewhere also closes the list. After a command or option whose next word has suggestions, such as `data` or `-format`, it opens again for that word.
+
+The _Autocomplete_ setting can make the list open only with _Ctrl+Space_, or never.
+
+Autocomplete also works on `.th2` files in text mode (see [Text mode](#text-mode)).
+
+#### Commands, options and values
+
+The list offers:
+
+* the commands of the block the cursor is in, with the `end…` that closes the block first;
+* the options of a command, after `-`;
+* the values an option takes;
+* the values of arguments, such as the styles and readings of `data`, `units`, `flags`, or the types and formats of `export`.
+
+#### Names from the project
+
+The list also offers names, as Mapiah last read them from the project:
+
+* **After `input` and `source`**: the files and folders next to the file, with `.th`, `.th2` and `thconfig` files first. Type a folder, such as `caves/`, to list what is in it. Files can take a moment to show.
+* **After `select` and `unselect`**: surveys, maps and scraps, by full name, such as `first.main` or `s1@first.main`.
+* **After `equate`**: stations, named from the survey the cursor is in, such as `3@deep`.
+* **After `join`**: scraps, lines and points, named in the same way.
+* **After `fix`, `station`, `extend` and `mark`, inside a `centreline`**: the stations of its data lines and of the project.
+* **Inside a `map` block**: maps and scraps.
+* **After `-layout`**: layouts.
+
+For `join`, the list follows what Therion accepts:
+
+* Only lines and points with an ID are offered, as a `join` can't name the others.
+* After a scrap, only scraps are offered. After a line or a point, only lines and points are.
+* Each line is followed by its first point (`:0`), its last point (`:end`) and its marks. First and last are in the order of the file. Type `:` after the line's name to list them again.
+
+#### Block ends
+
+Inserting a word that opens a block also adds the `end…` that closes it, below an empty line. The cursor stays after the word. This works for words such as `survey`, `centreline`, `map`, `scrap`, `surface`, `layout` and `code`.
+
+No `end…` is added when the block is already closed below. `source` doesn't get one either, since it mostly names a file.
+
+_Ctrl+Z_ removes the word and its `end…` together. To turn block ends off, use the _Autocomplete adds block ends_ setting.
+
+### Comments and diagnostics
 
 _Toggle comment_, on the text's right-click menu, or _Ctrl+/_, comments or uncomments the lines the cursor or selection touches, whole lines even when only part of one is selected. A line is commented when its first character is `#`. If every one of these lines is commented, each loses its first `#`; otherwise each gets a `#` at its start, so a line already commented gets a second one. Empty lines, and lines with only spaces or tabs, are never changed and don't count. A selection that ends at the start of a line doesn't include that line. A `#` after spaces, as in `  # note`, doesn't make the line commented. The item isn't offered when the text can't be edited or every one of these lines is empty. One _Ctrl+Z_ undoes it.
 

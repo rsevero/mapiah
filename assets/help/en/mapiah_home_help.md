@@ -45,7 +45,47 @@ Click a `.th2` file there to open it for drawing; a `.th` file opens only once i
 
 _Remove from project_, in the right-click menu of an included `.th` or `.th2` file or of a missing file, comments out the `source` or `input` line that reads it, putting `#` at the start of each of its lines. The file stays on disk and moves to _Not included in the project_. As with including, the change is an unsaved edit of the including file: save it to keep it, or undo it with Ctrl+Z in that file's tab, or with _Toggle comment_ (Ctrl+/) on the line. Removing a `.th` file also drops the files only it reads, so Mapiah asks first, saying how many; when any of them has unsaved changes, _Save and remove_ saves them before. If another line still reads the file, Mapiah says where.
 
-_Equate stations…_, in the right-click menu of a survey, a centreline, a `.th` file or the project's root file, writes an `equate` line, which tells Therion that two or more stations, usually of different surveys, are the same point. Type each station in its own field (_Add station_ adds more): suggestions list the project's stations by full name, such as `2@first.main`, with their file and line, stations named as typed first and then those of the clicked survey (on a `.th` file, its first survey), and a part of the name is enough when only one station matches. An empty field already lists the stations that can go in it, those of surveys not named yet first; _Esc_ closes the list, and then the dialog. Up and Down move through the suggestions, and Enter picks the highlighted one, as in the _Coordinate systems…_ fields. Choosing a station, by click or Enter, moves the cursor to the next station field, or from the last one to _Equate_ when it can be pressed. A name that matches no station of the project is written as typed, with a warning, and read as a full name from the top, so the line then goes at the top level of a `.th` file. Mapiah puts the line right before the `endsurvey` of the survey you right-clicked, when it holds every station, else of the deepest survey that holds them all, and names each station relative to it (`equate 2@first 1@second` inside `main`); stations of different top-level surveys get full names at the top level of the `.th` file that reads them all. _Place_ chooses another survey that holds them, or the top level of another `.th` file, and the dialog shows the line and where it goes before anything is written. As with including, the line is an unsaved edit of its file: save it to keep it.
+### Equate stations
+
+Tells Therion that two or more stations are the same point, usually where different surveys meet. Mapiah writes the `equate` line for you.
+
+1. In the project tree, right-click a survey, a centreline, a `.th` file or the root file.
+2. Choose _Equate stations…_.
+3. Type or choose a station in each field.
+4. Check the line and the place it goes to, shown below the fields.
+5. Click _Equate_.
+6. Save the changed file.
+
+To equate more than two stations, click _Add station_ for each extra field. The same station can't be used twice in the same `equate` command.
+
+The line is an unsaved change of its file until you save it. Therion reads it only after that.
+
+#### Choosing stations
+
+Each field suggests the project's stations, with their file and line. They are shown by full name, such as `2@first.main`.
+
+* **Empty field**: lists the stations that can go in it. Those of surveys not named yet come first.
+* **While you type**: stations named exactly as typed come first, then those of the survey you right-clicked. For a `.th` file, that is its first survey.
+* **Part of a name**: is enough when only one station matches.
+* **Keyboard**: _Up_ and _Down_ move through the suggestions, and _Enter_ chooses the highlighted one. _Esc_ closes the list, and a second _Esc_ closes the dialog.
+
+After you choose a station, the cursor moves to the next field. After the last field, it moves to _Equate_, if the button is enabled.
+
+A name that matches no station of the project is written as you typed it, with a warning. Mapiah reads it as a full name, so the line goes at the top level of a `.th` file.
+
+#### Where the line goes
+
+Mapiah chooses the place:
+
+* If the survey you right-clicked holds all the stations, the line goes in it.
+* Otherwise, it goes in the deepest survey that holds them all.
+* If the stations are in different top-level surveys, it goes at the top level of the `.th` file that reads them all.
+
+In a survey, the line goes right before its `endsurvey`. The stations are named from that survey, as in `equate 2@first 1@second` inside `main`. At the top level, they have their full names.
+
+To use another place, choose it in _Place_. It lists the other surveys that hold the stations, and the top level of other `.th` files.
+
+### Other project commands
 
 _Coordinate systems…_, in the right-click menu of the project's root file, shows and sets the project's coordinate systems (`cs`). _Output coordinate system_, shown when the root is a configuration file, is the `cs` Therion writes its maps in: empty, Therion uses the first input one it finds. Below it, each centreline with `fix` lines has a row with its fixed stations, where the first `fix` is, and the `cs` they are read in: empty means _local_, no coordinate system. _Set all to_ fills every row at once. The fields suggest the systems Therion knows (`UTM33S`, `EPSG:32733`, `lat-long`, `OSGB:SK`…), and a system Therion doesn't know is refused, as is, for the output, one it can't write in (`lat-long`, `long-lat`, `ETRS`, `JTSK`, `JTSK03`). The `cs` of layouts, surfaces and imports are listed read-only. The dialog warns when some location data have a `cs` and others don't, which Therion refuses, and when the configuration file has several top-level `cs` lines. Mapiah edits the `cs` line already in effect, in place, adds `cs` before a centreline's first `fix` when it has none, removes it for _local_, and comments out the output `cs` line when emptied. As with including, the changes are unsaved edits of their files: save them to keep them.
 

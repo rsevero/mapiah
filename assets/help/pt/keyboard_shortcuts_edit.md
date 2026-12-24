@@ -10,7 +10,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Alterar croqui ativo clicando em croqui inativo                                               | Alt+clique em croqui inativo             |
 | Alterar imagens                                                                               | Alt+I                                    |
 | Alternar direção da linha                                                                     | R                                        |
-| Alternar entre canvas e modo texto (`.th2`)                                                   | F2                                       |
+| Alternar entre área de desenho e modo texto (`.th2`)                                          | F2                                       |
 | Alternar lupa                                                                                 | Ctrl+Alt+Z                               |
 | Alternar marcas de direção em linhas não selecionadas                                         | Ctrl+Alt+R                               |
 | Alternar opção de borda nas linhas de declive selecionadas                                    | B                                        |
@@ -113,7 +113,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Zoom mais próximo                                                                             | = ou +                                   |
 | Zoom seleção                                                                                  | 2                                        |
 
-_No modo texto de uma aba `.th2`, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem edições do canvas até a primeira edição do texto; a partir daí, atuam só no texto (veja a ajuda da edição de arquivos TH2, "Modo texto")._
+_No modo texto de uma aba `.th2`, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem edições da área de desenho até a primeira edição do texto; a partir daí, atuam só no texto (veja a ajuda da edição de arquivos TH2, "Modo texto")._
 
 ## Pesquisa em arquivos de texto
 

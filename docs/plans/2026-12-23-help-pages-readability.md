@@ -3,7 +3,7 @@
 # Apply the new help page rules to all the help pages
 
 **Date:** 2026-12-23
-**Status:** in progress. Approved by the user on 2026-12-23; phase 1 written.
+**Status:** in progress. Approved by the user on 2026-12-23; phases 1 and 2 done.
 
 Branch `docs_help_pages_readability`, with its own worktree.
 
@@ -29,7 +29,7 @@ Branch `docs_help_pages_readability`, with its own worktree.
    - You decide the doubtful terms, such as canvas or drawing area, "ID" or "id", end point, endpoint or extremity, "configuration file" or "THConfig".
    - `AGENTS.md` gets a line saying that English help pages and texts follow it. The Portuguese and French glossaries are checked against its terms; French differences are only reported.
    - App texts (`intl_en.arb`) that break it are listed below, not changed here.
-2. **Pilot**: _Equate stations…_ and _Autocomplete_, the two longest texts. You approve the style before the rest.
+2. **Pilot**: _Equate stations…_ and _Autocomplete_, the two longest texts. You approve the style before the rest. Done, approved by the user on 2026-12-24.
 3. **Main page**: a heading per subject (opening, recent, new project, adding, including, removing, equate, coordinate systems, fix, join), and an index.
 4. **Drawing editor, first half**: from _Top bar_ to _Text mode_.
 5. **Drawing editor, second half**: from _Edit window_ to _Zoom and panning_, and the index.
@@ -50,12 +50,11 @@ Branch `docs_help_pages_readability`, with its own worktree.
 ## App texts that break the English glossary
 Found in phase 1. Changing them is a separate decision.
 - `mapiahTherionRunTHConfigFileLabel`: "THConfig file", for "Configuration file".
-- `mpOverlayWindowPutBack`: "Put back in the drawing area", for "canvas".
 - `mpSettingsSettingProjectTreeSidebarWidth`: "Project tree sidebar width", for "Project tree width".
 - `mpSketchFilenameLabel`: "Filename", for "File name".
 - `projectTreeIncludeScrapClashMessage` and `projectTreeIncludeScrapClashTitle`: "ids", for "IDs".
 - `th2FileEditPageHelpDialogTitle` and `th2FileEditPageSaveAsDialogTitle`: "TH2 file", for "`.th2` file".
 
 ## Terms missing from the translation glossaries
-- Portuguese: extremity (the app uses _extremidade_), configuration file (_arquivo de configuração_) and ID. The help pages use both _canvas_ and _área de desenho_, and both _ID_ and _id_. The terms are added in phase 2, if the user agrees.
+- Portuguese: extremity, configuration file and ID were added in phase 2. By the user's decision, _canvas_ is now _área de desenho_, changed in all the Portuguese texts in the same phase. The pages still use both _ID_ and _id_: each phase fixes its own pages.
 - French: configuration file and ID have no row. _End point_ and _extremity_ are close: _point d'extrémité_ and _extrémité_. Only reported to its translator.
