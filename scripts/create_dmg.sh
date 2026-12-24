@@ -50,7 +50,10 @@ iconutil -c icns "$ICONSET_DIR" -o "$ICNS_PATH"
 
 # Xcode builds the app icon from macos/Runner/Assets.xcassets into Assets.car.
 RESOURCES="$APP_PATH/Contents/Resources"
-if ! assetutil --info "$RESOURCES/Assets.car" | grep -Eq '"Name" *: *"AppIcon"'; then
+# Not piped into grep -q: it stops reading at the first match, which makes
+# assetutil, and with pipefail the whole check, fail.
+ASSETS_INFO="$(assetutil --info "$RESOURCES/Assets.car")"
+if ! grep -Eq '"Name" *: *"AppIcon"' <<< "$ASSETS_INFO"; then
   echo "ERROR: The app icon is missing from $RESOURCES/Assets.car"
   exit 1
 fi
@@ -59,18 +62,19 @@ echo "CFBundleIconName=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$
 codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 
 # appdmg reads its layout from a JSON file; the paths are the app's and the
-# icon's, so one file per DMG.
+# icon's, so one file per DMG. They are absolute, since appdmg resolves relative
+# ones from the JSON file's folder, not from the current one.
 SPEC="build/appdmg-$(basename "$DMG_PATH" .dmg).json"
 python3 -I - "$SPEC" "$TITLE" "$ICNS_PATH" "$APP_PATH" <<'PYTHON'
-import json, sys
+import json, os, sys
 
 spec, title, icon, app = sys.argv[1:]
 json.dump(
     {
         "title": title,
-        "icon": icon,
+        "icon": os.path.abspath(icon),
         "contents": [
-            {"x": 130, "y": 220, "type": "file", "path": app},
+            {"x": 130, "y": 220, "type": "file", "path": os.path.abspath(app)},
             {"x": 410, "y": 220, "type": "link", "path": "/Applications"},
         ],
     },

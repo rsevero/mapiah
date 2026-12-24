@@ -16,7 +16,8 @@ hdiutil verify "${DMG_PATH}"
 
 echo "== Mount DMG =="
 ATTACH_OUT="$(hdiutil attach -nobrowse -readonly "${DMG_PATH}")"
-MOUNT_POINT="$(echo "${ATTACH_OUT}" | awk '/\/Volumes\// {print $3; exit}')"
+# The rest of the line: the volume's name may have spaces (Mapiah Multiwindow).
+MOUNT_POINT="$(awk 'match($0, /\/Volumes\/.*/) {print substr($0, RSTART); exit}' <<< "${ATTACH_OUT}")"
 echo "Mounted at: ${MOUNT_POINT}"
 
 # Mapiah.app, or Mapiah Multiwindow.app in the Multiwindow build's DMG.
