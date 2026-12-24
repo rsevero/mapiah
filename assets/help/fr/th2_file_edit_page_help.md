@@ -4,6 +4,8 @@ C'est ici que vous modifiez les fichiers TH2.
 
 _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équivalentes. Ci-dessous, les raccourcis indiquent « Ctrl » pour faire court._
 
+Sous macOS, Ctrl+clic sur une entrée de l'arbre du projet ou sur un onglet ouvre plutôt son menu du clic droit. Pour sélectionner plusieurs entrées, utilisez Commande+clic.
+
 ## Sommaire
 - [Sommaire](#sommaire)
 - [Barre du haut](#barre-du-haut)

@@ -6,6 +6,8 @@ La documentation complète à imprimer, avec les instructions d'installation, le
 
 _Note : pour Mapiah, les touches Ctrl et Meta (Commande sous macOS) sont équivalentes. Ci-dessous, les raccourcis indiquent « Ctrl » pour faire court._
 
+Sous macOS, Ctrl+clic sur une entrée de l'arbre du projet ou sur un onglet ouvre plutôt son menu du clic droit. Pour sélectionner plusieurs entrées, utilisez Commande+clic.
+
 ## Travailler avec un projet
 
 **Ouvrir un projet/fichier** est le point de départ habituel d'un projet Therion. Choisissez le fichier de configuration principal, quel que soit son nom, même sans l'extension `.thconfig`. Mapiah charge ce fichier, puis suit ses lignes `source`, `input` et les autres références, de fichier en fichier, pour construire l'arbre du projet. Ouvrir un autre projet remplace l'arbre chargé ; les onglets de fichiers se comportent comme d'habitude.
