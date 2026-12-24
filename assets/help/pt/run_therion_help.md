@@ -1,65 +1,78 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-Esta caixa de diálogo executa o Therion com o arquivo de configuração raiz do projeto carregado e exibe sua saída em tempo real.
+Este diálogo executa o Therion no projeto aberto, e mostra a saída dele enquanto executa. Ele usa o arquivo de configuração do projeto.
 
-## Status
+1. Espere até que a _Situação_ não seja mais _executando_.
+2. Se há erros ou avisos, clique em um na lista abaixo da saída para vê-lo ali.
+3. Para ver os resultados, clique em _Abrir arquivos gerados_.
 
-Mostra o estado atual da execução do Therion:
+Depois de corrigir um problema e salvar o arquivo, execute o Therion de novo com _Reexecutar Therion_.
 
-* **Executando** — o Therion está sendo executado.
-* **Ok** — o Therion terminou sem avisos ou erros.
-* **Aviso** — o Therion terminou, mas reportou um ou mais avisos.
-* **Erro** — o Therion terminou com um ou mais erros, ou não pôde ser iniciado.
+## Situação
 
-## Parâmetros de execução do Therion
+* _executando_: o Therion está sendo executado.
+* _ok_: o Therion terminou, sem avisos nem erros.
+* _aviso_: o Therion terminou, com um ou mais avisos.
+* _erro_: o Therion terminou com erros, ou não pôde ser iniciado.
 
-Opções extras opcionais de linha de comando passadas ao Therion a cada execução (ex.: `-d` para modo de depuração). O valor é salvo como uma configuração persistente e também pode ser definido via:
+## Parâmetros de execução
 
-* A **página de Configurações** (campo `Therion_RunParameters`).
-* O argumento de linha de comando `--therion_run_parameters` do Mapiah (veja a [ajuda da página principal](mapiah_home_help) para detalhes).
+São opções para a linha de comando do Therion. Por exemplo, `-d` é para depuração. Por padrão não há nenhuma.
 
-## Aviso de arquivos com problemas
+O que você digita é salvo para as próximas execuções, e usado na próxima vez que você clica em _Reexecutar Therion_. É o mesmo que a configuração _Parâmetros de execução do Therion_.
 
-Quando você executa o projeto carregado e alguns de seus arquivos `.th2` que o Mapiah já carregou estão com problemas no disco, que é o que o Therion lê, um aviso acima da saída lista seus caminhos. O Therion pode falhar por causa deles, mas a execução começa mesmo assim. Os caminhos são texto selecionável, e uma lista longa pode ser rolada.
-
-* Só são listados arquivos do projeto carregado que está sendo executado, e apenas os já carregados, expandindo-os na árvore do projeto ou abrindo-os em uma aba. O Mapiah não lê outros arquivos para procurar problemas.
-* Nenhum aviso aparece quando você executa um arquivo de configuração que não é o projeto carregado, ou logo após escolher um projeto para executar, antes que ele seja carregado.
-* Um arquivo corrigido no modo texto mas ainda não salvo continua listado, marcado com "(correção não salva)".
-* A lista é obtida quando a caixa de diálogo abre. Depois que uma correção é salva, ou depois de corrigir um arquivo em outro lugar e recarregá-lo, a execução seguinte não o lista mais.
+Você também pode defini-los com a opção `--therion_run_parameters` ao iniciar o Mapiah.
 
 ## Saída
 
-O texto completo produzido pelo Therion durante a execução. Após o término, o arquivo de log do Therion é anexado, seguido dos horários de início e fim.
+É o texto que o Therion escreve. Quando a execução termina, o arquivo de log do Therion é acrescentado no fim. Os horários de início e de fim também são mostrados.
 
-* As palavras **Warning** (aviso) e **Error** (erro) são destacadas em cores.
-* A área de saída é rolável e seu texto pode ser selecionado.
-* Clicar em um item da lista de problemas (veja abaixo) rola a saída até a linha correspondente.
-* Um diagnóstico com arquivo do projeto e linha reconhecidos pode abrir essa aba de texto na linha indicada. Diagnósticos sem arquivo ou linha permanecem visíveis aqui, mas não podem ser mapeados para uma linha da árvore.
+Os erros e avisos ficam coloridos. Você pode selecionar e copiar o texto.
+
+## Erros e avisos
+
+A lista abaixo da saída tem os erros e avisos da execução. Ela só aparece se há algum. Clique em um para vê-lo na saída.
+
+Eles também estão na árvore do projeto. Clique em um ali para abrir o arquivo na linha dele. Alguns não têm arquivo ou linha, então só estão aqui.
+
+Eles ficam na árvore do projeto até que você execute o Therion de novo, mesmo que já tenha corrigido o arquivo.
 
 ## Tempo decorrido
 
-Mostra o tempo decorrido desde o início da execução. Atualiza ao vivo a cada segundo enquanto o Therion está executando e para quando a execução termina.
-
-## Lista de problemas
-
-Quando o Therion reporta avisos ou erros, eles aparecem como uma lista rolável abaixo da área de saída. Clicar em qualquer item rola a saída até aquela linha.
+Quanto tempo a execução levou. Para quando o Therion termina.
 
 ## Abrir arquivos gerados
 
-Após uma execução, **Abrir arquivos gerados** abre os arquivos que essa execução gravou, cada um com o aplicativo padrão do seu sistema para o tipo dele: o mapa em PDF no seu leitor de PDF, o modelo `.lox` no Loch, e assim por diante.
+_Abrir arquivos gerados_ abre os arquivos que o Therion escreveu nesta execução. Cada um abre no programa que o seu computador usa para o tipo dele, como o seu leitor de PDF para um mapa ou o Loch para um modelo `.lox`.
 
-* Os arquivos são as saídas dos comandos `export` do arquivo de configuração executado e dos arquivos de configuração que ele lê com `input`: o arquivo de `-o`/`-output` ou, quando não há, o nome padrão do Therion (`cave.pdf` para um mapa, `cave.lox` para um modelo…).
-* Só são abertos os arquivos que esta execução gravou ou regravou. Um arquivo que sobrou de uma execução anterior, ou que esta execução não conseguiu gravar, não é aberto.
-* Arquivos de log, como o `therion.log`, nunca são abertos, nem pastas, como a de uma exportação para shapefile.
-* Com mais de 5 arquivos, o Mapiah os lista e pergunta antes de abri-los.
-* Um arquivo que o sistema não consegue abrir, por exemplo por não haver aplicativo definido para o tipo dele, é informado na parte de baixo da janela; os outros são abertos mesmo assim.
-* O botão fica desabilitado enquanto o Therion executa e após uma execução que não gravou nenhum arquivo; sua dica lista os arquivos que ele abre.
+O botão fica desabilitado enquanto o Therion é executado, e quando a execução não escreveu nenhum arquivo. Deixe o ponteiro sobre ele para ver quais arquivos ele abre.
+
+Alguns detalhes:
+
+* Com mais de 5 arquivos, o Mapiah mostra a lista e pergunta antes de abri-los.
+* Arquivos que sobraram de execuções anteriores não são abertos, nem os que esta execução não conseguiu escrever.
+* Arquivos de log e pastas nunca são abertos. Uma exportação para shapefile é uma pasta.
+* Se o seu computador não consegue abrir um arquivo, uma mensagem avisa. Os outros abrem mesmo assim.
+
+**Quais são esses arquivos**: os dos comandos `export` do arquivo de configuração, e dos arquivos que ele lê com `input`. O nome de cada um está na opção `-o` ou `-output`. Sem ela, o Therion usa nomes como `cave.pdf` para um mapa e `cave.lox` para um modelo.
+
+## Aviso de arquivos com problemas
+
+O Therion pode falhar por causa de um arquivo `.th2` com problemas. Se o projeto tem algum, um aviso acima da saída mostra os caminhos deles. A execução começa mesmo assim.
+
+Para corrigi-los, veja _Arquivos com problemas_ na ajuda do editor de desenho.
+
+Alguns detalhes:
+
+* O Therion lê os arquivos do disco. Um arquivo que você corrigiu mas não salvou continua na lista, marcado com "(correção não salva)".
+* O Mapiah só conhece os arquivos que carregou: os que você expandiu na árvore do projeto ou abriu em uma aba.
+* A lista é feita quando o diálogo abre. Um arquivo que você corrige e salva sai dela na próxima execução.
+* Não há aviso quando você acabou de escolher o projeto a executar, já que ele ainda não foi carregado. Também não há quando você executa um arquivo de configuração que não é o projeto aberto.
 
 ## Botões e atalhos de teclado
 
-* **Abrir arquivos gerados** (teclado: **O**) — abre os arquivos que a última execução gravou, como descrito acima.
-* **Reexecutar Therion** (teclado: **T**) — executa o Therion novamente com o mesmo THConfig e os parâmetros de execução atuais. Habilitado somente quando o Therion não está em execução.
-* **Fechar** (teclado: **Escape**) — interrompe qualquer execução em andamento e fecha a caixa de diálogo.
-* **Ctrl/Cmd+T** — quando nenhum projeto está carregado, abre um projeto e inicia o Therion. Não fica disponível para trocar de projeto depois que um projeto é carregado ou enquanto esta caixa de diálogo está ativa.
+* _Abrir arquivos gerados_ (O): abre os arquivos da última execução.
+* _Reexecutar Therion_ (T): executa o Therion de novo, com o mesmo arquivo de configuração e os parâmetros de execução atuais. Fica desabilitado enquanto o Therion está sendo executado.
+* _Fechar_ (Esc): fecha o diálogo. Se o Therion ainda está sendo executado, ele é interrompido.
 
-Os diagnósticos do compilador permanecem até que uma execução posterior os substitua; editar um arquivo, por si só, não comprova que o erro foi corrigido.
+Sem projeto aberto, pressione Ctrl+T na janela principal para escolher um projeto e executar o Therion nele.

@@ -910,7 +910,7 @@ This needs the _Enable element transforms_ setting. The selection then has handl
 * **Ctrl**, to rotate in steps of the snap angle;
 * **Shift**, to keep the opposite corner in place.
 
-**To mirror**, press Alt+M (horizontally) or Ctrl+M (vertically).
+**To mirror**, press Alt+M (horizontally) or Ctrl+M (vertically). While you are rotating, use H and V instead.
 
 ## Scraps
 

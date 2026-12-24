@@ -1,65 +1,78 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-This dialog runs Therion with the loaded project's root configuration file and shows its output in real time.
+This dialog runs Therion on the open project, and shows its output as it runs. It uses the configuration file of the project.
+
+1. Wait until _Status_ is no longer _running_.
+2. If there are errors or warnings, click one in the list below the output to see it there.
+3. To see the results, click _Open generated files_.
+
+After you correct a problem and save the file, run Therion again with _Rerun Therion_.
 
 ## Status
 
-Shows the current state of the Therion run:
+* _running_: Therion is running.
+* _ok_: Therion finished, with no warnings or errors.
+* _warning_: Therion finished, with one or more warnings.
+* _error_: Therion finished with errors, or couldn't be started.
 
-* **Running** — Therion is currently executing.
-* **Ok** — Therion finished with no warnings or errors.
-* **Warning** — Therion finished but reported one or more warnings.
-* **Error** — Therion finished with one or more errors, or could not be started.
+## Run parameters
 
-## Therion run parameters
+These are options for Therion's command line. For example, `-d` is for debugging. By default there are none.
 
-Optional extra command-line options passed to Therion on every run (e.g. `-d` for debug mode). The value is saved as a persistent setting and can also be set via:
+What you type is saved for the next runs, and used the next time you click _Rerun Therion_. It is the same as the _Therion run parameters_ setting.
 
-* The **Settings page** (`Therion_RunParameters` field).
-* The Mapiah `--therion_run_parameters` command-line argument (see the [Main page help](mapiah_home_help) for details).
-
-## Broken files warning
-
-When you run the loaded project and some of its `.th2` files that Mapiah has already loaded are broken on disk, which is what Therion reads, a warning above the output lists their paths. Therion may fail because of them, but the run starts anyway. The paths are selectable text, and a long list scrolls.
-
-* Only files of the loaded project that is being run are listed, and only those already loaded, by expanding them in the project tree or opening them in a tab. Mapiah does not read other files to look for problems.
-* No warning appears when you run a configuration file that is not the loaded project, or right after choosing a project to run, before it has loaded.
-* A file fixed in text mode but not saved yet is still listed, marked "(fix not saved)".
-* The list is taken when the dialog opens. After a fix is saved, or after fixing a file elsewhere and reloading it, the next run no longer lists it.
+You can also set them with the `--therion_run_parameters` option when you start Mapiah.
 
 ## Output
 
-The full text output produced by Therion during the run. After the run finishes, the Therion log file is appended, followed by the start and end times.
+This is the text that Therion writes. When the run finishes, Therion's log file is added at the end. The start and end times are shown too.
 
-* **Warning** and **Error** keywords are highlighted in color.
-* The output area is scrollable and its text is selectable.
-* Clicking an item in the issues list (see below) scrolls the output to the corresponding line.
-* A diagnostic with a recognized project file and source line can open that text tab at the line. Diagnostics without a file or line remain visible here but cannot be mapped to a tree line.
+Errors and warnings are in color. You can select and copy the text.
+
+## Errors and warnings
+
+The list below the output has the errors and warnings of the run. It appears only if there are any. Click one to see it in the output.
+
+They are also in the project tree. Click one there to open the file at its line. Some of them have no file or line, so they are only here.
+
+They stay in the project tree until you run Therion again, even if you have already corrected the file.
 
 ## Elapsed time
 
-Shows the time elapsed since the run started. Updates live every second while Therion is running, then freezes when the run finishes.
-
-## Issues list
-
-When Therion reports warnings or errors, they appear as a scrollable list below the output area. Clicking any item scrolls the output to that line.
+How long the run has taken. It stops when Therion finishes.
 
 ## Open generated files
 
-After a run, **Open generated files** opens the files that run wrote, each with your system's default application for its type: the PDF map in your PDF viewer, the `.lox` model in Loch, and so on.
+_Open generated files_ opens the files that Therion wrote in this run. Each one opens in the program your computer uses for its type, such as your PDF viewer for a map or Loch for a `.lox` model.
 
-* The files are the outputs of the `export` commands of the configuration file that was run, and of the configuration files it reads with `input`: the `-o`/`-output` file, or Therion's default name (`cave.pdf` for a map, `cave.lox` for a model…) when there is none.
-* Only files this run wrote or rewrote are opened. A file left over from an earlier run, or one this run failed to write, is not.
-* Log files, such as `therion.log`, are never opened, and neither are folders, such as a shapefile export.
-* With more than 5 files, Mapiah lists them and asks before opening them.
-* A file the system can't open, for example because no application is set for its type, is reported at the bottom of the window; the others still open.
-* The button is disabled while Therion runs and after a run that wrote no file; its tooltip lists the files it opens.
+The button is disabled while Therion runs, and when the run wrote no files. Rest the pointer on it to see which files it opens.
+
+Some details:
+
+* With more than 5 files, Mapiah shows the list and asks before opening them.
+* Files left from earlier runs aren't opened, and neither are those that this run failed to write.
+* Log files and folders are never opened. A shapefile export is a folder.
+* If your computer can't open a file, a message says so. The others open anyway.
+
+**Which files these are**: those of the `export` commands of the configuration file, and of the files it reads with `input`. The name of each one is in its `-o` or `-output` option. Without it, Therion uses names such as `cave.pdf` for a map and `cave.lox` for a model.
+
+## Broken files warning
+
+Therion may fail because of a broken `.th2` file. If the project has any, a warning above the output shows their paths. The run starts anyway.
+
+To correct them, see _Broken files_ in the help of the drawing editor.
+
+Some details:
+
+* Therion reads the files from the disk. A file you corrected but didn't save is still in the list, marked "(fix not saved)".
+* Mapiah only knows about the files it has loaded: those you expanded in the project tree or opened in a tab.
+* The list is made when the dialog opens. A file you correct and save leaves it in the next run.
+* There is no warning when you have just chosen the project to run, since it hasn't loaded yet. Nor is there one when you run a configuration file that isn't the open project.
 
 ## Buttons and keyboard shortcuts
 
-* **Open generated files** (keyboard: **O**) — opens the files the last run wrote, as described above.
-* **Rerun Therion** (keyboard: **T**) — runs Therion again with the same THConfig and current run parameters. Only enabled when Therion is not running.
-* **Close** (keyboard: **Escape**) — stops any in-progress Therion run and closes the dialog.
-* **Ctrl/Cmd+T** — when no project is loaded, opens a project and starts Therion. It is unavailable for switching projects once a project is loaded or while this run dialog is active.
+* _Open generated files_ (O): opens the files of the last run.
+* _Rerun Therion_ (T): runs Therion again, with the same configuration file and the current run parameters. It is disabled while Therion is running.
+* _Close_ (Esc): closes the dialog. If Therion is still running, it is stopped.
 
-Compiler diagnostics remain until a subsequent run replaces them; editing a file does not by itself prove that a compiler error is fixed.
+With no project open, press Ctrl+T in the main window to choose a project and run Therion on it.

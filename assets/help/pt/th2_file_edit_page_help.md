@@ -910,7 +910,7 @@ Isto precisa da configuração _Ativar transformações de elementos_. A seleç�
 * **Ctrl**, para rotacionar em passos do ângulo preferencial;
 * **Shift**, para manter o canto oposto no lugar.
 
-**Para espelhar**, pressione Alt+M (na horizontal) ou Ctrl+M (na vertical).
+**Para espelhar**, pressione Alt+M (na horizontal) ou Ctrl+M (na vertical). Enquanto você rotaciona, use H e V.
 
 ## Croquis
 

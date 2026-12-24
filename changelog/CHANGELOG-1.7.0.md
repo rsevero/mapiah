@@ -35,6 +35,7 @@
   * Help: the main page is rewritten in the same way, in English and Portuguese, with an index and a heading for each subject. It now says that Ctrl+O also opens `.th2` files, and that files given on the command line without an option are ignored when `--th2` is used.
   * Help: the first half of the drawing editor's page, from _Top bar_ to _Text mode_, is rewritten in the same way, in English and Portuguese, and the Portuguese page now has its sections in the order of the English one.
   * Help: the second half of the drawing editor's page, from _Edit window_ to _Zoom and panning_, is rewritten in the same way, in English and Portuguese. It also corrects what the page said about the selection window, clicks on area borders, the tolerance of _Simplify lines_ and the visibility of image grids, and explains how to finish a line.
+  * Help: the settings page and the _Run Therion_ dialog's page are rewritten in the same way, in English and Portuguese. The settings page now has every setting, such as _Nudge factor_ and _Share anonymous usage data_, with its default value.
 * Fixes:
   * Portuguese: the canvas is now always called _área de desenho_, in the interface and in the help pages, which used both that and _canvas_.
   * _Rename station…_ and _Rename survey…_ now say which `.th2` file can't be read when it is one with, for example, the same scrap ID twice, instead of doing nothing. Added a test to `t4157`.

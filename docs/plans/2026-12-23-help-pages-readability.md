@@ -3,14 +3,14 @@
 # Apply the new help page rules to all the help pages
 
 **Date:** 2026-12-23
-**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 5 done.
+**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 6 done.
 
 Branch `docs_help_pages_readability`, with its own worktree.
 
 ## Scope
 - The 10 pages in `assets/help/en/` and their 10 Portuguese versions, about 24,400 and 26,400 words.
 - French pages stay untouched: they are Tristan Carel's. Each phase lists the French pages it makes outdated.
-- Text only, except phase 8, added by the user on 2026-12-24. Other app problems found on the way are reported, not fixed here.
+- Text only, except phases 8 and 9, added by the user on 2026-12-24. Other app problems found on the way are reported, not fixed here.
 
 ## What is wrong today (English pages)
 - 57 paragraphs or list items have over 80 words: 24 in `mapiah_home_help`, 26 in `th2_file_edit_page_help`, 7 in `mp_settings_page_help`. The longest has 466.
@@ -33,10 +33,11 @@ Branch `docs_help_pages_readability`, with its own worktree.
 3. **Main page**: a heading per subject (opening, recent, new project, adding, including, removing, equate, coordinate systems, fix, join), and an index. Done.
 4. **Drawing editor, first half**: from _Top bar_ to _Text mode_. The Portuguese sections of the whole page were put in the English order. Done.
 5. **Drawing editor, second half**: from _Edit window_ to _Zoom and panning_, and the index. Done.
-6. **Settings and Run Therion**: what each setting does first, details after.
+6. **Settings and Run Therion**: what each setting does first, details after. Done.
 7. **Short pages**: both shortcut pages, telemetry, consent, no Therion, Flathub. Mostly a wording check.
-8. **Show the main page's help in the app**: _Help_ and F1 open it when no file is open, and the drawing editor's page otherwise. The only phase that changes the app, with its own tests, help texts and changelog entry. To decide in it: whether _Keyboard Shortcuts_ (Ctrl+K) does the same with `keyboard_shortcuts_main`.
-9. **Final review**: same terms on every page and as in the app, links, English/Portuguese structure, changelog entry, list of outdated French pages.
+8. **Show the main page's help in the app**: _Help_ and F1 open it when no file is open, and the drawing editor's page otherwise. It changes the app, with its own tests, help texts and changelog entry. To decide in it: whether _Keyboard Shortcuts_ (Ctrl+K) does the same with `keyboard_shortcuts_main`.
+9. **Decimal comma in the number fields**: every field for a number with decimals accepts a comma or a point, as in `0,5` and `0.5`, in every language: the settings, _Fix station_, the element options and the azimuth picker. Files are still written with a point, as Therion needs. With its own tests and changelog entry. The Portuguese settings page then loses its warning about the comma, in _Velocidade do arrasto com dois dedos_.
+10. **Final review**: same terms on every page and as in the app, links, English/Portuguese structure, changelog entry, list of outdated French pages.
 
 ## How each section is rewritten
 - Overview in one or two sentences, then numbered steps, then details and exceptions for experts.

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-This page allows you to configure Mapiah's settings. Settings are grouped into sections displayed as cards.
+In this page you change how Mapiah works. The settings are in groups, such as _Main_ and _TH2 edit_.
 
 _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcut mentions below use "Ctrl" for brevity._
 
@@ -9,10 +9,14 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Using settings](#using-settings)
   - [Resetting a single setting](#resetting-a-single-setting)
   - [Buttons](#buttons)
+  - [Fields with up and down buttons](#fields-with-up-and-down-buttons)
 - [Main section](#main-section)
   - [Auto save backup interval (minutes)](#auto-save-backup-interval-minutes)
   - [Language](#language)
   - [Recent projects/files](#recent-projectsfiles)
+  - [Share anonymous usage data](#share-anonymous-usage-data)
+- [Project tree section](#project-tree-section)
+  - [Project tree sidebar width](#project-tree-sidebar-width)
 - [Text editor section](#text-editor-section)
   - [Autocomplete](#autocomplete)
   - [Autocomplete adds block ends](#autocomplete-adds-block-ends)
@@ -31,11 +35,13 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Loupe magnification](#loupe-magnification)
   - [Mouse button that pans the drawing](#mouse-button-that-pans-the-drawing)
   - [New line creation method](#new-line-creation-method)
+  - [Nudge factor](#nudge-factor)
   - [Open files with warnings in text mode](#open-files-with-warnings-in-text-mode)
   - [Point radius](#point-radius)
   - [Point symbol unit](#point-symbol-unit)
   - [Selection tolerance](#selection-tolerance)
   - [Show direction ticks on non-selected lines](#show-direction-ticks-on-non-selected-lines)
+  - [Show last used PLA type buttons](#show-last-used-pla-type-buttons)
   - [Show line points](#show-line-points)
   - [Show loupe](#show-loupe)
   - [Snap angle](#snap-angle)
@@ -48,131 +54,278 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 
 ## Using settings
 
-Changes made on the settings page are not applied immediately. They are held as draft values until you explicitly save or apply them.
+1. Change the settings you want.
+2. Click _Save & Close_, or _Apply_ to keep the page open.
+
+Nothing changes until you do step 2.
 
 ### Resetting a single setting
-Each setting has a reset button (↺) on its right side. Clicking it reverts that setting to its default value in the draft, without saving.
+
+Click the reset button (↺) at the right of a setting to go back to its default value. Save or apply it afterwards.
 
 ### Buttons
-* **Save & Close**: applies all draft changes and closes the settings page. If any field contains an invalid value, the save is blocked and the invalid fields are highlighted.
-* **Apply**: applies all draft changes but keeps the settings page open.
-* **Cancel**: discards all draft changes and closes the settings page.
-* **Reset all settings**: reverts all settings to their default values in the draft, without saving.
+
+* _Save & Close_: applies the changes and closes the page. If a value isn't valid, the page stays open and shows which one.
+* _Apply_: applies the changes and keeps the page open.
+* _Cancel_: drops the changes and closes the page.
+* _Reset all settings_: puts the default value in every setting. Save or apply it afterwards.
+
+### Fields with up and down buttons
+
+Some numbers can be changed in steps of one. Type the number, or use the buttons, the up and down arrow keys or the mouse wheel. The keys and the wheel only work after you click the field.
 
 ## Main section
 
 ### Auto save backup interval (minutes)
-How often Mapiah backs up the files with unsaved changes, from 0 to 60 minutes; the default is 2, and 0 turns backups off. The field is a spin box, like _Recent projects/files_: type the number, or step it by one with its up and down buttons, or, while the field has focus, with the up and down arrow keys or the mouse wheel. The buttons stop at the ends of the range. Each backup holds the unsaved work of one file, so that work isn't lost if Mapiah or the computer stops unexpectedly (a crash, a power cut). Backups go to a folder of Mapiah's own and never over your files: only Save writes your files. See **Crash recovery** in the Mapiah home help for where that folder is and how the backups are recovered. Mapiah backs up only files that changed since their last backup, and waits for a drag on the drawing to end first. A file's backup is deleted when the file is saved, when its changes are undone or dropped, and when its tab or project is closed; all of them are deleted when Mapiah quits normally or when this setting is set to 0.
+
+How often Mapiah backs up the files with unsaved changes. If Mapiah or the computer stops unexpectedly, you can recover your work.
+
+From 0 to 60 minutes. The default is 2, and 0 turns backups off.
+
+* Backups never change your files. They go to a folder of Mapiah's own.
+* Only files that changed since their last backup are backed up. If you are dragging something on the canvas, the backup waits.
+* The backup of a file is deleted when you save the file, undo or drop its changes, or close its tab or project.
+* All backups are deleted when you quit Mapiah normally, or set this to 0.
+
+To know where the backups are and how they are recovered, see _Crash recovery_ in the help of the main page.
 
 ### Language
-Selects the language used throughout the app interface. The default option follows the system locale. Changing this setting takes effect after applying and reopening any currently open pages.
+
+The language of Mapiah. _System_, the default, uses the language of your computer.
+
+Pages that are already open change only when you open them again.
 
 ### Recent projects/files
-How many projects and files the recent projects/files list keeps, from 1 to 20; the default is 5. The field is a spin box: type the number, or step it by one with its up and down buttons, or, while the field has focus, with the up and down arrow keys or the mouse wheel. Lowering it drops the oldest entries from the list when the settings are applied; raising it again doesn't bring them back. See **Recent projects/files** in the Mapiah home help.
+
+How many projects and files Mapiah keeps in the list of recent ones. From 1 to 20. The default is 5.
+
+If you lower it, the oldest ones leave the list. Raising it again doesn't bring them back.
+
+### Share anonymous usage data
+
+Turn it on to send anonymous data about how you use Mapiah, to help improve it. It never includes personal information or the contents of your files.
+
+To see what is collected, click _Review telemetry details and consent_, below the setting.
+
+## Project tree section
+
+### Project tree sidebar width
+
+The width of the project tree, in pixels, from 180 to 560. The default is 240. A new value is used the next time you open Mapiah.
+
+It is easier to drag the edge of the project tree. The width is then saved here.
 
 ## Text editor section
 
+These settings are for the text of configuration files, `.th` files and `.th2` files.
+
 ### Autocomplete
-When the autocomplete list of the `.th` and `thconfig` text editors opens: _Automatic_ (the default), while you type and with _Ctrl+Space_; _Only with Ctrl+Space_; or _Off_, never. See **Project text editor** in the help of the TH2 file edit page.
+
+When the list of suggestions opens:
+
+* _Automatic_ (the default): while you type, and with Ctrl+Space.
+* _Only with Ctrl+Space_.
+* _Off_: never.
+
+See _Autocomplete_ in the help of the drawing editor.
 
 ### Autocomplete adds block ends
-When on (the default), choosing a word that opens a block, such as `survey`, `scrap`, `line` or `layout`, from the autocomplete list also adds the `end…` that closes it below, such as `endsurvey`. Turn it off to insert only the word. It can't be changed while _Autocomplete_ is _Off_.
+
+When you choose a word that opens a block, such as `survey`, the `endsurvey` that closes it is added too. It is on by default.
+
+Turn it off to insert only the word. It can't be changed while _Autocomplete_ is _Off_.
 
 ### Font
-Chooses the font of the file text in the text editors used for `.th`, `thconfig` and `.th2` files. Line numbers and the rest of Mapiah keep the built-in font. The default is _Noto Sans Mono (built in)_, the font that comes with Mapiah.
 
-The field is a dropdown you can also type in. Its arrow lists the monospaced fonts installed on the computer that Mapiah can find, and typing narrows the list: on Linux, the ones the system reports, and on every platform, common ones such as _Consolas_, _Menlo_, _DejaVu Sans Mono_ or _JetBrains Mono_ when they are installed. You can also type the name of any installed font, even one the list doesn't show. A line below the field shows sample text in the chosen font and size.
+The font of the text. The default, _Noto Sans Mono (built in)_, comes with Mapiah. The line numbers always use it.
 
-A warning appears below the field, without stopping you from applying the choice, when:
-* the font wasn't found: the editor then uses _Noto Sans Mono_;
-* the font isn't monospaced: editing works, but columns and indentation won't line up.
+Choose a font in the list, or type its name. Typing also shortens the list. A sample of the font is below the field.
 
-The change takes effect in open editors as soon as it is applied.
+The list has the monospaced fonts that Mapiah finds on your computer. You can type the name of any installed font, even if it isn't in the list.
+
+A warning appears in two cases, but you can use the font anyway:
+
+* **The font wasn't found**: _Noto Sans Mono_ is used instead.
+* **The font isn't monospaced**: columns and indentation won't line up.
 
 ### Font size
-Controls the font size (in pixels) of the text editors used for `.th`, `thconfig` and `.th2` files, and of their line numbers. The default is `13`. Values are limited to the range from `6` to `48`. The change takes effect in open editors as soon as it is applied.
+
+The size of the text and of the line numbers, in pixels. From 6 to 48. The default is 13.
 
 ## TH2 edit section
 
+These settings are for the drawing editor. None of them changes what is in your files.
+
 ### Area pattern opacity (%)
-How opaque the fill of each area is under a Therion visualization method, from 0 to 100 percent; the default is 35. The fill is everything inside the area's outline: its pattern, the background some areas erase under their pattern (such as water and sump) and the shapes some areas are painted with (such as SBE's stalagmites and pillars). Below 100, what lies beneath the area, such as other areas, lines and images, shows through it. The outline itself is always drawn opaque. The field is a spin box, like _Recent projects/files_. Doesn't affect the **Mapiah placeholder** visualization method, whose areas are always faintly colored, nor selected areas, which are filled with a transparent green. This is a display-only setting and does not affect the data stored in the TH2 file.
+
+How much the fill of the areas hides what is under it. At 0 the fill is invisible, and at 100 it hides everything. The default is 35.
+
+* The fill is all that is inside the outline of the area: its pattern, its background and the shapes drawn in it.
+* The outline isn't affected.
+* Selected areas aren't affected: they are filled with a transparent green.
+* It has no effect with the _Mapiah placeholder_ visualization method.
 
 ### Area symbol unit
-Controls the size (in pixels) of `u` in Therion's area patterns and area fills, such as UIS water, SKBB clay and SBE mudcrack and pillar. It's separate from **Point symbol unit** and **Line symbol unit**, so area fills can stay fine-grained while points and lines stay readable. Only affects the canvas when a Therion visualization method is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 20 pixels.
+
+The size of the patterns that fill the areas, in pixels. The default is 20. Increase it to make the patterns larger.
+
+It is the size of Therion's unit `u`. It has no effect with the _Mapiah placeholder_ visualization method.
+
+Points and lines have units of their own: _Point symbol unit_ and _Line symbol unit_.
 
 ### Enable element transforms
-When enabled, selected elements gain scale, rotate, and mirror actions in selection mode. Selection handles can be dragged to scale, clicking the selected elements enters rotation mode, and _H_ / _V_ mirror the current selection. The default is disabled (`false`).
+
+Lets you scale, rotate and mirror the selected elements with the mouse and the keyboard. It is off by default.
+
+See _Scale, rotate and mirror elements_ in the help of the drawing editor.
 
 ### Enable special border for ID set
-When enabled (default), elements with THID/ID set are painted with a dedicated special border on the canvas. Disable this if you prefer those elements to use only their normal symbol styling.
+
+Draws a special border around the elements that have an ID. It is on by default.
 
 ### Enable special border for slope line without l-size
-When enabled (default), slope lines whose line segments do not define any `l-size` are painted with a dedicated special border on the canvas. This can help you spot slope lines that still need `l-size` information.
+
+Draws a special border around the slope lines without any `l-size`, for you to see which ones still need it. It is on by default.
 
 ### Enable special border for visibility off
-When enabled (default), elements with `visibility off` are painted with a dedicated special border on the canvas. Disable this if you prefer invisible elements not to receive extra visual emphasis while editing.
+
+Draws a special border around the elements with `visibility off`, which don't appear on the map. It is on by default.
 
 ### Expand scraps of selected elements in the project tree
-When enabled (default), selecting a point, line or area on the canvas expands its scrap in the project tree, so the element's row shows.
 
-When disabled, a collapsed scrap stays collapsed. A selection icon on its row marks that it contains selected elements. You can still expand it with its arrow or with _Shift+K_.
+When you select an element on the canvas, its scrap expands in the project tree to show it. It is on by default.
+
+When it is off, a collapsed scrap stays collapsed. An icon in its row shows that it has selected elements. To expand it, click its arrow or press Shift+K.
 
 ### Line symbol unit
-Controls the size (in pixels) of `u` in Therion's line symbols, such as the ticks of pits and walls and SBE's walkway. Points use **Point symbol unit** and area fills **Area symbol unit**, so each can be sized on its own. Only affects the canvas when a Therion visualization method (not **Mapiah placeholder**) is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 40 pixels.
+
+The size of the symbols along the lines, such as the ticks of pits, in pixels. The default is 40. Increase it to make the symbols larger.
+
+It is the size of Therion's unit `u`. It has no effect with the _Mapiah placeholder_ visualization method.
+
+Points and areas have units of their own: _Point symbol unit_ and _Area symbol unit_.
 
 ### Line thickness
-Controls the visual thickness (in pixels) of lines drawn on the canvas. This is a display-only setting and does not affect the data stored in the TH2 file.
+
+How thick lines are drawn, in pixels. The default is 2.
 
 ### Loupe magnification
-How much the loupe (see **Show loupe**) magnifies the drawing, relative to the current zoom: at 4, the loupe shows the drawing 4 times bigger than the drawing area does, whatever the zoom. From 2 to 10; the default is 4.
+
+How many times larger the loupe shows the drawing. From 2 to 10. The default is 4.
+
+It is relative to the zoom of the canvas. At 4, the loupe always shows the drawing 4 times as large as the canvas does.
 
 ### Mouse button that pans the drawing
-Chooses which mouse button pans the drawing when dragged: **Right button** (default) or **Middle button**. The other button then doesn't pan. A right click without dragging works as before, whichever button pans.
+
+The mouse button you drag to pan: _Right button_ (the default) or _Middle button_. The other one doesn't pan.
+
+Clicking with the right button, without dragging, works the same with both.
 
 ### New line creation method
-Controls the behavior when creating a new line segment by clicking and dragging:
-* **Mapiah quadratic**: the drag position is used as the single control point of a quadratic Bézier curve approximation. Hold _Shift_ while dragging to constrain that control point to the nearest multiple of the configured snap angle relative to the shared node.
-* **xTherion cubic smooth**: the drag position becomes the next segment's future control point; the current segment's other control point is mirrored around the shared endpoint. Hold _Ctrl_ while dragging to lock the mirrored control point at a fixed distance, hold _Shift_ while dragging to constrain that future control point to the nearest multiple of the configured snap angle relative to the shared node, hold _Shift_ while setting a node to constrain it to the nearest multiple of the configured snap angle relative to the previous node, and hold _Alt_ after starting the drag to redefine only the next segment's future control point. In this mode, _Shift_ can also be combined with _Alt_. It tries to reproduce XTherion behaviour.
 
-While drawing with either method, the last created node can also be nudged with _Arrow_, _Shift+Arrow_, _Alt+Arrow_, and _Alt+Shift+Arrow_.
+How dragging makes a curve while you draw a line:
+
+* _Mapiah quadratic_ (the default): the pointer is the only control point of the curve.
+* _xTherion cubic smooth_: works as in XTherion. The pointer is the control point of the next line segment, and the current one mirrors it.
+
+For the keys you can use with each one, see _Drawing lines_ in the help of the drawing editor.
+
+### Nudge factor
+
+How far the arrow keys move what is selected, in units of the drawing. The default is 2. With Shift, it is ten times as far.
 
 ### Open files with warnings in text mode
-When enabled, a TH2 file with warnings (lines Therion reads differently than Mapiah, see the TH2 file edit help) opens in text mode, where warning markers show those lines, instead of as a drawing. It happens once each time the file is loaded: leaving text mode shows the drawing as usual. The default is disabled (`false`).
+
+Opens a `.th2` file in text mode when it has lines that Therion reads in another way. Markers show these lines. It is off by default.
+
+It happens once each time the file is loaded. When you leave text mode, the drawing appears as usual.
 
 ### Point radius
-Controls the visual radius (in pixels) of points drawn on the canvas. This is a display-only setting and does not affect the data stored in the TH2 file.
+
+How large points are drawn, in pixels. The default is 7.
 
 ### Point symbol unit
-Controls the size (in pixels) of `u` in Therion's point symbols and in the text of Therion labels. Lines use **Line symbol unit** and area fills **Area symbol unit**, so each can be sized on its own. Only affects the canvas when a Therion visualization method (not **Mapiah placeholder**) is selected. This is a display-only setting and does not affect the data stored in the TH2 file. The default is 25 pixels.
+
+The size of the symbols of the points and of the text of the labels, in pixels. The default is 25. Increase it to make them larger.
+
+It is the size of Therion's unit `u`. It has no effect with the _Mapiah placeholder_ visualization method.
+
+Lines and areas have units of their own: _Line symbol unit_ and _Area symbol unit_.
 
 ### Selection tolerance
-Controls how close the mouse cursor must be to an element (in pixels) for it to be considered clicked and selected. Increasing this value makes elements easier to click.
+
+How close to an element you must click to select it, in pixels. The default is 7. Increase it to make elements easier to click.
 
 ### Show direction ticks on non-selected lines
-When enabled, direction ticks are drawn on all lines in the active scrap, regardless of selection. When disabled (default), only selected lines show direction ticks. Can also be toggled with **Ctrl+Alt+R**.
+
+Shows the direction ticks of all the lines of the active scrap. When it is off, the default, only the selected lines have them.
+
+You can also press Ctrl+Alt+R.
+
+### Show last used PLA type buttons
+
+Shows buttons on the canvas with the types of point, line and area you used last. Click one to add an element of that type. It is on by default.
 
 ### Show line points
-When enabled (default), every line point is drawn as a black circle whose diameter is 1.5 times the configured line thickness. The points remain visible on selected and non-selected lines, including lines in inactive scraps. Disable this setting to draw lines without these persistent points.
+
+Shows each line point as a dot, 4 times as wide as the line. The dots are black, or lighter on dark lines. It is on by default.
+
+The dots appear on all the lines, also those of inactive scraps.
 
 ### Show loupe
-When enabled (default), a loupe shows in the bottom left corner of the drawing area, above the scale bar, whenever the drawing is shown: a small window with the drawing magnified around the mouse cursor, which is always at its center, marked with a small crosshair. It follows the cursor, also while dragging. Before the mouse first comes over the drawing area, it shows the middle of the drawing area; when the mouse leaves the drawing area, it keeps showing where the cursor last was. The loupe itself stays in place while the cursor moves. To move it, drag the tab on its top edge: it can go anywhere over the drawing area, and it keeps that place in every file and after a restart. Double-click the tab to put it back in the corner. Clicks and drags over the loupe act on the drawing under it. The loupe doesn't show in text mode or when the drawing area is too small for it. Can also be toggled with **Ctrl+Alt+Z**. See **Loupe magnification** for how much it magnifies.
+
+Shows the loupe, which enlarges the drawing around the pointer. It is on by default.
+
+You can also press Ctrl+Alt+Z.
+
+* The pointer is always at the center of the loupe, marked with a small cross.
+* When the pointer leaves the canvas, the loupe keeps showing the last place. Before the pointer first gets there, it shows the middle of the canvas.
+* If you move the loupe, it keeps its place in all the files, even after you restart Mapiah.
+* The loupe doesn't appear in text mode, or when the canvas is too small for it.
+
+To move it, see _Loupe_ in the help of the drawing editor.
 
 ### Snap angle
-Controls the angular increment (in degrees) used when snapping image rotation and new-line drawing constraints. While rotating an image, hold _Ctrl_ to snap the angle to multiples of this value. While drawing a line, hold _Shift_ to constrain a new node or a dragged control point to multiples of this value. Set it to `0` to disable snapping even while the modifier is held.
+
+The step of the angles, in degrees, when you hold a key to keep the direction. The default is 15, and 0 turns it off.
+
+It is used when you:
+
+* rotate an image or the selected elements with Ctrl;
+* draw a line with Shift, to place a line point or a control point.
 
 ### Two-finger drag speed
-How far a two-finger drag on a trackpad moves the drawing, as a multiplier of the fingers' movement: at `1`, the default, the drawing follows the fingers; `0.5` moves it half as far and `2` twice as far. Values are limited to the range from `0.1` to `10`. It also scales the drawing's movement after a quick flick on macOS. It doesn't change the mouse buttons or the mouse wheel.
+
+How far the drawing moves when you drag with two fingers on a trackpad. From 0.1 to 10. At 1, the default, the drawing follows your fingers. At 2, it moves twice as far, and at 0.5, half as far.
+
+It also changes how far the drawing goes after a quick flick on macOS. The mouse isn't affected.
 
 ### Visualization method
-Selects how TH2 point, line, and area symbols are drawn. **Therion (default)** renders exactly what a real Therion run without a `symbol-set` layout option produces (Therion's own `thTrans.mp` default translation table) and is the default for new installs and setting resets. **Therion UIS**, **Therion SKBB**, **Therion AUT**, **Therion BCRA**, **Therion NSS** and **Therion NZSS** are Mapiah's equivalents of Therion's `symbol-set` layout option with that set (UIS, the Slovak SKBB, the Austrian AUT, the British BCRA, the American NSS and the New Zealand NZSS): each draws the chosen set's symbol wherever that set defines one, leaving `thTrans.mp`'s default in force everywhere else. Symbol sets whose symbols **Therion (default)** already draws everywhere, such as SBE and ASF, aren't offered, since they would look the same. **Mapiah placeholder** preserves the existing geometric rendering instead of any Therion symbol set.
+
+How the symbols of points, lines and areas are drawn:
+
+* _Therion (default)_: the symbols Therion uses when the layout has no `symbol-set`.
+* _Therion AUT_, _Therion BCRA_, _Therion NSS_, _Therion NZSS_, _Therion SKBB_ and _Therion UIS_: the symbols Therion uses with that `symbol-set`. Types without a symbol in the set use the default one.
+* _Mapiah placeholder_: simple shapes, instead of the symbols of Therion.
+
+The sets are the Austrian (AUT), British (BCRA), American (NSS), New Zealand (NZSS), Slovak (SKBB) and international (UIS) ones.
+
+Therion's SBE and ASF sets aren't in the list, since they would look the same as _Therion (default)_.
 
 ## Therion section
 
 ### Debug log 1
-When enabled, Mapiah shows extra Therion startup and run diagnostics. The default is disabled (`false`).
+
+Records more details of how Mapiah starts and runs Therion, for when you report a problem. It is off by default.
 
 ### Therion executable path
-The full path to the Therion executable on your system. Required for the _Run Therion_ feature to work. Click the folder icon or tap the field to open a file picker and navigate to the Therion binary.
+
+Where Therion is on your computer. Mapiah needs it to run Therion.
+
+Click the field and choose the Therion program.
 
 ### Therion run parameters
-Optional extra command-line options passed to Therion on every run (e.g. `-d` for debug mode, `-q` for quiet mode). Multiple options can be entered space-separated. The value is also editable directly in the Run Therion dialog and can be preset via the `--therion_run_parameters` Mapiah command-line argument. Default is empty (no extra options).
+
+Options for Therion's command line, used every time it runs. For example, `-d` is for debugging, and `-q` shows less output. Separate them with spaces. By default there are none.
+
+You can also change them in the _Run Therion_ dialog, or with the `--therion_run_parameters` option when you start Mapiah.
