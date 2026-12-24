@@ -37,3 +37,4 @@
   * `scripts/update_flutter_and_mapiah_version.dart` writes the released version in the Linux metainfo file, which software centers show: it still said 0.2.5.
   * `packaging/linux/aur/` has the recipe of the AUR package `mapiah-bin`, which installs the deb of the release, and the script that fills it in for each version. Mapiah recognises the package in _About Mapiah_ and in the telemetry, with the new build type `aur`, and tells about a new version only once the AUR has it.
   * The Linux and Windows builds no longer have the library of the `jni` plugin (`libdartjni.so` and `dartjni.dll`), which only the Android plugins use and which needs Java. The builds of GitHub had it because its machines have Java. Added `t3655`.
+  * Plan to make Mapiah follow Apple's guidelines on macOS (`docs/plans/2026-12-24-macos-guidelines.md`): Command as the main key instead of Ctrl, right clicks, the menu bar, windows, dialogs and accessibility.
