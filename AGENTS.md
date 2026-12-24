@@ -104,6 +104,8 @@ New `.arb` entries can go anywhere in the file: the pre-commit hook sorts `intl_
 
 English and Portuguese always have every message. Any other language, such as French (`intl_fr.arb`), may lag behind them: a message missing in it is shown in English, and its tests (`t4129` for French) only check the messages that exist.
 
+**English glossary**: the English texts, `intl_en.arb` and the English help pages, follow `docs/english_glossary.md`: its rules, and its term for each concept. A new or changed term, or an exception, is written there first, in the same change.
+
 **Translation glossaries**: every language Mapiah is translated into has a glossary in `docs/`, `docs/<language>_translation_glossary.md`, like `docs/french_translation_glossary.md` and `docs/portuguese_translation_glossary.md`. A new language gets its glossary together with its first translations.
 * Each translation is the responsibility of its translator, listed with the language and its glossary in the _Translations_ section of `README.md`. A new language gets its row there together with its glossary. Changes to a language's terms or glossary are the translator's decision: propose them, don't impose them.
 * The glossary is authoritative: the language's `.arb` file and help pages use the glossary's term for each concept, and follow its rules.
