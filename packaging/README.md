@@ -93,18 +93,35 @@ Don't use the **Build MacOS** workflow for this: started by hand, it attaches th
 
 ## Mapiah Linux test build
 
-Builds the AppImages and the Flatpaks without publishing anything: no GitHub release, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
+Builds the AppImages, the deb, the rpm and the Flatpaks without publishing anything: no GitHub release, and the Flatpak repository at `flatpak.mapiah.org` stays as it is.
 
 1. Push the commit to test (any branch).
 2. In GitHub, **Actions → Mapiah Linux → Run workflow** on that branch, with _Test only_ ticked (the default). _Simulated tag for testing_ names the files (`v1.0.0-test` gives `Mapiah-1.0.0-test-linux-x86_64.AppImage`).
 3. Download the run's artifacts:
    * `mapiah-appimage-<tag number>`: the AppImage and the user guides.
+   * `mapiah-deb-rpm`: the deb and the rpm. Unlike the released ones, they never ask about telemetry at startup, and send none, so they can be tried on several distributions.
    * `mapiah-multiwindow-appimage-<tag number>`: the experimental Multiwindow build's AppImage (`Mapiah-multiwindow-…`).
    * `org.mapiah.mapiah-x86_64`: the Flatpak bundle. Install it with `flatpak install --user org.mapiah.mapiah.flatpak`.
    * `org.mapiah.mapiah_multiwindow-x86_64`: the Multiwindow build's Flatpak bundle, installed the same way next to Mapiah's.
    * `mapiah-flatpak-repo-<tag number>` and `mapiah-flatpakref-<tag number>`: the Flatpak repository, with both Flatpaks, and their `.flatpakref` files, as they would be deployed.
 
 With _Test only_ unticked, the run publishes like a release: it creates (or adds to) the GitHub release of the simulated tag, which also creates that tag, and deploys the Flatpak repository to `flatpak.mapiah.org`, replacing the released one with the build of the chosen branch.
+
+### The deb and the rpm
+
+Both are made from one build by `packaging/linux/native/build_packages.sh`, with [nFPM](https://nfpm.goreleaser.com). The workflow then installs, starts and uninstalls them in a container of each distribution, with `packaging/linux/native/check_package.sh`, and publishes them only if every check passes. AlmaLinux stands in for RHEL; on AlmaLinux 10, without Xvfb, Mapiah is installed but not started.
+
+If a check fails, the release goes out without the deb and the rpm. After fixing the cause, or if a distribution was only unavailable, run the failed jobs again.
+
+To make them by hand, with `patchelf` installed:
+
+```bash
+flutter build linux --release
+packaging/linux/native/install_nfpm.sh ~/.local/bin
+packaging/linux/native/build_packages.sh build/linux/x64/release/bundle <version> build/packages
+```
+
+A package made this way needs at least the glibc version of the computer that built it, though it asks only for that of Ubuntu 22.04: use it for tests on the same distribution.
 
 ## Mapiah Windows test build
 

@@ -1,6 +1,7 @@
 name: Mapiah Linux
 
-# Builds and publishes Mapiah's AppImage and Flatpak, and those of the
+# Builds and publishes Mapiah's AppImage, deb, rpm and Flatpak, and the
+# AppImage and Flatpak of the
 # experimental Mapiah Multiwindow build (`--flavor multiwindow`, see
 # docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md).
 #
@@ -9,6 +10,9 @@ name: Mapiah Linux
 # jobs doesn't hold back Mapiah: the run is marked as failed, but Mapiah's
 # packages are published (see packaging/README.md).
 #
+# The deb and the rpm are published only once both passed the check of
+# packaging/linux/native/check_package.sh on every distribution of its job.
+#
 # Each Flatpak is built only when its AppImage job got through its Flutter
 # build: a failure up to and including that build skips it, while a failure in
 # the AppImage packaging or upload after it doesn't. Both Flatpaks go into one
@@ -16,7 +20,7 @@ name: Mapiah Linux
 # repository, so they can't be deployed on their own.
 #
 # Started by hand with test_only (the default), it publishes nothing: the
-# AppImages and the user guides are uploaded as workflow artifacts instead of
+# AppImages, the deb, the rpm and the user guides are uploaded as workflow artifacts instead of
 # a GitHub release, and the Flatpak repository isn't deployed to GitHub Pages.
 # The Flatpak bundles and repository are workflow artifacts either way. Such a
 # run can start from any branch.
@@ -36,7 +40,7 @@ on:
         required: false
         default: ''
       test_only:
-        description: 'Test only: upload the AppImages and Flatpaks as workflow artifacts; create no GitHub release and deploy no Flatpak repository'
+        description: 'Test only: upload the AppImages, deb, rpm and Flatpaks as workflow artifacts; create no GitHub release and deploy no Flatpak repository'
         type: boolean
         required: false
         default: true
@@ -197,6 +201,115 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       shell: bash
       run: scripts/publish_release_files.sh "$TAG" "$APPIMAGE"
+
+  packages:
+    name: Build the deb and the rpm
+    runs-on: ubuntu-22.04
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        # The whole history and its tags, so scripts/write_build_info.dart
+        # finds the latest release a test build is based on.
+        fetch-depth: 0
+
+    - name: Set the tag
+      shell: bash
+      run: |
+        set -ex
+        TAG="${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}"
+        echo "TAG_NUMBER=${TAG#v}" >> "$GITHUB_ENV"
+
+    - name: Set up Flutter and the dependencies
+      uses: ./.github/actions/setup-linux-build
+      with:
+        flutter: 3.50.4
+
+    # Without isAppImage: the packages say what they are in a file of their
+    # own (see packaging/linux/native/build_packages.sh). In a test only run
+    # Mapiah doesn't ask about telemetry, and so sends none, for the tests on
+    # each distribution. A release must ask.
+    - name: Build Flutter Linux app
+      env:
+        SKIP_TELEMETRY_CONSENT: ${{ github.event_name == 'workflow_dispatch' && inputs.test_only }}
+      run: flutter build linux --release --dart-define=debugTelemetrySkipConsent="$SKIP_TELEMETRY_CONSENT"
+
+    - name: Make the packages
+      shell: bash
+      run: |
+        set -ex
+        sudo apt-get update
+        sudo apt-get install -y patchelf
+        packaging/linux/native/install_nfpm.sh "$RUNNER_TEMP/bin"
+        PATH="$RUNNER_TEMP/bin:$PATH" packaging/linux/native/build_packages.sh \
+          build/linux/x64/release/bundle "$TAG_NUMBER" build/packages
+
+    - name: Upload the packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: mapiah-deb-rpm
+        path: build/packages/
+        if-no-files-found: error
+
+  packages-check:
+    name: Check the package on ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {image: 'debian:12', package: deb}
+          - {image: 'debian:13', package: deb}
+          - {image: 'ubuntu:22.04', package: deb}
+          - {image: 'ubuntu:26.04', package: deb}
+          - {image: 'almalinux:9', package: rpm}
+          - {image: 'almalinux:10', package: rpm}
+          - {image: 'fedora:latest', package: rpm}
+          - {image: 'opensuse/leap:16.0', package: rpm}
+          - {image: 'opensuse/tumbleweed', package: rpm}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the packages
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-deb-rpm
+        path: packages
+
+    - name: Install, start and uninstall it
+      shell: bash
+      run: |
+        set -ex
+        PACKAGE="$(ls packages/*."${{ matrix.package }}")"
+        docker run --rm -v "$PWD:/work:ro" "${{ matrix.image }}" \
+          bash /work/packaging/linux/native/check_package.sh "/work/$PACKAGE"
+
+  packages-publish:
+    name: Publish the deb and the rpm
+    runs-on: ubuntu-24.04
+    # Only when the packages passed the check on every distribution.
+    needs: packages-check
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
+    permissions:
+      contents: write
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Download the packages
+      uses: actions/download-artifact@v8
+      with:
+        name: mapiah-deb-rpm
+        path: packages
+
+    - name: Publish Release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.test_tag }}
+      shell: bash
+      run: scripts/publish_release_files.sh "$TAG" packages/*
 
   flatpak:
     name: Build Flatpak

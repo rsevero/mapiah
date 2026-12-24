@@ -20,7 +20,7 @@ import 'dart:io';
 ///
 /// Detects the installed Flutter SDK framework version and replaces
 /// Flutter SDK version pins in the workflow, CI, and Flatpak files listed
-/// below.
+/// below. It also writes the release in the Linux metainfo file.
 
 final List<String> targetFiles = [
   '.github/workflows/build-linux.yml',
@@ -62,6 +62,7 @@ const List<String> userGuideGeneratorArguments = <String>[
 
 const String flatpakManifestPath =
     'packaging/linux/flatpak/built-locally/org.mapiah.mapiah.yml';
+const String metainfoPath = 'packaging/linux/org.mapiah.mapiah.metainfo.xml';
 const String releaseConstantsPath = 'lib/src/constants/mp_constants.dart';
 const String releaseSummaryPath = 'releases/releases_summary.json';
 const String englishGuidePath = 'Mapiah-User-Guide-en.pdf';
@@ -123,6 +124,15 @@ Future<int> main(List<String> args) async {
     stdout.writeln('Updated: $flatpakManifestPath');
   } else {
     stdout.writeln('No change: $flatpakManifestPath');
+  }
+
+  final bool metainfoUpdated = await updateMetainfo(mapiahVersion);
+
+  if (metainfoUpdated) {
+    changedFiles.add(metainfoPath);
+    stdout.writeln('Updated: $metainfoPath');
+  } else {
+    stdout.writeln('No change: $metainfoPath');
   }
 
   final bool constantsUpdated = await updateReleaseConstants(
@@ -243,6 +253,55 @@ Future<bool> updateFlatpakManifest(String version) async {
   }
 
   await manifestFile.writeAsString(newContent);
+
+  return true;
+}
+
+/// The date of [version] in [changelog], the contents of `CHANGELOG.md`, as
+/// `YYYY-MM-DD`, or null when it has none, as a version not yet released.
+String? changelogReleaseDate(String changelog, String version) {
+  return RegExp(
+    '^## ${RegExp.escape(version)} - ([0-9]{4}-[0-9]{2}-[0-9]{2}) ',
+    multiLine: true,
+  ).firstMatch(changelog)?.group(1);
+}
+
+/// Replaces the releases of [content], a metainfo file, with [version] of
+/// [date]. Software centers show it as the version of the package.
+String updateMetainfoContent(String content, String version, String date) {
+  return content.replaceFirst(
+    RegExp(r'^[ \t]*<releases>.*?</releases>', multiLine: true, dotAll: true),
+    '  <releases>\n'
+    '    <release version="$version" date="$date" />\n'
+    '  </releases>',
+  );
+}
+
+/// Writes the release [version] in the metainfo file, once `CHANGELOG.md` has
+/// its date. Returns true if the file was changed.
+Future<bool> updateMetainfo(String version) async {
+  final String? changelog = await readFileIfExists('CHANGELOG.md');
+  final String? content = await readFileIfExists(metainfoPath);
+
+  if ((changelog == null) || (content == null)) {
+    stderr.writeln('Could not read CHANGELOG.md or $metainfoPath.');
+
+    return false;
+  }
+
+  final String? date = changelogReleaseDate(changelog, version);
+
+  if (date == null) {
+    return false;
+  }
+
+  final String newContent = updateMetainfoContent(content, version, date);
+
+  if (newContent == content) {
+    return false;
+  }
+
+  await File(metainfoPath).writeAsString(newContent);
 
   return true;
 }

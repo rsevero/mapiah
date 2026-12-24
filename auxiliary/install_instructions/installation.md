@@ -10,6 +10,7 @@
     - [Installing Mapiah on Linux](#installing-mapiah-on-linux)
       - [Option 1: Install Mapiah via AppImage](#option-1-install-mapiah-via-appimage)
       - [Option 2: Install Mapiah via Flatpak](#option-2-install-mapiah-via-flatpak)
+      - [Option 3: Install the deb or rpm package](#option-3-install-the-deb-or-rpm-package)
       - [Mapiah Multiwindow (experimental)](#mapiah-multiwindow-experimental)
   - [macOS](#macos)
     - [Installing Therion on macOS](#installing-therion-on-macos)
@@ -32,7 +33,10 @@ Therion packages for several Linux distributions: [Debian GNU/Linux](http://pack
 After installing Therion, test the installation as described in the "First run of Therion (test)" section below.
 
 ### Installing Mapiah on Linux
-For Linux there are two available Mapiah builds: an AppImage file and a Flatpak file. Both provide the same functionality, but the AppImage is simpler to use, while Flatpak downloads are usually smaller, especially on future updates.
+For Linux there are three ways to install Mapiah, all with the same functionality:
+* **AppImage:** a single file that runs without installing anything.
+* **Flatpak:** updates with your other Flatpaks, usually with small downloads.
+* **deb or rpm:** a package for your distribution, from version 1.8.0 on.
 
 #### Option 1: Install Mapiah via AppImage
 1. Find the latest available Mapiah version on the [Mapiah releases page](https://github.com/rsevero/mapiah/releases).
@@ -71,6 +75,34 @@ Instead of step 3, you can add the Mapiah repository and install from it:
 flatpak remote-add --user --if-not-exists mapiah https://flatpak.mapiah.org/index.flatpakrepo
 flatpak install --user mapiah org.mapiah.mapiah
 ```
+
+#### Option 3: Install the deb or rpm package
+These packages install Mapiah like any other program of your distribution, for 64-bit Intel and AMD computers. They don't update themselves: to update, install the new version's file the same way.
+
+| Package | Distributions |
+|---|---|
+| `.deb` | Debian 12, Ubuntu 22.04, and later versions |
+| `.rpm` | Fedora. It should also work on RHEL 9 and openSUSE Leap 16.0, and later versions |
+
+1. If you have the Mapiah Flatpak installed, remove it, so your menu doesn't mix the two:
+   ```bash
+   flatpak uninstall org.mapiah.mapiah
+   ```
+2. Download the `.deb` or `.rpm` file from the [Mapiah releases page](https://github.com/rsevero/mapiah/releases).
+3. In the folder of the downloaded file, install it with the command of your distribution:
+   * Debian and Ubuntu:
+     ```bash
+     sudo apt install ./Mapiah-<version>-linux-amd64.deb
+     ```
+   * Fedora and RHEL:
+     ```bash
+     sudo dnf install ./Mapiah-<version>-linux-x86_64.rpm
+     ```
+   * openSUSE:
+     ```bash
+     sudo zypper install --allow-unsigned-rpm ./Mapiah-<version>-linux-x86_64.rpm
+     ```
+4. Open Mapiah from the menu of applications, or with the command `mapiah`.
 
 #### Mapiah Multiwindow (experimental)
 The experimental Mapiah Multiwindow, from version 1.7.0 on, shows file tabs in windows of their own. It installs next to Mapiah:

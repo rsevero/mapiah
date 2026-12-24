@@ -743,8 +743,8 @@ class MPDialogAux {
 
   /// Whether the package of this build, for the release [tagName] of version
   /// [version], can already be downloaded:
-  /// * the AppImage, the DMG and the Windows installer, of Mapiah or of the
-  ///   Multiwindow build, when their file is on the GitHub release page;
+  /// * the AppImage, the deb, the rpm, the DMG and the Windows installer, of
+  ///   Mapiah or of the Multiwindow build, when their file is on the GitHub release page;
   /// * the Flatpak, when its repository's version marker
   ///   ([flatpakVersionMarkerURL]) names [version] or a later one;
   /// * the web version, without a file there, when the release was published

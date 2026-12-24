@@ -5,6 +5,7 @@
 ## Version 1.0
 [ ] - Raster images tracing.
 [ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
+[ ] - Remove `libdartjni.so`, which needs Java and only the Android plugins use, from the AppImage and the Flatpak too, and its Windows version from the installer, if Mapiah works without it in the deb and the rpm. On Linux, do it in `linux/CMakeLists.txt` and drop the line that removes it in `packaging/linux/native/build_packages.sh`.
 [X] - Freehand drawing tool. [requested by Edvard]
 [X] - Show shortcuts related to current state on status bar. [requested by Edvard]
 [X] - Overlay dialogs should be draggable outside the main Mapiah Window.

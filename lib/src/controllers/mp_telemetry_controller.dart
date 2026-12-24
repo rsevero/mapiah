@@ -4,7 +4,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -604,7 +606,7 @@ abstract class MPTelemetryControllerBase with Store {
       'osType': osInfo['osType']!,
       'osVersion': osInfo['osVersion']!,
       'mapiahVersion': mapiahVersion,
-      'buildType': _getBuildType(),
+      'buildType': buildTypeOf(MPBuildDescription.currentPackage),
       'th2DifferentFilesCount': th2Files.length,
       'th2OpenCount': th2OpenCount,
       'th2TimeMinutes': th2TimeSecs ~/ 60,
@@ -624,16 +626,18 @@ abstract class MPTelemetryControllerBase with Store {
     return record;
   }
 
-  String _getBuildType() {
-    if (mpIsAppImage) {
-      return mpTelemetryBuildTypeAppImage;
-    }
-
-    if (mpIsFlatpak) {
-      return mpTelemetryBuildTypeFlatpak;
-    }
-
-    return mpTelemetryBuildTypeOther;
+  /// The build type sent for a build made for [package].
+  @visibleForTesting
+  static String buildTypeOf(MPBuildPackage? package) {
+    return switch (package) {
+      MPBuildPackage.appImage => mpTelemetryBuildTypeAppImage,
+      MPBuildPackage.deb => mpTelemetryBuildTypeDeb,
+      MPBuildPackage.flatpak => mpTelemetryBuildTypeFlatpak,
+      MPBuildPackage.rpm => mpTelemetryBuildTypeRpm,
+      MPBuildPackage.macOSDmg ||
+      MPBuildPackage.windowsInstaller ||
+      null => mpTelemetryBuildTypeOther,
+    };
   }
 
   Future<String> _getMapiahVersion() async {

@@ -1,0 +1,78 @@
+# The deb and the rpm of Mapiah, built by build_packages.sh with nFPM
+# (https://nfpm.goreleaser.com). It runs in the folder where the script put
+# the files, so the paths in `src` are relative to it.
+name: mapiah
+arch: amd64
+platform: linux
+version: ${MAPIAH_VERSION}
+section: science
+priority: optional
+maintainer: Mapiah developers <contact@mapiah.org>
+vendor: Mapiah developers
+homepage: https://mapiah.org
+license: GPL-3.0-or-later
+description: |-
+  User friendly Therion map editor
+  Mapiah is a graphical interface for cave mapping with Therion.
+
+contents:
+  - src: ./bundle/
+    dst: /usr/lib/mapiah
+    type: tree
+  - src: /usr/lib/mapiah/mapiah
+    dst: /usr/bin/mapiah
+    type: symlink
+  - src: ./share/applications/org.mapiah.mapiah.desktop
+    dst: /usr/share/applications/org.mapiah.mapiah.desktop
+  - src: ./share/metainfo/org.mapiah.mapiah.metainfo.xml
+    dst: /usr/share/metainfo/org.mapiah.mapiah.metainfo.xml
+  - src: ./share/mime/packages/org.mapiah.mapiah.xml
+    dst: /usr/share/mime/packages/org.mapiah.mapiah.xml
+  - src: ./share/icons/hicolor/16x16/apps/org.mapiah.mapiah.png
+    dst: /usr/share/icons/hicolor/16x16/apps/org.mapiah.mapiah.png
+  - src: ./share/icons/hicolor/32x32/apps/org.mapiah.mapiah.png
+    dst: /usr/share/icons/hicolor/32x32/apps/org.mapiah.mapiah.png
+  - src: ./share/icons/hicolor/64x64/apps/org.mapiah.mapiah.png
+    dst: /usr/share/icons/hicolor/64x64/apps/org.mapiah.mapiah.png
+  - src: ./share/icons/hicolor/128x128/apps/org.mapiah.mapiah.png
+    dst: /usr/share/icons/hicolor/128x128/apps/org.mapiah.mapiah.png
+  - src: ./share/icons/hicolor/256x256/apps/org.mapiah.mapiah.png
+    dst: /usr/share/icons/hicolor/256x256/apps/org.mapiah.mapiah.png
+  - src: ./share/icons/hicolor/512x512/apps/org.mapiah.mapiah.png
+    dst: /usr/share/icons/hicolor/512x512/apps/org.mapiah.mapiah.png
+  - src: ./copyright
+    dst: /usr/share/doc/mapiah/copyright
+    packager: deb
+  - src: ./LICENSE.md
+    dst: /usr/share/licenses/mapiah/LICENSE.md
+    type: license
+    packager: rpm
+
+# nFPM doesn't look for the libraries the files need: these are the versions
+# a build on Ubuntu 22.04 needs. GTK 3 brings the others. Distributions refresh
+# their menu, file type and icon caches by themselves, without scripts here.
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.34)
+      # Debian 13 and Ubuntu 24.04 renamed it.
+      - libgtk-3-0t64 | libgtk-3-0
+      - libstdc++6 (>= 11)
+    recommends:
+      - fontconfig
+      - therion
+  rpm:
+    # Libraries instead of packages, whose names differ between
+    # distributions: openSUSE's libstdc++ package is libstdc++6.
+    depends:
+      - libc.so.6(GLIBC_2.34)(64bit)
+      - libgtk-3.so.0()(64bit)
+      - libstdc++.so.6(GLIBCXX_3.4.29)(64bit)
+    recommends:
+      - fontconfig
+
+deb:
+  compression: xz
+rpm:
+  compression: xz
+  summary: User friendly Therion map editor

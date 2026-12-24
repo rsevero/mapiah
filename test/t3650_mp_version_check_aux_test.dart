@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_version_check_aux.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -82,6 +83,8 @@ void main() {
         assetName(MPBuildPackage.appImage),
         'Mapiah-1.7.0-linux-x86_64.AppImage',
       );
+      expect(assetName(MPBuildPackage.deb), 'Mapiah-1.7.0-linux-amd64.deb');
+      expect(assetName(MPBuildPackage.rpm), 'Mapiah-1.7.0-linux-x86_64.rpm');
       expect(
         assetName(MPBuildPackage.macOSDmg),
         'Mapiah-v1.7.0-macOS-universal.dmg',
@@ -110,6 +113,23 @@ void main() {
     test('is null for the Flatpak, not on the release page', () {
       expect(assetName(MPBuildPackage.flatpak), isNull);
     });
+  });
+
+  test('the deb and the rpm have the names and the package file Mapiah '
+      'looks for', () {
+    final String script = File('packaging/linux/native/build_packages.sh')
+        .readAsStringSync();
+
+    for (final (String suffix, String marker) in <(String, String)>[
+      (mpMapiahReleaseAssetDebSuffix, mpLinuxPackageMarkerDeb),
+      (mpMapiahReleaseAssetRpmSuffix, mpLinuxPackageMarkerRpm),
+    ]) {
+      expect(
+        script,
+        contains('$mpMapiahReleaseAssetPrefix\$MAPIAH_VERSION$suffix'),
+      );
+      expect(script, contains("printf '$marker\\n' > bundle/data/package"));
+    }
   });
 
   test('each app has its own version file in the Flatpak repository', () {

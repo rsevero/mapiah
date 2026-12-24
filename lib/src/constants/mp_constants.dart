@@ -88,6 +88,12 @@ const bool mpIsMacOSDmg = bool.fromEnvironment(
   defaultValue: false,
 );
 
+// What the file `data/package` of the deb and of the rpm says: see
+// MPPlatform.linuxPackageMarker. Keep them in step with
+// packaging/linux/native/build_packages.sh.
+const String mpLinuxPackageMarkerDeb = 'deb';
+const String mpLinuxPackageMarkerRpm = 'rpm';
+
 // Debug compile-time flag to force showing the new version dialog even
 // when the remote version is not newer. Set with
 // `--dart-define=debugAlwaysShowVersions=true` for debugging.
@@ -1193,8 +1199,8 @@ const int mpSecondsMinimumReleaseAgeForWeb = 60 * 60; // 1 hour
 // The names of the release assets the release workflows upload, one for each
 // package published on the release page: keep them in step with
 // .github/workflows/linux.yml, macos.yml, windows.yml and codemagic.yaml. The
-// AppImage's name has the version without the "v" of its tag; the others have
-// the tag. The Multiwindow build's files add "multiwindow-" after the prefix.
+// names of the AppImage, the deb and the rpm have the version without the "v"
+// of its tag; the others have the tag. The Multiwindow build's files add "multiwindow-" after the prefix.
 // The Flatpak isn't on the release page: the Linux release workflow deploys
 // it to its own repository, with this file naming the version it serves.
 const String mpMapiahFlatpakVersionMarkerURL =
@@ -1206,7 +1212,9 @@ const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
 const String mpMapiahReleaseAssetPrefix = 'Mapiah-';
 const String mpMapiahReleaseAssetMultiWindowInfix = 'multiwindow-';
 const String mpMapiahReleaseAssetAppImageSuffix = '-linux-x86_64.AppImage';
+const String mpMapiahReleaseAssetDebSuffix = '-linux-amd64.deb';
 const String mpMapiahReleaseAssetMacOSDmgSuffix = '-macOS-universal.dmg';
+const String mpMapiahReleaseAssetRpmSuffix = '-linux-x86_64.rpm';
 const String mpMapiahReleaseAssetWindowsInstallerSuffix = '-windows-x64.exe';
 const String mpMapiahGithubRawContentURLPrefix =
     'https://raw.githubusercontent.com/rsevero/mapiah/main';
@@ -1418,8 +1426,10 @@ const int mpTelemetryHttpTimeoutSeconds = 15;
 
 // Telemetry build type identifiers.
 const String mpTelemetryBuildTypeAppImage = 'AppImage';
+const String mpTelemetryBuildTypeDeb = 'deb';
 const String mpTelemetryBuildTypeFlatpak = 'Flatpak';
 const String mpTelemetryBuildTypeOther = 'Other';
+const String mpTelemetryBuildTypeRpm = 'rpm';
 
 // Telemetry help page asset name (without path or extension).
 const String mpHelpPageTelemetry = 'telemetry';

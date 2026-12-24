@@ -2,6 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 /// What [MPPlatform] answers on Linux, macOS and Windows: what `dart:io`'s
 /// [Platform] says.
 ///
@@ -21,3 +23,20 @@ String get mpPlatformOperatingSystemVersion => Platform.operatingSystemVersion;
 Map<String, String> get mpPlatformEnvironment => Platform.environment;
 
 String get mpPlatformResolvedExecutable => Platform.resolvedExecutable;
+
+/// Read once, the first time it is asked for.
+final String mpPlatformLinuxPackageMarker = _readLinuxPackageMarker();
+
+String _readLinuxPackageMarker() {
+  if (!Platform.isLinux) {
+    return '';
+  }
+
+  try {
+    return File(
+      p.join(p.dirname(Platform.resolvedExecutable), 'data', 'package'),
+    ).readAsStringSync().trim();
+  } on FileSystemException {
+    return '';
+  }
+}

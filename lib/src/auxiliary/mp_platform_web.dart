@@ -21,3 +21,5 @@ const String mpPlatformOperatingSystemVersion = '';
 const Map<String, String> mpPlatformEnvironment = <String, String>{};
 
 const String mpPlatformResolvedExecutable = '';
+
+const String mpPlatformLinuxPackageMarker = '';

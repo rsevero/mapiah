@@ -6,6 +6,7 @@ import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_telemetry_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -115,6 +116,40 @@ void main() {
         ),
         'Platform: macOS, DMG, single window',
       );
+    });
+
+    test('names the deb and the rpm by the file in the package', () {
+      String describe(String marker) => MPBuildDescription.platformDescription(
+        appLocalizations: en,
+        isWeb: false,
+        isWasm: false,
+        targetPlatform: TargetPlatform.linux,
+        package: MPBuildDescription.packageFromLinuxMarker(marker),
+        supportsMultipleWindows: false,
+      );
+
+      expect(describe('deb'), 'Platform: Linux, deb, single window');
+      expect(describe('rpm'), 'Platform: Linux, rpm, single window');
+      expect(describe(''), 'Platform: Linux, single window');
+      expect(describe('other'), 'Platform: Linux, single window');
+    });
+
+    test('telemetry has a build type for each Linux package', () {
+      expect(
+        MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.appImage),
+        'AppImage',
+      );
+      expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.deb), 'deb');
+      expect(
+        MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.flatpak),
+        'Flatpak',
+      );
+      expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.rpm), 'rpm');
+      expect(
+        MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.windowsInstaller),
+        'Other',
+      );
+      expect(MPTelemetryControllerBase.buildTypeOf(null), 'Other');
     });
 
     test('leaves the package out when there is none', () {

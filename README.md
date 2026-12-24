@@ -45,13 +45,13 @@ Release maintainers regenerate them before tagging by running `dart --packages=s
 
 | System | Package |
 |---|---|
-| Linux | AppImage, from [Mapiah releases](https://github.com/rsevero/mapiah/releases), or [Flatpak](auxiliary/install_instructions/installation.md#option-2-install-mapiah-via-flatpak) |
+| Linux | AppImage, deb or rpm, from [Mapiah releases](https://github.com/rsevero/mapiah/releases), or [Flatpak](auxiliary/install_instructions/installation.md#option-2-install-mapiah-via-flatpak) |
 | macOS 12 (Monterey) or later | Universal DMG for Apple silicon and Intel Macs, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
 | Windows | Installer, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
 
 The [installation instructions](auxiliary/install_instructions/installation.md) explain each step, including how to install Therion, the security warnings of macOS and Windows, and the experimental Mapiah Multiwindow.
 
-If you are interested in creating Linux packages in other formats, such as Arch, deb, rpm or snap, and would like my help, please contact me at rsev AT pm.me.
+If you are interested in creating Linux packages in other formats, such as Arch or snap, and would like my help, please contact me at rsev AT pm.me.
 
 ## Reporting bugs
 

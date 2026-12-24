@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Phase 1: deb and rpm files on the release page
 
-**Status:** planned, not started. It is phase 1 of the [study of deb, rpm and AUR packages](../studies/2026-12-24-deb-rpm-aur-packages.md).
+**Status:** in progress: steps 1 to 5 written on 2026-12-24; the checks before merging are still to do. It is phase 1 of the [study of deb, rpm and AUR packages](../studies/2026-12-24-deb-rpm-aur-packages.md).
 
 **Result:** each release also has `Mapiah-<version>-linux-amd64.deb` and `Mapiah-<version>-linux-x86_64.rpm`. No repository, AUR or Multiwindow yet.
 **Where:** a new branch from `main`, `feat_deb_rpm_packages`, one commit per step, each with its tests, texts (EN/PT) and changelog entry. The study's branch is merged first (`ccm`).
@@ -21,7 +21,7 @@
 3. **Metainfo release.** `update_flutter_and_mapiah_version.dart` writes the current version and date in the metainfo file, now stuck at 0.2.5.
 4. **CI.**
    - A `packages` job in `linux.yml`, separate so its failure doesn't hold back the AppImage or Flatpak. It builds on Ubuntu 22.04, without `isAppImage`.
-   - An install check in containers: Ubuntu 22.04 and 26.04, Debian 12 and 13, Fedora, openSUSE Leap 16 and Tumbleweed, AlmaLinux 9 and 10. Each installs the package, looks for missing libraries with `ldd`, starts Mapiah under Xvfb for a few seconds, and uninstalls it.
+   - An install check in containers: Ubuntu 22.04 and 26.04, Debian 12 and 13, Fedora, openSUSE Leap 16 and Tumbleweed, AlmaLinux 9 and 10. Each installs the package, looks for missing libraries with `ldd`, starts Mapiah under Xvfb for a few seconds (not on AlmaLinux 10, which has no Xvfb), and uninstalls it.
    - Files are published only if every check passes. A _Test only_ run keeps them as artifacts.
 5. **Documents.** Installation instructions (EN/PT), the file associations and autosave texts of the home help page, both READMEs if needed, `release-targets.md`, `packaging/README.md` and the study. French pages are left to their translator, and I'll list the outdated ones.
 

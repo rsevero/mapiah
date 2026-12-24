@@ -64,7 +64,28 @@ flutter: "3.44.6"
       multiWindowPin.stringMatch(workflow),
     );
     expect(multiWindowPin.hasMatch(workflow), isTrue);
-    expect(RegExp(r' flutter: 9\.9\.9').allMatches(updated), hasLength(1));
+    expect(RegExp(r' flutter: 9\.9\.9').allMatches(updated), hasLength(2));
+  });
+
+  test('writes the dated release in the metainfo', () {
+    const String changelog = '''
+## 1.8.0 - not yet released
+
+## 1.7.0 - 2026-12-24 - The [Kintsugi](https://example.com) release
+''';
+    final String metainfo = File(metainfoPath).readAsStringSync();
+    final String updated = updateMetainfoContent(
+      metainfo,
+      '9.8.7',
+      '2030-01-02',
+    );
+
+    expect(changelogReleaseDate(changelog, '1.7.0'), '2026-12-24');
+    expect(changelogReleaseDate(changelog, '1.8.0'), isNull);
+    expect(changelogReleaseDate(changelog, '1.7'), isNull);
+    expect('<release '.allMatches(updated), hasLength(1));
+    expect(updated, contains('version="9.8.7" date="2030-01-02"'));
+    expect(updated.trimRight(), endsWith('</component>'));
   });
 
   test('updates the Flutter Git tag in the Flatpak manifest', () {

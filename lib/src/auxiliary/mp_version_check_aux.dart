@@ -440,8 +440,10 @@ String? releaseAssetNameForPackage({
   return switch (package) {
     MPBuildPackage.appImage =>
       '$prefix$version$mpMapiahReleaseAssetAppImageSuffix',
+    MPBuildPackage.deb => '$prefix$version$mpMapiahReleaseAssetDebSuffix',
     MPBuildPackage.macOSDmg =>
       '$prefix$tagName$mpMapiahReleaseAssetMacOSDmgSuffix',
+    MPBuildPackage.rpm => '$prefix$version$mpMapiahReleaseAssetRpmSuffix',
     MPBuildPackage.windowsInstaller =>
       '$prefix$tagName$mpMapiahReleaseAssetWindowsInstallerSuffix',
     MPBuildPackage.flatpak => null,
