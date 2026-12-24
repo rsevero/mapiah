@@ -3,7 +3,7 @@
 # Study: deb, rpm and AUR packages for Mapiah
 
 **Date:** 2026-12-24, on Mapiah 1.7.0 (Flutter 3.50.4)
-**Status:** study only, nothing is implemented. The first decisions are in section 8.
+**Status:** study only, nothing is implemented. Phase 1 has a [plan](../plans/2026-12-24-deb-rpm-packages.md). The first decisions are in section 8.
 
 ## 1. Summary
 
@@ -52,7 +52,7 @@ This changes:
 
 * `MPBuildPackage` and `MPBuildDescription.currentPackage`, for the About dialog;
 * `releaseAssetNameForPackage`, so the new version notice waits for the right file;
-* `_getBuildType` in the telemetry controller, the telemetry help page and possibly the telemetry server, which should be checked to accept new values;
+* `_getBuildType` in the telemetry controller, the telemetry help page with the new build types `deb` and `rpm`;
 * the tests `t3650` and `t3654`.
 
 **New version notice.** Without this change, Mapiah would announce a version as soon as it is on GitHub, even if the AUR or a repository doesn't have it yet. The Flatpak solved the same problem with a version file in its repository.
@@ -88,7 +88,9 @@ With only files on the release page, users update by downloading the new file, a
 
 A **`mapiah`** package compiled by the user is possible but fragile. Mapiah follows new Flutter versions within days, and the AUR is behind: `flutter` is at 3.41.2 and marked outdated, and `flutter-bin` at 3.50.3. It would have to download the exact Flutter version itself.
 
-**The account.** We have one (section 8), which matters: after malware attacks in 2026, the AUR closed the registration of new accounts. The latest reports found say it is still closed, with no date, while existing accounts can create and update packages. The AUR's own pages couldn't be read for this study, so check this, and whether a `mapiah` package already exists.
+**The account.** We have one (section 8), which matters: after malware attacks in 2026, the AUR closed the registration of new accounts. The latest reports found say it is still closed, with no date, while existing accounts can create and update packages. The AUR's own pages couldn't be read for this study, so check this.
+
+No package with Mapiah in its name existed in the AUR on 2026-12-24, so `mapiah` and `mapiah-bin` are free. Debian (12 to unstable) and Ubuntu (22.04, 24.04 and 26.04) have none either.
 
 If the account can't be used, keep the `PKGBUILD` in our repository and attach nFPM's Arch package to the release, for `pacman -U`.
 
