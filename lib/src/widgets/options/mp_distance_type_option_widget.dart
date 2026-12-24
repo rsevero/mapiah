@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/services.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -8,6 +9,7 @@ import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_text_field_input_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_block_widget.dart';
 import 'package:mapiah/src/widgets/mp_overlay_window_widget.dart';
@@ -254,6 +256,9 @@ class _MPDistanceTypeOptionWidgetState extends State<MPDistanceTypeOptionWidget>
                   MPTextFieldInputWidget(
                     labelText: lengthLabel,
                     controller: _distanceController,
+                    inputFormatters: const <TextInputFormatter>[
+                      MPDecimalSeparatorFormatter(),
+                    ],
                     autofocus: true,
                     focusNode: _lengthTextFieldFocusNode,
                     errorText: _distanceWarningMessage,

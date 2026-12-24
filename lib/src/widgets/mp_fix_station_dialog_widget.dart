@@ -2,7 +2,9 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_coordinate_system_aux.dart';
@@ -532,6 +534,9 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
           controller: controller,
           focusNode: focusNode,
           enabled: !_isBusy,
+          inputFormatters: const <TextInputFormatter>[
+            MPDecimalSeparatorFormatter(),
+          ],
           keyboardType: const TextInputType.numberWithOptions(
             signed: true,
             decimal: true,

@@ -38,6 +38,7 @@
   * Help: the settings page and the _Run Therion_ dialog's page are rewritten in the same way, in English and Portuguese. The settings page now has every setting, such as _Nudge factor_ and _Share anonymous usage data_, with its default value.
   * Help: the keyboard shortcuts of the drawing editor are grouped by subject, and include some that were missing, such as Enter to finish a line. The pages on telemetry, on Therion not found and on Flathub are shorter and clearer, in English and Portuguese.
   * _Help_ (F1) and _Keyboard Shortcuts_ (Ctrl+K) show the pages of the main page when no file is open, and those of the drawing editor otherwise. Until now, the main page's help couldn't be opened in Mapiah.
+  * Fields for numbers with decimals accept a comma or a point, as in `0,5` and `0.5`: in the settings, _Fix station…_, the options of the elements and the size of an SVG image. The comma becomes a point as you type, since Therion needs a point in its files.
 * Fixes:
   * With a drawing open, Ctrl+K opened _Keyboard Shortcuts_ twice, one over the other. On macOS, Command+K now opens it everywhere, not only from the drawing area. Added `t4176`.
   * Portuguese: the canvas is now always called _área de desenho_, in the interface and in the help pages, which used both that and _canvas_.

@@ -9,6 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
@@ -19,6 +20,7 @@ import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/mp_join_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_joins_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
@@ -1141,6 +1143,9 @@ class MPDialogAux {
                       const SizedBox(height: 16.0),
                       TextField(
                         controller: widthController,
+                        inputFormatters: const <TextInputFormatter>[
+                          MPDecimalSeparatorFormatter(),
+                        ],
                         focusNode: widthFocusNode,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -1154,6 +1159,9 @@ class MPDialogAux {
                       const SizedBox(height: 12.0),
                       TextField(
                         controller: heightController,
+                        inputFormatters: const <TextInputFormatter>[
+                          MPDecimalSeparatorFormatter(),
+                        ],
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                           signed: false,

@@ -718,6 +718,8 @@ Eles começam com o ID do croqui para serem únicos em toda a topografia, como o
 
 Clique com o botão direito em um elemento selecionado, ou pressione O, para abrir as opções dos elementos selecionados. As opções dependem dos tipos dos elementos.
 
+Em um número com decimais, digite vírgula ou ponto. O Mapiah muda a vírgula para ponto, de que o Therion precisa.
+
 Duas opções também têm botões e atalhos próprios:
 
 * _Alternar opção de borda nas linhas de declive selecionadas_ (B): liga ou desliga `border`. Linhas de outros tipos não mudam.

@@ -10,6 +10,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Resetting a single setting](#resetting-a-single-setting)
   - [Buttons](#buttons)
   - [Fields with up and down buttons](#fields-with-up-and-down-buttons)
+  - [Numbers with decimals](#numbers-with-decimals)
 - [Main section](#main-section)
   - [Auto save backup interval (minutes)](#auto-save-backup-interval-minutes)
   - [Language](#language)
@@ -73,6 +74,10 @@ Click the reset button (↺) at the right of a setting to go back to its default
 ### Fields with up and down buttons
 
 Some numbers can be changed in steps of one. Type the number, or use the buttons, the up and down arrow keys or the mouse wheel. The keys and the wheel only work after you click the field.
+
+### Numbers with decimals
+
+Type a comma or a point, as in 0,5 or 0.5. Mapiah changes the comma to a point as you type.
 
 ## Main section
 

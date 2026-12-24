@@ -3,7 +3,7 @@
 # Apply the new help page rules to all the help pages
 
 **Date:** 2026-12-23
-**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 8 done.
+**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 9 done.
 
 Branch `docs_help_pages_readability`, with its own worktree.
 
@@ -36,7 +36,7 @@ Branch `docs_help_pages_readability`, with its own worktree.
 6. **Settings and Run Therion**: what each setting does first, details after. Done.
 7. **Short pages**: both shortcut pages, telemetry, consent, no Therion, Flathub. The drawing editor's shortcuts are now in groups, each in alphabetical order, instead of one table of about 100 rows. Done.
 8. **Show the main page's help in the app**: _Help_ and F1 open it when no file is open, and the drawing editor's page otherwise. It changes the app, with its own tests, help texts and changelog entry. _Keyboard Shortcuts_ (Ctrl+K) does the same with `keyboard_shortcuts_main` and `keyboard_shortcuts_edit`, and Command+K works everywhere on macOS, not only on the canvas. Done.
-9. **Decimal comma in the number fields**: every field for a number with decimals accepts a comma or a point, as in `0,5` and `0.5`, in every language: the settings, _Fix station_, the element options and the azimuth picker. Files are still written with a point, as Therion needs. With its own tests and changelog entry. The Portuguese settings page then loses its warning about the comma, in _Velocidade do arrasto com dois dedos_.
+9. **Decimal comma in the number fields**: every field for a number with decimals accepts a comma or a point, as in `0,5` and `0.5`, in every language: the settings, _Fix station_, the element options and the azimuth picker. Files are still written with a point, as Therion needs. With its own tests and changelog entry. The Portuguese settings page then loses its warning about the comma, in _Velocidade do arrasto com dois dedos_. A formatter, `MPDecimalSeparatorFormatter`, changes the comma to a point as it is typed or pasted, so the fields' text never has one. Done.
 10. **Final review**: same terms on every page and as in the app, links, English/Portuguese structure, changelog entry, list of outdated French pages.
 
 ## How each section is rewritten

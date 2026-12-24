@@ -10,6 +10,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
   - [Redefinindo uma configuração individual](#redefinindo-uma-configuração-individual)
   - [Botões](#botões)
   - [Campos com botões para cima e para baixo](#campos-com-botões-para-cima-e-para-baixo)
+  - [Números com decimais](#números-com-decimais)
 - [Seção Principal](#seção-principal)
   - [Compartilhar dados de uso anônimos](#compartilhar-dados-de-uso-anônimos)
   - [Idioma](#idioma)
@@ -73,6 +74,10 @@ Clique no botão de redefinir (↺) à direita de uma configuração para voltar
 ### Campos com botões para cima e para baixo
 
 Alguns números podem ser mudados de um em um. Digite o número, ou use os botões, as setas para cima e para baixo do teclado ou a roda do mouse. As setas e a roda só funcionam depois que você clica no campo.
+
+### Números com decimais
+
+Digite vírgula ou ponto, como em 0,5 ou 0.5. O Mapiah muda a vírgula para ponto enquanto você digita.
 
 ## Seção Principal
 
@@ -300,7 +305,7 @@ As linhas e as áreas têm unidades próprias: _Unidade de símbolo de linha_ e 
 
 ### Velocidade do arrasto com dois dedos
 
-Quanto o desenho se move quando você arrasta com dois dedos em um trackpad. De 0.1 a 10. Com 1, o padrão, o desenho acompanha os seus dedos. Com 2, ele se move o dobro, e com 0.5, a metade. Digite o número com ponto, não com vírgula.
+Quanto o desenho se move quando você arrasta com dois dedos em um trackpad. De 0,1 a 10. Com 1, o padrão, o desenho acompanha os seus dedos. Com 2, ele se move o dobro, e com 0,5, a metade.
 
 Também muda quanto o desenho anda depois de um movimento rápido no macOS. O mouse não é afetado.
 

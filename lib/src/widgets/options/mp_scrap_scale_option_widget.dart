@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/parts/th_double_part.dart';
 import 'package:mapiah/src/elements/parts/th_length_unit_part.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_text_field_input_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_option_state_type.dart';
 import 'package:material_ui/material_ui.dart';
@@ -209,6 +210,7 @@ class MPScrapScaleOptionWidgetState extends State<MPScrapScaleOptionWidget> {
         controller: controller,
         keyboardType: TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
+          const MPDecimalSeparatorFormatter(),
           FilteringTextInputFormatter.allow(RegExp(r'^[0-9.\-+]*$')),
         ],
         autofocus: autofocus,

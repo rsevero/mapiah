@@ -718,6 +718,8 @@ They start with the ID of the scrap to be unique in the whole survey, as Therion
 
 Right-click a selected element, or press O, to open the options of the selected elements. The options depend on the types of the elements.
 
+In a number with decimals, type a comma or a point. Mapiah changes the comma to a point, which Therion needs.
+
 Two options also have buttons and shortcuts of their own:
 
 * _Toggle border option on selected slope lines_ (B): turns `border` on or off. Lines of other types don't change.

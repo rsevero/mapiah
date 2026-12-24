@@ -7,6 +7,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_text_field_input_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_option_state_type.dart';
 import 'package:material_ui/material_ui.dart';
@@ -201,6 +202,9 @@ class MPProjectionOptionWidgetState extends State<MPProjectionOptionWidget> {
           const SizedBox(width: mpButtonSpace),
           MPTextFieldInputWidget(
             controller: _angleController,
+            inputFormatters: const <TextInputFormatter>[
+              MPDecimalSeparatorFormatter(),
+            ],
             labelText: appLocalizations.mpProjectionElevationAzimuthLabel,
             errorText: _angleWarningMessage,
             keyboardType: TextInputType.number,

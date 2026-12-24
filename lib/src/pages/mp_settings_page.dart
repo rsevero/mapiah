@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_font_aux.dart';
@@ -11,6 +12,7 @@ import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/help_button_widget.dart';
+import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_int_spin_box_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
 import 'package:mapiah/src/widgets/mp_telemetry_consent_dialog.dart';
@@ -357,6 +359,9 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
                 labelText: settingLabel,
                 errorText: _errors[type],
               ),
+              inputFormatters: (type.type() == MPSettingType.double)
+                  ? const <TextInputFormatter>[MPDecimalSeparatorFormatter()]
+                  : null,
               onChanged: (String value) {
                 setState(() {
                   _draftValues[type] = value;
