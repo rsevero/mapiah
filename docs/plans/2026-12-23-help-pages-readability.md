@@ -3,7 +3,7 @@
 # Apply the new help page rules to all the help pages
 
 **Date:** 2026-12-23
-**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 9 done.
+**Status:** done. Approved by the user on 2026-12-23; all 10 phases done.
 
 Branch `docs_help_pages_readability`, with its own worktree.
 
@@ -37,7 +37,7 @@ Branch `docs_help_pages_readability`, with its own worktree.
 7. **Short pages**: both shortcut pages, telemetry, consent, no Therion, Flathub. The drawing editor's shortcuts are now in groups, each in alphabetical order, instead of one table of about 100 rows. Done.
 8. **Show the main page's help in the app**: _Help_ and F1 open it when no file is open, and the drawing editor's page otherwise. It changes the app, with its own tests, help texts and changelog entry. _Keyboard Shortcuts_ (Ctrl+K) does the same with `keyboard_shortcuts_main` and `keyboard_shortcuts_edit`, and Command+K works everywhere on macOS, not only on the canvas. Done.
 9. **Decimal comma in the number fields**: every field for a number with decimals accepts a comma or a point, as in `0,5` and `0.5`, in every language: the settings, _Fix station_, the element options and the azimuth picker. Files are still written with a point, as Therion needs. With its own tests and changelog entry. The Portuguese settings page then loses its warning about the comma, in _Velocidade do arrasto com dois dedos_. A formatter, `MPDecimalSeparatorFormatter`, changes the comma to a point as it is typed or pasted, so the fields' text never has one. Done.
-10. **Final review**: same terms on every page and as in the app, links, English/Portuguese structure, changelog entry, list of outdated French pages.
+10. **Final review**: same terms on every page and as in the app, links, English/Portuguese structure, changelog entry, list of outdated French pages. The entries of the changelog moved from 1.7.0, released on 2026-12-24 without this work, to 1.8.0. Done.
 
 ## How each section is rewritten
 - Overview in one or two sentences, then numbered steps, then details and exceptions for experts.
@@ -63,5 +63,18 @@ Found in phase 1. Changing them is a separate decision.
 - `th2FileEditPageHelpDialogTitle` and `th2FileEditPageSaveAsDialogTitle`: "TH2 file", for "`.th2` file".
 
 ## Terms missing from the translation glossaries
-- Portuguese: extremity, configuration file and ID were added in phase 2. By the user's decision, _canvas_ is now _área de desenho_, changed in all the Portuguese texts in the same phase. The pages still use both _ID_ and _id_: each phase fixes its own pages.
+- Portuguese: extremity, configuration file and ID were added in phase 2. By the user's decision, _canvas_ is now _área de desenho_, changed in all the Portuguese texts in the same phase. The pages now use only _ID_.
+
+## Outdated French pages
+For their translator, Tristan Carel. All 10 pages are outdated: they keep the old structure and texts. The interface also lacks `mapiahHomeHelpDialogTitle` in French.
+
+These pages also have mistakes corrected in English and Portuguese:
+- `keyboard_shortcuts_main`: Ctrl+N and Ctrl+Maj+N don't create a file; there is no such shortcut.
+- `mapiah_home_help`: Ctrl+O opens `.th` and `.th2` files too, not only projects.
+- `th2_file_edit_page_help`: the selection window selects only what is entirely inside it, and the tolerance of the simplification starts at 1 screen pixel, not 1.5.
+- `mp_settings_page_help`: the circle of a line point is 4 times as wide as the line, not 1.5.
+- `run_therion_help`: the link to the main page's help doesn't work, and `Therion_RunParameters` is an internal name.
+- `mapiah_home_help` and `th2_file_edit_page_help`: Help (F1) and Ctrl+K now show different pages with and without a file open.
+
+## Terms missing from the French glossary
 - French: configuration file and ID have no row. _End point_ and _extremity_ are close: _point d'extrémité_ and _extrémité_. Only reported to its translator.

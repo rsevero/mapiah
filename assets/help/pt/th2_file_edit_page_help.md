@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-Aqui é onde toda a edição de arquivos TH2 é feita.
+É aqui que você edita os seus desenhos, os arquivos `.th2`.
 
 _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nas menções de atalhos abaixo usa-se "Ctrl" por brevidade._
 
@@ -548,7 +548,7 @@ A área de desenho mostra o desenho. Os botões dela ficam nos cantos superior d
 A primeira fileira tem as ações sobre o desenho:
 
 * ![Botão pesquisar](assets/help/images/buttonSearch.png "Pesquisar") _Pesquisar e selecionar_: encontra elementos pelas suas características (veja [Pesquisar e selecionar](#pesquisar-e-selecionar)).
-* ![Botão apagar](assets/help/images/buttonDelete.png "Apagar") _Apagar_ (Delete ou Backspace): apaga os elementos selecionados.
+* ![Botão apagar](assets/help/images/buttonDelete.png "Apagar") _Apagar_ (Del ou Backspace): apaga os elementos selecionados.
 * ![Botão desfazer](assets/help/images/buttonUndo.png "Desfazer") _Desfazer_ (Ctrl+Z): desfaz a última alteração.
 * ![Botão refazer](assets/help/images/buttonRedo.png "Refazer") _Refazer_ (Ctrl+Shift+Z): refaz a última alteração desfeita.
 
@@ -617,7 +617,7 @@ Cada clique cria um segmento de linha reto. **Para fazer uma curva**, não solte
 **Enquanto desenha**, você pode usar estas teclas:
 
 * **Shift**, ao colocar um ponto de linha: mantém a direção a partir do ponto de linha anterior em um múltiplo do ângulo preferencial.
-* **Backspace ou Delete**: remove o último ponto de linha. Se a linha só tinha um segmento de linha, você continua a partir do ponto inicial dela.
+* **Backspace ou Del**: remove o último ponto de linha. Se a linha só tinha um segmento de linha, você continua a partir do ponto inicial dela.
 * **Esc**: apaga toda a linha inacabada, para você começar outra.
 * **Shift+L**: torna reto o último segmento de linha.
 * **Shift+U**: torna curvo o último segmento de linha, com os pontos de controle a um terço e a dois terços do caminho.
@@ -756,7 +756,7 @@ Ela abre onde abriria na área de desenho. No Linux, o ambiente gráfico escolhe
 
 _Fechar_ ou Esc a fecha. Ela também fecha sozinha, como quando você clica na área de desenho.
 
-As teclas de zoom, de deslocamento e de desfazer pressionadas nela agem no desenho, mas Delete e Backspace não.
+As teclas de zoom, de deslocamento e de desfazer pressionadas nela agem no desenho, mas Del e Backspace não.
 
 As escolhas de uma opção e os tipos abertos a partir dela abrem ao lado da linha clicada.
 

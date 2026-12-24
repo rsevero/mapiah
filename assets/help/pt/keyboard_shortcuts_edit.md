@@ -81,7 +81,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 | Ação                                                                                | Atalho                            |
 | ----------------------------------------------------------------------------------- | --------------------------------- |
 | Apagar a linha inacabada                                                            | Esc                               |
-| Apagar o último ponto de linha                                                      | Delete ou Backspace               |
+| Apagar o último ponto de linha                                                      | Del ou Backspace                  |
 | Definir o próximo ponto de controle separadamente (_Cúbico suave do xTherion_)      | Alt, depois de começar a arrastar |
 | Manter o ponto de controle espelhado à mesma distância (_Cúbico suave do xTherion_) | Ctrl+arrastar                     |
 | Manter um ponto de controle em um múltiplo do ângulo preferencial                   | Shift+arrastar                    |
@@ -98,7 +98,7 @@ _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercamb
 
 | Ação                                             | Atalho              |
 | ------------------------------------------------ | ------------------- |
-| Apagar elementos ou pontos de linha selecionados | Delete ou Backspace |
+| Apagar elementos ou pontos de linha selecionados | Del ou Backspace    |
 | Colar elementos                                  | Ctrl+V              |
 | Copiar elementos selecionados                    | Ctrl+C              |
 | Duplicar elementos selecionados                  | Ctrl+D              |

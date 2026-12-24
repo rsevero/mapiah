@@ -6,6 +6,17 @@
 
 * New features:
   * In _About Mapiah_, the name of the release is now the link to its page, instead of being followed by the URL.
+  * Help: _Equate stations_ and _Autocomplete_ are rewritten to be easier to read, with steps and shorter paragraphs, in English and Portuguese.
+  * Help: the main page is rewritten in the same way, in English and Portuguese, with an index and a heading for each subject. It now says that Ctrl+O also opens `.th2` files, and that files given on the command line without an option are ignored when `--th2` is used.
+  * Help: the first half of the drawing editor's page, from _Top bar_ to _Text mode_, is rewritten in the same way, in English and Portuguese, and the Portuguese page now has its sections in the order of the English one.
+  * Help: the second half of the drawing editor's page, from _Edit window_ to _Zoom and panning_, is rewritten in the same way, in English and Portuguese. It also corrects what the page said about the selection window, clicks on area borders, the tolerance of _Simplify lines_ and the visibility of image grids, and explains how to finish a line.
+  * Help: the settings page and the _Run Therion_ dialog's page are rewritten in the same way, in English and Portuguese. The settings page now has every setting, such as _Nudge factor_ and _Share anonymous usage data_, with its default value.
+  * Help: the keyboard shortcuts of the drawing editor are grouped by subject, and include some that were missing, such as Enter to finish a line. The pages on telemetry, on Therion not found and on Flathub are shorter and clearer, in English and Portuguese.
+  * _Help_ (F1) and _Keyboard Shortcuts_ (Ctrl+K) show the pages of the main page when no file is open, and those of the drawing editor otherwise. Until now, the main page's help couldn't be opened in Mapiah.
+  * Fields for numbers with decimals accept a comma or a point, as in `0,5` and `0.5`: in the settings, _Fix station…_, the options of the elements and the size of an SVG image. The comma becomes a point as you type, since Therion needs a point in its files.
+* Fixes:
+  * With a drawing open, Ctrl+K opened _Keyboard Shortcuts_ twice, one over the other. On macOS, Command+K now opens it everywhere, not only from the drawing area. Added `t4176`.
+  * Portuguese: the canvas is now always called _área de desenho_, in the interface and in the help pages, which used both that and _canvas_.
 * Infrastructure maintenance:
   * The macOS DMGs are made again. `scripts/create_dmg.sh` wrote relative paths in appdmg's layout file, which appdmg resolves from that file's folder, `build/`, so it never found the app: the _Build MacOS_ workflow of Codemagic failed for the `v1.7.0` tag. The paths are now absolute. Its check of the app icon no longer fails when the app has many assets, and `scripts/verify_dmg.sh` now also finds volumes with spaces in their names, such as _Mapiah Multiwindow_.
   * The Codemagic workflows _Test MacOS_ and _Test MacOS app_ run the tests with `scripts/test_fast.sh`, in parallel shards, one per processor, instead of a plain `flutter test`. The durations of the test files are kept in Codemagic's cache. The workflows that build keep the plain `flutter test`.
@@ -13,3 +24,4 @@
   * Removed the `open_file` package, which Mapiah no longer used. Its macOS plugin also gave deprecation warnings in each macOS build.
   * The _Build MacOS_ workflow of Codemagic publishes nothing when any of its steps failed. Codemagic runs the publishing script even then, so a DMG that failed its check would still have been published. The Multiwindow DMG, whose failure doesn't hold back Mapiah's, is now also published only when it passed its check.
   * Added a study of deb, rpm and AUR packages for Mapiah, `docs/studies/2026-12-24-deb-rpm-aur-packages.md`: what they need, the problems found in the current Linux build, and the work involved. Its first phase, deb and rpm files on the release page, has a plan: `docs/plans/2026-12-24-deb-rpm-packages.md`.
+  * English glossary (`docs/english_glossary.md`), with one term for each concept in the English texts, and a plan to make all the help pages easier to read (`docs/plans/2026-12-23-help-pages-readability.md`).

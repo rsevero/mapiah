@@ -587,7 +587,13 @@ In a narrow window, all of these are in the _More actions_ menu.
 
 Mapiah reopens its window the way it was when you closed it: maximized, or at the same size and position.
 
-On Linux under Wayland, applications can't read or set their own window's position: only the desktop places windows. There Mapiah restores the window's size, and the desktop chooses where it goes. To have it reopen in the same place, ask the desktop to remember the position. On KDE Plasma: _System Settings → Window Management → Window Rules_, add a rule for Mapiah's window and set _Position_ to _Remember_.
+**On Linux under Wayland**, Mapiah can only restore the size of the window. The desktop chooses where it goes, since applications can't set the position of their own windows.
+
+To have it reopen in the same place, ask the desktop to remember the position. On KDE Plasma:
+
+1. Open _System Settings → Window Management → Window Rules_.
+2. Add a rule for Mapiah's window.
+3. Set _Position_ to _Remember_.
 
 ## Crash recovery
 

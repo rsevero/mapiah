@@ -587,7 +587,13 @@ Numa janela estreita, tudo isso fica no menu _Mais ações_.
 
 O Mapiah reabre a janela como ela estava quando foi fechada: maximizada, ou com o mesmo tamanho e posição.
 
-No Linux com Wayland, os aplicativos não conseguem ler nem definir a posição da própria janela: só o ambiente gráfico posiciona as janelas. Nesse caso o Mapiah restaura o tamanho da janela, e o ambiente gráfico escolhe onde colocá-la. Para que ela reabra no mesmo lugar, peça ao ambiente gráfico que lembre a posição. No KDE Plasma: _Configurações do Sistema → Gerenciamento de janelas → Regras de janelas_, adicione uma regra para a janela do Mapiah e defina _Posição_ como _Lembrar_.
+**No Linux com Wayland**, o Mapiah só consegue restaurar o tamanho da janela. O ambiente gráfico escolhe onde colocá-la, já que os aplicativos não podem definir a posição das próprias janelas.
+
+Para que ela reabra no mesmo lugar, peça ao ambiente gráfico que lembre a posição. No KDE Plasma:
+
+1. Abra _Configurações do Sistema → Gerenciamento de janelas → Regras de janelas_.
+2. Adicione uma regra para a janela do Mapiah.
+3. Defina _Posição_ como _Lembrar_.
 
 ## Recuperação após travamento
 
