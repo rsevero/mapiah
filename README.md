@@ -45,7 +45,7 @@ Release maintainers regenerate them before tagging by running `dart --packages=s
 
 | System | Package |
 |---|---|
-| Linux | AppImage, deb or rpm, from [Mapiah releases](https://github.com/rsevero/mapiah/releases), or [Flatpak](auxiliary/install_instructions/installation.md#option-2-install-mapiah-via-flatpak) |
+| Linux | AppImage, deb or rpm, from [Mapiah releases](https://github.com/rsevero/mapiah/releases), [Flatpak](auxiliary/install_instructions/installation.md#option-2-install-mapiah-via-flatpak) or, on Arch Linux, the [AUR](auxiliary/install_instructions/installation.md#option-4-install-from-the-aur-arch-linux) |
 | macOS 12 (Monterey) or later | Universal DMG for Apple silicon and Intel Macs, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
 | Windows | Installer, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
 

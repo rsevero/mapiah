@@ -6,6 +6,7 @@
 
 * New features:
   * Mapiah for Linux is now also available as deb and rpm packages, on the release page. They add Mapiah to the applications menu and open `.th`, `.th2` and `.thconfig` files. See the [installation instructions](../auxiliary/install_instructions/installation.md#option-3-install-the-deb-or-rpm-package).
+  * On Arch Linux and the distributions based on it, Mapiah can be installed from the AUR, with the `mapiah-bin` package. See the [installation instructions](../auxiliary/install_instructions/installation.md#option-4-install-from-the-aur-arch-linux).
   * In _About Mapiah_, the name of the release is now the link to its page, instead of being followed by the URL.
   * Help: _Equate stations_ and _Autocomplete_ are rewritten to be easier to read, with steps and shorter paragraphs, in English and Portuguese.
   * Help: the main page is rewritten in the same way, in English and Portuguese, with an index and a heading for each subject. It now says that Ctrl+O also opens `.th2` files, and that files given on the command line without an option are ignored when `--th2` is used.
@@ -34,3 +35,4 @@
   * English glossary (`docs/english_glossary.md`), with one term for each concept in the English texts, and a plan to make all the help pages easier to read (`docs/plans/2026-12-23-help-pages-readability.md`).
   * The _Mapiah Linux_ workflow makes the deb and the rpm from one build, with nFPM (`packaging/linux/native/`), and publishes them only after installing, starting and uninstalling them on Debian, Ubuntu, Fedora, openSUSE and AlmaLinux. They tell Mapiah which package it is in a file, `data/package`, for the About dialog, the check for new versions and the telemetry, with the new build types `deb` and `rpm`. `create_test_vms.sh`, in the same folder, makes virtual machines with Ubuntu, AlmaLinux and openSUSE to try them by hand.
   * `scripts/update_flutter_and_mapiah_version.dart` writes the released version in the Linux metainfo file, which software centers show: it still said 0.2.5.
+  * `packaging/linux/aur/` has the recipe of the AUR package `mapiah-bin`, which installs the deb of the release, and the script that fills it in for each version. Mapiah recognises the package in _About Mapiah_ and in the telemetry, with the new build type `aur`, and tells about a new version only once the AUR has it.

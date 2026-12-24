@@ -101,7 +101,7 @@ components:
           type: string
         buildType:
           type: string
-          enum: [AppImage, Flatpak, deb, rpm, Other]
+          enum: [AppImage, Flatpak, aur, deb, rpm, Other]
         th2DifferentFilesCount:
           type: integer
           minimum: 0

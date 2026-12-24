@@ -747,6 +747,7 @@ class MPDialogAux {
   ///   Mapiah or of the Multiwindow build, when their file is on the GitHub release page;
   /// * the Flatpak, when its repository's version marker
   ///   ([flatpakVersionMarkerURL]) names [version] or a later one;
+  /// * the AUR package, when the AUR has it with [version] or a later one;
   /// * the web version, without a file there, when the release was published
   ///   at least [mpSecondsMinimumReleaseAgeForWeb] ago.
   ///
@@ -766,6 +767,18 @@ class MPDialogAux {
         );
 
         return isFlatpakRepositoryUpToDate(
+          statusCode: response.statusCode,
+          body: response.body,
+          version: version,
+        );
+      }
+
+      if (package == MPBuildPackage.aur) {
+        final http.Response response = await _getForReleaseCheck(
+          Uri.parse(mpMapiahAurPackageInfoURL),
+        );
+
+        return isAurPackageUpToDate(
           statusCode: response.statusCode,
           body: response.body,
           version: version,

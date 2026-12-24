@@ -631,6 +631,7 @@ abstract class MPTelemetryControllerBase with Store {
   static String buildTypeOf(MPBuildPackage? package) {
     return switch (package) {
       MPBuildPackage.appImage => mpTelemetryBuildTypeAppImage,
+      MPBuildPackage.aur => mpTelemetryBuildTypeAur,
       MPBuildPackage.deb => mpTelemetryBuildTypeDeb,
       MPBuildPackage.flatpak => mpTelemetryBuildTypeFlatpak,
       MPBuildPackage.rpm => mpTelemetryBuildTypeRpm,

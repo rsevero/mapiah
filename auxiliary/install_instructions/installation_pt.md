@@ -104,6 +104,36 @@ Estes pacotes instalam o Mapiah como qualquer outro programa da sua distribuiç�
      ```
 4. Abra o Mapiah pelo menu de aplicativos ou com o comando `mapiah`.
 
+#### Opção 4: Instalação pelo AUR (Arch Linux)
+No Arch Linux e nas distribuições baseadas nele, como EndeavourOS e CachyOS, instale o pacote [`mapiah-bin`](https://aur.archlinux.org/packages/mapiah-bin), a partir da versão 1.8.0. Ele é para computadores Intel e AMD de 64 bits.
+
+Se você tem o Flatpak do Mapiah instalado, remova-o antes, para que o seu menu não misture os dois:
+```bash
+flatpak uninstall org.mapiah.mapiah
+```
+
+Com um assistente do AUR, como o `yay`, instale o Mapiah com:
+```bash
+yay -S mapiah-bin
+```
+
+Sem um assistente:
+1. Instale as ferramentas para criar pacotes:
+   ```bash
+   sudo pacman -S --needed base-devel git
+   ```
+2. Baixe a receita do pacote:
+   ```bash
+   git clone https://aur.archlinux.org/mapiah-bin.git
+   ```
+3. Crie o pacote e instale-o:
+   ```bash
+   cd mapiah-bin
+   makepkg -si
+   ```
+
+O assistente do AUR atualiza o Mapiah junto com os seus outros pacotes do AUR. Sem um assistente, execute `git pull` na pasta `mapiah-bin` e repita o passo 3.
+
 #### Mapiah Multiwindow (experimental)
 O Mapiah Multiwindow, experimental, disponível a partir da versão 1.7.0, mostra abas de arquivos em janelas próprias. Ele é instalado ao lado do Mapiah:
 ```bash

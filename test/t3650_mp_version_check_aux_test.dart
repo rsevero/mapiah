@@ -110,8 +110,10 @@ void main() {
       );
     });
 
-    test('is null for the Flatpak, not on the release page', () {
+    test('is null for the Flatpak and the AUR package, not on the release '
+        'page', () {
       expect(assetName(MPBuildPackage.flatpak), isNull);
+      expect(assetName(MPBuildPackage.aur), isNull);
     });
   });
 
@@ -130,6 +132,72 @@ void main() {
       );
       expect(script, contains("printf '$marker\\n' > bundle/data/package"));
     }
+  });
+
+  test('the AUR package has the name, the package file and the deb Mapiah '
+      'looks for', () {
+    final String recipe = File('packaging/linux/aur/PKGBUILD.in')
+        .readAsStringSync();
+
+    expect(recipe, contains('pkgname=$mpMapiahAurPackageName\n'));
+    expect(
+      recipe,
+      contains(
+        "printf '$mpLinuxPackageMarkerAur\\n' > "
+        '"\$pkgdir/usr/lib/mapiah/data/package"',
+      ),
+    );
+    expect(
+      recipe,
+      contains(
+        '/v\$pkgver/$mpMapiahReleaseAssetPrefix\$pkgver'
+        '$mpMapiahReleaseAssetDebSuffix"',
+      ),
+    );
+  });
+
+  group('isAurPackageUpToDate', () {
+    bool isUpToDate(
+      List<Map<String, Object>> packages, {
+      int statusCode = 200,
+    }) => isAurPackageUpToDate(
+      statusCode: statusCode,
+      body: jsonEncode(<String, Object>{'results': packages}),
+      version: '1.8.0',
+    );
+
+    Map<String, Object> package(String version, {String? name}) =>
+        <String, Object>{
+          'Name': name ?? mpMapiahAurPackageName,
+          'Version': version,
+        };
+
+    test('is true when the AUR has the version or a later one', () {
+      expect(isUpToDate(<Map<String, Object>>[package('1.8.0-1')]), isTrue);
+      expect(isUpToDate(<Map<String, Object>>[package('1.8.0-3')]), isTrue);
+      expect(isUpToDate(<Map<String, Object>>[package('1.10.0-1')]), isTrue);
+    });
+
+    test('is false when the AUR still has an earlier version', () {
+      expect(isUpToDate(<Map<String, Object>>[package('1.7.9-2')]), isFalse);
+    });
+
+    test('is false when the answer has no version of the package', () {
+      expect(isUpToDate(<Map<String, Object>>[]), isFalse);
+      expect(
+        isUpToDate(<Map<String, Object>>[package('1.8.0-1', name: 'mapiah')]),
+        isFalse,
+      );
+      expect(isUpToDate(<Map<String, Object>>[package('')]), isFalse);
+      expect(
+        isUpToDate(<Map<String, Object>>[package('1.8.0-1')], statusCode: 503),
+        isFalse,
+      );
+      expect(
+        isAurPackageUpToDate(statusCode: 200, body: '[]', version: '1.8.0'),
+        isFalse,
+      );
+    });
   });
 
   test('each app has its own version file in the Flatpak repository', () {

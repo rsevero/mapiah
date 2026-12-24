@@ -128,6 +128,7 @@ void main() {
         supportsMultipleWindows: false,
       );
 
+      expect(describe('aur'), 'Platform: Linux, AUR, single window');
       expect(describe('deb'), 'Platform: Linux, deb, single window');
       expect(describe('rpm'), 'Platform: Linux, rpm, single window');
       expect(describe(''), 'Platform: Linux, single window');
@@ -139,6 +140,7 @@ void main() {
         MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.appImage),
         'AppImage',
       );
+      expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.aur), 'aur');
       expect(MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.deb), 'deb');
       expect(
         MPTelemetryControllerBase.buildTypeOf(MPBuildPackage.flatpak),

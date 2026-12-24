@@ -88,9 +88,10 @@ const bool mpIsMacOSDmg = bool.fromEnvironment(
   defaultValue: false,
 );
 
-// What the file `data/package` of the deb and of the rpm says: see
-// MPPlatform.linuxPackageMarker. Keep them in step with
-// packaging/linux/native/build_packages.sh.
+// What the file `data/package` of the AUR package, the deb and the rpm says:
+// see MPPlatform.linuxPackageMarker. Keep them in step with
+// packaging/linux/aur/PKGBUILD.in and packaging/linux/native/build_packages.sh.
+const String mpLinuxPackageMarkerAur = 'aur';
 const String mpLinuxPackageMarkerDeb = 'deb';
 const String mpLinuxPackageMarkerRpm = 'rpm';
 
@@ -1209,6 +1210,13 @@ const String mpMapiahFlatpakVersionMarkerURL =
 const String mpMapiahMultiWindowFlatpakVersionMarkerURL =
     'https://flatpak.mapiah.org/mapiah_multiwindow_version.json';
 const String mpMapiahFlatpakVersionMarkerVersionField = 'version';
+// The AUR package isn't on the release page either: the AUR answers here with
+// the version of the package it has.
+const String mpMapiahAurPackageInfoURL =
+    'https://aur.archlinux.org/rpc/v5/info?arg[]=$mpMapiahAurPackageName';
+const String mpMapiahAurPackageName = 'mapiah-bin';
+// Separates Mapiah's version from the release of the package, as in 1.8.0-1.
+const String mpAurPackageReleaseSeparator = '-';
 const String mpMapiahReleaseAssetPrefix = 'Mapiah-';
 const String mpMapiahReleaseAssetMultiWindowInfix = 'multiwindow-';
 const String mpMapiahReleaseAssetAppImageSuffix = '-linux-x86_64.AppImage';
@@ -1426,6 +1434,7 @@ const int mpTelemetryHttpTimeoutSeconds = 15;
 
 // Telemetry build type identifiers.
 const String mpTelemetryBuildTypeAppImage = 'AppImage';
+const String mpTelemetryBuildTypeAur = 'aur';
 const String mpTelemetryBuildTypeDeb = 'deb';
 const String mpTelemetryBuildTypeFlatpak = 'Flatpak';
 const String mpTelemetryBuildTypeOther = 'Other';

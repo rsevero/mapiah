@@ -3,7 +3,7 @@
 # Study: deb, rpm and AUR packages for Mapiah
 
 **Date:** 2026-12-24, on Mapiah 1.7.0 (Flutter 3.50.4)
-**Status:** study only, nothing is implemented. Phase 1 has a [plan](../plans/2026-12-24-deb-rpm-packages.md). The first decisions are in section 8.
+**Status:** phase 1 is done ([plan](../plans/2026-12-24-deb-rpm-packages.md)). Phase 2 is prepared in `packaging/linux/aur/`, updated by hand at each release for now, and waits for the release of 1.8.0 to be published in the AUR. The rest is as studied, before any of it was made. The first decisions are in section 8.
 
 ## 1. Summary
 

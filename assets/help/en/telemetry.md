@@ -16,7 +16,7 @@ One record for each day you use Mapiah, with:
 | Linux distro                    | distribution name (Linux only, e.g. "Fedora Linux 43") |
 | Window manager                  | desktop environment (Linux only, e.g. "KDE")           |
 | Mapiah version                  | the version of Mapiah you are running                  |
-| Package type                    | AppImage, deb, Flatpak, rpm, or Other                  |
+| Package type                    | AppImage, AUR, deb, Flatpak, rpm, or Other             |
 | `.th2` files (different)        | number of different `.th2` files opened that day       |
 | `.th2` open count               | total number of times a `.th2` file was opened         |
 | `.th2` time (minutes)           | total minutes with at least one `.th2` file open       |

@@ -5,6 +5,7 @@
 Mapiah is released on:
 - Linux (AppImage)
 - Linux (deb and rpm, from one build — see `packaging/linux/native/`)
+- Linux (AUR package `mapiah-bin`, which installs the deb — see `packaging/linux/aur/`)
 - Linux (Flatpak — built by GitHub Action)
 - macOS (DMG — built by Codemagic)
 - Windows
@@ -14,6 +15,6 @@ Each release also has the experimental **Mapiah Multiwindow** build (`--flavor m
 - macOS: `Mapiah-multiwindow-<tag>-macOS-universal.dmg`, with `Mapiah Multiwindow.app`
 - Windows: `Mapiah-multiwindow-<tag>-windows-x64.exe`, its own installer, without the file associations, which stay Mapiah's
 
-The deb and the rpm don't have a Multiwindow package yet.
+The deb, the rpm and the AUR package don't have a Multiwindow package yet.
 
 **Not supported**: web, Linux/Flathub
