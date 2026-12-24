@@ -32,6 +32,7 @@
   * `.xvi` sketches: Mapiah now draws the outline of the passage around the shots with left, right, up and down dimensions, in light gray under the shots, as xtherion does but with a stronger fill. Added tests to `t1001` and `t4169`.
   * New README in Portuguese, `README.pt.md`: a short presentation of Mapiah with links to the installation instructions and the user guide in Portuguese. The English README links to it.
   * Help: _Equate stations_ and _Autocomplete_ are rewritten to be easier to read, with steps and shorter paragraphs, in English and Portuguese.
+  * Help: the main page is rewritten in the same way, in English and Portuguese, with an index and a heading for each subject. It now says that Ctrl+O also opens `.th2` files, and that files given on the command line without an option are ignored when `--th2` is used.
 * Fixes:
   * Portuguese: the canvas is now always called _área de desenho_, in the interface and in the help pages, which used both that and _canvas_.
   * _Rename station…_ and _Rename survey…_ now say which `.th2` file can't be read when it is one with, for example, the same scrap ID twice, instead of doing nothing. Added a test to `t4157`.

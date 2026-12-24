@@ -3,7 +3,7 @@
 # Apply the new help page rules to all the help pages
 
 **Date:** 2026-12-23
-**Status:** in progress. Approved by the user on 2026-12-23; phases 1 and 2 done.
+**Status:** in progress. Approved by the user on 2026-12-23; phases 1 to 3 done.
 
 Branch `docs_help_pages_readability`, with its own worktree.
 
@@ -30,7 +30,7 @@ Branch `docs_help_pages_readability`, with its own worktree.
    - `AGENTS.md` gets a line saying that English help pages and texts follow it. The Portuguese and French glossaries are checked against its terms; French differences are only reported.
    - App texts (`intl_en.arb`) that break it are listed below, not changed here.
 2. **Pilot**: _Equate stations…_ and _Autocomplete_, the two longest texts. You approve the style before the rest. Done, approved by the user on 2026-12-24.
-3. **Main page**: a heading per subject (opening, recent, new project, adding, including, removing, equate, coordinate systems, fix, join), and an index.
+3. **Main page**: a heading per subject (opening, recent, new project, adding, including, removing, equate, coordinate systems, fix, join), and an index. Done.
 4. **Drawing editor, first half**: from _Top bar_ to _Text mode_.
 5. **Drawing editor, second half**: from _Edit window_ to _Zoom and panning_, and the index.
 6. **Settings and Run Therion**: what each setting does first, details after.
