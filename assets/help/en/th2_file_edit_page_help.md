@@ -10,11 +10,32 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [File tabs](#file-tabs)
   - [Tabs in windows of their own](#tabs-in-windows-of-their-own)
 - [Project text editor](#project-text-editor)
+  - [Undo and revert](#undo-and-revert)
+  - [Find and replace](#find-and-replace)
   - [Autocomplete](#autocomplete)
-  - [Comments and diagnostics](#comments-and-diagnostics)
+  - [Comment lines](#comment-lines)
+  - [Problems in the text](#problems-in-the-text)
+  - [Overview ruler](#overview-ruler)
 - [Drawing order and element tree](#drawing-order-and-element-tree)
+  - [What the rows show](#what-the-rows-show)
+  - [Select elements in the tree](#select-elements-in-the-tree)
+  - [How the order works](#how-the-order-works)
+  - [Change the order](#change-the-order)
 - [Broken files](#broken-files)
+  - [Find the errors](#find-the-errors)
+  - [Fix the file in Mapiah](#fix-the-file-in-mapiah)
+  - [Fix the file in another program](#fix-the-file-in-another-program)
+  - [Broken files and Therion](#broken-files-and-therion)
+  - [Files with warnings](#files-with-warnings)
 - [Text mode](#text-mode)
+  - [If the text has problems](#if-the-text-has-problems)
+  - [Markers](#markers)
+  - [Cursor and selection](#cursor-and-selection)
+  - [Undo and save](#undo-and-save)
+  - [Find, comment and other tools](#find-comment-and-other-tools)
+  - [Autocomplete in text mode](#autocomplete-in-text-mode)
+  - [The project tree in text mode](#the-project-tree-in-text-mode)
+  - [Details](#details)
 - [Edit window](#edit-window)
   - [Top right corner](#top-right-corner)
   - [Bottom right corner](#bottom-right-corner)
@@ -33,12 +54,13 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Save](#save)
   - [Original file format](#original-file-format)
 - [Images](#images)
+  - [Image visibility](#image-visibility)
   - [Image transform mode](#image-transform-mode)
   - [Image moving](#image-moving)
   - [Image scaling](#image-scaling)
   - [Image rotation](#image-rotation)
-  - [Image visibility](#image-visibility)
   - [Grid visibility](#grid-visibility)
+  - [Passage outlines](#passage-outlines)
   - [Image reordering](#image-reordering)
 - [Drag modifiers](#drag-modifiers)
   - [Selected elements](#selected-elements)
@@ -63,31 +85,43 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 - [Zoom and panning](#zoom-and-panning)
 
 ## Top bar
-* On the right:
-  * ![Save icon](assets/help/images/iconSave.png "Save")  _Save_: saves changes in same file. Only enabled if there are changes to be saved. (Ctrl+S)
-  * ![Save As icon](assets/help/images/iconSaveAs.png "Save As")  _Save As_: saves changes in new file. (Shift+Ctrl+S)
-  * _Run Therion_: when no project is loaded, opens a project and runs it; otherwise, reruns the loaded project.
-  * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_: runs Therion with currently opened project.
-  * ![Help icon](assets/help/images/iconHelp.png "Help") _Help_: shows this dialog box.
+
+* ![Save icon](assets/help/images/iconSave.png "Save") _Save_ (Ctrl+S): saves the file of the active tab. It is enabled only when there are changes to save.
+* ![Save as icon](assets/help/images/iconSaveAs.png "Save as") _Save as_ (Shift+Ctrl+S): saves the active file under another name.
+* _Save all_ (Ctrl+Alt+S): saves every file with unsaved changes. It is shown only while there are any.
+* ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_ (T): runs Therion on the open project. It is disabled without a project that has a configuration file, and while the active tab is a file outside the project.
+* ![Settings icon](assets/help/images/iconSettings.png "Settings") _Settings_: opens Mapiah's settings.
+* ![Keyboard shortcuts icon](assets/help/images/iconKeyboardShortcuts.png "Keyboard shortcuts") _Keyboard Shortcuts_ (Ctrl+K): shows the shortcuts.
+* ![Help icon](assets/help/images/iconHelp.png "Help") _Help_ (F1): shows this dialog.
+* ![About icon](assets/help/images/iconAbout.png "About Mapiah") _About Mapiah_: shows Mapiah's version and other information.
+
+In a narrow window, all of these are in the _More actions_ menu.
+
+To open a project or a file, press Ctrl+O. With no project open, you can also use the buttons of the project tree.
 
 ## File tabs
 
-When multiple files are open, each file appears as a tab at the top of the editor. The file name is displayed on the tab along with an **X** button to close that file.
+Each open file has a tab at the top of the window. The active one is highlighted.
+
+* **Switch to a file**: click its tab. Each file keeps its state, so you can go from one to another without losing your work.
+* **Close a file**: click the **X** of its tab.
+* **Change the encoding of a `.th2` file**: click the _File properties_ button of its tab.
+* **Scroll the tabs**: drag them sideways, when there are too many to fit.
+* **See the full path of a file**: rest the pointer on its name.
 
 The icon before the name shows the kind of file, as in the project tree:
+
 * a pencil: a `.th2` file, a drawing;
 * a sheet of text: a `.th` file;
 * a gear: a configuration file, such as `thconfig`.
 
-Rest the pointer on the name to see the file's full path, with its extension.
+When you close a file with unsaved changes, Mapiah asks first:
 
-**Tab features:**
-* **Switch between files**: Click on any tab to switch to that file
-* **Close a file**: Click the **X** button on the tab to close that file. If the file has unsaved changes, Mapiah asks first: _Save_ saves them (a new file gets the _Save As_ dialog) and closes the tab, _Don't save_ closes it and drops them, and _Cancel_ keeps the tab open. If the save fails, or the _Save As_ dialog is cancelled, the tab stays open
-* **Scroll tabs**: If you have many files open, use your mouse to click and drag horizontally on the tabs to scroll through them
-* **Multiple selection**: Use the _File open_ button on the top bar to select and open multiple files at once
+* _Save_ saves the changes and closes the tab. For a new file, you choose its name.
+* _Don't save_ drops the changes and closes the tab.
+* _Cancel_ keeps the tab open.
 
-The currently active file's tab is highlighted, making it easy to see which file you're editing. All open files maintain their editing state, so you can switch between them without losing your work.
+If the file can't be saved, or you cancel the choice of its name, the tab stays open.
 
 ### Tabs in windows of their own
 
@@ -96,6 +130,7 @@ This is only in Mapiah Multiwindow, an experimental build installed next to the 
 To move a tab to a new window, right-click it and choose _Move to new window_, or drag it out of the window.
 
 The same menu moves a tab between windows that are already open:
+
 * _Move to main window_ takes it back to the main window.
 * _Move to window ▸_ lists the other windows.
 
@@ -105,7 +140,28 @@ On Linux, this needs a Wayland session. Under X11, Mapiah Multiwindow runs as a 
 
 ## Project text editor
 
-Project `thconfig` and `.th` files open in text tabs. Syntax highlighting and folding make the source easier to read. While you edit, parsing is debounced and the project tree is refreshed after the pause. The tab becomes dirty while its text differs from the file on disk. _Ctrl+Z_ undoes and _Ctrl+Shift+Z_ redoes text edits, as on the canvas, selecting what changed; so do the _Undo_ and _Redo_ buttons of the editor's toolbar, enabled while there is something to undo or redo. The _Revert_ button, before them, drops all unsaved changes at once. Each file keeps its own history while the project is open, even after its tab closes or the file is saved: typing without a pause is one step, and each command is a step of its own, such as _Toggle comment_, an autocompleted word, _Replace_, _Revert_, or a change a project command made to the file, like _Fix station…_, _Rename station…_ or _Rename survey…_, even when the file had no tab open. Undoing back to the saved text makes the tab clean again. Closing or refreshing the project clears the histories. _Ctrl+F_, or the magnifying glass button of the editor's toolbar, finds in the active file, once you pause typing in the find field, or at once with _Enter_; _Toggle replace_, at the start of its find bar, shows the replace field, with _Replace_ and _Replace All_. _Ctrl+Shift+F_, or the magnifying glass button at the top of the project tree, finds in all the project's files, and its _Toggle replace_ offers _Replace All_ in all of them.
+Configuration and `.th` files open in text tabs. The editor colors the Therion commands, and can fold blocks to make the file easier to read.
+
+When you pause typing, Mapiah reads the text again and updates the project tree. The file has unsaved changes while its text differs from the one on disk.
+
+### Undo and revert
+
+* _Ctrl+Z_ undoes and _Ctrl+Shift+Z_ redoes. The text that changed is selected. The _Undo_ and _Redo_ buttons of the editor's toolbar do the same.
+* The _Revert unsaved changes_ button drops all the unsaved changes at once.
+
+Undoing back to the saved text leaves the file without unsaved changes.
+
+What you type without a pause is undone in one step. Each command is also one step, such as _Toggle comment_, a word inserted by autocomplete, or a replacement. So is a change that a project command makes to the file, such as _Fix station…_, even if the file wasn't open in a tab.
+
+Each file keeps its undo history while the project is open, even after you save the file or close its tab. Closing or refreshing the project clears it.
+
+### Find and replace
+
+**In the active file**, press _Ctrl+F_ or click the magnifying glass in the editor's toolbar. Mapiah searches when you pause typing, or at once when you press _Enter_.
+
+**In all the files of the project**, press _Ctrl+Shift+F_ or click the magnifying glass at the top of the project tree. `.th2` files aren't searched.
+
+To replace, click _Toggle replace_ at the start of the find bar. In the active file, you can use _Replace_ or _Replace All_. In all the files, only _Replace All_.
 
 ### Autocomplete
 
@@ -159,80 +215,319 @@ No `end…` is added when the block is already closed below. `source` doesn't ge
 
 _Ctrl+Z_ removes the word and its `end…` together. To turn block ends off, use the _Autocomplete adds block ends_ setting.
 
-### Comments and diagnostics
+### Comment lines
 
-_Toggle comment_, on the text's right-click menu, or _Ctrl+/_, comments or uncomments the lines the cursor or selection touches, whole lines even when only part of one is selected. A line is commented when its first character is `#`. If every one of these lines is commented, each loses its first `#`; otherwise each gets a `#` at its start, so a line already commented gets a second one. Empty lines, and lines with only spaces or tabs, are never changed and don't count. A selection that ends at the start of a line doesn't include that line. A `#` after spaces, as in `  # note`, doesn't make the line commented. The item isn't offered when the text can't be edited or every one of these lines is empty. One _Ctrl+Z_ undoes it.
+Press _Ctrl+/_, or choose _Toggle comment_ in the text's right-click menu, to comment or uncomment the selected lines. Without a selection, it acts on the line of the cursor.
 
-Parser diagnostics are produced while loading or re-parsing source and are shown in the editor and project tree. Compiler diagnostics are produced by running Therion. Both kinds can coexist. In the text editor, a line with diagnostics has a dot in the line number gutter; hovering the dot or the line number shows the line's messages. A diagnostic with a known file and line can be selected to navigate to that location; a diagnostic without a source line remains in the run output and cannot target a tree line.
+* If all the lines are commented, each one loses its first `#`.
+* Otherwise, each one gets a `#` at its start. A line that was already commented gets a second one.
 
-The narrow strip at the right edge of the text, the _overview ruler_, stands for the whole file, however long, from its first line at the top to its last at the bottom. Colored dashes in it show where things are: purple for the lines changed since the file was last saved (a thin purple line where lines were removed), gray for the selected lines, teal for the find matches while the find bar is open (a darker teal for the current one), and the colors of the gutter's dots for the lines with diagnostics. Where marks overlap, diagnostics are drawn on top, then the selection, then the find matches, then the changes. A shaded box shows the part of the file on the screen. Click or drag on the ruler to scroll the text there.
+One _Ctrl+Z_ undoes it.
+
+Some details:
+
+* The whole line is commented, even if only part of it is selected.
+* A selection that ends at the start of a line doesn't include that line.
+* Lines that are empty, or have only spaces or tabs, are left as they are.
+* Only a `#` at the very start of the line counts. A line such as `  # note` isn't taken as commented.
+
+The command isn't offered when the text can't be edited, or when all the lines are empty.
+
+### Problems in the text
+
+A dot in the margin, next to the line number, marks a line with a problem. Rest the pointer on the dot or on the number to read the messages.
+
+The problems come from two places:
+
+* **Mapiah** finds them when it reads the file, and again as you edit.
+* **Therion** reports them when it runs.
+
+Both are also shown in the project tree. To go to a problem, click it: the file opens at its line. Some problems reported by Therion have no file or line. They are only in the output of the run.
+
+### Overview ruler
+
+The narrow strip at the right edge of the text stands for the whole file, from the first line at the top to the last at the bottom. Click or drag on it to scroll the text there. The shaded box is the part you see on the screen.
+
+Colored dashes show where things are:
+
+* **purple**: lines changed since the file was last saved. A thin line shows where lines were removed;
+* **gray**: selected lines;
+* **teal**: matches, while the find bar is open. The current one is darker;
+* **the color of the dots in the margin**: lines with problems.
+
+Where they overlap, problems are on top, then the selection, the matches and the changes.
 
 ## Drawing order and element tree
 
-Each `.th2` file row in the project tree has an arrow. Expanding it loads the file and shows its scraps and, below each scrap, its points, lines and areas. Comments, empty lines, settings, images and line points are not rows; they stay where they are in the file.
+The project tree also shows what is inside each `.th2` file: its scraps and, in each scrap, its points, lines and areas. You can use it to select elements and to choose what is drawn on top of what.
 
-* **Loading without opening a tab**: expanding a file reads it in the background. The tree shows _Loading…_ until it is ready. No tab opens and nothing is changed. Only files you expand are read; files are never read just to answer a search.
-* **Drawing order**: rows are in file order, which is the order XTherion uses. As in Therion, the top row is drawn last, on top of the rows below it, and the last row is at the bottom of the stack. As in XTherion, newly drawn, pasted and duplicated points, lines and areas go right above the selected element or, when nothing is selected, the last element drawn or pasted, so each one goes on top of the previous one. To choose where new elements go, select the element they should go above before choosing a drawing tool; with several elements selected, they go above the one that comes first in the file. If that element was deleted, they go where it was. Right after opening a file or activating a scrap, they go to the start of the scrap, on top. Inside a scrap, Therion first groups symbols by their `-place` (`bottom`, `default`, `top`) and `-clip` options, and uses the file order within each group. Between scraps, Therion uses the file order only with `scrap-sort off` in thconfig; by default it stacks scraps by the average height of their stations, highest on top. Mapiah's canvas always uses the file order. On Mapiah's canvas, selected elements are temporarily painted above the others.
-* **Areas**: an area's fill is painted together with its border line, so changing only the area row's order may have no visible effect on the canvas. Move the border line's row to change where the fill is layered.
-* **Labels**: each row shows the element kind, its type (and subtype, if any), then, in italics, a station's name or the text of a label or remark point, and then its Therion id, if it has one, exactly as written in the file. Hover over a multi-line label or remark to see all its lines.
-* **Type icons**: the icon of each point, line and area row is a small preview of its type and subtype, drawn as the canvas draws it with the current _Visualization method_ setting, on the canvas background color. Lines and areas are shown in a small frame on a fixed sample shape; an area's preview shows only its own fill and outline, not the symbols of its border lines. The icons depend only on the type and subtype: zoom, the symbol size setting, the scrap scale, other options and the element's shape do not change them. A label point shows its point marker, not its text.
-* **Scraps**: scraps start collapsed, so expanding a file shows only its scraps. Click the arrow of a scrap to collapse or expand it; collapsing a scrap hides its rows. A collapsed scrap shows a selection icon when one of its elements is selected.
-* **Expanding scraps with the keyboard**: _Shift+K_ expands or collapses the active scrap. _Alt+Shift+K_ expands all the scraps of the active file or, when all are expanded, collapses them. These shortcuts do nothing while the tree is filtered.
-* **Selecting**: clicking a point, line or area selects it, as the Select tool followed by a click on the element would. Clicking any point, line, area or scrap row also opens the file's tab if it has none, so the file is drawn, and brings the tab to the front. Right-clicking a row doesn't open the tab. Clicking a scrap makes it the active scrap. The canvas then moves to show the selection, or the whole scrap: it pans only as far as needed, and zooms out only when the selection doesn't fit at the current zoom. It never zooms in.
-* **Selecting several rows**: Ctrl+click a point, line or area to toggle it in the active scrap's selection. Shift+click extends the selection from the last clicked element row. Ctrl+click scraps selects several scraps for reordering without changing the active scrap; a plain click on a scrap only makes it active. Selection cannot span scraps.
-* **Double-click**: double-clicking an element also zooms to the selection.
-* **Selection follows the canvas**: the rows of elements selected on the canvas are highlighted, and the active scrap's row is highlighted too. When the selection changes, or another tab becomes active, the tree expands the selected elements' scrap and file rows if needed, never collapsing any row, and scrolls only as far as needed to show the first selected row. To keep collapsed scraps collapsed, turn off _Expand scraps of selected elements in the project tree_ in the settings. A row hidden by the search filter stays hidden. If the tree is hidden, it scrolls when shown again.
-* **Dragging**: drag selected rows to move them together in file order. On a point, line or area row, the upper half places them before it and the lower half after it. On a scrap row, points, lines and areas go to the start or end of that scrap; scraps go before or after the whole scrap. The upper and lower halves of a file row mean the start and end of its scrap list. A collapsed scrap expands after a short hover. The tree scrolls when dragging near its edge. Dragging is unavailable while search is active.
-* **Refused moves**: a mixed selection of scraps and drawing elements and a move between files are refused. Moving an area to another scrap carries its border lines along; a move that would leave a border line in a different scrap from any area that uses it is refused. The drag preview shows why a drop is refused, and unavailable Move to scrap targets show why below their names.
-* **Order menu**: right-click an element row for Bring forward, Send backward, Bring to front or Send to back. Points, lines and areas also have Move to scrap. A right-click selects an unselected drawing element; a selected row keeps the selection. These actions move whole elements among their siblings, including the internal content of a line or area.
-* **Create IDs**: the context menus of file, scrap and element rows give ids to points, lines and areas that have none (see [Create IDs](#create-ids)).
-* **Order shortcuts**: Ctrl+] brings the selection forward, Ctrl+[ sends it backward, Ctrl+Shift+] brings it to the front and Ctrl+Shift+[ sends it to the back (Cmd instead of Ctrl on macOS). They act in the active canvas tab on the selected drawing elements, or on the scraps selected in the tree, and need keyboard focus in that tab. They are ignored while Alt is pressed.
-* **Undo**: every tree edit opens the file's tab if needed and can be undone with Ctrl+Z. Tree edits are disabled in text mode (see [Text mode](#text-mode)).
-* **Filter**: the project tree's _Filter tree_ field also matches the full labels of the scraps and elements of files that are already loaded and valid, including station names and label or remark text. Matching rows are shown together with their scrap and file.
-* **Closing a tab**: closing the tab of a file whose tree row is expanded keeps its elements in the tree, unless the file had unsaved changes and you chose _Don't save_.
+Click the arrow of a file to expand it. This opens no tab and changes nothing. Mapiah reads only the files you expand or open, and shows _Loading…_ meanwhile.
+
+Comments, empty lines, settings, images and line points aren't shown in the tree. They stay where they are in the file.
+
+### What the rows show
+
+Each row shows, in this order:
+
+* an icon, with a small preview of the type;
+* the kind of element, its type and its subtype;
+* in italics, the name of a station, or the text of a label or remark. Rest the pointer on it to see a text of several lines;
+* the ID, if there is one.
+
+The preview follows the _Visualization method_ setting. It depends only on the type and subtype, not on the shape, the options, the zoom or the symbol size. Lines and areas are drawn on a sample shape. An area's preview doesn't show the symbols of its border lines, and a label shows its point marker, not its text.
+
+Scraps start collapsed. A collapsed scrap shows a selection icon when one of its elements is selected. To expand or collapse scraps with the keyboard:
+
+* _Shift+K_: the active scrap;
+* _Alt+Shift+K_: all the scraps of the active file.
+
+These shortcuts do nothing while the tree is filtered.
+
+The _Filter tree_ field also finds scraps and elements, by any text of their rows. It looks only in files that are already loaded and aren't broken.
+
+Closing the tab of an expanded file keeps its elements in the tree, unless you chose _Don't save_ for its changes.
+
+### Select elements in the tree
+
+* **Click a point, line or area** to select it.
+* **Click a scrap** to make it the active one.
+* **Double-click an element** to also zoom to it.
+* **Ctrl+click elements** to add them to the selection, or take them out.
+* **Shift+click** to select from the last element clicked to this one.
+* **Ctrl+click scraps** to select several, to reorder them. The active scrap doesn't change.
+
+A selection can't have elements of different scraps.
+
+Clicking a row opens the tab of its file, if needed. Right-clicking doesn't.
+
+The canvas moves to show the selection, or the whole scrap. It pans only as far as needed, and zooms out only if the selection doesn't fit. Only a double-click zooms in.
+
+**The tree follows the canvas**: the rows of the selected elements and of the active scrap are highlighted. The tree expands and scrolls to show the first one, and never collapses anything. A row hidden by the filter stays hidden.
+
+To keep collapsed scraps collapsed, turn off the _Expand scraps of selected elements in the project tree_ setting.
+
+### How the order works
+
+As in Therion, **the top row is drawn on top of all the others**, and the last row is at the bottom. The rows are in the order of the file, as in XTherion.
+
+**New elements** go right above the selected element. With nothing selected, they go above the last element drawn or pasted, so each one is on top of the one before.
+
+To choose where new elements go, select the element they should be above, and then the drawing tool. Some special cases:
+
+* With several elements selected, they go above the first one in the file.
+* If the element was deleted, they go where it was.
+* Right after you open a file or activate a scrap, they go on top of everything in the scrap.
+
+**Areas**: the fill of an area is drawn together with its border line. To change where the fill is, move the row of the border line. Moving only the row of the area may change nothing on the canvas.
+
+**On the map, Therion may use another order:**
+
+* Inside a scrap, it first groups the symbols by their `-place` (`bottom`, `default`, `top`) and `-clip` options. The order of the file counts inside each group.
+* Between scraps, it uses the order of the file only with `scrap-sort off` in the configuration file. By default, it uses the average height of their stations, with the highest on top.
+
+The canvas always uses the order of the file. The only exception is the selection, which is drawn above the rest while it is selected.
+
+### Change the order
+
+You can change the order in three ways:
+
+* **Drag** the selected rows to their new place.
+* **Right-click** an element and choose _Bring forward_, _Send backward_, _Bring to front_ or _Send to back_. Points, lines and areas also have _Move to scrap_.
+* **Use the keyboard**: Ctrl+] brings forward, Ctrl+[ sends backward, Ctrl+Shift+] brings to front and Ctrl+Shift+[ sends to back.
+
+Ctrl+Z undoes the change. If the file has no tab, one is opened. The order can't be changed in text mode (see [Text mode](#text-mode)).
+
+**When you drag:**
+
+* On an element, the upper half of the row means before it and the lower half means after it.
+* On a scrap, elements go to its start or its end. Scraps go before or after it.
+* On a file, the halves mean the start and the end of its list of scraps.
+* A collapsed scrap expands if you wait on it. The tree scrolls when you get near its edge.
+* You can't drag while the tree is filtered.
+
+**Moves that aren't possible:**
+
+* scraps and elements together;
+* from one file to another;
+* a move that would leave an area and one of its border lines in different scraps. An area takes its border lines with it.
+
+The dragged rows show why a move isn't possible, and so do the disabled scraps in _Move to scrap_.
+
+**With the keyboard**, the shortcuts act on the elements selected on the canvas, or on the scraps selected in the tree. The canvas must have the focus.
+
+The right-click menus of files, scraps and elements can also create IDs (see [Create IDs](#create-ids)).
 
 ## Broken files
 
-When a `.th2` file has any parsing or structural problem, Mapiah marks it as broken. Its element rows and canvas editor are unavailable. Fix it with _Edit as text_ (or F2) on its page, or in another text editor and reload it.
+A `.th2` file is broken when it has errors that keep Mapiah from showing it on the canvas. Its elements aren't shown in the tree either, until you fix it.
 
-Examples of problems:
-* A point, line or area outside a scrap.
-* A scrap inside another scrap.
-* An `endscrap` without an open scrap, or a missing `endline`, `endarea` or `endscrap`.
-* An area border that does not refer to a valid line.
-* A malformed command, an unknown command or an unknown option.
+Examples of errors:
 
-Unknown point, line or area types alone are still accepted; unknown options are errors.
+* a point, line or area outside a scrap;
+* a scrap inside another scrap;
+* an `endscrap` without an open scrap, or a missing `endline`, `endarea` or `endscrap`;
+* an area border that doesn't name a valid line;
+* a malformed command, an unknown command or an unknown option.
 
-* **In the project tree**: the file row shows a badge with its number of problems. Hover over it to see the line number and category of the first problems. Expanding the row shows a single row explaining that the file must be fixed with _Edit as text_, or outside Mapiah and reloaded.
-* **In a tab**: opening a broken file, from the project or on its own, shows a page instead of the canvas. It explains the situation, shows the file path with a _Copy path_ button, and lists every problem with its line number, its category and the source line. _Details_ reveals the original parser message, which is useful when reporting a problem.
-* **Edit as text**: shows the file's text as it is on disk, with the problems marked on their lines and the cursor on the first one. A file that can't be read as text, or isn't valid in its encoding, can't be opened this way; the message says what to fix. See [Text mode](#text-mode) for how text editing works.
-* **Applying the fix**: once the text has no problems, applying it (by leaving text mode or saving) makes the canvas available. This first apply is not an undo step: undo can't bring back the broken file. The fix stays unsaved until you save; closing or reloading the tab asks first whether to save it, as for canvas edits.
-* **Leaving text mode**: with text that fixes the file, leaving shows the canvas; with edited text that still has problems, it shows the "can't apply" banner; with the broken text untouched, it returns to the broken-file page. While the file is broken, the text view's button says _Leave text mode_.
-* **Reload**: after fixing the file outside Mapiah, use the _Reload_ button on that page, or right-click the file row or its explanation row in the tree and choose _Reload_. Reload brings back the file as it is on disk. If the file has unsaved changes, Mapiah asks first, as when closing its tab: _Save_ saves them and then reloads, _Don't save_ drops them and reloads, and _Cancel_ doesn't reload. The same tree option applies to a file whose loading failed unexpectedly.
-* **Running Therion**: when you run the loaded project, the _Run Therion_ dialog warns about the project's loaded files that are broken on disk, because Therion may fail on them. The run still starts. A fix applied in text mode but not saved yet still counts as broken, because Therion reads the file on disk; the warning marks it "(fix not saved)". The warning only covers loaded files: after saving a fix with _Save As_ under a new name, the original file, still broken on disk, can break the run without a warning.
+An unknown type of point, line or area isn't an error.
 
-Some lines aren't problems for Mapiah but are read differently by Therion, which usually reports an error on them: a comment Therion reads elsewhere than Mapiah, as in `point 1 2 station#x` (no comment for Therion, because a `#` inside a word is part of it) or `-text #b` (a comment for Therion, so `-text` has no value), and a non-breaking space, or another non-ASCII space, inside a word, as in `point 1 2 station -id p1` with a non-breaking space after `-id` (one word for Therion, which counts only the characters up to the space as whitespace), and a double quote in a station name or scrap reference, as in `-name "c""d"`, which Therion rejects, and a command word or option name not in lowercase, as in `POINT 1 2 station`, `-Text` or `Smooth off` inside a line, which Therion knows only in lowercase, as it does the values of options like `-align`, `-clip` or `smooth`, as in `-align TOP`. They don't make the file broken; Mapiah warns about them instead:
+### Find the errors
 
-* **In the project tree**: the file row shows a warning badge with the number of such lines. Hover over it to see the first ones, each with what Therion reads differently. The badge is updated after every edit, undo and redo.
-* **In text mode**: such lines carry warning markers, from the moment text mode opens and as you edit. With the _Open files with warnings in text mode_ setting enabled, a file with warnings opens straight in text mode.
+* **In the project tree**, a badge on the file shows the number of errors. Rest the pointer on it to see the first ones.
+* **In a tab**, a page lists all the errors, with the number and the text of each line. _Details_ shows the original message, which is useful when you report a problem. _Copy path_ copies the path of the file.
+
+### Fix the file in Mapiah
+
+1. Open the file.
+2. Click _Edit as text_, or press F2. The cursor goes to the first error.
+3. Fix the marked lines.
+4. Save the file.
+
+The canvas is available as soon as the text has no errors and is applied, which happens when you save or leave text mode. Undo can't bring the broken file back after that.
+
+If you leave text mode without saving, the fix is an unsaved change.
+
+If you leave text mode (with _Leave text mode_ or F2) while there still are errors, what happens depends on the text:
+
+* If you changed it, Mapiah says that it can't be applied, and lets you keep editing or discard the changes.
+* If you didn't, the page with the errors comes back.
+
+A file that can't be read as text, or that isn't valid in its encoding, can't be opened this way. A message says what to fix.
+
+### Fix the file in another program
+
+1. Fix the file in the other program and save it.
+2. In Mapiah, click _Reload_ on the page of the file, or right-click its row in the project tree and choose _Reload_.
+
+If the file has unsaved changes in Mapiah, it asks first. _Save_ saves them and reloads, _Don't save_ drops them and reloads, and _Cancel_ doesn't reload.
+
+_Reload_ in the project tree is also there for a file that couldn't be loaded for another reason.
+
+### Broken files and Therion
+
+Therion may fail because of a broken file. The _Run Therion_ dialog warns you about the broken files of the project, but the run still starts.
+
+Therion reads the files from disk, so a fix that isn't saved yet doesn't count. The warning marks it "(fix not saved)".
+
+The warning is only about files Mapiah has loaded. If you save a fix under a new name with _Save as_, the original file is still broken, and Mapiah may not warn you about it.
+
+### Files with warnings
+
+Some lines are fine for Mapiah, but Therion reads them in another way and usually reports an error. They don't make the file broken. Mapiah warns you about them:
+
+* **In the project tree**, a warning badge shows the number of these lines. Rest the pointer on it to see the first ones.
+* **In text mode**, each line has a warning marker.
+
+The warnings are updated as you edit. To open files with warnings straight in text mode, turn on the _Open files with warnings in text mode_ setting.
+
+These lines get a warning:
+
+* **A `#` inside a word**, as in `point 1 2 station#x`. For Therion, it doesn't start a comment.
+* **A `#` where a value should be**, as in `-text #b`. For Therion, it starts a comment, so `-text` has no value.
+* **A non-breaking space**, or another special space, between two words. Therion reads them as one word.
+* **A double quote in the name of a station or scrap**, as in `-name "c""d"`. Therion refuses it.
+* **A command or an option that isn't in lowercase**, as in `POINT 1 2 station`, `-Text` or `Smooth off`. The same goes for the values of options such as `-align`, `-clip` or `smooth`, as in `-align TOP`.
 
 ## Text mode
 
-A `.th2` tab can show its file as Therion source and be edited as text.
+You can edit a `.th2` file as text, in its own tab.
 
-* **Switching**: the _Text_ button in the top right corner, or F2, shows the file as text; the text view's _Canvas_ button, or F2, goes back to the canvas. The canvas buttons, the last-used chips and the status bar are hidden in text mode. Switching to a tab that is in text mode puts the focus in the text. If an image is being inserted, the switch waits for it to finish. A file with a carriage return that isn't followed by a line feed can't be opened in text mode: normalize its line endings in another editor and reload it.
-* **Selection**: entering text mode puts the cursor on the first selected element, in file order; with nothing selected, on the active scrap's `scrap` line, so leaving without moving the cursor keeps that scrap active. Leaving it selects the element on the cursor's line: a point, line or area is selected; a line point opens line edit with that point selected; a scrap line makes that scrap active; a file-level line clears the selection. The canvas moves to show the selection: it pans only as far as needed, and zooms out only when the selection doesn't fit.
-* **Applying**: leaving text mode or saving with changed text checks the text and, if it has no problems, applies it to the drawing as a single undo step. If it has problems, nothing is applied, the problem lines are marked and a banner offers _Keep editing_ and _Discard text changes_. Characters that the file's encoding can't hold, text Mapiah can't read and duplicate IDs are problems too. _Discard text changes_, on the banner or the text toolbar, drops the text edits and returns to the canvas with the file unchanged.
-* **Markers**: while you edit, information markers show the lines that saving will rewrite or remove (duplicate line points, lines with fewer than two points, areas without a border), the settings that will move up into the settings section (the marker says to which line), and the lines or line endings that will be added. Warning markers show the lines Therion reads differently from Mapiah (see [Broken files](#broken-files)). Neither prevents applying the text.
-* **Undo**: before your first text edit, Ctrl+Z and Ctrl+Shift+Z undo and redo canvas edits, and the text follows. From the first text edit on, they act on the text only, as in text tabs: typing without a pause is one step, each command is a step of its own, and what changed is selected. Canvas edits can't be reached until you leave text mode, and the text history starts over each time you enter it. Typing never deletes canvas history. Each apply is one canvas undo step.
-* **Saving**: _Save_ checks and applies the text first; text with problems is never written. After saving, the text shows exactly what was written and its undo history starts again. _Save As_ checks the text before the file dialog opens and applies it after a name is chosen; cancelling changes nothing, and the text can't be edited while the dialog is open. If the text editor can't be reopened after a save, or after an undo or redo of canvas edits, Mapiah returns to the canvas with a message; nothing is lost and F2 opens the text again.
-* **Settings section**: comments and empty lines between the settings at the top of the file are kept. Settings found later in the file move up into the settings section, before its trailing empty lines. Ordinary saving from the canvas follows the same rule (see [Original file format](#original-file-format)).
-* **The project tree**: a click or right-click on a row moves the text cursor to that element or scrap, following it through your edits, and doesn't change the canvas selection or the active scrap. Drag and drop, drawing order, _Move to scrap_, _Cut_, _Duplicate_, _Delete_, _Add scrap_, _Options…_ and the tab's _Properties_ are disabled; go back to the canvas to use them. The encoding is changed on the `encoding` line. _Copy_ is also offered on point, line and area rows, and copies TH2 source that can be pasted into the text. IDs are copied as they are, so pasting into the same file gives duplicate IDs that must be fixed. Scrap visibility works as on the canvas. While Mapiah is applying or saving the text, tree clicks are ignored.
-* **Find**: Ctrl+F finds and replaces in the text, as in `thconfig` and `.th` tabs. Multi-file search doesn't include `.th2` files.
-* **Autocomplete**: works as in `thconfig` and `.th` tabs (see [Project text editor](#project-text-editor)). It offers `scrap`, `join` and `encoding` outside a scrap; `point`, `line`, `area` and `join` in a scrap; the point, line and area types, and after `type:` their subtypes, such as `wall:blocks`; after `-`, the options that element's type takes, leaving out those already on the line; the values of options such as `-visibility`, `-align`, `-place`, `-outline`, `-subtype` or `-projection`; in a `line` block, the line point options of its type, such as `smooth`, `l-size` or `altitude`, with their values; and the `end…` of the block the cursor is in. `scrap`, `line` and `area` also get their `end…`, as in the other tabs. Inside an `area` block, it offers the IDs of the scrap's lines that the area doesn't list yet. After `-name` on a `station` point and `-from` on an `extra` point it offers the project's stations, and after `-scrap` on a `section` point its scraps, as named from the survey that reads the file. After `join` it offers what it does in a `.th` tab, the objects of the text being edited included, even those not applied to the drawing yet. Coordinates aren't offered. Nothing is offered while Mapiah applies or saves the text.
-* **Toggle comment**: _Toggle comment_, on the right-click menu, and Ctrl+/ work as in `thconfig` and `.th` tabs (see [Project text editor](#project-text-editor)). `##XTHERION##` lines get no special treatment: uncommenting one turns it into `#XTHERION##…`, which XTherion no longer reads.
-* **Overview ruler**: works as in `thconfig` and `.th` tabs (see [Project text editor](#project-text-editor)). The changed lines are those that differ from the text as it was when text mode opened or the file was last saved.
+1. Click _Text_ in the top right corner of the canvas, or press F2.
+2. Edit the text.
+3. Click _Canvas_, or press F2, to go back to the drawing.
+
+Going back applies your changes to the drawing. Saving in text mode applies them too.
+
+The buttons of the canvas and the status bar are hidden in text mode.
+
+### If the text has problems
+
+A text with problems is never applied or saved. The lines are marked, and Mapiah lets you choose:
+
+* _Keep editing_, to fix them;
+* _Discard text changes_, to go back to the canvas with the file as it was. This button is also in the toolbar of the text.
+
+Besides the errors of [broken files](#broken-files), these are problems too: a repeated ID, a character that the file's encoding doesn't have, and text Mapiah can't read.
+
+### Markers
+
+Other markers appear while you edit. They don't stop the text from being applied.
+
+**Information markers** show what saving will change:
+
+* lines that will be rewritten or removed, such as repeated line points, lines with fewer than two points and areas without a border;
+* settings that will move up to the top of the file, and to which line;
+* lines or line endings that will be added.
+
+**Warning markers** show the lines that Therion reads in another way (see [Files with warnings](#files-with-warnings)).
+
+### Cursor and selection
+
+The cursor starts at the first selected element or, with nothing selected, at the active scrap.
+
+When you go back to the canvas, the line of the cursor says what is selected:
+
+* a point, line or area: that element;
+* a line point: that point, with the line open for editing;
+* a scrap: nothing, but the scrap becomes the active one;
+* a line outside the scraps: nothing.
+
+The canvas moves to show the selection. It zooms out only if the selection doesn't fit.
+
+### Undo and save
+
+* **Before you edit the text**, Ctrl+Z and Ctrl+Shift+Z undo and redo the changes made on the canvas, and the text follows.
+* **After your first edit**, they act only on the text, as in the [project text editor](#undo-and-revert).
+* **Back on the canvas**, all your edits to the text are undone in one step. The changes made on the canvas before them can be undone too.
+
+The undo history of the text starts again each time you enter text mode, and each time you save.
+
+_Save as_ checks the text before asking for the name. If you cancel, nothing changes.
+
+After a save, an undo or a redo, Mapiah may be unable to open the text again. It then goes back to the canvas and shows a message. Nothing is lost: press F2 to open the text.
+
+### Find, comment and other tools
+
+These work as in the [project text editor](#project-text-editor):
+
+* **Find and replace** (Ctrl+F). The search in all the files doesn't include `.th2` files.
+* **Toggle comment** (Ctrl+/). Uncommenting a `##XTHERION##` line leaves `#XTHERION##`, which XTherion no longer reads.
+* **Overview ruler**. The changed lines are those that differ from the text when you entered text mode or last saved.
+
+### Autocomplete in text mode
+
+It works as in the project text editor (see [Autocomplete](#autocomplete)), and offers what fits in a `.th2` file:
+
+* **Outside a scrap**: `scrap`, `join` and `encoding`.
+* **In a scrap**: `point`, `line`, `area` and `join`.
+* **Types**: the types of points, lines and areas. After `type:`, their subtypes, as in `wall:blocks`.
+* **Options**: after `-`, the options for that type that aren't on the line yet, and then their values.
+* **In a `line` block**: the line point options for that type, such as `smooth`, `l-size` or `altitude`, and their values.
+* **In an `area` block**: the IDs of the lines of the scrap that the area doesn't have yet.
+* **Stations**: after `-name` in a `station` point, and after `-from` in an `extra` point.
+* **Scraps**: after `-scrap` in a `section` point.
+* **After `join`**: the same as in a `.th` file, including the elements of the text you are editing.
+
+`scrap`, `line` and `area` also get the `end…` that closes them.
+
+Stations and scraps are named from the survey that reads the file. Coordinates aren't offered.
+
+### The project tree in text mode
+
+* **Click a row** to move the cursor to that element or scrap. The selection of the canvas and the active scrap don't change.
+* _Copy_, in the right-click menu of an element, copies its text, for you to paste. The ID is copied too. If you paste it in the same file, change the ID, as it can't be repeated.
+* **The visibility of scraps** can be changed, as on the canvas.
+
+These are disabled: dragging, changing the order, _Move to scrap_, _Cut_, _Duplicate_, _Delete_, _Add scrap_, _Options…_ and the _File properties_ button of the tab. Go back to the canvas to use them.
+
+To change the encoding, edit the `encoding` line.
+
+### Details
+
+* **Settings of the file**: settings found further down move up to the ones at the top of the file. The comments and empty lines between these are kept. This also happens when you save from the canvas (see [Original file format](#original-file-format)).
+* **Line endings**: a file that has a carriage return without a line feed can't be opened in text mode. Fix its line endings in another editor and reload it.
+* **Images**: if an image is being inserted, Mapiah waits for it before entering text mode.
+* While Mapiah applies or saves the text, clicks on the project tree are ignored and autocomplete offers nothing.
 
 ## Edit window
 

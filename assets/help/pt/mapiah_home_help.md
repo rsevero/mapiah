@@ -53,7 +53,7 @@ A documentação completa para impressão, incluindo instruções de instalaçã
 
 ### Abrir um projeto ou um arquivo
 
-Para abrir um projeto Therion, clique em _Abrir projeto/arquivo_ (Ctrl+O) e escolha o arquivo de configuração dele. O Mapiah carrega esse arquivo e todos os arquivos que ele lê, e os mostra na árvore do projeto.
+Para abrir um projeto Therion, pressione Ctrl+O e escolha o arquivo de configuração dele. Sem projeto aberto, você também pode clicar em _Abrir projeto/arquivo_ na árvore do projeto. O Mapiah carrega esse arquivo e todos os arquivos que ele lê, e os mostra na árvore do projeto.
 
 O que abre depende do arquivo:
 
@@ -528,12 +528,13 @@ Desfazer e arquivos abertos funcionam como em [Renomear uma base](#renomear-uma-
 
 ## Executar Therion
 
-Clique em _Executar Therion_ para executar o Therion no projeto aberto.
+Clique em _Executar Therion_ na barra superior, ou pressione T, para executar o Therion no projeto aberto.
 
-Sem projeto aberto, o botão deixa você escolher um projeto, o abre e o executa. Se você escolher um arquivo `.th` ou `.th2`, ele só abre, e uma mensagem diz por que o Therion não foi executado.
+Sem projeto aberto, clique em _Executar Therion_ na árvore do projeto, ou pressione Ctrl+T. Você escolhe um projeto, e o Mapiah o abre e executa o Therion nele. Se você escolher um arquivo `.th` ou `.th2`, ele só abre, e uma mensagem diz por que o Therion não foi executado.
 
-O botão fica desabilitado quando:
+O botão da barra superior fica desabilitado quando:
 
+* nenhum projeto está aberto;
 * o projeto não tem arquivo de configuração;
 * a aba ativa é um arquivo `.th2` fora do projeto.
 
@@ -572,12 +573,15 @@ No macOS, sair com Cmd+Q ou pelo Dock também pergunta.
 
 ## Barra superior
 
-* _Abrir projeto/arquivo_: abre um projeto, ou um arquivo `.th` ou `.th2` (Ctrl+O ou Ctrl+Shift+O).
-* _Executar Therion_: executa o Therion no projeto (veja [Executar Therion](#executar-therion)).
-* **Configurações**: abre as configurações do Mapiah.
-* **Atalhos de teclado**: mostra os atalhos.
-* **Ajuda**: mostra este diálogo.
-* **Sobre**: mostra a versão do Mapiah e outras informações.
+* _Salvar_ (Ctrl+S) e _Salvar como_ (Shift+Ctrl+S): salvam o arquivo da aba ativa. Aparecem quando há um arquivo aberto.
+* _Salvar todos_ (Ctrl+Alt+S): salva todos os arquivos com alterações não salvas (veja [Salvar todos](#salvar-todos)).
+* _Executar Therion_ (T): executa o Therion no projeto aberto (veja [Executar Therion](#executar-therion)).
+* _Configurações_: abre as configurações do Mapiah.
+* _Atalhos de teclado_ (Ctrl+K): mostra os atalhos.
+* _Ajuda_ (F1): mostra a ajuda do editor de desenho.
+* _Sobre o Mapiah_: mostra a versão do Mapiah e outras informações.
+
+Numa janela estreita, tudo isso fica no menu _Mais ações_.
 
 ## Tamanho e posição da janela
 

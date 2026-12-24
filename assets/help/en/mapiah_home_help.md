@@ -53,7 +53,7 @@ The complete printable documentation, including installation instructions, help 
 
 ### Open a project or a file
 
-To open a Therion project, click _Open project/file_ (Ctrl+O) and choose its configuration file. Mapiah loads that file and every file it reads, and shows them in the project tree.
+To open a Therion project, press Ctrl+O and choose its configuration file. With no project open, you can also click _Open project/file_ in the project tree. Mapiah loads that file and every file it reads, and shows them in the project tree.
 
 What opens depends on the file:
 
@@ -528,12 +528,13 @@ Undo and open files work as in [Rename a station](#rename-a-station). Configurat
 
 ## Run Therion
 
-Click _Run Therion_ to run Therion on the open project.
+Click _Run Therion_ in the top bar, or press T, to run Therion on the open project.
 
-With no project open, the button lets you choose a project, opens it and runs it. If you choose a `.th` or `.th2` file, it only opens, and a message says why Therion didn't run.
+With no project open, click _Run Therion_ in the project tree, or press Ctrl+T. You choose a project, and Mapiah opens it and runs Therion on it. If you choose a `.th` or `.th2` file, it only opens, and a message says why Therion didn't run.
 
-The button is disabled when:
+The button of the top bar is disabled when:
 
+* no project is open;
 * the project has no configuration file;
 * the active tab is a `.th2` file outside the project.
 
@@ -572,12 +573,15 @@ On macOS, quitting with Cmd+Q or from the Dock also asks.
 
 ## Top bar
 
-* _Open project/file_: opens a project, or a `.th` or `.th2` file (Ctrl+O or Ctrl+Shift+O).
-* _Run Therion_: runs Therion on the project (see [Run Therion](#run-therion)).
-* **Settings**: opens Mapiah's settings.
-* **Keyboard shortcuts**: shows the shortcuts.
-* **Help**: shows this dialog.
-* **About**: shows Mapiah's version and other information.
+* _Save_ (Ctrl+S) and _Save as_ (Shift+Ctrl+S): save the file of the active tab. They are shown when a file is open.
+* _Save all_ (Ctrl+Alt+S): saves every file with unsaved changes (see [Save all](#save-all)).
+* _Run Therion_ (T): runs Therion on the open project (see [Run Therion](#run-therion)).
+* _Settings_: opens Mapiah's settings.
+* _Keyboard Shortcuts_ (Ctrl+K): shows the shortcuts.
+* _Help_ (F1): shows the help of the drawing editor.
+* _About Mapiah_: shows Mapiah's version and other information.
+
+In a narrow window, all of these are in the _More actions_ menu.
 
 ## Window size and position
 
