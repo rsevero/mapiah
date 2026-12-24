@@ -710,7 +710,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String mapiahTherionRunTHConfigFileLabel(Object fileName) {
-    return 'Arquivo THConfig: $fileName';
+    return 'Arquivo de configuração: $fileName';
   }
 
   @override
@@ -1327,8 +1327,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpNewScrapDialogCreateNewScrap => 'Criar novo croqui';
 
   @override
-  String get mpNewScrapDialogCreateScrapIDHint =>
-      'Digite o identificador do croqui';
+  String get mpNewScrapDialogCreateScrapIDHint => 'Digite o ID do croqui';
 
   @override
   String get mpNewScrapDialogCreateScrapIDLabel => 'ID do croqui';
@@ -1827,7 +1826,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpSketchCoordinateInvalid => 'Coordenada inválida';
 
   @override
-  String get mpSketchFilenameLabel => 'Arquivo';
+  String get mpSketchFilenameLabel => 'Nome do arquivo';
 
   @override
   String get mpSketchRemoveButtonLabel => 'Remover esboço';
@@ -2171,7 +2170,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get projectSearchOpenTooltip =>
-      'Pesquisar nos arquivos (Ctrl/Cmd+Shift+F)';
+      'Pesquisar nos arquivos (Ctrl+Shift+F)';
 
   @override
   String get projectSearchQueryHint => 'Pesquisar';
@@ -2483,11 +2482,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String projectTreeIncludeScrapClashMessage(Object file, Object ids) {
-    return '$file tem croquis cujos ids já são usados onde ele seria incluído: $ids. O Therion vai reportar um erro até que sejam renomeados. Incluir mesmo assim?';
+    return '$file tem croquis cujos IDs já são usados onde ele seria incluído: $ids. O Therion vai reportar um erro até que sejam renomeados. Incluir mesmo assim?';
   }
 
   @override
-  String get projectTreeIncludeScrapClashTitle => 'Ids de croqui já usados';
+  String get projectTreeIncludeScrapClashTitle => 'IDs de croqui já usados';
 
   @override
   String projectTreeIncludeSeveralAtDefaultPlaces(int count) {
@@ -3283,7 +3282,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPageDeselectAllEndPoints =>
-      'Desselecionar todos os pontos finais (Esc)';
+      'Desselecionar todos os pontos de linha (Esc)';
 
   @override
   String get th2FileEditPageDisableImageEditModeButton =>
@@ -3307,8 +3306,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2FileEditPageEnableImageEditModeButton => 'Editar imagem';
 
   @override
-  String get th2FileEditPageHelpDialogTitle =>
-      'Ajuda para edição de arquivo TH2';
+  String get th2FileEditPageHelpDialogTitle => 'Ajuda do editor de desenho';
 
   @override
   String get th2FileEditPageHideSelectedElements =>
@@ -3443,7 +3441,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2FileEditPageNoUndoAvailable => 'Nenhuma ação para desfazer';
 
   @override
-  String get th2FileEditPageNodeEditTool => 'Editar nó/linha (N)';
+  String get th2FileEditPageNodeEditTool => 'Editar linha (N)';
 
   @override
   String get th2FileEditPageOpenOptionWindow => 'Abrir janela de opções (O)';
@@ -3489,7 +3487,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get th2FileEditPageSaveAs => 'Salvar como (Shift+Ctrl+S)';
 
   @override
-  String get th2FileEditPageSaveAsDialogTitle => 'Salvar arquivo TH2 como';
+  String get th2FileEditPageSaveAsDialogTitle => 'Salvar arquivo .th2 como';
 
   @override
   String get th2FileEditPageSearchSelectAddToSelection => 'Adicionar à seleção';
@@ -3561,7 +3559,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPageSelectAllEndPoints =>
-      'Selecionar todos os pontos finais (Ctrl+A)';
+      'Selecionar todos os pontos de linha (Ctrl+A)';
 
   @override
   String get th2FileEditPageSelectTool => 'Selecionar (C)';
@@ -3594,7 +3592,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get th2FileEditPageSplitLineAtSelectedEndPoints =>
-      'Dividir linha nos pontos finais selecionados (Ctrl+P)';
+      'Dividir nos pontos de linha selecionados (Ctrl+P)';
 
   @override
   String get th2FileEditPageSplitLinesAtCrossings =>

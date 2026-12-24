@@ -15,6 +15,7 @@
   * _Help_ (F1) and _Keyboard Shortcuts_ (Ctrl+K) show the pages of the main page when no file is open, and those of the drawing editor otherwise. Until now, the main page's help couldn't be opened in Mapiah.
   * Fields for numbers with decimals accept a comma or a point, as in `0,5` and `0.5`: in the settings, _Fix station…_, the options of the elements and the size of an SVG image. The comma becomes a point as you type, since Therion needs a point in its files.
 * Fixes:
+  * Some texts of the interface, in English and Portuguese, now use the terms of their glossaries, as the help pages do: _Configuration file_ instead of _THConfig file_, _line points_ instead of _end points_, _Edit line_ instead of _Node/line edit_, _Project tree width_, _File name_ and _ID_, among others.
   * With a drawing open, Ctrl+K opened _Keyboard Shortcuts_ twice, one over the other. On macOS, Command+K now opens it everywhere, not only from the drawing area. Added `t4176`.
   * Portuguese: the canvas is now always called _área de desenho_, in the interface and in the help pages, which used both that and _canvas_.
 * Infrastructure maintenance:

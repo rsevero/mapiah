@@ -566,7 +566,7 @@ A segunda fileira tem a visualização e os auxílios de edição:
 
 * ![Botão imagens](assets/help/images/buttonImages.png "Imagens") _Alterar imagem_ (Alt+I): abre a lista de imagens (veja [Imagens](#imagens)).
 * ![Botão selecionar elemento](assets/help/images/buttonSelectElement.png "Selecionar elemento") _Selecionar_ (C): seleciona elementos (veja [Selecionando elementos](#selecionando-elementos)).
-* ![Botão editar linha](assets/help/images/buttonLineEdit.png "Editar linha") _Editar nó/linha_ (N): edita os pontos de uma linha (veja [Edição de linha](#edição-de-linha)).
+* ![Botão editar linha](assets/help/images/buttonLineEdit.png "Editar linha") _Editar linha_ (N): edita os pontos de uma linha (veja [Edição de linha](#edição-de-linha)).
 * ![Botão adicionar elemento](assets/help/images/buttonAddElement.png "Adicionar elemento") _Criar elemento_: deixe o ponteiro sobre ele para ver os botões abaixo.
   * ![Botão adicionar ponto](assets/help/images/buttonAddPoint.png "Adicionar ponto") _Criar ponto_ (P).
   * ![Botão adicionar linha](assets/help/images/buttonAddLine.png "Adicionar linha") _Criar linha_ (L): veja [Desenhando linhas](#desenhando-linhas).

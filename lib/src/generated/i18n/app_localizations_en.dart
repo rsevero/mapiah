@@ -707,7 +707,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mapiahTherionRunTHConfigFileLabel(Object fileName) {
-    return 'THConfig file: $fileName';
+    return 'Configuration file: $fileName';
   }
 
   @override
@@ -1315,7 +1315,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpNewScrapDialogCreateNewScrap => 'Create new scrap';
 
   @override
-  String get mpNewScrapDialogCreateScrapIDHint => 'Enter the scrap identifier';
+  String get mpNewScrapDialogCreateScrapIDHint => 'Enter the scrap ID';
 
   @override
   String get mpNewScrapDialogCreateScrapIDLabel => 'Scrap ID';
@@ -1683,8 +1683,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Therion run parameters';
 
   @override
-  String get mpSettingsSettingProjectTreeSidebarWidth =>
-      'Project tree sidebar width';
+  String get mpSettingsSettingProjectTreeSidebarWidth => 'Project tree width';
 
   @override
   String get mpSettingsSettingTH2EditAreaPatternOpacityPercent =>
@@ -1811,7 +1810,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpSketchCoordinateInvalid => 'Invalid coordinate';
 
   @override
-  String get mpSketchFilenameLabel => 'Filename';
+  String get mpSketchFilenameLabel => 'File name';
 
   @override
   String get mpSketchRemoveButtonLabel => 'Remove sketch';
@@ -2147,7 +2146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectSearchNoProject => 'Open a project to search its files.';
 
   @override
-  String get projectSearchOpenTooltip => 'Search in files (Ctrl/Cmd+Shift+F)';
+  String get projectSearchOpenTooltip => 'Search in files (Ctrl+Shift+F)';
 
   @override
   String get projectSearchQueryHint => 'Search';
@@ -2450,11 +2449,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String projectTreeIncludeScrapClashMessage(Object file, Object ids) {
-    return '$file has scraps whose ids are already used where it would be included: $ids. Therion will report an error until they are renamed. Include it anyway?';
+    return '$file has scraps whose IDs are already used where it would be included: $ids. Therion will report an error until they are renamed. Include it anyway?';
   }
 
   @override
-  String get projectTreeIncludeScrapClashTitle => 'Scrap ids already used';
+  String get projectTreeIncludeScrapClashTitle => 'Scrap IDs already used';
 
   @override
   String projectTreeIncludeSeveralAtDefaultPlaces(int count) {
@@ -3243,7 +3242,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileEditPageDeselectAllEndPoints =>
-      'Deselect all end points (Esc)';
+      'Deselect all line points (Esc)';
 
   @override
   String get th2FileEditPageDisableImageEditModeButton => 'Stop editing image';
@@ -3265,7 +3264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageEnableImageEditModeButton => 'Edit image';
 
   @override
-  String get th2FileEditPageHelpDialogTitle => 'TH2 File Edit Help';
+  String get th2FileEditPageHelpDialogTitle => 'Drawing editor help';
 
   @override
   String get th2FileEditPageHideSelectedElements =>
@@ -3395,7 +3394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageNoUndoAvailable => 'No undo available';
 
   @override
-  String get th2FileEditPageNodeEditTool => 'Node/line edit (N)';
+  String get th2FileEditPageNodeEditTool => 'Edit line (N)';
 
   @override
   String get th2FileEditPageOpenOptionWindow => 'Open options window (O)';
@@ -3439,7 +3438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get th2FileEditPageSaveAs => 'Save as (Shift+Ctrl+S)';
 
   @override
-  String get th2FileEditPageSaveAsDialogTitle => 'Save TH2 file as';
+  String get th2FileEditPageSaveAsDialogTitle => 'Save .th2 file as';
 
   @override
   String get th2FileEditPageSearchSelectAddToSelection => 'Add to selection';
@@ -3510,7 +3509,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileEditPageSelectAllEndPoints =>
-      'Select all end points (Ctrl+A)';
+      'Select all line points (Ctrl+A)';
 
   @override
   String get th2FileEditPageSelectTool => 'Select (C)';
@@ -3543,7 +3542,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get th2FileEditPageSplitLineAtSelectedEndPoints =>
-      'Split line at selected end points (Ctrl+P)';
+      'Split at selected line points (Ctrl+P)';
 
   @override
   String get th2FileEditPageSplitLinesAtCrossings =>

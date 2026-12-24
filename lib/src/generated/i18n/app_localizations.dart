@@ -1179,7 +1179,7 @@ abstract class AppLocalizations {
   /// Label showing the THConfig file being processed in the Therion run dialog. Used on: _MPRunTherionDialogWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'THConfig file: {fileName}'**
+  /// **'Configuration file: {fileName}'**
   String mapiahTherionRunTHConfigFileLabel(Object fileName);
 
   /// Header line marking the beginning of therion.log section. Used on: _MPRunTherionDialogWidgetState._onTherionRunFinished
@@ -2335,7 +2335,7 @@ abstract class AppLocalizations {
   /// The hint text for the scrap ID input field in the new scrap dialog. Used on: _MPAddScrapDialogWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'Enter the scrap identifier'**
+  /// **'Enter the scrap ID'**
   String get mpNewScrapDialogCreateScrapIDHint;
 
   /// The label for the scrap ID input field in the new scrap dialog. Used on: _MPAddScrapDialogWidgetState.build
@@ -3023,7 +3023,7 @@ abstract class AppLocalizations {
   /// Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName
   ///
   /// In en, this message translates to:
-  /// **'Project tree sidebar width'**
+  /// **'Project tree width'**
   String get mpSettingsSettingProjectTreeSidebarWidth;
 
   /// Label for the setting of the opacity, in percent from 0 to 100, of the fill (background, pattern or painted shapes) of areas under the Therion visualization methods. Used on: lib/src/pages/mp_settings_page.dart
@@ -3240,7 +3240,7 @@ abstract class AppLocalizations {
   /// The label for the filename type. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Filename'**
+  /// **'File name'**
   String get mpSketchFilenameLabel;
 
   /// Button to remove a background sketch from a scrap. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart
@@ -3768,7 +3768,7 @@ abstract class AppLocalizations {
   /// Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader
   ///
   /// In en, this message translates to:
-  /// **'Search in files (Ctrl/Cmd+Shift+F)'**
+  /// **'Search in files (Ctrl+Shift+F)'**
   String get projectSearchOpenTooltip;
 
   /// Hint text for the multi-file search query field. Used on: THProjectSearchWidget
@@ -4122,13 +4122,13 @@ abstract class AppLocalizations {
   /// Question asked before including a .th2 file whose scrap ids are already used where it would be included; ids is a comma separated list. Used on: MPDialogAux.includeExistingProjectFile
   ///
   /// In en, this message translates to:
-  /// **'{file} has scraps whose ids are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?'**
+  /// **'{file} has scraps whose IDs are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?'**
   String projectTreeIncludeScrapClashMessage(Object file, Object ids);
 
   /// Title of the question asked before including a .th2 file whose scrap ids are already used where it would be included. Used on: MPDialogAux.includeExistingProjectFile
   ///
   /// In en, this message translates to:
-  /// **'Scrap ids already used'**
+  /// **'Scrap IDs already used'**
   String get projectTreeIncludeScrapClashTitle;
 
   /// Menu entry and button tooltip that includes the selected not-included files, each at its own default place, when those places differ. Used on: THProjectUnincludedFileRowWidget
@@ -5372,7 +5372,7 @@ abstract class AppLocalizations {
   /// Tooltip for the deselect all end points FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Deselect all end points (Esc)'**
+  /// **'Deselect all line points (Esc)'**
   String get th2FileEditPageDeselectAllEndPoints;
 
   /// Tooltip for disabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build
@@ -5414,7 +5414,7 @@ abstract class AppLocalizations {
   /// The title for the TH2 File Edit help dialog. Used on: _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
-  /// **'TH2 File Edit Help'**
+  /// **'Drawing editor help'**
   String get th2FileEditPageHelpDialogTitle;
 
   /// Tooltip for the context FAB that hides the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart
@@ -5630,7 +5630,7 @@ abstract class AppLocalizations {
   /// The label for the node edit tool button. Used on: _TH2FileEditPageState._editElementButtons
   ///
   /// In en, this message translates to:
-  /// **'Node/line edit (N)'**
+  /// **'Edit line (N)'**
   String get th2FileEditPageNodeEditTool;
 
   /// Tooltip for the open option window FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
@@ -5714,7 +5714,7 @@ abstract class AppLocalizations {
   /// The title for the save as dialog. Used on: TH2FileEditControllerBase.saveAsTH2File
   ///
   /// In en, this message translates to:
-  /// **'Save TH2 file as'**
+  /// **'Save .th2 file as'**
   String get th2FileEditPageSaveAsDialogTitle;
 
   /// Add to selection button in the search and select dialog. Used on: MPSearchSelectDialogWidget
@@ -5846,7 +5846,7 @@ abstract class AppLocalizations {
   /// Tooltip for the select all end points FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Select all end points (Ctrl+A)'**
+  /// **'Select all line points (Ctrl+A)'**
   String get th2FileEditPageSelectAllEndPoints;
 
   /// The label for the select tool button. Used on: _TH2FileEditPageState._editElementButtons
@@ -5900,7 +5900,7 @@ abstract class AppLocalizations {
   /// Tooltip for the split line at selected end points FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Split line at selected end points (Ctrl+P)'**
+  /// **'Split at selected line points (Ctrl+P)'**
   String get th2FileEditPageSplitLineAtSelectedEndPoints;
 
   /// Tooltip for the split selected lines at crossings FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart

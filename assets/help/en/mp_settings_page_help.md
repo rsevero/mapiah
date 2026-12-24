@@ -17,7 +17,7 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
   - [Recent projects/files](#recent-projectsfiles)
   - [Share anonymous usage data](#share-anonymous-usage-data)
 - [Project tree section](#project-tree-section)
-  - [Project tree sidebar width](#project-tree-sidebar-width)
+  - [Project tree width](#project-tree-width)
 - [Text editor section](#text-editor-section)
   - [Autocomplete](#autocomplete)
   - [Autocomplete adds block ends](#autocomplete-adds-block-ends)
@@ -114,7 +114,7 @@ To see what is collected, click _Review telemetry details and consent_, below th
 
 ## Project tree section
 
-### Project tree sidebar width
+### Project tree width
 
 The width of the project tree, in pixels, from 180 to 560. The default is 240. A new value is used the next time you open Mapiah.
 

@@ -129,7 +129,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('THConfig file: test-project.thconfig'),
+          find.text('Configuration file: test-project.thconfig'),
           findsOneWidget,
         );
         expect(find.byType(SelectionArea), findsOneWidget);

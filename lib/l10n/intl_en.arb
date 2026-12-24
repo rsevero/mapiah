@@ -1045,7 +1045,7 @@
     "description": "Status shown when Therion output has warnings. Used on: _MPRunTherionDialogWidgetState.build, lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
   },
-  "mapiahTherionRunTHConfigFileLabel": "THConfig file: {fileName}",
+  "mapiahTherionRunTHConfigFileLabel": "Configuration file: {fileName}",
   "@mapiahTherionRunTHConfigFileLabel": {
     "description": "Label showing the THConfig file being processed in the Therion run dialog. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text",
@@ -2019,7 +2019,7 @@
     "description": "The label for the create new scrap action in the new scrap dialog. Used on: _MPAddFileDialogWidgetState.build, _MPAddScrapDialogWidgetState.build",
     "type": "text"
   },
-  "mpNewScrapDialogCreateScrapIDHint": "Enter the scrap identifier",
+  "mpNewScrapDialogCreateScrapIDHint": "Enter the scrap ID",
   "@mpNewScrapDialogCreateScrapIDHint": {
     "description": "The hint text for the scrap ID input field in the new scrap dialog. Used on: _MPAddScrapDialogWidgetState.build",
     "type": "text"
@@ -2556,7 +2556,7 @@
     "description": "Label for Therion run parameters setting. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_run_therion_dialog_widget.dart",
     "type": "text"
   },
-  "mpSettingsSettingProjectTreeSidebarWidth": "Project tree sidebar width",
+  "mpSettingsSettingProjectTreeSidebarWidth": "Project tree width",
   "@mpSettingsSettingProjectTreeSidebarWidth": {
     "description": "Label for the persisted project tree sidebar width setting. Used on: MPSettingsPage._localizedSettingName",
     "type": "text"
@@ -2731,7 +2731,7 @@
     "description": "The error message for invalid coordinate. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart",
     "type": "text"
   },
-  "mpSketchFilenameLabel": "Filename",
+  "mpSketchFilenameLabel": "File name",
   "@mpSketchFilenameLabel": {
     "description": "The label for the filename type. Used on: lib/src/widgets/options/mp_sketch_option_widget.dart",
     "type": "text"
@@ -3252,7 +3252,7 @@
     "description": "Empty state shown for project scope when no project is loaded. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchOpenTooltip": "Search in files (Ctrl/Cmd+Shift+F)",
+  "projectSearchOpenTooltip": "Search in files (Ctrl+Shift+F)",
   "@projectSearchOpenTooltip": {
     "description": "Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
@@ -3627,7 +3627,7 @@
       "file": {}
     }
   },
-  "projectTreeIncludeScrapClashMessage": "{file} has scraps whose ids are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?",
+  "projectTreeIncludeScrapClashMessage": "{file} has scraps whose IDs are already used where it would be included: {ids}. Therion will report an error until they are renamed. Include it anyway?",
   "@projectTreeIncludeScrapClashMessage": {
     "description": "Question asked before including a .th2 file whose scrap ids are already used where it would be included; ids is a comma separated list. Used on: MPDialogAux.includeExistingProjectFile",
     "type": "text",
@@ -3636,7 +3636,7 @@
       "ids": {}
     }
   },
-  "projectTreeIncludeScrapClashTitle": "Scrap ids already used",
+  "projectTreeIncludeScrapClashTitle": "Scrap IDs already used",
   "@projectTreeIncludeScrapClashTitle": {
     "description": "Title of the question asked before including a .th2 file whose scrap ids are already used where it would be included. Used on: MPDialogAux.includeExistingProjectFile",
     "type": "text"
@@ -4802,7 +4802,7 @@
     "description": "Tooltip for the deselect all elements FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageDeselectAllEndPoints": "Deselect all end points (Esc)",
+  "th2FileEditPageDeselectAllEndPoints": "Deselect all line points (Esc)",
   "@th2FileEditPageDeselectAllEndPoints": {
     "description": "Tooltip for the deselect all end points FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4836,7 +4836,7 @@
     "description": "Tooltip for enabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageHelpDialogTitle": "TH2 File Edit Help",
+  "th2FileEditPageHelpDialogTitle": "Drawing editor help",
   "@th2FileEditPageHelpDialogTitle": {
     "description": "The title for the TH2 File Edit help dialog. Used on: _TH2FileEditPageState.build",
     "type": "text"
@@ -5019,7 +5019,7 @@
     "description": "The label for the no undo available message. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
   },
-  "th2FileEditPageNodeEditTool": "Node/line edit (N)",
+  "th2FileEditPageNodeEditTool": "Edit line (N)",
   "@th2FileEditPageNodeEditTool": {
     "description": "The label for the node edit tool button. Used on: _TH2FileEditPageState._editElementButtons",
     "type": "text"
@@ -5092,7 +5092,7 @@
     "description": "The label for the save as button. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
-  "th2FileEditPageSaveAsDialogTitle": "Save TH2 file as",
+  "th2FileEditPageSaveAsDialogTitle": "Save .th2 file as",
   "@th2FileEditPageSaveAsDialogTitle": {
     "description": "The title for the save as dialog. Used on: TH2FileEditControllerBase.saveAsTH2File",
     "type": "text"
@@ -5204,7 +5204,7 @@
     "description": "Tooltip for the select all elements FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSelectAllEndPoints": "Select all end points (Ctrl+A)",
+  "th2FileEditPageSelectAllEndPoints": "Select all line points (Ctrl+A)",
   "@th2FileEditPageSelectAllEndPoints": {
     "description": "Tooltip for the select all end points FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -5249,7 +5249,7 @@
     "description": "The label for the snap tool button. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
   },
-  "th2FileEditPageSplitLineAtSelectedEndPoints": "Split line at selected end points (Ctrl+P)",
+  "th2FileEditPageSplitLineAtSelectedEndPoints": "Split at selected line points (Ctrl+P)",
   "@th2FileEditPageSplitLineAtSelectedEndPoints": {
     "description": "Tooltip for the split line at selected end points FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"

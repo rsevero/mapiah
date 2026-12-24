@@ -566,7 +566,7 @@ The second row has the view and the editing aids:
 
 * ![Images button](assets/help/images/buttonImages.png "Images") _Change image_ (Alt+I): opens the list of images (see [Images](#images)).
 * ![Select element button](assets/help/images/buttonSelectElement.png "Select element") _Select_ (C): selects elements (see [Selecting elements](#selecting-elements)).
-* ![Line edit button](assets/help/images/buttonLineEdit.png "Line edit") _Node/line edit_ (N): edits the points of a line (see [Line edit](#line-edit)).
+* ![Line edit button](assets/help/images/buttonLineEdit.png "Line edit") _Edit line_ (N): edits the points of a line (see [Line edit](#line-edit)).
 * ![Add element button](assets/help/images/buttonAddElement.png "Add element") _Add element_: rest the pointer on it to see the buttons below.
   * ![Add point button](assets/help/images/buttonAddPoint.png "Add point") _Add point_ (P).
   * ![Add line button](assets/help/images/buttonAddLine.png "Add line") _Add line_ (L): see [Drawing lines](#drawing-lines).

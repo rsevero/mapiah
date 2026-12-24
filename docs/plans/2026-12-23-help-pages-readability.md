@@ -55,7 +55,7 @@ Branch `docs_help_pages_readability`, with its own worktree.
 - Fixed in phase 8: with a drawing open, Ctrl+K opened the shortcuts twice, one over the other, since the canvas and the window both responded to it.
 
 ## App texts that break the English glossary
-Found in phase 1. Changing them is a separate decision.
+Found in phase 1. Changed on 2026-12-24, in English and Portuguese, with others of the same kind, in the branch `fix_english_glossary_texts`. About 100 labels still have capitals in every word, such as _Zoom Options_, where the glossary asks for sentence case.
 - `mapiahTherionRunTHConfigFileLabel`: "THConfig file", for "Configuration file".
 - `mpSettingsSettingProjectTreeSidebarWidth`: "Project tree sidebar width", for "Project tree width".
 - `mpSketchFilenameLabel`: "Filename", for "File name".
