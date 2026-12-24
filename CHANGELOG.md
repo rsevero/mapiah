@@ -2,13 +2,13 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.7.0 - not yet released
+## 1.7.0 - 2026-12-24 - The [Kintsugi](https://en.wikipedia.org/wiki/Kintsugi) release
 
-[Full changelog of 1.7.0](CHANGELOG/CHANGELOG-1.7.0.md)
+[Full changelog of 1.7.0](changelog/CHANGELOG-1.7.0.md)
 
 ## Earlier releases
 
-* [1.0.0 to 1.6.0](CHANGELOG/CHANGELOG-1.0-1.6.md)
-* [0.4.0 to 0.4.4](CHANGELOG/CHANGELOG-0.4.md)
-* [0.3.0 to 0.3.5](CHANGELOG/CHANGELOG-0.3.md)
-* [0.2.0 to 0.2.39](CHANGELOG/CHANGELOG-0.2.md)
+* [1.0.0 to 1.6.0](changelog/CHANGELOG-1.0-1.6.md)
+* [0.4.0 to 0.4.4](changelog/CHANGELOG-0.4.md)
+* [0.3.0 to 0.3.5](changelog/CHANGELOG-0.3.md)
+* [0.2.0 to 0.2.39](changelog/CHANGELOG-0.2.md)

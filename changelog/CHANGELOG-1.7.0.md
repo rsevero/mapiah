@@ -2,8 +2,18 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.7.0 - not yet released
+## 1.7.0 - 2026-12-24 - The [Kintsugi](https://en.wikipedia.org/wiki/Kintsugi) release
 
+* Highlights:
+  * New _Join…_ connects scraps, lines or points for Therion, from the project tree or from what is selected on the canvas. New _Joins…_ lists the joins of the project, to open, edit or remove them.
+  * New _Rename survey…_, in the project tree, renames a survey and every reference to it in all the project's files, after listing every change.
+  * Large files are much faster: `.th2` files pan smoothly and save quickly, and long texts open in about a second.
+  * More `.th2` files made by hand or by other programs open: those with `join` lines, with quotes around words that don't need them, or with `extra` points that name stations of other surveys.
+  * `.xvi` sketches with passage dimensions now load, and show the outline of the passage around the shots.
+  * On macOS, saving project files no longer fails with _Operation not permitted_, and the check for new versions works. Mac users have to download this version by hand, and Mapiah starts with its default settings once.
+  * A new strip at the right edge of the text editor shows where the unsaved changes, search matches and errors of the whole file are. Click it to go there.
+  * File tabs show an icon with the kind of file, so `cave.th` and `cave.th2` no longer look the same.
+  * New experimental **Mapiah Multiwindow**, a separate download that installs next to the regular Mapiah. It shows file tabs in windows of their own, on another monitor too. On Linux, this needs a Wayland session.
 * New features:
   * New experimental build, **Mapiah Multiwindow**, which can show file tabs in windows of their own, on another monitor too. Right-click a tab and choose _Move to new window_, or drag it out of the window. _Move to main window_ and _Move to window ▸_ take it back or to another window. It is a separate download on the release's page, with files named `Mapiah-multiwindow-…`, and installs next to the regular Mapiah, which stays as it is. On Linux it comes as an AppImage and as a Flatpak, `org.mapiah.mapiah_multiwindow`, and needs a Wayland session: under X11 it runs as a single window, and says so when it starts, in a dialog once every 24 hours and at the bottom of the window the other times. The help pages (EN/PT) describe it.
   * File tabs show an icon before the file's name with the kind of file, the same as in the project tree: a drawing (`.th2`), a `.th` file or a configuration file (`thconfig`). The name on the tab has no extension, so files such as `cave.th` and `cave.th2` looked the same. Added `t4163`.
@@ -115,7 +125,7 @@
   * Step 7D of phase 3A of detachable file tabs: an option overlay window has a _Pop out to its own window_ button in its title in the Multiwindow build; its window has _Put back in the drawing area_ and _Close_. The test panel of step 7A is removed. Help pages updated. Added tests to `t4115`; removed `t4114`.
   * Step 7E of phase 3A of detachable file tabs: keys pressed in a popped-out overlay window that it doesn't use go to its file's drawing, so drawing shortcuts keep working; keys typed in its text fields stay there. Added tests to `t4115`.
   * Step 7F of phase 3A of detachable file tabs: the plan's notes and its list of manual checks cover steps 7C to 7E; `TODO.md`'s overlay windows item is done.
-  * From this release on, each release has its own changelog file, `CHANGELOG-X.Y.Z.md`, in the new `CHANGELOG/` folder, which also has the changelogs of all the earlier releases. `CHANGELOG.md` stays at the repository's root with only the list of the releases and the links to their files. The GitHub release page has the release's version, name, URL and highlights, and a link to its file. The highlights are to be succinct and readable for all users. `AGENTS.md`, `coding-guidelines.md` and `packaging/README.md` say so.
+  * From this release on, each release has its own changelog file, `CHANGELOG-X.Y.Z.md`, in the new `changelog/` folder, which also has the changelogs of all the earlier releases. `CHANGELOG.md` stays at the repository's root with only the list of the releases and the links to their files. The GitHub release page has the release's version, name, URL and highlights, and a link to its file. The highlights are to be succinct and readable for all users. `AGENTS.md`, `coding-guidelines.md` and `packaging/README.md` say so.
   * `t4115` no longer fails at random with _Cannot get renderObject of inactive element_: an overlay window takes its largest height from the drawing area's recorded size, instead of measuring the drawing area's widget, which can be on its way out of the tree. Added a test to `t4115`.
   * Two tests no longer fail at random on a busy computer: the file lock test of `t4044` waits for Windows to drop the lock of a killed process, and the typing pause test of `t3926` uses the test's clock.
   * `AGENTS.md` has a new section, _Help Pages_, that asks AI agents to write help pages that are easier to read: one subject per paragraph, short and simple sentences, and numbered lists for instructions with more than one step. It also says not to change the help pages of languages the user isn't responsible for.
