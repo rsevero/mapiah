@@ -50,8 +50,6 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   late Offset position;
   final GlobalKey _windowKey = GlobalKey();
 
-  /// The pop out button, whose width a panel's second title button takes.
-  final GlobalKey _popOutButtonKey = GlobalKey();
   final ScrollController _scrollController = ScrollController();
   bool _initialPositionSet = false;
   LogicalKeyboardKey? logicalKeyPressed;
@@ -167,6 +165,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           position = newPosition;
           _initialPositionSet = true;
         });
+        _popOutIfNeeded(size);
       }
     }
   }
@@ -324,7 +323,9 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                               onPointerMove: _onPointerMove,
                               onPointerUp: (_) => _stopRightDrag(),
                               onPointerCancel: (_) => _stopRightDrag(),
-                              child: _buildTitleRow(context),
+                              child: _opensInPanel(context)
+                                  ? _buildPanelTitleRow(context)
+                                  : _buildTitle(context),
                             ),
                           ),
                         ] +
@@ -369,39 +370,16 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     );
   }
 
-  /// The title in the drawing area, with the pop out button for the
-  /// overlay windows that can pop out (phase 3A, step 7D).
-  Widget _buildTitleRow(BuildContext context) {
+  /// Whether this overlay window opens in a panel. In the drawing area it is
+  /// then only measured, hidden, with a panel's title, so the panel gets the
+  /// place and the size it would have there.
+  bool _opensInPanel(BuildContext context) {
     final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
-    final bool canPopOut =
-        (type != null) &&
-        TH2FileEditOverlayWindowControllerBase.poppableOverlayWindowTypes
-            .contains(type) &&
-        MPLocator().mpWindowHost.supportsDetachedPanels;
 
-    if (!canPopOut) {
-      return _buildTitle(context);
-    }
-
-    return Row(
-      children: <Widget>[
-        Expanded(child: _buildTitle(context)),
-        KeyedSubtree(
-          key: _popOutButtonKey,
-          child: _buildTitleButton(
-            context,
-            key: const ValueKey<String>('MPOverlayWindowPopOutButton'),
-            icon: Icons.open_in_new,
-            tooltip: MPLocator().appLocalizations.mpOverlayWindowPopOut,
-            onPressed: () => _popOut(type),
-          ),
-        ),
-      ],
-    );
+    return (type != null) && overlayWindowController.opensInPanel(type);
   }
 
-  /// The title in a panel, with the put back button, but in a second-level
-  /// window, and the close button.
+  /// The title in a panel, with the close button.
   Widget _buildPanelTitleRow(BuildContext context) {
     final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
 
@@ -412,18 +390,12 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     return Row(
       children: <Widget>[
         Expanded(child: _buildPanelTitle(context, type)),
-        if (!overlayWindowController.isSubPanel(type))
-          _buildTitleButton(
-            context,
-            key: const ValueKey<String>('MPOverlayWindowPutBackButton'),
-            icon: Icons.input,
-            tooltip: MPLocator().appLocalizations.mpOverlayWindowPutBack,
-            onPressed: () => overlayWindowController.putBackOverlayWindow(type),
-          ),
-        _buildTitleButton(
-          context,
+        IconButton(
           key: const ValueKey<String>('MPOverlayWindowCloseButton'),
-          icon: Icons.close,
+          icon: const Icon(Icons.close),
+          iconSize: mpOverlayWindowTitleButtonIconSize,
+          visualDensity: VisualDensity.compact,
+          color: Theme.of(context).colorScheme.onPrimaryFixed,
           tooltip: MPLocator().appLocalizations.buttonClose,
           onPressed: () =>
               overlayWindowController.setShowOverlayWindow(type, false),
@@ -466,48 +438,28 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     setState(() => _isMovingPanel = isMovingPanel);
   }
 
-  Widget _buildTitleButton(
-    BuildContext context, {
-    required Key key,
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback onPressed,
-  }) {
-    return IconButton(
-      key: key,
-      icon: Icon(icon),
-      iconSize: mpOverlayWindowTitleButtonIconSize,
-      visualDensity: VisualDensity.compact,
-      color: Theme.of(context).colorScheme.onPrimaryFixed,
-      tooltip: tooltip,
-      onPressed: onPressed,
-    );
-  }
+  /// Moves this overlay window, just placed and still never painted in the
+  /// drawing area, into a panel of its own at that place, with [size]'s
+  /// content, where the host shows panels.
+  void _popOutIfNeeded(Size size) {
+    final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
 
-  /// Moves this overlay window into a panel of its own, opened where it is.
-  void _popOut(MPWindowType type) {
-    final RenderBox? renderBox =
-        _windowKey.currentContext?.findRenderObject() as RenderBox?;
-
-    if (renderBox == null) {
+    if ((type == null) || !overlayWindowController.canPopOut(type)) {
       return;
     }
 
     overlayWindowController.popOutOverlayWindow(
       type,
-      rect: renderBox.localToGlobal(Offset.zero) & renderBox.size,
-      size: _panelSize(renderBox.size),
+      rect: position & size,
+      size: _panelSize(size),
       title: widget.title,
     );
   }
 
   /// The size of this overlay window's panel, given its [size] in the drawing
-  /// area: with room for the panel's second title button, and with the height
-  /// of the whole content, even where the drawing area is too low for it. Only
-  /// the screen limits it.
+  /// area: with the height of the whole content, even where the drawing area
+  /// is too low for it. Only the screen limits it.
   Size _panelSize(Size size) {
-    final RenderBox? buttonBox =
-        _popOutButtonKey.currentContext?.findRenderObject() as RenderBox?;
     final double hiddenHeight = _scrollController.hasClients
         ? _scrollController.position.maxScrollExtent
         : 0;
@@ -515,7 +467,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
 
     return Size(
       math.min(
-        size.width + (buttonBox?.size.width ?? 0) + mpPanelSizeRoundingMargin,
+        size.width + mpPanelSizeRoundingMargin,
         screenSize.width - mpPanelScreenMargin,
       ),
       math.min(

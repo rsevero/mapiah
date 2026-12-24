@@ -170,8 +170,8 @@ class _FakePanelHost implements MPWindowHost {
 
 /// Detachable file tabs, phase 3A, step 7C
 /// (`docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`):
-/// an overlay window pops out of the drawing area into a panel, a window of
-/// its own, and back.
+/// an overlay window opens in a panel, a window of its own, where the host
+/// shows panels.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   PathProviderPlatform.instance = _FakePathProviderPlatform();
@@ -181,8 +181,6 @@ void main() {
   late _FakePanelHost host;
   late TH2FileEditController fileController;
   late TH2FileEditOverlayWindowController overlayWindowController;
-
-  const Rect panelRect = Rect.fromLTWH(300, 120, 260, 340);
 
   setUp(() async {
     mpLocator.appLocalizations = AppLocalizationsEn();
@@ -231,14 +229,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsOneWidget);
+    final bool isInPanel = mpLocator.mpWindowHost.supportsDetachedPanels;
+
+    expect(host.panels, hasLength(isInPanel ? 1 : 0));
+    expect(
+      find.byType(MPDefaultOptionsOverlayWindowWidget),
+      isInPanel ? findsNothing : findsOneWidget,
+    );
   }
 
-  void popOut() => overlayWindowController.popOutOverlayWindow(
-    MPWindowType.defaultOptions,
-    rect: panelRect,
-    title: 'Default options',
-  );
+  void useSingleWindowHost() =>
+      mpLocator.mpWindowHost = const MPSingleWindowHost();
 
   group('which overlay windows pop out', () {
     testWidgets('the option panels, only where the host shows panels', (
@@ -246,30 +247,30 @@ void main() {
     ) async {
       await pumpPageWithDefaultOptions(tester);
 
-      expect(
-        overlayWindowController.canPopOut(MPWindowType.defaultOptions),
-        isTrue,
-      );
-      expect(
-        TH2FileEditOverlayWindowControllerBase.poppableOverlayWindowTypes,
-        <MPWindowType>{
-          MPWindowType.changeImage,
-          MPWindowType.commandOptions,
-          MPWindowType.defaultOptions,
-          MPWindowType.lineSegmentOptions,
-          MPWindowType.lineSegmentTypes,
-          MPWindowType.plaTypes,
-          MPWindowType.scrapOptions,
-          MPWindowType.snapTargets,
-        },
-      );
+      const Set<MPWindowType> panelTypes = <MPWindowType>{
+        MPWindowType.changeImage,
+        MPWindowType.commandOptions,
+        MPWindowType.defaultOptions,
+        MPWindowType.lineSegmentOptions,
+        MPWindowType.lineSegmentTypes,
+        MPWindowType.plaTypes,
+        MPWindowType.scrapOptions,
+        MPWindowType.snapTargets,
+      };
 
-      mpLocator.mpWindowHost = const MPSingleWindowHost();
+      for (final MPWindowType type in MPWindowType.values) {
+        expect(
+          overlayWindowController.opensInPanel(type),
+          panelTypes.contains(type),
+          reason: type.name,
+        );
+      }
 
-      expect(
-        overlayWindowController.canPopOut(MPWindowType.defaultOptions),
-        isFalse,
-      );
+      useSingleWindowHost();
+
+      for (final MPWindowType type in MPWindowType.values) {
+        expect(overlayWindowController.opensInPanel(type), isFalse);
+      }
     });
 
     testWidgets('not one that isn\'t shown', (WidgetTester tester) async {
@@ -282,19 +283,41 @@ void main() {
     });
   });
 
-  testWidgets('popping out moves the overlay window into a panel', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('an overlay window opens in a panel, never seen in the drawing '
+      'area', (WidgetTester tester) async {
     await pumpPageWithDefaultOptions(tester);
-
-    popOut();
+    overlayWindowController.setShowOverlayWindow(
+      MPWindowType.defaultOptions,
+      false,
+    );
     await tester.pumpAndSettle();
+    host.panels.clear();
 
-    expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
+    overlayWindowController.setShowOverlayWindow(
+      MPWindowType.defaultOptions,
+      true,
+    );
+
+    /// The frame that measures it, hidden, opens the panel.
+    await tester.pump();
     expect(host.panels, hasLength(1));
+    expect(
+      tester
+          .widget<Visibility>(
+            find
+                .descendant(
+                  of: find.byType(MPOverlayWindowWidget),
+                  matching: find.byType(Visibility),
+                )
+                .first,
+          )
+          .visible,
+      isFalse,
+    );
+
+    await tester.pump();
+    expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
     expect(host.panels.single.title, 'Default options');
-    expect(host.panels.single.size, panelRect.size);
-    expect(host.panels.single.anchorRect, panelRect);
     expect(host.panels.single.owner, mpLocator.mpGeneralController.mainWindow);
     expect(
       overlayWindowController.isPoppedOut(MPWindowType.defaultOptions),
@@ -315,9 +338,6 @@ void main() {
   testWidgets('the panel shows the same content, without its frame in the '
       'drawing area', (WidgetTester tester) async {
     await pumpPageWithDefaultOptions(tester);
-
-    popOut();
-    await tester.pumpAndSettle();
 
     await tester.pumpWidget(
       MaterialApp(
@@ -358,30 +378,11 @@ void main() {
     );
   });
 
-  testWidgets('putting it back closes the panel and shows it in the drawing '
-      'area again', (WidgetTester tester) async {
-    await pumpPageWithDefaultOptions(tester);
-
-    popOut();
-    await tester.pumpAndSettle();
-    overlayWindowController.putBackOverlayWindow(MPWindowType.defaultOptions);
-    await tester.pumpAndSettle();
-
-    expect(host.panels.single.isClosed, isTrue);
-    expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsOneWidget);
-    expect(
-      overlayWindowController.isPoppedOut(MPWindowType.defaultOptions),
-      isFalse,
-    );
-  });
-
   testWidgets('hiding it, as the auto-dismiss does, closes the panel', (
     WidgetTester tester,
   ) async {
     await pumpPageWithDefaultOptions(tester);
 
-    popOut();
-    await tester.pumpAndSettle();
     overlayWindowController.closeAutoDismissOverlayWindows();
     await tester.pumpAndSettle();
 
@@ -400,8 +401,6 @@ void main() {
       'closes the panel', (WidgetTester tester) async {
     await pumpPageWithDefaultOptions(tester);
 
-    popOut();
-    await tester.pumpAndSettle();
     overlayWindowController.clearOverlayWindows();
     await tester.pumpAndSettle();
 
@@ -414,8 +413,6 @@ void main() {
   ) async {
     await pumpPageWithDefaultOptions(tester);
 
-    popOut();
-    await tester.pumpAndSettle();
     host.panels.single.onClosed();
     await tester.pumpAndSettle();
 
@@ -430,13 +427,11 @@ void main() {
     expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
   });
 
-  testWidgets('it opens in the drawing area again the next time', (
+  testWidgets('it opens in a panel again the next time', (
     WidgetTester tester,
   ) async {
     await pumpPageWithDefaultOptions(tester);
 
-    popOut();
-    await tester.pumpAndSettle();
     overlayWindowController.setShowOverlayWindow(
       MPWindowType.defaultOptions,
       false,
@@ -448,12 +443,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsOneWidget);
-    expect(host.panels, hasLength(1));
-    expect(
-      overlayWindowController.isPoppedOut(MPWindowType.defaultOptions),
-      isFalse,
-    );
+    expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
+    expect(host.panels, hasLength(2));
+    expect(host.panels.first.isClosed, isTrue);
+    expect(host.panels.last.isClosed, isFalse);
   });
 
   group('second-level windows of a popped-out panel (step 7C2)', () {
@@ -471,8 +464,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
 
       showPLATypesFromPanel();
       await tester.pumpAndSettle();
@@ -566,8 +557,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
 
       final Size size = await firstFrameSize(tester, THCommandOptionType.close);
 
@@ -580,8 +569,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
 
       final Size size = await firstFrameSize(
         tester,
@@ -612,8 +599,6 @@ void main() {
         WidgetTester tester,
       ) async {
         await pumpPageWithDefaultOptions(tester);
-        popOut();
-        await tester.pumpAndSettle();
 
         final Size size = await firstFrameSize(tester, optionType);
 
@@ -635,8 +620,6 @@ void main() {
 
     testWidgets('hiding it closes the sub-panel', (WidgetTester tester) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       showPLATypesFromPanel();
       await tester.pumpAndSettle();
 
@@ -658,8 +641,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       showPLATypesFromPanel();
       await tester.pumpAndSettle();
 
@@ -678,16 +659,15 @@ void main() {
       );
     });
 
-    testWidgets('closing the window it was opened from closes it too, popped '
-        'out or in the drawing area', (WidgetTester tester) async {
-      await pumpPageWithDefaultOptions(tester);
-
-      for (final bool isOpenerPoppedOut in <bool>[false, true]) {
-        overlayWindowController.setShowOverlayWindow(
-          MPWindowType.defaultOptions,
-          true,
-        );
-        await tester.pumpAndSettle();
+    for (final bool isInPanel in <bool>[false, true]) {
+      testWidgets('closing the window it was opened from closes it too, '
+          '${isInPanel ? 'in a panel' : 'in the drawing area'}', (
+        WidgetTester tester,
+      ) async {
+        if (!isInPanel) {
+          useSingleWindowHost();
+        }
+        await pumpPageWithDefaultOptions(tester);
 
         overlayWindowController.showPLATypeOverlayWindow(
           outerAnchorPosition: rowEdge,
@@ -696,11 +676,6 @@ void main() {
           openerType: MPWindowType.defaultOptions,
         );
         await tester.pumpAndSettle();
-
-        if (isOpenerPoppedOut) {
-          popOut();
-          await tester.pumpAndSettle();
-        }
 
         expect(
           overlayWindowController.getIsOverlayWindowShown(
@@ -720,38 +695,38 @@ void main() {
             MPWindowType.plaTypes,
           ),
           isFalse,
-          reason: 'opener popped out: $isOpenerPoppedOut',
         );
-      }
-    });
+      });
+    }
 
-    testWidgets('where the host shows no sub-panels, it opens in the drawing '
-        'area', (WidgetTester tester) async {
+    testWidgets('where the host shows no sub-panels, it opens in a panel of '
+        'its own', (WidgetTester tester) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       host.showsSubPanels = false;
 
       showPLATypesFromPanel();
       await tester.pumpAndSettle();
 
       expect(host.subPanels, isEmpty);
-      expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsOneWidget);
+      expect(host.panels, hasLength(2));
+      expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsNothing);
       expect(
         overlayWindowController.isPoppedOut(MPWindowType.plaTypes),
-        isFalse,
+        isTrue,
       );
     });
 
     testWidgets('opened from the drawing area, it stays there', (
       WidgetTester tester,
     ) async {
+      useSingleWindowHost();
       await pumpPageWithDefaultOptions(tester);
 
       overlayWindowController.showPLATypeOverlayWindow(
         outerAnchorPosition: rowEdge,
         elementType: THElementType.point,
         selectedPLAType: null,
+        openerType: MPWindowType.defaultOptions,
       );
       await tester.pumpAndSettle();
 
@@ -761,12 +736,6 @@ void main() {
   });
 
   group('the buttons (step 7D)', () {
-    const ValueKey<String> popOutKey = ValueKey<String>(
-      'MPOverlayWindowPopOutButton',
-    );
-    const ValueKey<String> putBackKey = ValueKey<String>(
-      'MPOverlayWindowPutBackButton',
-    );
     const ValueKey<String> closeKey = ValueKey<String>(
       'MPOverlayWindowCloseButton',
     );
@@ -783,58 +752,34 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('pop out shows in the title where the host shows panels', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('no button in the drawing area', (WidgetTester tester) async {
+      useSingleWindowHost();
       await pumpPageWithDefaultOptions(tester);
 
-      expect(find.byKey(popOutKey), findsOneWidget);
-      expect(find.byTooltip('Pop out to its own window'), findsOneWidget);
-    });
-
-    testWidgets('no pop out with the regular build\'s host', (
-      WidgetTester tester,
-    ) async {
-      mpLocator.mpWindowHost = const MPSingleWindowHost();
-      await pumpPageWithDefaultOptions(tester);
-
-      expect(find.byKey(popOutKey), findsNothing);
-    });
-
-    testWidgets('pop out opens a panel where the overlay window was, with its '
-        'title', (WidgetTester tester) async {
-      await pumpPageWithDefaultOptions(tester);
-
-      final Rect overlayRect = tester.getRect(
-        find
-            .descendant(
-              of: find.byType(MPOverlayWindowWidget),
-              matching: find.byType(Material),
-            )
-            .first,
+      expect(
+        find.descendant(
+          of: find.byType(MPOverlayWindowWidget),
+          matching: find.byKey(closeKey),
+        ),
+        findsNothing,
       );
-
-      await tester.tap(find.byKey(popOutKey));
-      await tester.pumpAndSettle();
-
-      expect(host.panels, hasLength(1));
-      expect(host.panels.single.anchorRect, overlayRect);
-
-      /// With room for the panel's second title button.
-      expect(host.panels.single.size.width, greaterThan(overlayRect.width));
-      expect(find.byType(MPDefaultOptionsOverlayWindowWidget), findsNothing);
     });
 
-    testWidgets('the panel has put back and close, not pop out', (
+    testWidgets('close is the only button of the panel\'s title', (
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       await pumpPanel(tester, host.panels.single);
 
-      expect(find.byKey(popOutKey), findsNothing);
-      expect(find.byTooltip('Put back in the drawing area'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find
+              .ancestor(of: find.byKey(closeKey), matching: find.byType(Row))
+              .first,
+          matching: find.byType(IconButton),
+        ),
+        findsOneWidget,
+      );
       expect(find.byTooltip('Close'), findsOneWidget);
     });
 
@@ -842,8 +787,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
 
       final _FakePanel panel = host.panels.single..isMovedByContent = true;
 
@@ -864,8 +807,6 @@ void main() {
     testWidgets('on macOS the mouse is an open hand over its title, closed '
         'during the drag', (WidgetTester tester) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
 
       final _FakePanel panel = host.panels.single..isMovedByContent = true;
 
@@ -901,42 +842,14 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       await pumpPanel(tester, host.panels.single);
       await tester.drag(find.text('Default options'), const Offset(10, 5));
 
       expect(host.panels.single.moves, isEmpty);
     });
 
-    testWidgets('put back moves it back into the drawing area', (
-      WidgetTester tester,
-    ) async {
-      await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
-      await pumpPanel(tester, host.panels.single);
-
-      await tester.tap(find.byKey(putBackKey));
-      await tester.pump();
-
-      expect(host.panels.single.isClosed, isTrue);
-      expect(
-        overlayWindowController.isPoppedOut(MPWindowType.defaultOptions),
-        isFalse,
-      );
-      expect(
-        overlayWindowController.getIsOverlayWindowShown(
-          MPWindowType.defaultOptions,
-        ),
-        isTrue,
-      );
-    });
-
     testWidgets('close hides it', (WidgetTester tester) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       await pumpPanel(tester, host.panels.single);
 
       await tester.tap(find.byKey(closeKey));
@@ -951,12 +864,8 @@ void main() {
       );
     });
 
-    testWidgets('a second-level window has close, not put back', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('a second-level window has close', (WidgetTester tester) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       overlayWindowController.showPLATypeOverlayWindow(
         outerAnchorPosition: const Offset(240, 60),
         elementType: THElementType.point,
@@ -967,7 +876,6 @@ void main() {
       await pumpPanel(tester, host.subPanels.single);
 
       expect(find.byType(MPPLATypeOptionsOverlayWindowWidget), findsOneWidget);
-      expect(find.byKey(putBackKey), findsNothing);
       expect(find.byKey(closeKey), findsOneWidget);
     });
   });
@@ -1087,15 +995,9 @@ void main() {
       }
     }
 
-    /// Pops out with the button and shows the panel at its size, as Windows
-    /// does: with a whole number of pixels, without the fraction of the size
-    /// asked for.
-    Future<void> popOutAndPumpPanel(WidgetTester tester) async {
-      await tester.tap(
-        find.byKey(const ValueKey<String>('MPOverlayWindowPopOutButton')),
-      );
-      await tester.pumpAndSettle();
-
+    /// Shows the panel at its size, as Windows does: with a whole number of
+    /// pixels, without the fraction of the size asked for.
+    Future<void> pumpPanelAtItsSize(WidgetTester tester) async {
       final Size panelSize =
           host.panels.single.size * tester.view.devicePixelRatio;
 
@@ -1136,7 +1038,7 @@ void main() {
       await pumpPageWithLine(tester);
       show(MPWindowType.lineSegmentOptions);
       await tester.pumpAndSettle();
-      await popOutAndPumpPanel(tester);
+      await pumpPanelAtItsSize(tester);
 
       await tester.tap(find.byType(MPLineSegmentTypeWidget));
 
@@ -1169,7 +1071,7 @@ void main() {
           await pumpPageWithLine(tester, devicePixelRatio: devicePixelRatio);
           show(type);
           await tester.pumpAndSettle();
-          await popOutAndPumpPanel(tester);
+          await pumpPanelAtItsSize(tester);
 
           expect(tester.takeException(), isNull);
           expect(scrollExtent(tester), 0);
@@ -1185,6 +1087,46 @@ void main() {
       }
     }
 
+    for (final MPWindowType type
+        in TH2FileEditOverlayWindowControllerBase.poppableOverlayWindowTypes) {
+      testWidgets('${type.name} opens where it does in the drawing area', (
+        WidgetTester tester,
+      ) async {
+        useSingleWindowHost();
+        await pumpPageWithLine(tester);
+        show(type);
+        await tester.pumpAndSettle();
+
+        final Rect drawingAreaRect = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(MPOverlayWindowWidget),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+
+        overlayWindowController.clearOverlayWindows();
+        await tester.pumpAndSettle();
+        mpLocator.mpWindowHost = host;
+        show(type);
+        await tester.pumpAndSettle();
+
+        final Rect panelRect = host.panels.single.anchorRect!;
+
+        /// The close button makes the title a little higher.
+        expect(panelRect.left, moreOrLessEquals(drawingAreaRect.left));
+        expect(panelRect.width, moreOrLessEquals(drawingAreaRect.width));
+        expect(
+          panelRect.top,
+          moreOrLessEquals(
+            drawingAreaRect.top,
+            epsilon: panelRect.height - drawingAreaRect.height + 0.001,
+          ),
+        );
+      });
+    }
+
     testWidgets('also when the drawing area is too low for it', (
       WidgetTester tester,
     ) async {
@@ -1192,9 +1134,14 @@ void main() {
       show(MPWindowType.snapTargets);
       await tester.pumpAndSettle();
 
-      expect(scrollExtent(tester), greaterThan(0));
+      expect(
+        host.panels.single.size.height,
+        greaterThan(
+          host.panels.single.anchorRect!.height + mpPanelSizeRoundingMargin,
+        ),
+      );
 
-      await popOutAndPumpPanel(tester);
+      await pumpPanelAtItsSize(tester);
 
       expect(tester.takeException(), isNull);
       expect(scrollExtent(tester), 0);
@@ -1210,7 +1157,7 @@ void main() {
       );
       show(MPWindowType.plaTypes);
       await tester.pumpAndSettle();
-      await popOutAndPumpPanel(tester);
+      await pumpPanelAtItsSize(tester);
 
       expect(
         host.panels.single.size.height,
@@ -1229,7 +1176,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
-          home: Builder(builder: host.panels.first.builder),
+          home: Builder(builder: host.panels.last.builder),
         ),
       );
       await tester.pumpAndSettle();
@@ -1239,8 +1186,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       await pumpPanelWindow(tester);
 
       final double scale = fileController.canvasScale;
@@ -1257,8 +1202,6 @@ void main() {
     ) async {
       await pumpPageWithDefaultOptions(tester);
       fileController.stateController.setState(MPTH2FileEditStateType.addPoint);
-      popOut();
-      await tester.pumpAndSettle();
       await pumpPanelWindow(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
@@ -1282,18 +1225,12 @@ void main() {
         true,
       );
       await tester.pumpAndSettle();
-      overlayWindowController.popOutOverlayWindow(
-        MPWindowType.snapTargets,
-        rect: panelRect,
-        size: panelRect.size,
-        title: 'Snap targets',
-      );
-      await tester.pumpAndSettle();
       await pumpPanelWindow(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
 
-      expect(host.panels.single.closeCount, 1);
+      expect(host.panels, hasLength(2));
+      expect(host.panels.last.closeCount, 1);
     });
 
     for (final LogicalKeyboardKey key in <LogicalKeyboardKey>[
@@ -1302,6 +1239,7 @@ void main() {
     ]) {
       testWidgets('${key.keyLabel} deletes nothing with an option window open '
           'in the drawing area', (WidgetTester tester) async {
+        useSingleWindowHost();
         await pumpPageWithDefaultOptions(tester);
 
         final THPoint point = THPoint.pointTypeFromString(
@@ -1345,8 +1283,6 @@ void main() {
         WidgetTester tester,
       ) async {
         await pumpPageWithDefaultOptions(tester);
-        popOut();
-        await tester.pumpAndSettle();
 
         final THPoint point = THPoint.pointTypeFromString(
           parentMPID: fileController.activeScrapID,
@@ -1382,6 +1318,7 @@ void main() {
     testWidgets('Esc closes an option window in the drawing area', (
       WidgetTester tester,
     ) async {
+      useSingleWindowHost();
       await pumpPageWithDefaultOptions(tester);
       fileController.stateController.setState(MPTH2FileEditStateType.addPoint);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -1412,8 +1349,6 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpPageWithDefaultOptions(tester);
-      popOut();
-      await tester.pumpAndSettle();
       overlayWindowController.showPLATypeOverlayWindow(
         outerAnchorPosition: const Offset(240, 60),
         elementType: THElementType.point,

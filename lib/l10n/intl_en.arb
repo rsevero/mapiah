@@ -2053,16 +2053,6 @@
     "description": "The title for the options edit dialog. Used on: _MPScrapOptionsEditWidgetState.build, lib/src/widgets/mp_line_segment_options_edit_overlay_window_widget.dart, lib/src/widgets/mp_options_edit_overlay_window_widget.dart",
     "type": "text"
   },
-  "mpOverlayWindowPopOut": "Pop out to its own window",
-  "@mpOverlayWindowPopOut": {
-    "description": "Tooltip of the button in an overlay window's title that moves it out of the drawing area into a window of its own. Used on: lib/src/widgets/mp_overlay_window_widget.dart (Mapiah Multiwindow build only)",
-    "type": "text"
-  },
-  "mpOverlayWindowPutBack": "Put back in the drawing area",
-  "@mpOverlayWindowPutBack": {
-    "description": "Tooltip of the button in a popped-out overlay window that moves it back into the drawing area. Used on: lib/src/widgets/mp_overlay_window_widget.dart (Mapiah Multiwindow build only)",
-    "type": "text"
-  },
   "mpPLATypeAll": "All",
   "@mpPLATypeAll": {
     "description": "The label for the all type. Used on: _MPSnapTargetsWidgetState._buildLinePointTargetGroup, _MPSnapTargetsWidgetState._buildPointTargetGroup, lib/src/widgets/mp_pla_type_options_overlay_window_widget.dart",

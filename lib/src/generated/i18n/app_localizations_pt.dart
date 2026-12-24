@@ -1352,12 +1352,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mpOptionsEditTitle => 'Opções';
 
   @override
-  String get mpOverlayWindowPopOut => 'Destacar para uma janela própria';
-
-  @override
-  String get mpOverlayWindowPutBack => 'Devolver à área de desenho';
-
-  @override
   String get mpPLATypeAll => 'Todos';
 
   @override

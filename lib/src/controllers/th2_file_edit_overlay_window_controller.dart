@@ -85,8 +85,9 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
 
   THElementType? _currentPLATypeShown;
 
-  /// The overlay windows that can pop out of the drawing area into a panel,
-  /// a native window of their own (phase 3A, steps 7A to 7F of
+  /// The overlay windows that open in a panel, a native window of their own,
+  /// instead of in the drawing area, where the host shows panels (phase 3A,
+  /// steps 7A to 7F of
   /// `docs/plans/2026-12-11-detachable-tabs-phase3a-multiwindow-build.md`,
   /// question 1): the option panels, not the quick pickers opened at the
   /// click nor the second-level option choices.
@@ -124,25 +125,30 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   MPPanelHandle? panelOf(MPWindowType type) => _poppedOutPanels[type];
 
   /// Whether [type]'s overlay window is shown as a second-level window of
-  /// another one's panel: it has no put back button.
+  /// another one's panel, attached to it.
   bool isSubPanel(MPWindowType type) => _subPanelTypes.contains(type);
 
-  /// Whether [type]'s overlay window can pop out now: the host shows panels
-  /// (the Multiwindow build where it shows several windows), the type is one
-  /// of [poppableOverlayWindowTypes], and its window is shown in the drawing
-  /// area.
-  bool canPopOut(MPWindowType type) =>
+  /// Whether [type]'s overlay window opens in a panel: the host shows panels
+  /// (the Multiwindow build where it shows several windows) and the type is
+  /// one of [poppableOverlayWindowTypes].
+  bool opensInPanel(MPWindowType type) =>
       MPLocator().mpWindowHost.supportsDetachedPanels &&
-      poppableOverlayWindowTypes.contains(type) &&
+      poppableOverlayWindowTypes.contains(type);
+
+  /// Whether [type]'s overlay window can pop out now: it [opensInPanel] and
+  /// is in the drawing area, where it is measured first.
+  bool canPopOut(MPWindowType type) =>
+      opensInPanel(type) &&
       _overlayWindows.containsKey(type) &&
       !isPoppedOut(type);
 
   /// Moves [type]'s overlay window out of the drawing area into a panel
-  /// titled [title], opened at [rect], where the overlay window was, in the
+  /// titled [title], opened at [rect], its place in the drawing area, in the
   /// workspace window's coordinates, with [size], or [rect]'s size without
-  /// it. The panel shows the same widget, which
-  /// fills it (`MPPoppedOutOverlayWindowScope`). The overlay window still
-  /// closes by itself as before (question 2), closing its panel.
+  /// it. `MPOverlayWindowWidget` calls it as soon as it knows its place and
+  /// size, before it is ever seen in the drawing area. The panel shows the
+  /// same widget, which fills it (`MPPoppedOutOverlayWindowScope`). The
+  /// overlay window still closes by itself (question 2), closing its panel.
   void popOutOverlayWindow(
     MPWindowType type, {
     required Rect rect,
@@ -170,28 +176,6 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
       builder: (BuildContext context) => _buildPanelContent(type, entry),
       onClosed: () => _onPanelClosed(type),
     );
-  }
-
-  /// Moves [type]'s popped-out overlay window back into the drawing area,
-  /// where it first opened, and closes its panel.
-  void putBackOverlayWindow(MPWindowType type) {
-    if (!isPoppedOut(type)) {
-      return;
-    }
-
-    _poppedOutPanels.remove(type)?.close();
-    _subPanelTypes.remove(type);
-
-    final OverlayEntry? entry = _overlayWindows[type];
-    final BuildContext? context = _th2FileEditController
-        .getTH2FileWidgetGlobalKey()
-        .currentContext;
-
-    if ((entry == null) || (context == null)) {
-      return;
-    }
-
-    Overlay.of(context, rootOverlay: true).insert(entry);
   }
 
   /// What a panel of [type]'s overlay window shows: its [entry]'s widget,

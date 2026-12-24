@@ -36,8 +36,8 @@ class MPPoppedOutOverlayWindowScope extends InheritedWidget {
 }
 
 /// Tells an overlay window's widget which overlay window it is: the factory
-/// puts it around every overlay window it creates, for the pop out, put back
-/// and close buttons of `MPOverlayWindowWidget` (phase 3A, step 7D).
+/// puts it around every overlay window it creates, for `MPOverlayWindowWidget`
+/// to open in a panel and for its close button (phase 3A, step 7D).
 class MPOverlayWindowTypeScope extends InheritedWidget {
   final MPWindowType type;
 

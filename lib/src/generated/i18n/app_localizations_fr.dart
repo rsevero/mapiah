@@ -1376,12 +1376,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpOptionsEditTitle => 'Options';
 
   @override
-  String get mpOverlayWindowPopOut => 'Pop out to its own window';
-
-  @override
-  String get mpOverlayWindowPutBack => 'Put back in the drawing area';
-
-  @override
   String get mpPLATypeAll => 'Tous';
 
   @override

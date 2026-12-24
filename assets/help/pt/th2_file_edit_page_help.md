@@ -403,7 +403,22 @@ Para editar as opções de um croqui, clique com o botão direito na sua linha n
 A opção _Esboço_ do croqui define as imagens de fundo que o Therion desenha sob o croqui quando o layout tem `sketches on`. Após escolher _Definido_, todos os esboços do croqui são listados com seu nome de arquivo e as coordenadas do seu canto inferior esquerdo, que podem ser editados diretamente; use _Remover esboço_ para excluir um deles. _Adicionar imagem carregada_ adiciona um esboço a partir de uma imagem já carregada no arquivo, preenchendo seu nome de arquivo e as coordenadas do seu canto inferior esquerdo. _Adicionar de arquivo…_ adiciona um esboço a partir de um arquivo de imagem no disco; como essa imagem não está posicionada no canvas, digite as coordenadas do seu canto inferior esquerdo. Os arquivos escolhidos são armazenados com caminho relativo ao arquivo TH2. O Therion não redimensiona nem rotaciona esboços, então um aviso é apresentado quando a imagem carregada está redimensionada ou rotacionada no Mapiah.
 
 ### Opções em uma janela própria
-No build Mapiah Multiwindow, as janelas de opções (opções do elemento, do croqui, do segmento de linha e padrão, os tipos de ponto, linha e área, imagens e alvos de snap) têm um botão _Destacar para uma janela própria_ no seu título. Ele move a janela para fora da área de desenho, para uma janela própria, que pode ser movida para qualquer lugar, inclusive para outro monitor. Arraste o seu título para movê-la e as suas bordas para redimensioná-la. Nela, _Devolver à área de desenho_ a devolve à área de desenho, e _Fechar_ ou Esc a fecha. As teclas de zoom, de deslocamento e de desfazer pressionadas nela agem no desenho, mas Del e Backspace não. Ela continua fechando sozinha como na área de desenho, e abre na área de desenho de novo na próxima vez. As escolhas de uma opção e os tipos abertos a partir dela abrem ao lado da linha clicada. O build normal e o Linux X11 mantêm todas as janelas de opções na área de desenho.
+No build Mapiah Multiwindow, estas janelas sempre abrem em uma janela própria, fora da área de desenho:
+* as opções de elementos, croquis e segmentos de linha, e as opções padrão;
+* os tipos de ponto, linha e área, e os tipos de segmento de linha;
+* as imagens e os alvos de snap.
+
+Você pode mover essa janela para qualquer lugar, inclusive para outro monitor. Arraste o seu título para movê-la e as suas bordas para redimensioná-la.
+
+Ela abre onde abriria na área de desenho. No Linux, o ambiente gráfico escolhe o lugar.
+
+_Fechar_ ou Esc a fecha. Ela também fecha sozinha, como quando você clica na área de desenho.
+
+As teclas de zoom, de deslocamento e de desfazer pressionadas nela agem no desenho, mas Del e Backspace não.
+
+As escolhas de uma opção e os tipos abertos a partir dela abrem ao lado da linha clicada.
+
+O build normal e o Linux X11 mantêm todas as janelas de opções na área de desenho.
 
 ## Opções padrão
 

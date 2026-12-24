@@ -2372,18 +2372,6 @@ abstract class AppLocalizations {
   /// **'Options'**
   String get mpOptionsEditTitle;
 
-  /// Tooltip of the button in an overlay window's title that moves it out of the drawing area into a window of its own. Used on: lib/src/widgets/mp_overlay_window_widget.dart (Mapiah Multiwindow build only)
-  ///
-  /// In en, this message translates to:
-  /// **'Pop out to its own window'**
-  String get mpOverlayWindowPopOut;
-
-  /// Tooltip of the button in a popped-out overlay window that moves it back into the drawing area. Used on: lib/src/widgets/mp_overlay_window_widget.dart (Mapiah Multiwindow build only)
-  ///
-  /// In en, this message translates to:
-  /// **'Put back in the drawing area'**
-  String get mpOverlayWindowPutBack;
-
   /// The label for the all type. Used on: _MPSnapTargetsWidgetState._buildLinePointTargetGroup, _MPSnapTargetsWidgetState._buildPointTargetGroup, lib/src/widgets/mp_pla_type_options_overlay_window_widget.dart
   ///
   /// In en, this message translates to:

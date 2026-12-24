@@ -258,6 +258,8 @@ A **"pop out" button** in the overlay window's title moves that overlay window o
 * **Same content, same rules:** the panel shows the same widgets as the overlay window, for the same file, without the `Positioned` and the right-drag (the system's title bar moves it). It closes when the overlay window would close (question 2).
 * **Keys:** the panel's keys go to the same `onKeyDownEvent`/`onKeyUpEvent` handlers as in the overlay window; keys it doesn't handle go to the file's canvas handler, so the drawing shortcuts still work while the panel is the active window (question 4).
 
+**Changed on 2026-12-24, asked by the user:** these overlay windows always open in a panel, with no "pop out" and "put back" buttons: see [section 7](#7-implementation-notes). It replaces this proposal's buttons, question 3's answer and steps 7C to 7E where they say otherwise.
+
 #### Questions, answered by the user on 2026-12-16
 
 1. **Which overlay windows can pop out?** Answer: as proposed: the option panels, which stay open while the user works: `defaultOptions`, `commandOptions`, `scrapOptions`, `lineSegmentOptions`, `lineSegmentTypes`, `plaTypes`, `changeImage` and `snapTargets`. Not the quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`) nor the second-level `optionChoices`, which open next to their panel when it is popped out (question 5).
@@ -640,3 +642,11 @@ Where the implementation differs from the steps above, or adds to them.
 **The first frame of a window on Linux** (2026-12-23, after the user's test 4 of step 8): a new window is laid out in a single physical pixel before GTK gives it its size, and a secondary window's bars overflowed there. `MPWindowFirstSizeWidget`, around the app of each window and first-level panel in `MPMultiWindowRoot`, builds it once the window has its real size and then keeps it. Sub-panels, which are sized by their content, don't use it. Tests: `t4165`.
 
 **The main window's title** (2026-12-22, asked by the user): it says "Main window" after the file's name (`appTitleMultiWindowMain`, `appTitleMultiWindowMainWithFile`), always, also while it is the only window. The other windows keep the titles of decision 8. Tests: `t4110`.
+
+**Option windows always in a panel** (2026-12-24, asked by the user): where `mpWindowHost.supportsDetachedPanels`, the `poppableOverlayWindowTypes` never show in the drawing area.
+* **The place:** the overlay window is still inserted in the drawing area, hidden, for the frame that measures it. `MPOverlayWindowWidget` then knows the place and size it would have there, and `_popOutIfNeeded` opens the panel at that place before anything is painted. Windows and macOS open it there; Wayland lets no one place a window, so the desktop still chooses.
+* The hidden window has a panel's title row, with _Close_, so the panel gets the right size without adding a button's width.
+* `opensInPanel(type)` is new. `putBackOverlayWindow`, the two buttons and the strings `mpOverlayWindowPopOut` and `mpOverlayWindowPutBack` are gone.
+* The second-level windows opened from a panel's row stay sub-panels, attached to it. A type window without a panel to belong to opens in a panel of its own.
+* The quick pickers opened at the click (`multipleElementsClicked`, `multipleEndControlPointsClicked`) stay in the drawing area, as they never had the button.
+* Tests: `t4115`, also that each type opens at its place in the drawing area.
