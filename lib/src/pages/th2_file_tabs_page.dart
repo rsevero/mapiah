@@ -71,20 +71,22 @@ class _TH2FileTabsPageState extends State<TH2FileTabsPage> {
       /// The startup dialogs may have taken the focus.
       mpLocator.mpGeneralController.mainWindow.requestTabFocus();
 
-      /// The Multiwindow build says once that it runs as a single window
-      /// under Linux X11.
-      if (mpMultiWindowBuild && MPMultiWindowAux.isSingleWindowFallback) {
-        MPDialogAux.showSnackBar(
-          mpLocator.appLocalizations.multiWindowSingleWindowNotice,
-        );
-      }
-
       if (!mpDebugTelemetrySkipConsent &&
           (mpDebugTelemetryAlwaysShowConsent ||
               !mpLocator.mpSettingsController.isBoolSet(
                 MPSettingID.Main_TelemetryConsent,
               ))) {
         await MPTelemetryConsentDialog.show(context);
+      }
+
+      if (!mounted) {
+        return;
+      }
+
+      /// The Multiwindow build says that it runs as a single window under
+      /// Linux X11. After the telemetry consent, which would hide it.
+      if (mpMultiWindowBuild && MPMultiWindowAux.isSingleWindowFallback) {
+        await MPDialogAux.showSingleWindowNotice(context);
       }
 
       MPDialogAux.checkForUpdates();

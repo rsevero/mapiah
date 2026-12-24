@@ -3134,9 +3134,14 @@
     "description": "The tooltip of the zoom percentage in the TH2 edit status bar, which the user clicks to type a new zoom. Used on: lib/src/widgets/mp_zoom_percentage_widget.dart",
     "type": "text"
   },
+  "multiWindowSingleWindowDialogTitle": "Multiple windows not available",
+  "@multiWindowSingleWindowDialogTitle": {
+    "description": "The title of the dialog that says, at startup, that the Mapiah Multiwindow build runs as a single window, under Linux X11. Used on: MPDialogAux.showSingleWindowNotice",
+    "type": "text"
+  },
   "multiWindowSingleWindowNotice": "Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.",
   "@multiWindowSingleWindowNotice": {
-    "description": "Shown once at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11. Used on: TH2FileTabsPage",
+    "description": "Shown at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11: in a dialog at most once every 24 hours, and otherwise at the bottom of the window. Used on: MPDialogAux.showSingleWindowNotice",
     "type": "text"
   },
   "noCoincidingLineExtremitiesFound": "No coinciding extremities found between selected lines",

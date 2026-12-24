@@ -1511,6 +1511,40 @@ class MPDialogAux {
         ?.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Says that the Multiwindow build runs as a single window here: in a
+  /// dialog the user has to close, at most once every
+  /// [mpSecondsPauseBetweenSingleWindowDialogs], and otherwise in a notice at
+  /// the bottom. Ends when the dialog is closed.
+  static Future<void> showSingleWindowNotice(BuildContext context) async {
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
+    final bool isDialog = await claimSingleWindowDialog(
+      prefs: mpLocator.mpSettingsController.prefs,
+      now: DateTime.now().toUtc(),
+    );
+
+    if (!isDialog || !context.mounted) {
+      showSnackBar(appLocalizations.multiWindowSingleWindowNotice);
+
+      return;
+    }
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(appLocalizations.multiWindowSingleWindowDialogTitle),
+        content: Text(appLocalizations.multiWindowSingleWindowNotice),
+        actions: <Widget>[
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(appLocalizations.mpButtonOK),
+          ),
+        ],
+      ),
+    );
+  }
+
   static Future<PlatformFile?> _pickProjectFilePath() async {
     if (_isFilePickerOpen[MPFilePickerType.project] == true) {
       return null;

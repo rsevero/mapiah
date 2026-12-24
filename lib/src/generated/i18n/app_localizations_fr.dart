@@ -2113,6 +2113,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cliquez pour entrer un pourcentage de zoom';
 
   @override
+  String get multiWindowSingleWindowDialogTitle =>
+      'Multiple windows not available';
+
+  @override
   String get multiWindowSingleWindowNotice =>
       'Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.';
 

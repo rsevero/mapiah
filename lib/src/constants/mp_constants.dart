@@ -1224,6 +1224,7 @@ const int mpSecondsPauseBetweenNewVersionReports = 24 * 60 * 60; // 24 hours
 const int mpMaxNumberOfNewerVersionsToRespectReportPause = 3;
 const int mpSecondsPauseBetweenUpdateCheckFailureReports =
     24 * 60 * 60; // 24 hours
+const int mpSecondsPauseBetweenSingleWindowDialogs = 24 * 60 * 60; // 24 hours
 
 const bool mpDefaultDefaultBoolSetting = false;
 const double mpDefaultDefaultDoubleSetting = 0.0;

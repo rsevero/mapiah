@@ -448,7 +448,7 @@ Where the implementation differs from the steps above, or adds to them.
 * Until step 3, the main window's quit goes through a small handler in `mp_multi_window_main.dart`: it asks `MPUnsavedChangesGuard.confirmDiscardAll` once, however the quit comes, then ends the auto save session. The window always opens at `mpMultiWindowMainWindowSize`, and its size isn't saved.
 * The main window's `WindowController` is created without a title; the tabs page sets it on its first build, so no title is hardcoded.
 * `MapiahApp`'s `MaterialApp` is the widget `MPMaterialAppWidget` (`lib/src/widgets/mp_material_app_widget.dart`), not a function in `main.dart`, so it can be tested.
-* The X11 check is `MPMultiWindowAux.canShowMultipleWindows`; `MPMultiWindowAux.isSingleWindowFallback` tells the tabs page to show the notice.
+* The X11 check is `MPMultiWindowAux.canShowMultipleWindows`; `MPMultiWindowAux.isSingleWindowFallback` tells the tabs page to show the notice. Since 2026-12-24 the notice is a dialog the user has to close, once every 24 hours, and a snack bar the other times (`MPDialogAux.showSingleWindowNotice`), after the telemetry consent, which used to hide it.
 * `flutter test --flavor multiwindow` gives the flavor to Dart (`appFlavor`), checked on Linux.
 * Checked on Linux only: the Multiwindow release builds, with the runner's `MAPIAH_MULTI_WINDOW` code. The Windows runner and the macOS project, edited by hand, are still to build.
 * The About dialog doesn't say "experimental" yet.

@@ -3651,7 +3651,13 @@ abstract class AppLocalizations {
   /// **'Click to type a zoom percentage'**
   String get mpZoomPercentageTooltip;
 
-  /// Shown once at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11. Used on: TH2FileTabsPage
+  /// The title of the dialog that says, at startup, that the Mapiah Multiwindow build runs as a single window, under Linux X11. Used on: MPDialogAux.showSingleWindowNotice
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple windows not available'**
+  String get multiWindowSingleWindowDialogTitle;
+
+  /// Shown at startup when the Mapiah Multiwindow build runs as a single window, under Linux X11: in a dialog at most once every 24 hours, and otherwise at the bottom of the window. Used on: MPDialogAux.showSingleWindowNotice
   ///
   /// In en, this message translates to:
   /// **'Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.'**

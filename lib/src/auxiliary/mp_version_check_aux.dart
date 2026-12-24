@@ -125,6 +125,23 @@ Future<bool> claimUpdateCheckFailureReport({
   );
 }
 
+/// Returns whether the Multiwindow build, running as a single window, should
+/// say so in a dialog now, instead of in a notice at the bottom. The dialog is
+/// allowed when none was shown in the last
+/// [mpSecondsPauseBetweenSingleWindowDialogs], and its time is then saved.
+Future<bool> claimSingleWindowDialog({
+  required SharedPreferencesWithCache prefs,
+  required DateTime now,
+}) {
+  return _claimReport(
+    prefs: prefs,
+    settingID: MPSettingID.Internal_LastSingleWindowDialogMS,
+    now: now,
+    pauseInSeconds: mpSecondsPauseBetweenSingleWindowDialogs,
+    ignorePause: false,
+  );
+}
+
 Future<bool> _claimReport({
   required SharedPreferencesWithCache prefs,
   required MPSettingID settingID,

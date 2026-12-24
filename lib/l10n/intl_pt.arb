@@ -648,6 +648,7 @@
   "mpUnhandledErrorTitle": "Erro não tratado",
   "mpUnrecognizedCommandOptionTextLabel": "Opção não reconhecida",
   "mpZoomPercentageTooltip": "Clique para digitar uma porcentagem de zoom",
+  "multiWindowSingleWindowDialogTitle": "Várias janelas não disponíveis",
   "multiWindowSingleWindowNotice": "O Mapiah Multiwindow funciona aqui com uma só janela: várias janelas precisam de uma sessão Wayland.",
   "noCoincidingLineExtremitiesFound": "Nenhuma extremidade coincidente encontrada entre as linhas selecionadas",
   "noLinesAtCrossingsFound": "Nenhum cruzamento encontrado entre as linhas selecionadas",

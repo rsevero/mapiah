@@ -2085,6 +2085,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Clique para digitar uma porcentagem de zoom';
 
   @override
+  String get multiWindowSingleWindowDialogTitle =>
+      'Várias janelas não disponíveis';
+
+  @override
   String get multiWindowSingleWindowNotice =>
       'O Mapiah Multiwindow funciona aqui com uma só janela: várias janelas precisam de uma sessão Wayland.';
 
