@@ -862,6 +862,11 @@
     "description": "The label for the about Mapiah dialog. Used on: TH2FileTabsPage.build",
     "type": "text"
   },
+  "mapiahHomeHelpDialogTitle": "Main Page Help",
+  "@mapiahHomeHelpDialogTitle": {
+    "description": "Title of the help dialog when no file is open. Used on: lib/src/widgets/mp_workspace_window_widget.dart",
+    "type": "text"
+  },
   "mapiahKeyboardShortcutsTitle": "Keyboard Shortcuts",
   "@mapiahKeyboardShortcutsTitle": {
     "description": "The title for the keyboard shortcuts help dialog. Used on: TH2FileTabsPage, _TH2FileEditPageState.build, lib/src/state_machine/mp_th2_file_edit_state_machine/mixins/mp_th2_file_edit_state_move_canvas_mixin.dart, on._withShortcuts",

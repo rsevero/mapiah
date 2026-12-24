@@ -101,8 +101,8 @@ _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeabl
 * _Save all_ (Ctrl+Alt+S): saves every file with unsaved changes. It is shown only while there are any.
 * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_ (T): runs Therion on the open project. It is disabled without a project that has a configuration file, and while the active tab is a file outside the project.
 * ![Settings icon](assets/help/images/iconSettings.png "Settings") _Settings_: opens Mapiah's settings.
-* ![Keyboard shortcuts icon](assets/help/images/iconKeyboardShortcuts.png "Keyboard shortcuts") _Keyboard Shortcuts_ (Ctrl+K): shows the shortcuts.
-* ![Help icon](assets/help/images/iconHelp.png "Help") _Help_ (F1): shows this dialog.
+* ![Keyboard shortcuts icon](assets/help/images/iconKeyboardShortcuts.png "Keyboard shortcuts") _Keyboard Shortcuts_ (Ctrl+K): shows the shortcuts of the drawing editor or, when no file is open, those of the main page.
+* ![Help icon](assets/help/images/iconHelp.png "Help") _Help_ (F1): shows this page or, when no file is open, the help of the main page.
 * ![About icon](assets/help/images/iconAbout.png "About Mapiah") _About Mapiah_: shows Mapiah's version and other information.
 
 In a narrow window, all of these are in the _More actions_ menu.

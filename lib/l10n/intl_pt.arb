@@ -201,6 +201,7 @@
   "languageName": "{language, select, sys {Sistema} en {English} fr {Français} pt {Português} other {Desconhecido}}",
   "mapiahCloseProjectButtonTooltip": "Fechar projeto",
   "mapiahHomeAboutMapiahDialog": "Sobre o Mapiah",
+  "mapiahHomeHelpDialogTitle": "Ajuda da página principal",
   "mapiahKeyboardShortcutsTitle": "Atalhos de teclado",
   "mapiahKeyboardShortcutsTooltip": "Atalhos de teclado (Ctrl+K)",
   "mapiahRunTherionButtonLabel": "Reexecutar Therion",

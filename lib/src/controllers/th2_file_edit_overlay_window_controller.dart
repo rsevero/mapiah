@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
@@ -189,8 +190,26 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
       child: MPPanelKeyForwardingWidget(
         actuator: _th2FileEditController.stateController,
         onEscape: () => closeOverlayWindowsOnEscape(panelType: type),
+        onKeyboardShortcuts: _showKeyboardShortcuts,
         child: Builder(builder: entry.builder),
       ),
+    );
+  }
+
+  /// Shows the drawing editor's keyboard shortcuts in the drawing's window.
+  void _showKeyboardShortcuts() {
+    final BuildContext? context = _th2FileEditController
+        .getTH2FileWidgetGlobalKey()
+        .currentContext;
+
+    if (context == null) {
+      return;
+    }
+
+    MPDialogAux.showHelpDialog(
+      context,
+      mpHelpPageKeyboardShortcutsEdit,
+      MPLocator().appLocalizations.mapiahKeyboardShortcutsTitle,
     );
   }
 

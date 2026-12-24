@@ -59,28 +59,6 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
             treeUIController.toggleActiveTH2ScrapExpanded(th2FilePath);
           }
           keyProcessed = true;
-        } else if (isCtrlPressed || isMetaPressed) {
-          if (!isAltPressed && !isShiftPressed) {
-            final BuildContext? context = th2FileEditController
-                .getTH2FileWidgetGlobalKey()
-                .currentContext;
-
-            if (context == null) {
-              throw Exception(
-                'At MPTH2FileEditStateKeyDownMixin._onKeyDownEvent() keyK: unable to get TH file widget context to show help dialog.',
-              );
-            }
-
-            final AppLocalizations appLocalizations =
-                mpLocator.appLocalizations;
-
-            MPDialogAux.showHelpDialog(
-              context,
-              mpHelpPageKeyboardShortcutsEdit,
-              appLocalizations.mapiahKeyboardShortcutsTitle,
-            );
-            keyProcessed = true;
-          }
         }
       case LogicalKeyboardKey.keyF:
         if (!isAltPressed &&

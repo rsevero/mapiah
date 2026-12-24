@@ -1475,6 +1475,36 @@ void main() {
       expect(overlayWindowController.overlayWindows, isEmpty);
     });
 
+    for (final LogicalKeyboardKey modifier in <LogicalKeyboardKey>[
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.metaLeft,
+    ]) {
+      testWidgets('${modifier.keyLabel}+K in a panel asks for the shortcuts', (
+        WidgetTester tester,
+      ) async {
+        await pumpPageWithDefaultOptions(tester);
+
+        int callCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MPPanelKeyForwardingWidget(
+              actuator: fileController.stateController,
+              onKeyboardShortcuts: () => callCount++,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.sendKeyDownEvent(modifier);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+        await tester.sendKeyUpEvent(modifier);
+        await tester.pumpAndSettle();
+
+        expect(callCount, 1);
+      });
+    }
+
     testWidgets('a key typed in a text field of the panel stays there', (
       WidgetTester tester,
     ) async {

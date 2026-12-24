@@ -310,17 +310,21 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             },
             tooltip: appLocalizations.mpSettingsPageTitle,
           ),
-          MPHelpButtonWidget(
-            context,
-            mpHelpPageKeyboardShortcutsEdit,
-            appLocalizations.mapiahKeyboardShortcutsTitle,
-            iconData: Icons.keyboard_alt_outlined,
-            tooltip: appLocalizations.mapiahKeyboardShortcutsTooltip,
+          Observer(
+            builder: (_) => MPHelpButtonWidget(
+              context,
+              _keyboardShortcutsPage,
+              appLocalizations.mapiahKeyboardShortcutsTitle,
+              iconData: Icons.keyboard_alt_outlined,
+              tooltip: appLocalizations.mapiahKeyboardShortcutsTooltip,
+            ),
           ),
-          MPHelpButtonWidget(
-            context,
-            mpHelpPageTh2FileEdit,
-            appLocalizations.th2FileEditPageHelpDialogTitle,
+          Observer(
+            builder: (_) => MPHelpButtonWidget(
+              context,
+              _helpPage,
+              _helpPageTitle(appLocalizations),
+            ),
           ),
           IconButton(
             key: const ValueKey('TH2FileTabsPageAboutButton'),
@@ -759,17 +763,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
           ),
         );
       case _MPWorkspaceWindowAction.keyboardShortcuts:
-        MPDialogAux.showHelpDialog(
-          context,
-          mpHelpPageKeyboardShortcutsEdit,
-          appLocalizations.mapiahKeyboardShortcutsTitle,
-        );
+        _showKeyboardShortcuts(appLocalizations);
       case _MPWorkspaceWindowAction.help:
-        MPDialogAux.showHelpDialog(
-          context,
-          mpHelpPageTh2FileEdit,
-          appLocalizations.th2FileEditPageHelpDialogTitle,
-        );
+        _showHelp(appLocalizations);
       case _MPWorkspaceWindowAction.about:
         MPDialogAux.showAboutDialog(context);
     }
@@ -1183,6 +1179,37 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     );
   }
 
+  /// Whether this window has a file open: without one, the help and the
+  /// keyboard shortcuts are those of the main page.
+  bool get _hasOpenFile => widget.window.openFileOrder.isNotEmpty;
+
+  String get _helpPage =>
+      _hasOpenFile ? mpHelpPageTh2FileEdit : mpHelpPageMapiahHome;
+
+  String get _keyboardShortcutsPage => _hasOpenFile
+      ? mpHelpPageKeyboardShortcutsEdit
+      : mpHelpPageKeyboardShortcutsMain;
+
+  String _helpPageTitle(AppLocalizations appLocalizations) => _hasOpenFile
+      ? appLocalizations.th2FileEditPageHelpDialogTitle
+      : appLocalizations.mapiahHomeHelpDialogTitle;
+
+  void _showHelp(AppLocalizations appLocalizations) {
+    MPDialogAux.showHelpDialog(
+      context,
+      _helpPage,
+      _helpPageTitle(appLocalizations),
+    );
+  }
+
+  void _showKeyboardShortcuts(AppLocalizations appLocalizations) {
+    MPDialogAux.showHelpDialog(
+      context,
+      _keyboardShortcutsPage,
+      appLocalizations.mapiahKeyboardShortcutsTitle,
+    );
+  }
+
   Widget _withShortcuts(Widget child) {
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
     final MPGeneralController generalController = mpLocator.mpGeneralController;
@@ -1242,18 +1269,12 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
           const SingleActivator(LogicalKeyboardKey.f2): () =>
               _toggleActiveTH2TabEditMode(generalController),
           const SingleActivator(LogicalKeyboardKey.f1): () =>
-              MPDialogAux.showHelpDialog(
-                context,
-                mpHelpPageTh2FileEdit,
-                appLocalizations.th2FileEditPageHelpDialogTitle,
-              ),
+              _showHelp(appLocalizations),
           // Keyboard shortcuts
           const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
-              MPDialogAux.showHelpDialog(
-                context,
-                mpHelpPageKeyboardShortcutsEdit,
-                appLocalizations.mapiahKeyboardShortcutsTitle,
-              ),
+              _showKeyboardShortcuts(appLocalizations),
+          const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
+              _showKeyboardShortcuts(appLocalizations),
           // Multi-file search: Ctrl/Cmd+Shift+F (single-file Ctrl/Cmd+F stays
           // editor-local in THTextEditorWidget).
           const SingleActivator(

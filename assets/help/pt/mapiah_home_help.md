@@ -577,8 +577,8 @@ No macOS, sair com Cmd+Q ou pelo Dock também pergunta.
 * _Salvar todos_ (Ctrl+Alt+S): salva todos os arquivos com alterações não salvas (veja [Salvar todos](#salvar-todos)).
 * _Executar Therion_ (T): executa o Therion no projeto aberto (veja [Executar Therion](#executar-therion)).
 * _Configurações_: abre as configurações do Mapiah.
-* _Atalhos de teclado_ (Ctrl+K): mostra os atalhos.
-* _Ajuda_ (F1): mostra a ajuda do editor de desenho.
+* _Atalhos de teclado_ (Ctrl+K): mostra os atalhos desta página ou, quando há um arquivo aberto, os do editor de desenho.
+* _Ajuda_ (F1): mostra esta página ou, quando há um arquivo aberto, a ajuda do editor de desenho.
 * _Sobre o Mapiah_: mostra a versão do Mapiah e outras informações.
 
 Numa janela estreita, tudo isso fica no menu _Mais ações_.

@@ -591,6 +591,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mapiahHomeAboutMapiahDialog => 'Sobre o Mapiah';
 
   @override
+  String get mapiahHomeHelpDialogTitle => 'Ajuda da página principal';
+
+  @override
   String get mapiahKeyboardShortcutsTitle => 'Atalhos de teclado';
 
   @override

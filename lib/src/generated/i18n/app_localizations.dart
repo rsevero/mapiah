@@ -996,6 +996,12 @@ abstract class AppLocalizations {
   /// **'About Mapiah'**
   String get mapiahHomeAboutMapiahDialog;
 
+  /// Title of the help dialog when no file is open. Used on: lib/src/widgets/mp_workspace_window_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Main Page Help'**
+  String get mapiahHomeHelpDialogTitle;
+
   /// The title for the keyboard shortcuts help dialog. Used on: TH2FileTabsPage, _TH2FileEditPageState.build, lib/src/state_machine/mp_th2_file_edit_state_machine/mixins/mp_th2_file_edit_state_move_canvas_mixin.dart, on._withShortcuts
   ///
   /// In en, this message translates to:

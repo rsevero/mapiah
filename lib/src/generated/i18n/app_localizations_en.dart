@@ -589,6 +589,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapiahHomeAboutMapiahDialog => 'About Mapiah';
 
   @override
+  String get mapiahHomeHelpDialogTitle => 'Main Page Help';
+
+  @override
   String get mapiahKeyboardShortcutsTitle => 'Keyboard Shortcuts';
 
   @override

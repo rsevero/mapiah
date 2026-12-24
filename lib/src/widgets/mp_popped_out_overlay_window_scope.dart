@@ -67,12 +67,17 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
 
   /// Called on Esc: true when it closed the overlay window.
   final bool Function()? onEscape;
+
+  /// Called on Ctrl+K or Command+K. The main window handles these keys in
+  /// its own widget, which a panel isn't inside of.
+  final VoidCallback? onKeyboardShortcuts;
   final Widget child;
 
   const MPPanelKeyForwardingWidget({
     super.key,
     required this.actuator,
     this.onEscape,
+    this.onKeyboardShortcuts,
     required this.child,
   });
 
@@ -90,6 +95,17 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
             ((event is KeyDownEvent) &&
                 (event.logicalKey == LogicalKeyboardKey.escape) &&
                 (onEscape?.call() ?? false))) {
+          return KeyEventResult.handled;
+        }
+
+        if ((event is KeyDownEvent) &&
+            (event.logicalKey == LogicalKeyboardKey.keyK) &&
+            (MPInteractionAux.isCtrlPressed() ||
+                MPInteractionAux.isMetaPressed()) &&
+            !MPInteractionAux.isAltPressed() &&
+            !MPInteractionAux.isShiftPressed()) {
+          onKeyboardShortcuts?.call();
+
           return KeyEventResult.handled;
         }
 
