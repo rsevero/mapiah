@@ -75,7 +75,9 @@ definitions:
       name: Enable MacOS build
       script: |
         set -e
-        flutter config --enable-macos-desktop
+        # Universal builds, for Intel Macs too: a future Flutter release will
+        # build only for Apple silicon by default.
+        flutter config --enable-macos-desktop --no-enable-macos-arm64-only
         defaults write com.apple.dt.Xcode IDEPackageSupportUseBuiltinSCM YES
 
     - &build_macos_release

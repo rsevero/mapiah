@@ -25,7 +25,15 @@ echo "Using app bundle: $APP_PATH"
 
 EXE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP_PATH/Contents/Info.plist")"
 echo "== Architectures =="
-lipo -archs "$APP_PATH/Contents/MacOS/$EXE"
+ARCHS="$(lipo -archs "$APP_PATH/Contents/MacOS/$EXE")"
+echo "$ARCHS"
+# The DMG is published as universal, for Intel and Apple silicon Macs.
+for arch in x86_64 arm64; do
+  if [[ " $ARCHS " != *" $arch "* ]]; then
+    echo "ERROR: The app isn't universal: it has no $arch code, only: $ARCHS"
+    exit 1
+  fi
+done
 
 # appdmg expects an .icns for the DMG/volume icon (PNG won't work reliably in
 # Finder).

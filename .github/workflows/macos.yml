@@ -94,7 +94,9 @@ jobs:
 
       - name: Get dependencies
         run: |
-          flutter config --enable-macos-desktop
+          # Universal builds, for Intel Macs too: a future Flutter release
+          # will build only for Apple silicon by default.
+          flutter config --enable-macos-desktop --no-enable-macos-arm64-only
           flutter pub get
 
       - name: Run tests
