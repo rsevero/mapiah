@@ -2,53 +2,65 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcuts below show "Ctrl" for brevity. Menus show each item's shortcut at its right, with Cmd on macOS._
 
-| Function                                               | Shortcut               |
-| ------------------------------------------------------ | ---------------------- |
-| Create file                                            | Ctrl+N or Ctrl+Shift+N |
-| Help                                                   | F1                     |
-| Keyboard shortcuts                                     | Ctrl+K                 |
-| Open project and run Therion when no project is loaded | Ctrl+T                 |
-| Open project/file                                      | Ctrl+O or Ctrl+Shift+O |
-| Run/rerun Therion for the current project              | T                      |
-| Save all files with unsaved changes                    | Ctrl+Alt+S             |
+## Index
+- [Projects and files](#projects-and-files)
+- [Text editor](#text-editor)
+- [Project command dialogs](#project-command-dialogs)
+- [Files not included in the project](#files-not-included-in-the-project)
+- [Run Therion dialog](#run-therion-dialog)
 
-### Text editor
+## Projects and files
 
-These shortcuts apply when a `thconfig` or `.th` text tab, or a `.th2` tab in text mode, is active.
+| Function                                             | Shortcut               |
+| ---------------------------------------------------- | ---------------------- |
+| Help                                                 | F1                     |
+| Keyboard shortcuts                                   | Ctrl+K                 |
+| Open a project and run Therion, with no project open | Ctrl+T                 |
+| Open project/file                                    | Ctrl+O or Ctrl+Shift+O |
+| Run Therion on the open project                      | T                      |
+| Save all files with unsaved changes                  | Ctrl+Alt+S             |
+| Save the active file                                 | Ctrl+S                 |
+| Save the active file under another name              | Ctrl+Shift+S           |
+| Search in all the files of the project               | Ctrl+Shift+F           |
 
-| Function                                 | Shortcut     |
-| ---------------------------------------- | ------------ |
-| Find and replace in the active text file | Ctrl+F       |
-| Pick the highlighted autocomplete suggestion | Enter or Tab |
-| Redo the last undone text edit           | Ctrl+Shift+Z |
-| Save the active text file                | Ctrl+S       |
-| Show autocomplete suggestions            | Ctrl+Space   |
-| Toggle comment of the selected lines     | Ctrl+/       |
-| Undo the last text edit                  | Ctrl+Z       |
+## Text editor
 
-### Equate stations, Fix station, Join, Joins, Rename station, Rename survey and Coordinate systems dialogs
+These shortcuts work in the text of a configuration file, a `.th` file or a `.th2` file in text mode.
 
-| Function                                           | Shortcut   |
-| -------------------------------------------------- | ---------- |
-| Close the dialog                                   | Esc        |
-| Move to the next or previous suggestion            | Down or Up |
-| Pick the highlighted suggestion                    | Enter      |
-| Rename station: rename, in the _New name_ field    | Enter      |
-| Rename survey: rename, in the _New name_ field     | Enter      |
+| Function                                       | Shortcut     |
+| ---------------------------------------------- | ------------ |
+| Find and replace in the active text file       | Ctrl+F       |
+| Insert the highlighted autocomplete suggestion | Enter or Tab |
+| Redo the last undone text edit                 | Ctrl+Shift+Z |
+| Save the active text file                      | Ctrl+S       |
+| Show autocomplete suggestions                  | Ctrl+Space   |
+| Toggle comment of the selected lines           | Ctrl+/       |
+| Undo the last text edit                        | Ctrl+Z       |
 
-### Project tree
+## Project command dialogs
 
-| Function                                                                    | Shortcut    |
-| --------------------------------------------------------------------------- | ----------- |
-| Files not included in the project: add a file to the selection or remove it | Ctrl+click  |
-| Files not included in the project: select a range of files                  | Shift+click |
+These shortcuts work in the dialogs of _Equate stations_, _Fix station_, _Join_, _Joins_, _Rename station_, _Rename survey_ and _Coordinate systems_.
 
-### Run Therion dialog
+| Function                                                               | Shortcut   |
+| ---------------------------------------------------------------------- | ---------- |
+| Choose the highlighted suggestion                                      | Enter      |
+| Close the dialog                                                       | Esc        |
+| Go to the next or previous suggestion                                  | Down or Up |
+| Rename, in the _New name_ field of _Rename station_ or _Rename survey_ | Enter      |
+
+## Files not included in the project
+
+These shortcuts work in the project tree.
+
+| Function                                    | Shortcut    |
+| ------------------------------------------- | ----------- |
+| Add a file to the selection, or take it out | Ctrl+click  |
+| Select a range of files                     | Shift+click |
+
+## Run Therion dialog
 
 | Function             | Shortcut |
 | -------------------- | -------- |
 | Close the dialog     | Esc      |
 | Open generated files | O        |
 | Rerun Therion        | T        |
-
-`Ctrl/Cmd+T` is unavailable for switching projects once a project is loaded.

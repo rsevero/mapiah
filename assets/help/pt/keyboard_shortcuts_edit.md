@@ -1,126 +1,244 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nos atalhos abaixo usa-se "Ctrl" por brevidade._
- 
-| Ação                                                                                          | Atalho                                   |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Adicionar imagem                                                                              | I                                        |
-| Ajuda                                                                                         | F1                                       |
-| Alterar croqui ativo                                                                          | Alt+K                                    |
-| Alterar croqui ativo clicando em croqui inativo                                               | Alt+clique em croqui inativo             |
-| Alterar imagens                                                                               | Alt+I                                    |
-| Alternar direção da linha                                                                     | R                                        |
-| Alternar entre área de desenho e modo texto (`.th2`)                                          | F2                                       |
-| Alternar lupa                                                                                 | Ctrl+Alt+Z                               |
-| Alternar marcas de direção em linhas não selecionadas                                         | Ctrl+Alt+R                               |
-| Alternar opção de borda nas linhas de declive selecionadas                                    | B                                        |
-| Alternar opção de visibilidade                                                                | V                                        |
-| Árvore do projeto: alternar elemento ou croqui                                                | Ctrl+clique                              |
-| Árvore do projeto: expandir ou recolher o croqui ativo                                        | Shift+K                                  |
-| Árvore do projeto: expandir ou recolher todos os croquis do arquivo ativo                     | Alt+Shift+K                              |
-| Árvore do projeto: selecionar intervalo de elementos                                          | Shift+clique                             |
-| Atalhos de teclado                                                                            | Ctrl+K                                   |
-| Avançar elementos selecionados                                                                | Ctrl+]                                   |
-| Clicar em linha de borda de área: alternar seleção das linhas de borda                        | Ctrl+clique                              |
-| Clicar em linha de borda de área: selecionar apenas a área                                    | Ctrl+Alt+clique                          |
-| Colar elementos                                                                               | Ctrl+V                                   |
-| Converter segmento inacabado de curva para reta ao desenhar                                   | Shift+L                                  |
-| Converter segmento inacabado de reta para curva ao desenhar                                   | Shift+U                                  |
-| Converter segmentos de linha selecionados para Bézier                                         | J                                        |
-| Converter segmentos de linha selecionados para reta                                           | Shift+J                                  |
-| Copiar elementos selecionados                                                                 | Ctrl+C                                   |
-| Criar área                                                                                    | A                                        |
-| Criar croqui                                                                                  | K                                        |
-| Criar linha                                                                                   | L                                        |
-| Criar linha à mão livre                                                                       | F                                        |
-| Criar linha de conexão de mapa de ponto Corte para Base                                       | Ctrl+Alt+X                               |
-| Criar ponto                                                                                   | P                                        |
-| Criar segmento de linha entre segmentos de linha selecionados                                 | /                                        |
-| Curvar segmento Bézier pelo cursor na edição de linha                                         | Arrastar a curva                         |
-| Desfazer                                                                                      | Ctrl+Z                                   |
-| Desselecionar tudo                                                                            | Esc                                      |
-| Desselecionar todos os pontos de linha na edição de linha                                     | Esc                                      |
-| Enviar elementos selecionados para trás                                                       | Ctrl+Shift+[                             |
-| Apagar um caminho inacabado ao desenhar                                                       | Esc                                      |
-| Dividir linha nos pontos de linha selecionados                                                | Ctrl+P                                   |
-| Dividir linhas selecionadas nos cruzamentos de linhas                                         | Ctrl+Shift+X                             |
-| Duplicar elementos selecionados                                                               | Ctrl+D                                   |
-| Entrar na edição de linha a partir de uma linha ou segmento de linha                          | Clique duplo                             |
-| Espelhar imagem / elementos selecionados horizontalmente                                      | Alt+M                                    |
-| Espelhar imagem / elementos selecionados verticalmente                                        | Ctrl+M                                   |
-| Editar nó/linha                                                                               | N                                        |
-| Editar opções (com elementos selecionados)                                                    | O                                        |
-| Fechar as janelas de opções                                                                   | Esc                                      |
-| Localizar e substituir texto em vários arquivos do projeto                                    | Ctrl+Shift+F                             |
-| Localizar texto no arquivo de texto ativo                                                     | Ctrl+F                                   |
-| Abrir projeto e executar Therion quando não há projeto                                      | Ctrl+T                                   |
-| Esconder elementos selecionados / Mostrar todos os ocultos                                    | Ctrl+H                                   |
-| Apagar o último nó criado ao desenhar                                                         | Del ou Backspace                         |
-| Apagar ponto, linha, área ou segmento de linha                                                | Del ou Backspace                         |
-| Ferramenta de seleção                                                                         | C                                        |
-| Forçar definição de opção em tipos não suportados                                             | Ctrl+clique na configuração da opção     |
-| Inverter visibilidade de todas as grades                                                      | Ctrl+G                                   |
-| Inverter visibilidade de todas as imagens                                                     | Ctrl+I                                   |
-| Juntar linhas em pontos de início/fim coincidentes                                            | Ctrl+J                                   |
-| Mesclar áreas                                                                                 | Ctrl+Alt+M                               |
-| Mover a vista para a outra ponta da linha selecionada                                         | E                                        |
-| Mover o último nó criado ao desenhar uma linha em 1 pixel de tela                             | Alt+Seta                                 |
-| Mover o último nó criado ao desenhar uma linha em 10 pixels de tela                           | Alt+Shift+Seta                           |
-| Mover o último nó criado ao desenhar uma linha pelo fator de ajuste                           | Seta                                     |
-| Mover o último nó criado ao desenhar uma linha por 10 vezes o fator de ajuste                 | Shift+Seta                               |
-| Mover imagem / elementos / pontos finais-controle selecionados em 1 pixel de tela             | Alt+Seta                                 |
-| Mover imagem / elementos / pontos finais-controle selecionados em 10 pixels de tela           | Alt+Shift+Seta                           |
-| Mover imagem / elementos / pontos finais-controle selecionados de qualquer lugar              | Alt+arrastar                             |
-| Mover imagem / elementos / pontos finais-controle selecionados com restrição                  | Ctrl+arrastar                            |
-| Mover imagem / elementos / pontos finais-controle selecionados sem ajuste                     | Shift+arrastar                           |
-| Mover imagem / elementos / pontos finais-controle selecionados pelo fator de ajuste           | Seta                                     |
-| Mover imagem / elementos / pontos finais-controle selecionados por 10 vezes o fator de ajuste | Shift+Seta                               |
-| Opções padrão (sem elementos selecionados)                                                    | O                                        |
-| Recortar elementos selecionados                                                               | Ctrl+X                                   |
-| Recuar elementos selecionados                                                                 | Ctrl+[                                   |
-| Rotacionar imagem                                                                             | arrastar alça de rotação da imagem       |
-| Rotacionar imagem com ajuste de ângulo                                                        | Ctrl+arrastar alça de rotação da imagem  |
-| Rotacionar imagem mantendo o canto oposto fixo                                                | Shift+arrastar alça de rotação da imagem |
-| Rotacionar elementos selecionados                                                             | arrastar alça de canto da seleção        |
-| Rotacionar elementos selecionados com ajuste de ângulo                                        | Ctrl+arrastar alça de canto da seleção   |
-| Rotacionar elementos selecionados mantendo o canto oposto fixo                                | Shift+arrastar alça de canto da seleção  |
-| Redimensionar imagem pela alça com controle fino                                              | Alt+arrastar alça da imagem              |
-| Redimensionar imagem pela alça de forma simétrica                                             | Shift+arrastar alça da imagem            |
-| Redimensionar imagem pela alça preservando a proporção                                        | Ctrl+arrastar alça da imagem             |
-| Redimensionar elementos selecionados pela alça com controle fino                              | Alt+arrastar alça da seleção             |
-| Redimensionar elementos selecionados pela alça de forma simétrica                             | Shift+arrastar alça da seleção           |
-| Redimensionar elementos selecionados pela alça preservando a proporção                        | Ctrl+arrastar alça da seleção            |
-| Refazer                                                                                       | Ctrl+Shift+Z                             |
-| Restringir um novo ponto de controle ao ângulo preferencial ao desenhar                       | Shift+arrastar                           |
-| Restringir um novo nó ao ângulo preferencial ao desenhar                                      | Shift+clique                             |
-| Rodar o Therion                                                                               | T                                        |
-| Sair da edição de linha (sem pontos de linha selecionados)                                    | Esc                                      |
-| Salvar arquivo                                                                                | Ctrl+S                                   |
-| Salvar arquivo como                                                                           | Ctrl+Shift+S                             |
-| Separar a definição do próximo ponto de controle do xTherion cúbico suave ao desenhar         | Alt+arrastar após iniciar o arrasto      |
-| Selecionar tudo                                                                               | Ctrl+A                                   |
-| Simplificar linha - diálogo interativo                                                        | Ctrl+Alt+Shift+L                         |
-| Simplificar linha                                                                             | Ctrl+L                                   |
-| Simplificar linha - para segmentos de linha curva de Bézier                                   | Ctrl+Alt+L                               |
-| Simplificar linha - para segmentos de linha reta                                              | Ctrl+Shift+L                             |
-| Suavizar ponto da linha                                                                       | S                                        |
-| Trazer elementos selecionados para a frente                                                   | Ctrl+Shift+]                             |
-| Zoom 1:1                                                                                      | 1                                        |
-| Zoom arquivo                                                                                  | 4                                        |
-| Zoom croqui                                                                                   | 3                                        |
-| Zoom janela de seleção                                                                        | 5                                        |
-| Zoom mais distante                                                                            | - ou _                                   |
-| Zoom mais próximo                                                                             | = ou +                                   |
-| Zoom seleção                                                                                  | 2                                        |
 
-_No modo texto de uma aba `.th2`, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem edições da área de desenho até a primeira edição do texto; a partir daí, atuam só no texto (veja a ajuda da edição de arquivos TH2, "Modo texto")._
+## Índice
+- [Arquivos, ajuda e desfazer](#arquivos-ajuda-e-desfazer)
+- [Zoom, mover a vista e exibição](#zoom-mover-a-vista-e-exibição)
+- [Selecionar](#selecionar)
+- [Desenhar](#desenhar)
+- [Enquanto você desenha uma linha](#enquanto-você-desenha-uma-linha)
+- [Editar a seleção](#editar-a-seleção)
+- [Ordem de desenho](#ordem-de-desenho)
+- [Opções](#opções)
+- [Mover](#mover)
+- [Redimensionar, rotacionar e espelhar](#redimensionar-rotacionar-e-espelhar)
+- [Linhas e pontos de linha](#linhas-e-pontos-de-linha)
+- [Croquis](#croquis)
+- [Imagens](#imagens)
+- [Árvore do projeto](#árvore-do-projeto)
+- [Modo texto](#modo-texto)
+- [Pesquisar em arquivos de texto](#pesquisar-em-arquivos-de-texto)
 
-## Pesquisa em arquivos de texto
+## Arquivos, ajuda e desfazer
 
-- **Ctrl+F** pesquisa no arquivo de texto aberto na aba de editor ativa, inclusive uma aba `.th2` no modo texto.
-- **Ctrl+Shift+F** abre a pesquisa em vários arquivos na barra lateral do projeto.
-  - O escopo **Abas de texto abertas** pesquisa em todas as abas de texto `thconfig`/`.th` abertas; o escopo **Arquivos do projeto** pesquisa em todos os arquivos `thconfig`/`.th` graváveis do projeto carregado, inclusive nos que não estão abertos.
-  - Desenhos `.th2` nunca são pesquisados, nem no modo texto.
-  - Uma aba de texto aberta que não faz parte do projeto carregado pode ser pesquisada e navegada, mas é marcada como *Somente pesquisa* e a substituição em massa nunca a modifica nem a salva.
-  - Ativar um resultado abre ou foca a aba do arquivo, revela o arquivo na árvore do projeto e seleciona a ocorrência exata. Se o arquivo mudou desde a pesquisa, a pesquisa é atualizada e a ocorrência atual mais próxima é selecionada.
-  - A substituição em massa pede confirmação, informa quantas ocorrências e arquivos são afetados (e quantos são excluídos), e então substitui e salva os arquivos do projeto afetados. Não há desfazer em uma única etapa entre arquivos.
+| Ação                                                      | Atalho                 |
+| --------------------------------------------------------- | ---------------------- |
+| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O |
+| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                 |
+| Ajuda                                                     | F1                     |
+| Alternar entre área de desenho e modo texto (`.th2`)      | F2                     |
+| Atalhos de teclado                                        | Ctrl+K                 |
+| Desfazer                                                  | Ctrl+Z                 |
+| Executar o Therion                                        | T                      |
+| Refazer                                                   | Ctrl+Shift+Z           |
+| Salvar arquivo                                            | Ctrl+S                 |
+| Salvar arquivo como                                       | Ctrl+Shift+S           |
+| Salvar todos os arquivos com alterações não salvas        | Ctrl+Alt+S             |
+
+## Zoom, mover a vista e exibição
+
+| Ação                                                           | Atalho              |
+| -------------------------------------------------------------- | ------------------- |
+| Afastar                                                        | - ou _              |
+| Alternar lupa                                                  | Ctrl+Alt+Z          |
+| Alternar marcas de direção em linhas não selecionadas          | Ctrl+Alt+R          |
+| Aproximar                                                      | = ou +              |
+| Aproximar ou afastar                                           | Roda do mouse       |
+| Mover a vista na horizontal                                    | Shift+roda do mouse |
+| Mover a vista na vertical                                      | Ctrl+roda do mouse  |
+| Mover a vista para a outra extremidade da linha selecionada    | E                   |
+| Ocultar os elementos selecionados, ou mostrar todos os ocultos | Ctrl+H              |
+| Zoom 1:1                                                       | 1                   |
+| Zoom em uma janela de seleção                                  | 5                   |
+| Zoom na seleção                                                | 2                   |
+| Zoom no arquivo                                                | 4                   |
+| Zoom no croqui                                                 | 3                   |
+
+## Selecionar
+
+| Ação                                                                                     | Atalho          |
+| ---------------------------------------------------------------------------------------- | --------------- |
+| Acrescentar um elemento à seleção, ou tirá-lo                                            | Shift+clique    |
+| Clicar na linha de borda de uma área: selecionar só a área                               | Ctrl+Alt+clique |
+| Clicar na linha de borda de uma área: selecionar só linhas de borda, uma depois da outra | Ctrl+clique     |
+| Desselecionar tudo                                                                       | Esc             |
+| Ferramenta de seleção                                                                    | C               |
+| Selecionar tudo                                                                          | Ctrl+A          |
+
+## Desenhar
+
+| Ação                                                                      | Atalho     |
+| ------------------------------------------------------------------------- | ---------- |
+| Criar área                                                                | A          |
+| Criar linha                                                               | L          |
+| Criar linha à mão livre                                                   | F          |
+| Criar linhas de conexão de mapa a partir dos pontos de corte selecionados | Ctrl+Alt+X |
+| Criar ponto                                                               | P          |
+
+## Enquanto você desenha uma linha
+
+| Ação                                                                                | Atalho                            |
+| ----------------------------------------------------------------------------------- | --------------------------------- |
+| Apagar a linha inacabada                                                            | Esc                               |
+| Apagar o último ponto de linha                                                      | Delete ou Backspace               |
+| Definir o próximo ponto de controle separadamente (_Cúbico suave do xTherion_)      | Alt, depois de começar a arrastar |
+| Manter o ponto de controle espelhado à mesma distância (_Cúbico suave do xTherion_) | Ctrl+arrastar                     |
+| Manter um ponto de controle em um múltiplo do ângulo preferencial                   | Shift+arrastar                    |
+| Manter um ponto de linha em um múltiplo do ângulo preferencial                      | Shift+clique                      |
+| Mover o último ponto de linha em 1 pixel de tela                                    | Alt+Seta                          |
+| Mover o último ponto de linha em 10 pixels de tela                                  | Alt+Shift+Seta                    |
+| Mover o último ponto de linha em 10 vezes o fator de ajuste                         | Shift+Seta                        |
+| Mover o último ponto de linha pelo fator de ajuste                                  | Seta                              |
+| Terminar a linha                                                                    | Enter                             |
+| Tornar curvo o último segmento de linha                                             | Shift+U                           |
+| Tornar reto o último segmento de linha                                              | Shift+L                           |
+
+## Editar a seleção
+
+| Ação                                             | Atalho              |
+| ------------------------------------------------ | ------------------- |
+| Apagar elementos ou pontos de linha selecionados | Delete ou Backspace |
+| Colar elementos                                  | Ctrl+V              |
+| Copiar elementos selecionados                    | Ctrl+C              |
+| Duplicar elementos selecionados                  | Ctrl+D              |
+| Mesclar áreas                                    | Ctrl+Alt+M          |
+| Recortar elementos selecionados                  | Ctrl+X              |
+
+## Ordem de desenho
+
+| Ação                                        | Atalho       |
+| ------------------------------------------- | ------------ |
+| Avançar elementos selecionados              | Ctrl+]       |
+| Enviar elementos selecionados para trás     | Ctrl+Shift+[ |
+| Recuar elementos selecionados               | Ctrl+[       |
+| Trazer elementos selecionados para a frente | Ctrl+Shift+] |
+
+## Opções
+
+| Ação                                                         | Atalho                        |
+| ------------------------------------------------------------ | ----------------------------- |
+| Abrir as opções dos elementos selecionados                   | O                             |
+| Abrir as opções padrão, sem nada selecionado                 | O                             |
+| Alternar a opção de borda das linhas de declive selecionadas | B                             |
+| Alternar a opção de inversão das linhas selecionadas         | R                             |
+| Alternar a opção de visibilidade                             | V                             |
+| Definir uma opção também em tipos que não a aceitam          | Ctrl+clique no valor da opção |
+| Fechar as janelas de opções                                  | Esc                           |
+
+## Mover
+
+Estes atalhos movem os elementos, pontos de linha, pontos de controle ou imagem selecionados.
+
+| Ação                                       | Atalho         |
+| ------------------------------------------ | -------------- |
+| Mover 1 pixel de tela                      | Alt+Seta       |
+| Mover 10 pixels de tela                    | Alt+Shift+Seta |
+| Mover 10 vezes o fator de ajuste           | Shift+Seta     |
+| Mover de qualquer lugar da área de desenho | Alt+arrastar   |
+| Mover pelo fator de ajuste                 | Seta           |
+| Mover sem ajuste                           | Shift+arrastar |
+| Mover só na horizontal ou na vertical      | Ctrl+arrastar  |
+
+## Redimensionar, rotacionar e espelhar
+
+Estes atalhos funcionam em uma imagem no modo de transformação. Também funcionam nos elementos selecionados, com a configuração _Ativar transformações de elementos_ ligada.
+
+Para rotacionar, clique antes na imagem ou nos elementos selecionados.
+
+| Ação                                                      | Atalho                           |
+| --------------------------------------------------------- | -------------------------------- |
+| Espelhar na horizontal                                    | Alt+M                            |
+| Espelhar na horizontal, enquanto você rotaciona elementos | H                                |
+| Espelhar na vertical                                      | Ctrl+M                           |
+| Espelhar na vertical, enquanto você rotaciona elementos   | V                                |
+| Redimensionar                                             | Arrastar uma alça                |
+| Redimensionar a partir do centro para os dois lados       | Shift+arrastar uma alça          |
+| Redimensionar com as mesmas proporções                    | Ctrl+arrastar uma alça           |
+| Redimensionar com um controle mais fino                   | Alt+arrastar uma alça            |
+| Rotacionar                                                | Arrastar uma alça de canto       |
+| Rotacionar com o canto oposto no lugar                    | Shift+arrastar uma alça de canto |
+| Rotacionar em passos do ângulo preferencial               | Ctrl+arrastar uma alça de canto  |
+
+## Linhas e pontos de linha
+
+| Ação                                                       | Atalho           |
+| ---------------------------------------------------------- | ---------------- |
+| Acrescentar um ponto de linha entre os selecionados        | /                |
+| Alternar suavização                                        | S                |
+| Converter segmentos de linha em curvas Bézier              | J                |
+| Converter segmentos de linha em retos                      | Shift+J          |
+| Curvar um segmento de linha Bézier, na edição de linha     | Arrastar a curva |
+| Desselecionar todos os pontos de linha, na edição de linha | Esc              |
+| Dividir as linhas selecionadas nos cruzamentos             | Ctrl+Shift+X     |
+| Dividir linhas nos pontos de linha selecionados            | Ctrl+P           |
+| Editar a linha em que você clica duas vezes                | Clique duplo     |
+| Editar a linha selecionada                                 | N                |
+| Juntar linhas em extremidades coincidentes                 | Ctrl+J           |
+| Sair da edição de linha, sem ponto de linha selecionado    | Esc              |
+| Simplificar linhas                                         | Ctrl+L           |
+| Simplificar linhas interativamente                         | Ctrl+Alt+Shift+L |
+| Simplificar linhas, forçando curvas Bézier                 | Ctrl+Alt+L       |
+| Simplificar linhas, forçando segmentos retos               | Ctrl+Shift+L     |
+
+## Croquis
+
+| Ação                                | Atalho     |
+| ----------------------------------- | ---------- |
+| Criar croqui                        | K          |
+| Ir para o próximo croqui            | Alt+K      |
+| Mudar o croqui ativo para o clicado | Alt+clique |
+
+## Imagens
+
+| Ação                                | Atalho |
+| ----------------------------------- | ------ |
+| Abrir a lista de imagens            | Alt+I  |
+| Adicionar imagem                    | I      |
+| Mostrar ou ocultar todas as grades  | Ctrl+G |
+| Mostrar ou ocultar todas as imagens | Ctrl+I |
+
+## Árvore do projeto
+
+| Ação                                                   | Atalho       |
+| ------------------------------------------------------ | ------------ |
+| Expandir ou recolher o croqui ativo                    | Shift+K      |
+| Expandir ou recolher todos os croquis do arquivo ativo | Alt+Shift+K  |
+| Selecionar ou desselecionar um elemento ou croqui      | Ctrl+clique  |
+| Selecionar um intervalo de elementos                   | Shift+clique |
+
+## Modo texto
+
+Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo `.th` ou de um arquivo `.th2` no modo texto.
+
+Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z também desfazem e refazem as alterações da área de desenho, até que você edite o texto pela primeira vez. A partir daí, eles agem só no texto.
+
+| Ação                                             | Atalho       |
+| ------------------------------------------------ | ------------ |
+| Alternar comentário das linhas selecionadas      | Ctrl+/       |
+| Desfazer a última edição do texto                | Ctrl+Z       |
+| Inserir a sugestão de autocompletar destacada    | Enter ou Tab |
+| Localizar e substituir no arquivo de texto ativo | Ctrl+F       |
+| Mostrar sugestões de autocompletar               | Ctrl+Espaço  |
+| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |
+| Salvar o arquivo de texto ativo                  | Ctrl+S       |
+
+## Pesquisar em arquivos de texto
+
+* **Ctrl+F** pesquisa no texto da aba ativa, também em um arquivo `.th2` no modo texto.
+* **Ctrl+Shift+F** abre _Pesquisar nos arquivos_ na árvore do projeto, para pesquisar em vários arquivos de uma vez. Ele nunca pesquisa em arquivos `.th2`, nem no modo texto.
+
+### Em quais arquivos se pesquisa
+
+* _Abas de texto abertas_: os arquivos de configuração e `.th` abertos em abas.
+* _Arquivos do projeto_: todos os arquivos de configuração e `.th` do projeto que podem ser gravados, abertos ou não.
+
+Clique em uma ocorrência para abrir o arquivo com ela selecionada. Se o arquivo mudou desde a pesquisa, o Mapiah pesquisa de novo e seleciona a ocorrência mais próxima.
+
+### Substituir em vários arquivos
+
+_Substituir todas_ mostra quantas ocorrências e arquivos vão mudar, e pergunta antes de começar. Depois, substitui o texto e salva os arquivos.
+
+Não há como desfazer todos os arquivos de uma só vez.
+
+Um arquivo aberto que não faz parte do projeto é marcado como _Somente pesquisa_. Você pode ir até as ocorrências dele, mas _Substituir todas_ nunca o altera nem o salva.

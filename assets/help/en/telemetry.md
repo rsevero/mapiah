@@ -2,52 +2,60 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Telemetry — Anonymous Usage Data
 
-Mapiah can optionally collect anonymous, aggregated usage data to help prioritize development and understand how the application is used.
+If you agree, Mapiah sends anonymous data about how it is used. This helps decide what to improve first. Without your agreement, no usage data is collected.
 
 ## What is collected
 
-Each day that you use Mapiah, a single aggregated record may be sent containing:
+One record for each day you use Mapiah, with:
 
-| Field                   | Description                                            |
-| ----------------------- | ------------------------------------------------------ |
-| Date                    | UTC date (e.g. 2026-03-20)                             |
-| OS type                 | linux, macos, or windows                               |
-| OS version              | raw version string from the operating system           |
-| Linux distro            | distribution name (Linux only, e.g. "Fedora Linux 43") |
-| Window manager          | desktop environment (Linux only, e.g. "KDE")           |
-| Mapiah version          | the version of Mapiah you are running                  |
-| Build type              | AppImage, Flatpak, or Other                            |
-| TH2 files (unique)      | number of distinct TH2 files opened that day           |
-| TH2 open count          | total number of times a TH2 file was opened            |
-| TH2 time (minutes)      | total minutes with at least one TH2 file open          |
-| THConfig files (unique) | number of distinct THConfig files used                 |
-| Therion run count       | number of times Therion was run                        |
-| Therion time (seconds)  | total seconds spent running Therion                    |
+| Field                           | Description                                            |
+| ------------------------------- | ------------------------------------------------------ |
+| Date                            | UTC date (e.g. 2026-03-20)                             |
+| OS type                         | linux, macos, or windows                               |
+| OS version                      | version text, as the operating system gives it         |
+| Linux distro                    | distribution name (Linux only, e.g. "Fedora Linux 43") |
+| Window manager                  | desktop environment (Linux only, e.g. "KDE")           |
+| Mapiah version                  | the version of Mapiah you are running                  |
+| Package type                    | AppImage, Flatpak, or Other                            |
+| `.th2` files (different)        | number of different `.th2` files opened that day       |
+| `.th2` open count               | total number of times a `.th2` file was opened         |
+| `.th2` time (minutes)           | total minutes with at least one `.th2` file open       |
+| Configuration files (different) | number of different configuration files used           |
+| Therion run count               | number of times Therion was run                        |
+| Therion time (seconds)          | total seconds spent running Therion                    |
 
 ## What is NOT collected
 
-* Your name, email, or any account information
-* Device identifiers, IP addresses, or location
+* Your name, email or any account information
+* Device identifiers, IP addresses or location
 * File names or file paths
-* The content of any cave survey or TH2 file
-* Any information that could identify you or your computer
-
-## How data is handled
-
-Data is collected locally throughout the day and only the previous day's aggregated record is ever transmitted. No partial or real-time data leaves your computer. Records are sent via HTTPS to `api.mapiah.org`. If a send fails (no network, server down), Mapiah retries automatically every 15 minutes.
-
-When you first accept or decline telemetry, an immediate notification (containing no identifying information) is sent to the server so the anonymous opt-in or opt-out counter can be incremented. This lets Mapiah understand overall consent trends without any user-level tracking.
+* The content of your files
+* Anything that could identify you or your computer
 
 ## How to change your choice
 
-You can enable or disable telemetry at any time on the _Settings_ page under the **Main** section. The toggle labeled "Share anonymous usage data" controls this setting. You can also click "Review telemetry details and consent" on the Settings page to see this dialog again.
+1. Open the settings.
+2. In the _Main_ section, turn _Share anonymous usage data_ on or off.
+3. Click _Save & Close_.
 
-When you opt out, all locally stored telemetry data is deleted immediately and an anonymous opt-out notification is sent to the server. When you opt back in, an anonymous opt-in notification is sent.
+To see the first question again, click _Review telemetry details and consent_, below the setting.
 
-## Open source transparency
+When you turn it off, all the usage data stored on your computer is deleted at once.
 
-As with all open source software, you can review the source code to see exactly how telemetry works.
+## How the data is handled
 
-The relevant code is in `lib/src/controllers/mp_telemetry_controller.dart` and `lib/src/widgets/mp_telemetry_consent_dialog.dart`.
+During the day, the data stays on your computer. The record of a day is sent only after the day ends, when you use Mapiah again. If it can't be sent, Mapiah tries again every 15 minutes while it is open.
 
-Telemetry data is stored locally in Mapiah's internal settings file, and sent to the server via HTTPS POST requests to `https://api.mapiah.org/v1/telemetry`. The opt-in and opt-out notifications go to `https://api.mapiah.org/v1/telemetry/opt-in` and `https://api.mapiah.org/v1/telemetry/opt-out`.
+To count different files, Mapiah keeps their paths on your computer until the day ends. The paths are never sent, only how many there are.
+
+Each time you accept or refuse, Mapiah also tells the server at once. This only counts how many people accept and refuse, and has no identifying information.
+
+## For experts
+
+Mapiah is open source, so you can check exactly what it does. The code is in `lib/src/controllers/mp_telemetry_controller.dart` and `lib/src/widgets/mp_telemetry_consent_dialog.dart`.
+
+The data is stored in Mapiah's internal settings file. It is sent with HTTPS POST requests to these addresses:
+
+* The records: `https://api.mapiah.org/v1/telemetry`
+* Each time someone accepts: `https://api.mapiah.org/v1/telemetry/opt-in`
+* Each time someone refuses: `https://api.mapiah.org/v1/telemetry/opt-out`

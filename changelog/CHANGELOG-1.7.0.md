@@ -36,6 +36,7 @@
   * Help: the first half of the drawing editor's page, from _Top bar_ to _Text mode_, is rewritten in the same way, in English and Portuguese, and the Portuguese page now has its sections in the order of the English one.
   * Help: the second half of the drawing editor's page, from _Edit window_ to _Zoom and panning_, is rewritten in the same way, in English and Portuguese. It also corrects what the page said about the selection window, clicks on area borders, the tolerance of _Simplify lines_ and the visibility of image grids, and explains how to finish a line.
   * Help: the settings page and the _Run Therion_ dialog's page are rewritten in the same way, in English and Portuguese. The settings page now has every setting, such as _Nudge factor_ and _Share anonymous usage data_, with its default value.
+  * Help: the keyboard shortcuts of the drawing editor are grouped by subject, and include some that were missing, such as Enter to finish a line. The pages on telemetry, on Therion not found and on Flathub are shorter and clearer, in English and Portuguese.
 * Fixes:
   * Portuguese: the canvas is now always called _área de desenho_, in the interface and in the help pages, which used both that and _canvas_.
   * _Rename station…_ and _Rename survey…_ now say which `.th2` file can't be read when it is one with, for example, the same scrap ID twice, instead of doing nothing. Added a test to `t4157`.

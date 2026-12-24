@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-O Mapiah é um software de código aberto desenvolvido por uma equipe muito pequena de forma voluntária.
+O Mapiah é um software de código aberto, feito por uma equipe muito pequena de voluntários.
 
-Você pode ajudar a melhorar o Mapiah permitindo que ele colete **dados de uso anônimos e agregados**.
+Você pode ajudar a melhorá-lo permitindo que ele colete **dados de uso anônimos**, como quantos arquivos você abre por dia.
 
-**Nenhuma informação pessoal, conteúdo de arquivos ou dados identificadores é coletado ou transmitido.**
+**Nenhuma informação pessoal, conteúdo de arquivos ou dado que identifique você é coletado ou enviado.**
 
-Você pode alterar esta configuração a qualquer momento na página de _Configurações_.
+Você pode mudar a sua escolha a qualquer momento na página de _Configurações_.

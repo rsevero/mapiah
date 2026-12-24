@@ -2,11 +2,14 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Therion não encontrado
 
-O Mapiah precisa de acesso a uma instalação prévia do Therion para funcionar. Se você está vendo esta mensagem, significa que o Mapiah não conseguiu localizar uma instalação do Therion no seu sistema.
+O Mapiah não encontrou o Therion no seu computador. Ele precisa do Therion para executar os seus projetos.
 
-Se você não tem o Therion instalado, pode baixá-lo na [página de downloads do Therion](https://therion.speleo.sk/download.php).
+**Se você não tem o Therion**, instale-o a partir da [página de downloads do Therion](https://therion.speleo.sk/download.php).
 
-Se você já tem o Therion instalado, verifique se ele está funcionando corretamente. Quando o Mapiah encontra o Therion, mas o Therion para com um erro assim que é iniciado, o Mapiah mostra uma janela _O Therion não funciona_, com a mensagem do próprio Therion, como a de uma biblioteca compartilhada ausente.
+**Se você já o tem**, diga ao Mapiah onde ele está:
 
-Se mesmo assim o Mapiah não conseguir encontrar o Therion, você pode especificar o caminho para o executável do Therion nas configurações do Mapiah.
+1. Abra as configurações.
+2. Na seção _Therion_, clique em _Caminho do executável do Therion_ e escolha o programa Therion.
+3. Clique em _Salvar e fechar_.
 
+Se o Mapiah encontra o Therion, mas ele para com um erro assim que é iniciado, você vê outra janela, _O Therion não funciona_. Ela mostra a mensagem do próprio Therion, como a de uma biblioteca compartilhada ausente.

@@ -2,53 +2,65 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nos atalhos abaixo usa-se "Ctrl" por brevidade. Os menus mostram o atalho de cada item à sua direita, com Command no macOS._
 
-| Ação                                                       | Atalho                 |
-| ---------------------------------------------------------- | ---------------------- |
-| Abrir projeto e executar Therion quando não há projeto     | Ctrl+T                 |
-| Abrir projeto/arquivo                                      | Ctrl+O ou Ctrl+Shift+O |
-| Ajuda                                                       | F1                     |
-| Atalhos de teclado                                          | Ctrl+K                 |
-| Criar arquivo                                               | Ctrl+N ou Ctrl+Shift+N |
-| Executar novamente o Therion para o projeto atual           | T                      |
-| Salvar todos os arquivos com alterações não salvas          | Ctrl+Alt+S             |
+## Índice
+- [Projetos e arquivos](#projetos-e-arquivos)
+- [Editor de texto](#editor-de-texto)
+- [Diálogos dos comandos do projeto](#diálogos-dos-comandos-do-projeto)
+- [Arquivos não incluídos no projeto](#arquivos-não-incluídos-no-projeto)
+- [Diálogo Executar Therion](#diálogo-executar-therion)
 
-### Editor de texto
+## Projetos e arquivos
 
-Estes atalhos se aplicam quando uma aba de texto `thconfig` ou `.th`, ou uma aba `.th2` em modo texto, está ativa.
+| Ação                                                      | Atalho                 |
+| --------------------------------------------------------- | ---------------------- |
+| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O |
+| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                 |
+| Ajuda                                                     | F1                     |
+| Atalhos de teclado                                        | Ctrl+K                 |
+| Executar o Therion no projeto aberto                      | T                      |
+| Pesquisar em todos os arquivos do projeto                 | Ctrl+Shift+F           |
+| Salvar o arquivo ativo                                    | Ctrl+S                 |
+| Salvar o arquivo ativo com outro nome                     | Ctrl+Shift+S           |
+| Salvar todos os arquivos com alterações não salvas        | Ctrl+Alt+S             |
+
+## Editor de texto
+
+Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo `.th` ou de um arquivo `.th2` no modo texto.
 
 | Ação                                             | Atalho       |
 | ------------------------------------------------ | ------------ |
 | Alternar comentário das linhas selecionadas      | Ctrl+/       |
 | Desfazer a última edição do texto                | Ctrl+Z       |
-| Escolher a sugestão de autocompletar destacada   | Enter ou Tab |
+| Inserir a sugestão de autocompletar destacada    | Enter ou Tab |
 | Localizar e substituir no arquivo de texto ativo | Ctrl+F       |
 | Mostrar sugestões de autocompletar               | Ctrl+Espaço  |
 | Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |
 | Salvar o arquivo de texto ativo                  | Ctrl+S       |
 
-### Diálogos Equiparar bases, Fixar base, Juntar, Joins, Renomear base, Renomear topografia e Sistemas de coordenadas
+## Diálogos dos comandos do projeto
 
-| Ação                                                  | Atalho                    |
-| ----------------------------------------------------- | ------------------------- |
-| Escolher a sugestão destacada                         | Enter                     |
-| Fechar o diálogo                                      | Esc                       |
-| Ir para a sugestão seguinte ou anterior               | Para baixo ou Para cima   |
-| Renomear base: renomear, no campo _Novo nome_         | Enter                     |
-| Renomear topografia: renomear, no campo _Novo nome_   | Enter                     |
+Estes atalhos funcionam nos diálogos de _Equiparar bases_, _Fixar base_, _Juntar_, _Joins_, _Renomear base_, _Renomear topografia_ e _Sistemas de coordenadas_.
 
-### Árvore do projeto
+| Ação                                                                       | Atalho                  |
+| -------------------------------------------------------------------------- | ----------------------- |
+| Escolher a sugestão destacada                                              | Enter                   |
+| Fechar o diálogo                                                           | Esc                     |
+| Ir para a sugestão seguinte ou anterior                                    | Para baixo ou Para cima |
+| Renomear, no campo _Novo nome_ de _Renomear base_ ou _Renomear topografia_ | Enter                   |
 
-| Ação                                                                           | Atalho       |
-| ------------------------------------------------------------------------------ | ------------ |
-| Arquivos não incluídos no projeto: acrescentar um arquivo à seleção ou tirá-lo | Ctrl+clique  |
-| Arquivos não incluídos no projeto: selecionar um intervalo de arquivos         | Shift+clique |
+## Arquivos não incluídos no projeto
 
-### Caixa de diálogo de execução do Therion
+Estes atalhos funcionam na árvore do projeto.
 
-| Ação                            | Atalho |
-| ------------------------------- | ------ |
-| Abrir arquivos gerados          | O      |
-| Fechar a caixa de diálogo       | Esc    |
-| Reexecutar Therion              | T      |
+| Ação                                         | Atalho       |
+| -------------------------------------------- | ------------ |
+| Acrescentar um arquivo à seleção, ou tirá-lo | Ctrl+clique  |
+| Selecionar um intervalo de arquivos          | Shift+clique |
 
-`Ctrl/Cmd+T` não fica disponível para trocar de projeto depois que um projeto é carregado.
+## Diálogo Executar Therion
+
+| Ação                   | Atalho |
+| ---------------------- | ------ |
+| Abrir arquivos gerados | O      |
+| Fechar o diálogo       | Esc    |
+| Reexecutar Therion     | T      |

@@ -1,126 +1,244 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 _Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcuts below show "Ctrl" for brevity._
- 
-| Function                                                                         | Shortcut                                   |
-| -------------------------------------------------------------------------------- | ------------------------------------------ |
-| Add image                                                                        | I                                          |
-| Add line segment between selected line segments                                  | /                                          |
-| Bring selected elements forward                                                  | Ctrl+]                                     |
-| Bring selected elements to front                                                 | Ctrl+Shift+]                               |
-| Change active scrap                                                              | Alt+K                                      |
-| Change active scrap by clicking inactive scrap                                   | Alt+click inactive scrap                   |
-| Change images                                                                    | Alt+I                                      |
-| Change unfinished drawing segment from curve to line                             | Shift+L                                    |
-| Change unfinished drawing segment from line to curve                             | Shift+U                                    |
-| Open project and run Therion when no project is loaded                           | Ctrl+T                                     |
-| Click area-border line: cycle border-line selection                              | Ctrl+click                                 |
-| Click area-border line: select area only                                         | Ctrl+Alt+click                             |
-| Close the option windows                                                         | Esc                                        |
-| Convert selected line segments to Bézier curve                                   | J                                          |
-| Convert selected line segments to straight                                       | Shift+J                                    |
-| Constrain a new line-drawing node to the snap angle while drawing                | Shift+click                                |
-| Copy selected elements                                                           | Ctrl+C                                     |
-| Create area                                                                      | A                                          |
-| Create freehand line                                                             | F                                          |
-| Create line                                                                      | L                                          |
-| Create map connection line from point X-Section to Station                       | Ctrl+Alt+X                                 |
-| Create point                                                                     | P                                          |
-| Create scrap                                                                     | K                                          |
-| Cut selected elements                                                            | Ctrl+X                                     |
-| Delete an unfinished path while drawing                                          | Esc                                        |
-| Delete last created node while drawing                                           | Del or Backspace                           |
-| Default options (no elements selected)                                           | O                                          |
-| Delete point, line, area or line segment                                         | Del or Backspace                           |
-| Deselect all                                                                     | Esc                                        |
-| Deselect all line points in line edit                                            | Esc                                        |
-| Duplicate selected elements                                                      | Ctrl+D                                     |
-| Find and replace text across multiple project files                              | Ctrl+Shift+F                               |
-| Find text in the active text file                                                | Ctrl+F                                     |
-| Force option setting on non-supporting types                                     | Ctrl+click on option setting               |
-| Help                                                                             | F1                                         |
-| Hide selected elements / Show all hidden elements                                | Ctrl+H                                     |
-| Join lines at coincident start/end line points                                   | Ctrl+J                                     |
-| Keyboard shortcuts                                                               | Ctrl+K                                     |
-| Leave line edit (no line point selected)                                         | Esc                                        |
-| Line edit: bend a Bézier line segment through the cursor                         | Drag the curve                             |
-| Line or line segment: enter line edit                                            | Double-click                               |
-| Node/line edit                                                                   | N                                          |
-| Merge areas                                                                      | Ctrl+Alt+M                                 |
-| Mirror selected image / elements horizontally                                    | Alt+M                                      |
-| Mirror selected image / elements vertically                                      | Ctrl+M                                     |
-| Move last created line-drawing node by 1 screen pixel                            | Alt+Arrow                                  |
-| Move last created line-drawing node by 10 screen pixels                          | Alt+Shift+Arrow                            |
-| Move last created line-drawing node by nudge factor                              | Arrow                                      |
-| Move last created line-drawing node by 10 times the nudge factor                 | Shift+Arrow                                |
-| Move selected image / elements / end-control points by 1 screen pixel            | Alt+Arrow                                  |
-| Move selected image / elements / end-control points by 10 screen pixels          | Alt+Shift+Arrow                            |
-| Move selected image / elements / end-control points from anywhere                | Alt+drag                                   |
-| Move selected image / elements / end-control points constrained                  | Ctrl+drag                                  |
-| Move selected image / elements / end-control points without snap                 | Shift+drag                                 |
-| Move selected image / elements / end-control points by nudge factor              | Arrow                                      |
-| Move selected image / elements / end-control points by 10 times the nudge factor | Shift+Arrow                                |
-| Options edit (elements selected)                                                 | O                                          |
-| Pan to other end of selected line                                                | E                                          |
-| Paste elements                                                                   | Ctrl+V                                     |
-| Project tree: expand or collapse all scraps of the active file                   | Alt+Shift+K                                |
-| Project tree: expand or collapse the active scrap                                | Shift+K                                    |
-| Project tree: select an element range                                            | Shift+click                                |
-| Project tree: toggle an element or scrap                                         | Ctrl+click                                 |
-| Rotate image                                                                     | drag image rotate handle                   |
-| Rotate image with angle snapping                                                 | Ctrl+drag image rotate handle              |
-| Rotate image while keeping opposite corner fixed                                 | Shift+drag image rotate handle             |
-| Rotate selected elements                                                         | drag selected-elements corner handle       |
-| Rotate selected elements with angle snapping                                     | Ctrl+drag selected-elements corner handle  |
-| Rotate selected elements while keeping opposite corner fixed                     | Shift+drag selected-elements corner handle |
-| Scale image from handle symmetrically                                            | Shift+drag image handle                    |
-| Scale image from handle with aspect ratio preserved                              | Ctrl+drag image handle                     |
-| Scale image from handle with finer control                                       | Alt+drag image handle                      |
-| Scale selected elements from handle symmetrically                                | Shift+drag selected-elements handle        |
-| Scale selected elements from handle with aspect ratio preserved                  | Ctrl+drag selected-elements handle         |
-| Scale selected elements from handle with finer control                           | Alt+drag selected-elements handle          |
-| Redo                                                                             | Ctrl+Shift+Z                               |
-| Set a new control point constrained to the snap angle while drawing              | Shift+drag                                 |
-| Run Therion                                                                      | T                                          |
-| Save file                                                                        | Ctrl+S                                     |
-| Save file as                                                                     | Ctrl+Shift+S                               |
-| Set next xTherion cubic smooth control point separately while drawing            | Alt+drag after starting drag               |
-| Select all                                                                       | Ctrl+A                                     |
-| Select tool                                                                      | C                                          |
-| Send selected elements backward                                                  | Ctrl+[                                     |
-| Send selected elements to back                                                   | Ctrl+Shift+[                               |
-| Simplify line - interactive dialog                                               | Ctrl+Alt+Shift+L                           |
-| Simplify line                                                                    | Ctrl+L                                     |
-| Simplify line - to Bézier curve line segments                                    | Ctrl+Alt+L                                 |
-| Simplify line - to straight line segments                                        | Ctrl+Shift+L                               |
-| Smooth line point                                                                | S                                          |
-| Split line at selected line points                                               | Ctrl+P                                     |
-| Split selected lines at crossings                                                | Ctrl+Shift+X                               |
-| Switch between canvas and text mode (`.th2`)                                     | F2                                         |
-| Toggle all grids visibility                                                      | Ctrl+G                                     |
-| Toggle all images visibility                                                     | Ctrl+I                                     |
-| Toggle border option on selected slope lines                                     | B                                          |
-| Toggle direction ticks on non-selected lines                                     | Ctrl+Alt+R                                 |
-| Toggle loupe                                                                     | Ctrl+Alt+Z                                 |
-| Toggle reverse line option                                                       | R                                          |
-| Toggle visibility option                                                         | V                                          |
-| Undo                                                                             | Ctrl+Z                                     |
-| Zoom 1:1                                                                         | 1                                          |
-| Zoom file                                                                        | 4                                          |
-| Zoom in                                                                          | = or +                                     |
-| Zoom out                                                                         | - or _                                     |
-| Zoom scrap                                                                       | 3                                          |
-| Zoom selection                                                                   | 2                                          |
-| Zoom selection window                                                            | 5                                          |
 
-_In a `.th2` tab's text mode, Ctrl+Z and Ctrl+Shift+Z undo and redo canvas edits until the first text edit; from then on, they act on the text only (see the TH2 file edit help, "Text mode")._
+## Index
+- [Files, help and undo](#files-help-and-undo)
+- [Zoom, panning and view](#zoom-panning-and-view)
+- [Selecting](#selecting)
+- [Drawing](#drawing)
+- [While you draw a line](#while-you-draw-a-line)
+- [Editing the selection](#editing-the-selection)
+- [Drawing order](#drawing-order)
+- [Options](#options)
+- [Moving](#moving)
+- [Scaling, rotating and mirroring](#scaling-rotating-and-mirroring)
+- [Lines and line points](#lines-and-line-points)
+- [Scraps](#scraps)
+- [Images](#images)
+- [Project tree](#project-tree)
+- [Text mode](#text-mode)
+- [Searching in text files](#searching-in-text-files)
 
-## Text file search
+## Files, help and undo
 
-- **Ctrl+F** searches the text file open in the active editor tab, including a `.th2` tab in text mode.
-- **Ctrl+Shift+F** opens multi-file search in the project sidebar.
-  - **Open text tabs** scope searches every open `thconfig`/`.th` text tab; **Project files** scope searches every writable `thconfig`/`.th` file in the loaded project, including files that are not open.
-  - `.th2` drawings are never searched, not even in text mode.
-  - A text tab that is open but is not part of the loaded project is searchable and you can navigate to its matches, but it is marked *Search only* and Replace All never modifies or saves it.
-  - Activating a result opens or focuses the file tab, reveals the file in the project tree, and selects the exact match. If the file changed since the search ran, the search is refreshed and the nearest current match is selected.
-  - Replace All asks for confirmation, reports how many matches and files are affected (and how many are excluded), then replaces and saves the affected project files. There is no single-step undo across files.
+| Function                                             | Shortcut               |
+| ---------------------------------------------------- | ---------------------- |
+| Help                                                 | F1                     |
+| Keyboard shortcuts                                   | Ctrl+K                 |
+| Open a project and run Therion, with no project open | Ctrl+T                 |
+| Open project/file                                    | Ctrl+O or Ctrl+Shift+O |
+| Redo                                                 | Ctrl+Shift+Z           |
+| Run Therion                                          | T                      |
+| Save all files with unsaved changes                  | Ctrl+Alt+S             |
+| Save file                                            | Ctrl+S                 |
+| Save file as                                         | Ctrl+Shift+S           |
+| Switch between canvas and text mode (`.th2`)         | F2                     |
+| Undo                                                 | Ctrl+Z                 |
+
+## Zoom, panning and view
+
+| Function                                                | Shortcut          |
+| ------------------------------------------------------- | ----------------- |
+| Hide the selected elements, or show all the hidden ones | Ctrl+H            |
+| Pan horizontally                                        | Shift+mouse wheel |
+| Pan to the other extremity of the selected line         | E                 |
+| Pan vertically                                          | Ctrl+mouse wheel  |
+| Toggle direction ticks on non-selected lines            | Ctrl+Alt+R        |
+| Toggle loupe                                            | Ctrl+Alt+Z        |
+| Zoom 1:1                                                | 1                 |
+| Zoom in                                                 | = or +            |
+| Zoom in or out                                          | Mouse wheel       |
+| Zoom out                                                | - or _            |
+| Zoom to a selection window                              | 5                 |
+| Zoom to the file                                        | 4                 |
+| Zoom to the scrap                                       | 3                 |
+| Zoom to the selection                                   | 2                 |
+
+## Selecting
+
+| Function                                                                        | Shortcut       |
+| ------------------------------------------------------------------------------- | -------------- |
+| Add an element to the selection, or take it out                                 | Shift+click    |
+| Click the border line of an area: select only border lines, one after the other | Ctrl+click     |
+| Click the border line of an area: select only the area                          | Ctrl+Alt+click |
+| Deselect all                                                                    | Esc            |
+| Select all                                                                      | Ctrl+A         |
+| Select tool                                                                     | C              |
+
+## Drawing
+
+| Function                                                     | Shortcut   |
+| ------------------------------------------------------------ | ---------- |
+| Create area                                                  | A          |
+| Create freehand line                                         | F          |
+| Create line                                                  | L          |
+| Create map connection lines from the selected section points | Ctrl+Alt+X |
+| Create point                                                 | P          |
+
+## While you draw a line
+
+| Function                                                                       | Shortcut                     |
+| ------------------------------------------------------------------------------ | ---------------------------- |
+| Delete the last line point                                                     | Delete or Backspace          |
+| Delete the unfinished line                                                     | Esc                          |
+| Finish the line                                                                | Enter                        |
+| Keep a control point at a multiple of the snap angle                           | Shift+drag                   |
+| Keep a line point at a multiple of the snap angle                              | Shift+click                  |
+| Keep the mirrored control point at the same distance (_xTherion cubic smooth_) | Ctrl+drag                    |
+| Make the last line segment a curve                                             | Shift+U                      |
+| Make the last line segment straight                                            | Shift+L                      |
+| Move the last line point by 1 screen pixel                                     | Alt+Arrow                    |
+| Move the last line point by 10 screen pixels                                   | Alt+Shift+Arrow              |
+| Move the last line point by 10 times the nudge factor                          | Shift+Arrow                  |
+| Move the last line point by the nudge factor                                   | Arrow                        |
+| Set the next control point separately (_xTherion cubic smooth_)                | Alt, after you start to drag |
+
+## Editing the selection
+
+| Function                                | Shortcut            |
+| --------------------------------------- | ------------------- |
+| Copy selected elements                  | Ctrl+C              |
+| Cut selected elements                   | Ctrl+X              |
+| Delete selected elements or line points | Delete or Backspace |
+| Duplicate selected elements             | Ctrl+D              |
+| Merge areas                             | Ctrl+Alt+M          |
+| Paste elements                          | Ctrl+V              |
+
+## Drawing order
+
+| Function                         | Shortcut     |
+| -------------------------------- | ------------ |
+| Bring selected elements forward  | Ctrl+]       |
+| Bring selected elements to front | Ctrl+Shift+] |
+| Send selected elements backward  | Ctrl+[       |
+| Send selected elements to back   | Ctrl+Shift+[ |
+
+## Options
+
+| Function                                             | Shortcut                    |
+| ---------------------------------------------------- | --------------------------- |
+| Close the option windows                             | Esc                         |
+| Open the default options, with nothing selected      | O                           |
+| Open the options of the selected elements            | O                           |
+| Set an option also on types that don't support it    | Ctrl+click the option value |
+| Toggle the border option of the selected slope lines | B                           |
+| Toggle the reverse option of the selected lines      | R                           |
+| Toggle the visibility option                         | V                           |
+
+## Moving
+
+These shortcuts move the selected elements, line points, control points or image.
+
+| Function                             | Shortcut        |
+| ------------------------------------ | --------------- |
+| Move by 1 screen pixel               | Alt+Arrow       |
+| Move by 10 screen pixels             | Alt+Shift+Arrow |
+| Move by 10 times the nudge factor    | Shift+Arrow     |
+| Move by the nudge factor             | Arrow           |
+| Move from anywhere on the canvas     | Alt+drag        |
+| Move only horizontally or vertically | Ctrl+drag       |
+| Move without snap                    | Shift+drag      |
+
+## Scaling, rotating and mirroring
+
+These shortcuts work on an image in transform mode. They also work on the selected elements, with the _Enable element transforms_ setting on.
+
+To rotate, first click the image or the selected elements.
+
+| Function                                       | Shortcut                   |
+| ---------------------------------------------- | -------------------------- |
+| Mirror horizontally                            | Alt+M                      |
+| Mirror horizontally, while you rotate elements | H                          |
+| Mirror vertically                              | Ctrl+M                     |
+| Mirror vertically, while you rotate elements   | V                          |
+| Rotate                                         | Drag a corner handle       |
+| Rotate in steps of the snap angle              | Ctrl+drag a corner handle  |
+| Rotate with the opposite corner in place       | Shift+drag a corner handle |
+| Scale                                          | Drag a handle              |
+| Scale from the center to both sides            | Shift+drag a handle        |
+| Scale with finer control                       | Alt+drag a handle          |
+| Scale with the same proportions                | Ctrl+drag a handle         |
+
+## Lines and line points
+
+| Function                                       | Shortcut         |
+| ---------------------------------------------- | ---------------- |
+| Add a line point between the selected ones     | /                |
+| Bend a Bézier line segment, in line edit       | Drag the curve   |
+| Convert line segments to Bézier curves         | J                |
+| Convert line segments to straight              | Shift+J          |
+| Deselect all line points, in line edit         | Esc              |
+| Edit the line you double-click                 | Double-click     |
+| Edit the selected line                         | N                |
+| Join lines at coinciding extremities           | Ctrl+J           |
+| Leave line edit, with no line point selected   | Esc              |
+| Simplify lines                                 | Ctrl+L           |
+| Simplify lines interactively                   | Ctrl+Alt+Shift+L |
+| Simplify lines, forcing Bézier curves          | Ctrl+Alt+L       |
+| Simplify lines, forcing straight line segments | Ctrl+Shift+L     |
+| Split lines at the selected line points        | Ctrl+P           |
+| Split the selected lines at their crossings    | Ctrl+Shift+X     |
+| Toggle smooth                                  | S                |
+
+## Scraps
+
+| Function                                   | Shortcut  |
+| ------------------------------------------ | --------- |
+| Change the active scrap to the clicked one | Alt+click |
+| Create scrap                               | K         |
+| Go to the next scrap                       | Alt+K     |
+
+## Images
+
+| Function                | Shortcut |
+| ----------------------- | -------- |
+| Add image               | I        |
+| Open the list of images | Alt+I    |
+| Show or hide all grids  | Ctrl+G   |
+| Show or hide all images | Ctrl+I   |
+
+## Project tree
+
+| Function                                             | Shortcut    |
+| ---------------------------------------------------- | ----------- |
+| Expand or collapse all the scraps of the active file | Alt+Shift+K |
+| Expand or collapse the active scrap                  | Shift+K     |
+| Select a range of elements                           | Shift+click |
+| Select or deselect an element or scrap               | Ctrl+click  |
+
+## Text mode
+
+These shortcuts work in the text of a configuration file, a `.th` file or a `.th2` file in text mode.
+
+In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z also undo and redo canvas changes, until you first edit the text. From then on, they act only on the text.
+
+| Function                                       | Shortcut     |
+| ---------------------------------------------- | ------------ |
+| Find and replace in the active text file       | Ctrl+F       |
+| Insert the highlighted autocomplete suggestion | Enter or Tab |
+| Redo the last undone text edit                 | Ctrl+Shift+Z |
+| Save the active text file                      | Ctrl+S       |
+| Show autocomplete suggestions                  | Ctrl+Space   |
+| Toggle comment of the selected lines           | Ctrl+/       |
+| Undo the last text edit                        | Ctrl+Z       |
+
+## Searching in text files
+
+* **Ctrl+F** searches the text of the active tab, also a `.th2` file in text mode.
+* **Ctrl+Shift+F** opens _Search in files_ in the project tree, to search several files at once. It never searches `.th2` files, not even in text mode.
+
+### Which files are searched
+
+* _Open text tabs_: the configuration files and `.th` files open in tabs.
+* _Project files_: all the configuration files and `.th` files of the project that can be written, open or not.
+
+Click a match to open its file with the match selected. If the file has changed since the search, Mapiah searches again and selects the nearest match.
+
+### Replacing in several files
+
+_Replace All_ shows how many matches and files will change, and asks before it starts. It then replaces the text and saves the files.
+
+There is no way to undo all the files in one step.
+
+An open file that isn't part of the project is marked _Search only_. You can go to its matches, but _Replace All_ never changes or saves it.
