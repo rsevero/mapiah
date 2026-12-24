@@ -2614,6 +2614,27 @@ class MPDialogAux {
           .navigatorKey
           .currentContext;
 
+  /// The localized text with the release name, whose name is a link to
+  /// [mpReleaseURL].
+  static Widget _releaseNameLink(AppLocalizations appLocalizations) {
+    final String text = appLocalizations.aboutMapiahDialogReleaseNoUrl(
+      mpReleaseName,
+    );
+    final int nameStart = text.indexOf(mpReleaseName);
+    final String before = text.substring(0, nameStart);
+    final String after = text.substring(nameStart + mpReleaseName.length);
+
+    // Wraps instead of overflowing when the window is narrow.
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        if (before.isNotEmpty) Text(before),
+        const MPURLTextWidget(url: mpReleaseURL, label: mpReleaseName),
+        if (after.isNotEmpty) Text(after),
+      ],
+    );
+  }
+
   /// Shows the _About Mapiah_ dialog: the version, the release, the
   /// changelog and license links and, when there is one, the newer version.
   /// It always shows the platform, package, window mode, build mode and the
@@ -2730,21 +2751,8 @@ class MPDialogAux {
                 ),
                 // Optional release information (handle name-only, url-only, and both)
                 if (mpReleaseName.isNotEmpty && mpReleaseURL.isNotEmpty) ...[
-                  // Show localized release name and a clickable URL in parentheses
-                  // Wraps instead of overflowing when the window is narrow.
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        appLocalizations.aboutMapiahDialogReleaseNoUrl(
-                          mpReleaseName,
-                        ),
-                      ),
-                      Text(' ('),
-                      MPURLTextWidget(url: mpReleaseURL, label: mpReleaseURL),
-                      Text(')'),
-                    ],
-                  ),
+                  // The release name, inside its localized text, is the link.
+                  _releaseNameLink(appLocalizations),
                   SizedBox(height: mpButtonSpace),
                 ] else if (mpReleaseName.isNotEmpty) ...[
                   Text(

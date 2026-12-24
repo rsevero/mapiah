@@ -2,6 +2,10 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
+## 1.8.0 - not yet released
+
+[Full changelog of 1.8.0](changelog/CHANGELOG-1.8.0.md)
+
 ## 1.7.0 - 2026-12-24 - The [Kintsugi](https://en.wikipedia.org/wiki/Kintsugi) release
 
 [Full changelog of 1.7.0](changelog/CHANGELOG-1.7.0.md)

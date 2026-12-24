@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
+import 'package:mapiah/src/widgets/mp_url_text_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -183,6 +185,21 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('About dialog shows the release name as the link to its URL', (
+    WidgetTester tester,
+  ) async {
+    await openAboutDialog(tester);
+
+    final MPURLTextWidget link = tester.widget<MPURLTextWidget>(
+      find.widgetWithText(MPURLTextWidget, mpReleaseName),
+    );
+
+    expect(link.url, mpReleaseURL);
+    expect(find.text('The '), findsOneWidget);
+    expect(find.text(' release'), findsOneWidget);
+    expect(find.textContaining(mpReleaseURL), findsNothing);
   });
 
   test('without both versions there is no line for them', () {
