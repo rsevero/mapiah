@@ -47,6 +47,10 @@ contents:
     dst: /usr/share/licenses/mapiah/LICENSE.md
     type: license
     packager: rpm
+  # Without this, uninstalling the rpm leaves the folder behind, empty.
+  - dst: /usr/share/licenses/mapiah
+    type: dir
+    packager: rpm
 
 # nFPM doesn't look for the libraries the files need: these are the versions
 # a build on Ubuntu 22.04 needs. GTK 3 brings the others, except for the OpenGL

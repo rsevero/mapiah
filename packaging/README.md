@@ -123,6 +123,8 @@ packaging/linux/native/build_packages.sh build/linux/x64/release/bundle <version
 
 A package made this way needs at least the glibc version of the computer that built it, though it asks only for that of Ubuntu 22.04: use it for tests on the same distribution.
 
+To try them by hand, `packaging/linux/native/create_test_vms.sh create <folder with the packages>` makes virtual machines with Ubuntu 26.04 (GNOME), AlmaLinux 10 (GNOME) and openSUSE Tumbleweed (KDE Plasma), each with its package and a sample project. The comment at the top of the script says how to use it and what it needs. AlmaLinux 10 is worth trying before a release, since the workflow doesn't start Mapiah there.
+
 ## Mapiah Windows test build
 
 Builds both Windows installers without publishing anything.

@@ -80,8 +80,10 @@ else
 fi
 
 remove mapiah
-if [[ -e /usr/lib/mapiah || -e /usr/bin/mapiah ]]; then
-  echo "Files left after uninstalling" >&2
+LEFT="$(find /usr -iname '*mapiah*')"
+if [[ -n "$LEFT" ]]; then
+  echo "Left after uninstalling:" >&2
+  echo "$LEFT" >&2
   exit 1
 fi
 echo "Uninstalled."

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Phase 1: deb and rpm files on the release page
 
-**Status:** in progress: steps 1 to 5 written on 2026-12-24; the checks before merging are still to do. It is phase 1 of the [study of deb, rpm and AUR packages](../studies/2026-12-24-deb-rpm-aur-packages.md).
+**Status:** in progress: steps 1 to 5 written on 2026-12-24, and tried by hand that day on Ubuntu 26.04, AlmaLinux 10.3 and openSUSE Tumbleweed; the merge is still to do. It is phase 1 of the [study of deb, rpm and AUR packages](../studies/2026-12-24-deb-rpm-aur-packages.md).
 
 **Result:** each release also has `Mapiah-<version>-linux-amd64.deb` and `Mapiah-<version>-linux-x86_64.rpm`. No repository, AUR or Multiwindow yet.
 **Where:** a new branch from `main`, `feat_deb_rpm_packages`, one commit per step, each with its tests, texts (EN/PT) and changelog entry. The study's branch is merged first (`ccm`).
