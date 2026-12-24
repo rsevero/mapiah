@@ -1446,28 +1446,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
 
     controller.execute(addImageCommand);
     controller.triggerImagesRedraw();
-    _showWholeImage(addImageCommand.newImageInsertConfig.mpID);
-  }
 
-  /// Zooms to the whole file when a part of the image [mpID] is out of the
-  /// screen. An image has one pixel by canvas unit: only a corner of a big one
-  /// would be there, which may well be blank.
-  void _showWholeImage(int mpID) {
-    final Rect? imageBounds = _th2File
-        .imageByMPID(mpID)
-        .getBoundingBox(_th2FileEditController);
-
-    if (imageBounds == null) {
-      return;
-    }
-
-    final Rect visibleArea = _th2FileEditController.visibleCanvasArea;
-    final bool isWhollyVisible =
-        (visibleArea.expandToInclude(imageBounds) == visibleArea);
-
-    if (!isWhollyVisible) {
-      _th2FileEditController.requestZoomToFit(MPZoomToFitType.file);
-    }
+    /// The image may be out of the screen, or show only a blank corner.
+    controller.requestZoomToFit(MPZoomToFitType.file);
   }
 
   Future<void> _warmAddedImageBounds(THElement newImageInsertConfig) async {

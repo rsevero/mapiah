@@ -152,17 +152,23 @@ void main() {
     expect(drawing.canvasScale, lessThan(1));
   });
 
-  testWidgets('an added image that fits leaves the zoom as it is', (
+  testWidgets('adding an image that fits also zooms to the whole file', (
     WidgetTester tester,
   ) async {
     await start(tester);
 
-    final Rect visibleArea = drawing.visibleCanvasArea;
+    await addImage(tester, 100);
 
-    expect(visibleArea.contains(Offset.zero), isTrue);
-    await addImage(tester, 1);
-    expect(drawing.th2File.getImages(), hasLength(1));
-    expect(drawing.visibleCanvasArea, visibleArea);
+    final Rect bounds = drawing.th2File.getImages().single.getBoundingBox(
+      drawing,
+    )!;
+
+    expect(bounds.width, 100);
+    expect(
+      drawing.visibleCanvasArea.expandToInclude(bounds),
+      drawing.visibleCanvasArea,
+    );
+    expect(drawing.canvasScale, greaterThan(1));
   });
 
   testWidgets('an image can be removed while it is moved', (
