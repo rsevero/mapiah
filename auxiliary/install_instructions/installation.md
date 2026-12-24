@@ -82,7 +82,7 @@ These packages install Mapiah like any other program of your distribution, for 6
 | Package | Distributions |
 |---|---|
 | `.deb` | Debian 12, Ubuntu 22.04, and later versions |
-| `.rpm` | Fedora. It should also work on RHEL 9 and openSUSE Leap 16.0, and later versions |
+| `.rpm` | Fedora, RHEL 9, openSUSE Leap 16.0, and later versions |
 
 1. If you have the Mapiah Flatpak installed, remove it, so your menu doesn't mix the two:
    ```bash
