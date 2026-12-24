@@ -3,7 +3,7 @@
 # installs the deb of a release.
 #
 # Usage: make_aur_package.sh <version> <output folder> [deb] [release]
-#   e.g. make_aur_package.sh 1.8.0 ~/aur/mapiah-bin
+#   e.g. make_aur_package.sh 1.8.0 ~/devel/aur/mapiah-bin
 #
 # Without a deb, it downloads the one of the GitHub release, to read its
 # checksum. With one, it uses that file instead: for trying the package before

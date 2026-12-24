@@ -132,17 +132,19 @@ To try them by hand, `packaging/linux/native/create_test_vms.sh create <folder w
 
 This needs Arch Linux, or a distribution based on it, and the AUR account that maintains the package.
 
-1. Get the package's repository, the first time only. The AUR creates it empty if the package doesn't exist yet:
+1. Get the package's repository, the first time only. The AUR gives it empty if the package doesn't exist yet. Keep its branch as `master`, the only one the AUR accepts, and set the name and email of its commits, which the AUR shows publicly:
    ```bash
-   git clone ssh://aur@aur.archlinux.org/mapiah-bin.git ~/aur/mapiah-bin
+   git clone ssh://aur@aur.archlinux.org/mapiah-bin.git ~/devel/aur/mapiah-bin
+   git -C ~/devel/aur/mapiah-bin config user.name "Mapiah developers"
+   git -C ~/devel/aur/mapiah-bin config user.email "contact@mapiah.org"
    ```
 2. Make the files for the released version:
    ```bash
-   packaging/linux/aur/make_aur_package.sh <version> ~/aur/mapiah-bin
+   packaging/linux/aur/make_aur_package.sh <version> ~/devel/aur/mapiah-bin
    ```
 3. Make the package, install it and try it:
    ```bash
-   cd ~/aur/mapiah-bin
+   cd ~/devel/aur/mapiah-bin
    makepkg -si
    ```
 4. Publish only the two files:
@@ -152,7 +154,7 @@ This needs Arch Linux, or a distribution based on it, and the AUR account that m
    git push origin HEAD:master
    ```
 
-To change the package without a new version of Mapiah, give the script a higher release: `make_aur_package.sh <version> ~/aur/mapiah-bin "" 2`.
+To change the package without a new version of Mapiah, give the script a higher release: `make_aur_package.sh <version> ~/devel/aur/mapiah-bin "" 2`.
 
 To try it before a release, give the script a deb, such as one of a _Test only_ run, and another folder. The version must have only numbers: `make_aur_package.sh 1.0.0 /tmp/mapiah-bin <deb>`.
 
