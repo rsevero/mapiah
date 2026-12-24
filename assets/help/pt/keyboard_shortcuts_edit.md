@@ -2,6 +2,8 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 _Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nos atalhos abaixo usa-se "Ctrl" por brevidade._
 
+No macOS, Ctrl+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
+
 ## Índice
 - [Arquivos, ajuda e desfazer](#arquivos-ajuda-e-desfazer)
 - [Zoom, mover a vista e exibição](#zoom-mover-a-vista-e-exibição)
