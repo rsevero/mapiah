@@ -71,6 +71,9 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb` and the French help pages) us
 | installer | programme d'installation | |
 | kind (of file, of element) | nature | |
 | loupe, magnifier | loupe | |
+| main page | page principale | the page shown when no file is open |
+| main window, new window | fenêtre principale, nouvelle fenêtre | of Mapiah Multiwindow, whose name stays in English |
+| move to (a window) | déplacer vers | for a file tab |
 | overview ruler | règle d'aperçu | strip at the right edge of the text editor |
 | pan | déplacer la vue | |
 | platform | plateforme | |

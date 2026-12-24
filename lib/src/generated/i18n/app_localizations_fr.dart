@@ -93,20 +93,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'Mapiah';
 
   @override
-  String get appTitleMultiWindow => 'Mapiah Multiwindow (experimental)';
+  String get appTitleMultiWindow => 'Mapiah Multiwindow (expérimental)';
 
   @override
   String get appTitleMultiWindowMain =>
-      'Main window — Mapiah Multiwindow (experimental)';
+      'Fenêtre principale — Mapiah Multiwindow (expérimental)';
 
   @override
   String appTitleMultiWindowMainWithFile(String fileName) {
-    return '$fileName — Main window — Mapiah Multiwindow (experimental)';
+    return '$fileName — Fenêtre principale — Mapiah Multiwindow (expérimental)';
   }
 
   @override
   String appTitleMultiWindowWithFile(String fileName) {
-    return '$fileName — Mapiah Multiwindow (experimental)';
+    return '$fileName — Mapiah Multiwindow (expérimental)';
   }
 
   @override
@@ -595,7 +595,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapiahHomeAboutMapiahDialog => 'À propos de Mapiah';
 
   @override
-  String get mapiahHomeHelpDialogTitle => 'Main page help';
+  String get mapiahHomeHelpDialogTitle => 'Aide de la page principale';
 
   @override
   String get mapiahKeyboardShortcutsTitle => 'Raccourcis clavier';
@@ -1270,7 +1270,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpLineSegmentTypeTypesTitle => 'Type de segment de ligne';
 
   @override
-  String get mpMainWindow => 'Main window';
+  String get mpMainWindow => 'Fenêtre principale';
 
   @override
   String get mpMarkTextLabel => 'Repère';
@@ -1282,13 +1282,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpMoreActionsTooltip => 'Plus d\'actions';
 
   @override
-  String get mpMoveToMainWindow => 'Move to main window';
+  String get mpMoveToMainWindow => 'Déplacer vers la fenêtre principale';
 
   @override
-  String get mpMoveToNewWindow => 'Move to new window';
+  String get mpMoveToNewWindow => 'Déplacer vers une nouvelle fenêtre';
 
   @override
-  String get mpMoveToWindow => 'Move to window';
+  String get mpMoveToWindow => 'Déplacer vers la fenêtre';
 
   @override
   String get mpMovingBezierCurveStateBarMessage =>
@@ -2114,11 +2114,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get multiWindowSingleWindowDialogTitle =>
-      'Multiple windows not available';
+      'Affichage sur plusieurs fenêtres indisponible';
 
   @override
   String get multiWindowSingleWindowNotice =>
-      'Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.';
+      'Mapiah Multiwindow n\'a ici qu\'une seule fenêtre : il faut une session Wayland pour en avoir plusieurs.';
 
   @override
   String get noCoincidingLineExtremitiesFound =>
