@@ -13,20 +13,23 @@ SECONDS_RUNNING=15
 . /etc/os-release
 echo "== $PRETTY_NAME: $(basename "$PACKAGE") =="
 
+# DISPLAY_PACKAGES has only the virtual display and the software drivers: a
+# library Mapiah needs must come with its package, or this check would hide
+# that it is missing.
 if command -v apt-get > /dev/null; then
   export DEBIAN_FRONTEND=noninteractive
   add() { apt-get install -y -qq --no-install-recommends "$@" > /dev/null; }
   remove() { apt-get remove -y -qq "$@" > /dev/null; }
   apt-get update -qq
-  DISPLAY_PACKAGES=(xvfb libgl1-mesa-dri libegl1)
+  DISPLAY_PACKAGES=(xvfb libgl1-mesa-dri)
 elif command -v zypper > /dev/null; then
   add() { zypper --non-interactive --no-gpg-checks install --no-recommends --allow-unsigned-rpm "$@" > /dev/null; }
   remove() { zypper --non-interactive remove "$@" > /dev/null; }
-  DISPLAY_PACKAGES=(xorg-x11-server-Xvfb Mesa-dri Mesa-libEGL1 findutils)
+  DISPLAY_PACKAGES=(xorg-x11-server-Xvfb Mesa-dri findutils)
 else
   add() { dnf install -y -q --nogpgcheck --setopt=install_weak_deps=False "$@" > /dev/null; }
   remove() { dnf remove -y -q "$@" > /dev/null; }
-  DISPLAY_PACKAGES=(xorg-x11-server-Xvfb mesa-dri-drivers mesa-libEGL findutils)
+  DISPLAY_PACKAGES=(xorg-x11-server-Xvfb mesa-dri-drivers findutils)
 fi
 
 add "$PACKAGE"

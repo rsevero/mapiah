@@ -75,6 +75,7 @@ This changes:
 | Recommends | `therion` | nothing: Fedora's repositories don't have Therion |
 
 * GTK has two names because Debian 13 and Ubuntu 24.04 renamed it.
+* Both also need the OpenGL libraries EGL, GL and GLES, which Mapiah loads only while running, so `ldd` doesn't show them. The first check on GitHub found this: without GLES, Mapiah stopped at startup.
 * The rpm asks for libraries, not package names, because the names differ: openSUSE has no `libstdc++` package, only `libstdc++6`. The repositories of openSUSE Tumbleweed, Leap 16.0 and 15.6, and AlmaLinux 9 and 10 (compatible with RHEL) have all three libraries.
 * `fc-list`, from fontconfig, is used to list fonts. Mapiah works without it, so it can be a recommendation.
 * Therion should never be a hard dependency: many users compile their own.
