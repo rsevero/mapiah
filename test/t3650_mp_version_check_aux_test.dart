@@ -152,6 +152,21 @@ void main() {
     }
   });
 
+  /// On Windows, the Multiwindow build deletes the regular one.
+  test('the Windows installer is made before the Multiwindow build', () {
+    final String workflow = File('.github/workflows/windows.yml')
+        .readAsStringSync();
+    final int installer = workflow.indexOf(
+      '- name: Create Inno Setup installer\n',
+    );
+
+    expect(installer, isNonNegative);
+    expect(
+      workflow.indexOf('flutter build windows --release --flavor multiwindow'),
+      greaterThan(installer),
+    );
+  });
+
   group('isReleaseAssetAvailable', () {
     const String assetName = 'Mapiah-v1.7.0-windows-x64.exe';
 

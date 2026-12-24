@@ -139,12 +139,6 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release --dart-define=isWindowsInstaller=true
 
-      - name: Build Windows release of the Multiwindow build
-        id: multiwindow_build
-        if: steps.multiwindow_tests.outcome == 'success'
-        continue-on-error: true
-        run: flutter build windows --release --flavor multiwindow --dart-define=isWindowsInstaller=true
-
       - name: Install Inno Setup
         run: choco install innosetup -y
 
@@ -169,6 +163,15 @@ jobs:
 
           # Compile the installer
           "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "%OUTPUT_DIR%\mapiah.iss"
+
+      # After Mapiah's installer, which holds Mapiah's build: this one deletes
+      # it, as Flutter takes build\windows\x64\runner for the folder of an
+      # older version (BuildArchitectureMigration).
+      - name: Build Windows release of the Multiwindow build
+        id: multiwindow_build
+        if: steps.multiwindow_tests.outcome == 'success'
+        continue-on-error: true
+        run: flutter build windows --release --flavor multiwindow --dart-define=isWindowsInstaller=true
 
       # The Multiwindow build's installer: see packaging\windows\mapiah.iss.
       - name: Create Inno Setup installer of the Multiwindow build
