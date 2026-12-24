@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Portuguese translation glossary
 
-The Portuguese texts of Mapiah (`lib/l10n/intl_pt.arb`, the Portuguese help pages in `assets/help/pt/`, `auxiliary/install_instructions/instalacao.md` and `README.pt.md`) use one Portuguese term for each concept. Add a term here before using it, and change it everywhere at once.
+The Portuguese texts of Mapiah (`lib/l10n/intl_pt.arb`, the Portuguese help pages in `assets/help/pt/`, `auxiliary/install_instructions/installation_pt.md` and `README.pt.md`) use one Portuguese term for each concept. Add a term here before using it, and change it everywhere at once.
 
 Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _ficheiro_, _guardar_, _ecrã_.
 

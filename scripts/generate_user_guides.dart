@@ -10,7 +10,7 @@ import 'package:markdown/markdown.dart' as markdown;
 const List<String> preferredOrder = <String>[
   'installation.md',
   'installation_fr.md',
-  'instalacao.md',
+  'installation_pt.md',
   'mapiah_home_help.md',
   'th2_file_edit_page_help.md',
   'keyboard_shortcuts_main.md',
@@ -38,7 +38,7 @@ const Map<String, String> englishTitles = <String, String>{
 };
 
 const Map<String, String> portugueseTitles = <String, String>{
-  'instalacao.md': 'Instalação',
+  'installation_pt.md': 'Instalação',
   'mapiah_home_help.md': 'Espaço de trabalho e projetos',
   'th2_file_edit_page_help.md': 'Editor de desenho',
   'keyboard_shortcuts_main.md': 'Atalhos do espaço de trabalho',
@@ -113,7 +113,7 @@ const List<MPGuideLanguage> guideLanguages = <MPGuideLanguage>[
   MPGuideLanguage(
     code: 'pt',
     fileName: 'Mapiah-Guia_do_usuario-pt.pdf',
-    installationName: 'instalacao.md',
+    installationName: 'installation_pt.md',
     guideTitle: 'Guia do usuário',
     contentsTitle: 'Sumário',
     titles: portugueseTitles,

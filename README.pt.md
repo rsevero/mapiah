@@ -29,7 +29,7 @@ O Mapiah está em desenvolvimento rápido, mas já é usado para mapear cavernas
 
 Baixe o Mapiah na página de [lançamentos do Mapiah](https://github.com/rsevero/mapiah/releases). No Linux, ele também está disponível como Flatpak.
 
-As [instruções de instalação](auxiliary/install_instructions/instalacao.md) explicam cada passo, inclusive como instalar o Therion.
+As [instruções de instalação](auxiliary/install_instructions/installation_pt.md) explicam cada passo, inclusive como instalar o Therion.
 
 ## Documentação
 
