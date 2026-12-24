@@ -9,6 +9,8 @@
     - [Instalação do Therion no Linux](#instalação-do-therion-no-linux)
     - [Instalação do Mapiah no Linux](#instalação-do-mapiah-no-linux)
       - [Opção 1: Instalação do Mapiah via AppImage](#opção-1-instalação-do-mapiah-via-appimage)
+      - [Opção 2: Instalação do Mapiah via Flatpak](#opção-2-instalação-do-mapiah-via-flatpak)
+      - [Mapiah Multiwindow (experimental)](#mapiah-multiwindow-experimental)
   - [MacOS](#macos)
     - [Instalação do Therion no MacOS](#instalação-do-therion-no-macos)
     - [Instalação do Mapiah no MacOS](#instalação-do-mapiah-no-macos)
@@ -62,6 +64,20 @@ Para o Linux há duas versões disponíveis do Mapiah: um arquivo AppImage e um 
   flatpak update org.mapiah.mapiah
   ```
 
+Se o endereço do passo 3 retornar um erro `404`, espere alguns minutos e tente de novo: novas versões podem demorar um pouco para aparecer.
+
+Em vez do passo 3, você pode adicionar o repositório do Mapiah e instalar a partir dele:
+```bash
+flatpak remote-add --user --if-not-exists mapiah https://flatpak.mapiah.org/index.flatpakrepo
+flatpak install --user mapiah org.mapiah.mapiah
+```
+
+#### Mapiah Multiwindow (experimental)
+O Mapiah Multiwindow, experimental, disponível a partir da versão 1.7.0, mostra abas de arquivos em janelas próprias. Ele é instalado ao lado do Mapiah:
+```bash
+flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah_multiwindow.flatpakref
+```
+
 ## MacOS
 ### Instalação do Therion no MacOS
 Para instalar o Therion no MacOS, siga as instruções abaixo (adaptadas das disponíveis na página do repositório [homebrew-therion](https://github.com/ladislavb/homebrew-therion)).
@@ -105,6 +121,8 @@ O Mapiah requer o macOS 12 (Monterey) ou posterior.
 4. Execute o Mapiah a partir da pasta "Applications".
 5. Abra no Mapiah o arquivo `cave.th2` dos dados de exemplo do Therion (veja seção "Primeira execução do Therion (teste)" abaixo).
 
+O Mapiah ainda não é assinado com um certificado da Apple, por isso o macOS o bloqueia na primeira vez. Para permitir a execução, siga as [instruções da Apple](https://support.apple.com/pt-br/102445#openanyway).
+
 ## Windows
 ### Instalação do Therion no Windows
 Baixe o instalador do Therion para Windows na página de [downloads do Therion](https://therion.speleo.sk/download.php) e siga as instruções do instalador.
@@ -115,6 +133,10 @@ Baixe o instalador do Therion para Windows na página de [downloads do Therion](
 3. Execute o arquivo `.exe` baixado e siga as instruções do instalador.
 4. Após a instalação, execute o Mapiah a partir do menu Iniciar.
 5. Abra no Mapiah o arquivo `cave.th2` dos dados de exemplo do Therion (veja seção "Primeira execução do Therion (teste)" abaixo).
+
+O Microsoft Defender às vezes acusa programas desconhecidos de serem maliciosos, por exemplo como [Bearfoos.A!ml](https://answers.microsoft.com/en-us/windows/forum/all/bearfoosaml-false-alarm/37707c6a-8222-44ad-a604-d75918dfb519) ou [Trojan:Win32/Wacatac.B!ml](https://github.com/flutter/flutter/issues/118430).
+
+Se quiser ter mais segurança, verifique o instalador do Mapiah com um antivírus on-line antes de executá-lo.
 
 ## Primeira execução do Therion (teste)
 Após instalar o Therion, você pode testá-lo com os [dados de exemplo](https://therion.speleo.sk/downloads/demo.zip) disponíveis na página web do Therion:

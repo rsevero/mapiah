@@ -2,9 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Mapiah
 
+**English** · [Português](README.pt.md)
+
 [Free software](https://www.gnu.org/philosophy/free-sw.en.html) graphical interface for [Therion](https://therion.speleo.sk/) cave mapping written in [Flutter](https://flutter.dev/).
 
-> **Mapiah now runs on macOS.** Version 1.4.0, _the macOS release_, is the first Mapiah release tested successfully on macOS, as a universal app for Apple silicon and Intel Macs. Mapiah is now available, and tested, on Linux, macOS and Windows. See [MacOS](#macos) for how to install it.
+> **Mapiah now runs on macOS.** Version 1.4.0, _the macOS release_, is the first Mapiah release tested successfully on macOS, as a universal app for Apple silicon and Intel Macs. Mapiah is now available, and tested, on Linux, macOS and Windows. See [Installing Mapiah on macOS](auxiliary/install_instructions/installation.md#installing-mapiah-on-macos) for how to install it.
 
 ## Main objectives
 User-friendly interface to the powerful Therion mapping software.
@@ -41,72 +43,15 @@ Release maintainers regenerate them before tagging by running `dart --packages=s
 
 ## Installation
 
-### Linux
+| System | Package |
+|---|---|
+| Linux | AppImage, from [Mapiah releases](https://github.com/rsevero/mapiah/releases), or [Flatpak](auxiliary/install_instructions/installation.md#option-2-install-mapiah-via-flatpak) |
+| macOS 12 (Monterey) or later | Universal DMG for Apple silicon and Intel Macs, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
+| Windows | Installer, from [Mapiah releases](https://github.com/rsevero/mapiah/releases) |
 
-#### AppImage
-Available at [Mapiah releases](https://github.com/rsevero/mapiah/releases).
+The [installation instructions](auxiliary/install_instructions/installation.md) explain each step, including how to install Therion, the security warnings of macOS and Windows, and the experimental Mapiah Multiwindow.
 
-#### Flatpak
-Mapiah Flatpak version moved back to manual Flatpak distribution.
-
-This was necessary because running Therion from a Flathub distributed package is a nightmare. I am sorry from the trouble. I really hope this issue is definitely solved now.
-
-To remove Flathub packages:
-
-```bash
-flatpak remove io.github.rsevero.mapiah
-```
-
-To install flatpak version:
-
-```bash
-flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah.flatpakref
-```
-
-If you have already installed the non-Flathub version, you can update it with:
-
-```bash
-flatpak update org.mapiah.mapiah
-```
-
-##### Install from Mapiah GitHub Pages Flatpak repo
-You can install using the `.flatpakref` link below:
-`https://flatpak.mapiah.org/org.mapiah.mapiah.flatpakref`
-
-If that URL returns `404`, wait a few minutes and try again. New releases can take a short time to appear on GitHub Pages.
-
-```bash
-# Option 1: install directly from the generated flatpakref
-flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah.flatpakref
-```
-
-```bash
-# Option 2: add the generated repository and install from it
-flatpak remote-add --user --if-not-exists mapiah https://flatpak.mapiah.org/index.flatpakrepo
-flatpak install --user mapiah org.mapiah.mapiah
-```
-
-##### Mapiah Multiwindow
-The experimental Mapiah Multiwindow, from version 1.7.0 on, shows file tabs in windows of their own. It installs next to Mapiah:
-
-```bash
-flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah_multiwindow.flatpakref
-```
-
-#### Other formats
-If someone is interested in creating Linux packages in other formats like arch, deb, rpm, snap or other package and is interested in my help, please contact me at rsev AT pm.me.
-
-### MacOS
-Available at [Mapiah releases](https://github.com/rsevero/mapiah/releases), as a universal DMG for Apple silicon and Intel Macs. Requires macOS 12 (Monterey) or later. Supported and tested on macOS since version 1.4.0.
-
-As Mapiah has no Apple compatible signing yet its necessary to allow special permission to run Mapiah in MacOS: [Open Any Way](https://support.apple.com/en-us/102445#openanyway)
-
-### Windows
-Available at [Mapiah releases](https://github.com/rsevero/mapiah/releases).
-
-Apparently Microsoft Defender is keen on flagging unknown executables as having some kind of malware. Sometimes as [Bearfoos.A!ml](https://answers.microsoft.com/en-us/windows/forum/all/bearfoosaml-false-alarm/37707c6a-8222-44ad-a604-d75918dfb519), sometimes as [Trojan:Win32/Wacatac.B!ml](https://github.com/flutter/flutter/issues/118430). Maybe others.
-
-If you want to be extra sure, you can check Mapiah's setup exe file with some online virus scanner service before installing it.
+If you are interested in creating Linux packages in other formats, such as Arch, deb, rpm or snap, and would like my help, please contact me at rsev AT pm.me.
 
 ## Reporting bugs
 

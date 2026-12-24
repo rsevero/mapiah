@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Portuguese translation glossary
 
-The Portuguese texts of Mapiah (`lib/l10n/intl_pt.arb` and the Portuguese help pages in `assets/help/pt/`) use one Portuguese term for each concept. Add a term here before using it, and change it everywhere at once.
+The Portuguese texts of Mapiah (`lib/l10n/intl_pt.arb`, the Portuguese help pages in `assets/help/pt/`, `auxiliary/install_instructions/instalacao.md` and `README.pt.md`) use one Portuguese term for each concept. Add a term here before using it, and change it everywhere at once.
 
 Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _ficheiro_, _guardar_, _ecrã_.
 
@@ -60,15 +60,17 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | discard | descartar | |
 | encoding | codificação | `encoding` when it means the Therion command |
 | find | localizar | _pesquisar_ for the search across files |
+| free software | software livre | |
 | freehand line | linha à mão livre | |
 | installer (of Mapiah, on Windows) | instalador | |
+| issue (on GitHub) | issue | GitHub's term, kept in English; _problema_ for the bug or difficulty itself |
 | loupe | lupa | |
 | overview ruler | régua de visão geral | the strip at the right edge of the text editor that stands for the whole file |
 | merge (areas) | mesclar | |
 | pan | mover a vista | |
 | project tree | árvore do projeto | |
 | redo | refazer | |
-| release (of Mapiah) | versão | as in _Versão {releaseName}_ |
+| release (of Mapiah) | versão | as in _Versão {releaseName}_; _lançamentos do Mapiah_ for the GitHub releases page |
 | reload | recarregar | |
 | reverse (a line) | inverter | |
 | run (Therion) | executar, execução | |

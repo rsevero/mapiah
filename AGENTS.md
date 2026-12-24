@@ -109,6 +109,13 @@ English and Portuguese always have every message. Any other language, such as Fr
 * The glossary is authoritative: the language's `.arb` file and help pages use the glossary's term for each concept, and follow its rules.
 * A new term, a changed term and every exception to the glossary (a text that deliberately uses another term, or breaks one of its rules) are written in the glossary first, clearly stated, in the same change. A changed term is then changed everywhere at once.
 
+### Translated READMEs
+
+`README.md` is the complete, authoritative one. A translated README, `README.<language>.md` at the repository's root, like `README.pt.md`, is a short landing page that links to the user guide and installation instructions in its language.
+* It is the responsibility of its language's translator and follows the language's glossary, as the help pages do. Change only those of the languages the user you work for is responsible for, and tell the user which others are now outdated. A language can go without one.
+* Leave out what changes often: version announcements, installation commands, the translators table and the contributing steps. Installation details go only in `auxiliary/install_instructions/`, not in any README.
+* Every README has the same line of languages under its title, each with its own name and only the ones that exist, with the page's own language in bold and without a link. A new translated README is added to the line in all of them; this change is allowed in every language.
+
 ### Help Pages
 
 The help pages (`assets/help/<language>/`) are for users, who should find what they need at a glance. When writing or changing one, make it easy to read:
