@@ -3,7 +3,7 @@
 # Make Mapiah a proper macOS app
 
 **Date:** 2026-12-24
-**Status:** approved by the user on 2026-12-24; no phase started. Phase 0 needs a Mac. It includes the `TODO.md` item on Ctrl and Command.
+**Status:** approved by the user on 2026-12-24; no phase started. Phase 1 is next, and doesn't need a Mac. It includes the `TODO.md` item on Ctrl and Command.
 
 ## Goal and scope
 - On macOS, Mapiah follows Apple's Human Interface Guidelines for keys, clicks, menus, windows, dialogs and accessibility.
@@ -30,10 +30,12 @@
 7. No signing or notarization for now, as it needs a paid Apple Developer account. macOS keeps blocking the first launch, so the installation instructions must keep explaining how to open Mapiah.
 8. Dark appearance gets a separate plan, for Linux, macOS and Windows, as it is a lot of work. Phase 9 adds it to `TODO.md` if that plan doesn't exist by then.
 
+⌘H, ⌘M and ⌥⌘M go to macOS and ⌘, opens the settings, whatever they do today, so nothing has to be tried on a Mac before starting.
+
 ## Phases (one or more commits each, with tests, EN/PT texts and help, and changelog entry)
-0. **Try it on a Mac first:** who gets ⌘H, ⌘M, ⌥⌘M and ⌘, today, in the drawing area and in a text field; whether the new keys of decision 1 are free; what ⌃A, ⌃K and ⌃Space do in the text editor; whether ⌥Esc and Option+letter reach Mapiah. Correct this plan with the results.
 1. **One place that decides the main modifier:** a helper in `MPInteractionAux`, Command on macOS, Ctrl or Meta elsewhere as today. Move the Ctrl/Meta checks of the state machine, controllers and widgets to it. Some seem to check only Ctrl (setting an option on types that don't support it, panning with the wheel, creating areas and lines): check each, so Command works there.
 2. **Keys:** decisions 1 and 3; Control stops being a second Command, so ⌃A, ⌃E and ⌃K edit text; vertical panning becomes ⌘+wheel; **⌘? opens the help**, like F1, which stays. It matches the character `?`, so it works on French and Portuguese keyboards.
+   - Then check on a Mac: ⌘H hides and ⌘M minimizes, in the drawing area and while typing in a text field; ⌃A, ⌃E and ⌃K edit text; and ⌥Esc opens the autocomplete list. ⌥Esc is the only real unknown, as macOS uses it for word completion in some programs: if it doesn't reach Mapiah, choose another key.
 3. **Mouse:** a press with Control is a right button press everywhere, for the whole gesture, so a drag follows the pan button setting. Border lines are selected with ⌘+click. Then decisions 4 and 5.
 4. **Menu bar:** _Mapiah_ (About, Settings… ⌘,), _File_ (New, Open, Open recent, Close, Save, Save as, Save all), _Edit_, _View_, menus for Mapiah's own commands, _Window_ and _Help_. Translated, with their shortcuts, disabled when they don't apply. Remove standard items that do nothing. Both the normal and the Multiwindow builds. It is the biggest phase, with a detailed plan of its own first.
 5. **Windows and files:** decision 6; ⌘` between windows; the file name in the window's title and the unsaved dot on its close button; full screen; opened files in macOS's _Open Recent_.
