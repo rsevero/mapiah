@@ -22,9 +22,11 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 cp -r "$BUNDLE" "$STAGE/bundle"
 
-# Only the Android plugins use it, but Flutter adds it to every build. It
-# needs Java's libjvm.so.
-rm -f "$STAGE/bundle/lib/libdartjni.so"
+# It needs Java's libjvm.so, which the packages don't ask for.
+if [[ -e "$STAGE/bundle/lib/libdartjni.so" ]]; then
+  echo "The build has libdartjni.so: see linux/CMakeLists.txt" >&2
+  exit 1
+fi
 
 # The plugins look for their libraries in the folder where they were built.
 for library in "$STAGE"/bundle/lib/*_plugin.so; do
