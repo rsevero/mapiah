@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
@@ -11,9 +12,11 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
@@ -464,6 +467,173 @@ void main() {
         greaterThan(lineHeight * 2),
       );
       expect(geometry.textHeight, closeTo(geometry.lineTop(4) + lineHeight, 1));
+    });
+  });
+
+  group('wrapped lines', () {
+    /// Every tenth line takes several rows.
+    String wrappedText(int lineCount) => List<String>.generate(
+      lineCount,
+      (int line) =>
+          (line % 10 == 3) ? List<String>.filled(60, 'word').join(' ') : 'l',
+    ).join('\n');
+
+    /// The numbers the gutter shows in its visible part, by their distance to
+    /// the row of the field where their line starts.
+    Map<int, double> shiftOfNumbers(WidgetTester tester, String content) {
+      final RenderEditable field = tester
+          .state<EditableTextState>(
+            find.descendant(
+              of: find.byKey(_textFieldKey),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .renderEditable;
+      final Rect gutter = tester.getRect(
+        find.byType(THTextEditorLineNumberGutterWidget),
+      );
+      final Map<int, double> shifts = <int, double>{};
+      int offset = 0;
+      int line = 0;
+
+      for (final String text in content.split('\n')) {
+        final double y = field
+            .localToGlobal(
+              field.getLocalRectForCaret(TextPosition(offset: offset)).center,
+            )
+            .dy;
+
+        line++;
+        offset += text.length + 1;
+
+        if ((y > gutter.top) && (y < gutter.bottom)) {
+          shifts[line] =
+              tester
+                  .getCenter(
+                    find.descendant(
+                      of: find.byType(THTextEditorLineNumberGutterWidget),
+                      matching: find.text('$line'),
+                    ),
+                  )
+                  .dy -
+              y;
+        }
+      }
+
+      return shifts;
+    }
+
+    void expectNumbersAtTheirLines(WidgetTester tester, String content) {
+      final Map<int, double> shifts = shiftOfNumbers(tester, content);
+
+      expect(shifts, isNotEmpty);
+
+      for (final MapEntry<int, double> shift in shifts.entries) {
+        expect(shift.value, closeTo(0, 1), reason: 'line ${shift.key}');
+      }
+    }
+
+    testWidgets('the numbers of the lines stay beside them', (
+      WidgetTester tester,
+    ) async {
+      final String content = wrappedText(400);
+      final THTextEditorController controller = await textController(
+        tester,
+        content,
+      );
+
+      await pumpEditor(tester, controller);
+      await tester.pumpAndSettle();
+      expectNumbersAtTheirLines(tester, content);
+
+      final ScrollController scroll = tester
+          .widget<TextField>(find.byKey(_textFieldKey))
+          .scrollController!;
+
+      for (final double fraction in <double>[0.02, 0.5, 1, 0.3]) {
+        scroll.jumpTo(scroll.position.maxScrollExtent * fraction);
+        await tester.pumpAndSettle();
+        expectNumbersAtTheirLines(tester, content);
+      }
+
+      /// Narrower, the lines have more rows.
+      await tester.binding.setSurfaceSize(const Size(500, 400));
+      await tester.pumpAndSettle();
+      expectNumbersAtTheirLines(tester, content);
+    });
+
+    testWidgets('they follow the text and its size', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = await textController(
+        tester,
+        'a\nb\nc\n',
+      );
+
+      addTearDown(
+        () => mpLocator.mpSettingsController.resetDouble(
+          MPSettingID.TextEditor_FontSize,
+        ),
+      );
+      await pumpEditor(tester, controller);
+      await tester.pumpAndSettle();
+
+      final String longer = wrappedText(12);
+
+      await tester.enterText(find.byKey(_textFieldKey), longer);
+      await tester.pumpAndSettle();
+      expectNumbersAtTheirLines(tester, longer);
+
+      mpLocator.mpSettingsController.setDouble(
+        MPSettingID.TextEditor_FontSize,
+        20,
+      );
+      await tester.pumpAndSettle();
+      expectNumbersAtTheirLines(tester, longer);
+    });
+
+    testWidgets('going to a line below wrapped ones shows it at the top', (
+      WidgetTester tester,
+    ) async {
+      final String content = wrappedText(400);
+      final THTextEditorController controller = await textController(
+        tester,
+        content,
+      );
+
+      await pumpEditor(tester, controller);
+      await tester.pumpAndSettle();
+      controller.scrollToLine(200);
+      await tester.pumpAndSettle();
+
+      final Rect gutter = tester.getRect(
+        find.byType(THTextEditorLineNumberGutterWidget),
+      );
+
+      expectNumbersAtTheirLines(tester, content);
+      expect(tester.getTopLeft(find.text('200')).dy, closeTo(gutter.top, 5));
+    });
+
+    test('a window measures only the parts with wrapped lines', () {
+      final _FakeLineGeometry geometry = _FakeLineGeometry(
+        lineCount: 1000,
+        tallLine: 420,
+      );
+      final THTextEditorLineWindow window = THTextEditorLineWindow.measure(
+        geometry,
+        firstLine: 400,
+        endLine: 600,
+        rowHeight: 10,
+      );
+
+      expect(geometry.measuredLines, lessThan(20));
+
+      for (int line = 400; line <= 600; line++) {
+        expect(window.lineTop(line), geometry.lineTop(line), reason: '$line');
+      }
+
+      expect(window.lineTop(399), geometry.lineTop(399));
+      expect(window.lineTop(700), geometry.lineTop(700));
     });
   });
   group('savedContent', () {
