@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename scrap
 
-**Status:** approved by the user on 2026-12-25; steps 1 to 8 done the same day (see _Implementation notes_). Step 9 is next.
+**Status:** approved by the user on 2026-12-25; all 9 steps done the same day (see _Implementation notes_).
 
 **Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
 
@@ -96,3 +96,7 @@
 - A `.th2` file that can't be read is now a problem of the plan (`th2NotLoaded`), so the dialog names it.
 - `TH2NameReference.elementType` tells `scrap`, `endscrap` and `join` lines apart, for the list of changes; the planner no longer needs the files.
 - Tests: `t4186`.
+
+**Step 9** (2026-12-25):
+- A sample project with `map`, `join`, `revise`, `lookup`, section points and `endscrap` was renamed with `renameScrap`, from `xs` to `entrance` and to `x.s`. Therion compiled both, with the same warnings as before the rename. `select` of a scrap is covered only by the tests.
+- Undoing a rename in all its files at once is left to the project undo stack item of `TODO.md`.

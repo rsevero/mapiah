@@ -5,6 +5,7 @@
 ## 1.8.0 - not yet released
 
 * New features:
+  * _Rename scrap…_ renames a scrap in the whole project: its `scrap` and `endscrap` lines and every reference to it, in `.th`, `.th2` and configuration files, such as `map` items, `join` lines, `select` and the `-scrap` of section points. It is in the right-click menus of the project tree and in the options window of a scrap, and lists the changes before making them. See _Rename a scrap_ in the help. Added `t4182` to `t4186`.
   * Mapiah for Linux is now also available as deb and rpm packages, on the release page. They add Mapiah to the applications menu and open `.th`, `.th2` and `.thconfig` files. See the [installation instructions](../auxiliary/install_instructions/installation.md#option-3-install-the-deb-or-rpm-package).
   * On Arch Linux and the distributions based on it, Mapiah can be installed from the AUR, with the `mapiah-bin` package. See the [installation instructions](../auxiliary/install_instructions/installation.md#option-4-install-from-the-aur-arch-linux).
   * Linux: the experimental Mapiah Multiwindow is now also available as deb and rpm packages and in the AUR, with the `mapiah-multiwindow-bin` package. It installs next to Mapiah. See the [installation instructions](../auxiliary/install_instructions/installation.md#mapiah-multiwindow-experimental).
@@ -29,7 +30,6 @@
   * In the text editors, the line numbers and the markers of the errors stay beside their lines after a line too long for the window, which takes several rows. They were too high, and going to a line, as from an error, stopped too early. Added tests to `t4147`.
   * In the text editors, the line numbers and the colored text are at the right place as soon as a file with lines too long for the window opens near its end, as when going to an error or back to the text of a `.th2` file. They were too high until the next scroll. Added tests to `t4147`.
   * In the text editors, deleting the last lines of a file no longer makes the text and the line numbers vanish for an instant. Added tests to `t4147`.
-  * _Rename survey…_ now also changes the survey's name in `revise` commands and in the rows of `lookup` tables. They kept the old name, so Therion stopped at the `revise` and ignored the row of the table. Added tests to `t4134`.
   * _Rename survey…_ now also changes the survey's name in `revise` commands, with the stations and maps they name, and in the rows of `lookup` tables. They kept the old name, so Therion stopped at the `revise` and ignored the row of the table. Added tests to `t4134`.
   * _Rename survey…_ now also changes the survey's name in scraps written in `.th` files: in their points, `join` lines, `-stations` and `-station-names`. Added a test to `t4134`.
   * An `endscrap` with its scrap's ID, as in `endscrap s1`, is now read in `.th2` files, as Therion does. Mapiah took it for a stray `endscrap`, so the file was broken. An ID Therion stops at gets a warning: one that isn't its scrap's, or with characters it doesn't accept there, as in `endscrap x.s`. Added `t4181`.
