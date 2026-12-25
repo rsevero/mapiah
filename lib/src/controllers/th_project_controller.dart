@@ -25,9 +25,11 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_edit_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_scrap_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
@@ -70,6 +72,7 @@ import 'package:mapiah/src/elements/th_station_index/th_project_command_place.da
 import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
+import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
@@ -3252,10 +3255,88 @@ abstract class THProjectControllerBase with Store {
     return fullNames;
   }
 
+  /// The scraps of the project, by full name, in `.th` and `.th2` files.
+  /// Loads the `.th2` files not loaded yet, and leaves out those that can't
+  /// be read.
+  Future<List<THScrapEntry>> projectScraps() async {
+    final Set<String> surveysWithoutNamespace = _surveysWithoutNamespace();
+    final List<THScrapEntry> scraps = <THScrapEntry>[];
+
+    void add({
+      required String id,
+      required THProjectNode node,
+      required String filePath,
+      required int? lineNumber,
+      int? elementMPID,
+    }) {
+      final List<String> surveyPath = THStationIndexAux.surveyPathOf(node);
+
+      scraps.add(
+        THScrapEntry(
+          id: id,
+          surveyPath: surveyPath,
+          namespace: THScrapReferencesAux.namespaceOf(
+            surveyPath,
+            surveysWithoutNamespace,
+          ),
+          filePath: filePath,
+          lineNumber: lineNumber,
+          elementMPID: elementMPID,
+        ),
+      );
+    }
+
+    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
+    final List<THProjectNode> pending = <THProjectNode>[?projectRootNode];
+
+    while (pending.isNotEmpty) {
+      final THProjectNode node = pending.removeLast();
+
+      if (!visited.add(node)) {
+        continue;
+      }
+      if ((node is THScrapNode) && !node.isFromTH2File) {
+        add(
+          id: GrammarUtils.argumentValue(node.scrapId),
+          node: node,
+          filePath: node.sourceFilePath,
+          lineNumber: node.lineNumber,
+        );
+      }
+      pending.addAll(node.children);
+    }
+
+    for (final TH2FileNode node
+        in _nodesByCanonicalPath.values.whereType<TH2FileNode>().toList()) {
+      final TH2FileEditController? controller = await _loadedTH2File(node);
+
+      if (controller == null) {
+        continue;
+      }
+
+      final TH2TextLineMap? lineMap = controller.savedLineMap();
+
+      for (final THScrap scrap in controller.th2File.getScraps()) {
+        final int? line = lineMap?.firstOwnLineOf(scrap.mpID);
+
+        add(
+          id: scrap.thID,
+          node: node,
+          filePath: node.absolutePath,
+          lineNumber: (line == null) ? null : line + 1,
+          elementMPID: scrap.mpID,
+        );
+      }
+    }
+
+    return scraps..sort(
+      (THScrapEntry a, THScrapEntry b) => a.fullName.compareTo(b.fullName),
+    );
+  }
+
   /// What renaming the scrap [scrapID], written inside the surveys
   /// [surveyPath] (nearest first), to [newID] changes, on the current
-  /// content of the project's files; failed with
-  /// [THScrapRenameProblem.noReferences] when a `.th2` file can't be read.
+  /// content of the project's files.
   Future<THScrapRenamePlan> planScrapRename({
     required String scrapID,
     required List<String> surveyPath,
@@ -3268,7 +3349,10 @@ abstract class THProjectControllerBase with Store {
     th2 = await _loadedTH2Files();
 
     if (th2.failedPath != null) {
-      return const THScrapRenamePlan.failed(THScrapRenameProblem.noReferences);
+      return THScrapRenamePlan.failed(
+        THScrapRenameProblem.th2NotLoaded,
+        filePath: th2.failedPath,
+      );
     }
 
     final List<THNameReferenceFile> thFiles = _nameReferenceFiles(
@@ -3302,10 +3386,6 @@ abstract class THProjectControllerBase with Store {
           ...configFiles,
         ])
           file.filePath: file.content,
-      },
-      th2Files: <String, TH2File>{
-        for (final TH2NameReferenceFile file in th2Files)
-          file.filePath: file.th2File,
       },
       objectWithID: (String id) => objectIDs.objectWithID(id, surveyPath),
     );

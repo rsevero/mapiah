@@ -23,6 +23,10 @@ enum THScrapRenameProblem {
   /// Nothing names the scrap, not even its `scrap` line: the files read
   /// don't have it.
   noReferences,
+
+  /// A `.th2` file couldn't be read ([THScrapRenamePlan.filePath]), so not
+  /// every reference is known.
+  th2NotLoaded,
 }
 
 /// What renaming a scrap changes, or why it can't be done. See
@@ -48,19 +52,26 @@ class THScrapRenamePlan {
   /// The object that has the ID, for [THScrapRenameProblem.idTaken].
   final THObjectWithID? objectWithID;
 
+  /// The file not read, for [THScrapRenameProblem.th2NotLoaded].
+  final String? filePath;
+
   const THScrapRenamePlan({
     required this.textEdits,
     required this.th2Edits,
     required this.newContents,
     required this.removesEndscrapID,
   }) : problem = null,
-       objectWithID = null;
+       objectWithID = null,
+       filePath = null;
 
-  const THScrapRenamePlan.failed(this.problem, {this.objectWithID})
-    : textEdits = const <THNameRenameTextEdit>[],
-      th2Edits = const <TH2NameRenameEdit>[],
-      newContents = const <String, String>{},
-      removesEndscrapID = false;
+  const THScrapRenamePlan.failed(
+    this.problem, {
+    this.objectWithID,
+    this.filePath,
+  }) : textEdits = const <THNameRenameTextEdit>[],
+       th2Edits = const <TH2NameRenameEdit>[],
+       newContents = const <String, String>{},
+       removesEndscrapID = false;
 
   bool get canRename => problem == null;
 }

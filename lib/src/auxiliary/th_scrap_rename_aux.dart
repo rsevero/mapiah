@@ -2,7 +2,6 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/auxiliary/th_name_rename_aux.dart';
-import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
@@ -22,15 +21,13 @@ class THScrapRenameAux {
 
   /// Renaming the scrap [scrapID], named at [references], to [newID].
   /// [contents] gives the current text of each `.th` and thconfig file of
-  /// the references; [th2Files], the `.th2` files of the references, by
-  /// path; [objectWithID], the object that has an ID in the scrap's
+  /// the references; [objectWithID], the object that has an ID in the scrap's
   /// namespace, or null.
   static THScrapRenamePlan plan({
     required String scrapID,
     required String newID,
     required THNameReferences references,
     required Map<String, String> contents,
-    required Map<String, TH2File> th2Files,
     required THObjectWithID? Function(String id) objectWithID,
   }) {
     final String id = newID.trim();
@@ -89,9 +86,7 @@ class THScrapRenameAux {
     final List<TH2NameRenameEdit> th2Edits = <TH2NameRenameEdit>[];
 
     for (final TH2NameReference reference in references.th2) {
-      final THElement? element =
-          th2Files[reference.filePath]?.elements[reference.elementMPID];
-      final bool isEndscrap = element is THEndscrap;
+      final bool isEndscrap = reference.elementType == THElementType.endscrap;
       final String newWord = isEndscrap
           ? endscrapID
           : reference.word.replaceRange(reference.start, reference.end, id);

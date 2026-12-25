@@ -147,7 +147,6 @@ void main() {
         _thPath: thContent,
         _configPath: _configContent,
       },
-      th2Files: <String, TH2File>{_th2Path: th2File},
       objectWithID: (String id) => objects.objectWithID(id, surveyPath),
     );
   }
@@ -213,7 +212,6 @@ void main() {
         th2: <TH2NameReference>[],
       ),
       contents: const <String, String>{_thPath: 'endscrap\n'},
-      th2Files: const <String, TH2File>{},
       objectWithID: (String id) => null,
     );
 

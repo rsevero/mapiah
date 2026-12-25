@@ -41,14 +41,14 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 
 ## Project command dialogs
 
-These shortcuts work in the dialogs of _Equate stations_, _Fix station_, _Join_, _Joins_, _Rename station_, _Rename survey_ and _Coordinate systems_.
+These shortcuts work in the dialogs of _Equate stations_, _Fix station_, _Join_, _Joins_, _Rename scrap_, _Rename station_, _Rename survey_ and _Coordinate systems_.
 
-| Function                                                               | Shortcut   |
-| ---------------------------------------------------------------------- | ---------- |
-| Choose the highlighted suggestion                                      | Enter      |
-| Close the dialog                                                       | Esc        |
-| Go to the next or previous suggestion                                  | Down or Up |
-| Rename, in the _New name_ field of _Rename station_ or _Rename survey_ | Enter      |
+| Function                                    | Shortcut   |
+| ------------------------------------------- | ---------- |
+| Choose the highlighted suggestion           | Enter      |
+| Close the dialog                            | Esc        |
+| Go to the next or previous suggestion       | Down or Up |
+| Rename, in the _New name_ or _New ID_ field | Enter      |
 
 ## Files not included in the project
 

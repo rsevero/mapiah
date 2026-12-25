@@ -41,14 +41,14 @@ Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo 
 
 ## Diálogos dos comandos do projeto
 
-Estes atalhos funcionam nos diálogos de _Equiparar bases_, _Fixar base_, _Juntar_, _Joins_, _Renomear base_, _Renomear topografia_ e _Sistemas de coordenadas_.
+Estes atalhos funcionam nos diálogos de _Equiparar bases_, _Fixar base_, _Juntar_, _Joins_, _Renomear base_, _Renomear croqui_, _Renomear topografia_ e _Sistemas de coordenadas_.
 
-| Ação                                                                       | Atalho                  |
-| -------------------------------------------------------------------------- | ----------------------- |
-| Escolher a sugestão destacada                                              | Enter                   |
-| Fechar o diálogo                                                           | Esc                     |
-| Ir para a sugestão seguinte ou anterior                                    | Para baixo ou Para cima |
-| Renomear, no campo _Novo nome_ de _Renomear base_ ou _Renomear topografia_ | Enter                   |
+| Ação                                        | Atalho                  |
+| ------------------------------------------- | ----------------------- |
+| Escolher a sugestão destacada               | Enter                   |
+| Fechar o diálogo                            | Esc                     |
+| Ir para a sugestão seguinte ou anterior     | Para baixo ou Para cima |
+| Renomear, no campo _Novo nome_ ou _Novo ID_ | Enter                   |
 
 ## Arquivos não incluídos no projeto
 

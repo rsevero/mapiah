@@ -496,6 +496,41 @@ If another station already has the new name, renaming makes the two **one statio
 
 To undo the whole rename at once, rename the station back.
 
+### Rename a scrap
+
+Renames a scrap in the whole project, including the drawings.
+
+1. Right-click a scrap, a `.th` or `.th2` file, or the root file.
+2. Choose _Rename scrap…_.
+3. Type or choose the scrap.
+4. Type the new ID.
+5. Check the list of changes.
+6. Click _Rename_, or press Enter in the new ID.
+7. Save the changed files.
+
+From a scrap, the dialog starts with it. The options window of a scrap also has a _Rename scrap…_ button.
+
+You can type the scrap's full name, such as `xs@main.cave`, or just its ID when no other scrap has it. An empty field lists all the scraps. From a file, its scraps come first.
+
+Only the scrap's own ID changes. The scrap stays where it is, and each reference keeps its form: `xs@main` becomes `entrance@main`.
+
+An ID is refused, with the reason, when Therion doesn't accept it or when another object of the same survey already has it. The object may also be a map, a point, a line, an area, a station or another survey.
+
+**What changes**
+
+* the `scrap` line, and its `endscrap` line, which gets the new ID even if it had none;
+* `map` items;
+* `join` lines;
+* the objects of `revise` commands;
+* the `select` and `unselect` lines, and the rows of `lookup` tables, of configuration files;
+* in the drawings, the `-scrap` of `section` points.
+
+Therion doesn't accept some IDs on `endscrap`, such as `x.s`. The dialog then warns you, and the ID is removed from that line. This changes nothing else, as the ID there is only informative.
+
+Commands inside a `source` block of a configuration file aren't changed. Check them yourself.
+
+Undo and open files work as in [Rename a station](#rename-a-station). Configuration files get unsaved changes, as `.th` files do.
+
 ### Rename a survey
 
 Renames a survey in the whole project, including the drawings.

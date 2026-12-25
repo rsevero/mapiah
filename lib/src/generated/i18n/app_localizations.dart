@@ -4475,6 +4475,12 @@ abstract class AppLocalizations {
   /// **'Unsaved changes in {files} are saved first.'**
   String projectTreeRemoveFromProjectUnsaved(String files);
 
+  /// Entry of the row menus of files and scraps, and button of the scrap options window, that open the Rename scrap dialog. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget, MPScrapOptionsEditWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename scrap…'**
+  String get projectTreeRenameScrap;
+
   /// Project tree row menu entry that opens the Rename station dialog. Used on: THProjectTreeNodeWidget
   ///
   /// In en, this message translates to:
@@ -4534,6 +4540,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not every folder was searched'**
   String get projectTreeUnincludedTruncated;
+
+  /// Title of the rename scrap dialog. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename scrap'**
+  String get renameScrapDialogTitle;
+
+  /// Warning of the rename scrap dialog when the endscrap line loses its ID, because Therion doesn't accept the new one there. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept this ID on endscrap, so it will be removed from there. Nothing else depends on it.'**
+  String get renameScrapEndscrapWarning;
+
+  /// Error of the rename scrap dialog when the rename failed. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The scrap couldn\'t be renamed.'**
+  String get renameScrapFailed;
+
+  /// Error under the new ID field of the rename scrap dialog when another object has the ID, with its file and line. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, area{An area} centreline{A centreline} line{A line} map{A map} point{A point} scrap{A scrap} station{A station} survey{A survey} other{Another object}} of the same survey already has this ID: {place}.'**
+  String renameScrapIDTaken(String kind, String place);
+
+  /// Error under the new ID field of the rename scrap dialog when Therion doesn't accept the ID. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept this ID: use letters without accents, digits, _, - and /, and, after the first character, also \', *, +, comma and period.'**
+  String get renameScrapInvalidID;
+
+  /// Helper under the new ID field of the rename scrap dialog: the ID goes without its survey. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Only the scrap\'s own ID: it stays where it is.'**
+  String get renameScrapNewIDHelper;
+
+  /// Label of the new ID field of the rename scrap dialog. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'New ID'**
+  String get renameScrapNewIDLabel;
+
+  /// Error under the new ID field of the rename scrap dialog when not even the scrap's line was found. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The project\'s files don\'t have this scrap.'**
+  String get renameScrapNoReferences;
+
+  /// Error under the new ID field of the rename scrap dialog when the new ID is the current one. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the scrap\'s ID.'**
+  String get renameScrapSameID;
+
+  /// Label of the scrap field of the rename scrap dialog. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Scrap'**
+  String get renameScrapScrapLabel;
+
+  /// Error under the scrap field of the rename scrap dialog when its text names no scrap, or several. Used on: MPRenameScrapDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'No scrap of the project has this ID.'**
+  String get renameScrapUnknownScrap;
 
   /// Checkbox confirming a rename to a name already used. Used on: MPRenameStationDialogWidget
   ///

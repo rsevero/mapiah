@@ -1104,6 +1104,30 @@ class _TH2ElementRow extends StatelessWidget {
       if (join != null) {
         items.add(join);
       }
+
+      /// _Rename scrap…_, when the file is in a project. See
+      /// `docs/plans/2026-12-25-rename-scrap.md`, decision 1.
+      if ((ids.length == 1) &&
+          (mpLocator.thProjectController.th2FileNodeAt(row.th2FilePath) !=
+              null)) {
+        items.add(
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenuRenameScrap|${row.rowId}',
+            ),
+            onPressed: mpLocator.thProjectController.isParsing
+                ? null
+                : () => unawaited(
+                    MPDialogAux.renameScrap(
+                      context,
+                      th2FilePath: row.th2FilePath,
+                      scrapMPID: ids.single,
+                    ),
+                  ),
+            child: Text(l10n.projectTreeRenameScrap),
+          ),
+        );
+      }
     }
     return items;
   }

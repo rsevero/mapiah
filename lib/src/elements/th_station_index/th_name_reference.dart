@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 
 /// What a word that names a survey or a scrap is, in a `.th` or thconfig
 /// file.
@@ -122,6 +123,9 @@ class TH2NameReference {
   /// Null for a `join`, `scrap` or `endscrap` line.
   final THCommandOptionType? optionType;
 
+  /// What the element is.
+  final THElementType elementType;
+
   final int index;
 
   /// The value as written in the option.
@@ -137,6 +141,7 @@ class TH2NameReference {
     required this.filePath,
     required this.elementMPID,
     required this.optionType,
+    required this.elementType,
     required this.word,
     required this.start,
     required this.end,
@@ -146,7 +151,7 @@ class TH2NameReference {
   @override
   String toString() =>
       'TH2NameReference($filePath, $elementMPID, '
-      '${optionType?.name ?? 'line'}'
+      '${optionType?.name ?? elementType.name}'
       '[$index], "$word", $start-$end)';
 }
 

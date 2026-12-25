@@ -496,6 +496,41 @@ Se outra base já tem o novo nome, renomear faz das duas **uma só base**. Para 
 
 Para desfazer a renomeação inteira de uma vez, renomeie a base de volta.
 
+### Renomear um croqui
+
+Renomeia um croqui no projeto inteiro, inclusive nos desenhos.
+
+1. Clique com o botão direito em um croqui, um arquivo `.th` ou `.th2`, ou no arquivo raiz.
+2. Escolha _Renomear croqui…_.
+3. Digite ou escolha o croqui.
+4. Digite o novo ID.
+5. Confira a lista de alterações.
+6. Clique em _Renomear_, ou pressione Enter no novo ID.
+7. Salve os arquivos alterados.
+
+A partir de um croqui, o diálogo começa com ele. A janela de opções de um croqui também tem um botão _Renomear croqui…_.
+
+Você pode digitar o nome completo do croqui, como `xs@main.cave`, ou só o ID dele, quando nenhum outro croqui o tem. Um campo vazio lista todos os croquis. A partir de um arquivo, os croquis dele vêm primeiro.
+
+Só muda o ID do próprio croqui. Ele continua onde está, e cada referência mantém a sua forma: `xs@main` vira `entrance@main`.
+
+Um ID é recusado, com o motivo, quando o Therion não o aceita ou quando outro objeto da mesma topografia já o tem. O objeto também pode ser um mapa, um ponto, uma linha, uma área, uma base ou outra topografia.
+
+**O que muda**
+
+* a linha `scrap`, e a linha `endscrap` dele, que recebe o novo ID mesmo que não tivesse nenhum;
+* os itens de `map`;
+* as linhas `join`;
+* os objetos dos comandos `revise`;
+* as linhas `select` e `unselect`, e as linhas das tabelas `lookup`, dos arquivos de configuração;
+* nos desenhos, o `-scrap` de pontos `section`.
+
+O Therion não aceita alguns IDs no `endscrap`, como `x.s`. Nesse caso, o diálogo avisa você, e o ID é removido dessa linha. Isso não muda mais nada, pois o ID ali é só informativo.
+
+Os comandos dentro de um bloco `source` de um arquivo de configuração não são alterados. Confira-os você mesmo.
+
+Desfazer e arquivos abertos funcionam como em [Renomear uma base](#renomear-uma-base). Os arquivos de configuração recebem alterações não salvas, como os arquivos `.th`.
+
 ### Renomear uma topografia
 
 Renomeia uma topografia no projeto inteiro, inclusive nos desenhos.

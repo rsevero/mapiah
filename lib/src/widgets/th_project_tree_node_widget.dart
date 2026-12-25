@@ -175,6 +175,12 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(fixStation);
     }
 
+    final Widget? renameScrap = _renameScrapMenuItem(context, l10n);
+
+    if (renameScrap != null) {
+      children.add(renameScrap);
+    }
+
     final Widget? renameStation = _renameStationMenuItem(context, l10n);
 
     if (renameStation != null) {
@@ -349,6 +355,37 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           ? null
           : () => unawaited(MPDialogAux.fixStation(context, node: currentNode)),
       child: Text(l10n.projectTreeFixStation),
+    );
+  }
+
+  /// _Rename scrap…_, on the rows of scraps written in `.th` files, on `.th`
+  /// and `.th2` file rows and on the project's root row; null on other rows.
+  /// The scraps of `.th2` files have it in the element tree. See
+  /// `docs/plans/2026-12-25-rename-scrap.md`, decision 1.
+  Widget? _renameScrapMenuItem(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+    final bool isRoot = identical(
+      currentNode,
+      mpLocator.thProjectController.projectRootNode,
+    );
+    final bool offersRename =
+        !currentNode.id.startsWith('standalone:') &&
+        (isRoot ||
+            (currentNode is THScrapNode) ||
+            (currentNode is THDataFileNode) ||
+            (currentNode is TH2FileNode));
+
+    if (!offersRename) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuRenameScrap|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () =>
+                unawaited(MPDialogAux.renameScrap(context, node: currentNode)),
+      child: Text(l10n.projectTreeRenameScrap),
     );
   }
 

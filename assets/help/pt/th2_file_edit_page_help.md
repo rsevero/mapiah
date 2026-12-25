@@ -730,6 +730,8 @@ Duas opções também têm botões e atalhos próprios:
 
 Para editar as opções de um croqui, clique com o botão direito na linha dele na árvore do projeto e escolha _Opções…_.
 
+Em um projeto, _Renomear croqui…_, na mesma janela, muda o ID do croqui e todas as referências a ele.
+
 ### Esboços de um croqui
 
 A opção _Esboço_ de um croqui define as imagens que o Therion desenha embaixo dele. Elas são desenhadas quando o layout tem `sketches on`.
@@ -931,7 +933,7 @@ Arquivos abertos que não estão no projeto são listados em _Arquivos abertos f
 
 **Para adicionar um croqui**, pressione K, ou clique com o botão direito na linha do arquivo e escolha _Adicionar croqui_.
 
-**Para outras ações**, clique com o botão direito na linha de um croqui. Você pode copiá-lo, recortá-lo, duplicá-lo, apagá-lo, ocultá-lo ou mostrá-lo, abrir as opções dele e mudar o lugar dele. Se vários croquis estão selecionados, a ação vale para todos eles. Ctrl+clique seleciona vários.
+**Para outras ações**, clique com o botão direito na linha de um croqui. Você pode copiá-lo, recortá-lo, duplicá-lo, apagá-lo, ocultá-lo ou mostrá-lo, abrir as opções dele, mudar o lugar dele e, em um projeto, renomeá-lo. Se vários croquis estão selecionados, a ação vale para todos eles. Ctrl+clique seleciona vários.
 
 Croquis copiados e recortados são colados com Ctrl+V. Ctrl+Z desfaz essas alterações.
 

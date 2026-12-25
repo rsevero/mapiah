@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
@@ -136,6 +137,7 @@ void main() {
           filePath: '/p/cave.th2',
           elementMPID: 7,
           optionType: THCommandOptionType.from,
+          elementType: THElementType.point,
           word: '2@side.main',
           start: 7,
           end: 11,
@@ -144,6 +146,7 @@ void main() {
           filePath: '/p/cave.th2',
           elementMPID: 8,
           optionType: THCommandOptionType.stationNames,
+          elementType: THElementType.scrap,
           word: '"@main"',
           start: 2,
           end: 6,

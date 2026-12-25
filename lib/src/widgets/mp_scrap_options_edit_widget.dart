@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -66,6 +69,31 @@ class _MPScrapOptionsEditWidgetState extends State<MPScrapOptionsEditWidget> {
             overlayWindowBlockType: MPOverlayWindowBlockType.main,
           ),
         );
+
+        /// _Rename scrap…_, when the file is in a project. See
+        /// `docs/plans/2026-12-25-rename-scrap.md`, decision 1.
+        if (mpLocator.thProjectController.th2FileNodeAt(
+              th2FileEditController.th2File.filename,
+            ) !=
+            null) {
+          MPInteractionAux.addWidgetWithTopSpace(
+            widgets,
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton(
+                key: const ValueKey<String>('MPScrapOptionsRenameScrap'),
+                onPressed: () => unawaited(
+                  MPDialogAux.renameScrap(
+                    context,
+                    th2FilePath: th2FileEditController.th2File.filename,
+                    scrapMPID: scrapMPID,
+                  ),
+                ),
+                child: Text(appLocalizations.projectTreeRenameScrap),
+              ),
+            ),
+          );
+        }
 
         List<Widget> blockWidgets = [];
 

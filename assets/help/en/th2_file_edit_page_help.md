@@ -730,6 +730,8 @@ Two options also have buttons and shortcuts of their own:
 
 To edit the options of a scrap, right-click its row in the project tree and choose _Options…_.
 
+In a project, _Rename scrap…_, in the same window, changes the ID of the scrap and every reference to it.
+
 ### Sketches of a scrap
 
 The _Sketch_ option of a scrap sets the images that Therion draws under it. They are drawn when the layout has `sketches on`.
@@ -931,7 +933,7 @@ Files that are open but aren't in the project are listed under _Open files outsi
 
 **To add a scrap**, press K, or right-click the row of the file and choose _Add scrap_.
 
-**For other actions**, right-click the row of a scrap. You can copy, cut, duplicate, delete, hide or show it, open its options, and change its place. If several scraps are selected, the action applies to all of them. Ctrl+click selects several.
+**For other actions**, right-click the row of a scrap. You can copy, cut, duplicate, delete, hide or show it, open its options, change its place, and, in a project, rename it. If several scraps are selected, the action applies to all of them. Ctrl+click selects several.
 
 Copied and cut scraps are pasted with Ctrl+V. Ctrl+Z undoes these changes.
 

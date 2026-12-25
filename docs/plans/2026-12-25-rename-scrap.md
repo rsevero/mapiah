@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename scrap
 
-**Status:** approved by the user on 2026-12-25; steps 1 to 7 done the same day (see _Implementation notes_). Step 8 is next.
+**Status:** approved by the user on 2026-12-25; steps 1 to 8 done the same day (see _Implementation notes_). Step 9 is next.
 
 **Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
 
@@ -89,3 +89,10 @@
 - `_applyNameRename` applies the plan of a survey or a scrap: it is what `renameSurvey` did, moved out. Both results use `THNameRenameStatus`.
 - The `scrap` and `endscrap` edits of a `.th2` file become one `MPEditScrapTHIDCommand`, grouped with the file's other changes in one undo step.
 - Tests: `t4185`.
+
+**Step 8** (2026-12-25):
+- `MPRenameNameDialogWidget` is the dialog of _Rename survey…_, moved out and shared: `MPRenameSurveyDialogWidget` and `MPRenameScrapDialogWidget` give it their entries, texts and plans.
+- `THProjectController.projectScraps` lists the scraps of the `.th` and `.th2` files, loading the drawings not loaded yet. From a file row, the scraps of the file come first, then those of the files it inputs.
+- A `.th2` file that can't be read is now a problem of the plan (`th2NotLoaded`), so the dialog names it.
+- `TH2NameReference.elementType` tells `scrap`, `endscrap` and `join` lines apart, for the list of changes; the planner no longer needs the files.
+- Tests: `t4186`.

@@ -19,10 +19,12 @@ import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_scrap_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_scrap_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/mp_join_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_joins_dialog_widget.dart';
+import 'package:mapiah/src/widgets/mp_rename_scrap_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_rename_survey_dialog_widget.dart';
 import 'package:mapiah/main.dart';
@@ -1976,6 +1978,99 @@ class MPDialogAux {
       apply: (THStationIndexEntry station, String newName) =>
           controller.renameStation(station: station, newName: newName),
     );
+  }
+
+  /// _Rename scrap…_: renames a scrap in the whole project. From a scrap,
+  /// written in a `.th` file ([node]) or the element [scrapMPID] of the
+  /// `.th2` file at [th2FilePath], the dialog starts with it; from a file row
+  /// ([node]), its scraps are suggested first, then those of the files it
+  /// inputs. See `docs/plans/2026-12-25-rename-scrap.md`.
+  static Future<void> renameScrap(
+    BuildContext context, {
+    THProjectNode? node,
+    String? th2FilePath,
+    int? scrapMPID,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+    final List<THScrapEntry> scraps = await controller.projectScraps();
+
+    if (!context.mounted) {
+      return;
+    }
+
+    final String? scrapPath = (node is THScrapNode)
+        ? node.sourceFilePath
+        : th2FilePath;
+    final THScrapEntry? initialScrap = scraps
+        .where(
+          (THScrapEntry scrap) =>
+              (scrapPath != null) &&
+              p.equals(scrap.filePath, scrapPath) &&
+              ((node is THScrapNode)
+                  ? ((scrap.elementMPID == null) &&
+                        (scrap.lineNumber == node.lineNumber))
+                  : (scrap.elementMPID == scrapMPID)),
+        )
+        .firstOrNull;
+
+    await MPRenameScrapDialogWidget.show(
+      context,
+      scraps: _scrapsOfFileFirst(scraps, node),
+      initialScrap: initialScrap,
+      planFor: (THScrapEntry scrap, String newID) => controller.planScrapRename(
+        scrapID: scrap.id,
+        surveyPath: scrap.surveyPath,
+        newID: newID,
+      ),
+      apply: (THScrapEntry scrap, String newID) => controller.renameScrap(
+        scrapID: scrap.id,
+        surveyPath: scrap.surveyPath,
+        newID: newID,
+      ),
+    );
+  }
+
+  /// [scraps] with those of the file [node] first, then those of the files
+  /// it inputs; as they are when [node] isn't a file.
+  static List<THScrapEntry> _scrapsOfFileFirst(
+    List<THScrapEntry> scraps,
+    THProjectNode? node,
+  ) {
+    if (node is! THProjectFileNode) {
+      return scraps;
+    }
+
+    final Set<String> inputPaths = <String>{};
+    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
+    final List<THProjectNode> pending = <THProjectNode>[...node.children];
+
+    while (pending.isNotEmpty) {
+      final THProjectNode inside = pending.removeLast();
+
+      if (!visited.add(inside)) {
+        continue;
+      }
+      if (inside is THProjectFileNode) {
+        inputPaths.add(p.canonicalize(inside.absolutePath));
+      }
+      pending.addAll(inside.children);
+    }
+
+    final List<THScrapEntry> own = <THScrapEntry>[];
+    final List<THScrapEntry> ofInputs = <THScrapEntry>[];
+    final List<THScrapEntry> others = <THScrapEntry>[];
+
+    for (final THScrapEntry scrap in scraps) {
+      if (p.equals(scrap.filePath, node.absolutePath)) {
+        own.add(scrap);
+      } else if (inputPaths.contains(p.canonicalize(scrap.filePath))) {
+        ofInputs.add(scrap);
+      } else {
+        others.add(scrap);
+      }
+    }
+
+    return <THScrapEntry>[...own, ...ofInputs, ...others];
   }
 
   /// _Rename survey…_: renames a survey in the whole project. From a survey

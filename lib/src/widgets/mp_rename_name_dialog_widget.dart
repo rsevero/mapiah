@@ -1,0 +1,539 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
+import 'package:mapiah/src/elements/th_station_index/th_renameable_entry.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
+import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+/// What a rename changes, as the dialog shows it.
+class MPNameRenamePreview {
+  final List<THNameRenameTextEdit> textEdits;
+
+  final List<TH2NameRenameEdit> th2Edits;
+
+  final bool canRename;
+
+  /// Why it can't rename, under the new name field.
+  final String? error;
+
+  /// What the user should know before renaming.
+  final String? warning;
+
+  const MPNameRenamePreview({
+    required this.textEdits,
+    required this.th2Edits,
+    required this.canRename,
+    this.error,
+    this.warning,
+  });
+}
+
+/// The texts of a rename dialog that depend on what it renames.
+typedef MPRenameNameDialogTexts = ({
+  String title,
+  String entryLabel,
+  String unknownEntry,
+  String newNameLabel,
+  String newNameHelper,
+  String failed,
+});
+
+/// One line of the list of changes: where, and the text after the rename.
+class _MPRenameChange {
+  final String place;
+
+  final String text;
+
+  const _MPRenameChange(this.place, this.text);
+}
+
+/// Asks for one of [entries] and its new name, lists every change the rename
+/// makes in the project's files, and renames it. Closes with true when
+/// renamed. The dialog of _Rename survey…_ and _Rename scrap…_.
+class MPRenameNameDialogWidget<T extends THRenameableEntry>
+    extends StatefulWidget {
+  /// What the entry field suggests, in order.
+  final List<T> entries;
+
+  /// What the dialog starts with, as when opened from its row.
+  final T? initialEntry;
+
+  final MPRenameNameDialogTexts texts;
+
+  /// The start of the keys of the dialog's widgets.
+  final String keyPrefix;
+
+  /// The end of the key of the entry field.
+  final String entryKey;
+
+  final Future<MPNameRenamePreview> Function(T entry, String newName) planFor;
+
+  final Future<({THNameRenameStatus status, String? filePath})> Function(
+    T entry,
+    String newName,
+  )
+  apply;
+
+  const MPRenameNameDialogWidget({
+    super.key,
+    required this.entries,
+    required this.texts,
+    required this.keyPrefix,
+    required this.entryKey,
+    required this.planFor,
+    required this.apply,
+    this.initialEntry,
+  });
+
+  /// The one of [entries] that [text] names: the one whose full name it is,
+  /// or else the only one whose id it is; null when none or several.
+  static E? resolve<E extends THRenameableEntry>(String text, List<E> entries) {
+    final String name = text.trim();
+
+    for (final E entry in entries) {
+      if (entry.fullName == name) {
+        return entry;
+      }
+    }
+
+    final List<E> byId = <E>[
+      for (final E entry in entries)
+        if (entry.id == name) entry,
+    ];
+
+    return (byId.length == 1) ? byId.single : null;
+  }
+
+  /// Those of [entries] whose full name or id starts with [text], case
+  /// ignored; all of them for an empty [text].
+  static List<E> suggestions<E extends THRenameableEntry>(
+    String text,
+    List<E> entries,
+  ) {
+    final String start = text.trim().toLowerCase();
+
+    return <E>[
+      for (final E entry in entries)
+        if (entry.fullName.toLowerCase().startsWith(start) ||
+            entry.id.toLowerCase().startsWith(start))
+          entry,
+    ];
+  }
+
+  /// `cave.th:3`, or just the file's name without a line.
+  static String placeOf(String filePath, int? lineNumber) {
+    final String name = p.basename(filePath);
+
+    return (lineNumber == null) ? name : '$name:$lineNumber';
+  }
+
+  @override
+  State<MPRenameNameDialogWidget<T>> createState() =>
+      _MPRenameNameDialogWidgetState<T>();
+}
+
+class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
+    extends State<MPRenameNameDialogWidget<T>> {
+  final MPSuggestionField _entryField = MPSuggestionField();
+
+  final TextEditingController _nameController = TextEditingController();
+
+  final FocusNode _nameFocusNode = FocusNode();
+
+  T? _entry;
+
+  /// The plan of the current entry and name, once computed.
+  MPNameRenamePreview? _plan;
+
+  /// Counts the plans asked, so only the latest one is shown.
+  int _planRequest = 0;
+
+  String? _applyError;
+
+  bool _isBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final T? initial = widget.initialEntry;
+
+    if (initial != null) {
+      _entryField.controller.text = initial.fullName;
+      _entry = initial;
+    }
+
+    _entryField.controller.addListener(_onEntryChanged);
+    _nameController.addListener(_onNameChanged);
+  }
+
+  @override
+  void dispose() {
+    _entryField.dispose();
+    _nameController.dispose();
+    _nameFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _onEntryChanged() {
+    if (!mounted) {
+      return;
+    }
+
+    final T? entry = MPRenameNameDialogWidget.resolve(
+      _entryField.controller.text,
+      widget.entries,
+    );
+
+    if (entry?.fullName == _entry?.fullName) {
+      return;
+    }
+
+    _entry = entry;
+    _replan();
+  }
+
+  void _onNameChanged() {
+    if (!mounted) {
+      return;
+    }
+
+    _replan();
+  }
+
+  /// Asks the plan of the current entry and name; a newer request makes
+  /// an older answer stale.
+  void _replan() {
+    final T? entry = _entry;
+    final String name = _nameController.text.trim();
+    final int request = ++_planRequest;
+
+    setState(() {
+      _plan = null;
+      _applyError = null;
+    });
+
+    if ((entry == null) || name.isEmpty) {
+      return;
+    }
+
+    unawaited(
+      widget.planFor(entry, name).then((MPNameRenamePreview plan) {
+        if (!mounted || (request != _planRequest)) {
+          return;
+        }
+
+        setState(() {
+          _plan = plan;
+        });
+      }),
+    );
+  }
+
+  bool get _canRename {
+    final MPNameRenamePreview? plan = _plan;
+
+    return !_isBusy && (plan != null) && plan.canRename;
+  }
+
+  Future<void> _rename() async {
+    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+    final T? entry = _entry;
+
+    if (!_canRename || (entry == null)) {
+      return;
+    }
+
+    setState(() {
+      _isBusy = true;
+      _applyError = null;
+    });
+
+    final ({THNameRenameStatus status, String? filePath}) result = await widget
+        .apply(entry, _nameController.text.trim());
+
+    if (!mounted) {
+      return;
+    }
+
+    final String file = p.basename(result.filePath ?? '');
+    final String? error = switch (result.status) {
+      THNameRenameStatus.renamed => null,
+      THNameRenameStatus.failed => widget.texts.failed,
+      THNameRenameStatus.projectChanged =>
+        appLocalizations.projectTreeNewFileProjectChanged,
+      THNameRenameStatus.th2TextHasProblems =>
+        appLocalizations.renameStationTH2TextHasProblems(file),
+      THNameRenameStatus.th2NotLoaded =>
+        appLocalizations.renameStationTH2NotLoaded(file),
+    };
+
+    if (error == null) {
+      Navigator.of(context).pop(true);
+
+      return;
+    }
+
+    setState(() {
+      _isBusy = false;
+      _applyError = error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+    final ThemeData theme = Theme.of(context);
+
+    return MPSuggestionsDialogDismissWidget(
+      child: AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: SizedBox(
+          width: mpRenameNameDialogWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        widget.texts.title,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: mpButtonSpace),
+                      _buildEntryField(appLocalizations),
+                      const SizedBox(height: mpButtonSpace),
+                      _buildNameField(appLocalizations),
+                      ..._buildMessages(appLocalizations, theme),
+                    ],
+                  ),
+                ),
+              ),
+              MPDialogBottomWidget(
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: mpButtonSpace,
+                  runSpacing: mpButtonSpace,
+                  children: [
+                    OutlinedButton(
+                      key: ValueKey<String>('${widget.keyPrefix}Cancel'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(appLocalizations.mpButtonCancel),
+                    ),
+                    FilledButton(
+                      key: ValueKey<String>('${widget.keyPrefix}Rename'),
+                      onPressed: _canRename ? () => unawaited(_rename()) : null,
+                      child: Text(appLocalizations.renameStationRenameButton),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The entry field: suggestions from the widget's entries, and an
+  /// error for text that names none of them.
+  Widget _buildEntryField(AppLocalizations appLocalizations) {
+    final bool isUnknown =
+        _entryField.controller.text.trim().isNotEmpty && (_entry == null);
+
+    return RawAutocomplete<T>(
+      textEditingController: _entryField.controller,
+      focusNode: _entryField.focusNode,
+      displayStringForOption: (T entry) => entry.fullName,
+      // Choosing a suggestion, by click or Enter, goes on to the new name.
+      onSelected: (T entry) => _nameFocusNode.requestFocus(),
+      optionsBuilder: (TextEditingValue value) =>
+          MPRenameNameDialogWidget.suggestions(value.text, widget.entries),
+      fieldViewBuilder:
+          (
+            BuildContext context,
+            TextEditingController fieldController,
+            FocusNode focusNode,
+            VoidCallback onFieldSubmitted,
+          ) => TextField(
+            key: ValueKey<String>('${widget.keyPrefix}${widget.entryKey}'),
+            controller: fieldController,
+            focusNode: focusNode,
+            autofocus: widget.initialEntry == null,
+            enabled: !_isBusy,
+            decoration: InputDecoration(
+              labelText: widget.texts.entryLabel,
+              errorText: isUnknown ? widget.texts.unknownEntry : null,
+              errorMaxLines: mpFixStationErrorMaxLines,
+            ),
+            onTap: _entryField.refreshOpenSuggestions,
+            onSubmitted: (_) => onFieldSubmitted(),
+          ),
+      optionsViewBuilder:
+          (
+            BuildContext context,
+            AutocompleteOnSelected<T> onSelected,
+            Iterable<T> options,
+          ) => MPAutocompleteOptionsWidget<T>(
+            options: options,
+            maxHeight: mpEquateSuggestionsMaxHeight,
+            maxWidth: mpRenameNameDialogWidth,
+            optionBuilder:
+                (BuildContext context, T entry, bool isHighlighted) => ListTile(
+                  key: ValueKey<String>(
+                    '${widget.keyPrefix}Suggestion|${entry.fullName}',
+                  ),
+                  dense: true,
+                  selected: isHighlighted,
+                  title: Text(entry.fullName),
+                  subtitle: Text(
+                    MPRenameNameDialogWidget.placeOf(
+                      entry.filePath,
+                      entry.lineNumber,
+                    ),
+                  ),
+                  onTap: () => onSelected(entry),
+                ),
+          ),
+    );
+  }
+
+  Widget _buildNameField(AppLocalizations appLocalizations) {
+    return TextField(
+      key: ValueKey<String>('${widget.keyPrefix}NewName'),
+      controller: _nameController,
+      focusNode: _nameFocusNode,
+      autofocus: widget.initialEntry != null,
+      enabled: !_isBusy,
+      decoration: InputDecoration(
+        labelText: widget.texts.newNameLabel,
+        helperText: widget.texts.newNameHelper,
+        helperMaxLines: mpFixStationErrorMaxLines,
+        errorText: _plan?.error,
+        errorMaxLines: mpFixStationErrorMaxLines,
+      ),
+      onSubmitted: (_) => unawaited(_rename()),
+    );
+  }
+
+  /// The changes, one per line changed in a `.th` or thconfig file and per
+  /// option changed in a `.th2` file.
+  List<_MPRenameChange> _changes(MPNameRenamePreview plan) {
+    final List<_MPRenameChange> changes = <_MPRenameChange>[];
+    final Set<String> seenLines = <String>{};
+
+    for (final THNameRenameTextEdit edit in plan.textEdits) {
+      final String place =
+          '${p.basename(edit.reference.filePath)}:${edit.reference.lineNumber}';
+
+      if (seenLines.add(place)) {
+        changes.add(_MPRenameChange(place, edit.newLine.trim()));
+      }
+    }
+
+    for (final TH2NameRenameEdit edit in plan.th2Edits) {
+      final String option = switch (edit.reference.optionType) {
+        THCommandOptionType.scrap => '-scrap',
+        THCommandOptionType.station => '-name',
+        THCommandOptionType.from => '-from',
+        THCommandOptionType.stations => '-stations',
+        THCommandOptionType.stationNames => '-station-names',
+        null => switch (edit.reference.elementType) {
+          THElementType.scrap => 'scrap',
+          THElementType.endscrap => 'endscrap',
+          _ => 'join',
+        },
+        _ => '',
+      };
+      final bool isScrapLine =
+          (edit.reference.optionType == null) &&
+          (edit.reference.elementType != THElementType.join);
+      final String oldText = '$option ${edit.reference.word}'.trim();
+      // The lines of a scrap are shown whole, as `endscrap` may have no ID.
+      final String newText = isScrapLine
+          ? '$option ${edit.newWord}'.trim()
+          : edit.newWord;
+
+      changes.add(
+        _MPRenameChange(
+          p.basename(edit.reference.filePath),
+          '$oldText → $newText',
+        ),
+      );
+    }
+
+    return changes;
+  }
+
+  /// The list of changes and the error of a failed _Rename_.
+  List<Widget> _buildMessages(
+    AppLocalizations appLocalizations,
+    ThemeData theme,
+  ) {
+    final MPNameRenamePreview? plan = _plan;
+    final String? applyError = _applyError;
+    final List<_MPRenameChange> changes = ((plan != null) && plan.canRename)
+        ? _changes(plan)
+        : const <_MPRenameChange>[];
+    final TextStyle? monospace = theme.textTheme.bodySmall?.copyWith(
+      fontFamily: mpMonospaceFontFamily,
+    );
+
+    final String? warning = plan?.warning;
+
+    return <Widget>[
+      if (warning != null) ...[
+        const SizedBox(height: mpButtonSpace),
+        Text(
+          warning,
+          key: ValueKey<String>('${widget.keyPrefix}Warning'),
+          style: TextStyle(color: theme.colorScheme.error),
+        ),
+      ],
+      if (changes.isNotEmpty) ...[
+        const SizedBox(height: mpButtonSpace),
+        Column(
+          key: ValueKey<String>('${widget.keyPrefix}Preview'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              appLocalizations.renameStationPreview(changes.length),
+              style: theme.textTheme.bodySmall,
+            ),
+            for (final _MPRenameChange change in changes)
+              Text('${change.place}  ${change.text}', style: monospace),
+            Text(
+              appLocalizations.renameStationUnsaved,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ],
+      if (applyError != null) ...[
+        const SizedBox(height: mpButtonSpace),
+        Text(
+          applyError,
+          key: ValueKey<String>('${widget.keyPrefix}Error'),
+          style: TextStyle(color: theme.colorScheme.error),
+        ),
+      ],
+    ];
+  }
+}

@@ -99,6 +99,7 @@ class THSurveyReferencesAux {
           filePath: filePath,
           elementMPID: element.mpID,
           optionType: type,
+          elementType: element.elementType,
           word: word,
           start: component.offset,
           end: component.offset + component.id.length,

@@ -95,6 +95,7 @@ class THScrapReferencesAux {
         filePath: file.filePath,
         elementMPID: element.mpID,
         optionType: type,
+        elementType: element.elementType,
         word: word,
         start: match.start,
         end: match.end,

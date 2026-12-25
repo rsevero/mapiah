@@ -875,9 +875,9 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Only the new file submenus, Rename station… and Remove from project
-      // are left: Reload went stale.
-      expect(find.byType(MenuItemButton), findsNWidgets(2));
+      // Only the new file submenus, Rename scrap…, Rename station… and Remove
+      // from project are left: Reload went stale.
+      expect(find.byType(MenuItemButton), findsNWidgets(3));
       expect(
         find.byKey(
           ValueKey('THProjectTreeRowContextMenuRemoveFromProject|${bNode.id}'),
