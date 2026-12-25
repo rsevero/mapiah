@@ -36,3 +36,5 @@
 ## Implementation notes
 
 **Step 5:** `THEquateAux.fieldSuggestions` gives what a station field offers, empty or not, to _Equate stations…_, _Fix station…_ and _Rename station…_.
+
+**Step 2:** the references, edits and result of a station rename have the classes of the other renames; a reference has the prefix and suffix of `station-names` (`THNameAffixes`), and its columns are those of the station's own name. The three plans get the files they search from `_referenceFiles`.

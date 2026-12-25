@@ -23,8 +23,6 @@ import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 class THObjectIDsAux {
   static const String _idOption = '-id';
 
-  static const String _surveyPathSeparator = '.';
-
   static const Map<String, THObjectWithIDKind> _scrapCommands =
       <String, THObjectWithIDKind>{
         'area': THObjectWithIDKind.area,
@@ -93,7 +91,10 @@ class THObjectIDsAux {
     }
 
     final THStationIndexEntry? station = stationIndex.stationByFullName(
-      THStationIndexAux.fullName(id, _namespaceSurveysOf(surveyPath)),
+      THStationIndexAux.fullName(
+        id,
+        THStationIndexAux.namespaceIn(surveyPath, surveysWithoutNamespace),
+      ),
     );
 
     return (station == null)
@@ -108,16 +109,6 @@ class THObjectIDsAux {
 
   List<String> _namespaceOf(List<String> surveyPath) =>
       THScrapReferencesAux.namespaceOf(surveyPath, surveysWithoutNamespace);
-
-  /// The surveys of [surveyPath] that make a namespace, as the station index
-  /// names stations.
-  List<String> _namespaceSurveysOf(List<String> surveyPath) => <String>[
-    for (int index = 0; index < surveyPath.length; index++)
-      if (!surveysWithoutNamespace.contains(
-        surveyPath.sublist(index).join(_surveyPathSeparator),
-      ))
-        surveyPath[index],
-  ];
 
   THObjectWithID? _findInData({
     required String id,

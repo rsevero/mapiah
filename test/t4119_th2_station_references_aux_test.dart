@@ -5,7 +5,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
-import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 
 import 'th_test_aux.dart';
@@ -41,20 +41,24 @@ void main() {
   });
 
   List<String> find(String fullName, {List<String>? namespace}) =>
-      THStationReferencesAux.findInTH2(
-        fullName: fullName,
-        filePath: '/p/cave.th2',
-        th2File: th2File,
-        namespace: namespace ?? <String>['cave'],
-      ).map((TH2StationReference r) {
-        final THElement element = th2File.elements[r.elementMPID]!;
-        final String owner = (element is THScrap)
-            ? 'scrap ${element.thID}'
-            : 'point';
+      THStationReferencesAux(fullName: fullName)
+          .findInTH2(
+            TH2NameReferenceFile(
+              filePath: '/p/cave.th2',
+              th2File: th2File,
+              surveyPath: namespace ?? <String>['cave'],
+            ),
+          )
+          .map((TH2NameReference r) {
+            final THElement element = th2File.elements[r.elementMPID]!;
+            final String owner = (element is THScrap)
+                ? 'scrap ${element.thID}'
+                : 'point';
 
-        return '$owner ${r.optionType.name}[${r.index}] ${r.word} '
-            '"${r.prefix}"';
-      }).toList();
+            return '$owner ${r.optionType!.name}[${r.index}] ${r.word} '
+                '"${r.affixes.prefix}"';
+          })
+          .toList();
 
   test('-name, -from and -stations, with the scrap\'s prefix', () {
     expect(find('p1@cave'), <String>[
@@ -75,28 +79,28 @@ void main() {
   });
 
   test('findAll gives the .th and .th2 references together', () {
-    final THStationReferences references = THStationReferencesAux.findAll(
-      fullName: 'p2@cave',
-      thFiles: <THStationReferenceFile>[
-        const THStationReferenceFile(
-          filePath: '/p/cave.th',
-          content:
-              'survey cave\n'
-              '  centreline\n'
-              '    p1 p2 10 90 0\n'
-              '  endcentreline\n'
-              'endsurvey\n',
-          namespace: <String>[],
-        ),
-      ],
-      th2Files: <TH2StationReferenceFile>[
-        TH2StationReferenceFile(
-          filePath: '/p/cave.th2',
-          th2File: th2File,
-          namespace: const <String>['cave'],
-        ),
-      ],
-    );
+    final THNameReferences references =
+        const THStationReferencesAux(fullName: 'p2@cave').findAll(
+          thFiles: <THNameReferenceFile>[
+            const THNameReferenceFile(
+              filePath: '/p/cave.th',
+              content:
+                  'survey cave\n'
+                  '  centreline\n'
+                  '    p1 p2 10 90 0\n'
+                  '  endcentreline\n'
+                  'endsurvey\n',
+              surveyPath: <String>[],
+            ),
+          ],
+          th2Files: <TH2NameReferenceFile>[
+            TH2NameReferenceFile(
+              filePath: '/p/cave.th2',
+              th2File: th2File,
+              surveyPath: const <String>['cave'],
+            ),
+          ],
+        );
 
     expect(references.th, hasLength(1));
     expect(references.th2, hasLength(2));

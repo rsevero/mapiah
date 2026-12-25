@@ -13,6 +13,7 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -118,7 +119,7 @@ void main() {
       newName: '20',
     );
 
-    expect(result.status, THStationRenameStatus.renamed);
+    expect(result.status, THNameRenameStatus.renamed);
     expect(
       controller.textContentSnapshot(pathOf('cave.th')).content,
       'survey cave\n'
@@ -151,7 +152,7 @@ void main() {
       newName: 'a b',
     );
 
-    expect(result.status, THStationRenameStatus.failed);
+    expect(result.status, THNameRenameStatus.failed);
     expect(
       controller.textContentSnapshot(pathOf('cave.th')).content,
       caveContent,
@@ -170,7 +171,7 @@ void main() {
       newName: '20',
     );
 
-    expect(result.status, THStationRenameStatus.renamed);
+    expect(result.status, THNameRenameStatus.renamed);
     expect(th2Controller().editMode, TH2EditMode.text);
     expect(
       th2Controller().textEditController!.content,
@@ -194,7 +195,7 @@ void main() {
       newName: '20',
     );
 
-    expect(result.status, THStationRenameStatus.th2TextHasProblems);
+    expect(result.status, THNameRenameStatus.th2TextHasProblems);
     expect(result.filePath, pathOf('cave.th2'));
     expect(th2Controller().editMode, TH2EditMode.text);
     expect(
@@ -211,7 +212,7 @@ void main() {
       /// Loads the .th2 file now, in real time, so the dialog's plans don't
       /// wait for file I/O.
       await controller.stationReferences(station('2@cave'));
-      applyResult = const THStationRenameResult(THStationRenameStatus.renamed);
+      applyResult = const THStationRenameResult(THNameRenameStatus.renamed);
     });
 
     Future<void> showDialogUnderTest(
@@ -373,7 +374,7 @@ void main() {
       WidgetTester tester,
     ) async {
       applyResult = THStationRenameResult(
-        THStationRenameStatus.th2TextHasProblems,
+        THNameRenameStatus.th2TextHasProblems,
         filePath: pathOf('cave.th2'),
       );
       await showDialogUnderTest(tester, initialStation: station('2@cave'));

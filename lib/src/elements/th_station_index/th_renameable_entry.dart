@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-/// A survey or a scrap of the project, as the field of its rename dialog
-/// offers it.
+/// A survey, a scrap or a station of the project, as the field of its rename
+/// dialog offers it.
 abstract interface class THRenameableEntry {
   /// Its own ID.
   String get id;

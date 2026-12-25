@@ -2,27 +2,32 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
-import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 
-/// The references to [fullName] in [content], a file at the top of the
-/// project, as `line:start-end word kind` strings.
+/// The references to [fullName] in [content], a file read inside the surveys
+/// [surveyPath], as `line:start-end word` strings: the columns are those of
+/// the station's own name.
 List<String> find(
   String fullName,
   String content, {
-  List<String> namespace = const <String>[],
+  List<String> surveyPath = const <String>[],
+  Set<String> surveysWithoutNamespace = const <String>{},
 }) =>
-    THStationReferencesAux.find(
-      fullName: fullName,
-      files: <THStationReferenceFile>[
-        THStationReferenceFile(
-          filePath: '/p/cave.th',
-          content: content,
-          namespace: namespace,
-        ),
-      ],
-    ).map((THStationReference r) {
-      return '${r.lineNumber}:${r.start}-${r.end} ${r.word} ${r.kind.name}';
-    }).toList();
+    THStationReferencesAux(
+          fullName: fullName,
+          surveysWithoutNamespace: surveysWithoutNamespace,
+        )
+        .find(<THNameReferenceFile>[
+          THNameReferenceFile(
+            filePath: '/p/cave.th',
+            content: content,
+            surveyPath: surveyPath,
+          ),
+        ])
+        .map((THNameReference r) {
+          return '${r.lineNumber}:${r.start}-${r.end} ${r.word}';
+        })
+        .toList();
 
 /// _Rename station…_, step 1 (`docs/plans/2026-12-16-rename-station.md`):
 /// the words of `.th` files that name a station.
@@ -38,7 +43,7 @@ void main() {
             '  endcentreline\n'
             'endsurvey\n',
       ),
-      <String>['3:6-7 2 data', '4:4-5 2 data'],
+      <String>['3:6-7 2', '4:4-5 2'],
     );
   });
 
@@ -54,7 +59,7 @@ void main() {
             '  endcentreline\n'
             'endsurvey\n',
       ),
-      <String>['4:12-13 b data', '5:12-13 b data'],
+      <String>['4:12-13 b', '5:12-13 b'],
     );
   });
 
@@ -74,12 +79,12 @@ void main() {
             'endsurvey\n',
       ),
       <String>[
-        '3:8-9 1 fix',
-        '4:12-13 1 station',
-        '5:11-12 1 equate',
-        '6:16-17 1 extend',
-        '7:9-10 1 mark',
-        '8:4-5 1 data',
+        '3:8-9 1',
+        '4:12-13 1',
+        '5:11-12 1',
+        '6:16-17 1',
+        '7:9-10 1',
+        '8:4-5 1',
       ],
     );
   });
@@ -95,7 +100,7 @@ void main() {
             '  endcentreline\n'
             'endsurvey\n',
       ),
-      <String>['4:4-5 1 data'],
+      <String>['4:4-5 1'],
     );
   });
 
@@ -118,11 +123,7 @@ void main() {
             'endsurvey\n'
             'equate 1@cave.main 2@other.main\n',
       ),
-      <String>[
-        '4:6-7 1 data',
-        '12:9-15 1@cave equate',
-        '14:7-18 1@cave.main equate',
-      ],
+      <String>['4:6-7 1', '12:9-10 1@cave', '14:7-8 1@cave.main'],
     );
   });
 
@@ -143,7 +144,7 @@ void main() {
             '  endsurvey\n'
             'endsurvey\n',
       ),
-      <String>['9:6-7 1 data'],
+      <String>['9:6-7 1'],
     );
   });
 
@@ -156,9 +157,9 @@ void main() {
             '    1 2 10 90 0\n'
             '  endcentreline\n'
             'endsurvey\n',
-        namespace: <String>['main'],
+        surveyPath: <String>['main'],
       ),
-      <String>['3:6-7 2 data'],
+      <String>['3:6-7 2'],
     );
   });
 
@@ -173,7 +174,7 @@ void main() {
             '  endcentreline\n'
             'endsurvey\n',
       ),
-      <String>['4:6-7 2 data'],
+      <String>['4:6-7 2'],
     );
   });
 
@@ -187,7 +188,7 @@ void main() {
             '  endcentreline\r\n'
             'endsurvey\r\n',
       ),
-      <String>['3:6-7 2 data'],
+      <String>['3:6-7 2'],
     );
   });
 }

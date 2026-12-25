@@ -4,8 +4,13 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 
-/// What a word that names a survey or a scrap is, in a `.th` or thconfig
-/// file.
+/// The prefix and suffix `station-names` adds to the names of stations.
+typedef THNameAffixes = ({String prefix, String suffix});
+
+const THNameAffixes thNoNameAffixes = (prefix: '', suffix: '');
+
+/// What a word that names a survey, a scrap or a station is, in a `.th` or
+/// thconfig file.
 enum THNameReferenceKind {
   /// The id of a `survey` line.
   survey,
@@ -20,7 +25,7 @@ enum THNameReferenceKind {
   /// `endscrap` without an id.
   endscrap,
 
-  /// A station named with `@` in a centreline or an `equate` line.
+  /// A station in a centreline, an `equate` line or a scrap.
   station,
 
   /// The station of a survey's `-entrance` option.
@@ -73,7 +78,7 @@ class THNameReferenceFile {
   });
 }
 
-/// A word of a `.th` or thconfig file that names a survey or a scrap:
+/// A word of a `.th` or thconfig file that names a survey, a scrap or a station:
 /// [word] as written, on the 1-based line [lineNumber]; [start] and [end]
 /// (end excluded) are the columns of its id alone in that line, the
 /// only part a rename changes.
@@ -90,6 +95,9 @@ class THNameReference {
 
   final THNameReferenceKind kind;
 
+  /// What Therion adds to [word]; empty but for stations.
+  final THNameAffixes affixes;
+
   const THNameReference({
     required this.filePath,
     required this.lineNumber,
@@ -97,6 +105,7 @@ class THNameReference {
     required this.end,
     required this.word,
     required this.kind,
+    this.affixes = thNoNameAffixes,
   });
 
   @override
@@ -105,7 +114,7 @@ class THNameReference {
       '${kind.name})';
 }
 
-/// Where a `.th2` file names a survey or a scrap: a section point's `-scrap`
+/// Where a `.th2` file names a survey, a scrap or a station: a section point's `-scrap`
 /// ([THCommandOptionType.scrap]), a `station` point's `-name`
 /// ([THCommandOptionType.station]), an `extra` point's `-from`
 /// ([THCommandOptionType.from]), the [index]-th station of a scrap's
@@ -137,6 +146,9 @@ class TH2NameReference {
 
   final int end;
 
+  /// What Therion adds to [word]; empty but for stations.
+  final THNameAffixes affixes;
+
   const TH2NameReference({
     required this.filePath,
     required this.elementMPID,
@@ -146,6 +158,7 @@ class TH2NameReference {
     required this.start,
     required this.end,
     this.index = 0,
+    this.affixes = thNoNameAffixes,
   });
 
   @override
@@ -172,8 +185,8 @@ class TH2NameReferenceFile {
   });
 }
 
-/// Every place of the project that names a survey or a scrap: the words of `.th` and
-/// thconfig files and the options of `.th2` files.
+/// Every place of the project that names a survey, a scrap or a station: the
+/// words of `.th` and thconfig files and the options of `.th2` files.
 class THNameReferences {
   final List<THNameReference> th;
 

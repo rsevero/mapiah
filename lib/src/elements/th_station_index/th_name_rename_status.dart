@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 
-/// How applying the rename of a survey or a scrap ended.
+/// How applying the rename of a survey, a scrap or a station ended.
 enum THNameRenameStatus {
   renamed,
 

@@ -10,6 +10,7 @@ import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/th_station_index/th_fix_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
@@ -117,7 +118,7 @@ void main() {
       newName: '20',
     );
 
-    expect(result.status, THStationRenameStatus.renamed);
+    expect(result.status, THNameRenameStatus.renamed);
 
     final int? caveGroup = controller
         .textUndoHistoryOf(pathOf('cave.th'))

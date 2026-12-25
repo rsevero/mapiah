@@ -69,6 +69,20 @@ class THStationIndexAux {
     return path;
   }
 
+  /// The surveys of [surveyPath], as [surveyPathOf] gives it, that make a
+  /// namespace: those whose full name (`off.cave`) isn't in
+  /// [surveysWithoutNamespace].
+  static List<String> namespaceIn(
+    List<String> surveyPath,
+    Set<String> surveysWithoutNamespace,
+  ) => <String>[
+    for (int index = 0; index < surveyPath.length; index++)
+      if (!surveysWithoutNamespace.contains(
+        surveyPath.sublist(index).join(_surveyPathSeparator),
+      ))
+        surveyPath[index],
+  ];
+
   /// The survey nodes around [node] that make a namespace, nearest first.
   /// The walk up the tree is bounded by its number of ancestors, as each
   /// node has one parent.

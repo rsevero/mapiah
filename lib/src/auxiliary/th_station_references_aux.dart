@@ -1,103 +1,110 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_centreline_aux.dart';
+import 'package:mapiah/src/auxiliary/th_name_reference_walker.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
-import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_station_index/th_centreline_content.dart';
-import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 
 /// Finds where `.th` and `.th2` files name a given station: in `.th` files,
-/// the data lines and `fix`, `station`, `equate`, `extend` and `mark` lines
-/// of centrelines, and the `equate` lines of surveys and of the top level;
-/// in `.th2` files, the `-name` of `station` points, the `-from` of points
-/// and the `-stations` of scraps. Not
-/// tied to any command, so _Rename station…_ and others can use it. See
+/// the centrelines and the `equate` lines; in `.th2` files, the `-name` of
+/// `station` points, the `-from` of points and the `-stations` of scraps.
+/// Not tied to any command, so _Rename station…_ and others can use it. See
 /// `docs/plans/2026-12-16-rename-station.md`, section 2.
+///
+/// A station is given by its full name (`1@cave.main`), with only the surveys
+/// that make a namespace, as the station index has it.
 class THStationReferencesAux {
-  const THStationReferencesAux._();
+  static const String _objectSurveySeparator = '@';
 
-  /// Every place of [thFiles] and [th2Files] that names the station whose
-  /// full name is [fullName]: the single source of a station's references.
-  static THStationReferences findAll({
-    required String fullName,
-    required List<THStationReferenceFile> thFiles,
-    required List<TH2StationReferenceFile> th2Files,
-  }) => THStationReferences(
-    th: find(fullName: fullName, files: thFiles),
-    th2: <TH2StationReference>[
-      for (final TH2StationReferenceFile file in th2Files)
-        ...findInTH2(
-          fullName: fullName,
-          filePath: file.filePath,
-          th2File: file.th2File,
-          namespace: file.namespace,
-        ),
+  /// The options of `.th2` files that name stations.
+  static const Set<THCommandOptionType> _stationOptions = <THCommandOptionType>{
+    THCommandOptionType.from,
+    THCommandOptionType.station,
+    THCommandOptionType.stations,
+  };
+
+  final String fullName;
+
+  /// The full names (`off.cave`) of the surveys with `-namespace off`.
+  final Set<String> surveysWithoutNamespace;
+
+  const THStationReferencesAux({
+    required this.fullName,
+    this.surveysWithoutNamespace = const <String>{},
+  });
+
+  /// Every place of the project's files that names the station: the single
+  /// source of a station's references.
+  THNameReferences findAll({
+    required List<THNameReferenceFile> thFiles,
+    required List<TH2NameReferenceFile> th2Files,
+  }) => THNameReferences(
+    th: find(thFiles),
+    th2: <TH2NameReference>[
+      for (final TH2NameReferenceFile file in th2Files) ...findInTH2(file),
     ],
   );
 
-  /// The words of [files] that name the station whose full name is
-  /// [fullName] (`1@cave.main`), in the order of the files and their lines.
-  static List<THStationReference> find({
-    required String fullName,
-    required List<THStationReferenceFile> files,
-  }) {
-    final List<THStationReference> references = <THStationReference>[];
+  /// The words of the `.th` [files] that name the station, in the order of
+  /// the files and their lines.
+  List<THNameReference> find(List<THNameReferenceFile> files) {
+    final List<THNameReference> references = <THNameReference>[];
 
-    for (final THStationReferenceFile file in files) {
-      final THDataFile parsed = THFileParser().parseString(
-        file.content,
-        filename: file.filePath,
-      );
+    for (final THNameReferenceFile file in files) {
       final List<String> lines = splitLines(file.content);
 
-      _visit(parsed.elements, file.namespace, (
-        String name,
-        List<String> namespace,
-        int lineNumber,
-        int wordIndex,
-        String word,
-        THStationNameKind kind,
-        String prefix,
-        String suffix,
-      ) {
-        if (THStationIndexAux.fullName(name, namespace) != fullName) {
-          return;
-        }
+      _visit(
+        THFileParser()
+            .parseString(file.content, filename: file.filePath)
+            .elements,
+        file.surveyPath,
+        lines,
+        (
+          String word,
+          List<String> surveyPath,
+          int lineNumber,
+          int wordIndex,
+          THNameAffixes affixes,
+        ) {
+          final ({int start, int end})? match = matchOf(
+            word,
+            surveyPath,
+            affixes,
+          );
+          final ({int lineNumber, int start, int end})? place = (match == null)
+              ? null
+              : locateWord(lines, lineNumber, wordIndex);
 
-        final ({int lineNumber, int start, int end})? place = locateWord(
-          lines,
-          lineNumber,
-          wordIndex,
-        );
+          if ((match == null) ||
+              (place == null) ||
+              (lines[place.lineNumber - 1].substring(place.start, place.end) !=
+                  word)) {
+            return;
+          }
 
-        if ((place == null) ||
-            (lines[place.lineNumber - 1].substring(place.start, place.end) !=
-                word)) {
-          return;
-        }
-
-        references.add(
-          THStationReference(
-            filePath: file.filePath,
-            lineNumber: place.lineNumber,
-            start: place.start,
-            end: place.end,
-            word: word,
-            kind: kind,
-            prefix: prefix,
-            suffix: suffix,
-          ),
-        );
-      }, lines);
+          references.add(
+            THNameReference(
+              filePath: file.filePath,
+              lineNumber: place.lineNumber,
+              start: place.start + match.start,
+              end: place.start + match.end,
+              word: word,
+              kind: THNameReferenceKind.station,
+              affixes: affixes,
+            ),
+          );
+        },
+      );
     }
 
     return references;
@@ -105,42 +112,34 @@ class THStationReferencesAux {
 
   static void _visit(
     List<THDataElement> elements,
-    List<String> namespace,
+    List<String> surveyPath,
+    List<String> lines,
     void Function(
-      String name,
-      List<String> namespace,
+      String word,
+      List<String> surveyPath,
       int lineNumber,
       int wordIndex,
-      String word,
-      THStationNameKind kind,
-      String prefix,
-      String suffix,
+      THNameAffixes affixes,
     )
     onName,
-    List<String> lines,
   ) {
     for (final THDataElement element in elements) {
       if (element is THSurvey) {
         _visit(
           element.children,
-          element.createsNamespace
-              ? <String>[element.surveyId, ...namespace]
-              : namespace,
-          onName,
+          <String>[element.surveyId, ...surveyPath],
           lines,
+          onName,
         );
       } else if (element is THCentreline) {
         for (final THCentrelineNameOccurrence occurrence
             in THCentrelineAux.read(element).nameOccurrences) {
           onName(
-            occurrence.name,
-            namespace,
+            occurrence.word,
+            surveyPath,
             occurrence.lineNumber,
             occurrence.wordIndex,
-            occurrence.word,
-            occurrence.kind,
-            occurrence.prefix,
-            occurrence.suffix,
+            (prefix: occurrence.prefix, suffix: occurrence.suffix),
           );
         }
       } else if (element is THEquate) {
@@ -150,14 +149,11 @@ class THStationReferencesAux {
 
         for (int index = 1; index < words.length; index++) {
           onName(
-            GrammarUtils.argumentValue(words[index]),
-            namespace,
+            words[index],
+            surveyPath,
             element.lineNumber,
             index,
-            words[index],
-            THStationNameKind.equate,
-            '',
-            '',
+            thNoNameAffixes,
           );
         }
       }
@@ -245,78 +241,77 @@ class THStationReferencesAux {
     return null;
   }
 
-  /// The options of [th2File], at [filePath] and read in [namespace] (the
-  /// surveys around its `input`, nearest first), that name the station
-  /// whose full name is [fullName], with the `-station-names` prefix and
-  /// suffix of their scrap, as Therion adds them.
-  static List<TH2StationReference> findInTH2({
-    required String fullName,
-    required String filePath,
-    required TH2File th2File,
-    required List<String> namespace,
-  }) {
-    final List<TH2StationReference> references = <TH2StationReference>[];
+  /// The options of [file] that name the station, with the `-station-names`
+  /// prefix and suffix of their scrap, as Therion adds them.
+  List<TH2NameReference> findInTH2(TH2NameReferenceFile file) {
+    final TH2File th2File = file.th2File;
+    final List<TH2NameReference> references = <TH2NameReference>[];
 
-    for (final THElement element in th2File.elements.values) {
-      final (String prefix, String suffix) = _stationNamesOf(element, th2File);
-
-      /// The options keep their words as written: quotes and brackets are
-      /// dropped before comparing, as Therion reads them.
-      bool names(String word) =>
-          THStationIndexAux.fullName(
-            '$prefix${GrammarUtils.argumentValue(word)}$suffix',
-            namespace,
-          ) ==
-          fullName;
-
-      void add(THCommandOptionType type, String word, [int index = 0]) {
-        references.add(
-          TH2StationReference(
-            filePath: filePath,
-            elementMPID: element.mpID,
-            optionType: type,
-            word: word,
-            index: index,
-            prefix: prefix,
-            suffix: suffix,
-          ),
-        );
+    THNameReferenceWalker.visitTH2(th2File, (
+      THElement element,
+      THCommandOptionType? type,
+      String word, [
+      int index = 0,
+    ]) {
+      if (!_stationOptions.contains(type)) {
+        return;
       }
 
-      if (element is THPoint) {
-        final THCommandOption? name = element.getOption(
-          THCommandOptionType.station,
-        );
-        final THCommandOption? from = element.getOption(
-          THCommandOptionType.from,
-        );
+      final THNameAffixes affixes = _affixesOf(element, th2File);
+      final ({int start, int end})? match = matchOf(
+        word,
+        file.surveyPath,
+        affixes,
+      );
 
-        if ((name is THStationNameCommandOption) && names(name.name)) {
-          add(THCommandOptionType.station, name.name);
-        }
-        if ((from is THFromCommandOption) && names(from.station)) {
-          add(THCommandOptionType.from, from.station);
-        }
-      } else if (element is THScrap) {
-        final THCommandOption? stations = element.getOption(
-          THCommandOptionType.stations,
-        );
-
-        if (stations is THStationsCommandOption) {
-          for (int index = 0; index < stations.stations.length; index++) {
-            if (names(stations.stations[index])) {
-              add(
-                THCommandOptionType.stations,
-                stations.stations[index],
-                index,
-              );
-            }
-          }
-        }
+      if (match == null) {
+        return;
       }
-    }
+
+      references.add(
+        TH2NameReference(
+          filePath: file.filePath,
+          elementMPID: element.mpID,
+          optionType: type,
+          elementType: element.elementType,
+          word: word,
+          start: match.start,
+          end: match.end,
+          index: index,
+          affixes: affixes,
+        ),
+      );
+    });
 
     return references;
+  }
+
+  /// The characters of [word], written inside the surveys [surveyPath], that
+  /// are the station's own name; null when it names something else. Therion
+  /// adds [affixes] to the whole word, its survey included.
+  ({int start, int end})? matchOf(
+    String word,
+    List<String> surveyPath,
+    THNameAffixes affixes,
+  ) {
+    final String value = GrammarUtils.argumentValue(word);
+    final int start = word.indexOf(value);
+
+    if (value.isEmpty || (start < 0)) {
+      return null;
+    }
+
+    final String named = THStationIndexAux.fullName(
+      '${affixes.prefix}$value${affixes.suffix}',
+      THStationIndexAux.namespaceIn(surveyPath, surveysWithoutNamespace),
+    );
+
+    return (named == fullName)
+        ? (
+            start: start,
+            end: start + value.split(_objectSurveySeparator).first.length,
+          )
+        : null;
   }
 
   /// The full name of the station [point] names with its `-name` option,
@@ -339,14 +334,17 @@ class THStationReferencesAux {
       return null;
     }
 
-    final (String prefix, String suffix) = _stationNamesOf(point, th2File);
+    final THNameAffixes affixes = _affixesOf(point, th2File);
 
-    return THStationIndexAux.fullName('$prefix$value$suffix', namespace);
+    return THStationIndexAux.fullName(
+      '${affixes.prefix}$value${affixes.suffix}',
+      namespace,
+    );
   }
 
   /// The `-station-names` prefix and suffix of the scrap [element] is in,
   /// as Therion reads them; empty when it has none.
-  static (String, String) _stationNamesOf(THElement element, TH2File th2File) {
+  static THNameAffixes _affixesOf(THElement element, TH2File th2File) {
     final THCommandOption? stationNames = _scrapOf(
       element,
       th2File,
@@ -354,10 +352,10 @@ class THStationReferencesAux {
 
     return (stationNames is THStationNamesCommandOption)
         ? (
-            GrammarUtils.argumentValue(stationNames.prefix),
-            GrammarUtils.argumentValue(stationNames.suffix),
+            prefix: GrammarUtils.argumentValue(stationNames.prefix),
+            suffix: GrammarUtils.argumentValue(stationNames.suffix),
           )
-        : ('', '');
+        : thNoNameAffixes;
   }
 
   /// The scrap [element] is in, or [element] itself when it is one.

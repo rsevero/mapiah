@@ -9,6 +9,8 @@ import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -229,13 +231,13 @@ class _MPRenameStationDialogWidgetState
 
     final String file = p.basename(result.filePath ?? '');
     final String? error = switch (result.status) {
-      THStationRenameStatus.renamed => null,
-      THStationRenameStatus.failed => appLocalizations.renameStationFailed,
-      THStationRenameStatus.projectChanged =>
+      THNameRenameStatus.renamed => null,
+      THNameRenameStatus.failed => appLocalizations.renameStationFailed,
+      THNameRenameStatus.projectChanged =>
         appLocalizations.projectTreeNewFileProjectChanged,
-      THStationRenameStatus.th2TextHasProblems =>
+      THNameRenameStatus.th2TextHasProblems =>
         appLocalizations.renameStationTH2TextHasProblems(file),
-      THStationRenameStatus.th2NotLoaded =>
+      THNameRenameStatus.th2NotLoaded =>
         appLocalizations.renameStationTH2NotLoaded(file),
     };
 
@@ -427,7 +429,7 @@ class _MPRenameStationDialogWidgetState
     final List<_MPRenameChange> changes = <_MPRenameChange>[];
     final Set<String> seenLines = <String>{};
 
-    for (final THStationRenameTextEdit edit in plan.textEdits) {
+    for (final THNameRenameTextEdit edit in plan.textEdits) {
       final String place =
           '${p.basename(edit.reference.filePath)}:${edit.reference.lineNumber}';
 
@@ -436,7 +438,7 @@ class _MPRenameStationDialogWidgetState
       }
     }
 
-    for (final TH2StationRenameEdit edit in plan.th2Edits) {
+    for (final TH2NameRenameEdit edit in plan.th2Edits) {
       final String option = switch (edit.reference.optionType) {
         THCommandOptionType.station => '-name',
         THCommandOptionType.from => '-from',

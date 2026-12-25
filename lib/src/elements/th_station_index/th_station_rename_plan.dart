@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 
 /// Why a station can't be renamed to the name typed.
 enum THStationRenameProblem {
@@ -21,66 +22,12 @@ enum THStationRenameProblem {
   noReferences,
 }
 
-/// How applying a rename ended.
-enum THStationRenameStatus {
-  renamed,
-
-  /// The plan had a problem, or a file no longer has the lines read.
-  failed,
-
-  projectChanged,
-
-  /// A `.th2` file in text mode has text with problems, so it can't leave
-  /// text mode to be renamed ([THStationRenameResult.filePath]).
-  th2TextHasProblems,
-
-  /// A `.th2` file couldn't be read ([THStationRenameResult.filePath]).
-  th2NotLoaded,
-}
-
-class THStationRenameResult {
-  final THStationRenameStatus status;
-
-  final String? filePath;
-
-  const THStationRenameResult(this.status, {this.filePath});
-}
-
-/// A word of a `.th` file to rewrite: [oldWord] at [start]–[end] of line
-/// [lineNumber] becomes [newWord]; [newLine] is the line after every edit
-/// on it.
-class THStationRenameTextEdit {
-  final THStationReference reference;
-
-  final String newWord;
-
-  final String oldLine;
-
-  final String newLine;
-
-  const THStationRenameTextEdit({
-    required this.reference,
-    required this.newWord,
-    required this.oldLine,
-    required this.newLine,
-  });
-}
-
-/// An option of a `.th2` file to rewrite with [newWord].
-class TH2StationRenameEdit {
-  final TH2StationReference reference;
-
-  final String newWord;
-
-  const TH2StationRenameEdit({required this.reference, required this.newWord});
-}
-
 /// What renaming a station changes, or why it can't be done. See
 /// `docs/plans/2026-12-16-rename-station.md`, step 2.
 class THStationRenamePlan {
-  final List<THStationRenameTextEdit> textEdits;
+  final List<THNameRenameTextEdit> textEdits;
 
-  final List<TH2StationRenameEdit> th2Edits;
+  final List<TH2NameRenameEdit> th2Edits;
 
   final THStationRenameProblem? problem;
 
@@ -105,10 +52,22 @@ class THStationRenamePlan {
   });
 
   const THStationRenamePlan.failed(this.problem, {this.problemFilePath})
-    : textEdits = const <THStationRenameTextEdit>[],
-      th2Edits = const <TH2StationRenameEdit>[],
+    : textEdits = const <THNameRenameTextEdit>[],
+      th2Edits = const <TH2NameRenameEdit>[],
       newContents = const <String, String>{},
       mergesWith = null;
 
   bool get canRename => problem == null;
+}
+
+class THStationRenameResult {
+  final THNameRenameStatus status;
+
+  /// The `.th2` file that stopped the rename.
+  final String? filePath;
+
+  /// The plan's problem, when [status] is [THNameRenameStatus.failed].
+  final THStationRenameProblem? problem;
+
+  const THStationRenameResult(this.status, {this.filePath, this.problem});
 }
