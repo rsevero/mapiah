@@ -2,7 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_centreline_aux.dart';
 import 'package:mapiah/src/auxiliary/th_command_block_lines_aux.dart';
-import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
+import 'package:mapiah/src/auxiliary/th_physical_lines_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
@@ -44,7 +44,7 @@ enum THNameWordForm {
 typedef THNameComponent = ({String id, int offset});
 
 /// Walks one `.th` or thconfig file and collects the words that name what
-/// [matchOf] looks for: a survey or a scrap. The single walk shared by the
+/// [matchOf] looks for: a survey, a scrap or a station. The single walk shared by the
 /// finders of the rename commands.
 abstract class THNameReferenceWalker {
   static const String _objectSurveySeparator = '@';
@@ -93,16 +93,17 @@ abstract class THNameReferenceWalker {
   final List<THNameReference> _references = <THNameReference>[];
 
   THNameReferenceWalker({required this.filePath, required String content})
-    : lines = THStationReferencesAux.splitLines(content);
+    : lines = THPhysicalLinesAux.splitLines(content);
 
   /// The characters of [word], written inside the surveys [surveyPath]
   /// (nearest first), that are the id looked for, or null when it doesn't
-  /// name it.
+  /// name it. Therion adds [affixes] to the names of stations.
   ({int start, int end})? matchOf({
     required String word,
     required List<String> surveyPath,
     required THNameWordForm form,
     required THNameReferenceKind kind,
+    required THNameAffixes affixes,
   });
 
   /// Whether the survey whose full path is [fullPath] is the one looked for.
@@ -362,7 +363,7 @@ abstract class THNameReferenceWalker {
     );
     _checkMapOptions(lineNumber, surveyPath);
 
-    final List<String> reviseWords = _wordsAt(lineNumber);
+    final List<String> reviseWords = wordsAt(lineNumber);
 
     if (reviseWords.length > 1) {
       _checkEntrance(lineNumber, <String>[
@@ -377,8 +378,15 @@ abstract class THNameReferenceWalker {
 
     final List<int> body = THCommandBlockLinesAux.reviseBody(lines, lineNumber);
 
+    checkReviseBody(body, surveyPath);
+
+    return body;
+  }
+
+  /// Checks the objects the lines [body] of a `revise` block name.
+  void checkReviseBody(List<int> body, List<String> surveyPath) {
     for (final int bodyLineNumber in body) {
-      final List<String> words = _wordsAt(bodyLineNumber);
+      final List<String> words = wordsAt(bodyLineNumber);
 
       if (words.isEmpty) {
         continue;
@@ -405,8 +413,6 @@ abstract class THNameReferenceWalker {
         }
       }
     }
-
-    return body;
   }
 
   /// Checks the objects the rows of the `lookup` at [lineNumber] name, which
@@ -464,7 +470,7 @@ abstract class THNameReferenceWalker {
       return;
     }
 
-    final List<String> words = _wordsAt(endLineNumber);
+    final List<String> words = wordsAt(endLineNumber);
 
     if ((words.length > 1) && (GrammarUtils.argumentValue(words[1]) == id)) {
       _addWordAt(
@@ -501,10 +507,12 @@ abstract class THNameReferenceWalker {
       _checkPlainEndscrap(scrap.endLineNumber);
     }
 
-    _checkScrapOptions(scrap.lineNumber, surveyPath);
+    final THNameAffixes affixes = _stationNamesOf(scrap.lineNumber);
+
+    _checkScrapOptions(scrap.lineNumber, surveyPath, affixes);
 
     for (final int lineNumber in _bodyLineNumbers(scrap)) {
-      final List<String> words = _wordsAt(lineNumber);
+      final List<String> words = wordsAt(lineNumber);
       final String command = words.isEmpty ? '' : words.first.toLowerCase();
 
       if (command == _joinCommand) {
@@ -521,6 +529,7 @@ abstract class THNameReferenceWalker {
               surveyPath: surveyPath,
               form: THNameWordForm.object,
               kind: kind,
+              affixes: affixes,
             );
           }
         }
@@ -531,12 +540,12 @@ abstract class THNameReferenceWalker {
   /// Adds the `endscrap` at [endLineNumber] when it has no ID: an empty word
   /// right after the command, where the ID would go.
   void _checkPlainEndscrap(int endLineNumber) {
-    if ((endLineNumber <= 0) || (_wordsAt(endLineNumber).length != 1)) {
+    if ((endLineNumber <= 0) || (wordsAt(endLineNumber).length != 1)) {
       return;
     }
 
     final ({int lineNumber, int start, int end})? place =
-        THStationReferencesAux.locateWord(lines, endLineNumber, 0);
+        THPhysicalLinesAux.locateWord(lines, endLineNumber, 0);
 
     if (place == null) {
       return;
@@ -556,7 +565,7 @@ abstract class THNameReferenceWalker {
 
   /// Checks the items of the `join` at [lineNumber], but not its options.
   void _checkJoin(int lineNumber, List<String> surveyPath) {
-    for (final int index in THJoin.itemIndexesOf(_wordsAt(lineNumber))) {
+    for (final int index in THJoin.itemIndexesOf(wordsAt(lineNumber))) {
       checkWordAt(
         lineNumber: lineNumber,
         wordIndex: index,
@@ -567,10 +576,31 @@ abstract class THNameReferenceWalker {
     }
   }
 
+  /// The prefix and suffix the `-station-names` of the `scrap` at
+  /// [lineNumber] adds to its stations; empty when it has none.
+  THNameAffixes _stationNamesOf(int lineNumber) {
+    final List<String> words = wordsAt(lineNumber);
+
+    for (int index = 2; index < (words.length - 2); index++) {
+      if (words[index].toLowerCase() == _stationNamesOption) {
+        return (
+          prefix: GrammarUtils.argumentValue(words[index + 1]),
+          suffix: GrammarUtils.argumentValue(words[index + 2]),
+        );
+      }
+    }
+
+    return thNoNameAffixes;
+  }
+
   /// Checks the `-stations` and `-station-names` of the `scrap` at
-  /// [lineNumber].
-  void _checkScrapOptions(int lineNumber, List<String> surveyPath) {
-    final List<String> words = _wordsAt(lineNumber);
+  /// [lineNumber], whose stations have [affixes].
+  void _checkScrapOptions(
+    int lineNumber,
+    List<String> surveyPath,
+    THNameAffixes affixes,
+  ) {
+    final List<String> words = wordsAt(lineNumber);
 
     for (int index = 2; index < words.length; index++) {
       final String option = words[index].toLowerCase();
@@ -587,7 +617,7 @@ abstract class THNameReferenceWalker {
           );
         }
       } else if ((option == _stationsOption) && (index + 1 < words.length)) {
-        _checkStationList(lineNumber, index + 1, surveyPath);
+        _checkStationList(lineNumber, index + 1, surveyPath, affixes);
       }
     }
   }
@@ -598,8 +628,9 @@ abstract class THNameReferenceWalker {
     int lineNumber,
     int wordIndex,
     List<String> surveyPath,
+    THNameAffixes affixes,
   ) {
-    final String word = _wordsAt(lineNumber)[wordIndex];
+    final String word = wordsAt(lineNumber)[wordIndex];
     final String list = GrammarUtils.argumentValue(word);
     int start = word.indexOf(list);
 
@@ -613,6 +644,7 @@ abstract class THNameReferenceWalker {
         surveyPath: surveyPath,
         form: THNameWordForm.object,
         kind: THNameReferenceKind.station,
+        affixes: affixes,
       );
 
       if (match != null) {
@@ -622,6 +654,7 @@ abstract class THNameReferenceWalker {
           start: start + match.start,
           length: match.end - match.start,
           kind: THNameReferenceKind.station,
+          affixes: affixes,
         );
       }
 
@@ -632,7 +665,7 @@ abstract class THNameReferenceWalker {
   /// Checks the `-entrance` of the `survey` or `revise` at [lineNumber],
   /// which Therion reads inside the survey itself, [inside].
   void _checkEntrance(int lineNumber, List<String> inside) {
-    final List<String> words = _wordsAt(lineNumber);
+    final List<String> words = wordsAt(lineNumber);
 
     for (int index = 0; index < (words.length - 1); index++) {
       if (words[index].toLowerCase() == _entranceOption) {
@@ -647,22 +680,32 @@ abstract class THNameReferenceWalker {
     }
   }
 
-  void _visitCentreline(THCentreline centreline, List<String> surveyPath) {
-    for (final THCentrelineNameOccurrence occurrence in THCentrelineAux.read(
-      centreline,
-    ).nameOccurrences) {
+  /// Checks the stations [occurrences] of a centreline's lines.
+  void checkOccurrences(
+    Iterable<THCentrelineNameOccurrence> occurrences,
+    List<String> surveyPath,
+  ) {
+    for (final THCentrelineNameOccurrence occurrence in occurrences) {
       checkWordAt(
         lineNumber: occurrence.lineNumber,
         wordIndex: occurrence.wordIndex,
         surveyPath: surveyPath,
         form: THNameWordForm.object,
         kind: THNameReferenceKind.station,
+        affixes: (prefix: occurrence.prefix, suffix: occurrence.suffix),
         expectedWord: occurrence.word,
       );
     }
+  }
+
+  void _visitCentreline(THCentreline centreline, List<String> surveyPath) {
+    checkOccurrences(
+      THCentrelineAux.read(centreline).nameOccurrences,
+      surveyPath,
+    );
 
     for (final int lineNumber in _bodyLineNumbers(centreline)) {
-      final List<String> words = _wordsAt(lineNumber);
+      final List<String> words = wordsAt(lineNumber);
       final bool isStationNames =
           words.isNotEmpty &&
           (words.first.toLowerCase() == _stationNamesCommand);
@@ -682,7 +725,7 @@ abstract class THNameReferenceWalker {
     _checkMapOptions(map.lineNumber, surveyPath);
 
     for (final int lineNumber in _bodyLineNumbers(map)) {
-      final List<String> words = _wordsAt(lineNumber);
+      final List<String> words = wordsAt(lineNumber);
 
       if (words.isEmpty) {
         continue;
@@ -702,7 +745,7 @@ abstract class THNameReferenceWalker {
   }
 
   void _checkMapOptions(int lineNumber, List<String> surveyPath) {
-    final List<String> words = _wordsAt(lineNumber);
+    final List<String> words = wordsAt(lineNumber);
 
     for (int index = 0; index < words.length; index++) {
       final String option = words[index].toLowerCase();
@@ -756,7 +799,7 @@ abstract class THNameReferenceWalker {
     required List<String> surveyPath,
     required THNameReferenceKind kind,
   }) {
-    final List<String> words = _wordsAt(lineNumber);
+    final List<String> words = wordsAt(lineNumber);
 
     for (int index = firstWordIndex; index < words.length; index++) {
       checkWordAt(
@@ -778,9 +821,10 @@ abstract class THNameReferenceWalker {
     required List<String> surveyPath,
     required THNameWordForm form,
     required THNameReferenceKind kind,
+    THNameAffixes affixes = thNoNameAffixes,
     String? expectedWord,
   }) {
-    final List<String> words = _wordsAt(lineNumber);
+    final List<String> words = wordsAt(lineNumber);
 
     if ((wordIndex < 0) || (wordIndex >= words.length)) {
       return;
@@ -797,6 +841,7 @@ abstract class THNameReferenceWalker {
       surveyPath: surveyPath,
       form: form,
       kind: kind,
+      affixes: affixes,
     );
 
     if (match == null) {
@@ -809,6 +854,7 @@ abstract class THNameReferenceWalker {
       start: match.start,
       length: match.end - match.start,
       kind: kind,
+      affixes: affixes,
     );
   }
 
@@ -822,9 +868,10 @@ abstract class THNameReferenceWalker {
     required int start,
     required int? length,
     required THNameReferenceKind kind,
+    THNameAffixes affixes = thNoNameAffixes,
   }) {
     final ({int lineNumber, int start, int end})? place =
-        THStationReferencesAux.locateWord(lines, lineNumber, wordIndex);
+        THPhysicalLinesAux.locateWord(lines, lineNumber, wordIndex);
 
     if (place == null) {
       return;
@@ -855,13 +902,14 @@ abstract class THNameReferenceWalker {
         end: place.start + idStart + idLength,
         word: word,
         kind: kind,
+        affixes: affixes,
       ),
     );
   }
 
-  List<String> _wordsAt(int lineNumber) => GrammarUtils.lineWords(
-    THStationReferencesAux.joinedLine(lines, lineNumber),
-  );
+  /// The words of the line at [lineNumber], with the lines that continue it.
+  List<String> wordsAt(int lineNumber) =>
+      GrammarUtils.lineWords(THPhysicalLinesAux.joinedLine(lines, lineNumber));
 
   /// Whether [a] and [b] are the same path of surveys.
   static bool samePath(List<String> a, List<String> b) {

@@ -4,7 +4,7 @@ import 'package:mapiah/src/auxiliary/th_command_block_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_name_reference_walker.dart';
 import 'package:mapiah/src/auxiliary/th_scrap_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
-import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
+import 'package:mapiah/src/auxiliary/th_physical_lines_aux.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_inline_scrap.dart';
@@ -78,7 +78,7 @@ class THObjectIDsAux {
         id: id,
         namespace: namespace,
         filePath: file.filePath,
-        lines: THStationReferencesAux.splitLines(file.content),
+        lines: THPhysicalLinesAux.splitLines(file.content),
         elements: THFileParser()
             .parseString(file.content, filename: file.filePath)
             .elements,
@@ -194,9 +194,7 @@ class THObjectIDsAux {
   }
 
   static List<String> _wordsAt(List<String> lines, int lineNumber) =>
-      GrammarUtils.lineWords(
-        THStationReferencesAux.joinedLine(lines, lineNumber),
-      );
+      GrammarUtils.lineWords(THPhysicalLinesAux.joinedLine(lines, lineNumber));
 
   /// Whether the line at [lineNumber] has the option `-id` [id].
   static bool _hasID(List<String> lines, int lineNumber, String id) {

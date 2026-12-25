@@ -480,6 +480,9 @@ The station stays in its survey, and each reference keeps its form: `2@cave` bec
 **What changes**
 
 * data lines, and the `fix`, `equate`, `station`, `extend` and `mark` lines;
+* the `-entrance` of surveys;
+* `revise` commands of centrelines;
+* the scraps written in `.th` files, as in the drawings;
 * in the drawings, the `-name` and `-from` of points and the `-stations` of scraps.
 
 **Names that are refused**

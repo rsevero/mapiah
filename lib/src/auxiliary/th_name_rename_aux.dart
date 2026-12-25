@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_physical_lines_aux.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 
@@ -86,8 +87,8 @@ class THNameRenameAux {
 
         edits[reference] = THNameRenameTextEdit(
           reference: reference,
-          oldLine: _withoutCarriageReturn(lines[index]),
-          newLine: _withoutCarriageReturn(newLine),
+          oldLine: THPhysicalLinesAux.withoutCarriageReturn(lines[index]),
+          newLine: THPhysicalLinesAux.withoutCarriageReturn(newLine),
         );
       }
 
@@ -110,7 +111,4 @@ class THNameRenameAux {
       newContents: newContents,
     );
   }
-
-  static String _withoutCarriageReturn(String line) =>
-      line.endsWith('\r') ? line.substring(0, line.length - 1) : line;
 }

@@ -42,3 +42,9 @@
 **Step 1:** `MPRenameNameDialogWidget` takes `resolveEntry` and `suggestionsFor` instead of the list of entries, and a preview may have a `confirmation`, which _Rename_ needs ticked.
 
 **Fix of step 2:** the plans of a station and a survey have the problem `th2NotLoaded`, with the file, as the scrap's had.
+
+**Step 3:** `THStationReferencesAux` uses `THNameReferenceWalker`, as the other two searches.
+
+- The old search, run on a sample file before the change, missed the `-entrance`, the stations of a scrap written in a `.th` file and those of a `revise` block.
+- Therion keeps the data order and the `station-names` of a revised centreline, which a `revise` block doesn't show. Its commands are read, and its data lines after a `data` line; in the others, only the words with a survey (`2@cave`), as a length could be taken for a station.
+- The line helpers of `THStationReferencesAux`, which the walker uses, moved to `THPhysicalLinesAux`.

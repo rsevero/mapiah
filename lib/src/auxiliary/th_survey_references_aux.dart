@@ -168,6 +168,7 @@ class _THSurveyWalker extends THNameReferenceWalker {
     required List<String> surveyPath,
     required THNameWordForm form,
     required THNameReferenceKind kind,
+    required THNameAffixes affixes,
   }) {
     final THNameComponent? component = THSurveyReferencesAux._componentNaming(
       word: word,

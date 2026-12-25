@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
+import 'package:mapiah/src/auxiliary/th_physical_lines_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 
 /// Finds the lines inside the multi-line commands Mapiah's parsers don't
@@ -108,7 +108,5 @@ class THCommandBlockLinesAux {
   }
 
   static List<String> _wordsAt(List<String> lines, int lineNumber) =>
-      GrammarUtils.lineWords(
-        THStationReferencesAux.joinedLine(lines, lineNumber),
-      );
+      GrammarUtils.lineWords(THPhysicalLinesAux.joinedLine(lines, lineNumber));
 }

@@ -226,5 +226,6 @@ class _THScrapWalker extends THNameReferenceWalker {
     required List<String> surveyPath,
     required THNameWordForm form,
     required THNameReferenceKind kind,
+    required THNameAffixes affixes,
   }) => _scrapKinds.contains(kind) ? scrap.matchOf(word, surveyPath) : null;
 }

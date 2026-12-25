@@ -191,4 +191,102 @@ void main() {
       <String>['3:6-7 2'],
     );
   });
+
+  test('the -entrance of a survey, read inside it', () {
+    expect(
+      find(
+        '1@cave.main',
+        'survey main -entrance 1@cave\n'
+            '  survey cave -entrance 1\n'
+            '  endsurvey\n'
+            'endsurvey\n',
+      ),
+      <String>['1:22-23 1@cave', '2:24-25 1'],
+    );
+  });
+
+  test('a scrap written in the file, with its -station-names', () {
+    const String content =
+        'survey cave\n'
+        '  scrap s1 -stations 1,2\n'
+        '    point 0 0 station -name 1\n'
+        '    point 0 0 extra -from "1"\n'
+        '    point 0 0 section -scrap 1\n'
+        '  endscrap\n'
+        '  scrap s2 -station-names p "" -stations 2,1\n'
+        '    point 0 0 station -name 1\n'
+        '  endscrap\n'
+        '  join 1 2\n'
+        'endsurvey\n';
+
+    expect(find('1@cave', content), <String>[
+      '2:21-22 1,2',
+      '3:28-29 1',
+      '4:27-28 "1"',
+    ]);
+    expect(find('p1@cave', content), <String>['7:43-44 2,1', '8:28-29 1']);
+  });
+
+  test('revise of a centreline: its commands, and data after a data line, '
+      'but no reading taken for a station', () {
+    const String content =
+        'survey cave\n'
+        '  revise c1\n'
+        '    10 2 5 0 0\n'
+        '    5 10@side 2 0 0\n'
+        '    fix 10 0 0 10\n'
+        '    station 10 "see 10"\n'
+        '    data normal length from to compass clino\n'
+        '    10 10 2 \\\n'
+        '      0 10\n'
+        '  endrevise\n'
+        'endsurvey\n';
+
+    expect(find('10@cave', content), <String>[
+      '5:8-10 10',
+      '6:12-14 10',
+      '8:7-9 10',
+    ]);
+    expect(find('10@side.cave', content), <String>['4:6-8 10@side']);
+  });
+
+  test('revise of a map or a survey, and lines naming other objects', () {
+    expect(
+      find(
+        '1@cave',
+        'survey cave\n'
+            '  revise 1\n'
+            '  revise m1\n'
+            '    1\n'
+            '    1 [0 5 m] below\n'
+            '  endrevise\n'
+            '  map 1\n'
+            '    1\n'
+            '  endmap\n'
+            'endsurvey\n'
+            'revise cave -entrance 1\n',
+      ),
+      <String>['11:22-23 1'],
+    );
+  });
+
+  test('surveys with -namespace off are left out of the full name', () {
+    const String content =
+        'survey main\n'
+        '  survey off -namespace off\n'
+        '    centreline\n'
+        '      1 2 10 90 0\n'
+        '    endcentreline\n'
+        '  endsurvey\n'
+        'endsurvey\n';
+
+    expect(
+      find(
+        '1@main',
+        content,
+        surveysWithoutNamespace: const <String>{'off.main'},
+      ),
+      <String>['4:6-7 1'],
+    );
+  });
 }

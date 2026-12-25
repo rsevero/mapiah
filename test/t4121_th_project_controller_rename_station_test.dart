@@ -204,6 +204,38 @@ void main() {
     );
   });
 
+  test('renames the places outside centrelines too', () async {
+    const String content =
+        'survey main -entrance 2@cave\n'
+        '  survey cave\n'
+        '    centreline\n'
+        '      1 2 10 0 0\n'
+        '    endcentreline\n'
+        '  endsurvey\n'
+        '  scrap s1 -projection plan -stations 2@cave\n'
+        '    point 0 0 station -name 2@cave\n'
+        '  endscrap\n'
+        '  revise cave.c1\n'
+        '    station 2@cave "x"\n'
+        '  endrevise\n'
+        'endsurvey\n';
+
+    controller.closeProject();
+    File(p.join(dir.path, 'cave.th')).writeAsStringSync(content);
+    await controller.openProject(p.join(dir.path, 'thconfig'));
+
+    final THStationRenameResult result = await controller.renameStation(
+      station: station('2@cave.main'),
+      newName: '20',
+    );
+
+    expect(result.status, THNameRenameStatus.renamed);
+    expect(
+      controller.textContentSnapshot(pathOf('cave.th')).content,
+      content.replaceAll('2@cave', '20@cave').replaceAll('1 2 ', '1 20 '),
+    );
+  });
+
   test(
     'a .th2 file that can\'t be read stops the rename and is named',
     () async {

@@ -480,6 +480,9 @@ A base continua na sua topografia, e cada referência mantém a sua forma: `2@ca
 **O que muda**
 
 * as linhas de dados, e as linhas `fix`, `equate`, `station`, `extend` e `mark`;
+* o `-entrance` de topografias;
+* os comandos `revise` de poligonais;
+* os croquis escritos em arquivos `.th`, como nos desenhos;
 * nos desenhos, o `-name` e o `-from` de pontos e o `-stations` de croquis.
 
 **Nomes recusados**
