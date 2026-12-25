@@ -14,7 +14,7 @@ import 'package:mapiah/src/elements/th_station_index/th_project_command_place.da
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
-import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_project_command_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_project_command_place_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -312,89 +312,47 @@ class _MPEquateStationsDialogWidgetState
     final bool canEquate = (state.problem == null) && !_isBusy;
 
     return MPSuggestionsDialogDismissWidget(
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpEquateStationsDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        appLocalizations.equateStationsDialogTitle,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      for (int index = 0; index < _fields.length; index++)
-                        _buildField(appLocalizations, index),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FilledButton.tonalIcon(
-                          key: const ValueKey<String>(
-                            'MPEquateStationsDialogAddStation',
-                          ),
-                          onPressed: _isBusy ? null : () => setState(_addField),
-                          icon: const Icon(Icons.add),
-                          label: Text(
-                            appLocalizations.equateStationsAddStation,
-                          ),
-                        ),
-                      ),
-                      if (state.places.isNotEmpty) ...[
-                        const SizedBox(height: mpButtonSpace),
-                        MPProjectCommandPlaceWidget(
-                          dropdownKey: const ValueKey<String>(
-                            'MPEquateStationsDialogPlace',
-                          ),
-                          places: state.places,
-                          place: state.place,
-                          onChanged: _isBusy
-                              ? null
-                              : (THProjectCommandPlace? place) => setState(() {
-                                  _chosenPlace = place;
-                                  _applyError = null;
-                                }),
-                        ),
-                      ],
-                      ..._buildPreview(appLocalizations, theme, state, hasText),
-                    ],
-                  ),
-                ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: [
-                    OutlinedButton(
-                      key: const ValueKey<String>(
-                        'MPEquateStationsDialogCancel',
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    FilledButton(
-                      key: const ValueKey<String>(
-                        'MPEquateStationsDialogEquate',
-                      ),
-                      focusNode: _equateFocusNode,
-                      onPressed: canEquate ? () => unawaited(_equate()) : null,
-                      child: Text(appLocalizations.equateStationsEquateButton),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+      child: MPProjectCommandDialogWidget(
+        width: mpEquateStationsDialogWidth,
+        title: appLocalizations.equateStationsDialogTitle,
+        cancelKey: const ValueKey<String>('MPEquateStationsDialogCancel'),
+        actionButton: FilledButton(
+          key: const ValueKey<String>('MPEquateStationsDialogEquate'),
+          focusNode: _equateFocusNode,
+          onPressed: canEquate ? () => unawaited(_equate()) : null,
+          child: Text(appLocalizations.equateStationsEquateButton),
         ),
+        children: [
+          const SizedBox(height: mpButtonSpace),
+          for (int index = 0; index < _fields.length; index++)
+            _buildField(appLocalizations, index),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.tonalIcon(
+              key: const ValueKey<String>('MPEquateStationsDialogAddStation'),
+              onPressed: _isBusy ? null : () => setState(_addField),
+              icon: const Icon(Icons.add),
+              label: Text(appLocalizations.equateStationsAddStation),
+            ),
+          ),
+          if (state.places.isNotEmpty) ...[
+            const SizedBox(height: mpButtonSpace),
+            MPProjectCommandPlaceWidget(
+              dropdownKey: const ValueKey<String>(
+                'MPEquateStationsDialogPlace',
+              ),
+              places: state.places,
+              place: state.place,
+              onChanged: _isBusy
+                  ? null
+                  : (THProjectCommandPlace? place) => setState(() {
+                      _chosenPlace = place;
+                      _applyError = null;
+                    }),
+            ),
+          ],
+          ..._buildPreview(appLocalizations, theme, state, hasText),
+        ],
       ),
     );
   }

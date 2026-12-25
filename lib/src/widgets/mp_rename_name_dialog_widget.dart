@@ -12,7 +12,7 @@ import 'package:mapiah/src/elements/th_station_index/th_renameable_entry.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
-import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_project_command_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_suggestions_dialog_dismiss_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -311,56 +311,22 @@ class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
     final ThemeData theme = Theme.of(context);
 
     return MPSuggestionsDialogDismissWidget(
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpRenameNameDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        widget.texts.title,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      _buildEntryField(appLocalizations),
-                      const SizedBox(height: mpButtonSpace),
-                      _buildNameField(appLocalizations),
-                      ..._buildMessages(appLocalizations, theme),
-                    ],
-                  ),
-                ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: [
-                    OutlinedButton(
-                      key: ValueKey<String>('${widget.keyPrefix}Cancel'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    FilledButton(
-                      key: ValueKey<String>('${widget.keyPrefix}Rename'),
-                      onPressed: _canRename ? () => unawaited(_rename()) : null,
-                      child: Text(appLocalizations.renameStationRenameButton),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+      child: MPProjectCommandDialogWidget(
+        width: mpRenameNameDialogWidth,
+        title: widget.texts.title,
+        cancelKey: ValueKey<String>('${widget.keyPrefix}Cancel'),
+        actionButton: FilledButton(
+          key: ValueKey<String>('${widget.keyPrefix}Rename'),
+          onPressed: _canRename ? () => unawaited(_rename()) : null,
+          child: Text(appLocalizations.renameStationRenameButton),
         ),
+        children: [
+          const SizedBox(height: mpButtonSpace),
+          _buildEntryField(appLocalizations),
+          const SizedBox(height: mpButtonSpace),
+          _buildNameField(appLocalizations),
+          ..._buildMessages(appLocalizations, theme),
+        ],
       ),
     );
   }

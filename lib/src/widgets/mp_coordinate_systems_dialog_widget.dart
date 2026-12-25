@@ -10,7 +10,7 @@ import 'package:mapiah/src/elements/th_station_index/th_coordinate_systems_plan.
 import 'package:mapiah/src/elements/th_station_index/th_station_index.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
-import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_project_command_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -301,61 +301,23 @@ class _MPCoordinateSystemsDialogWidgetState
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.of(context).pop(),
       },
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpCoordinateSystemsDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        appLocalizations.coordinateSystemsDialogTitle,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      if (widget.showOutput) ...[
-                        const SizedBox(height: mpButtonSpace),
-                        _buildOutput(appLocalizations),
-                      ],
-                      ..._buildInput(appLocalizations, theme),
-                      ..._buildOther(appLocalizations, theme),
-                      ..._buildNotes(appLocalizations, theme, hasChanges),
-                    ],
-                  ),
-                ),
-              ),
-              _buildButtons(appLocalizations, canApply),
-            ],
-          ),
+      child: MPProjectCommandDialogWidget(
+        width: mpCoordinateSystemsDialogWidth,
+        title: appLocalizations.coordinateSystemsDialogTitle,
+        cancelKey: const ValueKey<String>('MPCoordinateSystemsDialogCancel'),
+        actionButton: FilledButton(
+          key: const ValueKey<String>('MPCoordinateSystemsDialogApply'),
+          onPressed: canApply ? () => unawaited(_apply()) : null,
+          child: Text(appLocalizations.mpButtonApply),
         ),
-      ),
-    );
-  }
-
-  Widget _buildButtons(AppLocalizations appLocalizations, bool canApply) {
-    return MPDialogBottomWidget(
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: mpButtonSpace,
-        runSpacing: mpButtonSpace,
         children: [
-          OutlinedButton(
-            key: const ValueKey<String>('MPCoordinateSystemsDialogCancel'),
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(appLocalizations.mpButtonCancel),
-          ),
-          FilledButton(
-            key: const ValueKey<String>('MPCoordinateSystemsDialogApply'),
-            onPressed: canApply ? () => unawaited(_apply()) : null,
-            child: Text(appLocalizations.mpButtonApply),
-          ),
+          if (widget.showOutput) ...[
+            const SizedBox(height: mpButtonSpace),
+            _buildOutput(appLocalizations),
+          ],
+          ..._buildInput(appLocalizations, theme),
+          ..._buildOther(appLocalizations, theme),
+          ..._buildNotes(appLocalizations, theme, hasChanges),
         ],
       ),
     );

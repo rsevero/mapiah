@@ -18,7 +18,7 @@ import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
-import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_project_command_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_project_command_place_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -415,73 +415,39 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
     final bool canJoin = (state != null) && (state.problem == null) && !_isBusy;
 
     return MPSuggestionsDialogDismissWidget(
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpEquateStationsDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        (widget.editing == null)
-                            ? appLocalizations.joinDialogTitle
-                            : appLocalizations.joinEditDialogTitle,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      if ((index != null) && (state != null))
-                        ..._buildContent(appLocalizations, theme, index, state)
-                      else if (_error == null)
-                        const Center(
-                          child: CircularProgressIndicator(
-                            key: ValueKey<String>('MPJoinDialogLoading'),
-                          ),
-                        ),
-                      if (_error != null)
-                        _buildMessage(
-                          _error!,
-                          'MPJoinDialogError',
-                          theme.colorScheme.error,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: [
-                    OutlinedButton(
-                      key: const ValueKey<String>('MPJoinDialogCancel'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    FilledButton(
-                      key: const ValueKey<String>('MPJoinDialogJoin'),
-                      focusNode: _joinFocusNode,
-                      onPressed: canJoin ? () => unawaited(_join()) : null,
-                      child: Text(
-                        (widget.editing == null)
-                            ? appLocalizations.joinButton
-                            : appLocalizations.mpButtonApply,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+      child: MPProjectCommandDialogWidget(
+        width: mpEquateStationsDialogWidth,
+        title: (widget.editing == null)
+            ? appLocalizations.joinDialogTitle
+            : appLocalizations.joinEditDialogTitle,
+        cancelKey: const ValueKey<String>('MPJoinDialogCancel'),
+        actionButton: FilledButton(
+          key: const ValueKey<String>('MPJoinDialogJoin'),
+          focusNode: _joinFocusNode,
+          onPressed: canJoin ? () => unawaited(_join()) : null,
+          child: Text(
+            (widget.editing == null)
+                ? appLocalizations.joinButton
+                : appLocalizations.mpButtonApply,
           ),
         ),
+        children: [
+          const SizedBox(height: mpButtonSpace),
+          if ((index != null) && (state != null))
+            ..._buildContent(appLocalizations, theme, index, state)
+          else if (_error == null)
+            const Center(
+              child: CircularProgressIndicator(
+                key: ValueKey<String>('MPJoinDialogLoading'),
+              ),
+            ),
+          if (_error != null)
+            _buildMessage(
+              _error!,
+              'MPJoinDialogError',
+              theme.colorScheme.error,
+            ),
+        ],
       ),
     );
   }

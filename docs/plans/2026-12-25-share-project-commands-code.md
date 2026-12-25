@@ -48,3 +48,5 @@
 - The old search, run on a sample file before the change, missed the `-entrance`, the stations of a scrap written in a `.th` file and those of a `revise` block.
 - Therion keeps the data order and the `station-names` of a revised centreline, which a `revise` block doesn't show. Its commands are read, and its data lines after a `data` line; in the others, only the words with a survey (`2@cave`), as a length could be taken for a station.
 - The line helpers of `THStationReferencesAux`, which the walker uses, moved to `THPhysicalLinesAux`.
+
+**Step 4:** `MPProjectCommandDialogWidget` is the frame of the 5 dialogs. How Escape works stays in each dialog, around the frame.
