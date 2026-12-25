@@ -89,6 +89,18 @@ class THTextEditorLineWindow {
     );
   }
 
+  /// The same lines at the same places, up to [endLine].
+  THTextEditorLineWindow truncated(int endLine) {
+    assert((endLine >= firstLine) && (endLine <= this.endLine));
+
+    return THTextEditorLineWindow._(
+      _rowsBefore.sublist(0, endLine - firstLine + 1),
+      firstLine: firstLine,
+      top: top,
+      rowHeight: rowHeight,
+    );
+  }
+
   /// Whether [other] has the same lines at the same places.
   bool isAt(THTextEditorLineWindow other) =>
       (firstLine == other.firstLine) &&

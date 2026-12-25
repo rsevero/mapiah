@@ -2425,12 +2425,18 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   }
 
   /// Estimates the window from the scroll offset before the field's layout,
-  /// or when the text lost lines or changed size; a frame later it is
-  /// measured.
+  /// or when the text changed size or lost all the window's lines; a frame
+  /// later it is measured.
   void _estimateOverlayWindow(int lineCount, double viewportHeight) {
     if (_isOverlayWindowMeasured &&
-        (_overlayWindow.endLine <= lineCount) &&
+        (_overlayWindow.firstLine < lineCount) &&
         (_overlayWindow.rowHeight == _lineHeight)) {
+      /// The text lost lines: the ones left keep their places until they are
+      /// measured again, so they don't vanish for a frame.
+      if (_overlayWindow.endLine > lineCount) {
+        _overlayWindow = _overlayWindow.truncated(lineCount);
+      }
+
       return;
     }
 
