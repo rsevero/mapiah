@@ -35,6 +35,7 @@ The French texts of Mapiah (`lib/l10n/intl_fr.arb` and the French help pages) us
 | line | ligne | |
 | line mark | repère | the `mark` option of a line point |
 | line point, end point | point de ligne, point d'extrémité | |
+| map (Therion object) | map | Therion keyword, feminine; _carte_ for the drawn map |
 | nearest end (of a line) | extrémité la plus proche | _Extrémité proche_ in the _Raccorder_ dialog, where the full term is cut off |
 | passage | galerie | |
 | passage outline | contour de galerie | drawn around the shots of a `.xvi` sketch |
