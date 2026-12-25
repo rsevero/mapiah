@@ -9,6 +9,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
@@ -246,13 +247,13 @@ class _MPRenameSurveyDialogWidgetState
 
     final String file = p.basename(result.filePath ?? '');
     final String? error = switch (result.status) {
-      THSurveyRenameStatus.renamed => null,
-      THSurveyRenameStatus.failed => appLocalizations.renameSurveyFailed,
-      THSurveyRenameStatus.projectChanged =>
+      THNameRenameStatus.renamed => null,
+      THNameRenameStatus.failed => appLocalizations.renameSurveyFailed,
+      THNameRenameStatus.projectChanged =>
         appLocalizations.projectTreeNewFileProjectChanged,
-      THSurveyRenameStatus.th2TextHasProblems =>
+      THNameRenameStatus.th2TextHasProblems =>
         appLocalizations.renameStationTH2TextHasProblems(file),
-      THSurveyRenameStatus.th2NotLoaded =>
+      THNameRenameStatus.th2NotLoaded =>
         appLocalizations.renameStationTH2NotLoaded(file),
     };
 

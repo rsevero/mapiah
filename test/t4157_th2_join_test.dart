@@ -12,6 +12,7 @@ import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -209,7 +210,7 @@ void main() {
         newName: 'east',
       );
 
-      expect(result.status, THSurveyRenameStatus.th2NotLoaded);
+      expect(result.status, THNameRenameStatus.th2NotLoaded);
       expect(result.filePath, th2NodeOf(project, 'b.th2').absolutePath);
     });
 
@@ -221,7 +222,7 @@ void main() {
         newName: 'east',
       );
 
-      expect(result.status, THSurveyRenameStatus.renamed);
+      expect(result.status, THNameRenameStatus.renamed);
 
       final TH2FileEditController edited = fileController('a.th2');
 

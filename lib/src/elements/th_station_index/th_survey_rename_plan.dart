@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 
 /// Why a survey can't be renamed to the name typed.
 enum THSurveyRenameProblem {
@@ -51,29 +52,12 @@ class THSurveyRenamePlan {
   bool get canRename => problem == null;
 }
 
-/// How applying a survey rename ended.
-enum THSurveyRenameStatus {
-  renamed,
-
-  /// The plan had a problem.
-  failed,
-
-  projectChanged,
-
-  /// A `.th2` file in text mode has text with problems, so it can't leave
-  /// text mode to be renamed ([THSurveyRenameResult.filePath]).
-  th2TextHasProblems,
-
-  /// A `.th2` file couldn't be read ([THSurveyRenameResult.filePath]).
-  th2NotLoaded,
-}
-
 class THSurveyRenameResult {
-  final THSurveyRenameStatus status;
+  final THNameRenameStatus status;
 
   final String? filePath;
 
-  /// The plan's problem, when [status] is [THSurveyRenameStatus.failed].
+  /// The plan's problem, when [status] is [THNameRenameStatus.failed].
   final THSurveyRenameProblem? problem;
 
   const THSurveyRenameResult(this.status, {this.filePath, this.problem});

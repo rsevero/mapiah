@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
 import 'package:mapiah/src/elements/th_station_index/th_object_with_id.dart';
 
 /// Why a scrap can't be renamed to the ID typed.
@@ -62,4 +63,16 @@ class THScrapRenamePlan {
       removesEndscrapID = false;
 
   bool get canRename => problem == null;
+}
+
+class THScrapRenameResult {
+  final THNameRenameStatus status;
+
+  /// The `.th2` file that stopped the rename.
+  final String? filePath;
+
+  /// The plan's problem, when [status] is [THNameRenameStatus.failed].
+  final THScrapRenameProblem? problem;
+
+  const THScrapRenameResult(this.status, {this.filePath, this.problem});
 }
