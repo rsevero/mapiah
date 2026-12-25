@@ -40,6 +40,7 @@ part 'mp_edit_area_type_command.dart';
 part 'mp_edit_line_segment_command.dart';
 part 'mp_edit_line_type_command.dart';
 part 'mp_edit_point_type_command.dart';
+part 'mp_edit_scrap_thid_command.dart';
 part 'mp_move_area_command.dart';
 part 'mp_move_bezier_line_segment_command.dart';
 part 'mp_move_image_insert_config_command.dart';
@@ -211,6 +212,8 @@ abstract class MPCommand {
         return MPEditLineTypeCommand.fromMap(map);
       case MPCommandType.editPointType:
         return MPEditPointTypeCommand.fromMap(map);
+      case MPCommandType.editScrapTHID:
+        return MPEditScrapTHIDCommand.fromMap(map);
       case MPCommandType.moveArea:
         return MPMoveAreaCommand.fromMap(map);
       case MPCommandType.moveBezierLineSegment:

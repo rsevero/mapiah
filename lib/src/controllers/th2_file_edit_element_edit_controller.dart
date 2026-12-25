@@ -553,6 +553,22 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     }
   }
 
+  /// Replaces a scrap whose ID changed and, unless null, its `endscrap`.
+  @action
+  void executeEditScrapTHID({
+    required THScrap newScrap,
+    required THEndscrap? newEndscrap,
+  }) {
+    substituteElement(newScrap);
+
+    if (newEndscrap != null) {
+      substituteElementWithoutAddSelectableElement(newEndscrap);
+    }
+
+    _th2FileEditController.updateCurrentScrapName();
+    _th2FileEditController.bumpStructureRevision();
+  }
+
   void substituteElementWithoutAddSelectableElement(THElement modifiedElement) {
     _th2File.substituteElement(modifiedElement);
   }

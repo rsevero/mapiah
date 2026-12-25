@@ -1764,6 +1764,12 @@ abstract class AppLocalizations {
   /// **'Remove image'**
   String get mpCommandDescriptionRemoveXTherionImageInsertConfig;
 
+  /// The description for the command that renames a scrap in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
+  ///
+  /// In en, this message translates to:
+  /// **'Rename scrap'**
+  String get mpCommandDescriptionRenameScrap;
+
   /// The description for the command that renames a station in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
   ///
   /// In en, this message translates to:

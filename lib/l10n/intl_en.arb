@@ -1541,6 +1541,11 @@
     "description": "The description for the remove XTherion image insert config command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
     "type": "text"
   },
+  "mpCommandDescriptionRenameScrap": "Rename scrap",
+  "@mpCommandDescriptionRenameScrap": {
+    "description": "The description for the command that renames a scrap in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
+    "type": "text"
+  },
   "mpCommandDescriptionRenameStation": "Rename station",
   "@mpCommandDescriptionRenameStation": {
     "description": "The description for the command that renames a station in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",

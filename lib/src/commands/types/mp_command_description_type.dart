@@ -59,6 +59,7 @@ enum MPCommandDescriptionType {
   removeOptionFromElements,
   removePoint,
   removeScrap,
+  renameScrap,
   renameStation,
   renameSurvey,
   reorderImages,

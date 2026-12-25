@@ -198,6 +198,27 @@ mixin _$TH2FileEditElementEditController
       );
 
   @override
+  void executeEditScrapTHID({
+    required THScrap newScrap,
+    required THEndscrap? newEndscrap,
+  }) {
+    final _$actionInfo = _$TH2FileEditElementEditControllerBaseActionController
+        .startAction(
+          name: 'TH2FileEditElementEditControllerBase.executeEditScrapTHID',
+        );
+    try {
+      return super.executeEditScrapTHID(
+        newScrap: newScrap,
+        newEndscrap: newEndscrap,
+      );
+    } finally {
+      _$TH2FileEditElementEditControllerBaseActionController.endAction(
+        _$actionInfo,
+      );
+    }
+  }
+
+  @override
   void executeReplaceLineLineSegments(
     int lineMPID,
     List<({THLineSegment lineSegment, int lineSegmentPosition})>

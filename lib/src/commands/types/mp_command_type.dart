@@ -16,6 +16,7 @@ enum MPCommandType {
   editLineSegment,
   editLineType,
   editPointType,
+  editScrapTHID,
   moveArea,
   moveBezierLineSegment,
   moveImageInsertConfig,

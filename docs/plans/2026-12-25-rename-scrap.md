@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename scrap
 
-**Status:** approved by the user on 2026-12-25; steps 1 to 5 done the same day (see _Implementation notes_). Step 6 is next.
+**Status:** approved by the user on 2026-12-25; steps 1 to 6 done the same day (see _Implementation notes_). Step 7 is next.
 
 **Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
 
@@ -76,3 +76,10 @@
 - `THNameRenameAux.textEdits` and the edit classes (`th_name_rename_edit.dart`) were moved out of the survey planner, and are shared.
 - For step 7: a `.th2` file's `scrap` and `endscrap` edits go together in one `MPEditScrapTHIDCommand`.
 - Tests: `t4183`, `t4182`.
+
+**Step 6** (2026-12-25):
+- `MPEditScrapTHIDCommand` changes the ID of the `scrap` line and of its `endscrap` in one undo step. `newEndscrapTHID` is empty for an `endscrap` without an ID, and null to leave the line as it is, as when it has another scrap's ID.
+- It doesn't check that the ID is free: the planner of step 5 does.
+- Undo restores both lines exactly as they were written.
+- `executeEditScrapTHID` also updates the scrap's name in the status bar and the tree's labels.
+- Tests: `t4184`.

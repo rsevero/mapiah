@@ -1219,7 +1219,7 @@ abstract class TH2FileEditControllerBase
     selectionController.resetSelectableElements();
     selectionController.updateSelectableEndAndControlPoints();
     updateHasMultipleScraps();
-    _updateCurrentScrapName();
+    updateCurrentScrapName();
 
     /// 4. Snap targets. A load computes them once.
     if (initialSetup && _th2File.scrapMPIDs.isNotEmpty) {
@@ -1570,7 +1570,7 @@ abstract class TH2FileEditControllerBase
 
     _activeScrapID = scrapMPID;
     elementEditController.setInsertionAnchor(null);
-    _updateCurrentScrapName();
+    updateCurrentScrapName();
     selectionController.resetSelectableElements();
     final bool stateChanged = stateController.setState(
       MPTH2FileEditStateType.selectEmptySelection,
@@ -4342,11 +4342,12 @@ abstract class TH2FileEditControllerBase
   void setFilename(String filename) {
     _th2File.filename = filename;
 
-    _updateCurrentScrapName();
+    updateCurrentScrapName();
   }
 
   /// Updates the displayed scrap name to match the active scrap.
-  void _updateCurrentScrapName() {
+  @action
+  void updateCurrentScrapName() {
     if (_activeScrapID > 0) {
       final THScrap scrap = _th2File.scrapByMPID(_activeScrapID);
 

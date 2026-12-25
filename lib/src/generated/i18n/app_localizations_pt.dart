@@ -1020,6 +1020,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Remover imagem';
 
   @override
+  String get mpCommandDescriptionRenameScrap => 'Renomear croqui';
+
+  @override
   String get mpCommandDescriptionRenameStation => 'Renomear base';
 
   @override
