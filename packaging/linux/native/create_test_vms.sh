@@ -95,7 +95,7 @@ download_image() {
     echo "No checksum found for $(basename "$IMAGE_URL")" >&2
     return 1
   fi
-  if [[ ! -f "$image" ]] || ! echo "$expected  $image" | sha256sum --check --quiet 2> /dev/null; then
+  if [[ ! -f "$image" ]] || ! echo "$expected  $image" | sha256sum --check --quiet > /dev/null 2>&1; then
     echo "Downloading $(basename "$image")..." >&2
     curl -fL --progress-bar -o "$image.part" "$IMAGE_URL"
     echo "$expected  $image.part" | sha256sum --check --quiet >&2
