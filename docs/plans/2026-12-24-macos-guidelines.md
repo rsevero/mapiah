@@ -7,7 +7,7 @@
 
 ## Goal and scope
 - On macOS, Mapiah follows Apple's Human Interface Guidelines for keys, clicks, menus, windows, dialogs and accessibility.
-- Linux and Windows keep their keys and behavior.
+- Linux and Windows keep their keys and behavior, except for what `2026-12-25-linux-guidelines.md` changes on Linux.
 - Dark appearance and signing are out of scope: see decisions 7 and 8.
 - Not a redesign: the drawing tools, panels and Material look stay. Copying Apple's controls or Liquid Glass is out of scope.
 - Sources, read on 2026-12-24: the guidelines on keyboards, pointing devices, context menus, the menu bar, windows, settings, alerts, file management, dark mode and accessibility, and Apple's Mac keyboard shortcuts page.
@@ -33,13 +33,13 @@
 ⌘H, ⌘M and ⌥⌘M go to macOS and ⌘, opens the settings, whatever they do today, so nothing has to be tried on a Mac before starting.
 
 ## Phases (one or more commits each, with tests, EN/PT texts and help, and changelog entry)
-1. **One place that decides the main modifier:** a helper in `MPInteractionAux`, Command on macOS, Ctrl or Meta elsewhere as today. Move the Ctrl/Meta checks of the state machine, controllers and widgets to it. Some seem to check only Ctrl (setting an option on types that don't support it, panning with the wheel, creating areas and lines): check each, so Command works there.
+1. **One place that decides the main modifier:** a helper in `MPInteractionAux`, Command on macOS, Ctrl or Meta elsewhere as today. On Linux, phase 2 of `2026-12-25-linux-guidelines.md` then makes it only Ctrl. Move the Ctrl/Meta checks of the state machine, controllers and widgets to it. Some seem to check only Ctrl (setting an option on types that don't support it, panning with the wheel, creating areas and lines): check each, so Command works there.
 2. **Keys:** decisions 1 and 3; Control stops being a second Command, so ⌃A, ⌃E and ⌃K edit text; vertical panning becomes ⌘+wheel; **⌘? opens the help**, like F1, which stays. It matches the character `?`, so it works on French and Portuguese keyboards.
    - Then check on a Mac: ⌘H hides and ⌘M minimizes, in the drawing area and while typing in a text field; ⌃A, ⌃E and ⌃K edit text; and ⌥Esc opens the autocomplete list. ⌥Esc is the only real unknown, as macOS uses it for word completion in some programs: if it doesn't reach Mapiah, choose another key.
 3. **Mouse:** a press with Control is a right button press everywhere, for the whole gesture, so a drag follows the pan button setting. Border lines are selected with ⌘+click. Then decisions 4 and 5.
 4. **Menu bar:** _Mapiah_ (About, Settings… ⌘,), _File_ (New, Open, Open recent, Close, Save, Save as, Save all), _Edit_, _View_, menus for Mapiah's own commands, _Window_ and _Help_. Translated, with their shortcuts, disabled when they don't apply. Remove standard items that do nothing. Both the normal and the Multiwindow builds. It is the biggest phase, with a detailed plan of its own first.
 5. **Windows and files:** decision 6; ⌘` between windows; the file name in the window's title and the unsaved dot on its close button; full screen; opened files in macOS's _Open Recent_.
-6. **Dialogs:** default button at the right with Return, _Cancel_ to its left with Esc and ⌘., and verbs instead of _OK_ or _Yes_ in questions. List every dialog first; button order changes only on macOS.
+6. **Dialogs:** default button at the right with Return, _Cancel_ to its left with Esc and ⌘., and verbs instead of _OK_ or _Yes_ in questions. List every dialog first; button order changes on macOS and Linux, not on Windows (decision 2 of `2026-12-25-linux-guidelines.md`).
 7. **Accessibility:** try VoiceOver and Full Keyboard Access, respect _Reduce motion_, and check the smallest texts (10 pt) and controls (20 pt). List what is found, then fix it.
 8. **Show the right keys:** take "Ctrl" out of the tooltips' texts (about 30 messages) and add the key with `MPShortcutAux`, in Apple's order ⌃⌥⇧⌘. On macOS the help pages and shortcut lists show macOS keys; the PDF guide keeps Ctrl, with a list of the macOS ones.
 9. **Review:** missing texts, a _New features_ entry telling Mac users what changed, and the `TODO.md` item marked done.
