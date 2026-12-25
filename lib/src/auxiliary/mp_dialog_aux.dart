@@ -2040,21 +2040,11 @@ class MPDialogAux {
       return scraps;
     }
 
-    final Set<String> inputPaths = <String>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
-    final List<THProjectNode> pending = <THProjectNode>[...node.children];
-
-    while (pending.isNotEmpty) {
-      final THProjectNode inside = pending.removeLast();
-
-      if (!visited.add(inside)) {
-        continue;
-      }
-      if (inside is THProjectFileNode) {
-        inputPaths.add(p.canonicalize(inside.absolutePath));
-      }
-      pending.addAll(inside.children);
-    }
+    final Set<String> inputPaths = <String>{
+      for (final THProjectFileNode inside
+          in node.withDescendants().skip(1).whereType<THProjectFileNode>())
+        p.canonicalize(inside.absolutePath),
+    };
 
     final List<THScrapEntry> own = <THScrapEntry>[];
     final List<THScrapEntry> ofInputs = <THScrapEntry>[];

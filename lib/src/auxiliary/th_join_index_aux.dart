@@ -29,13 +29,9 @@ class THJoinIndexAux {
   }) {
     final List<THJoinObject> objects = <THJoinObject>[];
     final List<String> unreadablePaths = <String>[];
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
 
-    void visit(THProjectNode node) {
-      if (!visited.add(node)) {
-        return;
-      }
-
+    for (final THProjectNode node
+        in root?.withDescendants() ?? const <THProjectNode>[]) {
       if (node is TH2FileNode) {
         final TH2File? th2File = th2FileOf(node);
 
@@ -47,12 +43,6 @@ class THJoinIndexAux {
       } else if ((node is THScrapNode) && !node.isFromTH2File) {
         objects.add(_inlineScrap(node));
       }
-
-      node.children.forEach(visit);
-    }
-
-    if (root != null) {
-      visit(root);
     }
 
     return THJoinIndex(objects: objects, unreadablePaths: unreadablePaths);

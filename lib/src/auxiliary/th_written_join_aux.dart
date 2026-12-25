@@ -37,13 +37,9 @@ class THWrittenJoinAux {
   static List<THWrittenJoin> list(THProjectNode? from) {
     final List<THWrittenJoin> joins = <THWrittenJoin>[];
     final Set<(String, int)> listed = <(String, int)>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
 
-    void visit(THProjectNode node) {
-      if (!visited.add(node)) {
-        return;
-      }
-
+    for (final THProjectNode node
+        in from?.withDescendants() ?? const <THProjectNode>[]) {
       final List<THSurveyNode> surveys = <THSurveyNode>[
         if ((node is THSurveyNode) && node.survey.createsNamespace) node,
         ...THStationIndexAux.namespaceSurveysOf(node),
@@ -72,12 +68,6 @@ class THWrittenJoinAux {
           }
         }
       }
-
-      node.children.forEach(visit);
-    }
-
-    if (from != null) {
-      visit(from);
     }
 
     return joins;
@@ -86,25 +76,13 @@ class THWrittenJoinAux {
   /// The `.th2` files under [from], each once, in project order.
   static List<TH2FileNode> th2NodesOf(THProjectNode? from) {
     final Map<String, TH2FileNode> nodes = <String, TH2FileNode>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
-
-    void visit(THProjectNode node) {
-      if (!visited.add(node)) {
-        return;
-      }
-
-      if (node is TH2FileNode) {
-        nodes.putIfAbsent(
-          THProjectPathResolver.canonicalize(node.absolutePath),
-          () => node,
-        );
-      }
-
-      node.children.forEach(visit);
-    }
-
-    if (from != null) {
-      visit(from);
+    for (final TH2FileNode node
+        in from?.withDescendants().whereType<TH2FileNode>() ??
+            const <TH2FileNode>[]) {
+      nodes.putIfAbsent(
+        THProjectPathResolver.canonicalize(node.absolutePath),
+        () => node,
+      );
     }
 
     return nodes.values.toList();

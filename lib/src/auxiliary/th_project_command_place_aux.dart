@@ -136,13 +136,9 @@ class THProjectCommandPlaceAux {
   /// project order, each once.
   static List<String> _topLevelFiles(THProjectNode? root) {
     final List<String> paths = <String>[];
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
 
-    void visit(THProjectNode node) {
-      if (!visited.add(node)) {
-        return;
-      }
-
+    for (final THProjectNode node
+        in root?.withDescendants() ?? const <THProjectNode>[]) {
       final bool isTopLevelFile =
           (node is THDataFileNode) &&
           THStationIndexAux.namespaceSurveysOf(node).isEmpty;
@@ -154,12 +150,6 @@ class THProjectCommandPlaceAux {
           paths.add(path);
         }
       }
-
-      node.children.forEach(visit);
-    }
-
-    if (root != null) {
-      visit(root);
     }
 
     return paths;

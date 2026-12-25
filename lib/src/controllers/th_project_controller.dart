@@ -2,9 +2,9 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
 import 'dart:io' show FileSystemException;
-import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
@@ -1997,6 +1997,40 @@ abstract class THProjectControllerBase with Store {
     return true;
   }
 
+  /// Applies [newContents], the new content of each file by its path, in
+  /// their order, as [_applyIncludingFileEdit] does, all in one command run.
+  /// False when the project changed meanwhile: the files already changed keep
+  /// their changes.
+  Future<bool> _applyFileEdits(
+    Map<String, String> newContents, {
+    required int epoch,
+    required String rootPath,
+  }) async {
+    final int undoGroupID = nextUndoGroupID();
+
+    for (final MapEntry<String, String> file in newContents.entries) {
+      if (!await _applyIncludingFileEdit(
+        file.key,
+        file.value,
+        epoch: epoch,
+        rootPath: rootPath,
+        undoGroupID: undoGroupID,
+      )) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /// The current text of the file at [path], pending edits included; null
+  /// when it isn't a text file of the project.
+  String? _projectTextOf(String path) {
+    final THTextProjectContentSnapshot snapshot = textContentSnapshot(path);
+
+    return snapshot.isProjectTracked ? snapshot.content : null;
+  }
+
   // ---------------------------------------------------------------------------
   // Equate stations (docs/plans/2026-12-13-project-commands-equate-and-cs.md)
   // ---------------------------------------------------------------------------
@@ -2008,19 +2042,13 @@ abstract class THProjectControllerBase with Store {
     required List<THEquateStation> stations,
     required THProjectCommandPlace place,
   }) {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      place.filePath,
-    );
+    final String? content = _projectTextOf(place.filePath);
 
-    if (!snapshot.isProjectTracked) {
+    if (content == null) {
       return null;
     }
 
-    return THEquateAux.plan(
-      stations: stations,
-      place: place,
-      content: snapshot.content,
-    );
+    return THEquateAux.plan(stations: stations, place: place, content: content);
   }
 
   /// Adds the `equate` line of [stations] at [place] as an unsaved edit of
@@ -2096,18 +2124,16 @@ abstract class THProjectControllerBase with Store {
     bool isSmooth = true,
     int? count,
   }) {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      place.filePath,
-    );
+    final String? content = _projectTextOf(place.filePath);
 
-    if (!snapshot.isProjectTracked) {
+    if (content == null) {
       return null;
     }
 
     return THJoinAux.plan(
       entries: entries,
       place: place,
-      content: snapshot.content,
+      content: content,
       isSmooth: isSmooth,
       count: count,
     );
@@ -2244,32 +2270,12 @@ abstract class THProjectControllerBase with Store {
       return projectRootNode;
     }
 
-    THSurveyNode? found;
-
-    void visit(THProjectNode node) {
-      if (found != null) {
-        return;
-      }
-
-      if ((node is THSurveyNode) &&
+    return _projectNodes().whereType<THSurveyNode>().firstWhereOrNull(
+      (THSurveyNode node) =>
           (node.sourceFilePath == survey.sourceFilePath) &&
           (node.fullNamespace == survey.fullNamespace) &&
-          (node.survey.surveyId == survey.survey.surveyId)) {
-        found = node;
-
-        return;
-      }
-
-      node.children.forEach(visit);
-    }
-
-    final THProjectFileNode? root = projectRootNode;
-
-    if (root != null) {
-      visit(root);
-    }
-
-    return found;
+          (node.survey.surveyId == survey.survey.surveyId),
+    );
   }
 
   /// [written]'s line changed to join [entries], on the current content of
@@ -2283,13 +2289,7 @@ abstract class THProjectControllerBase with Store {
     written: written,
     entries: entries,
     root: projectRootNode,
-    contentOf: (String filePath) {
-      final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-        filePath,
-      );
-
-      return snapshot.isProjectTracked ? snapshot.content : null;
-    },
+    contentOf: _projectTextOf,
     isSmooth: isSmooth,
     count: count,
   );
@@ -2316,36 +2316,28 @@ abstract class THProjectControllerBase with Store {
       return THProjectCommandStatus.failed;
     }
 
-    final int undoGroupID = nextUndoGroupID();
+    final ({String filePath, String newContent})? leftFile = plan.leftFile;
+    final bool isApplied = await _applyFileEdits(
+      <String, String>{
+        plan.filePath: plan.newContent,
+        if (leftFile != null) leftFile.filePath: leftFile.newContent,
+      },
+      epoch: epoch,
+      rootPath: rootPath,
+    );
 
-    for (final ({String filePath, String newContent}) file
-        in <({String filePath, String newContent})>[
-          (filePath: plan.filePath, newContent: plan.newContent),
-          ?plan.leftFile,
-        ]) {
-      if (!await _applyIncludingFileEdit(
-        file.filePath,
-        file.newContent,
-        epoch: epoch,
-        rootPath: rootPath,
-        undoGroupID: undoGroupID,
-      )) {
-        return THProjectCommandStatus.projectChanged;
-      }
-    }
-
-    return THProjectCommandStatus.added;
+    return isApplied
+        ? THProjectCommandStatus.added
+        : THProjectCommandStatus.projectChanged;
   }
 
   /// Removes [written]'s line, as an unsaved edit of its file. False,
   /// changing nothing, when the file no longer has it as it was read.
   Future<bool> removeJoin(THWrittenJoin written) async {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      written.filePath,
-    );
-    final String? newContent = snapshot.isProjectTracked
-        ? THWrittenJoinAux.contentWithout(written, snapshot.content)
-        : null;
+    final String? content = _projectTextOf(written.filePath);
+    final String? newContent = (content == null)
+        ? null
+        : THWrittenJoinAux.contentWithout(written, content);
 
     return (newContent != null) &&
         await _applyIncludingFileEdit(
@@ -2414,18 +2406,16 @@ abstract class THProjectControllerBase with Store {
   /// What [station]'s centreline says about fixing it, on the current
   /// content of its file; null when the file isn't a project text file.
   THFixStationInfo? fixInfo(THStationIndexEntry station) {
-    final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-      station.filePath,
-    );
+    final String? content = _projectTextOf(station.filePath);
 
-    if (!snapshot.isProjectTracked) {
+    if (content == null) {
       return null;
     }
 
     return THFixAux.info(
       centreline: station.centreline.centreline,
       station: station.name,
-      content: snapshot.content,
+      content: content,
     );
   }
 
@@ -2882,18 +2872,14 @@ abstract class THProjectControllerBase with Store {
     ...THStationIndexAux.surveyPathOf(node),
   ];
 
+  /// Every node of the project tree, each once, in its order.
+  List<THProjectNode> _projectNodes() =>
+      projectRootNode?.withDescendants() ?? const <THProjectNode>[];
+
   /// The surveys of the project, each once, by full name.
   List<THSurveyEntry> projectSurveys() {
     final Map<String, THSurveyEntry> surveys = <String, THSurveyEntry>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
-    final List<THProjectNode> pending = <THProjectNode>[?projectRootNode];
-
-    while (pending.isNotEmpty) {
-      final THProjectNode node = pending.removeLast();
-
-      if (!visited.add(node)) {
-        continue;
-      }
+    for (final THProjectNode node in _projectNodes()) {
       if (node is THSurveyNode) {
         final THSurveyEntry entry = THSurveyEntry(
           fullPath: surveyFullPathOf(node),
@@ -2903,7 +2889,6 @@ abstract class THProjectControllerBase with Store {
 
         surveys.putIfAbsent(entry.fullName, () => entry);
       }
-      pending.addAll(node.children);
     }
 
     return surveys.values.toList()..sort(
@@ -3112,18 +3097,12 @@ abstract class THProjectControllerBase with Store {
         return (status: THNameRenameStatus.failed, filePath: null);
       }
 
-      final int undoGroupID = nextUndoGroupID();
-
-      for (final MapEntry<String, String> file in plan.newContents.entries) {
-        if (!await _applyIncludingFileEdit(
-          file.key,
-          file.value,
-          epoch: epoch,
-          rootPath: rootPath,
-          undoGroupID: undoGroupID,
-        )) {
-          return (status: THNameRenameStatus.projectChanged, filePath: null);
-        }
+      if (!await _applyFileEdits(
+        plan.newContents,
+        epoch: epoch,
+        rootPath: rootPath,
+      )) {
+        return (status: THNameRenameStatus.projectChanged, filePath: null);
       }
 
       _applyTH2Renames(plan.th2Edits, th2.files, descriptionType);
@@ -3142,19 +3121,10 @@ abstract class THProjectControllerBase with Store {
   /// `-namespace off`, whose objects are in the namespace around them.
   Set<String> _surveysWithoutNamespace() {
     final Set<String> fullNames = <String>{};
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
-    final List<THProjectNode> pending = <THProjectNode>[?projectRootNode];
-
-    while (pending.isNotEmpty) {
-      final THProjectNode node = pending.removeLast();
-
-      if (!visited.add(node)) {
-        continue;
-      }
+    for (final THProjectNode node in _projectNodes()) {
       if ((node is THSurveyNode) && !node.survey.createsNamespace) {
         fullNames.add(THSurveyRenameAux.fullNameOf(surveyFullPathOf(node)));
       }
-      pending.addAll(node.children);
     }
 
     return fullNames;
@@ -3191,15 +3161,7 @@ abstract class THProjectControllerBase with Store {
       );
     }
 
-    final Set<THProjectNode> visited = Set<THProjectNode>.identity();
-    final List<THProjectNode> pending = <THProjectNode>[?projectRootNode];
-
-    while (pending.isNotEmpty) {
-      final THProjectNode node = pending.removeLast();
-
-      if (!visited.add(node)) {
-        continue;
-      }
+    for (final THProjectNode node in _projectNodes()) {
       if ((node is THScrapNode) && !node.isFromTH2File) {
         add(
           id: GrammarUtils.argumentValue(node.scrapId),
@@ -3208,7 +3170,6 @@ abstract class THProjectControllerBase with Store {
           lineNumber: node.lineNumber,
         );
       }
-      pending.addAll(node.children);
     }
 
     for (final TH2FileNode node
@@ -3335,13 +3296,7 @@ abstract class THProjectControllerBase with Store {
       outputCs: outputCs,
       rootConfigPath: rootConfigPath,
       inputCs: inputCs,
-      contentOf: (String filePath) {
-        final THTextProjectContentSnapshot snapshot = textContentSnapshot(
-          filePath,
-        );
-
-        return snapshot.isProjectTracked ? snapshot.content : null;
-      },
+      contentOf: _projectTextOf,
     );
   }
 
@@ -3363,21 +3318,15 @@ abstract class THProjectControllerBase with Store {
       return THCoordinateSystemsStatus.failed;
     }
 
-    final int undoGroupID = nextUndoGroupID();
+    final bool isApplied = await _applyFileEdits(
+      plan.newContents,
+      epoch: epoch,
+      rootPath: rootPath,
+    );
 
-    for (final MapEntry<String, String> change in plan.newContents.entries) {
-      if (!await _applyIncludingFileEdit(
-        change.key,
-        change.value,
-        epoch: epoch,
-        rootPath: rootPath,
-        undoGroupID: undoGroupID,
-      )) {
-        return THCoordinateSystemsStatus.projectChanged;
-      }
-    }
-
-    return THCoordinateSystemsStatus.applied;
+    return isApplied
+        ? THCoordinateSystemsStatus.applied
+        : THCoordinateSystemsStatus.projectChanged;
   }
 
   /// Comments out the `source` or `input` line of [node]'s row, as an

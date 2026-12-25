@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Share the code of the project commands
 
-**Status:** approved by the user on 2026-12-25; in progress (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-25; all 6 steps done the same day (see _Implementation notes_).
 
 **Goal:** remove the code repeated among the rename commands, _Equate stations…_, _Fix station…_, _Join…_ and _Coordinate systems…_, without adding complexity, and fix what the repetition hid.
 
@@ -50,3 +50,5 @@
 - The line helpers of `THStationReferencesAux`, which the walker uses, moved to `THPhysicalLinesAux`.
 
 **Step 4:** `MPProjectCommandDialogWidget` is the frame of the 5 dialogs. How Escape works stays in each dialog, around the frame.
+
+**Step 6:** `THProjectNode.withDescendants` replaces 9 walks of the tree; the project controller has `_projectTextOf` and `_applyFileEdits`. The walks that stop early, go up the tree or fill several lists stay as they were.
