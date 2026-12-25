@@ -428,17 +428,12 @@ class _MPEquateStationsDialogWidgetState
               onSelected: (THStationIndexEntry station) =>
                   _onStationChosen(index),
               optionsBuilder: (TextEditingValue value) =>
-                  value.text.trim().isEmpty
-                  ? THEquateAux.openSuggestions(
-                      _otherStations(field),
-                      widget.index,
-                      preferredSurvey: widget.preferredSurvey,
-                    )
-                  : THEquateAux.suggestions(
-                      value.text,
-                      widget.index,
-                      preferredSurvey: widget.preferredSurvey,
-                    ),
+                  THEquateAux.fieldSuggestions(
+                    value.text,
+                    widget.index,
+                    chosen: _otherStations(field),
+                    preferredSurvey: widget.preferredSurvey,
+                  ),
               fieldViewBuilder:
                   (
                     BuildContext context,

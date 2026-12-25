@@ -122,6 +122,17 @@ class THEquateAux {
     ];
   }
 
+  /// What a station field offers for its [text]: [openSuggestions] while it is
+  /// empty, else [suggestions]. [chosen] are the stations of the other fields.
+  static List<THStationIndexEntry> fieldSuggestions(
+    String text,
+    THStationIndex index, {
+    List<THStationIndexEntry> chosen = const <THStationIndexEntry>[],
+    THSurveyNode? preferredSurvey,
+  }) => text.trim().isEmpty
+      ? openSuggestions(chosen, index, preferredSurvey: preferredSurvey)
+      : suggestions(text, index, preferredSurvey: preferredSurvey);
+
   /// The part of [station]'s full name after its own: its survey's.
   static String _surveyNameOf(THStationIndexEntry station) =>
       station.fullName.substring(station.name.length);

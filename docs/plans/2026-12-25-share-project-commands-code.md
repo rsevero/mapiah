@@ -34,3 +34,5 @@
 - One branch and worktree, with one commit per change; each waits for approval. Step 5 goes first, as the dialog of step 1 uses it, and step 2 goes before step 1, whose dialog shows its plan.
 
 ## Implementation notes
+
+**Step 5:** `THEquateAux.fieldSuggestions` gives what a station field offers, empty or not, to _Equate stations…_, _Fix station…_ and _Rename station…_.

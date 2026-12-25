@@ -425,17 +425,11 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
       displayStringForOption: (THStationIndexEntry station) => station.fullName,
       // Choosing a suggestion, by click or Enter, goes on to the coordinates.
       onSelected: (THStationIndexEntry station) => _xFocusNode.requestFocus(),
-      optionsBuilder: (TextEditingValue value) => value.text.trim().isEmpty
-          ? THEquateAux.openSuggestions(
-              const <THStationIndexEntry>[],
-              widget.index,
-              preferredSurvey: widget.preferredSurvey,
-            )
-          : THEquateAux.suggestions(
-              value.text,
-              widget.index,
-              preferredSurvey: widget.preferredSurvey,
-            ),
+      optionsBuilder: (TextEditingValue value) => THEquateAux.fieldSuggestions(
+        value.text,
+        widget.index,
+        preferredSurvey: widget.preferredSurvey,
+      ),
       fieldViewBuilder:
           (
             BuildContext context,
