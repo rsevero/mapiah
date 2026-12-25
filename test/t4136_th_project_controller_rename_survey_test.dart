@@ -14,6 +14,7 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -133,7 +134,7 @@ void main() {
   });
 
   test('finds the references in .th, thconfig and .th2 files', () async {
-    final THSurveyReferences? references = await controller.surveyReferences(
+    final THNameReferences? references = await controller.surveyReferences(
       mainPath,
     );
 
@@ -141,7 +142,7 @@ void main() {
     expect(
       references!.th
           .map(
-            (THSurveyReference r) => '${p.basename(r.filePath)} ${r.kind.name}',
+            (THNameReference r) => '${p.basename(r.filePath)} ${r.kind.name}',
           )
           .toList(),
       <String>[

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 
 /// Why a survey can't be renamed to the name typed.
 enum THSurveyRenameProblem {
@@ -25,7 +25,7 @@ enum THSurveyRenameProblem {
 /// A line of a `.th` or thconfig file to rewrite: [oldLine] becomes
 /// [newLine], the line after every edit on it.
 class THSurveyRenameTextEdit {
-  final THSurveyReference reference;
+  final THNameReference reference;
 
   final String oldLine;
 
@@ -40,7 +40,7 @@ class THSurveyRenameTextEdit {
 
 /// An option of a `.th2` file to rewrite with [newWord].
 class TH2SurveyRenameEdit {
-  final TH2SurveyReference reference;
+  final TH2NameReference reference;
 
   final String newWord;
 

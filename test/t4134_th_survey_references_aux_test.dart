@@ -5,7 +5,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
-import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_parser.dart';
 
 import 'th_test_aux.dart';
@@ -72,25 +72,25 @@ void main() {
     List<String> surveyPath = const <String>[],
     bool isConfig = false,
   }) {
-    final THSurveyReferenceFile file = THSurveyReferenceFile(
+    final THNameReferenceFile file = THNameReferenceFile(
       filePath: isConfig ? '/p/cave.thconfig' : '/p/cave.th',
       content: content,
       surveyPath: surveyPath,
     );
     final List<String> lines = content.split('\n');
-    final List<THSurveyReference> references = isConfig
+    final List<THNameReference> references = isConfig
         ? THSurveyReferencesAux.findInConfig(
             surveyFullPath: surveyFullPath,
-            files: <THSurveyReferenceFile>[file],
+            files: <THNameReferenceFile>[file],
           )
         : THSurveyReferencesAux.find(
             surveyFullPath: surveyFullPath,
-            files: <THSurveyReferenceFile>[file],
+            files: <THNameReferenceFile>[file],
           );
 
     return references
         .map(
-          (THSurveyReference r) =>
+          (THNameReference r) =>
               '${r.lineNumber}:${r.kind.name}:${r.word}:'
               '${lines[r.lineNumber - 1].substring(r.start, r.end)}',
         )
@@ -98,6 +98,30 @@ void main() {
   }
 
   group('.th files', () {
+    test('a scrap written in the file', () {
+      const String content = '''
+survey cave
+  survey main
+  endsurvey
+  scrap xs -station-names "" @main -stations 1@main,2,3@main
+    point 0 0 station -name 1@main
+    point 0 0 section -scrap s1@main
+    join l1@main:0 l2
+  endscrap
+endsurvey
+''';
+
+      expect(findIn(content, <String>['main', 'cave']), <String>[
+        '2:survey:main:main',
+        '4:stationNames:@main:main',
+        '4:station:1@main,2,3@main:main',
+        '4:station:1@main,2,3@main:main',
+        '5:station:1@main:main',
+        '6:section:s1@main:main',
+        '7:join:l1@main:0:main',
+      ]);
+    });
+
     test('a subsurvey: its lines and every reference through it', () {
       expect(findIn(thContent, <String>['main', 'cave']), <String>[
         '1:entrance:1@main:main',
@@ -350,7 +374,7 @@ void main() {
           filePath: '/p/cave.th2',
           th2File: th2File,
           surveyPath: <String>['cave'],
-        ).map((TH2SurveyReference r) {
+        ).map((TH2NameReference r) {
           final THElement element = th2File.elements[r.elementMPID]!;
           final String owner = (element is THScrap)
               ? 'scrap ${element.thID}'
@@ -382,19 +406,19 @@ void main() {
     });
 
     test('findAll gives every kind of file together', () {
-      final THSurveyReferences references = THSurveyReferencesAux.findAll(
+      final THNameReferences references = THSurveyReferencesAux.findAll(
         surveyFullPath: <String>['main', 'cave'],
-        thFiles: const <THSurveyReferenceFile>[
-          THSurveyReferenceFile(filePath: '/p/cave.th', content: thContent),
+        thFiles: const <THNameReferenceFile>[
+          THNameReferenceFile(filePath: '/p/cave.th', content: thContent),
         ],
-        configFiles: const <THSurveyReferenceFile>[
-          THSurveyReferenceFile(
+        configFiles: const <THNameReferenceFile>[
+          THNameReferenceFile(
             filePath: '/p/thconfig',
             content: thconfigContent,
           ),
         ],
-        th2Files: <TH2SurveyReferenceFile>[
-          TH2SurveyReferenceFile(
+        th2Files: <TH2NameReferenceFile>[
+          TH2NameReferenceFile(
             filePath: '/p/cave.th2',
             th2File: th2File,
             surveyPath: const <String>['cave'],

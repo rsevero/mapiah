@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
-import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 
 const String _thPath = '/p/cave.th';
@@ -30,20 +30,20 @@ const Set<String> _existing = <String>{'cave', 'main.cave', 'side.cave'};
 THSurveyRenamePlan plan(
   String newName, {
   List<String> surveyFullPath = const <String>['main', 'cave'],
-  List<TH2SurveyReference> th2 = const <TH2SurveyReference>[],
+  List<TH2NameReference> th2 = const <TH2NameReference>[],
 }) {
-  final THSurveyReferences references = THSurveyReferences(
-    th: <THSurveyReference>[
+  final THNameReferences references = THNameReferences(
+    th: <THNameReference>[
       ...THSurveyReferencesAux.find(
         surveyFullPath: surveyFullPath,
-        files: const <THSurveyReferenceFile>[
-          THSurveyReferenceFile(filePath: _thPath, content: _thContent),
+        files: const <THNameReferenceFile>[
+          THNameReferenceFile(filePath: _thPath, content: _thContent),
         ],
       ),
       ...THSurveyReferencesAux.findInConfig(
         surveyFullPath: surveyFullPath,
-        files: const <THSurveyReferenceFile>[
-          THSurveyReferenceFile(filePath: _configPath, content: _configContent),
+        files: const <THNameReferenceFile>[
+          THNameReferenceFile(filePath: _configPath, content: _configContent),
         ],
       ),
     ],
@@ -130,8 +130,8 @@ void main() {
   test('.th2 options get their new word', () {
     final THSurveyRenamePlan result = plan(
       'gallery',
-      th2: const <TH2SurveyReference>[
-        TH2SurveyReference(
+      th2: const <TH2NameReference>[
+        TH2NameReference(
           filePath: '/p/cave.th2',
           elementMPID: 7,
           optionType: THCommandOptionType.from,
@@ -139,7 +139,7 @@ void main() {
           start: 7,
           end: 11,
         ),
-        TH2SurveyReference(
+        TH2NameReference(
           filePath: '/p/cave.th2',
           elementMPID: 8,
           optionType: THCommandOptionType.stationNames,

@@ -31,6 +31,7 @@
   * In the text editors, deleting the last lines of a file no longer makes the text and the line numbers vanish for an instant. Added tests to `t4147`.
   * _Rename survey…_ now also changes the survey's name in `revise` commands and in the rows of `lookup` tables. They kept the old name, so Therion stopped at the `revise` and ignored the row of the table. Added tests to `t4134`.
   * _Rename survey…_ now also changes the survey's name in `revise` commands, with the stations and maps they name, and in the rows of `lookup` tables. They kept the old name, so Therion stopped at the `revise` and ignored the row of the table. Added tests to `t4134`.
+  * _Rename survey…_ now also changes the survey's name in scraps written in `.th` files: in their points, `join` lines, `-stations` and `-station-names`. Added a test to `t4134`.
   * An `endscrap` with its scrap's ID, as in `endscrap s1`, is now read in `.th2` files, as Therion does. Mapiah took it for a stray `endscrap`, so the file was broken. An ID Therion stops at gets a warning: one that isn't its scrap's, or with characters it doesn't accept there, as in `endscrap x.s`. Added `t4181`.
   * The scraps Mapiah creates, including pasted and duplicated ones, now have their ID on their `endscrap` too, when Therion accepts it there. The scraps already in a file stay as they are. Mapiah 1.7.0 and earlier report these lines as stray `endscrap`s, so they can't show these files.
 * Infrastructure maintenance:

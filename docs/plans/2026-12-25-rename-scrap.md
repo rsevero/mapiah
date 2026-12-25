@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename scrap
 
-**Status:** approved by the user on 2026-12-25; steps 1 to 3 done the same day (see _Implementation notes_). Step 4 is next.
+**Status:** approved by the user on 2026-12-25; steps 1 to 4 done the same day (see _Implementation notes_). Step 5 is next.
 
 **Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
 
@@ -61,3 +61,11 @@
 - In text mode, autocompletion still suggests a plain `endscrap`.
 - Therion's pull request #833 makes `endscrap` accept every scrap ID. `TODO.md` has an item to follow it.
 - Tests: `t4181`.
+
+**Step 4** (2026-12-25):
+- `THNameReferenceWalker` is the file walk moved out of `THSurveyReferencesAux`; `THScrapReferencesAux` is the scrap finder built on it. The reference classes are now `THNameReference…`, in `th_name_reference.dart`.
+- The caller gives the finder the full names of the surveys with `-namespace off` (`surveysWithoutNamespace`): step 7 collects them from the project tree.
+- In a `revise` block, only the lines written as a map's items (`xs`, `xs [0 5 m] below`) can name a scrap, so the numbers of a centreline's data don't match a scrap called `2`.
+- In `.th2` files, the `scrap` line and an `endscrap` that repeats the ID are references without an option. An `endscrap` without an ID isn't one: step 5 adds the ID to it.
+- The shared walk also reads scraps written in `.th` files, so _Rename survey…_ now changes the survey's name in their points, `join` lines, `-stations` and `-station-names`.
+- Tests: `t4182`, `t4134`.

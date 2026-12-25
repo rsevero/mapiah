@@ -27,6 +27,7 @@ import 'package:mapiah/src/elements/th_station_index/th_join_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/main.dart';
@@ -2973,10 +2974,8 @@ abstract class THProjectControllerBase with Store {
   /// The project's `.th` files ([configFiles] false) or thconfig files
   /// ([configFiles] true), each once, with their current content (pending
   /// edits included) and the surveys around them.
-  List<THSurveyReferenceFile> _surveyReferenceFiles({
-    required bool configFiles,
-  }) {
-    final List<THSurveyReferenceFile> files = <THSurveyReferenceFile>[];
+  List<THNameReferenceFile> _surveyReferenceFiles({required bool configFiles}) {
+    final List<THNameReferenceFile> files = <THNameReferenceFile>[];
 
     for (final MapEntry<String, THProjectFileNode> entry
         in _nodesByCanonicalPath.entries) {
@@ -2997,7 +2996,7 @@ abstract class THProjectControllerBase with Store {
       }
 
       files.add(
-        THSurveyReferenceFile(
+        THNameReferenceFile(
           filePath: snapshot.canonicalPath,
           content: snapshot.content,
           surveyPath: configFiles
@@ -3013,7 +3012,7 @@ abstract class THProjectControllerBase with Store {
   /// Every place of the project that names the survey [surveyFullPath], in
   /// `.th`, thconfig and `.th2` files. Loads the `.th2` files not loaded
   /// yet; null when one of them can't be read.
-  Future<THSurveyReferences?> surveyReferences(
+  Future<THNameReferences?> surveyReferences(
     List<String> surveyFullPath,
   ) async {
     final ({
@@ -3030,10 +3029,10 @@ abstract class THProjectControllerBase with Store {
       surveyFullPath: surveyFullPath,
       thFiles: _surveyReferenceFiles(configFiles: false),
       configFiles: _surveyReferenceFiles(configFiles: true),
-      th2Files: <TH2SurveyReferenceFile>[
+      th2Files: <TH2NameReferenceFile>[
         for (final (TH2FileNode node, TH2FileEditController controller)
             in th2.files)
-          TH2SurveyReferenceFile(
+          TH2NameReferenceFile(
             filePath: node.absolutePath,
             th2File: controller.th2File,
             surveyPath: THStationIndexAux.surveyPathOf(node),
@@ -3049,9 +3048,7 @@ abstract class THProjectControllerBase with Store {
     required List<String> surveyFullPath,
     required String newName,
   }) async {
-    final THSurveyReferences? references = await surveyReferences(
-      surveyFullPath,
-    );
+    final THNameReferences? references = await surveyReferences(surveyFullPath);
 
     if (references == null) {
       return const THSurveyRenamePlan.failed(
@@ -3064,7 +3061,7 @@ abstract class THProjectControllerBase with Store {
       newName: newName,
       references: references,
       contents: <String, String>{
-        for (final THSurveyReferenceFile file in <THSurveyReferenceFile>[
+        for (final THNameReferenceFile file in <THNameReferenceFile>[
           ..._surveyReferenceFiles(configFiles: false),
           ..._surveyReferenceFiles(configFiles: true),
         ])
