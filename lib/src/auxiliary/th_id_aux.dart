@@ -4,6 +4,8 @@
 /// Therion object id rules (thbook, "keyword" and "ext keyword"; Therion's
 /// `th_is_extkeyword` and `thparse_objectname`).
 class THIDAux {
+  static const String _endscrapCommand = 'endscrap';
+
   static final RegExp _keywordRegExp = RegExp(
     r'^[A-Za-z0-9_/][A-Za-z0-9_/\-]*$',
   );
@@ -18,6 +20,18 @@ class THIDAux {
   /// survey's id and the id of an `endscrap`: ASCII letters, digits, `_` and
   /// `/`, and `-` after the first character.
   static bool isKeyword(String value) => _keywordRegExp.hasMatch(value);
+
+  /// The ID Mapiah writes on the `endscrap` of the scrap [scrapID]: the same
+  /// one, or none when Therion wouldn't accept it there, as `x.s`. It is
+  /// informative only.
+  static String endscrapID(String scrapID) => isKeyword(scrapID) ? scrapID : '';
+
+  /// The `endscrap` line of the scrap [scrapID], as [endscrapID] says.
+  static String endscrapLine(String scrapID) {
+    final String id = endscrapID(scrapID);
+
+    return id.isEmpty ? _endscrapCommand : '$_endscrapCommand $id';
+  }
 
   /// Rewrites [value] into a valid Therion ext_keyword, replacing every
   /// character it does not accept at its position with `_`. A valid id is

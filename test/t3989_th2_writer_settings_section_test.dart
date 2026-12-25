@@ -657,7 +657,10 @@ endscrap
       final (String text, TH2TextLineMap lineMap) =
           TH2TextLineMapTestAux.asSavedWithLineMap(controller.th2File);
 
-      expect(text, 'encoding UTF-8\nscrap s1\nendscrap\nscrap s2\nendscrap\n');
+      expect(
+        text,
+        'encoding UTF-8\nscrap s1\nendscrap\nscrap s2\nendscrap s2\n',
+      );
       expect(TH2TextLineMapTestAux.asSaved(controller.th2File), text);
       expect(lineMap.addedEndings, hasLength(1));
       expect(lineMap.addedEndings.single.ownerMPID, endscrapMPID);
@@ -676,7 +679,7 @@ endscrap
 
       expect(
         text,
-        'encoding UTF-8\nscrap s1\nendscrap\n# c\nscrap s2\nendscrap\n',
+        'encoding UTF-8\nscrap s1\nendscrap\n# c\nscrap s2\nendscrap s2\n',
       );
       expect(lineMap.addedEndings.single.ownerMPID, commentMPID);
       expect(lineMap.addedEndings.single.line, 3);

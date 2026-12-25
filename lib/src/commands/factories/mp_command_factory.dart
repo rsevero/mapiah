@@ -7,6 +7,7 @@ import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_svg_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_hierarchy_aux.dart';
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -838,7 +839,9 @@ class MPCommandFactory {
       }
     }
 
-    scrapChildren.add(THEndscrap(parentMPID: newScrapMPID));
+    scrapChildren.add(
+      THEndscrap(parentMPID: newScrapMPID, scrapTHID: THIDAux.endscrapID(thID)),
+    );
 
     final MPCommand addScrapCommandForNewScrap = MPAddScrapCommand(
       newScrap: newScrap,

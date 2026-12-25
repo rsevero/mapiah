@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
@@ -82,11 +83,13 @@ class MPNewProjectFileAux {
       return encodingLine;
     }
 
+    final String newScrapID = scrapID ?? '$name$mpNewProjectScrapIDSuffix';
+
     return switch (type) {
       MPNewProjectFileType.th => '${encodingLine}survey $name\nendsurvey\n',
       MPNewProjectFileType.th2 =>
-        '${encodingLine}scrap ${scrapID ?? '$name$mpNewProjectScrapIDSuffix'}\n'
-            'endscrap\n',
+        '${encodingLine}scrap $newScrapID\n'
+            '${THIDAux.endscrapLine(newScrapID)}\n',
     };
   }
 

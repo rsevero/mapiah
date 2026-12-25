@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename scrap
 
-**Status:** approved by the user on 2026-12-25; steps 1 and 2 done the same day (see _Implementation notes_). Step 3 is next.
+**Status:** approved by the user on 2026-12-25; steps 1 to 3 done the same day (see _Implementation notes_). Step 4 is next.
 
 **Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
 
@@ -53,4 +53,11 @@
 - `THEndscrap.scrapTHID` holds the ID, empty when there is none. The line is written back as it was, and `endscrap <id>` when it is written anew.
 - An ID that isn't its scrap's, or that `endscrap` doesn't accept (`THIDAux.isKeyword`), is a warning of the file, not an error: Mapiah reads the file, and only Therion stops at it (`TH2FileWarningKind.endscrapID`).
 - A pasted or duplicated scrap whose `endscrap` has an ID gets its new ID there. Step 3 adds the ID to the others.
+- Tests: `t4181`.
+
+**Step 3** (2026-12-25):
+- `THIDAux.endscrapID` gives the ID for an `endscrap`: its scrap's, or none when Therion wouldn't accept it there. `MPCommandFactory.addScrap`, new drawings, new files of a project and pasted scraps use it.
+- A pasted or duplicated scrap gets the ID on its `endscrap` whatever the original had.
+- In text mode, autocompletion still suggests a plain `endscrap`.
+- Therion's pull request #833 makes `endscrap` accept every scrap ID. `TODO.md` has an item to follow it.
 - Tests: `t4181`.

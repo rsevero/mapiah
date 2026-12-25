@@ -41,7 +41,7 @@ void main() {
 ''',
         'asFileChanged': r'''encoding UTF-8
 scrap scrap1
-endscrap
+endscrap scrap1
 ''',
       },
       {
@@ -53,7 +53,7 @@ endscrap
         'asFileChanged': r'''encoding UTF-8
 scrap scrap1 -projection plan -scale [ 0.15 m ]
   point -2.073 0.042 station
-endscrap
+endscrap scrap1
 ''',
         'scrapOptions': [
           r'{"optionType":"scrapScale","parentMPID":0,"originalLineInTH2File":"","numericSpecifications":[{"partType":"double","value":0.15,"decimalPositions":2}],"unit":{"partType":"lengthUnit","unit":"m"}}',

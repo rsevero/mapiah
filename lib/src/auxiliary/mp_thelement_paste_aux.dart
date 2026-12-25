@@ -5,6 +5,7 @@ import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_copy_element_result.dart';
 import 'package:mapiah/src/auxiliary/mp_copy_template.dart';
 import 'package:mapiah/src/auxiliary/th2_hierarchy_aux.dart';
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
@@ -35,6 +36,9 @@ class MPTHElementPasteAux {
   /// Map old THID → new THID for elements whose THID was changed due to
   /// conflict resolution. Used to update THAreaBorderTHID references.
   final Map<String, String> _oldTHIDToNewTHIDMap = {};
+
+  /// New MPID → new THID of each pasted scrap.
+  final Map<int, String> _scrapTHIDByNewMPID = {};
 
   /// New MPIDs of the top-level pasted elements, in clipboard order.
   /// Populated by [materializeAndBuildCommands].
@@ -138,6 +142,7 @@ class MPTHElementPasteAux {
         thID: newTHID,
         childrenMPIDs: [],
       );
+      _scrapTHIDByNewMPID[newMPID] = newTHID;
     } else {
       /// For all other elements, update MPID and parent.
       element = element.copyWith(
@@ -219,13 +224,12 @@ class MPTHElementPasteAux {
       }
     }
 
-    /// An `endscrap` that repeats its scrap's THID follows its change.
+    /// The `endscrap` of a pasted scrap has the scrap's new THID, whatever
+    /// the original one had.
     if (element is THEndscrap) {
-      final String? newScrapTHID = _oldTHIDToNewTHIDMap[element.scrapTHID];
-
-      if (newScrapTHID != null) {
-        element = element.copyWith(scrapTHID: newScrapTHID);
-      }
+      element = element.copyWith(
+        scrapTHID: THIDAux.endscrapID(_scrapTHIDByNewMPID[parentMPID] ?? ''),
+      );
     }
 
     /// Step 7: Create appropriate add command based on element type.

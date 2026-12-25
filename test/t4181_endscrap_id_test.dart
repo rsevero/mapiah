@@ -4,9 +4,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
+import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
@@ -17,7 +20,7 @@ import 'package:path/path.dart' as p;
 import 'th_test_aux.dart';
 
 /// `endscrap <id>`, which Therion accepts. See
-/// `docs/plans/2026-12-25-rename-scrap.md`, step 2.
+/// `docs/plans/2026-12-25-rename-scrap.md`, steps 2 and 3.
 void main() {
   if (!THTestAux.ensureTestEnvironment()) {
     throw StateError('The test environment could not be initialized.');
@@ -127,6 +130,74 @@ void main() {
     }
   });
 
+  group('scraps Mapiah creates', () {
+    const Map<String, String> endscraps = <String, String>{
+      'xs': 'endscrap xs\n',
+      // Therion doesn't accept this ID on `endscrap`.
+      'x.s': 'endscrap\n',
+    };
+
+    TH2FileEditController newDrawing(String scrapTHID) =>
+        locator.mpGeneralController.getTH2FileEditControllerForNewFile(
+          scrapTHID: scrapTHID,
+          scrapOptions: <THCommandOption>[],
+          encoding: 'UTF-8',
+        );
+
+    String textOf(TH2FileEditController controller) =>
+        TH2FileWriter().serialize(controller.th2File);
+
+    for (final MapEntry<String, String> scrap in endscraps.entries) {
+      final String expected = 'scrap ${scrap.key}\n${scrap.value}';
+
+      test('in a new drawing: ${scrap.key}', () {
+        expect(textOf(newDrawing(scrap.key)), contains(expected));
+      });
+
+      test('in an open drawing, with undo: ${scrap.key}', () {
+        final TH2FileEditController controller = newDrawing('s1');
+        final String before = textOf(controller);
+
+        controller.execute(
+          MPCommandFactory.addScrap(
+            thID: scrap.key,
+            th2File: controller.th2File,
+          ),
+        );
+        expect(textOf(controller), contains(expected));
+
+        controller.undo();
+        expect(textOf(controller), before);
+
+        controller.redo();
+        expect(textOf(controller), contains(expected));
+      });
+
+      test('in a new file of a project: ${scrap.key}', () {
+        expect(
+          MPNewProjectFileAux.starterContent(
+            MPNewProjectFileType.th2,
+            'north',
+            scrapID: scrap.key,
+          ),
+          endsWith(expected),
+        );
+      });
+    }
+  });
+
+  test('saving leaves an endscrap without an ID as it is', () async {
+    final String content = contentOf('xs', 'endscrap');
+
+    expect(
+      TH2FileWriter().serialize(
+        await parse(content),
+        useOriginalRepresentation: true,
+      ),
+      content,
+    );
+  });
+
   testWidgets('the copy of a scrap has its own ID on its endscrap', (
     WidgetTester tester,
   ) async {
@@ -136,7 +207,7 @@ void main() {
 
     final String path = p.join(dir.path, 'a.th2');
 
-    File(path).writeAsStringSync(contentOf('xs', 'endscrap xs'));
+    File(path).writeAsStringSync(contentOf('xs', 'endscrap'));
 
     final TH2FileEditController controller = locator.mpGeneralController
         .getTH2FileEditController(filename: path);
@@ -152,7 +223,9 @@ void main() {
 
     for (final THEndscrap endscrap
         in file.elements.values.whereType<THEndscrap>()) {
-      expect(endscrap.scrapTHID, file.scrapByMPID(endscrap.parentMPID).thID);
+      final THScrap scrap = file.scrapByMPID(endscrap.parentMPID);
+
+      expect(endscrap.scrapTHID, (scrap.thID == 'xs') ? '' : scrap.thID);
     }
 
     expect(TH2FileWarningAux.warningsOf(file), isEmpty);
