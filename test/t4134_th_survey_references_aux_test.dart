@@ -188,6 +188,53 @@ void main() {
       ]);
     });
 
+    test('revise of a centreline: every station its block names', () {
+      const String content =
+          'survey cave\n'
+          '  survey main\n'
+          '  endsurvey\n'
+          '  revise c1\n'
+          '    1 2@main 5 0 0\n'
+          '    fix "3@main" 0 0 0\n'
+          '    station 4@main "see 5@main" entrance\n'
+          '    station-names "" "@main"\n'
+          '    extend left 6@main 7@main \\\n'
+          '      8@main\n'
+          '  endrevise\n'
+          'endsurvey\n';
+
+      expect(findIn(content, <String>['main', 'cave']), <String>[
+        '2:survey:main:main',
+        '5:revise:2@main:main',
+        '6:revise:"3@main":main',
+        '7:revise:4@main:main',
+        '8:revise:"@main":main',
+        '9:revise:6@main:main',
+        '9:revise:7@main:main',
+        '10:revise:8@main:main',
+      ]);
+    });
+
+    test('revise of a survey: its -entrance is read inside that survey', () {
+      const String content =
+          'survey cave\n'
+          '  survey main\n'
+          '    survey side\n'
+          '    endsurvey\n'
+          '  endsurvey\n'
+          '  revise main -entrance 1@side\n'
+          '  revise side@main -entrance 1@side\n'
+          'endsurvey\n'
+          'revise cave -title "x" -entrance 1@side.main\n';
+
+      expect(findIn(content, <String>['side', 'main', 'cave']), <String>[
+        '3:survey:side:side',
+        '6:entrance:1@side:side',
+        '7:revise:side@main:side',
+        '9:entrance:1@side.main:side',
+      ]);
+    });
+
     test('lookup rows are read from the top, wherever they are', () {
       const String content =
           'survey cave\n'

@@ -45,6 +45,6 @@
 **Step 1** (2026-12-25):
 - `THCommandBlockLinesAux` finds the lines inside `revise … endrevise` and `lookup … endlookup`, which Mapiah's parsers don't read as blocks. Step 4 reuses it.
 - A `revise` without its `endrevise` is one line, as Therion reads it for objects without a block of their own. A `lookup` without its `endlookup` is left alone.
-- In a `revise` block, the first word of each line and the `-survey` and `-preview` options are read, as in a `map`. Other stations named inside the block of a revised centreline, and the `-entrance` of a revised survey, aren't.
+- In a `revise` block, which may be a map's or a centreline's, every word of a line is read as the name of an object, but for texts with spaces, such as a station's comment. Its `-survey` and `-preview` options are read as in a `map`. The `-entrance` of a revised survey is read inside that survey.
 - `lookup` rows are read from the top level, as Therion does, also when the table is in a `.th` file.
 - Tests: `t4134`.

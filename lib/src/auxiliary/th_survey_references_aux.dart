@@ -366,6 +366,8 @@ class THSurveyReferencesAux {
 
 /// Collects the survey references of one `.th` or thconfig file.
 class _THSurveyWordFinder {
+  static final RegExp _whitespaceRegExp = RegExp(r'\s');
+
   final String filePath;
 
   final List<String> lines;
@@ -449,6 +451,20 @@ class _THSurveyWordFinder {
     );
     _checkMapOptions(lineNumber, surveyPath);
 
+    final List<String> reviseWords = _wordsAt(lineNumber);
+
+    if (reviseWords.length > 1) {
+      _checkEntrance(lineNumber, <String>[
+        for (final _THSurveyComponent component
+            in THSurveyReferencesAux._componentsOf(
+              reviseWords[1],
+              _THSurveyWordForm.childSurveyOrObject,
+            ))
+          component.id,
+        ...surveyPath,
+      ]);
+    }
+
     final List<int> body = THCommandBlockLinesAux.reviseBody(lines, lineNumber);
 
     for (final int bodyLineNumber in body) {
@@ -460,13 +476,22 @@ class _THSurveyWordFinder {
       if (words.first.startsWith(THSurveyReferencesAux._optionPrefix)) {
         _checkMapOptions(bodyLineNumber, surveyPath);
       } else {
-        checkWordAt(
-          lineNumber: bodyLineNumber,
-          wordIndex: 0,
-          surveyPath: surveyPath,
-          form: _THSurveyWordForm.object,
-          kind: THSurveyReferenceKind.revise,
-        );
+        // The revised object may be a map or a centreline, so any word may
+        // name an object, but for texts such as a station's comment.
+        for (int index = 0; index < words.length; index++) {
+          if (GrammarUtils.argumentValue(words[index])
+              .contains(_whitespaceRegExp)) {
+            continue;
+          }
+
+          checkWordAt(
+            lineNumber: bodyLineNumber,
+            wordIndex: index,
+            surveyPath: surveyPath,
+            form: _THSurveyWordForm.object,
+            kind: THSurveyReferenceKind.revise,
+          );
+        }
       }
     }
 
@@ -497,7 +522,6 @@ class _THSurveyWordFinder {
   void _visitSurvey(THSurvey survey, List<String> surveyPath) {
     final List<String> inside = <String>[survey.surveyId, ...surveyPath];
     final bool isTheSurvey = _samePath(inside, surveyFullPath);
-    final List<String> words = _wordsAt(survey.lineNumber);
 
     if (isTheSurvey) {
       _addWordAt(
@@ -509,18 +533,7 @@ class _THSurveyWordFinder {
       );
     }
 
-    for (int index = 0; index < (words.length - 1); index++) {
-      if (words[index].toLowerCase() == THSurveyReferencesAux._entranceOption) {
-        // The entrance is read inside the survey itself.
-        checkWordAt(
-          lineNumber: survey.lineNumber,
-          wordIndex: index + 1,
-          surveyPath: inside,
-          form: _THSurveyWordForm.object,
-          kind: THSurveyReferenceKind.entrance,
-        );
-      }
-    }
+    _checkEntrance(survey.lineNumber, inside);
 
     visit(survey.children, inside);
 
@@ -535,6 +548,24 @@ class _THSurveyWordFinder {
           start: 0,
           length: null,
           kind: THSurveyReferenceKind.endsurvey,
+        );
+      }
+    }
+  }
+
+  /// Checks the `-entrance` of the `survey` or `revise` at [lineNumber],
+  /// which Therion reads inside the survey itself, [inside].
+  void _checkEntrance(int lineNumber, List<String> inside) {
+    final List<String> words = _wordsAt(lineNumber);
+
+    for (int index = 0; index < (words.length - 1); index++) {
+      if (words[index].toLowerCase() == THSurveyReferencesAux._entranceOption) {
+        checkWordAt(
+          lineNumber: lineNumber,
+          wordIndex: index + 1,
+          surveyPath: inside,
+          form: _THSurveyWordForm.object,
+          kind: THSurveyReferenceKind.entrance,
         );
       }
     }
