@@ -29,6 +29,7 @@ import 'package:mapiah/src/elements/th_station_index/th_station_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
@@ -3135,7 +3136,7 @@ abstract class THProjectControllerBase with Store {
 
       _applyTH2Renames(
         <_TH2OptionRename>[
-          for (final TH2SurveyRenameEdit edit in plan.th2Edits)
+          for (final TH2NameRenameEdit edit in plan.th2Edits)
             (
               filePath: edit.reference.filePath,
               elementMPID: edit.reference.elementMPID,

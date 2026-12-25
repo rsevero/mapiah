@@ -8,6 +8,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_autocomplete_options_widget.dart';
@@ -431,7 +432,7 @@ class _MPRenameSurveyDialogWidgetState
     final List<_MPRenameChange> changes = <_MPRenameChange>[];
     final Set<String> seenLines = <String>{};
 
-    for (final THSurveyRenameTextEdit edit in plan.textEdits) {
+    for (final THNameRenameTextEdit edit in plan.textEdits) {
       final String place =
           '${p.basename(edit.reference.filePath)}:${edit.reference.lineNumber}';
 
@@ -440,7 +441,7 @@ class _MPRenameSurveyDialogWidgetState
       }
     }
 
-    for (final TH2SurveyRenameEdit edit in plan.th2Edits) {
+    for (final TH2NameRenameEdit edit in plan.th2Edits) {
       final String option = switch (edit.reference.optionType) {
         THCommandOptionType.scrap => '-scrap',
         THCommandOptionType.station => '-name',

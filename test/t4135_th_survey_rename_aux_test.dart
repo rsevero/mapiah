@@ -5,6 +5,7 @@ import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 
 const String _thPath = '/p/cave.th';
@@ -72,7 +73,7 @@ void main() {
     expect(
       result.textEdits
           .map(
-            (THSurveyRenameTextEdit e) =>
+            (THNameRenameTextEdit e) =>
                 '${e.reference.filePath}:${e.reference.lineNumber} '
                 '${e.newLine}',
           )
@@ -118,7 +119,7 @@ void main() {
 
     expect(result.canRename, isTrue);
     expect(
-      result.textEdits.map((THSurveyRenameTextEdit e) => e.newLine).toList(),
+      result.textEdits.map((THNameRenameTextEdit e) => e.newLine).toList(),
       <String>[
         'survey grotto -entrance 1@main',
         'endsurvey grotto',
@@ -152,7 +153,7 @@ void main() {
     );
 
     expect(
-      result.th2Edits.map((TH2SurveyRenameEdit e) => e.newWord).toList(),
+      result.th2Edits.map((TH2NameRenameEdit e) => e.newWord).toList(),
       <String>['2@side.gallery', '"@gallery"'],
     );
   });

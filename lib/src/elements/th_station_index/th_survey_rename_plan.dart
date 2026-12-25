@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
-import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 
 /// Why a survey can't be renamed to the name typed.
 enum THSurveyRenameProblem {
@@ -22,38 +22,13 @@ enum THSurveyRenameProblem {
   noReferences,
 }
 
-/// A line of a `.th` or thconfig file to rewrite: [oldLine] becomes
-/// [newLine], the line after every edit on it.
-class THSurveyRenameTextEdit {
-  final THNameReference reference;
-
-  final String oldLine;
-
-  final String newLine;
-
-  const THSurveyRenameTextEdit({
-    required this.reference,
-    required this.oldLine,
-    required this.newLine,
-  });
-}
-
-/// An option of a `.th2` file to rewrite with [newWord].
-class TH2SurveyRenameEdit {
-  final TH2NameReference reference;
-
-  final String newWord;
-
-  const TH2SurveyRenameEdit({required this.reference, required this.newWord});
-}
-
 /// What renaming a survey changes, or why it can't be done. See
 /// `docs/plans/2026-12-21-rename-survey.md`, step 2.
 class THSurveyRenamePlan {
   /// One per reference, in the order of the references.
-  final List<THSurveyRenameTextEdit> textEdits;
+  final List<THNameRenameTextEdit> textEdits;
 
-  final List<TH2SurveyRenameEdit> th2Edits;
+  final List<TH2NameRenameEdit> th2Edits;
 
   final THSurveyRenameProblem? problem;
 
@@ -69,8 +44,8 @@ class THSurveyRenamePlan {
   });
 
   const THSurveyRenamePlan.failed(this.problem)
-    : textEdits = const <THSurveyRenameTextEdit>[],
-      th2Edits = const <TH2SurveyRenameEdit>[],
+    : textEdits = const <THNameRenameTextEdit>[],
+      th2Edits = const <TH2NameRenameEdit>[],
       newContents = const <String, String>{};
 
   bool get canRename => problem == null;

@@ -15,7 +15,8 @@ enum THNameReferenceKind {
   /// The id of a `scrap` line of a `.th` file.
   scrap,
 
-  /// The id its `endscrap` line repeats.
+  /// The id its `endscrap` line repeats, or an empty word right after an
+  /// `endscrap` without an id.
   endscrap,
 
   /// A station named with `@` in a centreline or an `equate` line.

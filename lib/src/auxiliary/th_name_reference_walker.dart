@@ -498,6 +498,7 @@ abstract class THNameReferenceWalker {
         GrammarUtils.argumentValue(scrap.scrapId),
         THNameReferenceKind.endscrap,
       );
+      _checkPlainEndscrap(scrap.endLineNumber);
     }
 
     _checkScrapOptions(scrap.lineNumber, surveyPath);
@@ -525,6 +526,32 @@ abstract class THNameReferenceWalker {
         }
       }
     }
+  }
+
+  /// Adds the `endscrap` at [endLineNumber] when it has no ID: an empty word
+  /// right after the command, where the ID would go.
+  void _checkPlainEndscrap(int endLineNumber) {
+    if ((endLineNumber <= 0) || (_wordsAt(endLineNumber).length != 1)) {
+      return;
+    }
+
+    final ({int lineNumber, int start, int end})? place =
+        THStationReferencesAux.locateWord(lines, endLineNumber, 0);
+
+    if (place == null) {
+      return;
+    }
+
+    _references.add(
+      THNameReference(
+        filePath: filePath,
+        lineNumber: place.lineNumber,
+        start: place.end,
+        end: place.end,
+        word: '',
+        kind: THNameReferenceKind.endscrap,
+      ),
+    );
   }
 
   /// Checks the items of the `join` at [lineNumber], but not its options.

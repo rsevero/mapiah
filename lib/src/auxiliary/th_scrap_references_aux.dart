@@ -29,9 +29,12 @@ class THScrapReferencesAux {
   /// The full names (`off.cave`) of the surveys with `-namespace off`.
   final Set<String> surveysWithoutNamespace;
 
+  /// The surveys around the scrap, nearest first.
+  final List<String> surveyPath;
+
   THScrapReferencesAux({
     required this.scrapID,
-    required List<String> surveyPath,
+    required this.surveyPath,
     this.surveysWithoutNamespace = const <String>{},
   }) : _namespace = namespaceOf(surveyPath, surveysWithoutNamespace);
 
@@ -74,7 +77,8 @@ class THScrapReferencesAux {
   List<THNameReference> findInConfig(List<THNameReferenceFile> files) =>
       THNameReferenceWalker.findInConfig(files, _walkerOf);
 
-  /// The `scrap` line of the scrap, the ID on its `endscrap`, the `-scrap`
+  /// The `scrap` line of the scrap, its `endscrap` (an empty word when it has
+  /// no ID; left out when it has another scrap's), the `-scrap`
   /// of section points and the items of `join` lines of [file] that name it.
   List<TH2NameReference> findInTH2(TH2NameReferenceFile file) {
     final TH2File th2File = file.th2File;
@@ -99,14 +103,19 @@ class THScrapReferencesAux {
     );
 
     for (final THElement element in th2File.elements.values) {
-      final String? id = switch (element) {
-        THScrap() => element.thID,
-        THEndscrap() => _repeatedScrapID(th2File, element),
-        _ => null,
-      };
+      if ((element is THScrap) && isTheScrap(element.thID, file.surveyPath)) {
+        final String id = element.thID;
 
-      if ((id != null) && isTheScrap(id, file.surveyPath)) {
         add(element, null, id, (start: 0, end: id.length), 0);
+      } else if (element is THEndscrap) {
+        final THElement? scrap = th2File.elements[element.parentMPID];
+        final String id = element.scrapTHID;
+
+        if ((scrap is THScrap) &&
+            (id.isEmpty || (id == scrap.thID)) &&
+            isTheScrap(scrap.thID, file.surveyPath)) {
+          add(element, null, id, (start: 0, end: id.length), 0);
+        }
       }
     }
 
@@ -164,15 +173,6 @@ class THScrapReferencesAux {
 
     return isTheScrap(id, path)
         ? (start: valueStart, end: valueStart + id.length)
-        : null;
-  }
-
-  /// The ID [endscrap] repeats, when it is its scrap's.
-  static String? _repeatedScrapID(TH2File th2File, THEndscrap endscrap) {
-    final THElement? scrap = th2File.elements[endscrap.parentMPID];
-
-    return ((scrap is THScrap) && (scrap.thID == endscrap.scrapTHID))
-        ? scrap.thID
         : null;
   }
 

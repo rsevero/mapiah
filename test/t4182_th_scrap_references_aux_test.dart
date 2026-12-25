@@ -47,7 +47,10 @@ void main() {
     return (isConfig ? scrap.findInConfig(files) : scrap.find(files)).map((
       THNameReference r,
     ) {
-      expect(lines[r.lineNumber - 1].substring(r.start, r.end), scrap.scrapID);
+      expect(
+        lines[r.lineNumber - 1].substring(r.start, r.end),
+        r.word.isEmpty ? '' : scrap.scrapID,
+      );
 
       return '${r.lineNumber}:${r.kind.name}:${r.word}';
     }).toList();
@@ -114,6 +117,16 @@ endsurvey
         '3:section:xs',
         '5:join:xs',
         '6:endscrap:xs',
+      ]);
+    });
+
+    test('an endscrap without an ID: an empty word after it', () {
+      expect(findIn('scrap xs\nendscrap # c\n', finder(<String>[])), <String>[
+        '1:scrap:xs',
+        '2:endscrap:',
+      ]);
+      expect(findIn('scrap xs\nendscrap xt\n', finder(<String>[])), <String>[
+        '1:scrap:xs',
       ]);
     });
 

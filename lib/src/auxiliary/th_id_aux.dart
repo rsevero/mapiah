@@ -21,6 +21,11 @@ class THIDAux {
   /// `/`, and `-` after the first character.
   static bool isKeyword(String value) => _keywordRegExp.hasMatch(value);
 
+  /// Whether [value] is a Therion ext_keyword, as its `th_is_extkeyword`
+  /// checks the ID of a scrap, map, point, line or area.
+  static bool isExtKeyword(String value) =>
+      value.isNotEmpty && (toExtKeyword(value) == value);
+
   /// The ID Mapiah writes on the `endscrap` of the scrap [scrapID]: the same
   /// one, or none when Therion wouldn't accept it there, as `x.s`. It is
   /// informative only.

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename scrap
 
-**Status:** approved by the user on 2026-12-25; steps 1 to 4 done the same day (see _Implementation notes_). Step 5 is next.
+**Status:** approved by the user on 2026-12-25; steps 1 to 5 done the same day (see _Implementation notes_). Step 6 is next.
 
 **Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
 
@@ -66,6 +66,13 @@
 - `THNameReferenceWalker` is the file walk moved out of `THSurveyReferencesAux`; `THScrapReferencesAux` is the scrap finder built on it. The reference classes are now `THNameReference…`, in `th_name_reference.dart`.
 - The caller gives the finder the full names of the surveys with `-namespace off` (`surveysWithoutNamespace`): step 7 collects them from the project tree.
 - In a `revise` block, only the lines written as a map's items (`xs`, `xs [0 5 m] below`) can name a scrap, so the numbers of a centreline's data don't match a scrap called `2`.
-- In `.th2` files, the `scrap` line and an `endscrap` that repeats the ID are references without an option. An `endscrap` without an ID isn't one: step 5 adds the ID to it.
+- In `.th2` files, the `scrap` line and its `endscrap` are references without an option. An `endscrap` without an ID is one too, with an empty word, in `.th` and `.th2` files (added in step 5). One with another scrap's ID isn't: it stays as it is.
 - The shared walk also reads scraps written in `.th` files, so _Rename survey…_ now changes the survey's name in their points, `join` lines, `-stations` and `-station-names`.
 - Tests: `t4182`, `t4134`.
+
+**Step 5** (2026-12-25):
+- `THScrapRenameAux.plan` gives a `THScrapRenamePlan`: the new lines, the new words of the `.th2` files, and `removesEndscrapID`, for the dialog's warning. An empty new word means an `endscrap` without an ID.
+- `THObjectIDsAux.objectWithID` finds the object that already has the ID in the namespace: surveys, scraps, maps, centrelines, points, lines, areas and stations. The plan has it, with its file and line, so the dialog can name it. Surfaces aren't checked.
+- `THNameRenameAux.textEdits` and the edit classes (`th_name_rename_edit.dart`) were moved out of the survey planner, and are shared.
+- For step 7: a `.th2` file's `scrap` and `endscrap` edits go together in one `MPEditScrapTHIDCommand`.
+- Tests: `t4183`, `t4182`.
