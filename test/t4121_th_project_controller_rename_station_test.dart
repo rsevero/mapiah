@@ -204,6 +204,33 @@ void main() {
     );
   });
 
+  test(
+    'a .th2 file that can\'t be read stops the rename and is named',
+    () async {
+      controller.closeProject();
+      locator.mpGeneralController.reset();
+      File(p.join(dir.path, 'cave.th2'))
+          .writeAsStringSync('encoding  utf-8\nendline\n');
+      await controller.openProject(p.join(dir.path, 'thconfig'));
+
+      final THStationRenamePlan plan = await controller.planStationRename(
+        station: station('2@cave'),
+        newName: '20',
+      );
+
+      expect(plan.problem, THStationRenameProblem.th2NotLoaded);
+      expect(plan.problemFilePath, pathOf('cave.th2'));
+
+      final THStationRenameResult result = await controller.renameStation(
+        station: station('2@cave'),
+        newName: '20',
+      );
+
+      expect(result.status, THNameRenameStatus.th2NotLoaded);
+      expect(result.filePath, pathOf('cave.th2'));
+    },
+  );
+
   group('MPRenameStationDialogWidget', () {
     late List<String> applied;
     late THStationRenameResult applyResult;

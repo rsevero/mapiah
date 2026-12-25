@@ -6,6 +6,7 @@ import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart'
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_rename_name_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 /// What renaming the survey to the name given changes.
 typedef MPSurveyRenamePlanner = Future<THSurveyRenamePlan> Function(
@@ -110,5 +111,9 @@ class MPRenameSurveyDialogWidget extends StatelessWidget {
       appLocalizations.renameSurveySiblingExists,
     THSurveyRenameProblem.noReferences =>
       appLocalizations.renameSurveyNoReferences,
+    THSurveyRenameProblem.th2NotLoaded =>
+      appLocalizations.renameStationTH2NotLoaded(
+        p.basename(plan.filePath ?? ''),
+      ),
   };
 }

@@ -21,6 +21,10 @@ enum THSurveyRenameProblem {
   /// Nothing names the survey, not even its `survey` line: the files read
   /// don't have it.
   noReferences,
+
+  /// A `.th2` file couldn't be read ([THSurveyRenamePlan.filePath]), so not
+  /// every reference is known.
+  th2NotLoaded,
 }
 
 /// What renaming a survey changes, or why it can't be done. See
@@ -37,14 +41,17 @@ class THSurveyRenamePlan {
   /// path.
   final Map<String, String> newContents;
 
+  /// The file not read, for [THSurveyRenameProblem.th2NotLoaded].
+  final String? filePath;
+
   const THSurveyRenamePlan({
     required this.textEdits,
     required this.th2Edits,
     required this.newContents,
-    this.problem,
-  });
+  }) : problem = null,
+       filePath = null;
 
-  const THSurveyRenamePlan.failed(this.problem)
+  const THSurveyRenamePlan.failed(this.problem, {this.filePath})
     : textEdits = const <THNameRenameTextEdit>[],
       th2Edits = const <TH2NameRenameEdit>[],
       newContents = const <String, String>{};

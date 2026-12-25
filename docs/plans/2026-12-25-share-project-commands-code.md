@@ -40,3 +40,5 @@
 **Step 2:** the references, edits and result of a station rename have the classes of the other renames; a reference has the prefix and suffix of `station-names` (`THNameAffixes`), and its columns are those of the station's own name. The three plans get the files they search from `_referenceFiles`.
 
 **Step 1:** `MPRenameNameDialogWidget` takes `resolveEntry` and `suggestionsFor` instead of the list of entries, and a preview may have a `confirmation`, which _Rename_ needs ticked.
+
+**Fix of step 2:** the plans of a station and a survey have the problem `th2NotLoaded`, with the file, as the scrap's had.

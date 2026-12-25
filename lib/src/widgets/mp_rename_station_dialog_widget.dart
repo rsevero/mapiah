@@ -130,6 +130,8 @@ class MPRenameStationDialogWidget extends StatelessWidget {
         appLocalizations.renameStationPrefixMismatch(file),
       THStationRenameProblem.noReferences =>
         appLocalizations.renameStationNoReferences,
+      THStationRenameProblem.th2NotLoaded =>
+        appLocalizations.renameStationTH2NotLoaded(file),
     };
   }
 }

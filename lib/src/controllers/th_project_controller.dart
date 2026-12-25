@@ -2574,8 +2574,9 @@ abstract class THProjectControllerBase with Store {
     final _THReferenceFiles files = await _referenceFiles();
 
     if (files.failedPath != null) {
-      return const THStationRenamePlan.failed(
-        THStationRenameProblem.noReferences,
+      return THStationRenamePlan.failed(
+        THStationRenameProblem.th2NotLoaded,
+        problemFilePath: files.failedPath,
       );
     }
 
@@ -3015,8 +3016,9 @@ abstract class THProjectControllerBase with Store {
     final _THReferenceFiles files = await _referenceFiles();
 
     if (files.failedPath != null) {
-      return const THSurveyRenamePlan.failed(
-        THSurveyRenameProblem.noReferences,
+      return THSurveyRenamePlan.failed(
+        THSurveyRenameProblem.th2NotLoaded,
+        filePath: files.failedPath,
       );
     }
 

@@ -263,6 +263,22 @@ void main() {
     );
   });
 
+  test('a .th2 file that can\'t be read is named by the plan', () async {
+    controller.closeProject();
+    locator.mpGeneralController.reset();
+    File(p.join(dir.path, 'cave.th2'))
+        .writeAsStringSync('encoding  utf-8\nendline\n');
+    await controller.openProject(p.join(dir.path, 'thconfig'));
+
+    final THSurveyRenamePlan plan = await controller.planSurveyRename(
+      surveyFullPath: mainPath,
+      newName: 'gallery',
+    );
+
+    expect(plan.problem, THSurveyRenameProblem.th2NotLoaded);
+    expect(plan.filePath, pathOf('cave.th2'));
+  });
+
   group('MPRenameSurveyDialogWidget', () {
     late List<String> applied;
     late THSurveyRenameResult applyResult;

@@ -20,6 +20,10 @@ enum THStationRenameProblem {
 
   /// Nothing in the project names the station.
   noReferences,
+
+  /// A `.th2` file couldn't be read ([THStationRenamePlan.problemFilePath]),
+  /// so not every reference is known.
+  th2NotLoaded,
 }
 
 /// What renaming a station changes, or why it can't be done. See
@@ -32,7 +36,8 @@ class THStationRenamePlan {
   final THStationRenameProblem? problem;
 
   /// The file whose `station-names` prefix or suffix the new name lacks,
-  /// for [THStationRenameProblem.prefixMismatch].
+  /// for [THStationRenameProblem.prefixMismatch], or that couldn't be read,
+  /// for [THStationRenameProblem.th2NotLoaded].
   final String? problemFilePath;
 
   /// The full name of the station the new name already belongs to: renaming
