@@ -6173,6 +6173,12 @@ abstract class AppLocalizations {
   /// **'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.'**
   String get th2FileWarningCommentStart;
 
+  /// Warning on a .th2 endscrap line whose ID isn't its scrap's, or has a character Therion doesn't accept there, as in 'endscrap x.s'. Used on: TH2FileWarningTextAux.userMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Therion doesn\'t accept the ID on this endscrap: it must be the ID of its scrap, with only letters without accents, digits, _, / and -. You can also leave it out.'**
+  String get th2FileWarningEndscrapID;
+
   /// Warning on a .th2 line whose command word or option name is not in lowercase, as in 'POINT 1 2 station' or '-Text'. Used on: TH2FileWarningTextAux.userMessage
   ///
   /// In en, this message translates to:

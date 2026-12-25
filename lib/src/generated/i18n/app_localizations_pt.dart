@@ -3752,6 +3752,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Therion lê o comentário desta linha de outro modo: ele só começa um comentário num # que inicia uma palavra, fora de aspas e colchetes.';
 
   @override
+  String get th2FileWarningEndscrapID =>
+      'O Therion não aceita o ID deste endscrap: ele deve ser o ID do seu croqui, só com letras sem acentos, dígitos, _, / e -. Você também pode omiti-lo.';
+
+  @override
   String get th2FileWarningNameCase =>
       'O Therion só conhece comandos e nomes de opções em minúsculas, então não conhece um desta linha, que o Mapiah lê de qualquer forma.';
 

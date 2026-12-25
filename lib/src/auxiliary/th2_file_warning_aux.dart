@@ -2,6 +2,8 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
+import 'package:mapiah/src/elements/mixins/th_is_parent_mixin.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
@@ -36,6 +38,11 @@ enum TH2FileWarningKind {
   /// holds a double quote, which Therion rejects in a name. Mapiah keeps it,
   /// so the warning stays after Mapiah writes the line anew.
   quoteInName,
+
+  /// The ID on an `endscrap` isn't its scrap's, or has a character Therion
+  /// accepts on the `scrap` line but not there, as in `endscrap x.s`:
+  /// Therion stops at it. The ID isn't needed.
+  endscrapID,
 }
 
 /// A line of a `.th2` file that Mapiah accepts but Therion reads
@@ -107,12 +114,46 @@ class TH2FileWarningAux {
 
     for (final THElement element in th2File.elements.values) {
       warnings.addAll(warningsOfElement(element));
+
+      if (element is THEndscrap) {
+        final TH2FileWarning? warning = _endscrapIDWarning(element, th2File);
+
+        if (warning != null) {
+          warnings.add(warning);
+        }
+      }
     }
 
     return warnings;
   }
 
-  /// The warnings on [element]'s line.
+  static TH2FileWarning? _endscrapIDWarning(
+    THEndscrap endscrap,
+    TH2File th2File,
+  ) {
+    final String id = endscrap.scrapTHID;
+
+    if (id.isEmpty) {
+      return null;
+    }
+
+    final THIsParentMixin parent = endscrap.parent(th2File: th2File);
+
+    if ((parent is THScrap) && (parent.thID == id) && THIDAux.isKeyword(id)) {
+      return null;
+    }
+
+    return TH2FileWarning(
+      kind: TH2FileWarningKind.endscrapID,
+      mpID: endscrap.mpID,
+      sourceLine: endscrap.originalLineInTH2File.isEmpty
+          ? 'endscrap $id'
+          : therionLine(endscrap.originalLineInTH2File),
+    );
+  }
+
+  /// The warnings on [element]'s line. An `endscrap`'s ID, which depends on
+  /// its scrap, is checked by [warningsOf].
   static List<TH2FileWarning> warningsOfElement(THElement element) {
     if ((element is TH2File) ||
         (element is THComment) ||

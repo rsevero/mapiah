@@ -3786,6 +3786,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Therion lit autrement le commentaire de cette ligne : un commentaire commence seulement à un # placé au début d\'un mot, hors des guillemets et des crochets.';
 
   @override
+  String get th2FileWarningEndscrapID =>
+      'Therion doesn\'t accept the ID on this endscrap: it must be the ID of its scrap, with only letters without accents, digits, _, / and -. You can also leave it out.';
+
+  @override
   String get th2FileWarningNameCase =>
       'Therion reconnaît les commandes et les noms d\'option seulement en minuscules : il n\'en reconnaît pas un sur cette ligne, que Mapiah lit quelle que soit la casse.';
 

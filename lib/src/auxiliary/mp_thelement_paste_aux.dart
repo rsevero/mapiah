@@ -219,6 +219,15 @@ class MPTHElementPasteAux {
       }
     }
 
+    /// An `endscrap` that repeats its scrap's THID follows its change.
+    if (element is THEndscrap) {
+      final String? newScrapTHID = _oldTHIDToNewTHIDMap[element.scrapTHID];
+
+      if (newScrapTHID != null) {
+        element = element.copyWith(scrapTHID: newScrapTHID);
+      }
+    }
+
     /// Step 7: Create appropriate add command based on element type.
     final MPCommand? posCommand = childCommands.isNotEmpty
         ? MPCommandFactory.multipleCommandsFromList(

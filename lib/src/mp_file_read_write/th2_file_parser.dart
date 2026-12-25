@@ -525,7 +525,7 @@ class TH2FileParser {
       case 'endline':
         _injectEndLine();
       case 'endscrap':
-        _injectEndScrap();
+        _injectEndScrap(element);
       case 'fulllinecomment':
         _commentContentToParse = element;
         _injectComment();
@@ -1221,9 +1221,10 @@ class TH2FileParser {
     _addChildParser(_scrapContentParser);
   }
 
-  void _injectEndScrap() {
+  void _injectEndScrap(List<dynamic> element) {
     _currentElement = THEndscrap(
       parentMPID: _currentParentMPID,
+      scrapTHID: (element[1] as String?) ?? '',
       originalLineInTH2File: _currentOriginalLine,
     );
     _addElement(

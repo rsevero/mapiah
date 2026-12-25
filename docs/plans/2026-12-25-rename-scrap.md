@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename scrap
 
-**Status:** approved by the user on 2026-12-25; step 1 done the same day (see _Implementation notes_). Step 2 is next.
+**Status:** approved by the user on 2026-12-25; steps 1 and 2 done the same day (see _Implementation notes_). Step 3 is next.
 
 **Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
 
@@ -48,3 +48,9 @@
 - In a `revise` block, which may be a map's or a centreline's, every word of a line is read as the name of an object, but for texts with spaces, such as a station's comment. Its `-survey` and `-preview` options are read as in a `map`. The `-entrance` of a revised survey is read inside that survey.
 - `lookup` rows are read from the top level, as Therion does, also when the table is in a `.th` file.
 - Tests: `t4134`.
+
+**Step 2** (2026-12-25):
+- `THEndscrap.scrapTHID` holds the ID, empty when there is none. The line is written back as it was, and `endscrap <id>` when it is written anew.
+- An ID that isn't its scrap's, or that `endscrap` doesn't accept (`THIDAux.isKeyword`), is a warning of the file, not an error: Mapiah reads the file, and only Therion stops at it (`TH2FileWarningKind.endscrapID`).
+- A pasted or duplicated scrap whose `endscrap` has an ID gets its new ID there. Step 3 adds the ID to the others.
+- Tests: `t4181`.

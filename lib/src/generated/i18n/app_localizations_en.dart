@@ -3700,6 +3700,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Therion reads this line\'s comment differently: it starts a comment only at a # that begins a word, outside quotes and brackets.';
 
   @override
+  String get th2FileWarningEndscrapID =>
+      'Therion doesn\'t accept the ID on this endscrap: it must be the ID of its scrap, with only letters without accents, digits, _, / and -. You can also leave it out.';
+
+  @override
   String get th2FileWarningNameCase =>
       'Therion knows commands and option names only in lowercase, so it doesn\'t know one on this line, which Mapiah reads in any case.';
 

@@ -438,6 +438,7 @@ These lines get a warning:
 * **A `#` where a value should be**, as in `-text #b`. For Therion, it starts a comment, so `-text` has no value.
 * **A non-breaking space**, or another special space, between two words. Therion reads them as one word.
 * **A double quote in the name of a station or scrap**, as in `-name "c""d"`. Therion refuses it.
+* **An ID on `endscrap` that isn't its scrap's**, or that has other characters than letters without accents, digits, `_`, `/` and `-`, as in `endscrap x.s`. Therion refuses it, even when `scrap x.s` is right. The ID can be left out: `endscrap`.
 * **A command or an option that isn't in lowercase**, as in `POINT 1 2 station`, `-Text` or `Smooth off`. The same goes for the values of options such as `-align`, `-clip` or `smooth`, as in `-align TOP`.
 
 ## Text mode

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/th_id_aux.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_rename_plan.dart';
 
@@ -12,31 +13,9 @@ class THSurveyRenameAux {
 
   static const String _surveyPathSeparator = '.';
 
-  /// Characters Therion accepts anywhere in a survey id, as its
-  /// `th_is_keyword` (`thparse.cxx`) does: ASCII letters, digits, `_` and
-  /// `/`.
-  static final RegExp _firstCharacter = RegExp(r'[A-Za-z0-9_/]');
-
-  /// Characters Therion accepts after the first one: also `-`.
-  static final RegExp _laterCharacter = RegExp(r'[A-Za-z0-9_/\-]');
-
   /// Whether Therion accepts [name] as a survey's id (`thsurvey.cxx` checks
   /// it with `th_is_keyword`).
-  static bool isValidName(String name) {
-    if (name.isEmpty) {
-      return false;
-    }
-
-    for (int index = 0; index < name.length; index++) {
-      final RegExp allowed = (index == 0) ? _firstCharacter : _laterCharacter;
-
-      if (!allowed.hasMatch(name[index])) {
-        return false;
-      }
-    }
-
-    return true;
-  }
+  static bool isValidName(String name) => THIDAux.isKeyword(name);
 
   /// The full name Therion gives the survey whose full path, nearest first,
   /// is [surveyFullPath]: `main.cave`.

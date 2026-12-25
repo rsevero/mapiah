@@ -14,6 +14,8 @@ class TH2FileWarningTextAux {
     return switch (kind) {
       TH2FileWarningKind.commentStart =>
         appLocalizations.th2FileWarningCommentStart,
+      TH2FileWarningKind.endscrapID =>
+        appLocalizations.th2FileWarningEndscrapID,
       TH2FileWarningKind.nameCase => appLocalizations.th2FileWarningNameCase,
       TH2FileWarningKind.nonAsciiSpace =>
         appLocalizations.th2FileWarningNonAsciiSpace,

@@ -637,10 +637,14 @@ class TH2Grammar extends GrammarDefinition {
   /// scrap -walls
   Parser wallsOption() => optionName('walls') & onOffAutoOptions();
 
-  /// Endscrap
+  /// endscrap [id]
   Parser endscrap() => ref1(commandTemplate, endscrapCommand);
   Parser endscrapCommand() =>
-      stringIgnoreCase('endscrap').map((value) => [value]);
+      (stringIgnoreCase('endscrap') &
+              (thWhitespace() & (quotedString() | extKeyword()))
+                  .pick(1)
+                  .optional())
+          .map((value) => [value[0], value[1]]);
 
   /// join
   ///

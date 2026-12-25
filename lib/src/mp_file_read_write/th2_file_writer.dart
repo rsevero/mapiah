@@ -278,6 +278,10 @@ class TH2FileWriter {
     _outputLength += length;
   }
 
+  String _endscrapLine(THEndscrap endscrap) => endscrap.scrapTHID.isEmpty
+      ? 'endscrap'
+      : 'endscrap ${endscrap.scrapTHID}';
+
   String _prepareLineWithOriginalRepresentation(
     String newText,
     THElement thElement,
@@ -452,7 +456,7 @@ class TH2FileWriter {
       case THElementType.endscrap:
         _reducePrefix();
         asString += _prepareLineWithOriginalRepresentation(
-          'endscrap',
+          _endscrapLine(thElement as THEndscrap),
           thElement,
         );
       case THElementType.join:
