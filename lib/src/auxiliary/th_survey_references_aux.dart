@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_centreline_aux.dart';
+import 'package:mapiah/src/auxiliary/th_command_block_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_select.dart';
+import 'package:mapiah/src/elements/th_config/th_config_setting.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
 import 'package:mapiah/src/elements/th_data/th_data_file.dart';
+import 'package:mapiah/src/elements/th_data/th_data_general.dart';
 import 'package:mapiah/src/elements/th_data/th_equate.dart';
 import 'package:mapiah/src/elements/th_data/th_join.dart';
 import 'package:mapiah/src/elements/th_data/th_map.dart';
@@ -29,8 +32,12 @@ enum _THSurveyWordForm {
   object,
 
   /// `a.b` or `object@a.b`, where the object may itself be a survey: a
-  /// `map`'s `-survey` and a thconfig `select`.
+  /// `map`'s `-survey`, a thconfig `select` and the rows of a `lookup`.
   surveyOrObject,
+
+  /// `a` or `object@a.b`, where the object may itself be a survey: a
+  /// `revise`, which takes a word without `@` as a single id.
+  childSurveyOrObject,
 }
 
 /// A survey id inside a word: the id and where it starts in the word.
@@ -116,8 +123,8 @@ class THSurveyReferencesAux {
     return references;
   }
 
-  /// The `select` and `unselect` lines of the thconfig [files] that name the
-  /// survey [surveyFullPath]. Their objects are read from the top, with the
+  /// The `select` and `unselect` lines, and the rows of the `lookup` tables,
+  /// of the thconfig [files] that name the survey [surveyFullPath]. Their objects are read from the top, with the
   /// whole path. Commands inside a `source` block are not read.
   static List<THSurveyReference> findInConfig({
     required List<String> surveyFullPath,
@@ -145,6 +152,10 @@ class THSurveyReferencesAux {
             form: _THSurveyWordForm.surveyOrObject,
             kind: THSurveyReferenceKind.select,
           );
+        } else if ((element is THConfigSetting) &&
+            (element.keyword.toLowerCase() ==
+                THCommandBlockLinesAux.lookupCommand)) {
+          finder.checkLookup(element.lineNumber);
         }
       }
 
@@ -328,12 +339,14 @@ class THSurveyReferencesAux {
     if (separator < 0) {
       if (form == _THSurveyWordForm.surveyOrObject) {
         addPath(value, 0);
+      } else if (form == _THSurveyWordForm.childSurveyOrObject) {
+        components.add((id: value, offset: valueOffset));
       }
 
       return components;
     }
 
-    if (form == _THSurveyWordForm.surveyOrObject) {
+    if (form != _THSurveyWordForm.object) {
       components.add((id: value.substring(0, separator), offset: valueOffset));
     }
 
@@ -384,8 +397,23 @@ class _THSurveyWordFinder {
   /// Walks [elements], written inside the surveys [surveyPath], nearest
   /// first.
   void visit(List<THDataElement> elements, List<String> surveyPath) {
+    // The lines inside a `revise` or `lookup` are read with it.
+    final Set<int> readLineNumbers = <int>{};
+
     for (final THDataElement element in elements) {
-      if (element is THSurvey) {
+      if (readLineNumbers.contains(element.lineNumber)) {
+        continue;
+      }
+
+      if (element is THDataGeneral) {
+        final String command = element.keyword.toLowerCase();
+
+        if (command == THCommandBlockLinesAux.reviseCommand) {
+          readLineNumbers.addAll(_checkRevise(element.lineNumber, surveyPath));
+        } else if (command == THCommandBlockLinesAux.lookupCommand) {
+          readLineNumbers.addAll(checkLookup(element.lineNumber));
+        }
+      } else if (element is THSurvey) {
         _visitSurvey(element, surveyPath);
       } else if (element is THCentreline) {
         _visitCentreline(element, surveyPath);
@@ -407,6 +435,63 @@ class _THSurveyWordFinder {
         );
       }
     }
+  }
+
+  /// Checks the object of the `revise` at [lineNumber] and those its block
+  /// names, and gives the lines of the block.
+  List<int> _checkRevise(int lineNumber, List<String> surveyPath) {
+    checkWordAt(
+      lineNumber: lineNumber,
+      wordIndex: 1,
+      surveyPath: surveyPath,
+      form: _THSurveyWordForm.childSurveyOrObject,
+      kind: THSurveyReferenceKind.revise,
+    );
+    _checkMapOptions(lineNumber, surveyPath);
+
+    final List<int> body = THCommandBlockLinesAux.reviseBody(lines, lineNumber);
+
+    for (final int bodyLineNumber in body) {
+      final List<String> words = _wordsAt(bodyLineNumber);
+
+      if (words.isEmpty) {
+        continue;
+      }
+      if (words.first.startsWith(THSurveyReferencesAux._optionPrefix)) {
+        _checkMapOptions(bodyLineNumber, surveyPath);
+      } else {
+        checkWordAt(
+          lineNumber: bodyLineNumber,
+          wordIndex: 0,
+          surveyPath: surveyPath,
+          form: _THSurveyWordForm.object,
+          kind: THSurveyReferenceKind.revise,
+        );
+      }
+    }
+
+    return body;
+  }
+
+  /// Checks the objects the rows of the `lookup` at [lineNumber] name, which
+  /// Therion always reads from the top, and gives the lines of the rows.
+  List<int> checkLookup(int lineNumber) {
+    final List<int> rows = THCommandBlockLinesAux.objectLookupRows(
+      lines,
+      lineNumber,
+    );
+
+    for (final int rowLineNumber in rows) {
+      checkWordAt(
+        lineNumber: rowLineNumber,
+        wordIndex: 0,
+        surveyPath: const <String>[],
+        form: _THSurveyWordForm.surveyOrObject,
+        kind: THSurveyReferenceKind.lookup,
+      );
+    }
+
+    return rows;
   }
 
   void _visitSurvey(THSurvey survey, List<String> surveyPath) {
@@ -544,26 +629,17 @@ class _THSurveyWordFinder {
     final int last = (block.endLineNumber > 0)
         ? block.endLineNumber - 1
         : lines.length;
-    int lineNumber = _afterContinuations(block.lineNumber);
+    int lineNumber = THCommandBlockLinesAux.afterContinuations(
+      lines,
+      block.lineNumber,
+    );
 
     while (lineNumber <= last) {
       lineNumbers.add(lineNumber);
-      lineNumber = _afterContinuations(lineNumber);
+      lineNumber = THCommandBlockLinesAux.afterContinuations(lines, lineNumber);
     }
 
     return lineNumbers;
-  }
-
-  /// The line after the logical line starting at [lineNumber].
-  int _afterContinuations(int lineNumber) {
-    int index = lineNumber - 1;
-
-    while ((index < lines.length) &&
-        GrammarUtils.isContinuedLine(lines[index])) {
-      index++;
-    }
-
-    return index + 2;
   }
 
   /// Checks the words of the line at [lineNumber], from [firstWordIndex]

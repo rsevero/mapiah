@@ -35,6 +35,12 @@ enum THSurveyReferenceKind {
 
   /// The object of a thconfig `select` or `unselect` line.
   select,
+
+  /// The object of a `revise` line, or one named inside its block.
+  revise,
+
+  /// The object of a row of a `lookup` table.
+  lookup,
 }
 
 /// A `.th` or thconfig file to look for survey references in: its current

@@ -157,6 +157,54 @@ void main() {
       ]);
     });
 
+    test('revise: the object, a survey itself, and the lines of a block', () {
+      const String content =
+          'survey cave\n'
+          '  survey main\n'
+          '    revise main -title "main"\n'
+          '  endsurvey\n'
+          '  revise main -title "1@main"\n'
+          '  REVISE xs@main -title "x"\n'
+          '  revise main.cave\n'
+          '  equate 1@main 2@main\n'
+          '  revise m1 -survey main\n'
+          '    xs@main [1 2 m] above\n'
+          '    -preview above m2@main\n'
+          '    s2\n'
+          '  endrevise\n'
+          '  equate 1 3@main\n'
+          'endsurvey\n';
+
+      expect(findIn(content, <String>['main', 'cave']), <String>[
+        '2:survey:main:main',
+        '5:revise:main:main',
+        '6:revise:xs@main:main',
+        '8:station:1@main:main',
+        '8:station:2@main:main',
+        '9:mapSurvey:main:main',
+        '10:revise:xs@main:main',
+        '11:mapPreview:m2@main:main',
+        '14:station:3@main:main',
+      ]);
+    });
+
+    test('lookup rows are read from the top, wherever they are', () {
+      const String content =
+          'survey cave\n'
+          '  survey main\n'
+          '  endsurvey\n'
+          '  lookup scrap\n'
+          '    xs@main.cave [100 0 0]\n'
+          '    xs@main [100 0 0]\n'
+          '  endlookup\n'
+          'endsurvey\n';
+
+      expect(findIn(content, <String>['main', 'cave']), <String>[
+        '2:survey:main:main',
+        '5:lookup:xs@main.cave:main',
+      ]);
+    });
+
     test('a file input inside a survey reads its paths from there', () {
       const String content =
           'survey main\n'
@@ -187,6 +235,52 @@ void main() {
       expect(
         findIn(thconfigContent, <String>['main'], isConfig: true),
         <String>['5:select:main:main'],
+      );
+    });
+  });
+
+  group('thconfig lookup tables', () {
+    test('the rows of scrap, map and survey tables', () {
+      const String content =
+          'source cave.th\n'
+          'lookup scrap:mine -title "xs@main.cave"\n'
+          '  xs@main.cave [100 0 0] "xs@main.cave"\n'
+          '  # s3@main.cave\n'
+          '  "s2@side.main.cave" \\\n'
+          '    [0 0 100]\n'
+          'endlookup\n'
+          'lookup map\n'
+          '  m1@main.cave [100 0 0]\n'
+          'endlookup\n'
+          'lookup survey\n'
+          '  main.cave [100 0 0]\n'
+          'endlookup\n'
+          'lookup altitude\n'
+          '  main.cave [100 0 0]\n'
+          'endlookup\n'
+          'select main.cave\n';
+
+      expect(
+        findIn(content, <String>['main', 'cave'], isConfig: true),
+        <String>[
+          '3:lookup:xs@main.cave:main',
+          '5:lookup:"s2@side.main.cave":main',
+          '9:lookup:m1@main.cave:main',
+          '12:lookup:main.cave:main',
+          '17:select:main.cave:main',
+        ],
+      );
+    });
+
+    test('a table without its endlookup is left alone', () {
+      const String content =
+          'lookup scrap\n'
+          '  xs@main.cave [100 0 0]\n'
+          'select main.cave\n';
+
+      expect(
+        findIn(content, <String>['main', 'cave'], isConfig: true),
+        <String>['3:select:main.cave:main'],
       );
     });
   });

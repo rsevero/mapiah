@@ -521,7 +521,8 @@ A name is refused, with the reason, when Therion doesn't accept it or when anoth
 * `station-names` suffixes, such as `@main`;
 * `map` items, and their `-survey` and `-preview` options;
 * `join` lines;
-* the `select` and `unselect` lines of configuration files;
+* the objects of `revise` commands;
+* the `select` and `unselect` lines, and the rows of `lookup` tables, of configuration files;
 * in the drawings, the `-scrap` of `section` points, the `-name` and `-from` of points, and the `-stations` and `-station-names` of scraps.
 
 A reference inside the survey itself doesn't name it, so it stays as it is.

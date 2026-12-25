@@ -521,7 +521,8 @@ Um nome é recusado, com o motivo, quando o Therion não o aceita ou quando outr
 * os sufixos de `station-names`, como `@main`;
 * os itens de `map`, e as opções `-survey` e `-preview` deles;
 * as linhas `join`;
-* as linhas `select` e `unselect` dos arquivos de configuração;
+* os objetos dos comandos `revise`;
+* as linhas `select` e `unselect`, e as linhas das tabelas `lookup`, dos arquivos de configuração;
 * nos desenhos, o `-scrap` de pontos `section`, o `-name` e o `-from` de pontos, e o `-stations` e o `-station-names` de croquis.
 
 Uma referência dentro da própria topografia não a cita, por isso fica como está.

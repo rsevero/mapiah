@@ -1,0 +1,50 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Rename scrap
+
+**Status:** approved by the user on 2026-12-25; step 1 done the same day (see _Implementation notes_). Step 2 is next.
+
+**Goal:** a _Rename scrap…_ command that changes a scrap's ID everywhere Therion reads it, after showing every change. It follows _Rename survey…_ (`2026-12-21-rename-survey.md`) and reuses its dialog layout, preview, text edits and handling of `.th2` files.
+
+## Where a scrap is named
+- **`.th2` files:** the `scrap` line, `endscrap <id>`, the `-scrap` of section points, and `join` lines.
+- **`.th` files:** `scrap`/`endscrap` blocks, `map` items, `join` lines, and `revise <scrap>`.
+- **thconfig files:** `select`/`unselect`, and the rows of `lookup scrap` tables.
+- **Not changed:** `-preview` (Therion accepts only maps there), titles, comments and file names.
+
+## What I checked (Therion 6.3.4 runs and source, and Mapiah's code)
+- `revise` and `lookup scrap` do name scraps. The `TODO.md` item doesn't list them, and _Rename survey…_ ignores them: step 1 fixes that (decided by the user on 2026-12-25).
+- An ID is unique in its namespace across scraps, maps, points, lines, surveys **and stations**. Any clash stops Therion.
+- With `-namespace off` on survey `off`, both `xs` and `xs@off` name the same scrap. So references are compared by name and namespace, not by path alone.
+- Scrap IDs accept more characters than survey IDs (`x.s` works), but `endscrap x.s` is refused. The ID on `endscrap` is optional and Therion only compares it with the scrap's, so removing it changes nothing else.
+- By its code, Mapiah's `.th2` parser takes a valid `endscrap <id>` for a stray `endscrap`.
+- No undoable command changes a scrap's ID today: it isn't an option, as other elements' IDs are.
+
+## Decisions (approved by the user on 2026-12-25)
+1. **Entry points:** scrap rows of the project tree and the scrap options window, with the scrap filled in; and the root, `.th` and `.th2` file rows, with an empty scrap field (decided by the user on 2026-12-25). Only with a project open, and no shortcut. The scrap field autocompletes as _Rename survey…_'s does: an empty field lists every scrap of the project, typing filters by ID or full name (`xs@main.cave`), and each suggestion shows its file and line. From a file row, that file's scraps come first.
+2. **Clashes are refused**, naming the object that has the ID. Areas and maps count too.
+3. **Name check:** Therion's rule for object IDs. If the scrap's `endscrap` repeats the ID and can't take the new one (`x.s`), the rename is still allowed: the dialog warns that the ID will be removed from `endscrap`, and the list of changes shows it (`endscrap xs` → `endscrap`). Otherwise `endscrap` gets the new ID, also when it had none.
+4. **References keep their form:** `xs@main.cave` becomes `new@main.cave`.
+5. **Undo:** one step per file, as in the other renames.
+6. **Limit:** commands inside a thconfig `source` block aren't read, as in _Rename survey…_. The help says so.
+7. **`endscrap` has the scrap's ID by default:** Mapiah writes `endscrap <id>` for every scrap it creates (new scraps, new files, pasted and duplicated scraps) or renames, and plain `endscrap` when Therion wouldn't accept the ID there. Opening and saving a file doesn't add IDs to its other `endscrap` lines, which stay as written.
+8. **Reading and writing `endscrap <id>` go in the same release** (decided by the user on 2026-12-25). Not accepting the ID is a bug in Mapiah, so it goes under _Fixes_ and the version stays 1.8.0. The changelog says that Mapiah 1.7.0 and earlier report these lines as stray `endscrap`s.
+
+## Steps (one commit each, tests first, each with its EN/PT texts, help and changelog entry)
+1. **Fix _Rename survey…_ first:** it also changes the survey's name in `revise` lines of `.th` files (`revise xs@main`, and `revise main` for the survey itself) and in the rows of `lookup` tables of objects (`scrap`, `map`, `survey`) in thconfig files. The code that finds these lines is written to be shared with step 4. Changelog entry under _Fixes_.
+2. **`endscrap <id>`:** read it, keep it, write it back unchanged, and report an ID that doesn't match its scrap. Useful by itself.
+3. **Write `endscrap <id>`:** decision 7 for created scraps: `MPCommandFactory`, `MPGeneralController`, `MPNewProjectFileAux`, and paste and duplicate, whose copies get their own new ID. Update the tests that expect plain `endscrap`.
+4. **Find references:** `THScrapReferencesAux`, sharing the survey finder's file walk, moved out rather than copied. Covers every place above, `-namespace off`, quoted words and same-named scraps in other surveys.
+5. **Plan the edits:** `THScrapRenameAux`, with new lines, the name check, the clash check, and whether the ID leaves `endscrap`, in `.th2` and `.th` files.
+6. **Command:** `MPEditScrapTHIDCommand`, changing the `scrap` line and adding, changing or removing the `endscrap` ID, with undo (which puts it back), redo and the tree label updated.
+7. **Apply:** `THProjectController.renameScrap`, with one unsaved edit per text file and one command per `.th2` file. Text mode, unreadable files and a project changed meanwhile work as in _Rename survey…_.
+8. **Dialog and entry points:** `MPRenameScrapDialogWidget` with the scrap field's autocomplete and the `endscrap` warning, the menus, the help section and the dialog shortcuts.
+9. **Review:** remaining texts, the _New features_ entry, and `TODO.md`: this item done. Then run a renamed sample project through Therion.
+
+## Implementation notes
+**Step 1** (2026-12-25):
+- `THCommandBlockLinesAux` finds the lines inside `revise … endrevise` and `lookup … endlookup`, which Mapiah's parsers don't read as blocks. Step 4 reuses it.
+- A `revise` without its `endrevise` is one line, as Therion reads it for objects without a block of their own. A `lookup` without its `endlookup` is left alone.
+- In a `revise` block, the first word of each line and the `-survey` and `-preview` options are read, as in a `map`. Other stations named inside the block of a revised centreline, and the `-entrance` of a revised survey, aren't.
+- `lookup` rows are read from the top level, as Therion does, also when the table is in a `.th` file.
+- Tests: `t4134`.
