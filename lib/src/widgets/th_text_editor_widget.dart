@@ -2414,6 +2414,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       _overlayContentHeight = contentHeight;
       _isOverlayWindowMeasured = true;
     });
+
+    /// The gutter and the overlay could not scroll past the height they had
+    /// until now: they reach the field's offset once laid out again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _syncScrollFollowers();
+      }
+    });
   }
 
   /// Estimates the window from the scroll offset before the field's layout,
