@@ -60,24 +60,15 @@ class MPRenameSurveyDialogWidget extends StatelessWidget {
     );
   }
 
-  /// The survey of [surveys] that [text] names: the one whose full name it
-  /// is, or else the only one whose id it is; null when none or several.
-  static THSurveyEntry? resolve(String text, List<THSurveyEntry> surveys) =>
-      MPRenameNameDialogWidget.resolve(text, surveys);
-
-  /// The surveys of [surveys] whose full name or id starts with [text],
-  /// case ignored; all of them for an empty [text].
-  static List<THSurveyEntry> suggestions(
-    String text,
-    List<THSurveyEntry> surveys,
-  ) => MPRenameNameDialogWidget.suggestions(text, surveys);
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
 
     return MPRenameNameDialogWidget<THSurveyEntry>(
-      entries: surveys,
+      resolveEntry: (String text) =>
+          MPRenameNameDialogWidget.resolve(text, surveys),
+      suggestionsFor: (String text) =>
+          MPRenameNameDialogWidget.suggestions(text, surveys),
       initialEntry: initialSurvey,
       keyPrefix: 'MPRenameSurveyDialog',
       entryKey: 'Survey',
@@ -96,7 +87,7 @@ class MPRenameSurveyDialogWidget extends StatelessWidget {
           textEdits: plan.textEdits,
           th2Edits: plan.th2Edits,
           canRename: plan.canRename,
-          error: _errorOf(plan.problem, appLocalizations),
+          error: _errorOf(plan, appLocalizations),
         );
       },
       apply: (THSurveyEntry survey, String newName) async {
@@ -108,9 +99,9 @@ class MPRenameSurveyDialogWidget extends StatelessWidget {
   }
 
   static String? _errorOf(
-    THSurveyRenameProblem? problem,
+    THSurveyRenamePlan plan,
     AppLocalizations appLocalizations,
-  ) => switch (problem) {
+  ) => switch (plan.problem) {
     null || THSurveyRenameProblem.empty => null,
     THSurveyRenameProblem.invalidName =>
       appLocalizations.renameSurveyInvalidName,

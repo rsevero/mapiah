@@ -67,7 +67,10 @@ class MPRenameScrapDialogWidget extends StatelessWidget {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
 
     return MPRenameNameDialogWidget<THScrapEntry>(
-      entries: scraps,
+      resolveEntry: (String text) =>
+          MPRenameNameDialogWidget.resolve(text, scraps),
+      suggestionsFor: (String text) =>
+          MPRenameNameDialogWidget.suggestions(text, scraps),
       initialEntry: initialScrap,
       keyPrefix: 'MPRenameScrapDialog',
       entryKey: 'Scrap',

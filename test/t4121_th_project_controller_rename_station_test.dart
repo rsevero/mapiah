@@ -364,7 +364,7 @@ void main() {
       );
       expect(isRenameEnabled(tester), isFalse);
 
-      await tester.tap(field('ConfirmMerge'));
+      await tester.tap(field('Confirm'));
       await tester.pumpAndSettle();
 
       expect(isRenameEnabled(tester), isTrue);
