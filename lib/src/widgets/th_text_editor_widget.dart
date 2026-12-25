@@ -32,6 +32,7 @@ import 'package:mapiah/src/widgets/th_text_editor_completion_popup_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_context_menu_button_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -216,20 +217,26 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   double? _rulerGeometryWidth;
   double? _rulerGeometryLineHeight;
 
-  /// The lines the syntax overlay lays out, `[_overlayFirstLine,
-  /// _overlayEndLine)`: the visible ones and a margin around them. Laying
-  /// out every line of a large file took many seconds.
-  int _overlayFirstLine = 0;
-  int _overlayEndLine = 0;
+  /// The lines the syntax overlay lays out and the gutter numbers: the
+  /// visible ones and a margin around them. Laying out every line of a large
+  /// file took many seconds. It is measured after a frame or on scroll, never
+  /// while building: the field may then be one that is being replaced.
+  THTextEditorLineWindow _overlayWindow = THTextEditorLineWindow.uniform(
+    firstLine: 0,
+    endLine: 0,
+    rowHeight: mpTextEditorFontSize * mpTextEditorLineHeight,
+  );
 
   /// Whether the overlay's window was measured from the field's layout,
   /// rather than estimated from the scroll offset.
   bool _isOverlayWindowMeasured = false;
 
-  /// Where the window's first line is, and how tall the field's text is,
-  /// as last measured. They are measured after a frame or on scroll, never
-  /// while building: the field may then be one that is being replaced.
-  double _overlayTop = 0;
+  /// The text and the width of the field [_overlayWindow] was measured for:
+  /// scrolling measures nothing again.
+  String? _overlayWindowText;
+  double? _overlayWindowWidth;
+
+  /// How tall the field's text is, measured with [_overlayWindow].
   double _overlayContentHeight = 0;
 
   /// The text scaler of the main field, which the overlay shares.
@@ -880,10 +887,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
 
     _textScrollController.jumpTo(
-      (line * _lineHeight).clamp(
-        _textScrollController.position.minScrollExtent,
-        _textScrollController.position.maxScrollExtent,
-      ),
+      _fieldLineGeometry()
+          .lineTop(line)
+          .clamp(
+            _textScrollController.position.minScrollExtent,
+            _textScrollController.position.maxScrollExtent,
+          ),
     );
   }
 
@@ -1099,6 +1108,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _measuredTextScaler = textScaler;
     _measuredFontSize = fontSize;
     _measuredFontFamily = fontFamily;
+    _overlayWindowText = null;
     painter.dispose();
   }
 
@@ -1219,18 +1229,26 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              THTextEditorLineNumberGutterWidget(
-                lineCount: lineCount,
-                currentLine: _buffer.cursorLine,
-                diagnosticLines: thTextEditorDiagnosticLines(diagnostics),
-                diagnosticsByLine: <int, List<THTextEditorDiagnostic>>{
-                  for (final THTextEditorDiagnosticGroup group
-                      in thTextEditorDiagnosticGroupsByLine(diagnostics))
-                    group.line!: group.diagnostics,
+              LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  _estimateOverlayWindow(lineCount, constraints.maxHeight);
+
+                  return THTextEditorLineNumberGutterWidget(
+                    lineCount: lineCount,
+                    currentLine: _buffer.cursorLine,
+                    diagnosticLines: thTextEditorDiagnosticLines(diagnostics),
+                    diagnosticsByLine: <int, List<THTextEditorDiagnostic>>{
+                      for (final THTextEditorDiagnosticGroup group
+                          in thTextEditorDiagnosticGroupsByLine(diagnostics))
+                        group.line!: group.diagnostics,
+                    },
+                    scrollController: _gutterScrollController,
+                    lineHeight: _lineHeight,
+                    fontSize: _fontSize,
+                    lineWindow: _overlayWindow,
+                    contentHeight: _overlayContentHeight,
+                  );
                 },
-                scrollController: _gutterScrollController,
-                lineHeight: _lineHeight,
-                fontSize: _fontSize,
               ),
               Expanded(
                 child: LayoutBuilder(
@@ -2143,7 +2161,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       for (final THTextEditorDiagnosticGroup group
           in thTextEditorDiagnosticGroupsByLine(diagnostics))
         Positioned(
-          top: group.line! * _lineHeight,
+          top: _overlayWindow.lineTop(group.line!),
           left: 0,
           right: 0,
           child: THTextEditorDiagnosticMarkerWidget(
@@ -2338,11 +2356,11 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final (int firstVisible, int lastVisible) = visible;
     final int lineCount = _lineStartsOf(text).length;
     final bool isInside =
-        (firstVisible >= _overlayFirstLine) &&
-        (lastVisible < _overlayEndLine) &&
-        (_overlayEndLine <= lineCount);
-    int first = _overlayFirstLine;
-    int end = _overlayEndLine;
+        (firstVisible >= _overlayWindow.firstLine) &&
+        (lastVisible < _overlayWindow.endLine) &&
+        (_overlayWindow.endLine <= lineCount);
+    int first = _overlayWindow.firstLine;
+    int end = _overlayWindow.endLine;
 
     if (!_isOverlayWindowMeasured || !isInside) {
       final int margin = math.max(
@@ -2355,7 +2373,25 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
 
     final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
-    final double top = geometry.lineTop(first);
+    final double? width = _mainRenderEditable(text)?.size.width;
+    final bool isKnown =
+        _isOverlayWindowMeasured &&
+        (first == _overlayWindow.firstLine) &&
+        (end == _overlayWindow.endLine) &&
+        identical(text, _overlayWindowText) &&
+        (width == _overlayWindowWidth);
+    final THTextEditorLineWindow window = isKnown
+        ? _overlayWindow
+        : THTextEditorLineWindow.measure(
+            geometry,
+            firstLine: first,
+            endLine: end,
+            rowHeight: _lineHeight,
+          );
+
+    _overlayWindowText = text;
+    _overlayWindowWidth = width;
+
     final double contentHeight =
         _textScrollController.position.hasContentDimensions &&
             _textScrollController.position.hasViewportDimension
@@ -2367,21 +2403,48 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         : geometry.textHeight;
 
     if (_isOverlayWindowMeasured &&
-        (first == _overlayFirstLine) &&
-        (end == _overlayEndLine) &&
-        ((top - _overlayTop).abs() < mpDoubleComparisonEpsilon) &&
+        window.isAt(_overlayWindow) &&
         ((contentHeight - _overlayContentHeight).abs() <
             mpDoubleComparisonEpsilon)) {
       return;
     }
 
     setState(() {
-      _overlayFirstLine = first;
-      _overlayEndLine = end;
-      _overlayTop = top;
+      _overlayWindow = window;
       _overlayContentHeight = contentHeight;
       _isOverlayWindowMeasured = true;
     });
+  }
+
+  /// Estimates the window from the scroll offset before the field's layout,
+  /// or when the text lost lines or changed size; a frame later it is
+  /// measured.
+  void _estimateOverlayWindow(int lineCount, double viewportHeight) {
+    if (_isOverlayWindowMeasured &&
+        (_overlayWindow.endLine <= lineCount) &&
+        (_overlayWindow.rowHeight == _lineHeight)) {
+      return;
+    }
+
+    _isOverlayWindowMeasured = false;
+
+    final int visibleCount = math.max(1, (viewportHeight / _lineHeight).ceil());
+    final int margin = math.max(
+      visibleCount,
+      mpTextEditorOverlayWindowMinMarginLines,
+    );
+    final int firstEstimate = (_buffer.lastScrollOffset / _lineHeight).floor();
+    final int first = (firstEstimate - margin).clamp(0, lineCount);
+
+    _overlayWindow = THTextEditorLineWindow.uniform(
+      firstLine: first,
+      endLine: (firstEstimate + visibleCount + margin).clamp(first, lineCount),
+      rowHeight: _lineHeight,
+    );
+    _overlayContentHeight = math.max(
+      lineCount * _lineHeight,
+      _overlayContentHeight,
+    );
   }
 
   /// The syntax overlay and the diagnostic markers, as tall as the field's
@@ -2398,33 +2461,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final List<int> lineStarts = _lineStartsOf(content);
     final int lineCount = lineStarts.length;
 
-    /// Before the field's layout, or when the text lost lines, the window
-    /// is estimated from the scroll offset; a frame later it is measured.
-    if (!_isOverlayWindowMeasured || (_overlayEndLine > lineCount)) {
-      _isOverlayWindowMeasured = false;
-
-      final int visibleCount = math.max(
-        1,
-        (viewportHeight / _lineHeight).ceil(),
-      );
-      final int margin = math.max(
-        visibleCount,
-        mpTextEditorOverlayWindowMinMarginLines,
-      );
-      final int firstEstimate = (_buffer.lastScrollOffset / _lineHeight)
-          .floor();
-
-      _overlayFirstLine = (firstEstimate - margin).clamp(0, lineCount);
-      _overlayEndLine = (firstEstimate + visibleCount + margin).clamp(
-        _overlayFirstLine,
-        lineCount,
-      );
-      _overlayTop = _overlayFirstLine * _lineHeight;
-      _overlayContentHeight = math.max(
-        lineCount * _lineHeight,
-        _overlayContentHeight,
-      );
-    }
+    _estimateOverlayWindow(lineCount, viewportHeight);
 
     /// After the frame, the field's layout says which lines are visible: an
     /// edit can move them without scrolling, as when _Replace all_ removes
@@ -2432,9 +2469,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateOverlayWindow());
 
     final int startOffset =
-        lineStarts[_overlayFirstLine.clamp(0, lineCount - 1)];
-    final int endOffset = (_overlayEndLine < lineCount)
-        ? lineStarts[_overlayEndLine]
+        lineStarts[_overlayWindow.firstLine.clamp(0, lineCount - 1)];
+    final int endOffset = (_overlayWindow.endLine < lineCount)
+        ? lineStarts[_overlayWindow.endLine]
         : content.length;
     final (
       List<THTextEditorToken> windowTokens,
@@ -2455,7 +2492,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         children: <Widget>[
           ..._buildDiagnosticMarkers(diagnostics),
           Positioned(
-            top: _overlayTop,
+            top: _overlayWindow.top,
             left: 0,
             right: 0,
             child: _buildSyntaxOverlay(

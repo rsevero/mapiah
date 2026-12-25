@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:math' as math;
+
 import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Line-number gutter for [THTextEditorWidget], synchronized with the
 /// editor's vertical scroll offset via [scrollController].
 ///
-/// One number per logical line, right-aligned and padded to the width of
-/// the longest visible line number. The current line is highlighted, and
-/// lines with diagnostics get a dot in their most severe diagnostic's
-/// color. Hovering such a line's dot or number shows its diagnostics'
-/// messages, from [diagnosticsByLine].
+/// One number per logical line, at its first row when the field wraps it,
+/// right-aligned and padded to the width of the longest line number. The
+/// current line is highlighted, and lines with diagnostics get a dot in
+/// their most severe diagnostic's color. Hovering such a line's dot or
+/// number shows its diagnostics' messages, from [diagnosticsByLine].
 class THTextEditorLineNumberGutterWidget extends StatelessWidget {
   final int lineCount;
 
@@ -31,6 +34,13 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
   /// The height of one editor row.
   final double lineHeight;
 
+  /// The lines whose numbers are built, with their places. By default, all of
+  /// them, one row each.
+  final THTextEditorLineWindow? lineWindow;
+
+  /// The height of the field's text. By default, one row for each line.
+  final double? contentHeight;
+
   /// The font size of the editor text, which the line numbers share.
   final double fontSize;
 
@@ -43,6 +53,8 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
     required this.scrollController,
     this.lineHeight = mpTextEditorFontSize * mpTextEditorLineHeight,
     this.fontSize = mpTextEditorFontSize,
+    this.lineWindow,
+    this.contentHeight,
   });
 
   @override
@@ -64,74 +76,105 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
     final double contentWidth = (mpTextEditorDiagnosticMarkerSize + numberWidth)
         .clamp(mpTextEditorLineNumberGutterMinWidth, double.infinity);
 
+    final THTextEditorLineWindow window =
+        lineWindow ??
+        THTextEditorLineWindow.uniform(
+          firstLine: 0,
+          endLine: lineCount,
+          rowHeight: lineHeight,
+        );
+
     return SizedBox(
       width: contentWidth + mpTextEditorLineNumberGutterPadding * 2,
-      child: ListView.builder(
+      child: SingleChildScrollView(
         controller: scrollController,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: lineCount,
-        itemExtent: lineHeight,
-        itemBuilder: (BuildContext context, int index) {
-          final bool isCurrentLine = index == currentLine;
-          final THTextEditorDiagnosticSeverity? diagnosticSeverity =
-              diagnosticLines[index];
-
-          final List<THTextEditorDiagnostic>? lineDiagnostics =
-              diagnosticsByLine[index];
-          final Widget row = Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: mpTextEditorLineNumberGutterPadding,
-            ),
-            child: Row(
-              children: <Widget>[
-                if (diagnosticSeverity != null)
-                  Container(
-                    width: mpTextEditorDiagnosticMarkerSize,
-                    height: mpTextEditorDiagnosticMarkerSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: thTextEditorDiagnosticColor(
-                        diagnosticSeverity,
-                        colorScheme,
-                      ),
-                    ),
-                  )
-                else
-                  SizedBox(width: mpTextEditorDiagnosticMarkerSize),
-                Expanded(
-                  child: Text(
-                    '${index + 1}',
-                    textAlign: TextAlign.right,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: numberStyle.copyWith(
-                      color: isCurrentLine
-                          ? colorScheme.onSurface
-                          : colorScheme.onSurfaceVariant,
-                      fontWeight: isCurrentLine
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                    ),
-                  ),
+        child: SizedBox(
+          height: contentHeight ?? (lineCount * lineHeight),
+          child: Stack(
+            children: <Widget>[
+              /// The window may still be the one of a longer text.
+              for (
+                int line = window.firstLine;
+                line < math.min(window.endLine, lineCount);
+                line++
+              )
+                Positioned(
+                  top: window.lineTop(line),
+                  left: 0,
+                  right: 0,
+                  height: lineHeight,
+                  child: _buildRow(context, line, numberStyle, colorScheme),
                 ),
-              ],
-            ),
-          );
-
-          if ((lineDiagnostics == null) || lineDiagnostics.isEmpty) {
-            return row;
-          }
-
-          return Tooltip(
-            key: ValueKey('THTextEditorLineNumberGutterTooltip|$index'),
-            message: thTextEditorDiagnosticMessages(
-              lineDiagnostics,
-              () => AppLocalizations.of(context),
-            ),
-            child: row,
-          );
-        },
+            ],
+          ),
+        ),
       ),
+    );
+  }
+
+  /// The number of the line [index], with the dot of its diagnostics.
+  Widget _buildRow(
+    BuildContext context,
+    int index,
+    TextStyle numberStyle,
+    ColorScheme colorScheme,
+  ) {
+    final bool isCurrentLine = index == currentLine;
+    final THTextEditorDiagnosticSeverity? diagnosticSeverity =
+        diagnosticLines[index];
+
+    final List<THTextEditorDiagnostic>? lineDiagnostics =
+        diagnosticsByLine[index];
+    final Widget row = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: mpTextEditorLineNumberGutterPadding,
+      ),
+      child: Row(
+        children: <Widget>[
+          if (diagnosticSeverity != null)
+            Container(
+              width: mpTextEditorDiagnosticMarkerSize,
+              height: mpTextEditorDiagnosticMarkerSize,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: thTextEditorDiagnosticColor(
+                  diagnosticSeverity,
+                  colorScheme,
+                ),
+              ),
+            )
+          else
+            SizedBox(width: mpTextEditorDiagnosticMarkerSize),
+          Expanded(
+            child: Text(
+              '${index + 1}',
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              softWrap: false,
+              style: numberStyle.copyWith(
+                color: isCurrentLine
+                    ? colorScheme.onSurface
+                    : colorScheme.onSurfaceVariant,
+                fontWeight: isCurrentLine ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if ((lineDiagnostics == null) || lineDiagnostics.isEmpty) {
+      return row;
+    }
+
+    return Tooltip(
+      key: ValueKey('THTextEditorLineNumberGutterTooltip|$index'),
+      message: thTextEditorDiagnosticMessages(
+        lineDiagnostics,
+        () => AppLocalizations.of(context),
+      ),
+      child: row,
     );
   }
 
