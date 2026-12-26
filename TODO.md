@@ -3,11 +3,7 @@
 # TODO
 
 ## Version 1.0
-[ ] - Raster images tracing.
-[ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
 [X] - Remove `libdartjni.so`, which needs Java and only the Android plugins use, from the AppImage and the Flatpak too, and its Windows version from the installer, if Mapiah works without it in the deb and the rpm. On Linux, do it in `linux/CMakeLists.txt` and drop the line that removes it in `packaging/linux/native/build_packages.sh`.
-[ ] - Update the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, from the _Mapiah Linux_ workflow, once the first version was published by hand (2.0.0, see `packaging/README.md`). A job after the deb is published makes the package in an Arch Linux container, installs, starts and uninstalls it, and only then pushes it to the AUR; _Test only_ runs do all but the push. Keep it secure: an SSH key used for nothing else, in a GitHub environment that only release tags can use, given only to the step that pushes, and the AUR's host key written in the workflow.
-[ ] - Check if the use of Ctrl and Command in the macOS releases follows the usual macOS conventions: keyboard shortcuts, clicks and drags with them, and how the menus, tooltips and help pages show them. Mapiah mostly takes both keys as the same one. Known exceptions: Ctrl+click opens the right-click menu of the project tree's rows and of the file tabs (#77), but not in the drawing area, where it selects the border lines of an area; and only Ctrl+click, not Command+click, sets an option on types that don't support it (`_prepareSetOption`). Planned in `docs/plans/2026-12-24-macos-guidelines.md`.
 [X] - Mapiah Multiwindow as deb, rpm and AUR packages, installed next to Mapiah: its own package name (`mapiah-multiwindow`, and `mapiah-multiwindow-bin` in the AUR), folder, command, `.desktop` file and icons, without the file associations, which stay Mapiah's. It needs a small change in `linux/my_application.cc`, so desktops don't take its windows for Mapiah's, and the check for new versions must look for its own files. See section 8 of `docs/studies/2026-12-24-deb-rpm-aur-packages.md`.
 [X] - Freehand drawing tool. [requested by Edvard]
 [X] - Show shortcuts related to current state on status bar. [requested by Edvard]
@@ -49,6 +45,10 @@
 [X] - Create a find/replace option in text editor mode. Already there: Ctrl+F, or the magnifying glass of the text editor's toolbar, finds and replaces in the active file; Ctrl+Shift+F, or the magnifying glass at the top of the project tree, finds and replaces in all the project's files. In both, _Toggle replace_ shows the replace field.
 
 ## Version 2.0
+[ ] - Raster images tracing.
+[ ] - Linux Multiwindow release: go back to Mapiah's Flutter version (`MULTIWINDOW_FLUTTER` in `.github/workflows/linux.yml`) once a stable Flutter fixes flutter/flutter#198260.
+[ ] - Update the AUR packages, `mapiah-bin` and `mapiah-multiwindow-bin`, from the _Mapiah Linux_ workflow, once the first version was published by hand (2.0.0, see `packaging/README.md`). A job after the deb is published makes the package in an Arch Linux container, installs, starts and uninstalls it, and only then pushes it to the AUR; _Test only_ runs do all but the push. Keep it secure: an SSH key used for nothing else, in a GitHub environment that only release tags can use, given only to the step that pushes, and the AUR's host key written in the workflow.
+[ ] - Check if the use of Ctrl and Command in the macOS releases follows the usual macOS conventions: keyboard shortcuts, clicks and drags with them, and how the menus, tooltips and help pages show them. Mapiah mostly takes both keys as the same one. Known exceptions: Ctrl+click opens the right-click menu of the project tree's rows and of the file tabs (#77), but not in the drawing area, where it selects the border lines of an area; and only Ctrl+click, not Command+click, sets an option on types that don't support it (`_prepareSetOption`). Planned in `docs/plans/2026-12-24-macos-guidelines.md`.
 [X] - Open/edit/save thconfig files.
 [X] - Run Therion using the opened thconfig file.
 [X] - Equate stations of different surveys from the project tree.
