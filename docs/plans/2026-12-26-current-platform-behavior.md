@@ -72,8 +72,9 @@
 
 ### Keys without the main key
 - **Canvas tools and commands:** A, C, F, I, K, L, O, P and T. With a selection, also B, E, J, N, R, S and V. While rotating elements, H and V mirror.
-- **With Shift:** J makes segments straight and K expands the active scrap. L and U change the last segment while drawing a line.
-- **With Alt:** I opens the list of images, K goes to the next scrap and M mirrors horizontally. Alt+Shift+K expands all the scraps.
+- **With Shift:** J makes segments straight and K expands or collapses the active scrap. L and U change the last segment while drawing a line.
+- **With Alt:** I opens the list of images, K goes to the next scrap and M mirrors horizontally. Alt+Shift+K expands or collapses all the scraps.
+- **`/`** adds a line point between the selected ones, in line edit.
 - **Arrows:** move the selection by the nudge factor, or by 1 screen pixel with Alt. Shift makes either 10 times as far.
 - **Esc** cancels or clears the selection. **Enter** finishes a line or an area. **Delete** and **Backspace** delete.
 - **Function keys:** F1 (help) and F2 (canvas or text mode). F3, F6, F10, F11, Shift+F10 and the Menu key: not found.
@@ -97,6 +98,8 @@
   - Alt: moves the selection from anywhere.
 - **Dragging a scale handle:** the main key keeps the proportions, Shift scales from the center, Alt gives finer control.
 - **Dragging a rotation handle:** the main key turns in steps of the snap angle, Shift keeps the opposite corner in place.
+- **Drawing a line:** Shift keeps the new line point, or its control point, at a multiple of the snap angle. In _xTherion cubic smooth_, Ctrl keeps the mirrored control point at the same distance, and Alt sets the next control point separately.
+- **Dragging the size handle of a line point:** the main key also changes the orientation, and Alt also changes the size, when the point doesn't have them yet.
 - **Panning:** drag with the right button or, by a setting, with the middle one.
 - **Wheel:** zooms around the pointer. Shift+wheel pans horizontally, Ctrl+wheel vertically.
 - On macOS, Mapiah doesn't turn Ctrl+click on the canvas into a right click.
@@ -121,6 +124,7 @@
 - **In the window:** a bar of icon buttons. In a narrow window they become one _More actions_ menu, for which no key was found.
 - **macOS menu bar:** Flutter's standard one, in English: _Mapiah_, _Edit_, _View_, _Window_ and _Help_.
   - _Preferences…_ (⌘,) has no action. There is no _File_ menu, and _Help_ has no items of Mapiah's.
+  - _Edit_ has a _Find_ submenu with keys such as ⌘F, ⌥⌘F, ⌘G and ⇧⌘G. Nothing in the code connects it to Mapiah's own search.
   - _Enter Full Screen_, _Minimize_, _Hide_ and _Quit_ use macOS's own actions.
   - None of Mapiah's commands were added to it.
 - **Linux and Windows:** no menu bar.
@@ -141,12 +145,12 @@
 - **Most dialogs with a choice:** buttons at the right, with _Cancel_ before the action.
 - **Unsaved changes:** _Don't save_, _Cancel_, _Save all_ (when there are more files) and _Save_.
 - **Exceptions, where _Cancel_ or _Close_ isn't before the action:**
-  - the option windows of the elements: _OK_ and _Cancel_, at the left;
+  - the option windows of the elements: _OK_ and _Cancel_, at the left. The window of the attributes has icons instead;
   - the settings: _Save & close_, _Apply_, _Cancel_ and _Reset all settings_, at the left;
   - the properties of a file: _Save & close_ and a button to close, at the left;
   - interactive line simplification: _Reset_, _Close_, _Save_ and _Cancel_, at the right.
 - **Words:** many dialogs use a verb, such as _Create_ or _Rename_. _OK_ is still used in the option windows, when adding a file and in some messages.
-- **Enter:** some dialogs start on a button, which Enter presses: _Save_ for unsaved changes, _Replace_ for another project, _Recover_ for backups. When discarding the backups, it is _Cancel_. In several others, Enter in a field creates or renames.
+- **Enter:** some dialogs start on a button, which Enter presses: _Save_ for unsaved changes, _Replace_ for another project, _Recover_ for backups, _Keep my changes_ for a file changed outside Mapiah. When discarding the backups, it is _Cancel_. In several others, Enter in a field creates or renames.
 - **Esc:** closes most dialogs. The ones made not to close by a click outside include the recovery of unsaved work, the consent for usage data and the size of an SVG image.
 - **Choosing files:** the dialogs of the system. The Flatpak asks for the desktop portals.
 
@@ -154,6 +158,7 @@
 - Always light. The dark theme is commented out in the code.
 - The same Material look and colors on the three systems. The system's accent color isn't used.
 - The language is the system's by default, or the one chosen in the settings.
+- Three texts still have three dots instead of `…`: the button to choose the folder of a new project, the message that names it, and the one shown while a file loads.
 
 ## Accessibility
 - A few widgets that measure their own text, such as the text editor and the zoom field, read the system's text size. Flutter handles it for the others.
@@ -183,7 +188,7 @@ Without a working path in the settings, Mapiah looks for Therion in:
   - Windows: `%APPDATA%\Mapiah developers\Mapiah\shared_preferences.json`.
 - **Auto save backups**, in an `Autosave` folder inside:
   - Linux: `$XDG_STATE_HOME/org.mapiah.mapiah`, by default in `~/.local/state`.
-  - macOS: `~/Library/Application Support/org.mapiah.mapiah`. The English help still gives the folder of the sandbox, which Mapiah used up to 1.6.0.
+  - macOS: `~/Library/Application Support/org.mapiah.mapiah`. The French help still gives the folder of the sandbox, which Mapiah used up to 1.6.0.
   - Windows: `%LOCALAPPDATA%\Mapiah developers\Mapiah`.
 - **In the Flatpak**, the Linux folders are inside `~/.var/app/org.mapiah.mapiah/`.
 - **Line endings:** the default is CRLF on Windows and LF elsewhere.

@@ -24,12 +24,14 @@
 | Linux   | Ctrl, and Super does the same           | Only Ctrl. Super is left to the desktop                      |
 | macOS   | ⌘, and Control does the same            | Only ⌘. Control is left to macOS, so ⌃A, ⌃E and ⌃K edit text |
 
-Three places accept only Ctrl today, so ⌘ doesn't work in them on a Mac: vertical panning with the wheel, setting an option on types that don't support it, and keeping the distance of the mirrored control point. They will use the main modifier.
+Four places accept only Ctrl today, so ⌘ doesn't work in them on a Mac:
+- Vertical panning with the wheel, setting an option on types that don't support it, and keeping the distance of the mirrored control point. They will use the main modifier.
+- Showing the autocomplete suggestions (Ctrl+Space). It gets a key of its own on macOS: see [Keys that are replaced](#keys-that-are-replaced).
 
 ## Keyboard shortcuts
 How to read the tables:
 - **Bold** is what changes on that system. "—" means no key.
-- "Today" shows Ctrl for the three systems; on macOS, ⌘ does the same today. The keys that macOS itself gives a program are only in its column.
+- "Today" shows Ctrl for the three systems; on macOS, ⌘ does the same today, except in Ctrl+Space. The keys that macOS itself gives a program are only in its column.
 - ⌘ is Command, ⇧ is Shift, ⌥ is Option (Alt) and ⌃ is Control.
 
 ### Keys that are replaced
@@ -118,7 +120,7 @@ On macOS, ⌘ takes the place of Ctrl, as today.
 | Expand or collapse all the scraps              | Alt+Shift+K                | ⌥⇧K        |
 | Switch between canvas and text mode            | F2                         | F2         |
 
-Every key not listed in these tables stays the same on every system: the single letters, the arrows with or without Alt and Shift, Esc, Enter, Tab, Delete and Backspace.
+Every key not listed in these tables stays the same on every system: the single letters, `/` in line edit, the arrows with or without Alt and Shift, Esc, Enter, Tab, Delete and Backspace.
 
 ### How keys are shown
 - Tooltips, menus, the help pages and the list of shortcuts show the keys of the system in use: `Ctrl+Shift+A` on Windows and Linux, `⇧⌘A` on macOS.
@@ -143,11 +145,13 @@ Every key not listed in these tables stays the same on every system: the single 
 | Pan vertically                                        | Ctrl+wheel, also on macOS                                                   | Ctrl+wheel                  | **⌘+wheel**                         |
 | Pan horizontally                                      | Shift+wheel                                                                 | Shift+wheel                 | ⇧+wheel                             |
 | Zoom                                                  | Wheel                                                                       | Wheel                       | Wheel                               |
-| Right-click menu                                      | Right click; on macOS, also Ctrl+click in the project tree and on file tabs | Right click                 | Right click, **⌃+click everywhere** |
+| Right-click menu                                      | Right click; on macOS, also Ctrl+click in the project tree                  | Right click                 | Right click, **⌃+click everywhere** |
 
+- **Every gesture not listed here** stays the same, with ⌘ instead of Ctrl on macOS: Shift or Alt while dragging elements, Alt+click, Shift while rotating, Shift or Alt while drawing a line, and the keys with the size handle of a line point. `2026-12-26-current-platform-behavior.md` describes them.
 - **On the border line of an area,** Ctrl+click keeps its own meaning instead of adding to the selection.
 - **Ctrl+Alt+click** stays, although the keys with Ctrl+Alt go: AltGr is only a problem while typing.
 - **Ctrl+wheel** doesn't change to zoom, as other Windows programs do: the plain wheel already zooms.
+- File tabs have a right-click menu only in Mapiah Multiwindow. There, Ctrl+click already opens it on macOS.
 - On macOS, Control held down makes the whole press one of the right button, so a drag with it follows the setting of the pan button.
 
 ## Dialog buttons
@@ -167,7 +171,6 @@ Mapiah has both orders today, so every system has something to change.
 | Window                                        | Today                                           | Windows                                                            | Linux and macOS                                                    |
 | --------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | Option windows of the elements                | OK, Cancel                                      | OK, Cancel                                                         | **Cancel, OK**                                                     |
-| Encoding                                      | OK, Cancel                                      | OK, Cancel                                                         | **Cancel, OK**                                                     |
 | Settings                                      | Save & close, Apply, Cancel, Reset all settings | **Save & close, Cancel, Apply**; _Reset_ apart, at the left        | **Cancel, Apply, Save & close**; _Reset_ apart, at the left        |
 | File properties                               | Save & close, Close                             | Save & close, Close                                                | **Close, Save & close**                                            |
 | Unsaved changes                               | Don't save, Cancel, Save all, Save              | **Save, Save all, Don't save, Cancel**                             | Don't save, Cancel, Save all, Save                                 |
@@ -177,7 +180,7 @@ Mapiah has both orders today, so every system has something to change.
 | Size of an SVG image                          | Cancel, OK                                      | **OK, Cancel**                                                     | Cancel, OK                                                         |
 | Include existing files                        | Cancel, Include                                 | **Include, Cancel**                                                | Cancel, Include                                                    |
 | Include anyway                                | Cancel, Include anyway                          | **Include anyway, Cancel**                                         | Cancel, Include anyway                                             |
-| Remove from project                           | Cancel, Remove                                  | **Remove, Cancel**                                                 | Cancel, Remove                                                     |
+| Remove from project                           | Cancel, Remove (or Save and remove)             | **Remove, Cancel**                                                 | Cancel, Remove                                                     |
 | Rename, equate, fix, join, coordinate systems | Cancel, Action                                  | **Action, Cancel**                                                 | Cancel, Action                                                     |
 | Replace in all files                          | Cancel, Replace all                             | **Replace all, Cancel**                                            | Cancel, Replace all                                                |
 | Open generated files                          | Cancel, Open                                    | **Open, Cancel**                                                   | Cancel, Open                                                       |
@@ -192,14 +195,15 @@ Mapiah has both orders today, so every system has something to change.
 - **Keys:** Return presses the main action and Esc cancels, on every system. On macOS, ⌘. also cancels.
 - **What can't be undone,** such as discarding backups, has no default button: Return does nothing there.
 - **Words:** questions use a verb instead of _OK_ or _Yes_. The option windows and the size of an SVG image keep _OK_, as they aren't questions.
-- **Place:** the buttons are at the right side of the window. In the option windows and the settings they are at the left today.
+- **Place:** the buttons are at the right side of the window. In the option windows, the settings and the file properties they are at the left today.
+- **Attributes of an element:** this option window has icons instead of _OK_ and _Cancel_: one to save each attribute, and one to cancel at the right end. The order doesn't apply to it.
 - _Run Therion_ keeps its order: its buttons don't confirm or cancel anything.
 
 ## Windows, title and menus
 
 | Subject                    | Today                                         | Windows                                 | Linux         | macOS                                          |
 | -------------------------- | --------------------------------------------- | --------------------------------------- | ------------- | ---------------------------------------------- |
-| Title                      | _Mapiah_                                      | **Active file's name and unsaved mark** | **The same**  | **The same, with the dot on the close button** |
+| Title                      | _Mapiah_, in the regular build                | **Active file's name and unsaved mark** | **The same**  | **The same, with the dot on the close button** |
 | Color of the title bar     | The system's                                  | **Light, as Mapiah**                    | The desktop's | The system's                                   |
 | Recent files of the system | Not added                                     | Not now                                 | **Added**     | **Added, in _Open Recent_**                    |
 | Menu bar                   | None; on macOS, one without Mapiah's commands | None                                    | None          | **Full menu bar**                              |
@@ -211,7 +215,7 @@ Mapiah has both orders today, so every system has something to change.
 ## Changes in every system besides these
 - **Accessibility:** names for the icon buttons, no animations when the system asks for none, and a high contrast theme. First try the screen readers (Narrator, Orca, VoiceOver), the use with only the keyboard, and large text; list what is found, then fix it.
 - **Command line:** `--help`, `--version`, and a message for an unknown option, which is ignored today.
-- **Texts:** three dots become `…` in the two texts that have them. Capitals stay as `docs/english_glossary.md` says: only the first word.
+- **Texts:** three dots become `…` in the three texts that have them. Capitals stay as `docs/english_glossary.md` says: only the first word.
 
 ## Changes in one system
 
@@ -242,7 +246,7 @@ Mapiah has both orders today, so every system has something to change.
 - **Linux:** the proposals held for the joint analysis are decided here.
 - **Windows, recommendation 1:** other keys for the loupe (Z, not F8), direction ticks, map connection lines, merge areas and save all.
 - **Windows, recommendation 3:** rejected. Ctrl+wheel keeps panning.
-- **Dialogs:** the studies say that _Cancel_ comes first in the dialogs read. The option windows and the settings have _OK_ first.
+- **Dialogs:** the studies say that _Cancel_ comes first in the dialogs read. The option windows, the settings and the file properties have the main action first.
 - The phases of the three studies are replaced by the work plan.
 
 ## Details

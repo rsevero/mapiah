@@ -674,7 +674,7 @@ The backups are in an `Autosave` folder of Mapiah's own, never next to your file
 |---|---|
 | Linux (native and AppImage) | `~/.local/state/org.mapiah.mapiah/Autosave` (`$XDG_STATE_HOME/org.mapiah.mapiah/Autosave` when `XDG_STATE_HOME` is set) |
 | Linux (Flatpak) | `~/.var/app/org.mapiah.mapiah/.local/state/org.mapiah.mapiah/Autosave` |
-| macOS | `~/Library/Containers/org.mapiah.mapiah/Data/Library/Application Support/org.mapiah.mapiah/Autosave` |
+| macOS | `~/Library/Application Support/org.mapiah.mapiah/Autosave` |
 | Windows | `%LOCALAPPDATA%\Mapiah developers\Mapiah\Autosave` |
 
 Each running Mapiah has its own folder in there, so two of them never mix their backups.
