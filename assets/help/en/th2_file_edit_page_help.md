@@ -113,6 +113,8 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 In a narrow window, all of these are in the _More actions_ menu.
 
+To show Mapiah in full screen, press F11<!-- macos: ⌃⌘F -->. Press it again to go back.
+
 To open a project or a file, press Ctrl+O. With no project open, you can also use the buttons of the project tree.
 
 ## File tabs
@@ -1141,13 +1143,13 @@ In both, _Snap to inactive scraps_ adds the targets of the inactive scraps that 
 
 **To zoom**, turn the mouse wheel, or rest the pointer on _Zoom options_ and click a button:
 
-* ![Zoom in button](assets/help/images/buttonZoomIn.png "Zoom in") _Zoom in_ (= or +).
-* ![Zoom One to One button](assets/help/images/buttonZoomOneToOne.png "Zoom one to one") _Zoom 1:1_ (1): one unit of the drawing is one screen pixel.
+* ![Zoom in button](assets/help/images/buttonZoomIn.png "Zoom in") _Zoom in_ (=, + or Ctrl++).
+* ![Zoom One to One button](assets/help/images/buttonZoomOneToOne.png "Zoom one to one") _Zoom 1:1_ (1 or Ctrl+0): one unit of the drawing is one screen pixel.
 * ![Zoom to selection button](assets/help/images/buttonZoomSelection.png "Zoom to selection") _Zoom to selection_ (2): shows the selected elements.
 * ![Zoom to scrap button](assets/help/images/buttonZoomScrap.png "Zoom to scrap") _Show scrap_ (3): shows the active scrap.
 * ![Zoom to file button](assets/help/images/buttonZoomFile.png "Zoom to file") _Show file_ (4): shows the whole drawing.
 * ![Zoom to selection window button](assets/help/images/buttonZoomSelectionWindow.png "Zoom to selection window") _Zoom selection window_ (5): shows the part of the drawing you mark with a drag.
-* ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out") _Zoom out_ (- or _).
+* ![Zoom out button](assets/help/images/buttonZoomOut.png "Zoom out") _Zoom out_ (-, _ or Ctrl+-).
 
 **To pan**, drag with the right mouse button. To use the middle button (the wheel) instead, change the _Mouse button that pans the drawing_ setting. Ctrl+mouse wheel pans vertically, and Shift+mouse wheel pans horizontally.
 

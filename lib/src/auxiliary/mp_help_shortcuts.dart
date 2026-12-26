@@ -38,7 +38,7 @@ final RegExp _systemKeysMark = RegExp(
 final RegExp _keys = RegExp(
   r'(?<![A-Za-z0-9+])((?:Ctrl|Alt|Shift)(?:\+(?:Ctrl|Alt|Shift))*)'
   r'(?![A-Za-z0-9])'
-  r'(?:\+([A-Z][a-zà-ÿ]*(?![A-Za-z0-9])|F\d+|[^\w\s]))?',
+  r'(?:\+([A-Z][a-zà-ÿ]*(?![A-Za-z0-9])|F\d+|\d(?![A-Za-z0-9])|[^\w\s]))?',
 );
 
 /// The modifiers in the order macOS shows them.

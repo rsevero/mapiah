@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_unsaved_changes_guard.dart';
+import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
@@ -22,7 +23,19 @@ import 'mp_shortcut_test_aux.dart';
 import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
 
-/// The window's shortcuts for tabs, new project, settings, help and quit.
+class _FullScreenHost extends MPSingleWindowHost {
+  final List<MPWorkspaceWindowController> toggled =
+      <MPWorkspaceWindowController>[];
+
+  _FullScreenHost();
+
+  @override
+  void toggleFullScreen(MPWorkspaceWindowController window) {
+    toggled.add(window);
+  }
+}
+
+/// The window's shortcuts for full screen, tabs, new project, settings, help and quit.
 void main() {
   if (!THTestAux.ensureTestEnvironment()) {
     throw StateError('The test environment could not be initialized.');
@@ -209,6 +222,25 @@ void main() {
     await press(tester, LogicalKeyboardKey.comma, repeats: 2);
 
     expect(find.byType(MPSettingsPage, skipOffstage: false), findsOneWidget);
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('F11 toggles full screen, but not on macOS', (
+    WidgetTester tester,
+  ) async {
+    final MPWindowHost previousHost = locator.mpWindowHost;
+    final _FullScreenHost host = _FullScreenHost();
+
+    locator.mpWindowHost = host;
+    addTearDown(() => locator.mpWindowHost = previousHost);
+    await pumpWindow(tester, <String>[]);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.f11);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.f11);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.f11);
+
+    expect(host.toggled, <MPWorkspaceWindowController>[
+      if (defaultTargetPlatform != TargetPlatform.macOS) window,
+    ]);
   }, variant: TargetPlatformVariant.desktop());
 
   testWidgets('Ctrl+Q quits, once while held', (WidgetTester tester) async {

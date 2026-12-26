@@ -869,6 +869,13 @@ class MPFlutterWindowHost extends ChangeNotifier
   /// tells its listeners of its new title at once, and `Window`, one of them,
   /// can't be marked to rebuild during a build.
   @override
+  void toggleFullScreen(MPWorkspaceWindowController window) {
+    final WindowController? controller = _windows[window.windowID]?.controller;
+
+    controller?.setFullscreen(!controller.isFullscreen);
+  }
+
+  @override
   void setTitle(MPWorkspaceWindowController window, String title) {
     scheduleMicrotask(() => _setTitles(window));
   }

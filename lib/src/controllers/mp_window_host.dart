@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart' show WidgetBuilder;
 
 import 'package:mapiah/src/auxiliary/mp_window_title.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
+import 'package:window_manager/window_manager.dart';
 
 /// What shows the workspace windows: a thin layer between the model
 /// (`MPGeneralController`'s windows) and the platform, so the model can be
@@ -24,6 +25,9 @@ abstract interface class MPWindowHost {
 
   /// Brings [window] to the front.
   void activate(MPWorkspaceWindowController window);
+
+  /// Shows [window] in full screen, or as it was before.
+  void toggleFullScreen(MPWorkspaceWindowController window);
 
   /// Closes [window], already removed from the model.
   void destroy(MPWorkspaceWindowController window);
@@ -104,6 +108,15 @@ class MPSingleWindowHost implements MPWindowHost {
   /// The only window is always the one in front.
   @override
   void activate(MPWorkspaceWindowController window) {}
+
+  @override
+  void toggleFullScreen(MPWorkspaceWindowController window) {
+    final Window? nativeWindow = WindowManager.instance.getCurrent();
+
+    if (nativeWindow != null) {
+      nativeWindow.isFullScreen = !nativeWindow.isFullScreen;
+    }
+  }
 
   @override
   void destroy(MPWorkspaceWindowController window) {

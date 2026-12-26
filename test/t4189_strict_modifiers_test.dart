@@ -90,13 +90,14 @@ get _uses => <LogicalKeyboardKey, List<Set<_Modifier>>>{
   LogicalKeyboardKey.escape: <Set<_Modifier>>[_none],
 
   /// Matched by the typed character, which may need Shift.
+  LogicalKeyboardKey.digit0: <Set<_Modifier>>[_main, _mainShift],
   LogicalKeyboardKey.digit1: <Set<_Modifier>>[_none, _shift],
   LogicalKeyboardKey.digit2: <Set<_Modifier>>[_none, _shift],
   LogicalKeyboardKey.digit3: <Set<_Modifier>>[_none, _shift],
   LogicalKeyboardKey.digit4: <Set<_Modifier>>[_none, _shift],
   LogicalKeyboardKey.digit5: <Set<_Modifier>>[_none, _shift],
-  LogicalKeyboardKey.equal: <Set<_Modifier>>[_none, _shift],
-  LogicalKeyboardKey.minus: <Set<_Modifier>>[_none, _shift],
+  LogicalKeyboardKey.equal: <Set<_Modifier>>[_none, _shift, _main, _mainShift],
+  LogicalKeyboardKey.minus: <Set<_Modifier>>[_none, _shift, _main, _mainShift],
   LogicalKeyboardKey.slash: <Set<_Modifier>>[_none, _shift],
 };
 

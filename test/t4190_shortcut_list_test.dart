@@ -125,6 +125,8 @@ void main() {
         'Ctrl+] and Ctrl+[': '⌘] and ⌘[',
         '_Ctrl+/_, or': '_⌘/_, or',
         'Alt+Shift+Arrow': '⌥⇧Arrow',
+        'Ctrl++ or Ctrl+-': '⌘+ or ⌘-',
+        '(1 or Ctrl+0)': '(1 or ⌘0)',
         'Ctrl+click': '⌘+click',
         'Ctrl+Alt+clique': '⌥⌘+clique',
         'Ctrl+mouse wheel': '⌘+mouse wheel',

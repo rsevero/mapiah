@@ -7,6 +7,7 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -139,7 +140,6 @@ void main() {
     final Map<String, LogicalKeyboardKey> blockingModifiers = {
       'Alt': LogicalKeyboardKey.altLeft,
       'Right Alt': LogicalKeyboardKey.altRight,
-      'Ctrl': LogicalKeyboardKey.controlLeft,
       'Meta': LogicalKeyboardKey.metaLeft,
     };
 
@@ -171,6 +171,38 @@ void main() {
         });
       }
     }
+
+    testWidgets('the main modifier zooms with +, =, - and 0', (
+      WidgetTester tester,
+    ) async {
+      final TH2FileEditController controller = await openFile(tester);
+      final double initialScale = controller.canvasScale;
+
+      for (final (LogicalKeyboardKey key, String? character, Matcher scale)
+          in <(LogicalKeyboardKey, String?, Matcher)>[
+            /// Some systems tell the character with Ctrl held, others don't.
+            (LogicalKeyboardKey.equal, null, greaterThan(initialScale)),
+            (LogicalKeyboardKey.equal, '+', greaterThan(initialScale)),
+            (LogicalKeyboardKey.numpadAdd, null, greaterThan(initialScale)),
+            (LogicalKeyboardKey.minus, null, lessThan(initialScale)),
+            (LogicalKeyboardKey.minus, '-', lessThan(initialScale)),
+          ]) {
+        await pressKey(
+          tester,
+          key,
+          modifier: MPShortcutTestAux.mainModifier,
+          character: character,
+        );
+        expect(controller.canvasScale, scale, reason: '$key $character');
+
+        await pressKey(
+          tester,
+          LogicalKeyboardKey.digit0,
+          modifier: MPShortcutTestAux.mainModifier,
+        );
+        expect(controller.canvasScale, initialScale);
+      }
+    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('a single = press zooms in only one step', (
       WidgetTester tester,

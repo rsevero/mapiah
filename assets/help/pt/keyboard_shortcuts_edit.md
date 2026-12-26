@@ -47,21 +47,22 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 | Salvar arquivo                                            | Ctrl+S                                    |
 | Salvar arquivo como                                       | Ctrl+Shift+S                              |
 | Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E                              |
+| Tela cheia, ativar e desativar                            | F11<!-- macos: ⌃⌘F -->                    |
 
 ## Zoom, mover a vista e exibição
 
 | Ação                                                           | Atalho                    |
 | -------------------------------------------------------------- | ------------------------- |
-| Afastar                                                        | - ou _                    |
+| Afastar                                                        | -, _ ou Ctrl+-            |
 | Alternar lupa                                                  | Z                         |
 | Alternar marcas de direção em linhas não selecionadas          | D                         |
-| Aproximar                                                      | = ou +                    |
+| Aproximar                                                      | =, + ou Ctrl++            |
 | Aproximar ou afastar                                           | Roda do mouse             |
 | Mover a vista na horizontal                                    | Shift+roda do mouse       |
 | Mover a vista na vertical                                      | Ctrl+roda do mouse        |
 | Mover a vista para a outra extremidade da linha selecionada    | E                         |
 | Ocultar os elementos selecionados, ou mostrar todos os ocultos | Ctrl+H<!-- macos: ⇧⌘H --> |
-| Zoom 1:1                                                       | 1                         |
+| Zoom 1:1                                                       | 1 ou Ctrl+0               |
 | Zoom em uma janela de seleção                                  | 5                         |
 | Zoom na seleção                                                | 2                         |
 | Zoom no arquivo                                                | 4                         |

@@ -113,6 +113,8 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 Numa janela estreita, tudo isso fica no menu _Mais ações_.
 
+Para mostrar o Mapiah em tela cheia, pressione F11<!-- macos: ⌃⌘F -->. Pressione de novo para voltar.
+
 Para abrir um projeto ou um arquivo, pressione Ctrl+O. Sem projeto aberto, você também pode usar os botões da árvore do projeto.
 
 ## Abas de arquivo
@@ -1141,13 +1143,13 @@ Nos dois, _Ajustar a croquis inativos_ acrescenta os alvos dos croquis inativos 
 
 **Para mudar o zoom**, gire a roda do mouse, ou deixe o ponteiro sobre _Opções de zoom_ e clique em um botão:
 
-* ![Botão zoom in](assets/help/images/buttonZoomIn.png "Aproximar") _Aproximar_ (= ou +).
-* ![Botão zoom 1:1](assets/help/images/buttonZoomOneToOne.png "Zoom 1:1") _Zoom 1:1_ (1): uma unidade do desenho é um pixel de tela.
+* ![Botão zoom in](assets/help/images/buttonZoomIn.png "Aproximar") _Aproximar_ (=, + ou Ctrl++).
+* ![Botão zoom 1:1](assets/help/images/buttonZoomOneToOne.png "Zoom 1:1") _Zoom 1:1_ (1 ou Ctrl+0): uma unidade do desenho é um pixel de tela.
 * ![Botão zoom na seleção](assets/help/images/buttonZoomSelection.png "Zoom na seleção") _Zoom seleção_ (2): mostra os elementos selecionados.
 * ![Botão zoom no croqui](assets/help/images/buttonZoomScrap.png "Zoom no croqui") _Zoom no croqui_ (3): mostra o croqui ativo.
 * ![Botão zoom no arquivo](assets/help/images/buttonZoomFile.png "Zoom no arquivo") _Zoom arquivo_ (4): mostra o desenho inteiro.
 * ![Botão zoom na janela de seleção](assets/help/images/buttonZoomSelectionWindow.png "Zoom na janela de seleção") _Zoom na área de seleção_ (5): mostra a parte do desenho que você marca com um arrasto.
-* ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar") _Afastar_ (- ou _).
+* ![Botão zoom out](assets/help/images/buttonZoomOut.png "Afastar") _Afastar_ (-, _ ou Ctrl+-).
 
 **Para mover a vista (pan)**, arraste com o botão direito do mouse. Para usar o botão do meio (a roda), mude a configuração _Botão do mouse que move o desenho_. Ctrl+roda do mouse move na vertical, e Shift+roda do mouse move na horizontal.
 

@@ -31,6 +31,7 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 | Function                                             | Shortcut                                  |
 | ---------------------------------------------------- | ----------------------------------------- |
 | Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 --> |
+| Full screen, on and off                              | F11<!-- macos: ⌃⌘F -->                    |
 | Go to the next tab                                   | Ctrl+Tab<!-- macos: ⌃Tab -->              |
 | Go to the previous tab                               | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
 | Help                                                 | F1<!-- macos: F1 or ⌘? -->                |
@@ -58,10 +59,10 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 | Pan vertically                                          | Ctrl+mouse wheel          |
 | Toggle direction ticks on non-selected lines            | D                         |
 | Toggle loupe                                            | Z                         |
-| Zoom 1:1                                                | 1                         |
-| Zoom in                                                 | = or +                    |
+| Zoom 1:1                                                | 1 or Ctrl+0               |
+| Zoom in                                                 | =, + or Ctrl++            |
 | Zoom in or out                                          | Mouse wheel               |
-| Zoom out                                                | - or _                    |
+| Zoom out                                                | -, _ or Ctrl+-            |
 | Zoom to a selection window                              | 5                         |
 | Zoom to the file                                        | 4                         |
 | Zoom to the scrap                                       | 3                         |

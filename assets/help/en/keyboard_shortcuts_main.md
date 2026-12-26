@@ -22,6 +22,7 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 | Function                                             | Shortcut                                  |
 | ---------------------------------------------------- | ----------------------------------------- |
 | Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 --> |
+| Full screen, on and off                              | F11<!-- macos: ⌃⌘F -->                    |
 | Go to the next tab                                   | Ctrl+Tab<!-- macos: ⌃Tab -->              |
 | Go to the previous tab                               | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
 | Help                                                 | F1<!-- macos: F1 or ⌘? -->                |

@@ -161,6 +161,11 @@ enum MPShortcut {
     MPShortcutKeys.typed(',', main: true),
     MPShortcutKeys(LogicalKeyboardKey.comma, main: true),
   ]),
+
+  /// macOS has its own keys, ⌃⌘F, in the _View_ menu.
+  toggleFullScreen(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.f11),
+  ], macOSKeys: <MPShortcutKeys>[]),
   toggleTextMode(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f2)]),
 
   // Shared by the drawing area and the text editors.
@@ -322,11 +327,24 @@ enum MPShortcut {
   zoomIn(<MPShortcutKeys>[
     MPShortcutKeys.typed('='),
     MPShortcutKeys.typed('+'),
+    MPShortcutKeys.typed('+', main: true),
+    MPShortcutKeys(LogicalKeyboardKey.equal, main: true),
+    MPShortcutKeys(LogicalKeyboardKey.equal, main: true, shift: true),
+    MPShortcutKeys(LogicalKeyboardKey.add, main: true),
+    MPShortcutKeys(LogicalKeyboardKey.numpadAdd, main: true),
   ], isRepeating: true),
-  zoomOneToOne(<MPShortcutKeys>[MPShortcutKeys.typed('1')]),
+  zoomOneToOne(<MPShortcutKeys>[
+    MPShortcutKeys.typed('1'),
+    MPShortcutKeys.typed('0', main: true),
+    MPShortcutKeys(LogicalKeyboardKey.digit0, main: true),
+    MPShortcutKeys(LogicalKeyboardKey.numpad0, main: true),
+  ]),
   zoomOut(<MPShortcutKeys>[
     MPShortcutKeys.typed('-'),
     MPShortcutKeys.typed('_'),
+    MPShortcutKeys.typed('-', main: true),
+    MPShortcutKeys(LogicalKeyboardKey.minus, main: true),
+    MPShortcutKeys(LogicalKeyboardKey.numpadSubtract, main: true),
   ], isRepeating: true),
   zoomToFile(<MPShortcutKeys>[MPShortcutKeys.typed('4')]),
   zoomToScrap(<MPShortcutKeys>[MPShortcutKeys.typed('3')]),

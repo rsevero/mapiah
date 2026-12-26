@@ -122,6 +122,9 @@ class _FakePanelHost implements MPWindowHost {
   void setTitle(MPWorkspaceWindowController window, String title) {}
 
   @override
+  void toggleFullScreen(MPWorkspaceWindowController window) {}
+
+  @override
   void activate(MPWorkspaceWindowController window) {}
 
   @override

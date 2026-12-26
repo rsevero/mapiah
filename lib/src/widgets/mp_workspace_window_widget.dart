@@ -1273,6 +1273,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       // THTextEditorWidget).
       MPShortcut.searchInFiles: () => widget.window.showProjectSearch(),
       MPShortcut.settings: _openSettings,
+      MPShortcut.toggleFullScreen: () =>
+          mpLocator.mpWindowHost.toggleFullScreen(widget.window),
       // Canvas/text mode of the active TH2 tab
       MPShortcut.toggleTextMode: () =>
           _toggleActiveTH2TabEditMode(generalController),

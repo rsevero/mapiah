@@ -36,6 +36,7 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 | Salvar o arquivo ativo                                    | Ctrl+S                                    |
 | Salvar o arquivo ativo com outro nome                     | Ctrl+Shift+S                              |
 | Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E                              |
+| Tela cheia, ativar e desativar                            | F11<!-- macos: ⌃⌘F -->                    |
 
 ## Editor de texto
 
