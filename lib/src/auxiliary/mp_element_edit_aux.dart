@@ -251,7 +251,9 @@ class MPElementEditAux {
   /// the line has less than two line points.
   ///
   /// The new line segment is straight if the first and the last line segments
-  /// of the line are. Otherwise it is a Bézier curve, smooth at both ends.
+  /// of the line are. Otherwise it is a Bézier curve, smooth only where it
+  /// meets a Bézier curve: where it meets a straight line segment, its handle
+  /// points to its other end, as a straight line segment would.
   static THLineSegment? createClosingLineSegment({
     required int lineMPID,
     required List<THLineSegment> lineSegments,
@@ -289,8 +291,8 @@ class MPElementEditAux {
         if (lastLineSegment is THBezierCurveLineSegment) ...<Offset>[
           lastLineSegment.controlPoint2.coordinates,
           lastLineSegment.controlPoint1.coordinates,
+          lastLineSegmentStart,
         ],
-        lastLineSegmentStart,
       ],
       fallback: -gap,
     );
@@ -300,15 +302,16 @@ class MPElementEditAux {
         if (firstLineSegment is THBezierCurveLineSegment) ...<Offset>[
           firstLineSegment.controlPoint1.coordinates,
           firstLineSegment.controlPoint2.coordinates,
+          firstLineSegment.endPoint.coordinates,
         ],
-        firstLineSegment.endPoint.coordinates,
       ],
       fallback: gap,
     );
     final double handleLength =
         gap.distance * mpClosingBezierHandleLengthFactor;
 
-    /// Both directions point into the line, so the handles go the other way.
+    /// Both directions point away from the new line segment, so the handles go
+    /// the other way.
     return THBezierCurveLineSegment(
       parentMPID: lineMPID,
       controlPoint1: THPositionPart(

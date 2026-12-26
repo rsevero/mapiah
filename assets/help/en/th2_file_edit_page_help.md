@@ -744,7 +744,9 @@ In a project, _Rename scrap…_, in the same window, changes the ID of the scrap
 Set the _Close_ option of a line to _On_ to close the line. If its start and its end aren't at the same place, Mapiah adds a line segment that joins them:
 
 * a straight one, if the first and the last line segments of the line are straight;
-* a Bézier curve otherwise, smooth at both ends.
+* a Bézier curve otherwise.
+
+The curve joins another Bézier curve smoothly, and a straight line segment with a corner.
 
 Ctrl+Z takes back the option and the new line segment together.
 
