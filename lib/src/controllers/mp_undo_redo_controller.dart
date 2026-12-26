@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_steps_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/mp_undo_step_image_paths_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
@@ -104,6 +106,8 @@ abstract class MPUndoRedoControllerBase with Store {
       return;
     }
 
+    _undoneText = null;
+
     final MPUndoRedoCommand undo = command.getUndoRedoCommand(
       _th2FileEditController,
     );
@@ -165,17 +169,168 @@ abstract class MPUndoRedoControllerBase with Store {
     _currentState = newState;
   }
 
-  void execute(
-    MPCommand command, {
-    List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
-  }) {
+  void execute(MPCommand command) {
     if (!_isStackChangeAllowed('execute')) {
       return;
     }
 
     command.execute(_th2FileEditController);
-    add(command, textSteps: textSteps);
+    add(command);
   }
+
+  /// The steps that bring back text typed and undone in text mode, and the
+  /// state of the drawing whose text they start from. The drawing never had
+  /// that text. A new change drops them.
+  ({int state, List<MPTextUndoStep> steps})? _undoneText;
+
+  void keepUndoneText(List<MPTextUndoStep> steps) {
+    if (steps.isNotEmpty) {
+      _undoneText = (state: _currentState, steps: steps);
+    }
+  }
+
+  /// The undone text to redo in the current state, no longer kept here; empty
+  /// when there is none.
+  List<MPTextUndoStep> takeUndoneText() {
+    final ({int state, List<MPTextUndoStep> steps})? undoneText = _undoneText;
+
+    if ((undoneText == null) || (undoneText.state != _currentState)) {
+      return const <MPTextUndoStep>[];
+    }
+
+    _undoneText = null;
+
+    return undoneText.steps;
+  }
+
+  void dropUndoneText() {
+    _undoneText = null;
+  }
+
+  static bool _isTextEdit(MPUndoStep step) =>
+      step.command.mapUndo['commandType'] ==
+      MPCommandType.replaceTH2FileContents.name;
+
+  /// Applies a text: [command] replaces the drawing by the one of that text.
+  /// [textSteps] lead to it from the drawing's text, and [tidySteps] are
+  /// what Mapiah tidied in it. [loadedEdit] is the text edit of the history
+  /// that text mode was halfway through, if any.
+  ///
+  /// As in any text editor, typing drops the text that was undone. When
+  /// changes made on the canvas were undone too, every undone step is copied
+  /// back into the history instead, as [add] does.
+  void executeTextEdit(
+    MPReplaceTH2FileContentsCommand command, {
+    required List<MPTextUndoStep> textSteps,
+    required List<MPTextUndoStep> tidySteps,
+    required TH2LoadedTextEdit? loadedEdit,
+  }) {
+    if (!_isStackChangeAllowed('executeTextEdit')) {
+      return;
+    }
+
+    command.execute(_th2FileEditController);
+
+    final bool dropsRedos = _redos.every(_isTextEdit);
+
+    if ((loadedEdit != null) && loadedEdit.typedSteps.isEmpty) {
+      _splitTextEdit(command.after, loadedEdit, tidySteps);
+    } else if ((loadedEdit != null) && dropsRedos) {
+      _replaceTextEdit(command.after, loadedEdit, tidySteps);
+    } else {
+      if (dropsRedos) {
+        _redos.clear();
+      }
+
+      add(command, textSteps: textSteps);
+    }
+
+    _undoneText = null;
+  }
+
+  /// Splits the text edit text mode is halfway through at [middle]: its first
+  /// part can be undone and its second one redone.
+  void _splitTextEdit(
+    Map<String, dynamic> middle,
+    TH2LoadedTextEdit loadedEdit,
+    List<MPTextUndoStep> tidySteps,
+  ) {
+    final MPUndoStep step = _takeLoadedStep(loadedEdit);
+    final MPReplaceTH2FileContentsCommand toStart = _textCommandOf(step);
+    final int middleState = ++_lastState;
+
+    _undos.add(
+      _textEditStep(
+        toStart.copyWith(before: middle),
+        fromState: middleState,
+        toState: step.toState,
+        textSteps: <MPTextUndoStep>[...loadedEdit.keptSteps, ...tidySteps],
+      ),
+    );
+    _redos.add(
+      _textEditStep(
+        toStart.copyWith(after: middle),
+        fromState: step.fromState,
+        toState: middleState,
+        textSteps: <MPTextUndoStep>[
+          ...MPTextUndoStepsAux.inverseOfAll(tidySteps),
+          ...loadedEdit.undoneSteps,
+        ],
+      ).reversed,
+    );
+    _currentState = middleState;
+  }
+
+  /// Ends the text edit text mode was halfway through at [end], after what
+  /// was typed there, and drops the undone text.
+  void _replaceTextEdit(
+    Map<String, dynamic> end,
+    TH2LoadedTextEdit loadedEdit,
+    List<MPTextUndoStep> tidySteps,
+  ) {
+    final MPUndoStep step = _takeLoadedStep(loadedEdit);
+    final int endState = ++_lastState;
+
+    _redos.clear();
+    _undos.add(
+      _textEditStep(
+        _textCommandOf(step).copyWith(before: end),
+        fromState: endState,
+        toState: step.toState,
+        textSteps: <MPTextUndoStep>[
+          ...loadedEdit.keptSteps,
+          ...loadedEdit.typedSteps,
+          ...tidySteps,
+        ],
+      ),
+    );
+    _currentState = endState;
+  }
+
+  /// Takes the step of [loadedEdit] out of its stack, as the one that undoes
+  /// it.
+  MPUndoStep _takeLoadedStep(TH2LoadedTextEdit loadedEdit) =>
+      loadedEdit.isRedo ? _redos.removeLast().reversed : _undos.removeLast();
+
+  static MPReplaceTH2FileContentsCommand _textCommandOf(MPUndoStep step) =>
+      step.command.undoCommand as MPReplaceTH2FileContentsCommand;
+
+  static MPUndoStep _textEditStep(
+    MPReplaceTH2FileContentsCommand undoCommand, {
+    required int fromState,
+    required int toState,
+    required List<MPTextUndoStep> textSteps,
+  }) => MPUndoStep(
+    command: MPUndoRedoCommand(
+      mapUndo: undoCommand.toMap(),
+      mapRedo: undoCommand
+          .copyWith(before: undoCommand.after, after: undoCommand.before)
+          .toMap(),
+    ),
+    fromState: fromState,
+    toState: toState,
+    textSteps: textSteps,
+  );
 
   void executeSubstitutingLastUndo(MPCommand command) {
     if (!_isStackChangeAllowed('executeSubstitutingLastUndo')) {
@@ -207,17 +362,24 @@ abstract class MPUndoRedoControllerBase with Store {
   ({List<MPUndoStep> undos, List<MPUndoStep> redos}) stepsWithImagePaths({
     required String Function(String filename) newPathOf,
     required Iterable<int> changedImageMPIDs,
+    required String Function(Map<String, dynamic> snapshot) textOf,
   }) {
     final List<List<MPUndoStep>> stacks = MPUndoStepImagePathsAux.rewrite(
       <List<MPUndoStep>>[_undos, _redos],
       newPathOf: newPathOf,
       changedImageMPIDs: changedImageMPIDs,
+      textOf: textOf,
     );
 
     return (undos: stacks.first, redos: stacks.last);
   }
 
   void installSteps(({List<MPUndoStep> undos, List<MPUndoStep> redos}) steps) {
+    /// The undone text has no drawing to take its new image paths from.
+    if (!listEquals(_undos, steps.undos) || !listEquals(_redos, steps.redos)) {
+      _undoneText = null;
+    }
+
     _undos
       ..clear()
       ..addAll(steps.undos);
@@ -230,6 +392,7 @@ abstract class MPUndoRedoControllerBase with Store {
   void clearUndoRedoStack() {
     _undos.clear();
     _redos.clear();
+    _undoneText = null;
     _savedState = _currentState;
   }
 

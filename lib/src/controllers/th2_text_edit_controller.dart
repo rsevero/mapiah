@@ -346,10 +346,76 @@ abstract class TH2TextEditControllerBase
   @override
   bool get canRedo => _undoHistory.canRedo;
 
-  /// Text typed and undone, that the drawing never had: what is lost if the
-  /// drawing's history takes the session elsewhere.
-  List<MPTextUndoStep> get unappliedRedoSteps =>
-      _loadedSteps.isEmpty ? _undoHistory.redoSteps : const <MPTextUndoStep>[];
+  @override
+  List<MPTextUndoStep> get undoneTextSteps => _isLoadedHistoryIntact
+      ? const <MPTextUndoStep>[]
+      : _undoHistory.redoSteps;
+
+  /// Whether the history still is the loaded text edit, which the drawing's
+  /// history keeps: nothing was typed since.
+  bool get _isLoadedHistoryIntact {
+    if (_loadedSteps.isEmpty) {
+      return false;
+    }
+
+    final List<MPTextUndoStep> steps = <MPTextUndoStep>[
+      ..._undoHistory.undoSteps,
+      ..._undoHistory.redoSteps,
+    ];
+
+    return (steps.length == _loadedSteps.length) &&
+        (_countKept(steps) == steps.length);
+  }
+
+  /// How many of the first [steps] are the loaded ones.
+  int _countKept(List<MPTextUndoStep> steps) {
+    int kept = 0;
+
+    while ((kept < _loadedSteps.length) &&
+        (kept < steps.length) &&
+        identical(_loadedSteps[kept], steps[kept])) {
+      kept++;
+    }
+
+    return kept;
+  }
+
+  @override
+  TH2LoadedTextEdit? get loadedTextEdit {
+    if (_loadedSteps.isEmpty) {
+      return null;
+    }
+
+    final List<MPTextUndoStep> undoSteps = _undoHistory.undoSteps;
+    final int kept = _countKept(undoSteps);
+
+    /// All of it is in the text: what was typed is an edit after it.
+    if (kept == _loadedSteps.length) {
+      return null;
+    }
+
+    final String? otherEndText = MPTextUndoStepsAux.apply(
+      _initialContent,
+      _isLoadedForRedo
+          ? _loadedSteps
+          : MPTextUndoStepsAux.inverseOfAll(_loadedSteps),
+    );
+    final String? firstText = _isLoadedForRedo ? _initialContent : otherEndText;
+
+    if ((otherEndText == null) ||
+        (firstText == null) ||
+        (MPTextUndoStepsAux.apply(firstText, undoSteps) != _content)) {
+      return null;
+    }
+
+    return TH2LoadedTextEdit(
+      isRedo: _isLoadedForRedo,
+      keptSteps: _loadedSteps.sublist(0, kept),
+      undoneSteps: _loadedSteps.sublist(kept),
+      typedSteps: undoSteps.sublist(kept),
+      otherEndText: otherEndText,
+    );
+  }
 
   @override
   bool wantsCanvasHistory({required bool redo}) =>
@@ -363,13 +429,7 @@ abstract class TH2TextEditControllerBase
     if (_loadedSteps.isNotEmpty && !_isLoadedForRedo) {
       /// The initial text is the one after the loaded steps: back through the
       /// undone ones, then what was typed since.
-      int kept = 0;
-
-      while ((kept < _loadedSteps.length) &&
-          (kept < undoSteps.length) &&
-          identical(_loadedSteps[kept], undoSteps[kept])) {
-        kept++;
-      }
+      final int kept = _countKept(undoSteps);
 
       steps = <MPTextUndoStep>[
         ...MPTextUndoStepsAux.inverseOfAll(_loadedSteps.sublist(kept)),
@@ -412,10 +472,10 @@ abstract class TH2TextEditControllerBase
     return true;
   }
 
-  /// Brings back [steps], once [unappliedRedoSteps] of a session with this
+  /// Brings back [steps], once [undoneTextSteps] of a session with this
   /// text, and redoes the first one.
   @action
-  void redoUnapplied(List<MPTextUndoStep> steps) {
+  void redoUndoneText(List<MPTextUndoStep> steps) {
     if (_isDisposed || !_isOpen || isReadOnly) {
       return;
     }

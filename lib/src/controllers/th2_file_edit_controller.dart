@@ -2846,6 +2846,7 @@ abstract class TH2FileEditControllerBase
     acquireBufferLock();
 
     try {
+      undoRedoController.dropUndoneText();
       _returnToCanvas();
       _focusActiveNodeAfterFrame(TH2EditMode.canvas);
     } finally {
@@ -2870,7 +2871,7 @@ abstract class TH2FileEditControllerBase
       session.endSession();
     }
     _textApplyRejection = null;
-    _unappliedTextRedo = null;
+    undoRedoController.dropUndoneText();
     _editMode = TH2EditMode.canvas;
   }
 
@@ -2878,7 +2879,6 @@ abstract class TH2FileEditControllerBase
   void _returnToCanvas() {
     _textEditController?.endSession();
     _textApplyRejection = null;
-    _unappliedTextRedo = null;
     _editMode = TH2EditMode.canvas;
   }
 
@@ -3345,12 +3345,6 @@ abstract class TH2FileEditControllerBase
     _focusActiveNodeAfterFrame(TH2EditMode.canvas);
   }
 
-  /// Text typed and undone in text mode before undo went on through the
-  /// drawing's history, and the state of the drawing it was typed in: redo
-  /// brings it back there. Dropped by a text apply, on leaving text mode and
-  /// when the history is cleared or rewritten.
-  ({int state, List<MPTextUndoStep> steps})? _unappliedTextRedo;
-
   /// The undo or redo of the drawing's history in text mode, as a gated
   /// operation: a text edit by its small steps, any other change whole.
   @override
@@ -3369,15 +3363,15 @@ abstract class TH2FileEditControllerBase
       return;
     }
 
-    final int state = undoRedoController.currentState;
-    final ({int state, List<MPTextUndoStep> steps})? unapplied =
-        _unappliedTextRedo;
+    if (redo) {
+      final List<MPTextUndoStep> undoneText = undoRedoController
+          .takeUndoneText();
 
-    if (redo && (unapplied != null) && (unapplied.state == state)) {
-      _unappliedTextRedo = null;
-      session.redoUnapplied(unapplied.steps);
+      if (undoneText.isNotEmpty) {
+        session.redoUndoneText(undoneText);
 
-      return;
+        return;
+      }
     }
 
     final MPUndoStep? step = redo
@@ -3389,11 +3383,7 @@ abstract class TH2FileEditControllerBase
     }
 
     if (!redo) {
-      final List<MPTextUndoStep> unappliedSteps = session.unappliedRedoSteps;
-
-      if (unappliedSteps.isNotEmpty) {
-        _unappliedTextRedo = (state: state, steps: unappliedSteps);
-      }
+      undoRedoController.keepUndoneText(session.undoneTextSteps);
     }
 
     if (step.textSteps.isEmpty ||
@@ -3429,6 +3419,7 @@ abstract class TH2FileEditControllerBase
     try {
       final int cursorLine = session.cursorLine;
       final int cursorColumn = session.cursorColumn;
+      final List<MPTextUndoStep> undoneText = session.undoneTextSteps;
       final TH2TextLineMap lineMap = session.initialLineMap;
       final int? ownerMPID = lineMap.ownerOfLine(cursorLine);
       ({int mpID, int ownLineIndex})? anchor;
@@ -3451,6 +3442,10 @@ abstract class TH2FileEditControllerBase
           }
         });
         syncControllersWithModel(initialSetup: false);
+
+        if (followsText && !redo) {
+          undoRedoController.keepUndoneText(undoneText);
+        }
 
         final TH2TextEditBaseline baseline = _prepareTextSession(
           cursorLine: cursorLine,
@@ -3606,6 +3601,8 @@ abstract class TH2FileEditControllerBase
     while (true) {
       /// Unchanged text.
       if (!isRawSession && (content == session.initialContent)) {
+        undoRedoController.keepUndoneText(session.undoneTextSteps);
+
         if (lockBufferOnAccept) {
           session.lockBuffer();
         }
@@ -3663,8 +3660,42 @@ abstract class TH2FileEditControllerBase
 
     /// The text normalizes back to the live text: the line numbers carry
     /// over.
+    /// What Mapiah tidies in the text is a step of its own.
+    final List<MPTextUndoStep> tidySteps = MPTextUndoStepsAux.between(
+      session.content,
+      result.normalizedText,
+    );
+    final List<MPTextUndoStep> sessionUndoneSteps = session.undoneTextSteps;
+    final List<MPTextUndoStep> undoneText = sessionUndoneSteps.isEmpty
+        ? sessionUndoneSteps
+        : <MPTextUndoStep>[
+            ...MPTextUndoStepsAux.inverseOfAll(tidySteps),
+            ...sessionUndoneSteps,
+          ];
+
     if (result.normalizedText == session.initialContent) {
+      undoRedoController.keepUndoneText(undoneText);
+
       return TH2TextApplyUnchanged(session.initialLineMap, cursorLine);
+    }
+
+    final TH2LoadedTextEdit? loadedEdit = session.loadedTextEdit;
+
+    /// Halfway through a text edit, but the drawing is the one of its other
+    /// end: the edit is undone or redone.
+    if ((loadedEdit != null) &&
+        (result.normalizedText == loadedEdit.otherEndText)) {
+      runAuthorizedMutation<void>(() {
+        if (loadedEdit.isRedo) {
+          redo();
+        } else {
+          undo();
+        }
+      });
+      syncControllersWithModel(initialSetup: false);
+      undoRedoController.keepUndoneText(undoneText);
+
+      return TH2TextApplyApplied(serializeForTextMode().$2, cursorLine);
     }
 
     final Map<String, dynamic> before = _th2File.toMap();
@@ -3692,25 +3723,21 @@ abstract class TH2FileEditControllerBase
       'The remapped snapshot does not write the normalized text.',
     );
 
-    /// What Mapiah tidied in the text is its last step.
     final List<MPTextUndoStep> sessionSteps = session.textSteps;
-    final List<MPTextUndoStep> textSteps = sessionSteps.isEmpty
-        ? sessionSteps
-        : <MPTextUndoStep>[
-            ...sessionSteps,
-            ...MPTextUndoStepsAux.between(
-              session.content,
-              result.normalizedText,
-            ),
-          ];
 
     runAuthorizedMutation<void>(
-      () => execute(
+      () => _executeTextEdit(
         MPReplaceTH2FileContentsCommand(before: before, after: after),
-        textSteps: textSteps,
+
+        /// Unknown steps: the edit is undone whole.
+        textSteps: sessionSteps.isEmpty
+            ? sessionSteps
+            : <MPTextUndoStep>[...sessionSteps, ...tidySteps],
+        tidySteps: tidySteps,
+        loadedEdit: loadedEdit,
       ),
     );
-    _unappliedTextRedo = null;
+    undoRedoController.keepUndoneText(undoneText);
 
     final (String liveText, TH2TextLineMap liveMap) = serializeForTextMode();
 
@@ -3742,7 +3769,6 @@ abstract class TH2FileEditControllerBase
 
     /// Drops a Properties change made on the broken-file body: the model's
     /// encoding comes from the text's `encoding` line.
-    _unappliedTextRedo = null;
     undoRedoController.clearUndoRedoStack();
     updateUndoRedoStatus();
     syncControllersWithModel(initialSetup: true);
@@ -4004,6 +4030,11 @@ abstract class TH2FileEditControllerBase
           newTH2Filename: filePath,
         ),
         changedImageMPIDs: replacedImages.map((THElement image) => image.mpID),
+        textOf: (Map<String, dynamic> snapshot) => TH2FileWriter().serialize(
+          TH2File.fromMap(snapshot),
+          includeEmptyLines: _savedIncludeEmptyLines,
+          useOriginalRepresentation: _savedUseOriginalRepresentation,
+        ),
       );
       _writeFile(filePath);
     } catch (_) {
@@ -4022,7 +4053,6 @@ abstract class TH2FileEditControllerBase
       oldFilename: originalFilename,
       newFilename: filePath,
     );
-    _unappliedTextRedo = null;
     undoRedoController.installSteps(rebasedSteps);
     _commitSave();
 
@@ -4263,11 +4293,26 @@ abstract class TH2FileEditControllerBase
   }
 
   @action
-  void execute(
-    MPCommand command, {
-    List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
+  void _executeTextEdit(
+    MPReplaceTH2FileContentsCommand command, {
+    required List<MPTextUndoStep> textSteps,
+    required List<MPTextUndoStep> tidySteps,
+    required TH2LoadedTextEdit? loadedEdit,
   }) {
-    undoRedoController.execute(command, textSteps: textSteps);
+    undoRedoController.executeTextEdit(
+      command,
+      textSteps: textSteps,
+      tidySteps: tidySteps,
+      loadedEdit: loadedEdit,
+    );
+    elementEditController.updateControllersAfterElementEditPartial();
+    elementEditController.updateControllersAfterElementEditFinal();
+    updateUndoRedoStatus();
+  }
+
+  @action
+  void execute(MPCommand command) {
+    undoRedoController.execute(command);
     elementEditController.updateControllersAfterElementEditPartial();
     elementEditController.updateControllersAfterElementEditFinal();
     updateUndoRedoStatus();

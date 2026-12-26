@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:convert';
+
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_steps_image_paths_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/mp_undo_step.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -28,7 +31,18 @@ class MPUndoStepImagePathsAux {
   /// of a text edit are shared among the maps of its step and must stay so.
   final Map<Object, Object> _rewritten = Map<Object, Object>.identity();
 
-  MPUndoStepImagePathsAux._(this._newPathOf, this._changedImageMPIDs);
+  /// The text of a whole drawing's map.
+  final String Function(Map<String, dynamic> snapshot) _textOf;
+
+  /// The text the last rebuilt text edit led to, with the old paths, and the
+  /// state it is the text of.
+  ({int state, String text})? _lastText;
+
+  MPUndoStepImagePathsAux._(
+    this._newPathOf,
+    this._changedImageMPIDs,
+    this._textOf,
+  );
 
   /// [stacks] with every image path replaced by the one [newPathOf] gives.
   /// [changedImageMPIDs] are the images of the drawing whose path changes.
@@ -37,10 +51,12 @@ class MPUndoStepImagePathsAux {
     List<List<MPUndoStep>> stacks, {
     required String Function(String filename) newPathOf,
     required Iterable<int> changedImageMPIDs,
+    required String Function(Map<String, dynamic> snapshot) textOf,
   }) {
     final MPUndoStepImagePathsAux aux = MPUndoStepImagePathsAux._(
       newPathOf,
       changedImageMPIDs.toSet(),
+      textOf,
     );
 
     /// The images first: the steps that move, scale or rotate an image name
@@ -79,12 +95,83 @@ class MPUndoStepImagePathsAux {
       return step;
     }
 
-    /// The small steps of a text edit no longer fit its texts, whose image
-    /// lines changed: it is undone whole.
     return step.withCommand(
       step.command.copyWith(mapUndo: mapUndo, mapRedo: mapRedo),
-      textSteps: const <MPTextUndoStep>[],
+      textSteps: step.textSteps.isEmpty
+          ? step.textSteps
+          : _rebuiltTextSteps(step, newMapUndo: mapUndo),
     );
+  }
+
+  /// The small steps of the text edit [step], for its texts with the new
+  /// image lines.
+  List<MPTextUndoStep> _rebuiltTextSteps(
+    MPUndoStep step, {
+    required Map<String, dynamic> newMapUndo,
+  }) {
+    final Map<String, dynamic> mapUndo = step.command.mapUndo;
+    final Map<String, String> newLines = <String, String>{};
+
+    for (final String end in const <String>['before', 'after']) {
+      final List<String> oldImageLines = _imageLinesOf(
+        mapUndo[end] as Map<String, dynamic>,
+      );
+      final List<String> newImageLines = _imageLinesOf(
+        newMapUndo[end] as Map<String, dynamic>,
+      );
+
+      if (oldImageLines.length != newImageLines.length) {
+        return const <MPTextUndoStep>[];
+      }
+
+      newLines.addAll(
+        Map<String, String>.fromIterables(oldImageLines, newImageLines),
+      );
+    }
+
+    /// Most text edits start where the one before them ended: writing the
+    /// text of a large drawing again would take a while for each.
+    final ({int state, String text})? lastText = _lastText;
+    final String firstText =
+        ((lastText != null) && (lastText.state == step.toState))
+        ? lastText.text
+        : _textOf(mapUndo['after'] as Map<String, dynamic>);
+    final ({List<MPTextUndoStep> steps, String lastText})? rebuilt =
+        MPTextUndoStepsImagePathsAux(
+          newLines: newLines,
+          newPathOf: _newPathOf,
+        ).rebuild(firstText, step.textSteps);
+
+    /// The steps don't fit their text: the edit is undone whole.
+    if (rebuilt == null) {
+      _lastText = null;
+
+      return const <MPTextUndoStep>[];
+    }
+
+    _lastText = (state: step.fromState, text: rebuilt.lastText);
+
+    return rebuilt.steps;
+  }
+
+  /// The lines the images of a whole drawing's map [snapshot] are written as.
+  List<String> _imageLinesOf(Map<String, dynamic> snapshot) {
+    final Map<dynamic, dynamic> images = <int, dynamic>{
+      for (final MapEntry<dynamic, dynamic> entry
+          in (snapshot['elementByMPID'] as Map<dynamic, dynamic>).entries)
+        if (_imageElementTypes.contains((entry.value as Map)['elementType']))
+          entry.key as int: entry.value,
+    };
+    final String text = _textOf(
+      Map<String, dynamic>.of(snapshot)
+        ..['elementByMPID'] = images
+        ..['childrenMPIDs'] = <int>[
+          for (final dynamic mpID in snapshot['childrenMPIDs'] as List<dynamic>)
+            if (images.containsKey(mpID)) mpID as int,
+        ],
+    );
+
+    return const LineSplitter().convert(text);
   }
 
   /// [value], or a copy when something in it changes.

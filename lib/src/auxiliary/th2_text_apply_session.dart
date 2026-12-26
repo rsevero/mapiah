@@ -31,8 +31,42 @@ abstract interface class TH2TextApplySession {
   /// [content], or none when they aren't known.
   List<MPTextUndoStep> get textSteps;
 
+  /// The text edit of the drawing's history the session is halfway through,
+  /// or null.
+  TH2LoadedTextEdit? get loadedTextEdit;
+
+  /// Text typed and undone that nothing else keeps, as the steps that redo it
+  /// from [content].
+  List<MPTextUndoStep> get undoneTextSteps;
+
   /// Takes the operation-owned buffer lock.
   void lockBuffer();
+}
+
+/// A text edit of the drawing's history that text mode is halfway through.
+class TH2LoadedTextEdit {
+  /// Whether it was being redone: the drawing is at its start, not its end.
+  final bool isRedo;
+
+  /// Its steps still in the text, oldest first.
+  final List<MPTextUndoStep> keptSteps;
+
+  /// Its steps not in the text, the ones after [keptSteps].
+  final List<MPTextUndoStep> undoneSteps;
+
+  /// What was typed after [keptSteps].
+  final List<MPTextUndoStep> typedSteps;
+
+  /// The text of the edit's other end, the one the drawing isn't at.
+  final String otherEndText;
+
+  const TH2LoadedTextEdit({
+    required this.isRedo,
+    required this.keptSteps,
+    required this.undoneSteps,
+    required this.typedSteps,
+    required this.otherEndText,
+  });
 }
 
 /// The outcome of `TH2FileEditController.applyTextContent`.

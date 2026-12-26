@@ -2591,14 +2591,32 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void execute(
-    MPCommand command, {
-    List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
+  void _executeTextEdit(
+    MPReplaceTH2FileContentsCommand command, {
+    required List<MPTextUndoStep> textSteps,
+    required List<MPTextUndoStep> tidySteps,
+    required TH2LoadedTextEdit? loadedEdit,
   }) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase._executeTextEdit');
+    try {
+      return super._executeTextEdit(
+        command,
+        textSteps: textSteps,
+        tidySteps: tidySteps,
+        loadedEdit: loadedEdit,
+      );
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void execute(MPCommand command) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase.execute');
     try {
-      return super.execute(command, textSteps: textSteps);
+      return super.execute(command);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

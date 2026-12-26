@@ -30,6 +30,12 @@ class TH2TextTestSession implements TH2TextApplySession {
   List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[];
 
   @override
+  TH2LoadedTextEdit? get loadedTextEdit => null;
+
+  @override
+  List<MPTextUndoStep> get undoneTextSteps => const <MPTextUndoStep>[];
+
+  @override
   TH2TextValidationCache validationCache;
 
   /// How many times [lockBuffer] was called.

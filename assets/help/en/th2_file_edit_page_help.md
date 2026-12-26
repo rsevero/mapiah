@@ -494,6 +494,8 @@ The canvas moves to show the selection. It zooms out only if the selection doesn
 * **When there are no more edits to undo**, Ctrl+Z goes on to the changes made on the canvas before them, and the text follows.
 * **Back on the canvas**, all your edits to the text are undone in one step. The changes made on the canvas before them can be undone too.
 
+If you undo some edits and then type, the undone edits are dropped, as in the project text editor. If you had also undone changes made on the canvas, nothing is dropped.
+
 The undo history is kept when you save, and when you leave text mode and enter it again.
 
 _Save as_ checks the text before asking for the name. If you cancel, nothing changes.

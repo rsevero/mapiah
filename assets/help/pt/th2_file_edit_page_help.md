@@ -494,6 +494,8 @@ A área de desenho se move para mostrar a seleção. Ela só afasta o zoom se a 
 * **Quando não há mais edições para desfazer**, Ctrl+Z continua nas alterações feitas antes delas na área de desenho, e o texto acompanha.
 * **De volta à área de desenho**, todas as suas edições do texto são desfeitas em um só passo. As alterações feitas antes delas na área de desenho também podem ser desfeitas.
 
+Se você desfizer algumas edições e depois digitar, as edições desfeitas são descartadas, como no editor de texto do projeto. Se você também tiver desfeito alterações feitas na área de desenho, nada é descartado.
+
 O histórico de desfazer é mantido quando você salva, e quando você sai do modo texto e entra nele de novo.
 
 _Salvar como_ verifica o texto antes de pedir o nome. Se você cancelar, nada muda.

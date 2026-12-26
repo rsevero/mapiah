@@ -314,11 +314,11 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
   }
 
   @override
-  void redoUnapplied(List<MPTextUndoStep> steps) {
+  void redoUndoneText(List<MPTextUndoStep> steps) {
     final _$actionInfo = _$TH2TextEditControllerBaseActionController
-        .startAction(name: 'TH2TextEditControllerBase.redoUnapplied');
+        .startAction(name: 'TH2TextEditControllerBase.redoUndoneText');
     try {
-      return super.redoUnapplied(steps);
+      return super.redoUndoneText(steps);
     } finally {
       _$TH2TextEditControllerBaseActionController.endAction(_$actionInfo);
     }

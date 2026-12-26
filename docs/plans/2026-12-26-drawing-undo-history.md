@@ -88,3 +88,10 @@
 - Text typed and undone before going on through the drawing's history comes back with redo, until a text is applied or text mode is left.
 - Left for A4b: a _Save as_ that changes the image paths in an edit drops its text steps, so it is undone whole. Text typed halfway through an edit and then undone is lost if undo goes on to the edit's start.
 - Tests: `t4196`.
+
+**Step A4b** (2026-12-26):
+- `MPUndoRedoController.executeTextEdit` applies a text. Halfway through a loaded edit (`TH2LoadedTextEdit`), it splits the edit, or ends it at what was typed there. If the text is the one of the edit's other end, the edit is just undone or redone.
+- Typing drops the undone steps when all of them are text edits. If any was made on the canvas, all are copied back, as for a canvas change.
+- `keepUndoneText` keeps text typed and undone, which the drawing never had, for the state it was typed in. It replaces A4a's field, and now lasts past a save and past leaving text mode. A new change, _Discard_ and closing the tab drop it. So does a _Save as_ that changes image paths in the history.
+- `MPTextUndoStepsImagePathsAux` rebuilds the text steps in a _Save as_ to another folder: steps that touch no image line only move, the others are made again from the new texts.
+- Tests: `t4197`.
