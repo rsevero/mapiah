@@ -4,6 +4,7 @@
 
 **Date:** 2026-12-25
 **Status:** study done. The user made the 4 decisions on 2026-12-25, and held the other proposals for a later analysis of all the platforms. No phase started.
+**Final changes:** in `2026-12-26-platform-changes.md`, which joins the studies of the three systems. Where this study differs from it, that document wins, and its work plan replaces the phases below.
 
 ## Goal and scope
 - On Linux, Mapiah follows the freedesktop.org specifications, which every desktop shares, and the guidelines of GNOME and KDE where they fit.

@@ -4,6 +4,7 @@
 
 **Date:** 2026-12-25, completed on 2026-12-26
 **Status:** study done, with recommendations. Nothing is decided: the user chooses the changes in the analysis of Linux, macOS and Windows together. No phase started.
+**Final changes:** in `2026-12-26-platform-changes.md`, which joins the studies of the three systems. Where this study differs from it, that document wins, and its work plan replaces the phases below.
 
 ## Goal and scope
 - How Mapiah on Windows compares with Microsoft's guidelines for keys, mouse, windows, dialogs, appearance, accessibility and installation.

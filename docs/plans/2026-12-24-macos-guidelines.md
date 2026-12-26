@@ -4,6 +4,7 @@
 
 **Date:** 2026-12-24
 **Status:** approved by the user on 2026-12-24; no phase started. Phase 1 is next, and doesn't need a Mac. It includes the `TODO.md` item on Ctrl and Command.
+**Final changes:** in `2026-12-26-platform-changes.md`, which joins the studies of the three systems. Where this study differs from it, that document wins, and its work plan replaces the phases below.
 
 ## Goal and scope
 - On macOS, Mapiah follows Apple's Human Interface Guidelines for keys, clicks, menus, windows, dialogs and accessibility.
