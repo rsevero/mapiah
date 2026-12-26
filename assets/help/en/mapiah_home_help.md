@@ -98,7 +98,9 @@ The _Recent projects/files_ setting says how many are kept (5 by default). To em
 
 Creates a small Therion project and opens it. The button is in the project tree when no project is open.
 
-1. Click _New project_.
+Ctrl+N also works with a project open. The new project then takes its place, and Mapiah asks first about unsaved changes.
+
+1. Click _New project_, or press Ctrl+N.
 2. Click _Browse..._ to choose an existing folder, or _Create folder_ to make a new one.
 3. Check the project's name and the files listed.
 4. Click _Create_.
@@ -614,14 +616,14 @@ If a file can't be saved, Mapiah stops as with _Cancel_.
 
 The files are asked about in the order of the project tree. When you quit, Mapiah then asks about the files outside the project, in the order of their tabs. In the other cases those files stay open, so it doesn't ask about them.
 
-On macOS, quitting with Cmd+Q or from the Dock also asks.
+Quitting with Ctrl+Q also asks and, on macOS, so does quitting from the Dock.
 
 ## Top bar
 
 * _Save_ (Ctrl+S) and _Save as_ (Shift+Ctrl+S): save the file of the active tab. They are shown when a file is open.
 * _Save all_ (Ctrl+Shift+E): saves every file with unsaved changes (see [Save all](#save-all)).
 * _Run Therion_ (T): runs Therion on the open project (see [Run Therion](#run-therion)).
-* _Settings_: opens Mapiah's settings.
+* _Settings_ (Ctrl+,): opens Mapiah's settings.
 * _Keyboard shortcuts_ (Ctrl+K): shows the shortcuts of this page or, when a file is open, those of the drawing editor.
 * _Help_ (F1): shows this page or, when a file is open, the help of the drawing editor.
 * _About Mapiah_: shows Mapiah's version and other information.

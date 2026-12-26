@@ -167,8 +167,11 @@ void main() {
       }
 
       for (final MPShortcutKeys keys in shortcut.keys) {
-        expect(commandByLabel[keys.label], isNull, reason: shortcut.name);
-        commandByLabel[keys.label] = shortcut;
+        /// A command may list the same keys twice, by key and by character.
+        expect(
+          commandByLabel.putIfAbsent(keys.label, () => shortcut),
+          shortcut,
+        );
       }
     }
   }, variant: TargetPlatformVariant.desktop());

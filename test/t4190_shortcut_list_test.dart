@@ -67,6 +67,8 @@ void main() {
       expect(
         MPShortcut.values.where((MPShortcut shortcut) => shortcut.isRepeating),
         unorderedEquals(<MPShortcut>[
+          MPShortcut.nextTab,
+          MPShortcut.previousTab,
           MPShortcut.undo,
           MPShortcut.redo,
           MPShortcut.zoomIn,
@@ -108,7 +110,7 @@ void main() {
       expect(
         mpHelpForSystem(
           '$note\nCtrl+Space<!-- macos: ⌃Space --> or Ctrl+Z',
-          isMacOS: false,
+          MPHelpSystem.linux,
         ),
         'Ctrl+Space or Ctrl+Z',
       );
@@ -134,14 +136,26 @@ void main() {
 
       for (final MapEntry<String, String> entry in expected.entries) {
         expect(
-          mpHelpForSystem('$note\n${entry.key}', isMacOS: true),
+          mpHelpForSystem('$note\n${entry.key}', MPHelpSystem.macos),
           entry.value,
         );
       }
     });
 
+    test('show the keys of the system that has others', () {
+      const String markdown =
+          '$note\nCtrl+W<!-- windows: Ctrl+W or Ctrl+F4 --><!-- macos: ⌘W -->';
+
+      expect(mpHelpForSystem(markdown, MPHelpSystem.linux), 'Ctrl+W');
+      expect(mpHelpForSystem(markdown, MPHelpSystem.macos), '⌘W');
+      expect(
+        mpHelpForSystem(markdown, MPHelpSystem.windows),
+        'Ctrl+W or Ctrl+F4',
+      );
+    });
+
     test('a page without the note stays as it is', () {
-      expect(mpHelpForSystem('Ctrl+Z', isMacOS: true), 'Ctrl+Z');
+      expect(mpHelpForSystem('Ctrl+Z', MPHelpSystem.macos), 'Ctrl+Z');
     });
 
     test('every English and Portuguese page with Ctrl is converted', () {
@@ -159,7 +173,7 @@ void main() {
 
           expect(mpHasHelpKeysNote(source), isTrue, reason: page.path);
           expect(
-            mpHelpForSystem(source, isMacOS: true),
+            mpHelpForSystem(source, MPHelpSystem.macos),
             isNot(matches(RegExp(r'Ctrl|(Alt|Shift)\+'))),
             reason: page.path,
           );
@@ -186,9 +200,9 @@ void main() {
           html.indexOf('id="$macOSShortcutsID"'),
         );
 
-        expect(chapter, contains('<td>⇧⌘Z</td>'));
+        expect(chapter, contains('<td>⇧⌘Z '));
         expect(chapter, isNot(contains('Ctrl')));
-        expect(chapter, isNot(contains('F1')));
+        expect(chapter, isNot(contains('F2')));
         expect(html, contains('Ctrl+Shift+Z'));
       }
     }

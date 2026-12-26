@@ -6,10 +6,10 @@ import 'dart:math' as math;
 // InkWell, which needs a Material ancestor from that same library.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy show Material, MaterialType;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:mapiah/src/auxiliary/mp_help_shortcuts.dart';
-import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -143,6 +143,12 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
     return null;
   }
 
+  MPHelpSystem get _helpSystem => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS => MPHelpSystem.macos,
+    TargetPlatform.windows => MPHelpSystem.windows,
+    _ => MPHelpSystem.linux,
+  };
+
   Future<_MPHelpDialogLoadResult> _loadMarkdown(BuildContext context) async {
     final String localeID = _getLocaleID(context);
     final String raw;
@@ -157,7 +163,7 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
 
     final String withoutComments = mpHelpForSystem(
       raw,
-      isMacOS: MPShortcutAux.isMetaMainModifier,
+      _helpSystem,
     ).replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '').trim();
     final String markdown = widget.compact
         ? mpRemoveLeadingHelpTitle(withoutComments)

@@ -19,17 +19,23 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 ## Projetos e arquivos
 
-| Ação                                                      | Atalho                 |
-| --------------------------------------------------------- | ---------------------- |
-| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O |
-| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                 |
-| Ajuda                                                     | F1                     |
-| Atalhos de teclado                                        | Ctrl+K                 |
-| Executar o Therion no projeto aberto                      | T                      |
-| Pesquisar em todos os arquivos do projeto                 | Ctrl+Shift+F           |
-| Salvar o arquivo ativo                                    | Ctrl+S                 |
-| Salvar o arquivo ativo com outro nome                     | Ctrl+Shift+S           |
-| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E           |
+| Ação                                                      | Atalho                                    |
+| --------------------------------------------------------- | ----------------------------------------- |
+| Abrir as configurações                                    | Ctrl+,                                    |
+| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O                    |
+| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                                    |
+| Ajuda                                                     | F1<!-- macos: F1 ou ⌘? -->                |
+| Atalhos de teclado                                        | Ctrl+K<!-- linux: Ctrl+K ou Ctrl+? -->    |
+| Executar o Therion no projeto aberto                      | T                                         |
+| Fechar a aba ativa                                        | Ctrl+W<!-- windows: Ctrl+W ou Ctrl+F4 --> |
+| Ir para a aba anterior                                    | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
+| Ir para a próxima aba                                     | Ctrl+Tab<!-- macos: ⌃Tab -->              |
+| Novo projeto                                              | Ctrl+N                                    |
+| Pesquisar em todos os arquivos do projeto                 | Ctrl+Shift+F                              |
+| Sair do Mapiah                                            | Ctrl+Q                                    |
+| Salvar o arquivo ativo                                    | Ctrl+S                                    |
+| Salvar o arquivo ativo com outro nome                     | Ctrl+Shift+S                              |
+| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E                              |
 
 ## Editor de texto
 
@@ -42,7 +48,7 @@ Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo 
 | Inserir a sugestão de autocompletar destacada    | Enter ou Tab                    |
 | Localizar e substituir no arquivo de texto ativo | Ctrl+F                          |
 | Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌥Esc --> |
-| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z                    |
+| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z ou Ctrl+Y          |
 | Salvar o arquivo de texto ativo                  | Ctrl+S                          |
 
 ## Diálogos dos comandos do projeto

@@ -87,7 +87,7 @@ void main() {
       expect(find.text('scrap-second'), findsOneWidget);
       expect(find.text('scrap-first'), findsNothing);
 
-      final Finder closeButtons = find.byTooltip('Close file');
+      final Finder closeButtons = find.byTooltip(RegExp('^Close file'));
       expect(closeButtons, findsNWidgets(2));
 
       await tester.tap(closeButtons.first);

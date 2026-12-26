@@ -21,7 +21,7 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
    - The list is `MPShortcut`. On macOS, a help page gives keys that aren't the same with ⌘ in a comment: `Ctrl+Space<!-- macos: ⌥Esc -->`. Steps 4 and 5 use both.
    - Help and shortcut pages show the keys of the system in use, converted when displayed. The PDF guide keeps Ctrl, with a list of the macOS keys.
 4. **Keys that are replaced (done):** the 12 of the table. The old ones stop working.
-5. **Keys that are added,** in four commits: tabs, project, settings and quit; zoom and full screen; find and replace in text; panes, main menu and right-click menu.
+5. **Keys that are added,** in four commits: tabs, project, settings and quit (done); zoom and full screen; find and replace in text; panes, main menu and right-click menu.
    - `+`, `-`, `0`, `,` and `?` go by character, for the French and ABNT2 layouts.
 6. **Keys that repeat while held:** those of _Keys that repeat_ in the platform changes. No timer of our own: the system says when a key repeats.
    - The window's and the text editors' shortcuts repeat by default in Flutter: those not in the list stop doing it.

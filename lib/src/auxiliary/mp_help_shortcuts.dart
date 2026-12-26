@@ -14,14 +14,23 @@
 ///   who read the file itself, about the keys of macOS. It is taken out when
 ///   displayed. Only pages with this note are converted: the others explain
 ///   the keys of macOS by themselves.
-/// * `Ctrl+Space<!-- macos: ⌃Space -->` gives the keys of macOS when they
-///   aren't the same ones with Command.
+/// * `Ctrl+Space<!-- macos: ⌥Esc -->` gives the keys of a system, `linux`,
+///   `macos` or `windows`, when they aren't the ones written, or on macOS the
+///   same ones with Command. Several can follow each other.
+enum MPHelpSystem { linux, macos, windows }
+
 final RegExp _keysNote = RegExp(
   r'<!--\s*keys-note\s*-->.*?<!--\s*/keys-note\s*-->\s*',
   dotAll: true,
 );
 
-final RegExp _macOSKeys = RegExp(r'([^\s_*(|]+)<!--\s*macos:\s*(.*?)\s*-->');
+final RegExp _systemKeys = RegExp(
+  r'([^\s_*(|]+)((?:<!--\s*(?:linux|macos|windows):.*?-->)+)',
+);
+
+final RegExp _systemKeysMark = RegExp(
+  r'<!--\s*(linux|macos|windows):\s*(.*?)\s*-->',
+);
 
 /// A combination with Ctrl, Alt or Shift: its modifiers and, for a key instead
 /// of a mouse gesture, the key. A gesture (`Ctrl+click`) starts with a lower
@@ -39,42 +48,45 @@ const Map<String, String> _macOSModifiers = <String, String>{
   'Ctrl': '⌘',
 };
 
-/// Protects the keys given by a `macos:` mark from the conversion.
+/// Protects the keys given by a mark from the conversion.
 const String _protected = '\u0000';
 
 /// Whether [markdown] has the note that makes its keys be converted.
 bool mpHasHelpKeysNote(String markdown) => _keysNote.hasMatch(markdown);
 
-/// [markdown] with the keys of macOS, when [isMacOS], or the ones written.
-String mpHelpForSystem(String markdown, {required bool isMacOS}) {
+/// [markdown] with the keys of [system].
+String mpHelpForSystem(String markdown, MPHelpSystem system) {
   if (!mpHasHelpKeysNote(markdown)) {
     return markdown;
   }
 
-  final String withoutNote = markdown.replaceAll(_keysNote, '');
-
-  if (!isMacOS) {
-    return withoutNote.replaceAllMapped(
-      _macOSKeys,
-      (Match match) => match.group(1)!,
-    );
-  }
-
   final List<String> given = <String>[];
-  final String marked = withoutNote.replaceAllMapped(_macOSKeys, (Match match) {
-    given.add(match.group(2)!);
+  final String marked = markdown.replaceAll(_keysNote, '').replaceAllMapped(
+    _systemKeys,
+    (Match match) {
+      for (final Match mark in _systemKeysMark.allMatches(match.group(2)!)) {
+        if (mark.group(1) == system.name) {
+          given.add(mark.group(2)!);
 
-    return _protected;
-  });
-  final String converted = marked.replaceAllMapped(_keys, (Match match) {
-    final List<String> modifiers = match.group(1)!.split('+');
+          return _protected;
+        }
+      }
 
-    return <String>[
-      for (final MapEntry<String, String> modifier in _macOSModifiers.entries)
-        if (modifiers.contains(modifier.key)) modifier.value,
-      match.group(2) ?? '',
-    ].join();
-  });
+      return match.group(1)!;
+    },
+  );
+  final String converted = system != MPHelpSystem.macos
+      ? marked
+      : marked.replaceAllMapped(_keys, (Match match) {
+          final List<String> modifiers = match.group(1)!.split('+');
+
+          return <String>[
+            for (final MapEntry<String, String> modifier
+                in _macOSModifiers.entries)
+              if (modifiers.contains(modifier.key)) modifier.value,
+            match.group(2) ?? '',
+          ].join();
+        });
   int index = 0;
 
   return converted.replaceAllMapped(_protected, (_) => given[index++]);
@@ -85,11 +97,11 @@ String mpHelpForSystem(String markdown, {required bool isMacOS}) {
 String mpMacOSShortcutTables(String markdown) {
   final List<String> original = mpHelpForSystem(
     markdown,
-    isMacOS: false,
+    MPHelpSystem.linux,
   ).split('\n');
   final List<String> converted = mpHelpForSystem(
     markdown,
-    isMacOS: true,
+    MPHelpSystem.macos,
   ).split('\n');
   final StringBuffer tables = StringBuffer();
   String heading = '';

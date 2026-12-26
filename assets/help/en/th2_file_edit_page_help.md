@@ -106,7 +106,7 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 * ![Save as icon](assets/help/images/iconSaveAs.png "Save as") _Save as_ (Shift+Ctrl+S): saves the active file under another name.
 * _Save all_ (Ctrl+Shift+E): saves every file with unsaved changes. It is shown only while there are any.
 * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_ (T): runs Therion on the open project. It is disabled without a project that has a configuration file, and while the active tab is a file outside the project.
-* ![Settings icon](assets/help/images/iconSettings.png "Settings") _Settings_: opens Mapiah's settings.
+* ![Settings icon](assets/help/images/iconSettings.png "Settings") _Settings_ (Ctrl+,): opens Mapiah's settings.
 * ![Keyboard shortcuts icon](assets/help/images/iconKeyboardShortcuts.png "Keyboard shortcuts") _Keyboard shortcuts_ (Ctrl+K): shows the shortcuts of the drawing editor or, when no file is open, those of the main page.
 * ![Help icon](assets/help/images/iconHelp.png "Help") _Help_ (F1): shows this page or, when no file is open, the help of the main page.
 * ![About icon](assets/help/images/iconAbout.png "About Mapiah") _About Mapiah_: shows Mapiah's version and other information.
@@ -119,8 +119,8 @@ To open a project or a file, press Ctrl+O. With no project open, you can also us
 
 Each open file has a tab at the top of the window. The active one is highlighted.
 
-* **Switch to a file**: click its tab. Each file keeps its state, so you can go from one to another without losing your work.
-* **Close a file**: click the **X** of its tab.
+* **Switch to a file**: click its tab, or press Ctrl+Tab<!-- macos: ⌃Tab --> for the next one and Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab --> for the previous one. Each file keeps its state, so you can go from one to another without losing your work.
+* **Close a file**: click the **X** of its tab, or press Ctrl+W for the active one.
 * **Change the encoding of a `.th2` file**: click the _File properties_ button of its tab.
 * **Scroll the tabs**: drag them sideways, when there are too many to fit.
 * **See the full path of a file**: rest the pointer on its name.

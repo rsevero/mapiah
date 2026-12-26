@@ -34,11 +34,13 @@ class MPShortcutKeys {
   }) : character = null,
        isAltGrAllowed = false;
 
+  /// With [main], the main modifier must be held too. The system may then
+  /// report no character: list the keys that type it as well.
   const MPShortcutKeys.typed(
     String this.character, {
     this.isAltGrAllowed = false,
+    this.main = false,
   }) : key = null,
-       main = false,
        control = false,
        alt = false,
        shift = false;
@@ -46,6 +48,12 @@ class MPShortcutKeys {
   /// Whether [event] is this combination, with no other modifier. Shift is
   /// ignored for a typed [character], as many layouts need it.
   bool matches(KeyEvent event) {
+    if ((character != null) && main) {
+      return (event.character == character) &&
+          MPInteractionAux.isMainModifierPressed() &&
+          !MPInteractionAux.isAltPressed();
+    }
+
     if (character != null) {
       return (event.character == character) &&
           (isAltGrAllowed
@@ -64,13 +72,17 @@ class MPShortcutKeys {
         (MPInteractionAux.isShiftPressed() == shift);
   }
 
-  /// This combination for `CallbackShortcuts` and `Shortcuts`.
+  /// This combination for `Shortcuts`.
   ShortcutActivator get activator {
-    if (character != null) {
-      return CharacterActivator(character!);
-    }
-
     final bool isMeta = main && MPShortcutAux.isMetaMainModifier;
+
+    if (character != null) {
+      return CharacterActivator(
+        character!,
+        control: main && !isMeta,
+        meta: isMeta,
+      );
+    }
 
     return SingleActivator(
       key!,
@@ -92,10 +104,36 @@ class MPShortcutKeys {
 /// the ones that work. The first keys of a command are the ones shown.
 enum MPShortcut {
   // The window.
-  help(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f1)]),
-  keyboardShortcuts(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyK, main: true),
+  closeTab(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyW, main: true)],
+    windowsKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyW, main: true),
+      MPShortcutKeys(LogicalKeyboardKey.f4, main: true),
+    ],
+  ),
+  help(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f1)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.f1),
+      MPShortcutKeys.typed('?', main: true),
+      MPShortcutKeys(LogicalKeyboardKey.question, main: true, shift: true),
+      MPShortcutKeys(LogicalKeyboardKey.slash, main: true, shift: true),
+    ],
+  ),
+  keyboardShortcuts(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyK, main: true)],
+    linuxKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyK, main: true),
+      MPShortcutKeys.typed('?', main: true),
+      MPShortcutKeys(LogicalKeyboardKey.question, main: true, shift: true),
+    ],
+  ),
+  newProject(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyN, main: true),
   ]),
+  nextTab(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.tab, control: true),
+  ], isRepeating: true),
   openGeneratedFiles(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyO)]),
   openProject(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyO, main: true),
@@ -104,6 +142,10 @@ enum MPShortcut {
   openProjectAndRunTherion(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyT, main: true),
   ]),
+  previousTab(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.tab, control: true, shift: true),
+  ], isRepeating: true),
+  quit(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyQ, main: true)]),
   runTherion(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyT)]),
   save(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyS, main: true)]),
   saveAll(<MPShortcutKeys>[
@@ -115,6 +157,10 @@ enum MPShortcut {
   searchInFiles(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyF, main: true, shift: true),
   ]),
+  settings(<MPShortcutKeys>[
+    MPShortcutKeys.typed(',', main: true),
+    MPShortcutKeys(LogicalKeyboardKey.comma, main: true),
+  ]),
   toggleTextMode(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f2)]),
 
   // Shared by the drawing area and the text editors.
@@ -124,6 +170,7 @@ enum MPShortcut {
   paste(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyV, main: true)]),
   redo(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyZ, main: true, shift: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyY, main: true),
   ], isRepeating: true),
   selectAll(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyA, main: true),
@@ -292,31 +339,37 @@ enum MPShortcut {
   /// those for itself.
   final List<MPShortcutKeys>? _macOSKeys;
 
+  /// The keys on Linux and on Windows, when they aren't the same.
+  final List<MPShortcutKeys>? _linuxKeys;
+  final List<MPShortcutKeys>? _windowsKeys;
+
   /// Whether the command repeats while its keys are held.
   final bool isRepeating;
 
   const MPShortcut(
     List<MPShortcutKeys> keys, {
     List<MPShortcutKeys>? macOSKeys,
+    List<MPShortcutKeys>? linuxKeys,
+    List<MPShortcutKeys>? windowsKeys,
     this.isRepeating = false,
   }) : _defaultKeys = keys,
-       _macOSKeys = macOSKeys;
+       _macOSKeys = macOSKeys,
+       _linuxKeys = linuxKeys,
+       _windowsKeys = windowsKeys;
 
   /// The keys on the system in use.
   List<MPShortcutKeys> get keys =>
-      (defaultTargetPlatform == TargetPlatform.macOS)
-      ? (_macOSKeys ?? _defaultKeys)
-      : _defaultKeys;
+      switch (defaultTargetPlatform) {
+        TargetPlatform.macOS => _macOSKeys,
+        TargetPlatform.linux => _linuxKeys,
+        TargetPlatform.windows => _windowsKeys,
+        _ => null,
+      } ??
+      _defaultKeys;
 
   /// Whether [event] is one of the [keys], with no other modifier.
   bool matches(KeyEvent event) =>
       keys.any((MPShortcutKeys keys) => keys.matches(event));
-
-  /// [callback] on each of the [keys], for `CallbackShortcuts`.
-  Map<ShortcutActivator, VoidCallback> bindingsTo(VoidCallback callback) =>
-      <ShortcutActivator, VoidCallback>{
-        for (final MPShortcutKeys keys in keys) keys.activator: callback,
-      };
 
   /// [intent] on each of the [keys], for `Shortcuts`.
   Map<ShortcutActivator, Intent> intentsTo(Intent intent) =>

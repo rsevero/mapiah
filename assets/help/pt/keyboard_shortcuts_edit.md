@@ -28,19 +28,25 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 ## Arquivos, ajuda e desfazer
 
-| Ação                                                      | Atalho                 |
-| --------------------------------------------------------- | ---------------------- |
-| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O |
-| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                 |
-| Ajuda                                                     | F1                     |
-| Alternar entre área de desenho e modo texto (`.th2`)      | F2                     |
-| Atalhos de teclado                                        | Ctrl+K                 |
-| Desfazer                                                  | Ctrl+Z                 |
-| Executar o Therion                                        | T                      |
-| Refazer                                                   | Ctrl+Shift+Z           |
-| Salvar arquivo                                            | Ctrl+S                 |
-| Salvar arquivo como                                       | Ctrl+Shift+S           |
-| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E           |
+| Ação                                                      | Atalho                                    |
+| --------------------------------------------------------- | ----------------------------------------- |
+| Abrir as configurações                                    | Ctrl+,                                    |
+| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O                    |
+| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                                    |
+| Ajuda                                                     | F1<!-- macos: F1 ou ⌘? -->                |
+| Alternar entre área de desenho e modo texto (`.th2`)      | F2                                        |
+| Atalhos de teclado                                        | Ctrl+K<!-- linux: Ctrl+K ou Ctrl+? -->    |
+| Desfazer                                                  | Ctrl+Z                                    |
+| Executar o Therion                                        | T                                         |
+| Fechar a aba ativa                                        | Ctrl+W<!-- windows: Ctrl+W ou Ctrl+F4 --> |
+| Ir para a aba anterior                                    | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
+| Ir para a próxima aba                                     | Ctrl+Tab<!-- macos: ⌃Tab -->              |
+| Novo projeto                                              | Ctrl+N                                    |
+| Refazer                                                   | Ctrl+Shift+Z ou Ctrl+Y                    |
+| Sair do Mapiah                                            | Ctrl+Q                                    |
+| Salvar arquivo                                            | Ctrl+S                                    |
+| Salvar arquivo como                                       | Ctrl+Shift+S                              |
+| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E                              |
 
 ## Zoom, mover a vista e exibição
 
@@ -226,7 +232,7 @@ Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z também desfazem e refazem as altera
 | Inserir a sugestão de autocompletar destacada    | Enter ou Tab                    |
 | Localizar e substituir no arquivo de texto ativo | Ctrl+F                          |
 | Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌥Esc --> |
-| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z                    |
+| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z ou Ctrl+Y          |
 | Salvar o arquivo de texto ativo                  | Ctrl+S                          |
 
 ## Pesquisar em arquivos de texto

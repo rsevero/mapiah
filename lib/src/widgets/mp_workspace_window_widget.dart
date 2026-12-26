@@ -76,11 +76,15 @@ class MPWorkspaceWindowWidget extends StatelessWidget {
   final MPPickProjectAndRunTherion? pickProjectAndRunTherion;
   final MPRerunTherionForOpenProject? rerunTherionForOpenProject;
 
+  /// Replaces the request to the system to quit, in tests.
+  final VoidCallback? quit;
+
   const MPWorkspaceWindowWidget({
     super.key,
     required this.window,
     this.pickProjectAndRunTherion,
     this.rerunTherionForOpenProject,
+    this.quit,
   });
 
   @override
@@ -91,6 +95,7 @@ class MPWorkspaceWindowWidget extends StatelessWidget {
         window: window,
         pickProjectAndRunTherion: pickProjectAndRunTherion,
         rerunTherionForOpenProject: rerunTherionForOpenProject,
+        quit: quit,
       ),
     );
   }
@@ -101,10 +106,14 @@ class _MPWorkspaceWindowBody extends StatefulWidget {
   final MPPickProjectAndRunTherion? pickProjectAndRunTherion;
   final MPRerunTherionForOpenProject? rerunTherionForOpenProject;
 
+  /// Replaces the request to the system to quit, in tests.
+  final VoidCallback? quit;
+
   const _MPWorkspaceWindowBody({
     required this.window,
     this.pickProjectAndRunTherion,
     this.rerunTherionForOpenProject,
+    this.quit,
   });
 
   @override
@@ -115,6 +124,13 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   late ReactionDisposer _activeTabFocusReaction;
   final Map<String, _TH2FileLoad> _fileLoads = <String, _TH2FileLoad>{};
   late final ScrollController _tabScrollController;
+
+  /// Keep the content of each tab, with its focus, when it changes place, as
+  /// when a tab before it closes: `IndexedStack` alone builds it again.
+  final Map<String, GlobalKey> _tabContentKeys = <String, GlobalKey>{};
+
+  /// The window's own focus, for its shortcuts when it has no tab.
+  final FocusNode _windowFocusNode = FocusNode(debugLabel: 'MPWorkspaceWindow');
 
   int _dragOverTabIndex = -1;
 
@@ -171,6 +187,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   @override
   void dispose() {
     _tabScrollController.dispose();
+    _windowFocusNode.dispose();
     _activeTabFocusReaction();
     super.dispose();
   }
@@ -317,7 +334,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                 ),
               );
             },
-            tooltip: appLocalizations.mpSettingsPageTitle,
+            tooltip: MPShortcut.settings.tooltip(
+              appLocalizations.mpSettingsPageTitle,
+            ),
           ),
           Observer(
             builder: (_) => MPHelpButtonWidget(
@@ -438,6 +457,10 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
               );
               final Widget workspace;
 
+              _tabContentKeys.removeWhere(
+                (String filename, _) => !openFileOrder.contains(filename),
+              );
+
               if (openFileOrder.isEmpty) {
                 workspace = Center(
                   child: Text(appLocalizations.initialPagePresentation),
@@ -449,7 +472,13 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                     index: activeTabIndex,
                     children: <Widget>[
                       for (String filename in openFileOrder)
-                        _buildTabContentWidget(filename),
+                        KeyedSubtree(
+                          key: _tabContentKeys.putIfAbsent(
+                            filename,
+                            () => GlobalKey(debugLabel: filename),
+                          ),
+                          child: _buildTabContentWidget(filename),
+                        ),
                     ],
                   ),
                 );
@@ -684,7 +713,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     return <PopupMenuEntry<_MPWorkspaceWindowAction>>[
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.settings,
-        label: appLocalizations.mpSettingsPageTitle,
+        label: MPShortcut.settings.tooltip(
+          appLocalizations.mpSettingsPageTitle,
+        ),
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.keyboardShortcuts,
@@ -772,11 +803,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       case _MPWorkspaceWindowAction.closeProject:
         unawaited(MPDialogAux.closeOpenProject(context));
       case _MPWorkspaceWindowAction.settings:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) => const MPSettingsPage(),
-          ),
-        );
+        _openSettings();
       case _MPWorkspaceWindowAction.keyboardShortcuts:
         _showKeyboardShortcuts(appLocalizations);
       case _MPWorkspaceWindowAction.help:
@@ -1158,9 +1185,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                       isActive:
                           (activeTabIndex < openFileOrder.length) &&
                           (openFileOrder[activeTabIndex] == filename),
-                      onClose: () => unawaited(
-                        mpLocator.mpUnsavedChangesGuard.closeFileTab(filename),
-                      ),
+                      onClose: () => unawaited(_closeTab(filename)),
                       onProperties: isTH2Tab(filename)
                           ? () {
                               final TH2FileEditController? controller =
@@ -1228,59 +1253,119 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   Widget _withShortcuts(Widget child) {
     final AppLocalizations appLocalizations = AppLocalizations.of(context);
     final MPGeneralController generalController = mpLocator.mpGeneralController;
-    final Map<ShortcutActivator, VoidCallback> bindings =
-        <ShortcutActivator, VoidCallback>{
-          ...MPShortcut.openProject.bindingsTo(
-            () => MPDialogAux.pickProjectFile(context),
-          ),
-          ...MPShortcut.save.bindingsTo(
-            () => unawaited(_saveActiveTab(generalController)),
-          ),
-          ...MPShortcut.saveAs.bindingsTo(
-            () => unawaited(_saveActiveTabAs(generalController)),
-          ),
-          // Save all files with unsaved changes, with or without a tab
-          ...MPShortcut.saveAll.bindingsTo(() => unawaited(_saveAll())),
-          // Canvas/text mode of the active TH2 tab
-          ...MPShortcut.toggleTextMode.bindingsTo(
-            () => _toggleActiveTH2TabEditMode(generalController),
-          ),
-          ...MPShortcut.help.bindingsTo(() => _showHelp(appLocalizations)),
-          ...MPShortcut.keyboardShortcuts.bindingsTo(
-            () => _showKeyboardShortcuts(appLocalizations),
-          ),
-          // Multi-file search (the search in a single file stays editor-local
-          // in THTextEditorWidget).
-          ...MPShortcut.searchInFiles.bindingsTo(
-            () => widget.window.showProjectSearch(),
-          ),
-          ...MPShortcut.openProjectAndRunTherion.bindingsTo(
-            () => _pickProjectAndRunTherionIfNoProject(),
-          ),
-          // Rerun Therion: T (no modifiers) is handled below, in the outer
-          // Focus's onKeyEvent, so that it only fires when no text field
-          // (e.g. a thconfig editor) has focus; otherwise plain "T" keeps
-          // typing the letter.
-        };
+    final Map<MPShortcut, VoidCallback> commands = <MPShortcut, VoidCallback>{
+      MPShortcut.closeTab: _closeActiveTab,
+      MPShortcut.help: () => _showHelp(appLocalizations),
+      MPShortcut.keyboardShortcuts: () =>
+          _showKeyboardShortcuts(appLocalizations),
+      MPShortcut.newProject: () => unawaited(MPDialogAux.newProject(context)),
+      MPShortcut.nextTab: () => _activateTabAtOffset(1),
+      MPShortcut.openProject: () => MPDialogAux.pickProjectFile(context),
+      MPShortcut.openProjectAndRunTherion: () =>
+          _pickProjectAndRunTherionIfNoProject(),
+      MPShortcut.previousTab: () => _activateTabAtOffset(-1),
+      MPShortcut.quit: widget.quit ?? _quit,
+      MPShortcut.save: () => unawaited(_saveActiveTab(generalController)),
+      // All files with unsaved changes, with or without a tab
+      MPShortcut.saveAll: () => unawaited(_saveAll()),
+      MPShortcut.saveAs: () => unawaited(_saveActiveTabAs(generalController)),
+      // Multi-file search (the search in a single file stays editor-local in
+      // THTextEditorWidget).
+      MPShortcut.searchInFiles: () => widget.window.showProjectSearch(),
+      MPShortcut.settings: _openSettings,
+      // Canvas/text mode of the active TH2 tab
+      MPShortcut.toggleTextMode: () =>
+          _toggleActiveTH2TabEditMode(generalController),
+    };
 
-    return CallbackShortcuts(
-      bindings: bindings,
-      child: Focus(
-        autofocus: true,
-        onKeyEvent: (node, event) {
-          if (event is KeyDownEvent &&
-              MPShortcut.runTherion.matches(event) &&
-              !_isTextInputFocused() &&
-              _canRunTherionForOpenProject) {
-            _rerunTherionForOpenProject();
+    return Focus(
+      focusNode: _windowFocusNode,
+      autofocus: true,
+      onKeyEvent: (FocusNode node, KeyEvent event) {
+        if (event is KeyUpEvent) {
+          return KeyEventResult.ignored;
+        }
+
+        // Only while no text field (e.g. a thconfig editor) has focus:
+        // otherwise plain "T" keeps typing the letter.
+        if ((event is KeyDownEvent) &&
+            MPShortcut.runTherion.matches(event) &&
+            !_isTextInputFocused() &&
+            _canRunTherionForOpenProject) {
+          _rerunTherionForOpenProject();
+
+          return KeyEventResult.handled;
+        }
+
+        for (final MapEntry<MPShortcut, VoidCallback> command
+            in commands.entries) {
+          if (command.key.matches(event)) {
+            // A held key that doesn't repeat is still used up here.
+            if ((event is KeyDownEvent) || command.key.isRepeating) {
+              command.value();
+            }
 
             return KeyEventResult.handled;
           }
+        }
 
-          return KeyEventResult.ignored;
-        },
-        child: child,
+        return KeyEventResult.ignored;
+      },
+      child: child,
+    );
+  }
+
+  void _openSettings() {
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (BuildContext context) => const MPSettingsPage(),
+        ),
       ),
+    );
+  }
+
+  /// Closes the active tab, asking first if its file has unsaved changes.
+  void _closeActiveTab() {
+    final String? filename = widget.window.activeFilename;
+
+    if (filename != null) {
+      unawaited(_closeTab(filename));
+    }
+  }
+
+  /// Closes the tab of [filename], asking first if it has unsaved changes.
+  /// The focus of the last tab goes away with it, and the shortcuts need one:
+  /// it goes to the window.
+  Future<void> _closeTab(String filename) async {
+    if (!await mpLocator.mpUnsavedChangesGuard.closeFileTab(filename) ||
+        !mounted) {
+      return;
+    }
+
+    if (widget.window.activeFilename == null) {
+      _windowFocusNode.requestFocus();
+    }
+  }
+
+  /// Activates the tab [offset] tabs after the active one, going around at
+  /// both ends.
+  void _activateTabAtOffset(int offset) {
+    final int tabCount = widget.window.openFileOrder.length;
+
+    if (tabCount > 1) {
+      mpLocator.mpGeneralController.setActiveTab(
+        (widget.window.activeTabIndex + offset) % tabCount,
+        window: widget.window,
+      );
+    }
+  }
+
+  /// Asks the system to quit Mapiah, which asks first about unsaved changes,
+  /// as Cmd+Q on macOS.
+  void _quit() {
+    unawaited(
+      ServicesBinding.instance.exitApplication(ui.AppExitType.cancelable),
     );
   }
 

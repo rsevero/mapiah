@@ -51,9 +51,7 @@ void main() {
   }
 
   group('canvas', () {
-    testWidgets('Ctrl+Shift+Z redoes and Ctrl+Y no longer does', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('Ctrl+Shift+Z and Ctrl+Y redo', (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1280, 720);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -103,6 +101,13 @@ void main() {
         LogicalKeyboardKey.keyY,
         modifier: MPShortcutTestAux.mainModifier,
       );
+      expect(th2File.getPoints(), isEmpty);
+
+      await pressWithModifiers(
+        tester,
+        LogicalKeyboardKey.keyZ,
+        modifier: MPShortcutTestAux.mainModifier,
+      );
       expect(th2File.getPoints().length, 1);
 
       await pressWithModifiers(
@@ -136,7 +141,7 @@ void main() {
       tempDir.deleteSync(recursive: true);
     });
 
-    testWidgets('the main modifier+Z undoes, and with Shift redoes', (
+    testWidgets('the main modifier+Z undoes, and with Shift or Y redoes', (
       WidgetTester tester,
     ) async {
       final String filePath = p.join(tempDir.path, 'cave.th');
@@ -178,6 +183,20 @@ void main() {
         LogicalKeyboardKey.keyZ,
         modifier: MPShortcutTestAux.mainModifier,
         shift: true,
+      );
+      expect(controller.content, 'survey other\nendsurvey\n');
+
+      await pressWithModifiers(
+        tester,
+        LogicalKeyboardKey.keyZ,
+        modifier: MPShortcutTestAux.mainModifier,
+      );
+      expect(controller.content, 'survey cave\nendsurvey\n');
+
+      await pressWithModifiers(
+        tester,
+        LogicalKeyboardKey.keyY,
+        modifier: MPShortcutTestAux.mainModifier,
       );
       expect(controller.content, 'survey other\nendsurvey\n');
     }, variant: TargetPlatformVariant.desktop());

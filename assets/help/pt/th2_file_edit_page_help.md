@@ -106,7 +106,7 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 * ![Ícone salvar como](assets/help/images/iconSaveAs.png "Salvar como") _Salvar como_ (Shift+Ctrl+S): salva o arquivo ativo com outro nome.
 * _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas. Só aparece enquanto há algum.
 * ![Ícone executar Therion](assets/help/images/iconRunTherion.png "Executar Therion") _Executar Therion_ (T): executa o Therion no projeto aberto. Fica desabilitado sem um projeto que tenha arquivo de configuração, e enquanto a aba ativa for um arquivo fora do projeto.
-* ![Ícone configurações](assets/help/images/iconSettings.png "Configurações") _Configurações_: abre as configurações do Mapiah.
+* ![Ícone configurações](assets/help/images/iconSettings.png "Configurações") _Configurações_ (Ctrl+,): abre as configurações do Mapiah.
 * ![Ícone atalhos de teclado](assets/help/images/iconKeyboardShortcuts.png "Atalhos de teclado") _Atalhos de teclado_ (Ctrl+K): mostra os atalhos do editor de desenho ou, quando não há nenhum arquivo aberto, os da página principal.
 * ![Ícone ajuda](assets/help/images/iconHelp.png "Ajuda") _Ajuda_ (F1): mostra esta página ou, quando não há nenhum arquivo aberto, a ajuda da página principal.
 * ![Ícone sobre](assets/help/images/iconAbout.png "Sobre o Mapiah") _Sobre o Mapiah_: mostra a versão do Mapiah e outras informações.
@@ -119,8 +119,8 @@ Para abrir um projeto ou um arquivo, pressione Ctrl+O. Sem projeto aberto, você
 
 Cada arquivo aberto tem uma aba no topo da janela. A ativa fica destacada.
 
-* **Mudar para um arquivo**: clique na aba dele. Cada arquivo mantém o seu estado, então você pode ir de um a outro sem perder o seu trabalho.
-* **Fechar um arquivo**: clique no **X** da aba dele.
+* **Mudar para um arquivo**: clique na aba dele, ou pressione Ctrl+Tab<!-- macos: ⌃Tab --> para a próxima e Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab --> para a anterior. Cada arquivo mantém o seu estado, então você pode ir de um a outro sem perder o seu trabalho.
+* **Fechar um arquivo**: clique no **X** da aba dele, ou pressione Ctrl+W para a ativa.
 * **Mudar a codificação de um arquivo `.th2`**: clique no botão _Propriedades do arquivo_ da aba dele.
 * **Rolar as abas**: arraste-as para os lados, quando não cabem todas.
 * **Ver o caminho completo de um arquivo**: deixe o ponteiro sobre o nome dele.

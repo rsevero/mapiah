@@ -19,17 +19,23 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 ## Projects and files
 
-| Function                                             | Shortcut               |
-| ---------------------------------------------------- | ---------------------- |
-| Help                                                 | F1                     |
-| Keyboard shortcuts                                   | Ctrl+K                 |
-| Open a project and run Therion, with no project open | Ctrl+T                 |
-| Open project/file                                    | Ctrl+O or Ctrl+Shift+O |
-| Run Therion on the open project                      | T                      |
-| Save all files with unsaved changes                  | Ctrl+Shift+E           |
-| Save the active file                                 | Ctrl+S                 |
-| Save the active file under another name              | Ctrl+Shift+S           |
-| Search in all the files of the project               | Ctrl+Shift+F           |
+| Function                                             | Shortcut                                  |
+| ---------------------------------------------------- | ----------------------------------------- |
+| Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 --> |
+| Go to the next tab                                   | Ctrl+Tab<!-- macos: ⌃Tab -->              |
+| Go to the previous tab                               | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
+| Help                                                 | F1<!-- macos: F1 or ⌘? -->                |
+| Keyboard shortcuts                                   | Ctrl+K<!-- linux: Ctrl+K or Ctrl+? -->    |
+| New project                                          | Ctrl+N                                    |
+| Open a project and run Therion, with no project open | Ctrl+T                                    |
+| Open project/file                                    | Ctrl+O or Ctrl+Shift+O                    |
+| Open the settings                                    | Ctrl+,                                    |
+| Quit Mapiah                                          | Ctrl+Q                                    |
+| Run Therion on the open project                      | T                                         |
+| Save all files with unsaved changes                  | Ctrl+Shift+E                              |
+| Save the active file                                 | Ctrl+S                                    |
+| Save the active file under another name              | Ctrl+Shift+S                              |
+| Search in all the files of the project               | Ctrl+Shift+F                              |
 
 ## Text editor
 
@@ -39,7 +45,7 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 | ---------------------------------------------- | ------------------------------ |
 | Find and replace in the active text file       | Ctrl+F                         |
 | Insert the highlighted autocomplete suggestion | Enter or Tab                   |
-| Redo the last undone text edit                 | Ctrl+Shift+Z                   |
+| Redo the last undone text edit                 | Ctrl+Shift+Z or Ctrl+Y         |
 | Save the active text file                      | Ctrl+S                         |
 | Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
 | Toggle comment of the selected lines           | Ctrl+/                         |

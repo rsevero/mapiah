@@ -28,19 +28,25 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 ## Files, help and undo
 
-| Function                                             | Shortcut               |
-| ---------------------------------------------------- | ---------------------- |
-| Help                                                 | F1                     |
-| Keyboard shortcuts                                   | Ctrl+K                 |
-| Open a project and run Therion, with no project open | Ctrl+T                 |
-| Open project/file                                    | Ctrl+O or Ctrl+Shift+O |
-| Redo                                                 | Ctrl+Shift+Z           |
-| Run Therion                                          | T                      |
-| Save all files with unsaved changes                  | Ctrl+Shift+E           |
-| Save file                                            | Ctrl+S                 |
-| Save file as                                         | Ctrl+Shift+S           |
-| Switch between canvas and text mode (`.th2`)         | F2                     |
-| Undo                                                 | Ctrl+Z                 |
+| Function                                             | Shortcut                                  |
+| ---------------------------------------------------- | ----------------------------------------- |
+| Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 --> |
+| Go to the next tab                                   | Ctrl+Tab<!-- macos: ⌃Tab -->              |
+| Go to the previous tab                               | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
+| Help                                                 | F1<!-- macos: F1 or ⌘? -->                |
+| Keyboard shortcuts                                   | Ctrl+K<!-- linux: Ctrl+K or Ctrl+? -->    |
+| New project                                          | Ctrl+N                                    |
+| Open a project and run Therion, with no project open | Ctrl+T                                    |
+| Open project/file                                    | Ctrl+O or Ctrl+Shift+O                    |
+| Open the settings                                    | Ctrl+,                                    |
+| Quit Mapiah                                          | Ctrl+Q                                    |
+| Redo                                                 | Ctrl+Shift+Z or Ctrl+Y                    |
+| Run Therion                                          | T                                         |
+| Save all files with unsaved changes                  | Ctrl+Shift+E                              |
+| Save file                                            | Ctrl+S                                    |
+| Save file as                                         | Ctrl+Shift+S                              |
+| Switch between canvas and text mode (`.th2`)         | F2                                        |
+| Undo                                                 | Ctrl+Z                                    |
 
 ## Zoom, panning and view
 
@@ -223,7 +229,7 @@ In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z also undo and redo canvas changes, unt
 | ---------------------------------------------- | ------------------------------ |
 | Find and replace in the active text file       | Ctrl+F                         |
 | Insert the highlighted autocomplete suggestion | Enter or Tab                   |
-| Redo the last undone text edit                 | Ctrl+Shift+Z                   |
+| Redo the last undone text edit                 | Ctrl+Shift+Z or Ctrl+Y         |
 | Save the active text file                      | Ctrl+S                         |
 | Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
 | Toggle comment of the selected lines           | Ctrl+/                         |

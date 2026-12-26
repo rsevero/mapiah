@@ -98,7 +98,9 @@ A configuração _Projetos/arquivos recentes_ diz quantos são guardados (5 por 
 
 Cria um pequeno projeto Therion e o abre. O botão fica na árvore do projeto quando nenhum projeto está aberto.
 
-1. Clique em _Novo projeto_.
+Ctrl+N também funciona com um projeto aberto. O novo projeto então toma o lugar dele, e o Mapiah pergunta antes sobre as alterações não salvas.
+
+1. Clique em _Novo projeto_, ou pressione Ctrl+N.
 2. Clique em _Procurar..._ para escolher uma pasta que já existe, ou em _Criar pasta_ para criar uma nova.
 3. Confira o nome do projeto e os arquivos listados.
 4. Clique em _Criar_.
@@ -614,14 +616,14 @@ Se um arquivo não puder ser salvo, o Mapiah interrompe como em _Cancelar_.
 
 A pergunta segue a ordem da árvore do projeto. Quando você sai, o Mapiah pergunta depois sobre os arquivos fora do projeto, na ordem das abas. Nos outros casos esses arquivos continuam abertos, por isso ele não pergunta sobre eles.
 
-No macOS, sair com Cmd+Q ou pelo Dock também pergunta.
+Sair com Ctrl+Q também pergunta e, no macOS, sair pelo Dock também.
 
 ## Barra superior
 
 * _Salvar_ (Ctrl+S) e _Salvar como_ (Shift+Ctrl+S): salvam o arquivo da aba ativa. Aparecem quando há um arquivo aberto.
 * _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas (veja [Salvar todos](#salvar-todos)).
 * _Executar Therion_ (T): executa o Therion no projeto aberto (veja [Executar Therion](#executar-therion)).
-* _Configurações_: abre as configurações do Mapiah.
+* _Configurações_ (Ctrl+,): abre as configurações do Mapiah.
 * _Atalhos de teclado_ (Ctrl+K): mostra os atalhos desta página ou, quando há um arquivo aberto, os do editor de desenho.
 * _Ajuda_ (F1): mostra esta página ou, quando há um arquivo aberto, a ajuda do editor de desenho.
 * _Sobre o Mapiah_: mostra a versão do Mapiah e outras informações.

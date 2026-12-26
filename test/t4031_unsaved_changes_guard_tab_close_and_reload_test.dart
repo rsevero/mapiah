@@ -117,7 +117,7 @@ void main() {
     }
 
     Future<void> tapClose(WidgetTester tester) async {
-      await tester.tap(find.byTooltip('Close file'));
+      await tester.tap(find.byTooltip(RegExp('^Close file')));
       await tester.pumpAndSettle();
     }
 

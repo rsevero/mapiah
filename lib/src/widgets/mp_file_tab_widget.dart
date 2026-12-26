@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_file_kind_icon_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,10 @@ class MPFileTabWidget extends StatelessWidget {
     final Color textColor = isActive
         ? theme.colorScheme.onPrimary
         : theme.colorScheme.onSurfaceVariant;
+
+    /// Ctrl+W closes only the active tab.
+    final String closeTooltip =
+        mpLocator.appLocalizations.th2FileTabsPageCloseTabTooltip;
 
     return Container(
       decoration: BoxDecoration(
@@ -120,8 +125,9 @@ class MPFileTabWidget extends StatelessWidget {
               constraints: const BoxConstraints(),
               padding: const EdgeInsets.all(2.0),
               onPressed: onClose,
-              tooltip:
-                  mpLocator.appLocalizations.th2FileTabsPageCloseTabTooltip,
+              tooltip: isActive
+                  ? MPShortcut.closeTab.tooltip(closeTooltip)
+                  : closeTooltip,
               hoverColor: theme.colorScheme.primary.withAlpha(20),
             ),
           ),
