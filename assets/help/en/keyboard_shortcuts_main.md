@@ -1,6 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key. Menus show each item's shortcut at its right._
+<!-- keys-note -->
+
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
+
+<!-- /keys-note -->
+
+_Menus show each item's shortcut at its right._
 
 On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
 
@@ -35,7 +41,7 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 | Insert the highlighted autocomplete suggestion | Enter or Tab |
 | Redo the last undone text edit                 | Ctrl+Shift+Z |
 | Save the active text file                      | Ctrl+S       |
-| Show autocomplete suggestions                  | Ctrl+Space   |
+| Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌃Space -->   |
 | Toggle comment of the selected lines           | Ctrl+/       |
 | Undo the last text edit                        | Ctrl+Z       |
 

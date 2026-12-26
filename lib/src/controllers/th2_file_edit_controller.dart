@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
@@ -4174,11 +4175,11 @@ abstract class TH2FileEditControllerBase
 
     _hasUndo = undoRedoController.hasUndo;
     _hasRedo = undoRedoController.hasRedo;
-    _undoDescription = appLocalizations.th2FileEditPageUndo(
-      undoRedoController.undoDescription,
+    _undoDescription = MPShortcut.undo.tooltip(
+      appLocalizations.th2FileEditPageUndo(undoRedoController.undoDescription),
     );
-    _redoDescription = appLocalizations.th2FileEditPageRedo(
-      undoRedoController.redoDescription,
+    _redoDescription = MPShortcut.redo.tooltip(
+      appLocalizations.th2FileEditPageRedo(undoRedoController.redoDescription),
     );
   }
 

@@ -2,7 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 In this page you change how Mapiah works. The settings are in groups, such as _Main_ and _TH2 edit_.
 
+<!-- keys-note -->
+
 _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
+
+<!-- /keys-note -->
 
 ## Index
 - [Index](#index)
@@ -128,8 +132,8 @@ These settings are for the text of configuration files, `.th` files and `.th2` f
 
 When the list of suggestions opens:
 
-* _Automatic_ (the default): while you type, and with Ctrl+Space.
-* _Only with Ctrl+Space_.
+* _Automatic_ (the default): while you type, and with Ctrl+Space<!-- macos: ⌃Space -->.
+* _Only with Ctrl+Space<!-- macos: ⌃Space -->_.
 * _Off_: never.
 
 See _Autocomplete_ in the help of the drawing editor.

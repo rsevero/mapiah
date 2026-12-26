@@ -580,7 +580,7 @@
     "description": "The message displayed when the help content fails to load. Used on: MPHelpDialogWidget.build",
     "type": "text"
   },
-  "helpDialogTooltip": "Help (F1)",
+  "helpDialogTooltip": "Help",
   "@helpDialogTooltip": {
     "description": "The tooltip for the help dialog button. Used on: MPHelpButtonWidget.build",
     "type": "text"
@@ -872,7 +872,7 @@
     "description": "The title for the keyboard shortcuts help dialog. Used on: TH2FileTabsPage, _TH2FileEditPageState.build, lib/src/state_machine/mp_th2_file_edit_state_machine/mixins/mp_th2_file_edit_state_move_canvas_mixin.dart, on._withShortcuts",
     "type": "text"
   },
-  "mapiahKeyboardShortcutsTooltip": "Keyboard shortcuts (Ctrl+K)",
+  "mapiahKeyboardShortcutsTooltip": "Keyboard shortcuts",
   "@mapiahKeyboardShortcutsTooltip": {
     "description": "The tooltip for the keyboard shortcuts help button. Used on: TH2FileTabsPage, _TH2FileEditPageState.build",
     "type": "text"
@@ -882,7 +882,7 @@
     "description": "Label for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text"
   },
-  "mapiahRunTherionButtonTooltip": "Run Therion (T)",
+  "mapiahRunTherionButtonTooltip": "Run Therion",
   "@mapiahRunTherionButtonTooltip": {
     "description": "The tooltip for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build, TH2FileTabsPage, _TH2FileEditPageState.build",
     "type": "text"
@@ -921,7 +921,7 @@
       }
     }
   },
-  "mapiahTherionRunCloseButtonTooltip": "Close (Esc)",
+  "mapiahTherionRunCloseButtonTooltip": "Close",
   "@mapiahTherionRunCloseButtonTooltip": {
     "description": "Tooltip for the Close button in the Run Therion dialog, indicating the Escape keyboard shortcut. Used on: _MPRunTherionDialogWidgetState.build",
     "type": "text"
@@ -962,7 +962,7 @@
     "description": "Label of the button of the Run Therion dialog that opens the files the last run wrote with their default applications. Used on: _MPRunTherionDialogWidgetState",
     "type": "text"
   },
-  "mapiahTherionRunOpenGeneratedFilesButtonTooltip": "Open {files} with their default applications (O)",
+  "mapiahTherionRunOpenGeneratedFilesButtonTooltip": "Open {files} with their default applications",
   "@mapiahTherionRunOpenGeneratedFilesButtonTooltip": {
     "description": "Tooltip of the Open generated files button of the Run Therion dialog. {files} is the comma-separated list of the file names. O is its keyboard shortcut. Used on: _MPRunTherionDialogWidgetState",
     "type": "text",
@@ -1826,6 +1826,36 @@
     "description": "Tooltip of the button that raises the value of a number spin box by one. Used on: lib/src/widgets/inputs/mp_int_spin_box_widget.dart",
     "type": "text"
   },
+  "mpKeyAlt": "Alt",
+  "@mpKeyAlt": {
+    "description": "The Alt key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyCtrl": "Ctrl",
+  "@mpKeyCtrl": {
+    "description": "The Ctrl key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyDelete": "Del",
+  "@mpKeyDelete": {
+    "description": "The Delete key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyEscape": "Esc",
+  "@mpKeyEscape": {
+    "description": "The Escape key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeyShift": "Shift",
+  "@mpKeyShift": {
+    "description": "The Shift key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
+  "mpKeySpace": "Space",
+  "@mpKeySpace": {
+    "description": "The Space key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label",
+    "type": "text"
+  },
   "mpLSizeLabel": "Size",
   "@mpLSizeLabel": {
     "description": "The label for the size type. Used on: lib/src/widgets/options/mp_double_value_option_widget.dart",
@@ -2313,7 +2343,7 @@
     "description": "The label for the plan projection mode. Used on: MPTextToUser._initializeProjectionModeTypeAsString",
     "type": "text"
   },
-  "mpSaveAllTooltip": "Save all (Ctrl+Alt+S)",
+  "mpSaveAllTooltip": "Save all",
   "@mpSaveAllTooltip": {
     "description": "Tooltip and menu entry that saves every file with unsaved changes, with or without a tab."
   },
@@ -2457,10 +2487,16 @@
     "description": "Value of the text editor autocomplete setting: the list opens while typing and with Ctrl+Space. Used on: enum-backed settings UI",
     "type": "text"
   },
-  "mpSettingsEnumTextEditorAutocompleteManual": "Only with Ctrl+Space",
+  "mpSettingsEnumTextEditorAutocompleteManual": "Only with {shortcut}",
   "@mpSettingsEnumTextEditorAutocompleteManual": {
-    "description": "Value of the text editor autocomplete setting: the list opens only with Ctrl+Space. Used on: enum-backed settings UI",
-    "type": "text"
+    "description": "Value of the text editor autocomplete setting: the list opens only with its shortcut. Used on: enum-backed settings UI",
+    "type": "text",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "Ctrl+Space"
+      }
+    }
   },
   "mpSettingsEnumTextEditorAutocompleteOff": "Off",
   "@mpSettingsEnumTextEditorAutocompleteOff": {
@@ -3257,7 +3293,7 @@
     "description": "Empty state shown for project scope when no project is loaded. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchOpenTooltip": "Search in files (Ctrl+Shift+F)",
+  "projectSearchOpenTooltip": "Search in files",
   "@projectSearchOpenTooltip": {
     "description": "Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
@@ -4439,7 +4475,7 @@
     "description": "Tooltip for the button that opens the text editor's find bar. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
   },
-  "textEditorRedoTooltip": "Redo (Ctrl+Shift+Z)",
+  "textEditorRedoTooltip": "Redo",
   "@textEditorRedoTooltip": {
     "description": "Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
@@ -4474,7 +4510,7 @@
     "description": "Shown in a text-editor tab when its file fails to load (e.g. deleted after the project tree loaded). Used on: THTextEditorTabBodyWidget",
     "type": "text"
   },
-  "textEditorTabSaveAs": "Save as (Shift+Ctrl+S)",
+  "textEditorTabSaveAs": "Save as",
   "@textEditorTabSaveAs": {
     "description": "The label for the save as button/menu entry on a thconfig/.th text-editor tab. Used on: TH2FileTabsPage",
     "type": "text"
@@ -4493,7 +4529,7 @@
   "@textEditorToggleComment": {
     "description": "Text editor context menu item that adds or removes # at the start of every non-empty line the selection touches; Ctrl+/ does the same. Used on: THTextEditorWidget._buildMainTextField"
   },
-  "textEditorUndoTooltip": "Undo (Ctrl+Z)",
+  "textEditorUndoTooltip": "Undo",
   "@textEditorUndoTooltip": {
     "description": "Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar",
     "type": "text"
@@ -4514,7 +4550,7 @@
   "@th2BrokenFileEditAsText": {
     "description": "Button of the broken-file body that opens the file's disk text in text mode. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
   },
-  "th2BrokenFileEditAsTextTooltip": "Edit as text (F2)",
+  "th2BrokenFileEditAsTextTooltip": "Edit as text",
   "@th2BrokenFileEditAsTextTooltip": {
     "description": "Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton"
   },
@@ -4565,11 +4601,11 @@
       }
     }
   },
-  "th2EditModeCanvasTooltip": "Canvas (F2)",
+  "th2EditModeCanvasTooltip": "Canvas",
   "@th2EditModeCanvasTooltip": {
     "description": "Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget"
   },
-  "th2EditModeTextTooltip": "Text (F2)",
+  "th2EditModeTextTooltip": "Text",
   "@th2EditModeTextTooltip": {
     "description": "Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget"
   },
@@ -4745,7 +4781,7 @@
     "description": "Tooltip of the tab on the zoom loupe's top edge, which drags the loupe; a double click puts it back in its default corner. Used on: lib/src/widgets/mp_loupe_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageAddArea": "Add area (A)",
+  "th2FileEditPageAddArea": "Add area",
   "@th2FileEditPageAddArea": {
     "description": "The label for the add area button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
@@ -4763,7 +4799,7 @@
     "description": "The label for the add element options button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
   },
-  "th2FileEditPageAddFreehandLine": "Add freehand line (F)",
+  "th2FileEditPageAddFreehandLine": "Add freehand line",
   "@th2FileEditPageAddFreehandLine": {
     "description": "The label for the add freehand line button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
@@ -4776,17 +4812,17 @@
       "type": {}
     }
   },
-  "th2FileEditPageAddImageButton": "Add image (I)",
+  "th2FileEditPageAddImageButton": "Add image",
   "@th2FileEditPageAddImageButton": {
     "description": "The label for the add image button. Used on: _MPAvailableImagesWidgetState.build, _TH2FileEditPageState._addElementButtons",
     "type": "text"
   },
-  "th2FileEditPageAddLine": "Add line (L)",
+  "th2FileEditPageAddLine": "Add line",
   "@th2FileEditPageAddLine": {
     "description": "The label for the add line button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
   },
-  "th2FileEditPageAddLineSegments": "Add line segments between selected line segments (/)",
+  "th2FileEditPageAddLineSegments": "Add line segments between selected line segments",
   "@th2FileEditPageAddLineSegments": {
     "description": "Tooltip for the add line segments FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart",
     "type": "text"
@@ -4807,7 +4843,7 @@
       "type": {}
     }
   },
-  "th2FileEditPageAddPoint": "Add point (P)",
+  "th2FileEditPageAddPoint": "Add point",
   "@th2FileEditPageAddPoint": {
     "description": "The label for the add point button. Used on: lib/src/pages/th2_file_edit_page.dart",
     "type": "text"
@@ -4820,7 +4856,7 @@
       "type": {}
     }
   },
-  "th2FileEditPageAddScrapButton": "Add scrap (K)",
+  "th2FileEditPageAddScrapButton": "Add scrap",
   "@th2FileEditPageAddScrapButton": {
     "description": "The label for the add scrap button. Used on: TH2FileEditActionButtonsWidget._addElementButtons",
     "type": "text"
@@ -4830,22 +4866,22 @@
     "description": "The title for the change image dialog. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageChangeImageTool": "Change image (Alt+I)",
+  "th2FileEditPageChangeImageTool": "Change image",
   "@th2FileEditPageChangeImageTool": {
     "description": "The label for the change image tool button. Used on: _TH2FileEditPageState._changeImageButton",
     "type": "text"
   },
-  "th2FileEditPageConvertLineSegmentsToBezier": "Convert line segments to Bézier (J)",
+  "th2FileEditPageConvertLineSegmentsToBezier": "Convert line segments to Bézier",
   "@th2FileEditPageConvertLineSegmentsToBezier": {
     "description": "Tooltip for the convert line segments to Bézier FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageConvertLineSegmentsToStraight": "Convert line segments to straight (Shift+J)",
+  "th2FileEditPageConvertLineSegmentsToStraight": "Convert line segments to straight",
   "@th2FileEditPageConvertLineSegmentsToStraight": {
     "description": "Tooltip for the convert line segments to straight FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageCopyElements": "Copy elements (Ctrl+C)",
+  "th2FileEditPageCopyElements": "Copy elements",
   "@th2FileEditPageCopyElements": {
     "description": "Tooltip for the copy elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4860,7 +4896,7 @@
     "description": "Tooltip for the create map connection lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageCutElements": "Cut elements (Ctrl+X)",
+  "th2FileEditPageCutElements": "Cut elements",
   "@th2FileEditPageCutElements": {
     "description": "Tooltip for the cut elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4870,12 +4906,12 @@
     "description": "The tooltip for the cut scrap button. Used on: TH2ElementTreeRowWidget._menuItems",
     "type": "text"
   },
-  "th2FileEditPageDeselectAllElements": "Deselect all elements (Esc)",
+  "th2FileEditPageDeselectAllElements": "Deselect all elements",
   "@th2FileEditPageDeselectAllElements": {
     "description": "Tooltip for the deselect all elements FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageDeselectAllEndPoints": "Deselect all line points (Esc)",
+  "th2FileEditPageDeselectAllEndPoints": "Deselect all line points",
   "@th2FileEditPageDeselectAllEndPoints": {
     "description": "Tooltip for the deselect all end points FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4885,7 +4921,7 @@
     "description": "Tooltip for disabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageDuplicateElements": "Duplicate elements (Ctrl+D)",
+  "th2FileEditPageDuplicateElements": "Duplicate elements",
   "@th2FileEditPageDuplicateElements": {
     "description": "Tooltip for the duplicate elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -4914,7 +4950,7 @@
     "description": "The title for the TH2 File Edit help dialog. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
-  "th2FileEditPageHideSelectedElements": "Hide selected elements (Ctrl+H)",
+  "th2FileEditPageHideSelectedElements": "Hide selected elements",
   "@th2FileEditPageHideSelectedElements": {
     "description": "Tooltip for the context FAB that hides the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart",
     "type": "text"
@@ -4959,7 +4995,7 @@
     "description": "Tooltip for the visibility checkbox on each image row. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageInteractiveSimplifyLines": "Interactive simplify lines (Ctrl+Alt+Shift+L)",
+  "th2FileEditPageInteractiveSimplifyLines": "Interactive simplify lines",
   "@th2FileEditPageInteractiveSimplifyLines": {
     "description": "Tooltip for the interactive simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -5039,7 +5075,7 @@
     "description": "Title of the interactive line simplification dialog. Used on: MPInteractiveLineSimplificationDialogWidget",
     "type": "text"
   },
-  "th2FileEditPageJoinLinesAtCoincidingExtremities": "Join lines at coinciding extremities (Ctrl+J)",
+  "th2FileEditPageJoinLinesAtCoincidingExtremities": "Join lines at coinciding extremities",
   "@th2FileEditPageJoinLinesAtCoincidingExtremities": {
     "description": "Tooltip for the join lines at coinciding extremities FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -5057,27 +5093,27 @@
       "filename": {}
     }
   },
-  "th2FileEditPageMergeAreas": "Merge areas (Ctrl+Alt+M)",
+  "th2FileEditPageMergeAreas": "Merge areas",
   "@th2FileEditPageMergeAreas": {
     "description": "Tooltip for the merge areas FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorElementsHorizontally": "Mirror elements horizontally (Alt+M)",
+  "th2FileEditPageMirrorElementsHorizontally": "Mirror elements horizontally",
   "@th2FileEditPageMirrorElementsHorizontally": {
     "description": "Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorElementsVertically": "Mirror elements vertically (Ctrl+M)",
+  "th2FileEditPageMirrorElementsVertically": "Mirror elements vertically",
   "@th2FileEditPageMirrorElementsVertically": {
     "description": "Tooltip for the mirror elements vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorImageHorizontally": "Mirror image horizontally (Alt+M)",
+  "th2FileEditPageMirrorImageHorizontally": "Mirror image horizontally",
   "@th2FileEditPageMirrorImageHorizontally": {
     "description": "Tooltip for the mirror image horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageMirrorImageVertically": "Mirror image vertically (Ctrl+M)",
+  "th2FileEditPageMirrorImageVertically": "Mirror image vertically",
   "@th2FileEditPageMirrorImageVertically": {
     "description": "Tooltip for the mirror image vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -5092,22 +5128,22 @@
     "description": "The label for the no undo available message. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
   },
-  "th2FileEditPageNodeEditTool": "Edit line (N)",
+  "th2FileEditPageNodeEditTool": "Edit line",
   "@th2FileEditPageNodeEditTool": {
     "description": "The label for the node edit tool button. Used on: _TH2FileEditPageState._editElementButtons",
     "type": "text"
   },
-  "th2FileEditPageOpenOptionWindow": "Open options window (O)",
+  "th2FileEditPageOpenOptionWindow": "Open options window",
   "@th2FileEditPageOpenOptionWindow": {
     "description": "Tooltip for the open option window FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageOptionTool": "Option edit (O)",
+  "th2FileEditPageOptionTool": "Option edit",
   "@th2FileEditPageOptionTool": {
     "description": "The label for the option tool button. Used on: none",
     "type": "text"
   },
-  "th2FileEditPagePanToOtherLineEnd": "Pan to other end of line (E)",
+  "th2FileEditPagePanToOtherLineEnd": "Pan to other end of line",
   "@th2FileEditPagePanToOtherLineEnd": {
     "description": "Tooltip for the pan to other line end FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart",
     "type": "text"
@@ -5117,12 +5153,12 @@
     "description": "The label for the pan tool button. Used on: none",
     "type": "text"
   },
-  "th2FileEditPagePasteElements": "Paste elements (Ctrl+V)",
+  "th2FileEditPagePasteElements": "Paste elements",
   "@th2FileEditPagePasteElements": {
     "description": "Tooltip for the paste elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageRedo": "Redo '{redoDescription}' (Ctrl+Shift+Z)",
+  "th2FileEditPageRedo": "Redo '{redoDescription}'",
   "@th2FileEditPageRedo": {
     "description": "The label for the redo shortcut. Used on: TH2FileEditControllerBase.updateUndoRedoStatus",
     "type": "text",
@@ -5130,7 +5166,7 @@
       "redoDescription": {}
     }
   },
-  "th2FileEditPageRemoveButton": "Remove (Del)",
+  "th2FileEditPageRemoveButton": "Remove",
   "@th2FileEditPageRemoveButton": {
     "description": "The label for the remove tool button. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
@@ -5150,17 +5186,17 @@
     "description": "Tooltip for resetting image translation, scale and rotation from the available images list. Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageReverseLine": "Reverse line (R)",
+  "th2FileEditPageReverseLine": "Reverse line",
   "@th2FileEditPageReverseLine": {
     "description": "Tooltip for the reverse line FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSave": "Save (Ctrl+S)",
+  "th2FileEditPageSave": "Save",
   "@th2FileEditPageSave": {
     "description": "The label for the save button. Used on: _TH2FileEditPageState.build",
     "type": "text"
   },
-  "th2FileEditPageSaveAs": "Save as (Shift+Ctrl+S)",
+  "th2FileEditPageSaveAs": "Save as",
   "@th2FileEditPageSaveAs": {
     "description": "The label for the save as button. Used on: _TH2FileEditPageState.build",
     "type": "text"
@@ -5272,17 +5308,17 @@
     "description": "Title for the search and select dialog. Used on: MPSearchSelectDialogWidget",
     "type": "text"
   },
-  "th2FileEditPageSelectAllElements": "Select all elements (Ctrl+A)",
+  "th2FileEditPageSelectAllElements": "Select all elements",
   "@th2FileEditPageSelectAllElements": {
     "description": "Tooltip for the select all elements FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSelectAllEndPoints": "Select all line points (Ctrl+A)",
+  "th2FileEditPageSelectAllEndPoints": "Select all line points",
   "@th2FileEditPageSelectAllEndPoints": {
     "description": "Tooltip for the select all end points FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSelectTool": "Select (C)",
+  "th2FileEditPageSelectTool": "Select",
   "@th2FileEditPageSelectTool": {
     "description": "The label for the select tool button. Used on: _TH2FileEditPageState._editElementButtons",
     "type": "text"
@@ -5292,27 +5328,27 @@
     "description": "The status bar message for the selection window zoom tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart",
     "type": "text"
   },
-  "th2FileEditPageShowAllHiddenElements": "Show all hidden elements (Ctrl+H)",
+  "th2FileEditPageShowAllHiddenElements": "Show all hidden elements",
   "@th2FileEditPageShowAllHiddenElements": {
     "description": "Tooltip for the context FAB that shows again every hidden element. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/empty_selection_panel.dart",
     "type": "text"
   },
-  "th2FileEditPageSimplifyLines": "Simplify lines (Ctrl+L)",
+  "th2FileEditPageSimplifyLines": "Simplify lines",
   "@th2FileEditPageSimplifyLines": {
     "description": "Tooltip for the simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSimplifyLinesForcingBezier": "Simplify lines forcing Bézier (Ctrl+Alt+L)",
+  "th2FileEditPageSimplifyLinesForcingBezier": "Simplify lines forcing Bézier",
   "@th2FileEditPageSimplifyLinesForcingBezier": {
     "description": "Tooltip for the simplify lines forcing Bézier FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSimplifyLinesForcingStraight": "Simplify lines forcing straight (Ctrl+Shift+L)",
+  "th2FileEditPageSimplifyLinesForcingStraight": "Simplify lines forcing straight",
   "@th2FileEditPageSimplifyLinesForcingStraight": {
     "description": "Tooltip for the simplify lines forcing straight FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSmoothLineSegments": "Turn on smooth option on line segments (S)",
+  "th2FileEditPageSmoothLineSegments": "Turn on smooth option on line segments",
   "@th2FileEditPageSmoothLineSegments": {
     "description": "Tooltip for the smooth line segments FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
@@ -5322,32 +5358,32 @@
     "description": "The label for the snap tool button. Used on: _TH2FileEditPageState._stateActionButtons",
     "type": "text"
   },
-  "th2FileEditPageSplitLineAtSelectedEndPoints": "Split at selected line points (Ctrl+P)",
+  "th2FileEditPageSplitLineAtSelectedEndPoints": "Split at selected line points",
   "@th2FileEditPageSplitLineAtSelectedEndPoints": {
     "description": "Tooltip for the split line at selected end points FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageSplitLinesAtCrossings": "Split selected lines at crossings (Ctrl+Shift+X)",
+  "th2FileEditPageSplitLinesAtCrossings": "Split selected lines at crossings",
   "@th2FileEditPageSplitLinesAtCrossings": {
     "description": "Tooltip for the split selected lines at crossings FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageToggleAllGridsVisibilityHideAllTooltip": "Hide all grids (Ctrl+G)",
+  "th2FileEditPageToggleAllGridsVisibilityHideAllTooltip": "Hide all grids",
   "@th2FileEditPageToggleAllGridsVisibilityHideAllTooltip": {
     "description": "Tooltip for the toggle-all grid visibility button when all grids are visible (clicking will hide all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageToggleAllGridsVisibilityShowAllTooltip": "Show all grids (Ctrl+G)",
+  "th2FileEditPageToggleAllGridsVisibilityShowAllTooltip": "Show all grids",
   "@th2FileEditPageToggleAllGridsVisibilityShowAllTooltip": {
     "description": "Tooltip for the toggle-all grid visibility button when any grid is hidden (clicking will show all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageToggleAllImagesVisibilityHideAllTooltip": "Hide all images (Ctrl+I)",
+  "th2FileEditPageToggleAllImagesVisibilityHideAllTooltip": "Hide all images",
   "@th2FileEditPageToggleAllImagesVisibilityHideAllTooltip": {
     "description": "Tooltip for the toggle-all image visibility button when all images are visible (clicking will hide all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
   },
-  "th2FileEditPageToggleAllImagesVisibilityShowAllTooltip": "Show all images (Ctrl+I)",
+  "th2FileEditPageToggleAllImagesVisibilityShowAllTooltip": "Show all images",
   "@th2FileEditPageToggleAllImagesVisibilityShowAllTooltip": {
     "description": "Tooltip for the toggle-all image visibility button when any image is hidden (clicking will show all). Used on: _MPAvailableImagesWidgetState.build",
     "type": "text"
@@ -5362,12 +5398,12 @@
     "description": "File-row menu label when a scrap is hidden. Used on: THProjectTreeNodeWidget._menuChildren",
     "type": "text"
   },
-  "th2FileEditPageToggleDirectionTicks": "Toggle direction ticks on non-selected lines (Ctrl+Alt+R)",
+  "th2FileEditPageToggleDirectionTicks": "Toggle direction ticks on non-selected lines",
   "@th2FileEditPageToggleDirectionTicks": {
     "description": "Tooltip for the toolbar FAB that toggles direction ticks on non-selected lines. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart",
     "type": "text"
   },
-  "th2FileEditPageToggleLoupe": "Toggle loupe (Ctrl+Alt+Z)",
+  "th2FileEditPageToggleLoupe": "Toggle loupe",
   "@th2FileEditPageToggleLoupe": {
     "description": "Tooltip for the toolbar FAB that shows or hides the zoom loupe. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart",
     "type": "text"
@@ -5377,17 +5413,17 @@
     "description": "Tooltip for the scrap-row eye button. Used on: TH2ElementTreeRowWidget._buildScrapVisibilityButton",
     "type": "text"
   },
-  "th2FileEditPageToggleSlopeBorderOption": "Toggle border option on selected slope lines (B)",
+  "th2FileEditPageToggleSlopeBorderOption": "Toggle border option on selected slope lines",
   "@th2FileEditPageToggleSlopeBorderOption": {
     "description": "Tooltip for the context FAB that toggles the border option on the selected slope lines. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart",
     "type": "text"
   },
-  "th2FileEditPageToggleVisibilityOption": "Toggle visibility option on selected elements (V)",
+  "th2FileEditPageToggleVisibilityOption": "Toggle visibility option on selected elements",
   "@th2FileEditPageToggleVisibilityOption": {
     "description": "Tooltip for the context FAB that toggles the visibility option on the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart",
     "type": "text"
   },
-  "th2FileEditPageUndo": "Undo '{undoDescription}' (Ctrl+Z)",
+  "th2FileEditPageUndo": "Undo '{undoDescription}'",
   "@th2FileEditPageUndo": {
     "description": "The label for the undo shortcut. Used on: TH2FileEditControllerBase.updateUndoRedoStatus",
     "type": "text",
@@ -5395,12 +5431,12 @@
       "undoDescription": {}
     }
   },
-  "th2FileEditPageZoomIn": "Zoom in (=)",
+  "th2FileEditPageZoomIn": "Zoom in",
   "@th2FileEditPageZoomIn": {
     "description": "The label for the zoom in button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOneToOne": "Zoom 1:1 (1)",
+  "th2FileEditPageZoomOneToOne": "Zoom 1:1",
   "@th2FileEditPageZoomOneToOne": {
     "description": "The label for the zoom 1:1 button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
@@ -5410,27 +5446,27 @@
     "description": "The label for the zoom options button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOut": "Zoom out (-)",
+  "th2FileEditPageZoomOut": "Zoom out",
   "@th2FileEditPageZoomOut": {
     "description": "The label for the zoom out button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOutFile": "Show file (4)",
+  "th2FileEditPageZoomOutFile": "Show file",
   "@th2FileEditPageZoomOutFile": {
     "description": "The label for the show file zoom button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomOutScrap": "Show scrap (3)",
+  "th2FileEditPageZoomOutScrap": "Show scrap",
   "@th2FileEditPageZoomOutScrap": {
     "description": "The label for the show scrap zoom button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomToSelection": "Zoom to selection (2)",
+  "th2FileEditPageZoomToSelection": "Zoom to selection",
   "@th2FileEditPageZoomToSelection": {
     "description": "The label for the zoom to selection button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
   },
-  "th2FileEditPageZoomToSelectionWindow": "Zoom selection window (5)",
+  "th2FileEditPageZoomToSelectionWindow": "Zoom selection window",
   "@th2FileEditPageZoomToSelectionWindow": {
     "description": "The label for the zoom selection window button. Used on: _TH2FileEditPageState._zoomButtonWithOptions",
     "type": "text"
@@ -5733,7 +5769,7 @@
   "@th2TextKeepEditingButton": {
     "description": "Button of the TH2 text can't-apply banner that hides it. Used on: TH2TextEditBodyWidget"
   },
-  "th2TextLeaveBrokenFileTooltip": "Leave text mode (F2)",
+  "th2TextLeaveBrokenFileTooltip": "Leave text mode",
   "@th2TextLeaveBrokenFileTooltip": {
     "description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"
   },

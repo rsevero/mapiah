@@ -9,224 +9,127 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
   }
 
   bool _onKeyDownEvent(KeyDownEvent event) {
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
-    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
+    if (MPShortcut.addArea.matches(event)) {
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.addArea,
+      );
+    } else if (MPShortcut.selectAll.matches(event)) {
+      onSelectAll();
+    } else if (MPShortcut.selectTool.matches(event)) {
+      selectionController.setSelectionState();
+    } else if (MPShortcut.addScrap.matches(event)) {
+      th2FileEditController.elementEditController.addScrap();
+    } else if (MPShortcut.nextScrap.matches(event)) {
+      th2FileEditController.toggleToNextAvailableScrap();
+    } else if (MPShortcut.toggleActiveScrapExpanded.matches(event)) {
+      mpLocator.thProjectTreeUIController.toggleActiveTH2ScrapExpanded(
+        th2FileEditController.th2File.filename,
+      );
+    } else if (MPShortcut.toggleAllScrapsExpanded.matches(event)) {
+      mpLocator.thProjectTreeUIController.toggleAllTH2ScrapsExpanded(
+        th2FileEditController.th2File.filename,
+      );
+    } else if (MPShortcut.addFreehandLine.matches(event)) {
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.addFreehandLine,
+      );
+    } else if (MPShortcut.toggleGrids.matches(event)) {
+      th2FileEditController.elementEditController.toggleAllGridsVisibility();
+    } else if (MPShortcut.toggleHidden.matches(event)) {
+      th2FileEditController.hideElementController
+          .performHideSelectedOrClearHidden();
+    } else if (MPShortcut.toggleImages.matches(event)) {
+      th2FileEditController.elementEditController.toggleAllImagesVisibility();
+    } else if (MPShortcut.changeImage.matches(event)) {
+      th2FileEditController.overlayWindowController.toggleOverlayWindow(
+        MPWindowType.changeImage,
+      );
+    } else if (MPShortcut.addImage.matches(event)) {
+      unawaited(
+        th2FileEditController.elementEditController.addImage().catchError((
+          Object error,
+          StackTrace stackTrace,
+        ) {
+          mpLocator.mpLog.e(
+            'Failed to add an image',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }),
+      );
+    } else if (MPShortcut.addLine.matches(event)) {
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.addLine,
+      );
+    } else if (MPShortcut.editLine.matches(event)) {
+      final Iterable<MPSelectedElement> selectedElements =
+          selectionController.mpSelectedElementsLogical.values;
 
-    bool keyProcessed = false;
+      if ((selectedElements.length != 1) ||
+          (selectedElements.first is! MPSelectedLine)) {
+        return false;
+      }
 
-    switch (event.logicalKey) {
-      case LogicalKeyboardKey.keyA:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.addArea,
-          );
-          keyProcessed = true;
-        } else if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          onSelectAll();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyC:
-        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
-          selectionController.setSelectionState();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyK:
-        if (!isCtrlOrMetaPressed && !isShiftPressed) {
-          if (isAltPressed) {
-            th2FileEditController.toggleToNextAvailableScrap();
-          } else {
-            th2FileEditController.elementEditController.addScrap();
-          }
-          keyProcessed = true;
-        } else if (!isCtrlOrMetaPressed) {
-          final THProjectTreeUIController treeUIController =
-              mpLocator.thProjectTreeUIController;
-          final String th2FilePath = th2FileEditController.th2File.filename;
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.editSingleLine,
+      );
+    } else if (MPShortcut.addPoint.matches(event)) {
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.addPoint,
+      );
+    } else if (MPShortcut.toggleDirectionTicks.matches(event)) {
+      th2FileEditController.toggleShowDirectionTicksOnNonSelectedLinesSetting();
+    } else if (MPShortcut.runTherion.matches(event)) {
+      th2FileEditController.stateController.onButtonPressed(
+        MPButtonType.runTherion,
+      );
+    } else if (MPShortcut.paste.matches(event)) {
+      th2FileEditController.copyPasteController.pasteElements();
+    } else if (MPShortcut.redo.matches(event)) {
+      if (!th2FileEditController.hasRedo) {
+        return false;
+      }
 
-          if (isAltPressed) {
-            treeUIController.toggleAllTH2ScrapsExpanded(th2FilePath);
-          } else {
-            treeUIController.toggleActiveTH2ScrapExpanded(th2FilePath);
-          }
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyF:
-        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.addFreehandLine,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyG:
-        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleAllGridsVisibility();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyH:
-        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.hideElementController
-              .performHideSelectedOrClearHidden();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyI:
-        if (isMainModifierPressed) {
-          if (!isAltPressed && !isShiftPressed) {
-            th2FileEditController.elementEditController
-                .toggleAllImagesVisibility();
-            keyProcessed = true;
-          }
-        } else if (!isCtrlOrMetaPressed) {
-          if (!isShiftPressed) {
-            if (isAltPressed) {
-              th2FileEditController.overlayWindowController.toggleOverlayWindow(
-                MPWindowType.changeImage,
-              );
-            } else {
-              unawaited(
-                th2FileEditController.elementEditController
-                    .addImage()
-                    .catchError((Object error, StackTrace stackTrace) {
-                      mpLocator.mpLog.e(
-                        'Failed to add an image',
-                        error: error,
-                        stackTrace: stackTrace,
-                      );
-                    }),
-              );
-            }
-            keyProcessed = true;
-          }
-        }
-      case LogicalKeyboardKey.keyL:
-        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.addLine,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyN:
-        if (!isAltPressed &&
-            !isCtrlOrMetaPressed &&
-            !isShiftPressed &&
-            (th2FileEditController
-                    .selectionController
-                    .mpSelectedElementsLogical
-                    .length ==
-                1) &&
-            (th2FileEditController
-                    .selectionController
-                    .mpSelectedElementsLogical
-                    .values
-                    .toList()
-                    .first
-                is MPSelectedLine)) {
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.editSingleLine,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyP:
-        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.addPoint,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyR:
-        if (isMainModifierPressed && isAltPressed && !isShiftPressed) {
-          th2FileEditController
-              .toggleShowDirectionTicksOnNonSelectedLinesSetting();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyT:
-        if (!isAltPressed && !isShiftPressed && !isCtrlOrMetaPressed) {
-          th2FileEditController.stateController.onButtonPressed(
-            MPButtonType.runTherion,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyV:
-        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.copyPasteController.pasteElements();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyZ:
-        if (isMainModifierPressed && !isAltPressed) {
-          if (isShiftPressed) {
-            if (th2FileEditController.hasRedo) {
-              th2FileEditController.redo();
-              keyProcessed = true;
-            }
-          } else if (th2FileEditController.hasUndo) {
-            th2FileEditController.undo();
-            keyProcessed = true;
-          }
-        } else if (isMainModifierPressed && isAltPressed && !isShiftPressed) {
-          th2FileEditController.toggleShowLoupeSetting();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.backspace:
-      case LogicalKeyboardKey.delete:
-        if (!MPInteractionAux.isAnyModifierPressed()) {
-          selectionController.removeSelected();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.escape:
-        if (!MPInteractionAux.isAnyModifierPressed()) {
-          selectionController.deselectAllElements();
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.selectEmptySelection,
-          );
-          keyProcessed = true;
-        }
-    }
+      th2FileEditController.redo();
+    } else if (MPShortcut.undo.matches(event)) {
+      if (!th2FileEditController.hasUndo) {
+        return false;
+      }
 
-    if (keyProcessed) {
-      return true;
-    }
+      th2FileEditController.undo();
+    } else if (MPShortcut.toggleLoupe.matches(event)) {
+      th2FileEditController.toggleShowLoupeSetting();
+    } else if (MPShortcut.remove.matches(event)) {
+      selectionController.removeSelected();
+    } else if (MPShortcut.close.matches(event)) {
+      selectionController.deselectAllElements();
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
+    } else if (MPShortcut.zoomOneToOne.matches(event)) {
+      th2FileEditController.zoomOneToOne();
+    } else if (MPShortcut.zoomToSelection.matches(event)) {
+      if (selectionController.mpSelectedElementsLogical.isEmpty) {
+        return false;
+      }
 
-    if (isAltPressed || isCtrlOrMetaPressed) {
+      th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.selection);
+    } else if (MPShortcut.zoomToScrap.matches(event)) {
+      th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.scrap);
+    } else if (MPShortcut.zoomToFile.matches(event)) {
+      th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);
+    } else if (MPShortcut.zoomToSelectionWindow.matches(event)) {
+      th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.selectionWindowZoom,
+      );
+    } else if (MPShortcut.zoomIn.matches(event)) {
+      th2FileEditController.zoomIn(fineZoom: false);
+    } else if (MPShortcut.zoomOut.matches(event)) {
+      th2FileEditController.zoomOut(fineZoom: false);
+    } else {
       return false;
     }
 
-    /// Shift is allowed: most layouts need it to type '+' and '_', and some to
-    /// type the digits.
-    switch (event.character) {
-      case '1':
-        th2FileEditController.zoomOneToOne();
-        keyProcessed = true;
-      case '2':
-        if (selectionController.mpSelectedElementsLogical.isNotEmpty) {
-          th2FileEditController.zoomToFit(
-            zoomFitToType: MPZoomToFitType.selection,
-          );
-          keyProcessed = true;
-        }
-      case '3':
-        th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.scrap);
-        keyProcessed = true;
-      case '4':
-        th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);
-        keyProcessed = true;
-      case '5':
-        th2FileEditController.stateController.setState(
-          MPTH2FileEditStateType.selectionWindowZoom,
-        );
-        keyProcessed = true;
-
-      case '=':
-      case '+':
-        th2FileEditController.zoomIn(fineZoom: false);
-        keyProcessed = true;
-      case '-':
-      case '_':
-        th2FileEditController.zoomOut(fineZoom: false);
-        keyProcessed = true;
-    }
-
-    return keyProcessed;
+    return true;
   }
 }

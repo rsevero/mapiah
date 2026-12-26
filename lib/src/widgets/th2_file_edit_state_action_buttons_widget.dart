@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_settings_controller.dart';
@@ -81,7 +82,9 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
                     FloatingActionButton(
                       heroTag: '${heroPrefix}_remove',
                       mini: true,
-                      tooltip: appLocalizations.th2FileEditPageRemoveButton,
+                      tooltip: MPShortcut.remove.tooltip(
+                        appLocalizations.th2FileEditPageRemoveButton,
+                      ),
                       backgroundColor: enableRemoveButton
                           ? null
                           : colorScheme.surfaceContainerLowest,
@@ -142,7 +145,9 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
                     heroTag: '${heroPrefix}_text_mode',
                     mini: true,
                     onPressed: th2FileEditController.requestEnterTextMode,
-                    tooltip: appLocalizations.th2EditModeTextTooltip,
+                    tooltip: MPShortcut.toggleTextMode.tooltip(
+                      appLocalizations.th2EditModeTextTooltip,
+                    ),
                     child: const Icon(Icons.notes),
                   ),
                   const SizedBox(width: mpButtonSpace),
@@ -152,7 +157,9 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
                     icon: Icons.zoom_in,
                     isOn: isLoupeOn,
                     onPressed: th2FileEditController.toggleShowLoupeSetting,
-                    tooltip: appLocalizations.th2FileEditPageToggleLoupe,
+                    tooltip: MPShortcut.toggleLoupe.tooltip(
+                      appLocalizations.th2FileEditPageToggleLoupe,
+                    ),
                   ),
                   const SizedBox(width: mpButtonSpace),
                   _viewToggleButton(
@@ -162,8 +169,9 @@ class TH2FileEditStateActionButtonsWidget extends StatelessWidget {
                     isOn: isDirectionTicksOn,
                     onPressed: th2FileEditController
                         .toggleShowDirectionTicksOnNonSelectedLinesSetting,
-                    tooltip:
-                        appLocalizations.th2FileEditPageToggleDirectionTicks,
+                    tooltip: MPShortcut.toggleDirectionTicks.tooltip(
+                      appLocalizations.th2FileEditPageToggleDirectionTicks,
+                    ),
                   ),
                   if (showSnapButton) ...<Widget>[
                     const SizedBox(width: mpButtonSpace),

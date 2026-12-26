@@ -30,21 +30,4 @@ mixin MPTH2FileEditStateOptionsEditMixin on MPTH2FileEditState {
     th2FileEditController.overlayWindowController
         .perfomToggleLineSegmentOptionsOverlayWindow();
   }
-
-  bool onKeyODownEvent(KeyDownEvent event) {
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-
-    bool keyProcessed = false;
-
-    if (event.logicalKey == LogicalKeyboardKey.keyO) {
-      if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
-        openOptionEditOverlayWindowOnSelected();
-        keyProcessed = true;
-      }
-    }
-
-    return keyProcessed;
-  }
 }

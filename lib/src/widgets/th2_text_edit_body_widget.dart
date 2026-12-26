@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -63,8 +64,12 @@ class TH2TextEditBodyWidget extends StatelessWidget {
                     ),
                     icon: const Icon(Icons.draw_outlined),
                     tooltip: th2FileEditController.isBroken
-                        ? appLocalizations.th2TextLeaveBrokenFileTooltip
-                        : appLocalizations.th2EditModeCanvasTooltip,
+                        ? MPShortcut.toggleTextMode.tooltip(
+                            appLocalizations.th2TextLeaveBrokenFileTooltip,
+                          )
+                        : MPShortcut.toggleTextMode.tooltip(
+                            appLocalizations.th2EditModeCanvasTooltip,
+                          ),
                     onPressed: th2FileEditController.requestToggleEditMode,
                   ),
                 ],

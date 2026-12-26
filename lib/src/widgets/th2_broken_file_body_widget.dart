@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -69,7 +70,9 @@ class TH2BrokenFileBodyWidget extends StatelessWidget {
   /// (or any other gated operation) runs.
   Widget _buildEditAsTextButton(AppLocalizations appLocalizations) {
     return Tooltip(
-      message: appLocalizations.th2BrokenFileEditAsTextTooltip,
+      message: MPShortcut.toggleTextMode.tooltip(
+        appLocalizations.th2BrokenFileEditAsTextTooltip,
+      ),
       child: Observer(
         builder: (BuildContext context) {
           final bool isBusy = controller.isOperationBusy;

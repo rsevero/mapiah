@@ -1,5 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
+<!-- keys-note -->
+
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below._
+
+<!-- /keys-note -->
+
 This dialog runs Therion on the open project, and shows its output as it runs. It uses the configuration file of the project.
 
 1. Wait until _Status_ is no longer _running_.

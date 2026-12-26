@@ -2,18 +2,19 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 
 /// The main modifier of the platform's keyboard shortcuts, and the shortcuts as
 /// menus show them next to their items.
 ///
 /// The main modifier is Cmd on macOS and Ctrl elsewhere, and only here is it
-/// decided. Labels read as Flutter's
-/// [MenuItemButton.shortcut] shows them: `Ctrl+Shift+X` on Linux and
-/// Windows, `⇧ ⌘ X` on macOS. They follow [defaultTargetPlatform].
+/// decided. Labels read `Ctrl+Alt+Shift+X` on Linux and Windows and `⌥⇧⌘X` on
+/// macOS. They follow [defaultTargetPlatform]. [MPShortcut] has the keys.
 class MPShortcutAux {
   static const String _keySeparator = '+';
-  static const String _symbolicKeySeparator = ' ';
   static const String _symbolicAlt = '⌥';
   static const String _symbolicControl = '⌃';
   static const String _symbolicMeta = '⌘';
@@ -28,24 +29,6 @@ class MPShortcutAux {
   /// Whether the main shortcut modifier is Meta (Cmd) instead of Ctrl.
   static bool get isMetaMainModifier => _isCupertino;
 
-  /// [key] with the platform's main shortcut modifier, Cmd on macOS and Ctrl
-  /// elsewhere, plus Alt when [alt] and Shift when [shift].
-  static SingleActivator primary(
-    LogicalKeyboardKey key, {
-    bool alt = false,
-    bool shift = false,
-  }) {
-    final bool isCupertino = _isCupertino;
-
-    return SingleActivator(
-      key,
-      control: !isCupertino,
-      meta: isCupertino,
-      alt: alt,
-      shift: shift,
-    );
-  }
-
   /// The [character] typed with the platform's main shortcut modifier, in
   /// whatever key the keyboard layout has it.
   static CharacterActivator primaryCharacter(String character) {
@@ -58,37 +41,46 @@ class MPShortcutAux {
     );
   }
 
-  /// The text a menu shows for [activator].
-  static String label(
-    SingleActivator activator,
-    MaterialLocalizations localizations,
-  ) {
+  /// The text the tooltips and menus show for [keys].
+  static String label(MPShortcutKeys keys) {
+    final AppLocalizations appLocalizations = mpLocator.appLocalizations;
     final bool isCupertino = _isCupertino;
-    final List<String> parts = isCupertino
-        ? <String>[
-            if (activator.control) _symbolicControl,
-            if (activator.alt) _symbolicAlt,
-            if (activator.shift) _symbolicShift,
-            if (activator.meta) _symbolicMeta,
-          ]
-        : <String>[
-            if (activator.alt) localizations.keyboardKeyAlt,
-            if (activator.control) localizations.keyboardKeyControl,
-            if (activator.meta)
-              (defaultTargetPlatform == TargetPlatform.windows)
-                  ? localizations.keyboardKeyMetaWindows
-                  : localizations.keyboardKeyMeta,
-            if (activator.shift) localizations.keyboardKeyShift,
-          ];
+    final bool isControl = keys.control || (keys.main && !isCupertino);
+    final String trigger =
+        keys.character ?? _triggerLabel(keys.key!, appLocalizations);
 
-    parts.add(_triggerLabel(activator.trigger));
+    if (isCupertino) {
+      return <String>[
+        if (isControl) _symbolicControl,
+        if (keys.alt) _symbolicAlt,
+        if (keys.shift) _symbolicShift,
+        if (keys.main) _symbolicMeta,
+        trigger,
+      ].join();
+    }
 
-    return parts.join(isCupertino ? _symbolicKeySeparator : _keySeparator);
+    return <String>[
+      if (isControl) appLocalizations.mpKeyCtrl,
+      if (keys.alt) appLocalizations.mpKeyAlt,
+      if (keys.shift) appLocalizations.mpKeyShift,
+      trigger,
+    ].join(_keySeparator);
   }
 
   /// A key that types a character shows it in upper case; any other key
-  /// shows its key label.
-  static String _triggerLabel(LogicalKeyboardKey key) {
+  /// shows its name.
+  static String _triggerLabel(
+    LogicalKeyboardKey key,
+    AppLocalizations appLocalizations,
+  ) {
+    if (key == LogicalKeyboardKey.space) {
+      return appLocalizations.mpKeySpace;
+    } else if (key == LogicalKeyboardKey.escape) {
+      return appLocalizations.mpKeyEscape;
+    } else if (key == LogicalKeyboardKey.delete) {
+      return appLocalizations.mpKeyDelete;
+    }
+
     if ((key.keyId & LogicalKeyboardKey.planeMask) == 0) {
       return String.fromCharCode(key.keyId & LogicalKeyboardKey.valueMask)
           .toUpperCase();

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -130,7 +131,11 @@ void main() {
       await tester.pumpAndSettle();
 
       final Finder saveAsMenuItem = find.ancestor(
-        of: find.text(mpLocator.appLocalizations.textEditorTabSaveAs),
+        of: find.text(
+          MPShortcut.saveAs.tooltip(
+            mpLocator.appLocalizations.textEditorTabSaveAs,
+          ),
+        ),
         matching: find.byWidgetPredicate(
           (Widget widget) => widget is PopupMenuItem,
         ),

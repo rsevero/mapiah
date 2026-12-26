@@ -396,7 +396,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get helpDialogFailureToLoad => 'Impossible de charger l\'aide';
 
   @override
-  String get helpDialogTooltip => 'Aide (F1)';
+  String get helpDialogTooltip => 'Aide';
 
   @override
   String get ideBridgeReloadDialogKeepMine => 'Garder mes modifications';
@@ -601,13 +601,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapiahKeyboardShortcutsTitle => 'Raccourcis clavier';
 
   @override
-  String get mapiahKeyboardShortcutsTooltip => 'Raccourcis clavier (Ctrl+K)';
+  String get mapiahKeyboardShortcutsTooltip => 'Raccourcis clavier';
 
   @override
   String get mapiahRunTherionButtonLabel => 'Relancer Therion';
 
   @override
-  String get mapiahRunTherionButtonTooltip => 'Lancer Therion (T)';
+  String get mapiahRunTherionButtonTooltip => 'Lancer Therion';
 
   @override
   String get mapiahRunTherionHelpDialogTitle =>
@@ -638,7 +638,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mapiahTherionRunCloseButtonTooltip => 'Fermer (Échap)';
+  String get mapiahTherionRunCloseButtonTooltip => 'Fermer';
 
   @override
   String get mapiahTherionRunDialogTitle => 'Sortie de Therion';
@@ -666,7 +666,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mapiahTherionRunOpenGeneratedFilesButtonTooltip(String files) {
-    return 'Ouvrir $files avec leurs applications par défaut (O)';
+    return 'Ouvrir $files avec leurs applications par défaut';
   }
 
   @override
@@ -1227,6 +1227,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpIntSpinBoxIncrease => 'Augmenter';
 
   @override
+  String get mpKeyAlt => 'Alt';
+
+  @override
+  String get mpKeyCtrl => 'Ctrl';
+
+  @override
+  String get mpKeyDelete => 'Suppr';
+
+  @override
+  String get mpKeyEscape => 'Échap';
+
+  @override
+  String get mpKeyShift => 'Maj';
+
+  @override
+  String get mpKeySpace => 'Espace';
+
+  @override
   String get mpLSizeLabel => 'Taille';
 
   @override
@@ -1540,7 +1558,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpProjectionModePlan => 'Plan';
 
   @override
-  String get mpSaveAllTooltip => 'Tout enregistrer (Ctrl+Alt+S)';
+  String get mpSaveAllTooltip => 'Tout enregistrer';
 
   @override
   String get mpScrapFreeText => 'Texte libre';
@@ -1632,8 +1650,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpSettingsEnumTextEditorAutocompleteAutomatic => 'Automatique';
 
   @override
-  String get mpSettingsEnumTextEditorAutocompleteManual =>
-      'Seulement avec Ctrl+Espace';
+  String mpSettingsEnumTextEditorAutocompleteManual(String shortcut) {
+    return 'Seulement avec $shortcut';
+  }
 
   @override
   String get mpSettingsEnumTextEditorAutocompleteOff => 'Désactivée';
@@ -2200,8 +2219,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez un projet pour chercher dans ses fichiers.';
 
   @override
-  String get projectSearchOpenTooltip =>
-      'Chercher dans les fichiers (Ctrl/Cmd+Maj+F)';
+  String get projectSearchOpenTooltip => 'Chercher dans les fichiers';
 
   @override
   String get projectSearchQueryHint => 'Chercher';
@@ -3049,7 +3067,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorFindTooltip => 'Chercher';
 
   @override
-  String get textEditorRedoTooltip => 'Rétablir (Ctrl+Maj+Z)';
+  String get textEditorRedoTooltip => 'Rétablir';
 
   @override
   String get textEditorReplaceAllButton => 'Tout remplacer';
@@ -3072,7 +3090,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger le fichier';
 
   @override
-  String get textEditorTabSaveAs => 'Enregistrer sous (Maj+Ctrl+S)';
+  String get textEditorTabSaveAs => 'Enregistrer sous';
 
   @override
   String get textEditorTabSaveAsDestinationCollision =>
@@ -3085,7 +3103,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorToggleComment => 'Mettre en commentaire ou rétablir';
 
   @override
-  String get textEditorUndoTooltip => 'Annuler (Ctrl+Z)';
+  String get textEditorUndoTooltip => 'Annuler';
 
   @override
   String get th2ActiveScrapCantBeHiddenTooltip =>
@@ -3101,7 +3119,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2BrokenFileEditAsText => 'Modifier comme texte';
 
   @override
-  String get th2BrokenFileEditAsTextTooltip => 'Modifier comme texte (F2)';
+  String get th2BrokenFileEditAsTextTooltip => 'Modifier comme texte';
 
   @override
   String get th2BrokenFileExplanation =>
@@ -3140,10 +3158,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2EditModeCanvasTooltip => 'Canevas (F2)';
+  String get th2EditModeCanvasTooltip => 'Canevas';
 
   @override
-  String get th2EditModeTextTooltip => 'Texte (F2)';
+  String get th2EditModeTextTooltip => 'Texte';
 
   @override
   String get th2ElementTreeAddScrap => 'Ajouter un scrap';
@@ -3281,7 +3299,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Faites glisser pour déplacer la loupe. Double-cliquez pour la remettre dans le coin.';
 
   @override
-  String get th2FileEditPageAddArea => 'Ajouter une aire (A)';
+  String get th2FileEditPageAddArea => 'Ajouter une aire';
 
   @override
   String th2FileEditPageAddAreaStatusBarMessage(Object type) {
@@ -3292,8 +3310,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2FileEditPageAddElementOptions => 'Ajouter un élément';
 
   @override
-  String get th2FileEditPageAddFreehandLine =>
-      'Ajouter une ligne à main levée (F)';
+  String get th2FileEditPageAddFreehandLine => 'Ajouter une ligne à main levée';
 
   @override
   String th2FileEditPageAddFreehandLineStatusBarMessage(Object type) {
@@ -3301,14 +3318,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageAddImageButton => 'Ajouter une image (I)';
+  String get th2FileEditPageAddImageButton => 'Ajouter une image';
 
   @override
-  String get th2FileEditPageAddLine => 'Ajouter une ligne (L)';
+  String get th2FileEditPageAddLine => 'Ajouter une ligne';
 
   @override
   String get th2FileEditPageAddLineSegments =>
-      'Ajouter des segments entre les segments sélectionnés (/)';
+      'Ajouter des segments entre les segments sélectionnés';
 
   @override
   String th2FileEditPageAddLineStatusBarMessage(Object type) {
@@ -3321,7 +3338,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageAddPoint => 'Ajouter un point (P)';
+  String get th2FileEditPageAddPoint => 'Ajouter un point';
 
   @override
   String th2FileEditPageAddPointStatusBarMessage(Object type) {
@@ -3329,24 +3346,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageAddScrapButton => 'Ajouter un scrap (K)';
+  String get th2FileEditPageAddScrapButton => 'Ajouter un scrap';
 
   @override
   String get th2FileEditPageChangeImageTitle => 'Modifier les images';
 
   @override
-  String get th2FileEditPageChangeImageTool => 'Modifier l\'image (Alt+I)';
+  String get th2FileEditPageChangeImageTool => 'Modifier l\'image';
 
   @override
   String get th2FileEditPageConvertLineSegmentsToBezier =>
-      'Convertir les segments en courbes de Bézier (J)';
+      'Convertir les segments en courbes de Bézier';
 
   @override
   String get th2FileEditPageConvertLineSegmentsToStraight =>
-      'Convertir les segments en segments droits (Maj+J)';
+      'Convertir les segments en segments droits';
 
   @override
-  String get th2FileEditPageCopyElements => 'Copier les éléments (Ctrl+C)';
+  String get th2FileEditPageCopyElements => 'Copier les éléments';
 
   @override
   String get th2FileEditPageCopyScrapButton => 'Copier le scrap';
@@ -3356,26 +3373,25 @@ class AppLocalizationsFr extends AppLocalizations {
       'Créer des lignes de raccord de carte';
 
   @override
-  String get th2FileEditPageCutElements => 'Couper les éléments (Ctrl+X)';
+  String get th2FileEditPageCutElements => 'Couper les éléments';
 
   @override
   String get th2FileEditPageCutScrapButton => 'Couper le scrap';
 
   @override
   String get th2FileEditPageDeselectAllElements =>
-      'Désélectionner tous les éléments (Échap)';
+      'Désélectionner tous les éléments';
 
   @override
   String get th2FileEditPageDeselectAllEndPoints =>
-      'Désélectionner tous les points d\'extrémité (Échap)';
+      'Désélectionner tous les points d\'extrémité';
 
   @override
   String get th2FileEditPageDisableImageEditModeButton =>
       'Arrêter de modifier l\'image';
 
   @override
-  String get th2FileEditPageDuplicateElements =>
-      'Dupliquer les éléments (Ctrl+D)';
+  String get th2FileEditPageDuplicateElements => 'Dupliquer les éléments';
 
   @override
   String get th2FileEditPageDuplicateScrapButton => 'Dupliquer le scrap';
@@ -3396,7 +3412,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageHideSelectedElements =>
-      'Masquer les éléments sélectionnés (Ctrl+H)';
+      'Masquer les éléments sélectionnés';
 
   @override
   String get th2FileEditPageImageGridVisibilityTooltip =>
@@ -3429,7 +3445,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageInteractiveSimplifyLines =>
-      'Simplifier des lignes avec aperçu (Ctrl+Alt+Maj+L)';
+      'Simplifier des lignes avec aperçu';
 
   @override
   String get th2FileEditPageInteractiveSimplifyLinesCanvasToleranceLabel =>
@@ -3490,7 +3506,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageJoinLinesAtCoincidingExtremities =>
-      'Joindre les lignes aux extrémités communes (Ctrl+J)';
+      'Joindre les lignes aux extrémités communes';
 
   @override
   String get th2FileEditPageLoadImageButton => 'Charger une image';
@@ -3501,23 +3517,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get th2FileEditPageMergeAreas => 'Fusionner les aires (Ctrl+Alt+M)';
+  String get th2FileEditPageMergeAreas => 'Fusionner les aires';
 
   @override
   String get th2FileEditPageMirrorElementsHorizontally =>
-      'Retourner les éléments horizontalement (Alt+M)';
+      'Retourner les éléments horizontalement';
 
   @override
   String get th2FileEditPageMirrorElementsVertically =>
-      'Retourner les éléments verticalement (Ctrl+M)';
+      'Retourner les éléments verticalement';
 
   @override
   String get th2FileEditPageMirrorImageHorizontally =>
-      'Retourner l\'image horizontalement (Alt+M)';
+      'Retourner l\'image horizontalement';
 
   @override
   String get th2FileEditPageMirrorImageVertically =>
-      'Retourner l\'image verticalement (Ctrl+M)';
+      'Retourner l\'image verticalement';
 
   @override
   String get th2FileEditPageNoRedoAvailable => 'Rien à rétablir';
@@ -3526,32 +3542,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2FileEditPageNoUndoAvailable => 'Rien à annuler';
 
   @override
-  String get th2FileEditPageNodeEditTool => 'Modifier les nœuds/la ligne (N)';
+  String get th2FileEditPageNodeEditTool => 'Modifier les nœuds/la ligne';
 
   @override
-  String get th2FileEditPageOpenOptionWindow =>
-      'Ouvrir la fenêtre des options (O)';
+  String get th2FileEditPageOpenOptionWindow => 'Ouvrir la fenêtre des options';
 
   @override
-  String get th2FileEditPageOptionTool => 'Modifier les options (O)';
+  String get th2FileEditPageOptionTool => 'Modifier les options';
 
   @override
   String get th2FileEditPagePanToOtherLineEnd =>
-      'Aller à l\'autre bout de la ligne (E)';
+      'Aller à l\'autre bout de la ligne';
 
   @override
   String get th2FileEditPagePanTool => 'Déplacer la vue';
 
   @override
-  String get th2FileEditPagePasteElements => 'Coller les éléments (Ctrl+V)';
+  String get th2FileEditPagePasteElements => 'Coller les éléments';
 
   @override
   String th2FileEditPageRedo(Object redoDescription) {
-    return 'Rétablir « $redoDescription » (Ctrl+Maj+Z)';
+    return 'Rétablir « $redoDescription »';
   }
 
   @override
-  String get th2FileEditPageRemoveButton => 'Supprimer (Suppr)';
+  String get th2FileEditPageRemoveButton => 'Supprimer';
 
   @override
   String get th2FileEditPageRemoveImageButton => 'Supprimer l\'image';
@@ -3564,13 +3579,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Annuler la transformation de l\'image';
 
   @override
-  String get th2FileEditPageReverseLine => 'Inverser le sens de la ligne (R)';
+  String get th2FileEditPageReverseLine => 'Inverser le sens de la ligne';
 
   @override
-  String get th2FileEditPageSave => 'Enregistrer (Ctrl+S)';
+  String get th2FileEditPageSave => 'Enregistrer';
 
   @override
-  String get th2FileEditPageSaveAs => 'Enregistrer sous (Maj+Ctrl+S)';
+  String get th2FileEditPageSaveAs => 'Enregistrer sous';
 
   @override
   String get th2FileEditPageSaveAsDialogTitle =>
@@ -3644,14 +3659,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageSelectAllElements =>
-      'Sélectionner tous les éléments (Ctrl+A)';
+      'Sélectionner tous les éléments';
 
   @override
   String get th2FileEditPageSelectAllEndPoints =>
-      'Sélectionner tous les points d\'extrémité (Ctrl+A)';
+      'Sélectionner tous les points d\'extrémité';
 
   @override
-  String get th2FileEditPageSelectTool => 'Sélectionner (C)';
+  String get th2FileEditPageSelectTool => 'Sélectionner';
 
   @override
   String get th2FileEditPageSelectionWindowZoomStatusBarMessage =>
@@ -3659,49 +3674,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageShowAllHiddenElements =>
-      'Afficher tous les éléments masqués (Ctrl+H)';
+      'Afficher tous les éléments masqués';
 
   @override
-  String get th2FileEditPageSimplifyLines => 'Simplifier les lignes (Ctrl+L)';
+  String get th2FileEditPageSimplifyLines => 'Simplifier les lignes';
 
   @override
   String get th2FileEditPageSimplifyLinesForcingBezier =>
-      'Simplifier les lignes en courbes de Bézier (Ctrl+Alt+L)';
+      'Simplifier les lignes en courbes de Bézier';
 
   @override
   String get th2FileEditPageSimplifyLinesForcingStraight =>
-      'Simplifier les lignes en segments droits (Ctrl+Maj+L)';
+      'Simplifier les lignes en segments droits';
 
   @override
   String get th2FileEditPageSmoothLineSegments =>
-      'Activer le lissage des segments de ligne (S)';
+      'Activer le lissage des segments de ligne';
 
   @override
   String get th2FileEditPageSnapButton => 'Aimantation';
 
   @override
   String get th2FileEditPageSplitLineAtSelectedEndPoints =>
-      'Couper la ligne aux points d\'extrémité sélectionnés (Ctrl+P)';
+      'Couper la ligne aux points d\'extrémité sélectionnés';
 
   @override
   String get th2FileEditPageSplitLinesAtCrossings =>
-      'Couper les lignes sélectionnées à leurs croisements (Ctrl+Maj+X)';
+      'Couper les lignes sélectionnées à leurs croisements';
 
   @override
   String get th2FileEditPageToggleAllGridsVisibilityHideAllTooltip =>
-      'Masquer toutes les grilles (Ctrl+G)';
+      'Masquer toutes les grilles';
 
   @override
   String get th2FileEditPageToggleAllGridsVisibilityShowAllTooltip =>
-      'Afficher toutes les grilles (Ctrl+G)';
+      'Afficher toutes les grilles';
 
   @override
   String get th2FileEditPageToggleAllImagesVisibilityHideAllTooltip =>
-      'Masquer toutes les images (Ctrl+I)';
+      'Masquer toutes les images';
 
   @override
   String get th2FileEditPageToggleAllImagesVisibilityShowAllTooltip =>
-      'Afficher toutes les images (Ctrl+I)';
+      'Afficher toutes les images';
 
   @override
   String get th2FileEditPageToggleAllScrapsVisibilityHideOthersTooltip =>
@@ -3713,11 +3728,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageToggleDirectionTicks =>
-      'Afficher ou masquer le sens des lignes non sélectionnées (Ctrl+Alt+R)';
+      'Afficher ou masquer le sens des lignes non sélectionnées';
 
   @override
-  String get th2FileEditPageToggleLoupe =>
-      'Afficher ou masquer la loupe (Ctrl+Alt+Z)';
+  String get th2FileEditPageToggleLoupe => 'Afficher ou masquer la loupe';
 
   @override
   String get th2FileEditPageToggleScrapVisibilityTooltip =>
@@ -3725,40 +3739,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileEditPageToggleSlopeBorderOption =>
-      'Changer l\'option de bordure des lignes de talus sélectionnées (B)';
+      'Changer l\'option de bordure des lignes de talus sélectionnées';
 
   @override
   String get th2FileEditPageToggleVisibilityOption =>
-      'Changer l\'option de visibilité des éléments sélectionnés (V)';
+      'Changer l\'option de visibilité des éléments sélectionnés';
 
   @override
   String th2FileEditPageUndo(Object undoDescription) {
-    return 'Annuler « $undoDescription » (Ctrl+Z)';
+    return 'Annuler « $undoDescription »';
   }
 
   @override
-  String get th2FileEditPageZoomIn => 'Agrandir (=)';
+  String get th2FileEditPageZoomIn => 'Agrandir';
 
   @override
-  String get th2FileEditPageZoomOneToOne => 'Zoom 1:1 (1)';
+  String get th2FileEditPageZoomOneToOne => 'Zoom 1:1';
 
   @override
   String get th2FileEditPageZoomOptions => 'Options de zoom';
 
   @override
-  String get th2FileEditPageZoomOut => 'Réduire (-)';
+  String get th2FileEditPageZoomOut => 'Réduire';
 
   @override
-  String get th2FileEditPageZoomOutFile => 'Voir tout le fichier (4)';
+  String get th2FileEditPageZoomOutFile => 'Voir tout le fichier';
 
   @override
-  String get th2FileEditPageZoomOutScrap => 'Voir tout le scrap (3)';
+  String get th2FileEditPageZoomOutScrap => 'Voir tout le scrap';
 
   @override
-  String get th2FileEditPageZoomToSelection => 'Agrandir la sélection (2)';
+  String get th2FileEditPageZoomToSelection => 'Agrandir la sélection';
 
   @override
-  String get th2FileEditPageZoomToSelectionWindow => 'Agrandir une zone (5)';
+  String get th2FileEditPageZoomToSelectionWindow => 'Agrandir une zone';
 
   @override
   String get th2FilePickSVGHeightLabel => 'Hauteur';
@@ -3982,7 +3996,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get th2TextKeepEditingButton => 'Continuer à modifier';
 
   @override
-  String get th2TextLeaveBrokenFileTooltip => 'Quitter le mode texte (F2)';
+  String get th2TextLeaveBrokenFileTooltip => 'Quitter le mode texte';
 
   @override
   String get th2TextUnsupportedLineEndingMessage =>

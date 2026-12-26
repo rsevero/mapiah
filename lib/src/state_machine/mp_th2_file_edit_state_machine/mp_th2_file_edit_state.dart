@@ -16,6 +16,7 @@ import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_lsize_orientation_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_mouse_cursor_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
@@ -27,7 +28,6 @@ import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart
 import 'package:mapiah/src/controllers/th2_file_edit_selection_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_snap_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_user_interaction_controller.dart';
-import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_pan_mouse_button.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
@@ -98,28 +98,24 @@ abstract class MPTH2FileEditState {
       th2File = th2FileEditController.th2File;
 
   bool handleDrawingOrderShortcut(KeyDownEvent event, List<int> ids) {
-    if (ids.isEmpty ||
-        MPInteractionAux.isAltPressed() ||
-        !MPInteractionAux.isMainModifierPressed()) {
+    if (ids.isEmpty) {
       return false;
     }
-    final bool right =
-        event.logicalKey == LogicalKeyboardKey.bracketRight ||
-        event.logicalKey == LogicalKeyboardKey.braceRight;
-    final bool left =
-        event.logicalKey == LogicalKeyboardKey.bracketLeft ||
-        event.logicalKey == LogicalKeyboardKey.braceLeft;
-    if (!right && !left) {
+
+    final MPDrawingOrderAction? action = MPShortcut.bringForward.matches(event)
+        ? MPDrawingOrderAction.bringForward
+        : MPShortcut.sendBackward.matches(event)
+        ? MPDrawingOrderAction.sendBackward
+        : MPShortcut.bringToFront.matches(event)
+        ? MPDrawingOrderAction.bringToFront
+        : MPShortcut.sendToBack.matches(event)
+        ? MPDrawingOrderAction.sendToBack
+        : null;
+
+    if (action == null) {
       return false;
     }
-    final bool shift = MPInteractionAux.isShiftPressed();
-    final MPDrawingOrderAction action = right
-        ? (shift
-              ? MPDrawingOrderAction.bringToFront
-              : MPDrawingOrderAction.bringForward)
-        : (shift
-              ? MPDrawingOrderAction.sendToBack
-              : MPDrawingOrderAction.sendBackward);
+
     switch (action) {
       case MPDrawingOrderAction.bringForward:
         elementEditController.bringForward(elementMPIDs: ids);

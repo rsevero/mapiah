@@ -5,6 +5,7 @@
 // Run from the repository root: dart run scripts/generate_user_guides.dart
 import 'dart:io';
 
+import 'package:mapiah/src/auxiliary/mp_help_shortcuts.dart';
 import 'package:markdown/markdown.dart' as markdown;
 
 const List<String> preferredOrder = <String>[
@@ -22,6 +23,15 @@ const List<String> preferredOrder = <String>[
   'no_therion_found.md',
   'flathub_disabled.md',
 ];
+
+/// The pages of shortcuts, whose keys on macOS have a chapter of their own.
+const List<String> shortcutPages = <String>[
+  'keyboard_shortcuts_main.md',
+  'keyboard_shortcuts_edit.md',
+];
+
+/// The HTML id of the chapter with the keys of macOS.
+const String macOSShortcutsID = 'keyboard_shortcuts_macos';
 
 const Map<String, String> englishTitles = <String, String>{
   'installation.md': 'Installation',
@@ -79,6 +89,9 @@ class MPGuideLanguage {
   final String guideTitle;
   final String contentsTitle;
 
+  /// The title of the chapter with the keys of macOS.
+  final String macOSShortcutsTitle;
+
   /// The chapter title of each page.
   final Map<String, String> titles;
 
@@ -88,6 +101,7 @@ class MPGuideLanguage {
     required this.installationName,
     required this.guideTitle,
     required this.contentsTitle,
+    required this.macOSShortcutsTitle,
     required this.titles,
   });
 }
@@ -100,6 +114,7 @@ const List<MPGuideLanguage> guideLanguages = <MPGuideLanguage>[
     installationName: 'installation.md',
     guideTitle: 'User guide',
     contentsTitle: 'Contents',
+    macOSShortcutsTitle: 'Keyboard shortcuts on macOS',
     titles: englishTitles,
   ),
   MPGuideLanguage(
@@ -108,6 +123,7 @@ const List<MPGuideLanguage> guideLanguages = <MPGuideLanguage>[
     installationName: 'installation_fr.md',
     guideTitle: "Guide de l'utilisateur",
     contentsTitle: 'Sommaire',
+    macOSShortcutsTitle: 'Raccourcis clavier sous macOS',
     titles: frenchTitles,
   ),
   MPGuideLanguage(
@@ -116,6 +132,7 @@ const List<MPGuideLanguage> guideLanguages = <MPGuideLanguage>[
     installationName: 'installation_pt.md',
     guideTitle: 'Guia do usuário',
     contentsTitle: 'Sumário',
+    macOSShortcutsTitle: 'Atalhos de teclado no macOS',
     titles: portugueseTitles,
   ),
 ];
@@ -308,6 +325,8 @@ Future<String> buildGuideHtml(
 
   final StringBuffer chapters = StringBuffer();
 
+  final StringBuffer macOSShortcuts = StringBuffer();
+
   for (final File file in files) {
     final String name = file.uri.pathSegments.last;
 
@@ -322,6 +341,12 @@ Future<String> buildGuideHtml(
       ),
       '',
     );
+
+    if (shortcutPages.contains(name) && mpHasHelpKeysNote(source)) {
+      macOSShortcuts
+        ..writeln('\n## $title\n')
+        ..writeln(mpMacOSShortcutTables(source));
+    }
 
     String body = markdown.markdownToHtml(
       source,
@@ -338,6 +363,19 @@ Future<String> buildGuideHtml(
     contents.writeln('<li><a href="#$id">${escapeHtml(title)}</a></li>');
     chapters.writeln(
       '<section class="chapter" id="$id"><h1>${escapeHtml(title)}</h1>$body</section>',
+    );
+  }
+
+  if (macOSShortcuts.isNotEmpty) {
+    final String title = escapeHtml(language.macOSShortcutsTitle);
+    final String body = markdown.markdownToHtml(
+      macOSShortcuts.toString(),
+      extensionSet: markdown.ExtensionSet.gitHubFlavored,
+    );
+
+    contents.writeln('<li><a href="#$macOSShortcutsID">$title</a></li>');
+    chapters.writeln(
+      '<section class="chapter" id="$macOSShortcutsID"><h1>$title</h1>$body</section>',
     );
   }
 

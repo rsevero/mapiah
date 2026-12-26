@@ -498,131 +498,74 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return true;
     }
 
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
-    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-
-    bool keyProcessed = false;
-
-    switch (event.logicalKey) {
-      case LogicalKeyboardKey.keyA:
-        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          onSelectAll();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyB:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedLinesBorderOption();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyC:
-        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.copyPasteController.copySelectedElements();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyD:
-        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.copyPasteController.duplicateSelectedElements();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyE:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.stateController.onButtonPressed(
-            MPButtonType.panToOtherLineEnd,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyJ:
-        if (!isCtrlOrMetaPressed && !isAltPressed) {
-          if (th2FileEditController.hasSelectedLines) {
-            th2FileEditController.stateController.onButtonPressed(
-              isShiftPressed
-                  ? MPButtonType.convertLineSegmentsToStraight
-                  : MPButtonType.convertLineSegmentsToBezier,
-            );
-          }
-          keyProcessed = true;
-        } else if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.stateController.onButtonPressed(
-            MPButtonType.joinLinesAtCoincidingExtremities,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyM:
-        if (isMainModifierPressed && isAltPressed && !isShiftPressed) {
-          th2FileEditController.stateController.onButtonPressed(
-            MPButtonType.mergeAreas,
-          );
-          keyProcessed = true;
-        } else if (isAltPressed &&
-            !isCtrlOrMetaPressed &&
-            !isShiftPressed &&
-            th2FileEditController
-                .moveScaleRotateElementController
-                .isElementTransformsEnabled) {
-          th2FileEditController.moveScaleRotateElementController
-              .mirrorSelectedElementsHorizontally();
-          keyProcessed = true;
-        } else if (isMainModifierPressed &&
-            !isAltPressed &&
-            !isShiftPressed &&
-            th2FileEditController
-                .moveScaleRotateElementController
-                .isElementTransformsEnabled) {
-          th2FileEditController.moveScaleRotateElementController
-              .mirrorSelectedElementsVertically();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyL:
-        keyProcessed = onKeyLDownEvent(event);
-      case LogicalKeyboardKey.keyO:
-        keyProcessed = onKeyODownEvent(event);
-      case LogicalKeyboardKey.keyS:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedLinesSmoothOption();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyR:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedLinesReverseOption();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyV:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedElementsVisibilityOption();
-          keyProcessed = true;
-        } else if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.copyPasteController.pasteElements();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyX:
-        if (isMainModifierPressed && isShiftPressed && !isAltPressed) {
-          th2FileEditController.stateController.onButtonPressed(
-            MPButtonType.splitLinesAtCrossings,
-          );
-          keyProcessed = true;
-        } else if (isMainModifierPressed && !isShiftPressed) {
-          if (isAltPressed) {
-            th2FileEditController.areaLineCreationController
-                .createMapConnectionLines();
-            keyProcessed = true;
-          } else {
-            th2FileEditController.copyPasteController.cutSelectedElements();
-            keyProcessed = true;
-          }
-        }
-    }
-
-    if (keyProcessed) {
+    if (onSimplifyLinesKeyDownEvent(event)) {
       return true;
     }
 
-    return _onKeyDownEvent(event);
+    final bool isElementTransformsEnabled = th2FileEditController
+        .moveScaleRotateElementController
+        .isElementTransformsEnabled;
+
+    if (MPShortcut.toggleBorder.matches(event)) {
+      elementEditController.toggleSelectedLinesBorderOption();
+    } else if (MPShortcut.copy.matches(event)) {
+      th2FileEditController.copyPasteController.copySelectedElements();
+    } else if (MPShortcut.duplicate.matches(event)) {
+      th2FileEditController.copyPasteController.duplicateSelectedElements();
+    } else if (MPShortcut.panToOtherLineEnd.matches(event)) {
+      th2FileEditController.stateController.onButtonPressed(
+        MPButtonType.panToOtherLineEnd,
+      );
+    } else if (MPShortcut.convertToBezier.matches(event)) {
+      if (th2FileEditController.hasSelectedLines) {
+        th2FileEditController.stateController.onButtonPressed(
+          MPButtonType.convertLineSegmentsToBezier,
+        );
+      }
+    } else if (MPShortcut.convertToStraight.matches(event)) {
+      if (th2FileEditController.hasSelectedLines) {
+        th2FileEditController.stateController.onButtonPressed(
+          MPButtonType.convertLineSegmentsToStraight,
+        );
+      }
+    } else if (MPShortcut.joinLines.matches(event)) {
+      th2FileEditController.stateController.onButtonPressed(
+        MPButtonType.joinLinesAtCoincidingExtremities,
+      );
+    } else if (MPShortcut.mergeAreas.matches(event)) {
+      th2FileEditController.stateController.onButtonPressed(
+        MPButtonType.mergeAreas,
+      );
+    } else if (isElementTransformsEnabled &&
+        MPShortcut.mirrorHorizontally.matches(event)) {
+      th2FileEditController.moveScaleRotateElementController
+          .mirrorSelectedElementsHorizontally();
+    } else if (isElementTransformsEnabled &&
+        MPShortcut.mirrorVertically.matches(event)) {
+      th2FileEditController.moveScaleRotateElementController
+          .mirrorSelectedElementsVertically();
+    } else if (MPShortcut.openOptions.matches(event)) {
+      openOptionEditOverlayWindowOnSelected();
+    } else if (MPShortcut.toggleSmooth.matches(event)) {
+      elementEditController.toggleSelectedLinesSmoothOption();
+    } else if (MPShortcut.toggleReverse.matches(event)) {
+      elementEditController.toggleSelectedLinesReverseOption();
+    } else if (MPShortcut.toggleVisibility.matches(event)) {
+      elementEditController.toggleSelectedElementsVisibilityOption();
+    } else if (MPShortcut.splitLinesAtCrossings.matches(event)) {
+      th2FileEditController.stateController.onButtonPressed(
+        MPButtonType.splitLinesAtCrossings,
+      );
+    } else if (MPShortcut.createMapConnectionLines.matches(event)) {
+      th2FileEditController.areaLineCreationController
+          .createMapConnectionLines();
+    } else if (MPShortcut.cut.matches(event)) {
+      th2FileEditController.copyPasteController.cutSelectedElements();
+    } else {
+      return _onKeyDownEvent(event);
+    }
+
+    return true;
   }
 
   @override

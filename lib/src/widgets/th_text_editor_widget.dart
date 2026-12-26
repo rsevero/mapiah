@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -786,7 +787,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                   item,
                 ),
                 shortcut: identical(item, toggleCommentItem)
-                    ? MPShortcutAux.primary(LogicalKeyboardKey.slash)
+                    ? MPShortcut.toggleComment
                     : _contextMenuItemShortcut(item.type),
                 onPressed: item.onPressed,
               ),
@@ -804,20 +805,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
   /// The shortcut of one of Flutter's own context menu items, when it has
   /// one.
-  SingleActivator? _contextMenuItemShortcut(ContextMenuButtonType type) {
+  MPShortcut? _contextMenuItemShortcut(ContextMenuButtonType type) {
     return switch (type) {
-      ContextMenuButtonType.cut => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyX,
-      ),
-      ContextMenuButtonType.copy => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyC,
-      ),
-      ContextMenuButtonType.paste => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyV,
-      ),
-      ContextMenuButtonType.selectAll => MPShortcutAux.primary(
-        LogicalKeyboardKey.keyA,
-      ),
+      ContextMenuButtonType.cut => MPShortcut.cut,
+      ContextMenuButtonType.copy => MPShortcut.copy,
+      ContextMenuButtonType.paste => MPShortcut.paste,
+      ContextMenuButtonType.selectAll => MPShortcut.selectAll,
       _ => null,
     };
   }
@@ -1313,15 +1306,15 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
         return Shortcuts(
           shortcuts: <ShortcutActivator, Intent>{
-            MPShortcutAux.primary(LogicalKeyboardKey.keyS):
-                const _THTextEditorSaveIntent(),
-            MPShortcutAux.primary(LogicalKeyboardKey.keyF):
-                const _THTextEditorFindIntent(),
+            ...MPShortcut.save.intentsTo(const _THTextEditorSaveIntent()),
+            ...MPShortcut.find.intentsTo(const _THTextEditorFindIntent()),
             // Flutter's own keys for undo/redo, on every platform.
-            MPShortcutAux.primary(LogicalKeyboardKey.keyZ):
-                const UndoTextIntent(SelectionChangedCause.keyboard),
-            MPShortcutAux.primary(LogicalKeyboardKey.keyZ, shift: true):
-                const RedoTextIntent(SelectionChangedCause.keyboard),
+            ...MPShortcut.undo.intentsTo(
+              const UndoTextIntent(SelectionChangedCause.keyboard),
+            ),
+            ...MPShortcut.redo.intentsTo(
+              const RedoTextIntent(SelectionChangedCause.keyboard),
+            ),
           },
           child: Actions(
             actions: <Type, Action<Intent>>{
@@ -1438,10 +1431,8 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           SingleActivator(key): const _THTextEditorEnterIntent(),
           SingleActivator(key, shift: true): const _THTextEditorEnterIntent(),
         },
-        MPShortcutAux.primary(LogicalKeyboardKey.keyZ):
-            const _THTextEditorUndoIntent(),
-        MPShortcutAux.primary(LogicalKeyboardKey.keyZ, shift: true):
-            const _THTextEditorRedoIntent(),
+        ...MPShortcut.undo.intentsTo(const _THTextEditorUndoIntent()),
+        ...MPShortcut.redo.intentsTo(const _THTextEditorRedoIntent()),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
@@ -1473,10 +1464,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// field), not in the find and replace fields.
   Widget _wrapWithCompletionShortcut(Widget child) {
     return Shortcuts(
-      shortcuts: const <ShortcutActivator, Intent>{
-        SingleActivator(LogicalKeyboardKey.space, control: true):
-            _THTextEditorShowCompletionIntent(),
-      },
+      shortcuts: MPShortcut.autocomplete.intentsTo(
+        const _THTextEditorShowCompletionIntent(),
+      ),
       child: Actions(
         actions: <Type, Action<Intent>>{
           _THTextEditorShowCompletionIntent:
@@ -1914,10 +1904,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       shortcuts: <ShortcutActivator, Intent>{
         MPShortcutAux.primaryCharacter(slash):
             const _THTextEditorToggleCommentIntent(),
-        MPShortcutAux.primary(LogicalKeyboardKey.slash):
-            const _THTextEditorToggleCommentIntent(),
-        MPShortcutAux.primary(LogicalKeyboardKey.numpadDivide):
-            const _THTextEditorToggleCommentIntent(),
+        ...MPShortcut.toggleComment.intentsTo(
+          const _THTextEditorToggleCommentIntent(),
+        ),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
@@ -1970,7 +1959,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           IconButton(
             key: const ValueKey('THTextEditorWidget|UndoButton'),
             icon: const Icon(Icons.undo),
-            tooltip: appLocalizations.textEditorUndoTooltip,
+            tooltip: MPShortcut.undo.tooltip(
+              appLocalizations.textEditorUndoTooltip,
+            ),
             onPressed: isUndoEnabled
                 ? () => _handleBufferHistory(redo: false)
                 : null,
@@ -1978,7 +1969,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           IconButton(
             key: const ValueKey('THTextEditorWidget|RedoButton'),
             icon: const Icon(Icons.redo),
-            tooltip: appLocalizations.textEditorRedoTooltip,
+            tooltip: MPShortcut.redo.tooltip(
+              appLocalizations.textEditorRedoTooltip,
+            ),
             onPressed: isRedoEnabled
                 ? () => _handleBufferHistory(redo: true)
                 : null,

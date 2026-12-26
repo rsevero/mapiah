@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:charset/charset.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_generated_files_aux.dart';
@@ -574,10 +574,12 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     final String thConfigFileName = p.basename(widget.thConfigFilePath);
 
     return Shortcuts(
-      shortcuts: const <ShortcutActivator, Intent>{
-        SingleActivator(LogicalKeyboardKey.keyT): _RerunTherionIntent(),
-        SingleActivator(LogicalKeyboardKey.keyO): _OpenGeneratedFilesIntent(),
-        SingleActivator(LogicalKeyboardKey.escape): ActivateIntent(),
+      shortcuts: <ShortcutActivator, Intent>{
+        ...MPShortcut.runTherion.intentsTo(const _RerunTherionIntent()),
+        ...MPShortcut.openGeneratedFiles.intentsTo(
+          const _OpenGeneratedFilesIntent(),
+        ),
+        ...MPShortcut.close.intentsTo(const ActivateIntent()),
       },
       child: Actions(
         actions: <Type, Action<Intent>>{
@@ -873,14 +875,16 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                                       _generatedFilesNotifier.value;
                                   final bool canOpen = _canOpenGeneratedFiles;
                                   final String tooltip = canOpen
-                                      ? appLocalizations
-                                            .mapiahTherionRunOpenGeneratedFilesButtonTooltip(
-                                              generatedFiles
-                                                  .map(p.basename)
-                                                  .join(
-                                                    mpGeneratedFileNamesSeparator,
-                                                  ),
-                                            )
+                                      ? MPShortcut.openGeneratedFiles.tooltip(
+                                          appLocalizations
+                                              .mapiahTherionRunOpenGeneratedFilesButtonTooltip(
+                                                generatedFiles
+                                                    .map(p.basename)
+                                                    .join(
+                                                      mpGeneratedFileNamesSeparator,
+                                                    ),
+                                              ),
+                                        )
                                       : appLocalizations
                                             .mapiahTherionRunNoGeneratedFilesTooltip;
 
@@ -912,8 +916,10 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                                       Widget? child,
                                     ) {
                                       return Tooltip(
-                                        message: appLocalizations
-                                            .mapiahRunTherionButtonTooltip,
+                                        message: MPShortcut.runTherion.tooltip(
+                                          appLocalizations
+                                              .mapiahRunTherionButtonTooltip,
+                                        ),
                                         child: ElevatedButton(
                                           onPressed: isRunning
                                               ? null
@@ -927,8 +933,10 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
                                     },
                               ),
                               Tooltip(
-                                message: appLocalizations
-                                    .mapiahTherionRunCloseButtonTooltip,
+                                message: MPShortcut.close.tooltip(
+                                  appLocalizations
+                                      .mapiahTherionRunCloseButtonTooltip,
+                                ),
                                 child: ElevatedButton(
                                   onPressed: _closeDialog,
                                   child: Text(appLocalizations.buttonClose),

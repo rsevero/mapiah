@@ -160,110 +160,58 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       updateStatusBarMessage();
     }
 
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
-    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-    final LogicalKeyboardKey logicalKey = event.logicalKey;
-
-    bool keyProcessed = false;
-
-    switch (logicalKey) {
-      case LogicalKeyboardKey.backspace:
-      case LogicalKeyboardKey.delete:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          elementEditController.applyRemoveSelectedLineSegments();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.escape:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          if (selectionController.selectedEndControlPoints.isNotEmpty) {
-            onDeselectAll();
-          } else {
-            th2FileEditController.stateController.setState(
-              MPTH2FileEditStateType.selectNonEmptySelection,
-            );
-          }
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyA:
-        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
-          onSelectAll();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyB:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedLinesBorderOption();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyE:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.stateController.onButtonPressed(
-            MPButtonType.panToOtherLineEnd,
-          );
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyJ:
-        if (!isCtrlOrMetaPressed && !isAltPressed) {
-          if (th2FileEditController.hasSelectedNonStartEndPoints) {
-            th2FileEditController.stateController.onButtonPressed(
-              isShiftPressed
-                  ? MPButtonType.convertLineSegmentsToStraight
-                  : MPButtonType.convertLineSegmentsToBezier,
-            );
-          }
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyL:
-        keyProcessed = onKeyLDownEvent(event);
-      case LogicalKeyboardKey.keyO:
-        keyProcessed = onKeyODownEvent(event);
-      case LogicalKeyboardKey.keyP:
-        if (isMainModifierPressed && !isShiftPressed && !isAltPressed) {
-          th2FileEditController.splitMergeController
-              .prepareSplitLineAtSelectedEndPoints();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyR:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedLinesReverseOption();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyS:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedLinePointsSmoothOption();
-          keyProcessed = true;
-        }
-      case LogicalKeyboardKey.keyV:
-        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
-          th2FileEditController.elementEditController
-              .toggleSelectedElementsVisibilityOption();
-          keyProcessed = true;
-        }
-    }
-
-    if (keyProcessed) {
+    if (onSimplifyLinesKeyDownEvent(event)) {
       return true;
     }
 
-    /// The slash character can be produced with keyboard combinations, for
-    /// example (AltRght + Q) on one of my keyboards.
-    switch (event.character) {
-      case '/' when !MPInteractionAux.isNonTypingModifierPressed():
-        th2FileEditController.stateController.onButtonPressed(
-          MPButtonType.addLineSegments,
+    if (MPShortcut.remove.matches(event)) {
+      elementEditController.applyRemoveSelectedLineSegments();
+    } else if (MPShortcut.close.matches(event)) {
+      if (selectionController.selectedEndControlPoints.isNotEmpty) {
+        onDeselectAll();
+      } else {
+        th2FileEditController.stateController.setState(
+          MPTH2FileEditStateType.selectNonEmptySelection,
         );
-        keyProcessed = true;
+      }
+    } else if (MPShortcut.toggleBorder.matches(event)) {
+      elementEditController.toggleSelectedLinesBorderOption();
+    } else if (MPShortcut.panToOtherLineEnd.matches(event)) {
+      th2FileEditController.stateController.onButtonPressed(
+        MPButtonType.panToOtherLineEnd,
+      );
+    } else if (MPShortcut.convertToBezier.matches(event)) {
+      if (th2FileEditController.hasSelectedNonStartEndPoints) {
+        th2FileEditController.stateController.onButtonPressed(
+          MPButtonType.convertLineSegmentsToBezier,
+        );
+      }
+    } else if (MPShortcut.convertToStraight.matches(event)) {
+      if (th2FileEditController.hasSelectedNonStartEndPoints) {
+        th2FileEditController.stateController.onButtonPressed(
+          MPButtonType.convertLineSegmentsToStraight,
+        );
+      }
+    } else if (MPShortcut.openOptions.matches(event)) {
+      openOptionEditOverlayWindowOnSelected();
+    } else if (MPShortcut.splitLineAtPoints.matches(event)) {
+      th2FileEditController.splitMergeController
+          .prepareSplitLineAtSelectedEndPoints();
+    } else if (MPShortcut.toggleReverse.matches(event)) {
+      elementEditController.toggleSelectedLinesReverseOption();
+    } else if (MPShortcut.toggleSmooth.matches(event)) {
+      elementEditController.toggleSelectedLinePointsSmoothOption();
+    } else if (MPShortcut.toggleVisibility.matches(event)) {
+      elementEditController.toggleSelectedElementsVisibilityOption();
+    } else if (MPShortcut.addLinePoints.matches(event)) {
+      th2FileEditController.stateController.onButtonPressed(
+        MPButtonType.addLineSegments,
+      );
+    } else {
+      return _onKeyDownEvent(event);
     }
 
-    if (keyProcessed) {
-      return true;
-    }
-
-    return _onKeyDownEvent(event);
+    return true;
   }
 
   @override

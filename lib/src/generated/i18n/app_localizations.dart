@@ -693,7 +693,7 @@ abstract class AppLocalizations {
   /// The tooltip for the help dialog button. Used on: MPHelpButtonWidget.build
   ///
   /// In en, this message translates to:
-  /// **'Help (F1)'**
+  /// **'Help'**
   String get helpDialogTooltip;
 
   /// Button of the question asked when the IDE linked with --ide_bridge changed a file on disk that has unsaved changes in Mapiah: keeps Mapiah's changes and doesn't reload the file. Used on: MPIDEBridgeReloadDialog
@@ -1011,7 +1011,7 @@ abstract class AppLocalizations {
   /// The tooltip for the keyboard shortcuts help button. Used on: TH2FileTabsPage, _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Keyboard shortcuts (Ctrl+K)'**
+  /// **'Keyboard shortcuts'**
   String get mapiahKeyboardShortcutsTooltip;
 
   /// Label for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build
@@ -1023,7 +1023,7 @@ abstract class AppLocalizations {
   /// The tooltip for the Run Therion button. Used on: _MPRunTherionDialogWidgetState.build, TH2FileTabsPage, _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Run Therion (T)'**
+  /// **'Run Therion'**
   String get mapiahRunTherionButtonTooltip;
 
   /// Title for the Run Therion help dialog. Used on: _MPRunTherionDialogWidgetState.build
@@ -1059,7 +1059,7 @@ abstract class AppLocalizations {
   /// Tooltip for the Close button in the Run Therion dialog, indicating the Escape keyboard shortcut. Used on: _MPRunTherionDialogWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'Close (Esc)'**
+  /// **'Close'**
   String get mapiahTherionRunCloseButtonTooltip;
 
   /// Title for the Therion output dialog. Used on: _MPRunTherionDialogWidgetState.build
@@ -1101,7 +1101,7 @@ abstract class AppLocalizations {
   /// Tooltip of the Open generated files button of the Run Therion dialog. {files} is the comma-separated list of the file names. O is its keyboard shortcut. Used on: _MPRunTherionDialogWidgetState
   ///
   /// In en, this message translates to:
-  /// **'Open {files} with their default applications (O)'**
+  /// **'Open {files} with their default applications'**
   String mapiahTherionRunOpenGeneratedFilesButtonTooltip(String files);
 
   /// Button of the question asked before opening many generated files that opens them all. Used on: _MPRunTherionDialogWidgetState
@@ -2106,6 +2106,42 @@ abstract class AppLocalizations {
   /// **'Increase'**
   String get mpIntSpinBoxIncrease;
 
+  /// The Alt key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label
+  ///
+  /// In en, this message translates to:
+  /// **'Alt'**
+  String get mpKeyAlt;
+
+  /// The Ctrl key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl'**
+  String get mpKeyCtrl;
+
+  /// The Delete key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label
+  ///
+  /// In en, this message translates to:
+  /// **'Del'**
+  String get mpKeyDelete;
+
+  /// The Escape key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label
+  ///
+  /// In en, this message translates to:
+  /// **'Esc'**
+  String get mpKeyEscape;
+
+  /// The Shift key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get mpKeyShift;
+
+  /// The Space key, as keyboards and shortcuts name it. Used on: MPShortcutAux.label
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get mpKeySpace;
+
   /// The label for the size type. Used on: lib/src/widgets/options/mp_double_value_option_widget.dart
   ///
   /// In en, this message translates to:
@@ -2687,7 +2723,7 @@ abstract class AppLocalizations {
   /// Tooltip and menu entry that saves every file with unsaved changes, with or without a tab.
   ///
   /// In en, this message translates to:
-  /// **'Save all (Ctrl+Alt+S)'**
+  /// **'Save all'**
   String get mpSaveAllTooltip;
 
   /// The label for the free text scrap type. Used on: lib/src/widgets/options/mp_scrap_option_widget.dart
@@ -2858,11 +2894,11 @@ abstract class AppLocalizations {
   /// **'Automatic'**
   String get mpSettingsEnumTextEditorAutocompleteAutomatic;
 
-  /// Value of the text editor autocomplete setting: the list opens only with Ctrl+Space. Used on: enum-backed settings UI
+  /// Value of the text editor autocomplete setting: the list opens only with its shortcut. Used on: enum-backed settings UI
   ///
   /// In en, this message translates to:
-  /// **'Only with Ctrl+Space'**
-  String get mpSettingsEnumTextEditorAutocompleteManual;
+  /// **'Only with {shortcut}'**
+  String mpSettingsEnumTextEditorAutocompleteManual(String shortcut);
 
   /// Value of the text editor autocomplete setting: the list never opens. Used on: enum-backed settings UI
   ///
@@ -3774,7 +3810,7 @@ abstract class AppLocalizations {
   /// Tooltip for the project sidebar header action that opens multi-file search. Used on: THProjectTreeWidget._buildHeader
   ///
   /// In en, this message translates to:
-  /// **'Search in files (Ctrl+Shift+F)'**
+  /// **'Search in files'**
   String get projectSearchOpenTooltip;
 
   /// Hint text for the multi-file search query field. Used on: THProjectSearchWidget
@@ -4976,7 +5012,7 @@ abstract class AppLocalizations {
   /// Tooltip for the text editor's redo button. Used on: THTextEditorWidget._buildToolbar
   ///
   /// In en, this message translates to:
-  /// **'Redo (Ctrl+Shift+Z)'**
+  /// **'Redo'**
   String get textEditorRedoTooltip;
 
   /// Label for the text editor find bar's replace-all button. Used on: THTextEditorWidget._buildFindBar
@@ -5018,7 +5054,7 @@ abstract class AppLocalizations {
   /// The label for the save as button/menu entry on a thconfig/.th text-editor tab. Used on: TH2FileTabsPage
   ///
   /// In en, this message translates to:
-  /// **'Save as (Shift+Ctrl+S)'**
+  /// **'Save as'**
   String get textEditorTabSaveAs;
 
   /// Error shown when a text-editor Save As destination is already a project node or an open tab. Used on: TH2FileTabsPage
@@ -5042,7 +5078,7 @@ abstract class AppLocalizations {
   /// Tooltip for the text editor's undo button. Used on: THTextEditorWidget._buildToolbar
   ///
   /// In en, this message translates to:
-  /// **'Undo (Ctrl+Z)'**
+  /// **'Undo'**
   String get textEditorUndoTooltip;
 
   /// Tooltip of the disabled visibility button of the active scrap. Used on: TH2ElementTreeRowWidget
@@ -5072,7 +5108,7 @@ abstract class AppLocalizations {
   /// Tooltip of the broken-file body's Edit as text button. Used on: TH2BrokenFileBodyWidget._buildEditAsTextButton
   ///
   /// In en, this message translates to:
-  /// **'Edit as text (F2)'**
+  /// **'Edit as text'**
   String get th2BrokenFileEditAsTextTooltip;
 
   /// Explanation at the top of the body shown for a broken .th2 file. Used on: TH2BrokenFileBodyWidget.build
@@ -5114,13 +5150,13 @@ abstract class AppLocalizations {
   /// Tooltip of the button that switches a TH2 tab back to the canvas. Used on: TH2TextEditBodyWidget
   ///
   /// In en, this message translates to:
-  /// **'Canvas (F2)'**
+  /// **'Canvas'**
   String get th2EditModeCanvasTooltip;
 
   /// Tooltip of the button that switches a TH2 tab to text mode. Used on: TH2FileEditActionButtonsWidget
   ///
   /// In en, this message translates to:
-  /// **'Text (F2)'**
+  /// **'Text'**
   String get th2EditModeTextTooltip;
 
   /// Used on: THProjectTreeNodeWidget._menuChildren
@@ -5312,7 +5348,7 @@ abstract class AppLocalizations {
   /// The label for the add area button. Used on: lib/src/pages/th2_file_edit_page.dart
   ///
   /// In en, this message translates to:
-  /// **'Add area (A)'**
+  /// **'Add area'**
   String get th2FileEditPageAddArea;
 
   /// The status bar message for the add area tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_add_area.dart
@@ -5330,7 +5366,7 @@ abstract class AppLocalizations {
   /// The label for the add freehand line button. Used on: lib/src/pages/th2_file_edit_page.dart
   ///
   /// In en, this message translates to:
-  /// **'Add freehand line (F)'**
+  /// **'Add freehand line'**
   String get th2FileEditPageAddFreehandLine;
 
   /// The status bar message for the freehand line tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_add_freehand_line.dart
@@ -5342,19 +5378,19 @@ abstract class AppLocalizations {
   /// The label for the add image button. Used on: _MPAvailableImagesWidgetState.build, _TH2FileEditPageState._addElementButtons
   ///
   /// In en, this message translates to:
-  /// **'Add image (I)'**
+  /// **'Add image'**
   String get th2FileEditPageAddImageButton;
 
   /// The label for the add line button. Used on: lib/src/pages/th2_file_edit_page.dart
   ///
   /// In en, this message translates to:
-  /// **'Add line (L)'**
+  /// **'Add line'**
   String get th2FileEditPageAddLine;
 
   /// Tooltip for the add line segments FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart
   ///
   /// In en, this message translates to:
-  /// **'Add line segments between selected line segments (/)'**
+  /// **'Add line segments between selected line segments'**
   String get th2FileEditPageAddLineSegments;
 
   /// The status bar message for the add line tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_add_line.dart
@@ -5372,7 +5408,7 @@ abstract class AppLocalizations {
   /// The label for the add point button. Used on: lib/src/pages/th2_file_edit_page.dart
   ///
   /// In en, this message translates to:
-  /// **'Add point (P)'**
+  /// **'Add point'**
   String get th2FileEditPageAddPoint;
 
   /// The status bar message for the add point tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_add_point.dart
@@ -5384,7 +5420,7 @@ abstract class AppLocalizations {
   /// The label for the add scrap button. Used on: TH2FileEditActionButtonsWidget._addElementButtons
   ///
   /// In en, this message translates to:
-  /// **'Add scrap (K)'**
+  /// **'Add scrap'**
   String get th2FileEditPageAddScrapButton;
 
   /// The title for the change image dialog. Used on: _MPAvailableImagesWidgetState.build
@@ -5396,25 +5432,25 @@ abstract class AppLocalizations {
   /// The label for the change image tool button. Used on: _TH2FileEditPageState._changeImageButton
   ///
   /// In en, this message translates to:
-  /// **'Change image (Alt+I)'**
+  /// **'Change image'**
   String get th2FileEditPageChangeImageTool;
 
   /// Tooltip for the convert line segments to Bézier FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Convert line segments to Bézier (J)'**
+  /// **'Convert line segments to Bézier'**
   String get th2FileEditPageConvertLineSegmentsToBezier;
 
   /// Tooltip for the convert line segments to straight FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Convert line segments to straight (Shift+J)'**
+  /// **'Convert line segments to straight'**
   String get th2FileEditPageConvertLineSegmentsToStraight;
 
   /// Tooltip for the copy elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Copy elements (Ctrl+C)'**
+  /// **'Copy elements'**
   String get th2FileEditPageCopyElements;
 
   /// The tooltip for the copy scrap button. Used on: TH2ElementTreeRowWidget._menuItems
@@ -5432,7 +5468,7 @@ abstract class AppLocalizations {
   /// Tooltip for the cut elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Cut elements (Ctrl+X)'**
+  /// **'Cut elements'**
   String get th2FileEditPageCutElements;
 
   /// The tooltip for the cut scrap button. Used on: TH2ElementTreeRowWidget._menuItems
@@ -5444,13 +5480,13 @@ abstract class AppLocalizations {
   /// Tooltip for the deselect all elements FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Deselect all elements (Esc)'**
+  /// **'Deselect all elements'**
   String get th2FileEditPageDeselectAllElements;
 
   /// Tooltip for the deselect all end points FAB (when all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Deselect all line points (Esc)'**
+  /// **'Deselect all line points'**
   String get th2FileEditPageDeselectAllEndPoints;
 
   /// Tooltip for disabling image edit mode from the available images list. Used on: _MPAvailableImagesWidgetState.build
@@ -5462,7 +5498,7 @@ abstract class AppLocalizations {
   /// Tooltip for the duplicate elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Duplicate elements (Ctrl+D)'**
+  /// **'Duplicate elements'**
   String get th2FileEditPageDuplicateElements;
 
   /// The tooltip for the duplicate scrap button. Used on: TH2ElementTreeRowWidget._menuItems
@@ -5498,7 +5534,7 @@ abstract class AppLocalizations {
   /// Tooltip for the context FAB that hides the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart
   ///
   /// In en, this message translates to:
-  /// **'Hide selected elements (Ctrl+H)'**
+  /// **'Hide selected elements'**
   String get th2FileEditPageHideSelectedElements;
 
   /// Tooltip for the grid visibility checkbox on each XVI image row. Used on: _MPAvailableImagesWidgetState.build
@@ -5552,7 +5588,7 @@ abstract class AppLocalizations {
   /// Tooltip for the interactive simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Interactive simplify lines (Ctrl+Alt+Shift+L)'**
+  /// **'Interactive simplify lines'**
   String get th2FileEditPageInteractiveSimplifyLines;
 
   /// Label for the canvas tolerance preview in the interactive line simplification dialog. Used on: MPInteractiveLineSimplificationDialogWidget
@@ -5648,7 +5684,7 @@ abstract class AppLocalizations {
   /// Tooltip for the join lines at coinciding extremities FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Join lines at coinciding extremities (Ctrl+J)'**
+  /// **'Join lines at coinciding extremities'**
   String get th2FileEditPageJoinLinesAtCoincidingExtremities;
 
   /// The label for the load image button. Used on: none
@@ -5666,31 +5702,31 @@ abstract class AppLocalizations {
   /// Tooltip for the merge areas FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Merge areas (Ctrl+Alt+M)'**
+  /// **'Merge areas'**
   String get th2FileEditPageMergeAreas;
 
   /// Tooltip for the mirror elements horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Mirror elements horizontally (Alt+M)'**
+  /// **'Mirror elements horizontally'**
   String get th2FileEditPageMirrorElementsHorizontally;
 
   /// Tooltip for the mirror elements vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Mirror elements vertically (Ctrl+M)'**
+  /// **'Mirror elements vertically'**
   String get th2FileEditPageMirrorElementsVertically;
 
   /// Tooltip for the mirror image horizontally FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Mirror image horizontally (Alt+M)'**
+  /// **'Mirror image horizontally'**
   String get th2FileEditPageMirrorImageHorizontally;
 
   /// Tooltip for the mirror image vertically FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Mirror image vertically (Ctrl+M)'**
+  /// **'Mirror image vertically'**
   String get th2FileEditPageMirrorImageVertically;
 
   /// The label for the no redo available message. Used on: _TH2FileEditPageState._stateActionButtons
@@ -5708,25 +5744,25 @@ abstract class AppLocalizations {
   /// The label for the node edit tool button. Used on: _TH2FileEditPageState._editElementButtons
   ///
   /// In en, this message translates to:
-  /// **'Edit line (N)'**
+  /// **'Edit line'**
   String get th2FileEditPageNodeEditTool;
 
   /// Tooltip for the open option window FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Open options window (O)'**
+  /// **'Open options window'**
   String get th2FileEditPageOpenOptionWindow;
 
   /// The label for the option tool button. Used on: none
   ///
   /// In en, this message translates to:
-  /// **'Option edit (O)'**
+  /// **'Option edit'**
   String get th2FileEditPageOptionTool;
 
   /// Tooltip for the pan to other line end FAB. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, lib/src/widgets/th2_file_edit_state_context_fabs/single_line_panel.dart
   ///
   /// In en, this message translates to:
-  /// **'Pan to other end of line (E)'**
+  /// **'Pan to other end of line'**
   String get th2FileEditPagePanToOtherLineEnd;
 
   /// The label for the pan tool button. Used on: none
@@ -5738,19 +5774,19 @@ abstract class AppLocalizations {
   /// Tooltip for the paste elements FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Paste elements (Ctrl+V)'**
+  /// **'Paste elements'**
   String get th2FileEditPagePasteElements;
 
   /// The label for the redo shortcut. Used on: TH2FileEditControllerBase.updateUndoRedoStatus
   ///
   /// In en, this message translates to:
-  /// **'Redo \'{redoDescription}\' (Ctrl+Shift+Z)'**
+  /// **'Redo \'{redoDescription}\''**
   String th2FileEditPageRedo(Object redoDescription);
 
   /// The label for the remove tool button. Used on: _TH2FileEditPageState._stateActionButtons
   ///
   /// In en, this message translates to:
-  /// **'Remove (Del)'**
+  /// **'Remove'**
   String get th2FileEditPageRemoveButton;
 
   /// The label for the remove image button. Used on: _MPAvailableImagesWidgetState.build
@@ -5774,19 +5810,19 @@ abstract class AppLocalizations {
   /// Tooltip for the reverse line FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Reverse line (R)'**
+  /// **'Reverse line'**
   String get th2FileEditPageReverseLine;
 
   /// The label for the save button. Used on: _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Save (Ctrl+S)'**
+  /// **'Save'**
   String get th2FileEditPageSave;
 
   /// The label for the save as button. Used on: _TH2FileEditPageState.build
   ///
   /// In en, this message translates to:
-  /// **'Save as (Shift+Ctrl+S)'**
+  /// **'Save as'**
   String get th2FileEditPageSaveAs;
 
   /// The title for the save as dialog. Used on: TH2FileEditControllerBase.saveAsTH2File
@@ -5918,19 +5954,19 @@ abstract class AppLocalizations {
   /// Tooltip for the select all elements FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Select all elements (Ctrl+A)'**
+  /// **'Select all elements'**
   String get th2FileEditPageSelectAllElements;
 
   /// Tooltip for the select all end points FAB (when not all are selected). Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Select all line points (Ctrl+A)'**
+  /// **'Select all line points'**
   String get th2FileEditPageSelectAllEndPoints;
 
   /// The label for the select tool button. Used on: _TH2FileEditPageState._editElementButtons
   ///
   /// In en, this message translates to:
-  /// **'Select (C)'**
+  /// **'Select'**
   String get th2FileEditPageSelectTool;
 
   /// The status bar message for the selection window zoom tool. Used on: lib/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state_selection_window_zoom.dart
@@ -5942,31 +5978,31 @@ abstract class AppLocalizations {
   /// Tooltip for the context FAB that shows again every hidden element. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/empty_selection_panel.dart
   ///
   /// In en, this message translates to:
-  /// **'Show all hidden elements (Ctrl+H)'**
+  /// **'Show all hidden elements'**
   String get th2FileEditPageShowAllHiddenElements;
 
   /// Tooltip for the simplify lines FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Simplify lines (Ctrl+L)'**
+  /// **'Simplify lines'**
   String get th2FileEditPageSimplifyLines;
 
   /// Tooltip for the simplify lines forcing Bézier FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Simplify lines forcing Bézier (Ctrl+Alt+L)'**
+  /// **'Simplify lines forcing Bézier'**
   String get th2FileEditPageSimplifyLinesForcingBezier;
 
   /// Tooltip for the simplify lines forcing straight FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Simplify lines forcing straight (Ctrl+Shift+L)'**
+  /// **'Simplify lines forcing straight'**
   String get th2FileEditPageSimplifyLinesForcingStraight;
 
   /// Tooltip for the smooth line segments FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Turn on smooth option on line segments (S)'**
+  /// **'Turn on smooth option on line segments'**
   String get th2FileEditPageSmoothLineSegments;
 
   /// The label for the snap tool button. Used on: _TH2FileEditPageState._stateActionButtons
@@ -5978,37 +6014,37 @@ abstract class AppLocalizations {
   /// Tooltip for the split line at selected end points FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Split at selected line points (Ctrl+P)'**
+  /// **'Split at selected line points'**
   String get th2FileEditPageSplitLineAtSelectedEndPoints;
 
   /// Tooltip for the split selected lines at crossings FAB. Used on: lib/src/widgets/th2_file_edit_body_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Split selected lines at crossings (Ctrl+Shift+X)'**
+  /// **'Split selected lines at crossings'**
   String get th2FileEditPageSplitLinesAtCrossings;
 
   /// Tooltip for the toggle-all grid visibility button when all grids are visible (clicking will hide all). Used on: _MPAvailableImagesWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'Hide all grids (Ctrl+G)'**
+  /// **'Hide all grids'**
   String get th2FileEditPageToggleAllGridsVisibilityHideAllTooltip;
 
   /// Tooltip for the toggle-all grid visibility button when any grid is hidden (clicking will show all). Used on: _MPAvailableImagesWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'Show all grids (Ctrl+G)'**
+  /// **'Show all grids'**
   String get th2FileEditPageToggleAllGridsVisibilityShowAllTooltip;
 
   /// Tooltip for the toggle-all image visibility button when all images are visible (clicking will hide all). Used on: _MPAvailableImagesWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'Hide all images (Ctrl+I)'**
+  /// **'Hide all images'**
   String get th2FileEditPageToggleAllImagesVisibilityHideAllTooltip;
 
   /// Tooltip for the toggle-all image visibility button when any image is hidden (clicking will show all). Used on: _MPAvailableImagesWidgetState.build
   ///
   /// In en, this message translates to:
-  /// **'Show all images (Ctrl+I)'**
+  /// **'Show all images'**
   String get th2FileEditPageToggleAllImagesVisibilityShowAllTooltip;
 
   /// File-row menu label when all scraps are visible. Used on: THProjectTreeNodeWidget._menuChildren
@@ -6026,13 +6062,13 @@ abstract class AppLocalizations {
   /// Tooltip for the toolbar FAB that toggles direction ticks on non-selected lines. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Toggle direction ticks on non-selected lines (Ctrl+Alt+R)'**
+  /// **'Toggle direction ticks on non-selected lines'**
   String get th2FileEditPageToggleDirectionTicks;
 
   /// Tooltip for the toolbar FAB that shows or hides the zoom loupe. Used on: lib/src/widgets/th2_file_edit_state_action_buttons_widget.dart
   ///
   /// In en, this message translates to:
-  /// **'Toggle loupe (Ctrl+Alt+Z)'**
+  /// **'Toggle loupe'**
   String get th2FileEditPageToggleLoupe;
 
   /// Tooltip for the scrap-row eye button. Used on: TH2ElementTreeRowWidget._buildScrapVisibilityButton
@@ -6044,31 +6080,31 @@ abstract class AppLocalizations {
   /// Tooltip for the context FAB that toggles the border option on the selected slope lines. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart
   ///
   /// In en, this message translates to:
-  /// **'Toggle border option on selected slope lines (B)'**
+  /// **'Toggle border option on selected slope lines'**
   String get th2FileEditPageToggleSlopeBorderOption;
 
   /// Tooltip for the context FAB that toggles the visibility option on the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart
   ///
   /// In en, this message translates to:
-  /// **'Toggle visibility option on selected elements (V)'**
+  /// **'Toggle visibility option on selected elements'**
   String get th2FileEditPageToggleVisibilityOption;
 
   /// The label for the undo shortcut. Used on: TH2FileEditControllerBase.updateUndoRedoStatus
   ///
   /// In en, this message translates to:
-  /// **'Undo \'{undoDescription}\' (Ctrl+Z)'**
+  /// **'Undo \'{undoDescription}\''**
   String th2FileEditPageUndo(Object undoDescription);
 
   /// The label for the zoom in button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom in (=)'**
+  /// **'Zoom in'**
   String get th2FileEditPageZoomIn;
 
   /// The label for the zoom 1:1 button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom 1:1 (1)'**
+  /// **'Zoom 1:1'**
   String get th2FileEditPageZoomOneToOne;
 
   /// The label for the zoom options button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
@@ -6080,31 +6116,31 @@ abstract class AppLocalizations {
   /// The label for the zoom out button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom out (-)'**
+  /// **'Zoom out'**
   String get th2FileEditPageZoomOut;
 
   /// The label for the show file zoom button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Show file (4)'**
+  /// **'Show file'**
   String get th2FileEditPageZoomOutFile;
 
   /// The label for the show scrap zoom button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Show scrap (3)'**
+  /// **'Show scrap'**
   String get th2FileEditPageZoomOutScrap;
 
   /// The label for the zoom to selection button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom to selection (2)'**
+  /// **'Zoom to selection'**
   String get th2FileEditPageZoomToSelection;
 
   /// The label for the zoom selection window button. Used on: _TH2FileEditPageState._zoomButtonWithOptions
   ///
   /// In en, this message translates to:
-  /// **'Zoom selection window (5)'**
+  /// **'Zoom selection window'**
   String get th2FileEditPageZoomToSelectionWindow;
 
   /// Label for the height field in the SVG import size dialog. Used on: MPDialogAux.promptSVGImportSize
@@ -6458,7 +6494,7 @@ abstract class AppLocalizations {
   /// Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build
   ///
   /// In en, this message translates to:
-  /// **'Leave text mode (F2)'**
+  /// **'Leave text mode'**
   String get th2TextLeaveBrokenFileTooltip;
 
   /// Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController

@@ -2,7 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 Nesta página você muda como o Mapiah funciona. As configurações ficam em grupos, como _Principal_ e _Edição TH2_.
 
+<!-- keys-note -->
+
 _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control._
+
+<!-- /keys-note -->
 
 ## Índice
 - [Índice](#índice)
@@ -120,8 +124,8 @@ Estas configurações são para o texto dos arquivos de configuração, `.th` e 
 
 Quando a lista de sugestões abre:
 
-* _Automático_ (o padrão): enquanto você digita, e com Ctrl+Espaço.
-* _Só com Ctrl+Espaço_.
+* _Automático_ (o padrão): enquanto você digita, e com Ctrl+Espaço<!-- macos: ⌃Espaço -->.
+* _Só com Ctrl+Espaço<!-- macos: ⌃Espaço -->_.
 * _Desligado_: nunca.
 
 Veja _Autocompletar_ na ajuda do editor de desenho.

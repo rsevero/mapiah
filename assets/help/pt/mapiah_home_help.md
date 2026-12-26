@@ -4,7 +4,11 @@ Esta é a página principal do Mapiah. A árvore do projeto fica à esquerda, e 
 
 É novo no Mapiah? Comece por [Abrir um projeto ou um arquivo](#abrir-um-projeto-ou-um-arquivo) ou [Novo projeto](#novo-projeto).
 
+<!-- keys-note -->
+
 _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo._
+
+<!-- /keys-note -->
 
 No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
 

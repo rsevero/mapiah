@@ -8,6 +8,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart' as legacy show Material, MaterialType;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:http/http.dart' as http;
+import 'package:mapiah/src/auxiliary/mp_help_shortcuts.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -153,9 +155,10 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
       raw = await _loadMarkdownFromAssets(localeID);
     }
 
-    final String withoutComments = raw
-        .replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '')
-        .trim();
+    final String withoutComments = mpHelpForSystem(
+      raw,
+      isMacOS: MPShortcutAux.isMetaMainModifier,
+    ).replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '').trim();
     final String markdown = widget.compact
         ? mpRemoveLeadingHelpTitle(withoutComments)
         : withoutComments;

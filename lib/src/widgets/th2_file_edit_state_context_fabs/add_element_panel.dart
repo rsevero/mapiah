@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -35,7 +36,9 @@ class TH2FileEditAddElementContextFABsPanel extends StatelessWidget {
                   : null,
               category: TH2FileEditStateContextFABCategory.selection,
               icon: Icons.select_all,
-              tooltip: appLocalizations.th2FileEditPageSelectAllElements,
+              tooltip: MPShortcut.selectAll.tooltip(
+                appLocalizations.th2FileEditPageSelectAllElements,
+              ),
             ),
           ],
         ),
@@ -49,7 +52,9 @@ class TH2FileEditAddElementContextFABsPanel extends StatelessWidget {
                   : null,
               category: TH2FileEditStateContextFABCategory.clipboard,
               icon: Icons.content_paste,
-              tooltip: appLocalizations.th2FileEditPagePasteElements,
+              tooltip: MPShortcut.paste.tooltip(
+                appLocalizations.th2FileEditPagePasteElements,
+              ),
             ),
           ],
         ),

@@ -104,7 +104,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Save as (Shift+Ctrl+S)'), findsOneWidget);
+    expect(find.text('Save as (Ctrl+Shift+S)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

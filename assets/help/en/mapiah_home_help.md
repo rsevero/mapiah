@@ -4,7 +4,11 @@ This is Mapiah's main page. The project tree is on the left, and the open files 
 
 New to Mapiah? Start with [Open a project or a file](#open-a-project-or-a-file) or [New project](#new-project).
 
+<!-- keys-note -->
+
 _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below._
+
+<!-- /keys-note -->
 
 On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
 

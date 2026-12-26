@@ -71,38 +71,22 @@ abstract class MPTH2FileEditStateImageOperation extends MPTH2FileEditState {
 
   @override
   bool onKeyDownEvent(KeyDownEvent event) {
-    if ((event.logicalKey == LogicalKeyboardKey.escape) &&
-        !MPInteractionAux.isAnyModifierPressed()) {
+    if (MPShortcut.close.matches(event)) {
       th2FileEditController.stateController.setState(
         MPTH2FileEditStateType.selectEmptySelection,
       );
-
-      return true;
-    }
-
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
-    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-
-    if (event.logicalKey != LogicalKeyboardKey.keyM) {
-      return false;
-    }
-
-    if (isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
+    } else if (MPShortcut.mirrorHorizontally.matches(event)) {
       th2FileEditController.stateController.onButtonPressed(
         MPButtonType.mirrorImageHorizontally,
       );
-
-      return true;
-    } else if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
+    } else if (MPShortcut.mirrorVertically.matches(event)) {
       th2FileEditController.stateController.onButtonPressed(
         MPButtonType.mirrorImageVertically,
       );
-
-      return true;
+    } else {
+      return false;
     }
 
-    return false;
+    return true;
   }
 }

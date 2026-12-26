@@ -7,7 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
-import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -47,84 +47,27 @@ void main() {
     await mpLocator.mpSettingsController.initialized;
   });
 
-  group('MPShortcutAux', () {
-    const MaterialLocalizations localizations = DefaultMaterialLocalizations();
-
+  group('MPShortcut', () {
     tearDown(() => debugDefaultTargetPlatformOverride = null);
 
     test('Ctrl on Linux and Windows, Cmd on macOS', () {
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      for (final TargetPlatform platform in <TargetPlatform>[
+        TargetPlatform.linux,
+        TargetPlatform.windows,
+        TargetPlatform.macOS,
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
 
-      SingleActivator activator = MPShortcutAux.primary(
-        LogicalKeyboardKey.keyX,
-      );
+        final bool isMacOS = platform == TargetPlatform.macOS;
+        final SingleActivator activator =
+            MPShortcut.bringToFront.keys.first.activator as SingleActivator;
 
-      expect(activator.control, isTrue);
-      expect(activator.meta, isFalse);
-      expect(activator.shift, isFalse);
-
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      activator = MPShortcutAux.primary(
-        LogicalKeyboardKey.bracketRight,
-        shift: true,
-      );
-      expect(activator.control, isTrue);
-      expect(activator.meta, isFalse);
-      expect(activator.shift, isTrue);
-
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      activator = MPShortcutAux.primary(LogicalKeyboardKey.keyX);
-      expect(activator.control, isFalse);
-      expect(activator.meta, isTrue);
-    });
-
-    test('labels read as the menus show them', () {
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-
-      expect(
-        MPShortcutAux.label(
-          MPShortcutAux.primary(LogicalKeyboardKey.keyX),
-          localizations,
-        ),
-        'Ctrl+X',
-      );
-      expect(
-        MPShortcutAux.label(
-          MPShortcutAux.primary(LogicalKeyboardKey.slash),
-          localizations,
-        ),
-        'Ctrl+/',
-      );
-      expect(
-        MPShortcutAux.label(
-          MPShortcutAux.primary(LogicalKeyboardKey.bracketLeft, shift: true),
-          localizations,
-        ),
-        'Ctrl+Shift+[',
-      );
-      expect(
-        MPShortcutAux.label(
-          const SingleActivator(LogicalKeyboardKey.keyK),
-          localizations,
-        ),
-        'K',
-      );
-
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      expect(
-        MPShortcutAux.label(
-          MPShortcutAux.primary(LogicalKeyboardKey.keyX),
-          localizations,
-        ),
-        '⌘ X',
-      );
-      expect(
-        MPShortcutAux.label(
-          MPShortcutAux.primary(LogicalKeyboardKey.bracketRight, shift: true),
-          localizations,
-        ),
-        '⇧ ⌘ ]',
-      );
+        expect(activator.trigger, LogicalKeyboardKey.bracketRight);
+        expect(activator.control, !isMacOS);
+        expect(activator.meta, isMacOS);
+        expect(activator.shift, isTrue);
+        expect(activator.alt, isFalse);
+      }
     });
   });
 
@@ -235,10 +178,10 @@ void main() {
       await openMenuWithSelection(tester);
 
       expect(find.text('Toggle comment'), findsOneWidget);
-      expect(find.text('⌘ /'), findsOneWidget);
-      expect(find.text('⌘ X'), findsOneWidget);
-      expect(find.text('⌘ C'), findsOneWidget);
-      expect(find.text('⌘ V'), findsOneWidget);
+      expect(find.text('⌘/'), findsOneWidget);
+      expect(find.text('⌘X'), findsOneWidget);
+      expect(find.text('⌘C'), findsOneWidget);
+      expect(find.text('⌘V'), findsOneWidget);
       // macOS offers Select all only when nothing is selected.
     }, variant: _macOS);
   });
@@ -301,64 +244,37 @@ void main() {
       return controller;
     }
 
-    MenuItemButton menuItem(WidgetTester tester, String key) =>
-        tester.widget<MenuItemButton>(find.byKey(ValueKey<String>(key)));
-
-    /// [activator]'s keys, as SingleActivator has no value equality.
-    List<Object?> keysOf(ShortcutActivator? activator) {
-      if (activator is! SingleActivator) {
-        return <Object?>[activator];
-      }
-
-      return <Object?>[
-        activator.trigger,
-        activator.control,
-        activator.meta,
-        activator.shift,
-        activator.alt,
-      ];
-    }
-
-    void expectShortcut(
-      WidgetTester tester,
-      String key,
-      LogicalKeyboardKey trigger, {
-      bool shift = false,
-    }) {
-      expect(keysOf(menuItem(tester, key).shortcut), <Object?>[
-        trigger,
-        true,
-        false,
-        shift,
-        false,
-      ]);
+    void expectShortcut(WidgetTester tester, String key, String label) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey<String>(key)),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
     }
 
     void expectDrawingOrderShortcuts(WidgetTester tester, String rowId) {
       expectShortcut(
         tester,
         'THProjectTreeRowContextMenuBringForward|$rowId',
-        LogicalKeyboardKey.bracketRight,
+        'Ctrl+]',
       );
       expectShortcut(
         tester,
         'THProjectTreeRowContextMenuSendBackward|$rowId',
-        LogicalKeyboardKey.bracketLeft,
+        'Ctrl+[',
       );
       expectShortcut(
         tester,
         'THProjectTreeRowContextMenuBringToFront|$rowId',
-        LogicalKeyboardKey.bracketRight,
-        shift: true,
+        'Ctrl+Shift+]',
       );
       expectShortcut(
         tester,
         'THProjectTreeRowContextMenuSendToBack|$rowId',
-        LogicalKeyboardKey.bracketLeft,
-        shift: true,
+        'Ctrl+Shift+[',
       );
-      expect(find.text('Ctrl+]'), findsOneWidget);
-      expect(find.text('Ctrl+Shift+['), findsOneWidget);
     }
 
     testWidgets('an element row shows the drawing-order shortcuts', (
@@ -412,20 +328,16 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      final MenuItemButton addScrap = tester.widget<MenuItemButton>(
-        find.ancestor(
-          of: find.text(mpLocator.appLocalizations.th2ElementTreeAddScrap),
-          matching: find.byType(MenuItemButton),
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(mpLocator.appLocalizations.th2ElementTreeAddScrap),
+            matching: find.byType(MenuItemButton),
+          ),
+          matching: find.text('K'),
         ),
+        findsOneWidget,
       );
-
-      expect(keysOf(addScrap.shortcut), <Object?>[
-        LogicalKeyboardKey.keyK,
-        false,
-        false,
-        false,
-        false,
-      ]);
     }, variant: _linux);
   });
 }

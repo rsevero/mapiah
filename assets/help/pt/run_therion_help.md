@@ -1,5 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
+<!-- keys-note -->
+
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo._
+
+<!-- /keys-note -->
+
 Este diálogo executa o Therion no projeto aberto, e mostra a saída dele enquanto executa. Ele usa o arquivo de configuração do projeto.
 
 1. Espere até que a _Situação_ não seja mais _executando_.

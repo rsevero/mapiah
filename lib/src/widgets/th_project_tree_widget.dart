@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
@@ -605,7 +606,9 @@ class _THProjectTreeWidgetState extends State<THProjectTreeWidget> {
               context,
               listen: false,
             ).showProjectSearch(),
-            tooltip: appLocalizations.projectSearchOpenTooltip,
+            tooltip: MPShortcut.searchInFiles.tooltip(
+              appLocalizations.projectSearchOpenTooltip,
+            ),
           ),
           if (hasProject)
             IconButton(

@@ -7,9 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
-import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
-import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -244,7 +243,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                             _saveActiveTab(mpLocator.mpGeneralController),
                           )
                         : null,
-                    tooltip: appLocalizations.th2FileEditPageSave,
+                    tooltip: MPShortcut.save.tooltip(
+                      appLocalizations.th2FileEditPageSave,
+                    ),
                   ),
                   IconButton(
                     icon: Icon(
@@ -262,8 +263,12 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                                 ))
                         : () => unawaited(textController?.saveAs()),
                     tooltip: isTH2
-                        ? appLocalizations.th2FileEditPageSaveAs
-                        : appLocalizations.textEditorTabSaveAs,
+                        ? MPShortcut.saveAs.tooltip(
+                            appLocalizations.th2FileEditPageSaveAs,
+                          )
+                        : MPShortcut.saveAs.tooltip(
+                            appLocalizations.textEditorTabSaveAs,
+                          ),
                   ),
                   ?saveAll,
                 ],
@@ -294,7 +299,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                           : appLocalizations.mpTherionFailsToRun)
                     : (isLooseFile
                           ? appLocalizations.mapiahRunTherionLooseFileTooltip
-                          : appLocalizations.mapiahRunTherionButtonTooltip),
+                          : MPShortcut.runTherion.tooltip(
+                              appLocalizations.mapiahRunTherionButtonTooltip,
+                            )),
               );
             },
           ),
@@ -318,7 +325,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
               _keyboardShortcutsPage,
               appLocalizations.mapiahKeyboardShortcutsTitle,
               iconData: Icons.keyboard_alt_outlined,
-              tooltip: appLocalizations.mapiahKeyboardShortcutsTooltip,
+              tooltip: MPShortcut.keyboardShortcuts.tooltip(
+                appLocalizations.mapiahKeyboardShortcutsTooltip,
+              ),
             ),
           ),
           Observer(
@@ -594,7 +603,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         color: colorScheme.onSecondaryContainer,
       ),
       onPressed: () => unawaited(_saveAll()),
-      tooltip: appLocalizations.mpSaveAllTooltip,
+      tooltip: MPShortcut.saveAll.tooltip(appLocalizations.mpSaveAllTooltip),
     );
   }
 
@@ -622,7 +631,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     return <PopupMenuEntry<_MPWorkspaceWindowAction>>[
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.save,
-        label: appLocalizations.th2FileEditPageSave,
+        label: MPShortcut.save.tooltip(appLocalizations.th2FileEditPageSave),
         enabled:
             (controller?.canSave ?? false) ||
             (textController?.canSave ?? false),
@@ -630,8 +639,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.saveAs,
         label: (controller != null)
-            ? appLocalizations.th2FileEditPageSaveAs
-            : appLocalizations.textEditorTabSaveAs,
+            ? MPShortcut.saveAs.tooltip(appLocalizations.th2FileEditPageSaveAs)
+            : MPShortcut.saveAs.tooltip(appLocalizations.textEditorTabSaveAs),
         enabled:
             ((controller != null) &&
                 (!controller.isBroken ||
@@ -640,7 +649,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.saveAll,
-        label: appLocalizations.mpSaveAllTooltip,
+        label: MPShortcut.saveAll.tooltip(appLocalizations.mpSaveAllTooltip),
         enabled: mpLocator.mpGeneralController.unsavedFiles().isNotEmpty,
       ),
     ];
@@ -655,7 +664,9 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     return <PopupMenuEntry<_MPWorkspaceWindowAction>>[
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.runTherion,
-        label: appLocalizations.mapiahRunTherionButtonTooltip,
+        label: MPShortcut.runTherion.tooltip(
+          appLocalizations.mapiahRunTherionButtonTooltip,
+        ),
         enabled: canRunTherion,
       ),
       _overflowMenuItem(
@@ -677,11 +688,13 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.keyboardShortcuts,
-        label: appLocalizations.mapiahKeyboardShortcutsTooltip,
+        label: MPShortcut.keyboardShortcuts.tooltip(
+          appLocalizations.mapiahKeyboardShortcutsTooltip,
+        ),
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.help,
-        label: appLocalizations.helpDialogTooltip,
+        label: MPShortcut.help.tooltip(appLocalizations.helpDialogTooltip),
       ),
       _overflowMenuItem(
         action: _MPWorkspaceWindowAction.about,
@@ -1217,36 +1230,33 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     final MPGeneralController generalController = mpLocator.mpGeneralController;
     final Map<ShortcutActivator, VoidCallback> bindings =
         <ShortcutActivator, VoidCallback>{
-          // Open project: desktop standard Ctrl/Cmd+O
-          MPShortcutAux.primary(LogicalKeyboardKey.keyO): () =>
-              MPDialogAux.pickProjectFile(context),
-          MPShortcutAux.primary(LogicalKeyboardKey.keyO, shift: true): () =>
-              MPDialogAux.pickProjectFile(context),
-          // Save file
-          MPShortcutAux.primary(LogicalKeyboardKey.keyS): () =>
-              unawaited(_saveActiveTab(generalController)),
-          // Save file as
-          MPShortcutAux.primary(LogicalKeyboardKey.keyS, shift: true): () =>
-              unawaited(_saveActiveTabAs(generalController)),
+          ...MPShortcut.openProject.bindingsTo(
+            () => MPDialogAux.pickProjectFile(context),
+          ),
+          ...MPShortcut.save.bindingsTo(
+            () => unawaited(_saveActiveTab(generalController)),
+          ),
+          ...MPShortcut.saveAs.bindingsTo(
+            () => unawaited(_saveActiveTabAs(generalController)),
+          ),
           // Save all files with unsaved changes, with or without a tab
-          MPShortcutAux.primary(LogicalKeyboardKey.keyS, alt: true): () =>
-              unawaited(_saveAll()),
-          // Help
+          ...MPShortcut.saveAll.bindingsTo(() => unawaited(_saveAll())),
           // Canvas/text mode of the active TH2 tab
-          const SingleActivator(LogicalKeyboardKey.f2): () =>
-              _toggleActiveTH2TabEditMode(generalController),
-          const SingleActivator(LogicalKeyboardKey.f1): () =>
-              _showHelp(appLocalizations),
-          // Keyboard shortcuts
-          MPShortcutAux.primary(LogicalKeyboardKey.keyK): () =>
-              _showKeyboardShortcuts(appLocalizations),
-          // Multi-file search: Ctrl/Cmd+Shift+F (single-file Ctrl/Cmd+F stays
-          // editor-local in THTextEditorWidget).
-          MPShortcutAux.primary(LogicalKeyboardKey.keyF, shift: true): () =>
-              widget.window.showProjectSearch(),
-          // Run Therion and open project: Ctrl/Cmd+T
-          MPShortcutAux.primary(LogicalKeyboardKey.keyT): () =>
-              _pickProjectAndRunTherionIfNoProject(),
+          ...MPShortcut.toggleTextMode.bindingsTo(
+            () => _toggleActiveTH2TabEditMode(generalController),
+          ),
+          ...MPShortcut.help.bindingsTo(() => _showHelp(appLocalizations)),
+          ...MPShortcut.keyboardShortcuts.bindingsTo(
+            () => _showKeyboardShortcuts(appLocalizations),
+          ),
+          // Multi-file search (the search in a single file stays editor-local
+          // in THTextEditorWidget).
+          ...MPShortcut.searchInFiles.bindingsTo(
+            () => widget.window.showProjectSearch(),
+          ),
+          ...MPShortcut.openProjectAndRunTherion.bindingsTo(
+            () => _pickProjectAndRunTherionIfNoProject(),
+          ),
           // Rerun Therion: T (no modifiers) is handled below, in the outer
           // Focus's onKeyEvent, so that it only fires when no text field
           // (e.g. a thconfig editor) has focus; otherwise plain "T" keeps
@@ -1259,10 +1269,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         autofocus: true,
         onKeyEvent: (node, event) {
           if (event is KeyDownEvent &&
-              event.logicalKey == LogicalKeyboardKey.keyT &&
-              !MPInteractionAux.isCtrlOrMetaPressed() &&
-              !HardwareKeyboard.instance.isShiftPressed &&
-              !HardwareKeyboard.instance.isAltPressed &&
+              MPShortcut.runTherion.matches(event) &&
               !_isTextInputFocused() &&
               _canRunTherionForOpenProject) {
             _rerunTherionForOpenProject();

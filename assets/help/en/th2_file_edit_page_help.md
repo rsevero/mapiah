@@ -2,7 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 This is where you edit your drawings, the `.th2` files.
 
+<!-- keys-note -->
+
 _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
+
+<!-- /keys-note -->
 
 On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
 
@@ -183,12 +187,12 @@ While you type, a list next to the cursor offers the words that fit there. Only 
 * _Up_ and _Down_ move the highlight, and _Page Up_ and _Page Down_ move it a page.
 * _Esc_ closes the list. A second _Esc_ closes the find bar.
 * _Shift+Enter_ closes the list and breaks the line.
-* _Ctrl+Space_ opens the list at any time, even before you type anything.
+* _Ctrl+Space<!-- macos: ⌃Space -->_ opens the list at any time, even before you type anything.
 * _Ctrl+Z_ undoes an inserted word in one step.
 
 Typing a space, scrolling or moving the cursor elsewhere also closes the list. After a command or option whose next word has suggestions, such as `data` or `-format`, it opens again for that word.
 
-The _Autocomplete_ setting can make the list open only with _Ctrl+Space_, or never.
+The _Autocomplete_ setting can make the list open only with _Ctrl+Space<!-- macos: ⌃Space -->_, or never.
 
 Autocomplete also works on `.th2` files in text mode (see [Text mode](#text-mode)).
 

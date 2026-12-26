@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -168,7 +169,9 @@ void main() {
     expect(runButton(tester).onPressed, isNotNull);
     expect(
       runButton(tester).tooltip,
-      locator.appLocalizations.mapiahRunTherionButtonTooltip,
+      MPShortcut.runTherion.tooltip(
+        locator.appLocalizations.mapiahRunTherionButtonTooltip,
+      ),
     );
 
     /// Called directly: the update check's failure dialog may cover it.
@@ -236,7 +239,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final Finder runItem = find.ancestor(
-      of: find.text(locator.appLocalizations.mapiahRunTherionButtonTooltip),
+      of: find.text(
+        MPShortcut.runTherion.tooltip(
+          locator.appLocalizations.mapiahRunTherionButtonTooltip,
+        ),
+      ),
       matching: find.byWidgetPredicate(
         (Widget widget) => widget is PopupMenuItem,
       ),

@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -79,7 +80,9 @@ void main() {
 
       await tester.tap(
         find.byTooltip(
-          appLocalizations.th2FileEditPageInteractiveSimplifyLines,
+          MPShortcut.simplifyLinesInteractively.tooltip(
+            appLocalizations.th2FileEditPageInteractiveSimplifyLines,
+          ),
         ),
       );
       await tester.pumpAndSettle();

@@ -2,7 +2,11 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 É aqui que você edita os seus desenhos, os arquivos `.th2`.
 
+<!-- keys-note -->
+
 _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control._
+
+<!-- /keys-note -->
 
 No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
 
@@ -183,12 +187,12 @@ Enquanto você digita, uma lista ao lado do cursor oferece as palavras que cabem
 * _Seta para cima_ e _Seta para baixo_ movem o destaque, e _Page Up_ e _Page Down_ o movem uma página.
 * _Esc_ fecha a lista. Um segundo _Esc_ fecha a barra de localizar.
 * _Shift+Enter_ fecha a lista e quebra a linha.
-* _Ctrl+Espaço_ abre a lista a qualquer momento, mesmo antes de você digitar algo.
+* _Ctrl+Espaço<!-- macos: ⌃Espaço -->_ abre a lista a qualquer momento, mesmo antes de você digitar algo.
 * _Ctrl+Z_ desfaz uma palavra inserida em um só passo.
 
 Digitar um espaço, rolar o texto ou mover o cursor para outro lugar também fecha a lista. Depois de um comando ou opção cuja próxima palavra tem sugestões, como `data` ou `-format`, ela abre de novo para essa palavra.
 
-A configuração _Autocompletar_ pode fazer a lista abrir só com _Ctrl+Espaço_, ou nunca.
+A configuração _Autocompletar_ pode fazer a lista abrir só com _Ctrl+Espaço<!-- macos: ⌃Espaço -->_, ou nunca.
 
 O autocompletar também funciona em arquivos `.th2` no modo texto (veja [Modo texto](#modo-texto)).
 

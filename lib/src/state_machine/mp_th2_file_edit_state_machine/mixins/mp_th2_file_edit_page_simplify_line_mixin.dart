@@ -3,48 +3,33 @@
 part of '../mp_th2_file_edit_state.dart';
 
 mixin MPTH2FileEditPageSimplifyLineMixin on MPTH2FileEditState {
-  bool onKeyLDownEvent(KeyDownEvent event) {
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
+  bool onSimplifyLinesKeyDownEvent(KeyDownEvent event) {
+    if (MPShortcut.simplifyLinesInteractively.matches(event)) {
+      th2FileEditController.openInteractiveLineSimplificationDialog();
 
-    bool cleanOriginalSimplifiedLines = true;
-    bool keyProcessed = false;
-
-    switch (event.logicalKey) {
-      case LogicalKeyboardKey.keyL:
-        if (isMainModifierPressed) {
-          cleanOriginalSimplifiedLines = false;
-          if (isAltPressed && isShiftPressed) {
-            th2FileEditController.openInteractiveLineSimplificationDialog();
-          } else {
-            final MPLineSimplificationMethod newLineSimplificationMethod;
-
-            if (isAltPressed) {
-              newLineSimplificationMethod =
-                  MPLineSimplificationMethod.forceBezier;
-            } else if (isShiftPressed) {
-              newLineSimplificationMethod =
-                  MPLineSimplificationMethod.forceStraight;
-            } else {
-              newLineSimplificationMethod =
-                  MPLineSimplificationMethod.keepOriginalTypes;
-            }
-
-            elementEditController.setLineSimplificationMethod(
-              newLineSimplificationMethod,
-            );
-
-            elementEditController.simplifySelectedLines();
-          }
-          keyProcessed = true;
-        }
+      return true;
     }
 
-    if (cleanOriginalSimplifiedLines) {
-      elementEditController.resetOriginalFileForLineSimplification();
+    final MPLineSimplificationMethod? method =
+        MPShortcut.simplifyLines.matches(event)
+        ? MPLineSimplificationMethod.keepOriginalTypes
+        : MPShortcut.simplifyLinesToBezier.matches(event)
+        ? MPLineSimplificationMethod.forceBezier
+        : MPShortcut.simplifyLinesToStraight.matches(event)
+        ? MPLineSimplificationMethod.forceStraight
+        : null;
+
+    if (method == null) {
+      if (event.logicalKey == LogicalKeyboardKey.keyL) {
+        elementEditController.resetOriginalFileForLineSimplification();
+      }
+
+      return false;
     }
 
-    return keyProcessed;
+    elementEditController.setLineSimplificationMethod(method);
+    elementEditController.simplifySelectedLines();
+
+    return true;
   }
 }

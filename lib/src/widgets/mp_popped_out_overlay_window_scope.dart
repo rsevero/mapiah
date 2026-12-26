@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
 import 'package:mapiah/src/widgets/interfaces/mp_actuator_interface.dart';
@@ -100,10 +101,7 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
         }
 
         if ((event is KeyDownEvent) &&
-            (event.logicalKey == LogicalKeyboardKey.keyK) &&
-            MPInteractionAux.isMainModifierPressed() &&
-            !MPInteractionAux.isAltPressed() &&
-            !MPInteractionAux.isShiftPressed()) {
+            MPShortcut.keyboardShortcuts.matches(event)) {
           onKeyboardShortcuts?.call();
 
           return KeyEventResult.handled;

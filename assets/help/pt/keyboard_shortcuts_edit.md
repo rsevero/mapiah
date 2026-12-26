@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
+<!-- keys-note -->
+
 _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control._
+
+<!-- /keys-note -->
 
 No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
 
@@ -221,7 +225,7 @@ Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z também desfazem e refazem as altera
 | Desfazer a última edição do texto                | Ctrl+Z       |
 | Inserir a sugestão de autocompletar destacada    | Enter ou Tab |
 | Localizar e substituir no arquivo de texto ativo | Ctrl+F       |
-| Mostrar sugestões de autocompletar               | Ctrl+Espaço  |
+| Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌃Espaço -->  |
 | Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |
 | Salvar o arquivo de texto ativo                  | Ctrl+S       |
 

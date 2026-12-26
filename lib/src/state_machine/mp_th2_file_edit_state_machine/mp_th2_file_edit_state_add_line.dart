@@ -108,26 +108,24 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
 
           return true;
         }
-      case LogicalKeyboardKey.keyL:
-        if (!isAltPressed && !isCtrlOrMetaPressed && isShiftPressed) {
-          if (th2FileEditController.areaLineCreationController
-              .canChangeLastSegmentToStraight()) {
-            th2FileEditController.areaLineCreationController
-                .changeLastSegmentToStraight();
+    }
 
-            return true;
-          }
-        }
-      case LogicalKeyboardKey.keyU:
-        if (!isAltPressed && !isCtrlOrMetaPressed && isShiftPressed) {
-          if (th2FileEditController.areaLineCreationController
-              .canChangeLastSegmentToCurve()) {
-            th2FileEditController.areaLineCreationController
-                .changeLastSegmentToCurve();
+    if (MPShortcut.lastSegmentToStraight.matches(event) &&
+        th2FileEditController.areaLineCreationController
+            .canChangeLastSegmentToStraight()) {
+      th2FileEditController.areaLineCreationController
+          .changeLastSegmentToStraight();
 
-            return true;
-          }
-        }
+      return true;
+    }
+
+    if (MPShortcut.lastSegmentToCurve.matches(event) &&
+        th2FileEditController.areaLineCreationController
+            .canChangeLastSegmentToCurve()) {
+      th2FileEditController.areaLineCreationController
+          .changeLastSegmentToCurve();
+
+      return true;
     }
 
     return _onKeyDownEvent(event);

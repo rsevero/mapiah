@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +28,9 @@ class MPHelpButtonWidget extends StatelessWidget {
       color: Theme.of(context).colorScheme.onSecondaryContainer,
       onPressed: () =>
           MPDialogAux.showHelpDialog(parentContext, helpPage, title),
-      tooltip: tooltip ?? mpLocator.appLocalizations.helpDialogTooltip,
+      tooltip:
+          tooltip ??
+          MPShortcut.help.tooltip(mpLocator.appLocalizations.helpDialogTooltip),
     );
   }
 }

@@ -6,7 +6,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
         CupertinoDesktopTextSelectionToolbarButton,
         CupertinoDynamicColor,
         CupertinoTheme;
-import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// plain button when [shortcut] is null.
 class THTextEditorContextMenuButtonWidget extends StatefulWidget {
   final String label;
-  final SingleActivator? shortcut;
+  final MPShortcut? shortcut;
   final VoidCallback? onPressed;
 
   const THTextEditorContextMenuButtonWidget({
@@ -86,7 +86,7 @@ class _THTextEditorContextMenuButtonWidgetState
       overflow: TextOverflow.ellipsis,
       style: style,
     );
-    final SingleActivator? shortcut = widget.shortcut;
+    final MPShortcut? shortcut = widget.shortcut;
 
     if (shortcut == null) {
       return label;
@@ -97,7 +97,7 @@ class _THTextEditorContextMenuButtonWidgetState
         Expanded(child: label),
         const SizedBox(width: mpTextEditorContextMenuShortcutGap),
         Text(
-          MPShortcutAux.label(shortcut, MaterialLocalizations.of(context)),
+          shortcut.label,
           style: style.copyWith(
             color: color.withValues(
               alpha: color.a * mpTextEditorContextMenuShortcutOpacity,
