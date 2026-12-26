@@ -61,9 +61,14 @@ abstract interface class MPActuatorInterface {
 
   void onDeselectAll();
 
-  void onKeyDownEvent(KeyDownEvent event);
+  /// Handles a pressed key. Returns whether it was used, so that nothing else,
+  /// in Mapiah or in the system, acts on it too.
+  bool onKeyDownEvent(KeyDownEvent event);
 
-  void onKeyRepeatEvent(KeyRepeatEvent event);
+  /// Handles a key still held. Returns whether it was used: a key whose press
+  /// was used stays used while it is held, even if it doesn't repeat.
+  bool onKeyRepeatEvent(KeyRepeatEvent event);
 
-  void onKeyUpEvent(KeyUpEvent event);
+  /// Handles a released key. Returns whether its press was used.
+  bool onKeyUpEvent(KeyUpEvent event);
 }

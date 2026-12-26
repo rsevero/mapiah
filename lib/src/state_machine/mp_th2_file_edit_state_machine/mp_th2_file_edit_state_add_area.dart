@@ -145,7 +145,7 @@ class MPTH2FileEditStateAddArea extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
     final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
@@ -158,11 +158,11 @@ class MPTH2FileEditStateAddArea extends MPTH2FileEditState
             th2FileEditController.areaLineCreationController.getNewArea(),
           ], setState: true);
 
-          return;
+          return true;
         }
     }
 
-    _onKeyDownEvent(event);
+    return _onKeyDownEvent(event);
   }
 
   @override

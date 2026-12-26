@@ -152,9 +152,9 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (_handleArrowMoveKey(event.logicalKey)) {
-      return;
+      return true;
     }
 
     if (_isLSizeOrientationEdit) {
@@ -272,7 +272,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     }
 
     if (keyProcessed) {
-      return;
+      return true;
     }
 
     /// The slash character can be produced with keyboard combinations, for
@@ -286,15 +286,15 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     }
 
     if (keyProcessed) {
-      return;
+      return true;
     }
 
-    _onKeyDownEvent(event);
+    return _onKeyDownEvent(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _handleArrowMoveKey(event.logicalKey);
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    return _handleArrowMoveKey(event.logicalKey);
   }
 
   @override

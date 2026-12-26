@@ -166,7 +166,7 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
     final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
     final bool isMetaPressed = MPInteractionAux.isMetaPressed();
@@ -177,6 +177,8 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
         th2FileEditController.stateController.setState(
           MPTH2FileEditStateType.selectNonEmptySelection,
         );
+
+        return true;
       case LogicalKeyboardKey.keyH:
         if (!isAltPressed &&
             !isCtrlPressed &&
@@ -184,6 +186,8 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
             !isShiftPressed) {
           th2FileEditController.moveScaleRotateElementController
               .mirrorSelectedElementsHorizontally();
+
+          return true;
         }
       case LogicalKeyboardKey.keyV:
         if (!isAltPressed &&
@@ -192,10 +196,12 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
             !isShiftPressed) {
           th2FileEditController.moveScaleRotateElementController
               .mirrorSelectedElementsVertically();
+
+          return true;
         }
-      default:
-        return;
     }
+
+    return false;
   }
 
   @override

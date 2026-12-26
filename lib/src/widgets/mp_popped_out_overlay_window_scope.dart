@@ -109,12 +109,18 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
           return KeyEventResult.handled;
         }
 
+        bool isUsed = false;
+
         if (event is KeyDownEvent) {
-          actuator.onKeyDownEvent(event);
+          isUsed = actuator.onKeyDownEvent(event);
         } else if (event is KeyRepeatEvent) {
-          actuator.onKeyRepeatEvent(event);
+          isUsed = actuator.onKeyRepeatEvent(event);
         } else if (event is KeyUpEvent) {
-          actuator.onKeyUpEvent(event);
+          isUsed = actuator.onKeyUpEvent(event);
+        }
+
+        if (isUsed) {
+          return KeyEventResult.handled;
         }
 
         /// As in the drawing area: the arrow keys, which pan, stop here.

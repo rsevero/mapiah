@@ -46,8 +46,12 @@ class MPTH2FileEditStateSelectionWindowZoom extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     _leaveState();
+
+    /// Any key leaves the state, but only Esc is used up by it: the others
+    /// still do what they do elsewhere, such as Ctrl+S.
+    return event.logicalKey == LogicalKeyboardKey.escape;
   }
 
   @override

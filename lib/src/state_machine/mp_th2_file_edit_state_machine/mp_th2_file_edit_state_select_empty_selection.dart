@@ -47,12 +47,12 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (handleDrawingOrderShortcut(
       event,
       selectionController.selectedScrapMPIDsInFileOrder,
     )) {
-      return;
+      return true;
     }
     final bool isAltPressed = MPInteractionAux.isAltPressed();
     final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
@@ -87,10 +87,10 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
     }
 
     if (keyProcessed) {
-      return;
+      return true;
     }
 
-    _onKeyDownEvent(event);
+    return _onKeyDownEvent(event);
   }
 
   /// 1. Clicked on an object?

@@ -40,6 +40,7 @@
   * Help: the folder of the auto save backups on macOS is the right one again, in English and Portuguese: `~/Library/Application Support/org.mapiah.mapiah/Autosave`. The help still gave the one used up to 1.6.0.
   * French: the title of the main page's help, and the texts of _Rename scrap…_ and of Mapiah Multiwindow, which were shown in English, are now translated.
   * Mapiah Multiwindow on Windows: opening an option window, as with a right click on the drawing, no longer shows _Unhandled error_ with _Null check operator used on a null value_. The window was created while Flutter was still drawing a frame. Added tests to `t4115`. Issue [#50](https://github.com/rsevero/mapiah/issues/50).
+  * With a drawing of the open project, T ran Therion twice at once, when the drawing area had the focus. Added `t4187`.
 * Infrastructure maintenance:
   * The macOS DMGs are made again. `scripts/create_dmg.sh` wrote relative paths in appdmg's layout file, which appdmg resolves from that file's folder, `build/`, so it never found the app: the _Build MacOS_ workflow of Codemagic failed for the `v1.7.0` tag. The paths are now absolute. Its check of the app icon no longer fails when the app has many assets, and `scripts/verify_dmg.sh` now also finds volumes with spaces in their names, such as _Mapiah Multiwindow_.
   * The Codemagic workflows _Test MacOS_ and _Test MacOS app_ run the tests with `scripts/test_fast.sh`, in parallel shards, one per processor, instead of a plain `flutter test`. The durations of the test files are kept in Codemagic's cache. The workflows that build keep the plain `flutter test`.
@@ -66,3 +67,4 @@
   * Work plan of the platform changes (`docs/plans/2026-12-26-platform-changes-work-plan.md`): the order of the changes, with the keys and the mouse first and together, and the tests of each step.
   * The document of the platform changes now lists the keys that repeat while held, such as undo, redo and zoom, and those that act only once.
   * The version is 2.0.0 instead of 1.8.0, as users will have to relearn some keys and gestures, and it waits for all the platform changes. The installation instructions in English and Portuguese follow it.
+  * The drawing area, and the option windows apart from it in Mapiah Multiwindow, now tell which keys they used, also while a key is held, so nothing else in Mapiah or in the system acts on them too. It is step 1 of the work plan of the platform changes. Added `t4187`.

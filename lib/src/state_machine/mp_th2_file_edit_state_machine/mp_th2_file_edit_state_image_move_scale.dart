@@ -193,17 +193,17 @@ class MPTH2FileEditStateImageMoveScale extends MPTH2FileEditStateImageOperation
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (_handleArrowMoveKey(event.logicalKey)) {
-      return;
+      return true;
     }
 
-    super.onKeyDownEvent(event);
+    return super.onKeyDownEvent(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _handleArrowMoveKey(event.logicalKey);
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    return _handleArrowMoveKey(event.logicalKey);
   }
 
   @override

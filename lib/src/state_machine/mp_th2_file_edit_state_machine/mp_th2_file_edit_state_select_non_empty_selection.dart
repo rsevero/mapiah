@@ -489,15 +489,15 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (handleDrawingOrderShortcut(
       event,
       selectionController.mpSelectedElementsLogical.keys.toList(),
     )) {
-      return;
+      return true;
     }
     if (_handleArrowMoveKey(event.logicalKey)) {
-      return;
+      return true;
     }
 
     final bool isAltPressed = MPInteractionAux.isAltPressed();
@@ -651,15 +651,15 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
     }
 
     if (keyProcessed) {
-      return;
+      return true;
     }
 
-    _onKeyDownEvent(event);
+    return _onKeyDownEvent(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _handleArrowMoveKey(event.logicalKey);
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    return _handleArrowMoveKey(event.logicalKey);
   }
 
   @override

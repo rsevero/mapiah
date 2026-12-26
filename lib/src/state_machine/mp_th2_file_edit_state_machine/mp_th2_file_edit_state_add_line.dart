@@ -60,9 +60,9 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (_handleArrowMoveKey(event.logicalKey)) {
-      return;
+      return true;
     }
 
     final bool isAltPressed = MPInteractionAux.isAltPressed();
@@ -81,7 +81,7 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
             th2FileEditController.areaLineCreationController
                 .cancelUnfinishedXTherionLineCreation();
 
-            return;
+            return true;
           }
 
           if (th2FileEditController.areaLineCreationController
@@ -89,7 +89,7 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
             th2FileEditController.areaLineCreationController
                 .cancelUnfinishedQuadraticLineCreation();
 
-            return;
+            return true;
           }
         }
       case LogicalKeyboardKey.backspace:
@@ -103,7 +103,7 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
           th2FileEditController.areaLineCreationController
               .removeLastCreatedLineNode();
 
-          return;
+          return true;
         }
       case LogicalKeyboardKey.enter:
       case LogicalKeyboardKey.numpadEnter:
@@ -114,7 +114,7 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
           th2FileEditController.areaLineCreationController
               .finalizeNewLineCreation();
 
-          return;
+          return true;
         }
       case LogicalKeyboardKey.keyL:
         if (!isAltPressed &&
@@ -126,7 +126,7 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
             th2FileEditController.areaLineCreationController
                 .changeLastSegmentToStraight();
 
-            return;
+            return true;
           }
         }
       case LogicalKeyboardKey.keyU:
@@ -139,17 +139,17 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
             th2FileEditController.areaLineCreationController
                 .changeLastSegmentToCurve();
 
-            return;
+            return true;
           }
         }
     }
 
-    _onKeyDownEvent(event);
+    return _onKeyDownEvent(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _handleArrowMoveKey(event.logicalKey);
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    return _handleArrowMoveKey(event.logicalKey);
   }
 
   bool _handleArrowMoveKey(LogicalKeyboardKey logicalKey) {

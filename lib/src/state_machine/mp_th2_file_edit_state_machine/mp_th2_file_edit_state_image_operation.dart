@@ -70,13 +70,13 @@ abstract class MPTH2FileEditStateImageOperation extends MPTH2FileEditState {
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       th2FileEditController.stateController.setState(
         MPTH2FileEditStateType.selectEmptySelection,
       );
 
-      return;
+      return true;
     }
 
     final bool isAltPressed = MPInteractionAux.isAltPressed();
@@ -85,19 +85,25 @@ abstract class MPTH2FileEditStateImageOperation extends MPTH2FileEditState {
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     if (event.logicalKey != LogicalKeyboardKey.keyM) {
-      return;
+      return false;
     }
 
     if (isAltPressed && !isCtrlPressed && !isMetaPressed && !isShiftPressed) {
       th2FileEditController.stateController.onButtonPressed(
         MPButtonType.mirrorImageHorizontally,
       );
+
+      return true;
     } else if ((isCtrlPressed || isMetaPressed) &&
         !isAltPressed &&
         !isShiftPressed) {
       th2FileEditController.stateController.onButtonPressed(
         MPButtonType.mirrorImageVertically,
       );
+
+      return true;
     }
+
+    return false;
   }
 }

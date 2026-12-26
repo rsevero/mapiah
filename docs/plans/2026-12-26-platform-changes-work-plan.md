@@ -3,14 +3,14 @@
 # Work plan: follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** the user made the decisions on 2026-12-26. Nothing is implemented.
+**Status:** the user made the decisions on 2026-12-26. Step 1 is done, in the branch `feat_platform_keys`.
 **What to build:** [the platform changes](2026-12-26-platform-changes.md). This plan only gives the order and the tests, and repeats none of its tables.
 **Changelog:** the entries go in `changelog/CHANGELOG-2.0.0.md`; all its current ones are already done.
 
 ## Part A: keys and mouse
 One branch, `feat_platform_keys`, one commit per step. It is merged only when complete, so `main` never has half of the new keys.
 
-1. **Keys used.** `onKeyDownEvent` and its overrides say whether they used the key, and `MPListenerWidget` tells the system. Today only the arrows count as used. Repeated keys too.
+1. **Keys used (done).** `onKeyDownEvent` and its overrides say whether they used the key, and `MPListenerWidget` tells the system. Today only the arrows count as used. Repeated keys too.
    - Test: a key used by the drawing area doesn't reach the window's shortcuts; an unused one, such as Ctrl+Shift+F, still does.
 2. **Main modifier.** One helper in `MPInteractionAux`, used by the 27 files that read Ctrl or Meta. The pairs of Ctrl and Meta shortcuts become one, with `MPShortcutAux.primary`.
    - Includes the places that accept only Ctrl today, except Ctrl+Space (step 4).

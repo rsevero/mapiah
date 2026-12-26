@@ -70,7 +70,7 @@ class MPTH2FileEditStateAddFreehandLine extends MPTH2FileEditState
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       if (!MPInteractionAux.isAltPressed() &&
           !MPInteractionAux.isCtrlPressed() &&
@@ -80,11 +80,11 @@ class MPTH2FileEditStateAddFreehandLine extends MPTH2FileEditState
         th2FileEditController.freehandLineCreationController.abandonStroke();
         setCursor();
 
-        return;
+        return true;
       }
     }
 
-    _onKeyDownEvent(event);
+    return _onKeyDownEvent(event);
   }
 
   @override

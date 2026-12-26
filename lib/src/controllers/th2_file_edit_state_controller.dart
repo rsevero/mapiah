@@ -19,6 +19,9 @@ abstract class TH2FileEditStateControllerBase
     implements MPActuatorInterface {
   int? _imageOperationImageMPID;
 
+  /// The keys held now whose press was used.
+  final Set<LogicalKeyboardKey> _usedPressedKeys = <LogicalKeyboardKey>{};
+
   @readonly
   TH2FileEditController _th2FileEditController;
 
@@ -314,13 +317,25 @@ abstract class TH2FileEditStateControllerBase
   }
 
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
+  bool onKeyDownEvent(KeyDownEvent event) {
+    final bool isUsed = _useKeyDownEvent(event);
+
+    if (isUsed) {
+      _usedPressedKeys.add(event.logicalKey);
+    } else {
+      _usedPressedKeys.remove(event.logicalKey);
+    }
+
+    return isUsed;
+  }
+
+  bool _useKeyDownEvent(KeyDownEvent event) {
     /// Esc only closes the option windows, in the drawing area or popped out,
     /// while there is one. The next Esc does what it does in the current state.
     if ((event.logicalKey == LogicalKeyboardKey.escape) &&
         _th2FileEditController.overlayWindowController
             .closeOverlayWindowsOnEscape()) {
-      return;
+      return true;
     }
 
     /// Nor do Delete and Backspace delete anything with an option window open
@@ -330,19 +345,24 @@ abstract class TH2FileEditStateControllerBase
         _th2FileEditController
             .overlayWindowController
             .isOptionWindowOpenInDrawingArea) {
-      return;
+      return false;
     }
-    _state.onKeyDownEvent(event);
+
+    return _state.onKeyDownEvent(event);
   }
 
   @override
-  void onKeyRepeatEvent(KeyRepeatEvent event) {
-    _state.onKeyRepeatEvent(event);
+  bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    final bool isUsed = _state.onKeyRepeatEvent(event);
+
+    return isUsed || _usedPressedKeys.contains(event.logicalKey);
   }
 
   @override
-  void onKeyUpEvent(KeyUpEvent event) {
+  bool onKeyUpEvent(KeyUpEvent event) {
     _state.onKeyUpEvent(event);
+
+    return _usedPressedKeys.remove(event.logicalKey);
   }
 
   static const Set<MPButtonType> _noAutoCloseButtonTypes = {

@@ -4,11 +4,11 @@ part of '../mp_th2_file_edit_state.dart';
 
 mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
   @override
-  void onKeyDownEvent(KeyDownEvent event) {
-    _onKeyDownEvent(event);
+  bool onKeyDownEvent(KeyDownEvent event) {
+    return _onKeyDownEvent(event);
   }
 
-  void _onKeyDownEvent(KeyDownEvent event) {
+  bool _onKeyDownEvent(KeyDownEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
     final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
     final bool isMetaPressed = MPInteractionAux.isMetaPressed();
@@ -211,38 +211,49 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         keyProcessed = true;
     }
 
-    if (!keyProcessed) {
-      switch (event.character) {
-        case '1':
-          th2FileEditController.zoomOneToOne();
-        case '2':
-          if (selectionController.mpSelectedElementsLogical.isNotEmpty) {
-            th2FileEditController.zoomToFit(
-              zoomFitToType: MPZoomToFitType.selection,
-            );
-          }
-        case '3':
-          th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.scrap);
-        case '4':
-          th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);
-        case '5':
-          th2FileEditController.stateController.setState(
-            MPTH2FileEditStateType.selectionWindowZoom,
-          );
-
-        /// Shift doesn't block the zoom keys: most layouts need it to type
-        /// '+' and '_'.
-        case '=':
-        case '+':
-          if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
-            th2FileEditController.zoomIn(fineZoom: false);
-          }
-        case '-':
-        case '_':
-          if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
-            th2FileEditController.zoomOut(fineZoom: false);
-          }
-      }
+    if (keyProcessed) {
+      return true;
     }
+
+    switch (event.character) {
+      case '1':
+        th2FileEditController.zoomOneToOne();
+        keyProcessed = true;
+      case '2':
+        if (selectionController.mpSelectedElementsLogical.isNotEmpty) {
+          th2FileEditController.zoomToFit(
+            zoomFitToType: MPZoomToFitType.selection,
+          );
+          keyProcessed = true;
+        }
+      case '3':
+        th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.scrap);
+        keyProcessed = true;
+      case '4':
+        th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);
+        keyProcessed = true;
+      case '5':
+        th2FileEditController.stateController.setState(
+          MPTH2FileEditStateType.selectionWindowZoom,
+        );
+        keyProcessed = true;
+
+      /// Shift doesn't block the zoom keys: most layouts need it to type
+      /// '+' and '_'.
+      case '=':
+      case '+':
+        if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
+          th2FileEditController.zoomIn(fineZoom: false);
+          keyProcessed = true;
+        }
+      case '-':
+      case '_':
+        if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
+          th2FileEditController.zoomOut(fineZoom: false);
+          keyProcessed = true;
+        }
+    }
+
+    return keyProcessed;
   }
 }

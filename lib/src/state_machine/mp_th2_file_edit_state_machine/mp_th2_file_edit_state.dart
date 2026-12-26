@@ -294,9 +294,11 @@ abstract class MPTH2FileEditState {
 
   void onDeselectAll() {}
 
-  void onKeyDownEvent(KeyDownEvent event) {}
+  /// Whether the state used the key.
+  bool onKeyDownEvent(KeyDownEvent event) => false;
 
-  void onKeyRepeatEvent(KeyRepeatEvent event) {}
+  /// Whether the state repeated what the key does.
+  bool onKeyRepeatEvent(KeyRepeatEvent event) => false;
 
   void onKeyUpEvent(KeyUpEvent event) {}
 
