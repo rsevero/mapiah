@@ -12,6 +12,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'auxiliary/th2_text_edit_fake_owner.dart';
 import 'th_test_aux.dart';
 
@@ -112,14 +113,8 @@ void main() {
     await tester.pump(_historyWindow);
   }
 
-  Future<bool> ctrlZ(
-    WidgetTester tester, {
-    bool shift = false,
-    bool meta = false,
-  }) async {
-    final LogicalKeyboardKey modifier = meta
-        ? LogicalKeyboardKey.metaLeft
-        : LogicalKeyboardKey.controlLeft;
+  Future<bool> ctrlZ(WidgetTester tester, {bool shift = false}) async {
+    final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
     await tester.sendKeyDownEvent(modifier);
     if (shift) {
@@ -304,9 +299,9 @@ void main() {
       await focusField(tester, controller);
 
       expect(await ctrlZ(tester), isTrue);
-      expect(await ctrlZ(tester, meta: true), isTrue);
+      expect(await ctrlZ(tester), isTrue);
       expect(await ctrlZ(tester, shift: true), isTrue);
-      expect(await ctrlZ(tester, shift: true, meta: true), isTrue);
+      expect(await ctrlZ(tester, shift: true), isTrue);
       expect(owner.canvasHistoryRequests, <bool>[false, false, true, true]);
       expect(controller.content, 'scrap s\n');
 
@@ -314,15 +309,15 @@ void main() {
       await type(tester, value('scrap sxy\n', 9));
       expect(await ctrlZ(tester), isTrue);
       expect(controller.content, 'scrap sx\n');
-      expect(await ctrlZ(tester, meta: true), isTrue);
+      expect(await ctrlZ(tester), isTrue);
       expect(controller.content, 'scrap s\n');
       expect(await ctrlZ(tester, shift: true), isTrue);
       expect(controller.content, 'scrap sx\n');
-      expect(await ctrlZ(tester, shift: true, meta: true), isTrue);
+      expect(await ctrlZ(tester, shift: true), isTrue);
       expect(controller.content, 'scrap sxy\n');
       expect(owner.canvasHistoryRequests, hasLength(4));
       await tester.pump(_idle);
-    });
+    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('dispatched standard intents reach the TH2 handler once', (
       WidgetTester tester,

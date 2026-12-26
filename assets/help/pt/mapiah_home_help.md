@@ -4,9 +4,9 @@ Esta é a página principal do Mapiah. A árvore do projeto fica à esquerda, e 
 
 É novo no Mapiah? Comece por [Abrir um projeto ou um arquivo](#abrir-um-projeto-ou-um-arquivo) ou [Novo projeto](#novo-projeto).
 
-_Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nas menções de atalhos abaixo usa-se "Ctrl" por brevidade._
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo._
 
-No macOS, Ctrl+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
+No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
 
 A documentação completa para impressão, incluindo instruções de instalação, páginas de ajuda e atalhos de teclado, está em `Mapiah-Guia_do_usuario-pt.pdf` na raiz do [repositório do Mapiah](https://github.com/rsevero/mapiah). Uma cópia acompanha cada versão lançada.
 

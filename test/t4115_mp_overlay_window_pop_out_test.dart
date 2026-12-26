@@ -40,6 +40,7 @@ import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
@@ -1512,35 +1513,32 @@ void main() {
       expect(overlayWindowController.overlayWindows, isEmpty);
     });
 
-    for (final LogicalKeyboardKey modifier in <LogicalKeyboardKey>[
-      LogicalKeyboardKey.controlLeft,
-      LogicalKeyboardKey.metaLeft,
-    ]) {
-      testWidgets('${modifier.keyLabel}+K in a panel asks for the shortcuts', (
-        WidgetTester tester,
-      ) async {
-        await pumpPageWithDefaultOptions(tester);
+    testWidgets('the main modifier+K in a panel asks for the shortcuts', (
+      WidgetTester tester,
+    ) async {
+      final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
-        int callCount = 0;
+      await pumpPageWithDefaultOptions(tester);
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: MPPanelKeyForwardingWidget(
-              actuator: fileController.stateController,
-              onKeyboardShortcuts: () => callCount++,
-              child: const SizedBox.expand(),
-            ),
+      int callCount = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MPPanelKeyForwardingWidget(
+            actuator: fileController.stateController,
+            onKeyboardShortcuts: () => callCount++,
+            child: const SizedBox.expand(),
           ),
-        );
-        await tester.pumpAndSettle();
-        await tester.sendKeyDownEvent(modifier);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
-        await tester.sendKeyUpEvent(modifier);
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.pumpAndSettle();
 
-        expect(callCount, 1);
-      });
-    }
+      expect(callCount, 1);
+    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('a key typed in a text field of the panel stays there', (
       WidgetTester tester,

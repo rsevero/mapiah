@@ -126,9 +126,7 @@ class MPLSizeOrientationAux {
 
     double? newOrientation;
 
-    if (drag.orientationEnabled ||
-        MPInteractionAux.isCtrlPressed() ||
-        MPInteractionAux.isMetaPressed()) {
+    if (drag.orientationEnabled || MPInteractionAux.isMainModifierPressed()) {
       newOrientation = MPNumericAux.azimuthFromXY(dx, dy);
     }
 

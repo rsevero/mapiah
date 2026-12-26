@@ -16,6 +16,7 @@ import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_shortcut_test_aux.dart';
 import 'auxiliary/th2_text_edit_fake_owner.dart';
 import 'th_test_aux.dart';
 
@@ -192,18 +193,15 @@ void main() {
     await tester.pump(_historyWindow);
   }
 
-  /// Presses [key] with Ctrl (or Cmd when [meta]) held, and Shift when
+  /// Presses [key] with the platform's main modifier held, and Shift when
   /// [shift], reporting [character] as the typed character.
   Future<void> pressWithModifier(
     WidgetTester tester,
     LogicalKeyboardKey key, {
     String? character,
-    bool meta = false,
     bool shift = false,
   }) async {
-    final LogicalKeyboardKey modifier = meta
-        ? LogicalKeyboardKey.metaLeft
-        : LogicalKeyboardKey.controlLeft;
+    final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
     await tester.sendKeyDownEvent(modifier);
     if (shift) {
@@ -429,18 +427,43 @@ void main() {
   });
 
   group('shortcut', () {
-    testWidgets('Ctrl+/ and Cmd+/ toggle in .th, thconfig and .th2 text tabs', (
-      WidgetTester tester,
-    ) async {
-      for (final String name in <String>['cave.th', 'thconfig']) {
-        final THTextEditorController controller = await textController(
-          tester,
-          name,
-          'a\nb\n',
+    testWidgets(
+      'the main modifier+/ toggles in .th, thconfig and .th2 text tabs',
+      (WidgetTester tester) async {
+        for (final String name in <String>['cave.th', 'thconfig']) {
+          final THTextEditorController controller = await textController(
+            tester,
+            name,
+            'a\nb\n',
+          );
+
+          await pumpEditor(tester, controller);
+          await focusField(tester, controller);
+          await select(tester, const TextSelection.collapsed(offset: 0));
+          await pressWithModifier(
+            tester,
+            LogicalKeyboardKey.slash,
+            character: '/',
+          );
+
+          expect(controller.content, '#a\nb\n', reason: name);
+
+          await pressWithModifier(
+            tester,
+            LogicalKeyboardKey.slash,
+            character: '/',
+          );
+
+          expect(controller.content, 'a\nb\n', reason: name);
+        }
+
+        final TH2TextEditController th2 = th2Controller(
+          'scrap s\nendscrap\n',
+          TH2TextEditFakeOwner(),
         );
 
-        await pumpEditor(tester, controller);
-        await focusField(tester, controller);
+        await pumpEditor(tester, th2);
+        await focusField(tester, th2);
         await select(tester, const TextSelection.collapsed(offset: 0));
         await pressWithModifier(
           tester,
@@ -448,31 +471,11 @@ void main() {
           character: '/',
         );
 
-        expect(controller.content, '#a\nb\n', reason: name);
-
-        await pressWithModifier(
-          tester,
-          LogicalKeyboardKey.slash,
-          character: '/',
-          meta: true,
-        );
-
-        expect(controller.content, 'a\nb\n', reason: name);
-      }
-
-      final TH2TextEditController th2 = th2Controller(
-        'scrap s\nendscrap\n',
-        TH2TextEditFakeOwner(),
-      );
-
-      await pumpEditor(tester, th2);
-      await focusField(tester, th2);
-      await select(tester, const TextSelection.collapsed(offset: 0));
-      await pressWithModifier(tester, LogicalKeyboardKey.slash, character: '/');
-
-      expect(th2.content, '#scrap s\nendscrap\n');
-      await tester.pump(_idle);
-    }, variant: _linux);
+        expect(th2.content, '#scrap s\nendscrap\n');
+        await tester.pump(_idle);
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
 
     testWidgets(
       'the keypad / and a layout where / needs Shift work, once per press',

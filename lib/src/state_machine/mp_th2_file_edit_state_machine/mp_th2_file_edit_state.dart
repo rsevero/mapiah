@@ -100,8 +100,7 @@ abstract class MPTH2FileEditState {
   bool handleDrawingOrderShortcut(KeyDownEvent event, List<int> ids) {
     if (ids.isEmpty ||
         MPInteractionAux.isAltPressed() ||
-        !(MPInteractionAux.isCtrlPressed() ||
-            MPInteractionAux.isMetaPressed())) {
+        !MPInteractionAux.isMainModifierPressed()) {
       return false;
     }
     final bool right =

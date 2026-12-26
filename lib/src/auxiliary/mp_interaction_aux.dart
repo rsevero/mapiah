@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/constants/mp_paints.dart';
 import 'package:mapiah/src/controllers/auxiliary/mp_label_paint.dart';
@@ -67,6 +68,23 @@ class MPInteractionAux {
 
     return pressed.contains(LogicalKeyboardKey.metaLeft) ||
         pressed.contains(LogicalKeyboardKey.metaRight);
+  }
+
+  /// Whether the system's main modifier is held, alone: Command on macOS, Ctrl
+  /// on the others. The other one of the two never takes its place, as each
+  /// system keeps it for itself, and with both held this is false.
+  ///
+  /// A command that asks for no modifier checks [isCtrlOrMetaPressed] instead,
+  /// so that a key of the system, such as Super+A, isn't taken for a plain A.
+  static bool isMainModifierPressed() {
+    return MPShortcutAux.isMetaMainModifier
+        ? (isMetaPressed() && !isCtrlPressed())
+        : (isCtrlPressed() && !isMetaPressed());
+  }
+
+  /// Whether Ctrl or Meta (Command, Super or the Windows key) is held.
+  static bool isCtrlOrMetaPressed() {
+    return isCtrlPressed() || isMetaPressed();
   }
 
   static bool isShiftPressed() {

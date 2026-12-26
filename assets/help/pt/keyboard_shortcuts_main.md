@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Copyright (C) 2023- Mapiah Ltda -->
-_Observação: no Mapiah as teclas Ctrl e Meta (Command no macOS) são intercambiáveis. Nos atalhos abaixo usa-se "Ctrl" por brevidade. Os menus mostram o atalho de cada item à sua direita, com Command no macOS._
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control. Os menus mostram o atalho de cada item à sua direita._
 
-No macOS, Ctrl+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
+No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
 
 ## Índice
 - [Projetos e arquivos](#projetos-e-arquivos)

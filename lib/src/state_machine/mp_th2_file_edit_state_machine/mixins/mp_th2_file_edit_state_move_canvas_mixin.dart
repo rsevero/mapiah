@@ -39,13 +39,13 @@ mixin MPTH2FileEditStateMoveCanvasMixin on MPTH2FileEditState {
     }
 
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
 
-    if (isShiftPressed && !isCtrlPressed) {
+    if (isShiftPressed && !isMainModifierPressed) {
       th2FileEditController.moveCanvasHorizontally(
         left: event.scrollDelta.dy < 0,
       );
-    } else if (isCtrlPressed && !isShiftPressed) {
+    } else if (isMainModifierPressed && !isShiftPressed) {
       th2FileEditController.moveCanvasVertically(up: event.scrollDelta.dy < 0);
     } else {
       if (event.scrollDelta.dy < 0) {

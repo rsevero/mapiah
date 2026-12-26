@@ -671,7 +671,7 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
     if (lastLineSegment is THBezierCurveLineSegment) {
       if (isAltPressed) {
         controlPoint2Coordinates = lastLineSegment.controlPoint2.coordinates;
-      } else if (MPInteractionAux.isCtrlPressed()) {
+      } else if (MPInteractionAux.isMainModifierPressed()) {
         final Offset previousControlPoint2Coordinates =
             lastLineSegment.controlPoint2.coordinates;
         final Offset previousControlPoint2Vector =

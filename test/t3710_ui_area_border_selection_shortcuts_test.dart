@@ -10,6 +10,7 @@ import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -182,7 +183,7 @@ void main() {
     );
 
     testWidgets(
-      'Meta+Shift-click on area-border line is not area-only selection',
+      'the main modifier+Shift-click on area-border line is not area-only selection',
       (WidgetTester tester) async {
         await _configureTestSurface(tester);
 
@@ -204,7 +205,7 @@ void main() {
           th2Controller: editor.th2Controller,
         );
 
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+        await tester.sendKeyDownEvent(MPShortcutTestAux.mainModifier);
         await tester.pump();
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();
@@ -218,13 +219,14 @@ void main() {
 
         await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
         await tester.pump();
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+        await tester.sendKeyUpEvent(MPShortcutTestAux.mainModifier);
         await tester.pump();
 
         expect(clickedElements.containsKey(area.mpID), isTrue);
         expect(clickedElements.containsKey(clickedLine.mpID), isTrue);
         expect(clickedElements.keys.length, greaterThan(1));
       },
+      variant: TargetPlatformVariant.desktop(),
     );
   });
 }

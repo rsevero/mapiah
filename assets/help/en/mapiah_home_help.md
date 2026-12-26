@@ -4,9 +4,9 @@ This is Mapiah's main page. The project tree is on the left, and the open files 
 
 New to Mapiah? Start with [Open a project or a file](#open-a-project-or-a-file) or [New project](#new-project).
 
-_Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcut mentions below use "Ctrl" for brevity._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below._
 
-On macOS, Ctrl+click on a row of the project tree or on a file tab opens its right-click menu instead. To select several rows, use Command+click.
+On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
 
 The complete printable documentation, including installation instructions, help pages, and keyboard shortcuts, is in `Mapiah-User-Guide-en.pdf` at the root of the [Mapiah repository](https://github.com/rsevero/mapiah). A copy is attached to every release.
 

@@ -89,8 +89,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
         THCommandOptionType.orientation) {
       forceOrientation = true;
     } else if (_lastLSizeOrientationDragUpdateResult != null) {
-      forceOrientation =
-          MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
+      forceOrientation = MPInteractionAux.isMainModifierPressed();
     } else {
       forceOrientation = false;
     }
@@ -162,8 +161,8 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     }
 
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
     final LogicalKeyboardKey logicalKey = event.logicalKey;
 
@@ -172,18 +171,12 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     switch (logicalKey) {
       case LogicalKeyboardKey.backspace:
       case LogicalKeyboardKey.delete:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           elementEditController.applyRemoveSelectedLineSegments();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.escape:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           if (selectionController.selectedEndControlPoints.isNotEmpty) {
             onDeselectAll();
           } else {
@@ -194,33 +187,25 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyA:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
           onSelectAll();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyB:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.elementEditController
               .toggleSelectedLinesBorderOption();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyE:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.stateController.onButtonPressed(
             MPButtonType.panToOtherLineEnd,
           );
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyJ:
-        if (!isCtrlPressed && !isMetaPressed && !isAltPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed) {
           if (th2FileEditController.hasSelectedNonStartEndPoints) {
             th2FileEditController.stateController.onButtonPressed(
               isShiftPressed
@@ -235,36 +220,25 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
       case LogicalKeyboardKey.keyO:
         keyProcessed = onKeyODownEvent(event);
       case LogicalKeyboardKey.keyP:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isShiftPressed &&
-            !isAltPressed) {
+        if (isMainModifierPressed && !isShiftPressed && !isAltPressed) {
           th2FileEditController.splitMergeController
               .prepareSplitLineAtSelectedEndPoints();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyR:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.elementEditController
               .toggleSelectedLinesReverseOption();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyS:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.elementEditController
               .toggleSelectedLinePointsSmoothOption();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyV:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.elementEditController
               .toggleSelectedElementsVisibilityOption();
           keyProcessed = true;
@@ -817,8 +791,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
           : null,
       orientation:
           (_lSizeOrientationDragStartState!.orientationEnabled ||
-              MPInteractionAux.isCtrlPressed() ||
-              MPInteractionAux.isMetaPressed())
+              MPInteractionAux.isMainModifierPressed())
           ? _lastLSizeOrientationDragUpdateResult!.orientation
           : null,
     );

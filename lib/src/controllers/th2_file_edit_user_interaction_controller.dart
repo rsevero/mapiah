@@ -453,7 +453,7 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
   }
 
   void _prepareSetOption(THCommandOption option) {
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
     final List<THElement> candidateElementsForNewOption = [];
     final bool isLineSegmentOption = _isLineSegmentOptionTarget;
     final Iterable<MPSelectedElement> selectedElements =
@@ -484,7 +484,7 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
       for (final THElement element in candidateElementsForNewOption) {
         element.setTH2File(_th2File);
         if ((element is THHasOptionsMixin) &&
-            (isCtrlPressed ||
+            (isMainModifierPressed ||
                 MPCommandOptionAux.elementTypeSupportsOptionType(
                   element,
                   option.type,
@@ -869,7 +869,7 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
     THCommandOptionType optionType,
     String choice,
   ) {
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
     final bool isLineSegmentOption = _isLineSegmentOptionTarget;
     final Iterable<MPSelectedElement> selectedElements =
         _optionTargetElements();
@@ -903,7 +903,7 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
         element.setTH2File(_th2File);
 
         if ((element is THHasOptionsMixin) &&
-            (isCtrlPressed ||
+            (isMainModifierPressed ||
                 MPCommandOptionAux.elementTypeSupportsOptionType(
                   element,
                   optionType,

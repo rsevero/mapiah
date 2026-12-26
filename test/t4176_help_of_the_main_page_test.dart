@@ -13,6 +13,7 @@ import 'package:mapiah/src/widgets/mp_help_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -108,22 +109,19 @@ void main() {
       expectHelp(tester, helpPage, helpTitle);
     });
 
-    for (final LogicalKeyboardKey modifier in <LogicalKeyboardKey>[
-      LogicalKeyboardKey.controlLeft,
-      LogicalKeyboardKey.metaLeft,
-    ]) {
-      testWidgets('${modifier.keyLabel}+K shows the right shortcuts $when', (
-        WidgetTester tester,
-      ) async {
-        await pumpPage(tester, withFile: withFile);
-        await tester.sendKeyDownEvent(modifier);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
-        await tester.sendKeyUpEvent(modifier);
-        await tester.pump();
+    testWidgets('the main modifier+K shows the right shortcuts $when', (
+      WidgetTester tester,
+    ) async {
+      final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
 
-        expectHelp(tester, shortcutsPage, en.mapiahKeyboardShortcutsTitle);
-      });
-    }
+      await pumpPage(tester, withFile: withFile);
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.pump();
+
+      expectHelp(tester, shortcutsPage, en.mapiahKeyboardShortcutsTitle);
+    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('the Help button shows the right help $when', (
       WidgetTester tester,

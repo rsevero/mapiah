@@ -8,6 +8,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -1216,53 +1218,18 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     final Map<ShortcutActivator, VoidCallback> bindings =
         <ShortcutActivator, VoidCallback>{
           // Open project: desktop standard Ctrl/Cmd+O
-          const SingleActivator(LogicalKeyboardKey.keyO, control: true): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyO): () =>
               MPDialogAux.pickProjectFile(context),
-          const SingleActivator(LogicalKeyboardKey.keyO, meta: true): () =>
-              MPDialogAux.pickProjectFile(context),
-          // macOS Cmd+Shift+O
-          const SingleActivator(
-            LogicalKeyboardKey.keyO,
-            meta: true,
-            shift: true,
-          ): () =>
-              MPDialogAux.pickProjectFile(context),
-          const SingleActivator(
-            LogicalKeyboardKey.keyO,
-            control: true,
-            shift: true,
-          ): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyO, shift: true): () =>
               MPDialogAux.pickProjectFile(context),
           // Save file
-          const SingleActivator(LogicalKeyboardKey.keyS, control: true): () =>
-              unawaited(_saveActiveTab(generalController)),
-          const SingleActivator(LogicalKeyboardKey.keyS, meta: true): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyS): () =>
               unawaited(_saveActiveTab(generalController)),
           // Save file as
-          const SingleActivator(
-            LogicalKeyboardKey.keyS,
-            control: true,
-            shift: true,
-          ): () =>
-              unawaited(_saveActiveTabAs(generalController)),
-          const SingleActivator(
-            LogicalKeyboardKey.keyS,
-            meta: true,
-            shift: true,
-          ): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyS, shift: true): () =>
               unawaited(_saveActiveTabAs(generalController)),
           // Save all files with unsaved changes, with or without a tab
-          const SingleActivator(
-            LogicalKeyboardKey.keyS,
-            control: true,
-            alt: true,
-          ): () =>
-              unawaited(_saveAll()),
-          const SingleActivator(
-            LogicalKeyboardKey.keyS,
-            meta: true,
-            alt: true,
-          ): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyS, alt: true): () =>
               unawaited(_saveAll()),
           // Help
           // Canvas/text mode of the active TH2 tab
@@ -1271,28 +1238,14 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
           const SingleActivator(LogicalKeyboardKey.f1): () =>
               _showHelp(appLocalizations),
           // Keyboard shortcuts
-          const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
-              _showKeyboardShortcuts(appLocalizations),
-          const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyK): () =>
               _showKeyboardShortcuts(appLocalizations),
           // Multi-file search: Ctrl/Cmd+Shift+F (single-file Ctrl/Cmd+F stays
           // editor-local in THTextEditorWidget).
-          const SingleActivator(
-            LogicalKeyboardKey.keyF,
-            control: true,
-            shift: true,
-          ): () =>
-              widget.window.showProjectSearch(),
-          const SingleActivator(
-            LogicalKeyboardKey.keyF,
-            meta: true,
-            shift: true,
-          ): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyF, shift: true): () =>
               widget.window.showProjectSearch(),
           // Run Therion and open project: Ctrl/Cmd+T
-          const SingleActivator(LogicalKeyboardKey.keyT, control: true): () =>
-              _pickProjectAndRunTherionIfNoProject(),
-          const SingleActivator(LogicalKeyboardKey.keyT, meta: true): () =>
+          MPShortcutAux.primary(LogicalKeyboardKey.keyT): () =>
               _pickProjectAndRunTherionIfNoProject(),
           // Rerun Therion: T (no modifiers) is handled below, in the outer
           // Focus's onKeyEvent, so that it only fires when no text field
@@ -1307,8 +1260,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         onKeyEvent: (node, event) {
           if (event is KeyDownEvent &&
               event.logicalKey == LogicalKeyboardKey.keyT &&
-              !HardwareKeyboard.instance.isControlPressed &&
-              !HardwareKeyboard.instance.isMetaPressed &&
+              !MPInteractionAux.isCtrlOrMetaPressed() &&
               !HardwareKeyboard.instance.isShiftPressed &&
               !HardwareKeyboard.instance.isAltPressed &&
               !_isTextInputFocused() &&

@@ -175,9 +175,8 @@ class _MPAzimuthPickerWidgetState extends State<MPAzimuthPickerWidget> {
       center: Offset(compassRadius, compassRadius),
       position: localPosition,
     );
-    final bool isCtrlPressed =
-        MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
-    final double adjustedAngle = isCtrlPressed
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
+    final double adjustedAngle = isMainModifierPressed
         ? (angle / mpAzimuthConstraintAngle).round() * mpAzimuthConstraintAngle
         : angle;
 

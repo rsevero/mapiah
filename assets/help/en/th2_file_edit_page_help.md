@@ -2,9 +2,9 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 This is where you edit your drawings, the `.th2` files.
 
-_Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcut mentions below use "Ctrl" for brevity._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
 
-On macOS, Ctrl+click on a row of the project tree or on a file tab opens its right-click menu instead. To select several rows, use Command+click.
+On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
 
 ## Index
 - [Index](#index)

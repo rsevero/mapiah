@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 In this page you change how Mapiah works. The settings are in groups, such as _Main_ and _TH2 edit_.
 
-_Note: Mapiah treats the Ctrl and Meta (Command on macOS) keys as interchangeable. Shortcut mentions below use "Ctrl" for brevity._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
 
 ## Index
 - [Index](#index)

@@ -5,8 +5,7 @@ part of '../mp_th2_file_edit_state.dart';
 mixin MPTH2FileEditPageSimplifyLineMixin on MPTH2FileEditState {
   bool onKeyLDownEvent(KeyDownEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     bool cleanOriginalSimplifiedLines = true;
@@ -14,7 +13,7 @@ mixin MPTH2FileEditPageSimplifyLineMixin on MPTH2FileEditState {
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.keyL:
-        if (isCtrlPressed || isMetaPressed) {
+        if (isMainModifierPressed) {
           cleanOriginalSimplifiedLines = false;
           if (isAltPressed && isShiftPressed) {
             th2FileEditController.openInteractiveLineSimplificationDialog();

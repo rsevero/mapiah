@@ -256,7 +256,7 @@ class MPTH2FileEditStateImageRotate extends MPTH2FileEditStateImageOperation {
 
     double targetRotationDeg = startImage.rotationDeg.value + angleDeltaInDeg;
 
-    if (MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed()) {
+    if (MPInteractionAux.isMainModifierPressed()) {
       final double snapAngle = mpLocator.mpSettingsController
           .getDoubleWithDefault(MPSettingID.TH2Edit_SnapAngle);
 

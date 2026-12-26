@@ -4,10 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Keyboard shortcuts as menus show them next to their items.
+/// The main modifier of the platform's keyboard shortcuts, and the shortcuts as
+/// menus show them next to their items.
 ///
-/// Mapiah accepts Ctrl and Cmd alike for its shortcuts; menus show the
-/// platform's own: Cmd on macOS, Ctrl elsewhere. Labels read as Flutter's
+/// The main modifier is Cmd on macOS and Ctrl elsewhere, and only here is it
+/// decided. Labels read as Flutter's
 /// [MenuItemButton.shortcut] shows them: `Ctrl+Shift+X` on Linux and
 /// Windows, `⇧ ⌘ X` on macOS. They follow [defaultTargetPlatform].
 class MPShortcutAux {
@@ -24,16 +25,36 @@ class MPShortcutAux {
       (defaultTargetPlatform == TargetPlatform.macOS) ||
       (defaultTargetPlatform == TargetPlatform.iOS);
 
+  /// Whether the main shortcut modifier is Meta (Cmd) instead of Ctrl.
+  static bool get isMetaMainModifier => _isCupertino;
+
   /// [key] with the platform's main shortcut modifier, Cmd on macOS and Ctrl
-  /// elsewhere, plus Shift when [shift].
-  static SingleActivator primary(LogicalKeyboardKey key, {bool shift = false}) {
+  /// elsewhere, plus Alt when [alt] and Shift when [shift].
+  static SingleActivator primary(
+    LogicalKeyboardKey key, {
+    bool alt = false,
+    bool shift = false,
+  }) {
     final bool isCupertino = _isCupertino;
 
     return SingleActivator(
       key,
       control: !isCupertino,
       meta: isCupertino,
+      alt: alt,
       shift: shift,
+    );
+  }
+
+  /// The [character] typed with the platform's main shortcut modifier, in
+  /// whatever key the keyboard layout has it.
+  static CharacterActivator primaryCharacter(String character) {
+    final bool isCupertino = _isCupertino;
+
+    return CharacterActivator(
+      character,
+      control: !isCupertino,
+      meta: isCupertino,
     );
   }
 

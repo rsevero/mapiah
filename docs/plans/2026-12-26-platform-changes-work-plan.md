@@ -3,7 +3,7 @@
 # Work plan: follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** the user made the decisions on 2026-12-26. Step 1 is done, in the branch `feat_platform_keys`.
+**Status:** the user made the decisions on 2026-12-26. Steps 1 and 2 are done, in the branch `feat_platform_keys`.
 **What to build:** [the platform changes](2026-12-26-platform-changes.md). This plan only gives the order and the tests, and repeats none of its tables.
 **Changelog:** the entries go in `changelog/CHANGELOG-2.0.0.md`; all its current ones are already done.
 
@@ -12,7 +12,7 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
 
 1. **Keys used (done).** `onKeyDownEvent` and its overrides say whether they used the key, and `MPListenerWidget` tells the system. Today only the arrows count as used. Repeated keys too.
    - Test: a key used by the drawing area doesn't reach the window's shortcuts; an unused one, such as Ctrl+Shift+F, still does.
-2. **Main modifier.** One helper in `MPInteractionAux`, used by the 27 files that read Ctrl or Meta. The pairs of Ctrl and Meta shortcuts become one, with `MPShortcutAux.primary`.
+2. **Main modifier (done).** One helper in `MPInteractionAux`, used by the 27 files that read Ctrl or Meta. The pairs of Ctrl and Meta shortcuts become one, with `MPShortcutAux.primary`.
    - Includes the places that accept only Ctrl today, except Ctrl+Space (step 4).
    - Single letters still refuse *both* keys: otherwise Super+A would create an area on Linux.
 3. **One list of shortcuts.** For each command, its keys on each system, and whether it repeats while held. Handlers, tooltips and menus read it, so the key shown is always the key that works.
@@ -26,7 +26,7 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
    - A held key that doesn't repeat still counts as used, so it isn't passed on to the system.
    - Tests: one press held undoes several changes; Backspace held while drawing a line stops at its first point and deletes nothing else; Ctrl+S, Ctrl+T, F2 and paste act once.
 7. **Mouse:** adding to the selection, the three scale keys, and Control as right button on macOS for the whole press.
-8. **Review:** missing texts, the _New features_ entry, the note that Ctrl and Meta are the same, and the Ctrl and Command item of `TODO.md`.
+8. **Review:** missing texts, the _New features_ entry, and the Ctrl and Command item of `TODO.md`.
 9. **Your session on each system:** the list in _What to check before the release_, with `scripts/task_run.sh feat_platform_keys release`. Then the merge.
 
 ## Part B: independent changes, one branch each

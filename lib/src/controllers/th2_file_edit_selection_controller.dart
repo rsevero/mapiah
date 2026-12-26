@@ -844,14 +844,13 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     final Iterable<MPSelectable> selectableElements =
         getMPSelectableElements().values;
     final Map<int, THElement> clickedElementsMap = {};
-    final bool isCtrlOrMetaPressed =
-        MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlOrMetaOnlyPressed =
-        isCtrlOrMetaPressed && !isShiftPressed && !isAltPressed;
+    final bool isOnlyMainModifierPressed =
+        isMainModifierPressed && !isShiftPressed && !isAltPressed;
 
-    if (!isCtrlOrMetaOnlyPressed) {
+    if (!isOnlyMainModifierPressed) {
       resetAreaBorderCtrlMetaCycle();
     }
 
@@ -887,13 +886,13 @@ abstract class TH2FileEditSelectionControllerBase with Store {
                 resetAreaBorderCtrlMetaCycle();
                 clickedElementsMap[element.mpID] = element;
               } else {
-                if (isCtrlOrMetaOnlyPressed) {
+                if (isOnlyMainModifierPressed) {
                   _addAreaBorderLineSelection(
                     areaMPID: areaMPID,
                     clickedLineMPID: element.mpID,
                     clickedElementsMap: clickedElementsMap,
                   );
-                } else if (isCtrlOrMetaPressed &&
+                } else if (isMainModifierPressed &&
                     isAltPressed &&
                     !isShiftPressed) {
                   resetAreaBorderCtrlMetaCycle();

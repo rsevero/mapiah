@@ -33,17 +33,13 @@ mixin MPTH2FileEditStateOptionsEditMixin on MPTH2FileEditState {
 
   bool onKeyODownEvent(KeyDownEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     bool keyProcessed = false;
 
     if (event.logicalKey == LogicalKeyboardKey.keyO) {
-      if (!isAltPressed &&
-          !isCtrlPressed &&
-          !isMetaPressed &&
-          !isShiftPressed) {
+      if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
         openOptionEditOverlayWindowOnSelected();
         keyProcessed = true;
       }

@@ -10,45 +10,37 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
 
   bool _onKeyDownEvent(KeyDownEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     bool keyProcessed = false;
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.keyA:
-        if (!isCtrlPressed &&
-            !isMetaPressed &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.stateController.setState(
             MPTH2FileEditStateType.addArea,
           );
           keyProcessed = true;
-        } else if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        } else if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
           onSelectAll();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyC:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           selectionController.setSelectionState();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyK:
-        if (!isCtrlPressed && !isMetaPressed && !isShiftPressed) {
+        if (!isCtrlOrMetaPressed && !isShiftPressed) {
           if (isAltPressed) {
             th2FileEditController.toggleToNextAvailableScrap();
           } else {
             th2FileEditController.elementEditController.addScrap();
           }
           keyProcessed = true;
-        } else if (!isCtrlPressed && !isMetaPressed) {
+        } else if (!isCtrlOrMetaPressed) {
           final THProjectTreeUIController treeUIController =
               mpLocator.thProjectTreeUIController;
           final String th2FilePath = th2FileEditController.th2File.filename;
@@ -61,39 +53,32 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyF:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           th2FileEditController.stateController.setState(
             MPTH2FileEditStateType.addFreehandLine,
           );
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyG:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.elementEditController
               .toggleAllGridsVisibility();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyH:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.hideElementController
               .performHideSelectedOrClearHidden();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyI:
-        if (isCtrlPressed || isMetaPressed) {
+        if (isMainModifierPressed) {
           if (!isAltPressed && !isShiftPressed) {
             th2FileEditController.elementEditController
                 .toggleAllImagesVisibility();
             keyProcessed = true;
           }
-        } else {
+        } else if (!isCtrlOrMetaPressed) {
           if (!isShiftPressed) {
             if (isAltPressed) {
               th2FileEditController.overlayWindowController.toggleOverlayWindow(
@@ -116,10 +101,7 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
           }
         }
       case LogicalKeyboardKey.keyL:
-        if (!isAltPressed &&
-            !isMetaPressed &&
-            !isShiftPressed &&
-            !isCtrlPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           th2FileEditController.stateController.setState(
             MPTH2FileEditStateType.addLine,
           );
@@ -127,8 +109,7 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         }
       case LogicalKeyboardKey.keyN:
         if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
+            !isCtrlOrMetaPressed &&
             !isShiftPressed &&
             (th2FileEditController
                     .selectionController
@@ -148,42 +129,32 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyP:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           th2FileEditController.stateController.setState(
             MPTH2FileEditStateType.addPoint,
           );
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyR:
-        if ((isCtrlPressed || isMetaPressed) &&
-            isAltPressed &&
-            !isShiftPressed) {
+        if (isMainModifierPressed && isAltPressed && !isShiftPressed) {
           th2FileEditController
               .toggleShowDirectionTicksOnNonSelectedLinesSetting();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyT:
-        if (!isAltPressed &&
-            !isShiftPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed) {
+        if (!isAltPressed && !isShiftPressed && !isCtrlOrMetaPressed) {
           th2FileEditController.stateController.onButtonPressed(
             MPButtonType.runTherion,
           );
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyV:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.copyPasteController.pasteElements();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyZ:
-        if ((isCtrlPressed || isMetaPressed) && !isAltPressed) {
+        if (isMainModifierPressed && !isAltPressed) {
           if (isShiftPressed) {
             if (th2FileEditController.hasRedo) {
               th2FileEditController.redo();
@@ -193,9 +164,7 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
             th2FileEditController.undo();
             keyProcessed = true;
           }
-        } else if ((isCtrlPressed || isMetaPressed) &&
-            isAltPressed &&
-            !isShiftPressed) {
+        } else if (isMainModifierPressed && isAltPressed && !isShiftPressed) {
           th2FileEditController.toggleShowLoupeSetting();
           keyProcessed = true;
         }
@@ -242,13 +211,13 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
       /// '+' and '_'.
       case '=':
       case '+':
-        if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed) {
           th2FileEditController.zoomIn(fineZoom: false);
           keyProcessed = true;
         }
       case '-':
       case '_':
-        if (!isAltPressed && !isCtrlPressed && !isMetaPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed) {
           th2FileEditController.zoomOut(fineZoom: false);
           keyProcessed = true;
         }

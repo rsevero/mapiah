@@ -16,6 +16,7 @@ import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_file_tabs_page_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -93,40 +94,33 @@ void main() {
       await pressWithModifiers(
         tester,
         LogicalKeyboardKey.keyZ,
-        modifier: LogicalKeyboardKey.controlLeft,
+        modifier: MPShortcutTestAux.mainModifier,
       );
       expect(th2File.getPoints().length, 1);
 
       await pressWithModifiers(
         tester,
         LogicalKeyboardKey.keyY,
-        modifier: LogicalKeyboardKey.controlLeft,
+        modifier: MPShortcutTestAux.mainModifier,
       );
       expect(th2File.getPoints().length, 1);
 
       await pressWithModifiers(
         tester,
         LogicalKeyboardKey.keyZ,
-        modifier: LogicalKeyboardKey.controlLeft,
+        modifier: MPShortcutTestAux.mainModifier,
         shift: true,
       );
       expect(th2File.getPoints(), isEmpty);
 
+      /// The other modifier doesn't take the main one's place.
       await pressWithModifiers(
         tester,
         LogicalKeyboardKey.keyZ,
-        modifier: LogicalKeyboardKey.metaLeft,
-      );
-      expect(th2File.getPoints().length, 1);
-
-      await pressWithModifiers(
-        tester,
-        LogicalKeyboardKey.keyZ,
-        modifier: LogicalKeyboardKey.metaLeft,
-        shift: true,
+        modifier: MPShortcutTestAux.otherModifier,
       );
       expect(th2File.getPoints(), isEmpty);
-    });
+    }, variant: TargetPlatformVariant.desktop());
   });
 
   group('text editor', () {
@@ -142,56 +136,50 @@ void main() {
       tempDir.deleteSync(recursive: true);
     });
 
-    for (final (String name, LogicalKeyboardKey modifier)
-        in <(String, LogicalKeyboardKey)>[
-          ('Ctrl', LogicalKeyboardKey.controlLeft),
-          ('Cmd', LogicalKeyboardKey.metaLeft),
-        ]) {
-      testWidgets('$name+Z undoes and $name+Shift+Z redoes', (
-        WidgetTester tester,
-      ) async {
-        final String filePath = p.join(tempDir.path, 'cave.th');
+    testWidgets('the main modifier+Z undoes, and with Shift redoes', (
+      WidgetTester tester,
+    ) async {
+      final String filePath = p.join(tempDir.path, 'cave.th');
 
-        File(filePath).writeAsStringSync('survey cave\nendsurvey\n');
-        controller = THTextEditorController(
-          projectController: mpLocator.thProjectController,
-        );
-        await controller.loadFile(filePath);
+      File(filePath).writeAsStringSync('survey cave\nendsurvey\n');
+      controller = THTextEditorController(
+        projectController: mpLocator.thProjectController,
+      );
+      await controller.loadFile(filePath);
 
-        await tester.pumpWidget(
-          MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            home: Scaffold(body: THTextEditorWidget(controller: controller)),
-          ),
-        );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(body: THTextEditorWidget(controller: controller)),
+        ),
+      );
 
-        final Finder field = find.byKey(
-          const ValueKey('THTextEditorWidget|TextField'),
-        );
+      final Finder field = find.byKey(
+        const ValueKey('THTextEditorWidget|TextField'),
+      );
 
-        await tester.tap(field);
-        await tester.pump(const Duration(seconds: 1));
-        await tester.enterText(field, 'survey other\nendsurvey\n');
-        await tester.pump(const Duration(seconds: 1));
-        expect(controller.content, 'survey other\nendsurvey\n');
+      await tester.tap(field);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.enterText(field, 'survey other\nendsurvey\n');
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.content, 'survey other\nendsurvey\n');
 
-        await pressWithModifiers(
-          tester,
-          LogicalKeyboardKey.keyZ,
-          modifier: modifier,
-        );
-        expect(controller.content, 'survey cave\nendsurvey\n');
+      await pressWithModifiers(
+        tester,
+        LogicalKeyboardKey.keyZ,
+        modifier: MPShortcutTestAux.mainModifier,
+      );
+      expect(controller.content, 'survey cave\nendsurvey\n');
 
-        await pressWithModifiers(
-          tester,
-          LogicalKeyboardKey.keyZ,
-          modifier: modifier,
-          shift: true,
-        );
-        expect(controller.content, 'survey other\nendsurvey\n');
-      });
-    }
+      await pressWithModifiers(
+        tester,
+        LogicalKeyboardKey.keyZ,
+        modifier: MPShortcutTestAux.mainModifier,
+        shift: true,
+      );
+      expect(controller.content, 'survey other\nendsurvey\n');
+    }, variant: TargetPlatformVariant.desktop());
   });
 }

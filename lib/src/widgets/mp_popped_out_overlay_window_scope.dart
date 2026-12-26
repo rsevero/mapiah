@@ -100,8 +100,7 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
 
         if ((event is KeyDownEvent) &&
             (event.logicalKey == LogicalKeyboardKey.keyK) &&
-            (MPInteractionAux.isCtrlPressed() ||
-                MPInteractionAux.isMetaPressed()) &&
+            MPInteractionAux.isMainModifierPressed() &&
             !MPInteractionAux.isAltPressed() &&
             !MPInteractionAux.isShiftPressed()) {
           onKeyboardShortcuts?.call();

@@ -604,8 +604,7 @@ class _TH2ElementRow extends StatelessWidget {
       controller.moveTextCursorToElement(row.elementMPID);
       return;
     }
-    final bool ctrl =
-        MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed();
+    final bool ctrl = MPInteractionAux.isMainModifierPressed();
     final bool shift = MPInteractionAux.isShiftPressed();
     if (row.isScrap) {
       _leaveCreationMode(controller);

@@ -1308,34 +1308,15 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
         return Shortcuts(
           shortcuts: <ShortcutActivator, Intent>{
-            const SingleActivator(LogicalKeyboardKey.keyS, control: true):
+            MPShortcutAux.primary(LogicalKeyboardKey.keyS):
                 const _THTextEditorSaveIntent(),
-            const SingleActivator(LogicalKeyboardKey.keyS, meta: true):
-                const _THTextEditorSaveIntent(),
-            const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+            MPShortcutAux.primary(LogicalKeyboardKey.keyF):
                 const _THTextEditorFindIntent(),
-            const SingleActivator(LogicalKeyboardKey.keyF, meta: true):
-                const _THTextEditorFindIntent(),
-            // Flutter binds undo/redo to Ctrl on Linux/Windows and to Cmd on
-            // macOS only; Mapiah accepts both everywhere, as on the canvas.
-            const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
+            // Flutter's own keys for undo/redo, on every platform.
+            MPShortcutAux.primary(LogicalKeyboardKey.keyZ):
                 const UndoTextIntent(SelectionChangedCause.keyboard),
-            const SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
-                const UndoTextIntent(SelectionChangedCause.keyboard),
-            const SingleActivator(
-              LogicalKeyboardKey.keyZ,
-              control: true,
-              shift: true,
-            ): const RedoTextIntent(
-              SelectionChangedCause.keyboard,
-            ),
-            const SingleActivator(
-              LogicalKeyboardKey.keyZ,
-              meta: true,
-              shift: true,
-            ): const RedoTextIntent(
-              SelectionChangedCause.keyboard,
-            ),
+            MPShortcutAux.primary(LogicalKeyboardKey.keyZ, shift: true):
+                const RedoTextIntent(SelectionChangedCause.keyboard),
           },
           child: Actions(
             actions: <Type, Action<Intent>>{
@@ -1452,16 +1433,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           SingleActivator(key): const _THTextEditorEnterIntent(),
           SingleActivator(key, shift: true): const _THTextEditorEnterIntent(),
         },
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
+        MPShortcutAux.primary(LogicalKeyboardKey.keyZ):
             const _THTextEditorUndoIntent(),
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
-            const _THTextEditorUndoIntent(),
-        const SingleActivator(
-          LogicalKeyboardKey.keyZ,
-          control: true,
-          shift: true,
-        ): const _THTextEditorRedoIntent(),
-        const SingleActivator(LogicalKeyboardKey.keyZ, meta: true, shift: true):
+        MPShortcutAux.primary(LogicalKeyboardKey.keyZ, shift: true):
             const _THTextEditorRedoIntent(),
       },
       child: Actions(
@@ -1922,7 +1896,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
   }
 
-  /// Ctrl/Cmd+/ toggles the comment of the selected lines in the main
+  /// Ctrl+/ (Cmd+/ on macOS) toggles the comment of the selected lines in the main
   /// editor (gutter and field), not in the find and replace fields. It is
   /// matched by the typed character, so layouts where `/` needs Shift work,
   /// and by the `/` and keypad `/` keys, in case no character is reported
@@ -1933,17 +1907,11 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     return Shortcuts(
       shortcuts: <ShortcutActivator, Intent>{
-        const CharacterActivator(slash, control: true):
+        MPShortcutAux.primaryCharacter(slash):
             const _THTextEditorToggleCommentIntent(),
-        const CharacterActivator(slash, meta: true):
+        MPShortcutAux.primary(LogicalKeyboardKey.slash):
             const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.slash, control: true):
-            const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.slash, meta: true):
-            const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.numpadDivide, control: true):
-            const _THTextEditorToggleCommentIntent(),
-        const SingleActivator(LogicalKeyboardKey.numpadDivide, meta: true):
+        MPShortcutAux.primary(LogicalKeyboardKey.numpadDivide):
             const _THTextEditorToggleCommentIntent(),
       },
       child: Actions(

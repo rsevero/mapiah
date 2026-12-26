@@ -104,7 +104,7 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
 
     double targetAngleInDeg = angleDeltaInDeg;
 
-    if (MPInteractionAux.isCtrlPressed() || MPInteractionAux.isMetaPressed()) {
+    if (MPInteractionAux.isMainModifierPressed()) {
       final double snapAngle = mpLocator.mpSettingsController
           .getDoubleWithDefault(MPSettingID.TH2Edit_SnapAngle);
 
@@ -168,8 +168,7 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
   @override
   bool onKeyDownEvent(KeyDownEvent event) {
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     switch (event.logicalKey) {
@@ -180,20 +179,14 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
 
         return true;
       case LogicalKeyboardKey.keyH:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           th2FileEditController.moveScaleRotateElementController
               .mirrorSelectedElementsHorizontally();
 
           return true;
         }
       case LogicalKeyboardKey.keyV:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           th2FileEditController.moveScaleRotateElementController
               .mirrorSelectedElementsVertically();
 

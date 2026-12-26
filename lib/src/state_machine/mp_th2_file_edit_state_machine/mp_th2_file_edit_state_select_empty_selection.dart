@@ -55,32 +55,25 @@ class MPTH2FileEditStateSelectEmptySelection extends MPTH2FileEditState
       return true;
     }
     final bool isAltPressed = MPInteractionAux.isAltPressed();
-    final bool isCtrlPressed = MPInteractionAux.isCtrlPressed();
-    final bool isMetaPressed = MPInteractionAux.isMetaPressed();
+    final bool isCtrlOrMetaPressed = MPInteractionAux.isCtrlOrMetaPressed();
+    final bool isMainModifierPressed = MPInteractionAux.isMainModifierPressed();
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     bool keyProcessed = false;
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.keyA:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
           onSelectAll();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyO:
-        if (!isAltPressed &&
-            !isCtrlPressed &&
-            !isMetaPressed &&
-            !isShiftPressed) {
+        if (!isAltPressed && !isCtrlOrMetaPressed && !isShiftPressed) {
           openOptionEditOverlayWindowOnSelected();
           keyProcessed = true;
         }
       case LogicalKeyboardKey.keyV:
-        if ((isCtrlPressed || isMetaPressed) &&
-            !isAltPressed &&
-            !isShiftPressed) {
+        if (isMainModifierPressed && !isAltPressed && !isShiftPressed) {
           th2FileEditController.copyPasteController.pasteElements();
           keyProcessed = true;
         }
