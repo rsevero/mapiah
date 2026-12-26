@@ -3,7 +3,7 @@
 # Changes to follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** changes agreed with the user on 2026-12-26. Nothing is implemented. A separate work plan will say in which order, and with which tests, to make the changes. No test by hand has to come before it: see [What to check before the release](#what-to-check-before-the-release).
+**Status:** changes agreed with the user on 2026-12-26. Nothing is implemented. The [work plan](2026-12-26-platform-changes-work-plan.md) says in which order, and with which tests, to make the changes. No test by hand has to come before it: see [What to check before the release](#what-to-check-before-the-release).
 
 ## What this document is
 - It says everything that changes in Mapiah, in general and on each system. It joins the three studies: `2026-12-24-macos-guidelines.md`, `2026-12-25-linux-guidelines.md` and `2026-12-25-windows-guidelines.md`.

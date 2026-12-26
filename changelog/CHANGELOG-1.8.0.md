@@ -63,3 +63,4 @@
   * The code repeated among the project commands, such as the rename commands and _Equate stations…_, is now shared: see `docs/plans/2026-12-25-share-project-commands-code.md`.
   * The tests of `t4181` pass on Windows too: they expected new drawings to have the line ending of Linux and macOS.
   * `scripts/task_run.sh` has a new action, `release`, which builds a task's release version, starts it and returns when Mapiah closes: `flutter run --release` keeps waiting for a key. Its `run` action now also works on Windows, where it asked for the Linux device.
+  * Work plan of the platform changes (`docs/plans/2026-12-26-platform-changes-work-plan.md`): the order of the changes, with the keys and the mouse first and together, and the tests of each step.
