@@ -149,7 +149,7 @@
   - the settings: _Save & close_, _Apply_, _Cancel_ and _Reset all settings_, at the left;
   - the properties of a file: _Save & close_ and a button to close, at the left;
   - interactive line simplification: _Reset_, _Close_, _Save_ and _Cancel_, at the right.
-- **Words:** many dialogs use a verb, such as _Create_ or _Rename_. _OK_ is still used in the option windows, when adding a file and in some messages.
+- **Words:** many dialogs use a verb, such as _Create_ or _Rename_. _OK_ is still used in the option windows, for the size of an SVG image and in some messages.
 - **Enter:** some dialogs start on a button, which Enter presses: _Save_ for unsaved changes, _Replace_ for another project, _Recover_ for backups, _Keep my changes_ for a file changed outside Mapiah. When discarding the backups, it is _Cancel_. In several others, Enter in a field creates or renames.
 - **Esc:** closes most dialogs. The ones made not to close by a click outside include the recovery of unsaved work, the consent for usage data and the size of an SVG image.
 - **Choosing files:** the dialogs of the system. The Flatpak asks for the desktop portals.

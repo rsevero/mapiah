@@ -176,7 +176,6 @@ Mapiah has both orders today, so every system has something to change.
 | Unsaved changes                               | Don't save, Cancel, Save all, Save              | **Save, Save all, Don't save, Cancel**                             | Don't save, Cancel, Save all, Save                                 |
 | Open another project                          | Cancel, New window, Replace                     | **Replace, New window, Cancel**                                    | Cancel, New window, Replace                                        |
 | New project, new folder, new file, add scrap  | Cancel, Create                                  | **Create, Cancel**                                                 | Cancel, Create                                                     |
-| Add file                                      | Cancel, OK                                      | **Add, Cancel**                                                    | Cancel, **Add**                                                    |
 | Size of an SVG image                          | Cancel, OK                                      | **OK, Cancel**                                                     | Cancel, OK                                                         |
 | Include existing files                        | Cancel, Include                                 | **Include, Cancel**                                                | Cancel, Include                                                    |
 | Include anyway                                | Cancel, Include anyway                          | **Include anyway, Cancel**                                         | Cancel, Include anyway                                             |
@@ -193,18 +192,45 @@ Mapiah has both orders today, so every system has something to change.
 | Dialogs with only _Close_ or _OK_             | One button                                      | One button                                                         | One button                                                         |
 
 - **Keys:** Return presses the default button and Esc cancels, on every system. On macOS, ⌘. also cancels.
-- **Default button:** the main action, except in a dialog where any button does something that can't be undone. There, the default is a safe button, which loses nothing. It doesn't have to be _Cancel_:
-  - Unsaved changes: _Save_.
-  - Recover backups: _Recover_.
-  - Discard backups: _Cancel_.
-  - File changed outside Mapiah: _Keep my changes_.
-
-  These four are the defaults of today. The work plan's list of dialogs says, for each of the others, whether a button can't be undone and which one is the safe default.
+- **Default button:** the main action, except in a dialog where any button does something that can't be undone. There, the default is a safe button, which loses nothing. It doesn't have to be _Cancel_. See [Default buttons](#default-buttons).
 - **The order doesn't follow the default:** the buttons keep the places of the table also when the default isn't the main action.
 - **Words:** questions use a verb instead of _OK_ or _Yes_. The option windows and the size of an SVG image keep _OK_, as they aren't questions.
 - **Place:** the buttons are at the right side of the window. In the option windows, the settings and the file properties they are at the left today.
 - **Attributes of an element:** this option window has icons instead of _OK_ and _Cancel_: one to save each attribute, and one to cancel at the right end. The order doesn't apply to it.
 - _Run Therion_ keeps its order: its buttons don't confirm or cancel anything.
+
+### Default buttons
+Every dialog of the table above was read in the code. "Can't be undone" means that Mapiah's undo doesn't bring back what the button changes.
+
+Dialogs with a button that can't be undone:
+
+| Dialog                      | What can't be undone                                                                                  | Default today                   | Default                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------- |
+| Unsaved changes             | _Don't save_ loses the changes                                                                        | Save                            | Save                               |
+| Recover backups             | _Discard_ deletes the backups                                                                         | Recover                         | Recover                            |
+| Discard backups             | _Discard_ deletes the backups                                                                         | Cancel                          | Cancel                             |
+| File changed outside Mapiah | _Load from disk_ loses the changes made in Mapiah                                                     | Keep my changes                 | Keep my changes                    |
+| Replace in all files        | _Replace all_ saves every changed file at once. Undo works only file by file, and each is saved again | None                            | **Cancel**                         |
+| Anonymous usage data        | _Yes_ sends data. _No thanks_ clears the counts kept for it, which aren't the user's work             | None                            | **Yes**                            |
+| Settings                    | _Apply_ and _Save & close_ replace the saved settings, and _Cancel_ doesn't bring them back           | None                            | **Save & close**                   |
+| New project                 | _Create_ writes two files, which Mapiah doesn't delete. It never replaces a file                      | None                            | **Create**                         |
+| New folder, new file        | _Create_ makes a folder or a file, which Mapiah doesn't delete. It never replaces one                 | Create, with Return in the name | Create                             |
+| Remove from project         | _Save and remove_ first saves the files with unsaved changes. No file is deleted                      | None                            | **Remove**                         |
+
+- **Settings:** no button loses nothing, as _Cancel_ loses what was just typed. _Save & close_ is the default, as it does what the user asked for. _Reset all settings_ only fills the window: nothing is saved before _Apply_ or _Save & close_.
+- **_Create_ is safe:** it only adds, and nothing that exists is changed.
+- **_Remove_** is the default also when it reads _Save and remove_, which is the same button. It is safe: it saves as _Save_ does, and the removal itself is undone with Ctrl+Z.
+- **Anonymous usage data:** _Yes_ is the default by the user's decision, although it isn't the safe button. The choice can be changed later in the settings.
+
+In all the other dialogs every button can be undone, or changes nothing, so the default is the main action:
+- **Option windows of the elements, file properties, add scrap, size of an SVG image, simplify lines interactively:** they run commands that Ctrl+Z undoes.
+- **Include existing files, include anyway, rename, equate, fix, join, coordinate systems:** they change the text of the files without saving them, and Ctrl+Z undoes each file.
+- **Open another project:** _Replace_ asks about unsaved changes first.
+- **Open generated files, search and select:** they open files or change the selection.
+
+Most of them have no default today: Return does nothing until a button has the focus. The ones with one are _Replace_ in _open another project_, _Include_ in _include existing files_, and Return in the name field of _add scrap_ and _rename_.
+
+Outside the table, the text mode of a `.th2` file shows a bar, not a dialog, when its text can't be applied: _Keep editing_ and _Discard changes_, which loses the text typed. Return keeps typing in the editor, so the bar needs no default.
 
 ## Windows, title and menus
 
@@ -263,9 +289,8 @@ Also agreed with the user on 2026-12-26:
 1. **Ctrl+W with no tab open** does nothing on every system, macOS included, as closing the window would quit Mapiah.
 2. **Buttons at the right side** also in the option windows and the settings.
 3. **Settings on Windows:** _Cancel_ comes before _Apply_, as in the windows of Windows itself.
-4. **_Add_ instead of _OK_** in the _Add file_ dialog.
-5. **A safe default button** in every dialog with a button that can't be undone. It doesn't have to be _Cancel_.
-6. **F6** also goes to the open windows of options.
+4. **A safe default button** in every dialog with a button that can't be undone. It doesn't have to be _Cancel_.
+5. **F6** also goes to the open windows of options.
 
 ## To try before or while implementing
 - **Windows:** whether AltGr+S saves all the files in the text editor today. If so, that fix goes first. Also the dark title bar, the folder of the installer, and an update from an older version.
