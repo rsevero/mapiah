@@ -3,7 +3,7 @@
 # Changes to follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** changes agreed with the user on 2026-12-26. Nothing is implemented. The tests of [What to test beforehand](#what-to-test-beforehand) come first. A separate work plan will then say in which order, and with which tests, to make the changes.
+**Status:** changes agreed with the user on 2026-12-26. Nothing is implemented. A separate work plan will say in which order, and with which tests, to make the changes. No test by hand has to come before it: see [What to check before the release](#what-to-check-before-the-release).
 
 ## What this document is
 - It says everything that changes in Mapiah, in general and on each system. It joins the three studies: `2026-12-24-macos-guidelines.md`, `2026-12-25-linux-guidelines.md` and `2026-12-25-windows-guidelines.md`.
@@ -254,7 +254,7 @@ Outside the table, the text mode of a `.th2` file shows a bar, not a dialog, whe
 
 ## Changes in every system besides these
 - **Accessibility:** names for the icon buttons, no animations when the system asks for none, and a high contrast theme. First try the screen readers (Narrator, Orca, VoiceOver), the use with only the keyboard, and large text; list what is found, then fix it.
-- **Keys used:** the drawing area tells the system which keys it used. Today it says that it used none, except the arrows, so the system may act on the same key. It matters most on macOS, once the menu bar has Mapiah's commands.
+- **Keys used:** the drawing area tells the system which keys it used. Today it says that it used none, except the arrows, so the system may act on the same key. It matters most on macOS, where the menu bar has keys of its own. **It is done first,** before any key changes, so no key can act twice.
 - **Command line:** `--help`, `--version`, and a message for an unknown option, which is ignored today.
 - **Texts:** three dots become `…` in the three texts that have them. Capitals stay as `docs/english_glossary.md` says: only the first word.
 
@@ -304,91 +304,37 @@ Also agreed with the user on 2026-12-26:
 4. **A safe default button** in every dialog with a button that can't be undone. It doesn't have to be _Cancel_.
 5. **F6** also goes to the open windows of options.
 
-## What to test beforehand
-These tests are made on a real computer of each system, before the work plan is written: each result can change a key, the order of the work or a text of the help. None was made yet.
-
-- **With today's Mapiah:** the first table of each system. They need no change in the code.
-- **With a test build:** the second table. Today's Mapiah doesn't have these keys, so it can't show whether they reach it. One small build is enough for all of them: Mapiah with a window that shows each key and click it gets. Make it first.
-- Write each result here, next to its test, and change the tables of this document where a result asks for it.
-
-### Windows
-Windows 11. The keyboard layouts are added in the settings of Windows: no other keyboard is needed.
-
-With today's Mapiah:
-
-| Test                | How                                                                                                                      | What the result decides                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| AltGr while typing  | With the Polish (Programmers) layout, change two files, then type AltGr+S, AltGr+L, AltGr+Z and AltGr+X in a text editor | If they save all the files or run a command instead of typing a letter, the keys with Ctrl+Alt are replaced first, on their own |
-| AltGr in the canvas | With the same layout, press AltGr+Z, AltGr+X and AltGr+L with the drawing area active                                    | If they run a command, the keys with Ctrl+Alt are replaced first, on their own                                                  |
-| Alt and a letter    | Press Alt+M, Alt+K and Alt+I in the drawing area                                                                         | If Windows beeps or takes them, they leave [What doesn't change](#what-doesnt-change)                                           |
-| Dark title bar      | Set Windows to the dark mode for apps and open Mapiah                                                                    | Confirms that the title bar is dark over a light Mapiah                                                                         |
-| Folder of Mapiah    | Install Mapiah with its installer and look for its folder                                                                | Confirms `Program Files (x86)`. If it is already `Program Files`, the change of the installer is dropped                        |
-| Zoom keys           | With the French and the Portuguese (Brazil ABNT2) layouts, press `+`, `-` and `1` to `5` in the drawing area             | Shows how the keys that go by the character work today, before Ctrl is added to them                                            |
-
-With the test build:
-
-| Test                    | How                                                                                             | What the result decides                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| New keys                | Press F3, F6, F10, F11, Shift+F10, the Menu key, Ctrl+Tab, Ctrl+F4 and Ctrl+Shift+A, B, E, I    | A key that doesn't reach Mapiah gets another one, or leaves the plan        |
-| Keys by character       | With the French and Portuguese layouts, press Ctrl++, Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+, and Ctrl+? | If one can't be typed, it goes by the place of the key, or gets another key |
-| Ctrl+click and Alt+drag | Ctrl+click, Alt+drag and Ctrl+Alt+click in the window                                           | Confirms that Windows passes them on                                        |
-
-### Linux
-GNOME and KDE Plasma on Wayland, and one X11 desktop, such as Xfce. `packaging/linux/native/create_test_vms.sh` makes virtual machines with GNOME and KDE.
-
-With today's Mapiah:
-
-| Test               | How                                                                                                          | What the result decides                                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Alt with the mouse | Alt+drag a selection from an empty place, and Alt+click another scrap, on each desktop                       | If a desktop moves the window instead, scaling from the center gets another key there, or the help says how to free Alt |
-| Ctrl+Alt+click     | Ctrl+Alt+click the border line of an area                                                                    | If the desktop takes it, _select only the area_ needs another gesture                                                   |
-| Ctrl+Shift+E       | With IBus running, press Ctrl+Shift+E in a text editor, on the oldest distribution Mapiah supports           | If an underlined `e` appears, to type an emoji, _save all_ gets another key                                             |
-| Function keys      | Press F10 and F11 in the main window                                                                         | Shows whether the desktop or GTK already does something with them                                                       |
-| Ctrl+Q and Ctrl+W  | Press them in the main window                                                                                | Confirms that nothing closes Mapiah today without asking                                                                |
-| Zoom keys          | With the French and the Portuguese (Brazil ABNT2) layouts, press `+`, `-` and `1` to `5` in the drawing area | Shows how the keys that go by the character work today, before Ctrl is added to them                                    |
-
-With the test build:
-
-| Test              | How                                                                                                         | What the result decides                                                     |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| New keys          | Press F3, F6, F10, F11, Shift+F10, the Menu key, Ctrl+Tab, Ctrl+, and Ctrl+Shift+A, B, E, I on each desktop | A key that doesn't reach Mapiah gets another one, or leaves the plan        |
-| Keys by character | With the French and Portuguese layouts, press Ctrl++, Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+, and Ctrl+?             | If one can't be typed, it goes by the place of the key, or gets another key |
-| Title             | Set a title with a file's name, on GNOME's header bar and on a title bar                                    | If GNOME doesn't show it, the title needs another way there                 |
+## What to check before the release
+One session on each system, with the first version that has the new keys and gestures, before they are released. Automated tests can't show what the system itself does with a key. A key that fails gets another one, or the help explains it.
 
 ### macOS
-A Mac with the current macOS, an American keyboard layout, and a mouse with a wheel.
+It has the most new keys, and the most keys that the system keeps for itself.
+- ⌥Esc, ⌃Tab, ⌃⇧Tab, ⌃Return and F6 reach Mapiah. ⌥Esc is also the key of _Speak selection_, for those who turn it on in the accessibility settings.
+- ⇧⌘A and ⇧⌘M reach Mapiah, also with text selected. macOS may take them for two of its services, which search and open manual pages in Terminal.
+- ⌘H hides Mapiah and ⌘M minimizes it. No key acts twice, once in Mapiah and once in the menu bar.
+- ⌥M, ⌥K and ⌥I work, as Option also types special characters.
+- ⇧+wheel pans to both sides, as macOS itself turns the wheel sideways when Shift is held.
+- ⌃A, ⌃E and ⌃K edit text in a text field.
 
-With today's Mapiah:
+### Linux
+On GNOME and KDE Plasma, and on one X11 desktop, such as Xfce. `packaging/linux/native/create_test_vms.sh` makes virtual machines with GNOME and KDE.
+- Ctrl+Shift+E saves all the files with IBus running. Some versions of IBus may take it to type emojis.
+- Alt+drag scales from the center, and Alt+click changes the active scrap. Some window managers may take them to move windows.
+- F10 and F11 reach Mapiah.
 
-| Test                 | How                                                                                                                                         | What the result decides                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Keys of the menu bar | Press ⌘H, ⌘M, ⌘G, ⌘J, ⌘F and ⌘, in the drawing area and in a text editor. Note what Mapiah does and what macOS does                         | If both act on one key, _Keys used_ is done before the keys change, not with the menu bar |
-| Control+Space        | Press ⌃Space in a text editor                                                                                                               | Confirms that macOS takes it, which is the reason for ⌥Esc                                |
-| Control+click        | ⌃+click and ⌃+drag in the drawing area                                                                                                      | Shows what the change to a right click replaces                                           |
-| Option and a letter  | Press ⌥M, ⌥K and ⌥I in the drawing area. On this layout they type `µ` and `˚`, and ⌥I starts an accent                                      | If one doesn't work, it gets another key on macOS                                         |
-| Shift and the wheel  | Hold ⇧ and turn the wheel both ways                                                                                                         | If it pans only one way, or not at all, the code must read the sideways wheel too         |
-| Services             | Select text in a text editor and press ⇧⌘A and ⇧⌘M. Also look for them in the keyboard shortcuts of the system's settings, under _Services_ | If Terminal opens, _merge areas_ and _mirror vertically_ get other keys                   |
-| F1 and F2            | Press them with and without Fn                                                                                                              | If they need Fn, the help says so                                                         |
-
-With the test build:
-
-| Test              | How                                                                                                   | What the result decides                                                     |
-| ----------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| New keys          | Press ⌥Esc, ⌃Tab, ⌃⇧Tab, ⌃Return, F6, ⇧F6, ⌘Y, ⌘W, ⌘N, ⌘0, ⌘+, ⌘-, ⌥⌘G, ⌥⌘F and ⇧⌘A, B, E, H, I, J, M | A key that doesn't reach Mapiah gets another one. ⌥Esc is the least sure    |
-| ⌥Esc with speech  | Turn on _Speak selection_ in the accessibility settings and press ⌥Esc                                | If macOS takes it, the help says so                                         |
-| Control alone     | Press ⌃A, ⌃E and ⌃K in a text field                                                                   | Confirms that they edit text once Control isn't a second Command            |
-| Keys by character | With the French and Portuguese layouts, press ⌘+, ⌘-, ⌘0, ⌘, and ⌘?                                   | If one can't be typed, it goes by the place of the key, or gets another key |
+### Windows
+- With the Polish (Programmers) layout, AltGr with S, L, Z and X types letters and runs no command.
+- F10, Shift+F10 and the Menu key open their menus.
 
 ### On the three systems
-With today's Mapiah:
-- **Ctrl and the zoom keys:** press Ctrl+1 to Ctrl+5. If they zoom, as `1` to `5` do, say so in the help or stop it, now that Ctrl+0 exists.
-- **Accessibility:** the first step of [Changes in every system besides these](#changes-in-every-system-besides-these). Try the screen reader of each system, the use with only the keyboard, and large text, and list what is found.
+- With the French and the Portuguese (Brazil ABNT2) layouts, the keys to zoom, to open the settings and to show the keyboard shortcuts work: Ctrl++, Ctrl+-, Ctrl+0, Ctrl+, and Ctrl+?, or the ones of macOS. They go by the character, not by the place of the key.
 
-### Only after the changes
-These can't be tested before, and go in the work plan with their changes:
-- **Windows:** an update from an older version leaves only one copy of Mapiah.
-- **macOS:** ⌘H hides Mapiah and ⌘M minimizes it. No key acts twice, once in Mapiah and once in the menu bar.
-- **Linux:** the settings are carried over to their new folders.
+### With other changes
+These are checked with their own change, whenever it is made:
+- **Installer of Windows:** an update from an older version leaves only one copy of Mapiah.
+- **Settings of Linux:** they are carried over to their new folders.
+- **Title:** GNOME's header bar shows it.
+- **Accessibility:** the trial comes first, as it finds what to fix. It holds back no other change.
 
 ## Release
 - Keys, mouse and the way keys are shown go out in the same release on the three systems, so habits change once and are explained once.
