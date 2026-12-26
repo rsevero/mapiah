@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
@@ -149,9 +150,14 @@ void main() {
 
     for (final MapEntry<String, String> scrap in endscraps.entries) {
       final String expected = 'scrap ${scrap.key}\n${scrap.value}';
+      // A new drawing is written with the line ending of the platform.
+      final String expectedInDrawing = expected.replaceAll(
+        '\n',
+        MPDirectoryAux.getDefaultLineEnding(),
+      );
 
       test('in a new drawing: ${scrap.key}', () {
-        expect(textOf(newDrawing(scrap.key)), contains(expected));
+        expect(textOf(newDrawing(scrap.key)), contains(expectedInDrawing));
       });
 
       test('in an open drawing, with undo: ${scrap.key}', () {
@@ -164,13 +170,13 @@ void main() {
             th2File: controller.th2File,
           ),
         );
-        expect(textOf(controller), contains(expected));
+        expect(textOf(controller), contains(expectedInDrawing));
 
         controller.undo();
         expect(textOf(controller), before);
 
         controller.redo();
-        expect(textOf(controller), contains(expected));
+        expect(textOf(controller), contains(expectedInDrawing));
       });
 
       test('in a new file of a project: ${scrap.key}', () {
