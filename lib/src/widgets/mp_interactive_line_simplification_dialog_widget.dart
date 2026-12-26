@@ -2,7 +2,6 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:mapiah/main.dart';
-import 'package:mapiah/src/auxiliary/mp_mouse_cursor_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_element_edit_controller.dart';
@@ -275,23 +274,20 @@ class _MPInteractiveLineSimplificationDialogWidgetState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MouseRegion(
-              cursor: _isDragging
-                  ? MPMouseCursorAux.moving
-                  : MPMouseCursorAux.move,
-              child: Listener(
-                behavior: HitTestBehavior.translucent,
-                onPointerDown: _onTitlePointerDown,
-                onPointerMove: _onTitlePointerMove,
-                onPointerUp: (_) => _stopDrag(),
-                onPointerCancel: (_) => _stopDrag(),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Text(
-                    _appLocalizations
-                        .th2FileEditPageInteractiveSimplifyLinesTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
+            /// No drag pointer here: only the secondary button moves the
+            /// dialog.
+            Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: _onTitlePointerDown,
+              onPointerMove: _onTitlePointerMove,
+              onPointerUp: (_) => _stopDrag(),
+              onPointerCancel: (_) => _stopDrag(),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Text(
+                  _appLocalizations
+                      .th2FileEditPageInteractiveSimplifyLinesTitle,
+                  style: theme.textTheme.titleMedium,
                 ),
               ),
             ),

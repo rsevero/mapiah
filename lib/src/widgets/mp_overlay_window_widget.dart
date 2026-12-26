@@ -314,20 +314,17 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children:
                         <Widget>[
-                          MouseRegion(
-                            cursor: _isRightDragging
-                                ? MPMouseCursorAux.moving
-                                : MPMouseCursorAux.move,
-                            child: Listener(
-                              behavior: HitTestBehavior.translucent,
-                              onPointerDown: _onPointerDown,
-                              onPointerMove: _onPointerMove,
-                              onPointerUp: (_) => _stopRightDrag(),
-                              onPointerCancel: (_) => _stopRightDrag(),
-                              child: _opensInPanel(context)
-                                  ? _buildPanelTitleRow(context)
-                                  : _buildTitle(context),
-                            ),
+                          /// No drag pointer here: only the secondary button
+                          /// moves the window in the drawing area.
+                          Listener(
+                            behavior: HitTestBehavior.translucent,
+                            onPointerDown: _onPointerDown,
+                            onPointerMove: _onPointerMove,
+                            onPointerUp: (_) => _stopRightDrag(),
+                            onPointerCancel: (_) => _stopRightDrag(),
+                            child: _opensInPanel(context)
+                                ? _buildPanelTitleRow(context)
+                                : _buildTitle(context),
                           ),
                         ] +
                         widget.children,
