@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Mapiah
 
-[English](README.md) · **Português**
+[English](README.md) · [Français](README.fr.md) · **Português**
 
 Interface gráfica, em [software livre](https://www.gnu.org/philosophy/free-sw.pt-br.html), para o mapeamento de cavernas com o [Therion](https://therion.speleo.sk/). Funciona no Linux, no macOS e no Windows.
 

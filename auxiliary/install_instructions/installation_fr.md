@@ -10,6 +10,9 @@
     - [Installer Mapiah sous Linux](#installer-mapiah-sous-linux)
       - [Choix 1, installer Mapiah avec AppImage](#choix-1-installer-mapiah-avec-appimage)
       - [Choix 2, installer Mapiah avec Flatpak](#choix-2-installer-mapiah-avec-flatpak)
+      - [Choix 3, installer le paquet deb ou rpm](#choix-3-installer-le-paquet-deb-ou-rpm)
+      - [Choix 4, installer depuis l'AUR (Arch Linux)](#choix-4-installer-depuis-laur-arch-linux)
+      - [Mapiah Multiwindow (expérimental)](#mapiah-multiwindow-expérimental)
   - [macOS](#macos)
     - [Installer Therion sous macOS](#installer-therion-sous-macos)
     - [Installer Mapiah sous macOS](#installer-mapiah-sous-macos)
@@ -31,7 +34,11 @@ Plusieurs distributions Linux proposent un paquet Therion : [Debian GNU/Linux](
 Après avoir installé Therion, vérifiez qu'il fonctionne : voir « Premier essai de Therion » ci-dessous.
 
 ### Installer Mapiah sous Linux
-Mapiah existe en deux versions pour Linux : un fichier AppImage et un paquet Flatpak. Leurs fonctions sont les mêmes. L'AppImage est plus simple à utiliser. Les téléchargements de Flatpak sont en général plus petits, surtout pour les mises à jour.
+Il y a plusieurs façons d'installer Mapiah sous Linux. Les fonctions de Mapiah sont toujours les mêmes.
+* **AppImage :** un seul fichier, à lancer sans rien installer.
+* **Flatpak :** Mapiah se met à jour avec vos autres Flatpak, en général avec de petits téléchargements.
+* **deb ou rpm :** un paquet pour votre distribution, à partir de la version 1.8.0.
+* **AUR :** un paquet pour Arch Linux, à partir de la version 1.8.0.
 
 #### Choix 1, installer Mapiah avec AppImage
 1. Cherchez la dernière version de Mapiah sur la [page des versions de Mapiah](https://github.com/rsevero/mapiah/releases).
@@ -62,6 +69,86 @@ flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah.flatp
 ```bash
 flatpak update org.mapiah.mapiah
 ```
+
+Si l'adresse de l'étape 3 donne une erreur `404`, attendez quelques minutes et réessayez : une nouvelle version met parfois un peu de temps à apparaître.
+
+Au lieu de l'étape 3, vous pouvez ajouter le dépôt de Mapiah, puis installer Mapiah depuis ce dépôt :
+```bash
+flatpak remote-add --user --if-not-exists mapiah https://flatpak.mapiah.org/index.flatpakrepo
+flatpak install --user mapiah org.mapiah.mapiah
+```
+
+#### Choix 3, installer le paquet deb ou rpm
+Ces paquets installent Mapiah comme tout autre programme de votre distribution, sur les ordinateurs Intel et AMD 64 bits. Ils ne se mettent pas à jour tout seuls : pour mettre à jour Mapiah, installez de la même façon le fichier de la nouvelle version.
+
+| Paquet | Distributions |
+|---|---|
+| `.deb` | Debian 12, Ubuntu 22.04 et versions suivantes |
+| `.rpm` | Fedora, RHEL 9, openSUSE Leap 16.0 et versions suivantes |
+
+1. Si le Flatpak de Mapiah est installé, supprimez-le, pour que votre menu ne mélange pas les deux :
+   ```bash
+   flatpak uninstall org.mapiah.mapiah
+   ```
+2. Téléchargez le fichier `.deb` ou `.rpm` depuis la [page des versions de Mapiah](https://github.com/rsevero/mapiah/releases).
+3. Dans le dossier du fichier téléchargé, installez-le avec la commande de votre distribution :
+   * Debian et Ubuntu :
+     ```bash
+     sudo apt install ./Mapiah-<version>-linux-amd64.deb
+     ```
+   * Fedora et RHEL :
+     ```bash
+     sudo dnf install ./Mapiah-<version>-linux-x86_64.rpm
+     ```
+   * openSUSE :
+     ```bash
+     sudo zypper install --allow-unsigned-rpm ./Mapiah-<version>-linux-x86_64.rpm
+     ```
+4. Ouvrez Mapiah depuis le menu des applications, ou avec la commande `mapiah`.
+
+#### Choix 4, installer depuis l'AUR (Arch Linux)
+Sous Arch Linux et les distributions qui en viennent, comme EndeavourOS et CachyOS, installez le paquet [`mapiah-bin`](https://aur.archlinux.org/packages/mapiah-bin), à partir de la version 1.8.0. Il est prévu pour les ordinateurs Intel et AMD 64 bits.
+
+Si le Flatpak de Mapiah est installé, supprimez-le d'abord, pour que votre menu ne mélange pas les deux :
+```bash
+flatpak uninstall org.mapiah.mapiah
+```
+
+Avec un assistant AUR, comme `yay`, installez Mapiah ainsi :
+```bash
+yay -S mapiah-bin
+```
+
+Sans assistant AUR :
+1. Installez les outils qui fabriquent les paquets :
+   ```bash
+   sudo pacman -S --needed base-devel git
+   ```
+2. Téléchargez la recette du paquet :
+   ```bash
+   git clone https://aur.archlinux.org/mapiah-bin.git
+   ```
+3. Fabriquez le paquet et installez-le :
+   ```bash
+   cd mapiah-bin
+   makepkg -si
+   ```
+
+Votre assistant AUR met à jour Mapiah avec vos autres paquets AUR. Sans assistant, lancez `git pull` dans le dossier `mapiah-bin`, puis refaites l'étape 3.
+
+#### Mapiah Multiwindow (expérimental)
+Mapiah Multiwindow est une version expérimentale, disponible à partir de la version 1.7.0. Elle peut afficher les onglets de fichiers dans leurs propres fenêtres. Elle s'installe à côté de Mapiah, sans le remplacer. Pour ouvrir plusieurs fenêtres, il faut une session Wayland : sous X11, elle n'a qu'une seule fenêtre, comme Mapiah.
+
+Un double-clic sur un fichier Therion ouvre toujours Mapiah, et non Mapiah Multiwindow.
+
+* **Flatpak :**
+  ```bash
+  flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah_multiwindow.flatpakref
+  ```
+* **deb ou rpm**, à partir de la version 1.8.0 : suivez le [choix 3](#choix-3-installer-le-paquet-deb-ou-rpm), avec le fichier dont le nom commence par `Mapiah-multiwindow-`. À l'étape 1, le Flatpak à supprimer est `org.mapiah.mapiah_multiwindow`. La commande qui ouvre Mapiah Multiwindow est `mapiah-multiwindow`.
+* **AUR**, à partir de la version 1.8.0 : suivez le [choix 4](#choix-4-installer-depuis-laur-arch-linux), avec le paquet `mapiah-multiwindow-bin`. Le Flatpak à supprimer est `org.mapiah.mapiah_multiwindow`.
+
+Installé par un paquet deb ou rpm, ou depuis l'AUR, Mapiah Multiwindow partage ses réglages avec le Mapiah installé de la même façon.
 
 ## macOS
 ### Installer Therion sous macOS
@@ -107,6 +194,8 @@ Mapiah a besoin de macOS 12 (Monterey) ou d'une version plus récente.
 4. Lancez Mapiah depuis le dossier Applications.
 5. Dans Mapiah, ouvrez le fichier `cave.th2` des données d'exemple de Therion (voir « Premier essai de Therion » ci-dessous).
 
+Mapiah n'est pas encore signé avec un certificat d'Apple. macOS le bloque donc au premier lancement. Pour l'autoriser, suivez les instructions d'Apple : [« Ouvrir quand même »](https://support.apple.com/fr-fr/102445#openanyway).
+
 ## Windows
 ### Installer Therion sous Windows
 Téléchargez le programme d'installation de Therion pour Windows depuis la [page de téléchargement de Therion](https://therion.speleo.sk/download.php) et suivez ses instructions.
@@ -117,6 +206,10 @@ Téléchargez le programme d'installation de Therion pour Windows depuis la [pag
 3. Lancez ce fichier `.exe` et suivez les instructions.
 4. Après l'installation, démarrez Mapiah depuis le menu Démarrer.
 5. Dans Mapiah, ouvrez le fichier `cave.th2` des données d'exemple de Therion (voir « Premier essai de Therion » ci-dessous).
+
+Microsoft Defender signale parfois à tort des programmes qu'il ne connaît pas comme malveillants, par exemple sous le nom [Bearfoos.A!ml](https://answers.microsoft.com/en-us/windows/forum/all/bearfoosaml-false-alarm/37707c6a-8222-44ad-a604-d75918dfb519) ou [Trojan:Win32/Wacatac.B!ml](https://github.com/flutter/flutter/issues/118430) (pages en anglais).
+
+Pour plus de sûreté, vérifiez le programme d'installation de Mapiah avec un antivirus en ligne avant de le lancer.
 
 ## Premier essai de Therion
 Après avoir installé Therion, essayez-le avec les [données d'exemple](https://therion.speleo.sk/downloads/demo.zip) du site de Therion :

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Mapiah
 
-**English** · [Português](README.pt.md)
+**English** · [Français](README.fr.md) · [Português](README.pt.md)
 
 [Free software](https://www.gnu.org/philosophy/free-sw.en.html) graphical interface for [Therion](https://therion.speleo.sk/) cave mapping written in [Flutter](https://flutter.dev/).
 
