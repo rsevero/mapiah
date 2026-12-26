@@ -1,0 +1,69 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Undo history of drawings
+
+**Status:** approved by the user on 2026-12-26.
+
+**Goal:** a `.th2` file keeps its undo history when saved, as text files do, and its text edits are undone by time, in text mode and on the canvas. It comes before `2026-12-26-project-undo.md`, which needs it, and is useful by itself.
+
+## What the code does today
+- **Saving clears the history** (`_commitSave`). A drawing counts as unsaved when it has something to undo (`_hasUndo`).
+- **A text session becomes one step** when it is saved or left: `MPReplaceTH2FileContentsCommand`, with the whole drawing before and after it. The session's own text steps are dropped.
+- **_Save as_ rewrites the image paths** in the drawing, but not in the undo steps. The steps keep paths in three places: images added or removed, the whole drawings of text sessions, and the original line kept by the steps that move, scale or rotate an image.
+- **A new change after an undo** copies the undone steps back into the history.
+
+## Decisions
+**How steps are recorded doesn't change** (confirmed by the user): in text mode by time, and on the canvas one per change, as today. What changes is that saving, or leaving text mode, no longer drops or merges them, and how they are undone.
+
+1. **Unsaved mark:** a drawing is unsaved when it isn't at the saved point of its history. Undoing past a save marks it unsaved, and redoing back to it clears the mark. Redo is also kept after a save.
+2. **In text mode, text edits are always undone by time,** as today, half-typed lines included (asked by the user). This now also works after a save, and after leaving text mode and entering it again.
+3. **On the canvas, text edits are undone by the same steps,** redo included (asked by the user). After each one, Mapiah shows the drawing when the text can be read, and **switches to the text by itself when it can't**. The next undo or redo that gives a readable text switches back to the drawing.
+   - A step that changes nothing visible, such as a comment, is still a step.
+   - In the text shown this way, the cursor goes to the change, the problems are marked as usual, and a message says that undo and redo continue and that the drawing comes back once the text can be read.
+   - If the user types there, it becomes ordinary text mode and no longer switches by itself.
+   - When the user entered text mode with F2, undo never switches to the drawing.
+   - `.th2` text mode gets _Undo_ and _Redo_ buttons, which it lacks today, so someone using the canvas buttons can go on.
+4. **In text mode, Ctrl+Z follows the drawing's history:** canvas changes one by one, and text edits by time. It no longer stops at the point where text mode was entered.
+5. **Leaving text mode halfway through a text edit** splits it in two: the part kept can be undone, the part undone can be redone. As today, text with problems can't be saved or left.
+6. **A new change after undoing** follows today's rules. In text mode, typing drops the undone text. On the canvas, a new change keeps the undone steps, copied back into the history. If canvas changes were undone and the user then types in an earlier text edit, everything undone is copied back too, so canvas changes are never lost.
+7. **_Save as_ always keeps the history,** and rewrites the image paths in the steps with the rule already used for the drawing. An image on another Windows drive gets its full path, as today. Undoing never changes the file's name back.
+8. **Still cleared** when the file is reloaded, or when its tab closes and Mapiah doesn't keep the drawing loaded (it keeps saved ones whose row is expanded in the project tree). The text of a broken file, before its first fix, still can't be brought back.
+9. **No limit on steps,** as for text files. Saving no longer frees them, and each readable text visited from the canvas keeps a copy of the drawing. A5 measures the memory. If it is too much, the limit is decided with the user.
+10. **While the canvas reads a text,** it takes no edits, and another Ctrl+Z is ignored, not queued, so holding the key stops when it is released.
+
+## How the text steps work (A4)
+- The canvas step of a text edit also keeps its small text steps. What Mapiah tidies in the text when applying it is the last of them.
+- In text mode, when the next step to undo is a text edit, its text steps become the session's history, and undo goes on by time. Redo works the same way.
+- When the text is back at the edit's start, the canvas step is undone too, so the drawing and the text agree and the next Ctrl+Z goes to the step before.
+- **On the canvas, an undo does the same behind the scenes:** it opens the text, undoes one text step and tries to go back to the drawing. If the text can't be read, it stays in the text. So there is one mechanism, not two.
+- **Speed:** in text mode nothing is read on each undo. On the canvas the text is read each time. In 9 of the user's drawings (debug build), reading and applying took 0.14 to 0.25 s up to 105 KB, 0.25 to 0.55 s up to 276 KB, and about 3 s in the two of 1.2 MB. Drawings already visited are kept and not read again.
+- **Elements keep their identity:** the drawings at the start and end of each edit are the exact ones stored. A split adds one in between, matched as applying a text does today.
+- **Steps copied back** keep their text steps too, reversed where the copy is.
+- On a _Save as_ that rewrites image paths, the text steps are rebuilt with the new paths, on the lines of images only.
+
+## Steps (one commit each, tests first)
+- **A1. Saved point:** each step knows the state before and after it, by number. Undo, redo, substituted, copied back and split steps keep the numbers right. The unsaved mark compares the current state with the saved one. Saving still clears the history.
+- **A2. Keep the history on save,** except in a _Save as_ that rewrites image paths. Update the tests that expect no undo after a save.
+- **A3. _Save as_:** rewrite the paths in the three places above. The steps that move, scale or rotate an image drop its original line, so it is written anew with the right path. A failed _Save as_ changes no step.
+- **A4a. Text steps kept** with the canvas step, and undone and redone by time after a save and on entering text mode again.
+- **A4b. Leaving halfway:** the split, typing after undoing, and the text steps in _Save as_.
+- **A4c. Canvas:** undo and redo by text step, the switch between drawing and text, its message, the buttons of `.th2` text mode, and the wait. Measure it in a release build. If a drawing of about 250 KB takes more than 0.5 s, stop and discuss it with the user.
+- **A5. Review:** the Save button, the tree's mark, closing a tab, auto save backups and the IDE bridge after a save and an undo. Memory. Help (EN/PT, _Undo and save_ and the canvas buttons), changelog, and the French pages now outdated.
+
+## Tests that matter most
+- Save, undo, redo: saved, unsaved, saved again. Save, undo, then a new change: unsaved, and undoing through the copied steps finds the saved point.
+- Type with pauses, save, type again, save: Ctrl+Z goes back through every pause, half-typed lines included, across both saves. Redo returns to the end.
+- The same after leaving text mode, drawing on the canvas and entering it again.
+- The same from the canvas: the drawing shows at each readable text, the text at each broken one, and the drawing comes back by itself. Both ends are exactly as they were.
+- In the text shown by an undo: typing, saving, F2, closing the tab, and the auto save backup.
+- Holding Ctrl+Z on the canvas while a text is being read.
+- Undo a canvas change and part of the text edit before it, then type: Ctrl+Z goes back through all of it, the canvas change included.
+- Leave text mode halfway through an edit, then undo and redo on the canvas, and draw something new there.
+- _Save as_ to another folder after adding, moving and removing an image, and between text edits: every undo finds its image.
+- `flutter analyze` and the tests it touches after each step; at the end, `scripts/test_fast.sh`.
+
+## Implementation notes
+**Step A1** (2026-12-26):
+- `MPUndoStep` is an entry of the undo and redo stacks: its command and the numbers of the states it goes from and to. `MPUndoRedoController.hasUnsavedSteps` compares the current state with the saved one, and `enableSaveButton` and `hasUnsavedChanges` use it instead of `hasUndo`.
+- One change for the user: undoing everything, making a new change and undoing it too leaves the drawing without the unsaved mark. Before, the steps copied back kept it.
+- Tests: `t4193`.
