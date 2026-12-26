@@ -6,7 +6,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
 
 <!-- /keys-note -->
 
-No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
+No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o Mapiah. Para selecionar várias linhas, use Command+clique.
 
 ## Índice
 - [Arquivos, ajuda e desfazer](#arquivos-ajuda-e-desfazer)
@@ -84,14 +84,14 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 
 ## Selecionar
 
-| Ação                                                                                     | Atalho          |
-| ---------------------------------------------------------------------------------------- | --------------- |
-| Acrescentar um elemento à seleção, ou tirá-lo                                            | Shift+clique    |
-| Clicar na linha de borda de uma área: selecionar só a área                               | Ctrl+Alt+clique |
-| Clicar na linha de borda de uma área: selecionar só linhas de borda, uma depois da outra | Ctrl+clique     |
-| Desselecionar tudo                                                                       | Esc             |
-| Ferramenta de seleção                                                                    | C               |
-| Selecionar tudo                                                                          | Ctrl+A          |
+| Ação                                                                                     | Atalho                      |
+| ---------------------------------------------------------------------------------------- | --------------------------- |
+| Acrescentar um elemento à seleção, ou tirá-lo                                            | Shift+clique ou Ctrl+clique |
+| Clicar na linha de borda de uma área: selecionar só a área                               | Ctrl+Alt+clique             |
+| Clicar na linha de borda de uma área: selecionar só linhas de borda, uma depois da outra | Ctrl+clique                 |
+| Desselecionar tudo                                                                       | Esc                         |
+| Ferramenta de seleção                                                                    | C                           |
+| Selecionar tudo                                                                          | Ctrl+A                      |
 
 ## Desenhar
 
@@ -180,9 +180,9 @@ Para rotacionar, clique antes na imagem ou nos elementos selecionados.
 | Espelhar na vertical                                      | Ctrl+M<!-- macos: ⇧⌘M -->        |
 | Espelhar na vertical, enquanto você rotaciona elementos   | V                                |
 | Redimensionar                                             | Arrastar uma alça                |
-| Redimensionar a partir do centro para os dois lados       | Shift+arrastar uma alça          |
-| Redimensionar com as mesmas proporções                    | Ctrl+arrastar uma alça           |
-| Redimensionar com um controle mais fino                   | Alt+arrastar uma alça            |
+| Redimensionar a partir do centro para os dois lados       | Alt+arrastar uma alça            |
+| Redimensionar com as mesmas proporções                    | Shift+arrastar uma alça          |
+| Redimensionar com um controle mais fino                   | Ctrl+arrastar uma alça           |
 | Rotacionar                                                | Arrastar uma alça de canto       |
 | Rotacionar com o canto oposto no lugar                    | Shift+arrastar uma alça de canto |
 | Rotacionar em passos do ângulo preferencial               | Ctrl+arrastar uma alça de canto  |

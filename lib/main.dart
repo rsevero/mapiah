@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:mapiah/src/auxiliary/mp_widgets_binding.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_ide_bridge_endpoint.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
@@ -226,7 +227,7 @@ void main(List<String> arguments) {
         }
       }
 
-      WidgetsFlutterBinding.ensureInitialized();
+      MPWidgetsBinding.ensureInitialized();
 
       /// The macOS app isn't sandboxed, so it doesn't have the entitlements
       /// file_picker asks for before every dialog. Does nothing elsewhere.

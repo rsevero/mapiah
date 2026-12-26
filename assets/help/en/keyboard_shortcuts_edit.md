@@ -6,7 +6,7 @@ _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcu
 
 <!-- /keys-note -->
 
-On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
+On macOS, Control+click does what a right click does, everywhere in Mapiah. To select several rows, use Command+click.
 
 ## Index
 - [Files, help and undo](#files-help-and-undo)
@@ -84,14 +84,14 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 
 ## Selecting
 
-| Function                                                                        | Shortcut       |
-| ------------------------------------------------------------------------------- | -------------- |
-| Add an element to the selection, or take it out                                 | Shift+click    |
-| Click the border line of an area: select only border lines, one after the other | Ctrl+click     |
-| Click the border line of an area: select only the area                          | Ctrl+Alt+click |
-| Deselect all                                                                    | Esc            |
-| Select all                                                                      | Ctrl+A         |
-| Select tool                                                                     | C              |
+| Function                                                                        | Shortcut                  |
+| ------------------------------------------------------------------------------- | ------------------------- |
+| Add an element to the selection, or take it out                                 | Shift+click or Ctrl+click |
+| Click the border line of an area: select only border lines, one after the other | Ctrl+click                |
+| Click the border line of an area: select only the area                          | Ctrl+Alt+click            |
+| Deselect all                                                                    | Esc                       |
+| Select all                                                                      | Ctrl+A                    |
+| Select tool                                                                     | C                         |
 
 ## Drawing
 
@@ -183,9 +183,9 @@ To rotate, first click the image or the selected elements.
 | Rotate in steps of the snap angle              | Ctrl+drag a corner handle  |
 | Rotate with the opposite corner in place       | Shift+drag a corner handle |
 | Scale                                          | Drag a handle              |
-| Scale from the center to both sides            | Shift+drag a handle        |
-| Scale with finer control                       | Alt+drag a handle          |
-| Scale with the same proportions                | Ctrl+drag a handle         |
+| Scale from the center to both sides            | Alt+drag a handle          |
+| Scale with finer control                       | Ctrl+drag a handle         |
+| Scale with the same proportions                | Shift+drag a handle        |
 
 ## Lines and line points
 

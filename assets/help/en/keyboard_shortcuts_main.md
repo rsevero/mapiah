@@ -8,7 +8,7 @@ _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcu
 
 _Menus show each item's shortcut at its right._
 
-On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
+On macOS, Control+click does what a right click does, everywhere in Mapiah. To select several rows, use Command+click.
 
 ## Index
 - [Projects and files](#projects-and-files)

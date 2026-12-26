@@ -835,6 +835,23 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     return clickedElements;
   }
 
+  /// Whether a click on [clickedElements] adds them to the selection, or takes
+  /// them out of it: with Shift, or with only the main modifier. On the border
+  /// line of an area, the main modifier selects only border lines instead.
+  bool isSelectionToggleClick(
+    Iterable<THElement> clickedElements, {
+    required bool isShiftPressed,
+    required bool isOnlyMainModifierPressed,
+  }) {
+    return isShiftPressed ||
+        (isOnlyMainModifierPressed &&
+            !clickedElements.any(
+              (THElement element) =>
+                  (element is THLine) &&
+                  (_th2File.getAreaMPIDByLineMPID(element.mpID) != null),
+            ));
+  }
+
   Map<int, THElement> _getSelectableElementsClicked({
     required Offset screenCoordinates,
     required THSelectionType selectionType,

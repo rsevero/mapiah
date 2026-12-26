@@ -8,7 +8,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
 
 _Os menus mostram o atalho de cada item à sua direita._
 
-No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
+No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o Mapiah. Para selecionar várias linhas, use Command+clique.
 
 ## Índice
 - [Projetos e arquivos](#projetos-e-arquivos)

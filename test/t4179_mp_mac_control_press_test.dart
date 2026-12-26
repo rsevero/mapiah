@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/widgets/th_project_tree_row_context_menu_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_mac_control_press_test_aux.dart';
+
 void main() {
   group('a click with the Control key on a row of the project tree', () {
     late int taps;
@@ -32,7 +34,7 @@ void main() {
 
     Future<void> controlClick(WidgetTester tester) async {
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.tap(find.byType(InkWell).first);
+      await mpTapWithMacControlPress(tester, find.byType(InkWell).first);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
     }
@@ -67,7 +69,7 @@ void main() {
     ) async {
       await pumpRow(tester);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
-      await tester.tap(find.byType(InkWell).first);
+      await mpTapWithMacControlPress(tester, find.byType(InkWell).first);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
       await tester.pumpAndSettle();
 

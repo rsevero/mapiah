@@ -82,6 +82,11 @@ class MPInteractionAux {
         : (isCtrlPressed() && !isMetaPressed());
   }
 
+  /// Whether the main modifier is held, without Shift nor Alt.
+  static bool isOnlyMainModifierPressed() {
+    return isMainModifierPressed() && !isShiftPressed() && !isAltPressed();
+  }
+
   /// Whether Ctrl or Meta (Command, Super or the Windows key) is held.
   static bool isCtrlOrMetaPressed() {
     return isCtrlPressed() || isMetaPressed();

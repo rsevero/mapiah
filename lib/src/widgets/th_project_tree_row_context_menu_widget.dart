@@ -11,13 +11,12 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
-import 'package:mapiah/src/widgets/mp_mac_control_click_widget.dart';
 import 'package:mapiah/src/widgets/mp_menu_first_item_focus_widget.dart';
 import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Right-click context menu shared by the project tree rows and the file
-/// tabs. On macOS, a click with the Control key opens it too.
+/// tabs.
 ///
 /// The menu contents are computed on each right-click by
 /// [menuChildrenBuilder]; an empty result opens no menu. The menu opens after
@@ -206,17 +205,14 @@ class _THProjectTreeRowContextMenuWidgetState
       style: widget.style,
       child: TapRegion(
         onTapInside: _closeOnPress,
-        child: MPMacControlClickWidget(
-          onControlClick: _openMenuAt,
-          child: GestureDetector(
-            onSecondaryTapUp: (TapUpDetails details) =>
-                _openMenuAt(details.localPosition),
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              onKeyEvent: _onKeyEvent,
-              child: widget.child,
-            ),
+        child: GestureDetector(
+          onSecondaryTapUp: (TapUpDetails details) =>
+              _openMenuAt(details.localPosition),
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: _onKeyEvent,
+            child: widget.child,
           ),
         ),
       ),

@@ -8,7 +8,7 @@ _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcu
 
 <!-- /keys-note -->
 
-On macOS, Control+click on a row of the project tree or on a file tab opens its right-click menu. To select several rows, use Command+click.
+On macOS, Control+click does what a right click does, everywhere in Mapiah. To select several rows, use Command+click.
 
 ## Index
 - [Index](#index)
@@ -664,7 +664,7 @@ The `-scrap` option of each point must end with `-xs-` and the name of the stati
 With the _Select_ tool (C):
 
 * **Select an element**: click it. What was selected before is deselected.
-* **Add an element to the selection, or take it out**: Shift+click it.
+* **Add an element to the selection, or take it out**: Shift+click or Ctrl+click it.
 * **Select all**: press Ctrl+A.
 * **Deselect all**: press Esc, or click an empty part of the canvas.
 * **Select several at once**: drag from an empty part of the canvas to draw a selection window. Hold Shift to add to the selection.
@@ -873,9 +873,11 @@ Drag the image, or use the arrow keys. The keys you can hold are described in [D
 
 Drag a black handle. While you drag, you can hold:
 
-* **Ctrl**, to keep the proportions;
-* **Shift**, to scale from the center to both sides;
-* **Alt**, for finer control.
+* **Shift**, to keep the proportions;
+* **Alt**, to scale from the center to both sides;
+* **Ctrl**, for finer control.
+
+On Linux, some desktops use Alt+drag to move windows. If yours does, choose another key for that in the settings of your system.
 
 **To mirror the image**, press Alt+M (horizontally) or Ctrl+M<!-- macos: ⇧⌘M --> (vertically), or use the two buttons at the left of the canvas.
 
@@ -928,9 +930,11 @@ This needs the _Enable element transforms_ setting. The selection then has handl
 
 **To scale**, drag a handle. While you drag, you can hold:
 
-* **Ctrl**, to keep the proportions;
-* **Shift**, to scale from the center to both sides;
-* **Alt**, for finer control.
+* **Shift**, to keep the proportions;
+* **Alt**, to scale from the center to both sides;
+* **Ctrl**, for finer control.
+
+On Linux, some desktops use Alt+drag to move windows. If yours does, choose another key for that in the settings of your system.
 
 **To rotate**, click the selected elements, and then drag a handle at a corner. While you drag, you can hold:
 

@@ -65,6 +65,9 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
       return Future.value();
     }
 
+    final bool shiftPressed = MPInteractionAux.isShiftPressed();
+    final bool onlyMainModifierPressed =
+        MPInteractionAux.isOnlyMainModifierPressed();
     final List<THElement> clickedElements =
         (await selectionController.getSelectableElementsClickedWithDialog(
           screenCoordinates: event.localPosition,
@@ -72,9 +75,14 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
           canBeMultiple: true,
           presentMultipleElementsClickedWidget: true,
         )).values.toList();
-    final bool shiftPressed = MPInteractionAux.isShiftPressed();
 
     selectionController.clearClickedElementsAtPointerDown();
+
+    final bool isToggle = selectionController.isSelectionToggleClick(
+      clickedElements,
+      isShiftPressed: shiftPressed,
+      isOnlyMainModifierPressed: onlyMainModifierPressed,
+    );
 
     if (clickedElements.isNotEmpty) {
       bool clickedElementAlreadySelected = true;
@@ -87,13 +95,13 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
       }
 
       if (clickedElementAlreadySelected) {
-        if (shiftPressed) {
+        if (isToggle) {
           selectionController.removeSelectedElementsByElements(clickedElements);
         }
 
         return;
       } else {
-        if (shiftPressed) {
+        if (isToggle) {
           selectionController.addSelectedElements(
             clickedElements,
             setState: true,
@@ -108,7 +116,7 @@ class MPTH2FileEditStateMovingElements extends MPTH2FileEditState
         return;
       }
     } else {
-      if (!shiftPressed) {
+      if (!isToggle) {
         selectionController.clearSelectedElements();
         th2FileEditController.stateController.setState(
           MPTH2FileEditStateType.selectEmptySelection,

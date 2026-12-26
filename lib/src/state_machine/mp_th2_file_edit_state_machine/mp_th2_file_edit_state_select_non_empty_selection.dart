@@ -142,9 +142,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
     final bool shiftPressed = MPInteractionAux.isShiftPressed();
     final bool onlyMainModifierPressed =
-        MPInteractionAux.isMainModifierPressed() &&
-        !shiftPressed &&
-        !MPInteractionAux.isAltPressed();
+        MPInteractionAux.isOnlyMainModifierPressed();
 
     // Fast path: if transforms are enabled and no modifiers are pressed, check
     // without a dialog whether all elements at this position are already
@@ -183,6 +181,12 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
 
     selectionController.clearClickedElementsAtPointerDown();
 
+    final bool isToggle = selectionController.isSelectionToggleClick(
+      clickedElements,
+      isShiftPressed: shiftPressed,
+      isOnlyMainModifierPressed: onlyMainModifierPressed,
+    );
+
     if (clickedElements.isNotEmpty) {
       bool clickedElementAlreadySelected = true;
 
@@ -194,7 +198,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       }
 
       if (clickedElementAlreadySelected) {
-        if (shiftPressed) {
+        if (isToggle) {
           selectionController.removeSelectedElementsByElements(clickedElements);
         } else if (onlyMainModifierPressed) {
           selectionController.setSelectedElements(
@@ -207,7 +211,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       } else {
         late bool stateChanged;
 
-        if (shiftPressed) {
+        if (isToggle) {
           stateChanged = selectionController.addSelectedElements(
             clickedElements,
             setState: true,
@@ -226,7 +230,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
         return Future.value();
       }
     } else {
-      if (!shiftPressed) {
+      if (!isToggle) {
         selectionController.clearSelectedElements();
         th2FileEditController.stateController.setState(
           MPTH2FileEditStateType.selectEmptySelection,
@@ -623,20 +627,20 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return;
     }
 
-    final bool isShiftPressed = MPInteractionAux.isShiftPressed();
-    final bool isAltPressed = MPInteractionAux.isAltPressed();
+    final bool isFineControl = MPInteractionAux.isMainModifierPressed();
+    final bool isFromCenter = MPInteractionAux.isAltPressed();
     final Offset dragDeltaOnScreen =
         event.localPosition - scaleStartScreenHandleCenter;
     final Offset rawCanvasPosition =
         dragStartCanvasPosition +
         (th2FileEditController.offsetScreenToCanvas(dragDeltaOnScreen) -
             th2FileEditController.offsetScreenToCanvas(Offset.zero));
-    final Offset canvasPosition = isAltPressed
+    final Offset canvasPosition = isFineControl
         ? dragStartCanvasPosition +
               ((rawCanvasPosition - dragStartCanvasPosition) *
                   mpCanvasMovementFactor)
         : rawCanvasPosition;
-    final Offset anchorCanvas = isShiftPressed
+    final Offset anchorCanvas = isFromCenter
         ? startBounds.center
         : th2FileEditController.moveScaleRotateElementController
               .selectionHandlePointOnBounds(
@@ -653,7 +657,7 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       anchorCanvas: anchorCanvas,
       handleCanvas: handleCanvas,
       currentCanvasPosition: canvasPosition,
-      preserveAspectRatio: MPInteractionAux.isMainModifierPressed(),
+      preserveAspectRatio: MPInteractionAux.isShiftPressed(),
     );
 
     th2FileEditController.moveScaleRotateElementController

@@ -8,7 +8,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
 
 <!-- /keys-note -->
 
-No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo abre o menu do botão direito dela. Para selecionar várias linhas, use Command+clique.
+No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o Mapiah. Para selecionar várias linhas, use Command+clique.
 
 ## Índice
 - [Índice](#índice)
@@ -664,7 +664,7 @@ A opção `-scrap` de cada ponto precisa terminar com `-xs-` e o nome da base, c
 Com a ferramenta _Selecionar_ (C):
 
 * **Selecionar um elemento**: clique nele. O que estava selecionado antes é desselecionado.
-* **Acrescentar um elemento à seleção, ou tirá-lo dela**: use Shift+clique nele.
+* **Acrescentar um elemento à seleção, ou tirá-lo dela**: use Shift+clique ou Ctrl+clique nele.
 * **Selecionar tudo**: pressione Ctrl+A.
 * **Desselecionar tudo**: pressione Esc, ou clique em uma parte vazia da área de desenho.
 * **Selecionar vários de uma vez**: arraste a partir de uma parte vazia da área de desenho para desenhar uma janela de seleção. Segure Shift para acrescentar à seleção.
@@ -873,9 +873,11 @@ Arraste a imagem, ou use as setas. As teclas que você pode segurar estão descr
 
 Arraste uma alça preta. Enquanto arrasta, você pode segurar:
 
-* **Ctrl**, para manter as proporções;
-* **Shift**, para redimensionar a partir do centro para os dois lados;
-* **Alt**, para um controle mais fino.
+* **Shift**, para manter as proporções;
+* **Alt**, para redimensionar a partir do centro para os dois lados;
+* **Ctrl**, para um controle mais fino.
+
+No Linux, alguns ambientes usam Alt+arrastar para mover janelas. Se é o caso do seu, escolha outra tecla para isso nas configurações do sistema.
 
 **Para espelhar a imagem**, pressione Alt+M (na horizontal) ou Ctrl+M<!-- macos: ⇧⌘M --> (na vertical), ou use os dois botões à esquerda da área de desenho.
 
@@ -928,9 +930,11 @@ Isto precisa da configuração _Ativar transformações de elementos_. A seleç�
 
 **Para redimensionar**, arraste uma alça. Enquanto arrasta, você pode segurar:
 
-* **Ctrl**, para manter as proporções;
-* **Shift**, para redimensionar a partir do centro para os dois lados;
-* **Alt**, para um controle mais fino.
+* **Shift**, para manter as proporções;
+* **Alt**, para redimensionar a partir do centro para os dois lados;
+* **Ctrl**, para um controle mais fino.
+
+No Linux, alguns ambientes usam Alt+arrastar para mover janelas. Se é o caso do seu, escolha outra tecla para isso nas configurações do sistema.
 
 **Para rotacionar**, clique nos elementos selecionados, e depois arraste uma alça de um canto. Enquanto arrasta, você pode segurar:
 
