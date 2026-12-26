@@ -58,6 +58,7 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
   - [Duplicar](#duplicar)
   - [Criar IDs](#criar-ids)
 - [Opções do elemento](#opções-do-elemento)
+  - [Fechar uma linha](#fechar-uma-linha)
   - [Esboços de um croqui](#esboços-de-um-croqui)
   - [Opções em uma janela própria](#opções-em-uma-janela-própria)
 - [Opções padrão](#opções-padrão)
@@ -737,6 +738,19 @@ Duas opções também têm botões e atalhos próprios:
 Para editar as opções de um croqui, clique com o botão direito na linha dele na árvore do projeto e escolha _Opções…_.
 
 Em um projeto, _Renomear croqui…_, na mesma janela, muda o ID do croqui e todas as referências a ele.
+
+### Fechar uma linha
+
+Mude a opção _Fechar_ de uma linha para _Ligado_ para fechar a linha. Se o início e o fim dela não estão no mesmo lugar, o Mapiah acrescenta um segmento de linha que os une:
+
+* um reto, se o primeiro e o último segmentos da linha são retos;
+* uma curva Bézier nos outros casos, suave nas duas pontas.
+
+Ctrl+Z desfaz a opção e o novo segmento de linha juntos.
+
+Se _Fechar_ está _Ligado_ nas [opções padrão](#opções-padrão), cada nova linha é fechada do mesmo modo quando você termina de desenhá-la.
+
+Mudar a opção depois para _Desligado_ ou _Automático_, ou removê-la, não remove o segmento de linha.
 
 ### Esboços de um croqui
 

@@ -328,6 +328,10 @@ const double mpConnectionLineInsetFraction = 1.0 / 20.0;
 /// so P1 = P0 + tangent/3.
 const double mpCatmullRomToBezierHandleFactor = 1.0 / 3.0;
 
+/// Length of the control point handles of the Bézier curve that closes a line,
+/// as a fraction of the distance between the end and the start of the line.
+const double mpClosingBezierHandleLengthFactor = 1.0 / 3.0;
+
 /// Standard Catmull-Rom centripetal parameter for interior anchor tangent
 /// estimation: tangent = 0.5 * (P[i+1] - P[i-1]).
 const double mpCatmullRomInteriorTangentFactor = 0.5;

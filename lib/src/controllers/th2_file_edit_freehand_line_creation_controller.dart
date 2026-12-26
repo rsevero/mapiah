@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_command_option_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_element_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_freehand_line_aux.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/types/mp_pla_type_subtype.dart';
@@ -137,8 +140,14 @@ abstract class TH2FileEditFreehandLineCreationControllerBase with Store {
         return;
       }
 
+      final THLineSegment? closingLineSegment = _closingLineSegment(
+        line: newLine,
+        typeString: typeSubtype.type,
+        lineSegments: straightLineSegments,
+      );
       final List<THElement> lineChildren = [
         ...straightLineSegments,
+        ?closingLineSegment,
         THEndline(parentMPID: newLine.mpID),
       ];
       final MPAddLineCommand addLineCommand =
@@ -167,6 +176,30 @@ abstract class TH2FileEditFreehandLineCreationControllerBase with Store {
     } finally {
       _clearStrokeState();
     }
+  }
+
+  /// The line segment that closes the new [line], or null if the default
+  /// options don't give it `-close on` or it is already closed.
+  THLineSegment? _closingLineSegment({
+    required THLine line,
+    required String typeString,
+    required List<THLineSegment> lineSegments,
+  }) {
+    final List<THCommandOption> defaultOptions = _th2FileEditController
+        .defaultOptionsController
+        .getApplicableDefaults(
+          elementType: THElementType.line,
+          typeString: typeString,
+        );
+
+    if (!MPCommandOptionAux.hasCloseOn(defaultOptions)) {
+      return null;
+    }
+
+    return MPElementEditAux.createClosingLineSegment(
+      lineMPID: line.mpID,
+      lineSegments: lineSegments,
+    );
   }
 
   /// Discards the in-memory stroke without touching the file or the undo

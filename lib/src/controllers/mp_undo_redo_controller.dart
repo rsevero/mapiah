@@ -32,6 +32,12 @@ abstract class MPUndoRedoControllerBase with Store {
   final List<MPUndoRedoCommand> _undos = [];
   final List<MPUndoRedoCommand> _redos = [];
 
+  bool _isUndoingOrRedoing = false;
+
+  /// Whether an undo or a redo is running: no command may be executed then, as
+  /// the stacks are being changed.
+  bool get isUndoingOrRedoing => _isUndoingOrRedoing;
+
   bool get hasUndo => _undos.isNotEmpty;
   bool get hasRedo => _redos.isNotEmpty;
   int get undoCount => _undos.length;
@@ -169,14 +175,26 @@ abstract class MPUndoRedoControllerBase with Store {
       mapRedo: lastUndo.mapUndo,
     );
 
-    command.execute(_th2FileEditController);
-
-    _th2FileEditController.stateController.setState(
-      MPTH2FileEditStateType.selectEmptySelection,
-    );
+    _executeUndoOrRedo(command);
 
     _redos.add(redo);
     _th2FileEditController.triggerAllElementsRedraw();
+  }
+
+  /// Executes the [command] of an undo or a redo and goes back to the selection
+  /// state.
+  void _executeUndoOrRedo(MPCommand command) {
+    _isUndoingOrRedoing = true;
+
+    try {
+      command.execute(_th2FileEditController);
+
+      _th2FileEditController.stateController.setState(
+        MPTH2FileEditStateType.selectEmptySelection,
+      );
+    } finally {
+      _isUndoingOrRedoing = false;
+    }
   }
 
   void revertLastUndoWithoutRedo() {
@@ -212,11 +230,7 @@ abstract class MPUndoRedoControllerBase with Store {
       mapRedo: lastRedo.mapUndo,
     );
 
-    command.execute(_th2FileEditController);
-
-    _th2FileEditController.stateController.setState(
-      MPTH2FileEditStateType.selectEmptySelection,
-    );
+    _executeUndoOrRedo(command);
 
     _th2FileEditController.triggerAllElementsRedraw();
     _undos.add(undo);
