@@ -1,0 +1,101 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2023- Mapiah Ltda -->
+# Tests by hand of the platform changes
+
+**Date:** 2026-12-26
+**Status:** nothing tested yet. The list covers steps 1 to 7 of the [work plan](2026-12-26-platform-changes-work-plan.md). Each later step adds its own checks under [Later steps](#later-steps).
+
+The automated tests already check what each key does inside Mapiah. This list has only what they can't show: what the system does with a key first, what happens in real windows, and how it feels to use.
+
+A key that fails gets another one, or the help explains it. Write the failure next to its item.
+
+## What to prepare
+- A copy of a project with several `.th` and `.th2` files, one of them with a big drawing and one with an image. The tests change files.
+- **Linux:** `scripts/task_run.sh feat_platform_keys release`. For Mapiah Multiwindow, add `--flavor multiwindow`, in a Wayland session.
+- **macOS:** the DMGs of the _Build MacOS test_ workflow of Codemagic, on this branch.
+- **Windows:** the installers of the Windows workflow of GitHub, on this branch, with _Test only_ ticked.
+- `packaging/README.md` explains the test builds.
+
+Ctrl below is ⌘ on macOS, unless an item says otherwise.
+
+## On every system
+
+### Start and windows
+- [ ] Mapiah starts, and clicks, drags and the wheel work as before.
+- [ ] Mapiah Multiwindow starts, and the same works in it.
+- [ ] Ctrl+Q with unsaved changes asks first. Canceling keeps Mapiah open, and accepting quits it.
+- [ ] Ctrl+Q with nothing to save quits at once.
+- [ ] In Mapiah Multiwindow, Ctrl+Q with several windows open quits all of them.
+- [ ] Full screen and back: F11, or ⌃⌘F on macOS. In Mapiah Multiwindow, it acts on the window in use.
+- [ ] Quitting in full screen: Mapiah opens maximized the next time.
+
+### Tabs and panes
+- [ ] Ctrl+Tab and Ctrl+Shift+Tab change tabs, also held. On macOS, they use Control.
+- [ ] Ctrl+W closes the tab, and the next shortcut works without a click first.
+- [ ] Ctrl+N, with a project open and unsaved changes, asks about them.
+- [ ] F6 and Shift+F6 go through the project tree, the drawing or text, and the option windows. It is clear where the focus is.
+- [ ] In Mapiah Multiwindow, the shortcuts work in an option window outside the main one.
+
+### Keys held
+- [ ] Undo held in the big drawing stops as soon as the key is released.
+- [ ] Redo, zoom in, zoom out, bring forward and send backward do the same.
+- [ ] Backspace held while drawing a line deletes its last points, and then nothing else.
+- [ ] Ctrl+V, Ctrl+D and Ctrl+S held in the drawing act only once.
+
+### Mouse
+- [ ] Shift+click and Ctrl+click add an element to the selection, and take it out.
+- [ ] While editing a line, Shift+click adds a line point to the selection and Ctrl+click doesn't.
+- [ ] Ctrl+click on the border line of an area selects only border lines.
+- [ ] Scaling elements: Shift keeps the proportions, Alt scales from the center and Ctrl gives finer control.
+- [ ] Scaling an image: the same three keys.
+- [ ] Shift+wheel pans horizontally and Ctrl+wheel vertically.
+
+### Text
+- [ ] The next and previous match, and replace, work: F3, Shift+F3 and Ctrl+H, or ⌘G, ⇧⌘G and ⌥⌘F on macOS.
+- [ ] The autocomplete suggestions open with Ctrl+Space, or ⌥Esc on macOS.
+- [ ] Typing Z, D and M in a text or a field only types them.
+
+### Keyboard layouts
+With the French and the Portuguese (Brazil ABNT2) layouts:
+- [ ] Ctrl++, Ctrl+- and Ctrl+0 zoom, also with the numpad.
+- [ ] Ctrl+, opens the settings.
+- [ ] The keyboard shortcuts open with Ctrl+K, and with Ctrl+? on Linux. On macOS, ⌘? opens the help.
+- [ ] `/` adds a line point while editing a line.
+- [ ] Ctrl+[ and Ctrl+] change the drawing order. If a layout can't type them, write down which.
+
+### What is shown
+- [ ] The tooltips and menus show the keys of the system: Ctrl+Shift+Z on Linux and Windows, ⇧⌘Z on macOS.
+- [ ] The help pages in English and Portuguese show them too.
+- [ ] The PDF guides in English and Portuguese have the chapter with the keys of macOS, and its symbols, such as ⌘ and ⌥, are readable.
+
+## macOS
+- [ ] ⌥Esc, ⌃Tab, ⌃⇧Tab, ⌃Return and F6 reach Mapiah.
+- [ ] ⇧⌘A and ⇧⌘M reach Mapiah, also with text selected.
+- [ ] ⌘H hides Mapiah and ⌘M minimizes it.
+- [ ] No key acts twice, once in Mapiah and once in the menu bar. Try ⌘Q, ⌘W, ⌘Z and ⌘C.
+- [ ] ⌥M, ⌥K and ⌥I run their commands and type no special character.
+- [ ] ⌃A, ⌃E and ⌃K edit text in a text field.
+- [ ] Control+click opens the right-click menu in the project tree, on a tab, in a text and in a field of a dialog.
+- [ ] Control+drag on the drawing pans it, also when Control is released before the button.
+- [ ] Shift+wheel and the trackpad pan to both sides.
+
+## Linux
+On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/native/create_test_vms.sh` makes virtual machines with GNOME and KDE.
+- [ ] Ctrl+Shift+E saves all the files with IBus running.
+- [ ] Alt+drag scales from the center, and Alt+click changes the active scrap. Write down the desktops that move the window instead.
+- [ ] F10, F11, Shift+F10 and the Menu key reach Mapiah.
+- [ ] Super with a letter does nothing in Mapiah.
+
+## Windows
+- [ ] With the Polish (Programmers) layout, AltGr with S, L, Z and X types letters and runs no command.
+- [ ] F10, Shift+F10 and the Menu key open their menus.
+- [ ] Ctrl+F4 closes the tab, and Alt+F4 closes Mapiah.
+- [ ] The Windows key with a letter does nothing in Mapiah.
+
+## Later steps
+Each step adds its checks here when it is done. Already known:
+- [ ] **Title (step 11):** the header bar of GNOME shows it.
+- [ ] **Installer of Windows (step 14):** an update from an older version leaves only one copy of Mapiah.
+- [ ] **Settings folders of Linux (step 15):** the settings are carried over to the new folders.
+- [ ] **Accessibility (step 16):** the trial with the screen reader of each system.
+- [ ] **Menu bar of macOS (step 17):** its commands work, and none acts twice.

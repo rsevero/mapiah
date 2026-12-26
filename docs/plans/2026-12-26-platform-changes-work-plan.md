@@ -3,7 +3,7 @@
 # Work plan: follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** the user made the decisions on 2026-12-26. Steps 1 to 7 are done, in the branch `feat_platform_keys`.
+**Status:** the user made the decisions on 2026-12-26. Steps 1 to 8 are done, in the branch `feat_platform_keys`.
 **What to build:** [the platform changes](2026-12-26-platform-changes.md). This plan only gives the order and the tests, and repeats none of its tables.
 **Changelog:** the entries go in `changelog/CHANGELOG-2.0.0.md`; all its current ones are already done.
 
@@ -28,9 +28,9 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
    - In the drawing area, a repetition waits until the last one is on the screen, so in a big drawing they don't go on after the key is released.
    - A held key that doesn't repeat still counts as used, so it isn't passed on to the system.
    - Tests: one press held undoes several changes; Backspace held while drawing a line stops at its first point and deletes nothing else; Ctrl+S, Ctrl+T, F2 and paste act once.
-7. **Mouse (done):** adding to the selection, the three scale keys, and Control as right button on macOS for the whole press.
-8. **Review:** missing texts, the _New features_ entry, and the Ctrl and Command item of `TODO.md`.
-9. **Your session on each system:** the list in _What to check before the release_, with `scripts/task_run.sh feat_platform_keys release`. Then the merge.
+7. **Mouse (done):** adding to the selection, the three scale keys, and Control as right button on macOS for the whole press. While editing a line, only Shift+click adds line points to the selection, not Ctrl+click (decided by the user on 2026-12-26).
+8. **Review (done):** missing texts, the _New features_ entry, and the Ctrl and Command item of `TODO.md`.
+9. **Your session on each system:** the list in [Tests by hand](2026-12-26-platform-changes-manual-tests.md), with `scripts/task_run.sh feat_platform_keys release`. Each later step adds its own checks to it. Then the merge.
 
 ## Part B: independent changes, one branch each
 In this order:

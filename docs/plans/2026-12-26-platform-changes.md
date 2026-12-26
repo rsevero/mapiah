@@ -3,7 +3,7 @@
 # Changes to follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** changes agreed with the user on 2026-12-26. Nothing is implemented. The [work plan](2026-12-26-platform-changes-work-plan.md) says in which order, and with which tests, to make the changes. No test by hand has to come before it: see [What to check before the release](#what-to-check-before-the-release).
+**Status:** changes agreed with the user on 2026-12-26. The [work plan](2026-12-26-platform-changes-work-plan.md) says in which order, and with which tests, to make the changes, and which are done. No test by hand has to come before it: see [What to check before the release](#what-to-check-before-the-release).
 
 ## What this document is
 - It says everything that changes in Mapiah, in general and on each system. It joins the three studies: `2026-12-24-macos-guidelines.md`, `2026-12-25-linux-guidelines.md` and `2026-12-25-windows-guidelines.md`.
@@ -324,6 +324,8 @@ Also agreed with the user on 2026-12-26:
 5. **F6** also goes to the open windows of options.
 
 ## What to check before the release
+The full list, to tick off, is in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
+
 One session on each system, with the first version that has the new keys and gestures, before they are released. Automated tests can't show what the system itself does with a key. A key that fails gets another one, or the help explains it.
 
 ### macOS
