@@ -93,20 +93,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'Mapiah';
 
   @override
-  String get appTitleMultiWindow => 'Mapiah Multiwindow (experimental)';
+  String get appTitleMultiWindow => 'Mapiah Multiwindow (expérimental)';
 
   @override
   String get appTitleMultiWindowMain =>
-      'Main window — Mapiah Multiwindow (experimental)';
+      'Fenêtre principale — Mapiah Multiwindow (expérimental)';
 
   @override
   String appTitleMultiWindowMainWithFile(String fileName) {
-    return '$fileName — Main window — Mapiah Multiwindow (experimental)';
+    return '$fileName — Fenêtre principale — Mapiah Multiwindow (expérimental)';
   }
 
   @override
   String appTitleMultiWindowWithFile(String fileName) {
-    return '$fileName — Mapiah Multiwindow (experimental)';
+    return '$fileName — Mapiah Multiwindow (expérimental)';
   }
 
   @override
@@ -595,7 +595,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mapiahHomeAboutMapiahDialog => 'À propos de Mapiah';
 
   @override
-  String get mapiahHomeHelpDialogTitle => 'Main page help';
+  String get mapiahHomeHelpDialogTitle => 'Aide de la page principale';
 
   @override
   String get mapiahKeyboardShortcutsTitle => 'Raccourcis clavier';
@@ -1036,7 +1036,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer une image';
 
   @override
-  String get mpCommandDescriptionRenameScrap => 'Rename scrap';
+  String get mpCommandDescriptionRenameScrap => 'Renommer un scrap';
 
   @override
   String get mpCommandDescriptionRenameStation => 'Renommer une station';
@@ -1270,7 +1270,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpLineSegmentTypeTypesTitle => 'Type de segment de ligne';
 
   @override
-  String get mpMainWindow => 'Main window';
+  String get mpMainWindow => 'Fenêtre principale';
 
   @override
   String get mpMarkTextLabel => 'Repère';
@@ -1282,13 +1282,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mpMoreActionsTooltip => 'Plus d\'actions';
 
   @override
-  String get mpMoveToMainWindow => 'Move to main window';
+  String get mpMoveToMainWindow => 'Déplacer vers la fenêtre principale';
 
   @override
-  String get mpMoveToNewWindow => 'Move to new window';
+  String get mpMoveToNewWindow => 'Déplacer vers une nouvelle fenêtre';
 
   @override
-  String get mpMoveToWindow => 'Move to window';
+  String get mpMoveToWindow => 'Déplacer vers la fenêtre';
 
   @override
   String get mpMovingBezierCurveStateBarMessage =>
@@ -2114,11 +2114,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get multiWindowSingleWindowDialogTitle =>
-      'Multiple windows not available';
+      'Affichage sur plusieurs fenêtres indisponible';
 
   @override
   String get multiWindowSingleWindowNotice =>
-      'Mapiah Multiwindow runs as a single window here: multiple windows need a Wayland session.';
+      'Mapiah Multiwindow n\'a ici qu\'une seule fenêtre : il faut une session Wayland pour en avoir plusieurs.';
 
   @override
   String get noCoincidingLineExtremitiesFound =>
@@ -2745,7 +2745,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get projectTreeRenameScrap => 'Rename scrap…';
+  String get projectTreeRenameScrap => 'Renommer un scrap…';
 
   @override
   String get projectTreeRenameStation => 'Renommer une station…';
@@ -2783,54 +2783,54 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certains dossiers n\'ont pas été parcourus';
 
   @override
-  String get renameScrapDialogTitle => 'Rename scrap';
+  String get renameScrapDialogTitle => 'Renommer un scrap';
 
   @override
   String get renameScrapEndscrapWarning =>
-      'Therion doesn\'t accept this ID on endscrap, so it will be removed from there. Nothing else depends on it.';
+      'Therion n\'accepte pas cet ID sur la ligne endscrap : il en sera retiré. Rien d\'autre n\'en dépend.';
 
   @override
-  String get renameScrapFailed => 'The scrap couldn\'t be renamed.';
+  String get renameScrapFailed => 'Le scrap n\'a pas pu être renommé.';
 
   @override
   String renameScrapIDTaken(String kind, String place) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'area': 'An area',
-      'centreline': 'A centreline',
-      'line': 'A line',
-      'map': 'A map',
-      'point': 'A point',
-      'scrap': 'A scrap',
-      'station': 'A station',
-      'survey': 'A survey',
-      'other': 'Another object',
+      'area': 'Une aire',
+      'centreline': 'Une centreline',
+      'line': 'Une ligne',
+      'map': 'Une map',
+      'point': 'Un point',
+      'scrap': 'Un scrap',
+      'station': 'Une station',
+      'survey': 'Un survey',
+      'other': 'Un autre objet',
     });
-    return '$_temp0 of the same survey already has this ID: $place.';
+    return '$_temp0 du même survey a déjà cet ID : $place.';
   }
 
   @override
   String get renameScrapInvalidID =>
-      'Therion doesn\'t accept this ID: use letters without accents, digits, _, - and /, and, after the first character, also \', *, +, comma and period.';
+      'Therion n\'accepte pas cet ID : utilisez des lettres sans accents, des chiffres, _, - et /, et, après le premier caractère, aussi \', *, +, la virgule et le point.';
 
   @override
   String get renameScrapNewIDHelper =>
-      'Only the scrap\'s own ID: it stays where it is.';
+      'Seulement l\'ID du scrap lui-même : le scrap reste à sa place.';
 
   @override
-  String get renameScrapNewIDLabel => 'New ID';
+  String get renameScrapNewIDLabel => 'Nouvel ID';
 
   @override
   String get renameScrapNoReferences =>
-      'The project\'s files don\'t have this scrap.';
+      'Les fichiers du projet ne contiennent pas ce scrap.';
 
   @override
-  String get renameScrapSameID => 'This is already the scrap\'s ID.';
+  String get renameScrapSameID => 'Le scrap a déjà cet ID.';
 
   @override
   String get renameScrapScrapLabel => 'Scrap';
 
   @override
-  String get renameScrapUnknownScrap => 'No scrap of the project has this ID.';
+  String get renameScrapUnknownScrap => 'Aucun scrap du projet n\'a cet ID.';
 
   @override
   String get renameStationConfirmMerge => 'Renommer quand même';
@@ -3843,7 +3843,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get th2FileWarningEndscrapID =>
-      'Therion doesn\'t accept the ID on this endscrap: it must be the ID of its scrap, with only letters without accents, digits, _, / and -. You can also leave it out.';
+      'Therion n\'accepte pas l\'ID de cette ligne endscrap : ce doit être l\'ID de son scrap, avec seulement des lettres sans accents, des chiffres, _, / et -. Vous pouvez aussi l\'omettre.';
 
   @override
   String get th2FileWarningNameCase =>
