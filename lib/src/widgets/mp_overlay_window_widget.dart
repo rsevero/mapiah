@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -165,7 +166,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           position = newPosition;
           _initialPositionSet = true;
         });
-        _popOutIfNeeded(size);
+        _popOutAfterFrame(size);
       }
     }
   }
@@ -289,7 +290,7 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
       left: position.dx,
       top: position.dy,
       child: Visibility.maintain(
-        visible: _initialPositionSet,
+        visible: _initialPositionSet && !_opensInPanel(context),
         child: Material(
           key: _windowKey,
           color: Theme.of(context).colorScheme.primaryFixed,
@@ -436,6 +437,22 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     }
 
     setState(() => _isMovingPanel = isMovingPanel);
+  }
+
+  /// Calls [_popOutIfNeeded] once the current frame is done. On Windows,
+  /// creating or resizing a native window can run a whole frame before it
+  /// returns: inside another frame, it breaks the outer one, whose remaining
+  /// callbacks fail with a null check error.
+  void _popOutAfterFrame(Size size) {
+    if (!_opensInPanel(context)) {
+      return;
+    }
+
+    Timer.run(() {
+      if (mounted) {
+        _popOutIfNeeded(size);
+      }
+    });
   }
 
   /// Moves this overlay window, just placed and still never painted in the
