@@ -133,6 +133,20 @@ class MPTH2FileEditStateAddLine extends MPTH2FileEditState
 
   @override
   bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    /// Held, Backspace goes on removing the points of the line, and stops at
+    /// the last one it can remove.
+    if ((event.logicalKey == LogicalKeyboardKey.backspace) &&
+        _canRemoveLastCreatedInteractiveLineNode(
+          isAltPressed: MPInteractionAux.isAltPressed(),
+          isCtrlOrMetaPressed: MPInteractionAux.isCtrlOrMetaPressed(),
+          isShiftPressed: MPInteractionAux.isShiftPressed(),
+        )) {
+      th2FileEditController.areaLineCreationController
+          .removeLastCreatedLineNode();
+
+      return true;
+    }
+
     return _handleArrowMoveKey(event.logicalKey);
   }
 

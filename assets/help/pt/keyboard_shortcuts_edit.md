@@ -53,6 +53,8 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 | Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E                                                                                                         |
 | Tela cheia, ativar e desativar                            | F11<!-- macos: ⌃⌘F -->                                                                                               |
 
+Você pode manter pressionadas as teclas de alguns comandos para repeti-los: desfazer, refazer, aumentar e diminuir o zoom, avançar e recuar elementos, próxima aba e aba anterior, e próxima ocorrência e ocorrência anterior num texto. Enquanto desenha uma linha, mantenha Backspace pressionado para excluir os últimos pontos dela, um a um. As configurações do seu sistema decidem a velocidade da repetição.
+
 ### Sem o mouse
 
 **F6** vai de uma parte da janela para a próxima: a árvore do projeto, o desenho ou o texto da aba ativa e as janelas de opções abertas na área de desenho. **Shift+F6** volta.

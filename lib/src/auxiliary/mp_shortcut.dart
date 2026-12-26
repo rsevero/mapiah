@@ -72,8 +72,8 @@ class MPShortcutKeys {
         (MPInteractionAux.isShiftPressed() == shift);
   }
 
-  /// This combination for `Shortcuts`.
-  ShortcutActivator get activator {
+  /// This combination for `Shortcuts`, also while held with [isRepeating].
+  ShortcutActivator activator({required bool isRepeating}) {
     final bool isMeta = main && MPShortcutAux.isMetaMainModifier;
 
     if (character != null) {
@@ -81,6 +81,7 @@ class MPShortcutKeys {
         character!,
         control: main && !isMeta,
         meta: isMeta,
+        includeRepeats: isRepeating,
       );
     }
 
@@ -90,6 +91,7 @@ class MPShortcutKeys {
       meta: isMeta,
       alt: alt,
       shift: shift,
+      includeRepeats: isRepeating,
     );
   }
 
@@ -427,15 +429,36 @@ enum MPShortcut {
   bool matches(KeyEvent event) =>
       keys.any((MPShortcutKeys keys) => keys.matches(event));
 
-  /// [intent] on each of the [keys], for `Shortcuts`.
-  Map<ShortcutActivator, Intent> intentsTo(Intent intent) =>
-      <ShortcutActivator, Intent>{
-        for (final MPShortcutKeys keys in keys) keys.activator: intent,
-      };
+  /// [intent] on each of the [keys], for `Shortcuts`. Held keys of a command
+  /// that doesn't repeat do nothing, but still count as used.
+  Map<ShortcutActivator, Intent> intentsTo(
+    Intent intent,
+  ) => <ShortcutActivator, Intent>{
+    for (final MPShortcutKeys keys in keys)
+      keys.activator(isRepeating: isRepeating): intent,
+    if (!isRepeating) MPHeldShortcutActivator(this): const DoNothingIntent(),
+  };
 
   /// The keys shown: `Ctrl+Shift+A` on Linux and Windows, `⇧⌘A` on macOS.
   String get label => keys.first.label;
 
   /// [text] followed by the keys shown, if any, as in `Undo (Ctrl+Z)`.
   String tooltip(String text) => keys.isEmpty ? text : '$text ($label)';
+}
+
+/// The keys of [shortcut] while they are held, after the first press.
+class MPHeldShortcutActivator implements ShortcutActivator {
+  final MPShortcut shortcut;
+
+  const MPHeldShortcutActivator(this.shortcut);
+
+  @override
+  Iterable<LogicalKeyboardKey>? get triggers => null;
+
+  @override
+  bool accepts(KeyEvent event, HardwareKeyboard state) =>
+      (event is KeyRepeatEvent) && shortcut.matches(event);
+
+  @override
+  String debugDescribeKeys() => '${shortcut.name}, held';
 }

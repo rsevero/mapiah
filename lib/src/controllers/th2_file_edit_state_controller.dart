@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -23,6 +24,12 @@ abstract class TH2FileEditStateControllerBase
 
   /// The keys held now whose press was used.
   final Set<LogicalKeyboardKey> _usedPressedKeys = <LogicalKeyboardKey>{};
+
+  /// The command of the last key pressed, when it repeats while held.
+  MPShortcut? _heldShortcut;
+
+  /// Whether what [_heldShortcut] last did isn't on the screen yet.
+  bool _isHeldShortcutWaitingForFrame = false;
 
   @readonly
   TH2FileEditController _th2FileEditController;
@@ -320,7 +327,19 @@ abstract class TH2FileEditStateControllerBase
 
   @override
   bool onKeyDownEvent(KeyDownEvent event) {
+    final MPShortcut? repeatingShortcut = MPShortcut.values
+        .where(
+          (MPShortcut shortcut) =>
+              shortcut.isRepeating && shortcut.matches(event),
+        )
+        .firstOrNull;
     final bool isUsed = _useKeyDownEvent(event);
+
+    _heldShortcut = isUsed ? repeatingShortcut : null;
+
+    if (_heldShortcut != null) {
+      _holdRepetitionsUntilFrame();
+    }
 
     if (isUsed) {
       _usedPressedKeys.add(event.logicalKey);
@@ -365,14 +384,55 @@ abstract class TH2FileEditStateControllerBase
 
   @override
   bool onKeyRepeatEvent(KeyRepeatEvent event) {
+    if (_heldShortcut?.matches(event) ?? false) {
+      _repeatHeldShortcut(event);
+
+      return true;
+    }
+
     final bool isUsed = _state.onKeyRepeatEvent(event);
 
     return isUsed || _usedPressedKeys.contains(event.logicalKey);
   }
 
+  void _repeatHeldShortcut(KeyRepeatEvent event) {
+    if (_isHeldShortcutWaitingForFrame) {
+      return;
+    }
+
+    _useKeyDownEvent(
+      KeyDownEvent(
+        physicalKey: event.physicalKey,
+        logicalKey: event.logicalKey,
+        character: event.character,
+        timeStamp: event.timeStamp,
+        deviceType: event.deviceType,
+      ),
+    );
+    _holdRepetitionsUntilFrame();
+  }
+
+  /// Drops the repetitions that come before the last one is on the screen. In
+  /// a big drawing, they would otherwise pile up and go on after the key is
+  /// released.
+  void _holdRepetitionsUntilFrame() {
+    _isHeldShortcutWaitingForFrame = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _isHeldShortcutWaitingForFrame = false)
+      ..ensureVisualUpdate();
+  }
+
   @override
   bool onKeyUpEvent(KeyUpEvent event) {
     _state.onKeyUpEvent(event);
+
+    if (_heldShortcut?.keys.any(
+          (MPShortcutKeys keys) =>
+              (keys.key == null) || (keys.key == event.logicalKey),
+        ) ??
+        false) {
+      _heldShortcut = null;
+    }
 
     return _usedPressedKeys.remove(event.logicalKey);
   }

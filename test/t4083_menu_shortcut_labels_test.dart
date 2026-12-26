@@ -60,13 +60,15 @@ void main() {
 
         final bool isMacOS = platform == TargetPlatform.macOS;
         final SingleActivator activator =
-            MPShortcut.bringToFront.keys.first.activator as SingleActivator;
+            MPShortcut.bringToFront.keys.first.activator(isRepeating: false)
+                as SingleActivator;
 
         expect(activator.trigger, LogicalKeyboardKey.bracketRight);
         expect(activator.control, !isMacOS);
         expect(activator.meta, isMacOS);
         expect(activator.shift, isTrue);
         expect(activator.alt, isFalse);
+        expect(activator.includeRepeats, isFalse);
       }
     });
   });

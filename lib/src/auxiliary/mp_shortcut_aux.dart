@@ -30,7 +30,7 @@ class MPShortcutAux {
   static bool get isMetaMainModifier => _isCupertino;
 
   /// The [character] typed with the platform's main shortcut modifier, in
-  /// whatever key the keyboard layout has it.
+  /// whatever key the keyboard layout has it. It acts once while held.
   static CharacterActivator primaryCharacter(String character) {
     final bool isCupertino = _isCupertino;
 
@@ -38,6 +38,7 @@ class MPShortcutAux {
       character,
       control: !isCupertino,
       meta: isCupertino,
+      includeRepeats: false,
     );
   }
 

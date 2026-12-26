@@ -53,6 +53,8 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 | Switch between canvas and text mode (`.th2`)         | F2                                                                                                                   |
 | Undo                                                 | Ctrl+Z                                                                                                               |
 
+You can hold the keys of some commands to repeat them: undo, redo, zoom in and out, bring forward, send backward, next and previous tab, and next and previous match in a text. While you draw a line, hold Backspace to delete its last points one by one. Your system's settings decide how fast keys repeat.
+
 ### Without the mouse
 
 **F6** goes from one part of the window to the next: the project tree, the drawing or text of the active tab, and the option windows open in the drawing area. **Shift+F6** goes back.
