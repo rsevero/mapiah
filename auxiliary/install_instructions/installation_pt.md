@@ -37,8 +37,8 @@ Após a instalação do Therion, teste a instalação conforme descrito na seç�
 Há várias formas de instalar o Mapiah no Linux, todas com a mesma funcionalidade:
 * **AppImage:** um único arquivo, que roda sem instalar nada.
 * **Flatpak:** atualiza com os seus outros Flatpaks, normalmente com downloads pequenos.
-* **deb ou rpm:** um pacote para a sua distribuição, a partir da versão 1.8.0.
-* **AUR:** um pacote para o Arch Linux, a partir da versão 1.8.0.
+* **deb ou rpm:** um pacote para a sua distribuição, a partir da versão 2.0.0.
+* **AUR:** um pacote para o Arch Linux, a partir da versão 2.0.0.
 
 #### Opção 1: Instalação do Mapiah via AppImage
 1. Identifique a versão mais recente disponível do Mapiah na página de [lançamentos do Mapiah](https://github.com/rsevero/mapiah/releases).
@@ -107,7 +107,7 @@ Estes pacotes instalam o Mapiah como qualquer outro programa da sua distribuiç�
 4. Abra o Mapiah pelo menu de aplicativos ou com o comando `mapiah`.
 
 #### Opção 4: Instalação pelo AUR (Arch Linux)
-No Arch Linux e nas distribuições baseadas nele, como EndeavourOS e CachyOS, instale o pacote [`mapiah-bin`](https://aur.archlinux.org/packages/mapiah-bin), a partir da versão 1.8.0. Ele é para computadores Intel e AMD de 64 bits.
+No Arch Linux e nas distribuições baseadas nele, como EndeavourOS e CachyOS, instale o pacote [`mapiah-bin`](https://aur.archlinux.org/packages/mapiah-bin), a partir da versão 2.0.0. Ele é para computadores Intel e AMD de 64 bits.
 
 Se você tem o Flatpak do Mapiah instalado, remova-o antes, para que o seu menu não misture os dois:
 ```bash
@@ -145,8 +145,8 @@ Um duplo clique em um arquivo do Therion continua abrindo o Mapiah, não o Mapia
   ```bash
   flatpak install --user --from https://flatpak.mapiah.org/org.mapiah.mapiah_multiwindow.flatpakref
   ```
-* **deb ou rpm**, a partir da versão 1.8.0: siga a [opção 3](#opção-3-instalação-do-pacote-deb-ou-rpm) com o arquivo cujo nome começa com `Mapiah-multiwindow-`. No passo 1, o Flatpak a remover é `org.mapiah.mapiah_multiwindow`. O comando que o abre é `mapiah-multiwindow`.
-* **AUR**, a partir da versão 1.8.0: siga a [opção 4](#opção-4-instalação-pelo-aur-arch-linux) com o pacote `mapiah-multiwindow-bin`. O Flatpak a remover é `org.mapiah.mapiah_multiwindow`.
+* **deb ou rpm**, a partir da versão 2.0.0: siga a [opção 3](#opção-3-instalação-do-pacote-deb-ou-rpm) com o arquivo cujo nome começa com `Mapiah-multiwindow-`. No passo 1, o Flatpak a remover é `org.mapiah.mapiah_multiwindow`. O comando que o abre é `mapiah-multiwindow`.
+* **AUR**, a partir da versão 2.0.0: siga a [opção 4](#opção-4-instalação-pelo-aur-arch-linux) com o pacote `mapiah-multiwindow-bin`. O Flatpak a remover é `org.mapiah.mapiah_multiwindow`.
 
 Instalado como deb, rpm ou pelo AUR, o Mapiah Multiwindow compartilha as configurações com o Mapiah instalado da mesma forma.
 

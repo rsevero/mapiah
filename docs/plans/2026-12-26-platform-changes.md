@@ -123,6 +123,25 @@ On macOS, ⌘ takes the place of Ctrl, as today.
 
 Every key not listed in these tables stays the same on every system: the single letters, `/` in line edit, the arrows with or without Alt and Shift, Esc, Enter, Tab, Delete and Backspace.
 
+### Keys that repeat
+Agreed with the user on 2026-12-26. Holding one of these keys repeats its command, on every system. The delay before the first repetition and the speed are the ones set in the user's system.
+
+| Function                                                      | Today                        | Proposed    |
+| ------------------------------------------------------------- | ---------------------------- | ----------- |
+| Move with the arrows, in the drawing area                     | Repeats                      | Repeats     |
+| Undo, redo, in the text editors                               | Repeats                      | Repeats     |
+| Undo, redo, in the drawing area                               | Once                         | **Repeats** |
+| Zoom in, zoom out                                             | Once                         | **Repeats** |
+| Bring forward, send backward                                  | Once                         | **Repeats** |
+| Remove the last point of the line being drawn, with Backspace | Once                         | **Repeats** |
+| Next tab, previous tab                                        | —                            | **Repeats** |
+| Find next, find previous, in text                             | —                            | **Repeats** |
+| Every other command                                           | Once, or repeats by accident | **Once**    |
+
+- **Every other command** acts once for each press: what creates, pastes, duplicates, deletes, saves, runs Therion, opens a window, or turns something on and off. Today the shortcuts of the window, such as Ctrl+S, Ctrl+T and F2, are set up to repeat.
+- **Backspace while drawing a line** only removes its points. Held after the last one it can remove, it doesn't go on to delete elements.
+- **Typing and moving in text** repeat as in any other program.
+
 ### How keys are shown
 - Tooltips, menus, the help pages and the list of shortcuts show the keys of the system in use: `Ctrl+Shift+A` on Windows and Linux, `⇧⌘A` on macOS.
 - The order is Ctrl, Alt, Shift on Windows and Linux, and ⌃⌥⇧⌘ on macOS. Today Alt comes before Ctrl.
@@ -327,6 +346,7 @@ On GNOME and KDE Plasma, and on one X11 desktop, such as Xfce. `packaging/linux/
 - F10, Shift+F10 and the Menu key open their menus.
 
 ### On the three systems
+- Undo held in a big drawing stops as soon as the key is released, without going on with the repetitions still waiting.
 - With the French and the Portuguese (Brazil ABNT2) layouts, the keys to zoom, to open the settings and to show the keyboard shortcuts work: Ctrl++, Ctrl+-, Ctrl+0, Ctrl+, and Ctrl+?, or the ones of macOS. They go by the character, not by the place of the key.
 
 ### With other changes
@@ -337,7 +357,6 @@ These are checked with their own change, whenever it is made:
 - **Accessibility:** the trial comes first, as it finds what to fix. It holds back no other change.
 
 ## Release
-- Keys, mouse and the way keys are shown go out in the same release on the three systems, so habits change once and are explained once.
-- The rest can go in any release.
-- Version: MINOR is suggested, as files stay the same and settings are carried over. The user decides.
+- Every change of this document goes out in the same release, 2.0.0, which waits for all of them (decided by the user on 2026-12-26). So habits change once and are explained once.
+- Version: 2.0.0, decided by the user on 2026-12-26. Files stay the same and settings are carried over, but users must relearn keys and gestures.
 - The help pages and shortcut lists change in English and Portuguese. The French ones are their translator's.

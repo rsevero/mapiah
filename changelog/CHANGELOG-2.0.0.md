@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Changelog
 
-## 1.8.0 - not yet released
+## 2.0.0 - not yet released
 
 * New features:
   * _Rename scrap…_ renames a scrap in the whole project: its `scrap` and `endscrap` lines and every reference to it, in `.th`, `.th2` and configuration files, such as `map` items, `join` lines, `select` and the `-scrap` of section points. It is in the right-click menus of the project tree and in the options window of a scrap, and lists the changes before making them. See _Rename a scrap_ in the help. Added `t4182` to `t4186`.
@@ -64,3 +64,5 @@
   * The tests of `t4181` pass on Windows too: they expected new drawings to have the line ending of Linux and macOS.
   * `scripts/task_run.sh` has a new action, `release`, which builds a task's release version, starts it and returns when Mapiah closes: `flutter run --release` keeps waiting for a key. Its `run` action now also works on Windows, where it asked for the Linux device.
   * Work plan of the platform changes (`docs/plans/2026-12-26-platform-changes-work-plan.md`): the order of the changes, with the keys and the mouse first and together, and the tests of each step.
+  * The document of the platform changes now lists the keys that repeat while held, such as undo, redo and zoom, and those that act only once.
+  * The version is 2.0.0 instead of 1.8.0, as users will have to relearn some keys and gestures, and it waits for all the platform changes. The installation instructions in English and Portuguese follow it.
