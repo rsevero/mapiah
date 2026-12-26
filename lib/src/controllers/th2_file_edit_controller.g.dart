@@ -2569,11 +2569,11 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void _commitSave({bool clearsHistory = false}) {
+  void _commitSave() {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase._commitSave');
     try {
-      return super._commitSave(clearsHistory: clearsHistory);
+      return super._commitSave();
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

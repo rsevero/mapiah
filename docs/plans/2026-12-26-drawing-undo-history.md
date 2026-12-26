@@ -73,3 +73,10 @@
 - After a save in text mode, Ctrl+Z before the next text edit undoes the whole text edit that was saved, until A4.
 - `t3980` and `t3990` expected no undo after a save; they now expect the step to stay. The help of the canvas buttons (EN/PT) and the changelog say that saving keeps the history.
 - Tests: `t4194`.
+
+**Step A3** (2026-12-26):
+- `MPUndoStepImagePathsAux.rewrite` gives the steps with the new image paths, without changing the old ones. A _Save as_ prepares them before it writes the file and installs them once it is written, so a failed one leaves the steps as they were.
+- The steps are rewritten on every _Save as_, also when no path of the drawing itself changes: an image removed before it is only in the steps. A2 would have brought it back with its old path.
+- The steps that move, scale or rotate an image drop its original line only if its path changes.
+- The snapshots of a text edit stay shared by the maps of its step.
+- Tests: `t4195`.

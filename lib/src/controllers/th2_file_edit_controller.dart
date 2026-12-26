@@ -21,6 +21,7 @@ import 'package:mapiah/src/auxiliary/th2_text_line_endings_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
+import 'package:mapiah/src/commands/mp_undo_step.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_default_options_controller.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
@@ -3899,6 +3900,7 @@ abstract class TH2FileEditControllerBase
     /// From here to the end of the write everything is synchronous.
     final String previousFilename = _th2File.isNewFile ? '' : originalFilename;
     final List<THElement> replacedImages = <THElement>[];
+    final ({List<MPUndoStep> undos, List<MPUndoStep> redos}) rebasedSteps;
 
     try {
       if (appendsExtension) {
@@ -3915,6 +3917,14 @@ abstract class TH2FileEditControllerBase
         oldTH2Filename: previousFilename,
         newTH2Filename: filePath,
         replacedImages: replacedImages,
+      );
+      rebasedSteps = undoRedoController.stepsWithImagePaths(
+        newPathOf: (String imageFilename) => _rebasedImagePath(
+          imageFilename,
+          oldTH2Filename: previousFilename,
+          newTH2Filename: filePath,
+        ),
+        changedImageMPIDs: replacedImages.map((THElement image) => image.mpID),
       );
       _writeFile(filePath);
     } catch (_) {
@@ -3933,9 +3943,8 @@ abstract class TH2FileEditControllerBase
       oldFilename: originalFilename,
       newFilename: filePath,
     );
-
-    /// The steps still have the image paths of the old folder.
-    _commitSave(clearsHistory: replacedImages.isNotEmpty);
+    undoRedoController.installSteps(rebasedSteps);
+    _commitSave();
 
     if (acceptedCursorLine != null) {
       _replaceTextSession(cursorLine: acceptedCursorLine);
@@ -4062,6 +4071,23 @@ abstract class TH2FileEditControllerBase
     setFilename(_th2File.filename);
   }
 
+  /// The path of the image [imageFilename] of the file [oldTH2Filename],
+  /// empty for a new file, once the file is [newTH2Filename].
+  static String _rebasedImagePath(
+    String imageFilename, {
+    required String oldTH2Filename,
+    required String newTH2Filename,
+  }) => oldTH2Filename.isEmpty
+      ? MPDirectoryAux.relativePathFromReferencePath(
+          referencePath: newTH2Filename,
+          targetPath: imageFilename,
+        )
+      : MPDirectoryAux.rebaseRelativePath(
+          oldReferencePath: oldTH2Filename,
+          newReferencePath: newTH2Filename,
+          filename: imageFilename,
+        );
+
   /// Rebases the image paths for the new file name, adding each replaced
   /// image object to [replacedImages].
   void _rebaseImportedImagePathsForSaveAs({
@@ -4074,16 +4100,11 @@ abstract class TH2FileEditControllerBase
         .toList();
 
     for (final MPRuntimeImageInsertConfigMixin image in images) {
-      final String rebasedFilename = oldTH2Filename.isEmpty
-          ? MPDirectoryAux.relativePathFromReferencePath(
-              referencePath: newTH2Filename,
-              targetPath: image.filename,
-            )
-          : MPDirectoryAux.rebaseRelativePath(
-              oldReferencePath: oldTH2Filename,
-              newReferencePath: newTH2Filename,
-              filename: image.filename,
-            );
+      final String rebasedFilename = _rebasedImagePath(
+        image.filename,
+        oldTH2Filename: oldTH2Filename,
+        newTH2Filename: newTH2Filename,
+      );
 
       if (rebasedFilename == image.filename) {
         continue;
@@ -4147,16 +4168,10 @@ abstract class TH2FileEditControllerBase
     _diskLineMap = lineMap;
   }
 
-  /// The bookkeeping of a successful write. The undo history is kept, unless
-  /// [clearsHistory].
+  /// The bookkeeping of a successful write. The undo history is kept.
   @action
-  void _commitSave({bool clearsHistory = false}) {
-    if (clearsHistory) {
-      undoRedoController.clearUndoRedoStack();
-    } else {
-      undoRedoController.markSaved();
-    }
-
+  void _commitSave() {
+    undoRedoController.markSaved();
     _hasUnsavedBaseline = false;
     updateUndoRedoStatus();
     _diskTextRevision++;

@@ -5,6 +5,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
+import 'package:mapiah/src/auxiliary/mp_undo_step_image_paths_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -175,6 +176,31 @@ abstract class MPUndoRedoControllerBase with Store {
   /// The drawing as it is now was saved. The steps are kept.
   void markSaved() {
     _savedState = _currentState;
+  }
+
+  /// The steps with every image path replaced by the one [newPathOf] gives,
+  /// for [installSteps]. Changes nothing: a _Save as_ prepares them before it
+  /// writes the file, and installs them once it is written.
+  ({List<MPUndoStep> undos, List<MPUndoStep> redos}) stepsWithImagePaths({
+    required String Function(String filename) newPathOf,
+    required Iterable<int> changedImageMPIDs,
+  }) {
+    final List<List<MPUndoStep>> stacks = MPUndoStepImagePathsAux.rewrite(
+      <List<MPUndoStep>>[_undos, _redos],
+      newPathOf: newPathOf,
+      changedImageMPIDs: changedImageMPIDs,
+    );
+
+    return (undos: stacks.first, redos: stacks.last);
+  }
+
+  void installSteps(({List<MPUndoStep> undos, List<MPUndoStep> redos}) steps) {
+    _undos
+      ..clear()
+      ..addAll(steps.undos);
+    _redos
+      ..clear()
+      ..addAll(steps.redos);
   }
 
   /// Drops every step: the drawing as it is now counts as the saved one.

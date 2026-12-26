@@ -20,13 +20,6 @@ const String _valid =
     '  point 1 1 station -id p1\n'
     'endscrap\n';
 
-const String _withImage =
-    'encoding utf-8\n'
-    '##XTHERION## xth_me_image_insert {-36 1 1} 28 "croquis/croqui-007.jpg" 0 {}\n'
-    'scrap s1\n'
-    '  point 1 1 station -id p1\n'
-    'endscrap\n';
-
 /// A drawing keeps its undo history when it is saved (step A2 of
 /// `docs/plans/2026-12-26-drawing-undo-history.md`).
 void main() {
@@ -193,26 +186,5 @@ void main() {
     expect(textOf(controller), _valid);
     expect(controller.th2File.filename, newPath);
     expect(controller.hasUnsavedChanges, isTrue);
-  });
-
-  test('Save as to another folder, which rewrites image paths, still clears '
-      'the history', () async {
-    final Directory directory = TH2TextModeTestAux.tempDirectory();
-    final TH2FileEditController controller = await TH2TextModeTestAux.open(
-      _withImage,
-      directory: directory,
-    );
-    final Directory subfolder = Directory(p.join(directory.path, 'sub'))
-      ..createSync();
-
-    addPoint(controller, 5);
-    TH2TextModeTestAux.installPicker().result = Uri.file(
-      p.join(subfolder.path, 'other.th2'),
-    );
-    expect(await controller.saveAsTH2File(), TH2FileSaveStatus.saved);
-
-    expect(controller.hasUndo, isFalse);
-    expect(controller.hasUnsavedChanges, isFalse);
-    expect(textOf(controller), contains('../croquis/croqui-007.jpg'));
   });
 }
