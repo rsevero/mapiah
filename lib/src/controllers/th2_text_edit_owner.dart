@@ -34,6 +34,11 @@ abstract interface class TH2TextEditOwner {
   /// The gated operation that ends the text session without an apply.
   Future<void> discardTextEdits();
 
-  /// The gated canvas undo or redo of a session before its first text edit.
+  /// The gated undo or redo of the drawing's history in text mode, while the
+  /// session's text is the drawing's.
   Future<void> requestCanvasHistory({required bool redo});
+
+  /// The gated undo or redo of the text edit whose steps the session loaded,
+  /// once its text went through all of them: the drawing follows the text.
+  Future<void> finishLoadedTextEdit({required bool redo});
 }

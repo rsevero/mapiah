@@ -255,6 +255,9 @@ abstract class THTextEditorControllerBase
   @override
   set lastScrollOffset(double offset) {}
 
+  @override
+  bool wantsCanvasHistory({required bool redo}) => false;
+
   /// Project editors keep their native text undo: never called.
   @override
   Future<void> requestCanvasHistory({required bool redo}) async {}

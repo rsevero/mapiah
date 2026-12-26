@@ -5,6 +5,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_undo_step_image_paths_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
@@ -56,6 +57,15 @@ abstract class MPUndoRedoControllerBase with Store {
   bool get hasRedo => _redos.isNotEmpty;
   int get undoCount => _undos.length;
 
+  /// The step [undo] would undo, or null.
+  MPUndoStep? get nextUndo => _undos.isEmpty ? null : _undos.last;
+
+  /// The step [redo] would redo, or null.
+  MPUndoStep? get nextRedo => _redos.isEmpty ? null : _redos.last;
+
+  /// The number of the state the drawing is in now.
+  int get currentState => _currentState;
+
   @visibleForTesting
   List<MPUndoRedoCommand> get undosForTesting => _commandsOf(_undos);
 
@@ -84,7 +94,12 @@ abstract class MPUndoRedoControllerBase with Store {
     return false;
   }
 
-  void add(MPCommand command) {
+  /// [textSteps] are the small steps of a text edit: see
+  /// [MPUndoStep.textSteps].
+  void add(
+    MPCommand command, {
+    List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
+  }) {
     if (!_isStackChangeAllowed('add')) {
       return;
     }
@@ -140,18 +155,26 @@ abstract class MPUndoRedoControllerBase with Store {
     final int newState = ++_lastState;
 
     _undos.add(
-      MPUndoStep(command: undo, fromState: newState, toState: _currentState),
+      MPUndoStep(
+        command: undo,
+        fromState: newState,
+        toState: _currentState,
+        textSteps: textSteps,
+      ),
     );
     _currentState = newState;
   }
 
-  void execute(MPCommand command) {
+  void execute(
+    MPCommand command, {
+    List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
+  }) {
     if (!_isStackChangeAllowed('execute')) {
       return;
     }
 
     command.execute(_th2FileEditController);
-    add(command);
+    add(command, textSteps: textSteps);
   }
 
   void executeSubstitutingLastUndo(MPCommand command) {

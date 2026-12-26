@@ -254,9 +254,9 @@ void main() {
       expect(controller.hasTextEdits, isTrue);
       expect(controller.isDirty, isFalse);
 
-      /// Exhausted text history never reaches the canvas.
+      /// With no text step left, undo goes to the drawing's history.
       await ctrlZ(tester);
-      expect(owner.canvasHistoryRequests, isEmpty);
+      expect(owner.canvasHistoryRequests, <bool>[false]);
 
       /// Redo walks forward again.
       await ctrlZ(tester, shift: true);
@@ -554,7 +554,9 @@ void main() {
       expect(controller.content, text);
       await ctrlZ(tester);
       expect(controller.content, text);
-      expect(owner.canvasHistoryRequests, <bool>[false]);
+
+      /// With no text step left, undo goes to the drawing's history.
+      expect(owner.canvasHistoryRequests, <bool>[false, false]);
       await tester.pump(_idle);
     });
 

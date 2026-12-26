@@ -38,6 +38,8 @@ class TH2TextEditFakeOwner implements TH2TextEditOwner {
 
   final List<bool> canvasHistoryRequests = <bool>[];
 
+  final List<bool> finishedTextEdits = <bool>[];
+
   Future<void> Function()? onSave;
 
   Future<void> Function()? onDiscard;
@@ -106,6 +108,11 @@ class TH2TextEditFakeOwner implements TH2TextEditOwner {
   Future<void> requestCanvasHistory({required bool redo}) async {
     canvasHistoryRequests.add(redo);
     await onCanvasHistory?.call(redo);
+  }
+
+  @override
+  Future<void> finishLoadedTextEdit({required bool redo}) async {
+    finishedTextEdits.add(redo);
   }
 }
 

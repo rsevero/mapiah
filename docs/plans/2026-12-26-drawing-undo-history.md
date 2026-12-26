@@ -80,3 +80,11 @@
 - The steps that move, scale or rotate an image drop its original line only if its path changes.
 - The snapshots of a text edit stay shared by the maps of its step.
 - Tests: `t4195`.
+
+**Step A4a** (2026-12-26):
+- `MPUndoStep.textSteps` holds the text steps of a text edit, checked when the text is applied. If they don't lead exactly to the applied text, the edit has none and is undone whole. What Mapiah tidies in the text is the edit's last step.
+- `TH2TextEditController` loads them when undo or redo reaches the edit (`stepIntoTextEdit`). Once the text went through all of them, `finishLoadedTextEdit` undoes or redoes the edit in the drawing.
+- `wantsCanvasHistory` replaces `hasTextEdits` in choosing between the text and the drawing: the drawing's history is next when the text is the drawing's and has no step left. So undoing everything typed and pressing Ctrl+Z again now goes on to the drawing; `t3975` expected it to stop there.
+- Text typed and undone before going on through the drawing's history comes back with redo, until a text is applied or text mode is left.
+- Left for A4b: a _Save as_ that changes the image paths in an edit drops its text steps, so it is undone whole. Text typed halfway through an edit and then undone is lost if undo goes on to the edit's start.
+- Tests: `t4196`.

@@ -2591,11 +2591,14 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void execute(MPCommand command) {
+  void execute(
+    MPCommand command, {
+    List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
+  }) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase.execute');
     try {
-      return super.execute(command);
+      return super.execute(command, textSteps: textSteps);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

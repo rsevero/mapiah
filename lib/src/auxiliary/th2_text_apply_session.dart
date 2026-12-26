@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/th2_text_validator.dart';
 
@@ -25,6 +26,10 @@ abstract interface class TH2TextApplySession {
   int get cursorLine;
 
   TH2TextValidationCache get validationCache;
+
+  /// The text undo steps, oldest first, that lead from [initialContent] to
+  /// [content], or none when they aren't known.
+  List<MPTextUndoStep> get textSteps;
 
   /// Takes the operation-owned buffer lock.
   void lockBuffer();

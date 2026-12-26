@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_steps_aux.dart';
 import 'package:mapiah/src/commands/mp_undo_redo_command.dart';
 
 /// An entry of a drawing's undo or redo stack: executing [command]'s undo
@@ -15,10 +17,16 @@ class MPUndoStep {
 
   final int toState;
 
+  /// For a text edit, the small steps of the text, oldest first, that lead
+  /// from the text of [toState] to the one of [fromState]: what text mode
+  /// undoes one by one. Empty for any other change.
+  final List<MPTextUndoStep> textSteps;
+
   const MPUndoStep({
     required this.command,
     required this.fromState,
     required this.toState,
+    this.textSteps = const <MPTextUndoStep>[],
   });
 
   /// The step that takes the drawing back, for the other stack.
@@ -29,8 +37,16 @@ class MPUndoStep {
     ),
     fromState: toState,
     toState: fromState,
+    textSteps: MPTextUndoStepsAux.inverseOfAll(textSteps),
   );
 
-  MPUndoStep withCommand(MPUndoRedoCommand newCommand) =>
-      MPUndoStep(command: newCommand, fromState: fromState, toState: toState);
+  MPUndoStep withCommand(
+    MPUndoRedoCommand newCommand, {
+    List<MPTextUndoStep>? textSteps,
+  }) => MPUndoStep(
+    command: newCommand,
+    fromState: fromState,
+    toState: toState,
+    textSteps: textSteps ?? this.textSteps,
+  );
 }

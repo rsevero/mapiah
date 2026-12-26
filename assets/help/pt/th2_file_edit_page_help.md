@@ -490,11 +490,11 @@ A área de desenho se move para mostrar a seleção. Ela só afasta o zoom se a 
 
 ### Desfazer e salvar
 
-* **Antes de você editar o texto**, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as alterações feitas na área de desenho, e o texto acompanha.
-* **Depois da sua primeira edição**, eles só agem sobre o texto, como no [editor de texto do projeto](#desfazer-e-reverter).
+* **No modo texto**, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as suas edições do texto uma por vez, como no [editor de texto do projeto](#desfazer-e-reverter).
+* **Quando não há mais edições para desfazer**, Ctrl+Z continua nas alterações feitas antes delas na área de desenho, e o texto acompanha.
 * **De volta à área de desenho**, todas as suas edições do texto são desfeitas em um só passo. As alterações feitas antes delas na área de desenho também podem ser desfeitas.
 
-O histórico de desfazer do texto recomeça cada vez que você entra no modo texto, e cada vez que você salva.
+O histórico de desfazer é mantido quando você salva, e quando você sai do modo texto e entra nele de novo.
 
 _Salvar como_ verifica o texto antes de pedir o nome. Se você cancelar, nada muda.
 

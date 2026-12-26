@@ -104,6 +104,22 @@ class MPTextUndoHistory {
   List<MPTextUndoStep> get undoSteps =>
       List<MPTextUndoStep>.unmodifiable(_undoSteps);
 
+  /// The steps that can be redone, the next one first.
+  List<MPTextUndoStep> get redoSteps =>
+      List<MPTextUndoStep>.unmodifiable(_redoSteps.reversed);
+
+  /// Replaces the history: [undoSteps] oldest first, [redoSteps] with the
+  /// next one first.
+  void load({
+    List<MPTextUndoStep> undoSteps = const <MPTextUndoStep>[],
+    List<MPTextUndoStep> redoSteps = const <MPTextUndoStep>[],
+  }) {
+    clear();
+    _undoSteps.addAll(undoSteps);
+    _redoSteps.addAll(redoSteps.reversed);
+    _isSealed = true;
+  }
+
   void clear() {
     _undoSteps.clear();
     _redoSteps.clear();

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/mp_undo_step.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -60,21 +61,31 @@ class MPUndoStepImagePathsAux {
   ) => <List<MPUndoStep>>[
     for (final List<MPUndoStep> steps in stacks)
       <MPUndoStep>[
-        for (final MPUndoStep step in steps)
-          step.withCommand(
-            step.command.copyWith(
-              mapUndo: _rewrite(
-                step.command.mapUndo,
-                rewriteMap,
-              ) as Map<String, dynamic>,
-              mapRedo: _rewrite(
-                step.command.mapRedo,
-                rewriteMap,
-              ) as Map<String, dynamic>,
-            ),
-          ),
+        for (final MPUndoStep step in steps) _rewriteStep(step, rewriteMap),
       ],
   ];
+
+  MPUndoStep _rewriteStep(
+    MPUndoStep step,
+    Map<String, dynamic>? Function(Map<String, dynamic> map) rewriteMap,
+  ) {
+    final Map<String, dynamic> mapUndo =
+        _rewrite(step.command.mapUndo, rewriteMap) as Map<String, dynamic>;
+    final Map<String, dynamic> mapRedo =
+        _rewrite(step.command.mapRedo, rewriteMap) as Map<String, dynamic>;
+
+    if (identical(mapUndo, step.command.mapUndo) &&
+        identical(mapRedo, step.command.mapRedo)) {
+      return step;
+    }
+
+    /// The small steps of a text edit no longer fit its texts, whose image
+    /// lines changed: it is undone whole.
+    return step.withCommand(
+      step.command.copyWith(mapUndo: mapUndo, mapRedo: mapRedo),
+      textSteps: const <MPTextUndoStep>[],
+    );
+  }
 
   /// [value], or a copy when something in it changes.
   Object? _rewrite(

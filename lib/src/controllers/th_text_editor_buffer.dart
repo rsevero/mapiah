@@ -115,7 +115,11 @@ abstract interface class THTextEditorBuffer {
   /// text session's baseline.
   String get savedContent;
 
-  /// Undoes or redoes canvas history before the first text edit.
+  /// Whether the next undo or redo is the drawing's, not the text's: the
+  /// text is the drawing's and has no step of its own to undo or redo.
+  bool wantsCanvasHistory({required bool redo});
+
+  /// Undoes or redoes the drawing's history: see [wantsCanvasHistory].
   Future<void> requestCanvasHistory({required bool redo});
 
   THTextEditorFindController get find;

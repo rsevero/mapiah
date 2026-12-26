@@ -590,14 +590,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     return offset;
   }
 
-  /// TH2 undo/redo: text history after the first text edit, canvas history
-  /// before it. Always consumes the key.
+  /// TH2 undo/redo: the text's steps, then the drawing's history. Always
+  /// consumes the key.
   void _handleHistory({required bool redo}) {
     if (_buffer.isReadOnly) {
       return;
     }
 
-    if (_buffer.hasTextEdits) {
+    if (!_buffer.wantsCanvasHistory(redo: redo)) {
       _handleBufferHistory(redo: redo);
 
       return;
