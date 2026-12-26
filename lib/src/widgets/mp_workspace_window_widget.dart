@@ -8,6 +8,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
+import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
+import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -132,6 +134,16 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   /// The window's own focus, for its shortcuts when it has no tab.
   final FocusNode _windowFocusNode = FocusNode(debugLabel: 'MPWorkspaceWindow');
 
+  /// The project tree or the search beside it, as a pane.
+  final FocusNode _sidebarFocusNode = FocusNode(
+    debugLabel: 'MPWorkspaceWindowSidebar',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  /// What had the focus in each pane when it last left it.
+  final Map<FocusNode, FocusNode> _lastFocusInPane = <FocusNode, FocusNode>{};
+
   int _dragOverTabIndex = -1;
 
   @override
@@ -139,6 +151,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     super.initState();
 
     _tabScrollController = ScrollController();
+    widget.window.moveToPane = _moveToPane;
 
     /// Give keyboard focus to the active tab each time the window asks for
     /// it (a tab switch, a click on a tab or on a file's tree row, also when
@@ -182,12 +195,19 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             .requestFocus();
       }
     });
+
+    /// A key that only moves the focus asks for no frame by itself.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
   void dispose() {
     _tabScrollController.dispose();
     _windowFocusNode.dispose();
+    _sidebarFocusNode.dispose();
+    if (widget.window.moveToPane == _moveToPane) {
+      widget.window.moveToPane = null;
+    }
     _activeTabFocusReaction();
     super.dispose();
   }
@@ -489,14 +509,17 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                   if (!sidebarCollapsed)
                     SizedBox(
                       width: sidebarWidth,
-                      child:
-                          widget.window.sidebarMode ==
-                              THProjectSidebarMode.projectSearch
-                          ? const THProjectSearchWidget()
-                          : THProjectTreeWidget(
-                              pickProjectAndRunTherion:
-                                  widget.pickProjectAndRunTherion,
-                            ),
+                      child: Focus(
+                        focusNode: _sidebarFocusNode,
+                        child:
+                            widget.window.sidebarMode ==
+                                THProjectSidebarMode.projectSearch
+                            ? const THProjectSearchWidget()
+                            : THProjectTreeWidget(
+                                pickProjectAndRunTherion:
+                                    widget.pickProjectAndRunTherion,
+                              ),
+                      ),
                     ),
                   if (!sidebarCollapsed)
                     THProjectTreeResizeDividerWidget(
@@ -576,12 +599,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   }) {
     return Observer(
       builder: (BuildContext context) {
-        final TH2FileEditController? controller = _getActiveController();
-        final THTextEditorController? textController =
-            _getActiveTextEditorController();
         final bool therionAvailable = mpSettingsController.isTherionAvailable;
-        final bool hasOpenProject =
-            mpLocator.thProjectController.rootConfigPath.isNotEmpty;
 
         return PopupMenuButton<_MPWorkspaceWindowAction>(
           key: const ValueKey('TH2FileTabsPageMoreActionsButton'),
@@ -591,27 +609,54 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                 ? Theme.of(context).colorScheme.onSecondaryContainer
                 : mpTherionRunStatusBackgroundErrorColor,
           ),
-          tooltip: appLocalizations.mpMoreActionsTooltip,
+          tooltip: MPShortcut.openMainMenu.tooltip(
+            appLocalizations.mpMoreActionsTooltip,
+          ),
           onSelected: _handleOverflowMenuAction,
-          itemBuilder: (BuildContext context) =>
-              <PopupMenuEntry<_MPWorkspaceWindowAction>>[
-                ..._buildFileMenuEntries(
-                  appLocalizations,
-                  controller,
-                  textController,
-                ),
-                const PopupMenuDivider(),
-                ..._buildTherionMenuEntries(
-                  appLocalizations,
-                  hasOpenProject: hasOpenProject,
-                  canRunTherion: _canRunTherionForOpenProject,
-                ),
-                const PopupMenuDivider(),
-                ..._buildSupportMenuEntries(appLocalizations),
-              ],
+          itemBuilder: (_) => _buildMainMenuEntries(appLocalizations),
         );
       },
     );
+  }
+
+  List<PopupMenuEntry<_MPWorkspaceWindowAction>> _buildMainMenuEntries(
+    AppLocalizations appLocalizations,
+  ) {
+    return <PopupMenuEntry<_MPWorkspaceWindowAction>>[
+      ..._buildFileMenuEntries(
+        appLocalizations,
+        _getActiveController(),
+        _getActiveTextEditorController(),
+      ),
+      const PopupMenuDivider(),
+      ..._buildTherionMenuEntries(
+        appLocalizations,
+        hasOpenProject: mpLocator.thProjectController.rootConfigPath.isNotEmpty,
+        canRunTherion: _canRunTherionForOpenProject,
+      ),
+      const PopupMenuDivider(),
+      ..._buildSupportMenuEntries(appLocalizations),
+    ];
+  }
+
+  /// Opens the menu of [_buildOverflowMenu], also in a wide window, where its
+  /// button isn't shown.
+  Future<void> _openMainMenu() async {
+    final RenderBox overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final _MPWorkspaceWindowAction? action =
+        await showMenu<_MPWorkspaceWindowAction>(
+          context: context,
+          position: RelativeRect.fromSize(
+            Offset(overlay.size.width, kToolbarHeight) & Size.zero,
+            overlay.size,
+          ),
+          items: _buildMainMenuEntries(AppLocalizations.of(context)),
+        );
+
+    if ((action != null) && mounted) {
+      _handleOverflowMenuAction(action);
+    }
   }
 
   /// _Save all_, shown while any file has unsaved changes, with or without
@@ -1259,10 +1304,13 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       MPShortcut.keyboardShortcuts: () =>
           _showKeyboardShortcuts(appLocalizations),
       MPShortcut.newProject: () => unawaited(MPDialogAux.newProject(context)),
+      MPShortcut.nextPane: () => _moveToPane(1),
       MPShortcut.nextTab: () => _activateTabAtOffset(1),
+      MPShortcut.openMainMenu: () => unawaited(_openMainMenu()),
       MPShortcut.openProject: () => MPDialogAux.pickProjectFile(context),
       MPShortcut.openProjectAndRunTherion: () =>
           _pickProjectAndRunTherionIfNoProject(),
+      MPShortcut.previousPane: () => _moveToPane(-1),
       MPShortcut.previousTab: () => _activateTabAtOffset(-1),
       MPShortcut.quit: widget.quit ?? _quit,
       MPShortcut.save: () => unawaited(_saveActiveTab(generalController)),
@@ -1295,6 +1343,16 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
             !_isTextInputFocused() &&
             _canRunTherionForOpenProject) {
           _rerunTherionForOpenProject();
+
+          return KeyEventResult.handled;
+        }
+
+        final EditableTextState? field = MPTextContextMenuAux.focusedField;
+
+        if ((event is KeyDownEvent) &&
+            (field != null) &&
+            MPShortcut.openContextMenu.matches(event)) {
+          unawaited(MPTextContextMenuAux.open(field));
 
           return KeyEventResult.handled;
         }
@@ -1348,6 +1406,82 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     if (widget.window.activeFilename == null) {
       _windowFocusNode.requestFocus();
     }
+  }
+
+  /// Moves the focus to the pane [offset] panes after the one that has it,
+  /// going around at both ends. The panes are the sidebar, the active tab and
+  /// the option windows open in its drawing area, but not those in windows of
+  /// their own.
+  void _moveToPane(int offset) {
+    /// Null is the active tab.
+    final List<FocusNode?> panes = <FocusNode?>[
+      if (_sidebarFocusNode.parent != null) _sidebarFocusNode,
+      if (widget.window.activeFilename != null) null,
+      ...?_getActiveController()?.overlayWindowController.paneFocusNodes,
+    ];
+
+    if (panes.isEmpty) {
+      return;
+    }
+
+    int current = panes.indexWhere(
+      (FocusNode? pane) => pane?.hasFocus ?? false,
+    );
+
+    if (current >= 0) {
+      _lastFocusInPane[panes[current]!] = FocusManager.instance.primaryFocus!;
+    } else {
+      current = panes.indexOf(null);
+    }
+
+    /// Nothing has the focus: the first pane comes next, or the last one.
+    if ((current < 0) && (offset < 0)) {
+      current = 0;
+    }
+
+    _lastFocusInPane.removeWhere((FocusNode pane, _) => !panes.contains(pane));
+
+    final FocusNode? pane = panes[(current + offset) % panes.length];
+
+    if (pane == null) {
+      _scheduleActiveTabFocus();
+    } else {
+      _focusPane(pane);
+    }
+  }
+
+  /// Focuses what had the focus in [pane] or, the first time, the selected row
+  /// of the project tree, its first row, or the first thing that can have it.
+  void _focusPane(FocusNode pane) {
+    final List<FocusNode> nodes = pane.traversalDescendants.toList();
+    final FocusNode? last = _lastFocusInPane[pane];
+
+    if (nodes.isEmpty) {
+      pane.requestFocus();
+
+      return;
+    }
+
+    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+      ((last != null) && nodes.contains(last))
+          ? last
+          : nodes.firstWhere(
+              (FocusNode node) =>
+                  node.context
+                      ?.findAncestorWidgetOfExactType<THProjectTreeNodeWidget>()
+                      ?.isSelected ??
+                  false,
+              orElse: () => nodes.firstWhere(
+                (FocusNode node) =>
+                    node.context
+                        ?.findAncestorWidgetOfExactType<
+                          THProjectTreeNodeWidget
+                        >() !=
+                    null,
+                orElse: () => nodes.first,
+              ),
+            ),
+    );
   }
 
   /// Activates the tab [offset] tabs after the active one, going around at

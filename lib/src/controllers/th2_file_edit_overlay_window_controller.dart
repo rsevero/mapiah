@@ -71,6 +71,10 @@ abstract class TH2FileEditOverlayWindowControllerBase with Store {
   @readonly
   bool _isAutoDismissWindowOpen = false;
 
+  /// The focus of each overlay window in the drawing area, in the order they
+  /// opened, for the keys that go through the panes of the window.
+  final List<FocusNode> paneFocusNodes = <FocusNode>[];
+
   final autoDismissOverlayWindowTypes = {
     MPWindowType.changeImage,
     MPWindowType.commandOptions,

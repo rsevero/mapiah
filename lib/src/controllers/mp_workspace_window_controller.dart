@@ -60,6 +60,11 @@ abstract class MPWorkspaceWindowControllerBase with Store {
   /// has just one window and doesn't tell.
   final ValueNotifier<bool> isActivatedBySystem = ValueNotifier<bool>(true);
 
+  /// Moves the keyboard focus to the pane so many panes after the one that
+  /// has it, or before it when negative. Set by the window's widget, for the
+  /// overlay windows, which aren't inside of it.
+  void Function(int offset)? moveToPane;
+
   @readonly
   ObservableList<String> _openFileOrder = ObservableList<String>();
 

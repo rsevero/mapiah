@@ -19,24 +19,36 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 ## Projects and files
 
-| Function                                             | Shortcut                                  |
-| ---------------------------------------------------- | ----------------------------------------- |
-| Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 --> |
-| Full screen, on and off                              | F11<!-- macos: ⌃⌘F -->                    |
-| Go to the next tab                                   | Ctrl+Tab<!-- macos: ⌃Tab -->              |
-| Go to the previous tab                               | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
-| Help                                                 | F1<!-- macos: F1 or ⌘? -->                |
-| Keyboard shortcuts                                   | Ctrl+K<!-- linux: Ctrl+K or Ctrl+? -->    |
-| New project                                          | Ctrl+N                                    |
-| Open a project and run Therion, with no project open | Ctrl+T                                    |
-| Open project/file                                    | Ctrl+O or Ctrl+Shift+O                    |
-| Open the settings                                    | Ctrl+,                                    |
-| Quit Mapiah                                          | Ctrl+Q                                    |
-| Run Therion on the open project                      | T                                         |
-| Save all files with unsaved changes                  | Ctrl+Shift+E                              |
-| Save the active file                                 | Ctrl+S                                    |
-| Save the active file under another name              | Ctrl+Shift+S                              |
-| Search in all the files of the project               | Ctrl+Shift+F                              |
+| Function                                             | Shortcut                                                                                                             |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Close the active tab                                 | Ctrl+W<!-- windows: Ctrl+W or Ctrl+F4 -->                                                                            |
+| Full screen, on and off                              | F11<!-- macos: ⌃⌘F -->                                                                                               |
+| Go to the next part of the window                    | F6                                                                                                                   |
+| Go to the next tab                                   | Ctrl+Tab<!-- macos: ⌃Tab -->                                                                                         |
+| Go to the previous part of the window                | Shift+F6                                                                                                             |
+| Go to the previous tab                               | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->                                                                                  |
+| Help                                                 | F1<!-- macos: F1 or ⌘? -->                                                                                           |
+| Keyboard shortcuts                                   | Ctrl+K<!-- linux: Ctrl+K or Ctrl+? -->                                                                               |
+| New project                                          | Ctrl+N                                                                                                               |
+| Open a project and run Therion, with no project open | Ctrl+T                                                                                                               |
+| Open project/file                                    | Ctrl+O or Ctrl+Shift+O                                                                                               |
+| Open the _More actions_ menu                         | F10<!-- macos: — -->                                                                                                 |
+| Open the right-click menu                            | Shift+F10<!-- linux: Shift+F10 or the Menu key --><!-- windows: Shift+F10 or the Menu key --><!-- macos: ⌃Return --> |
+| Open the settings                                    | Ctrl+,                                                                                                               |
+| Quit Mapiah                                          | Ctrl+Q                                                                                                               |
+| Run Therion on the open project                      | T                                                                                                                    |
+| Save all files with unsaved changes                  | Ctrl+Shift+E                                                                                                         |
+| Save the active file                                 | Ctrl+S                                                                                                               |
+| Save the active file under another name              | Ctrl+Shift+S                                                                                                         |
+| Search in all the files of the project               | Ctrl+Shift+F                                                                                                         |
+
+### Without the mouse
+
+**F6** goes from one part of the window to the next: the project tree, the drawing or text of the active tab, and the option windows open in the drawing area. **Shift+F6** goes back.
+
+In the project tree, choose a row with the arrow keys and press Enter to open it.
+
+**Shift+F10<!-- macos: ⌃Return -->** does what a right click does: it opens the menu of a row of the tree or of a text, and the options in the drawing area. Choose an item with the arrow keys and Enter, or press Esc to close the menu.
 
 ## Text editor
 

@@ -19,24 +19,36 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 ## Projetos e arquivos
 
-| Ação                                                      | Atalho                                    |
-| --------------------------------------------------------- | ----------------------------------------- |
-| Abrir as configurações                                    | Ctrl+,                                    |
-| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O                    |
-| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                                    |
-| Ajuda                                                     | F1<!-- macos: F1 ou ⌘? -->                |
-| Atalhos de teclado                                        | Ctrl+K<!-- linux: Ctrl+K ou Ctrl+? -->    |
-| Executar o Therion no projeto aberto                      | T                                         |
-| Fechar a aba ativa                                        | Ctrl+W<!-- windows: Ctrl+W ou Ctrl+F4 --> |
-| Ir para a aba anterior                                    | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->       |
-| Ir para a próxima aba                                     | Ctrl+Tab<!-- macos: ⌃Tab -->              |
-| Novo projeto                                              | Ctrl+N                                    |
-| Pesquisar em todos os arquivos do projeto                 | Ctrl+Shift+F                              |
-| Sair do Mapiah                                            | Ctrl+Q                                    |
-| Salvar o arquivo ativo                                    | Ctrl+S                                    |
-| Salvar o arquivo ativo com outro nome                     | Ctrl+Shift+S                              |
-| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E                              |
-| Tela cheia, ativar e desativar                            | F11<!-- macos: ⌃⌘F -->                    |
+| Ação                                                      | Atalho                                                                                                               |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Abrir as configurações                                    | Ctrl+,                                                                                                               |
+| Abrir o menu do botão direito                             | Shift+F10<!-- linux: Shift+F10 ou a tecla Menu --><!-- windows: Shift+F10 ou a tecla Menu --><!-- macos: ⌃Return --> |
+| Abrir o menu _Mais ações_                                 | F10<!-- macos: — -->                                                                                                 |
+| Abrir projeto/arquivo                                     | Ctrl+O ou Ctrl+Shift+O                                                                                               |
+| Abrir um projeto e executar o Therion, sem projeto aberto | Ctrl+T                                                                                                               |
+| Ajuda                                                     | F1<!-- macos: F1 ou ⌘? -->                                                                                           |
+| Atalhos de teclado                                        | Ctrl+K<!-- linux: Ctrl+K ou Ctrl+? -->                                                                               |
+| Executar o Therion no projeto aberto                      | T                                                                                                                    |
+| Fechar a aba ativa                                        | Ctrl+W<!-- windows: Ctrl+W ou Ctrl+F4 -->                                                                            |
+| Ir para a aba anterior                                    | Ctrl+Shift+Tab<!-- macos: ⌃⇧Tab -->                                                                                  |
+| Ir para a parte anterior da janela                        | Shift+F6                                                                                                             |
+| Ir para a próxima aba                                     | Ctrl+Tab<!-- macos: ⌃Tab -->                                                                                         |
+| Ir para a próxima parte da janela                         | F6                                                                                                                   |
+| Novo projeto                                              | Ctrl+N                                                                                                               |
+| Pesquisar em todos os arquivos do projeto                 | Ctrl+Shift+F                                                                                                         |
+| Sair do Mapiah                                            | Ctrl+Q                                                                                                               |
+| Salvar o arquivo ativo                                    | Ctrl+S                                                                                                               |
+| Salvar o arquivo ativo com outro nome                     | Ctrl+Shift+S                                                                                                         |
+| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E                                                                                                         |
+| Tela cheia, ativar e desativar                            | F11<!-- macos: ⌃⌘F -->                                                                                               |
+
+### Sem o mouse
+
+**F6** vai de uma parte da janela para a próxima: a árvore do projeto, o desenho ou o texto da aba ativa e as janelas de opções abertas na área de desenho. **Shift+F6** volta.
+
+Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abri-la.
+
+**Shift+F10<!-- macos: ⌃Return -->** faz o que faz um clique com o botão direito: abre o menu de uma linha da árvore ou de um texto, e as opções na área de desenho. Escolha um item com as setas e Enter, ou pressione Esc para fechar o menu.
 
 ## Editor de texto
 

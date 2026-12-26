@@ -134,13 +134,31 @@ enum MPShortcut {
   nextTab(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.tab, control: true),
   ], isRepeating: true),
+  nextPane(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f6)]),
+  openContextMenu(
+    <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.f10, shift: true),
+      MPShortcutKeys(LogicalKeyboardKey.contextMenu),
+    ],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.enter, control: true),
+    ],
+  ),
   openGeneratedFiles(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyO)]),
+
+  /// macOS has its own keys, ⌃F2, for its menu bar.
+  openMainMenu(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.f10),
+  ], macOSKeys: <MPShortcutKeys>[]),
   openProject(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyO, main: true),
     MPShortcutKeys(LogicalKeyboardKey.keyO, main: true, shift: true),
   ]),
   openProjectAndRunTherion(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyT, main: true),
+  ]),
+  previousPane(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.f6, shift: true),
   ]),
   previousTab(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.tab, control: true, shift: true),
@@ -418,6 +436,6 @@ enum MPShortcut {
   /// The keys shown: `Ctrl+Shift+A` on Linux and Windows, `⇧⌘A` on macOS.
   String get label => keys.first.label;
 
-  /// [text] followed by the keys shown, as in `Undo (Ctrl+Z)`.
-  String tooltip(String text) => '$text ($label)';
+  /// [text] followed by the keys shown, if any, as in `Undo (Ctrl+Z)`.
+  String tooltip(String text) => keys.isEmpty ? text : '$text ($label)';
 }

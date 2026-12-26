@@ -72,6 +72,9 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
   /// Called on Ctrl+K or Command+K. The main window handles these keys in
   /// its own widget, which a panel isn't inside of.
   final VoidCallback? onKeyboardShortcuts;
+
+  /// Whether it takes the focus as it is shown.
+  final bool autofocus;
   final Widget child;
 
   const MPPanelKeyForwardingWidget({
@@ -79,13 +82,15 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
     required this.actuator,
     this.onEscape,
     this.onKeyboardShortcuts,
+    this.autofocus = true,
     required this.child,
   });
 
   @override
   Widget build(BuildContext context) {
     return Focus(
-      autofocus: true,
+      autofocus: autofocus,
+      canRequestFocus: autofocus,
       onKeyEvent: (FocusNode node, KeyEvent event) {
         if (MPInteractionAux.isTextInputFocused()) {
           return KeyEventResult.ignored;

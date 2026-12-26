@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
+import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -635,6 +636,25 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       return KeyEventResult.ignored;
     }
 
+    if (MPShortcut.openContextMenu.matches(event)) {
+      final EditableTextState? field = MPTextContextMenuAux.focusedField;
+
+      if (field == null) {
+        return KeyEventResult.ignored;
+      }
+
+      unawaited(
+        MPTextContextMenuAux.open(
+          field,
+          extraItems: <ContextMenuButtonItem>[
+            ?_toggleCommentItem(field, AppLocalizations.of(context)),
+          ],
+        ),
+      );
+
+      return KeyEventResult.handled;
+    }
+
     if ((event.logicalKey == LogicalKeyboardKey.tab) &&
         !MPInteractionAux.isCtrlOrMetaPressed() &&
         !MPInteractionAux.isAltPressed()) {
@@ -779,6 +799,25 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _buffer.textFieldFocusNode.requestFocus();
   }
 
+  /// _Toggle comment_, when it can change anything.
+  ContextMenuButtonItem? _toggleCommentItem(
+    EditableTextState editableTextState,
+    AppLocalizations appLocalizations,
+  ) {
+    if (_buffer.isReadOnly ||
+        !THTextToggleCommentAux.canToggle(editableTextState.textEditingValue)) {
+      return null;
+    }
+
+    return ContextMenuButtonItem(
+      label: appLocalizations.textEditorToggleComment,
+      onPressed: () {
+        editableTextState.hideToolbar();
+        _handleToggleComment();
+      },
+    );
+  }
+
   /// The field's context menu: Flutter's own items, with their own rules
   /// for when they appear, plus _Toggle comment_ when it can change
   /// anything. On desktop, each item shows its keyboard shortcut.
@@ -790,17 +829,12 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     final List<ContextMenuButtonItem> items = editableTextState
         .contextMenuButtonItems
         .toList();
-    ContextMenuButtonItem? toggleCommentItem;
+    final ContextMenuButtonItem? toggleCommentItem = _toggleCommentItem(
+      editableTextState,
+      appLocalizations,
+    );
 
-    if (!_buffer.isReadOnly &&
-        THTextToggleCommentAux.canToggle(editableTextState.textEditingValue)) {
-      toggleCommentItem = ContextMenuButtonItem(
-        label: appLocalizations.textEditorToggleComment,
-        onPressed: () {
-          editableTextState.hideToolbar();
-          _handleToggleComment();
-        },
-      );
+    if (toggleCommentItem != null) {
       items.add(toggleCommentItem);
     }
 

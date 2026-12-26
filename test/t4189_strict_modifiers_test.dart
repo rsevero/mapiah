@@ -33,6 +33,7 @@ enum _Modifier { main, other, alt, shift }
 
 const Set<_Modifier> _none = <_Modifier>{};
 const Set<_Modifier> _main = <_Modifier>{_Modifier.main};
+const Set<_Modifier> _other = <_Modifier>{_Modifier.other};
 const Set<_Modifier> _alt = <_Modifier>{_Modifier.alt};
 const Set<_Modifier> _shift = <_Modifier>{_Modifier.shift};
 const Set<_Modifier> _mainAlt = <_Modifier>{_Modifier.main, _Modifier.alt};
@@ -86,7 +87,10 @@ get _uses => <LogicalKeyboardKey, List<Set<_Modifier>>>{
   LogicalKeyboardKey.arrowUp: <Set<_Modifier>>[_none, _alt, _shift, _altShift],
   LogicalKeyboardKey.backspace: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.delete: <Set<_Modifier>>[_none],
-  LogicalKeyboardKey.enter: <Set<_Modifier>>[_none],
+  LogicalKeyboardKey.enter: <Set<_Modifier>>[_none, if (_isMacOS) _other],
+  LogicalKeyboardKey.f6: <Set<_Modifier>>[],
+  LogicalKeyboardKey.f10: <Set<_Modifier>>[if (!_isMacOS) _shift],
+  LogicalKeyboardKey.contextMenu: <Set<_Modifier>>[if (!_isMacOS) _none],
   LogicalKeyboardKey.escape: <Set<_Modifier>>[_none],
 
   /// Matched by the typed character, which may need Shift.

@@ -9,11 +9,14 @@ import 'package:mapiah/src/auxiliary/mp_display_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_mouse_cursor_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
+import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_overlay_window_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_window_type.dart';
+import 'package:mapiah/src/widgets/mp_workspace_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_overlay_window_type.dart';
 import 'package:mapiah/src/widgets/mp_popped_out_overlay_window_scope.dart';
 import 'package:mapiah/src/widgets/types/mp_widget_position_type.dart';
@@ -52,6 +55,10 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   final GlobalKey _windowKey = GlobalKey();
 
   final ScrollController _scrollController = ScrollController();
+  final FocusNode _paneFocusNode = FocusNode(
+    debugLabel: 'MPOverlayWindow',
+    skipTraversal: true,
+  );
   bool _initialPositionSet = false;
   LogicalKeyboardKey? logicalKeyPressed;
 
@@ -76,6 +83,8 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
 
   @override
   void dispose() {
+    overlayWindowController.paneFocusNodes.remove(_paneFocusNode);
+    _paneFocusNode.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -166,6 +175,11 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
           position = newPosition;
           _initialPositionSet = true;
         });
+
+        if (!_opensInPanel(context)) {
+          overlayWindowController.paneFocusNodes.add(_paneFocusNode);
+        }
+
         _popOutAfterFrame(size);
       }
     }
@@ -203,6 +217,41 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
     }
 
     return newPosition;
+  }
+
+  /// The keys of the window that also work in this overlay window, which isn't
+  /// inside of the window's widget, even in its text fields.
+  KeyEventResult _onPaneKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+
+    final bool isNext = MPShortcut.nextPane.matches(event);
+
+    if (isNext || MPShortcut.previousPane.matches(event)) {
+      final BuildContext? drawingContext = th2FileEditController
+          .getTH2FileWidgetGlobalKey()
+          .currentContext;
+
+      if (drawingContext != null) {
+        MPWorkspaceWindowScope.maybeOf(
+          drawingContext,
+          listen: false,
+        )?.moveToPane?.call(isNext ? 1 : -1);
+      }
+
+      return KeyEventResult.handled;
+    }
+
+    final EditableTextState? field = MPTextContextMenuAux.focusedField;
+
+    if ((field != null) && MPShortcut.openContextMenu.matches(event)) {
+      unawaited(MPTextContextMenuAux.open(field));
+
+      return KeyEventResult.handled;
+    }
+
+    return KeyEventResult.ignored;
   }
 
   void _onPointerDown(PointerDownEvent event) {
@@ -307,30 +356,38 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
             child: IntrinsicWidth(
               child: Padding(
                 padding: const EdgeInsets.all(mpOverlayWindowPadding),
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children:
-                        <Widget>[
-                          MouseRegion(
-                            cursor: _isRightDragging
-                                ? MPMouseCursorAux.moving
-                                : MPMouseCursorAux.move,
-                            child: Listener(
-                              behavior: HitTestBehavior.translucent,
-                              onPointerDown: _onPointerDown,
-                              onPointerMove: _onPointerMove,
-                              onPointerUp: (_) => _stopRightDrag(),
-                              onPointerCancel: (_) => _stopRightDrag(),
-                              child: _opensInPanel(context)
-                                  ? _buildPanelTitleRow(context)
-                                  : _buildTitle(context),
-                            ),
-                          ),
-                        ] +
-                        widget.children,
+                child: Focus(
+                  focusNode: _paneFocusNode,
+                  onKeyEvent: _onPaneKeyEvent,
+                  child: MPPanelKeyForwardingWidget(
+                    actuator: th2FileEditController.stateController,
+                    autofocus: false,
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children:
+                            <Widget>[
+                              MouseRegion(
+                                cursor: _isRightDragging
+                                    ? MPMouseCursorAux.moving
+                                    : MPMouseCursorAux.move,
+                                child: Listener(
+                                  behavior: HitTestBehavior.translucent,
+                                  onPointerDown: _onPointerDown,
+                                  onPointerMove: _onPointerMove,
+                                  onPointerUp: (_) => _stopRightDrag(),
+                                  onPointerCancel: (_) => _stopRightDrag(),
+                                  child: _opensInPanel(context)
+                                      ? _buildPanelTitleRow(context)
+                                      : _buildTitle(context),
+                                ),
+                              ),
+                            ] +
+                            widget.children,
+                      ),
+                    ),
                   ),
                 ),
               ),

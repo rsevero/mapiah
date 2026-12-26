@@ -3,6 +3,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
@@ -337,6 +338,15 @@ abstract class TH2FileEditStateControllerBase
         !MPInteractionAux.isAnyModifierPressed() &&
         _th2FileEditController.overlayWindowController
             .closeOverlayWindowsOnEscape()) {
+      return true;
+    }
+
+    /// What a click with the right mouse button does.
+    if (MPShortcut.openContextMenu.matches(event)) {
+      _th2FileEditController.overlayWindowController
+          .closeAutoDismissOverlayWindows();
+      _state.onSecondaryButtonClick(const PointerUpEvent());
+
       return true;
     }
 

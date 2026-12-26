@@ -3,7 +3,7 @@
 # Work plan: follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** the user made the decisions on 2026-12-26. Steps 1 and 2 are done, in the branch `feat_platform_keys`.
+**Status:** the user made the decisions on 2026-12-26. Steps 1 to 5 are done, in the branch `feat_platform_keys`.
 **What to build:** [the platform changes](2026-12-26-platform-changes.md). This plan only gives the order and the tests, and repeats none of its tables.
 **Changelog:** the entries go in `changelog/CHANGELOG-2.0.0.md`; all its current ones are already done.
 
@@ -21,7 +21,7 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
    - The list is `MPShortcut`. On macOS, a help page gives keys that aren't the same with ⌘ in a comment: `Ctrl+Space<!-- macos: ⌥Esc -->`. Steps 4 and 5 use both.
    - Help and shortcut pages show the keys of the system in use, converted when displayed. The PDF guide keeps Ctrl, with a list of the macOS keys.
 4. **Keys that are replaced (done):** the 12 of the table. The old ones stop working.
-5. **Keys that are added,** in four commits: tabs, project, settings and quit (done); zoom and full screen (done); find and replace in text (done); panes, main menu and right-click menu.
+5. **Keys that are added (done),** in four commits: tabs, project, settings and quit (done); zoom and full screen (done); find and replace in text (done); panes, main menu and right-click menu (done). F6 leaves out the option windows that Mapiah Multiwindow shows in windows of their own.
    - `+`, `-`, `0`, `,` and `?` go by character, for the French and ABNT2 layouts.
 6. **Keys that repeat while held:** those of _Keys that repeat_ in the platform changes. No timer of our own: the system says when a key repeats.
    - The window's and the text editors' shortcuts repeat by default in Flutter: those not in the list stop doing it.
@@ -42,6 +42,12 @@ In this order:
 15. **Linux settings folders:** decision 4 of the Linux study, with its tests. Both builds in the same release. The old files are deleted in a release after 2.0.0, as that study says.
 16. **Accessibility:** first your trial with the screen readers, then a list, then the fixes.
 17. **macOS menu bar and ⌘\`:** a detailed plan of its own first. It reuses the list of step 3.
+18. **Key that toggles `-close` of lines** (asked by the user on 2026-12-26): switches the _Close_ option of the selected lines between on and off, as R does with _Reverse_.
+   - Proposed key: **Shift+C** on every system. It is free, and C alone is the selection tool. The user confirms it when the step starts.
+   - Turning it on goes through the same code as the options window (`feff8159`, in `main`), so it also adds the line segment that closes the line, undone together with the option. Turning it off keeps that line segment, as the options window does.
+   - Lines without the option, or with `auto`, become `on`. With several lines selected, all get the same value, in one undo step.
+   - It works with lines selected and while editing a single line, with a button beside the one of _Reverse_.
+   - Tests: on, off, `auto`, several lines, a line already closed, and undo; its key goes in the table of `t4189`.
 
 ## Version
 2.0.0, decided by the user on 2026-12-26. It is a MAJOR version because of part A, as users must relearn keys and gestures. Files stay the same and settings are carried over.
