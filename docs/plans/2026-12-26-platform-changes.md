@@ -9,6 +9,7 @@
 - It says everything that changes in Mapiah, in general and on each system. It joins the three studies: `2026-12-24-macos-guidelines.md`, `2026-12-25-linux-guidelines.md` and `2026-12-25-windows-guidelines.md`.
 - The studies keep the reasons, the sources and the details. **Where they differ from this document, this one wins:** see [What changes in the studies](#what-changes-in-the-studies).
 - "Today" was read in the code and in the help pages, not tried on each system.
+- **In every table, bold is what changes** on that system. What isn't bold stays as it is today. No cell refers to another cell: each one says in full what that system gets.
 
 ## Rules
 1. **The same letters and gestures on every system.** The main modifier is Ctrl on Linux and Windows, and Command (⌘) on macOS.
@@ -30,7 +31,7 @@ Four places accept only Ctrl today, so ⌘ doesn't work in them on a Mac:
 
 ## Keyboard shortcuts
 How to read the tables:
-- **Bold** is what changes on that system. "—" means no key.
+- "—" means no key.
 - "Today" shows Ctrl for the three systems; on macOS, ⌘ does the same today, except in Ctrl+Space. The keys that macOS itself gives a program are only in its column.
 - ⌘ is Command, ⇧ is Shift, ⌥ is Option (Alt) and ⌃ is Control.
 
@@ -130,23 +131,24 @@ Every key not listed in these tables stays the same on every system: the single 
 
 ## Mouse with keys
 
-| Action                                                | Today                                                                       | Windows and Linux           | macOS                               |
-| ----------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------- | ----------------------------------- |
-| Add to the selection of the drawing area, or take out | Shift+click                                                                 | Shift+click, **Ctrl+click** | Shift+click, **⌘+click**            |
-| Select only the border lines of an area               | Ctrl+click on the border line                                               | Ctrl+click                  | ⌘+click                             |
-| Select only the area                                  | Ctrl+Alt+click on the border line                                           | Ctrl+Alt+click              | ⌥⌘+click                            |
-| Scale with the same proportions                       | Ctrl+drag a handle                                                          | **Shift+drag**              | **⇧+drag**                          |
-| Scale from the center                                 | Shift+drag a handle                                                         | **Alt+drag**                | **⌥+drag**                          |
-| Scale with finer control                              | Alt+drag a handle                                                           | **Ctrl+drag**               | **⌘+drag**                          |
-| Move only horizontally or vertically                  | Ctrl+drag                                                                   | Ctrl+drag                   | ⌘+drag                              |
-| Rotate in steps of the snap angle                     | Ctrl+drag a corner handle                                                   | Ctrl+drag                   | ⌘+drag                              |
-| Keep the distance of the mirrored control point       | Ctrl+drag, also on macOS                                                    | Ctrl+drag                   | **⌘+drag**                          |
-| Set an option also on types that don't support it     | Ctrl+click, also on macOS                                                   | Ctrl+click                  | **⌘+click**                         |
-| Pan vertically                                        | Ctrl+wheel, also on macOS                                                   | Ctrl+wheel                  | **⌘+wheel**                         |
-| Pan horizontally                                      | Shift+wheel                                                                 | Shift+wheel                 | ⇧+wheel                             |
-| Zoom                                                  | Wheel                                                                       | Wheel                       | Wheel                               |
-| Right-click menu                                      | Right click; on macOS, also Ctrl+click in the project tree                  | Right click                 | Right click, **⌃+click everywhere** |
+| Action                                                | Today                                                      | Windows and Linux           | macOS                               |
+| ----------------------------------------------------- | ---------------------------------------------------------- | --------------------------- | ----------------------------------- |
+| Add to the selection of the drawing area, or take out | Shift+click                                                | Shift+click, **Ctrl+click** | Shift+click, **⌘+click**            |
+| Select only the border lines of an area               | Ctrl+click on the border line                              | Ctrl+click                  | ⌘+click                             |
+| Select only the area                                  | Ctrl+Alt+click on the border line                          | Ctrl+Alt+click              | ⌥⌘+click                            |
+| Scale with the same proportions                       | Ctrl+drag a handle                                         | **Shift+drag**              | **⇧+drag**                          |
+| Scale from the center                                 | Shift+drag a handle                                        | **Alt+drag**                | **⌥+drag**                          |
+| Scale with finer control                              | Alt+drag a handle                                          | **Ctrl+drag**               | **⌘+drag**                          |
+| Move only horizontally or vertically                  | Ctrl+drag                                                  | Ctrl+drag                   | ⌘+drag                              |
+| Rotate in steps of the snap angle                     | Ctrl+drag a corner handle                                  | Ctrl+drag                   | ⌘+drag                              |
+| Keep the distance of the mirrored control point       | Ctrl+drag, also on macOS                                   | Ctrl+drag                   | **⌘+drag**                          |
+| Set an option also on types that don't support it     | Ctrl+click, also on macOS                                  | Ctrl+click                  | **⌘+click**                         |
+| Pan vertically                                        | Ctrl+wheel, also on macOS                                  | Ctrl+wheel                  | **⌘+wheel**                         |
+| Pan horizontally                                      | Shift+wheel                                                | Shift+wheel                 | ⇧+wheel                             |
+| Zoom                                                  | Wheel                                                      | Wheel                       | Wheel                               |
+| Right-click menu                                      | Right click; on macOS, also Ctrl+click in the project tree | Right click                 | Right click, **⌃+click everywhere** |
 
+- **"Today" shows Ctrl for the three systems.** On macOS, ⌘ does the same today, except where the table says "also on macOS". So a macOS cell with ⌘ that isn't bold is what a Mac user can already do. What changes there for all of them is that Control stops working as ⌘: see [Main modifier](#main-modifier).
 - **Every gesture not listed here** stays the same, with ⌘ instead of Ctrl on macOS: Shift or Alt while dragging elements, Alt+click, Shift while rotating, Shift or Alt while drawing a line, and the keys with the size handle of a line point. `2026-12-26-current-platform-behavior.md` describes them.
 - **On the border line of an area,** Ctrl+click keeps its own meaning instead of adding to the selection.
 - **Ctrl+Alt+click** stays, although the keys with Ctrl+Alt go: AltGr is only a problem while typing.
@@ -204,18 +206,18 @@ Every dialog of the table above was read in the code. "Can't be undone" means th
 
 Dialogs with a button that can't be undone:
 
-| Dialog                      | What can't be undone                                                                                  | Default today                   | Default                            |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------- |
-| Unsaved changes             | _Don't save_ loses the changes                                                                        | Save                            | Save                               |
-| Recover backups             | _Discard_ deletes the backups                                                                         | Recover                         | Recover                            |
-| Discard backups             | _Discard_ deletes the backups                                                                         | Cancel                          | Cancel                             |
-| File changed outside Mapiah | _Load from disk_ loses the changes made in Mapiah                                                     | Keep my changes                 | Keep my changes                    |
-| Replace in all files        | _Replace all_ saves every changed file at once. Undo works only file by file, and each is saved again | None                            | **Cancel**                         |
-| Anonymous usage data        | _Yes_ sends data. _No thanks_ clears the counts kept for it, which aren't the user's work             | None                            | **Yes**                            |
-| Settings                    | _Apply_ and _Save & close_ replace the saved settings, and _Cancel_ doesn't bring them back           | None                            | **Save & close**                   |
-| New project                 | _Create_ writes two files, which Mapiah doesn't delete. It never replaces a file                      | None                            | **Create**                         |
-| New folder, new file        | _Create_ makes a folder or a file, which Mapiah doesn't delete. It never replaces one                 | Create, with Return in the name | Create                             |
-| Remove from project         | _Save and remove_ first saves the files with unsaved changes. No file is deleted                      | None                            | **Remove**                         |
+| Dialog                      | What can't be undone                                                                                  | Default today                   | Default          |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------- |
+| Unsaved changes             | _Don't save_ loses the changes                                                                        | Save                            | Save             |
+| Recover backups             | _Discard_ deletes the backups                                                                         | Recover                         | Recover          |
+| Discard backups             | _Discard_ deletes the backups                                                                         | Cancel                          | Cancel           |
+| File changed outside Mapiah | _Load from disk_ loses the changes made in Mapiah                                                     | Keep my changes                 | Keep my changes  |
+| Replace in all files        | _Replace all_ saves every changed file at once. Undo works only file by file, and each is saved again | None                            | **Cancel**       |
+| Anonymous usage data        | _Yes_ sends data. _No thanks_ clears the counts kept for it, which aren't the user's work             | None                            | **Yes**          |
+| Settings                    | _Apply_ and _Save & close_ replace the saved settings, and _Cancel_ doesn't bring them back           | None                            | **Save & close** |
+| New project                 | _Create_ writes two files, which Mapiah doesn't delete. It never replaces a file                      | None                            | **Create**       |
+| New folder, new file        | _Create_ makes a folder or a file, which Mapiah doesn't delete. It never replaces one                 | Create, with Return in the name | Create           |
+| Remove from project         | _Save and remove_ first saves the files with unsaved changes. No file is deleted                      | None                            | **Remove**       |
 
 - **Settings:** no button loses nothing, as _Cancel_ loses what was just typed. _Save & close_ is the default, as it does what the user asked for. _Reset all settings_ only fills the window: nothing is saved before _Apply_ or _Save & close_.
 - **_Create_ is safe:** it only adds, and nothing that exists is changed.
@@ -234,15 +236,20 @@ Outside the table, the text mode of a `.th2` file shows a bar, not a dialog, whe
 
 ## Windows, title and menus
 
-| Subject                    | Today                                         | Windows                                 | Linux         | macOS                                          |
-| -------------------------- | --------------------------------------------- | --------------------------------------- | ------------- | ---------------------------------------------- |
-| Title                      | _Mapiah_, in the regular build                | **Active file's name and unsaved mark** | **The same**  | **The same, with the dot on the close button** |
-| Color of the title bar     | The system's                                  | **Light, as Mapiah**                    | The desktop's | The system's                                   |
-| Recent files of the system | Not added                                     | Not now                                 | **Added**     | **Added, in _Open Recent_**                    |
-| Menu bar                   | None; on macOS, one without Mapiah's commands | None                                    | None          | **Full menu bar**                              |
-| Move between windows       | The system's                                  | The system's                            | The desktop's | **⌘`**                                         |
+| Subject                    | Today                                         | Windows                                                         | Linux                                                           | macOS                                                                     |
+| -------------------------- | --------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Title                      | _Mapiah_, in the regular build                | **_File name - Mapiah_, with a mark when something is unsaved** | **_File name - Mapiah_, with a mark when something is unsaved** | **_File name_, with a dot on the close button when something is unsaved** |
+| Color of the title bar     | The system's                                  | **Light, as Mapiah**                                            | The desktop's                                                   | The system's                                                              |
+| Recent files of the system | Not added                                     | Not added                                                       | **Added**                                                       | **Added, in _Open Recent_**                                               |
+| Menu bar                   | None; on macOS, one without Mapiah's commands | None                                                            | None                                                            | **Full menu bar**                                                         |
+| Move between windows       | The system's                                  | The system's                                                    | The desktop's                                                   | **⌘`**                                                                    |
 
-- The title shows the file's name without its path.
+- **Title:** it changes on the three systems.
+  - **Name:** the name of the active file, without its path and without the project's name.
+  - **Format:** _File name - Mapiah_ on Windows and Linux. Only the file name on macOS, whose windows don't show the program's name.
+  - **Unsaved mark:** it is about the window, not about the active file. It shows while any file open in the window has unsaved changes, as closing the window asks about all of them. On Windows and Linux it is a `•` at the start of the title. On macOS it is the dot on the close button.
+  - **Nothing open:** the title is _Mapiah_, as today.
+- **Recent files on Windows:** the list of the taskbar icon isn't used for now.
 - The menu bar of macOS needs a detailed plan of its own first. It is phase 4 of the macOS study.
 
 ## Changes in every system besides these
@@ -312,7 +319,7 @@ With today's Mapiah:
 | Test                | How                                                                                                                      | What the result decides                                                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | AltGr while typing  | With the Polish (Programmers) layout, change two files, then type AltGr+S, AltGr+L, AltGr+Z and AltGr+X in a text editor | If they save all the files or run a command instead of typing a letter, the keys with Ctrl+Alt are replaced first, on their own |
-| AltGr in the canvas | With the same layout, press AltGr+Z, AltGr+X and AltGr+L with the drawing area active                                    | The same                                                                                                                        |
+| AltGr in the canvas | With the same layout, press AltGr+Z, AltGr+X and AltGr+L with the drawing area active                                    | If they run a command, the keys with Ctrl+Alt are replaced first, on their own                                                  |
 | Alt and a letter    | Press Alt+M, Alt+K and Alt+I in the drawing area                                                                         | If Windows beeps or takes them, they leave [What doesn't change](#what-doesnt-change)                                           |
 | Dark title bar      | Set Windows to the dark mode for apps and open Mapiah                                                                    | Confirms that the title bar is dark over a light Mapiah                                                                         |
 | Folder of Mapiah    | Install Mapiah with its installer and look for its folder                                                                | Confirms `Program Files (x86)`. If it is already `Program Files`, the change of the installer is dropped                        |
@@ -331,22 +338,22 @@ GNOME and KDE Plasma on Wayland, and one X11 desktop, such as Xfce. `packaging/l
 
 With today's Mapiah:
 
-| Test               | How                                                                                                | What the result decides                                                                                                 |
-| ------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Alt with the mouse | Alt+drag a selection from an empty place, and Alt+click another scrap, on each desktop             | If a desktop moves the window instead, scaling from the center gets another key there, or the help says how to free Alt |
-| Ctrl+Alt+click     | Ctrl+Alt+click the border line of an area                                                          | If the desktop takes it, _select only the area_ needs another gesture                                                   |
-| Ctrl+Shift+E       | With IBus running, press Ctrl+Shift+E in a text editor, on the oldest distribution Mapiah supports | If an underlined `e` appears, to type an emoji, _save all_ gets another key                                             |
-| Function keys      | Press F10 and F11 in the main window                                                               | Shows whether the desktop or GTK already does something with them                                                       |
-| Ctrl+Q and Ctrl+W  | Press them in the main window                                                                      | Confirms that nothing closes Mapiah today without asking                                                                |
-| Zoom keys          | As on Windows, with the French and Portuguese layouts                                              | The same                                                                                                                |
+| Test               | How                                                                                                          | What the result decides                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Alt with the mouse | Alt+drag a selection from an empty place, and Alt+click another scrap, on each desktop                       | If a desktop moves the window instead, scaling from the center gets another key there, or the help says how to free Alt |
+| Ctrl+Alt+click     | Ctrl+Alt+click the border line of an area                                                                    | If the desktop takes it, _select only the area_ needs another gesture                                                   |
+| Ctrl+Shift+E       | With IBus running, press Ctrl+Shift+E in a text editor, on the oldest distribution Mapiah supports           | If an underlined `e` appears, to type an emoji, _save all_ gets another key                                             |
+| Function keys      | Press F10 and F11 in the main window                                                                         | Shows whether the desktop or GTK already does something with them                                                       |
+| Ctrl+Q and Ctrl+W  | Press them in the main window                                                                                | Confirms that nothing closes Mapiah today without asking                                                                |
+| Zoom keys          | With the French and the Portuguese (Brazil ABNT2) layouts, press `+`, `-` and `1` to `5` in the drawing area | Shows how the keys that go by the character work today, before Ctrl is added to them                                    |
 
 With the test build:
 
-| Test              | How                                                                                                         | What the result decides                                              |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| New keys          | Press F3, F6, F10, F11, Shift+F10, the Menu key, Ctrl+Tab, Ctrl+, and Ctrl+Shift+A, B, E, I on each desktop | A key that doesn't reach Mapiah gets another one, or leaves the plan |
-| Keys by character | As on Windows, with the French and Portuguese layouts                                                       | The same                                                             |
-| Title             | Set a title with a file's name, on GNOME's header bar and on a title bar                                    | If GNOME doesn't show it, the title needs another way there          |
+| Test              | How                                                                                                         | What the result decides                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| New keys          | Press F3, F6, F10, F11, Shift+F10, the Menu key, Ctrl+Tab, Ctrl+, and Ctrl+Shift+A, B, E, I on each desktop | A key that doesn't reach Mapiah gets another one, or leaves the plan        |
+| Keys by character | With the French and Portuguese layouts, press Ctrl++, Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+, and Ctrl+?             | If one can't be typed, it goes by the place of the key, or gets another key |
+| Title             | Set a title with a file's name, on GNOME's header bar and on a title bar                                    | If GNOME doesn't show it, the title needs another way there                 |
 
 ### macOS
 A Mac with the current macOS, an American keyboard layout, and a mouse with a wheel.
@@ -365,12 +372,12 @@ With today's Mapiah:
 
 With the test build:
 
-| Test              | How                                                                                                   | What the result decides                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| New keys          | Press ⌥Esc, ⌃Tab, ⌃⇧Tab, ⌃Return, F6, ⇧F6, ⌘Y, ⌘W, ⌘N, ⌘0, ⌘+, ⌘-, ⌥⌘G, ⌥⌘F and ⇧⌘A, B, E, H, I, J, M | A key that doesn't reach Mapiah gets another one. ⌥Esc is the least sure |
-| ⌥Esc with speech  | Turn on _Speak selection_ in the accessibility settings and press ⌥Esc                                | If macOS takes it, the help says so                                      |
-| Control alone     | Press ⌃A, ⌃E and ⌃K in a text field                                                                   | Confirms that they edit text once Control isn't a second Command         |
-| Keys by character | With the French and Portuguese layouts, press ⌘+, ⌘-, ⌘0, ⌘, and ⌘?                                   | As on Windows                                                            |
+| Test              | How                                                                                                   | What the result decides                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| New keys          | Press ⌥Esc, ⌃Tab, ⌃⇧Tab, ⌃Return, F6, ⇧F6, ⌘Y, ⌘W, ⌘N, ⌘0, ⌘+, ⌘-, ⌥⌘G, ⌥⌘F and ⇧⌘A, B, E, H, I, J, M | A key that doesn't reach Mapiah gets another one. ⌥Esc is the least sure    |
+| ⌥Esc with speech  | Turn on _Speak selection_ in the accessibility settings and press ⌥Esc                                | If macOS takes it, the help says so                                         |
+| Control alone     | Press ⌃A, ⌃E and ⌃K in a text field                                                                   | Confirms that they edit text once Control isn't a second Command            |
+| Keys by character | With the French and Portuguese layouts, press ⌘+, ⌘-, ⌘0, ⌘, and ⌘?                                   | If one can't be typed, it goes by the place of the key, or gets another key |
 
 ### On the three systems
 With today's Mapiah:
