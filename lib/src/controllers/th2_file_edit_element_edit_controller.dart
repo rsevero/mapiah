@@ -2018,6 +2018,32 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     return null;
   }
 
+  /// The command that adds the line segment that closes [line], or null if the
+  /// line is already closed or has no line segment.
+  MPCommand? getCloseLineCommand(THLine line) {
+    final TH2File th2File = _th2FileEditController.th2File;
+    final THLine currentLine = th2File.lineByMPID(line.mpID);
+    final List<THLineSegment> lineSegments = currentLine.getLineSegments(
+      th2File,
+    );
+    final THLineSegment? closingLineSegment =
+        MPElementEditAux.createClosingLineSegment(
+          lineMPID: currentLine.mpID,
+          lineSegments: lineSegments,
+        );
+
+    if (closingLineSegment == null) {
+      return null;
+    }
+
+    return MPAddLineSegmentCommand(
+      newLineSegment: closingLineSegment,
+      lineSegmentPositionInParent:
+          currentLine.getChildPosition(lineSegments.last) + 1,
+      posCommand: null,
+    );
+  }
+
   @action
   void toggleSelectedLinesReverseOption() {
     final TH2FileEditSelectionController selectionController =

@@ -1087,9 +1087,11 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
 
   @action
   void finalizeNewLineCreation() {
-    if (_newLine != null) {
+    final int? newLineMPID = _newLine?.mpID;
+
+    if (newLineMPID != null) {
       _th2FileEditController.elementEditController.addOutdatedCloneMPID(
-        _newLine!.mpID,
+        newLineMPID,
       );
     }
 
@@ -1099,7 +1101,37 @@ abstract class TH2FileEditAreaLineCreationControllerBase with Store {
     _th2FileEditController.elementEditController
         .updateControllersAfterElementEditFinal();
 
+    if (newLineMPID != null) {
+      _closeNewLine(newLineMPID);
+    }
+
     _th2FileEditController.updateUndoRedoStatus();
+  }
+
+  /// Adds the closing line segment of the line just created, if it has
+  /// `-close on`, as from the default options, and isn't closed yet.
+  ///
+  /// An undo or a redo also ends the creation of a line, but adds nothing: the
+  /// user is going back, and no command may be executed meanwhile.
+  void _closeNewLine(int lineMPID) {
+    if (_th2FileEditController.undoRedoController.isUndoingOrRedoing) {
+      return;
+    }
+
+    final THElement? line = _th2File.tryElementByMPID(lineMPID);
+
+    if ((line is! THLine) ||
+        !MPCommandOptionAux.hasCloseOn(line.optionsMap.values)) {
+      return;
+    }
+
+    final MPCommand? closeLineCommand = _th2FileEditController
+        .elementEditController
+        .getCloseLineCommand(line);
+
+    if (closeLineCommand != null) {
+      _th2FileEditController.execute(closeLineCommand);
+    }
   }
 
   @action

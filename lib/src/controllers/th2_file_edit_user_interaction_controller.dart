@@ -929,6 +929,20 @@ abstract class TH2FileEditUserInteractionControllerBase with Store {
               addOptionCommands.add(smoothCommand);
             }
           }
+
+          /// If the user is turning on the close option of some lines, the ones
+          /// whose extremities don't coincide get a line segment joining them.
+          if ((optionType == THCommandOptionType.close) &&
+              (choice == THOptionChoicesOnOffAutoType.on.name) &&
+              (element is THLine)) {
+            final MPCommand? closeLineCommand = _th2FileEditController
+                .elementEditController
+                .getCloseLineCommand(element);
+
+            if (closeLineCommand != null) {
+              addOptionCommands.add(closeLineCommand);
+            }
+          }
         }
       }
 

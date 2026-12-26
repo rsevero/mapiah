@@ -54,6 +54,7 @@ On macOS, Ctrl+click on a row of the project tree or on a file tab opens its rig
   - [Duplicate](#duplicate)
   - [Create IDs](#create-ids)
 - [Element options](#element-options)
+  - [Close a line](#close-a-line)
   - [Sketches of a scrap](#sketches-of-a-scrap)
   - [Options in a window of their own](#options-in-a-window-of-their-own)
 - [Default options](#default-options)
@@ -731,6 +732,19 @@ Two options also have buttons and shortcuts of their own:
 To edit the options of a scrap, right-click its row in the project tree and choose _Options…_.
 
 In a project, _Rename scrap…_, in the same window, changes the ID of the scrap and every reference to it.
+
+### Close a line
+
+Set the _Close_ option of a line to _On_ to close the line. If its start and its end aren't at the same place, Mapiah adds a line segment that joins them:
+
+* a straight one, if the first and the last line segments of the line are straight;
+* a Bézier curve otherwise, smooth at both ends.
+
+Ctrl+Z takes back the option and the new line segment together.
+
+If _Close_ is _On_ in the [default options](#default-options), each new line is closed in the same way when you finish drawing it.
+
+Setting the option to _Off_ or _Auto_ later, or removing it, doesn't remove the line segment.
 
 ### Sketches of a scrap
 
