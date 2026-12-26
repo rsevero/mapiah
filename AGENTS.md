@@ -180,7 +180,7 @@ To create one, run `scripts/task_start.sh <branch>` from the main checkout. It d
 **Inside a worktree:**
 * The build_runner watch only covers the main checkout. After changing MobX-annotated code (`@observable`, `@action`, `@computed`, `@readonly`), run `dart run build_runner build --delete-conflicting-outputs` in the worktree, and commit the regenerated `.g.dart` files.
 * `flutter gen-l10n`, `flutter analyze` and `flutter test` run in the worktree, on its code.
-* The user tries a task's version with `scripts/task_run.sh <branch> [run|test|analyze] [flutter args...]` (no arguments lists the task worktrees). When a task is ready for the user to check, give the exact command.
+* The user tries a task's version with `scripts/task_run.sh <branch> [run|release|test|analyze] [flutter args...]` (no arguments lists the task worktrees). `release` builds the release version, starts it and returns when it closes; `flutter run --release` doesn't return by itself. When a task is ready for the user to check, give the exact command.
 * Touch only your own branch and worktree. Never switch, reset, rebase, delete or force-update another agent's branch, and never remove another worktree. When `git worktree list` or `git branch` shows something you didn't create, leave it alone.
 
 **Committing (cc):**
