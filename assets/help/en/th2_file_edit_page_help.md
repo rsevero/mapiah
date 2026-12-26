@@ -566,6 +566,8 @@ The second row has the view and the editing aids:
 
 **Undo never loses changes.** If you undo some changes and then make a new one, the undone changes aren't lost: keep pressing Ctrl+Z to go back through them too.
 
+**Saving keeps the undo history.** You can undo changes made before you saved. The file then has unsaved changes, until you redo them or save it again.
+
 ### Bottom right corner
 
 * ![Images button](assets/help/images/buttonImages.png "Images") _Change image_ (Alt+I): opens the list of images (see [Images](#images)).

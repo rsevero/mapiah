@@ -107,7 +107,7 @@ void main() {
         expect(session.hasTextEdits, isFalse);
         expect(session.isReadOnly, isFalse);
         expect(controller.canSave, isFalse);
-        expect(controller.undoRedoController.hasUndo, isFalse);
+        expect(controller.undoRedoController.undoCount, 1);
         expect(
           locator.thProjectController.dirtyFilePaths,
           isNot(contains(canonical(controller.th2File.filename))),

@@ -67,3 +67,9 @@
 - `MPUndoStep` is an entry of the undo and redo stacks: its command and the numbers of the states it goes from and to. `MPUndoRedoController.hasUnsavedSteps` compares the current state with the saved one, and `enableSaveButton` and `hasUnsavedChanges` use it instead of `hasUndo`.
 - One change for the user: undoing everything, making a new change and undoing it too leaves the drawing without the unsaved mark. Before, the steps copied back kept it.
 - Tests: `t4193`.
+
+**Step A2** (2026-12-26):
+- `_commitSave` calls `MPUndoRedoController.markSaved`, which keeps the undo and redo steps. A _Save as_ that rewrites image paths still clears them, until A3.
+- After a save in text mode, Ctrl+Z before the next text edit undoes the whole text edit that was saved, until A4.
+- `t3980` and `t3990` expected no undo after a save; they now expect the step to stay. The help of the canvas buttons (EN/PT) and the changelog say that saving keeps the history.
+- Tests: `t4194`.

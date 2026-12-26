@@ -3933,7 +3933,9 @@ abstract class TH2FileEditControllerBase
       oldFilename: originalFilename,
       newFilename: filePath,
     );
-    _commitSave();
+
+    /// The steps still have the image paths of the old folder.
+    _commitSave(clearsHistory: replacedImages.isNotEmpty);
 
     if (acceptedCursorLine != null) {
       _replaceTextSession(cursorLine: acceptedCursorLine);
@@ -4145,10 +4147,16 @@ abstract class TH2FileEditControllerBase
     _diskLineMap = lineMap;
   }
 
-  /// The bookkeeping of a successful write.
+  /// The bookkeeping of a successful write. The undo history is kept, unless
+  /// [clearsHistory].
   @action
-  void _commitSave() {
-    undoRedoController.clearUndoRedoStack();
+  void _commitSave({bool clearsHistory = false}) {
+    if (clearsHistory) {
+      undoRedoController.clearUndoRedoStack();
+    } else {
+      undoRedoController.markSaved();
+    }
+
     _hasUnsavedBaseline = false;
     updateUndoRedoStatus();
     _diskTextRevision++;

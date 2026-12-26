@@ -172,6 +172,11 @@ abstract class MPUndoRedoControllerBase with Store {
     add(command);
   }
 
+  /// The drawing as it is now was saved. The steps are kept.
+  void markSaved() {
+    _savedState = _currentState;
+  }
+
   /// Drops every step: the drawing as it is now counts as the saved one.
   void clearUndoRedoStack() {
     _undos.clear();
