@@ -226,19 +226,23 @@ Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo 
 
 Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z também desfazem e refazem as alterações da área de desenho, até que você edite o texto pela primeira vez. A partir daí, eles agem só no texto.
 
-| Ação                                             | Atalho                          |
-| ------------------------------------------------ | ------------------------------- |
-| Alternar comentário das linhas selecionadas      | Ctrl+/                          |
-| Desfazer a última edição do texto                | Ctrl+Z                          |
-| Inserir a sugestão de autocompletar destacada    | Enter ou Tab                    |
-| Localizar e substituir no arquivo de texto ativo | Ctrl+F                          |
-| Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌥Esc --> |
-| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z ou Ctrl+Y          |
-| Salvar o arquivo de texto ativo                  | Ctrl+S                          |
+| Ação                                          | Atalho                          |
+| --------------------------------------------- | ------------------------------- |
+| Alternar comentário das linhas selecionadas   | Ctrl+/                          |
+| Desfazer a última edição do texto             | Ctrl+Z                          |
+| Inserir a sugestão de autocompletar destacada | Enter ou Tab                    |
+| Ir para a ocorrência anterior                 | Shift+F3<!-- macos: ⇧⌘G -->     |
+| Ir para a próxima ocorrência                  | F3<!-- macos: ⌘G -->            |
+| Localizar no arquivo de texto ativo           | Ctrl+F                          |
+| Mostrar sugestões de autocompletar            | Ctrl+Espaço<!-- macos: ⌥Esc --> |
+| Refazer a última edição desfeita do texto     | Ctrl+Shift+Z ou Ctrl+Y          |
+| Salvar o arquivo de texto ativo               | Ctrl+S                          |
+| Substituir no arquivo de texto ativo          | Ctrl+H<!-- macos: ⌥⌘F -->       |
 
 ## Pesquisar em arquivos de texto
 
-* **Ctrl+F** pesquisa no texto da aba ativa, também em um arquivo `.th2` no modo texto.
+* **Ctrl+F** pesquisa no texto da aba ativa, também em um arquivo `.th2` no modo texto. F3<!-- macos: ⌘G --> e Shift+F3<!-- macos: ⇧⌘G --> vão para a próxima ocorrência e para a anterior.
+* **Ctrl+H<!-- macos: ⌥⌘F -->** abre também o campo do texto novo. Na área de desenho, Ctrl+H<!-- macos: ⇧⌘H --> oculta elementos.
 * **Ctrl+Shift+F** abre _Pesquisar nos arquivos_ na árvore do projeto, para pesquisar em vários arquivos de uma vez. Ele nunca pesquisa em arquivos `.th2`, nem no modo texto.
 
 ### Em quais arquivos se pesquisa

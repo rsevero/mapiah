@@ -509,7 +509,7 @@ After a save, an undo or a redo, Mapiah may be unable to open the text again. It
 
 These work as in the [project text editor](#project-text-editor):
 
-* **Find and replace** (Ctrl+F). The search in all the files doesn't include `.th2` files.
+* **Find** (Ctrl+F) and **replace** (Ctrl+H<!-- macos: ⌥⌘F -->). F3<!-- macos: ⌘G --> goes to the next match, and Shift+F3<!-- macos: ⇧⌘G --> to the previous one. The search in all the files doesn't include `.th2` files.
 * **Toggle comment** (Ctrl+/). Uncommenting a `##XTHERION##` line leaves `#XTHERION##`, which XTherion no longer reads.
 * **Overview ruler**. The changed lines are those that differ from the text when you entered text mode or last saved.
 

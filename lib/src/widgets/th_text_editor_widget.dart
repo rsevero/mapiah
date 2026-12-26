@@ -134,6 +134,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   late final TextEditingController _findEditingController;
   late final TextEditingController _replaceEditingController;
   late final FocusNode _findFieldFocusNode;
+  late final FocusNode _replaceFieldFocusNode;
   bool _isSyncingFromController = false;
   bool _isSyncingFindFromController = false;
   bool _isSyncingReplaceFromController = false;
@@ -298,6 +299,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController = TextEditingController(text: _find.replaceQuery);
     _replaceEditingController.addListener(_onReplaceEditingChanged);
     _findFieldFocusNode = FocusNode();
+    _replaceFieldFocusNode = FocusNode();
     _lastBaselineRevision = _buffer.baselineRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -322,6 +324,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _replaceEditingController.removeListener(_onReplaceEditingChanged);
     _replaceEditingController.dispose();
     _findFieldFocusNode.dispose();
+    _replaceFieldFocusNode.dispose();
     _completionFolders.dispose();
     _completionTH2Ids.dispose();
     super.dispose();
@@ -655,6 +658,34 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _find.openFindBar();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _findFieldFocusNode.requestFocus();
+    });
+  }
+
+  /// Goes to a match with [step] or, with nothing to find yet, opens the find
+  /// bar to ask for it.
+  void _handleFindStep(VoidCallback step) {
+    if (!_find.isFindBarVisible || _findEditingController.text.isEmpty) {
+      _handleOpenFindBar();
+    } else {
+      _withFindQueryApplied(step);
+    }
+  }
+
+  /// Opens the find bar with the replace field, which takes the focus once
+  /// there is something to find.
+  void _handleOpenReplace() {
+    final bool hasQuery =
+        _find.isFindBarVisible && _findEditingController.text.isNotEmpty;
+
+    _find.openFindBar();
+    setState(() {
+      _isReplaceRowExpanded = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        (hasQuery ? _replaceFieldFocusNode : _findFieldFocusNode)
+            .requestFocus();
+      }
     });
   }
 
@@ -1308,6 +1339,13 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           shortcuts: <ShortcutActivator, Intent>{
             ...MPShortcut.save.intentsTo(const _THTextEditorSaveIntent()),
             ...MPShortcut.find.intentsTo(const _THTextEditorFindIntent()),
+            ...MPShortcut.findNext.intentsTo(
+              const _THTextEditorFindNextIntent(),
+            ),
+            ...MPShortcut.findPrevious.intentsTo(
+              const _THTextEditorFindPreviousIntent(),
+            ),
+            ...MPShortcut.replace.intentsTo(const _THTextEditorReplaceIntent()),
             // Flutter's own keys for undo/redo, on every platform.
             ...MPShortcut.undo.intentsTo(
               const UndoTextIntent(SelectionChangedCause.keyboard),
@@ -1325,6 +1363,30 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                   return null;
                 },
               ),
+              _THTextEditorFindNextIntent:
+                  CallbackAction<_THTextEditorFindNextIntent>(
+                    onInvoke: (_) {
+                      _handleFindStep(_find.findNext);
+
+                      return null;
+                    },
+                  ),
+              _THTextEditorFindPreviousIntent:
+                  CallbackAction<_THTextEditorFindPreviousIntent>(
+                    onInvoke: (_) {
+                      _handleFindStep(_find.findPrevious);
+
+                      return null;
+                    },
+                  ),
+              _THTextEditorReplaceIntent:
+                  CallbackAction<_THTextEditorReplaceIntent>(
+                    onInvoke: (_) {
+                      _handleOpenReplace();
+
+                      return null;
+                    },
+                  ),
               _THTextEditorFindIntent: CallbackAction<_THTextEditorFindIntent>(
                 onInvoke: (_) {
                   _handleOpenFindBar();
@@ -1980,7 +2042,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
         IconButton(
           key: const ValueKey('THTextEditorWidget|FindButton'),
           icon: const Icon(Icons.search),
-          tooltip: appLocalizations.textEditorFindTooltip,
+          tooltip: MPShortcut.find.tooltip(
+            appLocalizations.textEditorFindTooltip,
+          ),
           onPressed: _handleOpenFindBar,
         ),
         if (_buffer.isDirty)
@@ -2019,7 +2083,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                 icon: Icon(
                   _isReplaceRowExpanded ? Icons.expand_less : Icons.expand_more,
                 ),
-                tooltip: appLocalizations.textEditorFindToggleReplaceTooltip,
+                tooltip: MPShortcut.replace.tooltip(
+                  appLocalizations.textEditorFindToggleReplaceTooltip,
+                ),
                 onPressed: () {
                   setState(() {
                     _isReplaceRowExpanded = !_isReplaceRowExpanded;
@@ -2065,13 +2131,17 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
               IconButton(
                 key: const ValueKey('THTextEditorWidget|FindPreviousButton'),
                 icon: const Icon(Icons.keyboard_arrow_up),
-                tooltip: appLocalizations.textEditorFindPreviousTooltip,
+                tooltip: MPShortcut.findPrevious.tooltip(
+                  appLocalizations.textEditorFindPreviousTooltip,
+                ),
                 onPressed: () => _withFindQueryApplied(_find.findPrevious),
               ),
               IconButton(
                 key: const ValueKey('THTextEditorWidget|FindNextButton'),
                 icon: const Icon(Icons.keyboard_arrow_down),
-                tooltip: appLocalizations.textEditorFindNextTooltip,
+                tooltip: MPShortcut.findNext.tooltip(
+                  appLocalizations.textEditorFindNextTooltip,
+                ),
                 onPressed: () => _withFindQueryApplied(_find.findNext),
               ),
               IconButton(
@@ -2090,6 +2160,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
                   child: TextField(
                     key: const ValueKey('THTextEditorWidget|ReplaceField'),
                     controller: _replaceEditingController,
+                    focusNode: _replaceFieldFocusNode,
                     onTapOutside: _keepFocusOnTapOutside,
                     decoration: InputDecoration(
                       isDense: true,
@@ -2648,6 +2719,18 @@ class _LineColumn {
 
 class _THTextEditorSaveIntent extends Intent {
   const _THTextEditorSaveIntent();
+}
+
+class _THTextEditorFindNextIntent extends Intent {
+  const _THTextEditorFindNextIntent();
+}
+
+class _THTextEditorFindPreviousIntent extends Intent {
+  const _THTextEditorFindPreviousIntent();
+}
+
+class _THTextEditorReplaceIntent extends Intent {
+  const _THTextEditorReplaceIntent();
 }
 
 class _THTextEditorFindIntent extends Intent {

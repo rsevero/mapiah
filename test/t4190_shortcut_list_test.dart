@@ -67,6 +67,8 @@ void main() {
       expect(
         MPShortcut.values.where((MPShortcut shortcut) => shortcut.isRepeating),
         unorderedEquals(<MPShortcut>[
+          MPShortcut.findNext,
+          MPShortcut.findPrevious,
           MPShortcut.nextTab,
           MPShortcut.previousTab,
           MPShortcut.undo,

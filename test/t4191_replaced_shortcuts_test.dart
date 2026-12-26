@@ -162,6 +162,9 @@ void main() {
         MPShortcut.mirrorHorizontallyWhileRotating,
         MPShortcut.mirrorVerticallyWhileRotating,
         MPShortcut.openGeneratedFiles,
+
+        /// In the text editors, where hiding elements doesn't exist.
+        MPShortcut.replace,
       }.contains(shortcut)) {
         continue;
       }

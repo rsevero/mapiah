@@ -509,7 +509,7 @@ Depois de salvar, desfazer ou refazer, o Mapiah pode não conseguir abrir o text
 
 Estas funcionam como no [editor de texto do projeto](#editor-de-texto-do-projeto):
 
-* **Localizar e substituir** (Ctrl+F). A pesquisa em todos os arquivos não inclui os arquivos `.th2`.
+* **Localizar** (Ctrl+F) e **substituir** (Ctrl+H<!-- macos: ⌥⌘F -->). F3<!-- macos: ⌘G --> vai para a próxima ocorrência, e Shift+F3<!-- macos: ⇧⌘G --> para a anterior. A pesquisa em todos os arquivos não inclui os arquivos `.th2`.
 * **Alternar comentário** (Ctrl+/). Descomentar uma linha `##XTHERION##` deixa `#XTHERION##`, que o XTherion não lê mais.
 * **Régua de visão geral**. As linhas alteradas são as que diferem do texto de quando você entrou no modo texto ou salvou pela última vez.
 

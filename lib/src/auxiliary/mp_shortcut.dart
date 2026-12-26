@@ -192,6 +192,26 @@ enum MPShortcut {
     ],
   ),
   find(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyF, main: true)]),
+  findNext(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f3)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyG, main: true),
+    ],
+    isRepeating: true,
+  ),
+  findPrevious(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f3, shift: true)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyG, main: true, shift: true),
+    ],
+    isRepeating: true,
+  ),
+  replace(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyH, main: true)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyF, main: true, alt: true),
+    ],
+  ),
   toggleComment(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.slash, main: true),
     MPShortcutKeys(LogicalKeyboardKey.numpadDivide, main: true),

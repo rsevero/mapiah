@@ -228,9 +228,12 @@ In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z also undo and redo canvas changes, unt
 
 | Function                                       | Shortcut                       |
 | ---------------------------------------------- | ------------------------------ |
-| Find and replace in the active text file       | Ctrl+F                         |
+| Find in the active text file                   | Ctrl+F                         |
+| Go to the next match                           | F3<!-- macos: ⌘G -->           |
+| Go to the previous match                       | Shift+F3<!-- macos: ⇧⌘G -->    |
 | Insert the highlighted autocomplete suggestion | Enter or Tab                   |
 | Redo the last undone text edit                 | Ctrl+Shift+Z or Ctrl+Y         |
+| Replace in the active text file                | Ctrl+H<!-- macos: ⌥⌘F -->      |
 | Save the active text file                      | Ctrl+S                         |
 | Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
 | Toggle comment of the selected lines           | Ctrl+/                         |
@@ -238,7 +241,8 @@ In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z also undo and redo canvas changes, unt
 
 ## Searching in text files
 
-* **Ctrl+F** searches the text of the active tab, also a `.th2` file in text mode.
+* **Ctrl+F** searches the text of the active tab, also a `.th2` file in text mode. F3<!-- macos: ⌘G --> and Shift+F3<!-- macos: ⇧⌘G --> go to the next and to the previous match.
+* **Ctrl+H<!-- macos: ⌥⌘F -->** also opens the field for the new text. In the drawing area, Ctrl+H<!-- macos: ⇧⌘H --> hides elements.
 * **Ctrl+Shift+F** opens _Search in files_ in the project tree, to search several files at once. It never searches `.th2` files, not even in text mode.
 
 ### Which files are searched

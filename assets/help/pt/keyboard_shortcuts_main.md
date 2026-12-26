@@ -42,15 +42,18 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo `.th` ou de um arquivo `.th2` no modo texto.
 
-| Ação                                             | Atalho                          |
-| ------------------------------------------------ | ------------------------------- |
-| Alternar comentário das linhas selecionadas      | Ctrl+/                          |
-| Desfazer a última edição do texto                | Ctrl+Z                          |
-| Inserir a sugestão de autocompletar destacada    | Enter ou Tab                    |
-| Localizar e substituir no arquivo de texto ativo | Ctrl+F                          |
-| Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌥Esc --> |
-| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z ou Ctrl+Y          |
-| Salvar o arquivo de texto ativo                  | Ctrl+S                          |
+| Ação                                          | Atalho                          |
+| --------------------------------------------- | ------------------------------- |
+| Alternar comentário das linhas selecionadas   | Ctrl+/                          |
+| Desfazer a última edição do texto             | Ctrl+Z                          |
+| Inserir a sugestão de autocompletar destacada | Enter ou Tab                    |
+| Ir para a ocorrência anterior                 | Shift+F3<!-- macos: ⇧⌘G -->     |
+| Ir para a próxima ocorrência                  | F3<!-- macos: ⌘G -->            |
+| Localizar no arquivo de texto ativo           | Ctrl+F                          |
+| Mostrar sugestões de autocompletar            | Ctrl+Espaço<!-- macos: ⌥Esc --> |
+| Refazer a última edição desfeita do texto     | Ctrl+Shift+Z ou Ctrl+Y          |
+| Salvar o arquivo de texto ativo               | Ctrl+S                          |
+| Substituir no arquivo de texto ativo          | Ctrl+H<!-- macos: ⌥⌘F -->       |
 
 ## Diálogos dos comandos do projeto
 

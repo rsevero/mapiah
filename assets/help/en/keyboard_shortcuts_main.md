@@ -44,9 +44,12 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 
 | Function                                       | Shortcut                       |
 | ---------------------------------------------- | ------------------------------ |
-| Find and replace in the active text file       | Ctrl+F                         |
+| Find in the active text file                   | Ctrl+F                         |
+| Go to the next match                           | F3<!-- macos: ⌘G -->           |
+| Go to the previous match                       | Shift+F3<!-- macos: ⇧⌘G -->    |
 | Insert the highlighted autocomplete suggestion | Enter or Tab                   |
 | Redo the last undone text edit                 | Ctrl+Shift+Z or Ctrl+Y         |
+| Replace in the active text file                | Ctrl+H<!-- macos: ⌥⌘F -->      |
 | Save the active text file                      | Ctrl+S                         |
 | Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
 | Toggle comment of the selected lines           | Ctrl+/                         |

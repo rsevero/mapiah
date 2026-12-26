@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -10,6 +12,7 @@ import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th_test_aux.dart';
 
 void main() {
@@ -451,6 +454,116 @@ void main() {
         const TextSelection(baseOffset: 0, extentOffset: 2),
       );
     });
+
+    /// Presses F3 and Shift+F3, or Command+G and Shift+Command+G on macOS.
+    Future<void> pressFind(
+      WidgetTester tester, {
+      bool isPrevious = false,
+      int repeats = 0,
+    }) async {
+      final bool isMacOS = defaultTargetPlatform == TargetPlatform.macOS;
+      final LogicalKeyboardKey key = isMacOS
+          ? LogicalKeyboardKey.keyG
+          : LogicalKeyboardKey.f3;
+      final List<LogicalKeyboardKey> modifiers = <LogicalKeyboardKey>[
+        if (isMacOS) LogicalKeyboardKey.metaLeft,
+        if (isPrevious) LogicalKeyboardKey.shiftLeft,
+      ];
+
+      for (final LogicalKeyboardKey modifier in modifiers) {
+        await tester.sendKeyDownEvent(modifier);
+      }
+      await tester.sendKeyDownEvent(key);
+      for (int i = 0; i < repeats; i++) {
+        await tester.sendKeyRepeatEvent(key);
+      }
+      await tester.sendKeyUpEvent(key);
+      for (final LogicalKeyboardKey modifier in modifiers.reversed) {
+        await tester.sendKeyUpEvent(modifier);
+      }
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    final Finder findField = find.byKey(
+      const ValueKey('THTextEditorWidget|FindField'),
+    );
+    final Finder replaceField = find.byKey(
+      const ValueKey('THTextEditorWidget|ReplaceField'),
+    );
+
+    bool hasFocus(WidgetTester tester, Finder field) =>
+        tester.widget<TextField>(field).focusNode!.hasFocus;
+
+    testWidgets('the find keys go to the next and previous match', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = buildController('a a a a');
+
+      await tester.pumpWidget(buildTestApp(controller));
+      await tester.tap(
+        find.byKey(const ValueKey('THTextEditorWidget|TextField')),
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      /// With nothing to find yet, they open the find bar.
+      await pressFind(tester);
+      expect(controller.isFindBarVisible, isTrue);
+      expect(hasFocus(tester, findField), isTrue);
+
+      await tester.enterText(findField, 'a');
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.activeMatchIndex, 0);
+
+      await pressFind(tester);
+      expect(controller.activeMatchIndex, 1);
+      await pressFind(tester, repeats: 1);
+      expect(controller.activeMatchIndex, 3);
+      await pressFind(tester, isPrevious: true);
+      expect(controller.activeMatchIndex, 2);
+    }, variant: TargetPlatformVariant.desktop());
+
+    testWidgets('the replace keys open the replace field', (
+      WidgetTester tester,
+    ) async {
+      final bool isMacOS = defaultTargetPlatform == TargetPlatform.macOS;
+      final THTextEditorController controller = buildController('a a');
+
+      Future<void> pressReplace() async {
+        final List<LogicalKeyboardKey> modifiers = <LogicalKeyboardKey>[
+          MPShortcutTestAux.mainModifier,
+          if (isMacOS) LogicalKeyboardKey.altLeft,
+        ];
+
+        for (final LogicalKeyboardKey modifier in modifiers) {
+          await tester.sendKeyDownEvent(modifier);
+        }
+        await tester.sendKeyEvent(
+          isMacOS ? LogicalKeyboardKey.keyF : LogicalKeyboardKey.keyH,
+        );
+        for (final LogicalKeyboardKey modifier in modifiers.reversed) {
+          await tester.sendKeyUpEvent(modifier);
+        }
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      await tester.pumpWidget(buildTestApp(controller));
+      await tester.tap(
+        find.byKey(const ValueKey('THTextEditorWidget|TextField')),
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await pressReplace();
+      expect(replaceField, findsOneWidget);
+      expect(hasFocus(tester, findField), isTrue);
+
+      await tester.enterText(findField, 'a');
+      await tester.pump(const Duration(seconds: 1));
+      await pressReplace();
+      expect(hasFocus(tester, replaceField), isTrue);
+      expect(controller.content, 'a a');
+    }, variant: TargetPlatformVariant.desktop());
 
     testWidgets('closing the find bar clears it', (WidgetTester tester) async {
       final THTextEditorController controller = buildWidgetTestController(
