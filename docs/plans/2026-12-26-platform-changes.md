@@ -192,8 +192,15 @@ Mapiah has both orders today, so every system has something to change.
 | Anonymous usage data                          | No thanks, Yes                                  | **Yes, No thanks**                                                 | No thanks, Yes                                                     |
 | Dialogs with only _Close_ or _OK_             | One button                                      | One button                                                         | One button                                                         |
 
-- **Keys:** Return presses the main action and Esc cancels, on every system. On macOS, ⌘. also cancels.
-- **What can't be undone,** such as discarding backups, has no default button: Return does nothing there.
+- **Keys:** Return presses the default button and Esc cancels, on every system. On macOS, ⌘. also cancels.
+- **Default button:** the main action, except in a dialog where any button does something that can't be undone. There, the default is a safe button, which loses nothing. It doesn't have to be _Cancel_:
+  - Unsaved changes: _Save_.
+  - Recover backups: _Recover_.
+  - Discard backups: _Cancel_.
+  - File changed outside Mapiah: _Keep my changes_.
+
+  These four are the defaults of today. The work plan's list of dialogs says, for each of the others, whether a button can't be undone and which one is the safe default.
+- **The order doesn't follow the default:** the buttons keep the places of the table also when the default isn't the main action.
 - **Words:** questions use a verb instead of _OK_ or _Yes_. The option windows and the size of an SVG image keep _OK_, as they aren't questions.
 - **Place:** the buttons are at the right side of the window. In the option windows, the settings and the file properties they are at the left today.
 - **Attributes of an element:** this option window has icons instead of _OK_ and _Cancel_: one to save each attribute, and one to cancel at the right end. The order doesn't apply to it.
@@ -242,20 +249,22 @@ Mapiah has both orders today, so every system has something to change.
 
 ## What changes in the studies
 - **macOS, decision 1:** _merge areas_ is ⇧⌘A instead of ⌥⇧⌘M. The loupe, direction ticks, map connection lines, save all and two of the simplify commands also get new keys.
+- **macOS, decision 6:** ⌘W only closes the active tab. With no tab open it does nothing, instead of closing the window.
 - **macOS, additions:** ⌘Y, ⌘N, ⌘0, ⌘+, ⌘-, ⌃Tab, ⌥⌘F, F6 and ⌃Return.
 - **Linux:** the proposals held for the joint analysis are decided here.
 - **Windows, recommendation 1:** other keys for the loupe (Z, not F8), direction ticks, map connection lines, merge areas and save all.
 - **Windows, recommendation 3:** rejected. Ctrl+wheel keeps panning.
 - **Dialogs:** the studies say that _Cancel_ comes first in the dialogs read. The option windows, the settings and the file properties have the main action first.
+- **Default button:** GNOME's rule in the Linux study, no default button for what can't be undone, isn't followed. Such dialogs get a safe default instead, on every system.
 - The phases of the three studies are replaced by the work plan.
 
 ## Details
 Also agreed with the user on 2026-12-26:
-1. **Ctrl+W with no tab open** does nothing on Windows and Linux, as closing the window would quit Mapiah. On macOS it closes the window, as already decided.
+1. **Ctrl+W with no tab open** does nothing on every system, macOS included, as closing the window would quit Mapiah.
 2. **Buttons at the right side** also in the option windows and the settings.
 3. **Settings on Windows:** _Cancel_ comes before _Apply_, as in the windows of Windows itself.
 4. **_Add_ instead of _OK_** in the _Add file_ dialog.
-5. **No default button** in what can't be undone.
+5. **A safe default button** in every dialog with a button that can't be undone. It doesn't have to be _Cancel_.
 6. **F6** also goes to the open windows of options.
 
 ## To try before or while implementing
