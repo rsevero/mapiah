@@ -11,6 +11,7 @@
       - [Opção 1: Instalação do Mapiah via AppImage](#opção-1-instalação-do-mapiah-via-appimage)
       - [Opção 2: Instalação do Mapiah via Flatpak](#opção-2-instalação-do-mapiah-via-flatpak)
       - [Opção 3: Instalação do pacote deb ou rpm](#opção-3-instalação-do-pacote-deb-ou-rpm)
+      - [Opção 4: Instalação pelo AUR (Arch Linux)](#opção-4-instalação-pelo-aur-arch-linux)
       - [Mapiah Multiwindow (experimental)](#mapiah-multiwindow-experimental)
   - [MacOS](#macos)
     - [Instalação do Therion no MacOS](#instalação-do-therion-no-macos)
@@ -33,10 +34,11 @@ Pacotes Therion para diversas distribuições Linux: [Debian GNU/Linux](http://p
 Após a instalação do Therion, teste a instalação conforme descrito na seção "Primeira execução do Therion (teste)" abaixo.
 
 ### Instalação do Mapiah no Linux
-Para o Linux há três formas de instalar o Mapiah, todas com a mesma funcionalidade:
+Há várias formas de instalar o Mapiah no Linux, todas com a mesma funcionalidade:
 * **AppImage:** um único arquivo, que roda sem instalar nada.
 * **Flatpak:** atualiza com os seus outros Flatpaks, normalmente com downloads pequenos.
 * **deb ou rpm:** um pacote para a sua distribuição, a partir da versão 1.8.0.
+* **AUR:** um pacote para o Arch Linux, a partir da versão 1.8.0.
 
 #### Opção 1: Instalação do Mapiah via AppImage
 1. Identifique a versão mais recente disponível do Mapiah na página de [lançamentos do Mapiah](https://github.com/rsevero/mapiah/releases).
