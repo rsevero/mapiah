@@ -10,6 +10,7 @@ import 'package:mapiah/src/commands/types/mp_command_description_type.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/commands/mp_undo_redo_command.dart';
+import 'package:mapiah/src/commands/mp_undo_step.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:mobx/mobx.dart';
 
@@ -29,8 +30,20 @@ abstract class MPUndoRedoControllerBase with Store {
     : _th2FileEditController = th2FileEditController,
       _th2File = th2FileEditController.th2File;
 
-  final List<MPUndoRedoCommand> _undos = [];
-  final List<MPUndoRedoCommand> _redos = [];
+  final List<MPUndoStep> _undos = <MPUndoStep>[];
+  final List<MPUndoStep> _redos = <MPUndoStep>[];
+
+  /// The last state number given.
+  int _lastState = 0;
+
+  /// The state the drawing is in now.
+  int _currentState = 0;
+
+  /// The state the drawing was in when it was loaded or last saved.
+  int _savedState = 0;
+
+  /// Whether the drawing isn't in its saved state.
+  bool get hasUnsavedSteps => _currentState != _savedState;
 
   bool _isUndoingOrRedoing = false;
 
@@ -43,12 +56,15 @@ abstract class MPUndoRedoControllerBase with Store {
   int get undoCount => _undos.length;
 
   @visibleForTesting
-  List<MPUndoRedoCommand> get undosForTesting =>
-      UnmodifiableListView<MPUndoRedoCommand>(_undos);
+  List<MPUndoRedoCommand> get undosForTesting => _commandsOf(_undos);
 
   @visibleForTesting
-  List<MPUndoRedoCommand> get redosForTesting =>
-      UnmodifiableListView<MPUndoRedoCommand>(_redos);
+  List<MPUndoRedoCommand> get redosForTesting => _commandsOf(_redos);
+
+  static List<MPUndoRedoCommand> _commandsOf(List<MPUndoStep> steps) =>
+      UnmodifiableListView<MPUndoRedoCommand>(
+        steps.map((MPUndoStep step) => step.command).toList(),
+      );
 
   /// Whether the stacks may change now; logs and fails an assertion when
   /// not (text mode outside an authorized mutation).
@@ -78,8 +94,8 @@ abstract class MPUndoRedoControllerBase with Store {
 
     if (_redos.isNotEmpty) {
       final int redoLastIndex = _redos.length - 1;
-      final List<MPUndoRedoCommand> undoFromRedoCommands = [];
-      final List<MPUndoRedoCommand> redoFromRedoCommands = [];
+      final List<MPUndoStep> undoFromRedoSteps = <MPUndoStep>[];
+      final List<MPUndoStep> redoFromRedoSteps = <MPUndoStep>[];
 
       /// To keep the complete history of user actions we add to the undo list
       /// all redo commands with their respective undo commands:
@@ -91,13 +107,9 @@ abstract class MPUndoRedoControllerBase with Store {
       ///    redo command.
       /// 4. Create lists with the new undo and redo commands.
       for (int i = redoLastIndex; i >= 0; i--) {
-        final MPUndoRedoCommand redoOriginal = _redos[i];
-        final MPCommand redoCommandOriginal = redoOriginal.undoCommand;
-        final MPUndoRedoCommand oppositeRedoOriginal = redoOriginal.copyWith(
-          mapUndo: redoOriginal.mapRedo,
-          mapRedo: redoOriginal.mapUndo,
-        );
-        final MPUndoRedoCommand redoFinal = redoOriginal.copyWith(
+        final MPUndoStep redoOriginal = _redos[i];
+        final MPCommand redoCommandOriginal = redoOriginal.command.undoCommand;
+        final MPUndoRedoCommand redoFinal = redoOriginal.command.copyWith(
           mapUndo: redoCommandOriginal
               .copyWith(
                 descriptionType:
@@ -108,23 +120,28 @@ abstract class MPUndoRedoControllerBase with Store {
               .toMap(),
         );
 
-        redoFromRedoCommands.add(redoFinal);
-        undoFromRedoCommands.add(oppositeRedoOriginal);
+        redoFromRedoSteps.add(redoOriginal.withCommand(redoFinal));
+        undoFromRedoSteps.add(redoOriginal.reversed);
       }
 
       /// 5. Add the new undo commands to the undo list.
-      _undos.addAll(undoFromRedoCommands);
+      _undos.addAll(undoFromRedoSteps);
 
       /// 6. Add the new redo commands in reverse order to the undo list.
       for (int i = redoLastIndex; i >= 0; i--) {
-        _undos.add(redoFromRedoCommands[i]);
+        _undos.add(redoFromRedoSteps[i]);
       }
 
       /// 7. Clear the redo list.
       _redos.clear();
     }
 
-    _undos.add(undo);
+    final int newState = ++_lastState;
+
+    _undos.add(
+      MPUndoStep(command: undo, fromState: newState, toState: _currentState),
+    );
+    _currentState = newState;
   }
 
   void execute(MPCommand command) {
@@ -145,18 +162,21 @@ abstract class MPUndoRedoControllerBase with Store {
       return;
     }
 
-    final MPUndoRedoCommand lastUndo = _undos.removeLast();
-    final MPCommand undoCommand = lastUndo.undoCommand;
+    final MPUndoStep lastUndo = _undos.removeLast();
+    final MPCommand undoCommand = lastUndo.command.undoCommand;
 
     undoCommand.execute(_th2FileEditController);
+    _currentState = lastUndo.toState;
     command.execute(_th2FileEditController);
 
     add(command);
   }
 
+  /// Drops every step: the drawing as it is now counts as the saved one.
   void clearUndoRedoStack() {
     _undos.clear();
     _redos.clear();
+    _savedState = _currentState;
   }
 
   void undo() {
@@ -168,26 +188,22 @@ abstract class MPUndoRedoControllerBase with Store {
       return;
     }
 
-    final MPUndoRedoCommand lastUndo = _undos.removeLast();
-    final MPCommand command = lastUndo.undoCommand;
-    final MPUndoRedoCommand redo = lastUndo.copyWith(
-      mapUndo: lastUndo.mapRedo,
-      mapRedo: lastUndo.mapUndo,
-    );
+    final MPUndoStep lastUndo = _undos.removeLast();
 
-    _executeUndoOrRedo(command);
+    _executeUndoOrRedo(lastUndo);
 
-    _redos.add(redo);
+    _redos.add(lastUndo.reversed);
     _th2FileEditController.triggerAllElementsRedraw();
   }
 
-  /// Executes the [command] of an undo or a redo and goes back to the selection
-  /// state.
-  void _executeUndoOrRedo(MPCommand command) {
+  /// Executes the command of [step], an undo or a redo, and goes back to the
+  /// selection state.
+  void _executeUndoOrRedo(MPUndoStep step) {
     _isUndoingOrRedoing = true;
 
     try {
-      command.execute(_th2FileEditController);
+      step.command.undoCommand.execute(_th2FileEditController);
+      _currentState = step.toState;
 
       _th2FileEditController.stateController.setState(
         MPTH2FileEditStateType.selectEmptySelection,
@@ -206,10 +222,11 @@ abstract class MPUndoRedoControllerBase with Store {
       return;
     }
 
-    final MPUndoRedoCommand lastUndo = _undos.removeLast();
-    final MPCommand command = lastUndo.undoCommand;
+    final MPUndoStep lastUndo = _undos.removeLast();
+    final MPCommand command = lastUndo.command.undoCommand;
 
     command.execute(_th2FileEditController);
+    _currentState = lastUndo.toState;
 
     _th2FileEditController.triggerAllElementsRedraw();
   }
@@ -223,22 +240,17 @@ abstract class MPUndoRedoControllerBase with Store {
       return;
     }
 
-    final MPUndoRedoCommand lastRedo = _redos.removeLast();
-    final MPCommand command = lastRedo.undoCommand;
-    final MPUndoRedoCommand undo = lastRedo.copyWith(
-      mapUndo: lastRedo.mapRedo,
-      mapRedo: lastRedo.mapUndo,
-    );
+    final MPUndoStep lastRedo = _redos.removeLast();
 
-    _executeUndoOrRedo(command);
+    _executeUndoOrRedo(lastRedo);
 
     _th2FileEditController.triggerAllElementsRedraw();
-    _undos.add(undo);
+    _undos.add(lastRedo.reversed);
   }
 
-  String _undoRedoDescription(MPUndoRedoCommand undoRedoCommand) {
+  String _undoRedoDescription(MPUndoStep step) {
     return MPTextToUser.getCommandDescription(
-      undoRedoCommand.undoCommand.descriptionType,
+      step.command.undoCommand.descriptionType,
     );
   }
 

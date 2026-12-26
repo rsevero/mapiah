@@ -297,6 +297,10 @@ abstract class TH2FileEditControllerBase
   @readonly
   bool _hasRedo = false;
 
+  /// Whether the drawing isn't at the saved point of its undo history.
+  @readonly
+  bool _hasUnsavedSteps = false;
+
   @readonly
   String _undoDescription = '';
 
@@ -679,7 +683,9 @@ abstract class TH2FileEditControllerBase
 
   @computed
   bool get enableSaveButton =>
-      !_isBroken && (_hasUndo || _hasUnsavedBaseline) && !_th2File.isNewFile;
+      !_isBroken &&
+      (_hasUnsavedSteps || _hasUnsavedBaseline) &&
+      !_th2File.isNewFile;
 
   /// Whether the model or the text buffer has changes that closing the file
   /// would lose, in named and new files alike. A broken file counts only
@@ -687,7 +693,7 @@ abstract class TH2FileEditControllerBase
   /// encoding change, which can't be saved and which the text fix drops.
   @computed
   bool get hasUnsavedChanges =>
-      (!_isBroken && (_hasUndo || _hasUnsavedBaseline)) ||
+      (!_isBroken && (_hasUnsavedSteps || _hasUnsavedBaseline)) ||
       (_textEditController?.isDirty ?? false);
 
   /// Whether Save can run: unsaved changes in a file that has a name. Not
@@ -4175,6 +4181,7 @@ abstract class TH2FileEditControllerBase
 
     _hasUndo = undoRedoController.hasUndo;
     _hasRedo = undoRedoController.hasRedo;
+    _hasUnsavedSteps = undoRedoController.hasUnsavedSteps;
     _undoDescription = appLocalizations.th2FileEditPageUndo(
       undoRedoController.undoDescription,
     );

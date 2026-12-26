@@ -774,6 +774,26 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
     });
   }
 
+  late final _$_hasUnsavedStepsAtom = Atom(
+    name: 'TH2FileEditControllerBase._hasUnsavedSteps',
+    context: context,
+  );
+
+  bool get hasUnsavedSteps {
+    _$_hasUnsavedStepsAtom.reportRead();
+    return super._hasUnsavedSteps;
+  }
+
+  @override
+  bool get _hasUnsavedSteps => hasUnsavedSteps;
+
+  @override
+  set _hasUnsavedSteps(bool value) {
+    _$_hasUnsavedStepsAtom.reportWrite(value, super._hasUnsavedSteps, () {
+      super._hasUnsavedSteps = value;
+    });
+  }
+
   late final _$_undoDescriptionAtom = Atom(
     name: 'TH2FileEditControllerBase._undoDescription',
     context: context,
