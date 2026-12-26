@@ -4,7 +4,7 @@ Nesta página você muda como o Mapiah funciona. As configurações ficam em gru
 
 <!-- keys-note -->
 
-_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control._
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns atalhos têm outras teclas nele: a ajuda dentro do Mapiah as mostra._
 
 <!-- /keys-note -->
 
@@ -124,8 +124,8 @@ Estas configurações são para o texto dos arquivos de configuração, `.th` e 
 
 Quando a lista de sugestões abre:
 
-* _Automático_ (o padrão): enquanto você digita, e com Ctrl+Espaço<!-- macos: ⌃Espaço -->.
-* _Só com Ctrl+Espaço<!-- macos: ⌃Espaço -->_.
+* _Automático_ (o padrão): enquanto você digita, e com Ctrl+Espaço<!-- macos: ⌥Esc -->.
+* _Só com Ctrl+Espaço<!-- macos: ⌥Esc -->_.
 * _Desligado_: nunca.
 
 Veja _Autocompletar_ na ajuda do editor de desenho.
@@ -245,7 +245,7 @@ Mostra na área de desenho botões com os últimos tipos de ponto, linha e área
 
 Mostra a lupa, que amplia o desenho em volta do ponteiro. Fica ligada por padrão.
 
-Você também pode pressionar Ctrl+Alt+Z.
+Você também pode pressionar Z na área de desenho.
 
 * O ponteiro fica sempre no centro da lupa, marcado com uma pequena cruz.
 * Quando o ponteiro sai da área de desenho, a lupa continua mostrando o último lugar. Antes de o ponteiro chegar lá pela primeira vez, ela mostra o meio da área de desenho.
@@ -258,7 +258,7 @@ Para movê-la, veja _Lupa_ na ajuda do editor de desenho.
 
 Mostra as marcas de direção de todas as linhas do croqui ativo. Quando está desligada, o padrão, só as linhas selecionadas as têm.
 
-Você também pode pressionar Ctrl+Alt+R.
+Você também pode pressionar D na área de desenho.
 
 ### Mostrar pontos das linhas
 

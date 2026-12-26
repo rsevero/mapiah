@@ -6,7 +6,7 @@ Esta é a página principal do Mapiah. A árvore do projeto fica à esquerda, e 
 
 <!-- keys-note -->
 
-_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo._
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns atalhos têm outras teclas nele: a ajuda dentro do Mapiah as mostra._
 
 <!-- /keys-note -->
 
@@ -421,7 +421,7 @@ Diz ao Therion que dois croquis, ou duas ou mais linhas ou pontos, se conectam n
 
 Na área de desenho, selecione os pontos ou linhas e clique no botão _Juntar…_. A partir de croquis, pontos ou linhas, o diálogo já começa com eles preenchidos.
 
-Isto não é _Juntar linhas em extremidades coincidentes_ (Ctrl+J), que transforma várias linhas de um croqui em uma só.
+Isto não é _Juntar linhas em extremidades coincidentes_ (Ctrl+J<!-- macos: ⇧⌘J -->), que transforma várias linhas de um croqui em uma só.
 
 **Escolhendo os itens**
 
@@ -589,7 +589,7 @@ Os problemas que o Therion relata aparecem na árvore do projeto e nos arquivos 
 
 ### Salvar todos
 
-Clique em _Salvar todos_ (Ctrl+Alt+S) para salvar todos os arquivos com alterações não salvas, sem perguntas sobre cada um. O botão fica na barra de ferramentas, e no menu _Mais ações_ dela, enquanto há algo para salvar.
+Clique em _Salvar todos_ (Ctrl+Shift+E) para salvar todos os arquivos com alterações não salvas, sem perguntas sobre cada um. O botão fica na barra de ferramentas, e no menu _Mais ações_ dela, enquanto há algo para salvar.
 
 Isso inclui arquivos sem aba, como os alterados por um comando do projeto. Um arquivo novo é mostrado antes, para que você escolha o nome dele.
 
@@ -619,7 +619,7 @@ No macOS, sair com Cmd+Q ou pelo Dock também pergunta.
 ## Barra superior
 
 * _Salvar_ (Ctrl+S) e _Salvar como_ (Shift+Ctrl+S): salvam o arquivo da aba ativa. Aparecem quando há um arquivo aberto.
-* _Salvar todos_ (Ctrl+Alt+S): salva todos os arquivos com alterações não salvas (veja [Salvar todos](#salvar-todos)).
+* _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas (veja [Salvar todos](#salvar-todos)).
 * _Executar Therion_ (T): executa o Therion no projeto aberto (veja [Executar Therion](#executar-therion)).
 * _Configurações_: abre as configurações do Mapiah.
 * _Atalhos de teclado_ (Ctrl+K): mostra os atalhos desta página ou, quando há um arquivo aberto, os do editor de desenho.

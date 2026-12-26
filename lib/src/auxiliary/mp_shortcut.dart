@@ -107,7 +107,7 @@ enum MPShortcut {
   runTherion(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyT)]),
   save(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyS, main: true)]),
   saveAll(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyS, main: true, alt: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyE, main: true, shift: true),
   ]),
   saveAs(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyS, main: true, shift: true),
@@ -133,9 +133,12 @@ enum MPShortcut {
   ], isRepeating: true),
 
   // The text editors.
-  autocomplete(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.space, control: true),
-  ]),
+  autocomplete(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.space, control: true)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.escape, alt: true),
+    ],
+  ),
   find(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyF, main: true)]),
   toggleComment(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.slash, main: true),
@@ -168,15 +171,18 @@ enum MPShortcut {
     MPShortcutKeys(LogicalKeyboardKey.keyJ, shift: true),
   ]),
   createMapConnectionLines(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyX, main: true, alt: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyM),
   ]),
   duplicate(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyD, main: true),
   ]),
   editLine(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyN)]),
-  joinLines(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyJ, main: true),
-  ]),
+  joinLines(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyJ, main: true)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyJ, main: true, shift: true),
+    ],
+  ),
   lastSegmentToCurve(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyU, shift: true),
   ]),
@@ -184,7 +190,7 @@ enum MPShortcut {
     MPShortcutKeys(LogicalKeyboardKey.keyL, shift: true),
   ]),
   mergeAreas(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyM, main: true, alt: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyA, main: true, shift: true),
   ]),
   mirrorHorizontally(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyM, alt: true),
@@ -192,9 +198,12 @@ enum MPShortcut {
   mirrorHorizontallyWhileRotating(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyH),
   ]),
-  mirrorVertically(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyM, main: true),
-  ]),
+  mirrorVertically(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyM, main: true)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyM, main: true, shift: true),
+    ],
+  ),
   mirrorVerticallyWhileRotating(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyV),
   ]),
@@ -220,10 +229,10 @@ enum MPShortcut {
     MPShortcutKeys(LogicalKeyboardKey.keyL, main: true),
   ]),
   simplifyLinesInteractively(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyL, main: true, alt: true, shift: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyI, main: true, shift: true),
   ]),
   simplifyLinesToBezier(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyL, main: true, alt: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyB, main: true, shift: true),
   ]),
   simplifyLinesToStraight(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyL, main: true, shift: true),
@@ -242,20 +251,24 @@ enum MPShortcut {
   ]),
   toggleBorder(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyB)]),
   toggleDirectionTicks(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyR, main: true, alt: true),
+    MPShortcutKeys(LogicalKeyboardKey.keyD),
   ]),
-  toggleGrids(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyG, main: true),
-  ]),
-  toggleHidden(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyH, main: true),
-  ]),
+  toggleGrids(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyG, main: true)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyG, main: true, alt: true),
+    ],
+  ),
+  toggleHidden(
+    <MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyH, main: true)],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyH, main: true, shift: true),
+    ],
+  ),
   toggleImages(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyI, main: true),
   ]),
-  toggleLoupe(<MPShortcutKeys>[
-    MPShortcutKeys(LogicalKeyboardKey.keyZ, main: true, alt: true),
-  ]),
+  toggleLoupe(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyZ)]),
   toggleReverse(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyR)]),
   toggleSmooth(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyS)]),
   toggleVisibility(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyV)]),
@@ -275,7 +288,8 @@ enum MPShortcut {
 
   final List<MPShortcutKeys> _defaultKeys;
 
-  /// The keys on macOS, when they aren't the same with Command.
+  /// The keys on macOS, when they aren't the same with Command: macOS keeps
+  /// those for itself.
   final List<MPShortcutKeys>? _macOSKeys;
 
   /// Whether the command repeats while its keys are held.

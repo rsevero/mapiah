@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 <!-- keys-note -->
 
-_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcuts have other keys there: the help inside Mapiah shows them._
 
 <!-- /keys-note -->
 
@@ -26,7 +26,7 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 | Open a project and run Therion, with no project open | Ctrl+T                 |
 | Open project/file                                    | Ctrl+O or Ctrl+Shift+O |
 | Run Therion on the open project                      | T                      |
-| Save all files with unsaved changes                  | Ctrl+Alt+S             |
+| Save all files with unsaved changes                  | Ctrl+Shift+E           |
 | Save the active file                                 | Ctrl+S                 |
 | Save the active file under another name              | Ctrl+Shift+S           |
 | Search in all the files of the project               | Ctrl+Shift+F           |
@@ -35,15 +35,15 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 These shortcuts work in the text of a configuration file, a `.th` file or a `.th2` file in text mode.
 
-| Function                                       | Shortcut     |
-| ---------------------------------------------- | ------------ |
-| Find and replace in the active text file       | Ctrl+F       |
-| Insert the highlighted autocomplete suggestion | Enter or Tab |
-| Redo the last undone text edit                 | Ctrl+Shift+Z |
-| Save the active text file                      | Ctrl+S       |
-| Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌃Space -->   |
-| Toggle comment of the selected lines           | Ctrl+/       |
-| Undo the last text edit                        | Ctrl+Z       |
+| Function                                       | Shortcut                       |
+| ---------------------------------------------- | ------------------------------ |
+| Find and replace in the active text file       | Ctrl+F                         |
+| Insert the highlighted autocomplete suggestion | Enter or Tab                   |
+| Redo the last undone text edit                 | Ctrl+Shift+Z                   |
+| Save the active text file                      | Ctrl+S                         |
+| Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
+| Toggle comment of the selected lines           | Ctrl+/                         |
+| Undo the last text edit                        | Ctrl+Z                         |
 
 ## Project command dialogs
 

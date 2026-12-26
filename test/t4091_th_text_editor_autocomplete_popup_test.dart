@@ -406,6 +406,21 @@ void main() {
       expect(fieldText(tester), '');
     });
 
+    testWidgets('on macOS Option+Esc opens the list and Ctrl+Space does not', (
+      WidgetTester tester,
+    ) async {
+      await pumpEditor(tester);
+      await pressCtrlSpace(tester);
+      expect(find.byKey(_popupKey), findsNothing);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(_popupKey), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
     testWidgets('no list in the find field', (WidgetTester tester) async {
       final THTextEditorController controller = await pumpEditor(tester);
 

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 <!-- keys-note -->
 
-_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control._
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns atalhos têm outras teclas nele: a ajuda dentro do Mapiah as mostra._
 
 <!-- /keys-note -->
 
@@ -29,21 +29,21 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 | Pesquisar em todos os arquivos do projeto                 | Ctrl+Shift+F           |
 | Salvar o arquivo ativo                                    | Ctrl+S                 |
 | Salvar o arquivo ativo com outro nome                     | Ctrl+Shift+S           |
-| Salvar todos os arquivos com alterações não salvas        | Ctrl+Alt+S             |
+| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E           |
 
 ## Editor de texto
 
 Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo `.th` ou de um arquivo `.th2` no modo texto.
 
-| Ação                                             | Atalho       |
-| ------------------------------------------------ | ------------ |
-| Alternar comentário das linhas selecionadas      | Ctrl+/       |
-| Desfazer a última edição do texto                | Ctrl+Z       |
-| Inserir a sugestão de autocompletar destacada    | Enter ou Tab |
-| Localizar e substituir no arquivo de texto ativo | Ctrl+F       |
-| Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌃Espaço -->  |
-| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |
-| Salvar o arquivo de texto ativo                  | Ctrl+S       |
+| Ação                                             | Atalho                          |
+| ------------------------------------------------ | ------------------------------- |
+| Alternar comentário das linhas selecionadas      | Ctrl+/                          |
+| Desfazer a última edição do texto                | Ctrl+Z                          |
+| Inserir a sugestão de autocompletar destacada    | Enter ou Tab                    |
+| Localizar e substituir no arquivo de texto ativo | Ctrl+F                          |
+| Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌥Esc --> |
+| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z                    |
+| Salvar o arquivo de texto ativo                  | Ctrl+S                          |
 
 ## Diálogos dos comandos do projeto
 

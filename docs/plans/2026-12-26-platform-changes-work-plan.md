@@ -18,9 +18,9 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
    - **Exact modifiers** (asked by the user on 2026-12-26): a key acts only with its own modifiers. If Ctrl+A does something, Ctrl+Alt+A and Ctrl+Shift+A don't do it. `t4189` tries every key of the drawing area with every combination; the new and replaced keys of steps 4 and 5 are added to its table.
 3. **One list of shortcuts (done).** For each command, its keys on each system, and whether it repeats while held. Handlers, tooltips and menus read it, so the key shown is always the key that works.
    - The keys leave the tooltips' texts (about 40 messages), in the order Ctrl, Alt, Shift or ⌃⌥⇧⌘.
-   - The list is `MPShortcut`. On macOS, a help page gives keys that aren't the same with ⌘ in a comment: `Ctrl+Space<!-- macos: ⌃Space -->`. Steps 4 and 5 use both.
+   - The list is `MPShortcut`. On macOS, a help page gives keys that aren't the same with ⌘ in a comment: `Ctrl+Space<!-- macos: ⌥Esc -->`. Steps 4 and 5 use both.
    - Help and shortcut pages show the keys of the system in use, converted when displayed. The PDF guide keeps Ctrl, with a list of the macOS keys.
-4. **Keys that are replaced:** the 12 of the table. The old ones stop working.
+4. **Keys that are replaced (done):** the 12 of the table. The old ones stop working.
 5. **Keys that are added,** in four commits: tabs, project, settings and quit; zoom and full screen; find and replace in text; panes, main menu and right-click menu.
    - `+`, `-`, `0`, `,` and `?` go by character, for the French and ABNT2 layouts.
 6. **Keys that repeat while held:** those of _Keys that repeat_ in the platform changes. No timer of our own: the system says when a key repeats.

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 <!-- keys-note -->
 
-_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control._
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns atalhos têm outras teclas nele: a ajuda dentro do Mapiah as mostra._
 
 <!-- /keys-note -->
 
@@ -40,26 +40,26 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 | Refazer                                                   | Ctrl+Shift+Z           |
 | Salvar arquivo                                            | Ctrl+S                 |
 | Salvar arquivo como                                       | Ctrl+Shift+S           |
-| Salvar todos os arquivos com alterações não salvas        | Ctrl+Alt+S             |
+| Salvar todos os arquivos com alterações não salvas        | Ctrl+Shift+E           |
 
 ## Zoom, mover a vista e exibição
 
-| Ação                                                           | Atalho              |
-| -------------------------------------------------------------- | ------------------- |
-| Afastar                                                        | - ou _              |
-| Alternar lupa                                                  | Ctrl+Alt+Z          |
-| Alternar marcas de direção em linhas não selecionadas          | Ctrl+Alt+R          |
-| Aproximar                                                      | = ou +              |
-| Aproximar ou afastar                                           | Roda do mouse       |
-| Mover a vista na horizontal                                    | Shift+roda do mouse |
-| Mover a vista na vertical                                      | Ctrl+roda do mouse  |
-| Mover a vista para a outra extremidade da linha selecionada    | E                   |
-| Ocultar os elementos selecionados, ou mostrar todos os ocultos | Ctrl+H              |
-| Zoom 1:1                                                       | 1                   |
-| Zoom em uma janela de seleção                                  | 5                   |
-| Zoom na seleção                                                | 2                   |
-| Zoom no arquivo                                                | 4                   |
-| Zoom no croqui                                                 | 3                   |
+| Ação                                                           | Atalho                    |
+| -------------------------------------------------------------- | ------------------------- |
+| Afastar                                                        | - ou _                    |
+| Alternar lupa                                                  | Z                         |
+| Alternar marcas de direção em linhas não selecionadas          | D                         |
+| Aproximar                                                      | = ou +                    |
+| Aproximar ou afastar                                           | Roda do mouse             |
+| Mover a vista na horizontal                                    | Shift+roda do mouse       |
+| Mover a vista na vertical                                      | Ctrl+roda do mouse        |
+| Mover a vista para a outra extremidade da linha selecionada    | E                         |
+| Ocultar os elementos selecionados, ou mostrar todos os ocultos | Ctrl+H<!-- macos: ⇧⌘H --> |
+| Zoom 1:1                                                       | 1                         |
+| Zoom em uma janela de seleção                                  | 5                         |
+| Zoom na seleção                                                | 2                         |
+| Zoom no arquivo                                                | 4                         |
+| Zoom no croqui                                                 | 3                         |
 
 ## Selecionar
 
@@ -74,13 +74,13 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 ## Desenhar
 
-| Ação                                                                      | Atalho     |
-| ------------------------------------------------------------------------- | ---------- |
-| Criar área                                                                | A          |
-| Criar linha                                                               | L          |
-| Criar linha à mão livre                                                   | F          |
-| Criar linhas de conexão de mapa a partir dos pontos de corte selecionados | Ctrl+Alt+X |
-| Criar ponto                                                               | P          |
+| Ação                                                                      | Atalho |
+| ------------------------------------------------------------------------- | ------ |
+| Criar área                                                                | A      |
+| Criar linha                                                               | L      |
+| Criar linha à mão livre                                                   | F      |
+| Criar linhas de conexão de mapa a partir dos pontos de corte selecionados | M      |
+| Criar ponto                                                               | P      |
 
 ## Enquanto você desenha uma linha
 
@@ -102,14 +102,14 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 ## Editar a seleção
 
-| Ação                                             | Atalho              |
-| ------------------------------------------------ | ------------------- |
-| Apagar elementos ou pontos de linha selecionados | Del ou Backspace    |
-| Colar elementos                                  | Ctrl+V              |
-| Copiar elementos selecionados                    | Ctrl+C              |
-| Duplicar elementos selecionados                  | Ctrl+D              |
-| Mesclar áreas                                    | Ctrl+Alt+M          |
-| Recortar elementos selecionados                  | Ctrl+X              |
+| Ação                                             | Atalho           |
+| ------------------------------------------------ | ---------------- |
+| Apagar elementos ou pontos de linha selecionados | Del ou Backspace |
+| Colar elementos                                  | Ctrl+V           |
+| Copiar elementos selecionados                    | Ctrl+C           |
+| Duplicar elementos selecionados                  | Ctrl+D           |
+| Mesclar áreas                                    | Ctrl+Shift+A     |
+| Recortar elementos selecionados                  | Ctrl+X           |
 
 ## Ordem de desenho
 
@@ -156,7 +156,7 @@ Para rotacionar, clique antes na imagem ou nos elementos selecionados.
 | --------------------------------------------------------- | -------------------------------- |
 | Espelhar na horizontal                                    | Alt+M                            |
 | Espelhar na horizontal, enquanto você rotaciona elementos | H                                |
-| Espelhar na vertical                                      | Ctrl+M                           |
+| Espelhar na vertical                                      | Ctrl+M<!-- macos: ⇧⌘M -->        |
 | Espelhar na vertical, enquanto você rotaciona elementos   | V                                |
 | Redimensionar                                             | Arrastar uma alça                |
 | Redimensionar a partir do centro para os dois lados       | Shift+arrastar uma alça          |
@@ -168,24 +168,24 @@ Para rotacionar, clique antes na imagem ou nos elementos selecionados.
 
 ## Linhas e pontos de linha
 
-| Ação                                                       | Atalho           |
-| ---------------------------------------------------------- | ---------------- |
-| Acrescentar um ponto de linha entre os selecionados        | /                |
-| Alternar suavização                                        | S                |
-| Converter segmentos de linha em curvas Bézier              | J                |
-| Converter segmentos de linha em retos                      | Shift+J          |
-| Curvar um segmento de linha Bézier, na edição de linha     | Arrastar a curva |
-| Desselecionar todos os pontos de linha, na edição de linha | Esc              |
-| Dividir as linhas selecionadas nos cruzamentos             | Ctrl+Shift+X     |
-| Dividir linhas nos pontos de linha selecionados            | Ctrl+P           |
-| Editar a linha em que você clica duas vezes                | Clique duplo     |
-| Editar a linha selecionada                                 | N                |
-| Juntar linhas em extremidades coincidentes                 | Ctrl+J           |
-| Sair da edição de linha, sem ponto de linha selecionado    | Esc              |
-| Simplificar linhas                                         | Ctrl+L           |
-| Simplificar linhas interativamente                         | Ctrl+Alt+Shift+L |
-| Simplificar linhas, forçando curvas Bézier                 | Ctrl+Alt+L       |
-| Simplificar linhas, forçando segmentos retos               | Ctrl+Shift+L     |
+| Ação                                                       | Atalho                    |
+| ---------------------------------------------------------- | ------------------------- |
+| Acrescentar um ponto de linha entre os selecionados        | /                         |
+| Alternar suavização                                        | S                         |
+| Converter segmentos de linha em curvas Bézier              | J                         |
+| Converter segmentos de linha em retos                      | Shift+J                   |
+| Curvar um segmento de linha Bézier, na edição de linha     | Arrastar a curva          |
+| Desselecionar todos os pontos de linha, na edição de linha | Esc                       |
+| Dividir as linhas selecionadas nos cruzamentos             | Ctrl+Shift+X              |
+| Dividir linhas nos pontos de linha selecionados            | Ctrl+P                    |
+| Editar a linha em que você clica duas vezes                | Clique duplo              |
+| Editar a linha selecionada                                 | N                         |
+| Juntar linhas em extremidades coincidentes                 | Ctrl+J<!-- macos: ⇧⌘J --> |
+| Sair da edição de linha, sem ponto de linha selecionado    | Esc                       |
+| Simplificar linhas                                         | Ctrl+L                    |
+| Simplificar linhas interativamente                         | Ctrl+Shift+I              |
+| Simplificar linhas, forçando curvas Bézier                 | Ctrl+Shift+B              |
+| Simplificar linhas, forçando segmentos retos               | Ctrl+Shift+L              |
 
 ## Croquis
 
@@ -197,12 +197,12 @@ Para rotacionar, clique antes na imagem ou nos elementos selecionados.
 
 ## Imagens
 
-| Ação                                | Atalho |
-| ----------------------------------- | ------ |
-| Abrir a lista de imagens            | Alt+I  |
-| Adicionar imagem                    | I      |
-| Mostrar ou ocultar todas as grades  | Ctrl+G |
-| Mostrar ou ocultar todas as imagens | Ctrl+I |
+| Ação                                | Atalho                    |
+| ----------------------------------- | ------------------------- |
+| Abrir a lista de imagens            | Alt+I                     |
+| Adicionar imagem                    | I                         |
+| Mostrar ou ocultar todas as grades  | Ctrl+G<!-- macos: ⌥⌘G --> |
+| Mostrar ou ocultar todas as imagens | Ctrl+I                    |
 
 ## Árvore do projeto
 
@@ -219,15 +219,15 @@ Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo 
 
 Em um arquivo `.th2`, Ctrl+Z e Ctrl+Shift+Z também desfazem e refazem as alterações da área de desenho, até que você edite o texto pela primeira vez. A partir daí, eles agem só no texto.
 
-| Ação                                             | Atalho       |
-| ------------------------------------------------ | ------------ |
-| Alternar comentário das linhas selecionadas      | Ctrl+/       |
-| Desfazer a última edição do texto                | Ctrl+Z       |
-| Inserir a sugestão de autocompletar destacada    | Enter ou Tab |
-| Localizar e substituir no arquivo de texto ativo | Ctrl+F       |
-| Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌃Espaço -->  |
-| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z |
-| Salvar o arquivo de texto ativo                  | Ctrl+S       |
+| Ação                                             | Atalho                          |
+| ------------------------------------------------ | ------------------------------- |
+| Alternar comentário das linhas selecionadas      | Ctrl+/                          |
+| Desfazer a última edição do texto                | Ctrl+Z                          |
+| Inserir a sugestão de autocompletar destacada    | Enter ou Tab                    |
+| Localizar e substituir no arquivo de texto ativo | Ctrl+F                          |
+| Mostrar sugestões de autocompletar               | Ctrl+Espaço<!-- macos: ⌥Esc --> |
+| Refazer a última edição desfeita do texto        | Ctrl+Shift+Z                    |
+| Salvar o arquivo de texto ativo                  | Ctrl+S                          |
 
 ## Pesquisar em arquivos de texto
 

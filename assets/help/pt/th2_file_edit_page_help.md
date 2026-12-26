@@ -4,7 +4,7 @@
 
 <!-- keys-note -->
 
-_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Só Ctrl+Espaço, que mostra as sugestões do autocompletar, usa a tecla Control._
+_Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns atalhos têm outras teclas nele: a ajuda dentro do Mapiah as mostra._
 
 <!-- /keys-note -->
 
@@ -104,7 +104,7 @@ No macOS, Control+clique numa linha da árvore do projeto ou numa aba de arquivo
 
 * ![Ícone salvar](assets/help/images/iconSave.png "Salvar") _Salvar_ (Ctrl+S): salva o arquivo da aba ativa. Só fica habilitado quando há alterações a salvar.
 * ![Ícone salvar como](assets/help/images/iconSaveAs.png "Salvar como") _Salvar como_ (Shift+Ctrl+S): salva o arquivo ativo com outro nome.
-* _Salvar todos_ (Ctrl+Alt+S): salva todos os arquivos com alterações não salvas. Só aparece enquanto há algum.
+* _Salvar todos_ (Ctrl+Shift+E): salva todos os arquivos com alterações não salvas. Só aparece enquanto há algum.
 * ![Ícone executar Therion](assets/help/images/iconRunTherion.png "Executar Therion") _Executar Therion_ (T): executa o Therion no projeto aberto. Fica desabilitado sem um projeto que tenha arquivo de configuração, e enquanto a aba ativa for um arquivo fora do projeto.
 * ![Ícone configurações](assets/help/images/iconSettings.png "Configurações") _Configurações_: abre as configurações do Mapiah.
 * ![Ícone atalhos de teclado](assets/help/images/iconKeyboardShortcuts.png "Atalhos de teclado") _Atalhos de teclado_ (Ctrl+K): mostra os atalhos do editor de desenho ou, quando não há nenhum arquivo aberto, os da página principal.
@@ -187,12 +187,12 @@ Enquanto você digita, uma lista ao lado do cursor oferece as palavras que cabem
 * _Seta para cima_ e _Seta para baixo_ movem o destaque, e _Page Up_ e _Page Down_ o movem uma página.
 * _Esc_ fecha a lista. Um segundo _Esc_ fecha a barra de localizar.
 * _Shift+Enter_ fecha a lista e quebra a linha.
-* _Ctrl+Espaço<!-- macos: ⌃Espaço -->_ abre a lista a qualquer momento, mesmo antes de você digitar algo.
+* _Ctrl+Espaço<!-- macos: ⌥Esc -->_ abre a lista a qualquer momento, mesmo antes de você digitar algo.
 * _Ctrl+Z_ desfaz uma palavra inserida em um só passo.
 
 Digitar um espaço, rolar o texto ou mover o cursor para outro lugar também fecha a lista. Depois de um comando ou opção cuja próxima palavra tem sugestões, como `data` ou `-format`, ela abre de novo para essa palavra.
 
-A configuração _Autocompletar_ pode fazer a lista abrir só com _Ctrl+Espaço<!-- macos: ⌃Espaço -->_, ou nunca.
+A configuração _Autocompletar_ pode fazer a lista abrir só com _Ctrl+Espaço<!-- macos: ⌥Esc -->_, ou nunca.
 
 O autocompletar também funciona em arquivos `.th2` no modo texto (veja [Modo texto](#modo-texto)).
 
@@ -562,8 +562,8 @@ A primeira fileira tem as ações sobre o desenho:
 A segunda fileira tem a visualização e os auxílios de edição:
 
 * _Texto_ (F2): mostra o arquivo como texto (veja [Modo texto](#modo-texto)).
-* ![Botão lupa](assets/help/images/buttonLoupe.png "Lupa") _Alternar lupa_ (Ctrl+Alt+Z): mostra ou oculta a lupa (veja [Lupa](#lupa)).
-* _Alternar marcas de direção em linhas não selecionadas_ (Ctrl+Alt+R): mostra ou oculta as marcas de direção das linhas que não estão selecionadas. É o mesmo que a configuração _Mostrar marcas de direção em linhas não selecionadas_.
+* ![Botão lupa](assets/help/images/buttonLoupe.png "Lupa") _Alternar lupa_ (Z): mostra ou oculta a lupa (veja [Lupa](#lupa)).
+* _Alternar marcas de direção em linhas não selecionadas_ (D): mostra ou oculta as marcas de direção das linhas que não estão selecionadas. É o mesmo que a configuração _Mostrar marcas de direção em linhas não selecionadas_.
 * ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos") _Ajustar a pontos_: abre as opções de ajuste (veja [Ajuste](#ajuste)).
 * _Opções padrão_ (O, sem nada selecionado): define as opções que os novos elementos recebem (veja [Opções padrão](#opções-padrão)).
 
@@ -607,7 +607,7 @@ A lupa mostra o desenho ampliado em volta do ponteiro, enquanto ele está sobre 
 
 * **Mover a lupa**: arraste a aba na borda superior dela. O Mapiah lembra o lugar.
 * **Devolver a lupa ao canto**: clique duas vezes na aba dela.
-* **Ligar ou desligar**: pressione Ctrl+Alt+Z, ou clique no botão dela no canto superior direito.
+* **Ligar ou desligar**: pressione Z, ou clique no botão dela no canto superior direito.
 
 Cliques e arrastos sobre a lupa agem no desenho embaixo dela.
 
@@ -652,7 +652,7 @@ As curvas do Therion, e do Mapiah, são curvas Bézier cúbicas: cada segmento d
 Uma conexão de mapa é uma linha que liga um corte à sua base. O Mapiah pode desenhá-la para você, para cortes com os nomes que o TopoDroid dá.
 
 1. Selecione um ou mais pontos do tipo _Corte_.
-2. Pressione Ctrl+Alt+X, ou clique em _Criar linhas de conexão de mapa_.
+2. Pressione M, ou clique em _Criar linhas de conexão de mapa_.
 
 A opção `-scrap` de cada ponto precisa terminar com `-xs-` e o nome da base, como em `caverna-xs-12`. O croqui ativo precisa ter um ponto `station` com esse nome. Se os dois existem, o Mapiah desenha uma linha do tipo _Conexão de mapa_ entre os dois pontos.
 
@@ -825,7 +825,7 @@ Pressione Alt+I, ou clique em _Alterar imagem_ no canto inferior direito. Cada i
 * um botão _Remover imagem_;
 * uma alça (⣿), para mudar o lugar dela na lista.
 
-Acima da lista, dois botões agem sobre todas as imagens: um as mostra ou oculta (Ctrl+I), o outro mostra ou oculta as grades delas (Ctrl+G). Se alguma está oculta, o botão mostra todas.
+Acima da lista, dois botões agem sobre todas as imagens: um as mostra ou oculta (Ctrl+I), o outro mostra ou oculta as grades delas (Ctrl+G<!-- macos: ⌥⌘G -->). Se alguma está oculta, o botão mostra todas.
 
 ### Visibilidade da imagem
 
@@ -861,7 +861,7 @@ Arraste uma alça preta. Enquanto arrasta, você pode segurar:
 * **Shift**, para redimensionar a partir do centro para os dois lados;
 * **Alt**, para um controle mais fino.
 
-**Para espelhar a imagem**, pressione Alt+M (na horizontal) ou Ctrl+M (na vertical), ou use os dois botões à esquerda da área de desenho.
+**Para espelhar a imagem**, pressione Alt+M (na horizontal) ou Ctrl+M<!-- macos: ⇧⌘M --> (na vertical), ou use os dois botões à esquerda da área de desenho.
 
 ### Rotação da imagem
 
@@ -921,7 +921,7 @@ Isto precisa da configuração _Ativar transformações de elementos_. A seleç�
 * **Ctrl**, para rotacionar em passos do ângulo preferencial;
 * **Shift**, para manter o canto oposto no lugar.
 
-**Para espelhar**, pressione Alt+M (na horizontal) ou Ctrl+M (na vertical). Enquanto você rotaciona, use H e V.
+**Para espelhar**, pressione Alt+M (na horizontal) ou Ctrl+M<!-- macos: ⇧⌘M --> (na vertical). Enquanto você rotaciona, use H e V.
 
 ## Croquis
 
@@ -968,12 +968,12 @@ Simplificar remove os pontos de linha de que uma linha não precisa, mantendo qu
 ### Métodos de simplificação
 
 * **Simplificar linhas** (Ctrl+L): cada segmento de linha mantém o seu tipo, reto ou curva Bézier.
-* **Simplificar linhas forçando Bézier** (Ctrl+Alt+L): antes, tudo vira curva Bézier.
+* **Simplificar linhas forçando Bézier** (Ctrl+Shift+B): antes, tudo vira curva Bézier.
 * **Simplificar linhas forçando reto** (Ctrl+Shift+L): antes, tudo vira segmento de linha reto.
 
 ### Simplificar com uma prévia
 
-_Simplificar linhas interativamente_ (Ctrl+Alt+Shift+L) mostra o resultado enquanto você escolhe o método e a intensidade.
+_Simplificar linhas interativamente_ (Ctrl+Shift+I) mostra o resultado enquanto você escolhe o método e a intensidade.
 
 * **Para ficar com o resultado**, clique em _Salvar_ ou _Fechar_, ou clique fora do diálogo. Ctrl+Z o desfaz em um só passo.
 * **Para desistir dele**, clique em _Cancelar_. As linhas ficam como estavam.
@@ -1024,7 +1024,7 @@ Os IDs e as bordas de área funcionam como em [Dividir linha nos pontos selecion
 Isto transforma em uma só as linhas cujas extremidades se encontram.
 
 1. Selecione duas ou mais linhas.
-2. Pressione Ctrl+J, ou clique em _Juntar linhas em extremidades coincidentes_.
+2. Pressione Ctrl+J<!-- macos: ⇧⌘J -->, ou clique em _Juntar linhas em extremidades coincidentes_.
 
 As linhas juntadas ficam selecionadas, e Ctrl+Z desfaz a alteração.
 
@@ -1054,7 +1054,7 @@ A ajuda da página principal descreve o resto do diálogo, em _Juntar_.
 Isto troca as áreas selecionadas por uma só, com o menor número possível de linhas de borda.
 
 1. Selecione as áreas, ou as linhas de borda delas.
-2. Pressione Ctrl+Alt+M, ou clique em _Mesclar áreas_.
+2. Pressione Ctrl+Shift+A, ou clique em _Mesclar áreas_.
 
 Juntas, as áreas precisam ter duas ou mais linhas de borda. Uma só área com várias linhas de borda também serve.
 
@@ -1078,7 +1078,7 @@ Se parte de uma linha ficaria fora do contorno externo, o Mapiah mostra um erro 
 
 ## Esconder elementos
 
-Esconda elementos por um tempo para trabalhar no que está embaixo deles. Ctrl+H faz uma de duas coisas:
+Esconda elementos por um tempo para trabalhar no que está embaixo deles. Ctrl+H<!-- macos: ⇧⌘H --> faz uma de duas coisas:
 
 * **Com elementos selecionados**, os oculta. O botão é _Ocultar elementos selecionados_.
 * **Sem nada selecionado**, mostra de novo todos os elementos ocultos. O botão é _Mostrar todos os elementos ocultos_.

@@ -38,49 +38,49 @@ const Set<_Modifier> _shift = <_Modifier>{_Modifier.shift};
 const Set<_Modifier> _mainAlt = <_Modifier>{_Modifier.main, _Modifier.alt};
 const Set<_Modifier> _mainShift = <_Modifier>{_Modifier.main, _Modifier.shift};
 const Set<_Modifier> _altShift = <_Modifier>{_Modifier.alt, _Modifier.shift};
-const Set<_Modifier> _mainAltShift = <_Modifier>{
-  _Modifier.main,
-  _Modifier.alt,
-  _Modifier.shift,
-};
+bool get _isMacOS => defaultTargetPlatform == TargetPlatform.macOS;
 
 /// The modifiers each key of the drawing area has a use with, in any state.
-/// With any others it must do nothing. A key absent here has no use.
-final Map<LogicalKeyboardKey, List<Set<_Modifier>>>
-_uses = <LogicalKeyboardKey, List<Set<_Modifier>>>{
-  LogicalKeyboardKey.keyA: <Set<_Modifier>>[_none, _main],
-  LogicalKeyboardKey.keyB: <Set<_Modifier>>[_none],
+/// With any others it must do nothing. macOS keeps some keys for itself. A key absent here has no use.
+Map<LogicalKeyboardKey, List<Set<_Modifier>>>
+get _uses => <LogicalKeyboardKey, List<Set<_Modifier>>>{
+  LogicalKeyboardKey.keyA: <Set<_Modifier>>[_none, _main, _mainShift],
+  LogicalKeyboardKey.keyB: <Set<_Modifier>>[_none, _mainShift],
   LogicalKeyboardKey.keyC: <Set<_Modifier>>[_none, _main],
-  LogicalKeyboardKey.keyD: <Set<_Modifier>>[_main],
+  LogicalKeyboardKey.keyD: <Set<_Modifier>>[_none, _main],
   LogicalKeyboardKey.keyE: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyF: <Set<_Modifier>>[_none],
-  LogicalKeyboardKey.keyG: <Set<_Modifier>>[_main],
-  LogicalKeyboardKey.keyH: <Set<_Modifier>>[_none, _main],
-  LogicalKeyboardKey.keyI: <Set<_Modifier>>[_none, _main, _alt],
-  LogicalKeyboardKey.keyJ: <Set<_Modifier>>[_none, _main, _shift],
-  LogicalKeyboardKey.keyK: <Set<_Modifier>>[_none, _alt, _shift, _altShift],
-  LogicalKeyboardKey.keyL: <Set<_Modifier>>[
+  LogicalKeyboardKey.keyG: <Set<_Modifier>>[_isMacOS ? _mainAlt : _main],
+  LogicalKeyboardKey.keyH: <Set<_Modifier>>[
     _none,
-    _main,
-    _shift,
-    _mainAlt,
-    _mainShift,
-    _mainAltShift,
+    _isMacOS ? _mainShift : _main,
   ],
-  LogicalKeyboardKey.keyM: <Set<_Modifier>>[_main, _alt, _mainAlt],
+  LogicalKeyboardKey.keyI: <Set<_Modifier>>[_none, _main, _alt, _mainShift],
+  LogicalKeyboardKey.keyJ: <Set<_Modifier>>[
+    _none,
+    _isMacOS ? _mainShift : _main,
+    _shift,
+  ],
+  LogicalKeyboardKey.keyK: <Set<_Modifier>>[_none, _alt, _shift, _altShift],
+  LogicalKeyboardKey.keyL: <Set<_Modifier>>[_none, _main, _shift, _mainShift],
+  LogicalKeyboardKey.keyM: <Set<_Modifier>>[
+    _none,
+    _isMacOS ? _mainShift : _main,
+    _alt,
+  ],
   LogicalKeyboardKey.keyN: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyO: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyP: <Set<_Modifier>>[_none, _main],
   LogicalKeyboardKey.keyQ: <Set<_Modifier>>[],
-  LogicalKeyboardKey.keyR: <Set<_Modifier>>[_none, _mainAlt],
+  LogicalKeyboardKey.keyR: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyS: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyT: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.keyU: <Set<_Modifier>>[_shift],
   LogicalKeyboardKey.keyV: <Set<_Modifier>>[_none, _main],
   LogicalKeyboardKey.keyW: <Set<_Modifier>>[],
-  LogicalKeyboardKey.keyX: <Set<_Modifier>>[_main, _mainAlt, _mainShift],
+  LogicalKeyboardKey.keyX: <Set<_Modifier>>[_main, _mainShift],
   LogicalKeyboardKey.keyY: <Set<_Modifier>>[],
-  LogicalKeyboardKey.keyZ: <Set<_Modifier>>[_main, _mainAlt, _mainShift],
+  LogicalKeyboardKey.keyZ: <Set<_Modifier>>[_none, _main, _mainShift],
   LogicalKeyboardKey.bracketLeft: <Set<_Modifier>>[_main, _mainShift],
   LogicalKeyboardKey.bracketRight: <Set<_Modifier>>[_main, _mainShift],
   LogicalKeyboardKey.arrowUp: <Set<_Modifier>>[_none, _alt, _shift, _altShift],

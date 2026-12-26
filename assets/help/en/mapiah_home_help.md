@@ -6,7 +6,7 @@ New to Mapiah? Start with [Open a project or a file](#open-a-project-or-a-file) 
 
 <!-- keys-note -->
 
-_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcuts have other keys there: the help inside Mapiah shows them._
 
 <!-- /keys-note -->
 
@@ -421,7 +421,7 @@ Tells Therion that two scraps, or two or more lines or points, connect on the ma
 
 On the canvas, select the points or lines and click the _Join…_ button. Started from scraps, points or lines, the dialog already has them filled in.
 
-This isn't _Join lines at coinciding extremities_ (Ctrl+J), which turns several lines of a scrap into one.
+This isn't _Join lines at coinciding extremities_ (Ctrl+J<!-- macos: ⇧⌘J -->), which turns several lines of a scrap into one.
 
 **Choosing the items**
 
@@ -589,7 +589,7 @@ The problems Therion reports are shown in the project tree and in the files (see
 
 ### Save all
 
-Click _Save all_ (Ctrl+Alt+S) to save every file with unsaved changes, without being asked about each one. The button is in the toolbar, and in its _More actions_ menu, while there is something to save.
+Click _Save all_ (Ctrl+Shift+E) to save every file with unsaved changes, without being asked about each one. The button is in the toolbar, and in its _More actions_ menu, while there is something to save.
 
 It includes files without a tab, such as those changed by a project command. A new file is shown first, so that you can choose its name.
 
@@ -619,7 +619,7 @@ On macOS, quitting with Cmd+Q or from the Dock also asks.
 ## Top bar
 
 * _Save_ (Ctrl+S) and _Save as_ (Shift+Ctrl+S): save the file of the active tab. They are shown when a file is open.
-* _Save all_ (Ctrl+Alt+S): saves every file with unsaved changes (see [Save all](#save-all)).
+* _Save all_ (Ctrl+Shift+E): saves every file with unsaved changes (see [Save all](#save-all)).
 * _Run Therion_ (T): runs Therion on the open project (see [Run Therion](#run-therion)).
 * _Settings_: opens Mapiah's settings.
 * _Keyboard shortcuts_ (Ctrl+K): shows the shortcuts of this page or, when a file is open, those of the drawing editor.

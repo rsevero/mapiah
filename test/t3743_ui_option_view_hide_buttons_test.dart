@@ -24,7 +24,7 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
   }
 }
 
-/// The buttons that do what the B, V, Ctrl+H, Ctrl+Alt+Z and Ctrl+Alt+R
+/// The buttons that do what the B, V, Ctrl+H, Z and D
 /// shortcuts do.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

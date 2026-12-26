@@ -34,7 +34,7 @@ void main() {
       ]) {
         debugDefaultTargetPlatformOverride = platform;
         expect(MPShortcut.undo.tooltip('Undo'), 'Undo (Ctrl+Z)');
-        expect(MPShortcut.simplifyLinesInteractively.label, 'Ctrl+Alt+Shift+L');
+        expect(MPShortcut.simplifyLinesInteractively.label, 'Ctrl+Shift+I');
         expect(MPShortcut.bringToFront.label, 'Ctrl+Shift+]');
         expect(MPShortcut.toggleTextMode.label, 'F2');
         expect(MPShortcut.remove.label, 'Del');
@@ -47,9 +47,10 @@ void main() {
     test('labels on macOS: symbols, with Command last', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       expect(MPShortcut.undo.tooltip('Undo'), 'Undo (⌘Z)');
-      expect(MPShortcut.simplifyLinesInteractively.label, '⌥⇧⌘L');
+      expect(MPShortcut.simplifyLinesInteractively.label, '⇧⌘I');
       expect(MPShortcut.changeImage.label, '⌥I');
-      expect(MPShortcut.autocomplete.label, '⌃Space');
+      expect(MPShortcut.autocomplete.label, '⌥Esc');
+      expect(MPShortcut.toggleGrids.label, '⌥⌘G');
     });
 
     test('the names of the keys are translated', () {

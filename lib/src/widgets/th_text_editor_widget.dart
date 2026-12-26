@@ -152,7 +152,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// The highlighted suggestion of [_completion].
   int _completionIndex = 0;
 
-  /// Whether [_completion] was asked for (Ctrl+Space, or inserting an item
+  /// Whether [_completion] was asked for (with its shortcut, or inserting an item
   /// whose next word has suggestions), so it keeps an empty word and an
   /// exact match open.
   bool _isCompletionExplicit = false;
@@ -1460,7 +1460,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     );
   }
 
-  /// Ctrl+Space opens the autocomplete list in the main editor (gutter and
+  /// [MPShortcut.autocomplete] opens the autocomplete list in the main editor (gutter and
   /// field), not in the find and replace fields.
   Widget _wrapWithCompletionShortcut(Widget child) {
     return Shortcuts(

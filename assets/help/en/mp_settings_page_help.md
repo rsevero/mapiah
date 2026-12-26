@@ -4,7 +4,7 @@ In this page you change how Mapiah works. The settings are in groups, such as _M
 
 <!-- keys-note -->
 
-_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcuts have other keys there: the help inside Mapiah shows them._
 
 <!-- /keys-note -->
 
@@ -132,8 +132,8 @@ These settings are for the text of configuration files, `.th` files and `.th2` f
 
 When the list of suggestions opens:
 
-* _Automatic_ (the default): while you type, and with Ctrl+Space<!-- macos: ⌃Space -->.
-* _Only with Ctrl+Space<!-- macos: ⌃Space -->_.
+* _Automatic_ (the default): while you type, and with Ctrl+Space<!-- macos: ⌥Esc -->.
+* _Only with Ctrl+Space<!-- macos: ⌥Esc -->_.
 * _Off_: never.
 
 See _Autocomplete_ in the help of the drawing editor.
@@ -269,7 +269,7 @@ How close to an element you must click to select it, in pixels. The default is 7
 
 Shows the direction ticks of all the lines of the active scrap. When it is off, the default, only the selected lines have them.
 
-You can also press Ctrl+Alt+R.
+You can also press D in the drawing area.
 
 ### Show last used PLA type buttons
 
@@ -285,7 +285,7 @@ The dots appear on all the lines, also those of inactive scraps.
 
 Shows the loupe, which enlarges the drawing around the pointer. It is on by default.
 
-You can also press Ctrl+Alt+Z.
+You can also press Z in the drawing area.
 
 * The pointer is always at the center of the loupe, marked with a small cross.
 * When the pointer leaves the canvas, the loupe keeps showing the last place. Before the pointer first gets there, it shows the middle of the canvas.

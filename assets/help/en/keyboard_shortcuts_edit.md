@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 <!-- keys-note -->
 
-_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcuts have other keys there: the help inside Mapiah shows them._
 
 <!-- /keys-note -->
 
@@ -36,7 +36,7 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 | Open project/file                                    | Ctrl+O or Ctrl+Shift+O |
 | Redo                                                 | Ctrl+Shift+Z           |
 | Run Therion                                          | T                      |
-| Save all files with unsaved changes                  | Ctrl+Alt+S             |
+| Save all files with unsaved changes                  | Ctrl+Shift+E           |
 | Save file                                            | Ctrl+S                 |
 | Save file as                                         | Ctrl+Shift+S           |
 | Switch between canvas and text mode (`.th2`)         | F2                     |
@@ -44,22 +44,22 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 ## Zoom, panning and view
 
-| Function                                                | Shortcut          |
-| ------------------------------------------------------- | ----------------- |
-| Hide the selected elements, or show all the hidden ones | Ctrl+H            |
-| Pan horizontally                                        | Shift+mouse wheel |
-| Pan to the other extremity of the selected line         | E                 |
-| Pan vertically                                          | Ctrl+mouse wheel  |
-| Toggle direction ticks on non-selected lines            | Ctrl+Alt+R        |
-| Toggle loupe                                            | Ctrl+Alt+Z        |
-| Zoom 1:1                                                | 1                 |
-| Zoom in                                                 | = or +            |
-| Zoom in or out                                          | Mouse wheel       |
-| Zoom out                                                | - or _            |
-| Zoom to a selection window                              | 5                 |
-| Zoom to the file                                        | 4                 |
-| Zoom to the scrap                                       | 3                 |
-| Zoom to the selection                                   | 2                 |
+| Function                                                | Shortcut                  |
+| ------------------------------------------------------- | ------------------------- |
+| Hide the selected elements, or show all the hidden ones | Ctrl+H<!-- macos: ⇧⌘H --> |
+| Pan horizontally                                        | Shift+mouse wheel         |
+| Pan to the other extremity of the selected line         | E                         |
+| Pan vertically                                          | Ctrl+mouse wheel          |
+| Toggle direction ticks on non-selected lines            | D                         |
+| Toggle loupe                                            | Z                         |
+| Zoom 1:1                                                | 1                         |
+| Zoom in                                                 | = or +                    |
+| Zoom in or out                                          | Mouse wheel               |
+| Zoom out                                                | - or _                    |
+| Zoom to a selection window                              | 5                         |
+| Zoom to the file                                        | 4                         |
+| Zoom to the scrap                                       | 3                         |
+| Zoom to the selection                                   | 2                         |
 
 ## Selecting
 
@@ -74,13 +74,13 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 ## Drawing
 
-| Function                                                     | Shortcut   |
-| ------------------------------------------------------------ | ---------- |
-| Create area                                                  | A          |
-| Create freehand line                                         | F          |
-| Create line                                                  | L          |
-| Create map connection lines from the selected section points | Ctrl+Alt+X |
-| Create point                                                 | P          |
+| Function                                                     | Shortcut |
+| ------------------------------------------------------------ | -------- |
+| Create area                                                  | A        |
+| Create freehand line                                         | F        |
+| Create line                                                  | L        |
+| Create map connection lines from the selected section points | M        |
+| Create point                                                 | P        |
 
 ## While you draw a line
 
@@ -108,7 +108,7 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 | Cut selected elements                   | Ctrl+X              |
 | Delete selected elements or line points | Delete or Backspace |
 | Duplicate selected elements             | Ctrl+D              |
-| Merge areas                             | Ctrl+Alt+M          |
+| Merge areas                             | Ctrl+Shift+A        |
 | Paste elements                          | Ctrl+V              |
 
 ## Drawing order
@@ -156,7 +156,7 @@ To rotate, first click the image or the selected elements.
 | ---------------------------------------------- | -------------------------- |
 | Mirror horizontally                            | Alt+M                      |
 | Mirror horizontally, while you rotate elements | H                          |
-| Mirror vertically                              | Ctrl+M                     |
+| Mirror vertically                              | Ctrl+M<!-- macos: ⇧⌘M -->  |
 | Mirror vertically, while you rotate elements   | V                          |
 | Rotate                                         | Drag a corner handle       |
 | Rotate in steps of the snap angle              | Ctrl+drag a corner handle  |
@@ -168,24 +168,24 @@ To rotate, first click the image or the selected elements.
 
 ## Lines and line points
 
-| Function                                       | Shortcut         |
-| ---------------------------------------------- | ---------------- |
-| Add a line point between the selected ones     | /                |
-| Bend a Bézier line segment, in line edit       | Drag the curve   |
-| Convert line segments to Bézier curves         | J                |
-| Convert line segments to straight              | Shift+J          |
-| Deselect all line points, in line edit         | Esc              |
-| Edit the line you double-click                 | Double-click     |
-| Edit the selected line                         | N                |
-| Join lines at coinciding extremities           | Ctrl+J           |
-| Leave line edit, with no line point selected   | Esc              |
-| Simplify lines                                 | Ctrl+L           |
-| Simplify lines interactively                   | Ctrl+Alt+Shift+L |
-| Simplify lines, forcing Bézier curves          | Ctrl+Alt+L       |
-| Simplify lines, forcing straight line segments | Ctrl+Shift+L     |
-| Split lines at the selected line points        | Ctrl+P           |
-| Split the selected lines at their crossings    | Ctrl+Shift+X     |
-| Toggle smooth                                  | S                |
+| Function                                       | Shortcut                  |
+| ---------------------------------------------- | ------------------------- |
+| Add a line point between the selected ones     | /                         |
+| Bend a Bézier line segment, in line edit       | Drag the curve            |
+| Convert line segments to Bézier curves         | J                         |
+| Convert line segments to straight              | Shift+J                   |
+| Deselect all line points, in line edit         | Esc                       |
+| Edit the line you double-click                 | Double-click              |
+| Edit the selected line                         | N                         |
+| Join lines at coinciding extremities           | Ctrl+J<!-- macos: ⇧⌘J --> |
+| Leave line edit, with no line point selected   | Esc                       |
+| Simplify lines                                 | Ctrl+L                    |
+| Simplify lines interactively                   | Ctrl+Shift+I              |
+| Simplify lines, forcing Bézier curves          | Ctrl+Shift+B              |
+| Simplify lines, forcing straight line segments | Ctrl+Shift+L              |
+| Split lines at the selected line points        | Ctrl+P                    |
+| Split the selected lines at their crossings    | Ctrl+Shift+X              |
+| Toggle smooth                                  | S                         |
 
 ## Scraps
 
@@ -197,12 +197,12 @@ To rotate, first click the image or the selected elements.
 
 ## Images
 
-| Function                | Shortcut |
-| ----------------------- | -------- |
-| Add image               | I        |
-| Open the list of images | Alt+I    |
-| Show or hide all grids  | Ctrl+G   |
-| Show or hide all images | Ctrl+I   |
+| Function                | Shortcut                  |
+| ----------------------- | ------------------------- |
+| Add image               | I                         |
+| Open the list of images | Alt+I                     |
+| Show or hide all grids  | Ctrl+G<!-- macos: ⌥⌘G --> |
+| Show or hide all images | Ctrl+I                    |
 
 ## Project tree
 
@@ -219,15 +219,15 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 
 In a `.th2` file, Ctrl+Z and Ctrl+Shift+Z also undo and redo canvas changes, until you first edit the text. From then on, they act only on the text.
 
-| Function                                       | Shortcut     |
-| ---------------------------------------------- | ------------ |
-| Find and replace in the active text file       | Ctrl+F       |
-| Insert the highlighted autocomplete suggestion | Enter or Tab |
-| Redo the last undone text edit                 | Ctrl+Shift+Z |
-| Save the active text file                      | Ctrl+S       |
-| Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌃Space -->   |
-| Toggle comment of the selected lines           | Ctrl+/       |
-| Undo the last text edit                        | Ctrl+Z       |
+| Function                                       | Shortcut                       |
+| ---------------------------------------------- | ------------------------------ |
+| Find and replace in the active text file       | Ctrl+F                         |
+| Insert the highlighted autocomplete suggestion | Enter or Tab                   |
+| Redo the last undone text edit                 | Ctrl+Shift+Z                   |
+| Save the active text file                      | Ctrl+S                         |
+| Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
+| Toggle comment of the selected lines           | Ctrl+/                         |
+| Undo the last text edit                        | Ctrl+Z                         |
 
 ## Searching in text files
 

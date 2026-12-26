@@ -4,7 +4,7 @@ This is where you edit your drawings, the `.th2` files.
 
 <!-- keys-note -->
 
-_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. Only Ctrl+Space, which shows the autocomplete suggestions, uses the Control key._
+_Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcuts have other keys there: the help inside Mapiah shows them._
 
 <!-- /keys-note -->
 
@@ -104,7 +104,7 @@ On macOS, Control+click on a row of the project tree or on a file tab opens its 
 
 * ![Save icon](assets/help/images/iconSave.png "Save") _Save_ (Ctrl+S): saves the file of the active tab. It is enabled only when there are changes to save.
 * ![Save as icon](assets/help/images/iconSaveAs.png "Save as") _Save as_ (Shift+Ctrl+S): saves the active file under another name.
-* _Save all_ (Ctrl+Alt+S): saves every file with unsaved changes. It is shown only while there are any.
+* _Save all_ (Ctrl+Shift+E): saves every file with unsaved changes. It is shown only while there are any.
 * ![Run Therion icon](assets/help/images/iconRunTherion.png "Run Therion") _Run Therion_ (T): runs Therion on the open project. It is disabled without a project that has a configuration file, and while the active tab is a file outside the project.
 * ![Settings icon](assets/help/images/iconSettings.png "Settings") _Settings_: opens Mapiah's settings.
 * ![Keyboard shortcuts icon](assets/help/images/iconKeyboardShortcuts.png "Keyboard shortcuts") _Keyboard shortcuts_ (Ctrl+K): shows the shortcuts of the drawing editor or, when no file is open, those of the main page.
@@ -187,12 +187,12 @@ While you type, a list next to the cursor offers the words that fit there. Only 
 * _Up_ and _Down_ move the highlight, and _Page Up_ and _Page Down_ move it a page.
 * _Esc_ closes the list. A second _Esc_ closes the find bar.
 * _Shift+Enter_ closes the list and breaks the line.
-* _Ctrl+Space<!-- macos: ⌃Space -->_ opens the list at any time, even before you type anything.
+* _Ctrl+Space<!-- macos: ⌥Esc -->_ opens the list at any time, even before you type anything.
 * _Ctrl+Z_ undoes an inserted word in one step.
 
 Typing a space, scrolling or moving the cursor elsewhere also closes the list. After a command or option whose next word has suggestions, such as `data` or `-format`, it opens again for that word.
 
-The _Autocomplete_ setting can make the list open only with _Ctrl+Space<!-- macos: ⌃Space -->_, or never.
+The _Autocomplete_ setting can make the list open only with _Ctrl+Space<!-- macos: ⌥Esc -->_, or never.
 
 Autocomplete also works on `.th2` files in text mode (see [Text mode](#text-mode)).
 
@@ -562,8 +562,8 @@ The first row has the actions on the drawing:
 The second row has the view and the editing aids:
 
 * _Text_ (F2): shows the file as text (see [Text mode](#text-mode)).
-* ![Loupe button](assets/help/images/buttonLoupe.png "Loupe") _Toggle loupe_ (Ctrl+Alt+Z): shows or hides the loupe (see [Loupe](#loupe)).
-* _Toggle direction ticks on non-selected lines_ (Ctrl+Alt+R): shows or hides the direction ticks of the lines that aren't selected. It is the same as the _Show direction ticks on non-selected lines_ setting.
+* ![Loupe button](assets/help/images/buttonLoupe.png "Loupe") _Toggle loupe_ (Z): shows or hides the loupe (see [Loupe](#loupe)).
+* _Toggle direction ticks on non-selected lines_ (D): shows or hides the direction ticks of the lines that aren't selected. It is the same as the _Show direction ticks on non-selected lines_ setting.
 * ![Snap button](assets/help/images/buttonSnap.png "Snap") _Snap_: opens the snap options (see [Snap](#snap)).
 * _Default options_ (O, with nothing selected): sets the options that new elements get (see [Default options](#default-options)).
 
@@ -607,7 +607,7 @@ The loupe shows the drawing enlarged around the pointer, while the pointer is ov
 
 * **Move it**: drag the tab on its top edge. Mapiah remembers the place.
 * **Put it back in the corner**: double-click its tab.
-* **Turn it on or off**: press Ctrl+Alt+Z, or click its button in the top right corner.
+* **Turn it on or off**: press Z, or click its button in the top right corner.
 
 Clicks and drags on the loupe act on the drawing under it.
 
@@ -652,7 +652,7 @@ Curves in Therion, and in Mapiah, are cubic Bézier curves: each line segment ha
 A map connection is a line that links a cross-section to its station. Mapiah can draw it for you, for sections named as TopoDroid does.
 
 1. Select one or more points of the type _Section_.
-2. Press Ctrl+Alt+X, or click _Create map connection lines_.
+2. Press M, or click _Create map connection lines_.
 
 The `-scrap` option of each point must end with `-xs-` and the name of the station, as in `cave-xs-12`. The active scrap must have a `station` point with that name. If both exist, Mapiah draws a line of the type _Map connection_ between the two points.
 
@@ -825,7 +825,7 @@ Press Alt+I, or click _Change image_ in the bottom right corner. Each image has:
 * a _Remove image_ button;
 * a handle (⣿), to change its place in the list.
 
-Above the list, two buttons act on all the images: one shows or hides them (Ctrl+I), the other shows or hides their grids (Ctrl+G). If any is hidden, the button shows all.
+Above the list, two buttons act on all the images: one shows or hides them (Ctrl+I), the other shows or hides their grids (Ctrl+G<!-- macos: ⌥⌘G -->). If any is hidden, the button shows all.
 
 ### Image visibility
 
@@ -861,7 +861,7 @@ Drag a black handle. While you drag, you can hold:
 * **Shift**, to scale from the center to both sides;
 * **Alt**, for finer control.
 
-**To mirror the image**, press Alt+M (horizontally) or Ctrl+M (vertically), or use the two buttons at the left of the canvas.
+**To mirror the image**, press Alt+M (horizontally) or Ctrl+M<!-- macos: ⇧⌘M --> (vertically), or use the two buttons at the left of the canvas.
 
 ### Image rotation
 
@@ -921,7 +921,7 @@ This needs the _Enable element transforms_ setting. The selection then has handl
 * **Ctrl**, to rotate in steps of the snap angle;
 * **Shift**, to keep the opposite corner in place.
 
-**To mirror**, press Alt+M (horizontally) or Ctrl+M (vertically). While you are rotating, use H and V instead.
+**To mirror**, press Alt+M (horizontally) or Ctrl+M<!-- macos: ⇧⌘M --> (vertically). While you are rotating, use H and V instead.
 
 ## Scraps
 
@@ -968,12 +968,12 @@ Simplifying removes the line points that a line can do without, keeping its shap
 ### Simplification methods
 
 * **Simplify lines** (Ctrl+L): each line segment keeps its type, straight or Bézier curve.
-* **Simplify lines forcing Bézier** (Ctrl+Alt+L): everything becomes Bézier curves first.
+* **Simplify lines forcing Bézier** (Ctrl+Shift+B): everything becomes Bézier curves first.
 * **Simplify lines forcing straight** (Ctrl+Shift+L): everything becomes straight line segments first.
 
 ### Simplify with a preview
 
-_Interactive simplify lines_ (Ctrl+Alt+Shift+L) shows the result as you choose the method and the intensity.
+_Interactive simplify lines_ (Ctrl+Shift+I) shows the result as you choose the method and the intensity.
 
 * **To keep the result**, click _Save_ or _Close_, or click outside the dialog. Ctrl+Z undoes it in one step.
 * **To give it up**, click _Cancel_. The lines stay as they were.
@@ -1024,7 +1024,7 @@ IDs and area borders work as in [Split line at selected points](#split-line-at-s
 This turns lines whose extremities meet into a single line.
 
 1. Select two or more lines.
-2. Press Ctrl+J, or click _Join lines at coinciding extremities_.
+2. Press Ctrl+J<!-- macos: ⇧⌘J -->, or click _Join lines at coinciding extremities_.
 
 The joined lines are selected, and Ctrl+Z undoes the change.
 
@@ -1054,7 +1054,7 @@ The help of the main page describes the rest of the dialog, in _Join_.
 This replaces the selected areas with a single one, with as few border lines as possible.
 
 1. Select the areas, or their border lines.
-2. Press Ctrl+Alt+M, or click _Merge areas_.
+2. Press Ctrl+Shift+A, or click _Merge areas_.
 
 Together, the areas must have two or more border lines. A single area with several border lines also works.
 
@@ -1078,7 +1078,7 @@ If part of a line would be left outside the outer edge, Mapiah shows an error an
 
 ## Hide elements
 
-Hide elements for a while to work on what is under them. Ctrl+H does one of two things:
+Hide elements for a while to work on what is under them. Ctrl+H<!-- macos: ⇧⌘H --> does one of two things:
 
 * **With elements selected**, it hides them. The button is _Hide selected elements_.
 * **With nothing selected**, it shows all the hidden elements again. The button is _Show all hidden elements_.

@@ -230,7 +230,7 @@ void main() {
     expect(inMain.hasUnsavedChanges, isTrue);
   });
 
-  testWidgets('Ctrl+Alt+S saves every file with unsaved changes, not only '
+  testWidgets('Ctrl+Shift+E saves every file with unsaved changes, not only '
       'the active tab', (WidgetTester tester) async {
     final TH2FileEditController first = await editedTH2(tester, 'a.th2');
     final TH2FileEditController second = await editedTH2(tester, 'b.th2');
@@ -247,9 +247,9 @@ void main() {
     );
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.alt);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.alt);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
