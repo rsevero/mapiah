@@ -111,20 +111,25 @@ void main() {
     expectOffset(curve.endPoint.coordinates, Offset.zero);
   });
 
-  test('one straight and one curved segment also get a curve', () async {
+  test('the curve is smooth only on the side of a curved segment', () async {
     await loadLines(<List<String>>[
       <String>['0 0', '0 20', '10 20 30 10 30 0'],
       <String>['0 0', '0 10 10 20 30 20', '30 0'],
     ]);
     setClose('on');
 
-    for (int lineIndex = 0; lineIndex < 2; lineIndex++) {
-      final THBezierCurveLineSegment curve =
-          segments(lineIndex).last as THBezierCurveLineSegment;
+    final THBezierCurveLineSegment straightFirst =
+        segments(0).last as THBezierCurveLineSegment;
+    final THBezierCurveLineSegment straightLast =
+        segments(1).last as THBezierCurveLineSegment;
 
-      expectOffset(curve.controlPoint1.coordinates, const Offset(30, -10));
-      expectOffset(curve.controlPoint2.coordinates, const Offset(0, -10));
-    }
+    expectOffset(
+      straightFirst.controlPoint1.coordinates,
+      const Offset(30, -10),
+    );
+    expectOffset(straightFirst.controlPoint2.coordinates, const Offset(10, 0));
+    expectOffset(straightLast.controlPoint1.coordinates, const Offset(20, 0));
+    expectOffset(straightLast.controlPoint2.coordinates, const Offset(0, -10));
   });
 
   test('control points on the line extremities are skipped', () async {

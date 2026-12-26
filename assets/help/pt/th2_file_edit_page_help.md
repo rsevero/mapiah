@@ -738,7 +738,9 @@ Em um projeto, _Renomear croqui…_, na mesma janela, muda o ID do croqui e toda
 Mude a opção _Fechar_ de uma linha para _Ligado_ para fechar a linha. Se o início e o fim dela não estão no mesmo lugar, o Mapiah acrescenta um segmento de linha que os une:
 
 * um reto, se o primeiro e o último segmentos da linha são retos;
-* uma curva Bézier nos outros casos, suave nas duas pontas.
+* uma curva Bézier nos outros casos.
+
+A curva se une de forma suave a uma curva Bézier, e em ângulo a um segmento reto.
 
 Ctrl+Z desfaz a opção e o novo segmento de linha juntos.
 
