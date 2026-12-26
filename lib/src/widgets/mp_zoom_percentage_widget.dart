@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -155,7 +156,8 @@ class _MPZoomPercentageWidgetState extends State<MPZoomPercentageWidget> {
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if ((event is KeyDownEvent) &&
-        (event.logicalKey == LogicalKeyboardKey.escape)) {
+        (event.logicalKey == LogicalKeyboardKey.escape) &&
+        !MPInteractionAux.isAnyModifierPressed()) {
       _finishEditing(apply: false);
 
       return KeyEventResult.handled;

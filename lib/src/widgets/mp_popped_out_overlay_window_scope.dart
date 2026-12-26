@@ -94,6 +94,7 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
             (event.logicalKey == LogicalKeyboardKey.backspace) ||
             ((event is KeyDownEvent) &&
                 (event.logicalKey == LogicalKeyboardKey.escape) &&
+                !MPInteractionAux.isAnyModifierPressed() &&
                 (onEscape?.call() ?? false))) {
           return KeyEventResult.handled;
         }

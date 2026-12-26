@@ -170,20 +170,30 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         }
       case LogicalKeyboardKey.backspace:
       case LogicalKeyboardKey.delete:
-        selectionController.removeSelected();
-        keyProcessed = true;
+        if (!MPInteractionAux.isAnyModifierPressed()) {
+          selectionController.removeSelected();
+          keyProcessed = true;
+        }
       case LogicalKeyboardKey.escape:
-        selectionController.deselectAllElements();
-        th2FileEditController.stateController.setState(
-          MPTH2FileEditStateType.selectEmptySelection,
-        );
-        keyProcessed = true;
+        if (!MPInteractionAux.isAnyModifierPressed()) {
+          selectionController.deselectAllElements();
+          th2FileEditController.stateController.setState(
+            MPTH2FileEditStateType.selectEmptySelection,
+          );
+          keyProcessed = true;
+        }
     }
 
     if (keyProcessed) {
       return true;
     }
 
+    if (isAltPressed || isCtrlOrMetaPressed) {
+      return false;
+    }
+
+    /// Shift is allowed: most layouts need it to type '+' and '_', and some to
+    /// type the digits.
     switch (event.character) {
       case '1':
         th2FileEditController.zoomOneToOne();
@@ -207,20 +217,14 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         );
         keyProcessed = true;
 
-      /// Shift doesn't block the zoom keys: most layouts need it to type
-      /// '+' and '_'.
       case '=':
       case '+':
-        if (!isAltPressed && !isCtrlOrMetaPressed) {
-          th2FileEditController.zoomIn(fineZoom: false);
-          keyProcessed = true;
-        }
+        th2FileEditController.zoomIn(fineZoom: false);
+        keyProcessed = true;
       case '-':
       case '_':
-        if (!isAltPressed && !isCtrlOrMetaPressed) {
-          th2FileEditController.zoomOut(fineZoom: false);
-          keyProcessed = true;
-        }
+        th2FileEditController.zoomOut(fineZoom: false);
+        keyProcessed = true;
     }
 
     return keyProcessed;

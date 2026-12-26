@@ -87,6 +87,31 @@ class MPInteractionAux {
     return isCtrlPressed() || isMetaPressed();
   }
 
+  /// Whether any modifier is held: a key that asks for none, such as Esc or
+  /// Delete, does nothing with one.
+  static bool isAnyModifierPressed() {
+    return isCtrlOrMetaPressed() || isAltPressed() || isShiftPressed();
+  }
+
+  /// Whether a held modifier makes a key a shortcut instead of typing its
+  /// character. Shift doesn't, nor does AltGr (Option on macOS), as some
+  /// keyboard layouts need them, for example to type a `/`. Windows reports
+  /// AltGr as Ctrl and the right Alt together.
+  static bool isNonTypingModifierPressed() {
+    if (MPShortcutAux.isMetaMainModifier) {
+      return isCtrlOrMetaPressed();
+    }
+
+    final Set<LogicalKeyboardKey> pressed = _logicalKeysPressed();
+    final bool isAltGrPressed =
+        pressed.contains(LogicalKeyboardKey.altGraph) ||
+        pressed.contains(LogicalKeyboardKey.altRight);
+
+    return isAltGrPressed
+        ? isMetaPressed()
+        : (isCtrlOrMetaPressed() || isAltPressed());
+  }
+
   static bool isShiftPressed() {
     final Set<LogicalKeyboardKey> pressed = _logicalKeysPressed();
 

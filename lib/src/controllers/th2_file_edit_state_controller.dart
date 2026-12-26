@@ -2,6 +2,7 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
@@ -333,6 +334,7 @@ abstract class TH2FileEditStateControllerBase
     /// Esc only closes the option windows, in the drawing area or popped out,
     /// while there is one. The next Esc does what it does in the current state.
     if ((event.logicalKey == LogicalKeyboardKey.escape) &&
+        !MPInteractionAux.isAnyModifierPressed() &&
         _th2FileEditController.overlayWindowController
             .closeOverlayWindowsOnEscape()) {
       return true;

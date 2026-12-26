@@ -252,7 +252,7 @@ class MPTH2FileEditStateEditSingleLine extends MPTH2FileEditState
     /// The slash character can be produced with keyboard combinations, for
     /// example (AltRght + Q) on one of my keyboards.
     switch (event.character) {
-      case '/':
+      case '/' when !MPInteractionAux.isNonTypingModifierPressed():
         th2FileEditController.stateController.onButtonPressed(
           MPButtonType.addLineSegments,
         );

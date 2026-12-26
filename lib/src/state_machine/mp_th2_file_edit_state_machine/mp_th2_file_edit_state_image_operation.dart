@@ -71,7 +71,8 @@ abstract class MPTH2FileEditStateImageOperation extends MPTH2FileEditState {
 
   @override
   bool onKeyDownEvent(KeyDownEvent event) {
-    if (event.logicalKey == LogicalKeyboardKey.escape) {
+    if ((event.logicalKey == LogicalKeyboardKey.escape) &&
+        !MPInteractionAux.isAnyModifierPressed()) {
       th2FileEditController.stateController.setState(
         MPTH2FileEditStateType.selectEmptySelection,
       );

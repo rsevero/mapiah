@@ -172,7 +172,8 @@ class MPTH2FileEditStateElementRotate extends MPTH2FileEditState {
     final bool isShiftPressed = MPInteractionAux.isShiftPressed();
 
     switch (event.logicalKey) {
-      case LogicalKeyboardKey.escape:
+      case LogicalKeyboardKey.escape
+          when !MPInteractionAux.isAnyModifierPressed():
         th2FileEditController.stateController.setState(
           MPTH2FileEditStateType.selectNonEmptySelection,
         );

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
@@ -621,6 +622,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if ((_completion != null) &&
         ((event is KeyDownEvent) || (event is KeyRepeatEvent)) &&
+        !MPInteractionAux.isAnyModifierPressed() &&
         _handleCompletionKey(event.logicalKey)) {
       return KeyEventResult.handled;
     }
@@ -629,13 +631,16 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       return KeyEventResult.ignored;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.tab) {
+    if ((event.logicalKey == LogicalKeyboardKey.tab) &&
+        !MPInteractionAux.isCtrlOrMetaPressed() &&
+        !MPInteractionAux.isAltPressed()) {
       _handleTabKey(outdent: HardwareKeyboard.instance.isShiftPressed);
 
       return KeyEventResult.handled;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.escape &&
+    if ((event.logicalKey == LogicalKeyboardKey.escape) &&
+        !MPInteractionAux.isAnyModifierPressed() &&
         _find.isFindBarVisible) {
       _closeFindBar();
 
