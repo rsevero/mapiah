@@ -39,6 +39,7 @@ import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
 import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_include_path_resolver.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_search_path.dart';
 import 'package:path/path.dart' as p;
@@ -108,6 +109,11 @@ class THProjectLoadResult {
   /// to [THProjectParser.spliceFileNodeChildren].
   final List<String> searchFolders;
 
+  /// The files whose name has a directory part. See
+  /// [THIncludePathResolver.namesWithDirectory]. Give it to
+  /// [THProjectParser.spliceFileNodeChildren].
+  final Set<String> namesWithDirectory;
+
   THProjectLoadResult({
     required this.rootNode,
     required this.fileDependencies,
@@ -116,6 +122,7 @@ class THProjectLoadResult {
     this.contentSnapshotsByCanonicalPath =
         const <String, THProjectParsedContentSnapshot>{},
     this.searchFolders = const <String>[],
+    this.namesWithDirectory = const <String>{},
   });
 }
 
@@ -137,12 +144,17 @@ class THProjectSpliceResult {
   /// dirty-preserving full-project re-parse instead.
   final String? shapeConflictPath;
 
+  /// The files whose name has a directory part, those given to the splice
+  /// included. See [THIncludePathResolver.namesWithDirectory].
+  final Set<String> namesWithDirectory;
+
   THProjectSpliceResult({
     required this.node,
     required this.fileDependencies,
     required this.reverseDependencies,
     required this.projectErrors,
     this.shapeConflictPath,
+    this.namesWithDirectory = const <String>{},
   });
 }
 
@@ -198,25 +210,19 @@ class THProjectParser {
     caseSensitive: false,
   );
 
-  /// The files whose name, as Therion knows it, has a directory part, by
-  /// canonical path. Therion's `thinput::open_file` puts that directory part
-  /// in front of every `input` path of the file, absolute ones too. The
-  /// configuration file is given to Therion by name (see
-  /// `MPTherionRunner.therionFileArgument`), a `source` file by its path as
-  /// written, and an included file by the including file's directory part
-  /// followed by its path as written.
-  final Set<String> _namesWithDirectory = <String>{};
+  /// Which file each `source` and `input` line reads. Created on first use,
+  /// once the entry point set the project's root folder and [_initialSearchFolders]
+  /// and [_initialNamesWithDirectory].
+  late final THIncludePathResolver _includePaths = THIncludePathResolver(
+    projectRootDirectory: _projectRootDirectory,
+    fileExists: _fileExists,
+    searchFolders: _initialSearchFolders,
+    namesWithDirectory: _initialNamesWithDirectory,
+  );
 
-  /// Therion's search path (see [THProjectSearchPath]): the folders a data
-  /// file's `input` line, or a `source` line, is looked for in, in order,
-  /// when its file isn't where Therion looks first. The default folders come
-  /// first, then the folder of each configuration file whose name has a
-  /// directory part and that has a single-line `source` line, as Therion's
-  /// `thconfig::load` adds `cfg_file.get_cif_path()`; an empty one is
-  /// dropped, as `thsplit_paths` does. Therion reads the data files only
-  /// once the whole configuration is loaded, so all of them apply to every
-  /// data file.
-  final List<String> _searchFolders = <String>[];
+  final List<String> _initialSearchFolders = <String>[];
+
+  final Set<String> _initialNamesWithDirectory = <String>{};
 
   /// The file system given to the entry point, if any.
   final MPFileSystem? _fileSystemOverride;
@@ -285,7 +291,7 @@ class THProjectParser {
     parser._projectRootDirectory =
         projectRootDirectory ?? p.dirname(parser._projectRootCanonical);
     parser._contentOverrides.addAll(contentOverrides);
-    parser._searchFolders.addAll(
+    parser._initialSearchFolders.addAll(
       defaultSearchFolders ?? THProjectSearchPath.systemDefaultFolders(),
     );
 
@@ -304,7 +310,8 @@ class THProjectParser {
           Map<String, THProjectParsedContentSnapshot>.unmodifiable(
             parser._contentSnapshots,
           ),
-      searchFolders: List<String>.unmodifiable(parser._searchFolders),
+      searchFolders: parser._includePaths.searchFolders,
+      namesWithDirectory: parser._includePaths.namesWithDirectory,
     );
   }
 
@@ -371,7 +378,8 @@ class THProjectParser {
   /// [searchFolders] is the project's search path, from
   /// [THProjectLoadResult.searchFolders]. A splice doesn't change it, so a
   /// configuration file whose `source` lines may have changed needs a full
-  /// load instead.
+  /// load instead. [namesWithDirectory] is
+  /// [THProjectLoadResult.namesWithDirectory], with what later splices added.
   static THProjectSpliceResult spliceFileNodeChildren({
     required THProjectFileNode targetNode,
     required String canonicalPath,
@@ -379,6 +387,7 @@ class THProjectParser {
     Map<String, THProjectFileNode> reuseByCanonicalPath =
         const <String, THProjectFileNode>{},
     List<String> searchFolders = const <String>[],
+    Set<String> namesWithDirectory = const <String>{},
     MPFileSystem? fileSystem,
   }) {
     final THProjectParser parser = THProjectParser._(fileSystem: fileSystem);
@@ -394,7 +403,8 @@ class THProjectParser {
         parser._reuseCache[entry.key] = entry.value;
       }
     }
-    parser._searchFolders.addAll(searchFolders);
+    parser._initialSearchFolders.addAll(searchFolders);
+    parser._initialNamesWithDirectory.addAll(namesWithDirectory);
     parser._visited[canonicalPath] = targetNode;
     parser._forwardDependencies[canonicalPath] = <String>{};
 
@@ -410,6 +420,7 @@ class THProjectParser {
       reverseDependencies: parser._reverseDependencies,
       projectErrors: parser._projectErrors,
       shapeConflictPath: parser._shapeConflictPath,
+      namesWithDirectory: parser._includePaths.namesWithDirectory,
     );
   }
 
@@ -707,26 +718,7 @@ class THProjectParser {
         lineNumber: source.lineNumber,
       );
 
-      // Therion opens a source file by its path as written, from the folder
-      // it runs in, the root configuration file's, then from the search path.
-      final String localPath = THProjectPathResolver.resolveInDirectory(
-        rawPath: source.filePath,
-        directory: _projectRootDirectory,
-        defaultExtension: '.th',
-      );
-      final String? searchedPath = _fileExists(localPath)
-          ? null
-          : _findInSearchFolders(
-              rawPath: source.filePath,
-              defaultExtension: '.th',
-            );
-      final String resolvedPath = searchedPath ?? localPath;
-
-      if ((searchedPath != null) || source.filePath.contains('/')) {
-        _namesWithDirectory.add(
-          THProjectPathResolver.canonicalize(resolvedPath),
-        );
-      }
+      final String resolvedPath = _includePaths.resolveSource(source.filePath);
 
       final THProjectFileNode childNode = _loadFileNode(
         resolvedPath,
@@ -756,7 +748,7 @@ class THProjectParser {
         lineNumber: input.lineNumber,
       );
 
-      final String resolvedPath = _resolveInputPath(
+      final String resolvedPath = _includePaths.resolveConfigInput(
         rawPath: input.filePath,
         includingFilePath: canonicalPath,
       );
@@ -806,13 +798,8 @@ class THProjectParser {
       return;
     }
 
-    // The block's first line follows the `source` line: leading empty lines
-    // make the parsed elements carry their line numbers in the configuration
-    // file.
-    final String content =
-        '${'\n' * source.lineNumber}${source.inlineCommands.join('\n')}';
     final THDataFile blockDataFile = _fileParser.parseString(
-      content,
+      source.inlineContent,
       filename: canonicalPath,
     );
 
@@ -1027,11 +1014,9 @@ class THProjectParser {
     required THProjectNode parent,
     required String canonicalPath,
   }) {
-    final String resolvedPath = _resolveInputPath(
+    final String resolvedPath = _includePaths.resolveDataInput(
       rawPath: input.rawPath,
       includingFilePath: canonicalPath,
-      defaultExtension: '.th',
-      useSearchPath: true,
     );
 
     final _THIncludeSite includeSite = _THIncludeSite(
@@ -1378,87 +1363,6 @@ class THProjectParser {
     }
   }
 
-  /// The path an `input` line with [rawPath] of the file at
-  /// [includingFilePath] names, as Therion opens it: next to the including
-  /// file, and, when the including file's name has a directory part (see
-  /// [_namesWithDirectory]), an absolute [rawPath] too, as Therion puts that
-  /// directory part in front of it. With [useSearchPath], for the `input`
-  /// lines of data files, a file that isn't there is looked for in the
-  /// search path ([_searchFolders]); the `input` lines of configuration files
-  /// don't use it. Records whether the included file's name has a directory
-  /// part.
-  String _resolveInputPath({
-    required String rawPath,
-    required String includingFilePath,
-    String? defaultExtension,
-    bool useSearchPath = false,
-  }) {
-    final bool includingNameHasDirectory = _namesWithDirectory.contains(
-      includingFilePath,
-    );
-    final String resolvedPath =
-        (includingNameHasDirectory && p.isAbsolute(rawPath))
-        ? THProjectPathResolver.resolve(
-            rawPath: '.${p.separator}$rawPath',
-            includingFileAbsolutePath: includingFilePath,
-            defaultExtension: defaultExtension,
-          )
-        : THProjectPathResolver.resolve(
-            rawPath: rawPath,
-            includingFileAbsolutePath: includingFilePath,
-            defaultExtension: defaultExtension,
-          );
-
-    if (useSearchPath && !_fileExists(resolvedPath)) {
-      final String? searchedPath = _findInSearchFolders(
-        rawPath: rawPath,
-        defaultExtension: defaultExtension,
-      );
-
-      if (searchedPath != null) {
-        _namesWithDirectory.add(
-          THProjectPathResolver.canonicalize(searchedPath),
-        );
-
-        return searchedPath;
-      }
-    }
-
-    if (includingNameHasDirectory || rawPath.contains('/')) {
-      _namesWithDirectory.add(THProjectPathResolver.canonicalize(resolvedPath));
-    }
-
-    return resolvedPath;
-  }
-
-  /// The first file [rawPath] names in a folder of [_searchFolders], or
-  /// `null` when there is none. Therion's `thinput::open_file` puts each
-  /// folder in front of the path as written, an absolute one too. A relative
-  /// folder is taken from the folder Therion runs in, the root configuration
-  /// file's.
-  String? _findInSearchFolders({
-    required String rawPath,
-    String? defaultExtension,
-  }) {
-    final String pathInFolder = p.isAbsolute(rawPath)
-        ? '.${p.separator}$rawPath'
-        : rawPath;
-
-    for (final String folder in _searchFolders) {
-      final String candidate = THProjectPathResolver.resolveInDirectory(
-        rawPath: pathInFolder,
-        directory: p.join(_projectRootDirectory, folder),
-        defaultExtension: defaultExtension,
-      );
-
-      if (_fileExists(candidate)) {
-        return candidate;
-      }
-    }
-
-    return null;
-  }
-
   /// Whether the file at [path] exists, on disk or as content this parse
   /// was given.
   bool _fileExists(String path) {
@@ -1471,7 +1375,7 @@ class THProjectParser {
         _fileSystem.fileExistsSync(path);
   }
 
-  /// Adds to [_searchFolders] the folders the single-line `source` lines of
+  /// Adds to the search path the folders the single-line `source` lines of
   /// [configFile], at [canonicalPath], and of the configuration files it
   /// includes add, in the order Therion reads them: line by line, each
   /// included file at its `input` line. [visited] guards against cycles.
@@ -1486,21 +1390,13 @@ class THProjectParser {
 
     for (final THConfigElement element in configFile.elements) {
       if (element is THConfigSource) {
-        if (element.isMultiLine ||
-            element.filePath.isEmpty ||
-            !_namesWithDirectory.contains(canonicalPath)) {
-          continue;
-        }
-
-        final String folder = p.dirname(canonicalPath);
-
-        if (!_searchFolders.contains(folder)) {
-          _searchFolders.add(folder);
+        if (!element.isMultiLine && element.filePath.isNotEmpty) {
+          _includePaths.addSourceLineFolder(canonicalPath);
         }
       } else if (element is THConfigInput) {
         final String includedCanonicalPath = THProjectPathResolver.canonicalize(
           p.absolute(
-            _resolveInputPath(
+            _includePaths.resolveConfigInput(
               rawPath: element.filePath,
               includingFilePath: canonicalPath,
             ),

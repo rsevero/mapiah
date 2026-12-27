@@ -238,6 +238,28 @@ void main() {
       expect(plan.newContent, contains('#    input missing.th2'));
     });
 
+    test('a file found through the search path, read by a configuration file '
+        'of another folder', () async {
+      write(<String>['project', 'thconfig'], 'input sub/inc.thc\n');
+      write(<String>['project', 'sub', 'inc.thc'], 'source near.th\n');
+      write(<String>['project', 'sub', 'near.th'], 'survey near\nendsurvey\n');
+      await controller.openProject(
+        inTemp(<String>['project', 'thconfig']),
+        rootShape: THProjectShape.config,
+      );
+
+      final THProjectRemovalPlan plan = THProjectNewFileAux.removalPlan(
+        controller,
+        nodeOf(<String>['project', 'sub', 'near.th']),
+      )!;
+
+      expect(
+        plan.includingFilePath,
+        inTemp(<String>['project', 'sub', 'inc.thc']),
+      );
+      expect(plan.newContent, '#source near.th\n');
+    });
+
     test('none for the root file and for a survey', () async {
       await openProject();
 

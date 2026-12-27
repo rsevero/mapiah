@@ -95,6 +95,8 @@
   * Mapiah Multiwindow: the option windows, the lists of choices opened from them and the interactive _Simplify lines_ dialog have rounded corners on Linux too, as in the drawing area. On Windows 11, Mapiah now asks the system for them. Added a test to `t4171`.
   * A drawing whose changes were all undone no longer stays marked as unsaved after a new change is made and undone too. Added `t4193`.
   * In the text mode of a drawing, the lines changed since the last save are now marked even when the change was made before entering text mode, on the canvas or by a project command such as _Rename station…_. Only the changes made in text mode were marked. Added `t4211`.
+  * _Remove from project_, and adding a file before or after another, now find the line that reads a file when Therion finds that file through its search path, as with a `source` line in a configuration file of another folder. The menu of such a file didn't have _Remove from project_. Added a test to `t4143`.
+  * After an edit, a file with an absolute path in an `input` line is looked for in the same place as when the project is opened. Added `t4221`.
 * Infrastructure maintenance:
   * The commands of the drawing area can be asked for by name, apart from their keys, and each state tells whether they apply: `commandAction()`, `isCommandUseful()` and `TH2FileEditStateController.performCommand()`. It is the first step of the menu bar of macOS. Added `t4212`.
   * `t4187` no longer looks for Therion on the computer, which made it fail on Windows.
@@ -133,3 +135,4 @@
   * `AGENTS.md` tells AI agents to check the CPU load before a timing test, and to ask the user if the computer is free enough for it.
   * The pre-commit hook stops when a file it would stage again also has unstaged changes, and lists those files. Before, committing only part of a Dart, Markdown or ARB file silently committed the rest of it too.
   * Plan to show with the mouse pointer what Ctrl, Shift and Alt change in a click or drag (`docs/plans/2026-12-27-modifier-mouse-pointers.md`): the situations, the pointer of each action with and without modifiers, and the steps. It counts on the trial of the `native_mouse_cursor` package.
+  * The rules by which Therion finds the files of `source` and `input` lines are in a class of their own, `THIncludePathResolver`, and `THIncludeLinesAux` finds with them every line of a project that reads a file. It is step 1 of _Rename file…_ (`docs/plans/2026-12-27-rename-project-file.md`).

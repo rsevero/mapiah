@@ -10,6 +10,7 @@ import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/th_include_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
 import 'package:mapiah/src/auxiliary/th_object_ids_aux.dart';
@@ -82,6 +83,9 @@ import 'package:mapiah/src/mp_file_read_write/th_config_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_rewrite_aux.dart';
 import 'package:mapiah/src/mp_file_read_write/th_file_writer.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_config_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
+import 'package:mapiah/src/mp_file_read_write/th_include_path_resolver.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:mobx/mobx.dart';
@@ -222,6 +226,10 @@ abstract class THProjectControllerBase with Store {
   /// Therion's search path for the project, from its last full load
   /// ([THProjectLoadResult.searchFolders]), for incremental re-parses.
   List<String> _searchFolders = const <String>[];
+
+  /// The files whose name has a directory part
+  /// ([THProjectLoadResult.namesWithDirectory]), kept across re-parses.
+  Set<String> _namesWithDirectory = const <String>{};
 
   final Map<String, THProjectFileNode> _nodesByCanonicalPath =
       <String, THProjectFileNode>{};
@@ -432,6 +440,7 @@ abstract class THProjectControllerBase with Store {
     _fileDependencies.clear();
     _reverseDependencies.clear();
     _searchFolders = const <String>[];
+    _namesWithDirectory = const <String>{};
     _nodesByCanonicalPath.clear();
     _nodesById.clear();
     _looseProjectErrors.clear();
@@ -1230,6 +1239,7 @@ abstract class THProjectControllerBase with Store {
           projectRootDirectory: projectRootDirectory,
           reuseByCanonicalPath: reuseCache,
           searchFolders: _searchFolders,
+          namesWithDirectory: _namesWithDirectory,
         );
 
     if (!_isCurrent(epoch, rootConfigPath)) {
@@ -1245,6 +1255,7 @@ abstract class THProjectControllerBase with Store {
       return false;
     }
 
+    _namesWithDirectory = spliceResult.namesWithDirectory;
     parent.children[childIndex] = freshNode;
     freshNode.parent = parent;
 
@@ -3806,12 +3817,11 @@ abstract class THProjectControllerBase with Store {
     }
 
     for (final String reader in (dependentsOf(targetPath).toList()..sort())) {
-      final List<THProjectIncludeSite> sites =
-          THProjectNewFileAux.includeSitesIn(
-            this as THProjectController,
-            includingPath: reader,
-            targetPath: targetPath,
-          );
+      final List<THIncludeLine> sites = THProjectNewFileAux.includeSitesIn(
+        this as THProjectController,
+        includingPath: reader,
+        targetPath: targetPath,
+      );
 
       if (sites.isNotEmpty) {
         return THProjectRemoveFileResult(
@@ -4311,6 +4321,64 @@ abstract class THProjectControllerBase with Store {
       .map((MapEntry<String, THProjectFileNode> entry) => entry.key)
       .toList(growable: false);
 
+  /// A resolver of the files the project's `source` and `input` lines read,
+  /// by the rules of the last parse. An unsaved file counts as existing.
+  THIncludePathResolver includePathResolver() => THIncludePathResolver(
+    projectRootDirectory: p.dirname(rootConfigPath),
+    fileExists: (String path) =>
+        _pendingContent.containsKey(
+          THProjectPathResolver.canonicalize(p.absolute(path)),
+        ) ||
+        fileSystem.fileExistsSync(path),
+    searchFolders: _searchFolders,
+    namesWithDirectory: _namesWithDirectory,
+  );
+
+  /// The lines of the project file [filePath] that read other files, in its
+  /// current text, unsaved edits included. Empty for a file that isn't a
+  /// configuration or `.th` file of the project.
+  List<THIncludeLine> includeLinesOf(String filePath) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+    final THProjectFileNode? node = nodeByCanonicalPath(path);
+    final String? content = _projectTextOf(path);
+
+    if (content == null) {
+      return const <THIncludeLine>[];
+    }
+
+    return (node is THConfigFileNode)
+        ? THIncludeLinesAux.ofConfigFile(
+            configFile: THConfigFileParser().parseString(
+              content,
+              filename: path,
+            ),
+            canonicalPath: path,
+            resolver: includePathResolver(),
+          )
+        : THIncludeLinesAux.ofDataFile(
+            dataFile: THFileParser().parseString(content, filename: path),
+            canonicalPath: path,
+            resolver: includePathResolver(),
+          );
+  }
+
+  /// Every line of the project that reads the file [targetPath], in the
+  /// current text of its files. It parses all of them: for one file, use
+  /// [includeLinesOf].
+  List<THIncludeLine> includeLinesReading(String targetPath) {
+    final String target = THProjectPathResolver.canonicalize(
+      p.absolute(targetPath),
+    );
+
+    return <THIncludeLine>[
+      for (final String path in writableTextFileCanonicalPaths())
+        for (final THIncludeLine line in includeLinesOf(path))
+          if (line.targetPath == target) line,
+    ];
+  }
+
   Set<String> dependenciesOf(String canonicalPath) =>
       Set<String>.of(_fileDependencies[canonicalPath] ?? const <String>{});
 
@@ -4335,6 +4403,7 @@ abstract class THProjectControllerBase with Store {
   void _applyFreshLoadResult(THProjectLoadResult result) {
     projectRootNode = result.rootNode;
     _searchFolders = result.searchFolders;
+    _namesWithDirectory = result.namesWithDirectory;
     _fileDependencies
       ..clear()
       ..addAll(result.fileDependencies);
@@ -4425,6 +4494,7 @@ abstract class THProjectControllerBase with Store {
   }) {
     projectRootNode = result.rootNode;
     _searchFolders = result.searchFolders;
+    _namesWithDirectory = result.namesWithDirectory;
     _fileDependencies
       ..clear()
       ..addAll(result.fileDependencies);

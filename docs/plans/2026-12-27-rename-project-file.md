@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Not started.
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Step 1 done (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -69,6 +69,14 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - **Search path:** both cases of the check, and a file with the new name that no line would read, which doesn't prevent the rename.
 - **macOS menu bar:** the entry follows the active tab, and is disabled without a tab or with a file that isn't part of the project.
 - **Undo:** undo and redo with none, one and several changed files, and when blocked. Auto save after a rename.
+
+## Implementation notes
+**Step 1** (2026-12-27):
+- `THIncludePathResolver` has the path rules moved out of `THProjectParser`, which uses it. `THIncludeLinesAux` finds the lines of one file with it.
+- `THProjectController.includeLinesReading` gives every line of the project that reads a file, in the current text of the files, and `includeLinesOf` those of one file. `includePathResolver` gives the resolver, for the search path check of step 2.
+- The files whose name has a directory part (`namesWithDirectory`), on which absolute paths depend, are now kept between parses. After an edit, Mapiah forgot them and could look for such a file in another place.
+- _Remove from project_ and adding a file before or after another now also work for files found through the search path.
+- Tests: `t4221`, `t4143`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

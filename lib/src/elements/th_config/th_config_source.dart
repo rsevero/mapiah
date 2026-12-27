@@ -19,6 +19,13 @@ class THConfigSource extends THConfigElement {
   /// writer indent a line it writes anew.
   final String? indentation;
 
+  /// The lines of a `source ... endsource` block as the text of a `.th`
+  /// file. The block's first line follows the `source` line: leading empty
+  /// lines make its elements carry their line numbers in the configuration
+  /// file.
+  String get inlineContent =>
+      '${'\n' * lineNumber}${inlineCommands.join('\n')}';
+
   THConfigSource({
     this.filePath = '',
     this.isMultiLine = false,
