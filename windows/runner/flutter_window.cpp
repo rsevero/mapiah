@@ -2,7 +2,9 @@
 
 #include <flutter/standard_method_codec.h>
 
+#include <cmath>
 #include <optional>
+#include <variant>
 
 #include "flutter/generated_plugin_registrant.h"
 #include "single_instance.h"
@@ -17,6 +19,40 @@ constexpr const char kTakePendingCommandLinesMethod[] =
 constexpr const char kOpenCommandLineMethod[] = "openCommandLine";
 constexpr const char kCwdKey[] = "cwd";
 constexpr const char kArgumentsKey[] = "arguments";
+
+// See MPDesktopAux.
+constexpr const char kDesktopChannel[] = "org.mapiah.mapiah/desktop";
+constexpr const char kMovePointerMethod[] = "movePointer";
+constexpr const char kPointerXKey[] = "x";
+constexpr const char kPointerYKey[] = "y";
+
+// Moves the mouse pointer to the position in |arguments|, in logical pixels
+// from the top left corner of |view|.
+void MovePointer(HWND view, const flutter::EncodableValue* arguments) {
+  const auto* position = std::get_if<flutter::EncodableMap>(arguments);
+
+  if (position == nullptr) {
+    return;
+  }
+
+  const auto x = position->find(flutter::EncodableValue(kPointerXKey));
+  const auto y = position->find(flutter::EncodableValue(kPointerYKey));
+
+  if ((x == position->end()) || (y == position->end()) ||
+      !std::holds_alternative<double>(x->second) ||
+      !std::holds_alternative<double>(y->second)) {
+    return;
+  }
+
+  const double scale =
+      static_cast<double>(::GetDpiForWindow(view)) / USER_DEFAULT_SCREEN_DPI;
+  POINT point = {std::lround(std::get<double>(x->second) * scale),
+                 std::lround(std::get<double>(y->second) * scale)};
+
+  if (::ClientToScreen(view, &point)) {
+    ::SetCursorPos(point.x, point.y);
+  }
+}
 
 }  // namespace
 
@@ -63,6 +99,23 @@ bool FlutterWindow::OnCreate() {
         }
       });
 
+  desktop_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), kDesktopChannel,
+          &flutter::StandardMethodCodec::GetInstance());
+  desktop_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        if (call.method_name() == kMovePointerMethod) {
+          MovePointer(flutter_controller_->view()->GetNativeWindow(),
+                      call.arguments());
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
+
   // The mark later launches look for (decision 21).
   if (is_receiving_) {
     ::SetPropW(GetHandle(), kReceivingWindowProperty,
@@ -87,6 +140,7 @@ void FlutterWindow::OnDestroy() {
   }
 
   open_files_channel_ = nullptr;
+  desktop_channel_ = nullptr;
 
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
