@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_config/th_config_element.dart';
 import 'package:mapiah/src/elements/th_config/th_config_file.dart';
 import 'package:mapiah/src/elements/th_config/th_config_input.dart';
@@ -13,8 +14,18 @@ import 'package:mapiah/src/mp_file_read_write/th_include_path_resolver.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:path/path.dart' as p;
 
-/// The command of an include line.
-enum THIncludeCommand { input, source }
+/// The command of an include line. The `input` lines of configuration files
+/// and those of data files, `source` blocks included, find files differently.
+enum THIncludeCommand {
+  configInput(mpTherionInputCommand),
+  dataInput(mpTherionInputCommand),
+  source(mpTherionSourceCommand);
+
+  /// The command as written in the file.
+  final String keyword;
+
+  const THIncludeCommand(this.keyword);
+}
 
 /// A `source` or `input` line, or several joined by continuations, and the
 /// file it reads.
@@ -69,12 +80,9 @@ class THIncludeLinesAux {
           lines.add(
             _line(
               includingPath: canonicalPath,
-              command: THIncludeCommand.input,
+              command: THIncludeCommand.configInput,
               rawPath: element.filePath,
-              resolvedPath: resolver.resolveConfigInput(
-                rawPath: element.filePath,
-                includingFilePath: canonicalPath,
-              ),
+              resolver: resolver,
               firstLine: element.lineNumber,
               endLine: element.endLineNumber,
             ),
@@ -98,7 +106,7 @@ class THIncludeLinesAux {
               includingPath: canonicalPath,
               command: THIncludeCommand.source,
               rawPath: element.filePath,
-              resolvedPath: resolver.resolveSource(element.filePath),
+              resolver: resolver,
               firstLine: element.lineNumber,
               endLine: element.endLineNumber,
             ),
@@ -145,12 +153,9 @@ class THIncludeLinesAux {
         lines.add(
           _line(
             includingPath: canonicalPath,
-            command: THIncludeCommand.input,
+            command: THIncludeCommand.dataInput,
             rawPath: element.rawPath,
-            resolvedPath: resolver.resolveDataInput(
-              rawPath: element.rawPath,
-              includingFilePath: canonicalPath,
-            ),
+            resolver: resolver,
             firstLine: element.lineNumber,
             endLine: element.endLineNumber,
             isInSourceBlock: isInSourceBlock,
@@ -162,11 +167,34 @@ class THIncludeLinesAux {
     return lines;
   }
 
+  /// The canonical path of the file a [command] line with [rawPath] of the
+  /// file at [includingPath] reads.
+  static String targetPathOf({
+    required THIncludeCommand command,
+    required String rawPath,
+    required String includingPath,
+    required THIncludePathResolver resolver,
+  }) {
+    final String resolvedPath = switch (command) {
+      THIncludeCommand.configInput => resolver.resolveConfigInput(
+        rawPath: rawPath,
+        includingFilePath: includingPath,
+      ),
+      THIncludeCommand.dataInput => resolver.resolveDataInput(
+        rawPath: rawPath,
+        includingFilePath: includingPath,
+      ),
+      THIncludeCommand.source => resolver.resolveSource(rawPath),
+    };
+
+    return THProjectPathResolver.canonicalize(p.absolute(resolvedPath));
+  }
+
   static THIncludeLine _line({
     required String includingPath,
     required THIncludeCommand command,
     required String rawPath,
-    required String resolvedPath,
+    required THIncludePathResolver resolver,
     required int firstLine,
     required int endLine,
     bool isInSourceBlock = false,
@@ -174,7 +202,12 @@ class THIncludeLinesAux {
     includingPath: includingPath,
     command: command,
     rawPath: rawPath,
-    targetPath: THProjectPathResolver.canonicalize(p.absolute(resolvedPath)),
+    targetPath: targetPathOf(
+      command: command,
+      rawPath: rawPath,
+      includingPath: includingPath,
+      resolver: resolver,
+    ),
     firstLine: firstLine,
     lastLine: (endLine < firstLine) ? firstLine : endLine,
     isInSourceBlock: isInSourceBlock,

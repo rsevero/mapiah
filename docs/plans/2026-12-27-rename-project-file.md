@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Step 1 done (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 and 2 done (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -31,6 +31,7 @@ Today the closest command is _Save as_. For `.th` and configuration files it lea
 6. **The dialog lists the changes first:** the old and new names, then each line with its file and number. It says that the file is renamed at once, and that the project's files on disk have the old name until the changed files are saved.
 7. **Refused, with the reason:**
    - an empty or unchanged name, or one with `/`, `\` or a control character; on Windows, also the characters and names Windows doesn't accept;
+   - for a configuration file, a name ending in `.th` or `.th2` (added in step 2, approved by the user): Mapiah tells the kind of a file by its extension, and would no longer open it as a configuration file;
    - a name already used by a file on disk, an open tab or a missing file of the project. Changing only the case (`Cave.th` to `cave.th`) is allowed, also on Windows and macOS;
    - a new name with which a line would read another file, found through Therion's search path (see _The search path check_);
    - a name that the encoding of a file that reads it can't write;
@@ -77,6 +78,16 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - The files whose name has a directory part (`namesWithDirectory`), on which absolute paths depend, are now kept between parses. After an edit, Mapiah forgot them and could look for such a file in another place.
 - _Remove from project_ and adding a file before or after another now also work for files found through the search path.
 - Tests: `t4221`, `t4143`.
+
+**Step 2** (2026-12-27):
+- `THFileRenameAux.plan` gives a `THFileRenamePlan`: the new path, each changed line before and after, and the new text of each file; or the problem, with the line it is about. `THProjectController.planFileRename` calls it with the project's files.
+- The new text is the one with the unsaved edits. No text for the disk is needed since decision 4 changed.
+- The search path check doesn't parse the files again: `THIncludePathResolver.afterRename` finds the files of the same lines as they will be. A dialog that plans again at each letter gives `planFileRename` the lines it already found (`allIncludeLines`).
+- A line without the extension also gets it when the new name ends in a non-ASCII character, which Therion drops at the end of a line on some systems.
+- When a continuation splits the path itself, the line is written in one.
+- Two more problems, not expected in practice: a file that isn't of the project (`notRenameable`), and a line whose path can't be found (`lineNotUnderstood`).
+- The refusal while the project is parsing or Therion is running is left to steps 4 and 6.
+- Tests: `t4222`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

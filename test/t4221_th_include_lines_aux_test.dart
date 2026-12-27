@@ -50,7 +50,7 @@ void main() {
     ))
       '${p.url.joinAll(p.split(p.relative(line.includingPath, from: inTemp('.'))))}'
           ':${line.firstLine}-${line.lastLine} '
-          '${line.command.name} ${line.rawPath}'
+          '${line.command.keyword} ${line.rawPath}'
           '${line.isInSourceBlock ? ' (block)' : ''}',
   ];
 

@@ -10,6 +10,8 @@ import 'package:mapiah/src/auxiliary/th2_text_line_map.dart';
 import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/th_file_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_include_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_index_aux.dart';
@@ -68,6 +70,7 @@ import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_config_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
+import 'package:mapiah/src/elements/th_project/th_file_rename_plan.dart';
 import 'package:mapiah/src/elements/th_project/th_missing_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
@@ -4372,11 +4375,83 @@ abstract class THProjectControllerBase with Store {
       p.absolute(targetPath),
     );
 
-    return <THIncludeLine>[
-      for (final String path in writableTextFileCanonicalPaths())
-        for (final THIncludeLine line in includeLinesOf(path))
-          if (line.targetPath == target) line,
-    ];
+    return allIncludeLines()
+        .where((THIncludeLine line) => line.targetPath == target)
+        .toList();
+  }
+
+  /// Every line of the project that reads a file, in the current text of its
+  /// files. It parses all of them.
+  List<THIncludeLine> allIncludeLines() => <THIncludeLine>[
+    for (final String path in writableTextFileCanonicalPaths())
+      ...includeLinesOf(path),
+  ];
+
+  /// What renaming the project file [filePath] to [newName] changes, or why
+  /// it can't be done. Changes nothing. [includeLines] are those of
+  /// [allIncludeLines], for a caller that plans again at each letter typed.
+  /// See `docs/plans/2026-12-27-rename-project-file.md`, step 2.
+  THFileRenamePlan planFileRename({
+    required String filePath,
+    required String newName,
+    List<THIncludeLine>? includeLines,
+  }) {
+    final String path = THProjectPathResolver.canonicalize(
+      p.absolute(filePath),
+    );
+    final THProjectFileNode? node = nodeByCanonicalPath(path);
+
+    if ((node is! THConfigFileNode) &&
+        (node is! THDataFileNode) &&
+        (node is! TH2FileNode)) {
+      return const THFileRenamePlan.failed(THFileRenameProblem.notRenameable);
+    }
+
+    final List<String> textPaths = writableTextFileCanonicalPaths();
+
+    return THFileRenameAux.plan(
+      filePath: path,
+      isConfig: node is THConfigFileNode,
+      newName: newName,
+      includeLines: includeLines ?? allIncludeLines(),
+      resolver: includePathResolver(),
+      contents: <String, String>{
+        for (final String textPath in textPaths)
+          textPath: _projectTextOf(textPath) ?? '',
+      },
+      encodings: <String, String>{
+        for (final String textPath in textPaths)
+          textPath: nodeByCanonicalPath(textPath)!.encoding,
+      },
+      isTaken: (String newPath) => _isFileNameTaken(path, newPath),
+      isWindows: MPPlatform.isWindows,
+    );
+  }
+
+  /// Whether another file has the path [newPath], which the file at
+  /// [oldPath] would get: a file of the project, missing ones included, an
+  /// open one, or anything on disk. Where file names ignore case, a name
+  /// that only changes the case of the file's own isn't taken.
+  bool _isFileNameTaken(String oldPath, String newPath) {
+    if (_hasSaveAsDestinationCollision(newPath)) {
+      return true;
+    }
+
+    if (fileSystem.typeSync(newPath, followLinks: false) ==
+        MPFileSystemEntityType.notFound) {
+      return false;
+    }
+
+    if (newPath.toLowerCase() != oldPath.toLowerCase()) {
+      return true;
+    }
+
+    return fileSystem
+        .listDirectorySync(p.dirname(newPath), followLinks: false)
+        .any(
+          (MPFileSystemEntry entry) =>
+              p.basename(entry.path) == p.basename(newPath),
+        );
   }
 
   Set<String> dependenciesOf(String canonicalPath) =>

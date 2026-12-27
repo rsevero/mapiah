@@ -53,6 +53,28 @@ class THIncludePathResolver {
   Set<String> get namesWithDirectory =>
       Set<String>.unmodifiable(_namesWithDirectory);
 
+  /// This resolver as it is once the file at [oldPath] is renamed to
+  /// [newPath], in the same folder. Both are canonical paths.
+  THIncludePathResolver afterRename({
+    required String oldPath,
+    required String newPath,
+  }) => THIncludePathResolver(
+    projectRootDirectory: projectRootDirectory,
+    fileExists: (String path) {
+      final String canonicalPath = THProjectPathResolver.canonicalize(
+        p.absolute(path),
+      );
+
+      return (canonicalPath == newPath) ||
+          ((canonicalPath != oldPath) && _fileExists(path));
+    },
+    searchFolders: _searchFolders,
+    namesWithDirectory: <String>{
+      for (final String path in _namesWithDirectory)
+        (path == oldPath) ? newPath : path,
+    },
+  );
+
   /// Adds to [searchFolders] the folder of the configuration file at
   /// [canonicalPath], which has a single-line `source` line, when its name
   /// has a directory part.
