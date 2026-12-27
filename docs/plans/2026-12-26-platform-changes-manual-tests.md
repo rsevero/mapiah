@@ -97,6 +97,7 @@ Also in Mapiah Multiwindow, in the main window and in another one:
 - [ ] In _Edit_, _Copy_, _Paste_ and _Undo_ act on the drawing, on a text and on the find field, wherever the focus is. macOS may add items of its own to _Edit_, such as _Emoji & Symbols_.
 - [ ] _Draw_ and _Element_ work, and _Element_ enables only what applies to the elements selected. The commands with a single letter show no key.
 - [ ] With a dialog open, ⌘S saves nothing and ⌘Q still quits.
+- [ ] In Mapiah Multiwindow with two windows, the menus act on the one in use. With the focus in an option window, they act on its file, ⌘W closes only the option window, and _Full screen_ changes the window of the file.
 - [ ] ⌃F2 reaches the menu bar, and ⌘\` goes through the windows of Mapiah Multiwindow.
 - [ ] An open menu stays open while Therion runs.
 - [ ] ⌥M, ⌥K and ⌥I run their commands and type no special character.

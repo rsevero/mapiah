@@ -66,7 +66,8 @@ class MPOverlayWindowTypeScope extends InheritedWidget {
 class MPPanelKeyForwardingWidget extends StatelessWidget {
   final MPActuatorInterface actuator;
 
-  /// Called on Esc: true when it closed the overlay window.
+  /// Called on Esc, and on the keys that close a tab: true when it closed the
+  /// overlay window. Null in the drawing area.
   final bool Function()? onEscape;
 
   /// Called on Ctrl+K or Command+K. The main window handles these keys in
@@ -92,6 +93,16 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
       autofocus: autofocus,
       canRequestFocus: autofocus,
       onKeyEvent: (FocusNode node, KeyEvent event) {
+        /// The window with the focus is this one, not the file's: its tab
+        /// stays open, also while typing in a field.
+        if ((onEscape != null) &&
+            (event is KeyDownEvent) &&
+            MPShortcut.closeTab.matches(event)) {
+          onEscape!();
+
+          return KeyEventResult.handled;
+        }
+
         if (MPInteractionAux.isTextInputFocused()) {
           return KeyEventResult.ignored;
         }

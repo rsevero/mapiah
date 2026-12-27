@@ -1547,6 +1547,25 @@ void main() {
       expect(overlayWindowController.overlayWindows, isEmpty);
     });
 
+    testWidgets('the main modifier+W in a panel closes it, not the tab', (
+      WidgetTester tester,
+    ) async {
+      final LogicalKeyboardKey modifier = MPShortcutTestAux.mainModifier;
+
+      await pumpPageWithDefaultOptions(tester);
+      await pumpPanelWindow(tester);
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.pumpAndSettle();
+
+      expect(host.panels.single.closeCount, 1);
+      expect(
+        MPLocator().mpGeneralController.mainWindow.openFileOrder,
+        contains(fileController.filename),
+      );
+    }, variant: TargetPlatformVariant.desktop());
+
     testWidgets('the main modifier+K in a panel asks for the shortcuts', (
       WidgetTester tester,
     ) async {

@@ -797,7 +797,7 @@ Você pode mover essa janela para qualquer lugar, inclusive para outro monitor. 
 
 Ela abre onde abriria na área de desenho. No Linux, o ambiente gráfico escolhe o lugar.
 
-_Fechar_ ou Esc a fecha. Ela também fecha sozinha, como quando você clica na área de desenho.
+_Fechar_, Esc ou Ctrl+W a fecha. Ela também fecha sozinha, como quando você clica na área de desenho.
 
 As teclas de zoom, de deslocamento e de desfazer pressionadas nela agem no desenho, mas Del e Backspace não.
 

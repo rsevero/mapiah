@@ -415,6 +415,31 @@ void main() {
   });
 
   group('activation', () {
+    test('a panel the system activates makes its owner the active window', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      final MPWorkspaceWindowController window = general.addWorkspaceWindow();
+
+      host.openPanel(
+        owner: main,
+        title: 'Test',
+        size: const Size(200, 100),
+        builder: (_) => const SizedBox(),
+        onClosed: () {},
+      );
+      general.setActiveWindow(window);
+      dialogs.single.simulateActivation(true);
+
+      expect(general.activeWindow, same(main));
+
+      /// Only when it is activated, not at its later changes.
+      general.setActiveWindow(window);
+      dialogs.single.simulateActivation(true);
+
+      expect(general.activeWindow, same(window));
+    });
+
     test('a window the system activates becomes the active window, with its '
         'tab focused', () async {
       final String a = openTextFile('a.th');

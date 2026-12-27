@@ -797,7 +797,7 @@ You can move such a window anywhere, including to another monitor. Drag its titl
 
 It opens where it would open on the canvas. On Linux, the desktop chooses the place.
 
-_Close_ or Esc closes it. It also closes by itself, such as when you click the canvas.
+_Close_, Esc or Ctrl+W closes it. It also closes by itself, such as when you click the canvas.
 
 Zoom, pan and undo keys pressed in it act on the drawing, but Delete and Backspace don't.
 

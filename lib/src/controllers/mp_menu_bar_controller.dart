@@ -20,6 +20,7 @@ import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
+import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
 /// The menu bar of macOS, for the active window. The other systems have none.
@@ -51,6 +52,12 @@ class MPMenuBarController {
     }
 
     WidgetsBinding.instance.addPersistentFrameCallback(
+      (_) => _scheduleRefresh(),
+    );
+
+    /// Going to another window may draw nothing.
+    reaction<MPWorkspaceWindowController>(
+      (_) => _window,
       (_) => _scheduleRefresh(),
     );
   }
@@ -269,17 +276,27 @@ class MPMenuBarController {
           ),
         ],
         <PlatformMenuItem>[
-          _systemItem(
-            MPSystemMenuAction.toggleFullScreen,
-            _texts.menuBarFullScreen,
-            const SingleActivator(
+          PlatformMenuItem(
+            label: _texts.menuBarFullScreen,
+            shortcut: const SingleActivator(
               LogicalKeyboardKey.keyF,
               meta: true,
               control: true,
             ),
+            onSelected: _toggleFullScreen,
           ),
         ],
       ]);
+
+  /// With several windows, macOS would take the one with the focus, which can
+  /// be an option window.
+  void _toggleFullScreen() {
+    if (_locator.mpWindowHost.supportsMultipleWindows) {
+      _locator.mpWindowHost.toggleFullScreen(_window);
+    } else {
+      MPDesktopAux.performSystemMenuAction(MPSystemMenuAction.toggleFullScreen);
+    }
+  }
 
   /// The names say what each command does now, as those of the buttons.
   PlatformMenu _showOrHideMenu() {
@@ -604,7 +621,17 @@ class MPMenuBarController {
 
   /// Whether the window can't take commands: a dialog, or a page as the
   /// settings, is open over it. The keys of the window don't act then either.
-  bool get _isBlocked => _window.navigatorKey.currentState?.canPop() ?? true;
+  ///
+  /// An option window with its own native window has a navigator of its own,
+  /// with the lists opened from it.
+  bool get _isBlocked {
+    final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
+
+    return (_window.navigatorKey.currentState?.canPop() ?? true) ||
+        ((focused != null) &&
+            (Navigator.maybeOf(focused, rootNavigator: true)?.canPop() ??
+                false));
+  }
 
   /// Each list of [groups] is apart from the next by a line.
   PlatformMenu _menu(String label, List<List<PlatformMenuItem>> groups) {

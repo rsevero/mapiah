@@ -207,6 +207,12 @@ class MPFlutterPanel implements MPPanelHandle {
   final WidgetBuilder builder;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Whether the system had it as its active window at its last change.
+  bool wasActivated = false;
+
+  /// What listens to [controller].
+  void onControllerChanged() => host._onPanelChanged(this);
+
   /// Called once if the panel goes away by itself; see
   /// [MPWindowHost.openPanel].
   VoidCallback? onClosed;
@@ -457,12 +463,31 @@ class MPFlutterWindowHost extends ChangeNotifier
     _panels[panel.panelID] = panel;
 
     if (panel.kind == MPPanelKind.dialog) {
-      panel.controller.addListener(_updatePopupsVisibility);
+      panel.controller.addListener(panel.onControllerChanged);
     }
 
     notifyListeners();
 
     return panel;
+  }
+
+  /// A panel the system activates makes its owner the active window, so the
+  /// menu bar of macOS acts on the file the panel belongs to.
+  void _onPanelChanged(MPFlutterPanel panel) {
+    if (panel.controller.isDestroyed) {
+      return;
+    }
+
+    final BaseWindowController controller = panel.controller;
+    final bool isActivated =
+        (controller is DialogWindowController) && controller.isActivated;
+
+    if (isActivated && !panel.wasActivated) {
+      MPLocator().mpGeneralController.setActiveWindow(panel.owner);
+    }
+
+    panel.wasActivated = isActivated;
+    _updatePopupsVisibility();
   }
 
   /// Keeps the popups, sub-panels on Linux, visible only while a window of
@@ -688,7 +713,7 @@ class MPFlutterWindowHost extends ChangeNotifier
     _hiddenPopupIDs.remove(panelID);
 
     if (panel.kind == MPPanelKind.dialog) {
-      panel.controller.removeListener(_updatePopupsVisibility);
+      panel.controller.removeListener(panel.onControllerChanged);
     }
 
     final VoidCallback? onClosed = panel.onClosed;

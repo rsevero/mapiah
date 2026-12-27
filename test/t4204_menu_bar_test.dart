@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/controllers/mp_menu_bar_controller.dart';
+import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
@@ -416,6 +418,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MPRenameStationDialogWidget), findsOneWidget);
     expect(itemOf(menuBar, 'Run Therion').onSelected, isNull);
+  }, variant: macOS);
+
+  testWidgets('the menus follow the active window', (
+    WidgetTester tester,
+  ) async {
+    await openFile(tester);
+
+    final MPWorkspaceWindowController window = locator.mpGeneralController
+        .addWorkspaceWindow();
+    final MPMenuBarController menuBar = MPMenuBarController();
+    final List<MPShortcut> asked = <MPShortcut>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: window.navigatorKey,
+        home: const Material(child: TextField()),
+      ),
+    );
+    window.commandAction = (MPShortcut command) =>
+        (command == MPShortcut.save) ? () => asked.add(command) : null;
+    locator.mpGeneralController.setActiveWindow(window);
+    expect(itemOf(menuBar, 'Close tab').onSelected, isNull);
+    itemOf(menuBar, 'Save').onSelected!();
+    expect(asked, <MPShortcut>[MPShortcut.save]);
+
+    // A list open in the window with the focus.
+    unawaited(
+      showDialog<void>(
+        context: window.navigatorKey.currentContext!,
+        builder: (_) => const AlertDialog(content: TextField(autofocus: true)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(itemOf(menuBar, 'Save').onSelected, isNull);
   }, variant: macOS);
 
   testWidgets('with no project, its commands are disabled', (

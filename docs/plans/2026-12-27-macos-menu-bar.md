@@ -62,7 +62,10 @@ Each has its tests, texts in English and Portuguese, help and changelog entry.
 4. **_Draw_ and _Element_** (done)**.**
    - _Element_ also has _Add line segments between selected line segments_, beside _Split at selected line points_.
    - _Create map connection lines_ is disabled without a section point selected.
-5. **Several windows:** the commands act on the active window of Mapiah Multiwindow, also when an option window with its own native window has the focus.
+5. **Several windows** (done)**:** the commands act on the active window of Mapiah Multiwindow, also when an option window with its own native window has the focus.
+   - Such a window, when it gets the focus, makes the window of its file the active one.
+   - ⌘W in it, or Ctrl+W, closes it, and not the tab of its file.
+   - _Full screen_ acts on the window with the files, never on an option window. _Minimize_ and _Zoom_ act on the one with the focus, as macOS does.
 6. **Review:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
 
 Tests run on every system, as the menus are plain data: which items there are, their keys, and when each is disabled. No two items may have the same key.
