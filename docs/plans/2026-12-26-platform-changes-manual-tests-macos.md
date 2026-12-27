@@ -40,7 +40,7 @@ In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its c
 ## Rename a file
 With a version that has this change, and a copy of a project. Most Macs take `Cave.th` and `cave.th` for the same file, so changing only the case is what can go wrong here.
 
-- [ ] _Project → Rename file…_ renames the file of the active tab. It is gray with no tab open, and with a file that isn't part of the project.
+- [ ] _Project → Rename file…_ shows ⇧⌘N and renames the file of the active tab, and so does ⇧⌘N, once. It is gray with no tab open, and with a file that isn't part of the project.
 - [ ] Rename a `.th` file changing only the case of its name, such as `cave.th` to `Cave.th`: the dialog accepts it, and the Finder, the project tree and the tab show the new name.
 - [ ] The line that reads it has the new case. Save its file and run Therion: it finds the file.
 - [ ] Undo it with _Undo 'Rename file…'_, in the _Project_ menu: the Finder shows the old case again.

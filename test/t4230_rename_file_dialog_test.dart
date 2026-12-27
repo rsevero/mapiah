@@ -2,8 +2,10 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
@@ -19,6 +21,7 @@ import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/widgets/mp_rename_file_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mp_shortcut_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -279,6 +282,100 @@ void main() {
     expect(exists('c.th2'), isTrue);
   });
 
+  /// Presses the keys of _Rename file…_, twice before the next frame.
+  Future<void> pressKeys(WidgetTester tester) async {
+    final List<LogicalKeyboardKey> modifiers = <LogicalKeyboardKey>[
+      MPShortcutTestAux.mainModifier,
+      LogicalKeyboardKey.shiftLeft,
+    ];
+
+    for (final LogicalKeyboardKey modifier in modifiers) {
+      await tester.sendKeyDownEvent(modifier);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    for (final LogicalKeyboardKey modifier in modifiers.reversed) {
+      await tester.sendKeyUpEvent(modifier);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('its keys rename the file of the active tab, if it is of the '
+      'project', (WidgetTester tester) async {
+    await open(tester);
+    await pressKeys(tester);
+    expect(part('NewName'), findsNothing, reason: 'no tab');
+
+    project.write('outside.th2', th2TreeValidContents);
+    locator.mpGeneralController.addFileTab(pathOf('outside.th2'));
+    await settleTH2Loads(tester);
+    await tester.pumpAndSettle();
+    await pressKeys(tester);
+    expect(part('NewName'), findsNothing, reason: 'not of the project');
+
+    locator.mpGeneralController.addFileTab(pathOf('b.th2'));
+    await settleTH2Loads(tester);
+    await tester.pumpAndSettle();
+    await pressKeys(tester);
+    expect(find.text('Rename b.th2'), findsOneWidget);
+    await tester.tap(part('Cancel'));
+    await tester.pumpAndSettle();
+
+    /// From the text of a file, which stays as it is.
+    await tester.runAsync(
+      () => locator.mpGeneralController
+          .getTextEditorController(pathOf('cave.th'))
+          .loadFile(pathOf('cave.th')),
+    );
+    locator.mpGeneralController.addFileTab(pathOf('cave.th'));
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(EditableText).last);
+    await tester.pumpAndSettle();
+    await pressKeys(tester);
+    expect(find.text('Rename cave.th'), findsOneWidget);
+    await tester.tap(part('Cancel'));
+    await tester.pumpAndSettle();
+    expect(
+      locator.mpGeneralController
+          .getTextEditorController(pathOf('cave.th'))
+          .content,
+      _cave,
+    );
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('its keys also work in a project opened from a .th file', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    await tester.runAsync(() => controller.openProject(pathOf('cave.th')));
+    locator.mpGeneralController.addFileTab(pathOf('b.th2'));
+    await settleTH2Loads(tester);
+    await tester.pumpAndSettle();
+    await pressKeys(tester);
+    expect(find.text('Rename b.th2'), findsOneWidget);
+    await tester.tap(part('Cancel'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the project tree shows its keys for the file of the active '
+      'tab only', (WidgetTester tester) async {
+    await open(tester);
+    locator.mpGeneralController.addFileTab(pathOf('b.th2'));
+    await settleTH2Loads(tester);
+    await tester.pumpAndSettle();
+
+    for (final (String name, Matcher matcher) in <(String, Matcher)>[
+      ('b.th2', findsOneWidget),
+      ('a.th2', findsNothing),
+    ]) {
+      await openMenu(tester, nodeOf(name));
+      expect(entry(nodeOf(name)), findsOneWidget);
+      expect(find.text(MPShortcut.renameFile.label), matcher, reason: name);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('the menu bar of macOS renames the file of the active tab', (
     WidgetTester tester,
   ) async {
@@ -296,6 +393,17 @@ void main() {
       navigatorKey: locator.mpGeneralController.mainWindow.navigatorKey,
     );
     expect(item().onSelected, isNull, reason: 'no tab');
+    expect(
+      item().shortcut,
+      isA<SingleActivator>()
+          .having(
+            (SingleActivator a) => a.trigger,
+            'key',
+            LogicalKeyboardKey.keyN,
+          )
+          .having((SingleActivator a) => a.meta, 'meta', isTrue)
+          .having((SingleActivator a) => a.shift, 'shift', isTrue),
+    );
 
     project.write('outside.th2', th2TreeValidContents);
     locator.mpGeneralController.addFileTab(pathOf('outside.th2'));

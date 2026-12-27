@@ -56,7 +56,7 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 
 These shortcuts work anywhere in the window, also while you edit a text or a drawing. They need an open project.
 
-Each one opens the dialog of the command for the whole project, as the right-click menu of the root file does.
+Each one opens the dialog of the command for the whole project, as the right-click menu of the root file does. _Rename file_ is the exception: it renames the file of the active tab, which must be part of the project.
 
 | Function           | Shortcut                        |
 | ------------------ | ------------------------------- |
@@ -65,6 +65,7 @@ Each one opens the dialog of the command for the whole project, as the right-cli
 | Fix station        | Ctrl+Shift+D                    |
 | Join               | Ctrl+Shift+J<!-- macos: ⌥⌘J --> |
 | Joins              | Ctrl+Shift+K                    |
+| Rename file        | Ctrl+Shift+N                    |
 | Rename scrap       | Ctrl+Shift+P                    |
 | Rename station     | Ctrl+Shift+R                    |
 | Rename survey      | Ctrl+Shift+Y                    |

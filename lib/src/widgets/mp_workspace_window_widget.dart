@@ -7,6 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/auxiliary/mp_edit_command_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
@@ -1425,6 +1427,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     MPShortcut.fixStation,
     MPShortcut.join,
     MPShortcut.joins,
+    MPShortcut.renameFile,
     MPShortcut.renameScrap,
     MPShortcut.renameStation,
     MPShortcut.renameSurvey,
@@ -1436,12 +1439,35 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       mpLocator.thProjectController.hasConfigRoot &&
       !mpLocator.thProjectController.isParsing;
 
+  /// The file _Rename file…_ works on: the one of the active tab. Null
+  /// without a tab, when the file isn't part of the project, or while the
+  /// project is being read. A project opened from a `.th` file has it too.
+  String? get _renameableActiveFile {
+    final THProjectController project = mpLocator.thProjectController;
+    final String? filename = widget.window.activeFilename;
+
+    if ((filename == null) ||
+        (project.projectRootNode == null) ||
+        project.isParsing) {
+      return null;
+    }
+
+    final THProjectNode? node = project.nodeByCanonicalPath(
+      THProjectPathResolver.canonicalize(filename),
+    );
+
+    return THProjectControllerBase.isRenameableNode(node) ? filename : null;
+  }
+
   /// Opens the dialog of [command], one of the [_projectCommands], as the
-  /// project's root row in the project tree does.
+  /// project's root row in the project tree does, or for _Rename file…_ as
+  /// the row of the active tab's file.
   Future<void> _runProjectCommand(MPShortcut command) async {
     final THProjectNode? root = mpLocator.thProjectController.projectRootNode;
 
-    if (_isProjectCommandRunning || !_canRunProjectCommand || (root == null)) {
+    if (_isProjectCommandRunning ||
+        !_isCommandUseful(command) ||
+        (root == null)) {
       return;
     }
 
@@ -1461,6 +1487,10 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
           context,
           onShow: (THWrittenJoin written) =>
               THProjectTreeNodeWidget.showJoin(widget.window, written),
+        ),
+        MPShortcut.renameFile => MPDialogAux.renameFile(
+          context,
+          filePath: _renameableActiveFile!,
         ),
         MPShortcut.renameScrap => MPDialogAux.renameScrap(context, node: root),
         MPShortcut.renameStation => MPDialogAux.renameStation(
@@ -1494,6 +1524,10 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   };
 
   bool _isCommandUseful(MPShortcut command) {
+    if (command == MPShortcut.renameFile) {
+      return _renameableActiveFile != null;
+    }
+
     if (_projectCommands.contains(command)) {
       return _canRunProjectCommand;
     }

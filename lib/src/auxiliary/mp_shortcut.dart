@@ -211,6 +211,11 @@ enum MPShortcut {
   joins(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyK, main: true, shift: true),
   ]),
+
+  /// For the file of the active tab.
+  renameFile(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyN, main: true, shift: true),
+  ]),
   renameScrap(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyP, main: true, shift: true),
   ]),

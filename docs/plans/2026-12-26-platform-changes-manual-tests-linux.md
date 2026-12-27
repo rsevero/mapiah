@@ -51,5 +51,6 @@ With a version that has this change, and a copy of a project whose configuration
 - [ ] Right-click a `.th` file in the project tree, choose _Rename file…_ and type another name: the dialog lists the lines that change, and is easy to read.
 - [ ] Rename it: its row and its tab have the new name, and the files that read it are marked as unsaved. Save them and run Therion: it finds every file.
 - [ ] Do the same with a `.th2` file that is open with unsaved changes: they are still there, and still unsaved.
+- [ ] Press Ctrl+Shift+N in a drawing and in a text of the project: the dialog opens for the file of that tab.
 - [ ] Rename the project's root file: the project stays open, and _Open recent_ has the new name.
 - [ ] Undo it in the right-click menu of the root file: the file has its old name again, also on disk.

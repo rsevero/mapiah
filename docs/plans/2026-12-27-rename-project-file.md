@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 7 done (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). All steps done, except the tests by hand (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -129,6 +129,12 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - The tests by hand are written, not done yet.
 - For step 8: add ⇧⌘N to the tests by hand of macOS, and Ctrl+Shift+N to those of Linux.
 - Tests: `t4222`.
+
+**Step 8** (2026-12-27):
+- `MPShortcut.renameFile` is one of the project commands of the window, but acts on the file of the active tab. It also works in a project opened from a `.th` file, as the project tree does.
+- The _Project_ menu of macOS now uses the same command of the window, so its own code for it is gone.
+- In the project tree, the keys are shown only in the menu of the active tab's file, the one they rename.
+- Tests: `t4230`, `t4223`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

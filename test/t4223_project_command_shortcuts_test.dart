@@ -268,7 +268,10 @@ void main() {
     ]) {
       debugDefaultTargetPlatformOverride = platform;
 
-      for (final MPShortcut command in _dialogs.keys) {
+      for (final MPShortcut command in <MPShortcut>[
+        ..._dialogs.keys,
+        MPShortcut.renameFile,
+      ]) {
         expect(
           MPShortcut.values.where(
             (MPShortcut other) =>

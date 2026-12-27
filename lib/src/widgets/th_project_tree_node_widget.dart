@@ -38,6 +38,7 @@ import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/mp_file_read_write/th2_file_problem.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_icon_widget.dart';
 import 'package:mapiah/src/widgets/th_project_tree_row_context_menu_widget.dart';
 import 'package:mapiah/src/widgets/th2_element_tree_drag_controller.dart';
@@ -411,8 +412,21 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 filePath: currentNode.absolutePath,
               ),
             ),
+      trailingIcon: _isActiveTab(context, currentNode)
+          ? Text(MPShortcut.renameFile.label)
+          : null,
       child: Text(l10n.projectTreeRenameFile),
     );
+  }
+
+  /// Whether [fileNode] is the file of the active tab, the one the keys of
+  /// _Rename file…_ rename.
+  static bool _isActiveTab(BuildContext context, THProjectFileNode fileNode) {
+    final String? filename = MPWorkspaceWindowScope.of(context).activeFilename;
+
+    return (filename != null) &&
+        (THProjectPathResolver.canonicalize(filename) ==
+            THProjectPathResolver.canonicalize(fileNode.absolutePath));
   }
 
   /// _Rename scrap…_, on the rows of scraps written in `.th` files, on `.th`

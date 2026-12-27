@@ -590,7 +590,7 @@ Renames a configuration, `.th` or `.th2` file on disk, and changes every line of
 4. Click _Rename_, or press Enter.
 5. Save the changed files.
 
-On macOS, _Rename file…_ is also in the _Project_ menu of the menu bar. There it renames the file of the active tab.
+To rename the file of the active tab, press Ctrl+Shift+N. On macOS, _Rename file…_ is also in the _Project_ menu of the menu bar, for that same file.
 
 **Save the changed files**
 
