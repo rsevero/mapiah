@@ -132,3 +132,4 @@
   * On Linux, `scripts/task_run.sh` builds Mapiah Multiwindow with the Flutter version the release workflow uses for it, 3.50.1, instead of the one in the `PATH`, with which its windows open black on Wayland with NVIDIA's driver.
   * `AGENTS.md` tells AI agents to check the CPU load before a timing test, and to ask the user if the computer is free enough for it.
   * The pre-commit hook stops when a file it would stage again also has unstaged changes, and lists those files. Before, committing only part of a Dart, Markdown or ARB file silently committed the rest of it too.
+  * Plan to show with the mouse pointer what Ctrl, Shift and Alt change in a click or drag (`docs/plans/2026-12-27-modifier-mouse-pointers.md`): the situations, the pointer of each action with and without modifiers, and the steps. It counts on the trial of the `native_mouse_cursor` package.
