@@ -3,7 +3,7 @@
 # Tests by hand of the platform changes
 
 **Date:** 2026-12-26
-**Status:** nothing tested yet. The list covers steps 1 to 8 and 10 of the [work plan](2026-12-26-platform-changes-work-plan.md). Each later step adds its own checks under [Later steps](#later-steps).
+**Status:** nothing tested yet. The list covers all the steps of the [work plan](2026-12-26-platform-changes-work-plan.md), except accessibility, postponed indefinitely.
 
 The automated tests already check what each key does inside Mapiah. This list has only what they can't show: what the system does with a key first, what happens in real windows, and how it feels to use.
 
@@ -129,7 +129,3 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 
 ## Every system
 - [ ] Shift+C closes the selected lines, also while editing a line, and the button beside _Reverse line_ has a clear icon.
-
-## Later steps
-Each step adds its checks here when it is done. Already known:
-- [ ] **Accessibility (step 16):** the trial with the screen reader of each system.

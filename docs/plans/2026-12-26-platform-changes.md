@@ -274,7 +274,7 @@ Outside the table, the text mode of a `.th2` file shows a bar, not a dialog, whe
 - The menu bar of macOS needs a detailed plan of its own first. It is phase 4 of the macOS study.
 
 ## Changes in every system besides these
-- **Accessibility:** names for the icon buttons, no animations when the system asks for none, and a high contrast theme. First try the screen readers (Narrator, Orca, VoiceOver), the use with only the keyboard, and large text; list what is found, then fix it.
+- **Accessibility** (postponed indefinitely by the user on 2026-12-27)**:** names for the icon buttons, no animations when the system asks for none, and a high contrast theme. First try the screen readers (Narrator, Orca, VoiceOver), the use with only the keyboard, and large text; list what is found, then fix it.
 - **Keys used:** the drawing area tells the system which keys it used. Today it says that it used none, except the arrows, so the system may act on the same key. It matters most on macOS, where the menu bar has keys of its own. **It is done first,** before any key changes, so no key can act twice.
 - **Command line:** `--help`, `--version`, and a message for an unknown option, which is ignored today.
 - **Texts:** three dots become `…` in the three texts that have them. Capitals stay as `docs/english_glossary.md` says: only the first word.
@@ -361,6 +361,6 @@ These are checked with their own change, whenever it is made:
 - **Accessibility:** the trial comes first, as it finds what to fix. It holds back no other change.
 
 ## Release
-- Every change of this document goes out in the same release, 2.0.0, which waits for all of them (decided by the user on 2026-12-26). So habits change once and are explained once.
+- Every change of this document goes out in the same release, 2.0.0, which waits for all of them (decided by the user on 2026-12-26), except accessibility, postponed indefinitely on 2026-12-27. So habits change once and are explained once.
 - Version: 2.0.0, decided by the user on 2026-12-26. Files stay the same and settings are carried over, but users must relearn keys and gestures.
 - The help pages and shortcut lists change in English and Portuguese. The French ones are their translator's.

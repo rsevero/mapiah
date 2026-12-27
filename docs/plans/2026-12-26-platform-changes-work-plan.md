@@ -3,7 +3,7 @@
 # Work plan: follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** the user made the decisions on 2026-12-26. Steps 1 to 8 and 10 are done, in the branch `feat_platform_keys`.
+**Status:** the user made the decisions on 2026-12-26. All the steps are done, in the branch `feat_platform_keys`, except step 9, the user's own tests, and step 16, accessibility, which the user postponed indefinitely on 2026-12-27.
 **What to build:** [the platform changes](2026-12-26-platform-changes.md). This plan only gives the order and the tests, and repeats none of its tables.
 **Changelog:** the entries go in `changelog/CHANGELOG-2.0.0.md`; all its current ones are already done.
 
@@ -58,7 +58,7 @@ In this order:
 15. **Linux settings folders:** decision 4 of the Linux study, with its tests. Both builds in the same release. The old files are deleted in a release after 2.0.0, as that study says. **Done.**
    - `MPLinuxSettingsStore` is the store, and `MPSettingsMigrationAux.openLinuxSettings` opens its two files and makes the missing ones.
    - A settings file that isn't valid JSON is renamed with `.broken` at the end, and the old settings are used again.
-16. **Accessibility:** first your trial with the screen readers, then a list, then the fixes.
+16. **Accessibility** (postponed indefinitely by the user on 2026-12-27; 2.0.0 doesn't wait for it)**:** first your trial with the screen readers, then a list, then the fixes.
 17. **macOS menu bar and ⌘\`:** [a detailed plan of its own](2026-12-27-macos-menu-bar.md) first. It reuses the list of step 3. **Done,** except for what only a Mac can show.
 18. **Key that toggles `-close` of lines** (asked by the user on 2026-12-26, done): switches the _Close_ option of the selected lines between on and off, as R does with _Reverse_.
    - Key: **Shift+C** on every system, confirmed by the user on 2026-12-26. It is free, and C alone is the selection tool.
@@ -79,7 +79,7 @@ In this order:
 ## Version
 2.0.0, decided by the user on 2026-12-26. It is a MAJOR version because of part A, as users must relearn keys and gestures. Files stay the same and settings are carried over.
 
-**It waits for all the changes:** it is released only when parts A and B are both complete.
+**It waits for all the changes:** it is released only when parts A and B are both complete, without step 16.
 
 ## In every step
 - Changed keys, gestures and buttons are tested on the three systems with `TargetPlatformVariant`. About 11 test files use Meta today and will need changes.
