@@ -27,3 +27,13 @@ In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its c
 - [ ] Drag at once, without moving the mouse first: the chosen element moves.
 - [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
 - [ ] Do the first test again with the scale of the screen at 125% or 150% and, with two screens of different scales, on each one: the pointer lands on the same place.
+
+## Custom pointer when adding a point
+In Mapiah, not in Mapiah Multiwindow, which keeps the system's cross. Until the change is merged, use the installer of a run of the branch `feat_native_mouse_cursor_trial`. Choose the tool to add a point.
+
+- [ ] The pointer over the drawing is a black cross with a white border and a dot at its lower right. It is sharp and about as big as the system's pointers.
+- [ ] Turn snap off, zoom in and click: the point is added exactly at the center of the cross.
+- [ ] Move the mouse slowly and quickly over the drawing: the cross doesn't flicker or turn into the arrow.
+- [ ] Leave the drawing and come back, also through the project tree and a dialog: the pointer is the system's outside and the cross again inside. It does the same after choosing the Select tool and the add point tool again.
+- [ ] Do the first two tests again with the scale of the screen at 125% or 150%, and at 200%.
+- [ ] With two screens of different scales, move the window from one to the other: the cross keeps its size and is still sharp.

@@ -36,3 +36,13 @@ In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Do it
 - [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
 - [ ] Do the first test again with the window maximized, and with the desktop's scale at 125% or 150%: the pointer lands on the same place.
 - [ ] On a Wayland desktop without that protocol, the pointer stays where it is, the element is selected and nothing else goes wrong.
+
+## Custom pointer when adding a point
+In Mapiah, not in Mapiah Multiwindow, which keeps the system's cross. Until the change is merged, start it with `scripts/task_run.sh feat_native_mouse_cursor_trial`. Choose the tool to add a point.
+
+- [x] The pointer over the drawing is a black cross with a white border and a dot at its lower right. It is sharp and about as big as the system's pointers.
+- [x] Turn snap off, zoom in and click: the point is added exactly at the center of the cross.
+- [ ] Leave the drawing and come back, also through the project tree and a dialog: the pointer is the system's outside and the cross again inside. It does the same after choosing the Select tool and the add point tool again.
+- [ ] Do the first two tests again with the desktop's scale at 125% or 150%, and at 200%: the cross keeps its size next to the rest of Mapiah.
+- [ ] With two screens of different scales, move the window from one to the other: the cross keeps its size and is still sharp.
+- [ ] Do the first two tests again in the other kind of session, Wayland or X11.

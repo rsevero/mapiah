@@ -36,3 +36,13 @@ In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its c
 - [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
 - [ ] Do the first test again in full screen and, with two screens, with the window on the second one: the pointer lands on the same place.
 - [ ] macOS asks for no permission, such as _Accessibility_.
+
+## Custom pointer when adding a point
+In Mapiah, not in Mapiah Multiwindow, which keeps the system's cross. Until the change is merged, use the DMG of a run of the branch `feat_native_mouse_cursor_trial`. Choose the tool to add a point.
+
+- [ ] The pointer over the drawing is a black cross with a white border and a dot at its lower right. It is sharp and about as big as the system's pointers. Check it on a Retina screen.
+- [ ] Turn snap off, zoom in and click: the point is added exactly at the center of the cross.
+- [ ] Move the mouse over the drawing for a while: the cross doesn't turn into the arrow or another pointer. This is the most important one, as Flutter may put its own pointer back.
+- [ ] Leave the drawing and come back, also through the project tree and a dialog: the pointer is the system's outside and the cross again inside. It does the same after choosing the Select tool and the add point tool again.
+- [ ] Go to another app with ⌘Tab and come back, and open and close a menu of the menu bar, with the mouse over the drawing: the cross comes back, at the latest when the mouse moves.
+- [ ] With a Retina screen and another that isn't, move the window from one to the other: the cross keeps its size and is still sharp.
