@@ -3,7 +3,7 @@
 # Tests by hand of the platform changes
 
 **Date:** 2026-12-26
-**Status:** nothing tested yet. The list covers steps 1 to 7 of the [work plan](2026-12-26-platform-changes-work-plan.md). Each later step adds its own checks under [Later steps](#later-steps).
+**Status:** nothing tested yet. The list covers steps 1 to 8 and 10 of the [work plan](2026-12-26-platform-changes-work-plan.md). Each later step adds its own checks under [Later steps](#later-steps).
 
 The automated tests already check what each key does inside Mapiah. This list has only what they can't show: what the system does with a key first, what happens in real windows, and how it feels to use.
 
@@ -54,6 +54,13 @@ Ctrl below is ⌘ on macOS, unless an item says otherwise.
 - [ ] The next and previous match, and replace, work: F3, Shift+F3 and Ctrl+H, or ⌘G, ⇧⌘G and ⌥⌘F on macOS.
 - [ ] The autocomplete suggestions open with Ctrl+Space, or ⌥Esc on macOS.
 - [ ] Typing Z, D and M in a text or a field only types them.
+
+### Dialogs
+- [ ] The buttons are in the order of the system, at the right side: try the unsaved changes, the settings and an option window, such as _ID_.
+- [ ] Enter presses the main button from a text field, such as the ID of an element. In the station fields of _Equate stations…_, it still chooses the suggestion.
+- [ ] _Replace in all files_ opens with _Cancel_ as the default button.
+- [ ] Esc cancels in the settings, in the file properties and in _Interactive simplify lines_. On macOS, ⌘. does it too.
+- [ ] In Mapiah Multiwindow, an option window in a window of its own shows its buttons whole, in one line.
 
 ### Keyboard layouts
 With the French and the Portuguese (Brazil ABNT2) layouts:

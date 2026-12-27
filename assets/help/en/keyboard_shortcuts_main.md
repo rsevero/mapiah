@@ -13,6 +13,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 ## Index
 - [Projects and files](#projects-and-files)
 - [Text editor](#text-editor)
+- [Dialogs](#dialogs)
 - [Project command dialogs](#project-command-dialogs)
 - [Files not included in the project](#files-not-included-in-the-project)
 - [Run Therion dialog](#run-therion-dialog)
@@ -66,6 +67,19 @@ These shortcuts work in the text of a configuration file, a `.th` file or a `.th
 | Show autocomplete suggestions                  | Ctrl+Space<!-- macos: ⌥Esc --> |
 | Toggle comment of the selected lines           | Ctrl+/                         |
 | Undo the last text edit                        | Ctrl+Z                         |
+
+## Dialogs
+
+These shortcuts work in every dialog, in the settings and in the option windows of the drawing area.
+
+| Function                 | Shortcut                 |
+| ------------------------ | ------------------------ |
+| Cancel                   | Esc<!-- macos: Esc or ⌘. --> |
+| Press the default button | Enter                    |
+
+The default button is the main one, such as _Save_ or _Create_. It is another one only when the main button does something that can't be undone. In _Replace in all files_, for example, it is _Cancel_.
+
+If another button has the focus, Enter presses that one.
 
 ## Project command dialogs
 

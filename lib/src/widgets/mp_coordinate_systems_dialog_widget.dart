@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -305,10 +307,12 @@ class _MPCoordinateSystemsDialogWidgetState
         width: mpCoordinateSystemsDialogWidth,
         title: appLocalizations.coordinateSystemsDialogTitle,
         cancelKey: const ValueKey<String>('MPCoordinateSystemsDialogCancel'),
-        actionButton: FilledButton(
+        actionButton: MPDialogButton(
           key: const ValueKey<String>('MPCoordinateSystemsDialogApply'),
+          label: appLocalizations.mpButtonApply,
           onPressed: canApply ? () => unawaited(_apply()) : null,
-          child: Text(appLocalizations.mpButtonApply),
+          role: MPDialogButtonRole.main,
+          style: MPDialogButtonStyle.filled,
         ),
         children: [
           if (widget.showOutput) ...[

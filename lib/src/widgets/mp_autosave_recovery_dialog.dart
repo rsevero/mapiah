@@ -6,6 +6,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -46,22 +47,34 @@ class MPAutosaveRecoveryDialog extends StatelessWidget {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final bool? isConfirmed = await showDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(appLocalizations.autosaveRecoveryDiscardConfirmTitle),
-        content: Text(appLocalizations.autosaveRecoveryDiscardConfirmMessage),
-        actions: <Widget>[
-          TextButton(
-            key: const ValueKey<String>('MPAutosaveRecoveryDiscardCancel'),
-            autofocus: true,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(appLocalizations.mpButtonCancel),
-          ),
-          TextButton(
-            key: const ValueKey<String>('MPAutosaveRecoveryDiscardConfirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(appLocalizations.autosaveRecoveryDiscard),
-          ),
-        ],
+      builder: (BuildContext dialogContext) => MPDialogKeysWidget(
+        child: AlertDialog(
+          title: Text(appLocalizations.autosaveRecoveryDiscardConfirmTitle),
+          content: Text(appLocalizations.autosaveRecoveryDiscardConfirmMessage),
+          actions: <Widget>[
+            MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  key: const ValueKey<String>(
+                    'MPAutosaveRecoveryDiscardCancel',
+                  ),
+                  label: appLocalizations.mpButtonCancel,
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  role: MPDialogButtonRole.cancel,
+                  isDefault: true,
+                ),
+                MPDialogButton(
+                  key: const ValueKey<String>(
+                    'MPAutosaveRecoveryDiscardConfirm',
+                  ),
+                  label: appLocalizations.autosaveRecoveryDiscard,
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  role: MPDialogButtonRole.main,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
 
@@ -78,98 +91,103 @@ class MPAutosaveRecoveryDialog extends StatelessWidget {
 
     return PopScope(
       canPop: false,
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpAutosaveRecoveryDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      appLocalizations.autosaveRecoveryDialogTitle,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: mpButtonSpace),
-                    Text(appLocalizations.autosaveRecoveryDialogMessage),
-                    if (model.otherProjectCount > 0) ...<Widget>[
-                      const SizedBox(height: mpButtonSpace),
-                      Text(
-                        appLocalizations.autosaveRecoveryOtherProjects,
-                        key: const ValueKey<String>(
-                          'MPAutosaveRecoveryOtherProjects',
-                        ),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+      child: MPDialogKeysWidget(
+        child: AlertDialog(
+          contentPadding: EdgeInsets.zero,
+          content: SizedBox(
+            width: mpAutosaveRecoveryDialogWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      if (root != null) ...<Widget>[
-                        _buildHeading(
-                          context,
-                          appLocalizations.autosaveRecoveryProject(root),
-                        ),
-                        if (!model.isProjectAvailable)
-                          Text(
-                            appLocalizations.autosaveRecoveryProjectMissing,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.error,
-                            ),
+                      Text(
+                        appLocalizations.autosaveRecoveryDialogTitle,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: mpButtonSpace),
+                      Text(appLocalizations.autosaveRecoveryDialogMessage),
+                      if (model.otherProjectCount > 0) ...<Widget>[
+                        const SizedBox(height: mpButtonSpace),
+                        Text(
+                          appLocalizations.autosaveRecoveryOtherProjects,
+                          key: const ValueKey<String>(
+                            'MPAutosaveRecoveryOtherProjects',
                           ),
-                        for (final MPAutosaveRecoveryRow row
-                            in model.projectRows)
-                          _buildRow(context, row),
-                      ],
-                      if (model.outsideRows.isNotEmpty) ...<Widget>[
-                        _buildHeading(
-                          context,
-                          appLocalizations.autosaveRecoveryOutsideProject,
+                          style: theme.textTheme.bodySmall,
                         ),
-                        for (final MPAutosaveRecoveryRow row
-                            in model.outsideRows)
-                          _buildRow(context, row),
                       ],
                     ],
                   ),
                 ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: <Widget>[
-                    TextButton(
-                      key: const ValueKey<String>('MPAutosaveRecoveryDiscard'),
-                      onPressed: () => _confirmDiscard(context),
-                      child: Text(appLocalizations.autosaveRecoveryDiscard),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (root != null) ...<Widget>[
+                          _buildHeading(
+                            context,
+                            appLocalizations.autosaveRecoveryProject(root),
+                          ),
+                          if (!model.isProjectAvailable)
+                            Text(
+                              appLocalizations.autosaveRecoveryProjectMissing,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          for (final MPAutosaveRecoveryRow row
+                              in model.projectRows)
+                            _buildRow(context, row),
+                        ],
+                        if (model.outsideRows.isNotEmpty) ...<Widget>[
+                          _buildHeading(
+                            context,
+                            appLocalizations.autosaveRecoveryOutsideProject,
+                          ),
+                          for (final MPAutosaveRecoveryRow row
+                              in model.outsideRows)
+                            _buildRow(context, row),
+                        ],
+                      ],
                     ),
-                    ElevatedButton(
-                      key: const ValueKey<String>('MPAutosaveRecoveryRecover'),
-                      autofocus: true,
-                      onPressed: () =>
-                          Navigator.of(context)
-                              .pop(MPAutosaveRecoveryDecision.recover),
-                      child: Text(appLocalizations.autosaveRecoveryRecover),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                MPDialogBottomWidget(
+                  child: MPDialogButtonsWidget(
+                    buttons: <MPDialogButton>[
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPAutosaveRecoveryDiscard',
+                        ),
+                        label: appLocalizations.autosaveRecoveryDiscard,
+                        onPressed: () => _confirmDiscard(context),
+                        role: MPDialogButtonRole.discard,
+                      ),
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPAutosaveRecoveryRecover',
+                        ),
+                        label: appLocalizations.autosaveRecoveryRecover,
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .pop(MPAutosaveRecoveryDecision.recover),
+                        role: MPDialogButtonRole.main,
+                        style: MPDialogButtonStyle.elevated,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

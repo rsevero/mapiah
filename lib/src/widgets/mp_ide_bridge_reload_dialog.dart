@@ -4,6 +4,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -58,58 +59,59 @@ class MPIDEBridgeReloadDialog extends StatelessWidget {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final ThemeData theme = Theme.of(context);
 
-    return AlertDialog(
-      contentPadding: EdgeInsets.zero,
-      content: SizedBox(
-        width: 480,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    appLocalizations.ideBridgeReloadDialogTitle(
-                      p.basenameWithoutExtension(filename),
+    return MPDialogKeysWidget(
+      child: AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      appLocalizations.ideBridgeReloadDialogTitle(
+                        p.basenameWithoutExtension(filename),
+                      ),
+                      style: theme.textTheme.titleMedium,
                     ),
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: mpButtonSpace),
-                  Text(appLocalizations.ideBridgeReloadDialogMessage(peerName)),
-                ],
+                    const SizedBox(height: mpButtonSpace),
+                    Text(
+                      appLocalizations.ideBridgeReloadDialogMessage(peerName),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            MPDialogBottomWidget(
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: mpButtonSpace,
-                runSpacing: mpButtonSpace,
-                children: [
-                  TextButton(
-                    key: const ValueKey<String>(
-                      'MPIDEBridgeReloadDialogLoadFromDisk',
+              MPDialogBottomWidget(
+                child: MPDialogButtonsWidget(
+                  buttons: <MPDialogButton>[
+                    MPDialogButton(
+                      key: const ValueKey<String>(
+                        'MPIDEBridgeReloadDialogLoadFromDisk',
+                      ),
+                      label: appLocalizations.ideBridgeReloadDialogLoadFromDisk,
+                      onPressed: () => Navigator.of(context).pop(true),
+                      role: MPDialogButtonRole.discard,
                     ),
-                    onPressed: () => Navigator.of(context).pop(true),
-                    child: Text(
-                      appLocalizations.ideBridgeReloadDialogLoadFromDisk,
+                    MPDialogButton(
+                      key: const ValueKey<String>(
+                        'MPIDEBridgeReloadDialogKeepMine',
+                      ),
+                      label: appLocalizations.ideBridgeReloadDialogKeepMine,
+                      onPressed: () => Navigator.of(context).pop(false),
+                      role: MPDialogButtonRole.main,
+                      style: MPDialogButtonStyle.elevated,
                     ),
-                  ),
-                  ElevatedButton(
-                    key: const ValueKey<String>(
-                      'MPIDEBridgeReloadDialogKeepMine',
-                    ),
-                    autofocus: true,
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(appLocalizations.ideBridgeReloadDialogKeepMine),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

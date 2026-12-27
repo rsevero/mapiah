@@ -9,6 +9,7 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/inputs/mp_decimal_separator_formatter.dart';
 import 'package:mapiah/src/widgets/inputs/mp_text_field_input_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_option_state_type.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -302,18 +303,9 @@ class MPProjectionOptionWidgetState extends State<MPProjectionOptionWidget> {
         ),
         if (widget.showActionButtons) ...[
           const SizedBox(height: mpButtonSpace),
-          Row(
-            children: [
-              ElevatedButton(
-                onPressed: _isOkButtonEnabled ? _internalOkPressed : null,
-                child: Text(appLocalizations.mpButtonOK),
-              ),
-              const SizedBox(width: mpButtonSpace),
-              ElevatedButton(
-                onPressed: widget.onPressedCancel,
-                child: Text(appLocalizations.mpButtonCancel),
-              ),
-            ],
+          MPDialogButtonsWidget.okCancel(
+            onPressedOk: _isOkButtonEnabled ? _internalOkPressed : null,
+            onPressedCancel: widget.onPressedCancel,
           ),
         ],
       ],

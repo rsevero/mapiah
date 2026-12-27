@@ -72,7 +72,7 @@ Clique no botão de redefinir (↺) à direita de uma configuração para voltar
 
 * _Salvar e fechar_: aplica as alterações e fecha a página. Se um valor não é válido, a página continua aberta e mostra qual é.
 * _Aplicar_: aplica as alterações e mantém a página aberta.
-* _Cancelar_: descarta as alterações e fecha a página.
+* _Cancelar_, ou Esc: descarta as alterações e fecha a página.
 * _Redefinir todas as configurações_: põe o valor padrão em todas as configurações. Depois, salve ou aplique.
 
 ### Campos com botões para cima e para baixo

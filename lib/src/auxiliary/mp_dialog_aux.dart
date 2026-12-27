@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -652,17 +654,25 @@ class MPDialogAux {
       context: ctx,
       useRootNavigator: true,
       barrierDismissible: true,
-      builder: (ctx2) => AlertDialog(
-        title: Text(dialogTitle),
-        content: SingleChildScrollView(
-          child: newVersionContent(ctx2, newVersionInfo),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx2, rootNavigator: true).pop(),
-            child: Text(appLocalizations.buttonClose),
+      builder: (ctx2) => MPDialogKeysWidget(
+        child: AlertDialog(
+          title: Text(dialogTitle),
+          content: SingleChildScrollView(
+            child: newVersionContent(ctx2, newVersionInfo),
           ),
-        ],
+          actions: <Widget>[
+            MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  label: appLocalizations.buttonClose,
+                  onPressed: () =>
+                      Navigator.of(ctx2, rootNavigator: true).pop(),
+                  role: MPDialogButtonRole.main,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     ).whenComplete(() {
       _isUpdateDialogOpen = false;
@@ -1021,33 +1031,41 @@ class MPDialogAux {
         context: ctx,
         useRootNavigator: true, // ensure a single, top-level dialog
         barrierDismissible: true, // allow outside tap to dismiss if desired
-        builder: (ctx2) => AlertDialog(
-          title: Text(mpLocator.appLocalizations.mpErrorReadingXVIFile),
-          content: SizedBox(
-            width: 420,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: errors
-                    .map(
-                      (e) => Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          '• $e',
-                          style: const TextStyle(fontSize: 13),
+        builder: (ctx2) => MPDialogKeysWidget(
+          child: AlertDialog(
+            title: Text(mpLocator.appLocalizations.mpErrorReadingXVIFile),
+            content: SizedBox(
+              width: 420,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: errors
+                      .map(
+                        (e) => Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            '• $e',
+                            style: const TextStyle(fontSize: 13),
+                          ),
                         ),
-                      ),
-                    )
-                    .toList(),
+                      )
+                      .toList(),
+                ),
               ),
             ),
+            actions: <Widget>[
+              MPDialogButtonsWidget(
+                buttons: <MPDialogButton>[
+                  MPDialogButton(
+                    label: mpLocator.appLocalizations.mpButtonOK,
+                    onPressed: () =>
+                        Navigator.of(ctx2, rootNavigator: true).pop(),
+                    role: MPDialogButtonRole.main,
+                  ),
+                ],
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx2, rootNavigator: true).pop(),
-              child: Text(mpLocator.appLocalizations.mpButtonOK),
-            ),
-          ],
         ),
       ).whenComplete(() {
         _isXVIErrorDialogOpen = false; // clear guard
@@ -1145,100 +1163,118 @@ class MPDialogAux {
 
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
-            return AlertDialog(
-              title: Text(appLocalizations.th2FilePickSVGImportErrorTitle),
-              content: SizedBox(
-                width: 420.0,
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(appLocalizations.th2FilePickSVGMissingMetadataBody),
-                      const SizedBox(height: 8.0),
-                      Text(
-                        '${appLocalizations.th2FilePickSVGMissingMetadataLabel}: $missingInfo',
+            return MPDialogKeysWidget(
+              child: AlertDialog(
+                title: Text(appLocalizations.th2FilePickSVGImportErrorTitle),
+                content: SizedBox(
+                  width: 420.0,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          appLocalizations.th2FilePickSVGMissingMetadataBody,
+                        ),
+                        const SizedBox(height: 8.0),
+                        Text(
+                          '${appLocalizations.th2FilePickSVGMissingMetadataLabel}: $missingInfo',
+                        ),
+                        const SizedBox(height: 16.0),
+                        TextField(
+                          controller: widthController,
+                          inputFormatters: const <TextInputFormatter>[
+                            MPDecimalSeparatorFormatter(),
+                          ],
+                          focusNode: widthFocusNode,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
+                          decoration: InputDecoration(
+                            labelText:
+                                appLocalizations.th2FilePickSVGWidthLabel,
+                            errorText: widthError,
+                          ),
+                        ),
+                        const SizedBox(height: 12.0),
+                        TextField(
+                          controller: heightController,
+                          inputFormatters: const <TextInputFormatter>[
+                            MPDecimalSeparatorFormatter(),
+                          ],
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
+                          decoration: InputDecoration(
+                            labelText:
+                                appLocalizations.th2FilePickSVGHeightLabel,
+                            errorText: heightError,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                actions: <Widget>[
+                  MPDialogButtonsWidget(
+                    buttons: <MPDialogButton>[
+                      MPDialogButton(
+                        label: appLocalizations.mpButtonCancel,
+                        onPressed: () {
+                          Navigator.of(
+                            dialogContext,
+                            rootNavigator: true,
+                          ).pop();
+                        },
+                        role: MPDialogButtonRole.cancel,
                       ),
-                      const SizedBox(height: 16.0),
-                      TextField(
-                        controller: widthController,
-                        inputFormatters: const <TextInputFormatter>[
-                          MPDecimalSeparatorFormatter(),
-                        ],
-                        focusNode: widthFocusNode,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                          signed: false,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: appLocalizations.th2FilePickSVGWidthLabel,
-                          errorText: widthError,
-                        ),
-                      ),
-                      const SizedBox(height: 12.0),
-                      TextField(
-                        controller: heightController,
-                        inputFormatters: const <TextInputFormatter>[
-                          MPDecimalSeparatorFormatter(),
-                        ],
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                          signed: false,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: appLocalizations.th2FilePickSVGHeightLabel,
-                          errorText: heightError,
-                        ),
+                      MPDialogButton(
+                        label: appLocalizations.mpButtonOK,
+                        onPressed: () {
+                          final double? parsedWidth = double.tryParse(
+                            widthController.text.trim(),
+                          );
+                          final double? parsedHeight = double.tryParse(
+                            heightController.text.trim(),
+                          );
+                          final bool isWidthValid =
+                              (parsedWidth != null) && (parsedWidth > 0.0);
+                          final bool isHeightValid =
+                              (parsedHeight != null) && (parsedHeight > 0.0);
+
+                          if (!isWidthValid || !isHeightValid) {
+                            setState(() {
+                              widthError = isWidthValid
+                                  ? null
+                                  : appLocalizations
+                                        .th2FilePickSVGInvalidDimensionError;
+                              heightError = isHeightValid
+                                  ? null
+                                  : appLocalizations
+                                        .th2FilePickSVGInvalidDimensionError;
+                            });
+
+                            return;
+                          }
+
+                          result = metadataInfo.resolveIntrinsicSizeInfo(
+                            fallbackWidth: parsedWidth,
+                            fallbackHeight: parsedHeight,
+                          );
+
+                          Navigator.of(
+                            dialogContext,
+                            rootNavigator: true,
+                          ).pop();
+                        },
+                        role: MPDialogButtonRole.main,
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(dialogContext, rootNavigator: true).pop();
-                  },
-                  child: Text(appLocalizations.mpButtonCancel),
-                ),
-                TextButton(
-                  onPressed: () {
-                    final double? parsedWidth = double.tryParse(
-                      widthController.text.trim(),
-                    );
-                    final double? parsedHeight = double.tryParse(
-                      heightController.text.trim(),
-                    );
-                    final bool isWidthValid =
-                        (parsedWidth != null) && (parsedWidth > 0.0);
-                    final bool isHeightValid =
-                        (parsedHeight != null) && (parsedHeight > 0.0);
-
-                    if (!isWidthValid || !isHeightValid) {
-                      setState(() {
-                        widthError = isWidthValid
-                            ? null
-                            : appLocalizations
-                                  .th2FilePickSVGInvalidDimensionError;
-                        heightError = isHeightValid
-                            ? null
-                            : appLocalizations
-                                  .th2FilePickSVGInvalidDimensionError;
-                      });
-
-                      return;
-                    }
-
-                    result = metadataInfo.resolveIntrinsicSizeInfo(
-                      fallbackWidth: parsedWidth,
-                      fallbackHeight: parsedHeight,
-                    );
-
-                    Navigator.of(dialogContext, rootNavigator: true).pop();
-                  },
-                  child: Text(appLocalizations.mpButtonOK),
-                ),
-              ],
             );
           },
         );
@@ -1558,16 +1594,22 @@ class MPDialogAux {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(appLocalizations.multiWindowSingleWindowDialogTitle),
-        content: Text(appLocalizations.multiWindowSingleWindowNotice),
-        actions: <Widget>[
-          TextButton(
-            autofocus: true,
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(appLocalizations.mpButtonOK),
-          ),
-        ],
+      builder: (BuildContext dialogContext) => MPDialogKeysWidget(
+        child: AlertDialog(
+          title: Text(appLocalizations.multiWindowSingleWindowDialogTitle),
+          content: Text(appLocalizations.multiWindowSingleWindowNotice),
+          actions: <Widget>[
+            MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  label: appLocalizations.mpButtonOK,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  role: MPDialogButtonRole.main,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2516,34 +2558,41 @@ class MPDialogAux {
     final _MPRemoveFromProjectChoice?
     choice = await showDialog<_MPRemoveFromProjectChoice>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(appLocalizations.projectTreeRemoveFromProjectTitle),
-        content: Text(
-          hasDirty
-              ? '$message '
-                    '${appLocalizations.projectTreeRemoveFromProjectUnsaved(dirtyNames.join(', '))}'
-              : message,
-        ),
-        actions: <Widget>[
-          TextButton(
-            key: const ValueKey<String>('MPRemoveFromProjectCancel'),
-            onPressed: () =>
-                Navigator.of(dialogContext)
-                    .pop(_MPRemoveFromProjectChoice.cancel),
-            child: Text(appLocalizations.mpButtonCancel),
+      builder: (BuildContext dialogContext) => MPDialogKeysWidget(
+        child: AlertDialog(
+          title: Text(appLocalizations.projectTreeRemoveFromProjectTitle),
+          content: Text(
+            hasDirty
+                ? '$message '
+                      '${appLocalizations.projectTreeRemoveFromProjectUnsaved(dirtyNames.join(', '))}'
+                : message,
           ),
-          TextButton(
-            key: const ValueKey<String>('MPRemoveFromProjectConfirm'),
-            onPressed: () =>
-                Navigator.of(dialogContext)
-                    .pop(_MPRemoveFromProjectChoice.remove),
-            child: Text(
-              hasDirty
-                  ? appLocalizations.projectTreeRemoveFromProjectSaveAndRemove
-                  : appLocalizations.projectTreeRemoveFromProjectRemove,
+          actions: <Widget>[
+            MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  key: const ValueKey<String>('MPRemoveFromProjectCancel'),
+                  label: appLocalizations.mpButtonCancel,
+                  onPressed: () =>
+                      Navigator.of(dialogContext)
+                          .pop(_MPRemoveFromProjectChoice.cancel),
+                  role: MPDialogButtonRole.cancel,
+                ),
+                MPDialogButton(
+                  key: const ValueKey<String>('MPRemoveFromProjectConfirm'),
+                  label: hasDirty
+                      ? appLocalizations
+                            .projectTreeRemoveFromProjectSaveAndRemove
+                      : appLocalizations.projectTreeRemoveFromProjectRemove,
+                  onPressed: () =>
+                      Navigator.of(dialogContext)
+                          .pop(_MPRemoveFromProjectChoice.remove),
+                  role: MPDialogButtonRole.main,
+                ),
+              ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -2558,26 +2607,34 @@ class MPDialogAux {
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
     final bool? confirmed = await showDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(appLocalizations.projectTreeIncludeScrapClashTitle),
-        content: Text(
-          appLocalizations.projectTreeIncludeScrapClashMessage(
-            name,
-            clashes.join(', '),
+      builder: (BuildContext dialogContext) => MPDialogKeysWidget(
+        child: AlertDialog(
+          title: Text(appLocalizations.projectTreeIncludeScrapClashTitle),
+          content: Text(
+            appLocalizations.projectTreeIncludeScrapClashMessage(
+              name,
+              clashes.join(', '),
+            ),
           ),
+          actions: <Widget>[
+            MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  key: const ValueKey<String>('MPIncludeScrapClashCancel'),
+                  label: appLocalizations.mpButtonCancel,
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  role: MPDialogButtonRole.cancel,
+                ),
+                MPDialogButton(
+                  key: const ValueKey<String>('MPIncludeScrapClashConfirm'),
+                  label: appLocalizations.projectTreeIncludeAnyway,
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  role: MPDialogButtonRole.main,
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            key: const ValueKey<String>('MPIncludeScrapClashCancel'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(appLocalizations.mpButtonCancel),
-          ),
-          TextButton(
-            key: const ValueKey<String>('MPIncludeScrapClashConfirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(appLocalizations.projectTreeIncludeAnyway),
-          ),
-        ],
       ),
     );
 
@@ -2770,169 +2827,179 @@ class MPDialogAux {
     await showDialog<void>(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          key: const ValueKey('TH2FileTabsPageAboutDialog'),
-          title: Text(appLocalizations.aboutMapiahDialogWindowTitle),
-          content: SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                // Version
-                Text(appLocalizations.aboutMapiahDialogMapiahVersion(version)),
-                // Platform, package, window mode and build mode.
-                Text(
-                  MPBuildDescription.currentPlatformDescription(
-                    appLocalizations: appLocalizations,
-                    supportsMultipleWindows:
-                        mpLocator.mpWindowHost.supportsMultipleWindows,
-                  ),
-                  key: const ValueKey('TH2FileTabsPageAboutDialogPlatform'),
-                ),
-                Text(
-                  MPBuildDescription.currentBuildModeDescription(
-                    appLocalizations,
-                  ),
-                  key: const ValueKey('TH2FileTabsPageAboutDialogBuildMode'),
-                ),
-                if (compilerDescription != null)
+        return MPDialogKeysWidget(
+          child: AlertDialog(
+            key: const ValueKey('TH2FileTabsPageAboutDialog'),
+            title: Text(appLocalizations.aboutMapiahDialogWindowTitle),
+            content: SingleChildScrollView(
+              child: ListBody(
+                children: <Widget>[
+                  // Version
                   Text(
-                    compilerDescription,
-                    key: const ValueKey(
-                      'TH2FileTabsPageAboutDialogCompiledWith',
-                    ),
+                    appLocalizations.aboutMapiahDialogMapiahVersion(version),
                   ),
-                SizedBox(height: mpButtonSpace),
-                // Development build information: latest release and commit.
-                FutureBuilder<MPDevelopmentBuildInfo?>(
-                  future: developmentBuildInfoFuture,
-                  builder:
-                      (
-                        BuildContext context,
-                        AsyncSnapshot<MPDevelopmentBuildInfo?> snapshot,
-                      ) {
-                        final MPDevelopmentBuildInfo? info = snapshot.data;
+                  // Platform, package, window mode and build mode.
+                  Text(
+                    MPBuildDescription.currentPlatformDescription(
+                      appLocalizations: appLocalizations,
+                      supportsMultipleWindows:
+                          mpLocator.mpWindowHost.supportsMultipleWindows,
+                    ),
+                    key: const ValueKey('TH2FileTabsPageAboutDialogPlatform'),
+                  ),
+                  Text(
+                    MPBuildDescription.currentBuildModeDescription(
+                      appLocalizations,
+                    ),
+                    key: const ValueKey('TH2FileTabsPageAboutDialogBuildMode'),
+                  ),
+                  if (compilerDescription != null)
+                    Text(
+                      compilerDescription,
+                      key: const ValueKey(
+                        'TH2FileTabsPageAboutDialogCompiledWith',
+                      ),
+                    ),
+                  SizedBox(height: mpButtonSpace),
+                  // Development build information: latest release and commit.
+                  FutureBuilder<MPDevelopmentBuildInfo?>(
+                    future: developmentBuildInfoFuture,
+                    builder:
+                        (
+                          BuildContext context,
+                          AsyncSnapshot<MPDevelopmentBuildInfo?> snapshot,
+                        ) {
+                          final MPDevelopmentBuildInfo? info = snapshot.data;
 
-                        if (info == null) {
-                          return const SizedBox.shrink();
-                        }
+                          if (info == null) {
+                            return const SizedBox.shrink();
+                          }
 
-                        final String? latestRelease = info.latestRelease;
+                          final String? latestRelease = info.latestRelease;
 
-                        return Column(
-                          key: const ValueKey(
-                            'TH2FileTabsPageAboutDialogDevelopmentBuildInfo',
-                          ),
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              appLocalizations
-                                  .aboutMapiahDialogDevelopmentBuild,
-                              style: Theme.of(context).textTheme.titleSmall,
+                          return Column(
+                            key: const ValueKey(
+                              'TH2FileTabsPageAboutDialogDevelopmentBuildInfo',
                             ),
-                            if (latestRelease != null)
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
                               Text(
                                 appLocalizations
-                                    .aboutMapiahDialogDevelopmentBuildLatestRelease(
-                                      latestRelease,
-                                    ),
+                                    .aboutMapiahDialogDevelopmentBuild,
+                                style: Theme.of(context).textTheme.titleSmall,
                               ),
-                            SelectableText(
-                              appLocalizations
-                                  .aboutMapiahDialogDevelopmentBuildCommit(
-                                    info.commitId,
-                                    info.formattedCommitDateTime,
-                                  ),
-                            ),
-                            if (info.branch != null)
+                              if (latestRelease != null)
+                                Text(
+                                  appLocalizations
+                                      .aboutMapiahDialogDevelopmentBuildLatestRelease(
+                                        latestRelease,
+                                      ),
+                                ),
                               SelectableText(
                                 appLocalizations
-                                    .aboutMapiahDialogDevelopmentBuildBranch(
-                                      info.branch!,
+                                    .aboutMapiahDialogDevelopmentBuildCommit(
+                                      info.commitId,
+                                      info.formattedCommitDateTime,
                                     ),
                               ),
-                            if (info.hasUncommittedChanges)
-                              Text(
-                                appLocalizations
-                                    .aboutMapiahDialogDevelopmentBuildUncommittedChanges,
-                              ),
-                            SizedBox(height: mpButtonSpace),
-                          ],
-                        );
-                      },
-                ),
-                // Optional release information (handle name-only, url-only, and both)
-                if (mpReleaseName.isNotEmpty && mpReleaseURL.isNotEmpty) ...[
-                  // The release name, inside its localized text, is the link.
-                  _releaseNameLink(appLocalizations),
-                  SizedBox(height: mpButtonSpace),
-                ] else if (mpReleaseName.isNotEmpty) ...[
-                  Text(
-                    appLocalizations.aboutMapiahDialogReleaseNoUrl(
-                      mpReleaseName,
+                              if (info.branch != null)
+                                SelectableText(
+                                  appLocalizations
+                                      .aboutMapiahDialogDevelopmentBuildBranch(
+                                        info.branch!,
+                                      ),
+                                ),
+                              if (info.hasUncommittedChanges)
+                                Text(
+                                  appLocalizations
+                                      .aboutMapiahDialogDevelopmentBuildUncommittedChanges,
+                                ),
+                              SizedBox(height: mpButtonSpace),
+                            ],
+                          );
+                        },
+                  ),
+                  // Optional release information (handle name-only, url-only, and both)
+                  if (mpReleaseName.isNotEmpty && mpReleaseURL.isNotEmpty) ...[
+                    // The release name, inside its localized text, is the link.
+                    _releaseNameLink(appLocalizations),
+                    SizedBox(height: mpButtonSpace),
+                  ] else if (mpReleaseName.isNotEmpty) ...[
+                    Text(
+                      appLocalizations.aboutMapiahDialogReleaseNoUrl(
+                        mpReleaseName,
+                      ),
                     ),
+                    SizedBox(height: mpButtonSpace),
+                  ] else if (mpReleaseURL.isNotEmpty) ...[
+                    // Only URL present: show it as a clickable link
+                    MPURLTextWidget(url: mpReleaseURL, label: mpReleaseURL),
+                    SizedBox(height: mpButtonSpace),
+                  ],
+                  // Changelog and license links
+                  MPURLTextWidget(
+                    url: mpChangelogURL,
+                    label: appLocalizations.aboutMapiahDialogChangelog,
                   ),
                   SizedBox(height: mpButtonSpace),
-                ] else if (mpReleaseURL.isNotEmpty) ...[
-                  // Only URL present: show it as a clickable link
-                  MPURLTextWidget(url: mpReleaseURL, label: mpReleaseURL),
-                  SizedBox(height: mpButtonSpace),
+                  MPURLTextWidget(
+                    url: mpLicenseURL,
+                    label: appLocalizations.aboutMapiahDialogLicense,
+                  ),
+                  // New version information, the same as in the new version
+                  // available dialog, when there is a newer version.
+                  FutureBuilder<MPNewVersionInfo?>(
+                    future: newVersionInfoFuture,
+                    initialData: MPDialogAux.knownNewVersionInfo,
+                    builder:
+                        (
+                          BuildContext context,
+                          AsyncSnapshot<MPNewVersionInfo?> snapshot,
+                        ) {
+                          final MPNewVersionInfo? newVersionInfo =
+                              snapshot.data;
+
+                          if (newVersionInfo == null) {
+                            return const SizedBox.shrink();
+                          }
+
+                          return Column(
+                            key: const ValueKey(
+                              'TH2FileTabsPageAboutDialogNewVersionInfo',
+                            ),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              const Divider(height: mpAboutDialogSectionSpace),
+                              Text(
+                                MPDialogAux.newVersionTitle(newVersionInfo),
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              SizedBox(height: mpButtonSpace),
+                              MPDialogAux.newVersionContent(
+                                context,
+                                newVersionInfo,
+                              ),
+                            ],
+                          );
+                        },
+                  ),
                 ],
-                // Changelog and license links
-                MPURLTextWidget(
-                  url: mpChangelogURL,
-                  label: appLocalizations.aboutMapiahDialogChangelog,
-                ),
-                SizedBox(height: mpButtonSpace),
-                MPURLTextWidget(
-                  url: mpLicenseURL,
-                  label: appLocalizations.aboutMapiahDialogLicense,
-                ),
-                // New version information, the same as in the new version
-                // available dialog, when there is a newer version.
-                FutureBuilder<MPNewVersionInfo?>(
-                  future: newVersionInfoFuture,
-                  initialData: MPDialogAux.knownNewVersionInfo,
-                  builder:
-                      (
-                        BuildContext context,
-                        AsyncSnapshot<MPNewVersionInfo?> snapshot,
-                      ) {
-                        final MPNewVersionInfo? newVersionInfo = snapshot.data;
-
-                        if (newVersionInfo == null) {
-                          return const SizedBox.shrink();
-                        }
-
-                        return Column(
-                          key: const ValueKey(
-                            'TH2FileTabsPageAboutDialogNewVersionInfo',
-                          ),
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            const Divider(height: mpAboutDialogSectionSpace),
-                            Text(
-                              MPDialogAux.newVersionTitle(newVersionInfo),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            SizedBox(height: mpButtonSpace),
-                            MPDialogAux.newVersionContent(
-                              context,
-                              newVersionInfo,
-                            ),
-                          ],
-                        );
-                      },
-                ),
-              ],
+              ),
             ),
+            actions: <Widget>[
+              MPDialogButtonsWidget(
+                buttons: <MPDialogButton>[
+                  MPDialogButton(
+                    label: appLocalizations.buttonClose,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    role: MPDialogButtonRole.main,
+                  ),
+                ],
+              ),
+            ],
           ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(appLocalizations.buttonClose),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
         );
       },
     );

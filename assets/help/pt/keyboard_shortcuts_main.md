@@ -13,6 +13,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 ## Índice
 - [Projetos e arquivos](#projetos-e-arquivos)
 - [Editor de texto](#editor-de-texto)
+- [Diálogos](#diálogos)
 - [Diálogos dos comandos do projeto](#diálogos-dos-comandos-do-projeto)
 - [Arquivos não incluídos no projeto](#arquivos-não-incluídos-no-projeto)
 - [Diálogo Executar Therion](#diálogo-executar-therion)
@@ -66,6 +67,19 @@ Estes atalhos funcionam no texto de um arquivo de configuração, de um arquivo 
 | Refazer a última edição desfeita do texto     | Ctrl+Shift+Z ou Ctrl+Y          |
 | Salvar o arquivo de texto ativo               | Ctrl+S                          |
 | Substituir no arquivo de texto ativo          | Ctrl+H<!-- macos: ⌥⌘F -->       |
+
+## Diálogos
+
+Estes atalhos funcionam em todos os diálogos, nas configurações e nas janelas de opções da área de desenho.
+
+| Função                 | Atalho                   |
+| ---------------------- | ------------------------ |
+| Cancelar               | Esc<!-- macos: Esc ou ⌘. --> |
+| Acionar o botão padrão | Enter                    |
+
+O botão padrão é o principal, como _Salvar_ ou _Criar_. Ele é outro só quando o botão principal faz algo que não pode ser desfeito. Ao substituir em todos os arquivos, por exemplo, ele é _Cancelar_.
+
+Se outro botão estiver com o foco, Enter aciona esse botão.
 
 ## Diálogos dos comandos do projeto
 

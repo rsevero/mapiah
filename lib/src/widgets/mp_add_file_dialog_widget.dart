@@ -7,6 +7,7 @@ import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_add_scrap_dialog_widget.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:mapiah/src/widgets/mp_encoding_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -149,17 +150,18 @@ class _MPAddFileDialogWidgetState extends State<MPAddFileDialogWidget> {
             ),
           ),
           MPDialogBottomWidget(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
+            child: MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  label: appLocalizations.mpButtonCancel,
                   onPressed: _onCancelPressed,
-                  child: Text(appLocalizations.mpButtonCancel),
+                  role: MPDialogButtonRole.cancel,
                 ),
-                const SizedBox(width: mpButtonSpace),
-                ElevatedButton(
+                MPDialogButton(
+                  label: appLocalizations.mpButtonOK,
                   onPressed: _isOkEnabled ? _onOkPressed : null,
-                  child: Text(appLocalizations.mpButtonOK),
+                  role: MPDialogButtonRole.main,
+                  style: MPDialogButtonStyle.elevated,
                 ),
               ],
             ),

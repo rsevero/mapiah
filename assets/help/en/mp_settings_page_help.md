@@ -72,7 +72,7 @@ Click the reset button (↺) at the right of a setting to go back to its default
 
 * _Save & close_: applies the changes and closes the page. If a value isn't valid, the page stays open and shows which one.
 * _Apply_: applies the changes and keeps the page open.
-* _Cancel_: drops the changes and closes the page.
+* _Cancel_, or Esc: drops the changes and closes the page.
 * _Reset all settings_: puts the default value in every setting. Save or apply it afterwards.
 
 ### Fields with up and down buttons

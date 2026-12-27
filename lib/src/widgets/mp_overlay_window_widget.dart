@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -362,30 +364,32 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
                   child: MPPanelKeyForwardingWidget(
                     actuator: th2FileEditController.stateController,
                     autofocus: false,
-                    child: SingleChildScrollView(
-                      controller: _scrollController,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children:
-                            <Widget>[
-                              MouseRegion(
-                                cursor: _isRightDragging
-                                    ? MPMouseCursorAux.moving
-                                    : MPMouseCursorAux.move,
-                                child: Listener(
-                                  behavior: HitTestBehavior.translucent,
-                                  onPointerDown: _onPointerDown,
-                                  onPointerMove: _onPointerMove,
-                                  onPointerUp: (_) => _stopRightDrag(),
-                                  onPointerCancel: (_) => _stopRightDrag(),
-                                  child: _opensInPanel(context)
-                                      ? _buildPanelTitleRow(context)
-                                      : _buildTitle(context),
+                    child: MPDialogKeysWidget(
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children:
+                              <Widget>[
+                                MouseRegion(
+                                  cursor: _isRightDragging
+                                      ? MPMouseCursorAux.moving
+                                      : MPMouseCursorAux.move,
+                                  child: Listener(
+                                    behavior: HitTestBehavior.translucent,
+                                    onPointerDown: _onPointerDown,
+                                    onPointerMove: _onPointerMove,
+                                    onPointerUp: (_) => _stopRightDrag(),
+                                    onPointerCancel: (_) => _stopRightDrag(),
+                                    child: _opensInPanel(context)
+                                        ? _buildPanelTitleRow(context)
+                                        : _buildTitle(context),
+                                  ),
                                 ),
-                              ),
-                            ] +
-                            widget.children,
+                              ] +
+                              widget.children,
+                        ),
                       ),
                     ),
                   ),
@@ -403,11 +407,13 @@ class _MPOverlayWindowWidgetState extends State<MPOverlayWindowWidget> {
   /// content, so its size can't depend on its window's.
   Widget _buildPanelContent(BuildContext context) {
     final MPWindowType? type = MPOverlayWindowTypeScope.typeOf(context);
-    final Widget content = SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[_buildPanelTitleRow(context)] + widget.children,
+    final Widget content = MPDialogKeysWidget(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[_buildPanelTitleRow(context)] + widget.children,
+        ),
       ),
     );
 

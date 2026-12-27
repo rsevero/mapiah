@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -203,151 +205,157 @@ class _MPNewProjectDialogWidgetState extends State<MPNewProjectDialogWidget> {
       },
       child: Focus(
         autofocus: true,
-        child: AlertDialog(
-          contentPadding: EdgeInsets.zero,
-          content: SizedBox(
-            width: mpNewProjectDialogWidth,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          appLocalizations.projectTreeNewProjectButton,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: mpButtonSpace),
-                        Text(
-                          appLocalizations.projectTreeNewProjectFolderLabel,
-                          style: theme.textTheme.labelMedium,
-                        ),
-                        Text(
-                          folder ??
-                              appLocalizations.projectTreeNewProjectNoFolder,
-                          key: const ValueKey<String>(
-                            'MPNewProjectDialogFolder',
+        child: MPDialogKeysWidget(
+          child: AlertDialog(
+            contentPadding: EdgeInsets.zero,
+            content: SizedBox(
+              width: mpNewProjectDialogWidth,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            appLocalizations.projectTreeNewProjectButton,
+                            style: theme.textTheme.titleMedium,
                           ),
-                          style: (folder == null)
-                              ? TextStyle(color: theme.hintColor)
-                              : null,
-                        ),
-                        const SizedBox(height: mpButtonSpace),
-                        Wrap(
-                          alignment: WrapAlignment.end,
-                          spacing: mpButtonSpace,
-                          runSpacing: mpButtonSpace,
-                          children: [
-                            OutlinedButton(
-                              key: const ValueKey<String>(
-                                'MPNewProjectDialogBrowse',
-                              ),
-                              onPressed: _isBusy
-                                  ? null
-                                  : () => unawaited(_browse()),
-                              child: Text(
-                                appLocalizations.projectTreeNewProjectBrowse,
-                              ),
+                          const SizedBox(height: mpButtonSpace),
+                          Text(
+                            appLocalizations.projectTreeNewProjectFolderLabel,
+                            style: theme.textTheme.labelMedium,
+                          ),
+                          Text(
+                            folder ??
+                                appLocalizations.projectTreeNewProjectNoFolder,
+                            key: const ValueKey<String>(
+                              'MPNewProjectDialogFolder',
                             ),
-                            OutlinedButton(
-                              key: const ValueKey<String>(
-                                'MPNewProjectDialogCreateFolder',
+                            style: (folder == null)
+                                ? TextStyle(color: theme.hintColor)
+                                : null,
+                          ),
+                          const SizedBox(height: mpButtonSpace),
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: mpButtonSpace,
+                            runSpacing: mpButtonSpace,
+                            children: [
+                              OutlinedButton(
+                                key: const ValueKey<String>(
+                                  'MPNewProjectDialogBrowse',
+                                ),
+                                onPressed: _isBusy
+                                    ? null
+                                    : () => unawaited(_browse()),
+                                child: Text(
+                                  appLocalizations.projectTreeNewProjectBrowse,
+                                ),
                               ),
-                              onPressed: _isBusy
-                                  ? null
-                                  : () => unawaited(_createFolder()),
-                              child: Text(
-                                appLocalizations
-                                    .projectTreeNewProjectCreateFolder,
+                              OutlinedButton(
+                                key: const ValueKey<String>(
+                                  'MPNewProjectDialogCreateFolder',
+                                ),
+                                onPressed: _isBusy
+                                    ? null
+                                    : () => unawaited(_createFolder()),
+                                child: Text(
+                                  appLocalizations
+                                      .projectTreeNewProjectCreateFolder,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (folder != null) ...[
+                            const SizedBox(height: mpButtonSpace),
+                            Text(
+                              appLocalizations.projectTreeNewProjectNameLabel,
+                              style: theme.textTheme.labelMedium,
+                            ),
+                            Text(
+                              MPNewProjectAux.projectName(folder),
+                              key: const ValueKey<String>(
+                                'MPNewProjectDialogName',
                               ),
                             ),
                           ],
+                          if (problem != null) ...[
+                            const SizedBox(height: mpButtonSpace),
+                            Text(
+                              problem,
+                              key: const ValueKey<String>(
+                                'MPNewProjectDialogProblem',
+                              ),
+                              style: TextStyle(color: theme.colorScheme.error),
+                            ),
+                          ],
+                          if (paths.isNotEmpty) ...[
+                            const SizedBox(height: mpButtonSpace),
+                            Text(
+                              appLocalizations
+                                  .projectTreeNewProjectFilesToBeCreated,
+                              style: theme.textTheme.labelMedium,
+                            ),
+                            Column(
+                              key: const ValueKey<String>(
+                                'MPNewProjectDialogPreview',
+                              ),
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final String path in paths)
+                                  SelectableText(
+                                    path,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                              ],
+                            ),
+                          ],
+                          if (_createError != null) ...[
+                            const SizedBox(height: mpButtonSpace),
+                            Text(
+                              _createError!,
+                              key: const ValueKey<String>(
+                                'MPNewProjectDialogError',
+                              ),
+                              style: TextStyle(color: theme.colorScheme.error),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  MPDialogBottomWidget(
+                    child: MPDialogButtonsWidget(
+                      buttons: <MPDialogButton>[
+                        MPDialogButton(
+                          key: const ValueKey<String>(
+                            'MPNewProjectDialogCancel',
+                          ),
+                          label: appLocalizations.mpButtonCancel,
+                          onPressed: () => Navigator.of(context).pop(),
+                          role: MPDialogButtonRole.cancel,
                         ),
-                        if (folder != null) ...[
-                          const SizedBox(height: mpButtonSpace),
-                          Text(
-                            appLocalizations.projectTreeNewProjectNameLabel,
-                            style: theme.textTheme.labelMedium,
+                        MPDialogButton(
+                          key: const ValueKey<String>(
+                            'MPNewProjectDialogCreate',
                           ),
-                          Text(
-                            MPNewProjectAux.projectName(folder),
-                            key: const ValueKey<String>(
-                              'MPNewProjectDialogName',
-                            ),
-                          ),
-                        ],
-                        if (problem != null) ...[
-                          const SizedBox(height: mpButtonSpace),
-                          Text(
-                            problem,
-                            key: const ValueKey<String>(
-                              'MPNewProjectDialogProblem',
-                            ),
-                            style: TextStyle(color: theme.colorScheme.error),
-                          ),
-                        ],
-                        if (paths.isNotEmpty) ...[
-                          const SizedBox(height: mpButtonSpace),
-                          Text(
-                            appLocalizations
-                                .projectTreeNewProjectFilesToBeCreated,
-                            style: theme.textTheme.labelMedium,
-                          ),
-                          Column(
-                            key: const ValueKey<String>(
-                              'MPNewProjectDialogPreview',
-                            ),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (final String path in paths)
-                                SelectableText(
-                                  path,
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                            ],
-                          ),
-                        ],
-                        if (_createError != null) ...[
-                          const SizedBox(height: mpButtonSpace),
-                          Text(
-                            _createError!,
-                            key: const ValueKey<String>(
-                              'MPNewProjectDialogError',
-                            ),
-                            style: TextStyle(color: theme.colorScheme.error),
-                          ),
-                        ],
+                          label: appLocalizations.mpButtonCreate,
+                          onPressed: canCreate
+                              ? () => unawaited(_create())
+                              : null,
+                          role: MPDialogButtonRole.main,
+                          style: MPDialogButtonStyle.elevated,
+                        ),
                       ],
                     ),
                   ),
-                ),
-                MPDialogBottomWidget(
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: mpButtonSpace,
-                    runSpacing: mpButtonSpace,
-                    children: [
-                      TextButton(
-                        key: const ValueKey<String>('MPNewProjectDialogCancel'),
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(appLocalizations.mpButtonCancel),
-                      ),
-                      ElevatedButton(
-                        key: const ValueKey<String>('MPNewProjectDialogCreate'),
-                        onPressed: canCreate
-                            ? () => unawaited(_create())
-                            : null,
-                        child: Text(appLocalizations.mpButtonCreate),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -471,88 +479,90 @@ class _MPNewProjectCreateFolderDialogState
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.of(context).pop(),
       },
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpNewProjectDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        appLocalizations.projectTreeNewProjectCreateFolder,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      Text(
-                        appLocalizations.projectTreeNewProjectCreateFolderIn(
-                          widget.parent,
+      child: MPDialogKeysWidget(
+        child: AlertDialog(
+          contentPadding: EdgeInsets.zero,
+          content: SizedBox(
+            width: mpNewProjectDialogWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          appLocalizations.projectTreeNewProjectCreateFolder,
+                          style: theme.textTheme.titleMedium,
                         ),
-                        key: const ValueKey<String>(
-                          'MPNewProjectCreateFolderParent',
-                        ),
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      TextField(
-                        key: const ValueKey<String>(
-                          'MPNewProjectCreateFolderName',
-                        ),
-                        controller: _nameController,
-                        autofocus: true,
-                        decoration: InputDecoration(
-                          labelText: appLocalizations
-                              .projectTreeNewProjectFolderNameLabel,
-                          errorText: showsProblem ? problem : null,
-                          helperText: appLocalizations
-                              .projectTreeNewProjectFolderNameHelper,
-                        ),
-                        onSubmitted: (_) => _create(),
-                      ),
-                      if (_createError != null) ...[
                         const SizedBox(height: mpButtonSpace),
                         Text(
-                          _createError!,
-                          key: const ValueKey<String>(
-                            'MPNewProjectCreateFolderError',
+                          appLocalizations.projectTreeNewProjectCreateFolderIn(
+                            widget.parent,
                           ),
-                          style: TextStyle(color: theme.colorScheme.error),
+                          key: const ValueKey<String>(
+                            'MPNewProjectCreateFolderParent',
+                          ),
                         ),
+                        const SizedBox(height: mpButtonSpace),
+                        TextField(
+                          key: const ValueKey<String>(
+                            'MPNewProjectCreateFolderName',
+                          ),
+                          controller: _nameController,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            labelText: appLocalizations
+                                .projectTreeNewProjectFolderNameLabel,
+                            errorText: showsProblem ? problem : null,
+                            helperText: appLocalizations
+                                .projectTreeNewProjectFolderNameHelper,
+                          ),
+                          onSubmitted: (_) => _create(),
+                        ),
+                        if (_createError != null) ...[
+                          const SizedBox(height: mpButtonSpace),
+                          Text(
+                            _createError!,
+                            key: const ValueKey<String>(
+                              'MPNewProjectCreateFolderError',
+                            ),
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                        ],
                       ],
+                    ),
+                  ),
+                ),
+                MPDialogBottomWidget(
+                  child: MPDialogButtonsWidget(
+                    buttons: <MPDialogButton>[
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPNewProjectCreateFolderCancel',
+                        ),
+                        label: appLocalizations.mpButtonCancel,
+                        onPressed: () => Navigator.of(context).pop(),
+                        role: MPDialogButtonRole.cancel,
+                      ),
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPNewProjectCreateFolderCreate',
+                        ),
+                        label: appLocalizations.mpButtonCreate,
+                        onPressed: (problem == null) ? _create : null,
+                        role: MPDialogButtonRole.main,
+                        style: MPDialogButtonStyle.elevated,
+                      ),
                     ],
                   ),
                 ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: [
-                    TextButton(
-                      key: const ValueKey<String>(
-                        'MPNewProjectCreateFolderCancel',
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    ElevatedButton(
-                      key: const ValueKey<String>(
-                        'MPNewProjectCreateFolderCreate',
-                      ),
-                      onPressed: (problem == null) ? _create : null,
-                      child: Text(appLocalizations.mpButtonCreate),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

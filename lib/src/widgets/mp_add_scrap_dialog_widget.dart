@@ -6,6 +6,7 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_option_edit_controller.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:mapiah/src/widgets/options/mp_projection_option_widget.dart';
 import 'package:mapiah/src/widgets/options/mp_scrap_scale_option_widget.dart';
 import 'package:mapiah/src/widgets/types/mp_option_state_type.dart';
@@ -210,17 +211,18 @@ class _MPAddScrapDialogWidgetState extends State<MPAddScrapDialogWidget> {
 
         if (widget.showActionButtons) ...[
           const SizedBox(height: mpButtonSpace * 2),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
+          MPDialogButtonsWidget(
+            buttons: <MPDialogButton>[
+              MPDialogButton(
+                label: appLocalizations.mpButtonCancel,
                 onPressed: widget.onPressedCancel,
-                child: Text(appLocalizations.mpButtonCancel),
+                role: MPDialogButtonRole.cancel,
               ),
-              const SizedBox(width: mpButtonSpace),
-              ElevatedButton(
+              MPDialogButton(
+                label: appLocalizations.mpButtonCreate,
                 onPressed: _isCreateEnabled ? _internalCreate : null,
-                child: Text(appLocalizations.mpButtonCreate),
+                role: MPDialogButtonRole.main,
+                style: MPDialogButtonStyle.elevated,
               ),
             ],
           ),

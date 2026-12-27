@@ -998,7 +998,7 @@ Simplifying removes the line points that a line can do without, keeping its shap
 _Interactive simplify lines_ (Ctrl+Shift+I) shows the result as you choose the method and the intensity.
 
 * **To keep the result**, click _Save_ or _Close_, or click outside the dialog. Ctrl+Z undoes it in one step.
-* **To give it up**, click _Cancel_. The lines stay as they were.
+* **To give it up**, click _Cancel_ or press Esc. The lines stay as they were.
 
 ### How lines are simplified
 

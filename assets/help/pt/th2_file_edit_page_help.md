@@ -998,7 +998,7 @@ Simplificar remove os pontos de linha de que uma linha não precisa, mantendo qu
 _Simplificar linhas interativamente_ (Ctrl+Shift+I) mostra o resultado enquanto você escolhe o método e a intensidade.
 
 * **Para ficar com o resultado**, clique em _Salvar_ ou _Fechar_, ou clique fora do diálogo. Ctrl+Z o desfaz em um só passo.
-* **Para desistir dele**, clique em _Cancelar_. As linhas ficam como estavam.
+* **Para desistir dele**, clique em _Cancelar_ ou pressione Esc. As linhas ficam como estavam.
 
 ### Como as linhas são simplificadas
 

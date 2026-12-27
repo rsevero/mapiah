@@ -15,6 +15,7 @@ import 'package:mapiah/src/auxiliary/mp_url_launcher.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:markdown_widget/markdown_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -263,9 +264,15 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
                     mpLocator.appLocalizations.helpDialogFailureToLoad,
                   ),
                   actions: <Widget>[
-                    TextButton(
-                      onPressed: widget.onPressedClose,
-                      child: Text(mpLocator.appLocalizations.buttonClose),
+                    MPDialogButtonsWidget(
+                      autofocusDefault: false,
+                      buttons: <MPDialogButton>[
+                        MPDialogButton(
+                          label: mpLocator.appLocalizations.buttonClose,
+                          onPressed: widget.onPressedClose,
+                          role: MPDialogButtonRole.main,
+                        ),
+                      ],
                     ),
                   ],
                 );
@@ -289,12 +296,15 @@ class _MPHelpDialogBodyState extends State<_MPHelpDialogBody> {
                 ),
               );
               final Widget bottomWidget = MPDialogBottomWidget(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: widget.onPressedClose,
-                    child: Text(mpLocator.appLocalizations.buttonClose),
-                  ),
+                child: MPDialogButtonsWidget(
+                  autofocusDefault: false,
+                  buttons: <MPDialogButton>[
+                    MPDialogButton(
+                      label: mpLocator.appLocalizations.buttonClose,
+                      onPressed: widget.onPressedClose,
+                      role: MPDialogButtonRole.main,
+                    ),
+                  ],
                 ),
               );
 

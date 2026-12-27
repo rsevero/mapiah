@@ -3,7 +3,7 @@
 # Work plan: follow the guidelines of Linux, macOS and Windows
 
 **Date:** 2026-12-26
-**Status:** the user made the decisions on 2026-12-26. Steps 1 to 8 are done, in the branch `feat_platform_keys`.
+**Status:** the user made the decisions on 2026-12-26. Steps 1 to 8 and 10 are done, in the branch `feat_platform_keys`.
 **What to build:** [the platform changes](2026-12-26-platform-changes.md). This plan only gives the order and the tests, and repeats none of its tables.
 **Changelog:** the entries go in `changelog/CHANGELOG-2.0.0.md`; all its current ones are already done.
 
@@ -33,9 +33,11 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
 9. **Your session on each system:** the list in [Tests by hand](2026-12-26-platform-changes-manual-tests.md), with `scripts/task_run.sh feat_platform_keys release`. Each later step adds its own checks to it. Then the merge.
 
 ## Part B: independent changes, one branch each
+The user decided on 2026-12-26 to go on in the branch `feat_platform_keys`, without merging it into `main` yet.
+
 In this order:
 
-10. **Dialogs:** one widget decides order, place, default button, Return and Esc (⌘. on macOS). Then every window of the table moves to it. Tests check order and default on each system.
+10. **Dialogs (done):** one widget decides order, place, default button, Return and Esc (⌘. on macOS): `MPDialogButtonsWidget`, inside of `MPDialogKeysWidget`. Every window of the table uses it. Tests check order and default on each system.
 11. **Title:** file name and unsaved mark. The Multiwindow build already shows the file name, so both share the code. Then the light title bar on Windows, and recent files on Linux and macOS.
 12. **Linux desktop files:** menu entry, icons, metainfo and AppImage, validated in the _Mapiah Linux_ workflow. No Dart code.
 13. **Small ones:** `--help`, `--version` and unknown options; `…` in the three texts.

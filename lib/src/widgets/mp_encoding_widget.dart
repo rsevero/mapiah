@@ -4,6 +4,7 @@ import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MPEncodingWidget extends StatefulWidget {
@@ -75,18 +76,9 @@ class MPEncodingWidgetState extends State<MPEncodingWidget> {
         ),
         if (widget.showActionButtons) ...[
           const SizedBox(height: mpButtonSpace),
-          Row(
-            children: [
-              ElevatedButton(
-                onPressed: _isOkButtonEnabled ? _internalOkPressed : null,
-                child: Text(appLocalizations.mpButtonOK),
-              ),
-              const SizedBox(width: mpButtonSpace),
-              ElevatedButton(
-                onPressed: widget.onPressedCancel,
-                child: Text(appLocalizations.mpButtonCancel),
-              ),
-            ],
+          MPDialogButtonsWidget.okCancel(
+            onPressedOk: _isOkButtonEnabled ? _internalOkPressed : null,
+            onPressedCancel: widget.onPressedCancel,
           ),
         ],
       ],

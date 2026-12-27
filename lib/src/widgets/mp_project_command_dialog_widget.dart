@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
-import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The frame of the dialogs of the project commands, such as _Equate
@@ -18,7 +18,8 @@ class MPProjectCommandDialogWidget extends StatelessWidget {
 
   final Key cancelKey;
 
-  final Widget actionButton;
+  /// The main button.
+  final MPDialogButton actionButton;
 
   const MPProjectCommandDialogWidget({
     super.key,
@@ -31,43 +32,47 @@ class MPProjectCommandDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      contentPadding: EdgeInsets.zero,
-      content: SizedBox(
-        width: width,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(title, style: Theme.of(context).textTheme.titleMedium),
-                    ...children,
+    return MPDialogKeysWidget(
+      child: AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: SizedBox(
+          width: width,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      ...children,
+                    ],
+                  ),
+                ),
+              ),
+              MPDialogBottomWidget(
+                child: MPDialogButtonsWidget(
+                  buttons: <MPDialogButton>[
+                    MPDialogButton(
+                      key: cancelKey,
+                      label: MPLocator().appLocalizations.mpButtonCancel,
+                      onPressed: () => Navigator.of(context).pop(),
+                      role: MPDialogButtonRole.cancel,
+                      style: MPDialogButtonStyle.outlined,
+                    ),
+                    actionButton,
                   ],
                 ),
               ),
-            ),
-            MPDialogBottomWidget(
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: mpButtonSpace,
-                runSpacing: mpButtonSpace,
-                children: [
-                  OutlinedButton(
-                    key: cancelKey,
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(MPLocator().appLocalizations.mpButtonCancel),
-                  ),
-                  actionButton,
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

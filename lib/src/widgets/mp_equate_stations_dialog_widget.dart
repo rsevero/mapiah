@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:mapiah/src/widgets/auxiliary/mp_suggestion_field.dart';
@@ -316,11 +318,13 @@ class _MPEquateStationsDialogWidgetState
         width: mpEquateStationsDialogWidth,
         title: appLocalizations.equateStationsDialogTitle,
         cancelKey: const ValueKey<String>('MPEquateStationsDialogCancel'),
-        actionButton: FilledButton(
+        actionButton: MPDialogButton(
           key: const ValueKey<String>('MPEquateStationsDialogEquate'),
           focusNode: _equateFocusNode,
+          label: appLocalizations.equateStationsEquateButton,
           onPressed: canEquate ? () => unawaited(_equate()) : null,
-          child: Text(appLocalizations.equateStationsEquateButton),
+          role: MPDialogButtonRole.main,
+          style: MPDialogButtonStyle.filled,
         ),
         children: [
           const SizedBox(height: mpButtonSpace),

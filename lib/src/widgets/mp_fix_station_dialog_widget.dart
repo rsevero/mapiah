@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -356,14 +358,14 @@ class _MPFixStationDialogWidgetState extends State<MPFixStationDialogWidget> {
         width: mpFixStationDialogWidth,
         title: appLocalizations.fixStationDialogTitle,
         cancelKey: const ValueKey<String>('MPFixStationDialogCancel'),
-        actionButton: FilledButton(
+        actionButton: MPDialogButton(
           key: const ValueKey<String>('MPFixStationDialogFix'),
+          label: isUpdate
+              ? appLocalizations.fixStationUpdateButton
+              : appLocalizations.fixStationFixButton,
           onPressed: canFix ? () => unawaited(_fix()) : null,
-          child: Text(
-            isUpdate
-                ? appLocalizations.fixStationUpdateButton
-                : appLocalizations.fixStationFixButton,
-          ),
+          role: MPDialogButtonRole.main,
+          style: MPDialogButtonStyle.filled,
         ),
         children: [
           const SizedBox(height: mpButtonSpace),

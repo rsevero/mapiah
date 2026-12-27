@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -134,89 +136,103 @@ class _MPJoinsDialogWidgetState extends State<MPJoinsDialogWidget> {
       },
       child: Focus(
         autofocus: true,
-        child: AlertDialog(
-          contentPadding: EdgeInsets.zero,
-          content: SizedBox(
-            width: mpJoinsDialogWidth,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, mpButtonSpace),
-                  child: Text(
-                    (surveyName == null)
-                        ? appLocalizations.joinsDialogTitle
-                        : appLocalizations.joinsDialogTitleSurvey(surveyName),
-                    style: theme.textTheme.titleMedium,
+        child: MPDialogKeysWidget(
+          child: AlertDialog(
+            contentPadding: EdgeInsets.zero,
+            content: SizedBox(
+              width: mpJoinsDialogWidth,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      24,
+                      24,
+                      24,
+                      mpButtonSpace,
+                    ),
+                    child: Text(
+                      (surveyName == null)
+                          ? appLocalizations.joinsDialogTitle
+                          : appLocalizations.joinsDialogTitleSurvey(surveyName),
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
-                ),
-                Flexible(
-                  child: joins.isEmpty && (th2Joins != null)
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Text(
-                            appLocalizations.joinsNone,
-                            key: const ValueKey<String>('MPJoinsDialogNone'),
+                  Flexible(
+                    child: joins.isEmpty && (th2Joins != null)
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Text(
+                              appLocalizations.joinsNone,
+                              key: const ValueKey<String>('MPJoinsDialogNone'),
+                            ),
+                          )
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: joins.length,
+                            itemBuilder: (BuildContext context, int index) =>
+                                _buildJoin(
+                                  appLocalizations,
+                                  joins[index],
+                                  index,
+                                ),
                           ),
-                        )
-                      : ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: joins.length,
-                          itemBuilder: (BuildContext context, int index) =>
-                              _buildJoin(appLocalizations, joins[index], index),
-                        ),
-                ),
-                if (th2Joins == null)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(24, mpButtonSpace, 24, 0),
-                    child: LinearProgressIndicator(
-                      key: ValueKey<String>('MPJoinsDialogLoading'),
-                    ),
                   ),
-                if (_unreadablePaths.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      24,
-                      mpButtonSpace,
-                      24,
-                      0,
-                    ),
-                    child: Text(
-                      appLocalizations.joinsUnreadableFiles(
-                        _unreadablePaths.map(p.basename).join(', '),
+                  if (th2Joins == null)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(24, mpButtonSpace, 24, 0),
+                      child: LinearProgressIndicator(
+                        key: ValueKey<String>('MPJoinsDialogLoading'),
                       ),
-                      key: const ValueKey<String>('MPJoinsDialogUnreadable'),
-                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  if (_unreadablePaths.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        24,
+                        mpButtonSpace,
+                        24,
+                        0,
+                      ),
+                      child: Text(
+                        appLocalizations.joinsUnreadableFiles(
+                          _unreadablePaths.map(p.basename).join(', '),
+                        ),
+                        key: const ValueKey<String>('MPJoinsDialogUnreadable'),
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    ),
+                  if (message != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        24,
+                        mpButtonSpace,
+                        24,
+                        0,
+                      ),
+                      child: Text(
+                        message,
+                        key: const ValueKey<String>('MPJoinsDialogMessage'),
+                        style: _isError
+                            ? TextStyle(color: theme.colorScheme.error)
+                            : theme.textTheme.bodySmall,
+                      ),
+                    ),
+                  MPDialogBottomWidget(
+                    child: MPDialogButtonsWidget(
+                      buttons: <MPDialogButton>[
+                        MPDialogButton(
+                          key: const ValueKey<String>('MPJoinsDialogClose'),
+                          label: appLocalizations.buttonClose,
+                          onPressed: () => Navigator.of(context).pop(),
+                          role: MPDialogButtonRole.main,
+                          style: MPDialogButtonStyle.outlined,
+                        ),
+                      ],
                     ),
                   ),
-                if (message != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      24,
-                      mpButtonSpace,
-                      24,
-                      0,
-                    ),
-                    child: Text(
-                      message,
-                      key: const ValueKey<String>('MPJoinsDialogMessage'),
-                      style: _isError
-                          ? TextStyle(color: theme.colorScheme.error)
-                          : theme.textTheme.bodySmall,
-                    ),
-                  ),
-                MPDialogBottomWidget(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: OutlinedButton(
-                      key: const ValueKey<String>('MPJoinsDialogClose'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.buttonClose),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

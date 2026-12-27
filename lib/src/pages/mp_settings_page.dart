@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -60,61 +62,70 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
     final List<String> sections = _sortedSections(appLocalizations);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(appLocalizations.mpSettingsPageTitle),
-        actions: [
-          MPHelpButtonWidget(
-            context,
-            mpHelpPageSettings,
-            appLocalizations.mpSettingsPageHelpDialogTitle,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(mpSettingsPageOuterPadding),
-              children: [
-                for (final String section in sections) ...[
-                  _buildSectionCard(
-                    appLocalizations: appLocalizations,
-                    section: section,
-                  ),
-                  const SizedBox(height: mpSettingsPageSectionSpacing),
-                ],
-              ],
+    return MPDialogKeysWidget(
+      handlesEscape: true,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(appLocalizations.mpSettingsPageTitle),
+          actions: [
+            MPHelpButtonWidget(
+              context,
+              mpHelpPageSettings,
+              appLocalizations.mpSettingsPageHelpDialogTitle,
             ),
-          ),
-          MPDialogBottomWidget(
-            child: SafeArea(
-              top: false,
-              child: Wrap(
-                spacing: mpSettingsPageButtonSpacing,
-                runSpacing: mpSettingsPageButtonSpacing,
+          ],
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(mpSettingsPageOuterPadding),
                 children: [
-                  ElevatedButton(
-                    onPressed: _closeAndSave,
-                    child: Text(appLocalizations.mpButtonSaveAndClose),
-                  ),
-                  ElevatedButton(
-                    onPressed: _applyChanges,
-                    child: Text(appLocalizations.mpButtonApply),
-                  ),
-                  ElevatedButton(
-                    onPressed: _cancelChanges,
-                    child: Text(appLocalizations.mpButtonCancel),
-                  ),
-                  ElevatedButton(
-                    onPressed: _resetAllSettings,
-                    child: Text(appLocalizations.mpButtonResetAllSettings),
-                  ),
+                  for (final String section in sections) ...[
+                    _buildSectionCard(
+                      appLocalizations: appLocalizations,
+                      section: section,
+                    ),
+                    const SizedBox(height: mpSettingsPageSectionSpacing),
+                  ],
                 ],
               ),
             ),
-          ),
-        ],
+            MPDialogBottomWidget(
+              child: SafeArea(
+                top: false,
+                child: MPDialogButtonsWidget(
+                  buttons: <MPDialogButton>[
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonSaveAndClose,
+                      onPressed: _closeAndSave,
+                      role: MPDialogButtonRole.main,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonApply,
+                      onPressed: _applyChanges,
+                      role: MPDialogButtonRole.apply,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonCancel,
+                      onPressed: _cancelChanges,
+                      role: MPDialogButtonRole.cancel,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                    MPDialogButton(
+                      label: appLocalizations.mpButtonResetAllSettings,
+                      onPressed: _resetAllSettings,
+                      role: MPDialogButtonRole.apart,
+                      style: MPDialogButtonStyle.elevated,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -298,41 +300,50 @@ class _MPRunTherionDialogWidgetState extends State<MPRunTherionDialogWidget> {
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;
     final bool? confirmed = await showDialog<bool>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(
-          appLocalizations.mapiahTherionRunOpenGeneratedFilesConfirmTitle(
-            files.length,
-          ),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                appLocalizations
-                    .mapiahTherionRunOpenGeneratedFilesConfirmMessage,
-              ),
-              for (final String file in files) SelectableText(file),
-            ],
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            key: const ValueKey<String>('MPRunTherionOpenGeneratedFilesCancel'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(appLocalizations.mpButtonCancel),
-          ),
-          TextButton(
-            key: const ValueKey<String>(
-              'MPRunTherionOpenGeneratedFilesConfirm',
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              appLocalizations.mapiahTherionRunOpenGeneratedFilesConfirmButton,
+      builder: (BuildContext dialogContext) => MPDialogKeysWidget(
+        child: AlertDialog(
+          title: Text(
+            appLocalizations.mapiahTherionRunOpenGeneratedFilesConfirmTitle(
+              files.length,
             ),
           ),
-        ],
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  appLocalizations
+                      .mapiahTherionRunOpenGeneratedFilesConfirmMessage,
+                ),
+                for (final String file in files) SelectableText(file),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            MPDialogButtonsWidget(
+              buttons: <MPDialogButton>[
+                MPDialogButton(
+                  key: const ValueKey<String>(
+                    'MPRunTherionOpenGeneratedFilesCancel',
+                  ),
+                  label: appLocalizations.mpButtonCancel,
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  role: MPDialogButtonRole.cancel,
+                ),
+                MPDialogButton(
+                  key: const ValueKey<String>(
+                    'MPRunTherionOpenGeneratedFilesConfirm',
+                  ),
+                  label: appLocalizations
+                      .mapiahTherionRunOpenGeneratedFilesConfirmButton,
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  role: MPDialogButtonRole.main,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
 

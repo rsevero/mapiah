@@ -4,6 +4,7 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The answer to [MPOpenAnotherProjectDialog].
@@ -61,74 +62,74 @@ class MPOpenAnotherProjectDialog extends StatelessWidget {
       Navigator.of(context).pop(decision);
     }
 
-    return AlertDialog(
-      contentPadding: EdgeInsets.zero,
-      content: SizedBox(
-        width: mpOpenAnotherProjectDialogWidth,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    appLocalizations.openAnotherProjectDialogTitle,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: mpButtonSpace),
-                  Text(
-                    appLocalizations.openAnotherProjectDialogMessage(
-                      openProjectName,
-                      newProjectName,
+    return MPDialogKeysWidget(
+      child: AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: SizedBox(
+          width: mpOpenAnotherProjectDialogWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      appLocalizations.openAnotherProjectDialogTitle,
+                      style: theme.textTheme.titleMedium,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: mpButtonSpace),
+                    Text(
+                      appLocalizations.openAnotherProjectDialogMessage(
+                        openProjectName,
+                        newProjectName,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            MPDialogBottomWidget(
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: mpButtonSpace,
-                runSpacing: mpButtonSpace,
-                children: [
-                  TextButton(
-                    key: const ValueKey<String>(
-                      'MPOpenAnotherProjectDialogCancel',
-                    ),
-                    onPressed: () =>
-                        answer(MPOpenAnotherProjectDecision.cancel),
-                    child: Text(appLocalizations.mpButtonCancel),
-                  ),
-                  if (offerNewWindow)
-                    ElevatedButton(
+              MPDialogBottomWidget(
+                child: MPDialogButtonsWidget(
+                  buttons: <MPDialogButton>[
+                    MPDialogButton(
                       key: const ValueKey<String>(
-                        'MPOpenAnotherProjectDialogNewWindow',
+                        'MPOpenAnotherProjectDialogCancel',
                       ),
+                      label: appLocalizations.mpButtonCancel,
                       onPressed: () =>
-                          answer(MPOpenAnotherProjectDecision.newWindow),
-                      child: Text(
-                        appLocalizations.openAnotherProjectDialogNewWindow,
+                          answer(MPOpenAnotherProjectDecision.cancel),
+                      role: MPDialogButtonRole.cancel,
+                    ),
+                    if (offerNewWindow)
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPOpenAnotherProjectDialogNewWindow',
+                        ),
+                        label:
+                            appLocalizations.openAnotherProjectDialogNewWindow,
+                        onPressed: () =>
+                            answer(MPOpenAnotherProjectDecision.newWindow),
+                        role: MPDialogButtonRole.other,
+                        style: MPDialogButtonStyle.elevated,
                       ),
+                    MPDialogButton(
+                      key: const ValueKey<String>(
+                        'MPOpenAnotherProjectDialogReplace',
+                      ),
+                      label: appLocalizations.openAnotherProjectDialogReplace,
+                      onPressed: () =>
+                          answer(MPOpenAnotherProjectDecision.replace),
+                      role: MPDialogButtonRole.main,
+                      style: MPDialogButtonStyle.elevated,
                     ),
-                  ElevatedButton(
-                    key: const ValueKey<String>(
-                      'MPOpenAnotherProjectDialogReplace',
-                    ),
-                    autofocus: true,
-                    onPressed: () =>
-                        answer(MPOpenAnotherProjectDecision.replace),
-                    child: Text(
-                      appLocalizations.openAnotherProjectDialogReplace,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

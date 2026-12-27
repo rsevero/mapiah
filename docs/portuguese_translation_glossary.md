@@ -24,6 +24,7 @@ Mapiah's Portuguese is Brazilian Portuguese: _arquivo_, _salvar_, _tela_, not _f
 | area | área | |
 | area border | borda de área | |
 | centreline | poligonal | `centreline` when it means the Therion command |
+| default button | botão padrão | the button of a dialog that Enter presses |
 | equate (stations) | equiparar (bases) | `equate` when it means the Therion command |
 | extended elevation | perfil retificado | |
 | fix (a station) | fixar (uma base) | `fix` when it means the Therion command |

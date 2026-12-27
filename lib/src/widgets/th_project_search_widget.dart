@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -183,40 +185,50 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     final bool? result = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(appLocalizations.projectSearchReplaceConfirmTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                appLocalizations.projectSearchReplaceConfirmBody(
-                  preflight.eligibleMatchCount,
-                  preflight.eligibleFileCount,
-                ),
-              ),
-              if (preflight.excludedStandaloneMatchCount > 0) ...<Widget>[
-                const SizedBox(height: 8),
+        return MPDialogKeysWidget(
+          child: AlertDialog(
+            title: Text(appLocalizations.projectSearchReplaceConfirmTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
                 Text(
-                  appLocalizations.projectSearchReplaceConfirmExcluded(
-                    preflight.excludedStandaloneMatchCount,
-                    preflight.excludedStandaloneFileCount,
+                  appLocalizations.projectSearchReplaceConfirmBody(
+                    preflight.eligibleMatchCount,
+                    preflight.eligibleFileCount,
                   ),
                 ),
+                if (preflight.excludedStandaloneMatchCount > 0) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(
+                    appLocalizations.projectSearchReplaceConfirmExcluded(
+                      preflight.excludedStandaloneMatchCount,
+                      preflight.excludedStandaloneFileCount,
+                    ),
+                  ),
+                ],
               ],
+            ),
+            actions: <Widget>[
+              MPDialogButtonsWidget(
+                buttons: <MPDialogButton>[
+                  MPDialogButton(
+                    label: appLocalizations.projectSearchReplaceCancelButton,
+                    onPressed: () => Navigator.of(dialogContext).pop(false),
+                    role: MPDialogButtonRole.cancel,
+                    isDefault: true,
+                  ),
+                  MPDialogButton(
+                    key: const ValueKey('THProjectSearchWidget|ReplaceConfirm'),
+                    label: appLocalizations.projectSearchReplaceConfirmButton,
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    role: MPDialogButtonRole.main,
+                    style: MPDialogButtonStyle.filled,
+                  ),
+                ],
+              ),
             ],
           ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(appLocalizations.projectSearchReplaceCancelButton),
-            ),
-            FilledButton(
-              key: const ValueKey('THProjectSearchWidget|ReplaceConfirm'),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(appLocalizations.projectSearchReplaceConfirmButton),
-            ),
-          ],
         );
       },
     );
@@ -260,28 +272,34 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     await showDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(appLocalizations.projectSearchReplaceCompleteTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                for (final String line in lines) ...<Widget>[
-                  Text(line),
-                  const SizedBox(height: 6),
+        return MPDialogKeysWidget(
+          child: AlertDialog(
+            title: Text(appLocalizations.projectSearchReplaceCompleteTitle),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  for (final String line in lines) ...<Widget>[
+                    Text(line),
+                    const SizedBox(height: 6),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                appLocalizations.projectSearchReplaceCompleteCloseButton,
               ),
             ),
-          ],
+            actions: <Widget>[
+              MPDialogButtonsWidget(
+                buttons: <MPDialogButton>[
+                  MPDialogButton(
+                    label: appLocalizations
+                        .projectSearchReplaceCompleteCloseButton,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    role: MPDialogButtonRole.main,
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );
@@ -291,18 +309,23 @@ class _THProjectSearchWidgetState extends State<THProjectSearchWidget> {
     await showDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(title),
-          content: Text(message),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                AppLocalizations.of(dialogContext)
-                    .projectSearchReplaceCompleteCloseButton,
+        return MPDialogKeysWidget(
+          child: AlertDialog(
+            title: Text(title),
+            content: Text(message),
+            actions: <Widget>[
+              MPDialogButtonsWidget(
+                buttons: <MPDialogButton>[
+                  MPDialogButton(
+                    label: AppLocalizations.of(dialogContext)
+                        .projectSearchReplaceCompleteCloseButton,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    role: MPDialogButtonRole.main,
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

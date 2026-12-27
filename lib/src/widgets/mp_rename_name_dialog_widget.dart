@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
@@ -315,10 +317,12 @@ class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
         width: mpRenameNameDialogWidth,
         title: widget.texts.title,
         cancelKey: ValueKey<String>('${widget.keyPrefix}Cancel'),
-        actionButton: FilledButton(
+        actionButton: MPDialogButton(
           key: ValueKey<String>('${widget.keyPrefix}Rename'),
+          label: appLocalizations.renameStationRenameButton,
           onPressed: _canRename ? () => unawaited(_rename()) : null,
-          child: Text(appLocalizations.renameStationRenameButton),
+          role: MPDialogButtonRole.main,
+          style: MPDialogButtonStyle.filled,
         ),
         children: [
           const SizedBox(height: mpButtonSpace),

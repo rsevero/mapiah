@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -421,15 +423,15 @@ class _MPJoinDialogWidgetState extends State<MPJoinDialogWidget> {
             ? appLocalizations.joinDialogTitle
             : appLocalizations.joinEditDialogTitle,
         cancelKey: const ValueKey<String>('MPJoinDialogCancel'),
-        actionButton: FilledButton(
+        actionButton: MPDialogButton(
           key: const ValueKey<String>('MPJoinDialogJoin'),
           focusNode: _joinFocusNode,
+          label: (widget.editing == null)
+              ? appLocalizations.joinButton
+              : appLocalizations.mpButtonApply,
           onPressed: canJoin ? () => unawaited(_join()) : null,
-          child: Text(
-            (widget.editing == null)
-                ? appLocalizations.joinButton
-                : appLocalizations.mpButtonApply,
-          ),
+          role: MPDialogButtonRole.main,
+          style: MPDialogButtonStyle.filled,
         ),
         children: [
           const SizedBox(height: mpButtonSpace),

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -252,151 +254,155 @@ class _MPNewProjectFileDialogWidgetState
         const SingleActivator(LogicalKeyboardKey.escape): () =>
             Navigator.of(context).pop(),
       },
-      child: AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SizedBox(
-          width: mpNewProjectDialogWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        appLocalizations.projectTreeNewFileDialogTitle(
-                          extension,
-                        ),
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      TextField(
-                        key: const ValueKey<String>(
-                          'MPNewProjectFileDialogName',
-                        ),
-                        controller: _nameController,
-                        autofocus: true,
-                        decoration: InputDecoration(
-                          labelText:
-                              appLocalizations.projectTreeNewFileNameLabel,
-                          suffixText: extension,
-                          errorText: showsProblem ? problem : null,
-                        ),
-                        onSubmitted: (_) => unawaited(_create()),
-                      ),
-                      const SizedBox(height: mpButtonSpace),
-                      Text(
-                        appLocalizations.projectTreeNewFileFolderLabel,
-                        style: theme.textTheme.labelMedium,
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _folder,
-                              key: const ValueKey<String>(
-                                'MPNewProjectFileDialogFolder',
-                              ),
-                            ),
+      child: MPDialogKeysWidget(
+        child: AlertDialog(
+          contentPadding: EdgeInsets.zero,
+          content: SizedBox(
+            width: mpNewProjectDialogWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          appLocalizations.projectTreeNewFileDialogTitle(
+                            extension,
                           ),
-                          const SizedBox(width: mpButtonSpace),
-                          OutlinedButton(
-                            key: const ValueKey<String>(
-                              'MPNewProjectFileDialogBrowse',
-                            ),
-                            onPressed: _isBusy
-                                ? null
-                                : () => unawaited(_browse()),
-                            child: Text(
-                              appLocalizations.projectTreeNewProjectBrowse,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (showsPreview) ...[
+                          style: theme.textTheme.titleMedium,
+                        ),
                         const SizedBox(height: mpButtonSpace),
-                        Column(
+                        TextField(
                           key: const ValueKey<String>(
-                            'MPNewProjectFileDialogPreview',
+                            'MPNewProjectFileDialogName',
                           ),
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          controller: _nameController,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            labelText:
+                                appLocalizations.projectTreeNewFileNameLabel,
+                            suffixText: extension,
+                            errorText: showsProblem ? problem : null,
+                          ),
+                          onSubmitted: (_) => unawaited(_create()),
+                        ),
+                        const SizedBox(height: mpButtonSpace),
+                        Text(
+                          appLocalizations.projectTreeNewFileFolderLabel,
+                          style: theme.textTheme.labelMedium,
+                        ),
+                        Row(
                           children: [
-                            Text(
-                              appLocalizations.projectTreeNewFileToBeCreated,
-                              style: theme.textTheme.labelMedium,
-                            ),
-                            SelectableText(
-                              _path,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                            if (scrapID != null)
-                              Text(
-                                appLocalizations.projectTreeNewFileScrapID(
-                                  scrapID,
+                            Expanded(
+                              child: Text(
+                                _folder,
+                                key: const ValueKey<String>(
+                                  'MPNewProjectFileDialogFolder',
                                 ),
-                                style: theme.textTheme.bodySmall,
                               ),
-                            const SizedBox(height: mpButtonSpace),
-                            Text(
-                              appLocalizations.projectTreeNewFileIncludeLine(
-                                plan.line,
-                                p.basename(plan.includingFilePath),
-                                plan.lineNumber,
-                              ),
-                              style: theme.textTheme.bodySmall,
                             ),
-                            Text(
-                              appLocalizations
-                                  .projectTreeNewFileIncludeLineUnsaved(
-                                    p.basename(plan.includingFilePath),
-                                  ),
-                              style: theme.textTheme.bodySmall,
+                            const SizedBox(width: mpButtonSpace),
+                            OutlinedButton(
+                              key: const ValueKey<String>(
+                                'MPNewProjectFileDialogBrowse',
+                              ),
+                              onPressed: _isBusy
+                                  ? null
+                                  : () => unawaited(_browse()),
+                              child: Text(
+                                appLocalizations.projectTreeNewProjectBrowse,
+                              ),
                             ),
                           ],
                         ),
-                      ],
-                      if (_createError != null) ...[
-                        const SizedBox(height: mpButtonSpace),
-                        Text(
-                          _createError!,
-                          key: const ValueKey<String>(
-                            'MPNewProjectFileDialogError',
+                        if (showsPreview) ...[
+                          const SizedBox(height: mpButtonSpace),
+                          Column(
+                            key: const ValueKey<String>(
+                              'MPNewProjectFileDialogPreview',
+                            ),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                appLocalizations.projectTreeNewFileToBeCreated,
+                                style: theme.textTheme.labelMedium,
+                              ),
+                              SelectableText(
+                                _path,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              if (scrapID != null)
+                                Text(
+                                  appLocalizations.projectTreeNewFileScrapID(
+                                    scrapID,
+                                  ),
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              const SizedBox(height: mpButtonSpace),
+                              Text(
+                                appLocalizations.projectTreeNewFileIncludeLine(
+                                  plan.line,
+                                  p.basename(plan.includingFilePath),
+                                  plan.lineNumber,
+                                ),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                              Text(
+                                appLocalizations
+                                    .projectTreeNewFileIncludeLineUnsaved(
+                                      p.basename(plan.includingFilePath),
+                                    ),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
                           ),
-                          style: TextStyle(color: theme.colorScheme.error),
-                        ),
+                        ],
+                        if (_createError != null) ...[
+                          const SizedBox(height: mpButtonSpace),
+                          Text(
+                            _createError!,
+                            key: const ValueKey<String>(
+                              'MPNewProjectFileDialogError',
+                            ),
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                        ],
                       ],
+                    ),
+                  ),
+                ),
+                MPDialogBottomWidget(
+                  child: MPDialogButtonsWidget(
+                    buttons: <MPDialogButton>[
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPNewProjectFileDialogCancel',
+                        ),
+                        label: appLocalizations.mpButtonCancel,
+                        onPressed: () => Navigator.of(context).pop(),
+                        role: MPDialogButtonRole.cancel,
+                      ),
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPNewProjectFileDialogCreate',
+                        ),
+                        label: appLocalizations.mpButtonCreate,
+                        onPressed: canCreate
+                            ? () => unawaited(_create())
+                            : null,
+                        role: MPDialogButtonRole.main,
+                        style: MPDialogButtonStyle.elevated,
+                      ),
                     ],
                   ),
                 ),
-              ),
-              MPDialogBottomWidget(
-                child: Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: mpButtonSpace,
-                  runSpacing: mpButtonSpace,
-                  children: [
-                    TextButton(
-                      key: const ValueKey<String>(
-                        'MPNewProjectFileDialogCancel',
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(appLocalizations.mpButtonCancel),
-                    ),
-                    ElevatedButton(
-                      key: const ValueKey<String>(
-                        'MPNewProjectFileDialogCreate',
-                      ),
-                      onPressed: canCreate ? () => unawaited(_create()) : null,
-                      child: Text(appLocalizations.mpButtonCreate),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

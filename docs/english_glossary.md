@@ -54,6 +54,7 @@ The translations start from the English texts, so each term here is one concept 
 | canvas | the part of the window where the drawing is shown and edited | drawing area |
 | cursor | the text cursor; for the mouse, _pointer_ | |
 | delete | to take an element, or a file, out of existence | erase |
+| default button | the button of a dialog that Enter presses | primary button |
 | dialog | a window that asks or shows something | dialog box, pop-up |
 | disabled | shown but not usable | grayed out |
 | drawing | what a `.th2` file holds | |

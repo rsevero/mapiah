@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/widgets/mp_dialog_buttons_widget.dart';
+
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
@@ -538,21 +540,9 @@ class _MPSketchOptionWidgetState extends State<MPSketchOptionWidget>
           ],
         ),
         const SizedBox(height: mpButtonSpace),
-        Row(
-          children: [
-            ElevatedButton(
-              onPressed: _isOkButtonEnabled ? _okButtonPressed : null,
-              style: ElevatedButton.styleFrom(
-                elevation: _isOkButtonEnabled ? null : 0.0,
-              ),
-              child: Text(appLocalizations.mpButtonOK),
-            ),
-            const SizedBox(width: mpButtonSpace),
-            ElevatedButton(
-              onPressed: _cancelButtonPressed,
-              child: Text(appLocalizations.mpButtonCancel),
-            ),
-          ],
+        MPDialogButtonsWidget.okCancel(
+          onPressedOk: _isOkButtonEnabled ? _okButtonPressed : null,
+          onPressedCancel: _cancelButtonPressed,
         ),
       ],
     );
