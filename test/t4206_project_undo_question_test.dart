@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
@@ -55,8 +56,10 @@ const ValueKey<String> _onlyHere = ValueKey<String>(
 
 const ValueKey<String> _cancel = ValueKey<String>('MPProjectUndoDialogCancel');
 
-/// Longer than the project's reparse debounce.
-const Duration _settle = Duration(milliseconds: 600);
+/// Longer than the undo grouping pause and the project's reparse debounce.
+const Duration _settle = Duration(
+  milliseconds: mpTextUndoGroupMilliseconds + 100,
+);
 
 final TargetPlatformVariant _linux = TargetPlatformVariant.only(
   TargetPlatform.linux,

@@ -21,7 +21,9 @@ import 'auxiliary/th2_text_edit_fake_owner.dart';
 import 'th_test_aux.dart';
 
 /// Longer than Flutter's native undo grouping and initial recording window.
-const Duration _historyWindow = Duration(milliseconds: 600);
+const Duration _historyWindow = Duration(
+  milliseconds: mpTextUndoGroupMilliseconds + 100,
+);
 
 const Duration _idle = Duration(
   milliseconds: mpTH2TextValidationIdleMilliseconds,

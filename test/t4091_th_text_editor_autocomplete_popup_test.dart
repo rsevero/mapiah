@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/controllers/types/mp_text_editor_autocomplete.dart';
@@ -19,7 +20,9 @@ import 'package:path/path.dart' as p;
 import 'th_test_aux.dart';
 
 /// Longer than Flutter's native undo grouping and initial recording window.
-const Duration _historyWindow = Duration(milliseconds: 600);
+const Duration _historyWindow = Duration(
+  milliseconds: mpTextUndoGroupMilliseconds + 100,
+);
 
 const ValueKey<String> _textFieldKey = ValueKey<String>(
   'THTextEditorWidget|TextField',

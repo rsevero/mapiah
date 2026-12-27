@@ -1581,8 +1581,9 @@ const int mpBackgroundReferencesSearchMinLength = 50000;
 const int mpParsedTextCacheSize = 2;
 
 /// The longest pause between two typed changes that still makes them one
-/// undo step, as Flutter's text field history does.
-const int mpTextUndoGroupMilliseconds = 500;
+/// undo step. A bit longer than the 500 ms of Flutter's text field history,
+/// so a short hesitation doesn't split a step.
+const int mpTextUndoGroupMilliseconds = 750;
 
 /// How long an undo or redo that read a drawing's text goes on ignoring undo
 /// and redo, for the keys pressed while the app was busy reading it.

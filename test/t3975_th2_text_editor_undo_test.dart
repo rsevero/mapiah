@@ -19,7 +19,9 @@ import 'th_test_aux.dart';
 /// Longer than Flutter's native undo grouping and initial recording window.
 /// Immediate first edits, made before the initial snapshot is recorded, are
 /// the parent plan's Phase 7 TODO and are not checked here.
-const Duration _historyWindow = Duration(milliseconds: 600);
+const Duration _historyWindow = Duration(
+  milliseconds: mpTextUndoGroupMilliseconds + 100,
+);
 
 const Duration _idle = Duration(
   milliseconds: mpTH2TextValidationIdleMilliseconds,

@@ -22,7 +22,9 @@ import 'th_test_aux.dart';
 /// `docs/plans/2026-12-13-text-editor-autocomplete.md`, phase 4.
 
 /// Longer than Flutter's native undo grouping and initial recording window.
-const Duration _historyWindow = Duration(milliseconds: 600);
+const Duration _historyWindow = Duration(
+  milliseconds: mpTextUndoGroupMilliseconds + 100,
+);
 
 /// Lets the text validation that follows an edit run, so no timer is left.
 const Duration _idle = Duration(
