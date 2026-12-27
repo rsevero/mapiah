@@ -12,6 +12,11 @@
 # connection, it never knows that the app closed. For Mapiah Multiwindow:
 # `task_run.sh <branch> release --flavor multiwindow`.
 #
+# On Linux, run and release build Mapiah Multiwindow with the Flutter version of
+# MULTIWINDOW_FLUTTER in .github/workflows/linux.yml, which says why. Its SDK
+# must be in the folder flutter-<version>, next to the one of the flutter in
+# the PATH.
+#
 # Extra arguments go to flutter, e.g.
 # `task_run.sh fix_46_xtherion_image_format test test/t3917_th2_file_tabs_page_run_therion_buttons_test.dart`.
 set -euo pipefail
@@ -80,11 +85,49 @@ release_executable() {
   esac
 }
 
+# Puts the Flutter that Mapiah Multiwindow needs on Linux first in the PATH,
+# when the given flutter arguments build it.
+use_multiwindow_flutter() {
+  if [[ "${PLATFORM}" != linux || ! " $* " =~ \ --flavor[=\ ]multiwindow\  ]]; then
+    return
+  fi
+
+  local version
+  version="$(sed -nE 's/^ *MULTIWINDOW_FLUTTER: *([0-9.]+).*/\1/p' .github/workflows/linux.yml)"
+
+  if [[ -z "${version}" ]]; then
+    return
+  fi
+
+  local flutter_bin sdk
+  flutter_bin="$(dirname "$(realpath "$(command -v flutter)")")"
+  sdk="$(dirname "$(dirname "${flutter_bin}")")/flutter-${version}"
+
+  if [[ ! -x "${sdk}/bin/flutter" ]]; then
+    echo "Mapiah Multiwindow needs Flutter ${version} on Linux, not found in '${sdk}'. To install it:" >&2
+    echo "  git clone --branch ${version} https://github.com/flutter/flutter.git '${sdk}'" >&2
+    exit 1
+  fi
+
+  # Another Flutter version generates the localizations differently: put back
+  # the ones of Mapiah's version when done.
+  L10N_BACKUP="$(mktemp -d)"
+  cp -a lib/src/generated/i18n/. "${L10N_BACKUP}/"
+  trap 'cp -a "${L10N_BACKUP}/." lib/src/generated/i18n/ && rm -rf "${L10N_BACKUP}"' EXIT
+
+  export PATH="${sdk}/bin:${PATH}"
+  echo "Using Flutter ${version}, in ${sdk}"
+}
+
 cd "${WORKTREE}"
 
 echo "== ${BRANCH} at $(git log -1 --format='%h %s') =="
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "(with uncommitted changes)"
+fi
+
+if [[ "${ACTION}" == run || "${ACTION}" == release ]]; then
+  use_multiwindow_flutter "$@"
 fi
 
 if [[ ! -d .dart_tool ]]; then

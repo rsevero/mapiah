@@ -69,3 +69,4 @@
   * Work plan of the platform changes (`docs/plans/2026-12-26-platform-changes-work-plan.md`): the order of the changes, with the keys and the mouse first and together, and the tests of each step.
   * The document of the platform changes now lists the keys that repeat while held, such as undo, redo and zoom, and those that act only once.
   * The version is 2.0.0 instead of 1.8.0, as users will have to relearn some keys and gestures, and it waits for all the platform changes. The installation instructions in English and Portuguese follow it.
+  * On Linux, `scripts/task_run.sh` builds Mapiah Multiwindow with the Flutter version the release workflow uses for it, 3.50.1, instead of the one in the `PATH`, with which its windows open black on Wayland with NVIDIA's driver.
