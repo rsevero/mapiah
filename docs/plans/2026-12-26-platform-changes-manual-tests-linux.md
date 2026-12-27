@@ -6,10 +6,12 @@
 
 **You need:** a copy of a project with a big drawing, as the tests change files. Any one desktop is enough.
 
+Create a worktree of `main` for the tests, once, with `scripts/task_start.sh test_platform_changes`.
+
 Tick what works. When something fails, write what happened next to it and go on.
 
 ## Mapiah
-Start it with `scripts/task_run.sh feat_platform_keys release`.
+Start it with `scripts/task_run.sh test_platform_changes release`.
 
 - [ ] Your settings and recent projects are still there.
 - [ ] Make about 20 changes in the big drawing and hold Ctrl+Z: it stops as soon as you release it.
@@ -21,7 +23,7 @@ Start it with `scripts/task_run.sh feat_platform_keys release`.
 - [ ] Press Ctrl+Q with unsaved changes: Mapiah asks first, the buttons look right, and Esc cancels.
 
 ## Mapiah Multiwindow
-Start it with `scripts/task_run.sh feat_platform_keys release --flavor multiwindow`.
+Start it with `scripts/task_run.sh test_platform_changes release --flavor multiwindow`.
 
 - [ ] Move a tab to a new window and open the options of an element there. Ctrl+W closes only the options, and their buttons are shown whole.
 - [ ] Ctrl+Q quits all the windows.

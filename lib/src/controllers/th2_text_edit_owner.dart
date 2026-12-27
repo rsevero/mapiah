@@ -14,6 +14,11 @@ abstract interface class TH2TextEditOwner {
   /// The file's line ending: Enter's ending and the validation default.
   String get defaultLineEnding;
 
+  /// The file's text as last saved, which the changed lines of a session
+  /// that starts with [sessionContent] are marked against; [sessionContent]
+  /// itself when nothing is unsaved or there is no saved text to read.
+  String savedTextFor(String sessionContent);
+
   bool get isDisposed;
 
   /// Whether the file can be saved. Observable.

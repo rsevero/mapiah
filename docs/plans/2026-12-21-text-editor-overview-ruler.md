@@ -58,7 +58,7 @@ A line is **changed** when it differs from the saved text: it was added or modif
 The saved text is:
 
 * for `.th` and `thconfig` tabs, the text last loaded from or saved to disk: `_localSavedContent` in `THTextEditorController`, kept in step with the project controller's `_savedContent`;
-* for `.th2` text mode, the baseline of the text session, `_initialContent` in `TH2TextEditController`, which `isDirty` already compares with (see [section 7](#7-open-decisions)).
+* for `.th2` text mode, the file as last saved, read from disk when the text session starts with unsaved changes (`TH2TextEditOwner.savedTextFor`). It was first the baseline of the text session, which left out the changes made on the canvas or by a project command (see [section 7](#7-open-decisions)).
 
 Undoing back to the saved text leaves no change dashes, since the comparison is with the text, not with the edit history.
 

@@ -24,6 +24,9 @@ class TH2TextEditFakeOwner implements TH2TextEditOwner {
   @override
   bool isDisposed = false;
 
+  @override
+  String savedTextFor(String sessionContent) => sessionContent;
+
   final Observable<bool> canSaveObservable;
 
   final Observable<bool> isBufferLockedObservable = Observable<bool>(false);

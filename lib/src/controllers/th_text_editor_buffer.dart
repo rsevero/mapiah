@@ -115,8 +115,8 @@ abstract interface class THTextEditorBuffer {
   bool get hasTextEdits;
 
   /// The text the overview ruler compares [content] with to mark changed
-  /// lines: the file as last loaded or saved, or, in `.th2` text mode, the
-  /// text session's baseline.
+  /// lines: the file as last loaded or saved. For a drawing never saved, the
+  /// text its text session started with.
   String get savedContent;
 
   /// Whether undo, or redo, has anything to do, in the text or in the

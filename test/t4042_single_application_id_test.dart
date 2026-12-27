@@ -7,7 +7,7 @@ import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:path/path.dart' as p;
 
 /// Single application ID plan (§3 decision 1): every platform uses the same
-/// application ID. The settings of the old one are tested in `t4211`.
+/// application ID. The settings of the old one are tested in `t4220`.
 void main() {
   test('mpApplicationID matches APPLICATION_ID in linux/CMakeLists.txt', () {
     final String cmake = File(p.join('linux', 'CMakeLists.txt'))
