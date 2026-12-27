@@ -276,6 +276,17 @@ mixin _$THProjectSearchController on THProjectSearchControllerBase, Store {
   }
 
   @override
+  void moveFile(String oldPath, String newPath) {
+    final _$actionInfo = _$THProjectSearchControllerBaseActionController
+        .startAction(name: 'THProjectSearchControllerBase.moveFile');
+    try {
+      return super.moveFile(oldPath, newPath);
+    } finally {
+      _$THProjectSearchControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void clearForProjectChange() {
     final _$actionInfo = _$THProjectSearchControllerBaseActionController
         .startAction(

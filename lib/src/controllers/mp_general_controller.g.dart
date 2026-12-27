@@ -379,6 +379,28 @@ mixin _$MPGeneralController on MPGeneralControllerBase, Store {
   }
 
   @override
+  void moveFileInControllers({
+    required String oldPath,
+    required String newPath,
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    final _$actionInfo = _$MPGeneralControllerBaseActionController.startAction(
+      name: 'MPGeneralControllerBase.moveFileInControllers',
+    );
+    try {
+      return super.moveFileInControllers(
+        oldPath: oldPath,
+        newPath: newPath,
+        oldRootPath: oldRootPath,
+        newRootPath: newRootPath,
+      );
+    } finally {
+      _$MPGeneralControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void renameFileController({
     required String oldFilename,
     required String newFilename,

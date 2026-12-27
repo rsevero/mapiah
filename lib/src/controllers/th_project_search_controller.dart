@@ -8,6 +8,7 @@ import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
 import 'package:mapiah/src/auxiliary/th_text_search_aux.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
@@ -492,6 +493,19 @@ abstract class THProjectSearchControllerBase with Store {
   // ---------------------------------------------------------------------------
   // Project lifecycle reaction
   // ---------------------------------------------------------------------------
+
+  /// The results in the file [oldPath] now lead to [newPath], its new path.
+  @action
+  void moveFile(String oldPath, String newPath) {
+    THFileMoveAux.movePath(expandedResultPaths, oldPath, newPath);
+    results = ObservableList<THProjectSearchFileResult>.of(
+      results.map(
+        (THProjectSearchFileResult result) => (result.canonicalPath == oldPath)
+            ? result.movedTo(newPath)
+            : result,
+      ),
+    );
+  }
 
   @action
   void clearForProjectChange() {

@@ -797,6 +797,26 @@ abstract class THTextEditorControllerBase
     return result;
   }
 
+  /// The project file [oldPath] is now [newPath], and the project's root
+  /// [oldRootPath], [newRootPath]: the same one, unless the file is the
+  /// root. This editor follows both, still of the same project.
+  @action
+  void followFileMove({
+    required String oldPath,
+    required String newPath,
+    required String oldRootPath,
+    required String newRootPath,
+  }) {
+    if (canonicalPath == oldPath) {
+      canonicalPath = newPath;
+    }
+
+    if ((_ownedProjectEpoch == _projectController.projectEpoch) &&
+        (_ownedRootPath == oldRootPath)) {
+      _ownedRootPath = newRootPath;
+    }
+  }
+
   THTextFileSaveAsStatus _mapSaveStatusToSaveAsStatus(
     THTextFileSaveStatus status,
   ) {

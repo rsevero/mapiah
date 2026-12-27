@@ -304,6 +304,17 @@ mixin _$THProjectTreeUIController on THProjectTreeUIControllerBase, Store {
   }
 
   @override
+  void moveFileRows(String oldPath, String newPath) {
+    final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
+        .startAction(name: 'THProjectTreeUIControllerBase.moveFileRows');
+    try {
+      return super.moveFileRows(oldPath, newPath);
+    } finally {
+      _$THProjectTreeUIControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _handleProjectRootChanged(THProjectFileNode? root) {
     final _$actionInfo = _$THProjectTreeUIControllerBaseActionController
         .startAction(

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 and 2 done (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 3 done (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -88,6 +88,15 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - Two more problems, not expected in practice: a file that isn't of the project (`notRenameable`), and a line whose path can't be found (`lineNotUnderstood`).
 - The refusal while the project is parsing or Therion is running is left to steps 4 and 6.
 - Tests: `t4222`.
+
+**Step 3** (2026-12-27):
+- `THProjectController.applyFileMove` moves everything kept by the file's path and applies the new tree in one action, so nothing sees them apart. The caller parses the project before, with the texts of `fileMoveOverrides`.
+- For step 4: `applyFileMove` doesn't check that nothing changed since the texts were taken, nor that no parse or save is running; and it doesn't register the changed lines as edits. Step 4 does both, the edits in the same action.
+- Also kept by path, and not listed in the step: the diagnostics of the last Therion run, the results of the project search (a new root clears them, as opening a project does) and the list of files not included.
+- The selected row stays, such as a survey of the file, instead of going to the file's row as after _Save as_.
+- The auto save backups are written again at once (`fileMoveCount`): they name the file they are of.
+- The window knows a renamed tab by its controller, so its content isn't built again, and keeps its focus. It is so after _Save as_ of a text file too.
+- Tests: `t4223`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

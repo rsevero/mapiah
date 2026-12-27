@@ -132,8 +132,11 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   late final ScrollController _tabScrollController;
 
   /// Keep the content of each tab, with its focus, when it changes place, as
-  /// when a tab before it closes: `IndexedStack` alone builds it again.
-  final Map<String, GlobalKey> _tabContentKeys = <String, GlobalKey>{};
+  /// when a tab before it closes: `IndexedStack` alone builds it again. With
+  /// each key, the controller of the file, by which [_followRenamedTabs]
+  /// knows a file whose name changed.
+  final Map<String, ({GlobalKey key, Object? controller})> _tabContentKeys =
+      <String, ({GlobalKey key, Object? controller})>{};
 
   /// The window's own focus, for its shortcuts when it has no tab.
   final FocusNode _windowFocusNode = FocusNode(debugLabel: 'MPWorkspaceWindow');
@@ -486,9 +489,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
               );
               final Widget workspace;
 
-              _tabContentKeys.removeWhere(
-                (String filename, _) => !openFileOrder.contains(filename),
-              );
+              _followRenamedTabs(openFileOrder);
 
               if (openFileOrder.isEmpty) {
                 workspace = Center(
@@ -502,10 +503,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                     children: <Widget>[
                       for (String filename in openFileOrder)
                         KeyedSubtree(
-                          key: _tabContentKeys.putIfAbsent(
-                            filename,
-                            () => GlobalKey(debugLabel: filename),
-                          ),
+                          key: _tabContentKeys[filename]!.key,
                           child: _buildTabContentWidget(filename),
                         ),
                     ],
@@ -861,6 +859,49 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     }
   }
 
+  /// Gives a key to the content of each tab of [openFileOrder]. A tab whose
+  /// file was renamed keeps the one it had, and its load, so its content
+  /// stays as it was; those of closed tabs are forgotten.
+  void _followRenamedTabs(List<String> openFileOrder) {
+    final MPGeneralController generalController = mpLocator.mpGeneralController;
+
+    for (final String filename in openFileOrder) {
+      final Object? controller = isTH2Tab(filename)
+          ? generalController.getTH2FileEditControllerIfExists(filename)
+          : generalController.getTextEditorControllerIfExists(filename);
+      GlobalKey? key = _tabContentKeys[filename]?.key;
+
+      if ((key == null) && (controller != null)) {
+        final String? oldFilename = _tabContentKeys.entries
+            .where(
+              (MapEntry<String, ({GlobalKey key, Object? controller})> entry) =>
+                  identical(entry.value.controller, controller),
+            )
+            .firstOrNull
+            ?.key;
+
+        if (oldFilename != null) {
+          final _TH2FileLoad? load = _fileLoads.remove(oldFilename);
+
+          key = _tabContentKeys.remove(oldFilename)!.key;
+
+          if (load != null) {
+            _fileLoads[filename] = load;
+          }
+        }
+      }
+
+      _tabContentKeys[filename] = (
+        key: key ?? GlobalKey(debugLabel: filename),
+        controller: controller,
+      );
+    }
+
+    _tabContentKeys.removeWhere(
+      (String filename, _) => !openFileOrder.contains(filename),
+    );
+  }
+
   Widget _buildTabContentWidget(String filename) {
     if (!isTH2Tab(filename)) {
       final THTextEditorController? textEditorController = mpLocator
@@ -874,7 +915,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
       }
 
       return THTextEditorTabBodyWidget(
-        key: ValueKey<String>(filename),
+        key: ObjectKey(textEditorController),
         controller: textEditorController,
         filePath: filename,
       );

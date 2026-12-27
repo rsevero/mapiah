@@ -49,6 +49,7 @@ import 'package:mapiah/src/auxiliary/mp_new_project_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/th_coordinate_system_aux.dart';
 import 'package:mapiah/src/auxiliary/th_equate_aux.dart';
+import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
 import 'package:mapiah/src/auxiliary/th_fix_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -1904,6 +1905,104 @@ abstract class THProjectControllerBase with Store {
     return make(
       THTextFileSaveAsStatus.saved,
       writtenRevision: requestedRevision,
+    );
+  }
+
+  /// How many project files changed their path while open
+  /// ([applyFileMove]).
+  @readonly
+  int _fileMoveCount = 0;
+
+  /// The texts to parse the project with once the file [oldPath] is
+  /// [newPath]: those with unsaved changes, and [newContents], the new ones
+  /// of the files that read it. The paths are canonical ones.
+  Map<String, THProjectContentOverride> fileMoveOverrides({
+    required String oldPath,
+    required String newPath,
+    Map<String, String> newContents = const <String, String>{},
+  }) {
+    final Map<String, THProjectContentOverride> overrides =
+        Map<String, THProjectContentOverride>.of(_buildOverrideMap());
+
+    for (final MapEntry<String, String> entry in newContents.entries) {
+      overrides[entry.key] = THProjectContentOverride(
+        content: entry.value,
+        revision: _currentRevision[entry.key] ?? 0,
+      );
+    }
+
+    THFileMoveAux.moveKey(overrides, oldPath, newPath);
+
+    return Map<String, THProjectContentOverride>.unmodifiable(overrides);
+  }
+
+  /// The project file [oldPath] is now [newPath], in the same folder, on
+  /// disk too: everything kept by its path goes to the new one, with its
+  /// unsaved changes, undo history and tab, and the project's tree becomes
+  /// [result], parsed with [overrides] ([fileMoveOverrides]). The paths are
+  /// canonical ones. See `docs/plans/2026-12-27-rename-project-file.md`,
+  /// step 3.
+  ///
+  /// The caller checks that nothing changed since [overrides] was made.
+  @action
+  void applyFileMove({
+    required String oldPath,
+    required String newPath,
+    required THProjectLoadResult result,
+    required Map<String, THProjectContentOverride> overrides,
+  }) {
+    final String oldRootPath = rootConfigPath;
+    final String? selectedNodeId = activeSelectedNodeId;
+
+    if (oldPath == rootConfigPath) {
+      rootConfigPath = newPath;
+    }
+
+    _moveFileRecords(oldPath, newPath);
+    mpLocator.thProjectUnincludedFilesController.moveFile(oldPath, newPath);
+    mpLocator.thProjectTreeUIController.moveFileRows(oldPath, newPath);
+    _applyDirtyPreservingReparseResult(result, overridesUsed: overrides);
+
+    mpLocator.mpGeneralController
+      ..moveFileInControllers(
+        oldPath: oldPath,
+        newPath: newPath,
+        oldRootPath: oldRootPath,
+        newRootPath: rootConfigPath,
+      )
+      ..renameFileController(oldFilename: oldPath, newFilename: newPath);
+
+    /// Moving the tab selects the file's row: the row selected, such as a
+    /// survey of the file, stays.
+    if (selectedNodeId != null) {
+      selectNode(THFileMoveAux.movedRowId(selectedNodeId, oldPath, newPath));
+    }
+
+    mpLocator.mpRecentProjectsController.moveFile(oldPath, newPath);
+    mpLocator.thProjectSearchController.moveFile(oldPath, newPath);
+    _fileMoveCount++;
+  }
+
+  /// Moves what this controller keeps by the path [oldPath] to [newPath].
+  void _moveFileRecords(String oldPath, String newPath) {
+    /// The project was just parsed with the file's current text.
+    _reparseTimers.remove(oldPath)?.cancel();
+
+    THFileMoveAux.moveKey(fileContentsCache, oldPath, newPath);
+    THFileMoveAux.moveKey(_savedContent, oldPath, newPath);
+    THFileMoveAux.moveKey(_pendingContent, oldPath, newPath);
+    THFileMoveAux.moveKey(_allocationCounter, oldPath, newPath);
+    THFileMoveAux.moveKey(_currentRevision, oldPath, newPath);
+    THFileMoveAux.moveKey(_parsedRevision, oldPath, newPath);
+    THFileMoveAux.moveKey(_textUndoHistories, oldPath, newPath);
+    THFileMoveAux.movePath(dirtyFilePaths, oldPath, newPath);
+    renameFileInUndoGroups(oldPath, newPath);
+
+    compilerErrors = ObservableList<THProjectParseError>.of(
+      compilerErrors.map(
+        (THProjectParseError error) =>
+            (error.filePath == oldPath) ? error.withFilePath(newPath) : error,
+      ),
     );
   }
 

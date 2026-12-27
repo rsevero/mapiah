@@ -47,6 +47,17 @@ mixin _$MPRecentProjectsController on MPRecentProjectsControllerBase, Store {
   }
 
   @override
+  void moveFile(String oldPath, String newPath) {
+    final _$actionInfo = _$MPRecentProjectsControllerBaseActionController
+        .startAction(name: 'MPRecentProjectsControllerBase.moveFile');
+    try {
+      return super.moveFile(oldPath, newPath);
+    } finally {
+      _$MPRecentProjectsControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void trimToCount() {
     final _$actionInfo = _$MPRecentProjectsControllerBaseActionController
         .startAction(name: 'MPRecentProjectsControllerBase.trimToCount');

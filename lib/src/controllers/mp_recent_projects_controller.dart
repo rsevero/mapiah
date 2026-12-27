@@ -64,6 +64,21 @@ abstract class MPRecentProjectsControllerBase with Store {
     _save();
   }
 
+  /// The file [oldPath] is now [newPath], in the same place of the list. The
+  /// system's list gets the new one.
+  @action
+  void moveFile(String oldPath, String newPath) {
+    if (!_paths.contains(oldPath)) {
+      return;
+    }
+
+    MPDesktopAux.addRecentFile(newPath);
+    _replacePaths(<String>[
+      for (final String path in _paths) (path == oldPath) ? newPath : path,
+    ]);
+    _save();
+  }
+
   /// Drops the oldest entries beyond the setting, after it changes.
   @action
   void trimToCount() {

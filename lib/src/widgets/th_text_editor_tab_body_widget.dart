@@ -9,9 +9,9 @@ import 'package:material_ui/material_ui.dart';
 /// Async-load wrapper for [THTextEditorWidget], mirroring
 /// `TH2FileEditBodyWidget`'s `FutureBuilder`-over-a-cached-future pattern.
 ///
-/// The caller is expected to key this widget by [filePath] (as
-/// `TH2FileTabsPage` already does for `.th2` tabs), so a new tab always gets
-/// a fresh [State] rather than reaching [didUpdateWidget].
+/// The caller is expected to key this widget by [controller] (as it does for
+/// `.th2` tabs), so a new tab always gets a fresh [State] rather than
+/// reaching [didUpdateWidget], and a renamed file keeps its own.
 class THTextEditorTabBodyWidget extends StatefulWidget {
   final THTextEditorController controller;
   final String filePath;
@@ -41,7 +41,7 @@ class _THTextEditorTabBodyWidgetState extends State<THTextEditorTabBodyWidget> {
     super.didUpdateWidget(oldWidget);
 
     if (!identical(oldWidget.controller, widget.controller) ||
-        (oldWidget.filePath != widget.filePath)) {
+        (widget.controller.canonicalPath != widget.filePath)) {
       setState(() {
         _loadFuture = widget.controller.loadFile(widget.filePath);
       });

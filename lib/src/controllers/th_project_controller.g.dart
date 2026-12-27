@@ -193,6 +193,26 @@ mixin _$THProjectController on THProjectControllerBase, Store {
     });
   }
 
+  late final _$_fileMoveCountAtom = Atom(
+    name: 'THProjectControllerBase._fileMoveCount',
+    context: context,
+  );
+
+  int get fileMoveCount {
+    _$_fileMoveCountAtom.reportRead();
+    return super._fileMoveCount;
+  }
+
+  @override
+  int get _fileMoveCount => fileMoveCount;
+
+  @override
+  set _fileMoveCount(int value) {
+    _$_fileMoveCountAtom.reportWrite(value, super._fileMoveCount, () {
+      super._fileMoveCount = value;
+    });
+  }
+
   late final _$openProjectAsyncAction = AsyncAction(
     'THProjectControllerBase.openProject',
     context: context,
@@ -406,6 +426,28 @@ mixin _$THProjectController on THProjectControllerBase, Store {
         undoGroupID: undoGroupID,
         selectionBefore: selectionBefore,
         selectionAfter: selectionAfter,
+      );
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void applyFileMove({
+    required String oldPath,
+    required String newPath,
+    required THProjectLoadResult result,
+    required Map<String, THProjectContentOverride> overrides,
+  }) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase.applyFileMove',
+    );
+    try {
+      return super.applyFileMove(
+        oldPath: oldPath,
+        newPath: newPath,
+        result: result,
+        overrides: overrides,
       );
     } finally {
       _$THProjectControllerBaseActionController.endAction(_$actionInfo);

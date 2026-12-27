@@ -3,6 +3,7 @@
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/th_file_move_aux.dart';
 import 'package:mapiah/src/auxiliary/th_project_tree_visible_row.dart';
 import 'package:mapiah/src/controllers/mp_general_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -554,6 +555,26 @@ abstract class THProjectTreeUIControllerBase with Store {
       expandedTH2ScrapIds.add(
         'th2el:$newKey:${id.substring('th2el:$oldKey:'.length)}',
       );
+    }
+  }
+
+  /// The expanded rows of the project file [oldPath], and those of what is
+  /// in it, stay expanded once it is [newPath]. The selected row is
+  /// `THProjectController`'s.
+  @action
+  void moveFileRows(String oldPath, String newPath) {
+    for (final ObservableSet<String> rowIds in <ObservableSet<String>>[
+      expandedNodeIds,
+      expandedStandaloneTH2FileIds,
+      expandedTH2ScrapIds,
+    ]) {
+      for (final String rowId in rowIds.toList()) {
+        THFileMoveAux.movePath(
+          rowIds,
+          rowId,
+          THFileMoveAux.movedRowId(rowId, oldPath, newPath),
+        );
+      }
     }
   }
 

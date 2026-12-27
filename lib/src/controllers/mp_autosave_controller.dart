@@ -264,6 +264,10 @@ class MPAutosaveController {
         (_) => projectController.dirtyFilePaths.toSet(),
         _dropTextBackupsExcept,
       ),
+      reaction<int>(
+        (_) => projectController.fileMoveCount,
+        (_) => _backUpMovedFile(),
+      ),
     ]);
 
     _applyInterval();
@@ -432,6 +436,14 @@ class MPAutosaveController {
     }
   }
 
+  /// A backup names the file it is of: one with unsaved changes that got
+  /// another path is backed up again at once, not at the next [tick].
+  void _backUpMovedFile() {
+    if (_timerInterval != null) {
+      _enqueue(_backUpChangedFiles);
+    }
+  }
+
   void _deleteAllBackups() {
     final List<int> numbers = <int>[
       for (final _MPAutosaveBackup backup in _th2Backups.values) backup.number,
@@ -486,7 +498,10 @@ class MPAutosaveController {
       return;
     }
 
-    final Object changeKey = controller.autosaveChangeKey;
+    final Object changeKey = (
+      controller.th2File.filename,
+      controller.autosaveChangeKey,
+    );
     final _MPAutosaveBackup? previous = _th2Backups[controller];
 
     if ((previous != null) && (previous.changeKey == changeKey)) {
