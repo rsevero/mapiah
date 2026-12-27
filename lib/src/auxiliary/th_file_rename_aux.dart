@@ -324,6 +324,7 @@ class THFileRenameAux {
       line: oldText,
       keyword: keyword,
       newPath: newRawPath,
+      keepQuotes: true,
     );
 
     if (replaced != null) {
@@ -337,6 +338,7 @@ class THFileRenameAux {
       ),
       keyword: keyword,
       newPath: newRawPath,
+      keepQuotes: true,
     );
 
     if (joined == null) {

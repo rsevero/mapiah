@@ -13,8 +13,10 @@ class THDirectiveLineAux {
   /// that starts with `#` starts a comment, and one that starts with `"` or
   /// `[` is quoted. A `"` inside a word is part of it. Paths that would be
   /// read differently are quoted, with each `"` written as `""`.
-  static String argument(String path) {
+  /// With [isQuoted] the path is quoted even when it doesn't need it.
+  static String argument(String path, {bool isQuoted = false}) {
     final bool needsQuotes =
+        isQuoted ||
         path.isEmpty ||
         path.startsWith(mpCommentChar) ||
         path.startsWith('[') ||
@@ -36,12 +38,14 @@ class THDirectiveLineAux {
   /// [newPath], written with [argument].
   ///
   /// Everything else in [line] is kept: indentation, spacing, further
-  /// arguments, a trailing comment and line continuations. Returns null when
-  /// [line] isn't [keyword] followed by an argument.
+  /// arguments, a trailing comment and line continuations. With [keepQuotes]
+  /// an argument in quotes stays in quotes, also when [newPath] doesn't need
+  /// them. Returns null when [line] isn't [keyword] followed by an argument.
   static String? replaceFirstArgument({
     required String line,
     required String keyword,
     required String newPath,
+    bool keepQuotes = false,
   }) {
     int index = _skipSeparators(line, 0);
 
@@ -65,7 +69,14 @@ class THDirectiveLineAux {
       return null;
     }
 
-    return line.replaceRange(argumentStart, argumentEnd, argument(newPath));
+    final bool wasQuoted =
+        line.codeUnitAt(argumentStart) == mpDoubleQuoteCharCode;
+
+    return line.replaceRange(
+      argumentStart,
+      argumentEnd,
+      argument(newPath, isQuoted: keepQuotes && wasQuoted),
+    );
   }
 
   /// The index of the first character at or after [start] that is neither

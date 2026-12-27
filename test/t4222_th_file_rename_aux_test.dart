@@ -159,6 +159,10 @@ void main() {
         newContent('a.th2', 'my map', 'cave.th'),
         'input "my map.th2"\ninput "b.th2"\n',
       );
+      expect(
+        newContent('b.th2', 'c', 'cave.th'),
+        'input a.th2\ninput "c.th2"\n',
+      );
     });
 
     test('CRLF and continued lines, also inside the path', () async {

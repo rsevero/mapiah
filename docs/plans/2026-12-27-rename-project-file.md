@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 6 done (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 7 done (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -58,7 +58,7 @@ It can't prevent what happens later, such as a file with that name added outside
 4. **Apply:** `THProjectController.renameProjectFile`: check again, rename the file on disk, move the open file, change the lines as unsaved edits in one undo group, and parse the project once. If the file can't be renamed, nothing changes.
 5. **Undo and redo:** `MPProjectUndoGroup` gets the old and new paths, and is registered also with one changed file or none. Undo and redo rename the file on disk first, and change the lines only if that worked. `MPProjectUndoAux.lastCommandItem`, which both menus use, also disables the entry when the old name is taken (decision 10).
 6. **Dialog and entry points:** `MPRenameFileDialogWidget`, the entry of the project tree, the one of the _Project_ menu of macOS (`MPMenuBarController`), the help section _Rename a file_ and the dialog shortcuts.
-7. **Review:** remaining texts, the _New features_ entry and `TODO.md`. Then rename each kind of file in a sample project and run Therion on it, and try a case-only rename on Windows and macOS.
+7. **Review:** remaining texts, the _New features_ entry and `TODO.md`. Then rename each kind of file in a sample project and run Therion on it. What needs a try by hand, such as a case-only rename on Windows and macOS, is in the _Rename a file_ section of the tests by hand of each system (`2026-12-26-platform-changes-manual-tests-*.md`).
 8. **Shortcut** (asked by the user on 2026-12-27, as the last phase): Ctrl+Shift+N, ⇧⌘N on macOS, opens the dialog for the file of the active tab, on every system. It does nothing when there is no tab or the file isn't part of the project. An entry in `MPShortcut`, which had no use for these keys, its text in the menus, and the keyboard shortcut and help pages.
 
 ## Tests
@@ -122,6 +122,13 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - The index of the help page didn't have _Rename a scrap_: it was added with _Rename a file_.
 - For step 8: the item of the _Project_ menu has no keys yet.
 - Tests: `t4230`.
+
+**Step 7** (2026-12-27):
+- Tried with Therion 6.3.4 on Linux, in a temporary project with a root file, another configuration file, two `.th` files and a `.th2` file, reading lines with quotes, comments and no extension. Each kind of file was renamed, also to names with a space, an accent, another dot and only another case. Each time Therion stopped at the old name until the changed files were saved, and then exported the map and the model. Undo gave back every file as it was.
+- It showed that a path in quotes lost them when the new name didn't need them, against decision 8. Fixed in `THDirectiveLineAux.replaceFirstArgument`, with `keepQuotes`; _Save as_ still writes them only where needed.
+- The tests by hand are written, not done yet.
+- For step 8: add ⇧⌘N to the tests by hand of macOS, and Ctrl+Shift+N to those of Linux.
+- Tests: `t4222`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

@@ -69,4 +69,4 @@
 [ ] - Monitor these Therion pull requests and adjust Mapiah when each one is merged, closed or changed. Check them with `gh pr view <number> -R therion/therion`, and see in which Therion release a merged one comes out:
   * [#833](https://github.com/therion/therion/pull/833), `endscrap` accepts every ID `scrap` does, such as `x.s`. Until then, Mapiah warns about these IDs on `endscrap` and leaves them out of the ones it writes (`THIDAux.isKeyword`, `TH2FileWarningKind.endscrapID`, `docs/plans/2026-12-25-rename-scrap.md`). Once released, decide from which Therion version on to write them, as older versions still stop at them, and update the warning, its texts and the help.
   * [#834](https://github.com/therion/therion/pull/834), scrap and map IDs with an apostrophe, such as `s'1`, no longer break Therion's SQL export. Until then, the exported file can't be loaded, with no error from Therion. Decide whether Mapiah should warn about these IDs, in _Rename scrap…_ for example, for the versions without the fix.
-  [ ] - Rename file used in project.
+[X] - Rename file used in project. Done in `docs/plans/2026-12-27-rename-project-file.md`.

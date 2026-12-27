@@ -36,3 +36,13 @@ In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Its c
 - [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
 - [ ] Do the first test again in full screen and, with two screens, with the window on the second one: the pointer lands on the same place.
 - [ ] macOS asks for no permission, such as _Accessibility_.
+
+## Rename a file
+With a version that has this change, and a copy of a project. Most Macs take `Cave.th` and `cave.th` for the same file, so changing only the case is what can go wrong here.
+
+- [ ] _Project → Rename file…_ renames the file of the active tab. It is gray with no tab open, and with a file that isn't part of the project.
+- [ ] Rename a `.th` file changing only the case of its name, such as `cave.th` to `Cave.th`: the dialog accepts it, and the Finder, the project tree and the tab show the new name.
+- [ ] The line that reads it has the new case. Save its file and run Therion: it finds the file.
+- [ ] Undo it with _Undo 'Rename file…'_, in the _Project_ menu: the Finder shows the old case again.
+- [ ] Do the second test again with a `.th2` file open with unsaved changes, and with the root file: there is only one tab and one row for the file, and the changes are still there.
+- [ ] Rename a file to a name with accents, such as `maçã.th`, save the files that read it, and close and open the project: the file isn't missing.
