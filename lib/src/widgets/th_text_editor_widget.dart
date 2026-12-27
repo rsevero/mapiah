@@ -2299,7 +2299,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// buffer's saved text, kept from the last time when neither changed. In
   /// a large file, a new diff waits until typing pauses.
   THTextLineDiff _overviewRulerChangedLines(String content, int lineCount) {
-    if (!_buffer.isDirty) {
+    final String saved = _buffer.savedContent;
+
+    if (content == saved) {
       _overviewRulerDiffTimer?.cancel();
       _overviewRulerDiff = THTextLineDiff.empty;
       _overviewRulerDiffSaved = null;
@@ -2307,8 +2309,6 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
       return _overviewRulerDiff;
     }
-
-    final String saved = _buffer.savedContent;
 
     if ((saved == _overviewRulerDiffSaved) &&
         (content == _overviewRulerDiffContent)) {

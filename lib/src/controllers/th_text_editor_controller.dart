@@ -244,7 +244,9 @@ abstract class THTextEditorControllerBase
   bool get hasTextEdits => true;
 
   @override
-  String get savedContent => isProjectBound
+  String get savedContent => !isDirty
+      ? content
+      : isProjectBound
       ? (_projectController.savedContentOf(canonicalPath) ?? '')
       : _localSavedContent;
 

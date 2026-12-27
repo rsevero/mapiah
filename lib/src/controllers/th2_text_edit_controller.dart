@@ -94,6 +94,11 @@ abstract class TH2TextEditControllerBase
   @observable
   String _initialContent = '';
 
+  /// The file's text as last saved. Unlike [_initialContent], it lacks the
+  /// changes made on the canvas, or by a project command, before the session.
+  @observable
+  String _savedContent = '';
+
   TH2TextLineMap? _initialLineMap;
 
   @observable
@@ -158,7 +163,7 @@ abstract class TH2TextEditControllerBase
   String get initialContent => _initialContent;
 
   @override
-  String get savedContent => _initialContent;
+  String get savedContent => _savedContent;
 
   @override
   bool get isOpen => _isOpen;
@@ -264,6 +269,7 @@ abstract class TH2TextEditControllerBase
     _idleTimer = null;
     _content = baseline.content;
     _initialContent = baseline.content;
+    _savedContent = _owner.savedTextFor(baseline.content);
     _initialLineMap = baseline.lineMap;
     _lineTracker = baseline._lineTracker;
     _validationCache = baseline._validationCache;
@@ -294,6 +300,7 @@ abstract class TH2TextEditControllerBase
     _isOpen = false;
     _content = '';
     _initialContent = '';
+    _savedContent = '';
     _initialLineMap = null;
     _lineTracker = null;
     _validationCache.clear();

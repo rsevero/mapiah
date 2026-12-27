@@ -2644,6 +2644,33 @@ abstract class TH2FileEditControllerBase
     return TH2FileParser.decodeSourceBytes(bytes);
   }
 
+  /// Read from disk only when the drawing has unsaved changes: otherwise the
+  /// session's text is the saved one. A broken file's session starts with the
+  /// text on disk.
+  @override
+  String savedTextFor(String sessionContent) {
+    if (_isBroken ||
+        _th2File.isNewFile ||
+        (!_hasUnsavedSteps && !_hasUnsavedBaseline)) {
+      return sessionContent;
+    }
+
+    try {
+      return TH2FileParser.decodeSourceBytes(
+        fileSystem.readAsBytesSync(_th2File.filename),
+      );
+    } on Object catch (error, stackTrace) {
+      mpLocator.mpLog.w(
+        "Can't read the saved text of ${_th2File.filename} to mark its "
+        'changed lines',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      return sessionContent;
+    }
+  }
+
   /// The message shown when a broken file's text can't be read.
   String _brokenFileSourceFailureMessage(Object error) {
     final AppLocalizations appLocalizations = mpLocator.appLocalizations;

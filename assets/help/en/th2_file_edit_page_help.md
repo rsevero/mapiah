@@ -515,7 +515,7 @@ These work as in the [project text editor](#project-text-editor):
 
 * **Find and replace** (Ctrl+F). The search in all the files doesn't include `.th2` files.
 * **Toggle comment** (Ctrl+/). Uncommenting a `##XTHERION##` line leaves `#XTHERION##`, which XTherion no longer reads.
-* **Overview ruler**. The changed lines are those that differ from the text when you entered text mode or last saved.
+* **Overview ruler**. The changed lines are those that differ from the file as last saved. They include the changes made on the canvas and by commands such as _Rename station…_. In a drawing never saved, they are those changed since you entered text mode.
 
 ### Autocomplete in text mode
 

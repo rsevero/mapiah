@@ -83,6 +83,24 @@ mixin _$TH2TextEditController on TH2TextEditControllerBase, Store {
     });
   }
 
+  late final _$_savedContentAtom = Atom(
+    name: 'TH2TextEditControllerBase._savedContent',
+    context: context,
+  );
+
+  @override
+  String get _savedContent {
+    _$_savedContentAtom.reportRead();
+    return super._savedContent;
+  }
+
+  @override
+  set _savedContent(String value) {
+    _$_savedContentAtom.reportWrite(value, super._savedContent, () {
+      super._savedContent = value;
+    });
+  }
+
   late final _$_isOpenAtom = Atom(
     name: 'TH2TextEditControllerBase._isOpen',
     context: context,

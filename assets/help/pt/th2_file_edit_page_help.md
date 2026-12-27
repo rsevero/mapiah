@@ -515,7 +515,7 @@ Estas funcionam como no [editor de texto do projeto](#editor-de-texto-do-projeto
 
 * **Localizar e substituir** (Ctrl+F). A pesquisa em todos os arquivos não inclui os arquivos `.th2`.
 * **Alternar comentário** (Ctrl+/). Descomentar uma linha `##XTHERION##` deixa `#XTHERION##`, que o XTherion não lê mais.
-* **Régua de visão geral**. As linhas alteradas são as que diferem do texto de quando você entrou no modo texto ou salvou pela última vez.
+* **Régua de visão geral**. As linhas alteradas são as que diferem do arquivo como foi salvo pela última vez. Elas incluem as alterações feitas na área de desenho e por comandos como _Renomear base…_. Em um desenho nunca salvo, são as alteradas desde que você entrou no modo texto.
 
 ### Autocompletar no modo texto
 
