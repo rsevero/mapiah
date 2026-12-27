@@ -12,7 +12,7 @@ import 'dart:ui' show Offset, Rect, Size, ViewFocusEvent;
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, TargetPlatform, VoidCallback, defaultTargetPlatform;
 import 'package:flutter/src/widgets/_window_linux.dart'
-    show DialogWindowControllerLinux;
+    show DialogWindowControllerLinux, PopupWindowControllerLinux;
 import 'package:flutter/src/widgets/_window_macos.dart'
     show DialogWindowControllerMacOS;
 import 'package:flutter/src/widgets/_window_positioner.dart';
@@ -129,13 +129,21 @@ PopupWindowController _mpCreatePopupController({
   required WindowPositioner positioner,
   required BoxConstraints constraints,
   required PopupWindowControllerDelegate delegate,
-}) => PopupWindowController(
-  parent: parent,
-  anchorRect: anchorRect,
-  positioner: positioner,
-  constraints: constraints,
-  delegate: delegate,
-);
+}) {
+  final PopupWindowController controller = PopupWindowController(
+    parent: parent,
+    anchorRect: anchorRect,
+    positioner: positioner,
+    constraints: constraints,
+    delegate: delegate,
+  );
+
+  if (controller is PopupWindowControllerLinux) {
+    MPGtkPanelFrame.makeTransparent(controller);
+  }
+
+  return controller;
+}
 
 /// A modeless dialog window: no parent.
 DialogWindowController _mpCreateDialogController({

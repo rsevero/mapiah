@@ -7,6 +7,7 @@
 // ignore_for_file: implementation_imports
 
 import 'package:flutter/src/widgets/_window.dart';
+import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/multi_window/mp_flutter_window_host.dart';
 import 'package:mapiah/src/multi_window/mp_gtk_panel_frame.dart';
@@ -77,7 +78,10 @@ class MPMultiWindowRoot extends StatelessWidget {
                 MPPanelKind.popup => PopupWindow(
                   key: ValueKey<String>('MPPanel${panel.panelID}'),
                   controller: panel.controller as PopupWindowController,
-                  child: buildPanel(panel),
+                  child: ClipRRect(
+                    borderRadius: mpPanelBorderRadius,
+                    child: buildPanel(panel),
+                  ),
                 ),
               },
           ],

@@ -57,6 +57,10 @@ class MPWin32PanelFrame implements MPPanelFrame {
 
   static const int _int32Bytes = 4;
 
+  /// `DWMWA_WINDOW_CORNER_PREFERENCE` and `DWMWCP_ROUND`.
+  static const int _cornerPreferenceAttribute = 33;
+  static const int _roundCorners = 2;
+
   /// `LPTR`: fixed memory, set to zero.
   static const int _zeroedMemory = 0x0040;
 
@@ -152,6 +156,23 @@ class MPWin32PanelFrame implements MPPanelFrame {
         ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Int32>)
       >('LocalFree');
 
+  static final int Function(
+    ffi.Pointer<ffi.Void>,
+    int,
+    ffi.Pointer<ffi.Int32>,
+    int,
+  )
+  _setWindowAttribute = ffi.DynamicLibrary.open('dwmapi.dll')
+      .lookupFunction<
+        ffi.Int32 Function(
+          ffi.Pointer<ffi.Void>,
+          ffi.Uint32,
+          ffi.Pointer<ffi.Int32>,
+          ffi.Uint32,
+        ),
+        int Function(ffi.Pointer<ffi.Void>, int, ffi.Pointer<ffi.Int32>, int)
+      >('DwmSetWindowAttribute');
+
   final ffi.Pointer<ffi.Void> _window;
 
   /// The mouse and the window's top left corner when the move started, in
@@ -219,7 +240,25 @@ class MPWin32PanelFrame implements MPPanelFrame {
       return null;
     }
 
+    _askForRoundCorners(window);
+
     return MPWin32PanelFrame._(window);
+  }
+
+  /// Windows 11 doesn't always round a window without a title bar by itself.
+  /// Windows 10, whose windows are all square, refuses it, which is no error.
+  static void _askForRoundCorners(ffi.Pointer<ffi.Void> window) {
+    _readInts(1, (ffi.Pointer<ffi.Int32> preference) {
+      preference.value = _roundCorners;
+
+      return _setWindowAttribute(
+            window,
+            _cornerPreferenceAttribute,
+            preference,
+            _int32Bytes,
+          ) ==
+          0;
+    });
   }
 
   @override

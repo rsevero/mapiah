@@ -11,8 +11,8 @@ import 'package:flutter/widgets.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 
 /// The border of a panel's window without the system's title bar on Linux,
-/// where such a window has none: a thin line around [child], and edges and
-/// corners that resize the window, through [onResize].
+/// where such a window has none: rounded corners and a thin line around [child],
+/// and edges and corners that resize the window, through [onResize].
 class MPPanelBorderWidget extends StatelessWidget {
   final ValueChanged<WindowDragEdge> onResize;
   final Widget child;
@@ -34,11 +34,12 @@ class MPPanelBorderWidget extends StatelessWidget {
       textDirection: TextDirection.ltr,
       fit: StackFit.expand,
       children: <Widget>[
-        child,
+        ClipRRect(borderRadius: mpPanelBorderRadius, child: child),
         IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: Border.all(color: mpPanelBorderColor),
+              borderRadius: mpPanelBorderRadius,
             ),
           ),
         ),
