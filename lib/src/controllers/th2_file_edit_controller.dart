@@ -48,6 +48,7 @@ import 'package:mapiah/src/controllers/th2_file_hide_element_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_operation_gate.dart';
 import 'package:mapiah/src/controllers/th2_file_properties_controller.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_text_editor_buffer.dart';
 import 'package:mapiah/src/controllers/th2_text_edit_owner.dart';
 import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_result.dart';
@@ -2362,6 +2363,9 @@ abstract class TH2FileEditControllerBase
 
     return session;
   }
+
+  /// The text shown in text mode, when it has one open.
+  THTextEditorBuffer? get openTextBuffer => _openTextSession;
 
   /// The focus node a tab activation focuses: the text field while text
   /// mode has an open session, the canvas otherwise.

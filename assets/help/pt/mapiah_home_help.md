@@ -636,6 +636,8 @@ Numa janela estreita, tudo isso fica no menu _Mais ações_.
 
 No macOS, tudo isso também está na barra de menus, no alto da tela, com os comandos de projetos, arquivos, abas e janelas. Os menus agem na janela em uso, e ficam desabilitados enquanto um diálogo ou as configurações estão abertos.
 
+Na barra de menus, _Editar_ age onde você está trabalhando: em um texto, no texto; fora dele, no desenho.
+
 ## Tamanho e posição da janela
 
 O Mapiah reabre a janela como ela estava quando foi fechada: maximizada, ou com o mesmo tamanho e posição.

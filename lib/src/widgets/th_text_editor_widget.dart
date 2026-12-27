@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_edit_command_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
@@ -676,6 +677,39 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
 
     return KeyEventResult.ignored;
+  }
+
+  /// What [command] does now, or null when it doesn't apply: for the menu bar
+  /// of macOS.
+  VoidCallback? _commandAction(MPShortcut command) {
+    switch (command) {
+      case MPShortcut.undo
+          when !_buffer.isReadOnly && _buffer.hasHistory(redo: false):
+        return () => _handleHistory(redo: false);
+      case MPShortcut.redo
+          when !_buffer.isReadOnly && _buffer.hasHistory(redo: true):
+        return () => _handleHistory(redo: true);
+      case MPShortcut.find:
+        return _handleOpenFindBar;
+      case MPShortcut.findNext:
+        return () => _handleFindStep(_find.findNext);
+      case MPShortcut.findPrevious:
+        return () => _handleFindStep(_find.findPrevious);
+      case MPShortcut.replace when !_buffer.isReadOnly:
+        return _handleOpenReplace;
+      case MPShortcut.toggleComment
+          when !_buffer.isReadOnly &&
+              THTextToggleCommentAux.canToggle(_textEditingController.value):
+        return _handleToggleComment;
+      case MPShortcut.autocomplete
+          when !_buffer.isReadOnly &&
+              _buffer.textFieldFocusNode.hasFocus &&
+              (mpLocator.mpSettingsController.textEditorAutocomplete !=
+                  MPTextEditorAutocomplete.off):
+        return () => _showCompletion(isExplicit: true);
+      default:
+        return null;
+    }
   }
 
   void _handleOpenFindBar() {
@@ -1445,6 +1479,9 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
           },
           child: Actions(
             actions: <Type, Action<Intent>>{
+              MPTextEditorCommandIntent: MPTextEditorCommandAction(
+                _commandAction,
+              ),
               _THTextEditorSaveIntent: CallbackAction<_THTextEditorSaveIntent>(
                 onInvoke: (_) {
                   _handleSaveIntent();

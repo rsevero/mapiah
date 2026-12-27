@@ -12,7 +12,14 @@ import 'package:mapiah/src/auxiliary/mp_recent_projects_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
+import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/elements/th_element.dart';
+import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:path/path.dart' as p;
 
 /// The menu bar of macOS, for the active window. The other systems have none.
@@ -81,7 +88,9 @@ class MPMenuBarController {
   List<PlatformMenu> buildMenus() => <PlatformMenu>[
     _mapiahMenu(),
     _fileMenu(),
+    _editMenu(),
     _viewMenu(),
+    _projectMenu(),
     _windowMenu(),
     _helpMenu(),
   ];
@@ -185,8 +194,78 @@ class MPMenuBarController {
     ]);
   }
 
+  /// Its commands act where the focus is: see `MPEditCommandAux`.
+  PlatformMenu _editMenu() => _menu(
+    _texts.menuBarEdit,
+    <List<PlatformMenuItem>>[
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.undo, _texts.textEditorUndoTooltip),
+        _windowItem(MPShortcut.redo, _texts.textEditorRedoTooltip),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.cut, _texts.th2ElementTreeCut),
+        _windowItem(MPShortcut.copy, _texts.th2ElementTreeCopy),
+        _windowItem(MPShortcut.paste, _texts.menuBarPaste),
+        _windowItem(MPShortcut.duplicate, _texts.th2ElementTreeDuplicate),
+        _windowItem(MPShortcut.remove, _texts.th2ElementTreeDelete),
+        _windowItem(MPShortcut.selectAll, _texts.menuBarSelectAll),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.find, _texts.textEditorFindTooltip),
+        _windowItem(MPShortcut.findNext, _texts.menuBarFindNext),
+        _windowItem(MPShortcut.findPrevious, _texts.menuBarFindPrevious),
+        _windowItem(MPShortcut.replace, _texts.textEditorReplaceButton),
+        _windowItem(MPShortcut.searchInFiles, _texts.projectSearchOpenTooltip),
+      ],
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.toggleComment, _texts.textEditorToggleComment),
+        _windowItem(
+          MPShortcut.autocomplete,
+          _texts.mpSettingsSettingTextEditorAutocomplete,
+        ),
+      ],
+    ],
+  );
+
   PlatformMenu _viewMenu() =>
       _menu(_texts.menuBarView, <List<PlatformMenuItem>>[
+        <PlatformMenuItem>[
+          _windowItem(MPShortcut.zoomIn, _texts.th2FileEditPageZoomIn),
+          _windowItem(MPShortcut.zoomOut, _texts.th2FileEditPageZoomOut),
+          _windowItem(
+            MPShortcut.zoomOneToOne,
+            _texts.th2FileEditPageZoomOneToOne,
+          ),
+          _menu(_texts.menuBarZoomTo, <List<PlatformMenuItem>>[
+            <PlatformMenuItem>[
+              _windowItem(
+                MPShortcut.zoomToSelection,
+                _texts.th2FileEditPageZoomToSelection,
+              ),
+              _windowItem(
+                MPShortcut.zoomToSelectionWindow,
+                _texts.th2FileEditPageZoomToSelectionWindow,
+              ),
+              _windowItem(
+                MPShortcut.zoomToScrap,
+                _texts.th2FileEditPageZoomOutScrap,
+              ),
+              _windowItem(
+                MPShortcut.zoomToFile,
+                _texts.th2FileEditPageZoomOutFile,
+              ),
+            ],
+          ]),
+        ],
+        <PlatformMenuItem>[_showOrHideMenu()],
+        <PlatformMenuItem>[
+          _windowItem(
+            MPShortcut.toggleTextMode,
+            (_activeDrawing?.editMode == TH2EditMode.text)
+                ? _texts.th2EditModeCanvasTooltip
+                : _texts.th2EditModeTextTooltip,
+          ),
+        ],
         <PlatformMenuItem>[
           _systemItem(
             MPSystemMenuAction.toggleFullScreen,
@@ -199,6 +278,148 @@ class MPMenuBarController {
           ),
         ],
       ]);
+
+  /// The names say what each command does now, as those of the buttons.
+  PlatformMenu _showOrHideMenu() {
+    final TH2FileEditController? drawing = _activeDrawing;
+    final Iterable<MPRuntimeImageInsertConfigMixin> images =
+        drawing?.th2File.getImages() ??
+        const <MPRuntimeImageInsertConfigMixin>[];
+    final bool areImagesVisible = images.every(
+      (MPRuntimeImageInsertConfigMixin image) => image.isVisible,
+    );
+    final bool areGridsVisible = images
+        .map((MPRuntimeImageInsertConfigMixin image) => image.asXVIImage)
+        .nonNulls
+        .every(
+          (MPRuntimeXVIImageInsertConfigMixin image) => image.isGridVisible,
+        );
+    final bool hasSelection =
+        drawing?.selectionController.mpSelectedElementsLogical.isNotEmpty ??
+        false;
+
+    return _menu(_texts.menuBarShowOrHide, <List<PlatformMenuItem>>[
+      <PlatformMenuItem>[
+        _windowItem(
+          MPShortcut.toggleHidden,
+          hasSelection
+              ? _texts.th2FileEditPageHideSelectedElements
+              : _texts.th2FileEditPageShowAllHiddenElements,
+        ),
+        _windowItem(
+          MPShortcut.toggleImages,
+          areImagesVisible
+              ? _texts.th2FileEditPageToggleAllImagesVisibilityHideAllTooltip
+              : _texts.th2FileEditPageToggleAllImagesVisibilityShowAllTooltip,
+        ),
+        _windowItem(
+          MPShortcut.toggleGrids,
+          areGridsVisible
+              ? _texts.th2FileEditPageToggleAllGridsVisibilityHideAllTooltip
+              : _texts.th2FileEditPageToggleAllGridsVisibilityShowAllTooltip,
+        ),
+        _windowItem(
+          MPShortcut.toggleDirectionTicks,
+          _texts.th2FileEditPageToggleDirectionTicks,
+        ),
+        _windowItem(MPShortcut.toggleLoupe, _texts.th2FileEditPageToggleLoupe),
+      ],
+    ]);
+  }
+
+  /// The commands of the project's row in the project tree.
+  PlatformMenu _projectMenu() => _menu(
+    _texts.menuBarProject,
+    <List<PlatformMenuItem>>[
+      <PlatformMenuItem>[
+        _windowItem(MPShortcut.runTherion, _texts.projectTreeRunTherionButton),
+      ],
+      <PlatformMenuItem>[
+        _projectItem(
+          _texts.projectTreeRenameStation,
+          (BuildContext context, THProjectNode root) =>
+              MPDialogAux.renameStation(context, node: root),
+        ),
+        _projectItem(
+          _texts.projectTreeRenameSurvey,
+          (BuildContext context, THProjectNode _) =>
+              MPDialogAux.renameSurvey(context),
+        ),
+        _projectItem(
+          _texts.projectTreeRenameScrap,
+          (BuildContext context, THProjectNode root) =>
+              MPDialogAux.renameScrap(context, node: root),
+        ),
+      ],
+      <PlatformMenuItem>[
+        _projectItem(
+          _texts.projectTreeEquateStations,
+          (BuildContext context, THProjectNode root) =>
+              MPDialogAux.equateStations(context, node: root),
+        ),
+        _projectItem(
+          _texts.projectTreeFixStation,
+          (BuildContext context, THProjectNode root) =>
+              MPDialogAux.fixStation(context, node: root),
+        ),
+        _projectItem(
+          _texts.projectTreeJoin,
+          (BuildContext context, THProjectNode root) =>
+              MPDialogAux.join(context, node: root),
+        ),
+        _projectItem(_texts.projectTreeJoins, (
+          BuildContext context,
+          THProjectNode _,
+        ) {
+          final MPWorkspaceWindowController window = _window;
+
+          return MPDialogAux.joins(
+            context,
+            onShow: (THWrittenJoin written) =>
+                THProjectTreeNodeWidget.showJoin(window, written),
+          );
+        }),
+        _projectItem(
+          _texts.projectTreeCoordinateSystems,
+          (BuildContext context, THProjectNode _) =>
+              MPDialogAux.coordinateSystems(context),
+        ),
+      ],
+    ],
+  );
+
+  /// The `.th2` file of the active tab, if it is one.
+  TH2FileEditController? get _activeDrawing {
+    final String? filename = _window.activeFilename;
+
+    return (filename == null)
+        ? null
+        : _locator.mpGeneralController.getTH2FileEditControllerIfExists(
+            filename,
+          );
+  }
+
+  /// A command for the whole project, disabled without one and while it is
+  /// being read.
+  PlatformMenuItem _projectItem(
+    String label,
+    Future<void> Function(BuildContext context, THProjectNode root) action,
+  ) {
+    final THProjectController project = _locator.thProjectController;
+
+    return _item(
+      label,
+      (project.isParsing || !project.hasConfigRoot)
+          ? null
+          : _withContext((BuildContext context) async {
+              final THProjectNode? root = project.projectRootNode;
+
+              if (root != null) {
+                await action(context, root);
+              }
+            }),
+    );
+  }
 
   /// macOS adds the list of windows to it.
   PlatformMenu _windowMenu() =>

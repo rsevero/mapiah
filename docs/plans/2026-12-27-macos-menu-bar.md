@@ -38,7 +38,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 | **View** | Zoom in ⌘+, Zoom out ⌘-, Zoom 1:1 ⌘0, Zoom to ▸ (selection, window, scrap, file) · Show or hide ▸ (hidden elements, images, grids, direction ticks, loupe) · Text mode F2 · Full screen ⌃⌘F |
 | **Draw** | Select · Add point, line, freehand line, area, image, scrap · Next scrap ⌥K, Change image ⌥I |
 | **Element** | Options, Edit line · Reverse, Smooth, Close, Visibility, Border · Join lines ⇧⌘J, Split lines, Simplify lines ▸, Convert ▸, Create map connection lines · Merge areas ⇧⌘A · Mirror ▸ · Order ▸ (⌘], ⌘[, ⇧⌘], ⇧⌘[) |
-| **Project** | Run Therion · Generated files · Rename station…, survey…, scrap… · Equate stations…, Fix station…, Join…, Coordinate systems… |
+| **Project** | Run Therion · Rename station…, survey…, scrap… · Equate stations…, Fix station…, Join…, Joins…, Coordinate systems… |
 | **Window** | Minimize ⌘M, Zoom · Next tab ⌃⇥, Previous tab ⌃⇧⇥ · Bring all to front · the list of windows, made by macOS |
 | **Help** | the search field, made by macOS · Mapiah help ⌘?, Keyboard shortcuts ⌘K |
 
@@ -55,7 +55,10 @@ Each has its tests, texts in English and Portuguese, help and changelog entry.
    - It asks the window's navigator whether a dialog or a page is open, so no observer was needed.
    - _View_ already has _Full screen_, which the old menu bar had.
    - In _Open recent_, a file that is gone isn't disabled, as looking for it on a slow drive after each frame could freeze Mapiah. Choosing it shows the error of opening it.
-3. **_Edit_, _View_ and _Project_.**
+3. **_Edit_, _View_ and _Project_** (done)**.**
+   - _Edit_ acts on the text field with the focus. With none, it acts on the text or the drawing of the active tab: see `MPEditCommandAux`.
+   - _Project_ also has _Joins…_, which this plan had left out.
+   - _Generated files_ isn't in _Project_: only the _Run Therion_ dialog has it, and the menus are disabled while a dialog is open.
 4. **_Draw_ and _Element_.**
 5. **Several windows:** the commands act on the active window of Mapiah Multiwindow, also when an option window with its own native window has the focus.
 6. **Review:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).

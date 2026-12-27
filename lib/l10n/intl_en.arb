@@ -1105,8 +1105,20 @@
   "@menuBarCloseTab": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
+  "menuBarEdit": "Edit",
+  "@menuBarEdit": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
   "menuBarFile": "File",
   "@menuBarFile": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFindNext": "Find next",
+  "@menuBarFindNext": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarFindPrevious": "Find previous",
+  "@menuBarFindPrevious": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "menuBarFullScreen": "Full screen",
@@ -1149,8 +1161,16 @@
   "@menuBarOpenRecent": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
+  "menuBarPaste": "Paste",
+  "@menuBarPaste": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
   "menuBarPreviousTab": "Previous tab",
   "@menuBarPreviousTab": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarProject": "Project",
+  "@menuBarProject": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "menuBarQuit": "Quit Mapiah",
@@ -1161,12 +1181,20 @@
   "@menuBarSaveAs": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
+  "menuBarSelectAll": "Select all",
+  "@menuBarSelectAll": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
   "menuBarSettings": "Settings…",
   "@menuBarSettings": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "menuBarShowAll": "Show all",
   "@menuBarShowAll": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarShowOrHide": "Show or hide",
+  "@menuBarShowOrHide": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "menuBarView": "View",
@@ -1179,6 +1207,10 @@
   },
   "menuBarZoom": "Zoom",
   "@menuBarZoom": {
+    "description": "In the menu bar of macOS. Used on: MPMenuBarController"
+  },
+  "menuBarZoomTo": "Zoom to",
+  "@menuBarZoomTo": {
     "description": "In the menu bar of macOS. Used on: MPMenuBarController"
   },
   "mergeAreasLineSegmentsOutsideBoundary": "Merge areas: line segments outside the outer boundary were found — merge aborted",

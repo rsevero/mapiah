@@ -636,6 +636,8 @@ In a narrow window, all of these are in the _More actions_ menu.
 
 On macOS, they are also in the menu bar, at the top of the screen, with the commands for projects, files, tabs and windows. The menus act on the window in use, and are disabled while a dialog or the settings are open.
 
+In the menu bar, _Edit_ acts where you are working: in a text, on the text, and otherwise on the drawing.
+
 ## Window size and position
 
 Mapiah reopens its window the way it was when you closed it: maximized, or at the same size and position.

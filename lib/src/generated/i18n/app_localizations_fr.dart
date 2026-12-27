@@ -751,7 +751,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuBarCloseTab => 'Close tab';
 
   @override
+  String get menuBarEdit => 'Edit';
+
+  @override
   String get menuBarFile => 'File';
+
+  @override
+  String get menuBarFindNext => 'Find next';
+
+  @override
+  String get menuBarFindPrevious => 'Find previous';
 
   @override
   String get menuBarFullScreen => 'Full screen';
@@ -784,7 +793,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuBarOpenRecent => 'Open recent';
 
   @override
+  String get menuBarPaste => 'Paste';
+
+  @override
   String get menuBarPreviousTab => 'Previous tab';
+
+  @override
+  String get menuBarProject => 'Project';
 
   @override
   String get menuBarQuit => 'Quit Mapiah';
@@ -793,10 +808,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuBarSaveAs => 'Save as…';
 
   @override
+  String get menuBarSelectAll => 'Select all';
+
+  @override
   String get menuBarSettings => 'Settings…';
 
   @override
   String get menuBarShowAll => 'Show all';
+
+  @override
+  String get menuBarShowOrHide => 'Show or hide';
 
   @override
   String get menuBarView => 'View';
@@ -806,6 +827,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get menuBarZoom => 'Zoom';
+
+  @override
+  String get menuBarZoomTo => 'Zoom to';
 
   @override
   String get mergeAreasLineSegmentsOutsideBoundary =>

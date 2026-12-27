@@ -1239,8 +1239,26 @@ abstract class AppLocalizations {
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
   /// In en, this message translates to:
+  /// **'Edit'**
+  String get menuBarEdit;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
   /// **'File'**
   String get menuBarFile;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Find next'**
+  String get menuBarFindNext;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Find previous'**
+  String get menuBarFindPrevious;
 
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
@@ -1305,8 +1323,20 @@ abstract class AppLocalizations {
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
   /// In en, this message translates to:
+  /// **'Paste'**
+  String get menuBarPaste;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
   /// **'Previous tab'**
   String get menuBarPreviousTab;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get menuBarProject;
 
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
@@ -1323,6 +1353,12 @@ abstract class AppLocalizations {
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
   /// In en, this message translates to:
+  /// **'Select all'**
+  String get menuBarSelectAll;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
   /// **'Settings…'**
   String get menuBarSettings;
 
@@ -1331,6 +1367,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all'**
   String get menuBarShowAll;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide'**
+  String get menuBarShowOrHide;
 
   /// In the menu bar of macOS. Used on: MPMenuBarController
   ///
@@ -1349,6 +1391,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Zoom'**
   String get menuBarZoom;
+
+  /// In the menu bar of macOS. Used on: MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to'**
+  String get menuBarZoomTo;
 
   /// Snackbar message shown when merge areas finds segments outside the chosen bounding path. Used on: lib/src/controllers/th2_file_edit_split_merge_controller.dart
   ///

@@ -746,7 +746,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get menuBarCloseTab => 'Fechar aba';
 
   @override
+  String get menuBarEdit => 'Editar';
+
+  @override
   String get menuBarFile => 'Arquivo';
+
+  @override
+  String get menuBarFindNext => 'Localizar próxima';
+
+  @override
+  String get menuBarFindPrevious => 'Localizar anterior';
 
   @override
   String get menuBarFullScreen => 'Tela cheia';
@@ -779,7 +788,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get menuBarOpenRecent => 'Abrir recente';
 
   @override
+  String get menuBarPaste => 'Colar';
+
+  @override
   String get menuBarPreviousTab => 'Aba anterior';
+
+  @override
+  String get menuBarProject => 'Projeto';
 
   @override
   String get menuBarQuit => 'Encerrar o Mapiah';
@@ -788,10 +803,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get menuBarSaveAs => 'Salvar como…';
 
   @override
+  String get menuBarSelectAll => 'Selecionar tudo';
+
+  @override
   String get menuBarSettings => 'Configurações…';
 
   @override
   String get menuBarShowAll => 'Mostrar tudo';
+
+  @override
+  String get menuBarShowOrHide => 'Mostrar ou ocultar';
 
   @override
   String get menuBarView => 'Visualizar';
@@ -801,6 +822,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get menuBarZoom => 'Zoom';
+
+  @override
+  String get menuBarZoomTo => 'Zoom em';
 
   @override
   String get mergeAreasLineSegmentsOutsideBoundary =>

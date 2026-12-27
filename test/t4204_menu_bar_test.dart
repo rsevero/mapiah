@@ -9,13 +9,18 @@ import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/controllers/mp_menu_bar_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_pt.dart';
 import 'package:mapiah/src/pages/mp_settings_page.dart';
 import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
+import 'package:mapiah/src/widgets/mp_rename_station_dialog_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import 'th2_text_mode_test_aux.dart';
 import 'th_test_aux.dart';
@@ -129,7 +134,9 @@ void main() {
     expect(menus.map((PlatformMenu menu) => menu.label), <String>[
       'Mapiah',
       'File',
+      'Edit',
       'View',
+      'Project',
       'Window',
       'Help',
     ]);
@@ -195,6 +202,178 @@ void main() {
     await tester.pumpAndSettle();
     // It asks about the unsaved changes.
     expect(find.byType(AlertDialog), findsOneWidget);
+  }, variant: macOS);
+
+  /// Opens a project with a text tab, whose text it returns the editor of.
+  Future<THTextEditorController> openProjectText(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final Directory directory = TH2TextModeTestAux.tempDirectory();
+    final String configPath = p.join(directory.path, 'thconfig');
+    final String surveyPath = p.join(directory.path, 'cave.th');
+
+    File(configPath).writeAsStringSync('source cave.th\n');
+    File(surveyPath).writeAsStringSync('survey cave\nendsurvey\n');
+    await tester.runAsync(
+      () => locator.thProjectController.openProject(configPath),
+    );
+
+    final THTextEditorController controller = locator.mpGeneralController
+        .getTextEditorController(surveyPath);
+
+    await tester.runAsync(() => controller.loadFile(surveyPath));
+    locator.mpGeneralController.addFileTab(surveyPath);
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: locator.mpGeneralController.mainWindow.navigatorKey,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: const TH2FileTabsPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    return controller;
+  }
+
+  testWidgets('Edit and View act on the drawing', (WidgetTester tester) async {
+    final TH2FileEditController controller = await openFile(tester);
+    final MPMenuBarController menuBar = MPMenuBarController();
+    final int count = controller.th2File.getPoints().length;
+
+    controller.activeFocusNode.requestFocus();
+    await tester.pumpAndSettle();
+
+    for (final String label in <String>['Undo', 'Cut', 'Delete', 'Find']) {
+      expect(itemOf(menuBar, label).onSelected, isNull, reason: label);
+    }
+
+    itemOf(menuBar, 'Select all').onSelected!();
+    await tester.pumpAndSettle();
+    itemOf(menuBar, 'Delete').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.th2File.getPoints(), isEmpty);
+    itemOf(menuBar, 'Undo').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.th2File.getPoints(), hasLength(count));
+
+    final double scale = controller.canvasScale;
+
+    itemOf(menuBar, 'Zoom in').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.canvasScale, greaterThan(scale));
+
+    final String textMode = AppLocalizationsEn().th2EditModeTextTooltip;
+
+    expect(itemOf(menuBar, textMode).onSelected, isNotNull);
+  }, variant: macOS);
+
+  testWidgets('Edit acts on the text, and on the field with the focus', (
+    WidgetTester tester,
+  ) async {
+    final THTextEditorController controller = await openProjectText(tester);
+    final MPMenuBarController menuBar = MPMenuBarController();
+    final String original = controller.content;
+
+    expect(itemOf(menuBar, 'Zoom in').onSelected, isNull);
+    expect(itemOf(menuBar, 'Duplicate').onSelected, isNull);
+    expect(itemOf(menuBar, 'Undo').onSelected, isNull);
+    expect(itemOf(menuBar, 'Cut').onSelected, isNull);
+
+    // Without the focus, the text is still the one of the tab.
+    controller.textFieldFocusNode.unfocus();
+    await tester.pumpAndSettle();
+    itemOf(menuBar, 'Select all').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.textFieldFocusNode.hasFocus, isTrue);
+    itemOf(menuBar, 'Delete').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.content, isEmpty);
+    itemOf(menuBar, 'Undo').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.content, original);
+    expect(itemOf(menuBar, 'Undo').onSelected, isNull);
+    itemOf(menuBar, 'Toggle comment').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.content, startsWith('#'));
+
+    itemOf(menuBar, 'Find').onSelected!();
+    await tester.pumpAndSettle();
+    expect(controller.isFindBarVisible, isTrue);
+    expect(controller.textFieldFocusNode.hasFocus, isFalse);
+
+    final Finder findField = find
+        .descendant(
+          of: find.byType(THTextEditorWidget),
+          matching: find.byType(EditableText),
+        )
+        .evaluate()
+        .map(
+          (Element element) =>
+              find.byElementPredicate((Element other) => other == element),
+        )
+        .firstWhere(
+          (Finder finder) =>
+              tester.widget<EditableText>(finder).focusNode.hasFocus,
+        );
+    final String content = controller.content;
+
+    await tester.enterText(findField, 'cave');
+    await tester.pumpAndSettle();
+    itemOf(menuBar, 'Select all').onSelected!();
+    itemOf(menuBar, 'Delete').onSelected!();
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(findField).controller.text, isEmpty);
+    expect(controller.content, content);
+  }, variant: macOS);
+
+  testWidgets('Project has the commands of the project', (
+    WidgetTester tester,
+  ) async {
+    await openProjectText(tester);
+
+    final MPMenuBarController menuBar = MPMenuBarController();
+    final List<PlatformMenuItem> items = flatten(
+      menuBar
+          .buildMenus()
+          .singleWhere((PlatformMenu menu) => menu.label == 'Project')
+          .menus,
+    ).toList();
+
+    expect(items.map((PlatformMenuItem item) => item.label), <String>[
+      'Run Therion',
+      'Rename station…',
+      'Rename survey…',
+      'Rename scrap…',
+      'Equate stations…',
+      'Fix station…',
+      'Join…',
+      'Joins…',
+      'Coordinate systems…',
+    ]);
+    expect(
+      items.every((PlatformMenuItem item) => item.onSelected != null),
+      isTrue,
+    );
+
+    itemOf(menuBar, 'Rename station…').onSelected!();
+    await tester.pumpAndSettle();
+    expect(find.byType(MPRenameStationDialogWidget), findsOneWidget);
+    expect(itemOf(menuBar, 'Run Therion').onSelected, isNull);
+  }, variant: macOS);
+
+  testWidgets('with no project, its commands are disabled', (
+    WidgetTester tester,
+  ) async {
+    await openFile(tester);
+
+    final MPMenuBarController menuBar = MPMenuBarController();
+
+    expect(itemOf(menuBar, 'Run Therion').onSelected, isNull);
+    expect(itemOf(menuBar, 'Joins…').onSelected, isNull);
   }, variant: macOS);
 
   testWidgets('with a dialog or a page over the window, only what is of the '
@@ -274,8 +453,8 @@ void main() {
     expect(delegate.sent, hasLength(1));
     expect(desktopCalls.last.method, MPDesktopAux.setMenuRolesMethod);
     expect(desktopCalls.last.arguments, <String, Object?>{
-      MPDesktopAux.windowMenuKey: 3,
-      MPDesktopAux.helpMenuKey: 4,
+      MPDesktopAux.windowMenuKey: 5,
+      MPDesktopAux.helpMenuKey: 6,
     });
 
     locator.appLocalizations = AppLocalizationsPt();

@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_edit_command_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_context_menu_aux.dart';
 import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
@@ -1332,8 +1333,62 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
 
   /// What [command] does, or null when it has nothing to act on: see
   /// [MPWorkspaceWindowController.commandAction].
-  VoidCallback? _commandAction(MPShortcut command) =>
-      (mounted && _isCommandUseful(command)) ? _commands()[command] : null;
+  VoidCallback? _commandAction(MPShortcut command) {
+    if (!mounted) {
+      return null;
+    }
+
+    if (command == MPShortcut.runTherion) {
+      return _canRunTherionForOpenProject
+          ? () => unawaited(_rerunTherionForOpenProject())
+          : null;
+    }
+
+    final VoidCallback? windowAction = _commands()[command];
+
+    if (windowAction != null) {
+      return _isCommandUseful(command) ? windowAction : null;
+    }
+
+    final TH2FileEditController? controller = _getActiveController();
+    final TH2FileEditController? drawing =
+        ((controller != null) &&
+            !controller.isBroken &&
+            (controller.editMode == TH2EditMode.canvas))
+        ? controller
+        : null;
+
+    if (_editMenuCommands.contains(command)) {
+      return MPEditCommandAux.actionOf(
+        command,
+        textBuffer:
+            _getActiveTextEditorController() ?? controller?.openTextBuffer,
+        drawing: drawing,
+      );
+    }
+
+    return (drawing?.stateController.canPerformCommand(command) ?? false)
+        ? () => drawing!.stateController.performCommand(command)
+        : null;
+  }
+
+  /// The commands that act where the focus is: see [MPEditCommandAux].
+  static const Set<MPShortcut> _editMenuCommands = <MPShortcut>{
+    MPShortcut.autocomplete,
+    MPShortcut.copy,
+    MPShortcut.cut,
+    MPShortcut.duplicate,
+    MPShortcut.find,
+    MPShortcut.findNext,
+    MPShortcut.findPrevious,
+    MPShortcut.paste,
+    MPShortcut.redo,
+    MPShortcut.remove,
+    MPShortcut.replace,
+    MPShortcut.selectAll,
+    MPShortcut.toggleComment,
+    MPShortcut.undo,
+  };
 
   bool _isCommandUseful(MPShortcut command) {
     final TH2FileEditController? controller = _getActiveController();
@@ -1358,6 +1413,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
                 (!controller.isBroken ||
                     (controller.editMode == TH2EditMode.text))) ||
             (textController != null);
+      case MPShortcut.toggleTextMode:
+        return controller != null;
       default:
         return true;
     }

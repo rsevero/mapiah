@@ -320,7 +320,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 MPDialogAux.joins(
                   context,
                   survey: (currentNode is THSurveyNode) ? currentNode : null,
-                  onShow: (THWrittenJoin written) => _showJoin(window, written),
+                  onShow: (THWrittenJoin written) => showJoin(window, written),
                 ),
               );
             },
@@ -1036,7 +1036,8 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     lineNumber,
   );
 
-  static void _showJoin(
+  /// Shows a `join` line, in the text of its file.
+  static void showJoin(
     MPWorkspaceWindowController window,
     THWrittenJoin written,
   ) {
