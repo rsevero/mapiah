@@ -69,6 +69,7 @@ import 'package:mapiah/src/selectable/mp_selectable.dart';
 import 'package:mapiah/src/selected/mp_selected_element.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/mp_th2_file_edit_state.dart';
 import 'package:mapiah/src/state_machine/mp_th2_file_edit_state_machine/types/mp_button_type.dart';
+import 'package:mapiah/src/widgets/mp_detached_line_simplification_widget.dart';
 import 'package:mapiah/src/widgets/mp_interactive_line_simplification_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mapiah/src/auxiliary/mp_autosave_store.dart';
@@ -4235,14 +4236,22 @@ abstract class TH2FileEditControllerBase
     isInteractiveLineSimplificationDialogOpen.value = true;
 
     final BuildContext context = getTH2FileWidgetBuildContext();
+    final bool opensInPanel = mpLocator.mpWindowHost.supportsDetachedPanels;
     final MPInteractiveLineSimplificationDialogResult? result =
         await showDialog<MPInteractiveLineSimplificationDialogResult>(
           context: context,
-          barrierDismissible: true,
+          barrierDismissible: !opensInPanel,
+          barrierColor: opensInPanel ? Colors.transparent : null,
+          useSafeArea: !opensInPanel,
           builder: (BuildContext dialogContext) {
-            return MPInteractiveLineSimplificationDialogWidget(
-              th2FileEditController: this as TH2FileEditController,
-            );
+            return opensInPanel
+                ? MPDetachedLineSimplificationWidget(
+                    th2FileEditController: this as TH2FileEditController,
+                  )
+                : MPInteractiveLineSimplificationDialogWidget(
+                    th2FileEditController: this as TH2FileEditController,
+                    onResult: Navigator.of(dialogContext).pop,
+                  );
           },
         );
 

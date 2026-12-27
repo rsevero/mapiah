@@ -356,6 +356,7 @@ const double mpDegreesInCircle = 360.0;
 const double mpLineSimplifyEpsilonOnScreen = 1.0;
 const int mpInteractiveLineSimplificationInitialIntensity = 1;
 const int mpInteractiveLineSimplificationMaxIntensity = 40;
+const double mpInteractiveLineSimplificationDialogWidth = 720;
 const double mpJoinLineExtremityToleranceOnScreen = 3.0;
 const double mpJoinLineExtremityToleranceOnScreenSquared =
     mpJoinLineExtremityToleranceOnScreen * mpJoinLineExtremityToleranceOnScreen;

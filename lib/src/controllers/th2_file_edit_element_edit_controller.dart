@@ -78,6 +78,11 @@ abstract class TH2FileEditElementEditControllerBase with Store {
 
   int? _interactiveLineSimplificationUndoCountAtStart;
 
+  /// The tolerance of intensity 1 while the interactive simplification is
+  /// open: that of the zoom it was opened with, so zooming to look at the
+  /// result doesn't change it.
+  double? _interactiveLineSimplifyEpsilonOnCanvasIncrease;
+
   @readonly
   double? _linePointOrientation;
 
@@ -2402,6 +2407,9 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   void startInteractiveLineSimplification() {
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease = null;
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease =
+        getLineSimplifyEpsilonOnCanvasIncrease();
     _originalFileForLineSimplification = _th2File.copyWith();
     _isFirstLineSimplification = true;
     _interactiveLineSimplificationUndoCountAtStart =
@@ -2454,6 +2462,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   void finishInteractiveLineSimplification() {
     _lineSimplificationMethod = _interactiveLineSimplificationMethod;
     _interactiveLineSimplificationUndoCountAtStart = null;
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease = null;
     resetOriginalFileForLineSimplification();
   }
 
@@ -2467,6 +2476,7 @@ abstract class TH2FileEditElementEditControllerBase with Store {
     }
 
     _interactiveLineSimplificationUndoCountAtStart = null;
+    _interactiveLineSimplifyEpsilonOnCanvasIncrease = null;
     resetOriginalFileForLineSimplification();
     _th2FileEditController.stateController.state.updateStatusBarMessage();
   }
@@ -2810,7 +2820,8 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   double getLineSimplifyEpsilonOnCanvasIncrease() {
-    return mpLineSimplifyEpsilonOnScreen / _th2FileEditController.canvasScale;
+    return _interactiveLineSimplifyEpsilonOnCanvasIncrease ??
+        (mpLineSimplifyEpsilonOnScreen / _th2FileEditController.canvasScale);
   }
 
   void _markStationCacheDirtyForAddedElement(THElement newElement) {

@@ -771,6 +771,8 @@ No build Mapiah Multiwindow, estas janelas sempre abrem em uma janela própria, 
 * as imagens e os alvos de ajuste;
 * as listas _Vários elementos clicados_ e _Vários pontos clicados_, exibidas quando um clique atinge mais de um.
 
+O diálogo _Simplificar linhas interativamente_ também: veja [Simplificar com uma prévia](#simplificar-com-uma-prévia).
+
 Você pode mover essa janela para qualquer lugar, inclusive para outro monitor. Arraste o seu título para movê-la e as suas bordas para redimensioná-la.
 
 Ela abre onde abriria na área de desenho. No Linux, o ambiente gráfico escolhe o lugar.
@@ -989,6 +991,10 @@ _Simplificar linhas interativamente_ (Ctrl+Alt+Shift+L) mostra o resultado enqua
 
 * **Para ficar com o resultado**, clique em _Salvar_ ou _Fechar_, ou clique fora do diálogo. Ctrl+Z o desfaz em um só passo.
 * **Para desistir dele**, clique em _Cancelar_. As linhas ficam como estavam.
+
+No build Mapiah Multiwindow, ele abre em uma [janela própria](#opções-em-uma-janela-própria), que você pode mover para outro monitor. Enquanto ela está aberta, você pode aplicar zoom e deslocar o desenho com o mouse, o trackpad e as teclas de zoom, para ver o resultado de perto. O zoom não muda o resultado: a tolerância continua a do zoom com que a janela foi aberta.
+
+Todo o resto na janela do desenho espera até você fechá-la. Um clique ali a fecha e fica com o resultado, como o Esc.
 
 ### Como as linhas são simplificadas
 

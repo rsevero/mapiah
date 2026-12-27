@@ -3,10 +3,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
+import 'package:mapiah/src/controllers/mp_window_host.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_element_edit_controller.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/widgets/mp_dialog_bottom_widget.dart';
+import 'package:mapiah/src/widgets/mp_panel_title_mover_widget.dart';
+import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum MPInteractiveLineSimplificationDialogResult { close, cancel }
@@ -14,8 +17,21 @@ enum MPInteractiveLineSimplificationDialogResult { close, cancel }
 class MPInteractiveLineSimplificationDialogWidget extends StatefulWidget {
   final TH2FileEditController th2FileEditController;
 
+  /// Whether it fills a panel, a native window of its own, instead of being a
+  /// dialog over the drawing's window.
+  final bool isInPanel;
+
+  /// The panel it is in, once open.
+  final MPPanelHandle? panel;
+
+  /// Closes the dialog with a result.
+  final ValueChanged<MPInteractiveLineSimplificationDialogResult> onResult;
+
   const MPInteractiveLineSimplificationDialogWidget({
     required this.th2FileEditController,
+    required this.onResult,
+    this.isInPanel = false,
+    this.panel,
     super.key,
   });
 
@@ -26,7 +42,7 @@ class MPInteractiveLineSimplificationDialogWidget extends StatefulWidget {
 
 class _MPInteractiveLineSimplificationDialogWidgetState
     extends State<MPInteractiveLineSimplificationDialogWidget> {
-  static const double _dialogWidth = 720.0;
+  static const double _dialogWidth = mpInteractiveLineSimplificationDialogWidth;
 
   late final TH2FileEditElementEditController _elementEditController;
   late final AppLocalizations _appLocalizations;
@@ -237,6 +253,30 @@ class _MPInteractiveLineSimplificationDialogWidgetState
     });
   }
 
+  Widget _buildTitle(ThemeData theme) {
+    final Widget title = Padding(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+      child: Text(
+        _appLocalizations.th2FileEditPageInteractiveSimplifyLinesTitle,
+        style: theme.textTheme.titleMedium,
+      ),
+    );
+
+    if (widget.isInPanel) {
+      return MPPanelTitleMoverWidget(panel: widget.panel, child: title);
+    }
+
+    /// No drag pointer here: only the secondary button moves the dialog.
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _onTitlePointerDown,
+      onPointerMove: _onTitlePointerMove,
+      onPointerUp: (_) => _stopDrag(),
+      onPointerCancel: (_) => _stopDrag(),
+      child: title,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -254,11 +294,161 @@ class _MPInteractiveLineSimplificationDialogWidgetState
       _dialogPositioned = true;
     }
 
-    final double screenTolerance =
-        mpLineSimplifyEpsilonOnScreen * _intensity.toDouble();
     final double canvasTolerance =
         _elementEditController.getLineSimplifyEpsilonOnCanvasIncrease() *
         _intensity;
+
+    Widget buildContent(FlexFit contentFit) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildTitle(theme),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+          child: Text(
+            _appLocalizations
+                .th2FileEditPageInteractiveSimplifyLinesDescription,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+        const SizedBox(height: mpButtonSpace),
+        Flexible(
+          fit: contentFit,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _appLocalizations
+                      .th2FileEditPageInteractiveSimplifyLinesMethodLabel,
+                  style: theme.textTheme.titleSmall,
+                ),
+                RadioGroup<MPLineSimplificationMethod>(
+                  groupValue: _lineSimplificationMethod,
+                  onChanged: _setLineSimplificationMethod,
+                  child: Column(
+                    children: [
+                      RadioListTile<MPLineSimplificationMethod>(
+                        value: MPLineSimplificationMethod.keepOriginalTypes,
+                        title: Text(
+                          _appLocalizations
+                              .th2FileEditPageInteractiveSimplifyLinesKeepOriginal,
+                        ),
+                      ),
+                      RadioListTile<MPLineSimplificationMethod>(
+                        value: MPLineSimplificationMethod.forceBezier,
+                        title: Text(
+                          _appLocalizations
+                              .th2FileEditPageInteractiveSimplifyLinesForceBezier,
+                        ),
+                      ),
+                      RadioListTile<MPLineSimplificationMethod>(
+                        value: MPLineSimplificationMethod.forceStraight,
+                        title: Text(
+                          _appLocalizations
+                              .th2FileEditPageInteractiveSimplifyLinesForceStraight,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: mpButtonSpace),
+                Text(
+                  '${_appLocalizations.th2FileEditPageInteractiveSimplifyLinesIntensityLabel}: $_intensity',
+                  style: theme.textTheme.titleSmall,
+                ),
+                Slider(
+                  value: _intensity.toDouble(),
+                  min: mpInteractiveLineSimplificationInitialIntensity
+                      .toDouble(),
+                  max: mpInteractiveLineSimplificationMaxIntensity.toDouble(),
+                  divisions:
+                      mpInteractiveLineSimplificationMaxIntensity -
+                      mpInteractiveLineSimplificationInitialIntensity,
+                  label: _intensity.toString(),
+                  onChanged: _setIntensity,
+                ),
+
+                /// The tolerance stays the same on the canvas when the
+                /// drawing is zoomed, not on the screen.
+                Observer(
+                  builder: (_) {
+                    final double screenTolerance = widget.th2FileEditController
+                        .scaleCanvasToScreen(canvasTolerance);
+
+                    return Text(
+                      '${_appLocalizations.th2FileEditPageInteractiveSimplifyLinesScreenToleranceLabel}: ${screenTolerance.toStringAsFixed(1)}',
+                      style: theme.textTheme.bodyMedium,
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${_appLocalizations.th2FileEditPageInteractiveSimplifyLinesCanvasToleranceLabel}: ${canvasTolerance.toStringAsFixed(3)}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                const SizedBox(height: mpButtonSpace),
+                _buildSegmentCountsTable(theme),
+              ],
+            ),
+          ),
+        ),
+        MPDialogBottomWidget(
+          child: Wrap(
+            spacing: mpButtonSpace,
+            runSpacing: mpButtonSpace,
+            alignment: WrapAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    _lineSimplificationMethod =
+                        MPLineSimplificationMethod.keepOriginalTypes;
+                    _intensity =
+                        mpInteractiveLineSimplificationInitialIntensity;
+                  });
+                  _updatePreview();
+                },
+                child: Text(_appLocalizations.mpButtonReset),
+              ),
+              ElevatedButton(
+                onPressed: () => widget.onResult(
+                  MPInteractiveLineSimplificationDialogResult.close,
+                ),
+                child: Text(_appLocalizations.buttonClose),
+              ),
+              TextButton(
+                onPressed: () {
+                  _elementEditController.commitInteractiveLineSimplification();
+                },
+                child: Text(_appLocalizations.mpButtonSave),
+              ),
+              TextButton(
+                onPressed: () => widget.onResult(
+                  MPInteractiveLineSimplificationDialogResult.cancel,
+                ),
+                child: Text(_appLocalizations.mpButtonCancel),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    /// Measured first for its panel's size, as low as its content, and then
+    /// filling it, with the buttons at the bottom.
+    if (widget.isInPanel) {
+      return Material(
+        color: theme.colorScheme.surfaceContainerHigh,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) =>
+              buildContent(
+                constraints.hasTightHeight ? FlexFit.tight : FlexFit.loose,
+              ),
+        ),
+      );
+    }
 
     final Widget dialogContent = Material(
       elevation: 6,
@@ -270,154 +460,7 @@ class _MPInteractiveLineSimplificationDialogWidgetState
           maxWidth: _dialogWidth,
           maxHeight: _maxDialogHeight,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            /// No drag pointer here: only the secondary button moves the
-            /// dialog.
-            Listener(
-              behavior: HitTestBehavior.translucent,
-              onPointerDown: _onTitlePointerDown,
-              onPointerMove: _onTitlePointerMove,
-              onPointerUp: (_) => _stopDrag(),
-              onPointerCancel: (_) => _stopDrag(),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                child: Text(
-                  _appLocalizations
-                      .th2FileEditPageInteractiveSimplifyLinesTitle,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-              child: Text(
-                _appLocalizations
-                    .th2FileEditPageInteractiveSimplifyLinesDescription,
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-            const SizedBox(height: mpButtonSpace),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      _appLocalizations
-                          .th2FileEditPageInteractiveSimplifyLinesMethodLabel,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    RadioGroup<MPLineSimplificationMethod>(
-                      groupValue: _lineSimplificationMethod,
-                      onChanged: _setLineSimplificationMethod,
-                      child: Column(
-                        children: [
-                          RadioListTile<MPLineSimplificationMethod>(
-                            value: MPLineSimplificationMethod.keepOriginalTypes,
-                            title: Text(
-                              _appLocalizations
-                                  .th2FileEditPageInteractiveSimplifyLinesKeepOriginal,
-                            ),
-                          ),
-                          RadioListTile<MPLineSimplificationMethod>(
-                            value: MPLineSimplificationMethod.forceBezier,
-                            title: Text(
-                              _appLocalizations
-                                  .th2FileEditPageInteractiveSimplifyLinesForceBezier,
-                            ),
-                          ),
-                          RadioListTile<MPLineSimplificationMethod>(
-                            value: MPLineSimplificationMethod.forceStraight,
-                            title: Text(
-                              _appLocalizations
-                                  .th2FileEditPageInteractiveSimplifyLinesForceStraight,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: mpButtonSpace),
-                    Text(
-                      '${_appLocalizations.th2FileEditPageInteractiveSimplifyLinesIntensityLabel}: $_intensity',
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Slider(
-                      value: _intensity.toDouble(),
-                      min: mpInteractiveLineSimplificationInitialIntensity
-                          .toDouble(),
-                      max: mpInteractiveLineSimplificationMaxIntensity
-                          .toDouble(),
-                      divisions:
-                          mpInteractiveLineSimplificationMaxIntensity -
-                          mpInteractiveLineSimplificationInitialIntensity,
-                      label: _intensity.toString(),
-                      onChanged: _setIntensity,
-                    ),
-                    Text(
-                      '${_appLocalizations.th2FileEditPageInteractiveSimplifyLinesScreenToleranceLabel}: ${screenTolerance.toStringAsFixed(1)}',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${_appLocalizations.th2FileEditPageInteractiveSimplifyLinesCanvasToleranceLabel}: ${canvasTolerance.toStringAsFixed(3)}',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: mpButtonSpace),
-                    _buildSegmentCountsTable(theme),
-                  ],
-                ),
-              ),
-            ),
-            MPDialogBottomWidget(
-              child: Wrap(
-                spacing: mpButtonSpace,
-                runSpacing: mpButtonSpace,
-                alignment: WrapAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        _lineSimplificationMethod =
-                            MPLineSimplificationMethod.keepOriginalTypes;
-                        _intensity =
-                            mpInteractiveLineSimplificationInitialIntensity;
-                      });
-                      _updatePreview();
-                    },
-                    child: Text(_appLocalizations.mpButtonReset),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(
-                        context,
-                      ).pop(MPInteractiveLineSimplificationDialogResult.close);
-                    },
-                    child: Text(_appLocalizations.buttonClose),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      _elementEditController
-                          .commitInteractiveLineSimplification();
-                    },
-                    child: Text(_appLocalizations.mpButtonSave),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(
-                        context,
-                      ).pop(MPInteractiveLineSimplificationDialogResult.cancel);
-                    },
-                    child: Text(_appLocalizations.mpButtonCancel),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        child: buildContent(FlexFit.loose),
       ),
     );
 
@@ -433,9 +476,9 @@ class _MPInteractiveLineSimplificationDialogWidgetState
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () =>
-                  Navigator.of(context)
-                      .pop(MPInteractiveLineSimplificationDialogResult.close),
+              onTap: () => widget.onResult(
+                MPInteractiveLineSimplificationDialogResult.close,
+              ),
               child: const SizedBox.expand(),
             ),
             Positioned(
