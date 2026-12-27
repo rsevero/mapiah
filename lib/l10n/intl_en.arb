@@ -3951,6 +3951,16 @@
     "description": "Tooltip of the project tree header button that opens the recent projects/files menu. Used on: THProjectTreeRecentProjectsButton",
     "type": "text"
   },
+  "projectTreeRedoCommand": "Redo '{command}'",
+  "@projectTreeRedoCommand": {
+    "description": "Project tree right-click entry of the root file that redoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "projectTreeRefreshProjectTooltip": "Refresh project",
   "@projectTreeRefreshProjectTooltip": {
     "description": "Tooltip for the button that reloads the currently loaded project from disk. Used on: THProjectTreeWidget._buildHeader",
@@ -4053,6 +4063,16 @@
   "@projectTreeTitle": {
     "description": "Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
+  },
+  "projectTreeUndoCommand": "Undo '{command}'",
+  "@projectTreeUndoCommand": {
+    "description": "Project tree right-click entry of the root file that undoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
   },
   "projectTreeUnincludedHeader": "Not included in the project ({count})",
   "@projectTreeUnincludedHeader": {

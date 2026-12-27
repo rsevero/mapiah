@@ -64,3 +64,9 @@
 - `THProjectUndoResult.textResults` has the new texts, so the text tab where undo was asked for shows its change selected, as in any undo.
 - The help of the main page has a section for it, _Undo a project command_, and the pages that said otherwise about the renames and the joins were corrected here instead of in step 7.
 - Tests: `t4206`.
+
+**Step 5** (2026-12-27):
+
+- The root row's menu has the undo of the last command done and the redo of the last one undone (`THProjectController.nextUndoGroup`), each only when there is one. They act at once, with no question, as their text already says what they do.
+- `MPProjectUndoGroup.isUndone` tells the two apart. A new command drops the undone ones, whose steps a new change drops, or makes ordinary, in the files too.
+- Tests: `t4207`.

@@ -4429,6 +4429,12 @@ abstract class AppLocalizations {
   /// **'Open recent project/file'**
   String get projectTreeRecentProjectsTooltip;
 
+  /// Project tree right-click entry of the root file that redoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Redo \'{command}\''**
+  String projectTreeRedoCommand(String command);
+
   /// Tooltip for the button that reloads the currently loaded project from disk. Used on: THProjectTreeWidget._buildHeader
   ///
   /// In en, this message translates to:
@@ -4534,6 +4540,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Project'**
   String get projectTreeTitle;
+
+  /// Project tree right-click entry of the root file that undoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Undo \'{command}\''**
+  String projectTreeUndoCommand(String command);
 
   /// Heading of the project tree section listing the .th and .th2 files in the project folder that the project does not read. Used on: THProjectUnincludedHeaderWidget
   ///

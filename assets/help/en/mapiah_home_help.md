@@ -589,6 +589,12 @@ Files that aren't open in a tab are undone too. Nothing is saved: save the files
 
 Redo (Ctrl+Shift+Z) asks the same question.
 
+**From the project tree**
+
+You can also undo the last of these commands without opening a file: right-click the root file and choose, for example, _Undo 'Rename station'_. It undoes it in all the files, without a question. After that, the menu also has _Redo 'Rename station'_.
+
+The entry is gray when one of the files changed since the command.
+
 **When only one file is undone**
 
 The command can be undone in all the files only while it is the last change in each of them. If another file changed since, Mapiah undoes the command only in this file, and a message names the files that changed. If you undo those changes first, the command can be undone everywhere.

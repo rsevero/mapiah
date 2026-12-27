@@ -22,10 +22,14 @@ class MPProjectUndoGroup {
   /// The canonical paths of the files it changed.
   final Set<String> filePaths;
 
+  /// Whether it was undone in all its files, and not redone since.
+  bool isUndone;
+
   MPProjectUndoGroup({
     required this.id,
     required this.type,
     required Set<String> filePaths,
+    this.isUndone = false,
   }) : filePaths = Set<String>.unmodifiable(filePaths);
 }
 
@@ -41,8 +45,22 @@ class MPProjectUndoGroups {
 
   MPProjectUndoGroup? byID(int? id) => _groups[id];
 
+  /// The next command to undo, or to [redo], in all its files: the last one
+  /// done, or the last one undone. Null when there is none.
+  MPProjectUndoGroup? next({required bool redo}) {
+    final Iterable<MPProjectUndoGroup> groups = _groups.values.where(
+      (MPProjectUndoGroup group) => group.isUndone == redo,
+    );
+
+    return redo ? groups.firstOrNull : groups.lastOrNull;
+  }
+
+  /// Adds the command just done. As a new change does in any undo history, it
+  /// drops the ones undone before it.
   void add(MPProjectUndoGroup group) {
-    _groups[group.id] = group;
+    _groups
+      ..removeWhere((_, MPProjectUndoGroup other) => other.isUndone)
+      ..[group.id] = group;
   }
 
   /// From now on, the steps of the group [id] are ordinary ones.
@@ -65,6 +83,7 @@ class MPProjectUndoGroups {
             for (final String path in group.filePaths)
               (path == oldPath) ? newPath : path,
           },
+          isUndone: group.isUndone,
         );
       }
     }

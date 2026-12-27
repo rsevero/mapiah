@@ -7,6 +7,8 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:flutter/services.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
@@ -17,6 +19,7 @@ import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
@@ -197,6 +200,14 @@ class THProjectTreeNodeWidget extends StatelessWidget {
 
     if (coordinateSystems != null) {
       children.add(coordinateSystems);
+    }
+
+    final List<Widget> projectUndo = _projectUndoMenuItems(l10n);
+
+    if (projectUndo.isNotEmpty) {
+      children
+        ..add(const Divider())
+        ..addAll(projectUndo);
     }
 
     /// _Remove from project_, on rows with an include line of their own. See
@@ -478,6 +489,58 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           : () => unawaited(MPDialogAux.coordinateSystems(context)),
       child: Text(l10n.projectTreeCoordinateSystems),
     );
+  }
+
+  /// The undo and redo of the last project command that changed several files,
+  /// on the project's root row only, as it may have left no tab open.
+  /// Disabled when one of its files changed since. See
+  /// `docs/plans/2026-12-26-project-undo.md`, decision 6.
+  List<Widget> _projectUndoMenuItems(AppLocalizations l10n) {
+    final THProjectController project = mpLocator.thProjectController;
+
+    if (!identical(node, project.projectRootNode)) {
+      return const <Widget>[];
+    }
+
+    final List<Widget> items = <Widget>[];
+
+    for (final bool redo in <bool>[false, true]) {
+      final MPProjectUndoGroup? group = project.nextUndoGroup(redo: redo);
+
+      if (group == null) {
+        continue;
+      }
+
+      final bool isEnabled =
+          !project.isParsing &&
+          project.filesBlockingUndoGroup(group, redo: redo).isEmpty;
+      final String command = MPProjectUndoAux.commandNameOf(group.type);
+
+      items.add(
+        MenuItemButton(
+          key: ValueKey(
+            'THProjectTreeRowContextMenu${redo ? 'Redo' : 'Undo'}Command|'
+            '${node.id}',
+          ),
+          onPressed: isEnabled
+              ? () => unawaited(
+                  MPProjectUndoAux.undoInAllFiles(
+                    group,
+                    redo: redo,
+                    messageFilePath: project.rootConfigPath,
+                  ),
+                )
+              : null,
+          child: Text(
+            redo
+                ? l10n.projectTreeRedoCommand(command)
+                : l10n.projectTreeUndoCommand(command),
+          ),
+        ),
+      );
+    }
+
+    return items;
   }
 
   /// _Include new file before/inside/after_, each with a `.th` and a `.th2`

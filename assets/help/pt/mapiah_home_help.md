@@ -589,6 +589,12 @@ Os arquivos que não estão abertos numa aba também são desfeitos. Nada é sal
 
 Refazer (Ctrl+Shift+Z) faz a mesma pergunta.
 
+**Pela árvore do projeto**
+
+Você também pode desfazer o último desses comandos sem abrir um arquivo: clique com o botão direito no arquivo raiz e escolha, por exemplo, _Desfazer 'Renomear base'_. Ele é desfeito em todos os arquivos, sem pergunta. Depois disso, o menu também tem _Refazer 'Renomear base'_.
+
+A opção fica cinza quando um dos arquivos mudou depois do comando.
+
 **Quando só um arquivo é desfeito**
 
 O comando só pode ser desfeito em todos os arquivos enquanto é a última alteração de cada um deles. Se outro arquivo mudou depois, o Mapiah desfaz o comando só neste arquivo, e uma mensagem diz quais arquivos mudaram. Se você desfizer antes essas mudanças, o comando pode ser desfeito em todos.

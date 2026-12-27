@@ -2710,6 +2710,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrir un projet/fichier récent';
 
   @override
+  String projectTreeRedoCommand(String command) {
+    return 'Redo \'$command\'';
+  }
+
+  @override
   String get projectTreeRefreshProjectTooltip => 'Actualiser le projet';
 
   @override
@@ -2780,6 +2785,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get projectTreeTitle => 'Projet';
+
+  @override
+  String projectTreeUndoCommand(String command) {
+    return 'Undo \'$command\'';
+  }
 
   @override
   String projectTreeUnincludedHeader(int count) {

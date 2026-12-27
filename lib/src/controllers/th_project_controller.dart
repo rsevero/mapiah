@@ -554,6 +554,11 @@ abstract class THProjectControllerBase with Store {
   /// the oldest first.
   List<MPProjectUndoGroup> get undoGroups => _undoGroups.all;
 
+  /// The next command to undo, or to [redo], in all its files; null when
+  /// there is none. [filesBlockingUndoGroup] says whether it still can be.
+  MPProjectUndoGroup? nextUndoGroup({required bool redo}) =>
+      _undoGroups.next(redo: redo);
+
   /// Registers the run [id] of a project command, once it changed its files:
   /// those of [filePaths] whose last step it is. A run that changed only one
   /// file isn't a group.
@@ -715,6 +720,8 @@ abstract class THProjectControllerBase with Store {
       }
 
       /// No wait from here until every file changed.
+      group.isUndone = !redo;
+
       for (final TH2FileEditController drawing in drawings) {
         if (redo) {
           drawing.redo();
