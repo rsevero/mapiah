@@ -20,12 +20,17 @@ class MPProjectUndoDialog extends StatelessWidget {
 
   final List<String> fileNames;
 
+  /// The names between which the command's file is renamed, for one that
+  /// renamed a file: it can't be undone in only one file.
+  final ({String from, String to})? fileRename;
+
   final bool redo;
 
   const MPProjectUndoDialog({
     super.key,
     required this.commandName,
     required this.fileNames,
+    this.fileRename,
     required this.redo,
   });
 
@@ -33,6 +38,7 @@ class MPProjectUndoDialog extends StatelessWidget {
     BuildContext context, {
     required String commandName,
     required List<String> fileNames,
+    ({String from, String to})? fileRename,
     required bool redo,
   }) async {
     final MPProjectUndoDecision? decision =
@@ -41,6 +47,7 @@ class MPProjectUndoDialog extends StatelessWidget {
           builder: (BuildContext dialogContext) => MPProjectUndoDialog(
             commandName: commandName,
             fileNames: fileNames,
+            fileRename: fileRename,
             redo: redo,
           ),
         );
@@ -52,6 +59,7 @@ class MPProjectUndoDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
     final ThemeData theme = Theme.of(context);
+    final ({String from, String to})? fileRename = this.fileRename;
 
     void answer(MPProjectUndoDecision decision) {
       Navigator.of(context).pop(decision);
@@ -73,21 +81,36 @@ class MPProjectUndoDialog extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Text(
-                        redo
-                            ? appLocalizations.projectRedoDialogTitle(
-                                commandName,
-                              )
-                            : appLocalizations.projectUndoDialogTitle(
-                                commandName,
-                              ),
-                        style: theme.textTheme.titleMedium,
-                      ),
+                      Text(switch ((redo, fileRename != null)) {
+                        (true, true) =>
+                          appLocalizations.projectRedoRenameFileDialogTitle(
+                            commandName,
+                          ),
+                        (true, false) =>
+                          appLocalizations.projectRedoDialogTitle(commandName),
+                        (false, true) =>
+                          appLocalizations.projectUndoRenameFileDialogTitle(
+                            commandName,
+                          ),
+                        (false, false) =>
+                          appLocalizations.projectUndoDialogTitle(commandName),
+                      }, style: theme.textTheme.titleMedium),
                       const SizedBox(height: mpButtonSpace),
-                      Text(
-                        appLocalizations.projectUndoDialogFiles(
-                          fileNames.length,
+                      if (fileRename != null) ...<Widget>[
+                        Text(
+                          appLocalizations.projectUndoDialogFileRename(
+                            fileRename.from,
+                            fileRename.to,
+                          ),
                         ),
+                        const SizedBox(height: mpButtonSpace),
+                      ],
+                      Text(
+                        (fileRename != null)
+                            ? appLocalizations.projectUndoDialogUnsavedFiles
+                            : appLocalizations.projectUndoDialogFiles(
+                                fileNames.length,
+                              ),
                       ),
                       for (final String fileName in fileNames) Text(fileName),
                     ],
@@ -103,24 +126,28 @@ class MPProjectUndoDialog extends StatelessWidget {
                       onPressed: () => answer(MPProjectUndoDecision.cancel),
                       role: MPDialogButtonRole.cancel,
                     ),
-                    MPDialogButton(
-                      key: const ValueKey<String>(
-                        'MPProjectUndoDialogOnlyHere',
+                    if (fileRename == null)
+                      MPDialogButton(
+                        key: const ValueKey<String>(
+                          'MPProjectUndoDialogOnlyHere',
+                        ),
+                        label: appLocalizations.projectUndoDialogOnlyHere,
+                        onPressed: () =>
+                            answer(MPProjectUndoDecision.onlyThisFile),
+                        role: MPDialogButtonRole.other,
                       ),
-                      label: appLocalizations.projectUndoDialogOnlyHere,
-                      onPressed: () =>
-                          answer(MPProjectUndoDecision.onlyThisFile),
-                      role: MPDialogButtonRole.other,
-                    ),
                     MPDialogButton(
                       key: const ValueKey<String>('MPProjectUndoDialogAll'),
-                      label: redo
-                          ? appLocalizations.projectRedoDialogAll(
-                              fileNames.length,
-                            )
-                          : appLocalizations.projectUndoDialogAll(
-                              fileNames.length,
-                            ),
+                      label: switch ((redo, fileRename != null)) {
+                        (true, true) => appLocalizations.textEditorRedoTooltip,
+                        (true, false) => appLocalizations.projectRedoDialogAll(
+                          fileNames.length,
+                        ),
+                        (false, true) => appLocalizations.textEditorUndoTooltip,
+                        (false, false) => appLocalizations.projectUndoDialogAll(
+                          fileNames.length,
+                        ),
+                      },
                       onPressed: () => answer(MPProjectUndoDecision.allFiles),
                       role: MPDialogButtonRole.main,
                       style: MPDialogButtonStyle.elevated,

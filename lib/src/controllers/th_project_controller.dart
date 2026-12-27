@@ -583,20 +583,26 @@ abstract class THProjectControllerBase with Store {
 
   /// Registers the run [id] of a project command, once it changed its files:
   /// those of [filePaths] whose last step it is. A run that changed only one
-  /// file isn't a group.
+  /// file isn't a group, unless it renamed a file ([fileRename]).
   void registerUndoGroup(
     int id,
     MPProjectUndoGroupType type,
-    Iterable<String> filePaths,
-  ) {
+    Iterable<String> filePaths, {
+    MPFileRename? fileRename,
+  }) {
     final Set<String> changedPaths = <String>{
       for (final String filePath in filePaths)
         THProjectPathResolver.canonicalize(p.absolute(filePath)),
     }..removeWhere((String path) => _nextUndoGroupIDOf(path) != id);
 
-    if (changedPaths.length > 1) {
+    if ((changedPaths.length > 1) || (fileRename != null)) {
       _undoGroups.add(
-        MPProjectUndoGroup(id: id, type: type, filePaths: changedPaths),
+        MPProjectUndoGroup(
+          id: id,
+          type: type,
+          filePaths: changedPaths,
+          fileRename: fileRename,
+        ),
       );
     }
   }
@@ -650,14 +656,46 @@ abstract class THProjectControllerBase with Store {
 
   /// The files that prevent [group] from being undone, or with [redo] redone,
   /// in all its files: those that changed since, or whose undo history was
-  /// lost.
+  /// lost. For a file it renamed, also those that read it only since then:
+  /// they would read a name that is gone.
   List<String> filesBlockingUndoGroup(
     MPProjectUndoGroup group, {
     required bool redo,
   }) => <String>[
     for (final String path in group.filePaths)
       if (_nextUndoGroupIDOf(path, redo: redo) != group.id) path,
+    if (group.fileRename != null)
+      ...dependentsOf(_undoRenameOf(group.fileRename!, redo: redo).oldPath)
+          .difference(group.filePaths),
   ];
+
+  /// What undoing [rename], or with [redo] redoing it, renames.
+  static MPFileRename _undoRenameOf(
+    MPFileRename rename, {
+    required bool redo,
+  }) => redo ? rename : (oldPath: rename.newPath, newPath: rename.oldPath);
+
+  /// Whether [group] can be undone, or with [redo] redone, in all its files.
+  bool canUndoGroup(MPProjectUndoGroup group, {required bool redo}) =>
+      filesBlockingUndoGroup(group, redo: redo).isEmpty &&
+      _canUndoRenameOf(group, redo: redo);
+
+  /// Whether the file [group] renamed, if any, is there and can have its
+  /// other name.
+  bool _canUndoRenameOf(MPProjectUndoGroup group, {required bool redo}) {
+    final MPFileRename? fileRename = group.fileRename;
+
+    if (fileRename == null) {
+      return true;
+    }
+
+    final MPFileRename rename = _undoRenameOf(fileRename, redo: redo);
+    final THProjectFileNode? node = nodeByCanonicalPath(rename.oldPath);
+
+    return (node != null) &&
+        (node is! THMissingFileNode) &&
+        !_isFileNameTaken(rename.oldPath, rename.newPath);
+  }
 
   /// Undoes [group], or with [redo] redoes it, in all its files, or in none
   /// of them when one can't follow. The files change as unsaved edits, also
@@ -673,6 +711,10 @@ abstract class THProjectControllerBase with Store {
 
     if (_isUndoingProjectCommand) {
       return notNow;
+    }
+
+    if (group.fileRename != null) {
+      return _undoFileRename(group, redo: redo);
     }
 
     final int epoch = _projectEpoch;
@@ -780,6 +822,119 @@ abstract class THProjectControllerBase with Store {
       await _reenterTextMode(leftTextMode);
       _isUndoingProjectCommand = false;
     }
+  }
+
+  /// Undoes, or redoes, the rename of a file: on disk at once, and as
+  /// unsaved edits in the files that read it. All or nothing, as
+  /// [undoProjectCommand].
+  Future<THProjectUndoResult> _undoFileRename(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) async {
+    const THProjectUndoResult notNow = THProjectUndoResult(
+      THProjectUndoStatus.notNow,
+    );
+
+    if (!identical(_undoGroups.byID(group.id), group)) {
+      return notNow;
+    }
+
+    _isUndoingProjectCommand = true;
+
+    try {
+      return await _whileRenamingFile(
+        _undoRenameOf(group.fileRename!, redo: redo).oldPath,
+        () => _undoFileRenameNow(group, redo: redo),
+        busy: notNow,
+      );
+    } finally {
+      _isUndoingProjectCommand = false;
+    }
+  }
+
+  Future<THProjectUndoResult> _undoFileRenameNow(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) async {
+    final List<String> blockingPaths = filesBlockingUndoGroup(
+      group,
+      redo: redo,
+    );
+
+    if (blockingPaths.isNotEmpty) {
+      return THProjectUndoResult(
+        THProjectUndoStatus.blocked,
+        blockingPaths: blockingPaths,
+      );
+    }
+
+    if (!_canUndoRenameOf(group, redo: redo)) {
+      return const THProjectUndoResult(THProjectUndoStatus.fileNotRenamed);
+    }
+
+    final MPFileRename rename = _undoRenameOf(group.fileRename!, redo: redo);
+    final _THFileRenameOutcome outcome = await _renameOnDiskAndParse(
+      rename: rename,
+      newContents: <String, String>{
+        for (final String path in group.filePaths)
+          path: textUndoHistoryOf(path)
+              .textAfterNextStep(fileContentsCache[path] ?? '', redo: redo)!,
+      },
+    );
+
+    switch (outcome.status) {
+      case THFileRenameStatus.renamed:
+        return THProjectUndoResult(
+          THProjectUndoStatus.done,
+          textResults: _applyFileRenameUndo(
+            group,
+            rename: rename,
+            outcome: outcome,
+            redo: redo,
+          ),
+        );
+      case THFileRenameStatus.notRenamedOnDisk:
+      case THFileRenameStatus.notParsed:
+      case THFileRenameStatus.refused:
+        return const THProjectUndoResult(THProjectUndoStatus.fileNotRenamed);
+      case THFileRenameStatus.notRenamedBack:
+        return const THProjectUndoResult(THProjectUndoStatus.fileLeftRenamed);
+      case THFileRenameStatus.busy:
+      case THFileRenameStatus.projectChanged:
+        return const THProjectUndoResult(THProjectUndoStatus.notNow);
+    }
+  }
+
+  @action
+  Map<String, MPTextUndoResult> _applyFileRenameUndo(
+    MPProjectUndoGroup group, {
+    required MPFileRename rename,
+    required _THFileRenameOutcome outcome,
+    required bool redo,
+  }) {
+    group.isUndone = !redo;
+    applyFileMove(
+      oldPath: rename.oldPath,
+      newPath: rename.newPath,
+      result: outcome.result!,
+      overrides: outcome.overrides,
+    );
+
+    final Map<String, MPTextUndoResult> textResults =
+        <String, MPTextUndoResult>{};
+
+    for (final String path in group.filePaths) {
+      final String currentPath = (path == rename.oldPath)
+          ? rename.newPath
+          : path;
+      final MPTextUndoResult? textResult = _undoTextOf(currentPath, redo: redo);
+
+      if (textResult != null) {
+        textResults[currentPath] = textResult;
+      }
+    }
+
+    return textResults;
   }
 
   /// The controller of the project file [path]'s text tab; null when it has
@@ -1996,9 +2151,24 @@ abstract class THProjectControllerBase with Store {
     final String path = THProjectPathResolver.canonicalize(
       p.absolute(filePath),
     );
+
+    return _whileRenamingFile(
+      path,
+      () => _renameProjectFile(path, newName),
+      busy: const THFileRenameResult(THFileRenameStatus.busy),
+    );
+  }
+
+  /// Runs [rename], which renames the project file [path], while nothing
+  /// else reads or writes the project's files; gives [busy], without running
+  /// it, when something already does.
+  Future<T> _whileRenamingFile<T extends Object>(
+    String path,
+    Future<T> Function() rename, {
+    required T busy,
+  }) async {
     final TH2FileEditController? drawing = mpLocator.mpGeneralController
         .getTH2FileEditControllerIfExists(path);
-    const THFileRenameResult busy = THFileRenameResult(THFileRenameStatus.busy);
 
     if ((_fileRename != null) ||
         isParsing ||
@@ -2016,11 +2186,8 @@ abstract class THProjectControllerBase with Store {
     try {
       /// The drawing isn't saved meanwhile either.
       return (drawing == null)
-          ? await _renameProjectFile(path, newName)
-          : (await drawing.runGatedOperation(
-                  () => _renameProjectFile(path, newName),
-                ) ??
-                busy);
+          ? await rename()
+          : (await drawing.runGatedOperation(rename) ?? busy);
     } finally {
       _endActivity(epoch);
       _fileRename = null;
@@ -2032,8 +2199,6 @@ abstract class THProjectControllerBase with Store {
     String path,
     String newName,
   ) async {
-    final int epoch = _projectEpoch;
-    final String rootPath = rootConfigPath;
     final THFileRenamePlan plan = planFileRename(
       filePath: path,
       newName: newName,
@@ -2043,39 +2208,67 @@ abstract class THProjectControllerBase with Store {
       return THFileRenameResult(THFileRenameStatus.refused, plan: plan);
     }
 
+    final _THFileRenameOutcome outcome = await _renameOnDiskAndParse(
+      rename: (oldPath: path, newPath: plan.newPath),
+      newContents: plan.newContents,
+    );
+
+    if (outcome.status == THFileRenameStatus.renamed) {
+      _applyFileRename(path: path, plan: plan, outcome: outcome);
+    }
+
+    return THFileRenameResult(
+      outcome.status,
+      plan: plan,
+      errorMessage: outcome.errorMessage,
+    );
+  }
+
+  /// Renames a file on disk and parses the project with it and
+  /// [newContents], the new texts of the files that read it. Nothing else
+  /// changes: the caller applies the outcome. When it isn't
+  /// [THFileRenameStatus.renamed], the file has its old name back, unless it
+  /// is [THFileRenameStatus.notRenamedBack].
+  Future<_THFileRenameOutcome> _renameOnDiskAndParse({
+    required MPFileRename rename,
+    required Map<String, String> newContents,
+  }) async {
+    final (:String oldPath, :String newPath) = rename;
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+
     try {
-      fileSystem.renameFileSync(source: path, destination: plan.newPath);
+      fileSystem.renameFileSync(source: oldPath, destination: newPath);
     } on FileSystemException catch (error, stackTrace) {
       mpLocator.mpLog.e(
-        '[THProjectController] renaming $path to ${plan.newPath} failed',
+        '[THProjectController] renaming $oldPath to $newPath failed',
         error: error,
         stackTrace: stackTrace,
       );
 
-      return THFileRenameResult(
+      return _THFileRenameOutcome(
         THFileRenameStatus.notRenamedOnDisk,
-        plan: plan,
         errorMessage: error.osError?.message ?? error.message,
       );
     }
 
     final Map<String, int> revisions = Map<String, int>.of(_currentRevision);
     final Map<String, THProjectContentOverride> overrides = fileMoveOverrides(
-      oldPath: path,
-      newPath: plan.newPath,
-      newContents: plan.newContents,
+      oldPath: oldPath,
+      newPath: newPath,
+      newContents: newContents,
     );
     THProjectLoadResult? result;
 
     try {
       result = await _operations.loadProject(
-        (path == rootPath) ? plan.newPath : rootPath,
+        (oldPath == rootPath) ? newPath : rootPath,
         expectedShape: _rootShape,
         contentOverrides: overrides,
       );
     } catch (error, stackTrace) {
       mpLocator.mpLog.e(
-        '[THProjectController] parsing with $path renamed to ${plan.newPath} '
+        '[THProjectController] parsing with $oldPath renamed to $newPath '
         'failed',
         error: error,
         stackTrace: stackTrace,
@@ -2089,24 +2282,20 @@ abstract class THProjectControllerBase with Store {
         !const MapEquality<String, int>().equals(revisions, _currentRevision);
 
     if ((result == null) || isChanged) {
-      return THFileRenameResult(
-        !_renameFileBack(path, plan.newPath)
+      return _THFileRenameOutcome(
+        !_renameFileBack(oldPath, newPath)
             ? THFileRenameStatus.notRenamedBack
             : isChanged
             ? THFileRenameStatus.projectChanged
             : THFileRenameStatus.notParsed,
-        plan: plan,
       );
     }
 
-    _applyFileRename(
-      path: path,
-      plan: plan,
+    return _THFileRenameOutcome(
+      THFileRenameStatus.renamed,
       result: result,
       overrides: overrides,
     );
-
-    return THFileRenameResult(THFileRenameStatus.renamed, plan: plan);
   }
 
   /// The open file follows its new name and the lines that read it change,
@@ -2115,16 +2304,15 @@ abstract class THProjectControllerBase with Store {
   void _applyFileRename({
     required String path,
     required THFileRenamePlan plan,
-    required THProjectLoadResult result,
-    required Map<String, THProjectContentOverride> overrides,
+    required _THFileRenameOutcome outcome,
   }) {
     final int undoGroupID = nextUndoGroupID();
 
     applyFileMove(
       oldPath: path,
       newPath: plan.newPath,
-      result: result,
-      overrides: overrides,
+      result: outcome.result!,
+      overrides: outcome.overrides,
     );
 
     /// Each gets the revision its override was parsed with, so it isn't
@@ -2151,6 +2339,16 @@ abstract class THProjectControllerBase with Store {
         );
       }
     }
+
+    registerUndoGroup(
+      undoGroupID,
+      MPProjectUndoGroupType.renameFile,
+      <String>[
+        for (final String filePath in plan.newContents.keys)
+          (filePath == path) ? plan.newPath : filePath,
+      ],
+      fileRename: (oldPath: path, newPath: plan.newPath),
+    );
   }
 
   /// Gives the file renamed to [newPath] its name [oldPath] back, unless
@@ -2264,7 +2462,7 @@ abstract class THProjectControllerBase with Store {
     THFileMoveAux.moveKey(_parsedRevision, oldPath, newPath);
     THFileMoveAux.moveKey(_textUndoHistories, oldPath, newPath);
     THFileMoveAux.movePath(dirtyFilePaths, oldPath, newPath);
-    renameFileInUndoGroups(oldPath, newPath);
+    _undoGroups.moveFile(oldPath, newPath);
 
     compilerErrors = ObservableList<THProjectParseError>.of(
       compilerErrors.map(
@@ -5097,6 +5295,27 @@ abstract class THProjectControllerBase with Store {
 
     _reparseTimers.clear();
   }
+}
+
+/// How [THProjectControllerBase._renameOnDiskAndParse] ended.
+class _THFileRenameOutcome {
+  final THFileRenameStatus status;
+
+  /// What the system says, for [THFileRenameStatus.notRenamedOnDisk].
+  final String? errorMessage;
+
+  /// The project with the new name, for [THFileRenameStatus.renamed].
+  final THProjectLoadResult? result;
+
+  /// The texts [result] was parsed with.
+  final Map<String, THProjectContentOverride> overrides;
+
+  const _THFileRenameOutcome(
+    this.status, {
+    this.errorMessage,
+    this.result,
+    this.overrides = const <String, THProjectContentOverride>{},
+  });
 }
 
 /// Staged, unmutated result of [THProjectControllerBase._buildSaveAsRewritePlan]:

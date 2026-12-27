@@ -1155,6 +1155,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer une image';
 
   @override
+  String get mpCommandDescriptionRenameFile => 'Rename file';
+
+  @override
   String get mpCommandDescriptionRenameScrap => 'Renommer un scrap';
 
   @override
@@ -2307,6 +2310,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get parsingWarnings => 'Avertissements d\'analyse';
 
   @override
+  String projectFileLeftRenamedMessage(String oldName, String newName) {
+    return '$oldName is now $newName on disk, but the project still reads the old name. Rename the file back outside Mapiah.';
+  }
+
+  @override
   String projectRedoDialogAll(int count) {
     return 'Redo in all $count files';
   }
@@ -2317,8 +2325,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String projectRedoKeepsFileNameMessage(String fileName) {
+    return 'Only the text of this file was redone: $fileName keeps its name on disk.';
+  }
+
+  @override
   String projectRedoOnlyHereMessage(String command, String files) {
     return '\"$command\" was redone only in this file. These files changed since, or lost their undo history: $files.';
+  }
+
+  @override
+  String projectRedoRenameFileDialogTitle(String command) {
+    return 'Redo \"$command\"?';
   }
 
   @override
@@ -2961,6 +2979,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String projectUndoDialogFileRename(String oldName, String newName) {
+    return '$oldName is renamed to $newName on disk at once.';
+  }
+
+  @override
   String projectUndoDialogFiles(int count) {
     return 'It changed $count files:';
   }
@@ -2974,12 +2997,31 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get projectUndoDialogUnsavedFiles =>
+      'These files also change, without being saved:';
+
+  @override
+  String projectUndoFileNotRenamedMessage(String fileName) {
+    return 'Nothing was changed, because $fileName couldn\'t be renamed on disk.';
+  }
+
+  @override
+  String projectUndoKeepsFileNameMessage(String fileName) {
+    return 'Only the text of this file was undone: $fileName keeps its name on disk.';
+  }
+
+  @override
   String get projectUndoNotNowMessage =>
       'No file was changed, because a file was busy. Try again.';
 
   @override
   String projectUndoOnlyHereMessage(String command, String files) {
     return '\"$command\" was undone only in this file. These files changed since, or lost their undo history: $files.';
+  }
+
+  @override
+  String projectUndoRenameFileDialogTitle(String command) {
+    return 'Undo \"$command\"?';
   }
 
   @override

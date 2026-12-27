@@ -1139,6 +1139,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Remover imagem';
 
   @override
+  String get mpCommandDescriptionRenameFile => 'Renomear arquivo';
+
+  @override
   String get mpCommandDescriptionRenameScrap => 'Renomear croqui';
 
   @override
@@ -2280,6 +2283,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get parsingWarnings => 'Avisos na interpretação do arquivo';
 
   @override
+  String projectFileLeftRenamedMessage(String oldName, String newName) {
+    return '$oldName agora é $newName no disco, mas o projeto ainda lê o nome antigo. Renomeie o arquivo de volta fora do Mapiah.';
+  }
+
+  @override
   String projectRedoDialogAll(int count) {
     return 'Refazer nos $count arquivos';
   }
@@ -2290,8 +2298,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String projectRedoKeepsFileNameMessage(String fileName) {
+    return 'Só o texto deste arquivo foi refeito: $fileName mantém o nome no disco.';
+  }
+
+  @override
   String projectRedoOnlyHereMessage(String command, String files) {
     return '\"$command\" foi refeito só neste arquivo. Estes arquivos mudaram depois ou perderam o histórico de desfazer: $files.';
+  }
+
+  @override
+  String projectRedoRenameFileDialogTitle(String command) {
+    return 'Refazer \"$command\"?';
   }
 
   @override
@@ -2937,6 +2955,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String projectUndoDialogFileRename(String oldName, String newName) {
+    return '$oldName é renomeado para $newName no disco na hora.';
+  }
+
+  @override
   String projectUndoDialogFiles(int count) {
     return 'O comando alterou $count arquivos:';
   }
@@ -2950,12 +2973,31 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get projectUndoDialogUnsavedFiles =>
+      'Estes arquivos também mudam, sem serem salvos:';
+
+  @override
+  String projectUndoFileNotRenamedMessage(String fileName) {
+    return 'Nada foi alterado, porque não foi possível renomear $fileName no disco.';
+  }
+
+  @override
+  String projectUndoKeepsFileNameMessage(String fileName) {
+    return 'Só o texto deste arquivo foi desfeito: $fileName mantém o nome no disco.';
+  }
+
+  @override
   String get projectUndoNotNowMessage =>
       'Nenhum arquivo foi alterado, porque um arquivo estava ocupado. Tente de novo.';
 
   @override
   String projectUndoOnlyHereMessage(String command, String files) {
     return '\"$command\" foi desfeito só neste arquivo. Estes arquivos mudaram depois ou perderam o histórico de desfazer: $files.';
+  }
+
+  @override
+  String projectUndoRenameFileDialogTitle(String command) {
+    return 'Desfazer \"$command\"?';
   }
 
   @override

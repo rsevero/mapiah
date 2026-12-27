@@ -1705,6 +1705,10 @@
     "description": "The description for the remove XTherion image insert config command. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
     "type": "text"
   },
+  "mpCommandDescriptionRenameFile": "Rename file",
+  "@mpCommandDescriptionRenameFile": {
+    "description": "Name of the command that renames a file of the project, in its undo and redo"
+  },
   "mpCommandDescriptionRenameScrap": "Rename scrap",
   "@mpCommandDescriptionRenameScrap": {
     "description": "The description for the command that renames a scrap in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString",
@@ -3414,6 +3418,18 @@
     "description": "The label for the non-blocking parsing warnings dialog shown when a file opens despite some content being skipped. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
+  "projectFileLeftRenamedMessage": "{oldName} is now {newName} on disk, but the project still reads the old name. Rename the file back outside Mapiah.",
+  "@projectFileLeftRenamedMessage": {
+    "description": "Shown when a rename had to be given up and the file couldn't get its old name back",
+    "placeholders": {
+      "oldName": {
+        "type": "String"
+      },
+      "newName": {
+        "type": "String"
+      }
+    }
+  },
   "projectRedoDialogAll": "Redo in all {count} files",
   "@projectRedoDialogAll": {
     "description": "Button that redoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog",
@@ -3434,6 +3450,15 @@
       }
     }
   },
+  "projectRedoKeepsFileNameMessage": "Only the text of this file was redone: {fileName} keeps its name on disk.",
+  "@projectRedoKeepsFileNameMessage": {
+    "description": "Shown when the rename of a file can't be redone, only the line of this file",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
   "projectRedoOnlyHereMessage": "\"{command}\" was redone only in this file. These files changed since, or lost their undo history: {files}.",
   "@projectRedoOnlyHereMessage": {
     "description": "Message after redoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux",
@@ -3443,6 +3468,15 @@
         "type": "String"
       },
       "files": {
+        "type": "String"
+      }
+    }
+  },
+  "projectRedoRenameFileDialogTitle": "Redo \"{command}\"?",
+  "@projectRedoRenameFileDialogTitle": {
+    "description": "Title of the question before redoing the rename of a file",
+    "placeholders": {
+      "command": {
         "type": "String"
       }
     }
@@ -4329,6 +4363,18 @@
       }
     }
   },
+  "projectUndoDialogFileRename": "{oldName} is renamed to {newName} on disk at once.",
+  "@projectUndoDialogFileRename": {
+    "description": "What undoing or redoing the rename of a file does on disk",
+    "placeholders": {
+      "oldName": {
+        "type": "String"
+      },
+      "newName": {
+        "type": "String"
+      }
+    }
+  },
   "projectUndoDialogFiles": "It changed {count} files:",
   "@projectUndoDialogFiles": {
     "description": "Heading of the list of files a project command changed, at least 2. Used on: MPProjectUndoDialog",
@@ -4353,6 +4399,28 @@
       }
     }
   },
+  "projectUndoDialogUnsavedFiles": "These files also change, without being saved:",
+  "@projectUndoDialogUnsavedFiles": {
+    "description": "Above the names of the files that read the renamed one"
+  },
+  "projectUndoFileNotRenamedMessage": "Nothing was changed, because {fileName} couldn't be renamed on disk.",
+  "@projectUndoFileNotRenamedMessage": {
+    "description": "Shown when undoing or redoing the rename of a file fails",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoKeepsFileNameMessage": "Only the text of this file was undone: {fileName} keeps its name on disk.",
+  "@projectUndoKeepsFileNameMessage": {
+    "description": "Shown when the rename of a file can't be undone, only the line of this file",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
   "projectUndoNotNowMessage": "No file was changed, because a file was busy. Try again.",
   "@projectUndoNotNowMessage": {
     "description": "Message when a project command couldn't be undone or redone because a file was being saved. Used on: MPProjectUndoAux"
@@ -4366,6 +4434,15 @@
         "type": "String"
       },
       "files": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoRenameFileDialogTitle": "Undo \"{command}\"?",
+  "@projectUndoRenameFileDialogTitle": {
+    "description": "Title of the question before undoing the rename of a file",
+    "placeholders": {
+      "command": {
         "type": "String"
       }
     }

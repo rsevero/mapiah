@@ -289,6 +289,24 @@ class MPTextUndoHistory {
         : null;
   }
 
+  /// The text [undo], or with [redo] [redo], would give from [currentText],
+  /// without doing it; null when there is no step to undo or redo on it.
+  String? textAfterNextStep(String currentText, {required bool redo}) {
+    final MPTextUndoStep? step = nextStep(currentText, redo: redo);
+
+    if (step == null) {
+      return null;
+    }
+
+    final String old = redo ? step.removed : step.inserted;
+
+    return currentText.replaceRange(
+      step.offset,
+      step.offset + old.length,
+      redo ? step.inserted : step.removed,
+    );
+  }
+
   /// Undoes the last step on [currentText]; null when there is none, or
   /// when [currentText] no longer holds what the step inserted, which drops
   /// the history.

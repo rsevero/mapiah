@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 4 done (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 5 done (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -97,15 +97,23 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - The selected row stays, such as a survey of the file, instead of going to the file's row as after _Save as_.
 - The auto save backups are written again at once (`fileMoveCount`): they name the file they are of.
 - The window knows a renamed tab by its controller, so its content isn't built again, and keeps its focus. It is so after _Save as_ of a text file too.
-- Tests: `t4223`.
+- Tests: `t4227`.
 
 **Step 4** (2026-12-27):
 - `THProjectController.renameProjectFile` renames the file and gives a `THFileRenameResult`. The file must have its new name on disk before the project is parsed, so when it can't be parsed, or a text changed or the project closed meanwhile, the file gets its old name back. If another file took the old name meanwhile, that one isn't replaced, and the result says it (`notRenamedBack`).
 - It is refused (`busy`) while the project is parsing or a file is being read, saved or renamed. Saves, reverts and parses asked for during a rename wait for it. So a save can't write the old name again.
 - The changed lines get the revision they were parsed with, so the project is parsed once.
-- For step 5: the edits are in one undo group ID, but the group isn't registered yet.
 - For step 6: the refusal while Therion is running, and the messages of each result.
-- Tests: `t4224`.
+- Tests: `t4228`.
+
+**Step 5** (2026-12-27):
+- `MPProjectUndoGroup.fileRename` has the old and new paths. `THProjectController.undoProjectCommand` renames the file on disk, parses the project and then changes everything in one action, as the rename itself does. If that fails, nothing changes.
+- The rename also can't be undone when another file reads the new name since then: that file would read a name that is gone.
+- After _Save as_ of the renamed file its rename can't be undone, since the old file stays on disk.
+- The file may be renamed again later: each rename is undone in turn, the last one first.
+- The question of Ctrl+Z says that the file is renamed on disk at once, and has only _Undo_ (or _Redo_) and _Cancel_.
+- For step 6: the help section _Undo a project command_ gets the rename there, as nobody can rename a file yet.
+- Tests: `t4229`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

@@ -1992,6 +1992,12 @@ abstract class AppLocalizations {
   /// **'Remove image'**
   String get mpCommandDescriptionRemoveXTherionImageInsertConfig;
 
+  /// Name of the command that renames a file of the project, in its undo and redo
+  ///
+  /// In en, this message translates to:
+  /// **'Rename file'**
+  String get mpCommandDescriptionRenameFile;
+
   /// The description for the command that renames a scrap in a .th2 file. Used on: MPTextToUser._initializeCommandDescriptionTypeAsString
   ///
   /// In en, this message translates to:
@@ -3999,6 +4005,12 @@ abstract class AppLocalizations {
   /// **'Parsing warnings'**
   String get parsingWarnings;
 
+  /// Shown when a rename had to be given up and the file couldn't get its old name back
+  ///
+  /// In en, this message translates to:
+  /// **'{oldName} is now {newName} on disk, but the project still reads the old name. Rename the file back outside Mapiah.'**
+  String projectFileLeftRenamedMessage(String oldName, String newName);
+
   /// Button that redoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog
   ///
   /// In en, this message translates to:
@@ -4011,11 +4023,23 @@ abstract class AppLocalizations {
   /// **'Redo \"{command}\" in all its files?'**
   String projectRedoDialogTitle(String command);
 
+  /// Shown when the rename of a file can't be redone, only the line of this file
+  ///
+  /// In en, this message translates to:
+  /// **'Only the text of this file was redone: {fileName} keeps its name on disk.'**
+  String projectRedoKeepsFileNameMessage(String fileName);
+
   /// Message after redoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux
   ///
   /// In en, this message translates to:
   /// **'\"{command}\" was redone only in this file. These files changed since, or lost their undo history: {files}.'**
   String projectRedoOnlyHereMessage(String command, String files);
+
+  /// Title of the question before redoing the rename of a file
+  ///
+  /// In en, this message translates to:
+  /// **'Redo \"{command}\"?'**
+  String projectRedoRenameFileDialogTitle(String command);
 
   /// Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget
   ///
@@ -4859,6 +4883,12 @@ abstract class AppLocalizations {
   /// **'Undo in all {count} files'**
   String projectUndoDialogAll(int count);
 
+  /// What undoing or redoing the rename of a file does on disk
+  ///
+  /// In en, this message translates to:
+  /// **'{oldName} is renamed to {newName} on disk at once.'**
+  String projectUndoDialogFileRename(String oldName, String newName);
+
   /// Heading of the list of files a project command changed, at least 2. Used on: MPProjectUndoDialog
   ///
   /// In en, this message translates to:
@@ -4877,6 +4907,24 @@ abstract class AppLocalizations {
   /// **'Undo \"{command}\" in all its files?'**
   String projectUndoDialogTitle(String command);
 
+  /// Above the names of the files that read the renamed one
+  ///
+  /// In en, this message translates to:
+  /// **'These files also change, without being saved:'**
+  String get projectUndoDialogUnsavedFiles;
+
+  /// Shown when undoing or redoing the rename of a file fails
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed, because {fileName} couldn\'t be renamed on disk.'**
+  String projectUndoFileNotRenamedMessage(String fileName);
+
+  /// Shown when the rename of a file can't be undone, only the line of this file
+  ///
+  /// In en, this message translates to:
+  /// **'Only the text of this file was undone: {fileName} keeps its name on disk.'**
+  String projectUndoKeepsFileNameMessage(String fileName);
+
   /// Message when a project command couldn't be undone or redone because a file was being saved. Used on: MPProjectUndoAux
   ///
   /// In en, this message translates to:
@@ -4888,6 +4936,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'\"{command}\" was undone only in this file. These files changed since, or lost their undo history: {files}.'**
   String projectUndoOnlyHereMessage(String command, String files);
+
+  /// Title of the question before undoing the rename of a file
+  ///
+  /// In en, this message translates to:
+  /// **'Undo \"{command}\"?'**
+  String projectUndoRenameFileDialogTitle(String command);
 
   /// Shown over a moving bar while a rename dialog looks for everything a rename changes, which takes a while in a big project. Used on: MPRenameNameDialogWidget
   ///

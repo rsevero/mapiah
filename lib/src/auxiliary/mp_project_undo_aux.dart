@@ -57,16 +57,23 @@ class MPProjectUndoAux {
       redo: redo,
     );
 
-    if (blockingPaths.isNotEmpty) {
+    if (!project.canUndoGroup(group, redo: redo)) {
       final AppLocalizations appLocalizations = MPLocator().appLocalizations;
       final String command = commandNameOf(group.type);
       final String files = _namesOf(blockingPaths).join(', ');
 
       project.splitUndoGroup(group);
       onlyHere();
+
+      final String? fileName = _namesOfRename(group, redo: redo)?.from;
+
       _showMessage(
         filePath,
-        redo
+        (fileName != null)
+            ? (redo
+                  ? appLocalizations.projectRedoKeepsFileNameMessage(fileName)
+                  : appLocalizations.projectUndoKeepsFileNameMessage(fileName))
+            : redo
             ? appLocalizations.projectRedoOnlyHereMessage(command, files)
             : appLocalizations.projectUndoOnlyHereMessage(command, files),
       );
@@ -113,6 +120,7 @@ class MPProjectUndoAux {
         context,
         commandName: commandNameOf(group.type),
         fileNames: _namesOf(group.filePaths),
+        fileRename: _namesOfRename(group, redo: redo),
         redo: redo,
       );
 
@@ -160,6 +168,10 @@ class MPProjectUndoAux {
     required String messageFilePath,
   }) async {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+    final ({String from, String to})? fileRename = _namesOfRename(
+      group,
+      redo: redo,
+    );
     final THProjectUndoResult result = await MPLocator().thProjectController
         .undoProjectCommand(group, redo: redo);
 
@@ -178,14 +190,28 @@ class MPProjectUndoAux {
           messageFilePath,
           appLocalizations.projectUndoNotNowMessage,
         );
+      case THProjectUndoStatus.fileNotRenamed:
+        _showMessage(
+          messageFilePath,
+          appLocalizations.projectUndoFileNotRenamedMessage(fileRename!.from),
+        );
+      case THProjectUndoStatus.fileLeftRenamed:
+        _showMessage(
+          messageFilePath,
+          appLocalizations.projectFileLeftRenamedMessage(
+            fileRename!.from,
+            fileRename.to,
+          ),
+        );
     }
 
     return result;
   }
 
   /// The item that undoes, or with [redo] redoes, the last project command
-  /// that changed several files, in all of them; null when there is none.
-  /// Disabled when one of its files changed since. The project tree and the
+  /// that changed several files, or renamed one, in all of them; null when
+  /// there is none. Disabled when one of its files changed since, or the file
+  /// it renamed can't have its other name. The project tree and the
   /// menu bar of macOS have it.
   static MPProjectUndoItem? lastCommandItem({required bool redo}) {
     final AppLocalizations appLocalizations = MPLocator().appLocalizations;
@@ -197,8 +223,7 @@ class MPProjectUndoAux {
     }
 
     final bool isEnabled =
-        !project.isParsing &&
-        project.filesBlockingUndoGroup(group, redo: redo).isEmpty;
+        !project.isParsing && project.canUndoGroup(group, redo: redo);
     final String command = commandNameOf(group.type);
 
     return (
@@ -226,6 +251,8 @@ class MPProjectUndoAux {
         appLocalizations.coordinateSystemsDialogTitle,
       MPProjectUndoGroupType.editJoin => appLocalizations.joinEditDialogTitle,
       MPProjectUndoGroupType.join => appLocalizations.joinDialogTitle,
+      MPProjectUndoGroupType.renameFile =>
+        appLocalizations.mpCommandDescriptionRenameFile,
       MPProjectUndoGroupType.renameScrap =>
         appLocalizations.mpCommandDescriptionRenameScrap,
       MPProjectUndoGroupType.renameStation =>
@@ -235,6 +262,24 @@ class MPProjectUndoAux {
       MPProjectUndoGroupType.replaceAll =>
         appLocalizations.projectSearchReplaceConfirmTitle,
     };
+  }
+
+  /// The names undoing [group], or with [redo] redoing it, takes the file it
+  /// renamed from and to; null when it renamed none.
+  static ({String from, String to})? _namesOfRename(
+    MPProjectUndoGroup group, {
+    required bool redo,
+  }) {
+    final MPFileRename? rename = group.fileRename;
+
+    if (rename == null) {
+      return null;
+    }
+
+    final String oldName = p.basename(rename.oldPath);
+    final String newName = p.basename(rename.newPath);
+
+    return redo ? (from: oldName, to: newName) : (from: newName, to: oldName);
   }
 
   /// The paths from the project's folder, which tell apart files with the

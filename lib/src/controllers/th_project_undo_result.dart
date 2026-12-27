@@ -13,6 +13,14 @@ enum THProjectUndoStatus {
   /// Nothing changed: a file is being saved, another undo is running or the
   /// project changed.
   notNow,
+
+  /// Nothing changed: the file the command renamed can't be renamed back, or
+  /// again, as when another file has the name.
+  fileNotRenamed,
+
+  /// The file the command renamed was renamed again on disk, but the project
+  /// couldn't be read with that name, nor the file renamed back.
+  fileLeftRenamed,
 }
 
 /// What `THProjectController.undoProjectCommand` did.

@@ -433,22 +433,38 @@ mixin _$THProjectController on THProjectControllerBase, Store {
   }
 
   @override
+  Map<String, MPTextUndoResult> _applyFileRenameUndo(
+    MPProjectUndoGroup group, {
+    required ({String newPath, String oldPath}) rename,
+    required _THFileRenameOutcome outcome,
+    required bool redo,
+  }) {
+    final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
+      name: 'THProjectControllerBase._applyFileRenameUndo',
+    );
+    try {
+      return super._applyFileRenameUndo(
+        group,
+        rename: rename,
+        outcome: outcome,
+        redo: redo,
+      );
+    } finally {
+      _$THProjectControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void _applyFileRename({
     required String path,
     required THFileRenamePlan plan,
-    required THProjectLoadResult result,
-    required Map<String, THProjectContentOverride> overrides,
+    required _THFileRenameOutcome outcome,
   }) {
     final _$actionInfo = _$THProjectControllerBaseActionController.startAction(
       name: 'THProjectControllerBase._applyFileRename',
     );
     try {
-      return super._applyFileRename(
-        path: path,
-        plan: plan,
-        result: result,
-        overrides: overrides,
-      );
+      return super._applyFileRename(path: path, plan: plan, outcome: outcome);
     } finally {
       _$THProjectControllerBaseActionController.endAction(_$actionInfo);
     }
