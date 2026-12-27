@@ -107,6 +107,12 @@ class MPPanelKeyForwardingWidget extends StatelessWidget {
           return KeyEventResult.ignored;
         }
 
+        /// They scroll the window, and don't change the drawing order.
+        if ((event.logicalKey == LogicalKeyboardKey.pageUp) ||
+            (event.logicalKey == LogicalKeyboardKey.pageDown)) {
+          return KeyEventResult.ignored;
+        }
+
         if ((event.logicalKey == LogicalKeyboardKey.delete) ||
             (event.logicalKey == LogicalKeyboardKey.backspace) ||
             ((event is KeyDownEvent) &&

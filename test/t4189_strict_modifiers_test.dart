@@ -84,6 +84,8 @@ get _uses => <LogicalKeyboardKey, List<Set<_Modifier>>>{
   LogicalKeyboardKey.keyZ: <Set<_Modifier>>[_none, _main, _mainShift],
   LogicalKeyboardKey.bracketLeft: <Set<_Modifier>>[_main, _mainShift],
   LogicalKeyboardKey.bracketRight: <Set<_Modifier>>[_main, _mainShift],
+  LogicalKeyboardKey.pageUp: <Set<_Modifier>>[_none, _shift],
+  LogicalKeyboardKey.pageDown: <Set<_Modifier>>[_none, _shift],
   LogicalKeyboardKey.arrowUp: <Set<_Modifier>>[_none, _alt, _shift, _altShift],
   LogicalKeyboardKey.backspace: <Set<_Modifier>>[_none],
   LogicalKeyboardKey.delete: <Set<_Modifier>>[_none],

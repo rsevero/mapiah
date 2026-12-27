@@ -112,6 +112,8 @@ On macOS, ⌘ takes the place of Ctrl, as today.
 | Split the selected lines at their crossings    | Ctrl+Shift+X               | ⇧⌘X        |
 | Bring forward, send backward                   | Ctrl+], Ctrl+[             | ⌘], ⌘[     |
 | Bring to front, send to back                   | Ctrl+Shift+], Ctrl+Shift+[ | ⇧⌘], ⇧⌘[   |
+| Bring forward, send backward, also             | Page Up, Page Down         | the same   |
+| Bring to front, send to back, also             | Shift+Page Up, Shift+Page Down | the same   |
 | Find in text                                   | Ctrl+F                     | ⌘F         |
 | Search in files                                | Ctrl+Shift+F               | ⇧⌘F        |
 | Toggle comment                                 | Ctrl+/                     | ⌘/         |

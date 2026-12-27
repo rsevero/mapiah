@@ -354,6 +354,8 @@ Você pode mudar a ordem de três maneiras:
 * **Clique com o botão direito** em um elemento e escolha _Avançar_, _Recuar_, _Trazer para a frente_ ou _Enviar para trás_. Pontos, linhas e áreas também têm _Mover para o croqui_.
 * **Use o teclado**: Ctrl+] avança, Ctrl+[ recua, Ctrl+Shift+] traz para a frente e Ctrl+Shift+[ envia para trás.
 
+Page Up faz o mesmo que Ctrl+], e Page Down o mesmo que Ctrl+[, também com Shift. Elas são mais fáceis em teclados que precisam de AltGr para digitar os colchetes, como o francês. Em um teclado sem essas teclas, como o de um MacBook, use Fn com as setas para cima e para baixo.
+
 Ctrl+Z desfaz a mudança. Se o arquivo não tem aba, uma é aberta. A ordem não pode ser mudada no modo texto (veja [Modo texto](#modo-texto)).
 
 **Ao arrastar:**

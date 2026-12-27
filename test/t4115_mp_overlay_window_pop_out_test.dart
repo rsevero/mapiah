@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mapiah/src/widgets/interfaces/mp_actuator_interface.dart';
 import 'package:mapiah/src/auxiliary/mp_interaction_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
@@ -178,6 +179,24 @@ class _FakePanelHost implements MPWindowHost {
 
     return subPanel;
   }
+}
+
+/// A drawing that would use every key, and records the ones it gets.
+class _KeyRecordingActuator implements MPActuatorInterface {
+  final List<LogicalKeyboardKey> keys = <LogicalKeyboardKey>[];
+
+  @override
+  bool onKeyDownEvent(KeyDownEvent event) {
+    keys.add(event.logicalKey);
+
+    return true;
+  }
+
+  @override
+  bool onKeyUpEvent(KeyUpEvent event) => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// Detachable file tabs, phase 3A, step 7C
@@ -1546,6 +1565,37 @@ void main() {
       expect(host.subPanels.single.closeCount, 1);
       expect(overlayWindowController.overlayWindows, isEmpty);
     });
+
+    testWidgets(
+      'Page Down in a panel scrolls it: the drawing doesn\'t get it',
+      (WidgetTester tester) async {
+        final _KeyRecordingActuator actuator = _KeyRecordingActuator();
+        final ScrollController scroll = ScrollController();
+
+        addTearDown(scroll.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MPPanelKeyForwardingWidget(
+              actuator: actuator,
+              autofocus: false,
+              child: SingleChildScrollView(
+                controller: scroll,
+                child: const Focus(
+                  autofocus: true,
+                  child: SizedBox(height: 5000, width: 100),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+        await tester.pumpAndSettle();
+
+        expect(scroll.offset, greaterThan(0));
+        expect(actuator.keys, isEmpty);
+      },
+    );
 
     testWidgets('the main modifier+W in a panel closes it, not the tab', (
       WidgetTester tester,

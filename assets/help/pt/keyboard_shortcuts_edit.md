@@ -134,12 +134,12 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 
 ## Ordem de desenho
 
-| Ação                                        | Atalho       |
-| ------------------------------------------- | ------------ |
-| Avançar elementos selecionados              | Ctrl+]       |
-| Enviar elementos selecionados para trás     | Ctrl+Shift+[ |
-| Recuar elementos selecionados               | Ctrl+[       |
-| Trazer elementos selecionados para a frente | Ctrl+Shift+] |
+| Ação                                        | Atalho                          |
+| ------------------------------------------- | ------------------------------- |
+| Avançar elementos selecionados              | Ctrl+] ou Page Up               |
+| Enviar elementos selecionados para trás     | Ctrl+Shift+[ ou Shift+Page Down |
+| Recuar elementos selecionados               | Ctrl+[ ou Page Down             |
+| Trazer elementos selecionados para a frente | Ctrl+Shift+] ou Shift+Page Up   |
 
 ## Opções
 

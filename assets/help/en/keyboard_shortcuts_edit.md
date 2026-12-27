@@ -134,12 +134,12 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 
 ## Drawing order
 
-| Function                         | Shortcut     |
-| -------------------------------- | ------------ |
-| Bring selected elements forward  | Ctrl+]       |
-| Bring selected elements to front | Ctrl+Shift+] |
-| Send selected elements backward  | Ctrl+[       |
-| Send selected elements to back   | Ctrl+Shift+[ |
+| Function                         | Shortcut                        |
+| -------------------------------- | ------------------------------- |
+| Bring selected elements forward  | Ctrl+] or Page Up               |
+| Bring selected elements to front | Ctrl+Shift+] or Shift+Page Up   |
+| Send selected elements backward  | Ctrl+[ or Page Down             |
+| Send selected elements to back   | Ctrl+Shift+[ or Shift+Page Down |
 
 ## Options
 

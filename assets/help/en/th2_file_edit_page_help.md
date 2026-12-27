@@ -354,6 +354,8 @@ You can change the order in three ways:
 * **Right-click** an element and choose _Bring forward_, _Send backward_, _Bring to front_ or _Send to back_. Points, lines and areas also have _Move to scrap_.
 * **Use the keyboard**: Ctrl+] brings forward, Ctrl+[ sends backward, Ctrl+Shift+] brings to front and Ctrl+Shift+[ sends to back.
 
+Page Up does the same as Ctrl+], and Page Down the same as Ctrl+[, also with Shift. They are easier on keyboards that need AltGr to type the brackets, such as the French one. On a keyboard without these keys, such as the one of a MacBook, use Fn with the up and down arrows.
+
 Ctrl+Z undoes the change. If the file has no tab, one is opened. The order can't be changed in text mode (see [Text mode](#text-mode)).
 
 **When you drag:**

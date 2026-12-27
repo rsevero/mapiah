@@ -68,7 +68,7 @@ With the French and the Portuguese (Brazil ABNT2) layouts:
 - [ ] Ctrl+, opens the settings.
 - [ ] The keyboard shortcuts open with Ctrl+K, and with Ctrl+? on Linux. On macOS, ⌘? opens the help.
 - [ ] `/` adds a line point while editing a line.
-- [ ] Ctrl+[ and Ctrl+] change the drawing order. If a layout can't type them, write down which.
+- [ ] Ctrl+[ and Ctrl+] change the drawing order, and so do Page Down and Page Up. If a layout can't type the brackets, write down which. In a long option window, Page Down scrolls it.
 
 ### What is shown
 - [ ] The tooltips and menus show the keys of the system: Ctrl+Shift+Z on Linux and Windows, ⇧⌘Z on macOS.

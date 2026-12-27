@@ -247,13 +247,18 @@ enum MPShortcut {
   ]),
   addPoint(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyP)]),
   addScrap(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyK)]),
+
+  /// The brackets need AltGr on some keyboards, such as the French one, so
+  /// the commands of the drawing order also have Page Up and Page Down.
   bringForward(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.bracketRight, main: true),
     MPShortcutKeys(LogicalKeyboardKey.braceRight, main: true),
+    MPShortcutKeys(LogicalKeyboardKey.pageUp),
   ], isRepeating: true),
   bringToFront(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.bracketRight, main: true, shift: true),
     MPShortcutKeys(LogicalKeyboardKey.braceRight, main: true, shift: true),
+    MPShortcutKeys(LogicalKeyboardKey.pageUp, shift: true),
   ]),
   changeImage(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyI, alt: true),
@@ -312,10 +317,12 @@ enum MPShortcut {
   sendBackward(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.bracketLeft, main: true),
     MPShortcutKeys(LogicalKeyboardKey.braceLeft, main: true),
+    MPShortcutKeys(LogicalKeyboardKey.pageDown),
   ], isRepeating: true),
   sendToBack(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.bracketLeft, main: true, shift: true),
     MPShortcutKeys(LogicalKeyboardKey.braceLeft, main: true, shift: true),
+    MPShortcutKeys(LogicalKeyboardKey.pageDown, shift: true),
   ]),
   simplifyLines(<MPShortcutKeys>[
     MPShortcutKeys(LogicalKeyboardKey.keyL, main: true),
