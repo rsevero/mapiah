@@ -266,6 +266,12 @@ class MPMenuBarController {
             ],
           ]),
         ],
+        <PlatformMenuItem>[
+          _windowItem(
+            MPShortcut.panToOtherLineEnd,
+            _texts.th2FileEditPagePanToOtherLineEnd,
+          ),
+        ],
         <PlatformMenuItem>[_showOrHideMenu()],
         <PlatformMenuItem>[
           _windowItem(

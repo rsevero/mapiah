@@ -590,6 +590,63 @@ void main() {
     }),
   );
 
+  testWidgets('Flutter accepts the menus', (WidgetTester tester) async {
+    await openFile(tester);
+
+    final List<MethodCall> menuCalls = <MethodCall>[];
+
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.menu,
+      (MethodCall call) async {
+        menuCalls.add(call);
+
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.menu,
+        null,
+      ),
+    );
+    DefaultPlatformMenuDelegate(channel: SystemChannels.menu)
+        .setMenus(MPMenuBarController().buildMenus());
+    await tester.pump();
+    expect(menuCalls.single.method, 'Menu.setMenus');
+    expect(tester.takeException(), isNull);
+  }, variant: macOS);
+
+  test('every command is in the menus, or is left out on purpose', () {
+    const Set<MPShortcut> leftOut = <MPShortcut>{
+      // Only with the keyboard, or only in a state, a dialog or the tree.
+      MPShortcut.close,
+      MPShortcut.lastSegmentToCurve,
+      MPShortcut.lastSegmentToStraight,
+      MPShortcut.mirrorHorizontallyWhileRotating,
+      MPShortcut.mirrorVerticallyWhileRotating,
+      MPShortcut.nextPane,
+      MPShortcut.openContextMenu,
+      MPShortcut.openGeneratedFiles,
+      MPShortcut.openMainMenu,
+      MPShortcut.previousPane,
+      MPShortcut.toggleActiveScrapExpanded,
+      MPShortcut.toggleAllScrapsExpanded,
+      // Has an item of its own, with the keys of macOS.
+      MPShortcut.toggleFullScreen,
+    };
+    final String source = File(
+      'lib/src/controllers/mp_menu_bar_controller.dart',
+    ).readAsStringSync();
+
+    for (final MPShortcut command in MPShortcut.values) {
+      expect(
+        RegExp('MPShortcut\\.${command.name}\\b').hasMatch(source),
+        !leftOut.contains(command),
+        reason: command.name,
+      );
+    }
+  });
+
   test('macOS knows the name of every action', () {
     final String runner = File('macos/Runner/AppDelegate.swift')
         .readAsStringSync();

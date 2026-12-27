@@ -35,7 +35,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 | **Mapiah** | About Mapiah · Settings… ⌘, · Services · Hide Mapiah ⌘H, Hide others ⌥⌘H, Show all · Quit Mapiah ⌘Q |
 | **File** | New project… ⌘N · Open… ⌘O, Open and run Therion… ⌘T, Open recent ▸ · Close tab ⌘W, Close project · Save ⌘S, Save as… ⇧⌘S, Save all ⇧⌘E |
 | **Edit** | Undo ⌘Z, Redo ⇧⌘Z · Cut ⌘X, Copy ⌘C, Paste ⌘V, Duplicate ⌘D, Delete, Select all ⌘A · Find ⌘F, Find next ⌘G, Find previous ⇧⌘G, Replace ⌥⌘F, Search in files ⇧⌘F · Toggle comment ⌘/, Autocomplete ⌥Esc |
-| **View** | Zoom in ⌘+, Zoom out ⌘-, Zoom 1:1 ⌘0, Zoom to ▸ (selection, window, scrap, file) · Show or hide ▸ (hidden elements, images, grids, direction ticks, loupe) · Text mode F2 · Full screen ⌃⌘F |
+| **View** | Zoom in ⌘+, Zoom out ⌘-, Zoom 1:1 ⌘0, Zoom to ▸ (selection, window, scrap, file) · Pan to the other end of the line · Show or hide ▸ (hidden elements, images, grids, direction ticks, loupe) · Text mode F2 · Full screen ⌃⌘F |
 | **Draw** | Select · Add point, line, freehand line, area, image, scrap · Next scrap ⌥K, Change image ⌥I |
 | **Element** | Options, Edit line · Reverse, Smooth, Close, Visibility, Border · Join lines ⇧⌘J, Split lines, Add line segments, Simplify lines ▸, Convert ▸, Create map connection lines · Merge areas ⇧⌘A · Mirror ▸ · Order ▸ (⌘], ⌘[, ⇧⌘], ⇧⌘[) |
 | **Project** | Run Therion · Rename station…, survey…, scrap… · Equate stations…, Fix station…, Join…, Joins…, Coordinate systems… |
@@ -66,7 +66,9 @@ Each has its tests, texts in English and Portuguese, help and changelog entry.
    - Such a window, when it gets the focus, makes the window of its file the active one.
    - ⌘W in it, or Ctrl+W, closes it, and not the tab of its file.
    - _Full screen_ acts on the window with the files, never on an option window. _Minimize_ and _Zoom_ act on the one with the focus, as macOS does.
-6. **Review:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
+6. **Review** (done)**:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
+   - _View_ also has the command that pans to the other end of a line.
+   - The commands left out on purpose, such as those that only move the focus, are listed in `t4204`. A new command of `MPShortcut` must go in a menu or in that list.
 
 Tests run on every system, as the menus are plain data: which items there are, their keys, and when each is disabled. No two items may have the same key.
 

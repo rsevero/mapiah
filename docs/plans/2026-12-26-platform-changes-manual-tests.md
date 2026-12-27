@@ -130,4 +130,3 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 ## Later steps
 Each step adds its checks here when it is done. Already known:
 - [ ] **Accessibility (step 16):** the trial with the screen reader of each system.
-- [ ] **Menu bar of macOS (step 17):** its commands work, and none acts twice.
