@@ -934,7 +934,9 @@ The same keys work when you move images, selected elements and selected points o
 
 ### Move with the mouse
 
-Drag what is selected. While you drag, you can hold:
+Drag what is selected. The pointer changes to an open hand where you can start dragging: over a selected point or line, or over the border line of a selected area.
+
+While you drag, you can hold:
 
 * **Alt**, to start dragging anywhere on the canvas. The selection doesn't change;
 * **Ctrl**, to move only horizontally or vertically;

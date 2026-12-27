@@ -934,7 +934,9 @@ As mesmas teclas funcionam quando você move imagens, elementos selecionados e p
 
 ### Mover com o mouse
 
-Arraste o que está selecionado. Enquanto arrasta, você pode segurar:
+Arraste o que está selecionado. O ponteiro vira uma mão aberta onde você pode começar a arrastar: sobre um ponto ou uma linha selecionados, ou sobre a linha de borda de uma área selecionada.
+
+Enquanto arrasta, você pode segurar:
 
 * **Alt**, para começar a arrastar em qualquer lugar da área de desenho. A seleção não muda;
 * **Ctrl**, para mover só na horizontal ou na vertical;

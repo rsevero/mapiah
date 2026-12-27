@@ -852,6 +852,35 @@ abstract class TH2FileEditSelectionControllerBase with Store {
             ));
   }
 
+  /// Whether [screenCoordinates] is over a selected element, where dragging
+  /// moves the selection: a point, a line or a border line of an area.
+  ///
+  /// It only looks at the selected elements and changes nothing, so it can be
+  /// called on each move of the mouse pointer.
+  bool isOverSelectedElement(Offset screenCoordinates) {
+    final Offset canvasCoordinates = _th2FileEditController
+        .offsetScreenToCanvas(screenCoordinates);
+    final Map<int, MPSelectable> selectableElements = getMPSelectableElements();
+
+    bool isOver(int mpID) =>
+        selectableElements[mpID]?.contains(canvasCoordinates) ?? false;
+
+    for (final int mpID in _mpSelectedElementsLogical.keys) {
+      final THElement element = _th2File.elementByMPID(mpID);
+      final bool isOverElement = switch (element) {
+        THArea _ => element.getLineMPIDs(_th2File).any(isOver),
+        THPoint _ || THLine _ => isOver(mpID),
+        _ => false,
+      };
+
+      if (isOverElement) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   Map<int, THElement> _getSelectableElementsClicked({
     required Offset screenCoordinates,
     required THSelectionType selectionType,

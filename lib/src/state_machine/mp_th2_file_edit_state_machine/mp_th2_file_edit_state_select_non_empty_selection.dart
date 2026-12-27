@@ -36,19 +36,14 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return;
     }
 
-    if (!th2FileEditController
-        .moveScaleRotateElementController
-        .shouldShowElementTransformHandles) {
-      th2FileEditController.setCanvasCursor(SystemMouseCursors.basic);
-
-      return;
-    }
-
-    final MPSelectionHandleType? hoveredHandle = th2FileEditController
-        .moveScaleRotateElementController
-        .getSelectionHandleAtScreenPosition(
-          th2FileEditController.mousePosition,
-        );
+    final Offset mousePosition = th2FileEditController.mousePosition;
+    final MPSelectionHandleType? hoveredHandle =
+        th2FileEditController
+            .moveScaleRotateElementController
+            .shouldShowElementTransformHandles
+        ? th2FileEditController.moveScaleRotateElementController
+              .getSelectionHandleAtScreenPosition(mousePosition)
+        : null;
 
     if (hoveredHandle != null) {
       final MPImageTransformHandleType imageHandleType = th2FileEditController
@@ -81,7 +76,11 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
       return;
     }
 
-    th2FileEditController.setCanvasCursor(SystemMouseCursors.basic);
+    th2FileEditController.setCanvasCursor(
+      selectionController.isOverSelectedElement(mousePosition)
+          ? SystemMouseCursors.grab
+          : SystemMouseCursors.basic,
+    );
   }
 
   @override
@@ -207,6 +206,8 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
           );
         }
 
+        _updateCursorAfterClick();
+
         return Future.value();
       } else {
         late bool stateChanged;
@@ -227,6 +228,8 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
           updateStatusBarMessage();
         }
 
+        _updateCursorAfterClick();
+
         return Future.value();
       }
     } else {
@@ -239,6 +242,13 @@ class MPTH2FileEditStateSelectNonEmptySelection extends MPTH2FileEditState
     }
 
     return Future.value();
+  }
+
+  /// A click that changes the selection may leave the mouse pointer over an
+  /// element that is now selected, or no longer is, without moving it. The
+  /// click may also have changed the state.
+  void _updateCursorAfterClick() {
+    th2FileEditController.stateController.state.setCursor();
   }
 
   @override

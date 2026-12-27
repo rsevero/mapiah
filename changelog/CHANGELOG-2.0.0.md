@@ -62,6 +62,7 @@
   * _Equate stations…_, _Join…_ and _Edit join_ no longer read again, at each letter typed, the whole `.th` file the line goes into, which made typing slow in big files. Added `t4210`.
   * The commands for the whole project have keyboard shortcuts, with ⌘ instead of Ctrl on macOS: Ctrl+Shift+R for _Rename station…_, Ctrl+Shift+Y for _Rename survey…_, Ctrl+Shift+P for _Rename scrap…_, Ctrl+E for _Equate stations…_, Ctrl+Shift+D for _Fix station…_, Ctrl+Shift+J for _Join…_ (⌥⌘J on macOS), Ctrl+Shift+K for _Joins…_ and Ctrl+Shift+C for _Coordinate systems…_. They work anywhere in the window. The right-click menu of the root file and, on macOS, the _Project_ menu show them. Added `t4223`.
   * Selected areas are filled with a stronger green, still transparent, so they stand out from the areas around them. Updated `t4020`.
+  * With the _Select_ tool, the mouse pointer changes to an open hand over a selected element, where dragging moves the selection. Added `t4225`.
 * Fixes:
   * English: the names of symbols and options and some commands now have a capital only in their first word, as the other texts do: _Water flow_, _Station names_, _Replace all_ and _Zoom options_, for example.
   * Some texts of the interface, in English and Portuguese, now use the terms of their glossaries, as the help pages do: _Configuration file_ instead of _THConfig file_, _line points_ instead of _end points_, _Edit line_ instead of _Node/line edit_, _Project tree width_, _File name_ and _ID_, among others.
