@@ -1578,6 +1578,10 @@ const int mpTextUndoGroupMilliseconds = 500;
 /// and redo, for the keys pressed while the app was busy reading it.
 const int mpTextHistoryQueuedKeysMilliseconds = 20;
 
+/// The gzip level of what a drawing's undo history keeps compressed: the
+/// fastest one, as it is done on each text edit.
+const int mpUndoHistoryCompressionLevel = 1;
+
 /// Default of the `TextEditor_FontSize` setting.
 const double mpTextEditorFontSize = 13.0;
 const double mpTextEditorMinFontSize = 6.0;

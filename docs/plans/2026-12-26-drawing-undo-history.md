@@ -28,7 +28,7 @@
 6. **A new change after undoing** follows today's rules. In text mode, typing drops the undone text. On the canvas, a new change keeps the undone steps, copied back into the history. If canvas changes were undone and the user then types in an earlier text edit, everything undone is copied back too, so canvas changes are never lost.
 7. **_Save as_ always keeps the history,** and rewrites the image paths in the steps with the rule already used for the drawing. An image on another Windows drive gets its full path, as today. Undoing never changes the file's name back.
 8. **Still cleared** when the file is reloaded, or when its tab closes and Mapiah doesn't keep the drawing loaded (it keeps saved ones whose row is expanded in the project tree). The text of a broken file, before its first fix, still can't be brought back.
-9. **No limit on steps,** as for text files. Saving no longer frees them, and each readable text visited from the canvas keeps a copy of the drawing. A5 measures the memory. If it is too much, the limit is decided with the user.
+9. **No limit on steps,** as for text files. Saving no longer frees them. A text edit keeps only the elements it changed, compressed, instead of whole copies of the drawing (A5a), so no limit is needed.
 10. **While the canvas reads a text,** it takes no edits, and another Ctrl+Z is ignored, not queued, so holding the key stops when it is released.
 
 ## How the text steps work (A4)
@@ -48,7 +48,8 @@
 - **A4a. Text steps kept** with the canvas step, and undone and redone by time after a save and on entering text mode again.
 - **A4b. Leaving halfway:** the split, typing after undoing, and the text steps in _Save as_.
 - **A4c. Canvas:** undo and redo by text step, the switch between drawing and text, its message, the buttons of `.th2` text mode, and the wait. Measure it in a release build. If a drawing of about 250 KB takes more than 0.5 s, stop and discuss it with the user.
-- **A5. Review:** the Save button, the tree's mark, closing a tab, auto save backups and the IDE bridge after a save and an undo. Memory. Help (EN/PT, _Undo and save_ and the canvas buttons), changelog, and the French pages now outdated.
+- **A5a. Memory:** patches instead of whole drawings in the steps of the text edits, compressed.
+- **A5b. Review:** the Save button, the tree's mark, closing a tab, auto save backups and the IDE bridge after a save and an undo. Memory. Help (EN/PT, _Undo and save_ and the canvas buttons), changelog, and the French pages now outdated.
 
 ## Tests that matter most
 - Save, undo, redo: saved, unsaved, saved again. Save, undo, then a new change: unsaved, and undoing through the copied steps finds the saved point.
@@ -103,4 +104,19 @@
 - Text typed and undone in text mode can be redone on the canvas too.
 - Reading a text blocks the app, so nothing can edit the drawing meanwhile. The operation stays open a little longer, to ignore the undo and redo keys pressed while it was blocked.
 - Time of each new step in a release build, on a quiet computer: 0.11 to 0.13 s at 95 KB, 0.31 to 0.35 s at 192 KB, 0.35 to 0.49 s at 260 to 276 KB, and about 2.4 s at 1.2 MB. With the computer busy with other work, up to twice as long or more. About half of it is reading and checking the text.
-- Tests: `t4198`.
+- Tests: `t4201`.
+
+**Step A5a** (2026-12-27):
+- `MPReplaceTH2FileContentsCommand` kept the whole drawing before and after each text edit: 28 MB per saved edit in a drawing of 276 KB, and 122 MB in one of 1.2 MB.
+- It now keeps a `TH2FileContentsPatch`: the elements that aren't the same at both ends, and the images. `TH2PackedContents` keeps each end compressed, and only undoing or redoing the edit, or a _Save as_ to another folder, unpacks it.
+- A text edit gives new MPIDs to the elements whose text isn't unique, such as empty lines and repeated line points, as the identity matcher never guesses. So even a small edit changes about a tenth of the elements of a large drawing.
+- A _Save as_ to another folder needs the text of each edit, which came from the whole drawing. `MPTextEditBase` keeps it, compressed, for one end of the edit.
+- Memory of each saved text edit: 0.2 MB at 276 KB and 0.6 MB at 1.2 MB, and about the same for each step undone on the canvas. After 200 canvas changes, 12 text edits and 9 steps undone on the canvas, Mapiah took 46 MB instead of 2 GB in the 1.2 MB drawing.
+- Time it adds to applying a text, in a debug build: about 0.03 s at 276 KB and 0.15 s at 1.2 MB, most of it finding which elements changed.
+- Tests: `t4203`; `t3971` now checks that the packed ends are shared.
+
+**Step A5b** (2026-12-27):
+- The Save button, the project tree, closing a tab, auto save and the IDE bridge all go by `hasUnsavedChanges` or what it is made of, so they needed no change. After an undo past the save, the IDE still gets the lines of the saved file.
+- Help (EN/PT): what clears the history, and undo in text mode in the keyboard shortcuts.
+- `t4198` became `t4201`, as `main` has a `t4198` of its own.
+- Tests: `t4202`.

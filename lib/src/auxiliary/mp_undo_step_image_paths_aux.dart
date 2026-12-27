@@ -2,8 +2,10 @@
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:convert';
 
+import 'package:mapiah/src/auxiliary/mp_text_edit_base.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_steps_image_paths_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_packed_contents.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
 import 'package:mapiah/src/commands/mp_undo_step.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -27,12 +29,16 @@ class MPUndoStepImagePathsAux {
   /// The images whose path changes.
   final Set<int> _changedImageMPIDs;
 
-  /// Each map already rewritten and its new one, by identity: the snapshots
-  /// of a text edit are shared among the maps of its step and must stay so.
+  /// Each map already rewritten and its new one, by identity: the ends of
+  /// a text edit are shared among the maps of its step and must stay so.
   final Map<Object, Object> _rewritten = Map<Object, Object>.identity();
 
-  /// The text of a whole drawing's map.
-  final String Function(Map<String, dynamic> snapshot) _textOf;
+  /// Whether the ends of the text edits already have their new paths: they
+  /// hold images, but no commands that change one.
+  bool _areContentsRewritten = false;
+
+  /// The text of a drawing's map.
+  final String Function(Map<String, dynamic> contents) _textOf;
 
   /// The text the last rebuilt text edit led to, with the old paths, and the
   /// state it is the text of.
@@ -51,7 +57,7 @@ class MPUndoStepImagePathsAux {
     List<List<MPUndoStep>> stacks, {
     required String Function(String filename) newPathOf,
     required Iterable<int> changedImageMPIDs,
-    required String Function(Map<String, dynamic> snapshot) textOf,
+    required String Function(Map<String, dynamic> contents) textOf,
   }) {
     final MPUndoStepImagePathsAux aux = MPUndoStepImagePathsAux._(
       newPathOf,
@@ -67,6 +73,7 @@ class MPUndoStepImagePathsAux {
     );
 
     aux._rewritten.clear();
+    aux._areContentsRewritten = true;
 
     return aux._rewriteStacks(withNewPaths, aux._withoutOldLines);
   }
@@ -95,17 +102,27 @@ class MPUndoStepImagePathsAux {
       return step;
     }
 
+    final ({List<MPTextUndoStep> steps, MPTextEditBase? base}) newText =
+        step.textSteps.isEmpty
+        ? _noText
+        : _rebuiltText(step, newMapUndo: mapUndo);
+
     return step.withCommand(
       step.command.copyWith(mapUndo: mapUndo, mapRedo: mapRedo),
-      textSteps: step.textSteps.isEmpty
-          ? step.textSteps
-          : _rebuiltTextSteps(step, newMapUndo: mapUndo),
+      textSteps: newText.steps,
+      textBase: newText.base,
     );
   }
 
-  /// The small steps of the text edit [step], for its texts with the new
-  /// image lines.
-  List<MPTextUndoStep> _rebuiltTextSteps(
+  /// Of an edit whose small steps aren't known: it is undone whole.
+  static const ({List<MPTextUndoStep> steps, MPTextEditBase? base}) _noText = (
+    steps: <MPTextUndoStep>[],
+    base: null,
+  );
+
+  /// The small steps of the text edit [step] and their base, for its texts
+  /// with the new image lines.
+  ({List<MPTextUndoStep> steps, MPTextEditBase? base}) _rebuiltText(
     MPUndoStep step, {
     required Map<String, dynamic> newMapUndo,
   }) {
@@ -114,14 +131,16 @@ class MPUndoStepImagePathsAux {
 
     for (final String end in const <String>['before', 'after']) {
       final List<String> oldImageLines = _imageLinesOf(
-        mapUndo[end] as Map<String, dynamic>,
+        (mapUndo[end] as TH2PackedContents).unpack(),
       );
       final List<String> newImageLines = _imageLinesOf(
-        newMapUndo[end] as Map<String, dynamic>,
+        (newMapUndo[end] as TH2PackedContents).unpack(),
       );
 
       if (oldImageLines.length != newImageLines.length) {
-        return const <MPTextUndoStep>[];
+        _lastText = null;
+
+        return _noText;
       }
 
       newLines.addAll(
@@ -129,44 +148,58 @@ class MPUndoStepImagePathsAux {
       );
     }
 
-    /// Most text edits start where the one before them ended: writing the
-    /// text of a large drawing again would take a while for each.
+    /// Most text edits start where the one before them ended.
     final ({int state, String text})? lastText = _lastText;
-    final String firstText =
+    final String? firstText =
         ((lastText != null) && (lastText.state == step.toState))
         ? lastText.text
-        : _textOf(mapUndo['after'] as Map<String, dynamic>);
-    final ({List<MPTextUndoStep> steps, String lastText})? rebuilt =
-        MPTextUndoStepsImagePathsAux(
-          newLines: newLines,
-          newPathOf: _newPathOf,
-        ).rebuild(firstText, step.textSteps);
+        : step.toStateText;
 
-    /// The steps don't fit their text: the edit is undone whole.
+    if (firstText == null) {
+      _lastText = null;
+
+      return _noText;
+    }
+
+    final MPTextUndoStepsImagePathsAux textAux = MPTextUndoStepsImagePathsAux(
+      newLines: newLines,
+      newPathOf: _newPathOf,
+    );
+    final ({List<MPTextUndoStep> steps, String lastText})? rebuilt = textAux
+        .rebuild(firstText, step.textSteps);
+
+    /// The steps don't fit their text.
     if (rebuilt == null) {
       _lastText = null;
 
-      return const <MPTextUndoStep>[];
+      return _noText;
     }
 
     _lastText = (state: step.fromState, text: rebuilt.lastText);
 
-    return rebuilt.steps;
+    return (
+      steps: rebuilt.steps,
+      base: MPTextEditBase(
+        state: step.toState,
+        text: textAux.rewriteText(firstText),
+      ),
+    );
   }
 
-  /// The lines the images of a whole drawing's map [snapshot] are written as.
-  List<String> _imageLinesOf(Map<String, dynamic> snapshot) {
+  /// The lines the images of an end of a text edit, [contents], are written
+  /// as.
+  List<String> _imageLinesOf(Map<String, dynamic> contents) {
     final Map<dynamic, dynamic> images = <int, dynamic>{
       for (final MapEntry<dynamic, dynamic> entry
-          in (snapshot['elementByMPID'] as Map<dynamic, dynamic>).entries)
+          in (contents['elementByMPID'] as Map<dynamic, dynamic>).entries)
         if (_imageElementTypes.contains((entry.value as Map)['elementType']))
           entry.key as int: entry.value,
     };
     final String text = _textOf(
-      Map<String, dynamic>.of(snapshot)
+      Map<String, dynamic>.of(contents)
         ..['elementByMPID'] = images
         ..['childrenMPIDs'] = <int>[
-          for (final dynamic mpID in snapshot['childrenMPIDs'] as List<dynamic>)
+          for (final dynamic mpID in contents['childrenMPIDs'] as List<dynamic>)
             if (images.containsKey(mpID)) mpID as int,
         ],
     );
@@ -179,11 +212,29 @@ class MPUndoStepImagePathsAux {
     Object? value,
     Map<String, dynamic>? Function(Map<String, dynamic> map) rewriteMap,
   ) {
+    if (value is TH2PackedContents) {
+      return _areContentsRewritten
+          ? value
+          : _rewritten[value] ??= _rewrittenContents(value, rewriteMap);
+    }
+
     if ((value is! Map) && (value is! List)) {
       return value;
     }
 
     return _rewritten[value!] ??= _rewriteNew(value, rewriteMap);
+  }
+
+  TH2PackedContents _rewrittenContents(
+    TH2PackedContents packed,
+    Map<String, dynamic>? Function(Map<String, dynamic> map) rewriteMap,
+  ) {
+    final Map<String, dynamic> contents = packed.unpack();
+    final Object rewritten = _rewriteNew(contents, rewriteMap);
+
+    return identical(rewritten, contents)
+        ? packed
+        : TH2PackedContents(rewritten as Map<String, dynamic>);
   }
 
   Object _rewriteNew(

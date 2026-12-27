@@ -7,6 +7,8 @@ import 'dart:convert';
 
 import 'package:collection/collection.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/th2_file_contents_patch_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_packed_contents.dart';
 import 'package:mapiah/src/commands/factories/mp_command_factory.dart';
 import 'package:mapiah/src/commands/mp_undo_redo_command.dart';
 import 'package:mapiah/src/commands/types/mp_command_description_type.dart';

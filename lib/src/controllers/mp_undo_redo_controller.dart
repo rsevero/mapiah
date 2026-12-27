@@ -4,9 +4,12 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_text_edit_base.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_steps_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_file_contents_patch_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_packed_contents.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/mp_undo_step_image_paths_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
@@ -96,11 +99,12 @@ abstract class MPUndoRedoControllerBase with Store {
     return false;
   }
 
-  /// [textSteps] are the small steps of a text edit: see
-  /// [MPUndoStep.textSteps].
+  /// [textSteps] are the small steps of a text edit, and [text] the one it
+  /// led to: see [MPUndoStep.textSteps].
   void add(
     MPCommand command, {
     List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
+    String? text,
   }) {
     if (!_isStackChangeAllowed('add')) {
       return;
@@ -164,6 +168,9 @@ abstract class MPUndoRedoControllerBase with Store {
         fromState: newState,
         toState: _currentState,
         textSteps: textSteps,
+        textBase: ((text == null) || textSteps.isEmpty)
+            ? null
+            : MPTextEditBase(state: newState, text: text),
       ),
     );
     _currentState = newState;
@@ -206,16 +213,18 @@ abstract class MPUndoRedoControllerBase with Store {
       step.command.mapUndo['commandType'] ==
       MPCommandType.replaceTH2FileContents.name;
 
-  /// Applies a text: [command] replaces the drawing by the one of that text.
-  /// [textSteps] lead to it from the drawing's text, and [tidySteps] are
-  /// what Mapiah tidied in it. [loadedEdit] is the text edit of the history
+  /// Applies [text]: [after] is the drawing of that text, and [before] the one
+  /// it replaces. [textSteps] lead to [text] from the drawing's text, and
+  /// [tidySteps] are what Mapiah tidied in it. [loadedEdit] is the text edit of the history
   /// that text mode was halfway through, if any.
   ///
   /// As in any text editor, typing drops the text that was undone. When
   /// changes made on the canvas were undone too, every undone step is copied
   /// back into the history instead, as [add] does.
-  void executeTextEdit(
-    MPReplaceTH2FileContentsCommand command, {
+  void executeTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> after,
+    required String text,
     required List<MPTextUndoStep> textSteps,
     required List<MPTextUndoStep> tidySteps,
     required TH2LoadedTextEdit? loadedEdit,
@@ -224,77 +233,114 @@ abstract class MPUndoRedoControllerBase with Store {
       return;
     }
 
-    command.execute(_th2FileEditController);
+    final Map<String, dynamic> newContents =
+        TH2FileContentsPatchAux.sharingEqualElements(after, reference: before);
+
+    _th2FileEditController.bumpModelRevision();
+    _th2FileEditController.elementEditController.executeReplaceTH2FileContents(
+      newContents,
+    );
 
     final bool dropsRedos = _redos.every(_isTextEdit);
 
     /// A split keeps the states of both ends, and the undone text with them.
     if ((loadedEdit != null) && loadedEdit.typedSteps.isEmpty) {
-      _splitTextEdit(command.after, loadedEdit, tidySteps);
+      _splitTextEdit(
+        before: before,
+        middle: newContents,
+        middleText: text,
+        loadedEdit: loadedEdit,
+        tidySteps: tidySteps,
+      );
 
       return;
     }
 
     if ((loadedEdit != null) && dropsRedos) {
-      _replaceTextEdit(command.after, loadedEdit, tidySteps);
+      _replaceTextEdit(
+        before: before,
+        end: newContents,
+        endText: text,
+        loadedEdit: loadedEdit,
+        tidySteps: tidySteps,
+      );
     } else {
       if (dropsRedos) {
         _redos.clear();
       }
 
-      add(command, textSteps: textSteps);
+      add(
+        _textEditCommand(from: before, to: newContents),
+        textSteps: textSteps,
+        text: text,
+      );
     }
 
     _undoneText = null;
   }
 
   /// Splits the text edit text mode is halfway through at [middle]: its first
-  /// part can be undone and its second one redone.
-  void _splitTextEdit(
-    Map<String, dynamic> middle,
-    TH2LoadedTextEdit loadedEdit,
-    List<MPTextUndoStep> tidySteps,
-  ) {
+  /// part can be undone and its second one redone. [before] is the drawing
+  /// [middle] replaced, one of the edit's ends.
+  void _splitTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> middle,
+    required String middleText,
+    required TH2LoadedTextEdit loadedEdit,
+    required List<MPTextUndoStep> tidySteps,
+  }) {
     final MPUndoStep step = _takeLoadedStep(loadedEdit);
-    final MPReplaceTH2FileContentsCommand toStart = _textCommandOf(step);
+    final ({Map<String, dynamic> start, Map<String, dynamic> end}) ends =
+        _endsOf(step, contents: before, isAtStart: loadedEdit.isRedo);
     final int middleState = ++_lastState;
+    final MPTextEditBase textBase = MPTextEditBase(
+      state: middleState,
+      text: middleText,
+    );
 
     _undos.add(
       _textEditStep(
-        toStart.copyWith(before: middle),
+        _textEditCommand(from: middle, to: ends.start),
         fromState: middleState,
         toState: step.toState,
         textSteps: <MPTextUndoStep>[...loadedEdit.keptSteps, ...tidySteps],
+        textBase: textBase,
       ),
     );
     _redos.add(
       _textEditStep(
-        toStart.copyWith(after: middle),
+        _textEditCommand(from: ends.end, to: middle),
         fromState: step.fromState,
         toState: middleState,
         textSteps: <MPTextUndoStep>[
           ...MPTextUndoStepsAux.inverseOfAll(tidySteps),
           ...loadedEdit.undoneSteps,
         ],
+        textBase: textBase,
       ).reversed,
     );
     _currentState = middleState;
   }
 
   /// Ends the text edit text mode was halfway through at [end], after what
-  /// was typed there, and drops the undone text.
-  void _replaceTextEdit(
-    Map<String, dynamic> end,
-    TH2LoadedTextEdit loadedEdit,
-    List<MPTextUndoStep> tidySteps,
-  ) {
+  /// was typed there, and drops the undone text. [before] is the drawing
+  /// [end] replaced, one of the edit's ends.
+  void _replaceTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> end,
+    required String endText,
+    required TH2LoadedTextEdit loadedEdit,
+    required List<MPTextUndoStep> tidySteps,
+  }) {
     final MPUndoStep step = _takeLoadedStep(loadedEdit);
+    final ({Map<String, dynamic> start, Map<String, dynamic> end}) ends =
+        _endsOf(step, contents: before, isAtStart: loadedEdit.isRedo);
     final int endState = ++_lastState;
 
     _redos.clear();
     _undos.add(
       _textEditStep(
-        _textCommandOf(step).copyWith(before: end),
+        _textEditCommand(from: end, to: ends.start),
         fromState: endState,
         toState: step.toState,
         textSteps: <MPTextUndoStep>[
@@ -302,6 +348,7 @@ abstract class MPUndoRedoControllerBase with Store {
           ...loadedEdit.typedSteps,
           ...tidySteps,
         ],
+        textBase: MPTextEditBase(state: endState, text: endText),
       ),
     );
     _currentState = endState;
@@ -312,14 +359,58 @@ abstract class MPUndoRedoControllerBase with Store {
   MPUndoStep _takeLoadedStep(TH2LoadedTextEdit loadedEdit) =>
       loadedEdit.isRedo ? _redos.removeLast().reversed : _undos.removeLast();
 
-  static MPReplaceTH2FileContentsCommand _textCommandOf(MPUndoStep step) =>
-      step.command.undoCommand as MPReplaceTH2FileContentsCommand;
+  /// The whole drawings at the two ends of the text edit [step] undoes, one
+  /// of which is [contents].
+  static ({Map<String, dynamic> start, Map<String, dynamic> end}) _endsOf(
+    MPUndoStep step, {
+    required Map<String, dynamic> contents,
+    required bool isAtStart,
+  }) {
+    final MPReplaceTH2FileContentsCommand toStart =
+        step.command.undoCommand as MPReplaceTH2FileContentsCommand;
+
+    return isAtStart
+        ? (
+            start: contents,
+            end: TH2FileContentsPatchAux.apply(
+              contents,
+              from: toStart.after.unpack(),
+              to: toStart.before.unpack(),
+            ),
+          )
+        : (
+            start: TH2FileContentsPatchAux.apply(
+              contents,
+              from: toStart.before.unpack(),
+              to: toStart.after.unpack(),
+            ),
+            end: contents,
+          );
+  }
+
+  /// The command that takes the whole drawing [from] to the whole drawing
+  /// [to].
+  static MPReplaceTH2FileContentsCommand _textEditCommand({
+    required Map<String, dynamic> from,
+    required Map<String, dynamic> to,
+  }) {
+    final TH2FileContentsPatch patch = TH2FileContentsPatchAux.between(
+      from,
+      to,
+    );
+
+    return MPReplaceTH2FileContentsCommand(
+      before: TH2PackedContents(patch.before),
+      after: TH2PackedContents(patch.after),
+    );
+  }
 
   static MPUndoStep _textEditStep(
     MPReplaceTH2FileContentsCommand undoCommand, {
     required int fromState,
     required int toState,
     required List<MPTextUndoStep> textSteps,
+    required MPTextEditBase textBase,
   }) => MPUndoStep(
     command: MPUndoRedoCommand(
       mapUndo: undoCommand.toMap(),
@@ -330,6 +421,7 @@ abstract class MPUndoRedoControllerBase with Store {
     fromState: fromState,
     toState: toState,
     textSteps: textSteps,
+    textBase: textBase,
   );
 
   void executeSubstitutingLastUndo(MPCommand command) {
@@ -362,7 +454,7 @@ abstract class MPUndoRedoControllerBase with Store {
   ({List<MPUndoStep> undos, List<MPUndoStep> redos}) stepsWithImagePaths({
     required String Function(String filename) newPathOf,
     required Iterable<int> changedImageMPIDs,
-    required String Function(Map<String, dynamic> snapshot) textOf,
+    required String Function(Map<String, dynamic> contents) textOf,
   }) {
     final List<List<MPUndoStep>> stacks = MPUndoStepImagePathsAux.rewrite(
       <List<MPUndoStep>>[_undos, _redos],

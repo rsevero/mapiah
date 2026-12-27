@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/src/auxiliary/mp_text_edit_base.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_steps_aux.dart';
 import 'package:mapiah/src/commands/mp_undo_redo_command.dart';
@@ -22,11 +23,15 @@ class MPUndoStep {
   /// undoes one by one. Empty for any other change.
   final List<MPTextUndoStep> textSteps;
 
+  /// For a text edit with [textSteps], the text of one of its two states.
+  final MPTextEditBase? textBase;
+
   const MPUndoStep({
     required this.command,
     required this.fromState,
     required this.toState,
     this.textSteps = const <MPTextUndoStep>[],
+    this.textBase,
   });
 
   /// The step that takes the drawing back, for the other stack.
@@ -38,15 +43,35 @@ class MPUndoStep {
     fromState: toState,
     toState: fromState,
     textSteps: MPTextUndoStepsAux.inverseOfAll(textSteps),
+    textBase: textBase,
   );
 
   MPUndoStep withCommand(
     MPUndoRedoCommand newCommand, {
     List<MPTextUndoStep>? textSteps,
+    MPTextEditBase? textBase,
   }) => MPUndoStep(
     command: newCommand,
     fromState: fromState,
     toState: toState,
     textSteps: textSteps ?? this.textSteps,
+    textBase: textBase ?? this.textBase,
   );
+
+  /// The text of [toState], from which [textSteps] start. Null when it isn't
+  /// known.
+  String? get toStateText {
+    final MPTextEditBase? textBase = this.textBase;
+
+    if (textBase == null) {
+      return null;
+    }
+
+    return (textBase.state == toState)
+        ? textBase.text
+        : MPTextUndoStepsAux.apply(
+            textBase.text,
+            MPTextUndoStepsAux.inverseOfAll(textSteps),
+          );
+  }
 }

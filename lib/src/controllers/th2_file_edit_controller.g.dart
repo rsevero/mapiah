@@ -2591,8 +2591,10 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void _executeTextEdit(
-    MPReplaceTH2FileContentsCommand command, {
+  void _executeTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> after,
+    required String text,
     required List<MPTextUndoStep> textSteps,
     required List<MPTextUndoStep> tidySteps,
     required TH2LoadedTextEdit? loadedEdit,
@@ -2601,7 +2603,9 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
         .startAction(name: 'TH2FileEditControllerBase._executeTextEdit');
     try {
       return super._executeTextEdit(
-        command,
+        before: before,
+        after: after,
+        text: text,
         textSteps: textSteps,
         tidySteps: tidySteps,
         loadedEdit: loadedEdit,

@@ -3989,7 +3989,9 @@ abstract class TH2FileEditControllerBase
 
     runAuthorizedMutation<void>(
       () => _executeTextEdit(
-        MPReplaceTH2FileContentsCommand(before: before, after: after),
+        before: before,
+        after: after,
+        text: result.normalizedText,
 
         /// Unknown steps: the edit is undone whole.
         textSteps: sessionSteps.isEmpty
@@ -4292,8 +4294,8 @@ abstract class TH2FileEditControllerBase
           newTH2Filename: filePath,
         ),
         changedImageMPIDs: replacedImages.map((THElement image) => image.mpID),
-        textOf: (Map<String, dynamic> snapshot) => TH2FileWriter().serialize(
-          TH2File.fromMap(snapshot),
+        textOf: (Map<String, dynamic> contents) => TH2FileWriter().serialize(
+          TH2File.fromMap(contents),
           includeEmptyLines: _savedIncludeEmptyLines,
           useOriginalRepresentation: _savedUseOriginalRepresentation,
         ),
@@ -4555,14 +4557,18 @@ abstract class TH2FileEditControllerBase
   }
 
   @action
-  void _executeTextEdit(
-    MPReplaceTH2FileContentsCommand command, {
+  void _executeTextEdit({
+    required Map<String, dynamic> before,
+    required Map<String, dynamic> after,
+    required String text,
     required List<MPTextUndoStep> textSteps,
     required List<MPTextUndoStep> tidySteps,
     required TH2LoadedTextEdit? loadedEdit,
   }) {
     undoRedoController.executeTextEdit(
-      command,
+      before: before,
+      after: after,
+      text: text,
       textSteps: textSteps,
       tidySteps: tidySteps,
       loadedEdit: loadedEdit,
