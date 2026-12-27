@@ -97,7 +97,7 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - The selected row stays, such as a survey of the file, instead of going to the file's row as after _Save as_.
 - The auto save backups are written again at once (`fileMoveCount`): they name the file they are of.
 - The window knows a renamed tab by its controller, so its content isn't built again, and keeps its focus. It is so after _Save as_ of a text file too.
-- Tests: `t4227`.
+- Tests: `t4231`.
 
 **Step 4** (2026-12-27):
 - `THProjectController.renameProjectFile` renames the file and gives a `THFileRenameResult`. The file must have its new name on disk before the project is parsed, so when it can't be parsed, or a text changed or the project closed meanwhile, the file gets its old name back. If another file took the old name meanwhile, that one isn't replaced, and the result says it (`notRenamedBack`).

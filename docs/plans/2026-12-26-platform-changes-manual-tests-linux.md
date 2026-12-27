@@ -39,11 +39,6 @@ In Mapiah, with a version that has this change.
 - [ ] Change an element, make another scrap the active one and press Ctrl+Z: the scrap of the element becomes the active one, with the element selected.
 - [ ] Change the position of a point in text mode, go back to the canvas and press Ctrl+Z: the point goes back and is selected.
 - [ ] In the big drawing, hold Ctrl+Z and then Ctrl+Shift+Z: they repeat about as fast as before.
-- [ ] Click where two elements overlap and choose one in _Multiple elements clicked_: the pointer goes back to where you clicked, over the chosen element, and becomes an open hand without moving the mouse.
-- [ ] Drag at once, without moving the mouse first: the chosen element moves.
-- [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
-- [ ] Do the first test again with the window maximized, and with the desktop's scale at 125% or 150%: the pointer lands on the same place.
-- [ ] On a Wayland desktop without that protocol, the pointer stays where it is, the element is selected and nothing else goes wrong.
 
 ## Rename a file
 With a version that has this change, and a copy of a project whose configuration file reads `.th` files that read `.th2` files.
