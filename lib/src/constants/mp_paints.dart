@@ -255,6 +255,9 @@ class THPaint {
   /// "unimplemented"/error indicator in a handful of macros (e.g. `l_u`,
   /// `l_ropeladder_SKBB`, `l_viaferrata_SKBB`) — distinct from every
   /// numbered `thPaintN`, none of which is pure red.
+  static final thPaintSelectedAreaFill = Paint.from(thPaint1001)
+    ..color = thPaint1001.color.withAlpha(mpSelectedAreaFillTransparency);
+
   static final thPaintMetaPostRed = Paint()
     ..color = Color(0xFFFF0000)
     ..strokeWidth = 4

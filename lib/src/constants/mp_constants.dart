@@ -970,6 +970,10 @@ const double mpOverlayWindowOuterAnchorMargin = 15.0;
 const double mpDiamondLongerDiagonalRatio = math.sqrt2;
 const int mpAreaFillTransparency = 30;
 
+/// The alpha of the fill of a selected area: stronger than
+/// [mpAreaFillTransparency], but still showing what is under the area.
+const int mpSelectedAreaFillTransparency = 80;
+
 /// Default, minimum and maximum of the `TH2Edit_AreaPatternOpacityPercent`
 /// setting: the opacity, in percent, of a Therion area's fill (its
 /// background clean, pattern or painted shapes), with or without a

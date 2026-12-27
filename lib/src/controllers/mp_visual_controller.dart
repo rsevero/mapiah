@@ -1175,7 +1175,7 @@ abstract class MPVisualControllerBase with Store {
         .copyWith(
           primaryPaint: Paint.from(THPaint.thPaint1)
             ..strokeWidth = _th2FileEditController.lineThicknessOnCanvas,
-          fillPaint: THPaint.thPaint3001,
+          fillPaint: THPaint.thPaintSelectedAreaFill,
           cleanBeforeFill: false,
           makeAreaPainterNull: true,
           fillOpacity: 1.0,
