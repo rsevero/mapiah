@@ -56,3 +56,11 @@
 - `THProjectController.undoProjectCommand(group, redo:)` gives a `THProjectUndoResult`: `done`, `blocked` with the files that prevented it, or `notNow` (a drawing being saved, another undo running, or the project changed). Only `done` changes the files.
 - It checks the files twice: at first, and again once the drawings left text mode and finished what was being drawn (`TH2FileEditController.prepareForProjectUndo`), as both can change their history. From the second check on, every file changes with no wait in between; the project is parsed again after that.
 - Tests: `t4205`.
+
+**Step 4** (2026-12-27):
+
+- `MPProjectUndoAux.undoOrRedo` (`lib/src/auxiliary/mp_project_undo_aux.dart`) is the one entry point: the canvas calls it from `requestUndo` and `requestRedo`, and the text editor from `_handleHistory`, for text tabs and text mode. It runs the file's own undo at once when the next step belongs to no group.
+- `MPProjectUndoDialog` asks. While it is open, further undos are ignored, so holding Ctrl+Z stops there. The files are named by their path from the project's folder.
+- `THProjectUndoResult.textResults` has the new texts, so the text tab where undo was asked for shows its change selected, as in any undo.
+- The help of the main page has a section for it, _Undo a project command_, and the pages that said otherwise about the renames and the joins were corrected here instead of in step 7.
+- Tests: `t4206`.

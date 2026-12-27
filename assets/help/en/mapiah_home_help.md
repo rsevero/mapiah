@@ -35,6 +35,7 @@ The complete printable documentation, including installation instructions, help 
   - [List and edit joins](#list-and-edit-joins)
   - [Rename a station](#rename-a-station)
   - [Rename a survey](#rename-a-survey)
+  - [Undo a project command](#undo-a-project-command)
 - [Run Therion](#run-therion)
 - [Saving, refreshing and closing](#saving-refreshing-and-closing)
   - [Save all](#save-all)
@@ -428,7 +429,7 @@ Mapiah first reads the `.th2` files of the project, and names those it can't rea
 * All the items must have the same projection.
 * An item that isn't found is written as you typed it, with a warning.
 
-An item without an ID gets one when you join. Undo in its `.th2` file takes the ID back, separately from the `join` line.
+An item without an ID gets one when you join. To take back the IDs and the `join` line together, see [Undo a project command](#undo-a-project-command).
 
 **Options**
 
@@ -457,7 +458,7 @@ To open the list, right-click the root file and choose _Joins…_. From a survey
 
 A survey can't name an item that is outside it. If you add one, the line moves to where _Join…_ would write it, which may be another file. The dialog tells you first.
 
-To take back a change, use _Undo_ in the tab of the file.
+To take back a change, use _Undo_ in the tab of the file. If the line moved to another file, see [Undo a project command](#undo-a-project-command).
 
 The `join` lines of `.th2` files are at the end of the list. They can't be edited or removed there: click one to change it in the text of its file. The project tree also shows them, under their file or scrap.
 
@@ -494,10 +495,10 @@ If another station already has the new name, renaming makes the two **one statio
 **Undo and open files**
 
 * `.th` files get unsaved changes, even if they aren't open in a tab.
-* Each `.th2` file gets one change, with its own undo. Drawings that aren't open are loaded, and their changes also stay unsaved.
+* Each `.th2` file gets one change. Drawings that aren't open are loaded, and their changes also stay unsaved.
 * A `.th2` file in text mode is renamed too, and stays in text mode. If its text has problems, nothing is renamed until you fix them.
 
-To undo the whole rename at once, rename the station back.
+To undo the rename in all the files at once, see [Undo a project command](#undo-a-project-command).
 
 ### Rename a scrap
 
@@ -566,6 +567,33 @@ A name is refused, with the reason, when Therion doesn't accept it or when anoth
 A reference inside the survey itself doesn't name it, so it stays as it is.
 
 Undo and open files work as in [Rename a station](#rename-a-station). Configuration files get unsaved changes, as `.th` files do.
+
+### Undo a project command
+
+These commands can change several files, and can be undone in all of them at once:
+
+* _Rename station…_, _Rename scrap…_ and _Rename survey…_;
+* _Join…_, when it also creates IDs, and _Edit join_, when the line moves to another file;
+* _Coordinate systems…_.
+
+To undo one:
+
+1. Open one of the files it changed.
+2. Press Ctrl+Z, or click _Undo_, until you reach the command. Mapiah asks what to do and lists the files.
+3. Choose _Undo in all … files_.
+
+* _Only in this file_ leaves the change in the other files. From then on, each file is undone separately, without a question.
+* _Cancel_ changes nothing.
+
+Files that aren't open in a tab are undone too. Nothing is saved: save the files afterwards. Saving the files after the command doesn't prevent the undo.
+
+Redo (Ctrl+Shift+Z) asks the same question.
+
+**When only one file is undone**
+
+The command can be undone in all the files only while it is the last change in each of them. If another file changed since, Mapiah undoes the command only in this file, and a message names the files that changed. If you undo those changes first, the command can be undone everywhere.
+
+The same happens if a drawing lost its undo history, as when it was reloaded.
 
 ## Run Therion
 

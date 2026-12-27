@@ -2115,6 +2115,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parsingWarnings => 'Parsing warnings';
 
   @override
+  String projectRedoDialogAll(int count) {
+    return 'Redo in all $count files';
+  }
+
+  @override
+  String projectRedoDialogTitle(String command) {
+    return 'Redo \"$command\" in all its files?';
+  }
+
+  @override
+  String projectRedoOnlyHereMessage(String command, String files) {
+    return '\"$command\" was redone only in this file. These files changed since, or lost their undo history: $files.';
+  }
+
+  @override
   String get projectSearchBackToTreeTooltip => 'Back to project tree';
 
   @override
@@ -2719,6 +2734,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectTreeUnincludedTruncated => 'Not every folder was searched';
+
+  @override
+  String projectUndoBlockedMessage(String files) {
+    return 'No file was changed. These files changed since, or lost their undo history: $files.';
+  }
+
+  @override
+  String projectUndoDialogAll(int count) {
+    return 'Undo in all $count files';
+  }
+
+  @override
+  String projectUndoDialogFiles(int count) {
+    return 'It changed $count files:';
+  }
+
+  @override
+  String get projectUndoDialogOnlyHere => 'Only in this file';
+
+  @override
+  String projectUndoDialogTitle(String command) {
+    return 'Undo \"$command\" in all its files?';
+  }
+
+  @override
+  String get projectUndoNotNowMessage =>
+      'No file was changed, because a file was busy. Try again.';
+
+  @override
+  String projectUndoOnlyHereMessage(String command, String files) {
+    return '\"$command\" was undone only in this file. These files changed since, or lost their undo history: $files.';
+  }
 
   @override
   String get renameScrapDialogTitle => 'Rename scrap';

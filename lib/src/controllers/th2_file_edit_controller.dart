@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
@@ -3421,7 +3422,11 @@ abstract class TH2FileEditControllerBase
         'undo or redo a text edit',
       );
     } else {
-      _undoOrRedoWhole(redo: redo);
+      MPProjectUndoAux.undoOrRedo(
+        filePath: filename,
+        redo: redo,
+        onlyHere: () => _undoOrRedoWhole(redo: redo),
+      );
     }
   }
 

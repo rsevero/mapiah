@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2023- Mapiah Ltda
+import 'dart:async';
+
+import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
+import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/controllers/th_project_undo_result.dart';
+import 'package:mapiah/src/generated/i18n/app_localizations.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
+import 'package:mapiah/src/widgets/mp_project_undo_dialog.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+/// The undo and redo asked for in one file, when the next step belongs to a
+/// project command that changed several files. See
+/// `docs/plans/2026-12-26-project-undo.md`.
+class MPProjectUndoAux {
+  static bool _isAsking = false;
+
+  /// Undoes, or with [redo] redoes, the next step of the file [filePath].
+  /// [onlyHere] does it in that file. When the step is part of a command that
+  /// changed several files, asks first whether to do it in all of them;
+  /// [onTextChanged] then gets the file's new text, if it is a text file.
+  ///
+  /// When another of those files changed since, does it only in this one, and
+  /// tells the user why.
+  static void undoOrRedo({
+    required String filePath,
+    required bool redo,
+    required void Function() onlyHere,
+    void Function(MPTextUndoResult result)? onTextChanged,
+  }) {
+    if (_isAsking) {
+      return;
+    }
+
+    final THProjectController project = MPLocator().thProjectController;
+    final MPProjectUndoGroup? group = project.nextUndoGroupOf(
+      filePath,
+      redo: redo,
+    );
+
+    if (group == null) {
+      onlyHere();
+
+      return;
+    }
+
+    final List<String> blockingPaths = project.filesBlockingUndoGroup(
+      group,
+      redo: redo,
+    );
+
+    if (blockingPaths.isNotEmpty) {
+      final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+      final String command = commandNameOf(group.type);
+      final String files = _namesOf(blockingPaths).join(', ');
+
+      project.splitUndoGroup(group);
+      onlyHere();
+      _showMessage(
+        filePath,
+        redo
+            ? appLocalizations.projectRedoOnlyHereMessage(command, files)
+            : appLocalizations.projectUndoOnlyHereMessage(command, files),
+      );
+
+      return;
+    }
+
+    final BuildContext? context = _contextFor(filePath);
+
+    /// Without a window, nothing can be asked.
+    if (context == null) {
+      project.splitUndoGroup(group);
+      onlyHere();
+
+      return;
+    }
+
+    unawaited(
+      _ask(
+        context,
+        group: group,
+        filePath: filePath,
+        redo: redo,
+        onlyHere: onlyHere,
+        onTextChanged: onTextChanged,
+      ),
+    );
+  }
+
+  static Future<void> _ask(
+    BuildContext context, {
+    required MPProjectUndoGroup group,
+    required String filePath,
+    required bool redo,
+    required void Function() onlyHere,
+    required void Function(MPTextUndoResult result)? onTextChanged,
+  }) async {
+    final THProjectController project = MPLocator().thProjectController;
+
+    _isAsking = true;
+
+    try {
+      final MPProjectUndoDecision decision = await MPProjectUndoDialog.show(
+        context,
+        commandName: commandNameOf(group.type),
+        fileNames: _namesOf(group.filePaths),
+        redo: redo,
+      );
+
+      switch (decision) {
+        case MPProjectUndoDecision.cancel:
+          break;
+        case MPProjectUndoDecision.onlyThisFile:
+
+          /// The file may have changed while the question was open.
+          if (identical(project.nextUndoGroupOf(filePath, redo: redo), group)) {
+            project.splitUndoGroup(group);
+            onlyHere();
+          }
+        case MPProjectUndoDecision.allFiles:
+          final THProjectUndoResult result = await undoInAllFiles(
+            group,
+            redo: redo,
+            messageFilePath: filePath,
+          );
+          final MPTextUndoResult? textResult =
+              result.textResults[THProjectPathResolver.canonicalize(
+                p.absolute(filePath),
+              )];
+
+          if (textResult != null) {
+            onTextChanged?.call(textResult);
+          }
+      }
+    } catch (error, stackTrace) {
+      MPLocator().mpLog.e(
+        'Undoing or redoing a project command failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } finally {
+      _isAsking = false;
+    }
+  }
+
+  /// Undoes, or redoes, [group] in all its files. When it can't, changes
+  /// nothing and says why in the window of [messageFilePath].
+  static Future<THProjectUndoResult> undoInAllFiles(
+    MPProjectUndoGroup group, {
+    required bool redo,
+    required String messageFilePath,
+  }) async {
+    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+    final THProjectUndoResult result = await MPLocator().thProjectController
+        .undoProjectCommand(group, redo: redo);
+
+    switch (result.status) {
+      case THProjectUndoStatus.done:
+        break;
+      case THProjectUndoStatus.blocked:
+        _showMessage(
+          messageFilePath,
+          appLocalizations.projectUndoBlockedMessage(
+            _namesOf(result.blockingPaths).join(', '),
+          ),
+        );
+      case THProjectUndoStatus.notNow:
+        _showMessage(
+          messageFilePath,
+          appLocalizations.projectUndoNotNowMessage,
+        );
+    }
+
+    return result;
+  }
+
+  /// The name of the command [type], as the interface shows it.
+  static String commandNameOf(MPProjectUndoGroupType type) {
+    final AppLocalizations appLocalizations = MPLocator().appLocalizations;
+
+    return switch (type) {
+      MPProjectUndoGroupType.coordinateSystems =>
+        appLocalizations.coordinateSystemsDialogTitle,
+      MPProjectUndoGroupType.editJoin => appLocalizations.joinEditDialogTitle,
+      MPProjectUndoGroupType.join => appLocalizations.joinDialogTitle,
+      MPProjectUndoGroupType.renameScrap =>
+        appLocalizations.mpCommandDescriptionRenameScrap,
+      MPProjectUndoGroupType.renameStation =>
+        appLocalizations.mpCommandDescriptionRenameStation,
+      MPProjectUndoGroupType.renameSurvey =>
+        appLocalizations.mpCommandDescriptionRenameSurvey,
+    };
+  }
+
+  /// The paths from the project's folder, which tell apart files with the
+  /// same name.
+  static List<String> _namesOf(Iterable<String> paths) {
+    final String projectFolder = p.dirname(
+      MPLocator().thProjectController.rootConfigPath,
+    );
+
+    return <String>[
+      for (final String path in paths) p.relative(path, from: projectFolder),
+    ];
+  }
+
+  static BuildContext? _contextFor(String filePath) {
+    final BuildContext? context = MPLocator().mpGeneralController
+        .navigatorKeyForFile(filePath)
+        .currentContext;
+
+    return ((context != null) && context.mounted) ? context : null;
+  }
+
+  static void _showMessage(String filePath, String message) {
+    final BuildContext? context = _contextFor(filePath);
+
+    if (context != null) {
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+}

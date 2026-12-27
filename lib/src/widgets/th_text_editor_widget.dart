@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_object_ids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
@@ -407,10 +408,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
 
     final MPTextUndoResult? result = redo ? _buffer.redo() : _buffer.undo();
 
-    if (result == null) {
-      return;
+    if (result != null) {
+      _showHistoryResult(result);
     }
+  }
 
+  /// Shows in the field the buffer's text after an undo or a redo, with its
+  /// selection.
+  void _showHistoryResult(MPTextUndoResult result) {
     final int start = result.selection.start.clamp(0, result.text.length);
     final int end = result.selection.end.clamp(0, result.text.length);
     final TextEditingValue value = TextEditingValue(
@@ -604,13 +609,34 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       return;
     }
 
-    if (!_buffer.wantsCanvasHistory(redo: redo)) {
+    final bool wantsCanvasHistory = _buffer.wantsCanvasHistory(redo: redo);
+
+    if (_isTH2 && !wantsCanvasHistory) {
       _handleBufferHistory(redo: redo);
 
       return;
     }
 
-    unawaited(_requestCanvasHistory(redo: redo));
+    MPProjectUndoAux.undoOrRedo(
+      filePath: _buffer.completionFilePath,
+      redo: redo,
+      onlyHere: () {
+        if (!mounted) {
+          return;
+        }
+
+        if (wantsCanvasHistory) {
+          unawaited(_requestCanvasHistory(redo: redo));
+        } else {
+          _handleBufferHistory(redo: redo);
+        }
+      },
+      onTextChanged: (MPTextUndoResult result) {
+        if (mounted && (result.text == _buffer.content)) {
+          _showHistoryResult(result);
+        }
+      },
+    );
   }
 
   Future<void> _requestCanvasHistory({required bool redo}) async {
@@ -1474,22 +1500,14 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       actions: <Type, Action<Intent>>{
         UndoTextIntent: CallbackAction<UndoTextIntent>(
           onInvoke: (_) {
-            if (_isTH2) {
-              _handleHistory(redo: false);
-            } else {
-              _handleBufferHistory(redo: false);
-            }
+            _handleHistory(redo: false);
 
             return null;
           },
         ),
         RedoTextIntent: CallbackAction<RedoTextIntent>(
           onInvoke: (_) {
-            if (_isTH2) {
-              _handleHistory(redo: true);
-            } else {
-              _handleBufferHistory(redo: true);
-            }
+            _handleHistory(redo: true);
 
             return null;
           },

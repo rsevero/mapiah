@@ -728,15 +728,25 @@ abstract class THProjectControllerBase with Store {
           if (!isTH2Tab(path)) path,
       ];
 
+      final Map<String, MPTextUndoResult> textResults =
+          <String, MPTextUndoResult>{};
+
       for (final String path in textPaths) {
-        _undoTextOf(path, redo: redo);
+        final MPTextUndoResult? textResult = _undoTextOf(path, redo: redo);
+
+        if (textResult != null) {
+          textResults[path] = textResult;
+        }
       }
 
       for (final String path in textPaths) {
         await _flushTextOf(path, epoch: epoch, rootPath: rootPath);
       }
 
-      return const THProjectUndoResult(THProjectUndoStatus.done);
+      return THProjectUndoResult(
+        THProjectUndoStatus.done,
+        textResults: textResults,
+      );
     } finally {
       await _reenterTextMode(leftTextMode);
       _isUndoingProjectCommand = false;
@@ -754,17 +764,11 @@ abstract class THProjectControllerBase with Store {
 
   /// Undoes or redoes the last step of the project text file [path], through
   /// its tab when it has one, without parsing the project again.
-  void _undoTextOf(String path, {required bool redo}) {
+  MPTextUndoResult? _undoTextOf(String path, {required bool redo}) {
     final THTextEditorController? editor = _textTabOf(path);
 
     if (editor != null) {
-      if (redo) {
-        editor.redo();
-      } else {
-        editor.undo();
-      }
-
-      return;
+      return redo ? editor.redo() : editor.undo();
     }
 
     final MPTextUndoHistory history = textUndoHistoryOf(path);
@@ -782,6 +786,8 @@ abstract class THProjectControllerBase with Store {
         undoMode: MPTextUndoMode.none,
       );
     }
+
+    return result;
   }
 
   /// Parses the project again with the current text of [path].

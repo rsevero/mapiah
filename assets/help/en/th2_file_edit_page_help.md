@@ -166,6 +166,8 @@ Undoing back to the saved text leaves the file without unsaved changes.
 
 What you type without a pause is undone in one step. Each command is also one step, such as _Toggle comment_, a word inserted by autocomplete, or a replacement. So is a change that a project command makes to the file, such as _Fix station…_, even if the file wasn't open in a tab.
 
+When a project command changed several files, such as _Rename station…_, Mapiah asks whether to undo it in all of them or only in this one. The help of the main page describes it, in _Undo a project command_.
+
 Each file keeps its undo history while the project is open, even after you save the file or close its tab. Closing or refreshing the project clears it.
 
 ### Find and replace
@@ -574,6 +576,8 @@ The second row has the view and the editing aids:
 **Undo never loses changes.** If you undo some changes and then make a new one, the undone changes aren't lost: keep pressing Ctrl+Z to go back through them too.
 
 **Edits to the text are undone here too**, one at a time (see [Undo and save](#undo-and-save)).
+
+**Project commands can be undone in all their files.** When Ctrl+Z reaches one that changed several files, such as _Rename station…_, Mapiah asks whether to undo it in all of them or only in this one.
 
 **Saving keeps the undo history.** You can undo changes made before you saved. The file then has unsaved changes, until you redo them or save it again.
 
@@ -1076,7 +1080,7 @@ The drawing doesn't change: Therion joins the elements when it makes the map. To
 2. Click _Join…_.
 3. Add the other elements by their IDs, such as a line of another scrap.
 
-Elements without an ID get one when you join. Ctrl+Z takes back these IDs, but not the `join` line, which is an unsaved change of a `.th` file.
+Elements without an ID get one when you join. The `join` line is an unsaved change of a `.th` file. Ctrl+Z asks whether to take back the IDs and the line together, or only the IDs.
 
 The help of the main page describes the rest of the dialog, in _Join_.
 

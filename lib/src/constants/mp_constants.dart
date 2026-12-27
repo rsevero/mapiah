@@ -1821,3 +1821,5 @@ const Color mpIDEBridgeOverlayWarningColor = Color(0xFFF0A000);
 const Color mpIDEBridgeOverlayInfoColor = Color(0xFF20A0C0);
 const Color mpIDEBridgeOverlayEquatedColor = Color(0xFF9040C0);
 const double mpIDEBridgeStatusIconSize = 14.0;
+
+const double mpProjectUndoDialogWidth = 480;
