@@ -23,7 +23,7 @@ Today the closest command is _Save as_. For `.th` and configuration files it lea
 - **Auto save** wouldn't notice that a drawing with unsaved changes was renamed: its backup would keep the old path until the next edit.
 
 ## Decisions (approved by the user on 2026-12-27)
-1. **Entry points:** _Rename file…_ in the right-click menu of the configuration, `.th` and `.th2` file rows, the root file included. No shortcut. Not on missing files, nor on files not included in the project.
+1. **Entry points:** _Rename file…_ in the right-click menu of the configuration, `.th` and `.th2` file rows, the root file included. On macOS, also in the _Project_ menu of the menu bar, after the other renames: there it renames the file of the active tab, and is disabled when that file isn't part of the project. No shortcut. Not on missing files, nor on files not included in the project.
 2. **Only the name changes.** Moving to another folder is left out: it would also change the file's own lines and image paths.
 3. **The extension stays** for `.th` and `.th2` files, and is shown beside the field. The name of a configuration file is edited whole, as it can be anything.
 4. **Only the file's name is changed on disk, at once,** as VS Code does (decided by the user). The lines that read it change as unsaved edits, as in the other renames, and are written by _Save_ or _Save all_.
@@ -36,8 +36,8 @@ Today the closest command is _Save as_. For `.th` and configuration files it lea
    - a name that the encoding of a file that reads it can't write;
    - while the project is parsing or Therion is running.
 8. **Lines keep their form:** relative or absolute, quotes, comments and indentation. A line without the extension stays without it, unless the new name has a dot.
-9. **Undo renames the file back** and undoes the edits of the lines, which are then unsaved. Ctrl+Z in a file that reads it asks _Undo_ or _Cancel_, without _Only in this file_. The root file's menu has it too, and is the only way when no line changed, as for the root file.
-10. **If undo can't rename it back** (another file changed since, or the old name is taken), the menu entry is disabled. Ctrl+Z then undoes only that file's line, and a message says that the file keeps its new name.
+9. **Undo renames the file back** and undoes the edits of the lines, which are then unsaved. Ctrl+Z in a file that reads it asks _Undo_ or _Cancel_, without _Only in this file_. The root file's menu and the _Project_ menu of macOS have it too, and are the only way when no line changed, as for the root file.
+10. **If undo can't rename it back** (another file changed since, or the old name is taken), the entry of both menus is disabled. Ctrl+Z then undoes only that file's line, and a message says that the file keeps its new name.
 
 ### The search path check
 Mapiah can enforce it when it renames, since it already finds files by Therion's rules, the default search folders included (`THProjectSearchPath`). The plan of the rename finds the files again with the new name, and refuses it when:
@@ -55,18 +55,19 @@ It can't prevent what happens later, such as a file with that name added outside
    - the selected and expanded rows of the project tree, the recent projects and the auto save backups;
    - for a renamed root, the root path that every open text tab holds.
 4. **Apply:** `THProjectController.renameProjectFile`: check again, rename the file on disk, move the open file, change the lines as unsaved edits in one undo group, and parse the project once. If the file can't be renamed, nothing changes.
-5. **Undo and redo:** `MPProjectUndoGroup` gets the old and new paths, and is registered also with one changed file or none. Undo and redo rename the file on disk first, and change the lines only if that worked.
-6. **Dialog and entry points:** `MPRenameFileDialogWidget`, the menu entry, the help section _Rename a file_ and the dialog shortcuts.
+5. **Undo and redo:** `MPProjectUndoGroup` gets the old and new paths, and is registered also with one changed file or none. Undo and redo rename the file on disk first, and change the lines only if that worked. `MPProjectUndoAux.lastCommandItem`, which both menus use, also disables the entry when the old name is taken (decision 10).
+6. **Dialog and entry points:** `MPRenameFileDialogWidget`, the entry of the project tree, the one of the _Project_ menu of macOS (`MPMenuBarController`), the help section _Rename a file_ and the dialog shortcuts.
 7. **Review:** remaining texts, the _New features_ entry and `TODO.md`. Then rename each kind of file in a sample project and run Therion on it, and try a case-only rename on Windows and macOS.
 
 ## Tests
-From `t4212` on, in temporary folders and with `p.join`, so they pass on Windows:
+From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows:
 - **Lines:** `source` in a configuration file of another folder, search path, `source` block, nested surveys, two lines that read the same file, continued and quoted lines, no extension, absolute paths, CRLF, files not in UTF-8.
 - **Refusals:** each one of decision 7, checking that nothing changed on disk.
 - **Unsaved changes:** in the renamed file, in a file that reads it, and an include line that is itself unsaved. After a rename, the files that read it are unchanged on disk and marked as unsaved.
 - **Open files:** text tab, drawing on the canvas, in text mode and broken, root file with other tabs open, tab in another window.
 - **Failures:** a failed rename, undo or redo on disk changes nothing.
 - **Search path:** both cases of the check, and a file with the new name that no line would read, which doesn't prevent the rename.
+- **macOS menu bar:** the entry follows the active tab, and is disabled without a tab or with a file that isn't part of the project.
 - **Undo:** undo and redo with none, one and several changed files, and when blocked. Auto save after a rename.
 
 ## Risks
