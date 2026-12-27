@@ -66,7 +66,7 @@ Each has its tests, texts in English and Portuguese, help and changelog entry.
    - Such a window, when it gets the focus, makes the window of its file the active one.
    - ⌘W in it, or Ctrl+W, closes it, and not the tab of its file.
    - _Full screen_ acts on the window with the files, never on an option window. _Minimize_ and _Zoom_ act on the one with the focus, as macOS does.
-6. **Review** (done)**:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
+6. **Review** (done)**:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests-macos.md).
    - _View_ also has the command that pans to the other end of a line.
    - The commands left out on purpose, such as those that only move the focus, are listed in `t4204`. A new command of `MPShortcut` must go in a menu or in that list.
 

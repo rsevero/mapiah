@@ -30,7 +30,7 @@ One branch, `feat_platform_keys`, one commit per step. It is merged only when co
    - Tests: one press held undoes several changes; Backspace held while drawing a line stops at its first point and deletes nothing else; Ctrl+S, Ctrl+T, F2 and paste act once.
 7. **Mouse (done):** adding to the selection, the three scale keys, and Control as right button on macOS for the whole press. While editing a line, only Shift+click adds line points to the selection, not Ctrl+click (decided by the user on 2026-12-26).
 8. **Review (done):** missing texts, the _New features_ entry, and the Ctrl and Command item of `TODO.md`.
-9. **Your session on each system:** the list in [Tests by hand](2026-12-26-platform-changes-manual-tests.md), with `scripts/task_run.sh feat_platform_keys release`. Each later step adds its own checks to it. Then the merge.
+9. **Your session on each system:** the short lists of [Linux](2026-12-26-platform-changes-manual-tests-linux.md), [Windows](2026-12-26-platform-changes-manual-tests-windows.md) and [macOS](2026-12-26-platform-changes-manual-tests-macos.md), in this order. Then the merge.
 
 ## Part B: independent changes, one branch each
 The user decided on 2026-12-26 to go on in the branch `feat_platform_keys`, without merging it into `main` yet.
@@ -69,12 +69,12 @@ In this order:
 19. **Other keys for Ctrl+[ and Ctrl+]** (asked by the user on 2026-12-27, done): a decision first, then the code. They bring forward and send backward, and with Shift bring to front and send to back.
    - **The problem:** the French keyboard types `[` and `]` only with AltGr, or with Option on a Mac, and so do others, such as the German and the Spanish ones. Since the keys became strict, Ctrl with AltGr held is probably refused, so there these keys may not work at all, instead of only being hard to type.
    - **Not the Polish case:** there the problem was the opposite, AltGr running commands with Ctrl+Alt while typing. Step 4 solved it by leaving Ctrl+Alt.
-   - **First,** find which keyboards need AltGr or Option for them, and try them: the check of Ctrl+[ and Ctrl+] in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
+   - **First,** find which keyboards need AltGr or Option for them, and try them.
    - **Then choose together** between a second pair of keys on every system, with the brackets kept, and a new pair that replaces them. Accepting AltGr is a weaker choice: it asks for three or four keys at once.
    - A new pair must be free on the three systems, typed without AltGr on the common keyboards, and comfortable to hold, as bring forward and send backward repeat.
    - It changes the drawing area, the menu _Element → Order_ of macOS, tooltips, help, the list of shortcuts and the table of `t4189`.
    - **Chosen with the user on 2026-12-27:** Page Up brings forward and Page Down sends backward, and with Shift they bring to front and send to back, on every system. The brackets stay, and tooltips and menus still show them. In an option window, Page Up and Page Down scroll it.
-   - Ctrl+[ and Ctrl+] weren't tried on such a keyboard: it stays in the tests by hand.
+   - Ctrl+[ and Ctrl+] weren't tried on such a keyboard.
 
 ## Version
 2.0.0, decided by the user on 2026-12-26. It is a MAJOR version because of part A, as users must relearn keys and gestures. Files stay the same and settings are carried over.

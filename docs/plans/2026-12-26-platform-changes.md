@@ -326,7 +326,7 @@ Also agreed with the user on 2026-12-26:
 5. **F6** also goes to the open windows of options.
 
 ## What to check before the release
-The full list, to tick off, is in [Tests by hand](2026-12-26-platform-changes-manual-tests.md).
+The tests to do are in three short lists, in this order: [Linux](2026-12-26-platform-changes-manual-tests-linux.md), [Windows](2026-12-26-platform-changes-manual-tests-windows.md) and [macOS](2026-12-26-platform-changes-manual-tests-macos.md). They have only the most important of the checks below.
 
 One session on each system, with the first version that has the new keys and gestures, before they are released. Automated tests can't show what the system itself does with a key. A key that fails gets another one, or the help explains it.
 
