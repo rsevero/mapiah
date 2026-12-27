@@ -578,6 +578,8 @@ A segunda fileira tem a visualização e os auxílios de edição:
 
 **Salvar mantém o histórico de desfazer.** Você pode desfazer alterações feitas antes de salvar. O arquivo fica então com alterações não salvas, até você refazê-las ou salvá-lo de novo.
 
+**Recarregar o arquivo ou fechar a aba dele limpa o histórico de desfazer.** Em um projeto, fechar a aba mantém o histórico se o arquivo não tem alterações não salvas e a linha dele na árvore do projeto está expandida.
+
 ### Canto inferior direito
 
 * ![Botão imagens](assets/help/images/buttonImages.png "Imagens") _Alterar imagem_ (Alt+I): abre a lista de imagens (veja [Imagens](#imagens)).

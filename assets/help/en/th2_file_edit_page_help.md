@@ -578,6 +578,8 @@ The second row has the view and the editing aids:
 
 **Saving keeps the undo history.** You can undo changes made before you saved. The file then has unsaved changes, until you redo them or save it again.
 
+**Reloading the file or closing its tab clears its undo history.** In a project, closing the tab keeps the history if the file has no unsaved changes and its row in the project tree is expanded.
+
 ### Bottom right corner
 
 * ![Images button](assets/help/images/buttonImages.png "Images") _Change image_ (Alt+I): opens the list of images (see [Images](#images)).
