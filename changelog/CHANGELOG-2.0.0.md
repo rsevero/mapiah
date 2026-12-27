@@ -129,3 +129,4 @@
   * The drawing area, and the option windows apart from it in Mapiah Multiwindow, now tell which keys they used, also while a key is held, so nothing else in Mapiah or in the system acts on them too. It is step 1 of the work plan of the platform changes. Added `t4187`.
   * On Linux, `scripts/task_run.sh` builds Mapiah Multiwindow with the Flutter version the release workflow uses for it, 3.50.1, instead of the one in the `PATH`, with which its windows open black on Wayland with NVIDIA's driver.
   * `AGENTS.md` tells AI agents to check the CPU load before a timing test, and to ask the user if the computer is free enough for it.
+  * The pre-commit hook stops when a file it would stage again also has unstaged changes, and lists those files. Before, committing only part of a Dart, Markdown or ARB file silently committed the rest of it too.
