@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
+import 'package:mapiah/main.dart';
 import 'package:mapiah/src/controllers/auxiliary/mp_snap_grid_cell.dart';
+import 'package:mapiah/src/controllers/mp_settings_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/elements/parts/th_position_part.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -74,7 +77,19 @@ abstract class TH2FileEditSnapControllerBase with Store {
   /// read: see [markSnapTargetsGridDirty].
   bool _isSnapTargetsGridDirty = true;
 
-  bool get isSomeSnapTargetActive =>
+  /// Whether snapping is on in Mapiah, for the files' snap targets to be used.
+  bool get isSnapEnabled {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.getTrigger(MPSettingID.TH2Edit_EnableSnap);
+
+    return settingsController.isSnapEnabled;
+  }
+
+  bool get isSomeSnapTargetActive => isSnapEnabled && _hasSomeSnapTarget;
+
+  bool get _hasSomeSnapTarget =>
       (_snapPointTargetType != MPSnapPointTarget.none) ||
       (_snapLinePointTargetType != MPSnapLinePointTarget.none) ||
       _snapXVIFileTargets.isNotEmpty;
@@ -501,7 +516,8 @@ abstract class TH2FileEditSnapControllerBase with Store {
   THPositionPart? getCanvasSnapedPositionFromCanvasOffset(
     Offset canvasPosition,
   ) {
-    if (_snapPointTargets.isEmpty && _snapLineTargets.isEmpty) {
+    if (!isSnapEnabled ||
+        (_snapPointTargets.isEmpty && _snapLineTargets.isEmpty)) {
       return null;
     }
 

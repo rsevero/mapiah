@@ -2785,6 +2785,11 @@
   "@mpSettingsSettingTH2EditEnableElementTransforms": {
     "description": "The label for the TH2 edit setting that enables scale, rotate and mirror actions for selected elements. Used on: lib/src/pages/mp_settings_page.dart"
   },
+  "mpSettingsSettingTH2EditEnableSnap": "Enable snap",
+  "@mpSettingsSettingTH2EditEnableSnap": {
+    "description": "Label for the setting that turns all snapping on or off. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_snap_targets_widget.dart",
+    "type": "text"
+  },
   "mpSettingsSettingTH2EditEnableSpecialBorderForIDSet": "Enable special border for ID set",
   "@mpSettingsSettingTH2EditEnableSpecialBorderForIDSet": {
     "description": "Label for enabling the special border used when an element has ID set. Used on: lib/src/pages/mp_settings_page.dart",
@@ -5709,6 +5714,11 @@
   "th2FileEditPageToggleSlopeBorderOption": "Toggle border option on selected slope lines",
   "@th2FileEditPageToggleSlopeBorderOption": {
     "description": "Tooltip for the context FAB that toggles the border option on the selected slope lines. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart",
+    "type": "text"
+  },
+  "th2FileEditPageToggleSnap": "Toggle snap",
+  "@th2FileEditPageToggleSnap": {
+    "description": "Menu item that turns all snapping on or off. Used on: lib/src/controllers/mp_menu_bar_controller.dart",
     "type": "text"
   },
   "th2FileEditPageToggleVisibilityOption": "Toggle visibility option on selected elements",

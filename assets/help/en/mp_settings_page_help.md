@@ -32,6 +32,7 @@ _Note: on macOS, use Command (⌘) wherever "Ctrl" is shown below. A few shortcu
   - [Area pattern opacity (%)](#area-pattern-opacity-)
   - [Area symbol unit](#area-symbol-unit)
   - [Enable element transforms](#enable-element-transforms)
+  - [Enable snap](#enable-snap)
   - [Enable special border for ID set](#enable-special-border-for-id-set)
   - [Enable special border for slope line without l-size](#enable-special-border-for-slope-line-without-l-size)
   - [Enable special border for visibility off](#enable-special-border-for-visibility-off)
@@ -203,6 +204,14 @@ Points and lines have units of their own: _Point symbol unit_ and _Line symbol u
 Lets you scale, rotate and mirror the selected elements with the mouse and the keyboard. It is off by default.
 
 See _Scale, rotate and mirror elements_ in the help of the drawing editor.
+
+### Enable snap
+
+Makes what you draw or move jump to nearby targets, such as a station or a line point. It is on by default.
+
+When it is off, nothing snaps, in any file. The targets you chose are kept. Shift+S, in the drawing editor, also changes it.
+
+See _Snap_ in the help of the drawing editor.
 
 ### Enable special border for ID set
 

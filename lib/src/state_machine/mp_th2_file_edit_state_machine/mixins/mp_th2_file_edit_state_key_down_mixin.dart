@@ -131,6 +131,10 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         return () {
           th2FileEditController.toggleShowLoupeSetting();
         };
+      case MPShortcut.toggleSnap:
+        return () {
+          th2FileEditController.toggleEnableSnapSetting();
+        };
       case MPShortcut.remove:
         return () {
           selectionController.removeSelected();

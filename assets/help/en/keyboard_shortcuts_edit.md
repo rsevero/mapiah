@@ -74,6 +74,7 @@ In the project tree, choose a row with the arrow keys and press Enter to open it
 | Pan vertically                                          | Ctrl+mouse wheel          |
 | Toggle direction ticks on non-selected lines            | D                         |
 | Toggle loupe                                            | Z                         |
+| Toggle snap                                             | Shift+S                   |
 | Zoom 1:1                                                | 1 or Ctrl+0               |
 | Zoom in                                                 | =, + or Ctrl++            |
 | Zoom in or out                                          | Mouse wheel               |

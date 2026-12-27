@@ -64,6 +64,7 @@
   * Selected areas are filled with a stronger green, still transparent, so they stand out from the areas around them. Updated `t4020`.
   * With the _Select_ tool, the mouse pointer changes to an open hand over a selected element, where dragging moves the selection. Added `t4225`.
   * After you choose in the _Multiple elements clicked_ dialog, the mouse pointer goes back to where you clicked, over the chosen element. On Linux with Wayland, it takes a desktop with the `pointer-warp-v1` protocol; it does not work yet in Mapiah Multiwindow. Added `t4226`.
+  * Shift+S turns all snapping off and on, in all the files, and keeps the snap targets chosen. The new _Enable snap_ setting does the same, and is also at the top of the snap options. Added `t4241`.
 * Fixes:
   * English: the names of symbols and options and some commands now have a capital only in their first word, as the other texts do: _Water flow_, _Station names_, _Replace all_ and _Zoom options_, for example.
   * Some texts of the interface, in English and Portuguese, now use the terms of their glossaries, as the help pages do: _Configuration file_ instead of _THConfig file_, _line points_ instead of _end points_, _Edit line_ instead of _Node/line edit_, _Project tree width_, _File name_ and _ID_, among others.

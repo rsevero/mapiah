@@ -1882,6 +1882,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Permettre de transformer les éléments';
 
   @override
+  String get mpSettingsSettingTH2EditEnableSnap => 'Enable snap';
+
+  @override
   String get mpSettingsSettingTH2EditEnableSpecialBorderForIDSet =>
       'Signaler par une bordure les éléments qui ont un ID';
 
@@ -3926,6 +3929,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get th2FileEditPageToggleSlopeBorderOption =>
       'Changer l\'option de bordure des lignes de talus sélectionnées';
+
+  @override
+  String get th2FileEditPageToggleSnap => 'Toggle snap';
 
   @override
   String get th2FileEditPageToggleVisibilityOption =>

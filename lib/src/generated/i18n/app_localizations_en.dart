@@ -1841,6 +1841,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable element transforms';
 
   @override
+  String get mpSettingsSettingTH2EditEnableSnap => 'Enable snap';
+
+  @override
   String get mpSettingsSettingTH2EditEnableSpecialBorderForIDSet =>
       'Enable special border for ID set';
 
@@ -3841,6 +3844,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get th2FileEditPageToggleSlopeBorderOption =>
       'Toggle border option on selected slope lines';
+
+  @override
+  String get th2FileEditPageToggleSnap => 'Toggle snap';
 
   @override
   String get th2FileEditPageToggleVisibilityOption =>

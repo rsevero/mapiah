@@ -3320,6 +3320,12 @@ abstract class AppLocalizations {
   /// **'Enable element transforms'**
   String get mpSettingsSettingTH2EditEnableElementTransforms;
 
+  /// Label for the setting that turns all snapping on or off. Used on: lib/src/pages/mp_settings_page.dart, lib/src/widgets/mp_snap_targets_widget.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Enable snap'**
+  String get mpSettingsSettingTH2EditEnableSnap;
+
   /// Label for enabling the special border used when an element has ID set. Used on: lib/src/pages/mp_settings_page.dart
   ///
   /// In en, this message translates to:
@@ -6400,6 +6406,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle border option on selected slope lines'**
   String get th2FileEditPageToggleSlopeBorderOption;
+
+  /// Menu item that turns all snapping on or off. Used on: lib/src/controllers/mp_menu_bar_controller.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle snap'**
+  String get th2FileEditPageToggleSnap;
 
   /// Tooltip for the context FAB that toggles the visibility option on the selected elements. Used on: lib/src/widgets/th2_file_edit_state_context_fabs/non_empty_selection_panel.dart, single_line_panel.dart
   ///

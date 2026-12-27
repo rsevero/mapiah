@@ -406,6 +406,9 @@ enum MPShortcut {
   toggleLoupe(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyZ)]),
   toggleReverse(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyR)]),
   toggleSmooth(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyS)]),
+  toggleSnap(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyS, shift: true),
+  ]),
   toggleVisibility(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyV)]),
   zoomIn(<MPShortcutKeys>[
     MPShortcutKeys.typed('='),

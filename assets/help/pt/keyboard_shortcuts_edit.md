@@ -69,6 +69,7 @@ Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abr
 | Ação                                                           | Atalho                    |
 | -------------------------------------------------------------- | ------------------------- |
 | Afastar                                                        | -, _ ou Ctrl+-            |
+| Alternar ajuste                                                | Shift+S                   |
 | Alternar lupa                                                  | Z                         |
 | Alternar marcas de direção em linhas não selecionadas          | D                         |
 | Aproximar                                                      | =, + ou Ctrl++            |

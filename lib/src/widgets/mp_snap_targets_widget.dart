@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:flutter_mobx/flutter_mobx.dart';
+import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
@@ -51,6 +52,7 @@ class _MPSnapTargetsWidgetState extends State<MPSnapTargetsWidget> {
       innerAnchorType: MPWidgetPositionType.centerRight,
       th2FileEditController: th2FileEditController,
       children: [
+        _buildEnableSnapCheckbox(),
         const SizedBox(height: mpButtonSpace),
         _buildXVIFileTargetGroup(),
         const SizedBox(height: mpButtonSpace),
@@ -69,6 +71,23 @@ class _MPSnapTargetsWidgetState extends State<MPSnapTargetsWidget> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildEnableSnapCheckbox() {
+    return Observer(
+      builder: (_) => CheckboxListTile(
+        controlAffinity: ListTileControlAffinity.leading,
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          MPShortcut.toggleSnap.tooltip(
+            appLocalizations.mpSettingsSettingTH2EditEnableSnap,
+          ),
+        ),
+        value: snapController.isSnapEnabled,
+        onChanged: (_) => th2FileEditController.toggleEnableSnapSetting(),
+      ),
     );
   }
 

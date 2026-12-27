@@ -36,6 +36,7 @@ enum MPSettingID {
   TH2Edit_AreaPatternOpacityPercent,
   TH2Edit_AreaSymbolUnit,
   TH2Edit_EnableElementTransforms,
+  TH2Edit_EnableSnap,
   TH2Edit_EnableSpecialBorderForIDSet,
   TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize,
   TH2Edit_EnableSpecialBorderForVisibilityOff,
@@ -94,6 +95,7 @@ enum MPSettingID {
     MPSettingID.TH2Edit_AreaPatternOpacityPercent: MPSettingType.int,
     MPSettingID.TH2Edit_AreaSymbolUnit: MPSettingType.double,
     MPSettingID.TH2Edit_EnableElementTransforms: MPSettingType.bool,
+    MPSettingID.TH2Edit_EnableSnap: MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForIDSet: MPSettingType.bool,
     MPSettingID.TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize:
         MPSettingType.bool,

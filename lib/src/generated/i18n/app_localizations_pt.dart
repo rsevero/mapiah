@@ -1857,6 +1857,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ativar transformações de elementos';
 
   @override
+  String get mpSettingsSettingTH2EditEnableSnap => 'Ativar ajuste';
+
+  @override
   String get mpSettingsSettingTH2EditEnableSpecialBorderForIDSet =>
       'Ativar borda especial para ID definido';
 
@@ -3898,6 +3901,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get th2FileEditPageToggleSlopeBorderOption =>
       'Alternar opção de borda nas linhas de declive selecionadas';
+
+  @override
+  String get th2FileEditPageToggleSnap => 'Alternar ajuste';
 
   @override
   String get th2FileEditPageToggleVisibilityOption =>

@@ -1164,6 +1164,10 @@ An element must match **all** the criteria chosen for its kind. The results of _
 
 With snap, what you draw or move jumps to nearby targets, such as a station or a line point. To turn it off for the moment, hold Shift while you drag.
 
+**To turn all snapping off or on**, press Shift+S, also while you draw a line. It changes in all the files, and stays so after you restart Mapiah. The targets you chose are kept. While it is off, the _Snap_ button is gray.
+
+_Enable snap_, at the top of the snap options and in the settings, does the same.
+
 Click ![Snap button](assets/help/images/buttonSnap.png "Snap") in the top right corner to choose the targets.
 
 **Point snap** (choose one):

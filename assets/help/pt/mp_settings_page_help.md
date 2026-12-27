@@ -30,6 +30,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
   - [Abrir arquivos com avisos no modo texto](#abrir-arquivos-com-avisos-no-modo-texto)
   - [Ampliação da lupa](#ampliação-da-lupa)
   - [Ângulo preferencial](#ângulo-preferencial)
+  - [Ativar ajuste](#ativar-ajuste)
   - [Ativar borda especial para ID definido](#ativar-borda-especial-para-id-definido)
   - [Ativar borda especial para linha slope sem l-size](#ativar-borda-especial-para-linha-slope-sem-l-size)
   - [Ativar borda especial para visibility off](#ativar-borda-especial-para-visibility-off)
@@ -193,6 +194,14 @@ O passo dos ângulos, em graus, quando você segura uma tecla para manter a dire
 
 * rotaciona uma imagem ou os elementos selecionados com Ctrl;
 * desenha uma linha com Shift, para colocar um ponto de linha ou um ponto de controle.
+
+### Ativar ajuste
+
+Faz o que você desenha ou move saltar para alvos próximos, como uma base ou um ponto de linha. Fica ligado por padrão.
+
+Quando está desligado, nada é ajustado, em nenhum arquivo. Os alvos que você escolheu são mantidos. Shift+S, no editor de desenho, também o altera.
+
+Veja _Ajuste_ na ajuda do editor de desenho.
 
 ### Ativar borda especial para ID definido
 

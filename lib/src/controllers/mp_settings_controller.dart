@@ -75,6 +75,7 @@ abstract class MPSettingsControllerBase with Store {
   /// The default default value for bools is mpDefaultDefaultBoolSetting. Only
   /// settings that differ from that should be included here.
   static const Map<MPSettingID, bool> _boolDefaultSettings = {
+    MPSettingID.TH2Edit_EnableSnap: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForIDSet: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForSlopeLineWithoutLSize: true,
     MPSettingID.TH2Edit_EnableSpecialBorderForVisibilityOff: true,
@@ -132,6 +133,11 @@ abstract class MPSettingsControllerBase with Store {
   double get textEditorFontSize {
     return getDoubleWithDefault(MPSettingID.TextEditor_FontSize)
         .clamp(mpTextEditorMinFontSize, mpTextEditorMaxFontSize);
+  }
+
+  /// Whether what is drawn or moved snaps to the snap targets of its file.
+  bool get isSnapEnabled {
+    return getBoolWithDefault(MPSettingID.TH2Edit_EnableSnap);
   }
 
   /// Whether the zoom loupe shows over the drawing area.

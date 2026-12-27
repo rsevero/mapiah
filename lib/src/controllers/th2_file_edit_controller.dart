@@ -864,6 +864,18 @@ abstract class TH2FileEditControllerBase
     );
   }
 
+  /// Turns all snapping on or off, in every file. The snap targets chosen in
+  /// each file stay as they are.
+  void toggleEnableSnapSetting() {
+    final MPSettingsController settingsController =
+        mpLocator.mpSettingsController;
+
+    settingsController.setBool(
+      MPSettingID.TH2Edit_EnableSnap,
+      !settingsController.isSnapEnabled,
+    );
+  }
+
   /// Turns on or off the setting that shows direction ticks on non-selected
   /// lines, and redraws every open drawing, as the setting is app-wide.
   void toggleShowDirectionTicksOnNonSelectedLinesSetting() {

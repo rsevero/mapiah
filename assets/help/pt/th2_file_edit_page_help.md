@@ -1164,6 +1164,10 @@ Um elemento precisa corresponder a **todos** os critérios escolhidos em _Pontos
 
 Com o ajuste, o que você desenha ou move salta para alvos próximos, como uma base ou um ponto de linha. Para desligá-lo por um momento, segure Shift enquanto arrasta.
 
+**Para desligar ou ligar todo o ajuste**, pressione Shift+S, também enquanto você desenha uma linha. Ele muda em todos os arquivos, e continua assim depois que você reinicia o Mapiah. Os alvos que você escolheu são mantidos. Enquanto está desligado, o botão _Ajustar a pontos_ fica cinza.
+
+_Ativar ajuste_, no alto das opções de ajuste e nas configurações, faz o mesmo.
+
 Clique em ![Botão Ajustar a pontos](assets/help/images/buttonSnap.png "Ajustar a pontos") no canto superior direito para escolher os alvos.
 
 **Ajuste a pontos** (escolha um):

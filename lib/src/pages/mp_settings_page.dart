@@ -983,6 +983,8 @@ class _MPSettingsPageState extends State<MPSettingsPage> {
         return appLocalizations.mpSettingsSettingTH2EditAreaSymbolUnit;
       case MPSettingID.TH2Edit_EnableElementTransforms:
         return appLocalizations.mpSettingsSettingTH2EditEnableElementTransforms;
+      case MPSettingID.TH2Edit_EnableSnap:
+        return appLocalizations.mpSettingsSettingTH2EditEnableSnap;
       case MPSettingID.TH2Edit_EnableSpecialBorderForIDSet:
         return appLocalizations
             .mpSettingsSettingTH2EditEnableSpecialBorderForIDSet;
