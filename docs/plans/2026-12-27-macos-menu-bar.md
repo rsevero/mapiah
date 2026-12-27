@@ -68,7 +68,8 @@ Each has its tests, texts in English and Portuguese, help and changelog entry.
    - _Full screen_ acts on the window with the files, never on an option window. _Minimize_ and _Zoom_ act on the one with the focus, as macOS does.
 6. **Review** (done)**:** missing texts, the help pages, the list of shortcuts, and the checks in [Tests by hand](2026-12-26-platform-changes-manual-tests-macos.md).
    - _View_ also has the command that pans to the other end of a line.
-   - The commands left out on purpose, such as those that only move the focus, are listed in `t4204`. A new command of `MPShortcut` must go in a menu or in that list.
+   - The commands left out on purpose, such as those that only move the focus, are listed in `t4213`. A new command of `MPShortcut` must go in a menu or in that list.
+   - _Project_ also has _Undo_ and _Redo_ of the last project command that changed several files, as the project's row does.
 
 Tests run on every system, as the menus are plain data: which items there are, their keys, and when each is disabled. No two items may have the same key.
 

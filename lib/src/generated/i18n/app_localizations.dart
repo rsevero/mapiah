@@ -3993,6 +3993,24 @@ abstract class AppLocalizations {
   /// **'Parsing warnings'**
   String get parsingWarnings;
 
+  /// Button that redoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Redo in all {count} files'**
+  String projectRedoDialogAll(int count);
+
+  /// Question asked when redo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Redo \"{command}\" in all its files?'**
+  String projectRedoDialogTitle(String command);
+
+  /// Message after redoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux
+  ///
+  /// In en, this message translates to:
+  /// **'\"{command}\" was redone only in this file. These files changed since, or lost their undo history: {files}.'**
+  String projectRedoOnlyHereMessage(String command, String files);
+
   /// Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
@@ -4128,7 +4146,7 @@ abstract class AppLocalizations {
   /// Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget
   ///
   /// In en, this message translates to:
-  /// **'Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.'**
+  /// **'Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. To undo it, use Undo in any of these files.'**
   String projectSearchReplaceConfirmBody(int matchCount, int fileCount);
 
   /// Confirm button of the Replace All confirmation dialog. Used on: THProjectSearchWidget
@@ -4681,6 +4699,12 @@ abstract class AppLocalizations {
   /// **'Open recent project/file'**
   String get projectTreeRecentProjectsTooltip;
 
+  /// Project tree right-click entry of the root file that redoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Redo \'{command}\''**
+  String projectTreeRedoCommand(String command);
+
   /// Tooltip for the button that reloads the currently loaded project from disk. Used on: THProjectTreeWidget._buildHeader
   ///
   /// In en, this message translates to:
@@ -4787,6 +4811,12 @@ abstract class AppLocalizations {
   /// **'Project'**
   String get projectTreeTitle;
 
+  /// Project tree right-click entry of the root file that undoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Undo \'{command}\''**
+  String projectTreeUndoCommand(String command);
+
   /// Heading of the project tree section listing the .th and .th2 files in the project folder that the project does not read. Used on: THProjectUnincludedHeaderWidget
   ///
   /// In en, this message translates to:
@@ -4810,6 +4840,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not every folder was searched'**
   String get projectTreeUnincludedTruncated;
+
+  /// Message when a project command couldn't be undone or redone in all its files, so it wasn't in any. files: the files' names. Used on: MPProjectUndoAux
+  ///
+  /// In en, this message translates to:
+  /// **'No file was changed. These files changed since, or lost their undo history: {files}.'**
+  String projectUndoBlockedMessage(String files);
+
+  /// Button that undoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Undo in all {count} files'**
+  String projectUndoDialogAll(int count);
+
+  /// Heading of the list of files a project command changed, at least 2. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'It changed {count} files:'**
+  String projectUndoDialogFiles(int count);
+
+  /// Button that undoes, or redoes, a project command only in the file where undo was asked for. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Only in this file'**
+  String get projectUndoDialogOnlyHere;
+
+  /// Question asked when undo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog
+  ///
+  /// In en, this message translates to:
+  /// **'Undo \"{command}\" in all its files?'**
+  String projectUndoDialogTitle(String command);
+
+  /// Message when a project command couldn't be undone or redone because a file was being saved. Used on: MPProjectUndoAux
+  ///
+  /// In en, this message translates to:
+  /// **'No file was changed, because a file was busy. Try again.'**
+  String get projectUndoNotNowMessage;
+
+  /// Message after undoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux
+  ///
+  /// In en, this message translates to:
+  /// **'\"{command}\" was undone only in this file. These files changed since, or lost their undo history: {files}.'**
+  String projectUndoOnlyHereMessage(String command, String files);
+
+  /// Shown over a moving bar while a rename dialog looks for everything a rename changes, which takes a while in a big project. Used on: MPRenameNameDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the changes…'**
+  String get renameLookingForChanges;
 
   /// Title of the rename scrap dialog. Used on: MPRenameScrapDialogWidget
   ///

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_name_reference_walker.dart';
+import 'package:mapiah/src/auxiliary/th_text_references_search.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -33,16 +34,36 @@ class THSurveyReferencesAux {
       ...find(surveyFullPath: surveyFullPath, files: thFiles),
       ...findInConfig(surveyFullPath: surveyFullPath, files: configFiles),
     ],
-    th2: <TH2NameReference>[
-      for (final TH2NameReferenceFile file in th2Files)
-        ...findInTH2(
-          surveyFullPath: surveyFullPath,
-          filePath: file.filePath,
-          th2File: file.th2File,
-          surveyPath: file.surveyPath,
-        ),
-    ],
+    th2: findInAllTH2(surveyFullPath: surveyFullPath, files: th2Files),
   );
+
+  /// The options of the `.th2` [files] that name the survey
+  /// [surveyFullPath].
+  static List<TH2NameReference> findInAllTH2({
+    required List<String> surveyFullPath,
+    required List<TH2NameReferenceFile> files,
+  }) => <TH2NameReference>[
+    for (final TH2NameReferenceFile file in files)
+      ...findInTH2(
+        surveyFullPath: surveyFullPath,
+        filePath: file.filePath,
+        th2File: file.th2File,
+        surveyPath: file.surveyPath,
+      ),
+  ];
+
+  /// Finds what names the survey [surveyFullPath] in `.th` and thconfig
+  /// files, with a function that can run in another isolate.
+  static THTextReferencesFinder finderOf(List<String> surveyFullPath) =>
+      ({
+        required List<THNameReferenceFile> thFiles,
+        required List<THNameReferenceFile> configFiles,
+      }) => THTextReferencesFound(
+        references: <THNameReference>[
+          ...find(surveyFullPath: surveyFullPath, files: thFiles),
+          ...findInConfig(surveyFullPath: surveyFullPath, files: configFiles),
+        ],
+      );
 
   /// The words of the `.th` [files] that name the survey [surveyFullPath],
   /// in the order of the files and, in each, of their lines and columns.

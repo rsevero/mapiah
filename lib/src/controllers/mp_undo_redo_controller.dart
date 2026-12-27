@@ -100,11 +100,13 @@ abstract class MPUndoRedoControllerBase with Store {
   }
 
   /// [textSteps] are the small steps of a text edit, and [text] the one it
-  /// led to: see [MPUndoStep.textSteps].
+  /// led to: see [MPUndoStep.textSteps]. [groupID] is the one of a project
+  /// command: see [MPUndoStep.groupID].
   void add(
     MPCommand command, {
     List<MPTextUndoStep> textSteps = const <MPTextUndoStep>[],
     String? text,
+    int? groupID,
   }) {
     if (!_isStackChangeAllowed('add')) {
       return;
@@ -129,7 +131,8 @@ abstract class MPUndoRedoControllerBase with Store {
       /// 3. Create a new redo command with the original redo command map and
       ///    the undo command description type to properly describe this new
       ///    redo command.
-      /// 4. Create lists with the new undo and redo commands.
+      /// 4. Create lists with the new undo and redo commands. They are this
+      ///    file's only, not of the project command that made the originals.
       for (int i = redoLastIndex; i >= 0; i--) {
         final MPUndoStep redoOriginal = _redos[i];
         final MPCommand redoCommandOriginal = redoOriginal.command.undoCommand;
@@ -144,8 +147,8 @@ abstract class MPUndoRedoControllerBase with Store {
               .toMap(),
         );
 
-        redoFromRedoSteps.add(redoOriginal.withCommand(redoFinal));
-        undoFromRedoSteps.add(redoOriginal.reversed);
+        redoFromRedoSteps.add(redoOriginal.withCommand(redoFinal).withoutGroup);
+        undoFromRedoSteps.add(redoOriginal.reversed.withoutGroup);
       }
 
       /// 5. Add the new undo commands to the undo list.
@@ -171,18 +174,19 @@ abstract class MPUndoRedoControllerBase with Store {
         textBase: ((text == null) || textSteps.isEmpty)
             ? null
             : MPTextEditBase(state: newState, text: text),
+        groupID: groupID,
       ),
     );
     _currentState = newState;
   }
 
-  void execute(MPCommand command) {
+  void execute(MPCommand command, {int? groupID}) {
     if (!_isStackChangeAllowed('execute')) {
       return;
     }
 
     command.execute(_th2FileEditController);
-    add(command);
+    add(command, groupID: groupID);
   }
 
   /// The steps that bring back text typed and undone in text mode, and the

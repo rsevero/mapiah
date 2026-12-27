@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_canvas_reveal_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_file_system.dart';
@@ -3426,7 +3427,11 @@ abstract class TH2FileEditControllerBase
         'undo or redo a text edit',
       );
     } else {
-      _undoOrRedoWhole(redo: redo);
+      MPProjectUndoAux.undoOrRedo(
+        filePath: filename,
+        redo: redo,
+        onlyHere: () => _undoOrRedoWhole(redo: redo),
+      );
     }
   }
 
@@ -3450,6 +3455,31 @@ abstract class TH2FileEditControllerBase
     return (step != null) && step.textSteps.isNotEmpty;
   }
 
+  /// Goes back to selecting. Finishing a line or area being drawn may change
+  /// the history.
+  void _finishCanvasTool() {
+    if (_isEditLineMode) {
+      stateController.setState(MPTH2FileEditStateType.selectEmptySelection);
+    } else {
+      stateController.onButtonPressed(MPButtonType.select);
+    }
+  }
+
+  /// Gets the drawing ready for an undo or redo in several files of the
+  /// project. False when its history can't change now, as during a save.
+  bool prepareForProjectUndo() {
+    if (_disposed ||
+        _isBroken ||
+        _operationGate.isBusy ||
+        (_editMode != TH2EditMode.canvas)) {
+      return false;
+    }
+
+    _finishCanvasTool();
+
+    return true;
+  }
+
   /// Undoes or redoes one small step of a text edit on the canvas, as a gated
   /// operation. When the text it leads to has errors, shows it in text mode.
   Future<void> stepTextHistoryOnCanvas({required bool redo}) async {
@@ -3470,12 +3500,7 @@ abstract class TH2FileEditControllerBase
       return;
     }
 
-    /// Finishing a line or area being drawn may change the history.
-    if (_isEditLineMode) {
-      stateController.setState(MPTH2FileEditStateType.selectEmptySelection);
-    } else {
-      stateController.onButtonPressed(MPButtonType.select);
-    }
+    _finishCanvasTool();
 
     if (!_isNextStepInText(redo: redo)) {
       _undoOrRedoWhole(redo: redo);
@@ -4583,9 +4608,10 @@ abstract class TH2FileEditControllerBase
     updateUndoRedoStatus();
   }
 
+  /// [undoGroupID] is the run of the project command [command] is part of.
   @action
-  void execute(MPCommand command) {
-    undoRedoController.execute(command);
+  void execute(MPCommand command, {int? undoGroupID}) {
+    undoRedoController.execute(command, groupID: undoGroupID);
     elementEditController.updateControllersAfterElementEditPartial();
     elementEditController.updateControllersAfterElementEditFinal();
     updateUndoRedoStatus();

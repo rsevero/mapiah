@@ -8,6 +8,7 @@ import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_problem_text_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_text_aux.dart';
@@ -17,6 +18,7 @@ import 'package:mapiah/src/auxiliary/th_text_editor_diagnostic.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
@@ -197,6 +199,14 @@ class THProjectTreeNodeWidget extends StatelessWidget {
 
     if (coordinateSystems != null) {
       children.add(coordinateSystems);
+    }
+
+    final List<Widget> projectUndo = _projectUndoMenuItems();
+
+    if (projectUndo.isNotEmpty) {
+      children
+        ..add(const Divider())
+        ..addAll(projectUndo);
     }
 
     /// _Remove from project_, on rows with an include line of their own. See
@@ -478,6 +488,41 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           : () => unawaited(MPDialogAux.coordinateSystems(context)),
       child: Text(l10n.projectTreeCoordinateSystems),
     );
+  }
+
+  /// The undo and redo of the last project command that changed several files,
+  /// on the project's root row only, as it may have left no tab open.
+  /// Disabled when one of its files changed since. See
+  /// `docs/plans/2026-12-26-project-undo.md`, decision 6.
+  List<Widget> _projectUndoMenuItems() {
+    final THProjectController project = mpLocator.thProjectController;
+
+    if (!identical(node, project.projectRootNode)) {
+      return const <Widget>[];
+    }
+
+    final List<Widget> items = <Widget>[];
+
+    for (final bool redo in <bool>[false, true]) {
+      final MPProjectUndoItem? item = MPProjectUndoAux.lastCommandItem(
+        redo: redo,
+      );
+
+      if (item != null) {
+        items.add(
+          MenuItemButton(
+            key: ValueKey(
+              'THProjectTreeRowContextMenu${redo ? 'Redo' : 'Undo'}Command|'
+              '${node.id}',
+            ),
+            onPressed: item.onSelected,
+            child: Text(item.label),
+          ),
+        );
+      }
+    }
+
+    return items;
   }
 
   /// _Include new file before/inside/after_, each with a `.th` and a `.th2`

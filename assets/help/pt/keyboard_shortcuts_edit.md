@@ -271,6 +271,6 @@ Clique em uma ocorrência para abrir o arquivo com ela selecionada. Se o arquivo
 
 _Substituir todas_ mostra quantas ocorrências e arquivos vão mudar, e pergunta antes de começar. Depois, substitui o texto e salva os arquivos.
 
-Não há como desfazer todos os arquivos de uma só vez.
+Para desfazer, pressione Ctrl+Z em um dos arquivos. O Mapiah pergunta se deve desfazer em todos ou só nele. Os arquivos desfeitos ficam então com alterações não salvas: salve-os para terminar.
 
 Um arquivo aberto que não faz parte do projeto é marcado como _Somente pesquisa_. Você pode ir até as ocorrências dele, mas _Substituir todas_ nunca o altera nem o salva.

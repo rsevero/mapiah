@@ -37,8 +37,8 @@ class MPTextUndoStep {
 
   MPTextSelection? selectionAfter;
 
-  /// The project command run the step belongs to, for undoing it across
-  /// files later (decision 7); null for other changes.
+  /// The project command run the step belongs to, for undoing it in all its
+  /// files (`docs/plans/2026-12-26-project-undo.md`); null for other changes.
   final int? groupID;
 
   /// Whether the step takes no later change: a command's change.
@@ -272,6 +272,21 @@ class MPTextUndoHistory {
     last.time = now;
 
     return true;
+  }
+
+  /// The step [undo], or with [redo] [redo], would apply to [currentText];
+  /// null when there is none or it doesn't fit. Changes nothing.
+  MPTextUndoStep? nextStep(String currentText, {required bool redo}) {
+    final MPTextUndoStep? step = (redo ? _redoSteps : _undoSteps).lastOrNull;
+
+    return ((step != null) &&
+            _holds(
+              currentText,
+              step.offset,
+              redo ? step.removed : step.inserted,
+            ))
+        ? step
+        : null;
   }
 
   /// Undoes the last step on [currentText]; null when there is none, or

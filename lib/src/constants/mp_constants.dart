@@ -1572,6 +1572,14 @@ const int mpTextEditorReparseDebounceMilliseconds = 300;
 /// filter (`MPTypingPause`).
 const int mpTypingPauseMilliseconds = 250;
 
+/// The length, in characters, of the `.th` and thconfig files of a project
+/// from which the references to rename are looked for in another isolate.
+const int mpBackgroundReferencesSearchMinLength = 50000;
+
+/// How many parsed `.th` texts `THParsedTextCache` keeps: moving a `join`
+/// line to another file reads two.
+const int mpParsedTextCacheSize = 2;
+
 /// The longest pause between two typed changes that still makes them one
 /// undo step, as Flutter's text field history does.
 const int mpTextUndoGroupMilliseconds = 500;
@@ -1829,3 +1837,5 @@ const String mpUnsavedTitleMark = '\u2022 ';
 
 /// How long after a frame the menu bar of macOS is made again.
 const Duration mpMenuBarRefreshDelay = Duration(milliseconds: 100);
+
+const double mpProjectUndoDialogWidth = 480;

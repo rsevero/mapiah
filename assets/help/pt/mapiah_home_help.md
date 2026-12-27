@@ -39,6 +39,7 @@ A documentação completa para impressão, incluindo instruções de instalaçã
   - [Listar e editar joins](#listar-e-editar-joins)
   - [Renomear uma base](#renomear-uma-base)
   - [Renomear uma topografia](#renomear-uma-topografia)
+  - [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto)
 - [Executar Therion](#executar-therion)
 - [Salvar, atualizar e fechar](#salvar-atualizar-e-fechar)
   - [Salvar todos](#salvar-todos)
@@ -436,7 +437,7 @@ O Mapiah primeiro lê os arquivos `.th2` do projeto, e diz quais não conseguiu 
 * Todos os itens precisam ter a mesma projeção.
 * Um item que não é encontrado é escrito como você o digitou, com um aviso.
 
-Um item sem ID recebe um quando você junta. Desfazer no arquivo `.th2` dele retira o ID, separadamente da linha `join`.
+Um item sem ID recebe um quando você junta. Para retirar os IDs e a linha `join` juntos, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
 
 **Opções**
 
@@ -465,7 +466,7 @@ Para abrir a lista, clique com o botão direito no arquivo raiz e escolha _Joins
 
 Uma topografia não pode nomear um item que está fora dela. Se você adicionar um, a linha vai para onde _Juntar…_ a escreveria, o que pode ser em outro arquivo. O diálogo avisa antes.
 
-Para reverter uma alteração, use _Desfazer_ na aba do arquivo.
+Para reverter uma alteração, use _Desfazer_ na aba do arquivo. Se a linha foi para outro arquivo, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
 
 As linhas `join` dos arquivos `.th2` ficam no fim da lista. Elas não podem ser editadas nem removidas ali: clique em uma para alterá-la no texto do arquivo dela. A árvore do projeto também as mostra, dentro do arquivo ou croqui delas.
 
@@ -482,6 +483,8 @@ Renomeia uma base no projeto inteiro, inclusive nos desenhos.
 7. Salve os arquivos alterados.
 
 Na área de desenho, o comando fica na janela de opções de um ponto de base selecionado (clique nele com o botão direito, ou pressione O). A partir de um ponto, o diálogo começa com a base dele.
+
+Num projeto grande, encontrar as alterações demora um pouco. Uma barra em movimento mostra que o Mapiah ainda está procurando.
 
 A base continua na sua topografia, e cada referência mantém a sua forma: `2@cave` vira `20@cave`.
 
@@ -502,10 +505,10 @@ Se outra base já tem o novo nome, renomear faz das duas **uma só base**. Para 
 **Desfazer e arquivos abertos**
 
 * Os arquivos `.th` recebem alterações não salvas, mesmo que não estejam abertos numa aba.
-* Cada arquivo `.th2` recebe uma alteração, com o seu próprio desfazer. Os desenhos que não estão abertos são carregados, e as alterações deles também ficam sem salvar.
+* Cada arquivo `.th2` recebe uma alteração. Os desenhos que não estão abertos são carregados, e as alterações deles também ficam sem salvar.
 * Um arquivo `.th2` no modo texto também é renomeado, e continua no modo texto. Se o texto dele tiver problemas, nada é renomeado até que você os corrija.
 
-Para desfazer a renomeação inteira de uma vez, renomeie a base de volta.
+Para desfazer a renomeação em todos os arquivos de uma vez, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
 
 ### Renomear um croqui
 
@@ -574,6 +577,40 @@ Um nome é recusado, com o motivo, quando o Therion não o aceita ou quando outr
 Uma referência dentro da própria topografia não a cita, por isso fica como está.
 
 Desfazer e arquivos abertos funcionam como em [Renomear uma base](#renomear-uma-base). Os arquivos de configuração recebem alterações não salvas, como os arquivos `.th`.
+
+### Desfazer um comando do projeto
+
+Estes comandos podem alterar vários arquivos, e podem ser desfeitos em todos eles de uma vez:
+
+* _Renomear base…_, _Renomear croqui…_ e _Renomear topografia…_;
+* _Juntar…_, quando também cria IDs, e _Editar join_, quando a linha vai para outro arquivo;
+* _Sistemas de coordenadas…_;
+* _Substituir todas_ em _Pesquisar nos arquivos_, que salva os arquivos que altera.
+
+Para desfazer um deles:
+
+1. Abra um dos arquivos que ele alterou.
+2. Pressione Ctrl+Z, ou clique em _Desfazer_, até chegar ao comando. O Mapiah pergunta o que fazer e lista os arquivos.
+3. Escolha _Desfazer nos … arquivos_.
+
+* _Só neste arquivo_ deixa a alteração nos outros arquivos. A partir daí, cada arquivo é desfeito separadamente, sem pergunta.
+* _Cancelar_ não altera nada.
+
+Os arquivos que não estão abertos numa aba também são desfeitos. Nada é salvo: salve os arquivos depois. Salvar os arquivos depois do comando não impede de desfazê-lo.
+
+Refazer (Ctrl+Shift+Z) faz a mesma pergunta.
+
+**Pela árvore do projeto**
+
+Você também pode desfazer o último desses comandos sem abrir um arquivo: clique com o botão direito no arquivo raiz e escolha, por exemplo, _Desfazer 'Renomear base'_. Ele é desfeito em todos os arquivos, sem pergunta. Depois disso, o menu também tem _Refazer 'Renomear base'_.
+
+A opção fica cinza quando um dos arquivos mudou depois do comando.
+
+**Quando só um arquivo é desfeito**
+
+O comando só pode ser desfeito em todos os arquivos enquanto é a última alteração de cada um deles. Se outro arquivo mudou depois, o Mapiah desfaz o comando só neste arquivo, e uma mensagem diz quais arquivos mudaram. Se você desfizer antes essas mudanças, o comando pode ser desfeito em todos.
+
+O mesmo acontece se um desenho perdeu o histórico de desfazer, como quando ele foi recarregado.
 
 ## Executar Therion
 

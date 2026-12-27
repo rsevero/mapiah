@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:mapiah/src/auxiliary/th_name_reference_walker.dart';
+import 'package:mapiah/src/auxiliary/th_object_ids_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_references_search.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -63,10 +65,33 @@ class THScrapReferencesAux {
     required List<TH2NameReferenceFile> th2Files,
   }) => THNameReferences(
     th: <THNameReference>[...find(thFiles), ...findInConfig(configFiles)],
-    th2: <TH2NameReference>[
-      for (final TH2NameReferenceFile file in th2Files) ...findInTH2(file),
-    ],
+    th2: findInAllTH2(th2Files),
   );
+
+  /// Every place of the `.th2` [files] that names the scrap.
+  List<TH2NameReference> findInAllTH2(List<TH2NameReferenceFile> files) =>
+      <TH2NameReference>[
+        for (final TH2NameReferenceFile file in files) ...findInTH2(file),
+      ];
+
+  /// Finds what names the scrap of [aux], and the objects of its namespace,
+  /// with a function that can run in another isolate. Static, so that it
+  /// holds only [aux].
+  static THTextReferencesFinder finderOf(THScrapReferencesAux aux) =>
+      ({
+        required List<THNameReferenceFile> thFiles,
+        required List<THNameReferenceFile> configFiles,
+      }) => THTextReferencesFound(
+        references: <THNameReference>[
+          ...aux.find(thFiles),
+          ...aux.findInConfig(configFiles),
+        ],
+        objectsByID: THObjectIDsAux.objectsInData(
+          thFiles: thFiles,
+          surveyPath: aux.surveyPath,
+          surveysWithoutNamespace: aux.surveysWithoutNamespace,
+        ),
+      );
 
   /// The words of the `.th` [files] that name the scrap.
   List<THNameReference> find(List<THNameReferenceFile> files) =>

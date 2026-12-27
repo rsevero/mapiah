@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'th2_text_mode_test_aux.dart';
+import 'rename_dialog_test_aux.dart';
 import 'th_test_aux.dart';
 
 const String caveContent =
@@ -318,10 +319,7 @@ void main() {
     /// project's files, so it runs in real time.
     Future<void> type(WidgetTester tester, String name, String text) async {
       await tester.enterText(field(name), text);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
+      await settleRenamePlan(tester);
     }
 
     testWidgets('opened on a station, lists every change and renames it', (
@@ -362,7 +360,7 @@ void main() {
       expect(isNewNameFocused(), isFalse);
 
       await tester.tap(field('Suggestion|2@cave'));
-      await tester.pumpAndSettle();
+      await settleRenamePlan(tester);
 
       expect(
         tester.widget<TextField>(field('Station')).controller!.text,
@@ -377,7 +375,7 @@ void main() {
 
       // Enter submits the field, which picks the highlighted suggestion.
       await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
+      await settleRenamePlan(tester);
 
       expect(
         tester.widget<TextField>(field('Station')).controller!.text,

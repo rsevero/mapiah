@@ -172,6 +172,8 @@ Desfazer até o texto salvo deixa o arquivo sem alterações não salvas.
 
 O que você digita sem pausa é desfeito em um só passo. Cada comando também é um passo, como _Alternar comentário_, uma palavra inserida pelo autocompletar ou uma substituição. O mesmo vale para uma alteração que um comando do projeto faz no arquivo, como _Fixar base…_, mesmo que o arquivo não estivesse aberto numa aba.
 
+Quando um comando do projeto alterou vários arquivos, como _Renomear base…_, o Mapiah pergunta se deve desfazê-lo em todos ou só neste. A ajuda da página principal o descreve, em _Desfazer um comando do projeto_.
+
 Cada arquivo guarda o seu histórico de desfazer enquanto o projeto está aberto, mesmo depois que você salva o arquivo ou fecha a aba dele. Fechar ou atualizar o projeto o apaga.
 
 ### Localizar e substituir
@@ -582,6 +584,8 @@ A segunda fileira tem a visualização e os auxílios de edição:
 **Desfazer nunca perde alterações.** Se você desfaz algumas alterações e depois faz uma nova, as desfeitas não são perdidas: continue pressionando Ctrl+Z para voltar também por elas.
 
 **As edições do texto também são desfeitas aqui**, uma por vez (veja [Desfazer e salvar](#desfazer-e-salvar)).
+
+**Comandos do projeto podem ser desfeitos em todos os arquivos deles.** Quando Ctrl+Z chega a um que alterou vários arquivos, como _Renomear base…_, o Mapiah pergunta se deve desfazê-lo em todos ou só neste.
 
 **Salvar mantém o histórico de desfazer.** Você pode desfazer alterações feitas antes de salvar. O arquivo fica então com alterações não salvas, até você refazê-las ou salvá-lo de novo.
 
@@ -1090,7 +1094,7 @@ O desenho não muda: o Therion junta os elementos quando faz o mapa. Para transf
 2. Clique em _Juntar…_.
 3. Acrescente os outros elementos pelos IDs deles, como uma linha de outro croqui.
 
-Elementos sem ID ganham um quando você junta. Ctrl+Z retira esses IDs, mas não a linha `join`, que é uma alteração não salva de um arquivo `.th`.
+Elementos sem ID ganham um quando você junta. A linha `join` é uma alteração não salva de um arquivo `.th`. Ctrl+Z pergunta se deve retirar os IDs e a linha juntos, ou só os IDs.
 
 A ajuda da página principal descreve o resto do diálogo, em _Juntar_.
 

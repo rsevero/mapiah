@@ -1034,6 +1034,10 @@ abstract class MPGeneralControllerBase with Store {
 
       _t2hFileEditControllers[normalizedNewFilename] = controller;
       _bumpTH2ControllersRevision();
+      project.renameFileInUndoGroups(
+        normalizedOldFilename,
+        normalizedNewFilename,
+      );
 
       // The dirty-mirroring reaction only fires when `canSave`
       // changes, and then uses the current filename, so it would never

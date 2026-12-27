@@ -9,6 +9,7 @@ import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_dialog_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
 import 'package:mapiah/src/auxiliary/mp_recent_projects_aux.dart';
+import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
@@ -558,7 +559,13 @@ class MPMenuBarController {
               MPDialogAux.coordinateSystems(context),
         ),
       ],
-    ],
+      <PlatformMenuItem>[
+        for (final bool redo in <bool>[false, true])
+          if (MPProjectUndoAux.lastCommandItem(redo: redo)
+              case final MPProjectUndoItem item)
+            _item(item.label, item.onSelected),
+      ],
+    ].where((List<PlatformMenuItem> group) => group.isNotEmpty).toList(),
   );
 
   /// The `.th2` file of the active tab, if it is one.

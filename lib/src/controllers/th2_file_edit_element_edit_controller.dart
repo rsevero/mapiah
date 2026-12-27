@@ -1378,14 +1378,17 @@ abstract class TH2FileEditElementEditControllerBase with Store {
   }
 
   /// Gives each element of [planned] its id, as [prepareCreateTHIDs] does.
-  void prepareCreatePlannedTHIDs(List<MPPlannedTHID> planned) {
+  void prepareCreatePlannedTHIDs(
+    List<MPPlannedTHID> planned, {
+    int? undoGroupID,
+  }) {
     final MPCommand? command = MPCommandFactory.createTHIDs(planned: planned);
 
     if (command == null) {
       return;
     }
 
-    _th2FileEditController.execute(command);
+    _th2FileEditController.execute(command, undoGroupID: undoGroupID);
     _th2FileEditController.showUserMessage(
       mpLocator.appLocalizations.th2CreateTHIDsDoneMessage(planned.length),
     );

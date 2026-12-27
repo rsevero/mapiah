@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:collection/collection.dart';
+import 'package:mapiah/src/auxiliary/th_parsed_text_cache.dart';
 import 'package:mapiah/src/auxiliary/th_project_text_edit_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/th_data/th_data_comment.dart';
 import 'package:mapiah/src/elements/th_data/th_data_element.dart';
-import 'package:mapiah/src/elements/th_data/th_data_file.dart';
 import 'package:mapiah/src/elements/th_data/th_survey.dart';
 import 'package:mapiah/src/elements/th_project/th_data_file_node.dart';
 import 'package:mapiah/src/elements/th_project/th_project_node.dart';
 import 'package:mapiah/src/elements/th_project/th_survey_node.dart';
 import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/mp_file_read_write/grammar_utils.dart';
-import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 
 /// Where a command that names objects of the project goes, how those objects
@@ -263,11 +262,10 @@ class THProjectCommandPlaceAux {
       return (beforeLine: null, indentation: '');
     }
 
-    final THDataFile file = THFileParser().parseString(
-      content,
-      filename: place.filePath,
+    final THSurvey? survey = _surveyAt(
+      THParsedTextCache.elementsOf(content),
+      surveyNode.lineNumber,
     );
-    final THSurvey? survey = _surveyAt(file.elements, surveyNode.lineNumber);
 
     if ((survey == null) || (survey.endLineNumber == 0)) {
       return null;

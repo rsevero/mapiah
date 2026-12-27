@@ -2277,6 +2277,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get parsingWarnings => 'Avisos na interpretação do arquivo';
 
   @override
+  String projectRedoDialogAll(int count) {
+    return 'Refazer nos $count arquivos';
+  }
+
+  @override
+  String projectRedoDialogTitle(String command) {
+    return 'Refazer \"$command\" em todos os arquivos?';
+  }
+
+  @override
+  String projectRedoOnlyHereMessage(String command, String files) {
+    return '\"$command\" foi refeito só neste arquivo. Estes arquivos mudaram depois ou perderam o histórico de desfazer: $files.';
+  }
+
+  @override
   String get projectSearchBackToTreeTooltip => 'Voltar à árvore do projeto';
 
   @override
@@ -2427,7 +2442,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$fileCount arquivos',
       one: '1 arquivo',
     );
-    return 'Substituir $_temp0 em $_temp1? Os arquivos do projeto afetados serão salvos. Isso não pode ser desfeito como uma única ação.';
+    return 'Substituir $_temp0 em $_temp1? Os arquivos do projeto afetados serão salvos. Para desfazer, use Desfazer em qualquer um desses arquivos.';
   }
 
   @override
@@ -2812,6 +2827,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Abrir projeto/arquivo recente';
 
   @override
+  String projectTreeRedoCommand(String command) {
+    return 'Refazer \'$command\'';
+  }
+
+  @override
   String get projectTreeRefreshProjectTooltip => 'Atualizar projeto';
 
   @override
@@ -2883,6 +2903,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get projectTreeTitle => 'Projeto';
 
   @override
+  String projectTreeUndoCommand(String command) {
+    return 'Desfazer \'$command\'';
+  }
+
+  @override
   String projectTreeUnincludedHeader(int count) {
     return 'Não incluídos no projeto ($count)';
   }
@@ -2897,6 +2922,41 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get projectTreeUnincludedTruncated =>
       'Nem todas as pastas foram examinadas';
+
+  @override
+  String projectUndoBlockedMessage(String files) {
+    return 'Nenhum arquivo foi alterado. Estes arquivos mudaram depois ou perderam o histórico de desfazer: $files.';
+  }
+
+  @override
+  String projectUndoDialogAll(int count) {
+    return 'Desfazer nos $count arquivos';
+  }
+
+  @override
+  String projectUndoDialogFiles(int count) {
+    return 'O comando alterou $count arquivos:';
+  }
+
+  @override
+  String get projectUndoDialogOnlyHere => 'Só neste arquivo';
+
+  @override
+  String projectUndoDialogTitle(String command) {
+    return 'Desfazer \"$command\" em todos os arquivos?';
+  }
+
+  @override
+  String get projectUndoNotNowMessage =>
+      'Nenhum arquivo foi alterado, porque um arquivo estava ocupado. Tente de novo.';
+
+  @override
+  String projectUndoOnlyHereMessage(String command, String files) {
+    return '\"$command\" foi desfeito só neste arquivo. Estes arquivos mudaram depois ou perderam o histórico de desfazer: $files.';
+  }
+
+  @override
+  String get renameLookingForChanges => 'Procurando as mudanças…';
 
   @override
   String get renameScrapDialogTitle => 'Renomear croqui';

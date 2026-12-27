@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'package:collection/collection.dart';
+import 'package:mapiah/src/auxiliary/th_parsed_text_cache.dart';
 import 'package:mapiah/src/elements/th_project/th2_file_node.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
@@ -22,7 +23,6 @@ import 'package:mapiah/src/elements/th_station_index/th_line_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_project_command_place.dart';
 import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/mp_file_read_write/th_directive_line_aux.dart';
-import 'package:mapiah/src/mp_file_read_write/th_file_parser.dart';
 import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 
 /// Lists, edits and removes the `join` lines of the project's `.th` files.
@@ -381,6 +381,6 @@ class THWrittenJoinAux {
           ((element is THSurvey) && isIn(element.children)),
     );
 
-    return isIn(THFileParser().parseString(content).elements);
+    return isIn(THParsedTextCache.elementsOf(content));
   }
 }

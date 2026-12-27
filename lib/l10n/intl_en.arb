@@ -3409,6 +3409,39 @@
     "description": "The label for the non-blocking parsing warnings dialog shown when a file opens despite some content being skipped. Used on: lib/src/widgets/th2_file_edit_body_widget.dart",
     "type": "text"
   },
+  "projectRedoDialogAll": "Redo in all {count} files",
+  "@projectRedoDialogAll": {
+    "description": "Button that redoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectRedoDialogTitle": "Redo \"{command}\" in all its files?",
+  "@projectRedoDialogTitle": {
+    "description": "Question asked when redo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "projectRedoOnlyHereMessage": "\"{command}\" was redone only in this file. These files changed since, or lost their undo history: {files}.",
+  "@projectRedoOnlyHereMessage": {
+    "description": "Message after redoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "files": {
+        "type": "String"
+      }
+    }
+  },
   "projectSearchBackToTreeTooltip": "Back to project tree",
   "@projectSearchBackToTreeTooltip": {
     "description": "Tooltip for the back action returning from search mode to the project tree. Used on: THProjectSearchWidget",
@@ -3565,7 +3598,7 @@
     "description": "Title of the Replace All completion dialog. Used on: THProjectSearchWidget",
     "type": "text"
   },
-  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. This cannot be undone as a single action.",
+  "projectSearchReplaceConfirmBody": "Replace {matchCount, plural, one {1 match} other {{matchCount} matches}} in {fileCount, plural, one {1 file} other {{fileCount} files}}? The affected project files will be saved. To undo it, use Undo in any of these files.",
   "@projectSearchReplaceConfirmBody": {
     "description": "Body of the Replace All confirmation dialog. Used on: THProjectSearchWidget",
     "type": "text",
@@ -4123,6 +4156,16 @@
     "description": "Tooltip of the project tree header button that opens the recent projects/files menu. Used on: THProjectTreeRecentProjectsButton",
     "type": "text"
   },
+  "projectTreeRedoCommand": "Redo '{command}'",
+  "@projectTreeRedoCommand": {
+    "description": "Project tree right-click entry of the root file that redoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "projectTreeRefreshProjectTooltip": "Refresh project",
   "@projectTreeRefreshProjectTooltip": {
     "description": "Tooltip for the button that reloads the currently loaded project from disk. Used on: THProjectTreeWidget._buildHeader",
@@ -4226,6 +4269,16 @@
     "description": "Title shown in the project tree sidebar header. Used on: THProjectTreeWidget._buildHeader",
     "type": "text"
   },
+  "projectTreeUndoCommand": "Undo '{command}'",
+  "@projectTreeUndoCommand": {
+    "description": "Project tree right-click entry of the root file that undoes, in all its files, the last project command that changed several. command: the command's name, such as Rename station. Used on: THProjectTreeNodeWidget",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "projectTreeUnincludedHeader": "Not included in the project ({count})",
   "@projectTreeUnincludedHeader": {
     "description": "Heading of the project tree section listing the .th and .th2 files in the project folder that the project does not read. Used on: THProjectUnincludedHeaderWidget",
@@ -4249,6 +4302,72 @@
   "projectTreeUnincludedTruncated": "Not every folder was searched",
   "@projectTreeUnincludedTruncated": {
     "description": "Last row of the not-included section when the project folder was too big to search completely. Used on: THProjectTreeWidget",
+    "type": "text"
+  },
+  "projectUndoBlockedMessage": "No file was changed. These files changed since, or lost their undo history: {files}.",
+  "@projectUndoBlockedMessage": {
+    "description": "Message when a project command couldn't be undone or redone in all its files, so it wasn't in any. files: the files' names. Used on: MPProjectUndoAux",
+    "type": "text",
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoDialogAll": "Undo in all {count} files",
+  "@projectUndoDialogAll": {
+    "description": "Button that undoes a project command in all the files it changed, at least 2. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectUndoDialogFiles": "It changed {count} files:",
+  "@projectUndoDialogFiles": {
+    "description": "Heading of the list of files a project command changed, at least 2. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectUndoDialogOnlyHere": "Only in this file",
+  "@projectUndoDialogOnlyHere": {
+    "description": "Button that undoes, or redoes, a project command only in the file where undo was asked for. Used on: MPProjectUndoDialog"
+  },
+  "projectUndoDialogTitle": "Undo \"{command}\" in all its files?",
+  "@projectUndoDialogTitle": {
+    "description": "Question asked when undo reaches a project command that changed several files. command: the command's name, such as Rename station. Used on: MPProjectUndoDialog",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "projectUndoNotNowMessage": "No file was changed, because a file was busy. Try again.",
+  "@projectUndoNotNowMessage": {
+    "description": "Message when a project command couldn't be undone or redone because a file was being saved. Used on: MPProjectUndoAux"
+  },
+  "projectUndoOnlyHereMessage": "\"{command}\" was undone only in this file. These files changed since, or lost their undo history: {files}.",
+  "@projectUndoOnlyHereMessage": {
+    "description": "Message after undoing a project command only in one file, because other files prevented the rest. command: the command's name. files: the files' names. Used on: MPProjectUndoAux",
+    "type": "text",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      },
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "renameLookingForChanges": "Looking for the changes…",
+  "@renameLookingForChanges": {
+    "description": "Shown over a moving bar while a rename dialog looks for everything a rename changes, which takes a while in a big project. Used on: MPRenameNameDialogWidget",
     "type": "text"
   },
   "renameScrapDialogTitle": "Rename scrap",
