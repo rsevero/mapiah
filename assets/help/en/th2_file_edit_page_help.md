@@ -583,6 +583,8 @@ The second row has the view and the editing aids:
 
 **Undo never loses changes.** If you undo some changes and then make a new one, the undone changes aren't lost: keep pressing Ctrl+Z to go back through them too.
 
+**Undo and redo keep the selection** when they change only selected elements. While you edit a line, you go on editing it. Otherwise, nothing is selected afterwards.
+
 **Edits to the text are undone here too**, one at a time (see [Undo and save](#undo-and-save)).
 
 **Project commands can be undone in all their files.** When Ctrl+Z reaches one that changed several files, such as _Rename station…_, Mapiah asks whether to undo it in all of them or only in this one.

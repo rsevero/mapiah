@@ -2662,6 +2662,24 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
+  void _restoreKeptSelection(
+    ({
+      Set<int> elementMPIDs,
+      Map<int, MPEndControlPointType> endControlPointTypes,
+      bool isEditingLine,
+    })?
+    kept,
+  ) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase._restoreKeptSelection');
+    try {
+      return super._restoreKeptSelection(kept);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void performSetLoupeFocus(Offset position) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
         .startAction(name: 'TH2FileEditControllerBase.performSetLoupeFocus');
