@@ -50,3 +50,9 @@
 - `THProjectController`: `nextUndoGroupOf`, `filesBlockingUndoGroup`, `splitUndoGroup`. A drawing whose text is being edited, or that isn't loaded, blocks its groups.
 - A drawing's _Save as_ updates the groups in `MPGeneralController.renameFileController`, and a text file's in `saveTextProjectFileAs`.
 - Tests: `t4204`.
+
+**Step 3** (2026-12-27):
+
+- `THProjectController.undoProjectCommand(group, redo:)` gives a `THProjectUndoResult`: `done`, `blocked` with the files that prevented it, or `notNow` (a drawing being saved, another undo running, or the project changed). Only `done` changes the files.
+- It checks the files twice: at first, and again once the drawings left text mode and finished what was being drawn (`TH2FileEditController.prepareForProjectUndo`), as both can change their history. From the second check on, every file changes with no wait in between; the project is parsed again after that.
+- Tests: `t4205`.

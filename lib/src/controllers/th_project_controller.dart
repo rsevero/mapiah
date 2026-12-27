@@ -54,6 +54,7 @@ import 'package:mapiah/src/controllers/th_project_controller_operations.dart';
 import 'package:mapiah/src/controllers/th_project_new_file_aux.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_aux.dart';
 import 'package:mapiah/src/controllers/th_project_reparse_flush_result.dart';
+import 'package:mapiah/src/controllers/th_project_undo_result.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/th_text_file_revert_result.dart';
 import 'package:mapiah/src/controllers/th_text_file_save_as_result.dart';
@@ -262,6 +263,8 @@ abstract class THProjectControllerBase with Store {
   int _undoGroupCounter = 0;
 
   final MPProjectUndoGroups _undoGroups = MPProjectUndoGroups();
+
+  bool _isUndoingProjectCommand = false;
 
   /// The shape the current project's root was opened with (`null`: detected
   /// from its content); carried into reloads and dirty-preserving full
@@ -628,6 +631,178 @@ abstract class THProjectControllerBase with Store {
     for (final String path in group.filePaths)
       if (_nextUndoGroupIDOf(path, redo: redo) != group.id) path,
   ];
+
+  /// Undoes [group], or with [redo] redoes it, in all its files, or in none
+  /// of them when one can't follow. The files change as unsaved edits, also
+  /// those without a tab. A drawing in text mode leaves it and goes back to
+  /// it after.
+  Future<THProjectUndoResult> undoProjectCommand(
+    MPProjectUndoGroup group, {
+    bool redo = false,
+  }) async {
+    const THProjectUndoResult notNow = THProjectUndoResult(
+      THProjectUndoStatus.notNow,
+    );
+
+    if (_isUndoingProjectCommand) {
+      return notNow;
+    }
+
+    final int epoch = _projectEpoch;
+    final String rootPath = rootConfigPath;
+
+    /// Null when nothing prevents it.
+    THProjectUndoResult? refusal() {
+      if (!_isCurrent(epoch, rootPath) ||
+          !identical(_undoGroups.byID(group.id), group)) {
+        return notNow;
+      }
+
+      final List<String> blockingPaths = filesBlockingUndoGroup(
+        group,
+        redo: redo,
+      );
+
+      return blockingPaths.isEmpty
+          ? null
+          : THProjectUndoResult(
+              THProjectUndoStatus.blocked,
+              blockingPaths: blockingPaths,
+            );
+    }
+
+    final THProjectUndoResult? firstRefusal = refusal();
+
+    if (firstRefusal != null) {
+      return firstRefusal;
+    }
+
+    final List<TH2FileEditController> drawings = <TH2FileEditController>[
+      for (final String path in group.filePaths)
+        if (isTH2Tab(path))
+          mpLocator.mpGeneralController.getTH2FileEditControllerIfExists(path)!,
+    ];
+    final List<TH2FileEditController> leftTextMode = <TH2FileEditController>[];
+
+    _isUndoingProjectCommand = true;
+
+    try {
+      for (final TH2FileEditController drawing in drawings) {
+        if (drawing.editMode != TH2EditMode.text) {
+          continue;
+        }
+
+        await drawing.leaveTextMode();
+
+        if (drawing.editMode == TH2EditMode.text) {
+          return notNow;
+        }
+
+        leftTextMode.add(drawing);
+      }
+
+      for (final TH2FileEditController drawing in drawings) {
+        if (!drawing.prepareForProjectUndo()) {
+          return notNow;
+        }
+      }
+
+      /// The files may have changed since the first check.
+      final THProjectUndoResult? lastRefusal = refusal();
+
+      if (lastRefusal != null) {
+        return lastRefusal;
+      }
+
+      /// No wait from here until every file changed.
+      for (final TH2FileEditController drawing in drawings) {
+        if (redo) {
+          drawing.redo();
+        } else {
+          drawing.undo();
+        }
+      }
+
+      final List<String> textPaths = <String>[
+        for (final String path in group.filePaths)
+          if (!isTH2Tab(path)) path,
+      ];
+
+      for (final String path in textPaths) {
+        _undoTextOf(path, redo: redo);
+      }
+
+      for (final String path in textPaths) {
+        await _flushTextOf(path, epoch: epoch, rootPath: rootPath);
+      }
+
+      return const THProjectUndoResult(THProjectUndoStatus.done);
+    } finally {
+      await _reenterTextMode(leftTextMode);
+      _isUndoingProjectCommand = false;
+    }
+  }
+
+  /// The controller of the project file [path]'s text tab; null when it has
+  /// none.
+  THTextEditorController? _textTabOf(String path) {
+    final THTextEditorController? editor = mpLocator.mpGeneralController
+        .getTextEditorControllerIfExists(path);
+
+    return ((editor != null) && editor.matchesCurrentProject()) ? editor : null;
+  }
+
+  /// Undoes or redoes the last step of the project text file [path], through
+  /// its tab when it has one, without parsing the project again.
+  void _undoTextOf(String path, {required bool redo}) {
+    final THTextEditorController? editor = _textTabOf(path);
+
+    if (editor != null) {
+      if (redo) {
+        editor.redo();
+      } else {
+        editor.undo();
+      }
+
+      return;
+    }
+
+    final MPTextUndoHistory history = textUndoHistoryOf(path);
+    final String content = fileContentsCache[path] ?? '';
+    final MPTextUndoResult? result = redo
+        ? history.redo(content)
+        : history.undo(content);
+
+    if (result != null) {
+      registerTextContentChange(
+        canonicalPath: path,
+        content: result.text,
+        expectedProjectEpoch: _projectEpoch,
+        expectedRootPath: rootConfigPath,
+        undoMode: MPTextUndoMode.none,
+      );
+    }
+  }
+
+  /// Parses the project again with the current text of [path].
+  Future<void> _flushTextOf(
+    String path, {
+    required int epoch,
+    required String rootPath,
+  }) async {
+    final THTextEditorController? editor = _textTabOf(path);
+
+    if (editor != null) {
+      await editor.flushPendingReparse();
+    } else {
+      await flushPendingReparse(
+        canonicalPath: path,
+        expectedRevision: _currentRevision[path] ?? 0,
+        expectedProjectEpoch: epoch,
+        expectedRootPath: rootPath,
+      );
+    }
+  }
 
   /// From now on, the steps of [group] are ordinary ones of their files.
   void splitUndoGroup(MPProjectUndoGroup group) {
