@@ -75,6 +75,10 @@ abstract interface class THTextEditorBuffer {
 
   void clearPendingSelectionRange();
 
+  /// How many lines to show above and below the change an undo or redo shows,
+  /// or [pendingSelectionRange], if there are as many.
+  int get contextLinesAroundChange;
+
   /// The main field's scroll offset: its initial offset and the target of the
   /// widget's scroll listener.
   double get lastScrollOffset;

@@ -496,7 +496,7 @@ The canvas moves to show the selection. It zooms out only if the selection doesn
 
 The _Undo_ and _Redo_ buttons of the text editor's toolbar do the same.
 
-On the canvas, a step can lead to a text with errors, such as a line you hadn't finished typing. Mapiah then shows the text instead of the drawing, with the errors marked. Keep undoing or redoing: the drawing comes back as soon as the text has no errors.
+On the canvas, a step can lead to a text with errors, such as a line you hadn't finished typing. Mapiah then shows the text instead of the drawing, at the line that changed and with the errors marked. Keep undoing or redoing: the drawing comes back as soon as the text has no errors.
 
 If you type in that text, you stay in text mode until you leave it.
 

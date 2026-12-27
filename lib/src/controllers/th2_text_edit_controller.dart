@@ -424,6 +424,10 @@ abstract class TH2TextEditControllerBase
   bool isShownByHistory = false;
 
   @override
+  int get contextLinesAroundChange =>
+      isShownByHistory ? mpTextEditorHistoryContextLines : 0;
+
+  @override
   bool hasHistory({required bool redo}) => wantsCanvasHistory(redo: redo)
       ? _owner.hasCanvasHistory(redo: redo)
       : (redo ? canRedo : canUndo);

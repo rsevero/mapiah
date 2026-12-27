@@ -496,7 +496,7 @@ A área de desenho se move para mostrar a seleção. Ela só afasta o zoom se a 
 
 Os botões _Desfazer_ e _Refazer_ da barra de ferramentas do editor de texto fazem o mesmo.
 
-Na área de desenho, um passo pode levar a um texto com erros, como uma linha que você não tinha terminado de digitar. O Mapiah mostra então o texto em vez do desenho, com os erros marcados. Continue desfazendo ou refazendo: o desenho volta assim que o texto não tiver erros.
+Na área de desenho, um passo pode levar a um texto com erros, como uma linha que você não tinha terminado de digitar. O Mapiah mostra então o texto em vez do desenho, na linha que mudou e com os erros marcados. Continue desfazendo ou refazendo: o desenho volta assim que o texto não tiver erros.
 
 Se você digitar nesse texto, fica no modo texto até sair dele.
 

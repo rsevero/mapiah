@@ -120,3 +120,4 @@
 - Help (EN/PT): what clears the history, and undo in text mode in the keyboard shortcuts.
 - `t4198` became `t4201`, as `main` has a `t4198` of its own.
 - Tests: `t4202`.
+- When undo or redo on the canvas shows the text, up to 5 lines above the change are shown too (`contextLinesAroundChange`). A further step there only scrolls the text if its change isn't in view with 5 lines above and below it, or as many as there are. Tests in `t3973`.

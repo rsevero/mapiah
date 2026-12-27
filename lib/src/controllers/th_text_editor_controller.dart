@@ -248,6 +248,9 @@ abstract class THTextEditorControllerBase
       ? (_projectController.savedContentOf(canonicalPath) ?? '')
       : _localSavedContent;
 
+  @override
+  int get contextLinesAroundChange => 0;
+
   /// Project tabs keep their scroll behavior: no offset is remembered.
   @override
   double get lastScrollOffset => 0;

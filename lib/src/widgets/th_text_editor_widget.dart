@@ -189,6 +189,10 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
   /// closes it.
   double _completionScrollOffset = 0;
 
+  /// Whether this editor already showed a change with the lines around it: see
+  /// [_jumpToChange].
+  bool _wasChangeShown = false;
+
   /// Set while an inserted item changes the field, so the change doesn't
   /// close or recompute the list.
   bool _isApplyingCompletion = false;
@@ -416,7 +420,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     _setFieldValueSilently(value);
     _lastAcceptedValue = value;
     _buffer.setCursorPosition(line: position.line, column: position.column);
-    _jumpToLine(position.line);
+    _jumpToChange(result.text, start: start, end: end);
   }
 
   /// Puts [value] into the field without reporting it as an edit.
@@ -881,6 +885,57 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
     }
   }
 
+  /// Jumps to the changed or selected text from [start] to [end] in
+  /// [content]. When the buffer asks for lines around it, the ones above it
+  /// are shown too, and once a change was shown, the next ones only scroll the
+  /// text if they aren't in view with the lines above and below them.
+  void _jumpToChange(String content, {required int start, required int end}) {
+    final int firstLine = _lineColumnAt(content, start).line;
+    final int contextLines = _buffer.contextLinesAroundChange;
+
+    if (contextLines == 0) {
+      _jumpToLine(firstLine);
+
+      return;
+    }
+
+    /// A change that ends with a line ending doesn't reach the next line.
+    final int lastLine = _lineColumnAt(
+      content,
+      (end > start) ? end - 1 : end,
+    ).line;
+
+    final int firstShownLine = math.max(0, firstLine - contextLines);
+    final int lastShownLine = math.min(
+      lastLine + contextLines,
+      mpUnixLineBreak.allMatches(content).length,
+    );
+
+    if (_wasChangeShown && _areLinesInView(firstShownLine, lastShownLine)) {
+      return;
+    }
+
+    _wasChangeShown = true;
+    _jumpToLine(firstShownLine);
+  }
+
+  /// Whether the lines from [firstLine] to [lastLine] are wholly in view.
+  bool _areLinesInView(int firstLine, int lastLine) {
+    if (_textScrollController.positions.length != 1) {
+      return false;
+    }
+
+    final THTextEditorOverviewRulerGeometry geometry = _fieldLineGeometry();
+    final ScrollPosition position = _textScrollController.position;
+
+    return (geometry.lineTop(firstLine) >=
+            position.pixels - mpDoubleComparisonEpsilon) &&
+        (geometry.lineTop(lastLine + 1) <=
+            position.pixels +
+                position.viewportDimension +
+                mpDoubleComparisonEpsilon);
+  }
+
   void _jumpToLine(int line) {
     if (!_textScrollController.hasClients) {
       return;
@@ -929,7 +984,7 @@ class _THTextEditorWidgetState extends State<THTextEditorWidget> {
       baseOffset: start,
       extentOffset: end,
     );
-    _jumpToLine(_lineColumnAt(content, start).line);
+    _jumpToChange(content, start: start, end: end);
 
     if (focus) {
       _buffer.textFieldFocusNode.requestFocus();
