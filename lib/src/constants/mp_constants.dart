@@ -1685,15 +1685,19 @@ const int mpTextEditorHistoryContextLines = 5;
 /// above and below the visible ones.
 const int mpTextEditorOverlayWindowMinMarginLines = 50;
 
-/// The text editor's overview ruler, at its right edge: its width, the
-/// space between its dashes and its sides, the least height of a dash and
-/// the opacity of the box of the visible part of the file.
+/// The stripe of the line marks between the text editor's line numbers and
+/// its text, in the middle of the gutter's right padding, and the height of
+/// the mark of removed lines, as wide as that padding.
+const double mpTextEditorLineMarkWidth = 4.0;
+const double mpTextEditorLineMarkRemovalHeight = 2.0;
+
+/// The text editor's overview ruler, at its right edge: its width, the least
+/// height of a dash and the opacity of the box of the visible part of the
+/// file.
 const double mpTextEditorOverviewRulerWidth = 12.0;
-const double mpTextEditorOverviewRulerDashInset = 2.0;
 const double mpTextEditorOverviewRulerMinDashHeight = 3.0;
 const double mpTextEditorOverviewRulerRemovalDashHeight = 2.0;
 const double mpTextEditorOverviewRulerViewportOpacity = 0.12;
-const double mpTextEditorOverviewRulerSelectionOpacity = 0.55;
 
 /// The most lines of a file the overview ruler measures in the text field's
 /// layout; it interpolates the others.

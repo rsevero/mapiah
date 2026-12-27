@@ -44,6 +44,10 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
   /// The font size of the editor text, which the line numbers share.
   final double fontSize;
 
+  /// The marks of the lines, laid over the gutter's right padding, as tall as
+  /// the text.
+  final Widget? lineMarks;
+
   const THTextEditorLineNumberGutterWidget({
     super.key,
     required this.lineCount,
@@ -55,6 +59,7 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
     this.fontSize = mpTextEditorFontSize,
     this.lineWindow,
     this.contentHeight,
+    this.lineMarks,
   });
 
   @override
@@ -106,6 +111,14 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
                   height: lineHeight,
                   child: _buildRow(context, line, numberStyle, colorScheme),
                 ),
+              if (lineMarks != null)
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  width: mpTextEditorLineNumberGutterPadding,
+                  child: IgnorePointer(child: lineMarks),
+                ),
             ],
           ),
         ),
@@ -138,10 +151,7 @@ class THTextEditorLineNumberGutterWidget extends StatelessWidget {
               height: mpTextEditorDiagnosticMarkerSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: thTextEditorDiagnosticColor(
-                  diagnosticSeverity,
-                  colorScheme,
-                ),
+                color: thTextEditorDiagnosticColor(diagnosticSeverity),
               ),
             )
           else

@@ -263,12 +263,11 @@ The narrow strip at the right edge of the text stands for the whole file, from t
 
 Colored dashes show where things are:
 
-* **purple**: lines changed since the file was last saved. A thin line shows where lines were removed;
-* **gray**: selected lines;
-* **teal**: matches, while the find bar is open. The current one is darker;
-* **the color of the dots in the margin**: lines with problems.
+* on the left, the changes since the file was last saved: **green** for added lines, **blue** for modified lines, and a thin **red** line where lines were removed;
+* in the middle, **orange** for matches, while the find bar is open, and **gray** for selected lines. The current match is darker;
+* on the right, lines with problems, in the color of their dots in the margin: **red** for errors, **amber** for warnings and **blue** for information.
 
-Where they overlap, problems are on top, then the selection, the matches and the changes.
+The same colors mark the lines themselves, in a stripe between the line numbers and the text. Problems have only their dot there. Where marks overlap in the stripe, the selection is on top, then the matches and the changes.
 
 ## Drawing order and element tree
 

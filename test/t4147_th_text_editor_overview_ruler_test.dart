@@ -15,6 +15,8 @@ import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/mp_setting_type.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations_en.dart';
+import 'package:mapiah/src/widgets/th_text_editor_diagnostic_marker_widget.dart';
+import 'package:mapiah/src/widgets/th_text_editor_line_marks_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_number_gutter_widget.dart';
 import 'package:mapiah/src/widgets/th_text_editor_line_window.dart';
 import 'package:mapiah/src/widgets/th_text_editor_overview_ruler_widget.dart';
@@ -181,25 +183,30 @@ void main() {
       );
 
       await pumpEditor(tester, controller);
-      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).addedLines, isEmpty);
+      expect(marks(tester).modifiedLines, isEmpty);
       expect(marks(tester).removalLines, isEmpty);
 
       controller.setContent('a\nB\nc\nd\nE\n');
       await tester.pump();
-      expect(marks(tester).changedLines, <THTextLineRange>[
+      expect(marks(tester).modifiedLines, <THTextLineRange>[
         const THTextLineRange(1, 2),
+      ]);
+      expect(marks(tester).addedLines, <THTextLineRange>[
         const THTextLineRange(4, 5),
       ]);
 
       controller.setContent('a\nc\nd\n');
       await tester.pump();
-      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).addedLines, isEmpty);
+      expect(marks(tester).modifiedLines, isEmpty);
       expect(marks(tester).removalLines, <int>[1]);
 
       /// Back to the saved text: no change left.
       controller.setContent(saved);
       await tester.pump();
-      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).addedLines, isEmpty);
+      expect(marks(tester).modifiedLines, isEmpty);
       expect(marks(tester).removalLines, isEmpty);
     });
 
@@ -224,13 +231,14 @@ void main() {
       lines[3] = 'changed';
       controller.setContent(lines.join('\n'));
       await tester.pump();
-      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).addedLines, isEmpty);
+      expect(marks(tester).modifiedLines, isEmpty);
 
       await tester.pump(
         const Duration(milliseconds: mpTextEditorReparseDebounceMilliseconds),
       );
       await tester.pump();
-      expect(marks(tester).changedLines, <THTextLineRange>[
+      expect(marks(tester).modifiedLines, <THTextLineRange>[
         const THTextLineRange(3, 4),
       ]);
     });
@@ -312,11 +320,12 @@ void main() {
 
       th2Controllers.add(controller);
       await pumpEditor(tester, controller);
-      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).addedLines, isEmpty);
+      expect(marks(tester).modifiedLines, isEmpty);
 
       controller.setContent(_th2BaseText.replaceFirst('p1', 'p2'));
       await tester.pump();
-      expect(marks(tester).changedLines, <THTextLineRange>[
+      expect(marks(tester).modifiedLines, <THTextLineRange>[
         const THTextLineRange(2, 3),
       ]);
 
@@ -329,7 +338,8 @@ void main() {
       );
       await tester.pump();
       expect(controller.savedContent, controller.content);
-      expect(marks(tester).changedLines, isEmpty);
+      expect(marks(tester).addedLines, isEmpty);
+      expect(marks(tester).modifiedLines, isEmpty);
       await tester.pump(_idle);
     });
 
@@ -467,6 +477,192 @@ void main() {
         greaterThan(lineHeight * 2),
       );
       expect(geometry.textHeight, closeTo(geometry.lineTop(4) + lineHeight, 1));
+    });
+  });
+
+  group('lanes of the overview ruler', () {
+    testWidgets('changes, matches and selection, and diagnostics', (
+      WidgetTester tester,
+    ) async {
+      const double lane = mpTextEditorOverviewRulerWidth / 3;
+      final ScrollController scrollController = ScrollController();
+
+      addTearDown(scrollController.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              height: 100,
+              child: THTextEditorOverviewRulerWidget(
+                marks: const THTextEditorOverviewRulerMarks(
+                  lineCount: 10,
+                  addedLines: <THTextLineRange>[THTextLineRange(1, 2)],
+                  modifiedLines: <THTextLineRange>[THTextLineRange(0, 1)],
+                  removalLines: <int>[5],
+                  findMatchLines: <THTextLineRange>[THTextLineRange(0, 1)],
+                  activeFindMatchLines: THTextLineRange(1, 2),
+                  selectionLines: THTextLineRange(2, 4),
+                  diagnosticLines: <int, THTextEditorDiagnosticSeverity>{
+                    0: THTextEditorDiagnosticSeverity.error,
+                  },
+                ),
+                geometry: () => const THTextEditorUniformLineGeometry(
+                  lineCount: 10,
+                  lineHeight: 10,
+                ),
+                scrollController: scrollController,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(of: ruler(), matching: find.byType(CustomPaint)),
+        paints
+          ..rect(
+            rect: const Rect.fromLTWH(0, 0, lane, 10),
+            color: thTextEditorModifiedLineColor,
+          )
+          ..rect(
+            rect: const Rect.fromLTWH(0, 10, lane, 10),
+            color: thTextEditorAddedLineColor,
+          )
+          ..rect(
+            rect: const Rect.fromLTWH(0, 49, lane, 2),
+            color: thTextEditorRemovedLineColor,
+          )
+          ..rect(
+            rect: const Rect.fromLTWH(lane, 0, lane, 10),
+            color: thTextEditorFindMatchLineColor,
+          )
+          ..rect(
+            rect: const Rect.fromLTWH(lane, 10, lane, 10),
+            color: thTextEditorActiveFindMatchLineColor,
+          )
+          ..rect(
+            rect: const Rect.fromLTWH(lane, 20, lane, 20),
+            color: thTextEditorSelectionLineColor,
+          )
+          ..rect(
+            rect: const Rect.fromLTWH(lane * 2, 0, lane, 10),
+            color: thTextEditorErrorDiagnosticColor,
+          ),
+      );
+    });
+  });
+
+  group('line marks beside the line numbers', () {
+    Finder stripe() => find.byType(THTextEditorLineMarksWidget);
+
+    THTextEditorLineMarksWidget stripeWidget(WidgetTester tester) =>
+        tester.widget<THTextEditorLineMarksWidget>(stripe());
+
+    /// The rectangle of the stripe at the rows from [top] to [bottom].
+    Rect stripeRect(double top, double bottom) => Rect.fromLTRB(
+      (mpTextEditorLineNumberGutterPadding - mpTextEditorLineMarkWidth) / 2,
+      top,
+      (mpTextEditorLineNumberGutterPadding + mpTextEditorLineMarkWidth) / 2,
+      bottom,
+    );
+
+    testWidgets('are those of the overview ruler, next to the text', (
+      WidgetTester tester,
+    ) async {
+      final THTextEditorController controller = await textController(
+        tester,
+        'a\nb\nc\nd\n',
+      );
+
+      await pumpEditor(tester, controller);
+      expect(
+        tester.getTopRight(stripe()).dx,
+        tester.getTopLeft(find.byKey(_textFieldKey)).dx,
+      );
+
+      controller.setContent('a\nB\nc\nd\nE\n');
+      await tester.pump();
+      await tester.pump();
+
+      final THTextEditorLineWindow window = stripeWidget(tester).lineWindow;
+
+      expect(stripeWidget(tester).marks.modifiedLines, <THTextLineRange>[
+        const THTextLineRange(1, 2),
+      ]);
+      expect(
+        stripe(),
+        paints
+          ..rect(
+            rect: stripeRect(window.lineTop(1), window.lineTop(2)),
+            color: thTextEditorModifiedLineColor,
+          )
+          ..rect(
+            rect: stripeRect(window.lineTop(4), window.lineTop(5)),
+            color: thTextEditorAddedLineColor,
+          ),
+      );
+
+      await select(tester, const TextSelection(baseOffset: 0, extentOffset: 3));
+      expect(
+        stripeWidget(tester).marks.selectionLines,
+        const THTextLineRange(0, 2),
+      );
+    });
+
+    testWidgets('a wrapped line is marked at all its rows, and only the '
+        "window's lines are", (WidgetTester tester) async {
+      final THTextEditorLineWindow window = THTextEditorLineWindow.measure(
+        const _WrappedLineGeometry(),
+        firstLine: 1,
+        endLine: 5,
+        rowHeight: 10,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: mpTextEditorLineNumberGutterPadding,
+              height: 200,
+              child: THTextEditorLineMarksWidget(
+                marks: const THTextEditorOverviewRulerMarks(
+                  lineCount: 9,
+                  modifiedLines: <THTextLineRange>[
+                    THTextLineRange(0, 1),
+                    THTextLineRange(2, 3),
+                    THTextLineRange(4, 8),
+                  ],
+                  removalLines: <int>[4, 9],
+                ),
+                lineWindow: window,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      /// Line 2 has 3 rows.
+      expect(
+        stripe(),
+        paints
+          ..rect(rect: stripeRect(20, 50), color: thTextEditorModifiedLineColor)
+          ..rect(rect: stripeRect(60, 70), color: thTextEditorModifiedLineColor)
+          ..rect(
+            rect: const Rect.fromLTWH(
+              0,
+              59,
+              mpTextEditorLineNumberGutterPadding,
+              mpTextEditorLineMarkRemovalHeight,
+            ),
+            color: thTextEditorRemovedLineColor,
+          ),
+      );
+      expect(
+        find.descendant(of: stripe(), matching: find.byType(CustomPaint)),
+        paintsExactlyCountTimes(#drawRect, 3),
+      );
     });
   });
 
@@ -903,4 +1099,15 @@ class _FakeLineGeometry implements THTextEditorOverviewRulerGeometry {
 
   @override
   double get textHeight => _top(lineCount);
+}
+
+/// Lines of 10 pixels, except line 2, which takes 3 rows.
+class _WrappedLineGeometry implements THTextEditorOverviewRulerGeometry {
+  const _WrappedLineGeometry();
+
+  @override
+  double lineTop(int line) => (line * 10) + ((line > 2) ? 20 : 0);
+
+  @override
+  double get textHeight => lineTop(9);
 }

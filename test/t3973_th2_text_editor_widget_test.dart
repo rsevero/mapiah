@@ -845,9 +845,6 @@ void main() {
         ),
       );
 
-      final BuildContext context = tester.element(
-        find.byType(THTextEditorDiagnosticMarkerWidget),
-      );
       final BoxDecoration decoration =
           tester
                   .widget<Container>(
@@ -861,10 +858,7 @@ void main() {
                   .decoration!
               as BoxDecoration;
 
-      expect(
-        decoration.border!.bottom.color,
-        Theme.of(context).colorScheme.error,
-      );
+      expect(decoration.border!.bottom.color, thTextEditorErrorDiagnosticColor);
     });
 
     testWidgets(
@@ -961,9 +955,6 @@ void main() {
         ),
       );
 
-      final BuildContext context = tester.element(
-        find.byType(THTextEditorLineNumberGutterWidget),
-      );
       final List<Color?> dotColors = tester
           .widgetList<Container>(find.byType(Container))
           .map((Container container) => container.decoration)
@@ -973,7 +964,7 @@ void main() {
 
       expect(dotColors, <Color?>[
         thTextEditorInformationDiagnosticColor,
-        Theme.of(context).colorScheme.error,
+        thTextEditorErrorDiagnosticColor,
       ]);
     });
 
