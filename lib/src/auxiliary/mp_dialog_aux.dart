@@ -34,6 +34,9 @@ import 'package:mapiah/src/auxiliary/mp_directory_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_error_dialog.dart';
 import 'package:mapiah/src/auxiliary/mp_new_project_file_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_open_file_aux.dart';
+import 'package:mapiah/src/auxiliary/th_file_rename_aux.dart';
+import 'package:mapiah/src/auxiliary/th_include_lines_aux.dart';
+import 'package:mapiah/src/widgets/mp_rename_file_dialog_widget.dart';
 import 'package:mapiah/src/auxiliary/mp_build_description.dart';
 import 'package:mapiah/src/auxiliary/mp_command_line_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_development_build_info.dart';
@@ -2026,6 +2029,35 @@ class MPDialogAux {
           controller.planStationRename(station: station, newName: newName),
       apply: (THStationIndexEntry station, String newName) =>
           controller.renameStation(station: station, newName: newName),
+    );
+  }
+
+  /// _Rename file…_: renames the project file at [filePath] on disk, and
+  /// changes the lines that read it. See
+  /// `docs/plans/2026-12-27-rename-project-file.md`.
+  static Future<void> renameFile(
+    BuildContext context, {
+    required String filePath,
+  }) async {
+    final THProjectController controller = mpLocator.thProjectController;
+
+    /// Found only once, as the name is planned again at each letter.
+    final List<THIncludeLine> includeLines = controller.allIncludeLines();
+
+    await MPRenameFileDialogWidget.show(
+      context,
+      filePath: filePath,
+      fixedExtension: THFileRenameAux.fixedExtensionOf(
+        filePath,
+        isConfig: MPOpenFileAux.kindOf(filePath) == MPOpenFileKind.config,
+      ),
+      planFor: (String newName) => controller.planFileRename(
+        filePath: filePath,
+        newName: newName,
+        includeLines: includeLines,
+      ),
+      apply: (String newName) =>
+          controller.renameProjectFile(filePath: filePath, newName: newName),
     );
   }
 

@@ -101,7 +101,7 @@ If another button has the focus, Enter presses that one.
 
 ## Project command dialogs
 
-These shortcuts work in the dialogs of _Equate stations_, _Fix station_, _Join_, _Joins_, _Rename scrap_, _Rename station_, _Rename survey_ and _Coordinate systems_.
+These shortcuts work in the dialogs of _Equate stations_, _Fix station_, _Join_, _Joins_, _Rename file_, _Rename scrap_, _Rename station_, _Rename survey_ and _Coordinate systems_.
 
 | Function                                    | Shortcut   |
 | ------------------------------------------- | ---------- |

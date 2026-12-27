@@ -100,13 +100,17 @@ TH2FileNode th2NodeOf(TH2TreeTestProject project, String name) {
 }
 
 /// The whole workspace (tabs plus project tree) for widget tests.
-Widget buildTH2TreeTestApp({Locale locale = const Locale('en')}) {
+Widget buildTH2TreeTestApp({
+  Locale locale = const Locale('en'),
+  GlobalKey<NavigatorState>? navigatorKey,
+}) {
   mpLocator.mpSettingsController.setBool(
     MPSettingID.Main_TelemetryConsent,
     false,
   );
 
   return MaterialApp(
+    navigatorKey: navigatorKey,
     localizationsDelegates: <LocalizationsDelegate<dynamic>>[
       AppLocalizations.delegate,
       ...GlobalMaterialLocalizations.delegates,

@@ -4799,6 +4799,12 @@ abstract class AppLocalizations {
   /// **'Unsaved changes in {files} are saved first.'**
   String projectTreeRemoveFromProjectUnsaved(String files);
 
+  /// Command of the project tree and of the Project menu of macOS that renames a file of the project. Used on: THProjectTreeNodeWidget, MPMenuBarController
+  ///
+  /// In en, this message translates to:
+  /// **'Rename file…'**
+  String get projectTreeRenameFile;
+
   /// Entry of the row menus of files and scraps, and button of the scrap options window, that open the Rename scrap dialog. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget, MPScrapOptionsEditWidget
   ///
   /// In en, this message translates to:
@@ -4942,6 +4948,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo \"{command}\"?'**
   String projectUndoRenameFileDialogTitle(String command);
+
+  /// Error of the rename file dialog. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The file wasn\'t renamed, because Therion is running or a file is being read or saved. Try again afterwards.'**
+  String get renameFileBusy;
+
+  /// Title of the rename file dialog. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {fileName}'**
+  String renameFileDialogTitle(String fileName);
+
+  /// Error of the rename file dialog without a name. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name.'**
+  String get renameFileEmptyName;
+
+  /// Error of the rename file dialog for characters or names the system doesn't accept. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'A file can\'t have this name.'**
+  String get renameFileInvalidName;
+
+  /// Error of the rename file dialog. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Mapiah can\'t change the line that reads the file: {place}.'**
+  String renameFileLineNotUnderstood(String place);
+
+  /// Error of the rename file dialog when the name is used on disk, by an open tab or by a missing file of the project. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This folder, or the project, already has a file or folder with this name.'**
+  String get renameFileNameTaken;
+
+  /// Label of the new name field of the rename file dialog. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'New name'**
+  String get renameFileNewNameLabel;
+
+  /// Error of the rename file dialog. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The encoding of the file that reads it can\'t write this name: {place}.'**
+  String renameFileNotInEncoding(String place);
+
+  /// Error of the rename file dialog. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The file wasn\'t renamed, because the project couldn\'t be read with the new name.'**
+  String get renameFileNotParsed;
+
+  /// Error of the rename file dialog when the project changed since it opened. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no longer part of the project.'**
+  String get renameFileNotRenameable;
+
+  /// Error of the rename file dialog. error: what the system says. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The file couldn\'t be renamed on disk: {error}'**
+  String renameFileNotRenamedOnDisk(String error);
+
+  /// Error of the rename file dialog. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The name of a configuration file can\'t end in .th or .th2: Mapiah would take it for another kind of file.'**
+  String get renameFileOtherKind;
+
+  /// Error of the rename file dialog when the search path of Therion leads a line to another file. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'With this name, Therion would read the wrong file in {place}, because of the folders it searches.'**
+  String renameFileReadsAnotherFile(String place);
+
+  /// Error of the rename file dialog when the name is the current one. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the file\'s name.'**
+  String get renameFileSameName;
+
+  /// Under the lines the rename of a file changes. Used on: MPRenameFileDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'The changed files stay unsaved. Save them: until then, the project on disk still reads the old name, and Therion won\'t find the file.'**
+  String get renameFileUnsaved;
 
   /// Shown over a moving bar while a rename dialog looks for everything a rename changes, which takes a while in a big project. Used on: MPRenameNameDialogWidget
   ///

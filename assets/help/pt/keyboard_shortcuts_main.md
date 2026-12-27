@@ -101,7 +101,7 @@ Se outro botão estiver com o foco, Enter aciona esse botão.
 
 ## Diálogos dos comandos do projeto
 
-Estes atalhos funcionam nos diálogos de _Equiparar bases_, _Fixar base_, _Juntar_, _Joins_, _Renomear base_, _Renomear croqui_, _Renomear topografia_ e _Sistemas de coordenadas_.
+Estes atalhos funcionam nos diálogos de _Equiparar bases_, _Fixar base_, _Juntar_, _Joins_, _Renomear arquivo_, _Renomear base_, _Renomear croqui_, _Renomear topografia_ e _Sistemas de coordenadas_.
 
 | Ação                                        | Atalho                  |
 | ------------------------------------------- | ----------------------- |

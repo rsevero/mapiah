@@ -177,6 +177,16 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       children.add(fixStation);
     }
 
+    final Widget? renameFile = _renameFileMenuItem(context, l10n);
+
+    if (renameFile != null) {
+      if (children.isNotEmpty && (equate == null) && (join == null)) {
+        children.add(const Divider());
+      }
+
+      children.add(renameFile);
+    }
+
     final Widget? renameScrap = _renameScrapMenuItem(context, l10n);
 
     if (renameScrap != null) {
@@ -376,6 +386,32 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           : () => unawaited(MPDialogAux.fixStation(context, node: currentNode)),
       trailingIcon: _projectCommandKeys(MPShortcut.fixStation),
       child: Text(l10n.projectTreeFixStation),
+    );
+  }
+
+  /// _Rename file…_, on configuration, `.th` and `.th2` file rows; null on
+  /// other rows, and on files that are missing or not included. See
+  /// `docs/plans/2026-12-27-rename-project-file.md`, decision 1.
+  Widget? _renameFileMenuItem(BuildContext context, AppLocalizations l10n) {
+    final THProjectNode currentNode = node;
+
+    if (currentNode.id.startsWith('standalone:') ||
+        (currentNode is! THProjectFileNode) ||
+        !THProjectControllerBase.isRenameableNode(currentNode)) {
+      return null;
+    }
+
+    return MenuItemButton(
+      key: ValueKey('THProjectTreeRowContextMenuRenameFile|${node.id}'),
+      onPressed: mpLocator.thProjectController.isParsing
+          ? null
+          : () => unawaited(
+              MPDialogAux.renameFile(
+                context,
+                filePath: currentNode.absolutePath,
+              ),
+            ),
+      child: Text(l10n.projectTreeRenameFile),
     );
   }
 

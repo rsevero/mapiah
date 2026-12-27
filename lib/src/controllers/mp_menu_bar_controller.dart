@@ -14,6 +14,9 @@ import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
+import 'package:mapiah/src/controllers/th_project_controller.dart';
+import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/mp_file_read_write/th_project_path_resolver.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/th_element.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
@@ -509,6 +512,7 @@ class MPMenuBarController {
         _windowItem(MPShortcut.renameStation, _texts.projectTreeRenameStation),
         _windowItem(MPShortcut.renameSurvey, _texts.projectTreeRenameSurvey),
         _windowItem(MPShortcut.renameScrap, _texts.projectTreeRenameScrap),
+        _renameFileItem(),
       ],
       <PlatformMenuItem>[
         _windowItem(
@@ -531,6 +535,31 @@ class MPMenuBarController {
       ],
     ].where((List<PlatformMenuItem> group) => group.isNotEmpty).toList(),
   );
+
+  /// _Rename file…_, for the file of the active tab: disabled without one, or
+  /// when it isn't part of the project.
+  PlatformMenuItem _renameFileItem() {
+    final THProjectController project = _locator.thProjectController;
+    final String? filename = _window.activeFilename;
+    final THProjectNode? node =
+        ((filename == null) ||
+            (project.projectRootNode == null) ||
+            project.isParsing)
+        ? null
+        : project.nodeByCanonicalPath(
+            THProjectPathResolver.canonicalize(filename),
+          );
+
+    return _item(
+      _texts.projectTreeRenameFile,
+      THProjectControllerBase.isRenameableNode(node)
+          ? _withContext(
+              (BuildContext context) =>
+                  MPDialogAux.renameFile(context, filePath: filename!),
+            )
+          : null,
+    );
+  }
 
   /// The `.th2` file of the active tab, if it is one.
   TH2FileEditController? get _activeDrawing {

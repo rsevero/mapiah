@@ -403,6 +403,7 @@ void main() {
       'Rename station…',
       'Rename survey…',
       'Rename scrap…',
+      'Rename file…',
       'Equate stations…',
       'Fix station…',
       'Join…',

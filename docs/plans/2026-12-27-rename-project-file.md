@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2023- Mapiah Ltda -->
 # Rename a file of the project
 
-**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 5 done (see _Implementation notes_).
+**Status:** approved by the user on 2026-12-27, who changed decision 4 (only the file's name is changed on disk). Steps 1 to 6 done (see _Implementation notes_).
 
 **Goal:** a _Rename file…_ command that renames a configuration, `.th` or `.th2` file on disk and changes every line of the project that reads it, after showing the changes. It does the `TODO.md` item _Rename file used in project_.
 
@@ -114,6 +114,14 @@ From `t4221` on, in temporary folders and with `p.join`, so they pass on Windows
 - The question of Ctrl+Z says that the file is renamed on disk at once, and has only _Undo_ (or _Redo_) and _Cancel_.
 - For step 6: the help section _Undo a project command_ gets the rename there, as nobody can rename a file yet.
 - Tests: `t4229`.
+
+**Step 6** (2026-12-27):
+- `MPRenameFileDialogWidget` plans again at each letter, with the include lines found once when it opens (`MPDialogAux.renameFile`). `renameProjectFile` checks everything again.
+- `MPTherionRunner.isAnyRunning` tells whether Therion is running from any window. The rename, its undo and its redo are refused meanwhile.
+- The _New features_ entry of the changelog is written here instead of in step 7, as the command can already be used.
+- The index of the help page didn't have _Rename a scrap_: it was added with _Rename a file_.
+- For step 8: the item of the _Project_ menu has no keys yet.
+- Tests: `t4230`.
 
 ## Risks
 - **Until the changed lines are saved, the project on disk is broken:** Therion doesn't find the file, and discarding the changes leaves a missing file in the tree. The dialog says it (decision 6), and the changed files are marked as unsaved.

@@ -2866,6 +2866,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get projectTreeRenameFile => 'Rename file…';
+
+  @override
   String get projectTreeRenameScrap => 'Rename scrap…';
 
   @override
@@ -2962,6 +2965,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectUndoRenameFileDialogTitle(String command) {
     return 'Undo \"$command\"?';
   }
+
+  @override
+  String get renameFileBusy =>
+      'The file wasn\'t renamed, because Therion is running or a file is being read or saved. Try again afterwards.';
+
+  @override
+  String renameFileDialogTitle(String fileName) {
+    return 'Rename $fileName';
+  }
+
+  @override
+  String get renameFileEmptyName => 'Type a name.';
+
+  @override
+  String get renameFileInvalidName => 'A file can\'t have this name.';
+
+  @override
+  String renameFileLineNotUnderstood(String place) {
+    return 'Mapiah can\'t change the line that reads the file: $place.';
+  }
+
+  @override
+  String get renameFileNameTaken =>
+      'This folder, or the project, already has a file or folder with this name.';
+
+  @override
+  String get renameFileNewNameLabel => 'New name';
+
+  @override
+  String renameFileNotInEncoding(String place) {
+    return 'The encoding of the file that reads it can\'t write this name: $place.';
+  }
+
+  @override
+  String get renameFileNotParsed =>
+      'The file wasn\'t renamed, because the project couldn\'t be read with the new name.';
+
+  @override
+  String get renameFileNotRenameable =>
+      'This file is no longer part of the project.';
+
+  @override
+  String renameFileNotRenamedOnDisk(String error) {
+    return 'The file couldn\'t be renamed on disk: $error';
+  }
+
+  @override
+  String get renameFileOtherKind =>
+      'The name of a configuration file can\'t end in .th or .th2: Mapiah would take it for another kind of file.';
+
+  @override
+  String renameFileReadsAnotherFile(String place) {
+    return 'With this name, Therion would read the wrong file in $place, because of the folders it searches.';
+  }
+
+  @override
+  String get renameFileSameName => 'This is already the file\'s name.';
+
+  @override
+  String get renameFileUnsaved =>
+      'The changed files stay unsaved. Save them: until then, the project on disk still reads the old name, and Therion won\'t find the file.';
 
   @override
   String get renameLookingForChanges => 'Looking for the changes…';

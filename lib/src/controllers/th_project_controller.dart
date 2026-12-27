@@ -11,6 +11,7 @@ import 'package:mapiah/src/auxiliary/mp_create_thids_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_groups.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_platform.dart';
+import 'package:mapiah/src/auxiliary/mp_therion_runner.dart';
 import 'package:mapiah/src/auxiliary/th_file_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_include_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_join_aux.dart';
@@ -2172,6 +2173,7 @@ abstract class THProjectControllerBase with Store {
 
     if ((_fileRename != null) ||
         isParsing ||
+        MPTherionRunner.isAnyRunning ||
         (_fileOperationCount > 0) ||
         (drawing?.isLoading ?? false)) {
       return busy;
@@ -4958,6 +4960,13 @@ abstract class THProjectControllerBase with Store {
       ...includeLinesOf(path),
   ];
 
+  /// Whether [node] is a file _Rename file…_ works on: a configuration,
+  /// `.th` or `.th2` file that isn't missing.
+  static bool isRenameableNode(THProjectNode? node) =>
+      (node is THConfigFileNode) ||
+      (node is THDataFileNode) ||
+      (node is TH2FileNode);
+
   /// What renaming the project file [filePath] to [newName] changes, or why
   /// it can't be done. Changes nothing. [includeLines] are those of
   /// [allIncludeLines], for a caller that plans again at each letter typed.
@@ -4972,9 +4981,7 @@ abstract class THProjectControllerBase with Store {
     );
     final THProjectFileNode? node = nodeByCanonicalPath(path);
 
-    if ((node is! THConfigFileNode) &&
-        (node is! THDataFileNode) &&
-        (node is! TH2FileNode)) {
+    if (!isRenameableNode(node)) {
       return const THFileRenamePlan.failed(THFileRenameProblem.notRenameable);
     }
 

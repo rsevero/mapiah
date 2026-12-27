@@ -4275,6 +4275,11 @@
       }
     }
   },
+  "projectTreeRenameFile": "Rename file…",
+  "@projectTreeRenameFile": {
+    "description": "Command of the project tree and of the Project menu of macOS that renames a file of the project. Used on: THProjectTreeNodeWidget, MPMenuBarController",
+    "type": "text"
+  },
   "projectTreeRenameScrap": "Rename scrap…",
   "@projectTreeRenameScrap": {
     "description": "Entry of the row menus of files and scraps, and button of the scrap options window, that open the Rename scrap dialog. Used on: THProjectTreeNodeWidget, TH2ElementTreeRowWidget, MPScrapOptionsEditWidget",
@@ -4446,6 +4451,106 @@
         "type": "String"
       }
     }
+  },
+  "renameFileBusy": "The file wasn't renamed, because Therion is running or a file is being read or saved. Try again afterwards.",
+  "@renameFileBusy": {
+    "description": "Error of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileDialogTitle": "Rename {fileName}",
+  "@renameFileDialogTitle": {
+    "description": "Title of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileEmptyName": "Type a name.",
+  "@renameFileEmptyName": {
+    "description": "Error of the rename file dialog without a name. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileInvalidName": "A file can't have this name.",
+  "@renameFileInvalidName": {
+    "description": "Error of the rename file dialog for characters or names the system doesn't accept. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileLineNotUnderstood": "Mapiah can't change the line that reads the file: {place}.",
+  "@renameFileLineNotUnderstood": {
+    "description": "Error of the rename file dialog. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileNameTaken": "This folder, or the project, already has a file or folder with this name.",
+  "@renameFileNameTaken": {
+    "description": "Error of the rename file dialog when the name is used on disk, by an open tab or by a missing file of the project. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNewNameLabel": "New name",
+  "@renameFileNewNameLabel": {
+    "description": "Label of the new name field of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNotInEncoding": "The encoding of the file that reads it can't write this name: {place}.",
+  "@renameFileNotInEncoding": {
+    "description": "Error of the rename file dialog. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileNotParsed": "The file wasn't renamed, because the project couldn't be read with the new name.",
+  "@renameFileNotParsed": {
+    "description": "Error of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNotRenameable": "This file is no longer part of the project.",
+  "@renameFileNotRenameable": {
+    "description": "Error of the rename file dialog when the project changed since it opened. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileNotRenamedOnDisk": "The file couldn't be renamed on disk: {error}",
+  "@renameFileNotRenamedOnDisk": {
+    "description": "Error of the rename file dialog. error: what the system says. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileOtherKind": "The name of a configuration file can't end in .th or .th2: Mapiah would take it for another kind of file.",
+  "@renameFileOtherKind": {
+    "description": "Error of the rename file dialog. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileReadsAnotherFile": "With this name, Therion would read the wrong file in {place}, because of the folders it searches.",
+  "@renameFileReadsAnotherFile": {
+    "description": "Error of the rename file dialog when the search path of Therion leads a line to another file. place: the file and line, such as cave.th:3. Used on: MPRenameFileDialogWidget",
+    "type": "text",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFileSameName": "This is already the file's name.",
+  "@renameFileSameName": {
+    "description": "Error of the rename file dialog when the name is the current one. Used on: MPRenameFileDialogWidget",
+    "type": "text"
+  },
+  "renameFileUnsaved": "The changed files stay unsaved. Save them: until then, the project on disk still reads the old name, and Therion won't find the file.",
+  "@renameFileUnsaved": {
+    "description": "Under the lines the rename of a file changes. Used on: MPRenameFileDialogWidget",
+    "type": "text"
   },
   "renameLookingForChanges": "Looking for the changes…",
   "@renameLookingForChanges": {

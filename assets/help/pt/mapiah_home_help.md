@@ -38,7 +38,9 @@ A documentação completa para impressão, incluindo instruções de instalaçã
   - [Juntar](#juntar)
   - [Listar e editar joins](#listar-e-editar-joins)
   - [Renomear uma base](#renomear-uma-base)
+  - [Renomear um croqui](#renomear-um-croqui)
   - [Renomear uma topografia](#renomear-uma-topografia)
+  - [Renomear um arquivo](#renomear-um-arquivo)
   - [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto)
 - [Executar Therion](#executar-therion)
 - [Salvar, atualizar e fechar](#salvar-atualizar-e-fechar)
@@ -578,11 +580,49 @@ Uma referência dentro da própria topografia não a cita, por isso fica como es
 
 Desfazer e arquivos abertos funcionam como em [Renomear uma base](#renomear-uma-base). Os arquivos de configuração recebem alterações não salvas, como os arquivos `.th`.
 
+### Renomear um arquivo
+
+Renomeia um arquivo de configuração, `.th` ou `.th2` no disco e altera todas as linhas do projeto que o leem.
+
+1. Clique com o botão direito no arquivo e escolha _Renomear arquivo…_.
+2. Digite o novo nome.
+3. Confira a lista de alterações.
+4. Clique em _Renomear_, ou pressione Enter.
+5. Salve os arquivos alterados.
+
+No macOS, _Renomear arquivo…_ também está no menu _Projeto_ da barra de menus. Ali ele renomeia o arquivo da aba ativa.
+
+**Salve os arquivos alterados**
+
+O arquivo recebe o novo nome no disco na hora. As linhas que o leem também mudam, mas ficam sem salvar, mesmo que os arquivos delas não estejam abertos numa aba.
+
+Até você salvá-las, o projeto no disco ainda lê o nome antigo, e o Therion não encontra o arquivo. Se você as descartar, a árvore do projeto mostra o arquivo como ausente.
+
+**O que não muda**
+
+* O arquivo continua na pasta dele.
+* Um arquivo `.th` ou `.th2` mantém a extensão, que aparece ao lado do nome. O nome de um arquivo de configuração é editado inteiro.
+* O arquivo mantém a aba, o histórico de desfazer e as alterações não salvas.
+* Os nomes das topografias e os IDs dos croquis não mudam.
+
+**Nomes recusados**
+
+O diálogo diz o motivo quando um nome não pode ser usado. Por exemplo:
+
+* outro arquivo, ou um arquivo ausente do projeto, já tem o nome;
+* o Therion leria outro arquivo com esse nome, em uma das pastas em que ele procura;
+* o nome de um arquivo de configuração termina em `.th` ou `.th2`.
+
+Um arquivo não pode ser renomeado enquanto o Therion está em execução. _Renomear arquivo…_ não está disponível para arquivos ausentes, nem para arquivos não incluídos no projeto.
+
+Para devolver ao arquivo o nome antigo, veja [Desfazer um comando do projeto](#desfazer-um-comando-do-projeto).
+
 ### Desfazer um comando do projeto
 
 Estes comandos podem alterar vários arquivos, e podem ser desfeitos em todos eles de uma vez:
 
 * _Renomear base…_, _Renomear croqui…_ e _Renomear topografia…_;
+* _Renomear arquivo…_, que também devolve ao arquivo o nome antigo no disco;
 * _Juntar…_, quando também cria IDs, e _Editar join_, quando a linha vai para outro arquivo;
 * _Sistemas de coordenadas…_;
 * _Substituir todas_ em _Pesquisar nos arquivos_, que salva os arquivos que altera.
@@ -604,7 +644,17 @@ Refazer (Ctrl+Shift+Z) faz a mesma pergunta.
 
 Você também pode desfazer o último desses comandos sem abrir um arquivo: clique com o botão direito no arquivo raiz e escolha, por exemplo, _Desfazer 'Renomear base'_. Ele é desfeito em todos os arquivos, sem pergunta. Depois disso, o menu também tem _Refazer 'Renomear base'_.
 
-A opção fica cinza quando um dos arquivos mudou depois do comando.
+A opção fica cinza quando um dos arquivos mudou depois do comando, ou quando um arquivo renomeado não pode receber o nome antigo de volta.
+
+**Desfazer a renomeação de um arquivo**
+
+O arquivo recebe o nome antigo de volta no disco na hora. As linhas que o leem são restauradas, e ficam sem salvar.
+
+O Mapiah pergunta só se deve desfazê-la ou não, pois ela não pode ser desfeita em um arquivo só. Desfazer no próprio arquivo renomeado só desfaz as alterações do conteúdo dele.
+
+Se nenhuma linha mudou, como quando você renomeia o arquivo raiz, desfaça pela árvore do projeto.
+
+Se o arquivo não pode receber o nome antigo de volta, por exemplo porque outro arquivo tem esse nome, só a linha do arquivo atual é desfeita. Uma mensagem então diz que o arquivo mantém o nome.
 
 **Quando só um arquivo é desfeito**
 

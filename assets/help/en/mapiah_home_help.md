@@ -38,7 +38,9 @@ The complete printable documentation, including installation instructions, help 
   - [Join](#join)
   - [List and edit joins](#list-and-edit-joins)
   - [Rename a station](#rename-a-station)
+  - [Rename a scrap](#rename-a-scrap)
   - [Rename a survey](#rename-a-survey)
+  - [Rename a file](#rename-a-file)
   - [Undo a project command](#undo-a-project-command)
 - [Run Therion](#run-therion)
 - [Saving, refreshing and closing](#saving-refreshing-and-closing)
@@ -578,11 +580,49 @@ A reference inside the survey itself doesn't name it, so it stays as it is.
 
 Undo and open files work as in [Rename a station](#rename-a-station). Configuration files get unsaved changes, as `.th` files do.
 
+### Rename a file
+
+Renames a configuration, `.th` or `.th2` file on disk, and changes every line of the project that reads it.
+
+1. Right-click the file and choose _Rename file…_.
+2. Type the new name.
+3. Check the list of changes.
+4. Click _Rename_, or press Enter.
+5. Save the changed files.
+
+On macOS, _Rename file…_ is also in the _Project_ menu of the menu bar. There it renames the file of the active tab.
+
+**Save the changed files**
+
+The file gets its new name on disk at once. The lines that read it change too, but they stay unsaved, even if their files aren't open in a tab.
+
+Until you save them, the project on disk still reads the old name, and Therion doesn't find the file. If you discard them, the project tree shows the file as missing.
+
+**What stays the same**
+
+* The file stays in its folder.
+* A `.th` or `.th2` file keeps its extension, which is shown beside the name. The name of a configuration file is edited whole.
+* The file keeps its tab, its undo history and its unsaved changes.
+* The names of surveys and the IDs of scraps don't change.
+
+**Names that are refused**
+
+The dialog gives the reason when a name can't be used. For example:
+
+* another file, or a missing file of the project, already has the name;
+* Therion would read another file with that name, from one of the folders it searches;
+* the name of a configuration file ends in `.th` or `.th2`.
+
+A file can't be renamed while Therion is running. _Rename file…_ isn't available for missing files, nor for files not included in the project.
+
+To give the file its old name back, see [Undo a project command](#undo-a-project-command).
+
 ### Undo a project command
 
 These commands can change several files, and can be undone in all of them at once:
 
 * _Rename station…_, _Rename scrap…_ and _Rename survey…_;
+* _Rename file…_, which also renames the file back on disk;
 * _Join…_, when it also creates IDs, and _Edit join_, when the line moves to another file;
 * _Coordinate systems…_;
 * _Replace all_ in _Search in files_, which saves the files it changes.
@@ -604,7 +644,17 @@ Redo (Ctrl+Shift+Z) asks the same question.
 
 You can also undo the last of these commands without opening a file: right-click the root file and choose, for example, _Undo 'Rename station'_. It undoes it in all the files, without a question. After that, the menu also has _Redo 'Rename station'_.
 
-The entry is gray when one of the files changed since the command.
+The entry is gray when one of the files changed since the command, or when a renamed file can't be renamed back.
+
+**Undo the rename of a file**
+
+The file gets its old name back on disk at once. The lines that read it are restored, and stay unsaved.
+
+Mapiah asks only whether to undo it or not, as it can't be undone in only one file. Undo in the renamed file itself takes back only the changes to its contents.
+
+If no line changed, as when you rename the root file, undo it from the project tree.
+
+If the file can't be renamed back, for example because another file has the old name, only the line of the current file is undone. A message then says that the file keeps its name.
 
 **When only one file is undone**
 
