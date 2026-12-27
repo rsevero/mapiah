@@ -45,6 +45,7 @@
   * Mapiah Multiwindow: the interactive _Simplify lines_ dialog opens in a window of its own, as the option windows do, so it no longer covers the drawing. While it is open, the drawing can be zoomed and panned, which doesn't change the result. See _Simplify with a preview_ in the help. Added `t4198`.
   * `mapiah --help` writes the options of the command line in the terminal, and `mapiah --version` the version. An option that Mapiah doesn't know is still ignored, but a message in the terminal now names it. Added `t4201`.
   * _Browse…_, in _New project_, and _Loading file_ have an ellipsis instead of three dots, as the other texts do.
+  * Windows: Mapiah and Mapiah Multiwindow are installed in `Program Files`, as 64-bit programs, instead of `Program Files (x86)`. The installer removes the older version by itself and keeps the settings. If you had pinned Mapiah to the taskbar, pin it again.
 * Fixes:
   * English: the names of symbols and options and some commands now have a capital only in their first word, as the other texts do: _Water flow_, _Station names_, _Replace all_ and _Zoom options_, for example.
   * Some texts of the interface, in English and Portuguese, now use the terms of their glossaries, as the help pages do: _Configuration file_ instead of _THConfig file_, _line points_ instead of _end points_, _Edit line_ instead of _Node/line edit_, _Project tree width_, _File name_ and _ID_, among others.
@@ -73,6 +74,7 @@
   * The mouse pointer over the title of an option window, or of the interactive _Simplify lines_ dialog, no longer shows that it can be dragged when the window is inside the drawing area. It shows it only in Mapiah Multiwindow, over the windows that are moved by their title. Added tests to `t3151` and `t4115`.
   * Mapiah Multiwindow: the option windows, the lists of choices opened from them and the interactive _Simplify lines_ dialog have rounded corners on Linux too, as in the drawing area. On Windows 11, Mapiah now asks the system for them. Added a test to `t4171`.
 * Infrastructure maintenance:
+  * The _Mapiah Windows release_ workflow, when run as _Test only_, tests the update from 1.7.0 with both installers: `packaging/windows/test_update.ps1`.
   * Linux: the packages have a 48×48 icon, and the AppImage has the metainfo file and names its icons as its menu entry does. `scripts/update_flutter_and_mapiah_version.dart` also writes the highlights of the release in the metainfo file, and the _Mapiah Linux_ workflow validates it and the menu entries. Added `t4199`.
   * `scripts/test_fast.sh` clears the loaded assets between test files, as a help page left loading by one kept loading forever in the next ones.
   * The new `MPShortcut` lists the keyboard shortcuts of the commands, with their keys on each system. The key handlers, tooltips and menus read it, and the keys are no longer in the texts of the tooltips, in any language. The help pages mark with HTML comments the note about the keys of macOS and the keys that differ there (`mp_help_shortcuts.dart`). Added `t4194` and `t4191`.

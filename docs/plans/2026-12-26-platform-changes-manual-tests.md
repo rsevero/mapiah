@@ -114,11 +114,11 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 - [ ] F10, Shift+F10 and the Menu key open their menus.
 - [ ] Ctrl+F4 closes the tab, and Alt+F4 closes Mapiah.
 - [ ] The Windows key with a letter does nothing in Mapiah.
+- [ ] With Mapiah 1.7.0 installed and open, the new installer offers to close it and leaves only one Mapiah: in the installed apps, in the Start menu and in `Program Files`. The settings and the recent projects are still there.
 - [ ] With Windows in dark mode, the title bar is light, also after changing the mode while Mapiah runs. In Mapiah Multiwindow, also those of the other windows.
 
 ## Later steps
 Each step adds its checks here when it is done. Already known:
-- [ ] **Installer of Windows (step 14):** an update from an older version leaves only one copy of Mapiah.
 - [ ] **Settings folders of Linux (step 15):** the settings are carried over to the new folders.
 - [ ] **Accessibility (step 16):** the trial with the screen reader of each system.
 - [ ] **Menu bar of macOS (step 17):** its commands work, and none acts twice.

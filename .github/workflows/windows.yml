@@ -204,6 +204,15 @@ jobs:
             exit 1
           fi
 
+      # From the last release with 32-bit installers, which went to
+      # "Program Files (x86)": see [Code] in packaging/windows/mapiah.iss.
+      - name: Test the update from 1.7.0 (test only)
+        if: github.event_name == 'workflow_dispatch' && inputs.test_only
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: packaging/windows/test_update.ps1
+
       - name: Publish Release
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_only) }}
         env:

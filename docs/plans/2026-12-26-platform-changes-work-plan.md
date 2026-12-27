@@ -51,7 +51,10 @@ In this order:
    - `--help` and `--version` always run on their own and open no window, except on macOS, where an empty one may show for an instant.
    - The terminal has the language of the system, as the settings aren't read yet. The older error messages are still only in English.
    - An unknown option doesn't stop Mapiah, so the files still open. When they go to a Mapiah already running, only its log names the option.
-14. **Windows installer:** `Program Files`, for both builds. You try an update from 1.7.0 before the merge.
+14. **Windows installer:** `Program Files`, for both builds. You try an update from 1.7.0 before the merge. **Done.**
+   - A 64-bit installer looks for an earlier installation only among the 64-bit ones. So ours removes the 32-bit one itself, with its own uninstaller, after closing Mapiah.
+   - A folder that the user chose for the older version is kept.
+   - `packaging/windows/test_update.ps1` tests the update of both builds in the Windows workflow, run as _Test only_.
 15. **Linux settings folders:** decision 4 of the Linux study, with its tests. Both builds in the same release. The old files are deleted in a release after 2.0.0, as that study says.
 16. **Accessibility:** first your trial with the screen readers, then a list, then the fixes.
 17. **macOS menu bar and ⌘\`:** a detailed plan of its own first. It reuses the list of step 3.

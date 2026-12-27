@@ -220,3 +220,5 @@ Após instalar o Therion, você pode testá-lo com os [dados de exemplo](https:/
 
 ## Atualização do Mapiah
 Para atualizar o Mapiah, siga as mesmas instruções de instalação correspondentes ao seu sistema operacional, baixando a versão mais recente disponível na página de [lançamentos do Mapiah](https://github.com/rsevero/mapiah/releases).
+
+No Windows, o instalador substitui a versão anterior e mantém as suas configurações. Se o Mapiah estava fixado na barra de tarefas em uma versão anterior à 2.0.0, fixe-o de novo.
