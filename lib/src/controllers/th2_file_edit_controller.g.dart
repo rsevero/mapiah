@@ -2662,18 +2662,24 @@ mixin _$TH2FileEditController on TH2FileEditControllerBase, Store {
   }
 
   @override
-  void _restoreKeptSelection(
-    ({
-      Set<int> elementMPIDs,
-      Map<int, MPEndControlPointType> endControlPointTypes,
-      bool isEditingLine,
-    })?
-    kept,
+  void _selectChangedElements(Set<int> mpIDs) {
+    final _$actionInfo = _$TH2FileEditControllerBaseActionController
+        .startAction(name: 'TH2FileEditControllerBase._selectChangedElements');
+    try {
+      return super._selectChangedElements(mpIDs);
+    } finally {
+      _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _editSelectedLineAgain(
+    Map<int, MPEndControlPointType> endControlPointTypes,
   ) {
     final _$actionInfo = _$TH2FileEditControllerBaseActionController
-        .startAction(name: 'TH2FileEditControllerBase._restoreKeptSelection');
+        .startAction(name: 'TH2FileEditControllerBase._editSelectedLineAgain');
     try {
-      return super._restoreKeptSelection(kept);
+      return super._editSelectedLineAgain(endControlPointTypes);
     } finally {
       _$TH2FileEditControllerBaseActionController.endAction(_$actionInfo);
     }

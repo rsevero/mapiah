@@ -583,7 +583,9 @@ A segunda fileira tem a visualização e os auxílios de edição:
 
 **Desfazer nunca perde alterações.** Se você desfaz algumas alterações e depois faz uma nova, as desfeitas não são perdidas: continue pressionando Ctrl+Z para voltar também por elas.
 
-**Desfazer e refazer mantêm a seleção** quando alteram só elementos selecionados. Durante a edição de uma linha, a edição continua. Nos outros casos, nada fica selecionado depois.
+**Desfazer e refazer selecionam o que alteraram**, inclusive os elementos que trazem de volta. Se estiver em outro croqui, ele passa a ser o ativo. Elementos ocultos não são selecionados.
+
+Durante a edição de uma linha, a edição continua se só essa linha foi alterada.
 
 **As edições do texto também são desfeitas aqui**, uma por vez (veja [Desfazer e salvar](#desfazer-e-salvar)).
 

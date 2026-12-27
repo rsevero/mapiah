@@ -583,7 +583,9 @@ The second row has the view and the editing aids:
 
 **Undo never loses changes.** If you undo some changes and then make a new one, the undone changes aren't lost: keep pressing Ctrl+Z to go back through them too.
 
-**Undo and redo keep the selection** when they change only selected elements. While you edit a line, you go on editing it. Otherwise, nothing is selected afterwards.
+**Undo and redo select what they changed**, including elements they bring back. If it is in another scrap, that scrap becomes the active one. Hidden elements are not selected.
+
+While you edit a line, you go on editing it if only that line changed.
 
 **Edits to the text are undone here too**, one at a time (see [Undo and save](#undo-and-save)).
 

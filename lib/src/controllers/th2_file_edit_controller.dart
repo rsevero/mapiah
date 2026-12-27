@@ -89,23 +89,23 @@ import 'package:path/path.dart' as p;
 
 part 'th2_file_edit_controller.g.dart';
 
-/// The selection an undo or a redo keeps. [endControlPointTypes] has the
-/// selected end and control points of the line being edited, by the MPID of
+/// What an undo or a redo changes, and the line being edited before it, if
+/// any, with the types of its selected end and control points by the MPID of
 /// their line segments.
-typedef _TH2KeptSelection = ({
-  Set<int> elementMPIDs,
-  bool isEditingLine,
+typedef _TH2HistoryChange = ({
+  Set<int> changedMPIDs,
+  int? editedLineMPID,
   Map<int, MPEndControlPointType> endControlPointTypes,
 });
 
-/// The states in which an undo or a redo can keep the selection. In the
-/// others, elements are being dragged or added.
-const Set<MPTH2FileEditStateType> _statesThatKeepSelection =
-    <MPTH2FileEditStateType>{
-      MPTH2FileEditStateType.editSingleLine,
-      MPTH2FileEditStateType.elementRotate,
-      MPTH2FileEditStateType.selectNonEmptySelection,
-    };
+/// The states in which something is being dragged: an undo or a redo selects
+/// nothing then, as the drag would go on with the new selection.
+const Set<MPTH2FileEditStateType> _draggingStates = <MPTH2FileEditStateType>{
+  MPTH2FileEditStateType.movingBezierCurve,
+  MPTH2FileEditStateType.movingElements,
+  MPTH2FileEditStateType.movingEndControlPoints,
+  MPTH2FileEditStateType.movingSingleControlPoint,
+};
 
 class TH2FileEditController = TH2FileEditControllerBase
     with _$TH2FileEditController;
@@ -3637,6 +3637,7 @@ abstract class TH2FileEditControllerBase
           return;
         case TH2TextApplyApplied():
           _undoRedoDone();
+          _selectChangedElements(undoRedoController.lastTextEditMPIDs);
           triggerAllElementsRedraw();
 
           return;
@@ -3708,7 +3709,22 @@ abstract class TH2FileEditControllerBase
       return;
     }
 
+    final Set<int> changedMPIDs = <int>{};
+
     if (session.isLoadedTextEditFinished(redo: redo)) {
+      final MPUndoStep? step = redo
+          ? undoRedoController.nextRedo
+          : undoRedoController.nextUndo;
+
+      if (step != null) {
+        changedMPIDs.addAll(
+          MPCommandChangedElementsAux.changedElementMPIDs(
+            step.command.undoCommand,
+            th2File: _th2File,
+          ),
+        );
+      }
+
       _traverseHistoryInTextMode(session, redo: redo, followsText: true);
 
       if (!session.isOpen) {
@@ -3736,8 +3752,13 @@ abstract class TH2FileEditControllerBase
           return;
         case TH2TextApplyApplied():
         case TH2TextApplyUnchanged():
+          if (result is TH2TextApplyApplied) {
+            changedMPIDs.addAll(undoRedoController.lastTextEditMPIDs);
+          }
+
           _returnToCanvas();
           _undoRedoDone();
+          _selectChangedElements(changedMPIDs);
           triggerAllElementsRedraw();
           _focusActiveNodeAfterFrame(TH2EditMode.canvas);
       }
@@ -4708,30 +4729,29 @@ abstract class TH2FileEditControllerBase
     overlayWindowController.clearOverlayWindows();
   }
 
-  /// The selection to restore after [step] is undone or redone: the current
-  /// one when [step] changes only selected elements, null otherwise.
-  _TH2KeptSelection? _selectionToKeep(MPUndoStep? step) {
+  /// What undoing or redoing [step] will change. Null when nothing should be
+  /// selected after it.
+  _TH2HistoryChange? _changeOfStep(MPUndoStep? step) {
     final MPTH2FileEditStateType stateType = stateController.state.type;
-    final Set<int> selectedMPIDs = selectionController
-        .mpSelectedElementsLogical
-        .keys
-        .toSet();
 
     if ((step == null) ||
         (_editMode != TH2EditMode.canvas) ||
-        selectedMPIDs.isEmpty ||
-        !_statesThatKeepSelection.contains(stateType) ||
-        !MPCommandChangedElementsAux.changesOnlySelected(
-          step.command.undoCommand,
-          th2File: _th2File,
-          selectedMPIDs: selectedMPIDs,
-        )) {
+        _draggingStates.contains(stateType)) {
       return null;
     }
 
+    final bool isEditingLine =
+        (stateType == MPTH2FileEditStateType.editSingleLine) &&
+        selectionController.isSingleLineSelected();
+
     return (
-      elementMPIDs: selectedMPIDs,
-      isEditingLine: stateType == MPTH2FileEditStateType.editSingleLine,
+      changedMPIDs: MPCommandChangedElementsAux.changedElementMPIDs(
+        step.command.undoCommand,
+        th2File: _th2File,
+      ),
+      editedLineMPID: isEditingLine
+          ? selectionController.mpSelectedElementsLogical.keys.first
+          : null,
       endControlPointTypes: selectionController.selectedEndControlPoints.map(
         (int mpID, MPSelectedEndControlPoint point) =>
             MapEntry<int, MPEndControlPointType>(mpID, point.type),
@@ -4739,39 +4759,79 @@ abstract class TH2FileEditControllerBase
     );
   }
 
-  /// Selects again what [kept] has, as it is now in the drawing. Selects
-  /// nothing if any of its elements is no longer in the active scrap.
-  @action
-  void _restoreKeptSelection(_TH2KeptSelection? kept) {
-    if (kept == null) {
+  /// Selects what an undo or a redo changed. Goes on editing a line when it is
+  /// all that changed.
+  void _selectChange(_TH2HistoryChange? change) {
+    if (change == null) {
       return;
     }
 
+    _selectChangedElements(change.changedMPIDs);
+
+    if ((change.editedLineMPID != null) &&
+        selectionController.isSingleLineSelected() &&
+        selectionController.isElementSelectedByMPID(change.editedLineMPID!)) {
+      _editSelectedLineAgain(change.endControlPointTypes);
+    }
+  }
+
+  /// Selects the visible elements of [mpIDs] that are still in the drawing.
+  /// Only the elements of the active scrap can be selected: when none of them
+  /// is in it, the scrap of the first one becomes the active one. Without
+  /// points, lines and areas, selects the scraps.
+  @action
+  void _selectChangedElements(Set<int> mpIDs) {
+    final List<THElement> scraps = <THElement>[];
     final List<THElement> elements = <THElement>[];
 
-    for (final int mpID in kept.elementMPIDs) {
-      final THElement? element = _th2File.tryElementByMPID(mpID);
+    for (final THElement element
+        in MPCommandChangedElementsAux.selectableElements(
+          mpIDs,
+          th2File: _th2File,
+        )) {
+      if (element is THScrap) {
+        scraps.add(element);
+      } else if (hideElementController.isElementVisible(element.mpID) &&
+          hideElementController.isScrapVisible(element.parentMPID)) {
+        elements.add(element);
+      }
+    }
 
-      if ((element == null) || !isFromActiveScrap(element)) {
-        return;
+    if (elements.isEmpty) {
+      if (scraps.isNotEmpty) {
+        selectionController.clearSelectedScraps();
+        for (final THElement scrap in scraps) {
+          selectionController.toggleSelectedScrap(scrap.mpID);
+        }
       }
 
-      elements.add(element);
+      return;
     }
 
     elementEditController.updateControllersAfterElementEditPartial();
-    selectionController.setSelectedElements(elements, setState: true);
 
-    if (!kept.isEditingLine) {
-      return;
+    if (!elements.any(isFromActiveScrap)) {
+      setActiveScrap(elements.first.parentMPID);
     }
 
+    selectionController.setSelectedElements(
+      elements.where(isFromActiveScrap).toList(),
+      setState: true,
+    );
+  }
+
+  /// Goes back to editing the selected line, with the end and control points
+  /// of [endControlPointTypes] that it still has selected.
+  @action
+  void _editSelectedLineAgain(
+    Map<int, MPEndControlPointType> endControlPointTypes,
+  ) {
     stateController.setState(MPTH2FileEditStateType.editSingleLine);
 
     for (final MPSelectableEndControlPoint point
         in selectionController.getMPSelectableEndControlPoints().toList()) {
       final MPEndControlPointType? keptType =
-          kept.endControlPointTypes[point.lineSegment.mpID];
+          endControlPointTypes[point.lineSegment.mpID];
 
       /// An end point stays selected when its line segment changes between
       /// straight and Bézier curve.
@@ -4793,13 +4853,13 @@ abstract class TH2FileEditControllerBase
       return;
     }
 
-    final _TH2KeptSelection? keptSelection = _selectionToKeep(
+    final _TH2HistoryChange? change = _changeOfStep(
       undoRedoController.nextUndo,
     );
 
     undoRedoController.undo();
     _undoRedoDone();
-    _restoreKeptSelection(keptSelection);
+    _selectChange(change);
   }
 
   /// Does nothing in text mode, outside an authorized canvas traversal.
@@ -4808,13 +4868,13 @@ abstract class TH2FileEditControllerBase
       return;
     }
 
-    final _TH2KeptSelection? keptSelection = _selectionToKeep(
+    final _TH2HistoryChange? change = _changeOfStep(
       undoRedoController.nextRedo,
     );
 
     undoRedoController.redo();
     _undoRedoDone();
-    _restoreKeptSelection(keptSelection);
+    _selectChange(change);
   }
 
   int get undoCount => undoRedoController.undoCount;

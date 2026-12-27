@@ -4,6 +4,7 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:mapiah/main.dart';
+import 'package:mapiah/src/auxiliary/mp_command_changed_elements_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_edit_base.dart';
 import 'package:mapiah/src/auxiliary/mp_text_to_user.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
@@ -217,6 +218,11 @@ abstract class MPUndoRedoControllerBase with Store {
       step.command.mapUndo['commandType'] ==
       MPCommandType.replaceTH2FileContents.name;
 
+  /// The elements the last [executeTextEdit] changed.
+  Set<int> _lastTextEditMPIDs = const <int>{};
+
+  Set<int> get lastTextEditMPIDs => _lastTextEditMPIDs;
+
   /// Applies [text]: [after] is the drawing of that text, and [before] the one
   /// it replaces. [textSteps] lead to [text] from the drawing's text, and
   /// [tidySteps] are what Mapiah tidied in it. [loadedEdit] is the text edit of the history
@@ -240,6 +246,10 @@ abstract class MPUndoRedoControllerBase with Store {
     final Map<String, dynamic> newContents =
         TH2FileContentsPatchAux.sharingEqualElements(after, reference: before);
 
+    _lastTextEditMPIDs = MPCommandChangedElementsAux.changedByTextEdit(
+      before: before,
+      after: newContents,
+    );
     _th2FileEditController.bumpModelRevision();
     _th2FileEditController.elementEditController.executeReplaceTH2FileContents(
       newContents,

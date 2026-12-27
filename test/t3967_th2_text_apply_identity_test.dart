@@ -412,7 +412,8 @@ void main() {
       expectCloneOfLive(controller, w);
 
       controller.undo();
-      expect(selection.mpSelectedElementsLogical, isEmpty);
+      expect(selection.mpSelectedElementsLogical.keys, <int>[w]);
+      expectCloneOfLive(controller, w);
       selectLine(controller, 'w');
       selection.getSelectedLineLineSegmentsMPIDs();
 

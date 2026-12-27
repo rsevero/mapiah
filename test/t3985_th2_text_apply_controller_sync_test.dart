@@ -130,7 +130,8 @@ void main() {
 
       controller.redo();
 
-      expect(controller.activeScrapID, s1);
+      /// Redo selects the point it brings back, in its scrap.
+      expect(controller.activeScrapID, s2);
       expect(controller.hasMultipleScraps, isTrue);
       expect(controller.hideElementController.isScrapVisible(s1), isTrue);
     },
@@ -154,7 +155,9 @@ void main() {
     expect(controller.hideElementController.isScrapVisible(s2), isTrue);
 
     controller.undo();
-    expect(controller.activeScrapID, s2);
+
+    /// Undo selects the elements it brings back, in their scrap.
+    expect(controller.activeScrapID, s1);
     expect(controller.hideElementController.isScrapVisible(s2), isTrue);
     expect(controller.hideElementController.isScrapVisible(s1), isTrue);
 
@@ -215,9 +218,10 @@ void main() {
       controller.redo();
 
       expect(
-        controller.stateController.state.type,
-        MPTH2FileEditStateType.selectEmptySelection,
+        controller.selectionController.mpSelectedElementsLogical.keys,
+        unorderedEquals(<int>[pa.mpID, pb.mpID, line.mpID]),
       );
+      controller.selectionController.deselectAllElements();
       expect(TH2TextApplyTestAux.loadStateSnapshot(controller), appliedState);
 
       final THLine redoneLine = controller.th2File.lineByMPID(line.mpID);
