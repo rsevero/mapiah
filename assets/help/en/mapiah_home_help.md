@@ -476,6 +476,8 @@ Renames a station in the whole project, including the drawings.
 
 On the canvas, the command is in the options window of a selected station point (right-click it, or press O). From a point, the dialog starts with its station.
 
+In a big project, finding the changes takes a while. A moving bar shows that Mapiah is still looking for them.
+
 The station stays in its survey, and each reference keeps its form: `2@cave` becomes `20@cave`.
 
 **What changes**

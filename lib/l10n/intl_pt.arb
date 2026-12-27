@@ -807,6 +807,7 @@
   "projectUndoDialogTitle": "Desfazer \"{command}\" em todos os arquivos?",
   "projectUndoNotNowMessage": "Nenhum arquivo foi alterado, porque um arquivo estava ocupado. Tente de novo.",
   "projectUndoOnlyHereMessage": "\"{command}\" foi desfeito só neste arquivo. Estes arquivos mudaram depois ou perderam o histórico de desfazer: {files}.",
+  "renameLookingForChanges": "Procurando as mudanças…",
   "renameScrapDialogTitle": "Renomear croqui",
   "renameScrapEndscrapWarning": "O Therion não aceita esse ID no endscrap, por isso ele será removido de lá. Nada mais depende dele.",
   "renameScrapFailed": "Não foi possível renomear o croqui.",

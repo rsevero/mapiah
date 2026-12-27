@@ -19,6 +19,7 @@ import 'package:mapiah/src/pages/th2_file_tabs_page.dart';
 import 'package:mapiah/src/widgets/mp_rename_scrap_dialog_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'rename_dialog_test_aux.dart';
 import 'th2_element_tree_test_aux.dart';
 import 'th_test_aux.dart';
 
@@ -161,10 +162,7 @@ void main() {
 
   Future<void> type(WidgetTester tester, String name, String text) async {
     await tester.enterText(field(name), text);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pumpAndSettle();
+    await settleRenamePlan(tester);
   }
 
   Future<void> openFromRow(WidgetTester tester, THProjectNode node) async {

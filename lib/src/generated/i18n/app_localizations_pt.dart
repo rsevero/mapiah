@@ -2814,6 +2814,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get renameLookingForChanges => 'Procurando as mudanças…';
+
+  @override
   String get renameScrapDialogTitle => 'Renomear croqui';
 
   @override

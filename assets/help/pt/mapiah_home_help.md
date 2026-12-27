@@ -476,6 +476,8 @@ Renomeia uma base no projeto inteiro, inclusive nos desenhos.
 
 Na área de desenho, o comando fica na janela de opções de um ponto de base selecionado (clique nele com o botão direito, ou pressione O). A partir de um ponto, o diálogo começa com a base dele.
 
+Num projeto grande, encontrar as alterações demora um pouco. Uma barra em movimento mostra que o Mapiah ainda está procurando.
+
 A base continua na sua topografia, e cada referência mantém a sua forma: `2@cave` vira `20@cave`.
 
 **O que muda**

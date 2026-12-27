@@ -4160,6 +4160,11 @@
       }
     }
   },
+  "renameLookingForChanges": "Looking for the changes…",
+  "@renameLookingForChanges": {
+    "description": "Shown over a moving bar while a rename dialog looks for everything a rename changes, which takes a while in a big project. Used on: MPRenameNameDialogWidget",
+    "type": "text"
+  },
   "renameScrapDialogTitle": "Rename scrap",
   "@renameScrapDialogTitle": {
     "description": "Title of the rename scrap dialog. Used on: MPRenameScrapDialogWidget",

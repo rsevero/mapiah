@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:mapiah/src/auxiliary/mp_locator.dart';
+import 'package:mapiah/src/auxiliary/mp_typing_pause.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th_element.dart';
@@ -163,11 +164,22 @@ class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
 
   T? _entry;
 
+  /// The new name typed, without the spaces around it.
+  String _newName = '';
+
   /// The plan of the current entry and name, once computed.
   MPNameRenamePreview? _plan;
 
   /// Counts the plans asked, so only the latest one is shown.
   int _planRequest = 0;
+
+  /// Whether the plan is being made. In a big project, looking for what
+  /// names the entry takes a while.
+  bool _isPlanning = false;
+
+  /// Waits for the whole name of the entry, so typing `101` doesn't also
+  /// look for `1` and `10`.
+  final MPTypingPause _entryPause = MPTypingPause();
 
   /// Whether the user confirmed what the plan asks to confirm.
   bool _isConfirmed = false;
@@ -188,11 +200,14 @@ class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
     }
 
     _entryField.controller.addListener(_onEntryChanged);
+    _entryField.focusNode.addListener(_onEntryFocusChanged);
     _nameController.addListener(_onNameChanged);
+    unawaited(_makePlan());
   }
 
   @override
   void dispose() {
+    _entryPause.dispose();
     _entryField.dispose();
     _nameController.dispose();
     _nameFocusNode.dispose();
@@ -211,45 +226,87 @@ class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
     }
 
     _entry = entry;
-    _replan();
+    _forgetPlan();
+    _entryPause.schedule(_replan);
+  }
+
+  /// Leaving the field shows whether its text names no entry.
+  void _onEntryFocusChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _onNameChanged() {
-    if (!mounted) {
+    final String name = _nameController.text.trim();
+
+    /// The selection also changes, as when the field gets the focus.
+    if (!mounted || (name == _newName)) {
       return;
     }
 
+    _newName = name;
     _replan();
+  }
+
+  /// Drops the plan, and the answer of one being made.
+  void _forgetPlan() {
+    _planRequest++;
+
+    setState(() {
+      _plan = null;
+      _isPlanning = false;
+      _isConfirmed = false;
+      _applyError = null;
+    });
   }
 
   /// Asks the plan of the current entry and name; a newer request makes
   /// an older answer stale.
   void _replan() {
+    _entryPause.cancel();
+    _forgetPlan();
+    unawaited(_makePlan());
+  }
+
+  /// Without a new name yet, the plan already looks for what names the
+  /// entry, so it is ready sooner once there is one.
+  Future<void> _makePlan() async {
     final T? entry = _entry;
-    final String name = _nameController.text.trim();
-    final int request = ++_planRequest;
 
-    setState(() {
-      _plan = null;
-      _isConfirmed = false;
-      _applyError = null;
-    });
-
-    if ((entry == null) || name.isEmpty) {
+    if (entry == null) {
       return;
     }
 
-    unawaited(
-      widget.planFor(entry, name).then((MPNameRenamePreview plan) {
-        if (!mounted || (request != _planRequest)) {
-          return;
-        }
+    final int request = _planRequest;
 
+    bool isCurrent() => mounted && (request == _planRequest);
+
+    _isPlanning = true;
+
+    try {
+      final MPNameRenamePreview plan = await widget.planFor(entry, _newName);
+
+      if (isCurrent()) {
+        _plan = plan;
+      }
+    } on Object catch (error, stackTrace) {
+      MPLocator().mpLog.e(
+        'Failed to look for what a rename changes',
+        error: error,
+        stackTrace: stackTrace,
+      );
+
+      if (isCurrent()) {
+        _applyError = widget.texts.failed;
+      }
+    } finally {
+      if (isCurrent()) {
         setState(() {
-          _plan = plan;
+          _isPlanning = false;
         });
-      }),
-    );
+      }
+    }
   }
 
   bool get _canRename {
@@ -461,7 +518,7 @@ class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
     return changes;
   }
 
-  /// The warning, what to confirm, the list of changes, and the error of a
+  /// The search in progress, the warning, what to confirm, the list of changes, and the error of a
   /// failed _Rename_.
   List<Widget> _buildMessages(
     AppLocalizations appLocalizations,
@@ -480,6 +537,16 @@ class _MPRenameNameDialogWidgetState<T extends THRenameableEntry>
     final String? confirmation = plan?.confirmation;
 
     return <Widget>[
+      if (_isPlanning) ...[
+        const SizedBox(height: mpButtonSpace),
+        Text(
+          appLocalizations.renameLookingForChanges,
+          key: ValueKey<String>('${widget.keyPrefix}Planning'),
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: mpButtonSpace),
+        const LinearProgressIndicator(),
+      ],
       if (warning != null) ...[
         const SizedBox(height: mpButtonSpace),
         Text(

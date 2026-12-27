@@ -2778,6 +2778,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get renameLookingForChanges => 'Looking for the changes…';
+
+  @override
   String get renameScrapDialogTitle => 'Rename scrap';
 
   @override

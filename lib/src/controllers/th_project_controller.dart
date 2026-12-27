@@ -18,6 +18,7 @@ import 'package:mapiah/src/auxiliary/th_scrap_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_references_aux.dart';
 import 'package:mapiah/src/auxiliary/th_station_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_survey_references_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_references_search.dart';
 import 'package:mapiah/src/auxiliary/th_survey_rename_aux.dart';
 import 'package:mapiah/src/auxiliary/th_written_join_aux.dart';
 import 'package:mapiah/src/commands/mp_command.dart';
@@ -33,6 +34,7 @@ import 'package:mapiah/src/elements/th_station_index/th_join_index.dart';
 import 'package:mapiah/src/elements/th_station_index/th_scrap_entry.dart';
 import 'package:mapiah/src/elements/th_station_index/th_station_rename_plan.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_reference.dart';
+import 'package:mapiah/src/elements/th_station_index/th_object_with_id.dart';
 import 'package:mapiah/src/elements/th_station_index/th_survey_reference.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_edit.dart';
 import 'package:mapiah/src/elements/th_station_index/th_name_rename_status.dart';
@@ -266,6 +268,9 @@ abstract class THProjectControllerBase with Store {
 
   bool _isUndoingProjectCommand = false;
 
+  /// The last search for what names a station, a survey or a scrap.
+  THTextReferencesSearch? _referencesSearch;
+
   /// The shape the current project's root was opened with (`null`: detected
   /// from its content); carried into reloads and dirty-preserving full
   /// re-parses.
@@ -436,6 +441,7 @@ abstract class THProjectControllerBase with Store {
     _savedContent.clear();
     _textUndoHistories.clear();
     _undoGroups.clear();
+    _referencesSearch = null;
     _rootShape = null;
     _updateIsParsing();
     _notifyProjectFilesChanged();
@@ -2852,20 +2858,29 @@ abstract class THProjectControllerBase with Store {
   Future<THNameReferences?> stationReferences(
     THStationIndexEntry station,
   ) async {
-    final _THReferenceFiles files = await _referenceFiles();
+    final _THFoundReferences found = await _findStationReferences(station);
 
-    return (files.failedPath == null)
-        ? _stationReferencesIn(station, files)
-        : null;
+    return (found.files.failedPath == null) ? found.references : null;
   }
 
-  THNameReferences _stationReferencesIn(
+  Future<_THFoundReferences> _findStationReferences(
     THStationIndexEntry station,
-    _THReferenceFiles files,
-  ) => THStationReferencesAux(
-    fullName: station.fullName,
-    surveysWithoutNamespace: _surveysWithoutNamespace(),
-  ).findAll(thFiles: files.thFiles, th2Files: files.th2Files);
+  ) {
+    final THStationReferencesAux aux = THStationReferencesAux(
+      fullName: station.fullName,
+      surveysWithoutNamespace: _surveysWithoutNamespace(),
+    );
+
+    return _findReferences(
+      target: <Object>[
+        'station',
+        station.fullName,
+        aux.surveysWithoutNamespace,
+      ],
+      find: THStationReferencesAux.finderOf(aux),
+      findInTH2: aux.findInAllTH2,
+    );
+  }
 
   /// What renaming [station] to [newName] changes, on the current content
   /// of the project's files.
@@ -2873,7 +2888,8 @@ abstract class THProjectControllerBase with Store {
     required THStationIndexEntry station,
     required String newName,
   }) async {
-    final _THReferenceFiles files = await _referenceFiles();
+    final _THFoundReferences found = await _findStationReferences(station);
+    final _THReferenceFiles files = found.files;
 
     if (files.failedPath != null) {
       return THStationRenamePlan.failed(
@@ -2885,7 +2901,7 @@ abstract class THProjectControllerBase with Store {
     return THStationRenameAux.plan(
       fullName: station.fullName,
       newName: newName,
-      references: _stationReferencesIn(station, files),
+      references: found.references,
       contents: files.contents,
       existingFullNames: <String>{
         for (final THStationIndexEntry entry in stationIndex.stations)
@@ -3284,27 +3300,95 @@ abstract class THProjectControllerBase with Store {
     );
   }
 
+  /// What names [target] in the current content of the project's files: the
+  /// text files by [find], in another isolate when they are big, and the
+  /// `.th2` files by [findInTH2]. The last search of the text files is used
+  /// again while [target] and their content are the same.
+  Future<_THFoundReferences> _findReferences({
+    required List<Object> target,
+    required THTextReferencesFinder find,
+    required List<TH2NameReference> Function(List<TH2NameReferenceFile> files)
+    findInTH2,
+  }) async {
+    final String targetKey = target.toString();
+
+    while (true) {
+      final _THReferenceFiles files = await _referenceFiles();
+
+      if (files.failedPath != null) {
+        return _THFoundReferences(files: files);
+      }
+
+      THTextReferencesSearch? search = _referencesSearch;
+
+      if ((search == null) ||
+          !search.answers(
+            target: targetKey,
+            thFiles: files.thFiles,
+            configFiles: files.configFiles,
+          )) {
+        search = THTextReferencesSearch(
+          target: targetKey,
+          thFiles: files.thFiles,
+          configFiles: files.configFiles,
+          find: find,
+        );
+        _referencesSearch = search;
+      }
+
+      final THTextReferencesFound found;
+
+      try {
+        found = await search.found;
+      } on Object {
+        /// Not kept, so that the next plan searches again.
+        if (identical(_referencesSearch, search)) {
+          _referencesSearch = null;
+        }
+        rethrow;
+      }
+
+      /// The files may have changed during a search in another isolate.
+      if (search.answers(
+        target: targetKey,
+        thFiles: _nameReferenceFiles(configFiles: false),
+        configFiles: _nameReferenceFiles(configFiles: true),
+      )) {
+        return _THFoundReferences(
+          files: files,
+          references: THNameReferences(
+            th: found.references,
+            th2: findInTH2(files.th2Files),
+          ),
+          objectsByID: found.objectsByID,
+        );
+      }
+    }
+  }
+
   /// Every place of the project that names the survey [surveyFullPath], in
   /// `.th`, thconfig and `.th2` files. Loads the `.th2` files not loaded
   /// yet; null when one of them can't be read.
   Future<THNameReferences?> surveyReferences(
     List<String> surveyFullPath,
   ) async {
-    final _THReferenceFiles files = await _referenceFiles();
+    final _THFoundReferences found = await _findSurveyReferences(
+      surveyFullPath,
+    );
 
-    return (files.failedPath == null)
-        ? _surveyReferencesIn(surveyFullPath, files)
-        : null;
+    return (found.files.failedPath == null) ? found.references : null;
   }
 
-  static THNameReferences _surveyReferencesIn(
+  Future<_THFoundReferences> _findSurveyReferences(
     List<String> surveyFullPath,
-    _THReferenceFiles files,
-  ) => THSurveyReferencesAux.findAll(
-    surveyFullPath: surveyFullPath,
-    thFiles: files.thFiles,
-    configFiles: files.configFiles,
-    th2Files: files.th2Files,
+  ) => _findReferences(
+    target: <Object>['survey', surveyFullPath],
+    find: THSurveyReferencesAux.finderOf(surveyFullPath),
+    findInTH2: (List<TH2NameReferenceFile> files) =>
+        THSurveyReferencesAux.findInAllTH2(
+          surveyFullPath: surveyFullPath,
+          files: files,
+        ),
   );
 
   /// What renaming the survey [surveyFullPath] to [newName] changes, on the
@@ -3313,7 +3397,10 @@ abstract class THProjectControllerBase with Store {
     required List<String> surveyFullPath,
     required String newName,
   }) async {
-    final _THReferenceFiles files = await _referenceFiles();
+    final _THFoundReferences found = await _findSurveyReferences(
+      surveyFullPath,
+    );
+    final _THReferenceFiles files = found.files;
 
     if (files.failedPath != null) {
       return THSurveyRenamePlan.failed(
@@ -3325,7 +3412,7 @@ abstract class THProjectControllerBase with Store {
     return THSurveyRenameAux.plan(
       surveyFullPath: surveyFullPath,
       newName: newName,
-      references: _surveyReferencesIn(surveyFullPath, files),
+      references: found.references,
       contents: files.contents,
       existingFullNames: _surveyFullNames(),
     );
@@ -3537,7 +3624,22 @@ abstract class THProjectControllerBase with Store {
     required List<String> surveyPath,
     required String newID,
   }) async {
-    final _THReferenceFiles files = await _referenceFiles();
+    final THScrapReferencesAux aux = THScrapReferencesAux(
+      scrapID: scrapID,
+      surveyPath: surveyPath,
+      surveysWithoutNamespace: _surveysWithoutNamespace(),
+    );
+    final _THFoundReferences found = await _findReferences(
+      target: <Object>[
+        'scrap',
+        scrapID,
+        surveyPath,
+        aux.surveysWithoutNamespace,
+      ],
+      find: THScrapReferencesAux.finderOf(aux),
+      findInTH2: aux.findInAllTH2,
+    );
+    final _THReferenceFiles files = found.files;
 
     if (files.failedPath != null) {
       return THScrapRenamePlan.failed(
@@ -3546,29 +3648,23 @@ abstract class THProjectControllerBase with Store {
       );
     }
 
-    final Set<String> surveysWithoutNamespace = _surveysWithoutNamespace();
     final THObjectIDsAux objectIDs = THObjectIDsAux(
       thFiles: files.thFiles,
       th2Files: files.th2Files,
       stationIndex: stationIndex,
-      surveysWithoutNamespace: surveysWithoutNamespace,
+      surveysWithoutNamespace: aux.surveysWithoutNamespace,
     );
 
     return THScrapRenameAux.plan(
       scrapID: scrapID,
       newID: newID,
-      references:
-          THScrapReferencesAux(
-            scrapID: scrapID,
-            surveyPath: surveyPath,
-            surveysWithoutNamespace: surveysWithoutNamespace,
-          ).findAll(
-            thFiles: files.thFiles,
-            configFiles: files.configFiles,
-            th2Files: files.th2Files,
-          ),
+      references: found.references,
       contents: files.contents,
-      objectWithID: (String id) => objectIDs.objectWithID(id, surveyPath),
+      objectWithID: (String id) => objectIDs.objectWithID(
+        id,
+        surveyPath,
+        objectsInData: found.objectsByID,
+      ),
     );
   }
 
@@ -4301,6 +4397,7 @@ abstract class THProjectControllerBase with Store {
     _savedContent.clear();
     _textUndoHistories.clear();
     _undoGroups.clear();
+    _referencesSearch = null;
 
     for (final MapEntry<String, THProjectParsedContentSnapshot> entry
         in result.contentSnapshotsByCanonicalPath.entries) {
@@ -4551,4 +4648,23 @@ class _THReferenceFiles {
     ])
       file.filePath: file.content,
   };
+}
+
+/// What names a station, a survey or a scrap in [files].
+class _THFoundReferences {
+  final _THReferenceFiles files;
+
+  final THNameReferences references;
+
+  /// The objects of a scrap's namespace in the text files, by ID.
+  final Map<String, THObjectWithID> objectsByID;
+
+  const _THFoundReferences({
+    required this.files,
+    this.references = const THNameReferences(
+      th: <THNameReference>[],
+      th2: <TH2NameReference>[],
+    ),
+    this.objectsByID = const <String, THObjectWithID>{},
+  });
 }

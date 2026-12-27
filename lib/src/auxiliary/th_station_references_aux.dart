@@ -4,6 +4,7 @@ import 'package:mapiah/src/auxiliary/th_centreline_aux.dart';
 import 'package:mapiah/src/auxiliary/th_command_block_lines_aux.dart';
 import 'package:mapiah/src/auxiliary/th_name_reference_walker.dart';
 import 'package:mapiah/src/auxiliary/th_station_index_aux.dart';
+import 'package:mapiah/src/auxiliary/th_text_references_search.dart';
 import 'package:mapiah/src/elements/command_options/th_command_option.dart';
 import 'package:mapiah/src/elements/th2_file.dart';
 import 'package:mapiah/src/elements/th_data/th_centreline.dart';
@@ -46,12 +47,21 @@ class THStationReferencesAux {
   THNameReferences findAll({
     required List<THNameReferenceFile> thFiles,
     required List<TH2NameReferenceFile> th2Files,
-  }) => THNameReferences(
-    th: find(thFiles),
-    th2: <TH2NameReference>[
-      for (final TH2NameReferenceFile file in th2Files) ...findInTH2(file),
-    ],
-  );
+  }) => THNameReferences(th: find(thFiles), th2: findInAllTH2(th2Files));
+
+  /// The options of the `.th2` [files] that name the station.
+  List<TH2NameReference> findInAllTH2(List<TH2NameReferenceFile> files) =>
+      <TH2NameReference>[
+        for (final TH2NameReferenceFile file in files) ...findInTH2(file),
+      ];
+
+  /// [find] as a function that can run in another isolate. Static, so that
+  /// it holds only [aux].
+  static THTextReferencesFinder finderOf(THStationReferencesAux aux) =>
+      ({
+        required List<THNameReferenceFile> thFiles,
+        required List<THNameReferenceFile> configFiles,
+      }) => THTextReferencesFound(references: aux.find(thFiles));
 
   /// The words of the `.th` [files] that name the station, in the order of
   /// the files and, in each, of their lines and columns.

@@ -4613,6 +4613,12 @@ abstract class AppLocalizations {
   /// **'\"{command}\" was undone only in this file. These files changed since, or lost their undo history: {files}.'**
   String projectUndoOnlyHereMessage(String command, String files);
 
+  /// Shown over a moving bar while a rename dialog looks for everything a rename changes, which takes a while in a big project. Used on: MPRenameNameDialogWidget
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the changes…'**
+  String get renameLookingForChanges;
+
   /// Title of the rename scrap dialog. Used on: MPRenameScrapDialogWidget
   ///
   /// In en, this message translates to:

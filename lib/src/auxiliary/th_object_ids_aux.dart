@@ -48,7 +48,13 @@ class THObjectIDsAux {
 
   /// The object with the ID [id] in the namespace of what is written inside
   /// the surveys [surveyPath], nearest first; null when the ID is free.
-  THObjectWithID? objectWithID(String id, List<String> surveyPath) {
+  /// [objectsInData] is what [THObjectIDsAux.objectsInData] gives for
+  /// [thFiles], when already known.
+  THObjectWithID? objectWithID(
+    String id,
+    List<String> surveyPath, {
+    Map<String, THObjectWithID>? objectsInData,
+  }) {
     final List<String> namespace = _namespaceOf(surveyPath);
 
     for (final TH2NameReferenceFile file in th2Files) {
@@ -73,21 +79,16 @@ class THObjectIDsAux {
       }
     }
 
-    for (final THNameReferenceFile file in thFiles) {
-      final THObjectWithID? found = _findInData(
-        id: id,
-        namespace: namespace,
-        filePath: file.filePath,
-        lines: THPhysicalLinesAux.splitLines(file.content),
-        elements: THFileParser()
-            .parseString(file.content, filename: file.filePath)
-            .elements,
-        surveyPath: file.surveyPath,
-      );
+    final THObjectWithID? inData =
+        (objectsInData ??
+        THObjectIDsAux.objectsInData(
+          thFiles: thFiles,
+          surveyPath: surveyPath,
+          surveysWithoutNamespace: surveysWithoutNamespace,
+        ))[id];
 
-      if (found != null) {
-        return found;
-      }
+    if (inData != null) {
+      return inData;
     }
 
     final THStationIndexEntry? station = stationIndex.stationByFullName(
@@ -110,45 +111,87 @@ class THObjectIDsAux {
   List<String> _namespaceOf(List<String> surveyPath) =>
       THScrapReferencesAux.namespaceOf(surveyPath, surveysWithoutNamespace);
 
-  THObjectWithID? _findInData({
-    required String id,
+  /// The first object with each ID, in the `.th` [thFiles], in the namespace
+  /// of what is written inside the surveys [surveyPath], nearest first.
+  static Map<String, THObjectWithID> objectsInData({
+    required List<THNameReferenceFile> thFiles,
+    required List<String> surveyPath,
+    required Set<String> surveysWithoutNamespace,
+  }) {
+    final List<String> namespace = THScrapReferencesAux.namespaceOf(
+      surveyPath,
+      surveysWithoutNamespace,
+    );
+    final Map<String, THObjectWithID> objects = <String, THObjectWithID>{};
+
+    for (final THNameReferenceFile file in thFiles) {
+      _addObjects(
+        objects,
+        namespace: namespace,
+        surveysWithoutNamespace: surveysWithoutNamespace,
+        filePath: file.filePath,
+        lines: THPhysicalLinesAux.splitLines(file.content),
+        elements: THFileParser()
+            .parseString(file.content, filename: file.filePath)
+            .elements,
+        surveyPath: file.surveyPath,
+      );
+    }
+
+    return objects;
+  }
+
+  static void _addObjects(
+    Map<String, THObjectWithID> objects, {
     required List<String> namespace,
+    required Set<String> surveysWithoutNamespace,
     required String filePath,
     required List<String> lines,
     required List<THDataElement> elements,
     required List<String> surveyPath,
   }) {
     final bool isInNamespace = THNameReferenceWalker.samePath(
-      _namespaceOf(surveyPath),
+      THScrapReferencesAux.namespaceOf(surveyPath, surveysWithoutNamespace),
       namespace,
     );
 
-    THObjectWithID found(THObjectWithIDKind kind, int lineNumber) =>
-        THObjectWithID(
-          kind: kind,
-          id: id,
-          filePath: filePath,
-          lineNumber: lineNumber,
+    void add(THObjectWithIDKind kind, String id, int lineNumber) =>
+        objects.putIfAbsent(
+          id,
+          () => THObjectWithID(
+            kind: kind,
+            id: id,
+            filePath: filePath,
+            lineNumber: lineNumber,
+          ),
         );
+
+    void addIDOptions(THObjectWithIDKind kind, int lineNumber) {
+      for (final String id in _idOptions(_wordsAt(lines, lineNumber))) {
+        add(kind, id, lineNumber);
+      }
+    }
 
     for (final THDataElement element in elements) {
       if (isInNamespace) {
         final int lineNumber = element.lineNumber;
 
-        if ((element is THSurvey) && (element.surveyId == id)) {
-          return found(THObjectWithIDKind.survey, lineNumber);
-        }
-        if ((element is THMap) &&
-            (GrammarUtils.argumentValue(element.mapId) == id)) {
-          return found(THObjectWithIDKind.map, lineNumber);
-        }
-        if ((element is THCentreline) && _hasID(lines, lineNumber, id)) {
-          return found(THObjectWithIDKind.centreline, lineNumber);
-        }
-        if (element is THInlineScrap) {
-          if (GrammarUtils.argumentValue(element.scrapId) == id) {
-            return found(THObjectWithIDKind.scrap, lineNumber);
-          }
+        if (element is THSurvey) {
+          add(THObjectWithIDKind.survey, element.surveyId, lineNumber);
+        } else if (element is THMap) {
+          add(
+            THObjectWithIDKind.map,
+            GrammarUtils.argumentValue(element.mapId),
+            lineNumber,
+          );
+        } else if (element is THCentreline) {
+          addIDOptions(THObjectWithIDKind.centreline, lineNumber);
+        } else if (element is THInlineScrap) {
+          add(
+            THObjectWithIDKind.scrap,
+            GrammarUtils.argumentValue(element.scrapId),
+            lineNumber,
+          );
 
           final int end = (element.endLineNumber > 0)
               ? element.endLineNumber
@@ -167,46 +210,34 @@ class THObjectIDsAux {
                 ? null
                 : _scrapCommands[words.first.toLowerCase()];
 
-            if ((kind != null) && _hasID(lines, inside, id)) {
-              return found(kind, inside);
+            if (kind != null) {
+              addIDOptions(kind, inside);
             }
           }
         }
       }
 
       if (element is THSurvey) {
-        final THObjectWithID? inside = _findInData(
-          id: id,
+        _addObjects(
+          objects,
           namespace: namespace,
+          surveysWithoutNamespace: surveysWithoutNamespace,
           filePath: filePath,
           lines: lines,
           elements: element.children,
           surveyPath: <String>[element.surveyId, ...surveyPath],
         );
-
-        if (inside != null) {
-          return inside;
-        }
       }
     }
-
-    return null;
   }
 
   static List<String> _wordsAt(List<String> lines, int lineNumber) =>
       GrammarUtils.lineWords(THPhysicalLinesAux.joinedLine(lines, lineNumber));
 
-  /// Whether the line at [lineNumber] has the option `-id` [id].
-  static bool _hasID(List<String> lines, int lineNumber, String id) {
-    final List<String> words = _wordsAt(lines, lineNumber);
-
-    for (int index = 1; index < (words.length - 1); index++) {
-      if ((words[index].toLowerCase() == _idOption) &&
-          (GrammarUtils.argumentValue(words[index + 1]) == id)) {
-        return true;
-      }
-    }
-
-    return false;
-  }
+  /// The values of the `-id` options in [words], those of a line.
+  static List<String> _idOptions(List<String> words) => <String>[
+    for (int index = 1; index < (words.length - 1); index++)
+      if (words[index].toLowerCase() == _idOption)
+        GrammarUtils.argumentValue(words[index + 1]),
+  ];
 }
