@@ -15,6 +15,7 @@ _Observação: no macOS, use Command (⌘) onde aparece "Ctrl" abaixo. Alguns at
   - [Botões](#botões)
   - [Campos com botões para cima e para baixo](#campos-com-botões-para-cima-e-para-baixo)
   - [Números com decimais](#números-com-decimais)
+  - [Onde ficam as configurações](#onde-ficam-as-configurações)
 - [Seção Principal](#seção-principal)
   - [Compartilhar dados de uso anônimos](#compartilhar-dados-de-uso-anônimos)
   - [Idioma](#idioma)
@@ -82,6 +83,21 @@ Alguns números podem ser mudados de um em um. Digite o número, ou use os botõ
 ### Números com decimais
 
 Digite vírgula ou ponto, como em 0,5 ou 0.5. O Mapiah muda a vírgula para ponto enquanto você digita.
+
+### Onde ficam as configurações
+
+No Linux, o Mapiah mantém dois arquivos. O `settings.json` tem o que você escolhe nesta página e as opções padrão dos elementos. O `state.json` tem o que o Mapiah lembra sozinho, como os projetos recentes e o lugar da janela.
+
+| Sistema | Lugar |
+|---|---|
+| Linux (nativo e AppImage) | `~/.config/org.mapiah.mapiah/settings.json` e `~/.local/state/org.mapiah.mapiah/state.json` |
+| Linux (Flatpak) | Os mesmos arquivos, em `~/.var/app/org.mapiah.mapiah/config/org.mapiah.mapiah` e `~/.var/app/org.mapiah.mapiah/.local/state/org.mapiah.mapiah` |
+| macOS | As preferências `org.mapiah.mapiah`, em `~/Library/Preferences` |
+| Windows | `%APPDATA%\Mapiah developers\Mapiah\shared_preferences.json` |
+
+No Linux, `XDG_CONFIG_HOME` e `XDG_STATE_HOME` substituem `~/.config` e `~/.local/state` quando estão definidas.
+
+Até a versão 1.7.0, tudo ficava em `~/.local/share/org.mapiah.mapiah/shared_preferences.json` no Linux. O Mapiah copia as suas configurações de lá na primeira vez que você abre uma versão mais nova. Ele mantém o arquivo antigo, para que um Mapiah anterior continue funcionando, mas as mudanças posteriores não chegam a ele.
 
 ## Seção Principal
 

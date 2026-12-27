@@ -107,6 +107,7 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 - [ ] The files opened are in the recent files of the file manager, and open in Mapiah from there. Try it with the AppImage too.
 - [ ] The applications menu has Mapiah in _Science_ or _Education_, only once, and searching it for "cave" or "xTherion" finds Mapiah.
 - [ ] The AppImage shows Mapiah's icon in the file manager and, once integrated, in the menu.
+- [ ] After updating from 1.7.0 with the AppImage, the deb and the Flatpak, the settings, the recent projects and the window's place are the same. The help of the settings page says where the new files are.
 - [ ] The software center shows the description, what is new and the links of Mapiah.
 
 ## Windows
@@ -119,6 +120,5 @@ On GNOME, on KDE Plasma and on one X11 desktop, such as Xfce. `packaging/linux/n
 
 ## Later steps
 Each step adds its checks here when it is done. Already known:
-- [ ] **Settings folders of Linux (step 15):** the settings are carried over to the new folders.
 - [ ] **Accessibility (step 16):** the trial with the screen reader of each system.
 - [ ] **Menu bar of macOS (step 17):** its commands work, and none acts twice.

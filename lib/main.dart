@@ -244,9 +244,9 @@ Future<void> main(List<String> arguments) async {
       /// file_picker asks for before every dialog. Does nothing elsewhere.
       await FilePicker.skipEntitlementsChecks();
 
-      /// Before the settings controller exists: it reads the settings file
-      /// this may copy (`docs/plans/2026-12-08-single-app-id.md`).
-      MPSettingsMigrationAux.migrateLinuxSettingsIfNeeded();
+      /// Before the settings controller exists: it reads the settings from the
+      /// store this sets.
+      MPSettingsMigrationAux.useLinuxSettingsStoreIfNeeded();
 
       // Wait for settings initialization (reads config file and SharedPreferences)
       await mpLocator.mpSettingsController.initialized;

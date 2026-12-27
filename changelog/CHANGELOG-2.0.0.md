@@ -46,6 +46,7 @@
   * `mapiah --help` writes the options of the command line in the terminal, and `mapiah --version` the version. An option that Mapiah doesn't know is still ignored, but a message in the terminal now names it. Added `t4201`.
   * _Browse…_, in _New project_, and _Loading file_ have an ellipsis instead of three dots, as the other texts do.
   * Windows: Mapiah and Mapiah Multiwindow are installed in `Program Files`, as 64-bit programs, instead of `Program Files (x86)`. The installer removes the older version by itself and keeps the settings. If you had pinned Mapiah to the taskbar, pin it again.
+  * Linux: the settings are now in the folders meant for them: `~/.config/org.mapiah.mapiah/settings.json` has what you choose, and `~/.local/state/org.mapiah.mapiah/state.json` what Mapiah remembers by itself, such as the recent projects. Your settings are copied to them at the first start. The old file stays, so an older Mapiah still works. The help of the settings page says where they are on every system. Added `t4202`.
 * Fixes:
   * English: the names of symbols and options and some commands now have a capital only in their first word, as the other texts do: _Water flow_, _Station names_, _Replace all_ and _Zoom options_, for example.
   * Some texts of the interface, in English and Portuguese, now use the terms of their glossaries, as the help pages do: _Configuration file_ instead of _THConfig file_, _line points_ instead of _end points_, _Edit line_ instead of _Node/line edit_, _Project tree width_, _File name_ and _ID_, among others.

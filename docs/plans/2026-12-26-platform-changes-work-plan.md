@@ -55,7 +55,9 @@ In this order:
    - A 64-bit installer looks for an earlier installation only among the 64-bit ones. So ours removes the 32-bit one itself, with its own uninstaller, after closing Mapiah.
    - A folder that the user chose for the older version is kept.
    - `packaging/windows/test_update.ps1` tests the update of both builds in the Windows workflow, run as _Test only_.
-15. **Linux settings folders:** decision 4 of the Linux study, with its tests. Both builds in the same release. The old files are deleted in a release after 2.0.0, as that study says.
+15. **Linux settings folders:** decision 4 of the Linux study, with its tests. Both builds in the same release. The old files are deleted in a release after 2.0.0, as that study says. **Done.**
+   - `MPLinuxSettingsStore` is the store, and `MPSettingsMigrationAux.openLinuxSettings` opens its two files and makes the missing ones.
+   - A settings file that isn't valid JSON is renamed with `.broken` at the end, and the old settings are used again.
 16. **Accessibility:** first your trial with the screen readers, then a list, then the fixes.
 17. **macOS menu bar and ⌘\`:** a detailed plan of its own first. It reuses the list of step 3.
 18. **Key that toggles `-close` of lines** (asked by the user on 2026-12-26): switches the _Close_ option of the selected lines between on and off, as R does with _Reverse_.
