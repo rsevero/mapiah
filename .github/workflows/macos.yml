@@ -162,7 +162,16 @@ jobs:
           scripts/create_dmg.sh "build/macos/Build/Products/Release-multiwindow/Mapiah Multiwindow.app" "$MULTIWINDOW_INSTALLER"
           scripts/verify_dmg.sh "$MULTIWINDOW_INSTALLER"
 
+      # Before the app runs: if the runner is lost there, the installers stay.
+      - name: Upload the installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapiah-macos
+          path: build/macos/Mapiah-*-macOS-universal.dmg
+          if-no-files-found: error
+
       - name: Screenshot the running app
+        timeout-minutes: 5
         shell: bash
         run: |
           set -e
@@ -191,14 +200,12 @@ jobs:
             > build/macos/test-logs/unified.log || true
           cp ~/Library/Logs/DiagnosticReports/mapiah* build/macos/test-logs/ 2>/dev/null || true
 
-      - name: Upload artifacts
+      - name: Upload the logs and the screenshot
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: mapiah-macos
-          path: |
-            build/macos/Mapiah-*-macOS-universal.dmg
-            build/macos/test-logs/
+          name: mapiah-macos-logs
+          path: build/macos/test-logs/
           if-no-files-found: warn
 
       - name: Publish Release
