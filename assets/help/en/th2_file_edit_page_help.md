@@ -690,7 +690,7 @@ With the _Select_ tool (C):
 
 The selection window selects the points and lines that are entirely inside it. It doesn't select areas.
 
-If more than one element is where you click, the _Multiple elements clicked_ dialog lets you choose one of them or all.
+If more than one element is where you click, the _Multiple elements clicked_ dialog lets you choose one of them or all. The pointer then goes back to where you clicked, over what you chose, so you can drag it at once. On Linux with Wayland, this depends on the desktop.
 
 ### Areas and their border lines
 

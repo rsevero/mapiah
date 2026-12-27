@@ -690,7 +690,7 @@ Com a ferramenta _Selecionar_ (C):
 
 A janela de seleção seleciona os pontos e as linhas que estão inteiramente dentro dela. Ela não seleciona áreas.
 
-Se há mais de um elemento onde você clica, o diálogo _Vários elementos clicados_ deixa você escolher um deles ou todos.
+Se há mais de um elemento onde você clica, o diálogo _Vários elementos clicados_ deixa você escolher um deles ou todos. Depois o ponteiro volta para onde você clicou, sobre o que você escolheu, e você já pode arrastar. No Linux com Wayland, isso depende do ambiente gráfico.
 
 ### Áreas e as suas linhas de borda
 

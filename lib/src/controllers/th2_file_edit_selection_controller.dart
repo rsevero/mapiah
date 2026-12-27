@@ -1080,6 +1080,9 @@ abstract class TH2FileEditSelectionControllerBase with Store {
     if (presentMultipleElementsClickedWidget &&
         (clickedElements.length > 1) &&
         !suppress) {
+      final Offset clickedCanvasPosition = _th2FileEditController
+          .offsetScreenToCanvas(screenCoordinates);
+
       selectionCanBeMultiple = canBeMultiple;
       _th2FileEditController.overlayWindowController.setShowOverlayWindow(
         MPWindowType.multipleElementsClicked,
@@ -1095,6 +1098,12 @@ abstract class TH2FileEditSelectionControllerBase with Store {
             .elementByMPID(_multipleElementsClickedChoice);
       } else if (_multipleElementsClickedChoice < 0) {
         clickedElements.clear();
+      }
+
+      if (clickedElements.isNotEmpty) {
+        _th2FileEditController.movePointerToCanvasPosition(
+          clickedCanvasPosition,
+        );
       }
     }
 

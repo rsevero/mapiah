@@ -11,6 +11,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "pointer_warp.h"
 
 // The channel over which the command lines of later launches reach Dart:
 // see MPSystemOpenFilesAux and docs/plans/2026-12-13-file-associations.md,
@@ -24,6 +25,9 @@ static const char kArgumentsKey[] = "arguments";
 // What Dart tells the desktop: see MPDesktopAux.
 static const char kDesktopChannel[] = "org.mapiah.mapiah/desktop";
 static const char kAddRecentFileMethod[] = "addRecentFile";
+static const char kMovePointerMethod[] = "movePointer";
+static const char kPointerXKey[] = "x";
+static const char kPointerYKey[] = "y";
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -157,6 +161,23 @@ static void add_recent_file(const gchar* path) {
   gtk_recent_manager_add_full(gtk_recent_manager_get_default(), uri, &data);
 }
 
+// Moves the mouse pointer to the position in |arguments|, in the coordinates
+// of the Flutter view of |window|.
+static void move_pointer(GtkWindow* window, FlValue* arguments) {
+  FlValue* x = fl_value_lookup_string(arguments, kPointerXKey);
+  FlValue* y = fl_value_lookup_string(arguments, kPointerYKey);
+  GtkWidget* view =
+      (window != nullptr) ? gtk_bin_get_child(GTK_BIN(window)) : nullptr;
+
+  if ((view == nullptr) || (x == nullptr) || (y == nullptr) ||
+      (fl_value_get_type(x) != FL_VALUE_TYPE_FLOAT) ||
+      (fl_value_get_type(y) != FL_VALUE_TYPE_FLOAT)) {
+    return;
+  }
+
+  pointer_warp_to(view, fl_value_get_float(x), fl_value_get_float(y));
+}
+
 static void desktop_method_call_cb(FlMethodChannel* channel,
                                    FlMethodCall* method_call,
                                    gpointer user_data) {
@@ -167,6 +188,11 @@ static void desktop_method_call_cb(FlMethodChannel* channel,
        0) &&
       (fl_value_get_type(arguments) == FL_VALUE_TYPE_STRING)) {
     add_recent_file(fl_value_get_string(arguments));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if ((strcmp(fl_method_call_get_name(method_call),
+                     kMovePointerMethod) == 0) &&
+             (fl_value_get_type(arguments) == FL_VALUE_TYPE_MAP)) {
+    move_pointer(MY_APPLICATION(user_data)->window, arguments);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
@@ -264,6 +290,8 @@ static void my_application_activate(GApplication* application) {
       kDesktopChannel, FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->desktop_channel, desktop_method_call_cb, self, nullptr);
+
+  pointer_warp_init(gtk_widget_get_display(GTK_WIDGET(window)));
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

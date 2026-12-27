@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2023- Mapiah Ltda
 import 'dart:async';
-import 'dart:ui' show AppExitType;
+import 'dart:ui' show AppExitType, Offset;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -19,9 +19,10 @@ enum MPSystemMenuAction {
   zoom,
 }
 
-/// What Mapiah tells the desktop about its files, over a [channel] that the
-/// runners of Linux (`linux/my_application.cc`) and macOS
-/// (`macos/Runner/AppDelegate.swift`) answer.
+/// What Mapiah tells the desktop, over a [channel] that the runners of Linux
+/// (`linux/my_application.cc`), macOS (`macos/Runner/AppDelegate.swift`) and,
+/// only for [movePointer], Windows (`windows/runner/flutter_window.cpp`)
+/// answer.
 class MPDesktopAux {
   MPDesktopAux._();
 
@@ -39,10 +40,15 @@ class MPDesktopAux {
   /// Its argument is a map with [windowMenuKey] and [helpMenuKey].
   static const String setMenuRolesMethod = 'setMenuRoles';
 
+  /// Its argument is a map with [pointerXKey] and [pointerYKey].
+  static const String movePointerMethod = 'movePointer';
+
   static const String windowMenuKey = 'windowMenu';
   static const String helpMenuKey = 'helpMenu';
   static const String isEditedKey = 'isEdited';
   static const String windowKey = 'window';
+  static const String pointerXKey = 'x';
+  static const String pointerYKey = 'y';
 
   static const MethodChannel channel = MethodChannel(channelName);
 
@@ -84,6 +90,19 @@ class MPDesktopAux {
       _invoke(setMenuRolesMethod, <String, Object?>{
         windowMenuKey: windowMenuIndex,
         helpMenuKey: helpMenuIndex,
+      }),
+    );
+  }
+
+  /// Moves the mouse pointer to [position], in logical pixels from the top
+  /// left corner of the regular build's window. Nothing happens where the
+  /// system doesn't let a program do it, as in some Wayland desktops, nor in
+  /// the Mapiah Multiwindow build.
+  static void movePointer(Offset position) {
+    unawaited(
+      _invoke(movePointerMethod, <String, Object?>{
+        pointerXKey: position.dx,
+        pointerYKey: position.dy,
       }),
     );
   }

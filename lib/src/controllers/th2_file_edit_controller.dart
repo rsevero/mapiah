@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:mapiah/src/auxiliary/mp_desktop_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/main.dart';
 import 'package:mapiah/src/auxiliary/mp_project_undo_aux.dart';
@@ -4893,6 +4894,23 @@ abstract class TH2FileEditControllerBase
 
     return overlayWindowController
         .globalKeyWidgetKeyByType[MPGlobalKeyWidgetType.th2FileWidget]!;
+  }
+
+  /// Moves the mouse pointer to [canvasPosition], unless it is outside the
+  /// visible part of the canvas.
+  void movePointerToCanvasPosition(Offset canvasPosition) {
+    final RenderObject? canvasRenderObject = overlayWindowController
+        .globalKeyWidgetKeyByType[MPGlobalKeyWidgetType.th2FileWidget]
+        ?.currentContext
+        ?.findRenderObject();
+    final Offset screenPosition = offsetCanvasToScreen(canvasPosition);
+
+    if ((canvasRenderObject is! RenderBox) ||
+        !canvasRenderObject.size.contains(screenPosition)) {
+      return;
+    }
+
+    MPDesktopAux.movePointer(canvasRenderObject.localToGlobal(screenPosition));
   }
 
   BuildContext getTH2FileWidgetBuildContext() {

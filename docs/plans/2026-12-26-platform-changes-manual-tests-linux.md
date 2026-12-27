@@ -27,3 +27,12 @@ Start it with `scripts/task_run.sh test_platform_changes release --flavor multiw
 
 - [ ] Move a tab to a new window and open the options of an element there. Ctrl+W closes only the options, and their buttons are shown whole.
 - [ ] Ctrl+Q quits all the windows.
+
+## Pointer after choosing an element
+In Mapiah, not in Mapiah Multiwindow, with a version that has this change. Do it on a Wayland desktop whose compositor has the `pointer-warp-v1` protocol, such as a recent KDE Plasma, and in an X11 session.
+
+- [ ] Click where two elements overlap and choose one in _Multiple elements clicked_: the pointer goes back to where you clicked, over the chosen element, and becomes an open hand without moving the mouse.
+- [ ] Drag at once, without moving the mouse first: the chosen element moves.
+- [ ] Choose _All_: the pointer goes back too. Press Esc in the dialog instead: the pointer stays where it is.
+- [ ] Do the first test again with the window maximized, and with the desktop's scale at 125% or 150%: the pointer lands on the same place.
+- [ ] On a Wayland desktop without that protocol, the pointer stays where it is, the element is selected and nothing else goes wrong.
