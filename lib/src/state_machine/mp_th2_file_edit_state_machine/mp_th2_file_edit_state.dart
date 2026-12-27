@@ -424,7 +424,7 @@ abstract class MPTH2FileEditState {
         th2FileEditController.copyPasteController.pasteElements();
         return true;
       case MPButtonType.redo:
-        th2FileEditController.redo();
+        th2FileEditController.requestRedo();
         return true;
       case MPButtonType.remove:
         selectionController.removeSelected();
@@ -491,7 +491,7 @@ abstract class MPTH2FileEditState {
             .prepareSplitLinesAtCrossings();
         return true;
       case MPButtonType.undo:
-        th2FileEditController.undo();
+        th2FileEditController.requestUndo();
         return true;
       case MPButtonType.zoomAllFile:
         th2FileEditController.zoomToFit(zoomFitToType: MPZoomToFitType.file);

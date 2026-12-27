@@ -115,6 +115,10 @@ abstract interface class THTextEditorBuffer {
   /// text session's baseline.
   String get savedContent;
 
+  /// Whether undo, or redo, has anything to do, in the text or in the
+  /// drawing: the toolbar's buttons.
+  bool hasHistory({required bool redo});
+
   /// Whether the next undo or redo is the drawing's, not the text's: the
   /// text is the drawing's and has no step of its own to undo or redo.
   bool wantsCanvasHistory({required bool redo});

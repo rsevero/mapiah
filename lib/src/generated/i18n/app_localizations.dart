@@ -6461,6 +6461,12 @@ abstract class AppLocalizations {
   /// **'Leave text mode (F2)'**
   String get th2TextLeaveBrokenFileTooltip;
 
+  /// Message shown when an undo or redo on the canvas leads to a text with errors, so text mode is opened. Used on: TH2FileEditController
+  ///
+  /// In en, this message translates to:
+  /// **'This step of the text has errors, so Mapiah shows the text instead of the drawing. Keep undoing or redoing: the drawing comes back as soon as the text has no errors.'**
+  String get th2TextShownByHistoryMessage;
+
   /// Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController
   ///
   /// In en, this message translates to:

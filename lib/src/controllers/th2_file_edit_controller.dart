@@ -15,6 +15,7 @@ import 'package:mapiah/src/auxiliary/mp_loupe_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_numeric_aux.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_history.dart';
 import 'package:mapiah/src/auxiliary/mp_text_undo_steps_aux.dart';
+import 'package:mapiah/src/auxiliary/th2_canvas_text_step.dart';
 import 'package:mapiah/src/auxiliary/th2_file_warning_aux.dart';
 import 'package:mapiah/src/auxiliary/th2_text_apply_session.dart';
 import 'package:mapiah/src/auxiliary/th2_text_element_locator.dart';
@@ -2880,6 +2881,9 @@ abstract class TH2FileEditControllerBase
     _textEditController?.endSession();
     _textApplyRejection = null;
     _editMode = TH2EditMode.canvas;
+
+    /// Text typed and undone can be redone on the canvas too.
+    updateUndoRedoStatus();
   }
 
   @action
@@ -3364,10 +3368,10 @@ abstract class TH2FileEditControllerBase
     }
 
     if (redo) {
-      final List<MPTextUndoStep> undoneText = undoRedoController
-          .takeUndoneText();
+      final List<MPTextUndoStep> undoneText = undoRedoController.undoneText;
 
       if (undoneText.isNotEmpty) {
+        undoRedoController.dropUndoneText();
         session.redoUndoneText(undoneText);
 
         return;
@@ -3391,6 +3395,264 @@ abstract class TH2FileEditControllerBase
       _traverseHistoryInTextMode(session, redo: redo, followsText: false);
     } else if (session.isLoadedTextEditFinished(redo: redo)) {
       _traverseHistoryInTextMode(session, redo: redo, followsText: true);
+    }
+  }
+
+  @override
+  bool hasCanvasHistory({required bool redo}) =>
+      !_isBroken && (redo ? _hasRedo : _hasUndo);
+
+  /// The canvas' undo, for its key and button: a text edit by its small
+  /// steps, any other change whole.
+  void requestUndo() => _requestCanvasStep(redo: false);
+
+  /// The canvas' redo, as [requestUndo].
+  void requestRedo() => _requestCanvasStep(redo: true);
+
+  void _requestCanvasStep({required bool redo}) {
+    /// Ignored, not queued, while a text is being read.
+    if (_operationGate.isBusy) {
+      return;
+    }
+
+    if ((_editMode == TH2EditMode.canvas) && _isNextStepInText(redo: redo)) {
+      _runLoggedUIOperation(
+        () => stepTextHistoryOnCanvas(redo: redo),
+        'undo or redo a text edit',
+      );
+    } else {
+      _undoOrRedoWhole(redo: redo);
+    }
+  }
+
+  void _undoOrRedoWhole({required bool redo}) {
+    if (redo) {
+      this.redo();
+    } else {
+      undo();
+    }
+  }
+
+  bool _isNextStepInText({required bool redo}) {
+    if (redo && undoRedoController.undoneText.isNotEmpty) {
+      return true;
+    }
+
+    final MPUndoStep? step = redo
+        ? undoRedoController.nextRedo
+        : undoRedoController.nextUndo;
+
+    return (step != null) && step.textSteps.isNotEmpty;
+  }
+
+  /// Undoes or redoes one small step of a text edit on the canvas, as a gated
+  /// operation. When the text it leads to has errors, shows it in text mode.
+  Future<void> stepTextHistoryOnCanvas({required bool redo}) async {
+    await _operationGate.run<void>(() async {
+      await _stepTextHistoryOnCanvasGated(redo: redo);
+      await _dropQueuedHistoryKeys();
+    });
+  }
+
+  /// Reading a text blocks the app, and the keys pressed meanwhile arrive
+  /// when it ends: the operation stays open until they were ignored.
+  Future<void> _dropQueuedHistoryKeys() => Future<void>.delayed(
+    const Duration(milliseconds: mpTextHistoryQueuedKeysMilliseconds),
+  );
+
+  Future<void> _stepTextHistoryOnCanvasGated({required bool redo}) async {
+    if (_disposed || _isBroken || (_editMode != TH2EditMode.canvas)) {
+      return;
+    }
+
+    /// Finishing a line or area being drawn may change the history.
+    if (_isEditLineMode) {
+      stateController.setState(MPTH2FileEditStateType.selectEmptySelection);
+    } else {
+      stateController.onButtonPressed(MPButtonType.select);
+    }
+
+    if (!_isNextStepInText(redo: redo)) {
+      _undoOrRedoWhole(redo: redo);
+
+      return;
+    }
+
+    final String content;
+    final TH2TextLineMap lineMap;
+
+    try {
+      (content, lineMap) = serializeForTextMode();
+    } on TH2UnsupportedLineEndingException {
+      _undoOrRedoWhole(redo: redo);
+
+      return;
+    }
+
+    final int state = undoRedoController.currentState;
+    final List<MPTextUndoStep> undoneText = redo
+        ? undoRedoController.undoneText
+        : const <MPTextUndoStep>[];
+    final List<MPTextUndoStep> editSteps = undoneText.isNotEmpty
+        ? undoneText
+        : redo
+        ? MPTextUndoStepsAux.inverseOfAll(
+            undoRedoController.nextRedo!.textSteps,
+          )
+        : undoRedoController.nextUndo!.textSteps;
+
+    bool isCurrent() =>
+        !_disposed &&
+        (_editMode == TH2EditMode.canvas) &&
+        (undoRedoController.currentState == state);
+
+    /// More than one step only while the text says the same drawing, as when
+    /// a step only is what Mapiah tidied.
+    for (int count = 1; count <= editSteps.length; count++) {
+      /// The other end of a text edit is a drawing of the history.
+      if (undoneText.isEmpty && (count == editSteps.length)) {
+        break;
+      }
+
+      final TH2CanvasTextStep? step = undoneText.isNotEmpty
+          ? TH2CanvasTextStep.intoUndoneText(
+              initialContent: content,
+              initialLineMap: lineMap,
+              undoneText: undoneText,
+              count: count,
+              isCurrent: isCurrent,
+            )
+          : TH2CanvasTextStep.intoTextEdit(
+              initialContent: content,
+              initialLineMap: lineMap,
+              editSteps: editSteps,
+              count: count,
+              redo: redo,
+              isCurrent: isCurrent,
+            );
+
+      if (step == null) {
+        break;
+      }
+
+      final TH2TextApplyResult result = await applyTextContent(
+        step.content,
+        session: step,
+      );
+
+      switch (result) {
+        case TH2TextApplyUnchanged():
+          continue;
+        case TH2TextApplyCancelled():
+          return;
+        case TH2TextApplyApplied():
+          _undoRedoDone();
+          triggerAllElementsRedraw();
+
+          return;
+        case TH2TextApplyRejected():
+          _undoRedoDone();
+          _showTextOfHistoryStep(
+            baseline: TH2TextEditBaseline(content: content, lineMap: lineMap),
+            undoneText: undoneText,
+            redo: redo,
+            count: count,
+            rejected: result,
+          );
+
+          return;
+      }
+    }
+
+    if (undoneText.isNotEmpty) {
+      undoRedoController.dropUndoneText();
+      updateUndoRedoStatus();
+    } else {
+      _undoOrRedoWhole(redo: redo);
+    }
+  }
+
+  /// Opens text mode on a text of the history that has errors, [count] steps
+  /// away from the drawing's.
+  void _showTextOfHistoryStep({
+    required TH2TextEditBaseline baseline,
+    required List<MPTextUndoStep> undoneText,
+    required bool redo,
+    required int count,
+    required TH2TextApplyRejected rejected,
+  }) {
+    _installTextSessionOnEntry(baseline);
+
+    final TH2TextEditController session = _textEditController!;
+
+    if (undoneText.isNotEmpty) {
+      undoRedoController.dropUndoneText();
+      session.redoUndoneText(undoneText, count: count);
+    } else {
+      session.stepIntoTextEdit(
+        (redo ? undoRedoController.nextRedo : undoRedoController.nextUndo)!
+            .textSteps,
+        redo: redo,
+        count: count,
+      );
+    }
+
+    session.isShownByHistory = true;
+    session.showDiagnostics(rejected.diagnostics, content: rejected.content);
+    _showUserMessage(mpLocator.appLocalizations.th2TextShownByHistoryMessage);
+    _focusActiveNodeAfterFrame(TH2EditMode.text);
+  }
+
+  @override
+  Future<void> followTextHistory({required bool redo}) async {
+    await _operationGate.run<void>(() async {
+      await _followTextHistoryGated(redo: redo);
+      await _dropQueuedHistoryKeys();
+    });
+  }
+
+  Future<void> _followTextHistoryGated({required bool redo}) async {
+    final TH2TextEditController? session = _openTextSession;
+
+    if ((session == null) || !session.isShownByHistory) {
+      return;
+    }
+
+    if (session.isLoadedTextEditFinished(redo: redo)) {
+      _traverseHistoryInTextMode(session, redo: redo, followsText: true);
+
+      if (!session.isOpen) {
+        return;
+      }
+    }
+
+    acquireBufferLock();
+
+    try {
+      final TH2TextApplyResult result = await applyTextContent(
+        session.content,
+        session: session,
+        lockBufferOnAccept: true,
+      );
+
+      if (_disposed || !session.isOpen) {
+        return;
+      }
+
+      switch (result) {
+        case TH2TextApplyRejected():
+          session.showDiagnostics(result.diagnostics, content: result.content);
+        case TH2TextApplyCancelled():
+          return;
+        case TH2TextApplyApplied():
+        case TH2TextApplyUnchanged():
+          _returnToCanvas();
+          _undoRedoDone();
+          triggerAllElementsRedraw();
+          _focusActiveNodeAfterFrame(TH2EditMode.canvas);
+      }
+    } finally {
+      releaseBufferLock();
     }
   }
 
@@ -4331,7 +4593,8 @@ abstract class TH2FileEditControllerBase
     _autosaveModelRevision++;
 
     _hasUndo = undoRedoController.hasUndo;
-    _hasRedo = undoRedoController.hasRedo;
+    _hasRedo =
+        undoRedoController.hasRedo || undoRedoController.undoneText.isNotEmpty;
     _hasUnsavedSteps = undoRedoController.hasUnsavedSteps;
     _undoDescription = appLocalizations.th2FileEditPageUndo(
       undoRedoController.undoDescription,

@@ -1380,6 +1380,10 @@
   "@th2TextLeaveBrokenFileTooltip": {
     "description": "Tooltip of the text view's leave button while the file is broken. Used on: TH2TextEditBodyWidget.build"
   },
+  "th2TextShownByHistoryMessage": "Este passo do texto tem erros, por isso o Mapiah mostra o texto em vez do desenho. Continue desfazendo ou refazendo: o desenho volta assim que o texto não tiver erros.",
+  "@th2TextShownByHistoryMessage": {
+    "description": "Message shown when an undo or redo on the canvas leads to a text with errors, so text mode is opened. Used on: TH2FileEditController"
+  },
   "th2TextUnsupportedLineEndingMessage": "Este arquivo contém um retorno de carro sem avanço de linha, que o editor de texto não suporta.",
   "@th2TextUnsupportedLineEndingMessage": {
     "description": "Message shown when a TH2 file can't be shown as text because of a lone carriage return. Used on: TH2FileEditController"

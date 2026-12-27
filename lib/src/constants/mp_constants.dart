@@ -1574,6 +1574,10 @@ const int mpTypingPauseMilliseconds = 250;
 /// undo step, as Flutter's text field history does.
 const int mpTextUndoGroupMilliseconds = 500;
 
+/// How long an undo or redo that read a drawing's text goes on ignoring undo
+/// and redo, for the keys pressed while the app was busy reading it.
+const int mpTextHistoryQueuedKeysMilliseconds = 20;
+
 /// Default of the `TextEditor_FontSize` setting.
 const double mpTextEditorFontSize = 13.0;
 const double mpTextEditorMinFontSize = 6.0;

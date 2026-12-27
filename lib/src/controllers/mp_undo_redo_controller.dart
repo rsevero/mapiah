@@ -189,18 +189,13 @@ abstract class MPUndoRedoControllerBase with Store {
     }
   }
 
-  /// The undone text to redo in the current state, no longer kept here; empty
-  /// when there is none.
-  List<MPTextUndoStep> takeUndoneText() {
+  /// The undone text to redo in the current state; empty when there is none.
+  List<MPTextUndoStep> get undoneText {
     final ({int state, List<MPTextUndoStep> steps})? undoneText = _undoneText;
 
-    if ((undoneText == null) || (undoneText.state != _currentState)) {
-      return const <MPTextUndoStep>[];
-    }
-
-    _undoneText = null;
-
-    return undoneText.steps;
+    return ((undoneText == null) || (undoneText.state != _currentState))
+        ? const <MPTextUndoStep>[]
+        : undoneText.steps;
   }
 
   void dropUndoneText() {
@@ -233,9 +228,14 @@ abstract class MPUndoRedoControllerBase with Store {
 
     final bool dropsRedos = _redos.every(_isTextEdit);
 
+    /// A split keeps the states of both ends, and the undone text with them.
     if ((loadedEdit != null) && loadedEdit.typedSteps.isEmpty) {
       _splitTextEdit(command.after, loadedEdit, tidySteps);
-    } else if ((loadedEdit != null) && dropsRedos) {
+
+      return;
+    }
+
+    if ((loadedEdit != null) && dropsRedos) {
       _replaceTextEdit(command.after, loadedEdit, tidySteps);
     } else {
       if (dropsRedos) {
@@ -480,6 +480,12 @@ abstract class MPUndoRedoControllerBase with Store {
   }
 
   String get redoDescription {
+    if (undoneText.isNotEmpty) {
+      return MPTextToUser.getCommandDescription(
+        MPReplaceTH2FileContentsCommand.defaultDescriptionType,
+      );
+    }
+
     if (_redos.isEmpty) {
       return '';
     }

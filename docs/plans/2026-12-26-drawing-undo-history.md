@@ -95,3 +95,12 @@
 - `keepUndoneText` keeps text typed and undone, which the drawing never had, for the state it was typed in. It replaces A4a's field, and now lasts past a save and past leaving text mode. A new change, _Discard_ and closing the tab drop it. So does a _Save as_ that changes image paths in the history.
 - `MPTextUndoStepsImagePathsAux` rebuilds the text steps in a _Save as_ to another folder: steps that touch no image line only move, the others are made again from the new texts.
 - Tests: `t4197`.
+
+**Step A4c** (2026-12-26):
+- The canvas' key and buttons call `requestUndo` and `requestRedo`. When the next step is in a text edit, `stepTextHistoryOnCanvas` applies the text it leads to (`TH2CanvasTextStep`) without opening text mode, which splits the edit as leaving text mode halfway does. So each drawing visited becomes a step of the history, and isn't read again. `undo` and `redo` still do whole steps.
+- When the text has errors, `_showTextOfHistoryStep` opens it in text mode with `isShownByHistory` set. Each undo or redo there then tries to go back to the canvas (`followTextHistory`). Typing clears the flag.
+- A step after which the text still says the same drawing, such as what Mapiah tidied, is passed over on the canvas.
+- Text typed and undone in text mode can be redone on the canvas too.
+- Reading a text blocks the app, so nothing can edit the drawing meanwhile. The operation stays open a little longer, to ignore the undo and redo keys pressed while it was blocked.
+- Time of each new step in a release build, on a quiet computer: 0.11 to 0.13 s at 95 KB, 0.31 to 0.35 s at 192 KB, 0.35 to 0.49 s at 260 to 276 KB, and about 2.4 s at 1.2 MB. With the computer busy with other work, up to twice as long or more. About half of it is reading and checking the text.
+- Tests: `t4198`.

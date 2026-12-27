@@ -492,7 +492,13 @@ A área de desenho se move para mostrar a seleção. Ela só afasta o zoom se a 
 
 * **No modo texto**, Ctrl+Z e Ctrl+Shift+Z desfazem e refazem as suas edições do texto uma por vez, como no [editor de texto do projeto](#desfazer-e-reverter).
 * **Quando não há mais edições para desfazer**, Ctrl+Z continua nas alterações feitas antes delas na área de desenho, e o texto acompanha.
-* **De volta à área de desenho**, todas as suas edições do texto são desfeitas em um só passo. As alterações feitas antes delas na área de desenho também podem ser desfeitas.
+* **De volta à área de desenho**, eles também passam pelas suas edições do texto uma por vez.
+
+Os botões _Desfazer_ e _Refazer_ da barra de ferramentas do editor de texto fazem o mesmo.
+
+Na área de desenho, um passo pode levar a um texto com erros, como uma linha que você não tinha terminado de digitar. O Mapiah mostra então o texto em vez do desenho, com os erros marcados. Continue desfazendo ou refazendo: o desenho volta assim que o texto não tiver erros.
+
+Se você digitar nesse texto, fica no modo texto até sair dele.
 
 Se você desfizer algumas edições e depois digitar, as edições desfeitas são descartadas, como no editor de texto do projeto. Se você também tiver desfeito alterações feitas na área de desenho, nada é descartado.
 
@@ -567,6 +573,8 @@ A segunda fileira tem a visualização e os auxílios de edição:
 * _Opções padrão_ (O, sem nada selecionado): define as opções que os novos elementos recebem (veja [Opções padrão](#opções-padrão)).
 
 **Desfazer nunca perde alterações.** Se você desfaz algumas alterações e depois faz uma nova, as desfeitas não são perdidas: continue pressionando Ctrl+Z para voltar também por elas.
+
+**As edições do texto também são desfeitas aqui**, uma por vez (veja [Desfazer e salvar](#desfazer-e-salvar)).
 
 **Salvar mantém o histórico de desfazer.** Você pode desfazer alterações feitas antes de salvar. O arquivo fica então com alterações não salvas, até você refazê-las ou salvá-lo de novo.
 

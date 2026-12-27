@@ -186,11 +186,11 @@ mixin MPTH2FileEditStateKeyDownMixin on MPTH2FileEditState {
         if ((isCtrlPressed || isMetaPressed) && !isAltPressed) {
           if (isShiftPressed) {
             if (th2FileEditController.hasRedo) {
-              th2FileEditController.redo();
+              th2FileEditController.requestRedo();
               keyProcessed = true;
             }
           } else if (th2FileEditController.hasUndo) {
-            th2FileEditController.undo();
+            th2FileEditController.requestUndo();
             keyProcessed = true;
           }
         } else if ((isCtrlPressed || isMetaPressed) &&

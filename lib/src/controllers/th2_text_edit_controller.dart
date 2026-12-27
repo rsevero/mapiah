@@ -271,6 +271,7 @@ abstract class TH2TextEditControllerBase
     _hasTextEdits = false;
     _undoHistory.clear();
     _loadedSteps = const <MPTextUndoStep>[];
+    isShownByHistory = false;
     _cursorLine = baseline.cursorLine;
     _cursorColumn = baseline.cursorColumn;
     _pendingScrollToLine = null;
@@ -417,6 +418,16 @@ abstract class TH2TextEditControllerBase
     );
   }
 
+  /// Whether an undo or redo on the canvas opened this text because it has
+  /// errors: undo and redo then go back to the canvas once it has none.
+  /// Typing makes it ordinary text mode.
+  bool isShownByHistory = false;
+
+  @override
+  bool hasHistory({required bool redo}) => wantsCanvasHistory(redo: redo)
+      ? _owner.hasCanvasHistory(redo: redo)
+      : (redo ? canRedo : canUndo);
+
   @override
   bool wantsCanvasHistory({required bool redo}) =>
       (_content == _initialContent) && !(redo ? canRedo : canUndo);
@@ -444,10 +455,14 @@ abstract class TH2TextEditControllerBase
   }
 
   /// Loads the steps of a text edit of the drawing's history, [textSteps] as
-  /// `MPUndoStep.textSteps` has them, and undoes, or redoes, the first one.
-  /// Returns whether it could: the steps may not fit the text.
+  /// `MPUndoStep.textSteps` has them, and undoes, or redoes, the first
+  /// [count]. Returns whether it could: the steps may not fit the text.
   @action
-  bool stepIntoTextEdit(List<MPTextUndoStep> textSteps, {required bool redo}) {
+  bool stepIntoTextEdit(
+    List<MPTextUndoStep> textSteps, {
+    required bool redo,
+    int count = 1,
+  }) {
     if (_isDisposed || !_isOpen || isReadOnly) {
       return false;
     }
@@ -462,7 +477,7 @@ abstract class TH2TextEditControllerBase
       _undoHistory.load(undoSteps: _loadedSteps);
     }
 
-    if (!_applyHistoryAndReveal(redo: redo)) {
+    if (!_applyHistoryAndReveal(redo: redo, count: count)) {
       _undoHistory.clear();
       _loadedSteps = const <MPTextUndoStep>[];
 
@@ -473,21 +488,25 @@ abstract class TH2TextEditControllerBase
   }
 
   /// Brings back [steps], once [undoneTextSteps] of a session with this
-  /// text, and redoes the first one.
+  /// text, and redoes the first [count].
   @action
-  void redoUndoneText(List<MPTextUndoStep> steps) {
+  void redoUndoneText(List<MPTextUndoStep> steps, {int count = 1}) {
     if (_isDisposed || !_isOpen || isReadOnly) {
       return;
     }
 
     _loadedSteps = const <MPTextUndoStep>[];
     _undoHistory.load(redoSteps: steps);
-    _applyHistoryAndReveal(redo: true);
+    _applyHistoryAndReveal(redo: true, count: count);
   }
 
   /// An undo or redo the text field didn't ask for: shows its selection.
-  bool _applyHistoryAndReveal({required bool redo}) {
-    final MPTextUndoResult? result = _applyHistory(redo: redo);
+  bool _applyHistoryAndReveal({required bool redo, required int count}) {
+    MPTextUndoResult? result = _applyHistory(redo: redo);
+
+    for (int i = 1; (i < count) && (result != null); i++) {
+      result = _applyHistory(redo: redo);
+    }
 
     if (result == null) {
       return false;
@@ -547,6 +566,15 @@ abstract class TH2TextEditControllerBase
   MPTextUndoResult? _applyHistoryAndFollow({required bool redo}) {
     final MPTextUndoResult? result = _applyHistory(redo: redo);
 
+    if (isShownByHistory) {
+      if (result != null) {
+        _setCursorAt(result.selection.end);
+        unawaited(_owner.followTextHistory(redo: redo));
+      }
+
+      return result;
+    }
+
     if (isLoadedTextEditFinished(redo: redo)) {
       if (result != null) {
         _setCursorAt(result.selection.end);
@@ -591,6 +619,10 @@ abstract class TH2TextEditControllerBase
 
     if (newContent == _content) {
       return true;
+    }
+
+    if (undoMode != MPTextUndoMode.none) {
+      isShownByHistory = false;
     }
 
     if (undoMode != MPTextUndoMode.none) {
