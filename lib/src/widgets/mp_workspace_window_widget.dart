@@ -22,6 +22,8 @@ import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
 import 'package:mapiah/src/controllers/th_project_tree_ui_controller.dart';
 import 'package:mapiah/src/controllers/th_text_editor_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
+import 'package:mapiah/src/elements/th_project/th_project_node.dart';
+import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
 import 'package:mapiah/src/pages/mp_settings_page.dart';
 import 'package:mapiah/src/pages/th2_file_properties_page.dart';
@@ -146,6 +148,7 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   /// What had the focus in each pane when it last left it.
   final Map<FocusNode, FocusNode> _lastFocusInPane = <FocusNode, FocusNode>{};
 
+  bool _isProjectCommandRunning = false;
   int _dragOverTabIndex = -1;
 
   @override
@@ -1301,6 +1304,8 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
     final MPGeneralController generalController = mpLocator.mpGeneralController;
 
     return <MPShortcut, VoidCallback>{
+      for (final MPShortcut command in _projectCommands)
+        command: () => unawaited(_runProjectCommand(command)),
       MPShortcut.closeTab: _closeActiveTab,
       MPShortcut.help: () => _showHelp(appLocalizations),
       MPShortcut.keyboardShortcuts: () =>
@@ -1372,6 +1377,63 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
         : null;
   }
 
+  /// The commands for the whole project, which open a dialog.
+  static const Set<MPShortcut> _projectCommands = <MPShortcut>{
+    MPShortcut.coordinateSystems,
+    MPShortcut.equateStations,
+    MPShortcut.fixStation,
+    MPShortcut.join,
+    MPShortcut.joins,
+    MPShortcut.renameScrap,
+    MPShortcut.renameStation,
+    MPShortcut.renameSurvey,
+  };
+
+  /// Without a project, or while it is being read, they have nothing to act
+  /// on.
+  bool get _canRunProjectCommand =>
+      mpLocator.thProjectController.hasConfigRoot &&
+      !mpLocator.thProjectController.isParsing;
+
+  /// Opens the dialog of [command], one of the [_projectCommands], as the
+  /// project's root row in the project tree does.
+  Future<void> _runProjectCommand(MPShortcut command) async {
+    final THProjectNode? root = mpLocator.thProjectController.projectRootNode;
+
+    if (_isProjectCommandRunning || !_canRunProjectCommand || (root == null)) {
+      return;
+    }
+
+    /// Some dialogs only open after files are read: a second press meanwhile
+    /// must not open another one.
+    _isProjectCommandRunning = true;
+    try {
+      await switch (command) {
+        MPShortcut.coordinateSystems => MPDialogAux.coordinateSystems(context),
+        MPShortcut.equateStations => MPDialogAux.equateStations(
+          context,
+          node: root,
+        ),
+        MPShortcut.fixStation => MPDialogAux.fixStation(context, node: root),
+        MPShortcut.join => MPDialogAux.join(context, node: root),
+        MPShortcut.joins => MPDialogAux.joins(
+          context,
+          onShow: (THWrittenJoin written) =>
+              THProjectTreeNodeWidget.showJoin(widget.window, written),
+        ),
+        MPShortcut.renameScrap => MPDialogAux.renameScrap(context, node: root),
+        MPShortcut.renameStation => MPDialogAux.renameStation(
+          context,
+          node: root,
+        ),
+        MPShortcut.renameSurvey => MPDialogAux.renameSurvey(context),
+        _ => throw ArgumentError.value(command, 'command'),
+      };
+    } finally {
+      _isProjectCommandRunning = false;
+    }
+  }
+
   /// The commands that act where the focus is: see [MPEditCommandAux].
   static const Set<MPShortcut> _editMenuCommands = <MPShortcut>{
     MPShortcut.autocomplete,
@@ -1391,6 +1453,10 @@ class _MPWorkspaceWindowBodyState extends State<_MPWorkspaceWindowBody> {
   };
 
   bool _isCommandUseful(MPShortcut command) {
+    if (_projectCommands.contains(command)) {
+      return _canRunProjectCommand;
+    }
+
     final TH2FileEditController? controller = _getActiveController();
     final THTextEditorController? textController =
         _getActiveTextEditorController();

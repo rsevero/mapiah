@@ -38,7 +38,7 @@ Read in the source of the Flutter version Mapiah uses. Only a real Mac can confi
 | **View** | Zoom in ⌘+, Zoom out ⌘-, Zoom 1:1 ⌘0, Zoom to ▸ (selection, window, scrap, file) · Pan to the other end of the line · Show or hide ▸ (hidden elements, images, grids, direction ticks, loupe) · Text mode F2 · Full screen ⌃⌘F |
 | **Draw** | Select · Add point, line, freehand line, area, image, scrap · Next scrap ⌥K, Change image ⌥I |
 | **Element** | Options, Edit line · Reverse, Smooth, Close, Visibility, Border · Join lines ⇧⌘J, Split lines, Add line segments, Simplify lines ▸, Convert ▸, Create map connection lines · Merge areas ⇧⌘A · Mirror ▸ · Order ▸ (⌘], ⌘[, ⇧⌘], ⇧⌘[) |
-| **Project** | Run Therion · Rename station…, survey…, scrap… · Equate stations…, Fix station…, Join…, Joins…, Coordinate systems… |
+| **Project** | Run Therion · Rename station… ⇧⌘R, survey… ⇧⌘Y, scrap… ⇧⌘P · Equate stations… ⌘E, Fix station… ⇧⌘D, Join… ⌥⌘J, Joins… ⇧⌘K, Coordinate systems… ⇧⌘C |
 | **Window** | Minimize ⌘M, Zoom · Next tab ⌃⇥, Previous tab ⌃⇧⇥ · Bring all to front · the list of windows, made by macOS |
 | **Help** | the search field, made by macOS · Mapiah help ⌘?, Keyboard shortcuts ⌘K |
 

@@ -12,6 +12,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 
 ## Index
 - [Projects and files](#projects-and-files)
+- [Project commands](#project-commands)
 - [Text editor](#text-editor)
 - [Dialogs](#dialogs)
 - [Project command dialogs](#project-command-dialogs)
@@ -50,6 +51,23 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 In the project tree, choose a row with the arrow keys and press Enter to open it.
 
 **Shift+F10<!-- macos: ⌃Return -->** does what a right click does: it opens the menu of a row of the tree or of a text, and the options in the drawing area. Choose an item with the arrow keys and Enter, or press Esc to close the menu.
+
+## Project commands
+
+These shortcuts work anywhere in the window, also while you edit a text or a drawing. They need an open project.
+
+Each one opens the dialog of the command for the whole project, as the right-click menu of the root file does.
+
+| Function           | Shortcut                        |
+| ------------------ | ------------------------------- |
+| Coordinate systems | Ctrl+Shift+C                    |
+| Equate stations    | Ctrl+E                          |
+| Fix station        | Ctrl+Shift+D                    |
+| Join               | Ctrl+Shift+J<!-- macos: ⌥⌘J --> |
+| Joins              | Ctrl+Shift+K                    |
+| Rename scrap       | Ctrl+Shift+P                    |
+| Rename station     | Ctrl+Shift+R                    |
+| Rename survey      | Ctrl+Shift+Y                    |
 
 ## Text editor
 

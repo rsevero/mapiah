@@ -239,6 +239,13 @@ class THProjectTreeNodeWidget extends StatelessWidget {
     return children;
   }
 
+  /// The keys of [command], on the project's root row only: they run it for
+  /// the whole project, while the other rows start it from themselves.
+  Widget? _projectCommandKeys(MPShortcut command) =>
+      identical(node, mpLocator.thProjectController.projectRootNode)
+      ? Text(command.label)
+      : null;
+
   /// _Equate stations…_, on survey, centreline and `.th` file rows and on
   /// the project's root row (`.th` file rows asked by the user on
   /// 2026-12-16); null on other rows. See
@@ -267,6 +274,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           : () => unawaited(
               MPDialogAux.equateStations(context, node: currentNode),
             ),
+      trailingIcon: _projectCommandKeys(MPShortcut.equateStations),
       child: Text(l10n.projectTreeEquateStations),
     );
   }
@@ -297,6 +305,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       onPressed: mpLocator.thProjectController.isParsing
           ? null
           : () => unawaited(MPDialogAux.join(context, node: currentNode)),
+      trailingIcon: _projectCommandKeys(MPShortcut.join),
       child: Text(l10n.projectTreeJoin),
     );
   }
@@ -334,6 +343,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 ),
               );
             },
+      trailingIcon: _projectCommandKeys(MPShortcut.joins),
       child: Text(l10n.projectTreeJoins),
     );
   }
@@ -364,6 +374,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       onPressed: mpLocator.thProjectController.isParsing
           ? null
           : () => unawaited(MPDialogAux.fixStation(context, node: currentNode)),
+      trailingIcon: _projectCommandKeys(MPShortcut.fixStation),
       child: Text(l10n.projectTreeFixStation),
     );
   }
@@ -395,6 +406,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           ? null
           : () =>
                 unawaited(MPDialogAux.renameScrap(context, node: currentNode)),
+      trailingIcon: _projectCommandKeys(MPShortcut.renameScrap),
       child: Text(l10n.projectTreeRenameScrap),
     );
   }
@@ -427,6 +439,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
           : () => unawaited(
               MPDialogAux.renameStation(context, node: currentNode),
             ),
+      trailingIcon: _projectCommandKeys(MPShortcut.renameStation),
       child: Text(l10n.projectTreeRenameStation),
     );
   }
@@ -460,6 +473,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
                 survey: (currentNode is THSurveyNode) ? currentNode : null,
               ),
             ),
+      trailingIcon: _projectCommandKeys(MPShortcut.renameSurvey),
       child: Text(l10n.projectTreeRenameSurvey),
     );
   }
@@ -486,6 +500,7 @@ class THProjectTreeNodeWidget extends StatelessWidget {
       onPressed: mpLocator.thProjectController.isParsing
           ? null
           : () => unawaited(MPDialogAux.coordinateSystems(context)),
+      trailingIcon: _projectCommandKeys(MPShortcut.coordinateSystems),
       child: Text(l10n.projectTreeCoordinateSystems),
     );
   }

@@ -12,6 +12,7 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 
 ## Índice
 - [Projetos e arquivos](#projetos-e-arquivos)
+- [Comandos do projeto](#comandos-do-projeto)
 - [Editor de texto](#editor-de-texto)
 - [Diálogos](#diálogos)
 - [Diálogos dos comandos do projeto](#diálogos-dos-comandos-do-projeto)
@@ -50,6 +51,23 @@ No macOS, Control+clique faz o que faz um clique com o botão direito, em todo o
 Na árvore do projeto, escolha uma linha com as setas e pressione Enter para abri-la.
 
 **Shift+F10<!-- macos: ⌃Return -->** faz o que faz um clique com o botão direito: abre o menu de uma linha da árvore ou de um texto, e as opções na área de desenho. Escolha um item com as setas e Enter, ou pressione Esc para fechar o menu.
+
+## Comandos do projeto
+
+Estes atalhos funcionam em qualquer parte da janela, também enquanto você edita um texto ou um desenho. Eles precisam de um projeto aberto.
+
+Cada um abre o diálogo do comando para o projeto inteiro, como faz o menu do botão direito do arquivo raiz.
+
+| Ação                    | Atalho                          |
+| ----------------------- | ------------------------------- |
+| Equiparar bases         | Ctrl+E                          |
+| Fixar base              | Ctrl+Shift+D                    |
+| Joins                   | Ctrl+Shift+K                    |
+| Juntar                  | Ctrl+Shift+J<!-- macos: ⌥⌘J --> |
+| Renomear base           | Ctrl+Shift+R                    |
+| Renomear croqui         | Ctrl+Shift+P                    |
+| Renomear topografia     | Ctrl+Shift+Y                    |
+| Sistemas de coordenadas | Ctrl+Shift+C                    |
 
 ## Editor de texto
 

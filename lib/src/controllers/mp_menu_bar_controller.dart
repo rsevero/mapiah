@@ -14,13 +14,9 @@ import 'package:mapiah/src/auxiliary/mp_shortcut.dart';
 import 'package:mapiah/src/constants/mp_constants.dart';
 import 'package:mapiah/src/controllers/mp_workspace_window_controller.dart';
 import 'package:mapiah/src/controllers/th2_file_edit_controller.dart';
-import 'package:mapiah/src/controllers/th_project_controller.dart';
 import 'package:mapiah/src/controllers/types/th2_edit_mode.dart';
 import 'package:mapiah/src/elements/th_element.dart';
-import 'package:mapiah/src/elements/th_project/th_project_node.dart';
-import 'package:mapiah/src/elements/th_station_index/th_written_join.dart';
 import 'package:mapiah/src/generated/i18n/app_localizations.dart';
-import 'package:mapiah/src/widgets/th_project_tree_node_widget.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path/path.dart' as p;
 
@@ -509,54 +505,21 @@ class MPMenuBarController {
         _windowItem(MPShortcut.runTherion, _texts.projectTreeRunTherionButton),
       ],
       <PlatformMenuItem>[
-        _projectItem(
-          _texts.projectTreeRenameStation,
-          (BuildContext context, THProjectNode root) =>
-              MPDialogAux.renameStation(context, node: root),
-        ),
-        _projectItem(
-          _texts.projectTreeRenameSurvey,
-          (BuildContext context, THProjectNode _) =>
-              MPDialogAux.renameSurvey(context),
-        ),
-        _projectItem(
-          _texts.projectTreeRenameScrap,
-          (BuildContext context, THProjectNode root) =>
-              MPDialogAux.renameScrap(context, node: root),
-        ),
+        _windowItem(MPShortcut.renameStation, _texts.projectTreeRenameStation),
+        _windowItem(MPShortcut.renameSurvey, _texts.projectTreeRenameSurvey),
+        _windowItem(MPShortcut.renameScrap, _texts.projectTreeRenameScrap),
       ],
       <PlatformMenuItem>[
-        _projectItem(
+        _windowItem(
+          MPShortcut.equateStations,
           _texts.projectTreeEquateStations,
-          (BuildContext context, THProjectNode root) =>
-              MPDialogAux.equateStations(context, node: root),
         ),
-        _projectItem(
-          _texts.projectTreeFixStation,
-          (BuildContext context, THProjectNode root) =>
-              MPDialogAux.fixStation(context, node: root),
-        ),
-        _projectItem(
-          _texts.projectTreeJoin,
-          (BuildContext context, THProjectNode root) =>
-              MPDialogAux.join(context, node: root),
-        ),
-        _projectItem(_texts.projectTreeJoins, (
-          BuildContext context,
-          THProjectNode _,
-        ) {
-          final MPWorkspaceWindowController window = _window;
-
-          return MPDialogAux.joins(
-            context,
-            onShow: (THWrittenJoin written) =>
-                THProjectTreeNodeWidget.showJoin(window, written),
-          );
-        }),
-        _projectItem(
+        _windowItem(MPShortcut.fixStation, _texts.projectTreeFixStation),
+        _windowItem(MPShortcut.join, _texts.projectTreeJoin),
+        _windowItem(MPShortcut.joins, _texts.projectTreeJoins),
+        _windowItem(
+          MPShortcut.coordinateSystems,
           _texts.projectTreeCoordinateSystems,
-          (BuildContext context, THProjectNode _) =>
-              MPDialogAux.coordinateSystems(context),
         ),
       ],
       <PlatformMenuItem>[
@@ -577,28 +540,6 @@ class MPMenuBarController {
         : _locator.mpGeneralController.getTH2FileEditControllerIfExists(
             filename,
           );
-  }
-
-  /// A command for the whole project, disabled without one and while it is
-  /// being read.
-  PlatformMenuItem _projectItem(
-    String label,
-    Future<void> Function(BuildContext context, THProjectNode root) action,
-  ) {
-    final THProjectController project = _locator.thProjectController;
-
-    return _item(
-      label,
-      (project.isParsing || !project.hasConfigRoot)
-          ? null
-          : _withContext((BuildContext context) async {
-              final THProjectNode? root = project.projectRootNode;
-
-              if (root != null) {
-                await action(context, root);
-              }
-            }),
-    );
   }
 
   /// macOS adds the list of windows to it.

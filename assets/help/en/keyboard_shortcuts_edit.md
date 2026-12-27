@@ -23,6 +23,7 @@ On macOS, Control+click does what a right click does, everywhere in Mapiah. To s
 - [Scraps](#scraps)
 - [Images](#images)
 - [Project tree](#project-tree)
+- [Project commands](#project-commands)
 - [Text mode](#text-mode)
 - [Searching in text files](#searching-in-text-files)
 
@@ -234,6 +235,23 @@ To rotate, first click the image or the selected elements.
 | Expand or collapse the active scrap                  | Shift+K     |
 | Select a range of elements                           | Shift+click |
 | Select or deselect an element or scrap               | Ctrl+click  |
+
+## Project commands
+
+These shortcuts work anywhere in the window, also while you edit a text or a drawing. They need an open project.
+
+Each one opens the dialog of the command for the whole project, as the right-click menu of the root file does.
+
+| Function           | Shortcut                        |
+| ------------------ | ------------------------------- |
+| Coordinate systems | Ctrl+Shift+C                    |
+| Equate stations    | Ctrl+E                          |
+| Fix station        | Ctrl+Shift+D                    |
+| Join               | Ctrl+Shift+J<!-- macos: ⌥⌘J --> |
+| Joins              | Ctrl+Shift+K                    |
+| Rename scrap       | Ctrl+Shift+P                    |
+| Rename station     | Ctrl+Shift+R                    |
+| Rename survey      | Ctrl+Shift+Y                    |
 
 ## Text mode
 

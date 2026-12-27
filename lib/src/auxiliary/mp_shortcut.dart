@@ -188,6 +188,39 @@ enum MPShortcut {
   ], macOSKeys: <MPShortcutKeys>[]),
   toggleTextMode(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.f2)]),
 
+  // The commands for the whole project.
+  coordinateSystems(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyC, main: true, shift: true),
+  ]),
+  equateStations(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyE, main: true),
+  ]),
+  fixStation(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyD, main: true, shift: true),
+  ]),
+
+  /// On macOS, ⇧⌘J is [joinLines].
+  join(
+    <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyJ, main: true, shift: true),
+    ],
+    macOSKeys: <MPShortcutKeys>[
+      MPShortcutKeys(LogicalKeyboardKey.keyJ, main: true, alt: true),
+    ],
+  ),
+  joins(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyK, main: true, shift: true),
+  ]),
+  renameScrap(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyP, main: true, shift: true),
+  ]),
+  renameStation(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyR, main: true, shift: true),
+  ]),
+  renameSurvey(<MPShortcutKeys>[
+    MPShortcutKeys(LogicalKeyboardKey.keyY, main: true, shift: true),
+  ]),
+
   // Shared by the drawing area and the text editors.
   close(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.escape)]),
   copy(<MPShortcutKeys>[MPShortcutKeys(LogicalKeyboardKey.keyC, main: true)]),
